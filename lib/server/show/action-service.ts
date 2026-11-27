@@ -38,6 +38,7 @@ import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 import { fromJson, jsonContent } from '@/lib/utils/common/json';
 import { ownHandler } from '@/lib/utils/common/own-handler';
+import { slideImageUrls } from '@/lib/utils/show/deck-files';
 import {
     applyShowCommand,
     refreshShowSlide,
@@ -263,9 +264,9 @@ type ShowRun = {
 type ShowHandler = (run: ShowRun) => Promise<ActionResult>;
 
 function queueRemoved(run: ShowRun, before: Slide[], remaining: Slide[]) {
-    const urls = before
-        .flatMap((s) => (s.imageUrl ? [s.imageUrl] : []))
-        .filter((url) => !remaining.some((n) => n.imageUrl === url));
+    const urls = slideImageUrls(before).filter(
+        (url) => !remaining.some((n) => n.imageUrl === url)
+    );
 
     if (!urls.length) return;
 
