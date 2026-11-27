@@ -82,8 +82,9 @@ export const PIN_CLUSTER_PX_COMPACT = 36;
 export const WORLD_DIVE_MS = 600;
 export const WORLD_REVEAL_MS = 300;
 
+/* eslint-disable no-restricted-syntax -- must equal messages defaults.point (asserted in tests) */
 export const WORLD_DEFAULT_POINT_NAMES: readonly string[] = [
-     
     'New point',
     '\u041d\u043e\u0432\u0430 \u0442\u043e\u0447\u043a\u0430',
 ];
+/* eslint-enable no-restricted-syntax */
