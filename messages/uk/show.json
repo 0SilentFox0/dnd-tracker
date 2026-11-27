@@ -1,4 +1,6 @@
 {
+  "modeBadge": "Показ",
+  "exit": "Вийти з показу",
   "slide": "Слайд {index}",
   "slideBare": "Слайд",
   "startShow": "Почати показ",

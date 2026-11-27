@@ -54,4 +54,22 @@ describe('landingRedirectTarget', () => {
             landingRedirectTarget({ pathname: '/sign-in', cookie: 'uk' })
         ).toBeNull();
     });
+
+    it('redirects unprefixed legal pages by language', () => {
+        expect(
+            landingRedirectTarget({ pathname: '/privacy', cookie: 'uk' })
+        ).toBe('/uk/privacy');
+        expect(
+            landingRedirectTarget({
+                pathname: '/terms',
+                acceptLanguage: 'uk-UA,uk;q=0.9',
+            })
+        ).toBe('/uk/terms');
+        expect(
+            landingRedirectTarget({ pathname: '/cookies', cookie: 'en' })
+        ).toBeNull();
+        expect(
+            landingRedirectTarget({ pathname: '/uk/privacy', cookie: 'uk' })
+        ).toBeNull();
+    });
 });
