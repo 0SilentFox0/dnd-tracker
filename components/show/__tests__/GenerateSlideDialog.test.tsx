@@ -58,10 +58,11 @@ describe('генерація слайда', () => {
             addFiles: vi.fn(),
             addUrl: vi.fn(),
             addPuzzle: vi.fn(),
+            addText: vi.fn(),
             progress: null,
         };
 
-        render(<AddSlidesBar campaignId="c1" upload={upload} count={0} />, {
+        render(<AddSlidesBar campaignId="c1" upload={upload} count={0} onTextAdded={vi.fn()} />, {
             wrapper: wrap([{ ...openai[0], provider: 'anthropic' }]),
         });
 
@@ -75,10 +76,11 @@ describe('генерація слайда', () => {
             addFiles: vi.fn(),
             addUrl: vi.fn(),
             addPuzzle: vi.fn(),
+            addText: vi.fn(),
             progress: null,
         };
 
-        render(<AddSlidesBar campaignId="c1" upload={upload} count={0} />, {
+        render(<AddSlidesBar campaignId="c1" upload={upload} count={0} onTextAdded={vi.fn()} />, {
             wrapper: wrap(openai),
         });
 

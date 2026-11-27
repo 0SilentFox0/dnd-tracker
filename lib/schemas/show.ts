@@ -8,6 +8,7 @@ import {
     PUZZLE_MIN_PIECES,
     SLIDE_AUDIENCE_MAX,
     SLIDE_CAPTION_MAX,
+    SLIDE_TEXT_MAX,
     SLIDE_TITLE_MAX,
     SLIDE_UPLOAD_TYPES,
 } from '@/lib/constants/show';

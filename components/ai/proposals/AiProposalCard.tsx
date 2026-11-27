@@ -25,15 +25,17 @@ function SlideView({
 
     return (
         <div className="space-y-1 rounded-sm border border-primary/40 p-2">
-            <Image
-                src={toMediaUrl(op.slide.imageUrl)}
-                alt={op.slide.title ?? t('proposal.slideAlt')}
-                width={0}
-                height={0}
-                sizes="100vw"
-                unoptimized
-                className="h-auto max-h-60 w-full rounded-sm object-contain"
-            />
+            {op.slide.imageUrl ? (
+                <Image
+                    src={toMediaUrl(op.slide.imageUrl)}
+                    alt={op.slide.title ?? t('proposal.slideAlt')}
+                    width={0}
+                    height={0}
+                    sizes="100vw"
+                    unoptimized
+                    className="h-auto max-h-60 w-full rounded-sm object-contain"
+                />
+            ) : null}
             <p className="text-xs text-muted-foreground">
                 {op.deckId && op.deckTitle
                     ? t('proposal.intoDeck', { title: op.deckTitle })

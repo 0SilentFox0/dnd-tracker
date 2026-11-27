@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createWrapper } from '@/components/onboarding/__tests__/onboarding-test-utils';
-import { WhatsNewButton } from '@/components/onboarding/WhatsNewButton';
+import { WhatsNewDialog } from '@/components/onboarding/WhatsNewDialog';
 import * as api from '@/lib/api/onboarding';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { WHATS_NEW_SHOWN } from '@/lib/onboarding/whats-new';
@@ -24,7 +24,7 @@ Object.assign(Element.prototype, {
 
 afterEach(cleanup);
 
-describe('WhatsNewButton in English', () => {
+describe('WhatsNewDialog in English', () => {
     it('lists entries in English without Cyrillic or raw keys', async () => {
         vi.mocked(api.getOnboardingFlags).mockResolvedValue({
             flags: {},
@@ -35,13 +35,9 @@ describe('WhatsNewButton in English', () => {
 
         await renderWithIntl(
             <Wrapper>
-                <WhatsNewButton />
+                <WhatsNewDialog open onOpenChange={vi.fn()} />
             </Wrapper>,
             { locale: 'en', namespaces: ['common', 'whatsNew'] }
-        );
-
-        fireEvent.click(
-            await screen.findByRole('button', { name: /What's new/ })
         );
 
         const dialog = await screen.findByRole('dialog');
