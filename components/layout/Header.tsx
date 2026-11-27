@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { HUD_SURFACE, HudShellHeader } from '@/components/hud';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { HeaderActions } from '@/components/layout/HeaderActions';
+import { NotificationsSync } from '@/components/notifications/NotificationsSync';
 import {
     DropdownMenuItem,
     DropdownMenuSeparator,
@@ -115,6 +116,7 @@ export function Header() {
                 breadcrumb={<Breadcrumbs />}
                 actions={<HeaderActions />}
             />
+            <NotificationsSync />
         </HudPortalClassProvider>
     );
 }

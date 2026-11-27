@@ -138,33 +138,29 @@ describe('useNotificationsSync', () => {
         return handlers['notifications-changed'];
     };
 
-    it('invalidates the list for the same campaign only', () => {
+    it('invalidates the whole notifications prefix and the sheet', () => {
         const { client, wrapper } = setup([]);
 
         const spy = vi.spyOn(client, 'invalidateQueries');
 
-        renderHook(() => useNotificationsSync('c1', 'u1'), { wrapper });
+        renderHook(() => useNotificationsSync('u1'), { wrapper });
 
         expect(vi.mocked(usePusherChannel).mock.calls.at(-1)?.[0]).toBe(
             'private-notify-u1'
         );
 
         handlerFor()({ campaignId: 'c2' });
-        expect(spy).not.toHaveBeenCalled();
 
-        handlerFor()({ campaignId: 'c1' });
+        expect(spy).toHaveBeenCalledWith({ queryKey: notificationKeys.all });
         expect(spy).toHaveBeenCalledWith({
-            queryKey: notificationKeys.list('c1'),
-        });
-        expect(spy).toHaveBeenCalledWith({
-            queryKey: characterKeys.sheet('c1'),
+            queryKey: characterKeys.sheet('c2'),
         });
     });
 
     it('uses a null channel without a user', () => {
         const { wrapper } = setup([]);
 
-        renderHook(() => useNotificationsSync('c1', null), { wrapper });
+        renderHook(() => useNotificationsSync(null), { wrapper });
 
         expect(vi.mocked(usePusherChannel).mock.calls.at(-1)?.[0]).toBeNull();
     });

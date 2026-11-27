@@ -8,7 +8,7 @@ import { UserAvatar } from '@/components/auth/UserAvatar';
 import { JoinBattleButton } from '@/components/campaigns/JoinBattleButton';
 import { WatchShowButton } from '@/components/campaigns/WatchShowButton';
 import { AbbreviationsInfoDialog } from '@/components/layout/AbbreviationsInfoDialog';
-import { WhatsNewButton } from '@/components/onboarding/WhatsNewButton';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { Button } from '@/components/ui/button';
 import { useIsAdmin } from '@/lib/hooks/admin';
 import { useSessionUser } from '@/lib/hooks/auth';
@@ -28,7 +28,7 @@ export function HeaderActions({
         <>
             {mode !== 'secondary' && <JoinBattleButton />}
             {mode !== 'secondary' && <WatchShowButton />}
-            {mode !== 'primary' && sessionUser?.email && <WhatsNewButton />}
+            {mode !== 'primary' && sessionUser?.email && <NotificationBell />}
             {mode !== 'primary' && <AbbreviationsInfoDialog />}
             {mode !== 'secondary' && isAdmin && (
                 <Button

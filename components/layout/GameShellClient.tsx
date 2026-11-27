@@ -7,6 +7,7 @@ import {
     HudGameShell,
 } from '@/components/hud';
 import { HeaderActions } from '@/components/layout/HeaderActions';
+import { NotificationsSync } from '@/components/notifications/NotificationsSync';
 
 export function GameShellClient({
     items,
@@ -42,6 +43,7 @@ export function GameShellClient({
             menuActions={<HeaderActions mode="secondary" />}
         >
             {children}
+            <NotificationsSync />
         </HudGameShell>
     );
 }

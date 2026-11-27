@@ -3,10 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
-import {
-    useNotifications,
-    useNotificationsSync,
-} from '@/lib/hooks/notifications';
+import { useNotifications } from '@/lib/hooks/notifications';
 import type { PlayerNotification } from '@/types/notifications';
 
 const pathname = vi.hoisted(() => ({ value: '/campaigns/c1' }));
@@ -14,7 +11,6 @@ const pathname = vi.hoisted(() => ({ value: '/campaigns/c1' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 vi.mock('@/lib/hooks/notifications', () => ({
     useNotifications: vi.fn(),
-    useNotificationsSync: vi.fn(),
     useMarkRead: vi.fn(),
 }));
 
@@ -44,7 +40,6 @@ describe('NotificationsHost', () => {
 
         expect(screen.getByText('common.notifications.item')).toBeTruthy();
         expect(screen.getByRole('link').getAttribute('href')).toBe(item.href);
-        expect(useNotificationsSync).toHaveBeenCalledWith('c1', 'u1');
     });
 
     it('does not repeat a toast already shown in this session', () => {

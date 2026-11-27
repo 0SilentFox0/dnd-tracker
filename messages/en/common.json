@@ -283,5 +283,17 @@
     "sections": {
       "account": "Account"
     }
+  },
+  "notificationCenter": {
+    "bell": "Notifications",
+    "title": "Notifications",
+    "liveNow": "Happening now",
+    "events": "Events",
+    "empty": "No new notifications",
+    "markAll": "Mark all as read",
+    "whatsNewCount": "What's new: {count}",
+    "whatsNewRead": "What's new",
+    "joinBattle": "Join the battle",
+    "watchShow": "Watch the show"
   }
 }

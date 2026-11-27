@@ -4,8 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { formatRelative } from '@/components/admin/relative-time';
 import { HudPill } from '@/components/hud/page';
+import { formatRelative } from '@/lib/utils/common/relative-time';
 import type { AdminSecurity } from '@/types/admin';
 
 const TONES = {

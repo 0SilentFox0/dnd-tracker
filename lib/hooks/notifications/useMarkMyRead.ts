@@ -1,0 +1,37 @@
+'use client';
+
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { notificationKeys } from './keys';
+
+import { markMyNotificationsRead } from '@/lib/api/notifications';
+import type {
+    MarkMyNotificationsReadData,
+    MyNotification,
+} from '@/types/notifications';
+
+export function useMarkMyRead() {
+    const queryClient = useQueryClient();
+
+    const mutation = useMutation({
+        mutationFn: markMyNotificationsRead,
+        onMutate: ({ ids, all }: MarkMyNotificationsReadData) => {
+            queryClient.setQueryData<MyNotification[]>(
+                notificationKeys.mine(),
+                (list) => (all ? [] : list?.filter((n) => !ids?.includes(n.id)))
+            );
+        },
+        onSettled: () =>
+            void queryClient.invalidateQueries({
+                queryKey: notificationKeys.all,
+            }),
+    });
+
+    return {
+        markRead: (data: MarkMyNotificationsReadData) =>
+            mutation.mutateAsync(data).then(
+                () => undefined,
+                () => undefined
+            ),
+    };
+}

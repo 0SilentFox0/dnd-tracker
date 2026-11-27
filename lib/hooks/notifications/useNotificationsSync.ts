@@ -12,22 +12,19 @@ import {
 } from '@/lib/pusher/channels';
 import type { NotificationsChangedEvent } from '@/types/notifications';
 
-export function useNotificationsSync(
-    campaignId: string,
-    userId: string | null
-): void {
+export function useNotificationsSync(userId: string | null): void {
     const queryClient = useQueryClient();
 
     usePusherChannel(userId ? notifyChannelName(userId) : null, {
         [NOTIFICATIONS_CHANGED_EVENT]: (data) => {
-            if ((data as NotificationsChangedEvent).campaignId === campaignId) {
-                void queryClient.invalidateQueries({
-                    queryKey: notificationKeys.list(campaignId),
-                });
-                void queryClient.invalidateQueries({
-                    queryKey: characterKeys.sheet(campaignId),
-                });
-            }
+            const { campaignId } = data as NotificationsChangedEvent;
+
+            void queryClient.invalidateQueries({
+                queryKey: notificationKeys.all,
+            });
+            void queryClient.invalidateQueries({
+                queryKey: characterKeys.sheet(campaignId),
+            });
         },
     });
 }

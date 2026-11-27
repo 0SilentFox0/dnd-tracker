@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import {
-    NOTIFICATIONS_LIST_LIMIT,
-    type NotificationType,
-} from '@/lib/constants/notifications';
-import { prisma } from '@/lib/db';
 import { markNotificationsReadSchema } from '@/lib/schemas/notifications';
+import { listUnread, markRead } from '@/lib/server/notifications/store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
@@ -19,26 +15,17 @@ export async function listNotificationsHandler(
 
         if (access instanceof NextResponse) return access;
 
-        const rows = await prisma.playerNotification.findMany({
-            where: { userId: access.userId, campaignId, readAt: null },
-            orderBy: { createdAt: 'desc' },
-            take: NOTIFICATIONS_LIST_LIMIT,
-            select: {
-                id: true,
-                type: true,
-                refId: true,
-                href: true,
-                createdAt: true,
-            },
-        });
+        const rows = await listUnread(access.userId, campaignId);
 
-        const body: PlayerNotification[] = rows.map((r) => ({
-            id: r.id,
-            type: r.type as NotificationType,
-            refId: r.refId,
-            href: r.href,
-            createdAt: r.createdAt.toISOString(),
-        }));
+        const body: PlayerNotification[] = rows.map(
+            ({ id, type, refId, href, createdAt }) => ({
+                id,
+                type,
+                refId,
+                href,
+                createdAt,
+            })
+        );
 
         return NextResponse.json(body);
     } catch (error) {
@@ -59,16 +46,7 @@ export async function markNotificationsReadHandler(
 
         if (body instanceof NextResponse) return body;
 
-        const { count } = await prisma.playerNotification.updateMany({
-            where: {
-                userId: access.userId,
-                campaignId,
-                readAt: null,
-                ...(body.types?.length ? { type: { in: body.types } } : {}),
-                ...(body.refIds?.length ? { refId: { in: body.refIds } } : {}),
-            },
-            data: { readAt: new Date() },
-        });
+        const count = await markRead(access.userId, { campaignId, ...body });
 
         return NextResponse.json({ count });
     } catch (error) {

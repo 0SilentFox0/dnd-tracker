@@ -3,24 +3,13 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Gem, Sparkles, TrendingUp, UserRound } from 'lucide-react';
 
 import { ToastHost } from '@/components/common/shell/ToastHost';
-import type { NotificationType } from '@/lib/constants/notifications';
+import { NOTIFICATION_ICONS } from '@/components/notifications/notification-icons';
 import { useToasts } from '@/lib/hooks/common';
-import {
-    useNotifications,
-    useNotificationsSync,
-} from '@/lib/hooks/notifications';
+import { useNotifications } from '@/lib/hooks/notifications';
 
 const TOASTED_KEY = 'notifications-toasted';
-
-const ICONS = {
-    level: <TrendingUp className="size-5" />,
-    item: <Gem className="size-5" />,
-    spell: <Sparkles className="size-5" />,
-    acquaintance: <UserRound className="size-5" />,
-} satisfies Record<NotificationType, React.ReactNode>;
 
 function readToasted(): Set<string> {
     try {
@@ -53,8 +42,6 @@ export function NotificationsHost({
 
     const { toasts, push, dismiss } = useToasts();
 
-    useNotificationsSync(campaignId, userId);
-
     const { data } = useNotifications(campaignId, { enabled: !!userId });
 
     const onBattle = pathname.includes('/battles/');
@@ -72,7 +59,7 @@ export function NotificationsHost({
             toasted.add(n.id);
             push({
                 id: n.id,
-                icon: ICONS[n.type],
+                icon: NOTIFICATION_ICONS[n.type],
                 text: t(`notifications.${n.type}`),
                 href: n.href,
             });

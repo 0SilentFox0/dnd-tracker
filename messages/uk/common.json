@@ -283,5 +283,17 @@
     "sections": {
       "account": "Обліковий запис"
     }
+  },
+  "notificationCenter": {
+    "bell": "Сповіщення",
+    "title": "Сповіщення",
+    "liveNow": "Зараз",
+    "events": "Події",
+    "empty": "Нових сповіщень немає",
+    "markAll": "Позначити все прочитаним",
+    "whatsNewCount": "Що нового: {count}",
+    "whatsNewRead": "Що нового",
+    "joinBattle": "Приєднатися до бою",
+    "watchShow": "Дивитися показ"
   }
 }

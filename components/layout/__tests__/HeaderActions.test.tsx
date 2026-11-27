@@ -21,8 +21,8 @@ vi.mock('@/components/campaigns/WatchShowButton', () => ({
 vi.mock('@/components/layout/AbbreviationsInfoDialog', () => ({
     AbbreviationsInfoDialog: () => null,
 }));
-vi.mock('@/components/onboarding/WhatsNewButton', () => ({
-    WhatsNewButton: () => null,
+vi.mock('@/components/notifications/NotificationBell', () => ({
+    NotificationBell: () => null,
 }));
 
 import { HeaderActions } from '@/components/layout/HeaderActions';
