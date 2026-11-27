@@ -36,14 +36,9 @@
     "moral": "Мораль"
   },
   "statShorts": {
-    "hitPoints": "ХП",
-    "speed": "ШВД",
+    "hitPoints": "HP",
     "armorClass": "КЗ",
-    "initiative": "ІНІЦ",
-    "spellSaveDC": "СК",
-    "spellAttackBonus": "БАЗ",
-    "spellSlots": "СЛТ",
-    "moral": "МОР"
+    "spellSaveDC": "СК"
   },
   "spellLevels": {
     "0": "Заговір",

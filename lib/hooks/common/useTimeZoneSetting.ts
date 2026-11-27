@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -12,6 +12,7 @@ import { useBrowserTimeZone } from '@/lib/i18n/use-time-zone-cookie';
 export function useTimeZoneSetting(): {
     timeZone: string | null;
     browserZone: string;
+    status: 'idle' | 'saved' | 'error';
     set: (next: string | null) => Promise<void>;
 } {
     const router = useRouter();
@@ -25,14 +26,25 @@ export function useTimeZoneSetting(): {
         queryFn: localeApi.get,
     });
 
+    const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle');
+
     const set = useCallback(
         async (next: string | null) => {
-            await localeApi.set({ timeZone: next });
-            await queryClient.invalidateQueries({ queryKey: localeKeys.all });
-            router.refresh();
+            setStatus('idle');
+
+            try {
+                await localeApi.set({ timeZone: next });
+                await queryClient.invalidateQueries({
+                    queryKey: localeKeys.all,
+                });
+                router.refresh();
+                setStatus('saved');
+            } catch {
+                setStatus('error');
+            }
         },
         [queryClient, router]
     );
 
-    return { timeZone: data?.timeZone ?? null, browserZone, set };
+    return { timeZone: data?.timeZone ?? null, browserZone, status, set };
 }

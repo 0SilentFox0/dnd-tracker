@@ -55,4 +55,18 @@ describe('useTimeZoneSetting', () => {
 
         expect(localeApi.set).toHaveBeenCalledWith({ timeZone: null });
     });
+
+    it('reports saved on success and error on failure', async () => {
+        const { result } = renderHook(() => useTimeZoneSetting(), { wrapper });
+
+        await act(() => result.current.set('Asia/Tokyo'));
+
+        expect(result.current.status).toBe('saved');
+
+        vi.mocked(localeApi.set).mockRejectedValueOnce(new Error('x'));
+
+        await act(() => result.current.set('Europe/Kyiv'));
+
+        expect(result.current.status).toBe('error');
+    });
 });

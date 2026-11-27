@@ -37,13 +37,8 @@
   },
   "statShorts": {
     "hitPoints": "HP",
-    "speed": "SPD",
     "armorClass": "AC",
-    "initiative": "INIT",
-    "spellSaveDC": "DC",
-    "spellAttackBonus": "SAB",
-    "spellSlots": "SS",
-    "moral": "MOR"
+    "spellSaveDC": "DC"
   },
   "spellLevels": {
     "0": "Cantrip",

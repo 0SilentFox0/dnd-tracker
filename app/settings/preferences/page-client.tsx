@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { LocaleSwitcher } from '@/components/common/shell/LocaleSwitcher';
@@ -49,17 +49,7 @@ function zoneGroups(
 export function PreferencesClient() {
     const t = useTranslations('auth.settings.preferences');
 
-    const { timeZone, browserZone, set } = useTimeZoneSetting();
-
-    const [saved, setSaved] = useState(false);
-
-    const saveZone = useCallback(
-        async (value: string) => {
-            await set(value === AUTO ? null : value);
-            setSaved(true);
-        },
-        [set]
-    );
+    const { timeZone, browserZone, status, set } = useTimeZoneSetting();
 
     const [filter, setFilter] = useState('');
 
@@ -89,7 +79,9 @@ export function PreferencesClient() {
                         id="time-zone"
                         aria-label={t('timeZone')}
                         value={timeZone ?? AUTO}
-                        onValueChange={(value) => void saveZone(value)}
+                        onValueChange={(value) =>
+                            void set(value === AUTO ? null : value)
+                        }
                         groups={[
                             {
                                 label: t('autoGroup'),
@@ -105,9 +97,17 @@ export function PreferencesClient() {
                     />
                 </div>
                 <p className="mt-2 text-xs text-hud-muted">{t('hint')}</p>
-                {saved && (
-                    <p role="status" className="mt-2 text-sm text-hud-accent-fg">
+                {status === 'saved' && (
+                    <p
+                        role="status"
+                        className="mt-2 text-sm text-hud-accent-fg"
+                    >
                         {t('saved')}
+                    </p>
+                )}
+                {status === 'error' && (
+                    <p role="alert" className="mt-2 text-sm text-destructive">
+                        {t('saveError')}
                     </p>
                 )}
             </HudSection>

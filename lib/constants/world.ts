@@ -81,3 +81,8 @@ export const PIN_CLUSTER_PX = 28;
 export const PIN_CLUSTER_PX_COMPACT = 36;
 export const WORLD_DIVE_MS = 600;
 export const WORLD_REVEAL_MS = 300;
+
+export const WORLD_DEFAULT_POINT_NAMES: readonly string[] = [
+    'New point',
+    'Нова точка',
+];

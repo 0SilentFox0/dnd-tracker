@@ -10,6 +10,7 @@ import {
     type WorldViewInput,
 } from '../player-view';
 
+import { WORLD_DEFAULT_POINT_NAMES } from '@/lib/constants/world';
 import en from '@/messages/en/world.json';
 import uk from '@/messages/uk/world.json';
 import type {
@@ -130,7 +131,7 @@ describe('buildWorldView', () => {
         expect(v.markers.every((m) => m.dmNote === null)).toBe(true);
     });
 
-    it('hides points still carrying the default name, in either locale', () => {
+    it('hides empty default-named points, in either locale', () => {
         const v = buildWorldView(
             input({
                 markers: [
@@ -147,6 +148,40 @@ describe('buildWorldView', () => {
         );
 
         expect(v.markers.map((m) => m.id)).toEqual(['c', 'z']);
+    });
+
+    it('keeps default-named points that carry content', () => {
+        const name = en.defaults.point;
+
+        const v = buildWorldView(
+            input({
+                markers: [
+                    marker('child', 0.5, 0.5, { name, childMapId: 'm2' }),
+                    marker('always', 0.9, 0.9, { name, alwaysVisible: true }),
+                    marker('desc', 0.5, 0.5, { name, description: 'x' }),
+                    marker('icon', 0.5, 0.5, { name, icon: 'tower' }),
+                ],
+            })
+        );
+
+        expect(v.markers.map((m) => m.id).sort()).toEqual([
+            'always',
+            'child',
+            'desc',
+            'icon',
+        ]);
+    });
+
+    it('does not apply the placeholder filter to the note gate', () => {
+        const markers = [marker('p', 0.5, 0.5, { name: en.defaults.point })];
+
+        expect(visibleMarkerIds(input({ markers })).has('p')).toBe(true);
+    });
+
+    it('keeps the default point names equal to the messages', () => {
+        expect([...WORLD_DEFAULT_POINT_NAMES].sort()).toEqual(
+            [en.defaults.point, uk.defaults.point].sort()
+        );
     });
 
     it("does not leak another hero's reveals", () => {
@@ -420,12 +455,17 @@ describe('layer visibility', () => {
         });
 
     it('layerVisibleTo follows the visibility mode', () => {
-        expect(layerVisibleTo({ visibility: 'dm', heroIds: ['h1'] }, ['h1'])).toBe(
-            false
-        );
-        expect(layerVisibleTo({ visibility: 'all', heroIds: [] }, [])).toBe(true);
         expect(
-            layerVisibleTo({ visibility: 'heroes', heroIds: ['h1'] }, ['h1', 'h2'])
+            layerVisibleTo({ visibility: 'dm', heroIds: ['h1'] }, ['h1'])
+        ).toBe(false);
+        expect(layerVisibleTo({ visibility: 'all', heroIds: [] }, [])).toBe(
+            true
+        );
+        expect(
+            layerVisibleTo({ visibility: 'heroes', heroIds: ['h1'] }, [
+                'h1',
+                'h2',
+            ])
         ).toBe(true);
         expect(
             layerVisibleTo({ visibility: 'heroes', heroIds: ['h1'] }, ['h2'])
@@ -493,7 +533,10 @@ describe('layer visibility', () => {
         const always = buildWorldView(
             input({
                 markers: [
-                    marker('far', 0.9, 0.9, { layerId: 'l1', alwaysVisible: true }),
+                    marker('far', 0.9, 0.9, {
+                        layerId: 'l1',
+                        alwaysVisible: true,
+                    }),
                 ],
                 layers: [l],
             })
@@ -550,7 +593,9 @@ describe('layer visibility', () => {
 
     it('a note on a marker of a hidden layer is not returned', () => {
         const v = buildWorldView(
-            layered(layer('l1'), { notes: [note('n1', 'near', 'u9', 'public')] })
+            layered(layer('l1'), {
+                notes: [note('n1', 'near', 'u9', 'public')],
+            })
         );
 
         expect(v.notes).toEqual([]);
@@ -567,7 +612,10 @@ describe('layer visibility', () => {
         const v = buildWorldView(
             input({
                 markers: [
-                    marker('gate', 0.5, 0.5, { childMapId: 'child', layerId: 'l1' }),
+                    marker('gate', 0.5, 0.5, {
+                        childMapId: 'child',
+                        layerId: 'l1',
+                    }),
                 ],
                 layers: [layer('l1')],
                 allMaps: [summary(map), summary(child)],
@@ -585,7 +633,9 @@ describe('layer visibility', () => {
     it('visibleMarkerIds respects layers', () => {
         expect(visibleMarkerIds(layered(layer('l1'))).has('near')).toBe(false);
         expect(
-            visibleMarkerIds(layered(layer('l1', { visibility: 'all' }))).has('near')
+            visibleMarkerIds(layered(layer('l1', { visibility: 'all' }))).has(
+                'near'
+            )
         ).toBe(true);
     });
 });

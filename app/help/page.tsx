@@ -19,20 +19,21 @@ export default async function HelpPage() {
 
     const userId = await getSessionUserId();
 
-    const audiences = userId ? await readAudiences(userId) : [];
+    const [t, ui, audiences] = await Promise.all([
+        getTranslator(locale, 'help'),
+        getTranslator(locale, 'onboarding'),
+        userId ? readAudiences(userId) : Promise.resolve([]),
+    ]);
 
     const playerOnly =
         audiences.includes('player') && !audiences.includes('dm');
 
     const groups = playerOnly ? [...GROUPS].reverse() : GROUPS;
 
-    const [t, ui] = await Promise.all([
-        getTranslator(locale, 'help'),
-        getTranslator(locale, 'onboarding'),
-    ]);
-
     return (
-        <HudFormPage header={{ title: ui('ui.helpTitle'), aside: ui('ui.helpSubtitle') }}>
+        <HudFormPage
+            header={{ title: ui('ui.helpTitle'), aside: ui('ui.helpSubtitle') }}
+        >
             {groups.map((g) => (
                 <HudSection key={g.audience} title={ui(g.titleKey)}>
                     <ul className="space-y-3">

@@ -1,8 +1,7 @@
 import { isRevealed, zoneTouchesReveal } from './geometry';
 import { mapPath } from './tree';
 
-import en from '@/messages/en/world.json';
-import uk from '@/messages/uk/world.json';
+import { WORLD_DEFAULT_POINT_NAMES } from '@/lib/constants/world';
 import type {
     HeroPosition,
     LayerRect,
@@ -99,10 +98,13 @@ function pointOnMap(
     return null;
 }
 
-const DEFAULT_POINT_NAMES = new Set([en.defaults.point, uk.defaults.point]);
-
-const isUnnamedPoint = (m: WorldMarker) =>
-    m.kind === 'point' && DEFAULT_POINT_NAMES.has(m.name.trim());
+const isEmptyPlaceholder = (m: WorldMarker) =>
+    m.kind === 'point' &&
+    WORLD_DEFAULT_POINT_NAMES.includes(m.name.trim()) &&
+    !m.alwaysVisible &&
+    !m.childMapId &&
+    !m.description &&
+    !m.icon;
 
 function visibility(input: MarkerVisibilityInput) {
     const { map, viewer } = input;
@@ -132,7 +134,7 @@ function visibility(input: MarkerVisibilityInput) {
         m.layerId == null || visibleLayers.has(m.layerId);
 
     const markers = input.markers.filter((m) => {
-        if (!layerOk(m) || isUnnamedPoint(m)) return false;
+        if (!layerOk(m)) return false;
 
         if (!fog || m.alwaysVisible) return true;
 
@@ -190,7 +192,9 @@ export function buildWorldView(input: WorldViewInput): WorldView {
 
     const byId = new Map(allMaps.map((m) => [m.id, m]));
 
-    const markers = visibleMarkers.map((m) => ({ ...m, dmNote: null }));
+    const markers = visibleMarkers
+        .filter((m) => !isEmptyPlaceholder(m))
+        .map((m) => ({ ...m, dmNote: null }));
 
     const layers: WorldViewLayer[] = [...visibleLayers.values()].map((l) => ({
         id: l.id,
@@ -209,7 +213,9 @@ export function buildWorldView(input: WorldViewInput): WorldView {
     for (const pos of input.positions) {
         const info = input.heroNames.get(pos.characterId);
 
-        const at = info ? pointOnMap(pos, map.id, byId, input.markers, layerOk) : null;
+        const at = info
+            ? pointOnMap(pos, map.id, byId, input.markers, layerOk)
+            : null;
 
         if (!info || !at) continue;
 

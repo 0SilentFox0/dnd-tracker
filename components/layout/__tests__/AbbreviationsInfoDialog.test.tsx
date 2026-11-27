@@ -17,8 +17,19 @@ describe('AbbreviationsInfoDialog', () => {
         render(<AbbreviationsInfoDialog />);
         fireEvent.click(screen.getByRole('button'));
 
-        expect(screen.getByText('gameTerms.abilities.strength.short')).toBeTruthy();
+        expect(
+            screen.getByText('gameTerms.abilities.strength.short')
+        ).toBeTruthy();
         expect(screen.getByText('gameTerms.statShorts.hitPoints')).toBeTruthy();
+        expect(
+            screen.getByText('gameTerms.statShorts.armorClass')
+        ).toBeTruthy();
+        expect(
+            screen.getByText('gameTerms.statShorts.spellSaveDC')
+        ).toBeTruthy();
+        expect(
+            screen.queryByText('gameTerms.statShorts.initiative')
+        ).toBeNull();
         expect(screen.queryByText('STR')).toBeNull();
     });
 });

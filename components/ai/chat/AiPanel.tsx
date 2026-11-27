@@ -3,13 +3,17 @@
 import { type CSSProperties, type ReactNode, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, X } from 'lucide-react';
 
 import { ResizeHandle } from './AiResizeHandle';
 import { AiThreadChat, type RenderProposal } from './AiThreadChat';
 import { AiThreadHeader } from './AiThreadHeader';
 
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
@@ -119,6 +123,13 @@ export function AiPanel({
 
     if (credentialsQuery.isLoading || threadsQuery.isLoading) {
         body = <LoadingState count={2} />;
+    } else if (credentialsQuery.isError) {
+        body = (
+            <ErrorState
+                error={credentialsQuery.error}
+                onRetry={() => void credentialsQuery.refetch()}
+            />
+        );
     } else if (!providers.length) {
         body = (
             <EmptyState
@@ -160,6 +171,19 @@ export function AiPanel({
                     {t('panel.heading', { name: campaignName })}
                 </h1>
             )}
+            {!providers.length ? (
+                <div className="flex justify-end">
+                    <Button
+                        type="button"
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label={t('thread.close')}
+                        onClick={actions.onClose}
+                    >
+                        <X className="size-4" aria-hidden />
+                    </Button>
+                </div>
+            ) : null}
             {providers.length ? (
                 <AiThreadHeader
                     campaignId={campaignId}

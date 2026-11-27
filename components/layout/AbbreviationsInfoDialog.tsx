@@ -6,7 +6,9 @@ import { Info } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { CORE_ABILITY_SCORES, STAT_SCORES } from '@/lib/constants/abilities';
+import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
+
+const SHORT_STATS = ['hitPoints', 'armorClass', 'spellSaveDC'] as const;
 
 export function AbbreviationsInfoDialog() {
     const t = useTranslations('gameTerms.abbreviations');
@@ -67,16 +69,16 @@ export function AbbreviationsInfoDialog() {
                             {t('other')}
                         </h3>
                         <div className="space-y-2">
-                            {STAT_SCORES.map((ability) => (
+                            {SHORT_STATS.map((key) => (
                                 <div
-                                    key={ability.key}
+                                    key={key}
                                     className="flex items-center justify-between text-sm"
                                 >
                                     <span className="font-medium">
-                                        {tShort(ability.key)}
+                                        {tShort(key)}
                                     </span>
                                     <span className="text-muted-foreground">
-                                        {tStat(ability.key)}
+                                        {tStat(key)}
                                     </span>
                                 </div>
                             ))}

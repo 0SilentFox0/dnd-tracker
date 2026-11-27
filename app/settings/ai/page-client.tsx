@@ -23,59 +23,65 @@ export function AiSettingsClient({ configured }: { configured: boolean }) {
         return <ErrorState error={new Error(t('settings.notConfigured'))} />;
 
     return (
-        <HudFormPage header={{ title: t('settings.title'), aside: t('settings.subtitle') }}>
+        <HudFormPage
+            header={{
+                title: t('settings.title'),
+                aside: t('settings.subtitle'),
+            }}
+        >
             <HudSection>
-            <p className="mb-4 max-w-prose text-sm text-hud-muted">
-                {t('settings.intro')}{' '}
-                <Link href="/help/dm-ai" className="underline">
-                    {t('settings.helpLink')}
-                </Link>
-            </p>
-            <QueryState query={ai.query}>
-                {(credentials) => (
-                    <div className="grid gap-4 md:grid-cols-3">
-                        {AI_PROVIDERS.map((provider) => (
-                            <AiProviderCard
-                                key={provider}
-                                provider={provider}
-                                credential={
-                                    credentials.find(
-                                        (c) => c.provider === provider
-                                    ) ?? null
-                                }
-                                pending={ai.isPending}
-                                actions={{
-                                    onSave: (apiKey, defaultModel) =>
-                                        void ai.save({
-                                            provider,
-                                            apiKey,
-                                            defaultModel,
-                                        }),
-                                    onModel: (defaultModel) =>
-                                        void ai.patch({
-                                            provider,
-                                            defaultModel,
-                                        }),
-                                    onDelete: async () => {
-                                        const ok = await confirm({
-                                            title: t(
-                                                'settings.deleteKey.title'
-                                            ),
-                                            description: t(
-                                                'settings.deleteKey.description'
-                                            ),
-                                            confirmLabel: tc('actions.delete'),
-                                            destructive: true,
-                                        });
+                <p className="mb-4 max-w-prose text-sm text-hud-muted">
+                    {t('settings.intro')}{' '}
+                    <Link href="/help/dm-ai" className="underline">
+                        {t('settings.helpLink')}
+                    </Link>
+                </p>
+                <QueryState query={ai.query}>
+                    {(credentials) => (
+                        <div className="grid gap-4 md:grid-cols-3">
+                            {AI_PROVIDERS.map((provider) => (
+                                <AiProviderCard
+                                    key={provider}
+                                    provider={provider}
+                                    credential={
+                                        credentials.find(
+                                            (c) => c.provider === provider
+                                        ) ?? null
+                                    }
+                                    pending={ai.isPending}
+                                    actions={{
+                                        onSave: (apiKey, defaultModel) =>
+                                            void ai.save({
+                                                provider,
+                                                apiKey,
+                                                defaultModel,
+                                            }),
+                                        onModel: (defaultModel) =>
+                                            void ai.patch({
+                                                provider,
+                                                defaultModel,
+                                            }),
+                                        onDelete: async () => {
+                                            const ok = await confirm({
+                                                title: t(
+                                                    'settings.deleteKey.title'
+                                                ),
+                                                description: t(
+                                                    'settings.deleteKey.description'
+                                                ),
+                                                confirmLabel:
+                                                    tc('actions.delete'),
+                                                destructive: true,
+                                            });
 
-                                        if (ok) void ai.remove(provider);
-                                    },
-                                }}
-                            />
-                        ))}
-                    </div>
-                )}
-            </QueryState>
+                                            if (ok) void ai.remove(provider);
+                                        },
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </QueryState>
             </HudSection>
         </HudFormPage>
     );
