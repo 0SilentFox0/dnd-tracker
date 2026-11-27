@@ -12,6 +12,7 @@ import {
     updateWfrpDraftIdentity,
 } from '@/systems/wfrp/api/characters';
 import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrp/rules/advancement/rules';
+import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
 
 const push = vi.hoisted(() => vi.fn());
 
@@ -331,6 +332,138 @@ describe('useWfrpDraftForm', () => {
 
         expect(updateWfrpDraftIdentity).toHaveBeenCalledWith('c1', 'ch1', {
             name: 'Old',
+        });
+    });
+    describe('story quiz hookup', () => {
+        const toStory = () => {
+            const hook = setup();
+
+            act(() => hook.result.current.species.select('r1'));
+            act(() => hook.result.current.career.setMode('choice'));
+            act(() => hook.result.current.career.pick('cb'));
+            act(() => hook.result.current.stats.setMode('free'));
+            act(() => hook.result.current.talents.roll());
+
+            for (let i = 0; i < 4; i++) {
+                act(() => hook.result.current.step.next());
+            }
+
+            expect(hook.result.current.step.id).toBe('story');
+
+            return hook.result;
+        };
+
+        const forward = (result: ReturnType<typeof toStory>) =>
+            act(() => result.current.step.next());
+
+        it('an empty quiz leaves background and goals untouched', () => {
+            const result = toStory();
+
+            forward(result);
+
+            expect(result.current.step.id).toBe('identity');
+            expect(result.current.identity.values.background).toBeUndefined();
+            expect(result.current.identity.values.goals).toBeUndefined();
+        });
+
+        it('quiz answers fill an untouched background', () => {
+            const result = toStory();
+
+            act(() => result.current.story.set('origin', 'Town'));
+            forward(result);
+
+            expect(result.current.identity.values.background).toContain(
+                'wfrpStory.sentences.origin'
+            );
+            expect(result.current.identity.quiz.canReplace).toBe(false);
+        });
+
+        it('keeps a manual background and offers a replace button', () => {
+            const result = toStory();
+
+            act(() => result.current.story.set('origin', 'Town'));
+            forward(result);
+            act(() => result.current.identity.set({ background: 'mine' }));
+            act(() => result.current.step.back());
+            act(() => result.current.story.set('origin', 'Village'));
+            forward(result);
+
+            expect(result.current.identity.values.background).toBe('mine');
+            expect(result.current.identity.quiz.canReplace).toBe(true);
+
+            act(() => result.current.identity.quiz.replace());
+
+            expect(result.current.identity.values.background).toContain(
+                'Village'
+            );
+            expect(result.current.identity.quiz.canReplace).toBe(false);
+        });
+
+        it('re-rolled goals replace the old quiz goal and keep hand-typed ones', () => {
+            const result = toStory();
+
+            act(() => result.current.story.set('ambitionLong', 'First'));
+            forward(result);
+            act(() =>
+                result.current.identity.set({
+                    goals: [
+                        ...(result.current.identity.values.goals ?? []),
+                        { text: 'Typed', kind: 'personal' },
+                    ],
+                })
+            );
+            act(() => result.current.step.back());
+            act(() => result.current.story.set('ambitionLong', 'Second'));
+            forward(result);
+
+            expect(
+                result.current.identity.values.goals?.map((g) => g.text)
+            ).toEqual(['Typed', 'Second']);
+        });
+
+        it('never exceeds the server goal limit when quiz goals meet typed ones', () => {
+            const result = toStory();
+
+            act(() => result.current.story.set('ambitionLong', 'A'));
+            act(() => result.current.story.set('ambitionShort', 'B'));
+            act(() => result.current.story.set('secret', 'C'));
+            act(() =>
+                result.current.identity.set({
+                    goals: [
+                        { text: 'T1', kind: 'personal' },
+                        { text: 'T2', kind: 'personal' },
+                        { text: 'T3', kind: 'personal' },
+                    ],
+                })
+            );
+            forward(result);
+
+            expect(result.current.identity.values.goals).toHaveLength(
+                WFRP_DRAFT_GOALS_MAX
+            );
+            expect(
+                result.current.identity.values.goals
+                    ?.slice(0, 3)
+                    .map((g) => g.text)
+            ).toEqual(['T1', 'T2', 'T3']);
+        });
+
+        it('warns about a too long story and submits a background within 4000', async () => {
+            const result = toStory();
+
+            act(() => result.current.story.set('origin', 'word '.repeat(1000)));
+            forward(result);
+
+            expect(result.current.identity.quiz.truncated).toBe(true);
+
+            act(() => result.current.identity.set({ name: 'Hans' }));
+
+            await act(async () => result.current.submit.run());
+
+            const body = vi.mocked(createWfrpDraft).mock.calls.at(-1)?.[1];
+
+            expect(body?.background?.length).toBeGreaterThan(3000);
+            expect(body?.background?.length).toBeLessThanOrEqual(4000);
         });
     });
 });

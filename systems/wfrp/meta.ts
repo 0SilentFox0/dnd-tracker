@@ -22,7 +22,7 @@ export const WFRP_META = {
         },
         pages: {
             character: ['wfrpDowntime', 'wfrpCorruption', 'wfrpCareers'],
-            draft: ['wfrpCreation'],
+            draft: ['wfrpCreation', 'wfrpStory'],
             dmCharacter: ['wfrpDowntime', 'wfrpCorruption'],
             dmCharacters: ['wfrpDowntime'],
             dmRules: [
@@ -43,6 +43,11 @@ export const WFRP_META = {
         },
     },
     whatsNew: [
+        {
+            id: '2026-11-27-wfrp-backstory-quiz',
+            date: '2026-11-27',
+            audience: 'all',
+        },
         {
             id: '2026-11-20-wfrp-creation',
             date: '2026-11-20',
