@@ -56,7 +56,12 @@ describe('notifications API', () => {
 
             expect(prisma.playerNotification.findMany).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: { userId: 'u1', campaignId: 'c1', readAt: null },
+                    where: {
+                        userId: 'u1',
+                        campaignId: 'c1',
+                        readAt: null,
+                        campaign: { members: { some: { userId: 'u1' } } },
+                    },
                     orderBy: { createdAt: 'desc' },
                     take: 50,
                 })

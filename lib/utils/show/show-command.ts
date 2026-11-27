@@ -193,7 +193,9 @@ function setCover(
 
     if (found.audience) return fail(API_ERRORS.SHOW_COVER_RESTRICTED);
 
-    const { trackId: _trackId, kind: _kind, puzzle: _puzzle, ...slide } = found;
+    const { trackId: _trackId, kind, puzzle: _puzzle, ...rest } = found;
+
+    const slide = kind === 'text' ? { ...rest, kind } : rest;
 
     return done({
         ...(prev ?? EMPTY),

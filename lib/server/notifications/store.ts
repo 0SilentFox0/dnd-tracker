@@ -18,7 +18,12 @@ export async function listUnread(
     campaignId?: string
 ): Promise<MyNotification[]> {
     const rows = await prisma.playerNotification.findMany({
-        where: { userId, readAt: null, ...(campaignId ? { campaignId } : {}) },
+        where: {
+            userId,
+            readAt: null,
+            campaign: { members: { some: { userId } } },
+            ...(campaignId ? { campaignId } : {}),
+        },
         orderBy: { createdAt: 'desc' },
         take: NOTIFICATIONS_LIST_LIMIT,
         select: {

@@ -25,6 +25,10 @@ export function useMarkRead(campaignId: string) {
             );
         },
         onError: () => void queryClient.invalidateQueries({ queryKey: key }),
+        onSettled: () =>
+            void queryClient.invalidateQueries({
+                queryKey: notificationKeys.all,
+            }),
     });
 
     return {

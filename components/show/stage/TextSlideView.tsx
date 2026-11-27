@@ -6,7 +6,7 @@ export function TextSlideView({ slide }: { slide: Slide }) {
         <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-hud-panel-2 px-8 py-12">
             <div className="max-w-4xl text-center">
                 {slide.title && (
-                    <h2 className="hud-sc mb-6 text-3xl tracking-[.08em] text-hud-ink md:text-5xl">
+                    <h2 className="hud-sc mb-6 text-3xl tracking-[.08em] text-hud-ink md:text-3xl">
                         {slide.title}
                     </h2>
                 )}

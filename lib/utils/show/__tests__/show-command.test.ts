@@ -625,6 +625,23 @@ describe('заглушка (curtain / cover)', () => {
         expect(next.seq).toBe(5);
     });
 
+    it('setCover зберігає kind текстового слайда', () => {
+        const textDeck: ShowDeck = {
+            ...deck,
+            slides: [{ id: 'slide-0009', kind: 'text', text: 'Hi' } as never],
+        };
+
+        const next = ok(
+            applyShowCommand(
+                null,
+                { action: 'setCover', deckId: 'd1', slideId: 'slide-0009' },
+                { ...ctx, deck: textDeck }
+            )
+        );
+
+        expect(next.cover?.slide).toMatchObject({ kind: 'text', text: 'Hi' });
+    });
+
     it('setCover без показу створює стан; невідомий слайд — помилка', () => {
         expect(
             ok(

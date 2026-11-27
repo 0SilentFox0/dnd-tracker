@@ -1,7 +1,8 @@
 import type { Slide } from '@/types/show';
 
 export function SlideCaption({ slide }: { slide: Slide }) {
-    if (slide.kind === 'text' || (!slide.title && !slide.caption)) return null;
+    if (slide.kind === 'text' ||
+        !slide.imageUrl || (!slide.title && !slide.caption)) return null;
 
     return (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 animate-in bg-gradient-to-t from-black/85 via-black/50 to-transparent px-6 pt-16 pb-8 text-center duration-700 fade-in slide-in-from-bottom-2">

@@ -9,6 +9,7 @@ import { HeaderGate } from '@/components/layout/HeaderGate';
 import { PageTransition } from '@/components/layout/PageTransition';
 import { ScreenBackground } from '@/components/layout/screen-background';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
+import { NotificationsSyncGate } from '@/components/notifications/NotificationsSyncGate';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { BRAND, SITE_INDEXING, SITE_URL } from '@/lib/constants/site';
 import { ClientLocaleProvider } from '@/lib/i18n/client-locale-provider';
@@ -58,6 +59,7 @@ export default async function RootLayout({
                         <ThemeProvider>
                             <ConfirmProvider>
                                 <HeaderGate />
+                                <NotificationsSyncGate />
                                 <PageTransition>{children}</PageTransition>
                             </ConfirmProvider>
                         </ThemeProvider>

@@ -4,7 +4,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { notificationKeys, useNotificationsSync, useSeenOnOpen } from '..';
+import {
+    notificationKeys,
+    useMarkRead,
+    useNotificationsSync,
+    useSeenOnOpen,
+} from '..';
 
 import { markNotificationsRead } from '@/lib/api/notifications';
 import { characterKeys } from '@/lib/hooks/characters/keys';
@@ -121,6 +126,24 @@ describe('useSeenOnOpen', () => {
         await new Promise((r) => setTimeout(r, 20));
 
         expect(markNotificationsRead).not.toHaveBeenCalled();
+    });
+});
+
+describe('useMarkRead', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    it('refreshes the bell after settling', async () => {
+        vi.mocked(markNotificationsRead).mockResolvedValue(undefined as never);
+
+        const { client, wrapper } = setup([]);
+
+        const spy = vi.spyOn(client, 'invalidateQueries');
+
+        const { result } = renderHook(() => useMarkRead('c1'), { wrapper });
+
+        await act(() => result.current.markRead({ types: ['item'] } as never));
+
+        expect(spy).toHaveBeenCalledWith({ queryKey: notificationKeys.all });
     });
 });
 
