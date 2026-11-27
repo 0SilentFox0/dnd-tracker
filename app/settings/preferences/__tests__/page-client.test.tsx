@@ -36,4 +36,14 @@ describe('PreferencesClient', () => {
                 .some((c) => c.textContent?.includes('Asia/Tokyo'))
         ).toBe(true);
     });
+
+    it('does not repeat the zone search label as the placeholder', () => {
+        render(<PreferencesClient />);
+
+        const input = screen.getByLabelText('auth.settings.preferences.search');
+
+        expect(input.getAttribute('placeholder')).toBe(
+            'auth.settings.preferences.searchPlaceholder'
+        );
+    });
 });

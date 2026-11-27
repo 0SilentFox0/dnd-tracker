@@ -119,7 +119,7 @@ export function AiPanel({
 
     if (credentialsQuery.isLoading || threadsQuery.isLoading) {
         body = <LoadingState count={2} />;
-    } else if (!providers.length && !thread) {
+    } else if (!providers.length) {
         body = (
             <EmptyState
                 icon={KeyRound}
@@ -160,7 +160,7 @@ export function AiPanel({
                     {t('panel.heading', { name: campaignName })}
                 </h1>
             )}
-            {providers.length || thread ? (
+            {providers.length ? (
                 <AiThreadHeader
                     campaignId={campaignId}
                     threads={threads}

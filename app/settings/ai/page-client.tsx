@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { AiProviderCard } from '@/components/ai';
@@ -24,6 +25,12 @@ export function AiSettingsClient({ configured }: { configured: boolean }) {
     return (
         <HudFormPage header={{ title: t('settings.title'), aside: t('settings.subtitle') }}>
             <HudSection>
+            <p className="mb-4 max-w-prose text-sm text-hud-muted">
+                {t('settings.intro')}{' '}
+                <Link href="/help/dm-ai" className="underline">
+                    {t('settings.helpLink')}
+                </Link>
+            </p>
             <QueryState query={ai.query}>
                 {(credentials) => (
                     <div className="grid gap-4 md:grid-cols-3">

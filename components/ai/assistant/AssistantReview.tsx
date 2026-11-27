@@ -247,9 +247,19 @@ export function AssistantReview({
                     error={error}
                     refinement={refinement}
                 />
-                <Button variant="outline" onClick={() => void queue.refresh()}>
-                    {t('review.refresh')}
-                </Button>
+                {(queue.query.isError ||
+                    queue.legacy.isError ||
+                    queue.detail.isError ||
+                    queue.receipt.isError ||
+                    !!queue.error ||
+                    !!error) && (
+                    <Button
+                        variant="outline"
+                        onClick={() => void queue.refresh()}
+                    >
+                        {t('review.refresh')}
+                    </Button>
+                )}
             </div>
         </div>
     );

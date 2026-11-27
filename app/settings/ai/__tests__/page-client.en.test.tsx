@@ -38,6 +38,17 @@ describe('AiSettingsClient en', () => {
         ).toHaveLength(3);
     });
 
+    it('explains the key and links to the help article', async () => {
+        await render(true);
+
+        expect(
+            screen.getByText(/runs on your own key/)
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('link', { name: 'How the AI assistant works' })
+        ).toHaveAttribute('href', '/help/dm-ai');
+    });
+
     it('shows the not-configured error in English', async () => {
         await render(false);
 

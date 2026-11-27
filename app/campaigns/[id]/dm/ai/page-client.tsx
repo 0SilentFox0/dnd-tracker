@@ -7,6 +7,7 @@ import { McpPanel } from '@/components/ai/settings/McpPanel';
 import { RestApiPanel } from '@/components/ai/settings/RestApiPanel';
 import { TokensPanel } from '@/components/ai/settings/TokensPanel';
 import { HudPage, HudPageHeader } from '@/components/hud/page';
+import { Disclosure } from '@/components/ui/disclosure';
 import { API_TOKEN_SCOPES, CONTENT_SCOPES } from '@/lib/constants/ai';
 
 export function DmAiPageClient({
@@ -32,8 +33,19 @@ export function DmAiPageClient({
                     campaignId={campaignId}
                     scopes={isTemplate ? CONTENT_SCOPES : API_TOKEN_SCOPES}
                 />
-                <RestApiPanel campaignId={campaignId} />
-                <McpPanel />
+                <Disclosure
+                    headingLevel={2}
+                    summary={
+                        <span className="text-sm font-semibold text-hud-ink">
+                            {t('page.developers')}
+                        </span>
+                    }
+                    className="border-b-0"
+                    contentClassName="mt-4 space-y-4"
+                >
+                    <RestApiPanel campaignId={campaignId} />
+                    <McpPanel />
+                </Disclosure>
             </div>
         </HudPage>
     );
