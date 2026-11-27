@@ -5,7 +5,7 @@
 ## 0. Стан (2026-11-28)
 - Хвиля 5 влита ff у локальний `main` 7079e0ad5 (не запушено).
 - Хвиля 6 — гілка `fix/ux-audit-w6`, worktree `../dnd-tracker-ux6` (від `main` 7079e0ad5): 8.9 дзвоник, 2.16 текстовий слайд, 8.10 нотатка ДМ (міграція `20261228000000_acquaintance_dm_note`). Specs `docs/superpowers/specs/2026-11-28-*`, план `docs/superpowers/plans/2026-11-28-ux-audit-wave6.md`.
-- Гейти після мерджу були зелені (tsc, cycles, ui-scale, lint, повний набір після 5 фіксів). Opus-рев'ю: 0C/2I/4M — усе виправлено комітом «fix(w6): review findings» (NotificationsSync тепер один раз у `app/layout.tsx` через `NotificationsSyncGate`, `useMarkRead` інвалідовує `notificationKeys.all`, `setCover` зберігає `kind:'text'`, `TextSlideView` ≤ text-3xl, `listUnread` фільтрує за членством). **Після цього коміту гейти ще не прогнані.**
+- Після мерджу: tsc і cycles зелені; повний набір дав 5 падінь — виправлено (перевірено лише окремими файлами), lint виправлено. Opus-рев'ю: 0C/2I/4M — усе виправлено комітом «fix(w6): review findings» (NotificationsSync тепер один раз у `app/layout.tsx` через `NotificationsSyncGate`, `useMarkRead` інвалідовує `notificationKeys.all`, `setCover` зберігає `kind:'text'`, `TextSlideView` ≤ text-3xl, `listUnread` фільтрує за членством). **Після цього коміту гейти ще не прогнані.**
 - Worktree `../dnd-tracker-ux6-g1..g3` і гілки `fix/ux-audit-w6-g1..g3` — видалити.
 
 ## 1. Гейти хвилі 6 (у `../dnd-tracker-ux6`)
