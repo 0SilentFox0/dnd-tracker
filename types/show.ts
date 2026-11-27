@@ -46,11 +46,12 @@ export type PuzzleCommand =
 
 export interface Slide {
     id: string;
-    imageUrl: string;
+    imageUrl?: string;
     title?: string;
     caption?: string;
+    text?: string;
     trackId?: string;
-    kind?: 'puzzle';
+    kind?: 'puzzle' | 'text';
     puzzle?: PuzzleSpec;
     audience?: string[];
 }

@@ -139,3 +139,46 @@ describe('SlideDialog: аудиторія', () => {
         ).toBe(true);
     });
 });
+
+describe('SlideDialog: text slide', () => {
+    const textSlide = { id: 'slide-0002', kind: 'text' as const, text: 'Hello' };
+
+    const openText = (text = textSlide) => {
+        const dispatch = vi.fn();
+
+        render(
+            <SlideDialog
+                campaignId="c1"
+                slide={{ slide: text, index: 0 }}
+                actions={{ dispatch, close: vi.fn() }}
+            />
+        );
+
+        return dispatch;
+    };
+
+    it('edits the text and sends it in the update patch', () => {
+        const dispatch = openText();
+
+        fireEvent.change(screen.getByLabelText('show.slideDialog.text'), {
+            target: { value: ' Changed ' },
+        });
+        fireEvent.click(screen.getByText('show.slideDialog.done'));
+
+        expect(dispatch).toHaveBeenCalledWith(
+            expect.objectContaining({
+                type: 'update',
+                patch: expect.objectContaining({ text: 'Changed' }),
+            })
+        );
+    });
+
+    it('disables Done for an empty text', () => {
+        openText({ ...textSlide, text: '' });
+
+        expect(
+            (screen.getByText('show.slideDialog.done') as HTMLButtonElement)
+                .disabled
+        ).toBe(true);
+    });
+});

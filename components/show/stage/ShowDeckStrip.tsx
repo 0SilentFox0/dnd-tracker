@@ -6,8 +6,8 @@ import { Lock, Music, Star, X } from 'lucide-react';
 
 import { SHOW_TONE, ShowButton } from './show-ui';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
+import { SlideThumb } from '@/components/show/SlideThumb';
 import { SelectField } from '@/components/ui/select-field';
 import { type ShowControl, useDeck, useDecks } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
@@ -115,8 +115,8 @@ export function ShowDeckStrip({
                         })}
                     >
                         <Star className="size-3 fill-current" />
-                        <OptimizedImage
-                            src={cover.slide.imageUrl}
+                        <SlideThumb
+                            slide={cover.slide}
                             alt={t('deckStrip.cover')}
                             width={64}
                             height={36}
@@ -176,12 +176,12 @@ export function ShowDeckStrip({
                                             : 'opacity-60 hover:opacity-100'
                                     )}
                                 >
-                                    <OptimizedImage
-                                        src={slide.imageUrl}
-                                        alt=""
+                                    <SlideThumb
+                                        slide={slide}
                                         width={128}
                                         height={72}
                                         className="h-[63px] w-28 object-cover"
+                                        label
                                     />
                                     <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-1.5 pt-3 pb-0.5 text-xs text-white opacity-0 transition group-hover:opacity-100">
                                         {i + 1}.{' '}

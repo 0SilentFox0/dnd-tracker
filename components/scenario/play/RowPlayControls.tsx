@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { MapPin, Play, Swords } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
 import { MarkerChip } from '@/components/scenario/chips/MarkerChip';
+import { SlideThumb } from '@/components/show/SlideThumb';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -85,9 +85,8 @@ export function RowPlayControls({
                     className="sb-bind"
                     data-on-screen={slide.active || undefined}
                 >
-                    <OptimizedImage
-                        src={slide.slide.imageUrl}
-                        alt=""
+                    <SlideThumb
+                        slide={slide.slide}
                         width={64}
                         height={36}
                         className="sb-thumb"

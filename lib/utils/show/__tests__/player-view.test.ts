@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     isRestricted,
+    isTextSlide,
     playerShowView,
     stageMode,
     toClientShow,
@@ -241,5 +242,26 @@ describe('isRestricted / toClientShow', () => {
 
     it('strips trail for clients', () => {
         expect(toClientShow({ ...base, trail: [{ slide }] })).toEqual(base);
+    });
+});
+
+describe('text slides', () => {
+    const text = { id: 'slide-0002', kind: 'text', text: 'Hi' } as Slide;
+
+    it('stageMode is text and isTextSlide detects it', () => {
+        expect(stageMode({ ...base, slide: text })).toBe('text');
+        expect(isTextSlide(text)).toBe(true);
+        expect(isTextSlide(slide)).toBe(false);
+    });
+
+    it('a restricted text slide falls back without leaking audience', () => {
+        const restricted = { ...text, audience: ['h1'] };
+
+        const view = playerShowView(
+            { ...base, slide: restricted, trail: [{ slide: text }] },
+            ['h2']
+        );
+
+        expect(view.slide).toEqual(text);
     });
 });

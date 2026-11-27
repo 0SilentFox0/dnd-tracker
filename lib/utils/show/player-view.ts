@@ -1,6 +1,9 @@
 import type { ShowState, Slide } from '@/types/show';
 
-export type StageMode = 'cover' | 'world' | 'puzzle' | 'slide' | 'waiting';
+export type StageMode = 'cover' | 'world' | 'puzzle' | 'text' | 'slide' | 'waiting';
+
+export const isTextSlide = (slide: Slide | null | undefined): boolean =>
+    slide?.kind === 'text';
 
 export const showsCover = (show: ShowState | null) =>
     !show?.slide || !!show.curtain;
@@ -14,6 +17,8 @@ export function stageMode(show: ShowState | null): StageMode {
     if (show?.world) return 'world';
 
     if (show?.slide?.kind === 'puzzle') return 'puzzle';
+
+    if (show?.slide?.kind === 'text') return 'text';
 
     return show?.slide ? 'slide' : 'waiting';
 }

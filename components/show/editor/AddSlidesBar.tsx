@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ImagePlus, Puzzle, Sparkles } from 'lucide-react';
+import { ImagePlus, Puzzle, Sparkles, Type } from 'lucide-react';
 
 import { GenerateSlideDialog } from './GenerateSlideDialog';
 
@@ -17,10 +17,12 @@ export function AddSlidesBar({
     campaignId,
     upload,
     count,
+    onTextAdded,
 }: {
     campaignId: string;
     upload: ReturnType<typeof useDeckEditor>['upload'];
     count: number;
+    onTextAdded(id: string): void;
 }) {
     const t = useTranslations('show');
 
@@ -114,6 +116,16 @@ export function AddSlidesBar({
                 >
                     <Puzzle className="size-4" />
                     {t('addSlides.puzzle')}
+                </Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    disabled={full}
+                    onClick={() => onTextAdded(upload.addText())}
+                    className="flex items-center gap-2"
+                >
+                    <Type className="size-4" />
+                    {t('addSlides.text')}
                 </Button>
                 <Input
                     aria-label={t('addSlides.urlLabel')}

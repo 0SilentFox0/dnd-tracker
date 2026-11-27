@@ -37,7 +37,7 @@ const publicUrl = (url: string) => {
 };
 
 const save = saveDeckSchema.refine(
-    (v) => v.slides.every((s) => publicUrl(s.imageUrl)),
+    (v) => v.slides.every((s) => !s.imageUrl || publicUrl(s.imageUrl)),
     'Public links without credentials are required'
 );
 

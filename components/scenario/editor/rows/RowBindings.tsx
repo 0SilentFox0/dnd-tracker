@@ -7,9 +7,9 @@ import { Image as ImageIcon, MapPin, Swords, X } from 'lucide-react';
 import { BattlePickerDialog } from '../dialogs/BattlePickerDialog';
 import { SlidePickerDialog } from '../dialogs/SlidePickerDialog';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
 import { MarkerChip } from '@/components/scenario/chips/MarkerChip';
+import { SlideThumb } from '@/components/show/SlideThumb';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { useBattleBriefs } from '@/lib/hooks/battles';
 import { useDeck } from '@/lib/hooks/show';
@@ -54,9 +54,8 @@ export function RowBindings({ campaignId, pageId, row, onChange }: Props) {
                 <span className="sb-chip">
                     {slide ? (
                         <>
-                            <OptimizedImage
-                                src={slide.imageUrl}
-                                alt=""
+                            <SlideThumb
+                                slide={slide}
                                 width={36}
                                 height={20}
                                 className="h-5 w-9 shrink-0 rounded-sm object-cover"

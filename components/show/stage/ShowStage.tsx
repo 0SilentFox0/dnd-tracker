@@ -4,6 +4,7 @@ import Image from 'next/image';
 
 import { ShowWaiting } from './ShowWaiting';
 import { SlideCaption } from './SlideCaption';
+import { TextSlideView } from './TextSlideView';
 
 import { PuzzleStage } from '@/components/show/puzzle/PuzzleStage';
 import { ShowWorldStage } from '@/components/show/world/ShowWorldStage';
@@ -44,6 +45,7 @@ export function ShowStage({
         !readOnlyPreview &&
         stageMode(show) === 'puzzle' &&
         current?.puzzle &&
+        current.imageUrl &&
         show?.puzzle
             ? {
                   spec: current.puzzle,
@@ -65,12 +67,16 @@ export function ShowStage({
                         )}
                         style={{ animationDuration: `${SLIDE_CROSSFADE_MS}ms` }}
                     >
-                        <Image
-                            {...imageProps(slide.imageUrl)}
-                            alt={slide.title ?? ''}
-                            className="object-contain"
-                            priority
-                        />
+                        {slide.imageUrl ? (
+                            <Image
+                                {...imageProps(slide.imageUrl)}
+                                alt={slide.title ?? ''}
+                                className="object-contain"
+                                priority
+                            />
+                        ) : (
+                            <TextSlideView slide={slide} />
+                        )}
                     </div>
                 ))}
             {puzzle && (
@@ -107,7 +113,8 @@ export function ShowStage({
                         loading="eager"
                     />
                 )}
-                {show?.cover && current?.id !== show.cover.slide.id && (
+                {show?.cover?.slide.imageUrl &&
+                    current?.id !== show.cover.slide.id && (
                     <Image
                         {...imageProps(show.cover.slide.imageUrl)}
                         alt=""

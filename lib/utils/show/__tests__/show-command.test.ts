@@ -1158,3 +1158,35 @@ describe('стежка і аудиторія', () => {
         expect(st.trail).toHaveLength(30);
     });
 });
+
+describe('text slides', () => {
+    const textSlide = { id: 'slide-text1', kind: 'text', text: 'Old' } as Slide;
+
+    it('nextImageUrl is null when the next slide is text', () => {
+        const withText: ShowDeck = {
+            ...deck,
+            slides: [s(1), textSlide],
+        };
+
+        expect(
+            ok(applyShowCommand(null, { action: 'open', deckId: 'd1' }, { ...ctx, deck: withText }))
+                .nextImageUrl
+        ).toBeNull();
+    });
+
+    it('refreshShowSlide notices a changed text', () => {
+        const before: ShowDeck = { ...deck, slides: [textSlide] };
+
+        const edited: ShowDeck = {
+            ...deck,
+            slides: [{ ...textSlide, text: 'New' }],
+        };
+
+        const prev = { ...showing(0), slide: textSlide };
+
+        expect(
+            refreshShowSlide(prev, edited, { before: before.slides, now: 5_000 })
+                ?.slide?.text
+        ).toBe('New');
+    });
+});

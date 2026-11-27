@@ -5,7 +5,9 @@ import { urlsUsedElsewhere } from '@/lib/server/show/deck-store';
 import { removeSlideFiles } from '@/lib/supabase/scene-slide-storage';
 import type { AiProposalOp } from '@/types/ai';
 export const slideUrls = (ops: AiProposalOp[]) =>
-    ops.flatMap((o) => (o.op === 'addSlide' ? [o.slide.imageUrl] : []));
+    ops.flatMap((o) =>
+        o.op === 'addSlide' && o.slide.imageUrl ? [o.slide.imageUrl] : []
+    );
 
 export async function discardSlideFiles(
     campaignId: string,

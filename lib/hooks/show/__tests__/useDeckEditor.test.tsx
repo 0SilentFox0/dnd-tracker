@@ -255,3 +255,21 @@ describe('useDeckEditor', () => {
         expect(result.current.dirty).toBe(false);
     });
 });
+
+describe('useDeckEditor addText', () => {
+    it('adds a text slide and returns its id', () => {
+        const { result } = setup();
+
+        let id = '';
+
+        act(() => {
+            id = result.current.upload.addText();
+        });
+
+        const added = result.current.draft.slides.at(-1);
+
+        expect(added).toMatchObject({ id, kind: 'text' });
+        expect(added?.imageUrl).toBeUndefined();
+        expect(added?.text).toBeTruthy();
+    });
+});

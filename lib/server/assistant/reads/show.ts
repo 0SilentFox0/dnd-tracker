@@ -14,6 +14,7 @@ export async function showSummary(campaignId: string): Promise<string | null> {
         `Deck: ${s.deckTitle ?? '—'}`,
         `Slide: ${s.slide.title ?? 'untitled'}`,
         s.slide.caption && `Caption: ${s.slide.caption}`,
+        s.slide.text && `Text: ${s.slide.text}`,
         s.battle && `Players are called to battle: ${s.battle.name}`,
     ]
         .filter(Boolean)

@@ -118,6 +118,7 @@ export function DeckEditorPageClient({
                         campaignId={campaignId}
                         upload={editor.upload}
                         count={draft.slides.length}
+                        onTextAdded={setEditingId}
                     />
                     {draft.slides.length === 0 ? (
                         <EmptyState

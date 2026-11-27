@@ -109,3 +109,23 @@ describe('useSlideLayers', () => {
         expect(result.current).toEqual([]);
     });
 });
+
+describe('useSlideLayers text slides', () => {
+    it('crossfades between text slides keyed by id', () => {
+        const t1 = { id: 'slide-text1', kind: 'text' as const, text: 'one' };
+
+        const t2 = { id: 'slide-text2', kind: 'text' as const, text: 'two' };
+
+        const { result, rerender } = renderHook(
+            ({ slide }) => useSlideLayers(slide),
+            { initialProps: { slide: t1 } }
+        );
+
+        rerender({ slide: t2 });
+
+        expect(result.current.map((l) => [l.slide.id, l.role])).toEqual([
+            ['slide-text1', 'under'],
+            ['slide-text2', 'top'],
+        ]);
+    });
+});

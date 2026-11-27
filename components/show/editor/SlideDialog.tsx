@@ -17,6 +17,7 @@ import {
     PUZZLE_MAX_PIECES,
     PUZZLE_MIN_PIECES,
     SLIDE_CAPTION_MAX,
+    SLIDE_TEXT_MAX,
     SLIDE_TITLE_MAX,
 } from '@/lib/constants/show';
 import { randomPuzzleSeed } from '@/lib/utils/puzzle/generate';
@@ -48,6 +49,10 @@ function SlideForm({
 
     const [caption, setCaption] = useState(slide.caption ?? '');
 
+    const [text, setText] = useState(slide.text ?? '');
+
+    const isText = slide.kind === 'text';
+
     const [trackId, setTrackId] = useState(slide.trackId);
 
     const [puzzle, setPuzzle] = useState(slide.puzzle);
@@ -61,6 +66,7 @@ function SlideForm({
             patch: {
                 title: title.trim(),
                 caption: caption.trim(),
+                text: isText ? text.trim() : undefined,
                 trackId,
                 puzzle,
                 audience,
@@ -71,9 +77,23 @@ function SlideForm({
 
     return (
         <div className="flex flex-col gap-3">
-            {puzzle ? (
+            {isText ? (
+                <div>
+                    <Textarea
+                        aria-label={t('slideDialog.text')}
+                        placeholder={t('slideDialog.text')}
+                        maxLength={SLIDE_TEXT_MAX}
+                        rows={8}
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                    />
+                    <p className="mt-1 text-right text-xs text-hud-muted">
+                        {text.length}/{SLIDE_TEXT_MAX}
+                    </p>
+                </div>
+            ) : puzzle ? (
                 <>
-                    <PuzzlePreview spec={puzzle} imageUrl={slide.imageUrl} />
+                    <PuzzlePreview spec={puzzle} imageUrl={slide.imageUrl ?? ''} />
                     <div className="flex flex-wrap items-center gap-2">
                         {CUTS.map((cut) => (
                             <Button
@@ -123,7 +143,7 @@ function SlideForm({
             ) : (
                 <div className="aspect-video w-full overflow-hidden rounded-sm bg-black">
                     <OptimizedImage
-                        src={slide.imageUrl}
+                        src={slide.imageUrl ?? ''}
                         alt=""
                         width={640}
                         height={360}
@@ -138,18 +158,20 @@ function SlideForm({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
             />
-            <div>
-                <Textarea
-                    aria-label={t('slideDialog.caption')}
-                    placeholder={t('slideDialog.caption')}
-                    maxLength={SLIDE_CAPTION_MAX}
-                    value={caption}
-                    onChange={(e) => setCaption(e.target.value)}
-                />
-                <p className="mt-1 text-right text-xs text-hud-muted">
-                    {caption.length}/{SLIDE_CAPTION_MAX}
-                </p>
-            </div>
+            {!isText && (
+                <div>
+                    <Textarea
+                        aria-label={t('slideDialog.caption')}
+                        placeholder={t('slideDialog.caption')}
+                        maxLength={SLIDE_CAPTION_MAX}
+                        value={caption}
+                        onChange={(e) => setCaption(e.target.value)}
+                    />
+                    <p className="mt-1 text-right text-xs text-hud-muted">
+                        {caption.length}/{SLIDE_CAPTION_MAX}
+                    </p>
+                </div>
+            )}
             <TrackPicker
                 campaignId={campaignId}
                 value={trackId}
@@ -169,7 +191,7 @@ function SlideForm({
                 <Button
                     type="button"
                     onClick={done}
-                    disabled={audience?.length === 0}
+                    disabled={audience?.length === 0 || (isText && !text.trim())}
                 >
                     {t('slideDialog.done')}
                 </Button>

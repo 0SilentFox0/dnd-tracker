@@ -133,7 +133,7 @@ const slideAt = (deck: ShowDeck, index: number) => {
 
     return {
         slide: deck.slides[index],
-        nextImageUrl: next && !next.audience ? next.imageUrl : null,
+        nextImageUrl: next && !next.audience ? (next.imageUrl ?? null) : null,
     };
 };
 
@@ -141,9 +141,9 @@ export function nextTrail(
     trail: SlideTrailEntry[] | undefined,
     slide: Slide
 ): SlideTrailEntry[] {
-    const { kind: _kind, puzzle: _puzzle, ...plain } = slide;
+    const { kind, puzzle: _puzzle, ...rest } = slide;
 
-    const entry = { slide: plain };
+    const entry = { slide: kind === 'text' ? { ...rest, kind } : rest };
 
     if (!slide.audience) return [entry];
 
@@ -378,6 +378,7 @@ const sameSlide = (a: Slide | null, b: Slide) =>
     a.imageUrl === b.imageUrl &&
     a.title === b.title &&
     a.caption === b.caption &&
+    a.text === b.text &&
     a.trackId === b.trackId &&
     a.kind === b.kind &&
     sameAudience(a.audience, b.audience) &&

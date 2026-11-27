@@ -207,3 +207,35 @@ describe('слайд-пазл', () => {
         );
     });
 });
+
+describe('text slide schema', () => {
+    const textSlide = (id: string, extra: Record<string, unknown> = {}) => ({
+        id,
+        kind: 'text',
+        text: 'Hello',
+        ...extra,
+    });
+
+    const parse = (slides: unknown[]) =>
+        saveDeckSchema.safeParse({ expectedUpdatedAt: T, title: 'D', slides });
+
+    it('accepts a text slide without imageUrl', () => {
+        expect(parse([textSlide('slide-0001')]).success).toBe(true);
+    });
+
+    it('rejects text slide without text, too long, or with imageUrl', () => {
+        expect(parse([{ id: 'slide-0001', kind: 'text' }]).success).toBe(false);
+        expect(
+            parse([textSlide('slide-0001', { text: 'x'.repeat(1501) })]).success
+        ).toBe(false);
+        expect(
+            parse([
+                textSlide('slide-0001', { imageUrl: slide('slide-0001').imageUrl }),
+            ]).success
+        ).toBe(false);
+    });
+
+    it('rejects an image slide without imageUrl', () => {
+        expect(parse([{ id: 'slide-0001' }]).success).toBe(false);
+    });
+});

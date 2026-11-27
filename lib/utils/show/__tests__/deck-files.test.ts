@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { isUnsupportedSlideFile, removedSlideUrls } from '../deck-files';
+import {
+    isUnsupportedSlideFile,
+    removedSlideUrls,
+    slideImageUrls,
+} from '../deck-files';
 
 const s = (id: string, imageUrl: string) => ({ id, imageUrl });
 
@@ -42,5 +46,14 @@ describe('isUnsupportedSlideFile', () => {
             false
         );
         expect(isUnsupportedSlideFile({ name: 'a.png', type: '' })).toBe(false);
+    });
+});
+
+describe('text slides in deck files', () => {
+    it('slides without imageUrl are ignored', () => {
+        expect(slideImageUrls([{ imageUrl: 'u1' }, {}])).toEqual(['u1']);
+        expect(
+            removedSlideUrls([{ imageUrl: 'u1' }, {}], [{}], [])
+        ).toEqual(['u1']);
     });
 });

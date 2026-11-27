@@ -6,8 +6,8 @@ import { ChevronDown, ChevronUp, EyeOff, SkipForward } from 'lucide-react';
 
 import { AudioDock } from '@/components/audio/AudioDock';
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
+import { SlideThumb } from '@/components/show/SlideThumb';
 import { ShowButton } from '@/components/show/stage/show-ui';
 import { ShowDeckStrip } from '@/components/show/stage/ShowDeckStrip';
 import { ShowTransport } from '@/components/show/stage/ShowTransport';
@@ -66,7 +66,7 @@ function OnScreen({
 
     const cover = showsCover(show);
 
-    const image = visibleSlide(show)?.imageUrl;
+    const visible = visibleSlide(show);
 
     const mapName =
         show?.world && maps?.find((m) => m.id === show.world?.mapId)?.name;
@@ -92,10 +92,9 @@ function OnScreen({
             title={onLocate ? t('locate') : undefined}
             onClick={onLocate}
         >
-            {image ? (
-                <OptimizedImage
-                    src={image}
-                    alt=""
+            {visible ? (
+                <SlideThumb
+                    slide={visible}
                     width={64}
                     height={36}
                     className="sb-thumb"
