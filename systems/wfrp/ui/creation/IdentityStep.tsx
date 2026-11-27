@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
+import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
 
 export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
     const t = useTranslations('wfrpCreation.identity');
@@ -26,14 +27,16 @@ export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
 
     const [goal, setGoal] = useState('');
 
-    const { values, set } = form.identity;
+    const ts = useTranslations('wfrpStory');
+
+    const { values, set, quiz } = form.identity;
 
     const goals = values.goals ?? [];
 
     const addGoal = () => {
         const text = goal.trim();
 
-        if (!text) return;
+        if (!text || goals.length >= WFRP_DRAFT_GOALS_MAX) return;
 
         set({ goals: [...goals, { text, kind: 'personal' }] });
         setGoal('');
@@ -62,7 +65,11 @@ export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
                 </ul>
             )}
             {form.dm?.needsPlayer && (
-                <FormField label={t('player')} htmlFor="wfrp-draft-player" required>
+                <FormField
+                    label={t('player')}
+                    htmlFor="wfrp-draft-player"
+                    required
+                >
                     <SelectField
                         id="wfrp-draft-player"
                         aria-label={t('player')}
@@ -119,6 +126,14 @@ export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
                     onChange={(e) => set({ background: e.target.value })}
                 />
             </FormField>
+            {quiz.canReplace && (
+                <Button type="button" variant="outline" onClick={quiz.replace}>
+                    {ts('replace')}
+                </Button>
+            )}
+            {quiz.truncated && (
+                <p className="text-sm text-hud-muted">{ts('truncated')}</p>
+            )}
             <ImageUpload
                 label={t('avatar')}
                 value={values.avatar ?? ''}
@@ -168,7 +183,9 @@ export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
                         type="button"
                         variant="outline"
                         onClick={addGoal}
-                        disabled={!goal.trim()}
+                        disabled={
+                            !goal.trim() || goals.length >= WFRP_DRAFT_GOALS_MAX
+                        }
                     >
                         {t('addGoal')}
                     </Button>
