@@ -38,9 +38,9 @@
   "statShorts": {
     "hitPoints": "ХП",
     "speed": "ШВД",
-    "armorClass": "ЗХ",
+    "armorClass": "КЗ",
     "initiative": "ІНІЦ",
-    "spellSaveDC": "СЗ",
+    "spellSaveDC": "СК",
     "spellAttackBonus": "БАЗ",
     "spellSlots": "СЛТ",
     "moral": "МОР"
