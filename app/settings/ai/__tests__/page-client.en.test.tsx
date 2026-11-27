@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AiSettingsClient } from '../page-client';
 
@@ -26,6 +26,8 @@ const render = (configured: boolean) =>
         </ConfirmProvider>,
         { locale: 'en', namespaces: ['common', 'validation', 'ai'] }
     );
+
+afterEach(cleanup);
 
 describe('AiSettingsClient en', () => {
     it('renders provider cards in English without raw keys', async () => {
