@@ -1,4 +1,16 @@
 {
+  "2026-11-28-notification-bell": {
+    "title": "Notification center",
+    "body": "The bell in the header collects new levels, items, spells and acquaintances from all campaigns, shows a battle or show running right now, and What's new. Mark everything read in one click."
+  },
+  "2026-11-28-text-slide": {
+    "title": "Text slide",
+    "body": "Show decks have a Text button: a slide with a title and text instead of an image. Players see it in sync like any other slide."
+  },
+  "2026-11-28-acquaintance-dm-note": {
+    "title": "DM note on acquaintances",
+    "body": "Acquaintances get a DM note separate from the public description. Players never see it."
+  },
   "2026-11-27-quick-attack": {
     "title": "Quick attack",
     "body": "Click an enemy on your turn: a card shows the target, the default weapon, cover and an Attack button that rolls and submits in one click. The attack wizard stays one link away for manual dice."
