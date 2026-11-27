@@ -2,10 +2,12 @@ import Link from 'next/link';
 
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { HelpSettings } from '@/components/onboarding/HelpSettings';
+import { getSessionUserId } from '@/lib/auth';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { HELP_ARTICLES } from '@/lib/onboarding/help';
 import type { OnboardingRole } from '@/lib/onboarding/types';
+import { readAudiences } from '@/lib/server/onboarding/flags';
 
 const GROUPS: { audience: OnboardingRole; titleKey: string }[] = [
     { audience: 'dm', titleKey: 'ui.forDm' },
@@ -15,6 +17,15 @@ const GROUPS: { audience: OnboardingRole; titleKey: string }[] = [
 export default async function HelpPage() {
     const locale = await getRequestLocale();
 
+    const userId = await getSessionUserId();
+
+    const audiences = userId ? await readAudiences(userId) : [];
+
+    const playerOnly =
+        audiences.includes('player') && !audiences.includes('dm');
+
+    const groups = playerOnly ? [...GROUPS].reverse() : GROUPS;
+
     const [t, ui] = await Promise.all([
         getTranslator(locale, 'help'),
         getTranslator(locale, 'onboarding'),
@@ -22,7 +33,7 @@ export default async function HelpPage() {
 
     return (
         <HudFormPage header={{ title: ui('ui.helpTitle'), aside: ui('ui.helpSubtitle') }}>
-            {GROUPS.map((g) => (
+            {groups.map((g) => (
                 <HudSection key={g.audience} title={ui(g.titleKey)}>
                     <ul className="space-y-3">
                         {HELP_ARTICLES.filter(

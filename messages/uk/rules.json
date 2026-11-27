@@ -34,11 +34,11 @@
   "validation": {
     "initiativeOrder": "Мінімум ініціативи більший за максимум",
     "criticalsOrder": "Фумбл має бути нижчим за крит",
-    "unknownSystem": "Невідома рульова система",
+    "unknownSystem": "Невідома система правил",
     "unknownModule": "Невідомий модуль правил",
     "invalidComposition": "Недопустима комбінація модулів правил",
     "composition": {
-      "unknownKey": "Невідома рульова система «{detail}»",
+      "unknownKey": "Невідома система правил «{detail}»",
       "unknownModule": "Невідомий модуль правил «{module}»",
       "wrongBase": "Модуль «{module}» не підходить до бази «{detail}»",
       "missingRequires": "Модуль «{module}» потребує модуля «{detail}»",
@@ -224,7 +224,7 @@
     "weapon": "Зброя"
   },
   "system": {
-    "label": "Рульова система",
+    "label": "Система правил",
     "description": "Визначає, як кампанія кидає тести, рахує здоров'я та балансує зустрічі.",
     "lockedHint": "Систему не можна змінити, поки в кампанії є персонажі або юніти.",
     "modules": {

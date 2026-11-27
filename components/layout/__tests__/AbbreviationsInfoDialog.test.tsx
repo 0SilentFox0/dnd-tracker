@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { AbbreviationsInfoDialog } from '@/components/layout/AbbreviationsInfoDialog';
@@ -11,5 +11,14 @@ describe('AbbreviationsInfoDialog', () => {
         render(<AbbreviationsInfoDialog />);
 
         expect(screen.getByText('gameTerms.abbreviations.srOnly')).toBeTruthy();
+    });
+
+    it('shows localized abbreviation keys, not hardcoded codes', () => {
+        render(<AbbreviationsInfoDialog />);
+        fireEvent.click(screen.getByRole('button'));
+
+        expect(screen.getByText('gameTerms.abilities.strength.short')).toBeTruthy();
+        expect(screen.getByText('gameTerms.statShorts.hitPoints')).toBeTruthy();
+        expect(screen.queryByText('STR')).toBeNull();
     });
 });

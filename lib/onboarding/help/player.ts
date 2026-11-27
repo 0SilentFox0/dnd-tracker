@@ -16,7 +16,7 @@ export const PLAYER_ARTICLES: HelpArticleDef[] = [
             {
                 blocks: [
                     { kind: 'p' },
-                    { kind: 'list', count: 5 },
+                    { kind: 'list', count: 6 },
                     { kind: 'p' },
                 ],
             },
@@ -51,6 +51,31 @@ export const PLAYER_ARTICLES: HelpArticleDef[] = [
         sections: [
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
+        slug: 'player-character-sheet',
+        audience: 'player',
+        sections: [
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 6 }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
+        slug: 'player-journal',
+        audience: 'player',
+        sections: [
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+        ],
+    },
+    {
+        slug: 'player-reference',
+        audience: 'player',
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
         ],
     },
 ];

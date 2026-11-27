@@ -243,11 +243,12 @@
         "heading": "Hero sheet",
         "b0": "After approval \"My character\" shows the hero sheet with tabs:",
         "b1": {
-          "i0": "\"Combat\" for stats, attacks, defense and saving throws.",
-          "i1": "\"Path\" (or \"Traits\" in some rules systems) for levels, choices and the progression tree.",
-          "i2": "\"Magic\" for the spellbook.",
-          "i3": "\"Inventory\" for equipment, backpack, money and the log.",
-          "i4": "\"History\" for the biography, goals and your personal notes (the DM can't see them)."
+          "i0": "\"Skills\" - all skills with bonuses; the marker shows proficiency or expertise.",
+          "i1": "\"Combat\" - abilities, attacks, defense and saving throws.",
+          "i2": "\"Magic\" - the spellbook.",
+          "i3": "\"Inventory\" - equipment, backpack and money.",
+          "i4": "\"Traits\" - levels, choices and the progression tree.",
+          "i5": "\"Story\" - biography, goals and your personal notes (the DM can't see them)."
         },
         "b2": "A new level comes after battles; a level-up marker will appear on the sheet."
       },
@@ -472,6 +473,64 @@
       "s1": {
         "heading": "Your own sounds",
         "b0": "Switch to edit mode to upload a sound, rename it, change its volume or colour, or delete it. Built-in sounds can only be hidden. A sound is limited to 10 seconds and 1 MB."
+      }
+    }
+  },
+  "player-character-sheet": {
+    "title": "Character sheet",
+    "summary": "What lives where on your character sheet and how to use it at the table.",
+    "sections": {
+      "s0": {
+        "heading": "Header",
+        "b0": "At the top are your portrait, name, class and level, hit points, armor, initiative and speed; below them are the six abilities with modifiers and the saving throws. A marker next to a saving throw means you are proficient in it.",
+        "b1": "When your hero gains a level, a level-up marker appears on the sheet. Press it to open advancement."
+      },
+      "s1": {
+        "heading": "Tabs",
+        "b0": "Tabs switch between sections of the sheet:",
+        "b1": {
+          "i0": "\"Skills\" - every skill with its bonus; the marker shows proficiency or expertise.",
+          "i1": "\"Combat\" - attacks, defense and stats.",
+          "i2": "\"Magic\" - spell slots and the spellbook.",
+          "i3": "\"Inventory\" - equipment, backpack and money.",
+          "i4": "\"Traits\" - choices, race, the progression tree and free skill points.",
+          "i5": "\"Story\" - biography, goals and private notes."
+        }
+      },
+      "s2": {
+        "heading": "Notes and goals",
+        "b0": "Your notes and private goals are visible only to you. The DM does not read them, so it is safe to write plans and suspicions here."
+      }
+    }
+  },
+  "player-journal": {
+    "title": "Quest journal",
+    "summary": "The party's quests, their objectives and notes.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "The journal shows the quests the DM has opened to the party. Until the DM opens any, the journal is empty - that is normal.",
+        "b1": "Quests are main or side; the filters at the top show how many are active, completed or failed."
+      },
+      "s1": {
+        "heading": "Objectives and notes",
+        "b0": "Each quest has objectives; finished ones get a checkmark. The DM may keep some objectives hidden until the party learns about them in play. Party notes are visible to all players.",
+        "b1": "\"Track\" pins a quest to the active list so it stays in view. Tracking is personal."
+      }
+    }
+  },
+  "player-reference": {
+    "title": "Reference",
+    "summary": "Search the campaign's skills, spells and artifacts.",
+    "sections": {
+      "s0": {
+        "heading": "What is in it",
+        "b0": "The \"Reference\" section gathers the campaign's skills, spells and artifacts in one searchable place. The card on the right shows the description, effects and requirements of the selected entry."
+      },
+      "s1": {
+        "heading": "Filters",
+        "b0": "Use the filters by branch, spell circle, group, type, rarity or slot to narrow the list. Each section shows a few entries; \"Show all\" expands the rest.",
+        "b1": "The reference is read-only: to pick a skill or spell for your hero, use the sheet."
       }
     }
   }

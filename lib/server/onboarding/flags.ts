@@ -29,13 +29,9 @@ export async function setOnboardingFlag(
 export async function readOnboardingFlags(
     userId: string
 ): Promise<OnboardingFlagsResponse> {
-    const [flags, roles] = await Promise.all([
+    const [flags, audiences] = await Promise.all([
         readFlagMap(userId),
-        prisma.campaignMember.findMany({
-            where: { userId },
-            select: { role: true },
-            distinct: ['role'],
-        }),
+        readAudiences(userId),
     ]);
 
     // first visit: old news must not light the badge
@@ -47,7 +43,17 @@ export async function readOnboardingFlags(
         flags[WHATS_NEW_KEY] = WHATS_NEW[0].id;
     }
 
-    return { flags, audiences: roles.map((r) => r.role as OnboardingRole) };
+    return { flags, audiences };
+}
+
+export async function readAudiences(userId: string): Promise<OnboardingRole[]> {
+    const roles = await prisma.campaignMember.findMany({
+        where: { userId },
+        select: { role: true },
+        distinct: ['role'],
+    });
+
+    return roles.map((r) => r.role as OnboardingRole);
 }
 
 export async function resetOnboardingFlags(

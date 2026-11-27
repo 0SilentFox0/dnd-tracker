@@ -35,6 +35,16 @@
     "spellSlots": "Spell slots",
     "moral": "Morale"
   },
+  "statShorts": {
+    "hitPoints": "HP",
+    "speed": "SPD",
+    "armorClass": "AC",
+    "initiative": "INIT",
+    "spellSaveDC": "DC",
+    "spellAttackBonus": "SAB",
+    "spellSlots": "SS",
+    "moral": "MOR"
+  },
   "spellLevels": {
     "0": "Cantrip",
     "1": "1st level",

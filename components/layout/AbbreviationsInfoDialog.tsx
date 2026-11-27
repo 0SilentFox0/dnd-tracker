@@ -15,6 +15,8 @@ export function AbbreviationsInfoDialog() {
 
     const tStat = useTranslations('gameTerms.stats');
 
+    const tShort = useTranslations('gameTerms.statShorts');
+
     const [open, setOpen] = useState(false);
 
     const mainAbilities = CORE_ABILITY_SCORES;
@@ -51,7 +53,7 @@ export function AbbreviationsInfoDialog() {
                                     className="flex items-center justify-between text-sm"
                                 >
                                     <span className="font-medium">
-                                        {ability.abbreviation}
+                                        {tAbility(`${ability.key}.short`)}
                                     </span>
                                     <span className="text-muted-foreground">
                                         {tAbility(`${ability.key}.label`)}
@@ -71,7 +73,7 @@ export function AbbreviationsInfoDialog() {
                                     className="flex items-center justify-between text-sm"
                                 >
                                     <span className="font-medium">
-                                        {ability.abbreviation}
+                                        {tShort(ability.key)}
                                     </span>
                                     <span className="text-muted-foreground">
                                         {tStat(ability.key)}

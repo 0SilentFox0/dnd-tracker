@@ -35,6 +35,16 @@
     "spellSlots": "Заклинання",
     "moral": "Мораль"
   },
+  "statShorts": {
+    "hitPoints": "ХП",
+    "speed": "ШВД",
+    "armorClass": "ЗХ",
+    "initiative": "ІНІЦ",
+    "spellSaveDC": "СЗ",
+    "spellAttackBonus": "БАЗ",
+    "spellSlots": "СЛТ",
+    "moral": "МОР"
+  },
   "spellLevels": {
     "0": "Заговір",
     "1": "Перше коло",
