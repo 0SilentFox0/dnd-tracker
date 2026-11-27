@@ -83,6 +83,7 @@ export const WORLD_DIVE_MS = 600;
 export const WORLD_REVEAL_MS = 300;
 
 export const WORLD_DEFAULT_POINT_NAMES: readonly string[] = [
+     
     'New point',
-    'Нова точка',
+    '\u041d\u043e\u0432\u0430 \u0442\u043e\u0447\u043a\u0430',
 ];
