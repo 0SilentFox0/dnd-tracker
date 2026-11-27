@@ -37,6 +37,7 @@ import { LEGAL } from '@/lib/constants/site';
 
 const openDialog = () => {
     render(<DeleteAccountSection email="Hero@Example.com" />);
+    fireEvent.click(screen.getByText('title'));
     fireEvent.click(screen.getByText('open'));
 };
 
@@ -48,6 +49,18 @@ beforeEach(() => {
 });
 
 describe('DeleteAccountSection', () => {
+    it('is collapsed by default and expands on click', () => {
+        render(<DeleteAccountSection email="hero@example.com" />);
+
+        const trigger = screen.getByRole('button', { name: 'title' });
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+        fireEvent.click(trigger);
+
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    });
+
     it('enables the button only for a matching email, ignoring case', () => {
         openDialog();
 

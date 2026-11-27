@@ -35,11 +35,9 @@ export function ProfileClient({ profile }: { profile: Profile }) {
                 <div className="min-w-0 space-y-4">
                     <ProfileQuickSettings />
                     <ProfileAccountActions />
-                    {user.email ? (
-                        <DeleteAccountSection email={user.email} />
-                    ) : null}
                 </div>
             </div>
+            {user.email ? <DeleteAccountSection email={user.email} /> : null}
         </div>
     );
 }

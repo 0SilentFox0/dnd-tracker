@@ -13,15 +13,25 @@ export function ProfileAccountActions() {
 
     return (
         <ProfileSectionCard title={t('accountActions')}>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col gap-3">
+                <div className="space-y-1">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={actions.switchAccount}
+                    >
+                        {t('switchAccount')}
+                    </Button>
+                    <p className="text-sm text-hud-soft">
+                        {t('switchAccountHint')}
+                    </p>
+                </div>
                 <Button
                     type="button"
                     variant="ghost"
-                    onClick={actions.switchAccount}
+                    className="self-start"
+                    onClick={actions.signOut}
                 >
-                    {t('switchAccount')}
-                </Button>
-                <Button type="button" variant="ghost" onClick={actions.signOut}>
                     {t('signOut')}
                 </Button>
             </div>

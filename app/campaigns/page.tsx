@@ -67,9 +67,9 @@ export default async function CampaignsPage({
 
     const userId = user.id;
 
-    const cover = (src?: string | null) => (
+    const cover = (src?: string | null, name?: string) => (
         <div className="relative h-[120px] overflow-hidden after:absolute after:inset-0 after:bg-linear-to-b after:from-transparent after:from-30% after:to-hud-panel">
-            <CampaignCover src={src} width={700} height={280} />
+            <CampaignCover src={src} name={name} width={700} height={280} />
         </div>
     );
 
@@ -301,17 +301,25 @@ export default async function CampaignsPage({
                                 href={`/campaigns/${campaign.id}`}
                                 className="flex h-full flex-col"
                             >
-                                {cover(campaign.coverImage)}
+                                {cover(campaign.coverImage, campaign.name)}
                                 <div className="relative -mt-5 flex flex-1 flex-col gap-3 p-4">
                                     <div className="flex items-start justify-between gap-2">
                                         <h2 className="hud-sc text-lg text-hud-ink">
                                             {campaign.name}
                                         </h2>
-                                        {isDM && (
-                                            <span className="shrink-0 rounded-full bg-hud-accent px-2 text-sm text-hud-accent-ink">
-                                                {t('roles.dm')}
-                                            </span>
-                                        )}
+                                        <span
+                                            className={
+                                                isDM
+                                                    ? 'shrink-0 rounded-full bg-hud-accent px-2 text-sm text-hud-accent-ink'
+                                                    : 'shrink-0 rounded-full border border-hud-line bg-hud-field px-2 text-sm text-hud-bone'
+                                            }
+                                        >
+                                            {t(
+                                                isDM
+                                                    ? 'roles.dm'
+                                                    : 'roles.player'
+                                            )}
+                                        </span>
                                     </div>
                                     {campaign.description && (
                                         <p className="text-sm text-hud-muted">
