@@ -20,7 +20,7 @@ interface Stack {
 const SETTLE_MS = SLIDE_CROSSFADE_MS + 100;
 
 const sameFace = (a: Slide, b: Slide) =>
-    a.id === b.id && a.imageUrl === b.imageUrl && a.text === b.text;
+    a.imageUrl || b.imageUrl ? a.imageUrl === b.imageUrl : a.id === b.id;
 
 function advance(stack: Stack, slide: Slide | null): Stack {
     if (!slide && !stack.top) return stack;
@@ -34,7 +34,7 @@ function advance(stack: Stack, slide: Slide | null): Stack {
 
     return {
         seq,
-        top: slide && { slide, key: `${slide.id}#${seq}` },
+        top: slide && { slide, key: `${slide.imageUrl ?? slide.id}#${seq}` },
         under: stack.top,
     };
 }

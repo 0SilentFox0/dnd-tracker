@@ -72,7 +72,7 @@ export function AcquaintanceCard({
                     </p>
                 )}
                 {flags.isDM && item.dmNote && (
-                    <div className="space-y-1 rounded-md border border-hud-rule p-2 text-sm">
+                    <div className="space-y-1 rounded-lg border border-hud-rule p-2 text-sm">
                         <p className="flex items-center gap-1 text-xs font-semibold text-hud-muted">
                             <Lock className="size-3" aria-hidden />
                             {t('card.dmOnly')}

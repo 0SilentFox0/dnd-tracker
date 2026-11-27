@@ -47,6 +47,8 @@ describe('notifications API', () => {
                     href: '/h',
                     createdAt: new Date('2026-10-28T00:00:00Z'),
                     readAt: null,
+                    campaignId: 'c1',
+                    campaign: { name: 'C' },
                 },
             ] as never);
 

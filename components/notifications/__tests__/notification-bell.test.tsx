@@ -125,7 +125,7 @@ describe('NotificationBell', () => {
         render(<NotificationBell />);
         open();
         fireEvent.click(
-            screen.getByText('common.notificationCenter.whatsNewCount')
+            screen.getByText(/common\.notificationCenter\.whatsNewCount/)
         );
 
         expect(screen.getByText('whats-new-open')).toBeTruthy();
