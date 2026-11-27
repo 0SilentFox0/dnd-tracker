@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { LocaleSwitcher } from '@/components/common/shell/LocaleSwitcher';
@@ -51,6 +51,16 @@ export function PreferencesClient() {
 
     const { timeZone, browserZone, set } = useTimeZoneSetting();
 
+    const [saved, setSaved] = useState(false);
+
+    const saveZone = useCallback(
+        async (value: string) => {
+            await set(value === AUTO ? null : value);
+            setSaved(true);
+        },
+        [set]
+    );
+
     const [filter, setFilter] = useState('');
 
     const groups = useMemo(
@@ -61,7 +71,7 @@ export function PreferencesClient() {
     return (
         <HudFormPage header={{ title: t('title'), aside: t('subtitle') }}>
             <HudSection title={t('language')}>
-                <LocaleSwitcher />
+                <LocaleSwitcher showName />
             </HudSection>
             <HudSection title={t('theme')}>
                 <PaletteSwitcher />
@@ -70,7 +80,7 @@ export function PreferencesClient() {
                 <Label htmlFor="time-zone-search">{t('search')}</Label>
                 <Input
                     id="time-zone-search"
-                    placeholder={t('search')}
+                    placeholder={t('searchPlaceholder')}
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
                 />
@@ -79,9 +89,7 @@ export function PreferencesClient() {
                         id="time-zone"
                         aria-label={t('timeZone')}
                         value={timeZone ?? AUTO}
-                        onValueChange={(value) =>
-                            void set(value === AUTO ? null : value)
-                        }
+                        onValueChange={(value) => void saveZone(value)}
                         groups={[
                             {
                                 label: t('autoGroup'),
@@ -97,6 +105,11 @@ export function PreferencesClient() {
                     />
                 </div>
                 <p className="mt-2 text-xs text-hud-muted">{t('hint')}</p>
+                {saved && (
+                    <p role="status" className="mt-2 text-sm text-hud-accent-fg">
+                        {t('saved')}
+                    </p>
+                )}
             </HudSection>
         </HudFormPage>
     );

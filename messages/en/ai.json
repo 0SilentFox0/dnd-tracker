@@ -100,7 +100,7 @@
   },
   "instructions": {
     "label": "Standing instructions",
-    "placeholder": "Grim dark fantasy in the spirit of Heroes V. Answer briefly, no modern slang. NPCs speak in an archaic style…",
+    "placeholder": "Grim fantasy with a stern tone. Answer briefly, no modern slang. NPCs speak in an archaic style…",
     "hint": "Added to every assistant request in both modes."
   },
   "provider": {
@@ -237,7 +237,7 @@
     "stopFailed": "Could not confirm the stop. Check the chat state."
   },
   "review": {
-    "queueTitle": "Review queue · pending {count}",
+    "queueTitle": "Review queue · awaiting: {count}",
     "queueAria": "Review queue",
     "perPage": "{size} per page, up to {max}",
     "prev": "Previous proposals",
@@ -309,6 +309,7 @@
     "instructionsHeading": "Assistant instructions",
     "keysHeading": "Provider keys",
     "keysBody": "OpenAI, Anthropic and other keys are set up in <link>AI settings</link>.",
+    "developers": "For developers",
     "mcpHeading": "MCP connection",
     "restHeading": "REST API",
     "restBody": "Description of all content operations: <link>openapi.json</link>. The token permissions are listed in each operation (x-scopes).",
@@ -318,6 +319,8 @@
   "settings": {
     "notConfigured": "The AI assistant is not configured on the server",
     "title": "AI keys",
+    "intro": "The assistant runs on your own key from Claude, OpenAI or Gemini: you pay the provider directly. Without a key, AI chat and image generation are unavailable.",
+    "helpLink": "How the AI assistant works",
     "subtitle": "The key is stored encrypted and is never shown in full. Billing goes directly through your provider account.",
     "deleteKey": {
       "title": "Delete the key?",

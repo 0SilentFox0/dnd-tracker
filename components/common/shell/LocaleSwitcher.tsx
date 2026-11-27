@@ -13,7 +13,13 @@ import type { Locale } from '@/lib/i18n/config';
 import { NATIVE_LANGUAGE_NAMES } from '@/lib/i18n/native-language-names';
 
 // with hrefs (landing) the options are real links, so crawlers and no-JS visitors reach the other language
-export function LocaleSwitcher({ hrefs }: { hrefs?: Record<Locale, string> }) {
+export function LocaleSwitcher({
+    hrefs,
+    showName = false,
+}: {
+    hrefs?: Record<Locale, string>;
+    showName?: boolean;
+}) {
     const { locale, set } = useSetLocale();
 
     if (!hrefs) {
@@ -25,9 +31,13 @@ export function LocaleSwitcher({ hrefs }: { hrefs?: Record<Locale, string> }) {
                 <SelectTrigger
                     size="sm"
                     aria-label={NATIVE_LANGUAGE_NAMES[locale]}
-                    className="w-[88px] border-hud-line text-hud-ink"
+                    className={`border-hud-line text-hud-ink ${showName ? 'w-48' : 'w-[88px]'}`}
                 >
-                    <SelectValue>{locale.toUpperCase()}</SelectValue>
+                    <SelectValue>
+                        {showName
+                            ? NATIVE_LANGUAGE_NAMES[locale]
+                            : locale.toUpperCase()}
+                    </SelectValue>
                 </SelectTrigger>
                 <SelectContent align="end">
                     {(Object.keys(NATIVE_LANGUAGE_NAMES) as Locale[]).map(
