@@ -64,7 +64,7 @@ vi.mock('@/components/soundboard/SoundboardPanel', () => ({
 }));
 
 vi.mock('@/components/show/stage/ShowBattleCall', () => ({
-    ShowBattleCall: () => <a href="/b">battle</a>,
+    ShowBattleCall: () => <span>battle</span>,
 }));
 
 vi.mock('@/components/show/stage/ShowStage', () => ({

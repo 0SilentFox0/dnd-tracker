@@ -28,7 +28,7 @@ vi.mock('@/components/dice/DiceRoller', () => ({
     DiceRoller: () => <div />,
 }));
 vi.mock('@/components/show/stage/ShowBattleCall', () => ({
-    ShowBattleCall: () => <a href="/b">battle</a>,
+    ShowBattleCall: () => <span>battle</span>,
 }));
 vi.mock('@/lib/api/world', () => ({
     getWorldView: vi.fn(),
