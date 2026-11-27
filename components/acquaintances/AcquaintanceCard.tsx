@@ -1,8 +1,8 @@
 'use client';
 
-import { Lock } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
+import { Lock } from 'lucide-react';
 
 import { AcquaintanceNoteEditor } from './AcquaintanceNoteEditor';
 

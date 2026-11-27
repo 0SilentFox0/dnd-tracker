@@ -26,6 +26,8 @@ export function NotificationBell() {
 
     const [open, setOpen] = useState(false);
 
+    const [now, setNow] = useState(() => Date.now());
+
     const [whatsNewOpen, setWhatsNewOpen] = useState(false);
 
     const { data: events = [] } = useMyNotifications();
@@ -42,14 +44,15 @@ export function NotificationBell() {
 
     const count = events.length + unseen.length;
 
-    const now = Date.now();
-
     return (
         <>
             <HudIconButton
                 className="relative"
                 aria-label={t('bell')}
-                onClick={() => setOpen(true)}
+                onClick={() => {
+                    setNow(Date.now());
+                    setOpen(true);
+                }}
             >
                 <Bell className="size-5" />
                 {count > 0 && (

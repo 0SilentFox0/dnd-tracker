@@ -38,7 +38,7 @@ vi.mock('@/components/show/world/WorldTravelDialog', () => ({
         ) : null,
 }));
 vi.mock('@/components/world/WorldMapLink', () => ({
-    WorldMapLink: () => <a href="/dm/world">Карта світу</a>,
+    WorldMapLink: () => <span>Карта світу</span>,
 }));
 
 afterEach(cleanup);
