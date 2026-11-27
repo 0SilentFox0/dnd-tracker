@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { ProfileSectionCard } from '@/components/profile/ProfileSectionCard';
 import { Button } from '@/components/ui/button';
+import { Disclosure } from '@/components/ui/disclosure';
 import { Input } from '@/components/ui/input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { LEGAL } from '@/lib/constants/site';
@@ -31,15 +31,24 @@ export function DeleteAccountSection({ email }: { email: string }) {
     };
 
     return (
-        <ProfileSectionCard title={t('title')}>
-            <p className="text-sm text-hud-soft">{t('text')}</p>
-            <Button
-                type="button"
-                variant="destructive"
-                onClick={() => setOpen(true)}
+        <section className="ds-panel p-4 sm:p-5">
+            <Disclosure
+                headingLevel={2}
+                className="border-b-0"
+                triggerClassName="hud-sc text-sm tracking-[.12em] text-hud-ink uppercase"
+                summary={t('title')}
             >
-                {t('open')}
-            </Button>
+                <div className="space-y-3 pt-3">
+                    <p className="text-sm text-hud-soft">{t('text')}</p>
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        onClick={() => setOpen(true)}
+                    >
+                        {t('open')}
+                    </Button>
+                </div>
+            </Disclosure>
             <ResponsiveDialog
                 hud
                 open={open}
@@ -89,6 +98,6 @@ export function DeleteAccountSection({ email }: { email: string }) {
                     ) : null}
                 </div>
             </ResponsiveDialog>
-        </ProfileSectionCard>
+        </section>
     );
 }

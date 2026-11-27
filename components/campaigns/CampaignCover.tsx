@@ -4,10 +4,12 @@ const DEFAULT_CAMPAIGN_COVER = '/example-demo/maps/grove.jpg';
 
 export function CampaignCover({
     src,
+    name,
     width,
     height,
 }: {
     src?: string | null;
+    name?: string;
     width: number;
     height: number;
 }) {
@@ -22,8 +24,18 @@ export function CampaignCover({
         />
     );
 
-    return image(
-        src || DEFAULT_CAMPAIGN_COVER,
-        image(DEFAULT_CAMPAIGN_COVER)
-    );
+    if (!src && name) {
+        return (
+            <div
+                aria-hidden
+                className="grid size-full place-items-center bg-linear-to-br from-hud-field via-hud-panel to-hud-line"
+            >
+                <span className="hud-sc text-5xl text-hud-muted">
+                    {Array.from(name.trim())[0]?.toUpperCase() ?? ''}
+                </span>
+            </div>
+        );
+    }
+
+    return image(src || DEFAULT_CAMPAIGN_COVER, image(DEFAULT_CAMPAIGN_COVER));
 }
