@@ -356,6 +356,8 @@ const ROTATE_MIN_RATIO = 1.15;
 
 export const MIN_TAP_CELL_PX = 30;
 
+export const MAX_FIT_CELL_PX = 96;
+
 export function fitMapView(
     avail: { width: number; height: number },
     map: Pick<BattleMapConfig, 'cols' | 'rows'>,
@@ -365,6 +367,7 @@ export function fitMapView(
         fillWidth = false,
         taller = 1,
         minCell = 0,
+        maxCell = 0,
         grid = 'square',
         cover,
         alwaysRotate = false,
@@ -374,6 +377,7 @@ export function fitMapView(
         fillWidth?: boolean;
         taller?: number;
         minCell?: number;
+        maxCell?: number;
         grid?: GridKind;
         /** max cropped share of the box before falling back to contain; omit to disable */
         cover?: number;
@@ -430,10 +434,23 @@ export function fitMapView(
             avail.height / (covered.height || 1)
         );
 
-    const box =
+    const fitted =
         cover !== undefined && avail.width > 0 && cropped <= cover
             ? covered
             : contain();
+
+    const capScale =
+        maxCell > 0 && fitted.width > 0
+            ? Math.min(
+                  1,
+                  (maxCell * (span.width / UNIT)) / fitted.width
+              )
+            : 1;
+
+    const box = {
+        width: fitted.width * capScale,
+        height: fitted.height * capScale,
+    };
 
     const grow =
         box.width > 0
