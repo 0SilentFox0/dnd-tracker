@@ -10,6 +10,13 @@ const nameField = z.string().trim().min(1).max(ACQUAINTANCE_LIMITS.name);
 
 const descriptionField = z.string().max(ACQUAINTANCE_LIMITS.description);
 
+const dmNoteField = z
+    .string()
+    .trim()
+    .max(ACQUAINTANCE_LIMITS.dmNote)
+    .transform((v) => v || null)
+    .nullable();
+
 const avatarField = urlField(2000).nullable();
 
 const characterIdField = z.string().min(1).nullable();
@@ -21,6 +28,7 @@ export const createAcquaintanceSchema = z
         name: nameField,
         description: descriptionField.default(''),
         avatarUrl: avatarField.optional(),
+        dmNote: dmNoteField.optional(),
         sourcePageId: z.string().min(1),
         sourceSectionId: z.string().min(1),
     })
@@ -34,6 +42,7 @@ export const updateAcquaintanceSchema = z.object({
     name: nameField.optional(),
     description: descriptionField.optional(),
     avatarUrl: avatarField.optional(),
+    dmNote: dmNoteField.optional(),
 });
 
 export const createAcquaintanceEntrySchema = z.object({

@@ -40,6 +40,7 @@ export interface AcquaintanceView {
     hidden: boolean;
     entries: AcquaintanceEntryView[];
     notes: AcquaintanceNoteView[];
+    dmNote?: string | null;
 }
 
 export interface AcquaintancesResponse {

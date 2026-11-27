@@ -132,3 +132,26 @@ describe('AcquaintanceCard', () => {
         expect(screen.getByText(/acquaintances.card.entryHidden/)).toBeTruthy();
     });
 });
+
+describe('AcquaintanceCard dmNote', () => {
+    it('shows the DM-only block to the DM', () => {
+        render(
+            <AcquaintanceCard
+                campaignId="c1"
+                item={item({ dmNote: 'таємниця' })}
+                flags={flags({ isDM: true })}
+            />
+        );
+
+        expect(screen.getByText('таємниця')).toBeTruthy();
+        expect(screen.getByText('acquaintances.card.dmOnly')).toBeTruthy();
+    });
+
+    it('does not render a note for a player', () => {
+        render(
+            <AcquaintanceCard campaignId="c1" item={item()} flags={flags()} />
+        );
+
+        expect(screen.queryByText('acquaintances.card.dmOnly')).toBeNull();
+    });
+});

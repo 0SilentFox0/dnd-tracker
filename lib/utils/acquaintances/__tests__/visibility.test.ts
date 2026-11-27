@@ -23,6 +23,7 @@ const record = (
     name: 'Ярема',
     avatarUrl: null,
     description: 'Коваль',
+    dmNote: null,
     sourcePageId: 'p1',
     sourceSectionId: 's1',
     character: null,
@@ -253,5 +254,21 @@ describe('revealedAcquaintanceIds', () => {
         ];
 
         expect(revealedAcquaintanceIds(rows, played)).toEqual(['a1']);
+    });
+});
+
+describe('viewAcquaintances dmNote', () => {
+    const rows = [record({ dmNote: 'secret' })];
+
+    it('never puts the key on a player view', () => {
+        const [view] = viewAcquaintances(rows, player, played);
+
+        expect('dmNote' in view).toBe(false);
+    });
+
+    it('gives the DM the note', () => {
+        const [view] = viewAcquaintances(rows, dm, played);
+
+        expect(view.dmNote).toBe('secret');
     });
 });

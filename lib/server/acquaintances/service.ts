@@ -11,6 +11,7 @@ export interface CreateAcquaintanceInput {
     name: string;
     description: string;
     avatarUrl?: string | null;
+    dmNote?: string | null;
     sourcePageId: string;
     sourceSectionId: string;
 }
@@ -69,6 +70,7 @@ export const createAcquaintance = (
             name: input.name,
             description: input.description,
             avatarUrl: input.avatarUrl ?? null,
+            dmNote: input.dmNote ?? null,
             sourcePageId: input.sourcePageId,
             sourceSectionId: input.sourceSectionId,
         },

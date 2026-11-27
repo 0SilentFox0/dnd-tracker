@@ -10,6 +10,7 @@
     "emptyHintDm": "Acquaintances are added from scenario pages: open a page and add an NPC there."
   },
   "card": {
+    "dmOnly": "DM only",
     "hidden": "Hidden",
     "entryHidden": "hidden"
   },

@@ -53,6 +53,7 @@ export function AcquaintanceEditBody({
         name: item?.name ?? '',
         description: item?.description ?? '',
         avatarUrl: item?.avatarUrl ?? '',
+        dmNote: item?.dmNote ?? '',
     });
 
     const save = async () => {
