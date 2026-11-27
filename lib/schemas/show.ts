@@ -50,11 +50,12 @@ const puzzleSpecSchema = z.object({
 const slideSchema = z
     .object({
         id: slideIdSchema,
-        imageUrl: imageUrlSchema,
+        imageUrl: imageUrlSchema.optional(),
         title: optionalText(SLIDE_TITLE_MAX),
         caption: optionalText(SLIDE_CAPTION_MAX),
         trackId: z.string().min(1).max(64).optional(),
-        kind: z.literal('puzzle').optional(),
+        text: z.string().trim().min(1).max(SLIDE_TEXT_MAX).optional(),
+        kind: z.enum(['puzzle', 'text']).optional(),
         puzzle: puzzleSpecSchema.optional(),
         audience: z
             .array(z.string().min(1).max(64))
@@ -66,6 +67,14 @@ const slideSchema = z
     .refine(
         (s) => (s.kind === 'puzzle') === (s.puzzle !== undefined),
         'show.validation.puzzleParams'
+    )
+    .refine(
+        (s) => (s.kind === 'text') === (s.text !== undefined),
+        'show.validation.textParams'
+    )
+    .refine(
+        (s) => (s.kind === 'text') !== (s.imageUrl !== undefined),
+        'show.validation.imageRequired'
     )
     .refine(
         (s) => !(s.kind === 'puzzle' && s.audience),

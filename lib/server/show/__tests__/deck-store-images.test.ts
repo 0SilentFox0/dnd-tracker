@@ -42,3 +42,16 @@ describe('persistSlideImages failure', () => {
         });
     });
 });
+
+describe('persistSlideImages with text slides', () => {
+    it('skips slides without imageUrl', async () => {
+        resolveImageForPersistence.mockReset();
+
+        const text = { id: 'slide-0001', kind: 'text', text: 'Hi' } as Slide;
+
+        const result = await persistSlideImages('c1', [text], []);
+
+        expect(result).toEqual({ ok: true, value: [text] });
+        expect(resolveImageForPersistence).not.toHaveBeenCalled();
+    });
+});

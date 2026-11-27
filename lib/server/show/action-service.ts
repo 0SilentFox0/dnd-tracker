@@ -201,7 +201,7 @@ export async function prepareShowAction(
                 return (
                     !next ||
                     old.imageUrl !== next.imageUrl ||
-                    (['title', 'caption', 'trackId'] as const).some(
+                    (['title', 'caption', 'text', 'trackId'] as const).some(
                         (k) => old[k] && !next[k]
                     )
                 );
@@ -264,8 +264,8 @@ type ShowHandler = (run: ShowRun) => Promise<ActionResult>;
 
 function queueRemoved(run: ShowRun, before: Slide[], remaining: Slide[]) {
     const urls = before
-        .filter((s) => !remaining.some((n) => n.imageUrl === s.imageUrl))
-        .map((s) => s.imageUrl);
+        .flatMap((s) => (s.imageUrl ? [s.imageUrl] : []))
+        .filter((url) => !remaining.some((n) => n.imageUrl === url));
 
     if (!urls.length) return;
 
@@ -300,6 +300,7 @@ async function saveDeck(run: ShowRun): Promise<ActionResult> {
     if (
         remaining.some(
             (s) =>
+                !!s.imageUrl &&
                 !before.some((p) => p.imageUrl === s.imageUrl) &&
                 !isHostedOnProjectStorage(s.imageUrl)
         )

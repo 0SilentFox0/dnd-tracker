@@ -11,6 +11,8 @@ describe('show labels have translations', () => {
     expectLabelKeys('show', 'validation', [
         'httpUrl',
         'puzzleParams',
+        'textParams',
+        'imageRequired',
         'duplicateSlideId',
     ]);
 });

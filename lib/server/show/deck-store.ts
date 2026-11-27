@@ -10,6 +10,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { resolveImageForPersistence } from '@/lib/supabase/image-storage';
 import { ensureSlidesBucket } from '@/lib/supabase/scene-slide-storage';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
+import { slideImageUrls } from '@/lib/utils/show/deck-files';
 import type { ShowDeck } from '@/lib/utils/show/show-command';
 import type { Result } from '@/types/common';
 import type { Slide, SlideDeck, SlideDeckSummary } from '@/types/show';
@@ -37,7 +38,7 @@ function toDeckSummary(row: DeckRow): SlideDeckSummary {
         title: row.title,
         scenarioPageId: row.scenarioPageId,
         slideCount: slides.length,
-        coverUrl: slides[0]?.imageUrl ?? null,
+        coverUrl: slides.find((s) => s.imageUrl)?.imageUrl ?? null,
         updatedAt: row.updatedAt.toISOString(),
     };
 }
@@ -89,7 +90,7 @@ export async function urlsUsedElsewhere(
     });
 
     return new Set(
-        rows.flatMap((r) => readSlides(r.slides).map((s) => s.imageUrl))
+        rows.flatMap((r) => slideImageUrls(readSlides(r.slides)))
     );
 }
 
@@ -100,10 +101,13 @@ export async function persistSlideImages(
 ): Promise<
     Result<Slide[]> | { ok: false; message: string; params?: ErrorParams }
 > {
-    const known = new Set(previous.map((s) => s.imageUrl));
+    const known = new Set(slideImageUrls(previous));
 
     const foreign = slides.filter(
-        (s) => !known.has(s.imageUrl) && !isHostedOnProjectStorage(s.imageUrl)
+        (s): s is Slide & { imageUrl: string } =>
+            !!s.imageUrl &&
+            !known.has(s.imageUrl) &&
+            !isHostedOnProjectStorage(s.imageUrl)
     );
 
     if (foreign.length === 0) return { ok: true, value: slides };
@@ -141,7 +145,9 @@ export async function persistSlideImages(
         ok: true,
         value: slides.map((s) => ({
             ...s,
-            imageUrl: mirrored.get(s.imageUrl) ?? s.imageUrl,
+            ...(s.imageUrl && {
+                imageUrl: mirrored.get(s.imageUrl) ?? s.imageUrl,
+            }),
         })),
     };
 }

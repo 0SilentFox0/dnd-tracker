@@ -251,6 +251,18 @@ describe('T12 show/media', () => {
         ).rejects.toMatchObject({ status: 409 });
         expect(f.writes).toBe(0);
     });
+    it('deck save accepts a text slide without imageUrl', () => {
+        const a = SHOW_ACTIONS.find(
+            (a) => a.id === 'show.decks.save'
+        ) as AssistantWriteAction;
+
+        const body = {
+            ...save().body,
+            slides: [{ id: 'slide-text1', kind: 'text', text: 'Hello' }],
+        };
+
+        expect(a.input.safeParse({ deckId: 'deck', body }).success).toBe(true);
+    });
     it('generationRequiresExplicitRequest', () => {
         const a = SHOW_ACTIONS.find(
             (a) => a.id === 'show.generate'

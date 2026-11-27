@@ -76,7 +76,8 @@
     "generate": "Generate",
     "max": "Maximum {max} slides",
     "progress": "Uploading {done} of {total}",
-    "puzzleHint": "Cuts one image into pieces that players assemble together on their screens"
+    "puzzleHint": "Cuts one image into pieces that players assemble together on their screens",
+    "text": "Text"
   },
   "generate": {
     "title": "Generate an image",
@@ -117,7 +118,8 @@
     "piecesLabel": "Number of pieces",
     "title": "Title",
     "caption": "Caption",
-    "done": "Done"
+    "done": "Done",
+    "text": "Slide text (paragraphs and tables)"
   },
   "trackPicker": {
     "search": "Search tracks",
@@ -170,6 +172,11 @@
     "httpUrl": "An http(s) link is required",
     "puzzleParams": "A puzzle and its parameters go together",
     "puzzleAudience": "A puzzle cannot be limited to heroes",
-    "duplicateSlideId": "Duplicate slide id"
+    "duplicateSlideId": "Duplicate slide id",
+    "textParams": "A text slide carries text only",
+    "imageRequired": "A slide needs an image"
+  },
+  "textSlide": {
+    "seed": "New text"
   }
 }

@@ -145,6 +145,17 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         []
     );
 
+    const addText = useCallback(() => {
+        const id = newSlideId();
+
+        dispatch({
+            type: 'add',
+            slides: [{ id, kind: 'text', text: t('textSlide.seed') }],
+        });
+
+        return id;
+    }, [t]);
+
     const fail = (e: unknown) => {
         void notify(errorMessage(e, t('errors.save')));
 
@@ -208,6 +219,6 @@ export function useDeckEditor(campaignId: string, deck: SlideDeck) {
         dirty,
         save,
         saving: mutation.isPending,
-        upload: { addFiles, addUrl, addPuzzle, progress },
+        upload: { addFiles, addUrl, addPuzzle, addText, progress },
     };
 }

@@ -11,8 +11,8 @@ import {
     Trash2,
 } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
+import { SlideThumb } from '@/components/show/SlideThumb';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
 import type { Slide } from '@/types/show';
 
@@ -64,12 +64,12 @@ export function SlideGrid({
                         onClick={() => edit(slide.id)}
                         className="relative block aspect-video w-full bg-black"
                     >
-                        <OptimizedImage
-                            src={slide.imageUrl}
-                            alt=""
+                        <SlideThumb
+                            slide={slide}
                             width={320}
                             height={180}
                             className="size-full object-contain"
+                            label
                         />
                         <span className="absolute top-1 left-1 rounded-sm bg-black/70 px-1.5 text-xs text-hud-bone">
                             {i + 1}

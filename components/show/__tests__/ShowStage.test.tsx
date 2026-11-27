@@ -135,3 +135,29 @@ describe('ShowStage readOnly', () => {
         expect(container.textContent).not.toContain('world.show.dmNotice');
     });
 });
+
+describe('ShowStage: text slide', () => {
+    it('renders title, paragraphs and a table without an image or caption', () => {
+        const { container } = render(
+            <ShowStage
+                campaignId="c1"
+                show={show({
+                    slide: {
+                        id: 'slide-text1',
+                        kind: 'text',
+                        title: 'Rules',
+                        caption: 'ignored',
+                        text: 'First paragraph\n\n| A | B |\n|---|---|\n| 1 | 2 |',
+                    },
+                    nextImageUrl: null,
+                })}
+            />
+        );
+
+        expect(screen.getByText('Rules')).toBeTruthy();
+        expect(screen.getByText('First paragraph')).toBeTruthy();
+        expect(container.querySelector('table')).toBeTruthy();
+        expect(container.querySelector('img')).toBeNull();
+        expect(screen.queryByText('ignored')).toBeNull();
+    });
+});

@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Images } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { EmptyState, LoadingState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
+import { SlideThumb } from '@/components/show/SlideThumb';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useDeck, useDecks } from '@/lib/hooks/show';
@@ -103,12 +103,12 @@ export function SlidePickerDialog({
                                         onOpenChange(false);
                                     }}
                                 >
-                                    <OptimizedImage
-                                        src={slide.imageUrl}
-                                        alt=""
+                                    <SlideThumb
+                                        slide={slide}
                                         width={96}
                                         height={54}
                                         className="aspect-video w-full object-cover"
+                                        label
                                     />
                                 </HudButton>
                             ))}

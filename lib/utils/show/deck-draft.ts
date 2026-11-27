@@ -6,7 +6,7 @@ export interface DeckDraft {
 }
 
 type SlidePatch = Partial<
-    Pick<Slide, 'title' | 'caption' | 'trackId' | 'puzzle' | 'audience'>
+    Pick<Slide, 'title' | 'caption' | 'text' | 'trackId' | 'puzzle' | 'audience'>
 >;
 
 export type DeckDraftAction =
@@ -25,6 +25,7 @@ const sameSlide = (a: Slide, b: Slide) =>
     a.imageUrl === b.imageUrl &&
     a.title === b.title &&
     a.caption === b.caption &&
+    a.text === b.text &&
     a.trackId === b.trackId &&
     a.kind === b.kind &&
     JSON.stringify(a.puzzle) === JSON.stringify(b.puzzle) &&

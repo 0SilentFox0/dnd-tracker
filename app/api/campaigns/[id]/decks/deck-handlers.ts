@@ -57,7 +57,7 @@ async function removeUnusedFiles(
     const removed = removedSlideUrls(
         slides.before,
         slides.remaining,
-        show?.slide ? [show.slide.imageUrl] : []
+        show?.slide?.imageUrl ? [show.slide.imageUrl] : []
     );
 
     if (removed.length === 0) return;

@@ -18,6 +18,8 @@ export const SLIDE_TITLE_MAX = 80;
 
 export const SLIDE_CAPTION_MAX = 200;
 
+export const SLIDE_TEXT_MAX = 1500;
+
 export const SLIDE_MAX_EDGE_PX = 1920;
 
 export const SLIDE_UPLOAD_QUALITY = 0.8;

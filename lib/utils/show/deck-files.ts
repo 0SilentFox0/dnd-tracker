@@ -1,15 +1,16 @@
 import type { Slide } from '@/types/show';
 
+export const slideImageUrls = (slides: Pick<Slide, 'imageUrl'>[]): string[] =>
+    slides.flatMap((s) => (s.imageUrl ? [s.imageUrl] : []));
+
 export function removedSlideUrls(
     before: Pick<Slide, 'imageUrl'>[],
     after: Pick<Slide, 'imageUrl'>[],
     keep: Iterable<string>
 ): string[] {
-    const kept = new Set([...after.map((s) => s.imageUrl), ...keep]);
+    const kept = new Set([...slideImageUrls(after), ...keep]);
 
-    return [...new Set(before.map((s) => s.imageUrl))].filter(
-        (url) => !kept.has(url)
-    );
+    return [...new Set(slideImageUrls(before))].filter((url) => !kept.has(url));
 }
 
 const ICON_TYPES = new Set(['image/x-icon', 'image/vnd.microsoft.icon']);
