@@ -90,6 +90,7 @@ const row = (over: Record<string, unknown> = {}) => ({
     name: 'Ярема',
     avatarUrl: null,
     description: '',
+    dmNote: null,
     sourcePageId: 'p1',
     sourceSectionId: 's1',
     character: null,
@@ -310,6 +311,55 @@ describe('POST /acquaintances', () => {
         expect(
             vi.mocked(prisma.acquaintance.create).mock.calls[0][0].data
         ).toMatchObject({ kind: 'character', characterId: 'ch1' });
+    });
+});
+
+describe('acquaintance dmNote', () => {
+    const params = ctx({ acquaintanceId: 'a1' });
+
+    it('omits the dmNote key for players and includes it for the DM', async () => {
+        vi.mocked(prisma.acquaintance.findMany).mockResolvedValue([
+            row({ dmNote: 'secret' }),
+        ] as never);
+
+        const playerBody = await (
+            await (await collection()).GET(json('GET'), ctx())
+        ).json();
+
+        expect(playerBody.items).toHaveLength(1);
+        expect('dmNote' in playerBody.items[0]).toBe(false);
+
+        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(dm);
+
+        const dmBody = await (
+            await (await collection()).GET(json('GET'), ctx())
+        ).json();
+
+        expect(dmBody.items[0].dmNote).toBe('secret');
+    });
+
+    it('saves and clears dmNote on PATCH', async () => {
+        vi.mocked(prisma.acquaintance.findUnique).mockResolvedValue(
+            row() as never
+        );
+        vi.mocked(prisma.acquaintance.update).mockResolvedValue(
+            row({ dmNote: 'plot' }) as never
+        );
+
+        const res = await (
+            await single()
+        ).PATCH(json('PATCH', { dmNote: '  plot  ' }), params);
+
+        expect(res.status).toBe(200);
+        expect(
+            vi.mocked(prisma.acquaintance.update).mock.calls[0][0].data
+        ).toEqual({ dmNote: 'plot' });
+
+        await (await single()).PATCH(json('PATCH', { dmNote: '   ' }), params);
+
+        expect(
+            vi.mocked(prisma.acquaintance.update).mock.calls[1][0].data
+        ).toEqual({ dmNote: null });
     });
 });
 

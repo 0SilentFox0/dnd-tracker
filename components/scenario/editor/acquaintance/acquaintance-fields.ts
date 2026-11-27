@@ -10,6 +10,7 @@ export interface Fields {
     name: string;
     description: string;
     avatarUrl: string;
+    dmNote: string;
 }
 
 export const FORM_ID = 'acquaintance-form';
@@ -32,6 +33,7 @@ export const payload = (f: Fields) => ({
     kind: f.kind,
     characterId: f.kind === 'character' ? f.characterId : null,
     name: f.name.trim(),
+    dmNote: f.dmNote.trim() || null,
     ...(f.kind === 'micro' && {
         description: f.description,
         avatarUrl: f.avatarUrl.trim() || null,

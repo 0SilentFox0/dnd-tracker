@@ -5,4 +5,5 @@ export const ACQUAINTANCE_LIMITS = {
     description: 4000,
     entry: 2000,
     note: 4000,
+    dmNote: 2000,
 } as const;

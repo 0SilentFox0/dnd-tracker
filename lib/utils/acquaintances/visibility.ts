@@ -15,6 +15,7 @@ export interface AcquaintanceRecord {
     name: string;
     avatarUrl: string | null;
     description: string;
+    dmNote: string | null;
     sourcePageId: string;
     sourceSectionId: string;
     character: {
@@ -117,6 +118,7 @@ function viewOne(
         hidden: !isAcquaintanceRevealed(row, played),
         entries: viewEntries(row, viewer, played),
         notes: viewNotes(row, viewer),
+        ...(viewer.isDM && { dmNote: row.dmNote }),
     };
 }
 

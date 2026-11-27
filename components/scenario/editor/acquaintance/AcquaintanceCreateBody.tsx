@@ -40,6 +40,7 @@ export function AcquaintanceCreateBody({
         characterId: '',
         name: target.name,
         description: '',
+        dmNote: '',
         avatarUrl: '',
     });
 

@@ -8,6 +8,7 @@
     "deleteEntryTitle": "Delete the entry?",
     "deleteTitle": "Delete the acquaintance?",
     "description": "Description",
+    "dmNote": "DM note (players do not see it)",
     "entrySection": "Entry section",
     "entryText": "Entry text",
     "existing": "Existing",

@@ -117,6 +117,15 @@ export function AcquaintanceForm({
                     />
                 </>
             )}
+            <div className="space-y-1">
+                <Label htmlFor="acq-dm-note">{t('dmNote')}</Label>
+                <Textarea
+                    id="acq-dm-note"
+                    value={fields.dmNote}
+                    maxLength={ACQUAINTANCE_LIMITS.dmNote}
+                    onChange={(e) => onChange({ dmNote: e.target.value })}
+                />
+            </div>
         </form>
     );
 }

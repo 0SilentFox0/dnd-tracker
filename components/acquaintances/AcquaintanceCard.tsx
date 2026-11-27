@@ -1,5 +1,6 @@
 'use client';
 
+import { Lock } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
@@ -69,6 +70,15 @@ export function AcquaintanceCard({
                     <p className="text-sm whitespace-pre-wrap">
                         {item.description}
                     </p>
+                )}
+                {flags.isDM && item.dmNote && (
+                    <div className="space-y-1 rounded-md border border-hud-rule p-2 text-sm">
+                        <p className="flex items-center gap-1 text-xs font-semibold text-hud-muted">
+                            <Lock className="size-3" aria-hidden />
+                            {t('card.dmOnly')}
+                        </p>
+                        <p className="whitespace-pre-wrap">{item.dmNote}</p>
+                    </div>
                 )}
                 {item.entries.length > 0 && (
                     <ul className="space-y-1 text-sm">

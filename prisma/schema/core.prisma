@@ -1437,6 +1437,7 @@ model Acquaintance {
   name            String
   avatarUrl       String?
   description     String              @default("")
+  dmNote          String?
   sourcePageId    String
   sourceSectionId String
   createdAt       DateTime            @default(now())
