@@ -10,6 +10,8 @@ import {
     type WorldViewInput,
 } from '../player-view';
 
+import en from '@/messages/en/world.json';
+import uk from '@/messages/uk/world.json';
 import type {
     HeroPosition,
     WorldMap,
@@ -126,6 +128,25 @@ describe('buildWorldView', () => {
 
         expect(v.markers.map((m) => m.id)).toEqual(['near']);
         expect(v.markers.every((m) => m.dmNote === null)).toBe(true);
+    });
+
+    it('hides points still carrying the default name, in either locale', () => {
+        const v = buildWorldView(
+            input({
+                markers: [
+                    marker('a', 0.5, 0.5, { name: en.defaults.point }),
+                    marker('b', 0.5, 0.5, { name: uk.defaults.point }),
+                    marker('c', 0.5, 0.5, { name: 'Tower' }),
+                    marker('z', 0.5, 0.5, {
+                        kind: 'zone',
+                        name: en.defaults.point,
+                        polygon: [],
+                    }),
+                ],
+            })
+        );
+
+        expect(v.markers.map((m) => m.id)).toEqual(['c', 'z']);
     });
 
     it("does not leak another hero's reveals", () => {

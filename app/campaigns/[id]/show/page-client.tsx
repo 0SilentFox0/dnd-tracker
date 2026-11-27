@@ -1,11 +1,14 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { LogOut, Presentation } from 'lucide-react';
 
 import { AudioDock } from '@/components/audio/AudioDock';
 import { AudioPlayerProvider } from '@/components/audio/AudioPlayerProvider';
 import { PlayerViewToggle } from '@/components/common/shell/PlayerViewToggle';
 import { DiceRoller } from '@/components/dice/DiceRoller';
+import { HudPill } from '@/components/hud/page';
 import { FullscreenButton } from '@/components/show/stage/FullscreenButton';
 import { ShowBattleCall } from '@/components/show/stage/ShowBattleCall';
 import { ShowControlPanel } from '@/components/show/stage/ShowControlPanel';
@@ -91,8 +94,26 @@ export function ShowPageClient({
                         )}
                         <FullscreenButton />
                     </div>
-                    <div className="absolute top-3 left-3 z-30">
+                    <div className="absolute top-3 left-3 z-30 flex items-center gap-2">
                         <AudioDock placement="corner" />
+                        {!isDM && (
+                            <>
+                                <HudPill
+                                    tone="accent"
+                                    icon={<Presentation />}
+                                    className="h-8 bg-black/50"
+                                >
+                                    {t('modeBadge')}
+                                </HudPill>
+                                <Link
+                                    href={`/campaigns/${campaignId}`}
+                                    className="hud-body inline-flex h-8 items-center gap-1 rounded-sm bg-black/50 px-3 text-sm font-semibold text-hud-bone hover:bg-black/70"
+                                >
+                                    <LogOut className="size-4" />
+                                    {t('exit')}
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </div>
                 {effectiveDM && (

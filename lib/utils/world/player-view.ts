@@ -1,6 +1,8 @@
 import { isRevealed, zoneTouchesReveal } from './geometry';
 import { mapPath } from './tree';
 
+import en from '@/messages/en/world.json';
+import uk from '@/messages/uk/world.json';
 import type {
     HeroPosition,
     LayerRect,
@@ -97,6 +99,11 @@ function pointOnMap(
     return null;
 }
 
+const DEFAULT_POINT_NAMES = new Set([en.defaults.point, uk.defaults.point]);
+
+const isUnnamedPoint = (m: WorldMarker) =>
+    m.kind === 'point' && DEFAULT_POINT_NAMES.has(m.name.trim());
+
 function visibility(input: MarkerVisibilityInput) {
     const { map, viewer } = input;
 
@@ -125,7 +132,7 @@ function visibility(input: MarkerVisibilityInput) {
         m.layerId == null || visibleLayers.has(m.layerId);
 
     const markers = input.markers.filter((m) => {
-        if (!layerOk(m)) return false;
+        if (!layerOk(m) || isUnnamedPoint(m)) return false;
 
         if (!fog || m.alwaysVisible) return true;
 
