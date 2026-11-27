@@ -136,6 +136,7 @@ describe('show schemas', () => {
         expect(readSlides([slide('slide-0001')])).toHaveLength(1);
         expect(readSlides({ nope: true })).toEqual([]);
         expect(readSlides(null)).toEqual([]);
+        expect(readSlides([slide('slide-0001'), { id: 'bad' }])).toHaveLength(1);
     });
 });
 

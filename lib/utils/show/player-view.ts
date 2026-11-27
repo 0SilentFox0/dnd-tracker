@@ -2,9 +2,6 @@ import type { ShowState, Slide } from '@/types/show';
 
 export type StageMode = 'cover' | 'world' | 'puzzle' | 'text' | 'slide' | 'waiting';
 
-export const isTextSlide = (slide: Slide | null | undefined): boolean =>
-    slide?.kind === 'text';
-
 export const showsCover = (show: ShowState | null) =>
     !show?.slide || !!show.curtain;
 

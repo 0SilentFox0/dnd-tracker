@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
     isRestricted,
-    isTextSlide,
     playerShowView,
     stageMode,
     toClientShow,
@@ -248,10 +247,8 @@ describe('isRestricted / toClientShow', () => {
 describe('text slides', () => {
     const text = { id: 'slide-0002', kind: 'text', text: 'Hi' } as Slide;
 
-    it('stageMode is text and isTextSlide detects it', () => {
+    it('stageMode is text', () => {
         expect(stageMode({ ...base, slide: text })).toBe('text');
-        expect(isTextSlide(text)).toBe(true);
-        expect(isTextSlide(slide)).toBe(false);
     });
 
     it('a restricted text slide falls back without leaking audience', () => {

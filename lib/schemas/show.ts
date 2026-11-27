@@ -139,7 +139,15 @@ export const deckSceneSchema = z.object({
 });
 
 export function readSlides(json: unknown): Slide[] {
-    const parsed = slidesSchema.safeParse(json);
+    if (!Array.isArray(json)) return [];
+
+    const valid = json.flatMap((s) => {
+        const r = slideSchema.safeParse(s);
+
+        return r.success ? [r.data] : [];
+    });
+
+    const parsed = slidesSchema.safeParse(valid);
 
     return parsed.success ? parsed.data : [];
 }

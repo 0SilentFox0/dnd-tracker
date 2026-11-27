@@ -15,7 +15,10 @@ export function useMarkMyRead() {
 
     const mutation = useMutation({
         mutationFn: markMyNotificationsRead,
-        onMutate: ({ ids, all }: MarkMyNotificationsReadData) => {
+        onMutate: async ({ ids, all }: MarkMyNotificationsReadData) => {
+            await queryClient.cancelQueries({
+                queryKey: notificationKeys.mine(),
+            });
             queryClient.setQueryData<MyNotification[]>(
                 notificationKeys.mine(),
                 (list) => (all ? [] : list?.filter((n) => !ids?.includes(n.id)))

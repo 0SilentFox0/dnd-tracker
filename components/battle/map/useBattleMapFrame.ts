@@ -44,7 +44,7 @@ export function useBattleMapFrame(
                 fillWidth: false,
                 taller: 1,
                 minCell: MIN_TAP_CELL_PX,
-                maxCell: phone ? MAX_FIT_CELL_PX : 0,
+                maxCell: phone && grid !== 'hex' ? MAX_FIT_CELL_PX : 0,
                 grid,
                 cover: phone ? undefined : Infinity,
             }),
@@ -62,7 +62,7 @@ export function useBattleMapFrame(
                       bothWays: false,
                       fillWidth: false,
                       taller: 1,
-                      maxCell: phone ? MAX_FIT_CELL_PX : 0,
+                      maxCell: phone && grid !== 'hex' ? MAX_FIT_CELL_PX : 0,
                       grid,
                       cover: phone ? undefined : Infinity,
                   })

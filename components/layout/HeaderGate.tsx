@@ -7,19 +7,12 @@ import {
     isFullBleedRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
-import { STATIC_PUBLIC_PATHS } from '@/lib/constants/site';
+import { AUTH_SCREENS, STATIC_PUBLIC_PATHS } from '@/lib/constants/site';
 
 // split chunk: public pages return null and must not download the auth stack
 const Header = dynamic(() =>
     import('@/components/layout/Header').then((m) => m.Header),
 );
-
-const AUTH_SCREENS = [
-    '/sign-in',
-    '/sign-up',
-    '/forgot-password',
-    '/reset-password',
-];
 
 export function HeaderGate() {
     const pathname = usePathname();

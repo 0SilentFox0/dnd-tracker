@@ -28,7 +28,7 @@ export function HeaderActions({
         <>
             {mode !== 'secondary' && <JoinBattleButton />}
             {mode !== 'secondary' && <WatchShowButton />}
-            {mode !== 'primary' && sessionUser?.email && <NotificationBell />}
+            {mode !== 'secondary' && sessionUser?.email && <NotificationBell />}
             {mode !== 'primary' && <AbbreviationsInfoDialog />}
             {mode !== 'secondary' && isAdmin && (
                 <Button
