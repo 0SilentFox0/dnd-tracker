@@ -1,13 +1,13 @@
 'use client';
 
-import { type ReactNode, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
 import { HUD_GLASS, HUD_SURFACE, HudIconButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { SceneDrawerKey } from '@/lib/hooks/battle';
-import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
+import { DESKTOP_QUERY, useEscape, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 
 export function BattleDrawer({
@@ -72,21 +72,7 @@ function SideSheet({
 }) {
     const t = useTranslations('battle.drawers');
 
-    useEffect(() => {
-        if (!open) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape' || e.defaultPrevented) return;
-
-            e.preventDefault();
-
-            onOpenChange(false);
-        };
-
-        document.addEventListener('keydown', onKey);
-
-        return () => document.removeEventListener('keydown', onKey);
-    }, [open, onOpenChange]);
+    useEscape(open, () => onOpenChange(false));
 
     if (!open && !keepMounted) return null;
 

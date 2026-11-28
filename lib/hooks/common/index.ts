@@ -22,6 +22,7 @@ export { useDebouncedCommit } from './useDebouncedCommit';
 export { useDebouncedValue } from './useDebouncedValue';
 export { useElementSize } from './useElementSize';
 export { useErrorTotals } from './useErrorTotals';
+export { useEscape } from './useEscape';
 export { useExpiry } from './useExpiry';
 export type { UseFileImportReturn } from './useFileImport';
 export { useFileImport } from './useFileImport';

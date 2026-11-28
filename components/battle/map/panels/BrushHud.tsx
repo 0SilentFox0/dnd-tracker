@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HUD_GLASS, HudButton } from '@/components/hud';
+import { useEscape } from '@/lib/hooks/common';
 
 export function BrushHud({
     name,
@@ -14,20 +14,8 @@ export function BrushHud({
 }) {
     const t = useTranslations('battleDm.palette');
 
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape' || e.defaultPrevented) return;
-
-            e.preventDefault();
-
-            onDone();
-        };
-
-        // capture: wins over the DM drawer's own Esc handler
-        window.addEventListener('keydown', onKey, true);
-
-        return () => window.removeEventListener('keydown', onKey, true);
-    }, [onDone]);
+    // capture: wins over the DM drawer's own Esc handler
+    useEscape(true, onDone, true);
 
     return (
         <div

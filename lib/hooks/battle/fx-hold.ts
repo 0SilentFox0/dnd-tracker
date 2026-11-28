@@ -1,27 +1,9 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { createBoolStore } from './bool-store';
 
-let held = false;
+const store = createBoolStore();
 
-const listeners = new Set<() => void>();
+export const holdFxQueue = store.set;
 
-export function holdFxQueue(next: boolean) {
-    if (held === next) return;
-
-    held = next;
-    listeners.forEach((l) => l());
-}
-
-const subscribe = (l: () => void) => {
-    listeners.add(l);
-
-    return () => listeners.delete(l);
-};
-
-export const useFxHeld = () =>
-    useSyncExternalStore(
-        subscribe,
-        () => held,
-        () => false
-    );
+export const useFxHeld = store.use;

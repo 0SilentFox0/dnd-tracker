@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronRight, CloudSun, Music, Swords, Users } from 'lucide-react';
 
@@ -22,6 +21,7 @@ import {
     useDmToolsUsage,
     usePhoneDmDrawer,
 } from '@/lib/hooks/battle';
+import { useEscape } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
 
@@ -119,21 +119,7 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
     const setOpen = phone ? phoneDrawer.setOpen : layout.setDrawerOpen;
 
-    useEffect(() => {
-        if (!open) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape' || e.defaultPrevented) return;
-
-            e.preventDefault();
-
-            setOpen(false);
-        };
-
-        document.addEventListener('keydown', onKey);
-
-        return () => document.removeEventListener('keydown', onKey);
-    }, [open, setOpen]);
+    useEscape(open, () => setOpen(false));
 
     if (!viewer.isDM || viewer.readOnly) return null;
 
