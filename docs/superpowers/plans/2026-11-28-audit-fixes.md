@@ -28,6 +28,14 @@
 
 Приймання: ratchet-тест owned-namespace зелений з 0 винятків; `system-ratchet --write` на штучному рості падає; pre-push проходить на чистому дереві ≤2 хв.
 
+### Заміри Q0
+
+Записи в `ratchets/*.json` (до `ea2cb7955` → після HEAD):
+- Без змін: cyrillic 3, grid-square-only 13, i18n 11, cycles 0, props-budget 6, raw-controls 0, system-imports 0, system-literals 3, system-surface 364 → 362, ui-layers 0, ui-scale 68.
+- Новий `clamp-inline-exempt.json`: 130 файлів (лише зменшується).
+- Owned-namespace порушення: 21 → 0 (тест `system-owned-namespaces`, без винятків).
+- Рядки: `useHudVisibility.ts` 129 → 94, `useAudioPosition.ts` 37 → 28, `use-counter-window.ts` 203 → 196, `useTurnTimer.ts` 91 → 84, `held.ts` 53 → 46; зросли `fallen.ts` 53 → 65 (каскад `removeEffects`) і `system-ratchet.ts` 566 → 649 (сканер owned-ns, no-growth). Загалом 77 файлів, +1363/-324 (з тестами й `clamp-inline-exempt.json` 392 рядки).
+
 ### Хвости Q0
 
 Що лишилось від Q0.5/Q0.6 і чому (семантика відрізняється — механічна заміна змінила б поведінку):
