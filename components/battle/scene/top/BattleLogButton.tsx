@@ -47,10 +47,11 @@ export function BattleLogButton({
             className={cn(
                 HUD_GLASS,
                 'pointer-events-auto flex items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:outline-none',
+                "max-md:relative max-md:size-9 max-md:pointer-coarse:min-h-9 max-md:pointer-coarse:min-w-9 max-md:before:absolute max-md:before:-inset-1 max-md:before:content-['']",
                 open && 'border-hud-accent text-hud-accent-fg!'
             )}
         >
-            <LogIcon className="size-6" aria-hidden />
+            <LogIcon className="size-6 max-md:size-5" aria-hidden />
         </HudIconButton>
     );
 }

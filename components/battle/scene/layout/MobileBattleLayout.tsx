@@ -165,7 +165,7 @@ export function MobileBattleLayout({
                                     collapseOn={turnKey}
                                 />
                             )}
-                            <div className="pointer-events-none absolute top-[7px] right-2 z-30 flex gap-1.5">
+                            <div className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5">
                                 <DmReopenButton phone />
                                 <BattleSettingsButton
                                     tabs={{ value: tab, set: setTab }}

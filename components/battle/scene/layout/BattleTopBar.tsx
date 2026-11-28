@@ -84,6 +84,6 @@ export function BattleTopBar() {
     useTurnTimer();
 
     return (
-        <RoundBadge className="pointer-events-none absolute top-3 left-3 z-20 rounded-xl px-3 py-1.5 max-md:top-[15px] max-md:left-2 max-md:rounded-lg max-md:px-2 max-md:py-0.5" />
+        <RoundBadge className="pointer-events-none absolute top-3 left-3 z-20 rounded-xl px-3 py-1.5 max-md:top-[7px] max-md:left-2 max-md:rounded-lg max-md:px-2 max-md:py-0.5" />
     );
 }
