@@ -105,7 +105,7 @@ describe('MobileBattleLayout', () => {
         render(<MobileBattleLayout />, { wrapper: dm.wrapper });
 
         expect(
-            await screen.findByRole('button', { name: 'Інструменти ДМ' })
+            await screen.findByRole('button', { name: 'Панель ведучого' })
         ).toBeTruthy();
         expect(await screen.findByTestId('dm-panel')).toBeTruthy();
 
@@ -116,7 +116,7 @@ describe('MobileBattleLayout', () => {
         render(<MobileBattleLayout />, { wrapper: player.wrapper });
 
         expect(
-            screen.queryByRole('button', { name: 'Інструменти ДМ' })
+            screen.queryByRole('button', { name: 'Панель ведучого' })
         ).toBeNull();
         expect(screen.queryByTestId('dm-panel')).toBeNull();
     });
@@ -155,7 +155,7 @@ describe('MobileBattleLayout', () => {
         const { container } = render(<MobileBattleLayout />, { wrapper });
 
         expect(
-            screen.queryByRole('button', { name: 'Інструменти ДМ' })
+            screen.queryByRole('button', { name: 'Панель ведучого' })
         ).toBeNull();
         expect(screen.queryByTestId('dm-panel')).toBeNull();
         expect(screen.getByRole('button', { name: 'Журнал' })).toBeTruthy();

@@ -20,6 +20,7 @@ import {
     useDmToolsLayout,
     useDmToolsMode,
     useDmToolsUsage,
+    usePhoneDmDrawer,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
@@ -109,11 +110,13 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
     const { mode, setMode } = useDmToolsMode();
 
+    const phoneDrawer = usePhoneDmDrawer();
+
     const { phone, covered } = props;
 
-    const open = layout.drawerOpen && !covered;
+    const open = (phone ? phoneDrawer.open : layout.drawerOpen) && !covered;
 
-    const setOpen = layout.setDrawerOpen;
+    const setOpen = phone ? phoneDrawer.setOpen : layout.setDrawerOpen;
 
     useEffect(() => {
         if (!open) return;

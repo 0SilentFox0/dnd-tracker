@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
@@ -8,6 +8,7 @@ import { BattleLogButton } from '../top/BattleLogButton';
 import { BattleSettingsButton } from '../top/BattleSettingsButton';
 import { DmReopenButton } from '../top/DmReopenButton';
 
+import { usePhoneDmDrawer } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -151,5 +152,33 @@ describe('DmReopenButton', () => {
             wrapper: fakeScene({ isDM: false }).wrapper,
         });
         expect(screen.queryByRole('button')).toBeNull();
+    });
+});
+
+describe('DmReopenButton on phone', () => {
+    afterEach(() => {
+        const { result } = renderHook(() => usePhoneDmDrawer());
+
+        act(() => result.current.setOpen(false));
+    });
+
+    it('shows the strip by default and opens the session-local drawer without touching the persisted state', () => {
+        localStorage.setItem(
+            'dm-tools-layout',
+            JSON.stringify({ drawerOpen: true })
+        );
+
+        const view = render(<DmReopenButton phone />, {
+            wrapper: fakeScene({ isDM: true }).wrapper,
+        });
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Панель ведучого' })
+        );
+
+        expect(view.queryByRole('button')).toBeNull();
+        expect(localStorage.getItem('dm-tools-layout')).toContain(
+            '"drawerOpen":true'
+        );
     });
 });

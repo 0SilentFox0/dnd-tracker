@@ -115,6 +115,7 @@ export {
     useParticipantFace,
     useParticipantFacesValue,
 } from './useParticipantFace';
+export { usePhoneDmDrawer } from './usePhoneDmDrawer';
 export { usePlayerTurn } from './usePlayerTurn';
 export { type PrepRoster, usePrepRoster } from './usePrepRoster';
 export { type QuickAttackModel, useQuickAttack } from './useQuickAttack';

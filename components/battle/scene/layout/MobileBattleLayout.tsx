@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
@@ -34,7 +34,6 @@ import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import {
     MAP_TAB,
     useBattleScene,
-    useDmToolsLayout,
     useMobileBattleTabs,
     useSceneDrawers,
     useTrackReorder,
@@ -98,14 +97,6 @@ export function MobileBattleLayout({
 
     const dmActive = isDM && !readOnly;
 
-    const { setDrawerOpen } = useDmToolsLayout();
-
-    // the persisted desktop default (open) would cover the phone stage
-    useEffect(() => {
-        if (dmActive) setDrawerOpen(false);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [dmActive]);
-
     const turnKey =
         hero && isMyTurn ? myTurnKey(hero, battle.currentRound) : null;
 
@@ -164,7 +155,6 @@ export function MobileBattleLayout({
                             <TokenBubble mapBusy={mapBusy} />
                             <AudioDock placement="strip" collapseOn={turnKey} />
                             <div className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5">
-                                <DmReopenButton />
                                 <BattleSettingsButton
                                     tabs={{ value: tab, set: setTab }}
                                     onOpenReserve={() => toggle('reserve')}
@@ -174,6 +164,7 @@ export function MobileBattleLayout({
                                     onToggle={() => toggle('log')}
                                 />
                             </div>
+                            <DmReopenButton phone />
                             <div
                                 ref={setResultSlot}
                                 className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex flex-col items-center *:pointer-events-auto"
