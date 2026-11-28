@@ -107,4 +107,15 @@ describe('AwaitingDmDialog', () => {
         });
         expect(setOpen).toHaveBeenCalledWith(false);
     });
+
+    it('plan-only hold shows the plan title, not the reserve one', () => {
+        renderDialog({
+            battle: { planHold: true } as BattleSceneValue['battle'],
+            roster: { reserve: [] } as unknown as BattleSceneValue['roster'],
+        });
+
+        expect(screen.getByText('Бій чекає на план')).toBeTruthy();
+        expect(screen.queryByText('У резерві ще є вороги')).toBeNull();
+        expect(screen.queryByText('Ввести всіх')).toBeNull();
+    });
 });

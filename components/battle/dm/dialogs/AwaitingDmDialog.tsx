@@ -23,6 +23,10 @@ export function AwaitingDmDialog() {
 
     const busy = actions.reveal.isPending || actions.complete.isPending;
 
+    const planOnly = waiting.length === 0 && battle.planHold;
+
+    const victory = awaiting === 'victory';
+
     return (
         <ResponsiveDialog
             open
@@ -30,14 +34,18 @@ export function AwaitingDmDialog() {
             size="sm"
             hud
             title={
-                awaiting === 'victory'
-                    ? t('awaiting.titleVictory')
-                    : t('awaiting.titleDefeat')
+                planOnly
+                    ? t('awaiting.titlePlan')
+                    : victory
+                      ? t('awaiting.titleVictory')
+                      : t('awaiting.titleDefeat')
             }
             description={
-                awaiting === 'victory'
-                    ? t('awaiting.descriptionVictory')
-                    : t('awaiting.descriptionDefeat')
+                planOnly
+                    ? t('awaiting.planHold')
+                    : victory
+                      ? t('awaiting.descriptionVictory')
+                      : t('awaiting.descriptionDefeat')
             }
             footer={
                 <>
@@ -83,7 +91,7 @@ export function AwaitingDmDialog() {
                     <li key={p.basicInfo.id}>{p.basicInfo.name}</li>
                 ))}
             </ul>
-            {battle.planHold && (
+            {battle.planHold && !planOnly && (
                 <p className="text-sm text-hud-muted">{t('awaiting.planHold')}</p>
             )}
         </ResponsiveDialog>
