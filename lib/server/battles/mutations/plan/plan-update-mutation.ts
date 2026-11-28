@@ -32,7 +32,7 @@ export function createPlanUpdateMutation(campaignId: string) {
         ctx: BattleMutationContext,
         body: PlanUpdateBody
     ): Promise<MutationResult> {
-        const triggers = body.triggers as unknown as PlanTrigger[];
+        const triggers = body.triggers;
 
         const issues = planRefIssues(
             triggers,
