@@ -12,6 +12,10 @@ vi.mock('@/components/hud/fonts', () => ({
     hudFontClassName: '',
     HUD_SURFACE: 'hud-surface',
 }));
+vi.mock('@/components/audio/AudioDock', () => ({
+    AudioDock: () => <div data-testid="audio-dock" />,
+}));
+
 vi.mock('@/components/soundboard/SoundboardPanel', () => ({
     SoundboardPanel: () => <div data-testid="soundboard" />,
 }));

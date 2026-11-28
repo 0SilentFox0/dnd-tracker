@@ -39,6 +39,7 @@ import {
     useTrackReorder,
 } from '@/lib/hooks/battle';
 import { useCssVarWidth } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 import { myTurnKey } from '@/lib/utils/battle/view';
 
 const ActionResultCard = dynamic(
@@ -142,7 +143,14 @@ export function MobileBattleLayout({
                                     className="static"
                                     detachedButton="absolute top-0 left-1/2 -translate-x-1/2"
                                 >
-                                    <div className="absolute top-[4.25rem] bottom-0 left-0 flex items-start">
+                                    <div
+                                        className={cn(
+                                            'absolute bottom-0 left-0 flex items-start',
+                                            dmActive
+                                                ? 'top-[4.25rem]'
+                                                : 'top-[5rem]'
+                                        )}
+                                    >
                                         <InitiativeTrack
                                             compact
                                             vertical
@@ -159,7 +167,12 @@ export function MobileBattleLayout({
                                 {awaiting && <AwaitingDmBanner />}
                             </InNoticeStack>
                             <TokenBubble mapBusy={mapBusy} />
-                            <AudioDock placement="strip" collapseOn={turnKey} />
+                            {!dmActive && (
+                                <AudioDock
+                                    placement="strip"
+                                    collapseOn={turnKey}
+                                />
+                            )}
                             <div
                                 ref={topButtonsRef}
                                 className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5"

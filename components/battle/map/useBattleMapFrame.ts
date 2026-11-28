@@ -96,11 +96,13 @@ export function useBattleMapFrame(
 
     const scrolls = scrollsX || scrollsY;
 
-    const spanWidth = mapSize(win, grid).width;
+    const span = mapSize(win, grid);
 
-    const pxPerUnit = renderedFit.width / spanWidth;
+    const spanAcross = renderedFit.rotated ? span.height : span.width;
 
-    const gridCols = spanWidth / UNIT;
+    const pxPerUnit = renderedFit.width / spanAcross;
+
+    const gridCols = spanAcross / UNIT;
 
     const fitCell =
         grid === 'hex' ? fitAll.width / gridCols : viewCellPx(fitAll, win);

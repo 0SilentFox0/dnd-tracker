@@ -264,9 +264,11 @@ export function DesktopBattleLayout({
                                     ref={setResultSlot}
                                     className="pointer-events-auto empty:hidden"
                                 />
-                                <div className="pointer-events-auto flex justify-end empty:hidden">
-                                    <AudioDock placement="corner" />
-                                </div>
+                                {!dmActive && (
+                                    <div className="pointer-events-auto flex justify-end empty:hidden">
+                                        <AudioDock placement="corner" />
+                                    </div>
+                                )}
                                 <HudBlock
                                     block="dock"
                                     edge="bottom"

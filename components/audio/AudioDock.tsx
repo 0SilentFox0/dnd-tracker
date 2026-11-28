@@ -20,7 +20,7 @@ export function AudioDock({
     collapseTick = 0,
     defaultExpanded,
 }: {
-    placement: 'corner' | 'strip';
+    placement: 'corner' | 'strip' | 'inline';
     collapseOn?: string | null;
     collapseTick?: number;
     defaultExpanded?: boolean;
@@ -48,8 +48,11 @@ export function AudioDock({
             setChoice(false);
     }
 
+    const inline = placement === 'inline';
+
     const expanded =
-        choice ?? defaultExpanded ?? (placement === 'corner' && wide);
+        inline ||
+        (choice ?? defaultExpanded ?? (placement === 'corner' && wide));
 
     const strip = placement === 'strip';
 
@@ -91,7 +94,9 @@ export function AudioDock({
                 >
                     <AudioPlayerPanel
                         view={{
-                            onCollapse: () => setChoice(false),
+                            onCollapse: inline
+                                ? undefined
+                                : () => setChoice(false),
                             capped: strip,
                         }}
                     >

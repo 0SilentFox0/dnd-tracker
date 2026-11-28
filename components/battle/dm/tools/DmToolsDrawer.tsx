@@ -143,7 +143,7 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
             }}
             className={cn(
                 HUD_GLASS,
-                'absolute top-14 right-3 z-40 flex max-h-[calc(100%-5.25rem-var(--hud-dock-h,0px))] w-[340px] max-w-[calc(100%-1.5rem)] flex-col',
+                'absolute top-14 right-3 z-40 flex max-h-[max(16rem,calc(100%-5.25rem-var(--hud-dock-h,0px)))] w-[340px] max-w-[calc(100%-1.5rem)] flex-col',
                 'motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200',
                 open
                     ? 'translate-x-0 opacity-100'
