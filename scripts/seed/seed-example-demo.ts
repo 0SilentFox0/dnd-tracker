@@ -1,7 +1,13 @@
 #!/usr/bin/env tsx
-import type { Prisma } from '@prisma/client';
-
 import { SRD_RULES } from '../srd/lib/rules-preset';
+import { clericSpellNames, extraHeroSheets, upsertHero } from './demo-heroes';
+import {
+    json,
+    named,
+    type NamedRow,
+    picked,
+    targetId,
+} from './demo-seed-lib';
 import { assertSeedTarget } from './seed-library-lib';
 
 import '@/lib/utils/rules/systems/registry';
@@ -11,6 +17,13 @@ import {
     DEMO_IDS,
     DEMO_SCENE_CONTENT,
 } from '@/data/example-demo-content';
+import {
+    DEMO_ARTIFACT_SET,
+    DEMO_ARTIFACTS,
+    DEMO_QUESTS,
+    DEMO_TRACKS,
+    demoExtraPages,
+} from '@/data/example-demo-extra';
 import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import {
@@ -22,18 +35,22 @@ import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { importBundle } from '@/lib/server/templates/import-bundle';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
+import { AbilitiesSchema } from '@/lib/utils/abilities/schema/ability';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
-import { deriveClassApplication } from '@/lib/utils/characters/classes/application';
-import { toGameClassData } from '@/lib/utils/characters/classes/row';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { templateKeyWhere } from '@/lib/utils/templates/registry';
-import { d20RowData } from '@/scripts/shared/d20-row-data';
+
+const DEMO_RULES = RulesetSchema.parse({
+    ...SRD_RULES,
+    system: { key: 'dnd5e', modules: ['artifactsets'] },
+});
 
 const MAPS = {
     world: '/example-demo/maps/world.jpg',
     alderwake: '/example-demo/maps/alderwake.jpg',
     grove: '/example-demo/maps/grove.jpg',
     vault: '/example-demo/maps/vault.jpg',
-    battle: '/example-demo/maps/battle-bg.jpeg',
+    battle: '/battle-maps/demo-briarwood.jpg',
 } as const;
 
 const DEMO_UNIT_NAMES = [
@@ -44,41 +61,6 @@ const DEMO_UNIT_NAMES = [
     'Giant Wolf Spider',
     'Lich',
 ] as const;
-
-const json = (value: unknown) => value as Prisma.InputJsonValue;
-
-type NamedRow = { id: string; name: string; [key: string]: unknown };
-
-const named = (rows: readonly NamedRow[], name: string, kind: string) => {
-    const row = rows.find((candidate) => candidate.name === name);
-
-    if (!row) throw new Error(`SRD template is missing ${kind} “${name}”.`);
-
-    return row;
-};
-
-const targetId = (
-    rows: readonly NamedRow[],
-    idMap: ReadonlyMap<string, string>,
-    name: string,
-    kind: string
-) => {
-    const source = named(rows, name, kind);
-
-    const id = idMap.get(source.id);
-
-    if (!id)
-        throw new Error(
-            `Could not map SRD ${kind} “${name}” into the demo campaign.`
-        );
-
-    return id;
-};
-
-const picked = (id: string, picks?: Record<string, Array<{ id: string }>>) => ({
-    id,
-    ...(picks && { picks }),
-});
 
 function removeMissingSpellChoices(
     value: unknown,
@@ -175,6 +157,7 @@ function rangerAtLevel20(bundle: Bundle, idMap: ReadonlyMap<string, string>) {
                 'ability-score-increase': [{ id: 'wisdom' }],
             }),
         ],
+        'weapon-mastery-1': [{ id: 'longbow' }, { id: 'shortsword' }],
         'deft-explorer-2': [{ id: 'perception' }],
         'expertise-9': [{ id: 'nature' }, { id: 'stealth' }],
     };
@@ -234,8 +217,13 @@ async function copySrdLibraries(campaignId: string, userId: string) {
         })
     );
 
+    const clericSpells = clericSpellNames.map((name) =>
+        named(sourceBundle.spells as NamedRow[], name, 'spell')
+    );
+
     const usedSpellIds = new Set([
         ...rangerSpells.map((spell) => spell.id),
+        ...clericSpells.map((spell) => spell.id),
         ...battleSpellIds,
     ]);
 
@@ -245,11 +233,10 @@ async function copySrdLibraries(campaignId: string, userId: string) {
         races: sourceBundle.races.map((race) =>
             removeMissingSpellChoices(race, usedSpellIds)
         ) as Bundle['races'],
-        // Include hero spells plus the spells referenced by the six seeded battle creatures.
+        // Hero spells plus the spells referenced by the six seeded battle creatures.
         spells: (sourceBundle.spells as NamedRow[]).filter((spell) =>
             usedSpellIds.has(spell.id)
         ) as Bundle['spells'],
-        // The seeded hero has no inventory, so no artifacts are used in this demo.
         artifacts: [],
     };
 
@@ -260,7 +247,7 @@ async function copySrdLibraries(campaignId: string, userId: string) {
             maxLevel: 20,
             allowPlayerEdit: false,
         },
-        rules: SRD_RULES,
+        rules: DEMO_RULES,
     };
 
     return prisma.$transaction(
@@ -292,38 +279,6 @@ async function copySrdLibraries(campaignId: string, userId: string) {
 
             const classEntry = rangerAtLevel20(demoBundle, imported.idMap);
 
-            const rangerRow = await tx.gameClass.findUniqueOrThrow({
-                where: { id: classEntry.classId },
-            });
-
-            const ranger = toGameClassData(rangerRow);
-
-            const hunter = ranger.subclasses.find(
-                (subclass) => subclass.name === 'Hunter'
-            );
-
-            if (!hunter)
-                throw new Error(
-                    'Imported SRD Ranger is missing the Hunter subclass.'
-                );
-
-            const heroEntry = { ...classEntry, subclassId: hunter.id };
-
-            const applied = deriveClassApplication(
-                {
-                    rules: SRD_RULES,
-                    maxLevel: 20,
-                    entries: [heroEntry],
-                    spellcastingAbility: 'wisdom',
-                },
-                { [ranger.id]: ranger }
-            );
-
-            if (!applied.ok || !applied.data)
-                throw new Error(
-                    'Could not derive the level-20 SRD Ranger progression.'
-                );
-
             const soldier = targetId(
                 sourceBundle.backgrounds as NamedRow[],
                 imported.idMap,
@@ -343,7 +298,7 @@ async function copySrdLibraries(campaignId: string, userId: string) {
                 data: {
                     createdFromId: source.id,
                     maxLevel: 20,
-                    rules: json(SRD_RULES),
+                    rules: json(DEMO_RULES),
                     allowPlayerEdit: false,
                     credits: [DEMO_CAMPAIGN.credits, source.credits]
                         .filter(Boolean)
@@ -360,116 +315,65 @@ async function copySrdLibraries(campaignId: string, userId: string) {
                 },
             });
 
-            await tx.character.upsert({
-                where: { id: DEMO_IDS.characters.scout },
-                create: d20RowData({
+            const heroCtx = {
+                campaignId,
+                userId,
+                rules: DEMO_RULES,
+                maxLevel: 20,
+            };
+
+            await upsertHero(
+                tx,
+                {
                     id: DEMO_IDS.characters.scout,
-                    campaignId,
-                    controlledBy: userId,
-                    type: 'player',
                     name: 'Lark, trail scout',
-                    class: applied.data.class,
-                    subclass: applied.data.subclass,
-                    classes: json([heroEntry]),
                     race: 'Human',
                     background: 'Soldier',
                     backgroundId: soldier,
-                    level: 20,
-                    strength: 12,
-                    dexterity: 20,
-                    constitution: 14,
-                    intelligence: 10,
-                    wisdom: 20,
-                    charisma: 8,
+                    entry: classEntry,
+                    subclassName: 'Hunter',
+                    scores: {
+                        strength: 12,
+                        dexterity: 20,
+                        constitution: 14,
+                        intelligence: 10,
+                        wisdom: 20,
+                        charisma: 8,
+                    },
                     armorClass: 17,
                     initiative: 5,
-                    speed: 30,
-                    savingThrows: json({ strength: true, dexterity: true }),
-                    skills: json({
+                    savingThrows: { strength: true, dexterity: true },
+                    skills: {
                         athletics: true,
                         intimidation: true,
                         nature: true,
                         perception: true,
                         stealth: true,
                         animalHandling: true,
-                    }),
+                    },
                     spellcastingAbility: 'wisdom',
-                    spellSlots: json(applied.data.spellSlots),
-                    knownSpells: json(
-                        heroEntry.choices['prepared-spells'].map(
-                            (spell) => spell.id
-                        )
+                    knownSpells: classEntry.choices['prepared-spells'].map(
+                        (spell) => spell.id
                     ),
-                    proficiencies: json(ranger.proficiencies),
-                    languages: json(['Common', 'Elvish', 'Dwarvish']),
-                    feats: json([]),
+                    languages: ['Common', 'Elvish', 'Dwarvish'],
                     backgroundChoices: json({
                         'ability-scores': [
                             { id: 'dexterity' },
                             { id: 'dexterity' },
                             { id: 'constitution' },
                         ],
+                        'gaming-set': [{ id: 'dice-set' }],
                     }),
                     raceChoices: json({
                         skillful: [{ id: 'animalHandling' }],
                         versatile: [{ id: alert }],
                     }),
-                    status: 'active',
-                }),
-                update: d20RowData({
-                    campaignId,
-                    controlledBy: userId,
-                    type: 'player',
-                    name: 'Lark, trail scout',
-                    class: applied.data.class,
-                    subclass: applied.data.subclass,
-                    classes: json([heroEntry]),
-                    race: 'Human',
-                    background: 'Soldier',
-                    backgroundId: soldier,
-                    level: 20,
-                    strength: 12,
-                    dexterity: 20,
-                    constitution: 14,
-                    intelligence: 10,
-                    wisdom: 20,
-                    charisma: 8,
-                    armorClass: 17,
-                    initiative: 5,
-                    speed: 30,
-                    savingThrows: json({ strength: true, dexterity: true }),
-                    skills: json({
-                        athletics: true,
-                        intimidation: true,
-                        nature: true,
-                        perception: true,
-                        stealth: true,
-                        animalHandling: true,
-                    }),
-                    spellcastingAbility: 'wisdom',
-                    spellSlots: json(applied.data.spellSlots),
-                    knownSpells: json(
-                        heroEntry.choices['prepared-spells'].map(
-                            (spell) => spell.id
-                        )
-                    ),
-                    proficiencies: json(ranger.proficiencies),
-                    languages: json(['Common', 'Elvish', 'Dwarvish']),
-                    feats: json([]),
-                    backgroundChoices: json({
-                        'ability-scores': [
-                            { id: 'dexterity' },
-                            { id: 'dexterity' },
-                            { id: 'constitution' },
-                        ],
-                    }),
-                    raceChoices: json({
-                        skillful: [{ id: 'animalHandling' }],
-                        versatile: [{ id: alert }],
-                    }),
-                    status: 'active',
-                }),
-            });
+                },
+                heroCtx
+            );
+
+            for (const sheet of extraHeroSheets(demoBundle, imported.idMap))
+                await upsertHero(tx, sheet, heroCtx);
 
             return {
                 sourceId: source.id,
@@ -499,7 +403,7 @@ async function seed(userId: string) {
         dmUserId: userId,
         ...DEMO_CAMPAIGN,
         maxLevel: 20,
-        rules: json(SRD_RULES),
+        rules: json(DEMO_RULES),
         allowPlayerEdit: false,
         kind: CampaignKind.DEMO,
         visibility: 'official',
@@ -544,18 +448,35 @@ async function seed(userId: string) {
         await tx.battleScene.deleteMany({ where: { campaignId: campaign.id } });
         await tx.worldMap.deleteMany({ where: { campaignId: campaign.id } });
         await tx.campaignTrack.deleteMany({
-            where: { id: DEMO_IDS.tracks.ambience },
-        });
-        await tx.campaignTrack.create({
-            data: {
-                id: DEMO_IDS.tracks.ambience,
-                campaignId: campaign.id,
-                title: '1 hour of Ambient Fantasy Music | Enchanted Forest',
-                kind: 'youtube',
-                youtubeId: 'uHD_AnjCRtc',
-                url: 'https://www.youtube.com/watch?v=uHD_AnjCRtc',
-                sortOrder: 0,
+            where: {
+                id: {
+                    in: [
+                        DEMO_IDS.tracks.ambience,
+                        ...DEMO_TRACKS.map((track) => track.id),
+                    ],
+                },
             },
+        });
+        await tx.campaignTrack.createMany({
+            data: [
+                {
+                    id: DEMO_IDS.tracks.ambience,
+                    title: '1 hour of Ambient Fantasy Music | Enchanted Forest',
+                    youtubeId: 'uHD_AnjCRtc',
+                },
+                ...DEMO_TRACKS,
+            ].map((track, index) => ({
+                ...track,
+                campaignId: campaign.id,
+                kind: 'youtube',
+                url: `https://www.youtube.com/watch?v=${track.youtubeId}`,
+                sortOrder: index,
+            })),
+        });
+        await tx.quest.deleteMany({ where: { campaignId: campaign.id } });
+        await tx.artifact.deleteMany({ where: { campaignId: campaign.id } });
+        await tx.artifactSet.deleteMany({
+            where: { campaignId: campaign.id },
         });
 
         const world = await tx.worldMap.create({
@@ -568,6 +489,17 @@ async function seed(userId: string) {
                 height: 1080,
                 fogEnabled: false,
                 revealRadius: 1,
+            },
+        });
+
+        await tx.worldLayer.create({
+            data: {
+                id: DEMO_IDS.layers.paths,
+                mapId: world.id,
+                name: 'Hidden paths',
+                color: '#82a69a',
+                visibility: 'all',
+                sortOrder: 0,
             },
         });
 
@@ -652,6 +584,66 @@ async function seed(userId: string) {
                     sortOrder: 4,
                     alwaysVisible: true,
                 },
+                {
+                    id: DEMO_IDS.markers.zoneRidge,
+                    mapId: world.id,
+                    kind: 'zone',
+                    x: 0.79,
+                    y: 0.25,
+                    polygon: json([
+                        [0.62, 0.1],
+                        [0.95, 0.08],
+                        [0.93, 0.42],
+                        [0.66, 0.4],
+                    ]),
+                    name: 'Thornridge',
+                    color: '#a8745a',
+                    sortOrder: 5,
+                    alwaysVisible: true,
+                },
+                {
+                    id: DEMO_IDS.markers.zoneMarsh,
+                    mapId: world.id,
+                    kind: 'zone',
+                    x: 0.78,
+                    y: 0.71,
+                    polygon: json([
+                        [0.6, 0.55],
+                        [0.92, 0.52],
+                        [0.9, 0.9],
+                        [0.66, 0.88],
+                    ]),
+                    name: 'Hollow Marsh',
+                    color: '#7a8f5a',
+                    sortOrder: 6,
+                    alwaysVisible: true,
+                },
+                {
+                    id: DEMO_IDS.markers.crossing,
+                    mapId: world.id,
+                    kind: 'point',
+                    x: 0.34,
+                    y: 0.56,
+                    name: 'Old Stone Crossing',
+                    icon: 'landmark',
+                    layerId: DEMO_IDS.layers.paths,
+                    alwaysVisible: true,
+                    sortOrder: 7,
+                    description: 'Moss-covered stones where Silver Creek bends.',
+                },
+                {
+                    id: DEMO_IDS.markers.tower,
+                    mapId: world.id,
+                    kind: 'point',
+                    x: 0.45,
+                    y: 0.5,
+                    name: 'Ruined Bell Tower',
+                    icon: 'castle',
+                    layerId: DEMO_IDS.layers.paths,
+                    alwaysVisible: true,
+                    sortOrder: 8,
+                    description: 'A cracked bell still hangs in the tower.',
+                },
             ],
         });
         for (const [index, marker] of points.entries()) {
@@ -685,59 +677,163 @@ async function seed(userId: string) {
             });
         }
 
-        const village = { mapId: world.id, x: 0.22, y: 0.62 };
+        const heroIds = Object.values(DEMO_IDS.characters);
 
-        const grove = { mapId: world.id, x: 0.56, y: 0.43 };
+        const at = (marker: { x: number; y: number }) => ({
+            mapId: world.id,
+            ...marker,
+        });
+
+        const village = at({ x: 0.22, y: 0.62 });
+
+        const crossing = at({ x: 0.34, y: 0.56 });
+
+        const tower = at({ x: 0.45, y: 0.5 });
+
+        const grove = at({ x: 0.56, y: 0.43 });
 
         const hoursAgo = (hours: number) =>
             new Date(Date.now() - hours * 3_600_000);
 
+        await tx.worldSession.deleteMany({
+            where: { campaignId: campaign.id },
+        });
+        await tx.worldSession.create({
+            data: {
+                id: DEMO_IDS.session,
+                campaignId: campaign.id,
+                name: 'Session 1 · The road to the grove',
+                description: 'From Alderwake across the creek to the Listening Grove.',
+                color: '#d3b060',
+                startedAt: hoursAgo(8),
+            },
+        });
+
+        const step = (
+            hours: number,
+            kind: 'enter' | 'travel' | 'rest',
+            from: ReturnType<typeof at> | null,
+            to: ReturnType<typeof at>,
+            toMarkerId: string | null,
+            rest = 'none'
+        ) => ({
+            campaignId: campaign.id,
+            mapId: world.id,
+            sessionId: DEMO_IDS.session,
+            characterIds: heroIds,
+            ...(from && { from: json(from) }),
+            to: json(to),
+            toMarkerId,
+            rest,
+            kind,
+            byUserId: userId,
+            createdAt: hoursAgo(hours),
+        });
+
         await tx.worldTravelLog.createMany({
             data: [
+                step(6, 'enter', null, village, DEMO_IDS.markers.village),
+                step(5, 'travel', village, crossing, DEMO_IDS.markers.crossing),
+                step(4, 'travel', crossing, tower, DEMO_IDS.markers.tower, 'short'),
+                step(3, 'travel', tower, grove, DEMO_IDS.markers.grove),
+                step(1, 'rest', grove, grove, null, 'long'),
+            ],
+        });
+        await tx.worldPosition.createMany({
+            data: heroIds.map((characterId, index) => ({
+                characterId,
+                campaignId: campaign.id,
+                mapId: world.id,
+                x: grove.x + (index % 2 ? 0.012 : -0.012),
+                y: grove.y + (index < 2 ? -0.012 : 0.012),
+            })),
+        });
+        await tx.worldNote.createMany({
+            data: [
                 {
-                    campaignId: campaign.id,
-                    mapId: world.id,
-                    characterIds: [DEMO_IDS.characters.scout],
-                    to: json(village),
-                    toMarkerId: DEMO_IDS.markers.village,
-                    rest: 'none',
-                    kind: 'enter',
-                    byUserId: userId,
-                    createdAt: hoursAgo(6),
+                    markerId: DEMO_IDS.markers.village,
+                    authorUserId: userId,
+                    characterId: DEMO_IDS.characters.scout,
+                    visibility: 'public',
+                    text: 'Ivo Pell the bellmaker can lend a tuning pin. Ask about the missing fourth note.',
                 },
                 {
-                    campaignId: campaign.id,
-                    mapId: world.id,
-                    characterIds: [DEMO_IDS.characters.scout],
-                    from: json(village),
-                    to: json(grove),
-                    toMarkerId: DEMO_IDS.markers.grove,
-                    rest: 'short',
-                    kind: 'travel',
-                    byUserId: userId,
-                    createdAt: hoursAgo(3),
-                },
-                {
-                    campaignId: campaign.id,
-                    mapId: world.id,
-                    characterIds: [DEMO_IDS.characters.scout],
-                    from: json(grove),
-                    to: json(grove),
-                    toMarkerId: null,
-                    rest: 'long',
-                    kind: 'rest',
-                    byUserId: userId,
-                    createdAt: hoursAgo(1),
+                    markerId: DEMO_IDS.markers.grove,
+                    authorUserId: userId,
+                    characterId: DEMO_IDS.characters.rogue,
+                    visibility: 'public',
+                    text: 'Three bowls by the gate: droplet, leaf, mountain. Silver moss grows toward the broken fork.',
                 },
             ],
         });
+        await tx.quest.createMany({
+            data: DEMO_QUESTS.map(({ objectives: _objectives, ...quest }) => ({
+                ...quest,
+                campaignId: campaign.id,
+            })),
+        });
+        await tx.questObjective.createMany({
+            data: DEMO_QUESTS.flatMap((quest) =>
+                quest.objectives.map((objective, index) => ({
+                    questId: quest.id,
+                    title: objective.title,
+                    completed: objective.completed,
+                    visible: !(quest.id === DEMO_IDS.quests.warden && index === 1),
+                    sortOrder: index,
+                }))
+            ),
+        });
+        await tx.artifactSet.create({
+            data: {
+                id: DEMO_ARTIFACT_SET.id,
+                campaignId: campaign.id,
+                name: DEMO_ARTIFACT_SET.name,
+                description: DEMO_ARTIFACT_SET.description,
+                abilities: json(AbilitiesSchema.parse(DEMO_ARTIFACT_SET.abilities)),
+            },
+        });
+        await tx.artifact.createMany({
+            data: DEMO_ARTIFACTS.map((artifact) => ({
+                ...artifact,
+                campaignId: campaign.id,
+                abilities: json(AbilitiesSchema.parse(artifact.abilities)),
+            })),
+        });
+
+        const wildfire = {
+            kind: 'hazard' as const,
+            label: 'Wildfire',
+            damage: { dice: '1d6', type: 'fire' },
+        };
+
+        const roots = { kind: 'difficult' as const, label: 'Thick roots' };
 
         const groveMap = {
             cols: 9,
             rows: 12,
             background: MAPS.battle,
             opacity: 0.35,
+            weather: 'embers',
+            terrain: {
+                ...Object.fromEntries(
+                    ['4:4', '3:5', '4:5', '5:5', '4:6'].map((key) => [
+                        key,
+                        wildfire,
+                    ])
+                ),
+                ...Object.fromEntries(
+                    ['1:7', '2:7', '2:8', '6:7', '6:8', '7:8', '7:9', '3:9'].map(
+                        (key) => [key, roots]
+                    )
+                ),
+            },
         };
+
+        const heroParticipants = heroIds.map((id) => ({
+            id,
+            type: 'character',
+            side: 'ally',
+        }));
 
         const mazeMap = {
             cols: 9,
@@ -782,11 +878,7 @@ async function seed(userId: string) {
                         'A standard encounter: silence the damaged fork, defend the clearing, or calm the guardian.',
                     status: 'prepared',
                     participants: json([
-                        {
-                            id: DEMO_IDS.characters.scout,
-                            type: 'character',
-                            side: 'ally',
-                        },
+                        ...heroParticipants,
                         ...unitParticipants([
                             { name: 'Scout', side: 'ally' },
                             { name: 'Guard Captain', side: 'ally' },
@@ -800,7 +892,7 @@ async function seed(userId: string) {
                         ]),
                     ]),
                     map: json(groveMap),
-                    rules: json(SRD_RULES),
+                    rules: json(DEMO_RULES),
                 },
                 {
                     id: DEMO_IDS.battles.maze,
@@ -810,18 +902,14 @@ async function seed(userId: string) {
                         'A maze-mode encounter with a marked exit, echo passages and two linked teleports.',
                     status: 'prepared',
                     participants: json([
-                        {
-                            id: DEMO_IDS.characters.scout,
-                            type: 'character',
-                            side: 'ally',
-                        },
+                        ...heroParticipants.slice(0, 2),
                         ...unitParticipants([
                             { name: 'Scout', side: 'ally' },
                             { name: 'Lich', side: 'enemy' },
                         ]),
                     ]),
                     map: json(mazeMap),
-                    rules: json(SRD_RULES),
+                    rules: json(DEMO_RULES),
                 },
             ],
         });
@@ -855,7 +943,20 @@ async function seed(userId: string) {
             },
         ];
 
-        await tx.scenarioPage.createMany({ data: pageRows });
+        const spellId = (name: string) =>
+            targetId(srd.bundle.spells as NamedRow[], srd.idMap, name, 'spell');
+
+        const extraPages = demoExtraPages({ unit: unitId, spell: spellId }).map(
+            ({ content, ...page }) => ({
+                ...page,
+                campaignId: campaign.id,
+                arc: 'The Bell Beneath Briarwood',
+                status: 'ready',
+                content: json(content),
+            })
+        );
+
+        await tx.scenarioPage.createMany({ data: [...pageRows, ...extraPages] });
         await tx.slideDeck.create({
             data: {
                 id: DEMO_IDS.deck,
@@ -883,6 +984,37 @@ async function seed(userId: string) {
                             imageHeight: 3256,
                         },
                         trackId: DEMO_IDS.tracks.ambience,
+                    },
+                ]),
+            },
+        });
+        await tx.slideDeck.create({
+            data: {
+                id: DEMO_IDS.deckRoad,
+                campaignId: campaign.id,
+                title: 'Alderwake and the road',
+                scenarioPageId: DEMO_IDS.pages.road,
+                slides: json([
+                    {
+                        id: 'road-village',
+                        imageUrl: MAPS.alderwake,
+                        title: 'Alderwake',
+                        caption: 'Three bell ropes, no bells.',
+                        trackId: DEMO_IDS.tracks.campfire,
+                    },
+                    {
+                        id: 'road-world',
+                        imageUrl: MAPS.world,
+                        title: 'Briarwood and the creek',
+                        caption: 'The road runs from the village to the grove.',
+                        trackId: DEMO_IDS.tracks.campfire,
+                    },
+                    {
+                        id: 'road-tower',
+                        imageUrl: MAPS.vault,
+                        title: 'The ruined bell tower',
+                        caption: 'A cracked bell and fresh tuning marks.',
+                        trackId: DEMO_IDS.tracks.whisper,
                     },
                 ]),
             },

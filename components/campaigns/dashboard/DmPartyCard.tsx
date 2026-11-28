@@ -12,9 +12,11 @@ import type { DmDashboardData } from '@/types/campaigns';
 export function DmPartyCard({
     campaignId,
     party,
+    canCreate = true,
 }: {
     campaignId: string;
     party: DmDashboardData['party'];
+    canCreate?: boolean;
 }) {
     const t = useTranslations('dashboard');
 
@@ -122,13 +124,15 @@ export function DmPartyCard({
                             </HudCard>
                         );
                     })}
-                    <Link
-                        href={`/campaigns/${campaignId}/dm/characters/new`}
-                        className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-hud-line p-4 text-hud-ink transition-colors hover:border-hud-muted hover:bg-hud-raised"
-                    >
-                        <Plus className="size-6" aria-hidden />
-                        {t('party.new')}
-                    </Link>
+                    {canCreate && (
+                        <Link
+                            href={`/campaigns/${campaignId}/dm/characters/new`}
+                            className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-hud-line p-4 text-hud-ink transition-colors hover:border-hud-muted hover:bg-hud-raised"
+                        >
+                            <Plus className="size-6" aria-hidden />
+                            {t('party.new')}
+                        </Link>
+                    )}
                 </div>
             </HudSection>
         </HudPanel>

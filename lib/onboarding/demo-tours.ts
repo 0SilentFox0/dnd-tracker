@@ -72,13 +72,15 @@ const BATTLES = '/dm/battles';
 export const DEMO_TOURS: readonly DemoTourDefinition[] = [
     tour('dashboard', '', [
         step('dashboard', 'header', { route: '' }),
-        step('dashboard', 'notice'),
-        step('dashboard', 'search'),
-        step('dashboard', 'group-game'),
-        step('dashboard', 'group-heroes'),
-        step('dashboard', 'group-libraries'),
-        step('dashboard', 'tours', { placement: 'left' }),
         step('dashboard', 'summary', { placement: 'left' }),
+        step('dashboard', 'notice'),
+        step('dashboard', 'party'),
+        step('dashboard', 'quests', { placement: 'left' }),
+        step('dashboard', 'dm-prep', { placement: 'left' }),
+        step('dashboard', 'world-map', { placement: 'top' }),
+        step('dashboard', 'tours', { placement: 'left' }),
+        step('dashboard', 'sections'),
+        step('dashboard', 'group-libraries'),
     ]),
     tour('scenario', '/dm/scenario', [
         step('scenario', 'search', { route: '/dm/scenario' }),
