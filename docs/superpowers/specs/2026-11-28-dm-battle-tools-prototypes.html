@@ -1,0 +1,1097 @@
+<title>DM Battle Tools Prototypes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Cormorant+SC:wght@600;700&family=Oswald:wght@500&display=swap">
+<style>
+/* Layout: prototype switcher on top, a fixed-size battle stage below; variant B = bottom dock + sheets, C = map-first with right accordion. */
+:root {
+  color-scheme: dark;
+  --page: #0d0a08; --panel: #1a140f; --panel-2: #2a2218; --inset: #110d0a;
+  --ink: #efe5d2; --text: #e6dccb; --muted: #9b9080; --faint: #6b6156;
+  --rule: rgba(201,179,122,.18); --line: rgba(201,179,122,.35);
+  --accent: #c9b37a; --accent-fg: #e6c25a; --accent-ink: #1a140f;
+  --danger: #d0705c; --good: #a8d48f; --info: #9fc1df; --ally: #6fa8dc; --enemy: #d0705c;
+  --f-sc: "Cormorant SC", Georgia, serif; --f-body: "Alegreya", Georgia, serif; --f-num: "Oswald", "Arial Narrow", sans-serif;
+  --cell: 62px;
+  --ease-out: cubic-bezier(.2,.8,.2,1); --ease-back: cubic-bezier(.2,1.45,.4,1);
+}
+* { box-sizing: border-box; }
+body { background: var(--page); color: var(--text); font-family: var(--f-body); font-size: 15px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 32px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-fg); outline-offset: 2px; }
+svg { width: 18px; height: 18px; flex: none; }
+h1 { font-family: var(--f-sc); font-size: 26px; margin: 0; color: var(--ink); letter-spacing: .04em; }
+.intro-text { display: flex; flex-direction: column; gap: 6px; max-width: 1240px; margin: 0 auto 14px; }
+.intro-text p { margin: 0; color: var(--muted); max-width: 80ch; }
+
+.switch { max-width: 1240px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 7px 14px; color: var(--muted); font-family: var(--f-sc); font-size: 16px; letter-spacing: .05em; transition: background .2s, color .2s; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.seg-label { color: var(--muted); font-size: 13px; margin-right: 4px; }
+.variant-note { max-width: 1240px; margin: 0 auto 12px; color: var(--text); font-size: 14px; border-left: 2px solid var(--accent); padding-left: 10px; }
+
+.stage-wrap { overflow-x: auto; }
+.stage { container-type: size; --cell: max(calc(100cqw / 18), calc(100cqh / 11)); position: relative; width: 1240px; height: 720px; margin: 0 auto; background: #070605; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; }
+.stage.phone { width: 390px; height: 800px; border-radius: 28px; border: 6px solid #2a2218; }
+.stage.phone .map { left: calc(50% + var(--cell) * 2.5); }
+
+/* ---------- generic motion ---------- */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: scale(.94) translateX(-6px); } }
+@keyframes slideL { from { opacity: 0; transform: translate(-14px, -50%); } }
+@keyframes rowsOpen { from { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes leaveDown { to { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes leaveFade { to { opacity: 0; } }
+@keyframes rowsClose { to { grid-template-rows: 0fr; opacity: 0; } }
+
+.topbar { position: absolute; inset: 12px 12px auto 12px; height: 40px; display: flex; align-items: center; gap: 8px; z-index: 20; pointer-events: none; transition: transform .6s var(--ease-out); }
+.topbar > * { pointer-events: auto; }
+.glass { background: rgba(17,13,10,.78); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.turn-pill { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 12px; min-width: 0; }
+.turn-pill .round { font-family: var(--f-num); color: var(--accent-fg); font-size: 15px; letter-spacing: .05em; }
+.turn-pill .turn { color: var(--ink); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.topbar .btn, .topbar .pill-mode { height: 40px; }
+.topbar .btn.ghost { background: rgba(17,13,10,.78); border-color: var(--line); backdrop-filter: blur(10px); }
+.topbar .pill-mode { background: rgba(17,13,10,.78); backdrop-filter: blur(10px); align-items: stretch; }
+.initbar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 19; display: flex; align-items: center; padding: 6px 10px; border-radius: 999px; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.25)); transition: transform .6s var(--ease-out); max-width: 560px; }
+.initbar .ini .av { width: 38px; height: 38px; font-size: 16px; }
+.initbar .round { font-family: var(--f-sc); color: var(--accent-fg); font-size: 17px; letter-spacing: .06em; white-space: nowrap; }
+.ini-list { display: flex; gap: 5px; align-items: center; min-width: 0; overflow: hidden; }
+.ini { display: flex; align-items: center; gap: 7px; opacity: .72; transition: opacity .2s; flex: none; }
+.ini:hover { opacity: 1; }
+.ini .av { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ally); background: #2a3a4a; display: grid; place-items: center; font-family: var(--f-sc); font-size: 14px; color: var(--ink); }
+.ini.enemy .av { border-color: var(--enemy); background: #4a2620; }
+.ini.cur { opacity: 1; padding: 3px 12px 3px 3px; border-radius: 999px; background: rgba(230,194,90,.13); border: 1px solid rgba(230,194,90,.5); }
+.ini.cur .av { box-shadow: 0 0 12px rgba(230,194,90,.6); }
+.ini .nm { color: var(--ink); font-size: 14px; white-space: nowrap; }
+.next-btn { height: 38px; width: 46px; border-radius: 10px; border: 1px solid #e6c25a; background: linear-gradient(#e6c25a, #a38d4c); color: var(--accent-ink); display: grid; place-items: center; transition: transform .15s, box-shadow .2s; flex: none; }
+.next-btn:hover { box-shadow: 0 0 16px rgba(230,194,90,.55); }
+.next-btn:active { transform: scale(.95); }
+.top-right { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 8px; align-items: center; transition: right .4s var(--ease-out), transform .6s var(--ease-out); }
+
+.round-pill { position: absolute; top: 12px; left: 12px; z-index: 20; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 6px 0 14px; border-radius: 14px; transition: transform .6s var(--ease-out); }
+.round-pill .round { font-family: var(--f-sc); color: var(--accent-fg); font-size: 18px; letter-spacing: .06em; white-space: nowrap; }
+.stage.s-hide-ui .round-pill { transform: translateY(-160%); }
+.stage.phone .round-pill { top: 8px; left: 8px; height: 44px; padding-left: 10px; }
+.top-right .btn { height: 42px; }
+.top-right .btn.ghost { background: rgba(17,13,10,.78); border-color: var(--line); backdrop-filter: blur(10px); }
+svg.flip { transform: scaleX(-1); }
+.pal-tab { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 14; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--accent); }
+.pal-tab.enter { animation: slideL .3s var(--ease-out) both; }
+.stage.phone .initbar { top: 58px; max-width: calc(100% - 16px); }
+.stage.phone .initbar .ini .av { width: 28px; height: 28px; font-size: 12px; }
+.stage.phone.vC .palette { top: 104px !important; }
+.stage.phone .pal-tab { top: 104px !important; }
+.stage.phone .ini .av { width: 26px; height: 26px; font-size: 12px; }
+.stage.phone .top-right, .stage.phone.vC.side-open:not(.player) .top-right { top: 8px; right: 8px; }
+.stage.phone .top-right .btn { height: 44px; padding: 0 10px; }
+.stage.phone .pal-tab { top: 64px; transform: none; left: 8px; }
+.turn-pill .round, .turn-pill .turn { white-space: nowrap; }
+.stage.phone .turn-pill { padding: 0 10px; gap: 6px; }
+.stage.phone .pill-mode button { padding: 0 9px; font-size: 12px; }
+.topbar .spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font-size: 14px; white-space: nowrap; transition: border-color .15s, background .15s, transform .15s; }
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: linear-gradient(#e6c25a, #a38d4c); color: var(--accent-ink); border-color: #e6c25a; font-family: var(--f-sc); font-size: 16px; font-weight: 700; }
+.btn.danger { border-color: rgba(208,112,92,.55); color: var(--danger); background: transparent; }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ghost:hover { border-color: var(--line); }
+.pill-mode { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.pill-mode button { border: 0; background: transparent; padding: 5px 12px; font-size: 13px; color: var(--muted); transition: background .2s, color .2s; }
+.pill-mode button[aria-pressed="true"] { background: var(--panel-2); color: var(--accent-fg); }
+
+/* ---------- map ---------- */
+.map-area { position: absolute; inset: 0; overflow: hidden; background: #15130e; transition: right .35s var(--ease-out); }
+.map { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--cell) * 18); height: calc(var(--cell) * 11);
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    radial-gradient(circle at 70% 60%, rgba(70,60,40,.5), transparent 40%),
+    radial-gradient(circle at 30% 30%, #4a4a33, #2f3324 40%, #23271b 80%);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 20px 60px rgba(0,0,0,.6);
+  transition: filter 1s var(--ease-out), transform 1.1s var(--ease-out); }
+.cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(18, var(--cell)); grid-template-rows: repeat(11, var(--cell)); }
+.cell { border: 0; padding: 0; background: transparent; transition: background .2s; }
+.cell.wall { background: linear-gradient(135deg, #3d362c, #1e1a15); box-shadow: inset 0 0 0 1px #000, inset 2px 2px 0 rgba(255,255,255,.07); }
+.cell.difficult { background: repeating-linear-gradient(45deg, rgba(155,144,128,.28) 0 3px, transparent 3px 8px); }
+.cell.barrier { background: rgba(159,193,223,.22); box-shadow: inset 0 0 0 1px rgba(159,193,223,.7); }
+.map.painting .cell:hover { box-shadow: inset 0 0 0 2px var(--accent-fg); }
+canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.hz-tag { position: absolute; z-index: 4; pointer-events: none; font-size: 11px; background: rgba(0,0,0,.75); color: var(--ink); padding: 1px 7px; border-radius: 5px; white-space: nowrap; transform: translateY(-100%); border: 1px solid rgba(230,194,90,.4); }
+.stage.phone .hz-tag { display: none; }
+.token { position: absolute; z-index: 5; width: calc(var(--cell) - 6px); height: calc(var(--cell) - 6px); margin: 3px; border-radius: 50%; border: 2px solid var(--ally); background: #2a3a4a; display: grid; place-items: center; font-family: var(--f-sc); font-size: calc(var(--cell) * .42); color: var(--ink); cursor: pointer; padding: 0; transition: box-shadow .2s, transform .2s; }
+.token:hover { transform: scale(1.08); }
+.token.enemy { border-color: var(--enemy); background: #4a2620; }
+.token.turn { box-shadow: 0 0 0 3px rgba(230,194,90,.55), 0 0 18px rgba(230,194,90,.5); }
+.token.sel { outline: 2px solid #fff; outline-offset: 2px; }
+.brush-hud { position: absolute; z-index: 15; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border-radius: 999px; background: rgba(17,13,10,.93); border: 1px solid var(--line); font-size: 13px; color: var(--text); white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.brush-hud.enter { animation: fadeUp .25s var(--ease-out) both; }
+.brush-hud b { color: var(--accent-fg); font-weight: 500; }
+.brush-hud .x { border: 0; background: var(--panel-2); border-radius: 999px; padding: 3px 10px; font-size: 12px; }
+.stage.phone .brush-hud .how { display: none; }
+
+/* ---------- panels and controls ---------- */
+.panel { background: rgba(26,20,15,.97); border: 1px solid var(--line); color: var(--text); display: flex; flex-direction: column; min-height: 0; }
+.panel-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--rule); }
+.panel-head svg { width: 20px; height: 20px; color: var(--accent); }
+.panel-head h2 { margin: 0; font-family: var(--f-sc); font-size: 20px; color: var(--ink); letter-spacing: .06em; flex: 1; }
+.panel-body { overflow-y: auto; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.panel-body.swap > * { animation: fadeIn .2s ease both; }
+.group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.group > h3 { margin: 0; font-family: var(--f-sc); font-size: 14px; letter-spacing: .1em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.group > h3 .adv { font-family: var(--f-body); font-size: 11px; letter-spacing: 0; color: var(--accent); border: 1px solid var(--rule); border-radius: 999px; padding: 0 6px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 4px 8px; min-height: 70px; border-radius: 12px; border: 1px solid var(--rule); background: linear-gradient(#1f1912, #130f0b); text-align: center; transition: border-color .18s, transform .18s var(--ease-out), box-shadow .18s, background .18s; }
+.tile svg { width: 22px; height: 22px; color: var(--accent); transition: color .18s, transform .25s var(--ease-back); }
+.tile .n { font-size: 12.5px; line-height: 1.15; color: var(--ink); }
+.tile:hover { border-color: var(--line); transform: translateY(-1px); }
+.tile:hover svg { transform: scale(1.08); }
+.tile[aria-pressed="true"] { border-color: var(--accent-fg); background: linear-gradient(#3a2e1c, #221a11); box-shadow: 0 0 0 1px rgba(230,194,90,.3), 0 0 18px -4px rgba(230,194,90,.45); }
+.tile[aria-pressed="true"] svg { color: var(--accent-fg); }
+.tile.warn svg { color: var(--danger); }
+.tile.primary { border-color: rgba(230,194,90,.6); }
+.ibtn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--rule); background: #0b0907; display: grid; place-items: center; transition: border-color .15s, background .15s; padding: 0; }
+.ibtn:hover { border-color: var(--line); background: var(--panel-2); }
+.ibtn.danger { color: var(--danger); }
+.ibtn svg { width: 16px; height: 16px; }
+.props { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #211a13; display: flex; flex-direction: column; gap: 10px; }
+.props .how { font-size: 12.5px; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.field input { height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--inset); color: var(--ink); padding: 0 9px; font: inherit; font-size: 14px; width: 100%; transition: border-color .15s; }
+.field input:focus { border-color: var(--accent-fg); outline: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--inset); border-radius: 999px; padding: 4px 10px; font-size: 13px; color: var(--text); transition: border-color .15s, background .15s, color .15s; }
+.chip:hover { border-color: var(--line); }
+.chip[aria-pressed="true"] { border-color: var(--accent-fg); color: var(--ink); background: #2a2218; }
+.chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor; }
+.hint { font-size: 12.5px; color: var(--muted); }
+.adv-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.switchbox { width: 34px; height: 20px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); position: relative; padding: 0; transition: background .2s; }
+.switchbox::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: left .2s var(--ease-back), background .2s; }
+.switchbox[aria-pressed="true"] { background: #4a3d22; }
+.switchbox[aria-pressed="true"]::after { left: 16px; background: var(--accent-fg); }
+.list-row { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 10px; background: var(--inset); transition: border-color .2s; }
+.list-row[data-open="true"] { border-color: var(--line); }
+.list-row > button.head { display: flex; align-items: center; gap: 9px; border: 0; background: transparent; padding: 7px 9px; text-align: left; width: 100%; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ally); flex: none; }
+.dot.enemy { background: var(--enemy); }
+.pname { flex: 1; min-width: 0; color: var(--ink); font-size: 14px; }
+.pname small { display: block; color: var(--info); font-size: 11.5px; }
+.hp { font-family: var(--f-num); font-size: 13px; color: var(--good); white-space: nowrap; }
+.hpbar { height: 3px; border-radius: 2px; background: #3a2f25; overflow: hidden; margin-top: 3px; }
+.hpbar i { display: block; height: 100%; background: var(--good); transition: width .4s var(--ease-out); }
+.expand { display: grid; grid-template-rows: 1fr; }
+.expand > div { overflow: hidden; min-height: 0; }
+.expand.enter { animation: rowsOpen .26s var(--ease-out) both; }
+.expand.leave { animation: rowsClose .2s ease both; }
+.row-actions { display: flex; flex-direction: column; gap: 7px; padding: 2px 9px 9px; }
+.hp-edit { display: flex; gap: 5px; align-items: center; }
+.hp-edit input { width: 60px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: #0b0907; color: var(--ink); text-align: center; font-family: var(--f-num); font-size: 15px; }
+.hp-edit .btn { height: 34px; padding: 0 10px; }
+.icon-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pad { height: 46px; border-radius: 10px; border: 1px solid var(--rule); background: linear-gradient(#1f1912, #130f0b); font-size: 13px; transition: border-color .15s, transform .1s; }
+.pad:hover { border-color: var(--line); }
+.pad:active { transform: scale(.96); background: #3a2f22; }
+.now { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--inset); border: 1px solid var(--rule); }
+.now .art { width: 44px; height: 44px; border-radius: 8px; background: linear-gradient(135deg, #6b3a1c, #1e120b); flex: none; }
+.now .meta { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
+.now .meta b { display: block; color: var(--ink); font-weight: 500; font-size: 14px; }
+.eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; margin-left: 6px; }
+.eq i { width: 3px; background: var(--accent-fg); animation: eq 1s ease-in-out infinite; }
+.eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes eq { 0%,100% { height: 3px; } 50% { height: 14px; } }
+.log-line { font-size: 13px; color: var(--text); border-bottom: 1px solid var(--rule); padding: 5px 0; }
+.log-line span { color: var(--muted); font-family: var(--f-num); font-size: 11px; margin-right: 6px; }
+.confirm { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--danger); grid-column: 1 / -1; animation: fadeIn .2s both; }
+
+/* tooltip */
+#tip { position: fixed; z-index: 1000; max-width: 240px; padding: 7px 10px; border-radius: 9px; background: #0b0907; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.6); font-size: 12.5px; color: var(--muted); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .14s, transform .14s var(--ease-out); }
+#tip.on { opacity: 1; transform: none; }
+#tip b { display: block; color: var(--ink); font-weight: 500; font-size: 13.5px; margin-bottom: 1px; }
+#tip kbd { font-family: var(--f-num); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--accent-fg); margin-left: 4px; }
+
+/* ---------- Variant B: bottom dock + sheet ---------- */
+.dock-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; border: 1px solid transparent; background: transparent; border-radius: 11px; padding: 7px 2px 6px; font-size: 11.5px; color: var(--muted); transition: background .2s, color .2s, border-color .2s; position: relative; }
+.dock-btn svg { width: 22px; height: 22px; transition: transform .25s var(--ease-back); }
+.dock-btn:hover { color: var(--ink); }
+.dock-btn:hover svg { transform: translateY(-2px); }
+.dock-btn[aria-pressed="true"] { background: var(--panel-2); border-color: var(--line); color: var(--accent-fg); }
+.vB .bdock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: rgba(17,13,10,.95); border: 1px solid var(--line); z-index: 14; box-shadow: 0 10px 30px rgba(0,0,0,.6); transition: transform .6s var(--ease-out), opacity .6s; }
+.vB .bdock .dock-btn { width: 76px; }
+.vB .sheet { position: absolute; left: 50%; bottom: 92px; width: min(860px, calc(100% - 40px)); max-height: 380px; border-radius: 16px; z-index: 13; box-shadow: 0 20px 60px rgba(0,0,0,.7); transform: translateX(-50%); }
+.vB .sheet.enter { animation: sheetIn .26s var(--ease-out) both; }
+.vB .sheet.leave { animation: sheetOut .18s ease both; }
+@keyframes sheetIn { from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.98); } }
+@keyframes sheetOut { to { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.98); } }
+.vB .sheet .panel-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
+.vB .mapbar { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 13; display: flex; gap: 10px; align-items: stretch; padding: 8px; border-radius: 16px; background: rgba(26,20,15,.97); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.7); max-width: calc(100% - 40px); }
+.vB .mapbar.enter { animation: sheetIn .26s var(--ease-out) both; }
+.vB .mapbar.leave { animation: sheetOut .18s ease both; }
+.mapbar .mgroup { display: flex; flex-direction: column; gap: 4px; }
+.mapbar .mgroup + .mgroup { border-left: 1px solid var(--rule); padding-left: 10px; }
+.mapbar .mgroup > span { font-family: var(--f-sc); font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+.mapbar .mgroup > div { display: flex; gap: 4px; }
+.mapbar .tile { width: 72px; min-height: 60px; padding: 8px 3px 6px; }
+.mapbar .tile .n { font-size: 11.5px; }
+.mapbar .side-ctl { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 6px; border-left: 1px solid var(--rule); padding-left: 10px; }
+.vB .float-props { position: absolute; right: 16px; top: 68px; width: 290px; z-index: 13; animation: popIn .25s var(--ease-out) both; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+.vB .brush-hud { left: 50%; transform: translateX(-50%); top: 64px; }
+.vB .brush-hud.enter { animation: none; }
+.stage.phone.vB .bdock { left: 0; right: 0; bottom: 0; transform: none; border-radius: 0; border-width: 1px 0 0; justify-content: space-around; }
+.stage.phone.vB .bdock .dock-btn { width: auto; flex: 1; font-size: 10px; }
+.stage.phone.vB .map-area { bottom: 64px; }
+.stage.phone.vB .sheet { left: 0; right: 0; bottom: 64px; transform: none; width: auto; max-height: 62%; border-radius: 16px 16px 0 0; }
+.stage.phone.vB .sheet.enter { animation: phoneSheetIn .28s var(--ease-out) both; }
+.stage.phone.vB .sheet.leave { animation: phoneSheetOut .18s ease both; }
+@keyframes phoneSheetIn { from { transform: translateY(100%); } }
+@keyframes phoneSheetOut { to { transform: translateY(100%); } }
+.stage.phone.vB .sheet .panel-body { grid-template-columns: 1fr; }
+.stage.phone.vB .mapbar { left: 0; right: 0; bottom: 64px; transform: none; max-width: none; border-radius: 16px 16px 0 0; overflow-x: auto; }
+.stage.phone.vB .mapbar.enter { animation: phoneSheetIn .28s var(--ease-out) both; }
+.stage.phone.vB .float-props { left: 8px; right: 8px; width: auto; top: 60px; }
+.stage.phone.vB .brush-hud { display: none; }
+
+/* ---------- Variant C: map-first ---------- */
+.vC .side { position: absolute; right: 12px; top: 66px; bottom: 12px; width: 350px; z-index: 22; border-radius: 16px; overflow: hidden; background: rgba(22,17,12,.86); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); box-shadow: 0 16px 50px rgba(0,0,0,.55); transition: transform .6s var(--ease-out); }
+.vC .side .panel-body { overflow-y: auto; }
+.vC .side.collapsed { transform: translateX(calc(100% + 24px)); }
+.acc { border-bottom: 1px solid var(--rule); }
+.acc > button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 11px 14px; font-family: var(--f-sc); font-size: 17px; letter-spacing: .06em; color: var(--ink); text-align: left; transition: background .2s; }
+.acc > button:hover { background: rgba(255,255,255,.03); }
+.acc > button svg { width: 18px; height: 18px; color: var(--accent); }
+.acc > button .chev { margin-left: auto; color: var(--muted); transition: transform .25s var(--ease-out); }
+.acc[data-open="true"] > button .chev { transform: rotate(90deg); }
+.acc .acc-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+.vC .palette { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 14; display: flex; flex-direction: column; gap: 3px; padding: 5px; border-radius: 14px; background: rgba(17,13,10,.95); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.vC .palette.enter { animation: slideL .3s var(--ease-out) both; }
+.pal-btn { width: 44px; height: 44px; border-radius: 10px; border: 1px solid transparent; background: transparent; display: grid; place-items: center; color: var(--text); transition: background .18s, border-color .18s, color .18s; }
+.pal-btn svg { width: 21px; height: 21px; transition: transform .25s var(--ease-back); }
+.pal-btn:hover { background: rgba(255,255,255,.05); }
+.pal-btn:hover svg { transform: scale(1.1); }
+.pal-btn[aria-pressed="true"] { background: var(--panel-2); border-color: var(--accent-fg); color: var(--accent-fg); }
+.pal-sep { height: 1px; background: var(--rule); margin: 3px 4px; }
+.vC .pal-props { position: absolute; left: 76px; top: 50%; transform: translateY(-50%); width: 280px; z-index: 14; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+.vC .pal-props.enter { animation: slideL .25s var(--ease-out) both; }
+.vC .brush-hud { left: calc(50% - 175px); transform: translateX(-50%); bottom: 16px; }
+.vC .edit-off-note { position: absolute; left: 14px; bottom: 16px; z-index: 14; animation: fadeIn .3s both; }
+.stage.phone.vC .side { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; height: 55%; transition: height .3s var(--ease-out); }
+.stage.phone.vC .side.collapsed { height: 52px; overflow: hidden; transform: none; }
+.stage.phone.vC:not(.player) .topbar { right: 8px; }
+.stage.phone .topbar { inset: 8px 8px auto 8px; }
+.stage.phone.vC .palette { top: 60px; left: 50%; transform: translateX(-50%); flex-direction: row; }
+.stage.phone.vC .palette.enter { animation: fadeIn .3s both; }
+.stage.phone.vC .pal-sep { width: 1px; height: auto; margin: 4px 2px; }
+.stage.phone.vC .pal-btn { width: 34px; height: 34px; }
+.stage.phone.vC .pal-props { left: 8px; right: 8px; top: 106px; transform: none; width: auto; }
+.stage.phone.vC .pal-props.enter { animation: fadeUp .25s both; }
+.stage.phone.vC .brush-hud { display: none; }
+.sheet-grip { display: none; }
+.stage.phone.vC .sheet-grip { display: flex; width: 100%; justify-content: center; align-items: center; gap: 8px; height: 52px; border: 0; background: transparent; font-family: var(--f-sc); font-size: 17px; color: var(--ink); border-bottom: 1px solid var(--rule); flex: none; }
+
+.vC.side-open:not(.player) .log-pop { z-index: 26; }
+.log-pop { position: absolute; right: 12px; top: 60px; width: 340px; max-height: 60%; z-index: 25; border-radius: 14px; box-shadow: 0 16px 50px rgba(0,0,0,.7); transform-origin: top right; }
+.log-pop.enter { animation: logIn .22s var(--ease-out) both; }
+.log-pop.leave { animation: leaveFade .14s both; }
+@keyframes logIn { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
+.stage.phone .log-pop { left: 8px; right: 8px !important; width: auto; }
+
+/* token popover (both variants) */
+.popover { position: absolute; z-index: 18; width: 260px; border-radius: 14px; box-shadow: 0 16px 50px rgba(0,0,0,.7); transform-origin: left center; }
+.popover.enter { animation: popIn .2s var(--ease-out) both; }
+.popover.leave { animation: leaveFade .14s both; }
+.popover .panel-head h2 { font-size: 18px; }
+.popover .panel-body { padding: 10px 12px 12px; gap: 9px; }
+.stage.phone .popover { left: 8px !important; right: 8px; width: auto; top: auto !important; bottom: 72px; }
+
+/* ---------- battle start sequence ---------- */
+.intro-ov { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; background: radial-gradient(ellipse at center, rgba(20,10,5,.55), rgba(0,0,0,.96) 70%); }
+.intro-ov .inner { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding: 0 16px; }
+.intro-ov .emb { width: 92px; height: 92px; color: var(--accent-fg); filter: drop-shadow(0 0 18px rgba(230,194,90,.7)); animation: embIn .9s var(--ease-back) both; }
+.intro-ov .emb svg { width: 100%; height: 100%; stroke-width: 1.4; }
+.intro-ov h2 { margin: 0; font-family: var(--f-sc); font-size: 54px; color: var(--ink); text-shadow: 0 0 30px rgba(230,120,40,.6); animation: titleIn 1.1s var(--ease-out) .15s both; }
+.intro-ov p { margin: 0; color: var(--muted); font-size: 17px; animation: fadeIn .6s ease .7s both; }
+.stage.phone .intro-ov h2 { font-size: 34px; }
+.intro-ov .flash { position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,210,120,.55), transparent 55%); animation: flash .9s ease-out .1s both; }
+@keyframes embIn { 0% { opacity: 0; transform: scale(2.6) rotate(-25deg); } 70% { opacity: 1; } 100% { transform: none; } }
+@keyframes titleIn { from { opacity: 0; letter-spacing: .7em; filter: blur(8px); } to { letter-spacing: .08em; } }
+@keyframes flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.stage.s-2 .intro-ov { animation: ovOut .8s ease both; }
+@keyframes ovOut { to { opacity: 0; transform: scale(1.06); } }
+.stage.s-blur .map { filter: blur(10px) brightness(.35) saturate(.6); transform: translate(-50%, -50%) scale(1.12); }
+.stage.s-hide-tok .token { opacity: 0; }
+.stage.s-tok .token { animation: tokIn .6s var(--ease-back) both; animation-delay: calc(var(--k) * 110ms); }
+.stage.s-tok .token::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid currentColor; animation: ring .8s ease-out both; animation-delay: calc(var(--k) * 110ms + .1s); }
+.token.enemy { color: var(--enemy); } .token { color: var(--ally); }
+.token span { color: var(--ink); }
+@keyframes tokIn { 0% { opacity: 0; transform: translateY(-30px) scale(.3); } 100% { opacity: 1; transform: none; } }
+@keyframes ring { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(2); } }
+.stage.s-hide-ui .initbar { transform: translate(-50%, -160%); }
+.stage.s-hide-ui .top-right { transform: translateY(-160%); }
+.stage.s-hide-ui .palette { transform: translate(-160%, -50%); }
+.palette { transition: transform .6s var(--ease-out); }
+.stage.s-hide-ui .bdock { transform: translateX(-50%) translateY(160%); opacity: 0; }
+.stage.s-hide-ui .side { transform: translateX(105%); }
+.stage.phone.s-hide-ui .bdock, .stage.phone.s-hide-ui .side { transform: translateY(110%); }
+.init-strip { position: absolute; z-index: 30; top: 70px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: rgba(10,8,6,.85); border: 1px solid var(--line); opacity: 0; pointer-events: none; }
+.init-strip .lbl { font-family: var(--f-sc); color: var(--accent-fg); font-size: 15px; letter-spacing: .08em; align-self: center; padding: 0 8px; }
+.init-chip { display: flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--rule); font-size: 13px; color: var(--ink); white-space: nowrap; }
+.init-chip b { font-family: var(--f-num); color: var(--accent-fg); font-weight: 500; font-size: 15px; }
+.init-chip .dot { width: 8px; height: 8px; }
+.stage.phone .init-strip { flex-wrap: wrap; width: calc(100% - 20px); justify-content: center; }
+.stage.s-init .init-strip { opacity: 1; transition: opacity .3s; }
+.stage.s-init .init-chip { animation: chipIn .45s var(--ease-back) both; animation-delay: calc(var(--k) * 140ms + .15s); }
+.stage.s-init .init-chip.first { border-color: var(--accent-fg); box-shadow: 0 0 14px rgba(230,194,90,.45); }
+@keyframes chipIn { from { opacity: 0; transform: translateY(-14px) scale(.8); } }
+.stage.s-round .init-strip { opacity: 0; transform: translateX(-50%) translateY(-20px); transition: opacity .5s, transform .5s; }
+.round-banner { position: absolute; z-index: 31; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; }
+.round-banner h3 { margin: 0; font-family: var(--f-sc); font-size: 64px; color: var(--accent-fg); text-shadow: 0 0 30px rgba(230,194,90,.6), 0 4px 0 #000; letter-spacing: .1em; }
+.round-banner p { margin: 0; color: var(--ink); font-size: 20px; text-shadow: 0 2px 6px #000; }
+.stage.phone .round-banner h3 { font-size: 42px; }
+.stage.s-round .round-banner { animation: banner 1.5s var(--ease-out) both; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); filter: blur(6px); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -60%) scale(.96); } }
+
+.foot { max-width: 1240px; margin: 14px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.foot section { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; background: var(--panel); min-width: 0; }
+.foot h2 { margin: 0 0 6px; font-family: var(--f-sc); font-size: 18px; color: var(--ink); }
+.foot ul { margin: 0; padding-left: 18px; color: var(--text); font-size: 14px; display: flex; flex-direction: column; gap: 3px; }
+.no-gl { position: absolute; z-index: 6; left: 8px; bottom: 8px; font-size: 12px; color: var(--danger); background: #000a; padding: 2px 8px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; } }
+</style>
+
+<div class="intro-text">
+  <h1>Інструменти ведучого в бою: прототипи</h1>
+  <p>Два варіанти компонування. Все клікабельне: блоки відкриваються, пензлі мапи малюють по клітинках, клік по токену відкриває дії учасника. Наведіть курсор на кнопку, щоб побачити, що вона робить. «Простий / Розширений» ховає рідкісні інструменти.</p>
+</div>
+
+<div class="switch" role="group" aria-label="Налаштування прототипу">
+  <span><span class="seg-label">Екран</span>
+    <span class="seg" id="sw-device">
+      <button data-d="desk" aria-pressed="true">Десктоп</button>
+      <button data-d="phone" aria-pressed="false">Телефон</button>
+    </span></span>
+  <span><span class="seg-label">Хто дивиться</span>
+    <span class="seg" id="sw-view">
+      <button data-p="dm" aria-pressed="true">Ведучий</button>
+      <button data-p="player" aria-pressed="false">Гравець</button>
+    </span></span>
+  <button class="btn" id="replay">▶ Старт бою ще раз</button>
+</div>
+<p class="variant-note" id="variant-note"></p>
+
+<div class="stage-wrap"><div class="stage vB" id="stage"></div></div>
+<div id="tip" role="tooltip"></div>
+
+<div class="foot">
+  <section>
+    <h2>Простий режим</h2>
+    <ul>
+      <li>Бій: наступний хід, кинути ініціативу, завершити бій</li>
+      <li>Учасники: HP, стани, додати, вбити, видалити</li>
+      <li>Мапа: поставити, непрохідне, складна, небезпека, стерти</li>
+      <li>Атмосфера: погода, вигляд гравця</li>
+      <li>Звук: музика, саундборд</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Розширений режим додає</h2>
+    <ul>
+      <li>Бій: порядок ініціативи, підсилити / послабити ворогів, скинути бій</li>
+      <li>Учасники: керування юнітом, у резерв, легендарні дії, лігво, оновити з бібліотеки, роздати юнітів, заклинання від ДМ</li>
+      <li>Мапа: барʼєр, стерти зону, стіни й ґрати на ребрах, зруйнувати / відновити, туман, фон, оновити мапу</li>
+      <li>Атмосфера: рух мапи, анімації дій, камера за ходом</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Небезпека на мапі</h2>
+    <ul>
+      <li>Шейдер WebGL: вогонь, отруйний газ, кислота, лід, блискавка, некротика</li>
+      <li>Гравець бачить лише ефект; ведучий ще й золотий контур зони та підпис</li>
+      <li>Оберіть «Небезпека» в блоці «Мапа», стихію в налаштуваннях і малюйте</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+const I = {
+  swords: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  map: '<path d="M14.1 6.3 9.9 4.2a2 2 0 0 0-1.8 0L3.6 6.5A1 1 0 0 0 3 7.4v12a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9v-12a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M15 6v15"/><path d="M9 3v15"/>',
+  cloud: '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  scroll: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  next: '<polygon points="6 4 16 12 6 20 6 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
+  dice: '<rect width="12" height="12" x="2" y="10" rx="2"/><path d="m17.9 14.9 3.6-3.6a2.1 2.1 0 0 0 0-3L15.7 2.5a2.1 2.1 0 0 0-3 0L9.1 6.1"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>',
+  order: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  reset: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  up: '<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',
+  down: '<path d="m7 6 5 5 5-5"/><path d="m7 13 5 5 5-5"/>',
+  plus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+  wand: '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>',
+  crown: '<path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.29L21.18 5.5a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.28 3.66a1 1 0 0 0 1.52-.29z"/><path d="M5 21h14"/>',
+  castle: '<path d="M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2Z"/><path d="M18 11V4H6v7"/><path d="M15 22v-4a3 3 0 0 0-3-3a3 3 0 0 0-3 3v4"/><path d="M22 11V9"/><path d="M2 11V9"/><path d="M6 4V2"/><path d="M18 4V2"/><path d="M10 4V2"/><path d="M14 4V2"/>',
+  skull: '<circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>',
+  eyeoff: '<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  wall: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 9v6"/><path d="M16 15v6"/><path d="M16 3v6"/><path d="M3 15h18"/><path d="M3 9h18"/><path d="M8 15v6"/><path d="M8 3v6"/>',
+  mountain: '<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  hourglass: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22"/><path d="M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
+  eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+  zoneoff: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="m9 9 6 6"/><path d="m15 9-6 6"/>',
+  edge: '<path d="M3 21V3"/><path d="M3 12h4"/><path d="M11 12h4"/><path d="M19 12h2"/>',
+  bars: '<path d="M6 3v18"/><path d="M10 3v18"/><path d="M14 3v18"/><path d="M18 3v18"/><path d="M3 7h18"/>',
+  hammer: '<path d="m15 12-8.4 8.4a2.1 2.1 0 1 1-3-3L12 9"/><path d="M17.6 15 22 10.6"/><path d="m20.9 11.7-1.2-1.2c-.5-.5-.7-1.1-.7-1.8V7.4l-2.4-2.4a5.5 5.5 0 0 0-4-1.6H9l.9.8a6.2 6.2 0 0 1 2.1 4.7v1.9l2 2h1.1c.6 0 1.3.3 1.8.7l1.1 1.2"/>',
+  restore: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  fog: '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 19h12"/><path d="M4 22h10"/>',
+  place: '<path d="M12 22s8-6 8-12a8 8 0 0 0-16 0c0 6 8 12 8 12z"/><circle cx="12" cy="10" r="3"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  move: '<polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/>',
+  sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  hide: '<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+const ic = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const DMG = {
+  fire: { n: 'Вогонь', c: '#ff8a2a' }, poison: { n: 'Отрута', c: '#8fd14f' }, acid: { n: 'Кислота', c: '#c8ef3a' },
+  cold: { n: 'Холод', c: '#9fdcff' }, lightning: { n: 'Блискавка', c: '#c9a8ff' }, necrotic: { n: 'Некротика', c: '#a07ad0' },
+};
+
+const S = {
+  variant: 'C', phone: false, player: false, adv: false,
+  block: null, brush: null, hazard: { label: 'Палаючий хмиз', dice: '2d6', type: 'fire' }, barrierRounds: 2,
+  expanded: null, selToken: null, playing: true, weather: 0, accOpen: { battle: true, party: true, atmo: false, sound: false, log: false },
+  confirmReset: false, sideCollapsed: false, palHidden: false, edit: false, fog: 0, intro: false, logOpen: false,
+  cells: {},
+  parts: [
+    { id: 'z1', n: 'Зехір', s: 'ally', x: 4, y: 5, hp: 42, max: 58, cond: 'Благословення', init: 19 },
+    { id: 'v1', n: 'Вампір', s: 'enemy', x: 12, y: 4, hp: 50, max: 82, init: 17 },
+    { id: 'g1', n: 'Годрік', s: 'ally', x: 5, y: 7, hp: 61, max: 61, init: 15 },
+    { id: 'd1', n: 'Тіньовий дракон', s: 'enemy', x: 15, y: 2, hp: 190, max: 225, legendary: '2/3', lair: true, init: 14 },
+    { id: 'i1', n: 'Ізабель', s: 'ally', x: 3, y: 3, hp: 19, max: 44, cond: 'Отруєна', init: 11 },
+    { id: 's1', n: 'Скелет-лучник', s: 'enemy', x: 14, y: 7, hp: 13, max: 13, init: 6 },
+  ],
+};
+const seed = (cells, kind, extra = {}) => cells.forEach(([x, y]) => S.cells[x + ',' + y] = { kind, ...extra });
+seed([[8, 4], [9, 4], [8, 5], [9, 5], [10, 5], [9, 6], [10, 6]], 'hazard', { type: 'fire', label: 'Палаючий хмиз', dice: '2d6', group: 'h1' });
+seed([[12, 8], [13, 8], [12, 9], [13, 9], [14, 9]], 'hazard', { type: 'poison', label: 'Отруйний туман', dice: '1d8', group: 'h2', left: 2 });
+seed([[1, 1], [2, 1], [1, 2]], 'hazard', { type: 'acid', label: 'Кислотна калюжа', dice: '1d6', group: 'h3' });
+seed([[6, 0], [6, 1], [6, 2], [11, 9], [11, 10], [16, 5], [17, 5]], 'wall');
+seed([[1, 8], [2, 8], [1, 9], [2, 9], [3, 9]], 'difficult');
+
+const BRUSHES = {
+  place: { n: 'Поставити', d: 'Перемістити токен будь-куди без витрати руху', i: 'place', basic: true, how: 'Натисніть токен, потім клітинку' },
+  wall: { n: 'Непрохідне', d: 'Скеля чи колона: крізь неї не пройти й не бачити', i: 'wall', basic: true, how: 'Клік або протяжка по клітинках' },
+  difficult: { n: 'Складна', d: 'Болото, уламки: рух коштує вдвічі більше', i: 'mountain', basic: true, how: 'Клік або протяжка по клітинках' },
+  hazard: { n: 'Небезпека', d: 'Завдає шкоди тим, хто входить або починає тут хід', i: 'flame', basic: true, how: 'Оберіть стихію і шкоду, потім малюйте' },
+  erase: { n: 'Стерти', d: 'Прибрати місцевість з клітинок', i: 'eraser', basic: true, how: 'Клік або протяжка по клітинках' },
+  barrier: { n: 'Барʼєр', d: 'Тимчасова стіна, зникне через N раундів', i: 'hourglass', how: 'Вкажіть раунди, потім малюйте' },
+  'erase-zone': { n: 'Стерти зону', d: 'Прибрати зону заклинання цілком одним кліком', i: 'zoneoff', how: 'Клікніть будь-яку клітинку зони' },
+  'edge-wall': { n: 'Стіна', d: 'Тонка стіна між двома клітинками', i: 'edge', how: 'Ведіть уздовж ліній сітки' },
+  'edge-bars': { n: 'Ґрати', d: 'Видно наскрізь, але пройти не можна', i: 'bars', how: 'Ведіть уздовж ліній сітки' },
+  'edge-erase': { n: 'Стерти ребро', d: 'Прибрати стіну чи ґрати між клітинками', i: 'eraser', how: 'Ведіть уздовж ліній сітки' },
+  'edge-break': { n: 'Зруйнувати', d: 'Пробити пролом у стіні мапи', i: 'hammer', how: 'Клікніть стіну мапи' },
+  'edge-restore': { n: 'Відновити', d: 'Закласти пролом назад', i: 'restore', how: 'Клікніть пролом' },
+  fog: { n: 'Туман', d: 'Туман війни: що бачать гравці', i: 'fog', how: 'Оберіть режим і пензель' },
+};
+const BRUSH_GROUPS = [
+  { t: 'Токени', b: ['place'] },
+  { t: 'Місцевість', b: ['wall', 'difficult', 'hazard', 'barrier'] },
+  { t: 'Стіни між клітинками', b: ['edge-wall', 'edge-bars', 'edge-break', 'edge-restore'], adv: true },
+  { t: 'Стерти', b: ['erase', 'erase-zone', 'edge-erase'] },
+  { t: 'Видимість', b: ['fog'], adv: true },
+];
+const visibleBrush = (k) => S.adv || BRUSHES[k].basic;
+
+const BLOCKS = [
+  { k: 'battle', n: 'Бій', i: 'swords', d: 'Хід, ініціатива, завершення бою' },
+  { k: 'party', n: 'Учасники', i: 'users', d: 'HP, стани, додати чи прибрати' },
+  { k: 'map', n: 'Мапа', i: 'map', d: 'Місцевість, небезпеки, стіни, туман' },
+  { k: 'atmo', n: 'Атмосфера', i: 'cloud', d: 'Погода, вигляд гравця, камера' },
+  { k: 'sound', n: 'Звук', i: 'music', d: 'Музика й саундборд' },
+  { k: 'log', n: 'Журнал', i: 'scroll', d: 'Що сталося в бою' },
+];
+
+const tip = (n, d, kbd) => `data-tip="${esc(n)}" data-tip-d="${esc(d || '')}"${kbd ? ` data-tip-k="${kbd}"` : ''}`;
+const tile = (act, n, d, i, opts = {}) => `<button class="tile ${opts.cls || ''}" data-act="${act}" ${opts.pressed !== undefined ? `aria-pressed="${opts.pressed}"` : ''} ${tip(n, d, opts.kbd)}>${ic(i)}<span class="n">${n}</span></button>`;
+const ibtn = (n, d, i, cls = '') => `<button class="ibtn ${cls}" aria-label="${esc(n)}" ${tip(n, d)}>${ic(i)}</button>`;
+const advTag = '<span class="adv">розширене</span>';
+const group = (t, inner, adv) => `<div class="group"><h3>${t}${adv ? advTag : ''}</h3>${inner}</div>`;
+
+function battleContent() {
+  const basic = group('Хід', `<div class="tiles">
+    ${tile('roll', 'Ініціатива', 'Перекинути ініціативу для всіх', 'dice')}
+    ${S.adv ? tile('order', 'Порядок', 'Переставити черговість вручну', 'order') : ''}
+  </div>`);
+  const adv = S.adv ? group('Баланс ворогів', `<div class="tiles">
+    ${tile('buff', 'Підсилити', 'HP і шкода ворожих юнітів ×1.1, можна повторювати', 'up')}
+    ${tile('debuff', 'Послабити', 'HP і шкода ворожих юнітів ÷1.1, можна повторювати', 'down')}
+  </div>`, true) : '';
+  const end = group('Кінець бою', `<div class="tiles">
+    ${tile('complete', 'Завершити', 'Підсумок бою, нагороди й досвід', 'trophy')}
+    ${S.adv ? tile('reset', 'Скинути', 'Повернути бій до старту, прогрес зникне', 'reset', { cls: 'warn' }) : ''}
+    ${S.confirmReset ? `<div class="confirm">Скинути весь прогрес? <button class="btn danger" data-act="reset-yes">Скинути</button><button class="btn ghost" data-act="reset-no">Ні</button></div>` : ''}
+  </div>`);
+  return basic + adv + end;
+}
+function rowActions(p) {
+  return `<div class="row-actions">
+    <div class="hp-edit"><button class="btn" aria-label="Мінус 5">−5</button><input id="hp-${p.id}" aria-label="HP" value="${p.hp}"><button class="btn" aria-label="Плюс 5">+5</button><button class="btn primary" style="flex:1">HP</button></div>
+    <div class="icon-row">
+      ${ibtn('Стани', 'Накласти чи зняти стани: отруєний, збитий з ніг…', 'shield')}
+      ${S.adv ? ibtn('Керувати', 'Взяти учасника під своє керування', 'login') : ''}
+      ${S.adv && p.legendary ? ibtn('Легендарна дія ' + p.legendary, 'Використати легендарну дію поза ходом', 'crown') : ''}
+      ${S.adv && p.lair ? ibtn('Лігво', 'Учасник у своєму лігві: діють дії лігва', 'castle') : ''}
+      ${S.adv ? ibtn('У резерв', 'Сховати з поля, можна повернути пізніше', 'eyeoff') : ''}
+      ${ibtn('Вбити', 'Одразу вбити юніта', 'skull', 'danger')}
+      ${ibtn('Видалити', 'Прибрати з бою назовсім', 'trash', 'danger')}
+    </div>
+  </div>`;
+}
+function partyRow(p, { forceOpen = false } = {}) {
+  const open = forceOpen || S.expanded === p.id;
+  const pct = Math.round(p.hp / p.max * 100);
+  const anim = !forceOpen && S.fx.has('row:' + p.id) ? 'enter' : '';
+  return `<div class="list-row" data-open="${open}"><button class="head" data-row="${p.id}" aria-expanded="${open}">
+    <span class="dot ${p.s === 'enemy' ? 'enemy' : ''}"></span>
+    <span class="pname">${p.n}${p.cond ? `<small>${p.cond}</small>` : ''}<span class="hpbar"><i style="width:${pct}%"></i></span></span>
+    <span class="hp">${p.hp}/${p.max}</span></button>${open ? `<div class="expand ${anim}" data-expand="${p.id}"><div>${rowActions(p)}</div></div>` : ''}</div>`;
+}
+function partyContent() {
+  const top = group('Додати', `<div class="tiles">
+    ${tile('add', 'Додати', 'Героя чи юніта з бібліотеки кампанії', 'plus')}
+    ${S.adv ? tile('cast', 'Заклинання', 'Накласти заклинання від імені будь-кого', 'wand') : ''}
+    ${S.adv ? tile('random', 'Роздати', 'Розподілити вільних союзних юнітів між гравцями', 'dice') : ''}
+    ${S.adv ? tile('refresh', 'Оновити', 'Підтягнути зміни героїв і юнітів з бібліотеки', 'refresh') : ''}
+  </div>`);
+  return top + group('У бою', `<div class="group">${S.parts.map((p) => partyRow(p)).join('')}</div>`);
+}
+function brushProps() {
+  const b = S.brush;
+  if (!b) return `<div class="props"><span class="how">Оберіть інструмент і малюйте по мапі. Esc вимикає пензель.</span></div>`;
+  const meta = BRUSHES[b];
+  let extra = '';
+  if (b === 'hazard') extra = `
+    <div class="field">Стихія<div class="chips">${Object.entries(DMG).map(([k, v]) => `<button class="chip" data-dmg="${k}" aria-pressed="${S.hazard.type === k}"><i style="background:${v.c};color:${v.c}"></i>${v.n}</button>`).join('')}</div></div>
+    <div class="field">Назва, яку бачать гравці<input id="hz-label" value="${esc(S.hazard.label)}"></div>
+    <div class="row2"><div class="field">Шкода<input id="hz-dice" value="${esc(S.hazard.dice)}" placeholder="без шкоди"></div>
+    <div class="field">Раундів<input id="hz-rounds" value="" placeholder="назавжди"></div></div>`;
+  if (b === 'barrier') extra = `<div class="field">Раундів<input id="br-rounds" value="${S.barrierRounds}"></div>`;
+  if (b === 'fog') extra = `<div class="field">Режим<div class="chips">${['Вимкнено', 'Відкривати вручну', 'Зір героїв'].map((m, i) => `<button class="chip" data-fog="${i}" aria-pressed="${S.fog == i}">${m}</button>`).join('')}</div></div>
+    <div class="field">Пензель<div class="chips">${['Кисть', 'Прямокутник', 'Кімната', 'Стерти'].map((m, i) => `<button class="chip" aria-pressed="${i === 0}">${m}</button>`).join('')}</div></div>`;
+  return `<div class="props"><b style="color:var(--ink);font-weight:500">${meta.n}</b><span class="how">${meta.d}. ${meta.how}.</span>${extra}</div>`;
+}
+function brushTile(k) { const b = BRUSHES[k]; return tile('brush:' + k, b.n, b.d, b.i, { pressed: S.brush === k }); }
+function atmoContent() {
+  const w = ['Ясно', 'Дощ', 'Злива', 'Сніг', 'Туман', 'Гроза', 'Попіл', 'Листопад'];
+  return group('Погода', `<div class="chips">${w.map((x, i) => `<button class="chip" data-weather="${i}" aria-pressed="${S.weather == i}">${x}</button>`).join('')}</div>`) +
+    group('Показ', `<div class="tiles">${tile('pview', 'Як гравець', 'Показати цей екран так, як його бачать гравці', 'eye', { pressed: S.player, kbd: 'P' })}
+      ${S.adv ? tile('fx', 'Анімації', 'Анімації ударів і заклинань на мапі', 'sparkles', { pressed: true }) : ''}
+      ${S.adv ? tile('follow', 'Камера', 'Мапа сама їде до того, чий хід', 'camera', { pressed: false }) : ''}
+      ${S.adv ? tile('motion', 'Рух мапи', 'Течія річки, дрейф хмар по фону', 'move') : ''}</div>`);
+}
+function soundContent() {
+  return group('Музика', `<div class="now"><span class="art"></span><span class="meta"><b>Бій біля фортеці${S.playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ''}</b>HoMM V · плейлист «Бій»</span>
+      <button class="ibtn" data-act="play" aria-label="${S.playing ? 'Пауза' : 'Грати'}" ${tip(S.playing ? 'Пауза' : 'Грати', 'Музика грає в усіх гравців')}>${ic(S.playing ? 'pause' : 'play')}</button><button class="ibtn" aria-label="Наступний трек" ${tip('Наступний трек', '')}>${ic('next')}</button></div>
+      <div class="chips"><button class="chip" aria-pressed="true">Бій</button><button class="chip">Напруга</button><button class="chip">Бос</button><button class="chip">Перемога</button></div>`) +
+    group('Саундборд', `<div class="pads">${['Грім', 'Рев дракона', 'Удар меча', 'Двері', 'Натовп', 'Вибух'].map((p) => `<button class="pad">${p}</button>`).join('')}</div>`);
+}
+function logContent() {
+  return `<div>${[['Р3', 'Зехір атакує Вампіра: 14 шкоди'], ['Р3', 'Вампір у Палаючому хмизі: 7 вогню'], ['Р2', 'Ізабель отруєна'], ['Р2', 'ДМ додав Скелета-лучника']].map(([r, t]) => `<div class="log-line"><span>${r}</span>${t}</div>`).join('')}</div>`;
+}
+const CONTENT = { battle: battleContent, party: partyContent, atmo: atmoContent, sound: soundContent, log: logContent };
+const advSwitch = () => `<span class="adv-toggle">Розширений<button class="switchbox" data-act="adv" aria-pressed="${S.adv}" aria-label="Розширений режим" ${tip('Розширений режим', 'Показати рідкісні інструменти')}></button></span>`;
+
+function topbar() {
+  const chips = S.parts.map((p, k) => `<span class="ini ${k === 0 ? 'cur' : ''} ${p.s === 'enemy' ? 'enemy' : ''}" ${tip(p.n, 'Ініціатива ' + p.init + (k === 0 ? ' · зараз ходить' : ''))}><span class="av">${p.n[0]}</span>${k === 0 && !S.phone ? `<span class="nm">${p.n}</span>` : ''}</span>`).join('');
+  const next = S.player ? '' : `<button class="next-btn" data-act="next" aria-label="Наступний хід" ${tip('Наступний хід', 'Передати хід наступному за ініціативою', 'N')}>${ic('next')}</button>`;
+  const dmBtn = !S.player && S.sideCollapsed && !S.phone ? `<button class="btn ghost" data-act="side-toggle" ${tip('Панель ведучого', 'Бій, учасники, атмосфера, звук')}>${ic('users')}Ведучий</button>` : '';
+  return `<div class="round-pill glass"><span class="round">${S.phone ? 'Р3' : 'Раунд 3'}</span>${next}</div>
+    <div class="initbar"><span class="ini-list">${chips}</span></div>
+    <div class="top-right">${S.player ? '<span class="hint glass" style="padding:6px 10px;border-radius:10px">Вигляд гравця</span>' : ''}<button class="btn ${S.logOpen ? '' : 'ghost'}" data-act="log" aria-pressed="${S.logOpen}" aria-label="Журнал бою" ${tip('Журнал бою', 'Що сталося в бою. Бачать усі учасники', 'L')}>${ic('scroll')}${S.phone ? '' : 'Журнал'}</button>${dmBtn}</div>
+    ${S.logOpen ? `<div class="panel log-pop ${S.fx.has('log') ? 'enter' : ''}" id="logpop"><div class="panel-head">${ic('scroll')}<h2>Журнал бою</h2><button class="btn ghost" data-act="log" aria-label="Закрити">${ic('x')}</button></div><div class="panel-body">${logContent()}</div></div>` : ''}`;
+}
+function mapHtml() {
+  const cells = [];
+  for (let y = 0; y < 11; y++) for (let x = 0; x < 18; x++) {
+    const c = S.cells[x + ',' + y];
+    cells.push(`<button class="cell ${c && c.kind !== 'hazard' ? c.kind : ''}" data-cell="${x},${y}" tabindex="-1" aria-label="клітинка ${x},${y}"></button>`);
+  }
+  const tokens = S.parts.map((p, k) => `<button class="token ${p.s === 'enemy' ? 'enemy' : ''} ${p.id === 'z1' ? 'turn' : ''} ${S.selToken === p.id ? 'sel' : ''}" data-token="${p.id}" style="left:calc(var(--cell)*${p.x});top:calc(var(--cell)*${p.y});--k:${k}" aria-label="${p.n}"><span>${p.n[0]}</span></button>`).join('');
+  let tags = '';
+  if (!S.player) {
+    const groups = {};
+    Object.entries(S.cells).forEach(([k, c]) => { if (c.kind === 'hazard') (groups[c.group] ||= []).push([...k.split(',').map(Number), c]); });
+    Object.values(groups).forEach((list) => {
+      const [x0, y0, c] = list.reduce((a, b) => (b[1] < a[1] || (b[1] === a[1] && b[0] < a[0])) ? b : a);
+      tags += `<span class="hz-tag" style="left:calc(var(--cell)*${x0});top:calc(var(--cell)*${y0} - 3px)">${esc(c.label)} · ${esc(c.dice)} ${DMG[c.type].n.toLowerCase()}${c.left ? ` · ще ${c.left} р.` : ''}</span>`;
+    });
+  }
+  return `<div class="map-area"><div class="map ${S.brush && S.brush !== 'place' ? 'painting' : ''}" id="map"><div class="cells">${cells.join('')}</div>${tags}${tokens}</div>${brushHud()}</div>`;
+}
+function brushHud() {
+  if (!S.brush || S.player) return '';
+  const b = BRUSHES[S.brush];
+  return `<div class="brush-hud ${S.fx.has('brush') ? 'enter' : ''}" role="status">${ic(b.i)}<span>Пензель: <b>${b.n}${S.brush === 'hazard' ? ' · ' + DMG[S.hazard.type].n.toLowerCase() : ''}</b></span><span class="how">${b.how}</span><button class="x" data-act="brush-off">Готово · Esc</button></div>`;
+}
+function tokenPopover() {
+  if (!S.selToken || S.player) return '';
+  const p = S.parts.find((q) => q.id === S.selToken);
+  return `<div class="panel popover ${S.fx.has('pop') ? 'enter' : ''}" id="popover"><div class="panel-head"><span class="dot ${p.s === 'enemy' ? 'enemy' : ''}"></span><h2>${p.n}</h2><span class="hp">${p.hp}/${p.max}</span><button class="btn ghost" data-act="pop-close" aria-label="Закрити">${ic('x')}</button></div><div class="panel-body">${p.cond ? `<span class="hint" style="color:var(--info)">${p.cond}</span>` : ''}${rowActions(p)}</div></div>`;
+}
+const dockButtons = () => BLOCKS.map((b) => `<button class="dock-btn" data-block="${b.k}" aria-pressed="${S.block === b.k}" ${tip(b.n, b.d)}>${ic(b.i)}${b.n}</button>`).join('');
+
+function renderB() {
+  let over = '';
+  if (S.block && !S.player) {
+    const b = BLOCKS.find((x) => x.k === S.block);
+    const cls = S.fx.has('sheet') ? 'enter' : '';
+    if (S.block === 'map') {
+      const groups = BRUSH_GROUPS.filter((g) => S.adv || !g.adv).map((g) => {
+        const items = g.b.filter(visibleBrush);
+        return items.length ? `<div class="mgroup"><span>${g.t}</span><div>${items.map(brushTile).join('')}</div></div>` : '';
+      }).join('');
+      over = `<div class="mapbar ${cls}" id="sheet">${groups}<div class="side-ctl">${advSwitch()}<button class="btn ghost" data-act="close" aria-label="Закрити">${ic('x')}</button></div></div>`;
+      if (S.brush && S.brush !== 'place') over += `<div class="float-props" id="props">${brushProps()}</div>`;
+    } else {
+      over = `<div class="panel sheet ${cls}" id="sheet"><div class="panel-head">${ic(b.i)}<h2>${b.n}</h2>${advSwitch()}<button class="btn ghost" data-act="close" aria-label="Закрити">${ic('x')}</button></div><div class="panel-body ${S.fx.has('swap') ? 'swap' : ''}">${CONTENT[S.block]()}</div></div>`;
+    }
+  }
+  return topbar() + mapHtml() + over + (S.player ? '' : `<nav class="bdock" aria-label="Блоки ведучого">${dockButtons()}</nav>`) + tokenPopover();
+}
+function renderC() {
+  if (S.player) return topbar() + mapHtml();
+  const acc = ['battle', 'party', 'atmo', 'sound'].map((k) => {
+    const b = BLOCKS.find((x) => x.k === k);
+    const open = S.accOpen[k];
+    return `<div class="acc" data-open="${open}"><button data-acc="${k}" aria-expanded="${open}">${ic(b.i)}${b.n}${ic('chev', 'chev')}</button>${open ? `<div class="expand ${S.fx.has('acc:' + k) ? 'enter' : ''}" data-expand="acc:${k}"><div><div class="acc-body">${CONTENT[k]()}</div></div></div>` : ''}</div>`;
+  }).join('');
+  const side = `<div class="panel side ${S.sideCollapsed ? 'collapsed' : ''}" ${S.sideCollapsed && !S.phone ? 'inert' : ''}><button class="sheet-grip" data-act="side-toggle">${ic('users')}Панель ведучого</button><div class="panel-head" style="${S.phone ? 'display:none' : ''}"><h2>Ведучий</h2>${advSwitch()}<button class="btn ghost" data-act="side-toggle" aria-label="Сховати панель" ${tip('Сховати панель', 'Мапа на весь екран')}>${ic('hide', 'flip')}</button></div><div class="panel-body" style="padding:0;gap:0">${S.phone ? `<div style="padding:10px 14px">${advSwitch()}</div>` : ''}${acc}</div></div>`;
+  let palette = '';
+  if (!S.palHidden) {
+    const groups = BRUSH_GROUPS.filter((g) => S.adv || !g.adv).map((g) => g.b.filter(visibleBrush).map((k) => `<button class="pal-btn" data-act="brush:${k}" aria-pressed="${S.brush === k}" aria-label="${BRUSHES[k].n}" ${tip(BRUSHES[k].n, BRUSHES[k].d)}>${ic(BRUSHES[k].i)}</button>`).join('')).filter(Boolean);
+    palette = `<div class="palette ${S.fx.has('palette') ? 'enter' : ''}" role="toolbar" aria-label="Інструменти мапи">${groups.join('<span class="pal-sep"></span>')}<span class="pal-sep"></span><button class="pal-btn" data-act="pal-hide" aria-label="Сховати інструменти" ${tip('Сховати інструменти мапи', 'Повернути можна кнопкою зліва')}>${ic('hide')}</button></div>${S.brush && S.brush !== 'place' ? `<div class="pal-props ${S.fx.has('props') ? 'enter' : ''}">${brushProps()}</div>` : ''}`;
+  } else palette = `<button class="pal-tab glass ${S.fx.has('paltab') ? 'enter' : ''}" data-act="pal-show" aria-label="Інструменти мапи" ${tip('Інструменти мапи', 'Місцевість, небезпеки, стерти')}>${ic('map')}</button>`;
+  return topbar() + mapHtml() + palette + side + tokenPopover();
+}
+function introHtml() {
+  if (!S.intro) return '';
+  const order = S.parts.map((p, k) => `<span class="init-chip ${k === 0 ? 'first' : ''}" style="--k:${k}"><span class="dot ${p.s === 'enemy' ? 'enemy' : ''}"></span>${p.n}<b>${p.init}</b></span>`).join('');
+  return `<div class="intro-ov"><div class="flash"></div><div class="inner"><div class="emb">${ic('swords')}</div><h2>Бій починається</h2><p>Руїни фортеці Тіні · 3 герої проти 3 ворогів</p></div></div>
+    <div class="init-strip"><span class="lbl">Ініціатива</span>${order}</div>
+    <div class="round-banner"><h3>Раунд 1</h3><p>Хід: Зехір</p></div>`;
+}
+
+const NOTES = {
+  B: 'B · Нижній док. Шість блоків у доку внизу. Блок відкривається карткою над доком. «Мапа» відкриває компактну панель пензлів, налаштування пензля зʼявляються праворуч, мапа лишається видимою. Клік по токену відкриває дії учасника.',
+  C: 'Обраний варіант C. Мапа на весь екран, усе інше поверх неї. Зліва вгорі раунд і «Наступний хід», по центру ініціатива, як зараз. Справа вгорі журнал для всіх і шторка ведучого, яку можна сховати. Ліворуч палітра інструментів мапи, теж ховається. Клік по токену відкриває дії учасника.',
+};
+
+const stage = document.getElementById('stage');
+S.fx = new Set();
+function render() {
+  const keep = [...stage.classList].filter((c) => c.startsWith('s-'));
+  stage.className = ['stage', 'v' + S.variant, S.phone ? 'phone' : '', S.player ? 'player' : '', S.sideCollapsed ? '' : 'side-open', ...keep].filter(Boolean).join(' ');
+  stage.innerHTML = (S.variant === 'B' ? renderB() : renderC()) + introHtml();
+  document.getElementById('variant-note').textContent = NOTES[S.variant];
+  placePopover();
+  attachFx();
+  S.fx.clear();
+  hideTip();
+}
+function placePopover() {
+  const pop = stage.querySelector('#popover'); if (!pop || S.phone) return;
+  const tok = stage.querySelector(`[data-token="${S.selToken}"]`); if (!tok) return;
+  const sr = stage.getBoundingClientRect(), tr = tok.getBoundingClientRect();
+  let left = tr.right - sr.left + 12, top = tr.top - sr.top - 30;
+  const w = 260, h = pop.offsetHeight;
+  if (left + w > sr.width - 10) left = tr.left - sr.left - w - 12;
+  top = Math.max(60, Math.min(top, sr.height - h - 10));
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function leave(sel, then, cls = 'leave', ms = 180) {
+  const el = stage.querySelector(sel);
+  if (!el || reduce) { then(); render(); return; }
+  el.classList.remove('enter'); el.classList.add(cls);
+  setTimeout(() => { then(); render(); }, ms);
+}
+
+/* ================= WebGL hazard shader ================= */
+const VS = `#version 300 es
+in vec2 a; out vec2 vUv;
+void main(){ vUv = vec2(a.x*.5+.5, .5-a.y*.5); gl_Position = vec4(a,0.,1.); }`;
+const FS = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uA; uniform sampler2D uB;
+uniform vec2 uGrid; uniform float uT; uniform float uDm;
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
+float fbm(vec2 p){ float v=0., a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<5;i++){ v+=a*noise(p); p=m*p; a*=.5; } return v; }
+vec2 vor(vec2 p){ vec2 i=floor(p), f=fract(p); float d1=8., d2=8.;
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec2 o2=vec2(hash(i+g),hash(i+g+17.3));
+    o2 = .5+.4*sin(uT*.15+6.28*o2); float d=length(g+o2-f); if(d<d1){d2=d1;d1=d;} else if(d<d2) d2=d; }
+  return vec2(d1,d2); }
+vec4 over(vec4 top, vec4 bot){ return top + bot*(1.-top.a); }
+float bubbles(vec2 p, float speed, float density){
+  vec2 g = p*4.; vec2 i = floor(g); float h = hash(i);
+  vec2 c = vec2(hash(i+1.7), hash(i+9.2))*.6+.2;
+  float ph = fract(uT*speed + h); float r = ph*.34; float d = length(fract(g)-c);
+  return step(1.-density, h) * smoothstep(.05,.0,abs(d-r)) * (1.-ph) + step(1.-density,h)*smoothstep(.04,.0,d-r*.9)*(1.-ph)*.25;
+}
+vec4 fire(vec2 p, vec2 uv){
+  float c0 = texture(uA, uv).r;
+  float c1 = texture(uA, uv + vec2(0., .3/uGrid.y)).r;
+  float c2 = texture(uA, uv + vec2(0., .6/uGrid.y)).r;
+  float c3 = texture(uA, uv + vec2(0., .9/uGrid.y)).r;
+  float fuel = max(c0, max(c1*.85, max(c2*.6, c3*.35)));
+  if (fuel < .01) return vec4(0.);
+  vec2 q = vec2(p.x*2.1, p.y*1.25);
+  float n1 = fbm(q*1.4 + vec2(0., uT*1.9));
+  float n2 = fbm(q*2.6 + vec2(n1*1.7, uT*3.2));
+  float heat = fuel*1.45 - (1.-n2)*1.25 + .05;
+  heat = clamp(heat, 0., 1.);
+  float core = clamp(c0*(.55 + .45*fbm(p*3. + vec2(0., uT*2.5))) - .25, 0., 1.);
+  heat = max(heat, core*.9);
+  vec3 col = vec3(1.0,.28,.04)*heat*1.7 + vec3(1.,.62,.18)*pow(heat,2.2)*1.6 + vec3(1.,.95,.8)*pow(heat,5.)*1.4;
+  float a = smoothstep(0.02,.4,heat);
+  float soot = c0*(1.-heat)*.55;
+  vec4 r = vec4(col, a);
+  r = over(r, vec4(vec3(.08,.02,.0)*soot, soot));
+  float glow = c0*(.35+.2*sin(uT*7.+p.x*2.3)*noise(p*2.+uT));
+  r.rgb += vec3(.6,.12,.0)*glow*.6; r.a = max(r.a, glow*.35);
+  vec2 eg = p*vec2(5.,4.) + vec2(sin(uT+p.y)*.3, uT*1.4);
+  vec2 ei = floor(eg); float h = hash(ei);
+  vec2 ef = fract(eg) - vec2(hash(ei+3.1), hash(ei+7.7));
+  float spark = step(.86,h) * smoothstep(.07,.0,length(ef)) * fuel * (.6+.4*sin(uT*12.+h*40.));
+  r.rgb += vec3(1.,.7,.3)*spark*2.; r.a = max(r.a, spark);
+  return r;
+}
+vec4 poison(vec2 p, vec2 uv){
+  float c = texture(uA, uv).g; if (c < .01) return vec4(0.);
+  vec2 w = vec2(fbm(p*1.1 + uT*.12), fbm(p*1.1 - uT*.1 + 5.2));
+  float f = fbm(p*1.5 + w*2.2 + vec2(uT*.08, -uT*.15));
+  float g = fbm(p*3.2 - w + uT*.2);
+  float edge = smoothstep(.15,.6, c + (f-.5)*.8);
+  float dens = edge * (.45 + .55*smoothstep(.15,.75,f*1.15));
+  vec3 col = mix(vec3(.16,.34,.05), vec3(.62,.92,.24), smoothstep(.3,.9,f));
+  col = mix(col, vec3(.42,.2,.48), smoothstep(.55,.85,g)*.5);
+  col += vec3(.7,1.,.35)*pow(smoothstep(.55,1.,f),3.)*.7;
+  float b = bubbles(p + vec2(0., uT*.05), .35, .35) * edge;
+  float a = clamp(dens*.9 + b*.8, 0., .93);
+  return vec4(col*a + vec3(.75,1.,.45)*b*.6, a);
+}
+vec4 acid(vec2 p, vec2 uv){
+  float c = texture(uA, uv).b; if (c < .01) return vec4(0.);
+  float n = fbm(p*1.8 + vec2(uT*.15, uT*.08));
+  float edge = smoothstep(.4,.62, c + (n-.5)*.4);
+  float k = (fbm(p*3.5 + uT*.35) + fbm(p*3.5 - uT*.3 + 3.)) * 5.5;
+  float caust = pow(1.-abs(sin(k)), 7.);
+  vec3 col = mix(vec3(.22,.38,.0), vec3(.66,.86,.05), n) + vec3(.9,1.,.5)*caust*.5;
+  float rim = smoothstep(.36,.46,c) - smoothstep(.46,.62,c);
+  col += vec3(.95,1.,.6)*rim*.55;
+  float b = bubbles(p, .6, .45) * edge;
+  col += vec3(1.,1.,.7)*b*.8;
+  float a = edge*.9;
+  float fume = smoothstep(.5,.9, fbm(p*1.5 + vec2(0., uT*.6))) * edge * .35;
+  return over(vec4(vec3(.75,.95,.3)*fume, fume), vec4(col*a, a));
+}
+vec4 cold(vec2 p, vec2 uv){
+  float c = texture(uB, uv).r; if (c < .01) return vec4(0.);
+  float n = fbm(p*2.2);
+  float edge = smoothstep(.38,.6, c + (n-.5)*.45);
+  vec2 v = vor(p*2.6);
+  float crack = 1.-smoothstep(.0,.06, v.y-v.x);
+  vec3 col = mix(vec3(.55,.74,.88), vec3(.9,.97,1.), n);
+  col = mix(col, vec3(.25,.45,.62), crack*.7);
+  float glint = pow(max(0., sin(uT*2.5 + hash(floor(p*7.))*40.)), 30.) * step(.7, hash(floor(p*7.)+2.));
+  col += vec3(1.)*glint;
+  float mist = smoothstep(.45,.9, fbm(p*1.3 + vec2(uT*.2, 0.))) * .5;
+  float a = edge*.82;
+  return over(vec4(vec3(.85,.95,1.)*mist*edge, mist*edge), vec4(col*a, a));
+}
+vec4 lightning(vec2 p, vec2 uv){
+  float c = texture(uB, uv).g; if (c < .01) return vec4(0.);
+  float edge = smoothstep(.35,.6, c + (fbm(p*2.)-.5)*.4);
+  float st = floor(uT*11.);
+  float on = step(.35, hash(vec2(st, 3.1)));
+  float acc = 0.;
+  for (int i=0;i<2;i++){
+    float fi = float(i);
+    float f = fbm(vec2(p.x*1.4 + st*3.7 + fi*9., p.y*3.5 + fi*4.));
+    float line = abs(f - .5 - .08*sin(p.x*3.+fi));
+    acc += smoothstep(.022,.0,line) * on + smoothstep(.12,.0,line)*.25*on;
+  }
+  vec3 base = vec3(.18,.12,.35) * (.6 + .4*fbm(p*2. + uT*.5));
+  float a = edge*(.45 + acc*.6);
+  vec3 col = base*edge*.6 + vec3(.85,.8,1.)*acc*edge;
+  return vec4(col, clamp(a,0.,1.));
+}
+vec4 necrotic(vec2 p, vec2 uv){
+  float c = texture(uB, uv).b; if (c < .01) return vec4(0.);
+  float c1 = texture(uB, uv + vec2(0., .4/uGrid.y)).b;
+  float fuel = max(c, c1*.6);
+  vec2 w = vec2(fbm(p*1.4 + vec2(0., uT*.35)), fbm(p*1.4 + 7.));
+  float f = fbm(p*1.8 + w*1.6 + vec2(0., uT*.45));
+  float dens = smoothstep(.25,.8, fuel*1.1 + (f-.55)*1.2);
+  vec3 col = mix(vec3(.04,.01,.06), vec3(.42,.18,.58), pow(f,2.2)*1.6);
+  col += vec3(.55,.95,.6)*pow(smoothstep(.72,.95,f),4.)*c*.5;
+  float a = dens*.88;
+  return vec4(col*a, a);
+}
+void main(){
+  vec2 uv = vUv; vec2 p = uv*uGrid;
+  vec4 r = vec4(0.);
+  r = over(acid(p,uv), r);
+  r = over(cold(p,uv), r);
+  r = over(necrotic(p,uv), r);
+  r = over(poison(p,uv), r);
+  r = over(lightning(p,uv), r);
+  r = over(fire(p,uv), r);
+  if (uDm > .5) {
+    vec3 a = texture(uA, uv).rgb, b = texture(uB, uv).rgb;
+    float cov = max(max(a.r,a.g), max(a.b, max(b.r, max(b.g,b.b))));
+    float d = abs(cov-.5)/max(fwidth(cov), 1e-4);
+    float line = 1.-smoothstep(.6,1.6,d);
+    float dash = step(.45, fract((p.x+p.y)*2.5 - uT*.4));
+    float l = line*dash*.85;
+    r = over(vec4(vec3(.92,.78,.38)*l, l), r);
+  }
+  o = r;
+}`;
+const CH = { fire: [0, 0], poison: [0, 1], acid: [0, 2], cold: [1, 0], lightning: [1, 1], necrotic: [1, 2] };
+let gl = null, prog, texA, texB, U = {}, fxCanvas = null, masksDirty = true, glFailed = false;
+const MRES = 16;
+const maskCv = [document.createElement('canvas'), document.createElement('canvas')], sharp = document.createElement('canvas');
+function initGL() {
+  fxCanvas = document.createElement('canvas'); fxCanvas.className = 'fx';
+  gl = fxCanvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false });
+  if (!gl) { glFailed = true; return; }
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); glFailed = true; return; }
+  gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const mk = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  texA = mk(); texB = mk();
+  for (const n of ['uA', 'uB', 'uGrid', 'uT', 'uDm']) U[n] = gl.getUniformLocation(prog, n);
+  gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
+}
+function buildMasks() {
+  const W = 18 * MRES, H = 11 * MRES;
+  sharp.width = W; sharp.height = H;
+  maskCv.forEach((cv, ti) => {
+    const s = sharp.getContext('2d');
+    s.globalCompositeOperation = 'source-over'; s.fillStyle = '#000'; s.fillRect(0, 0, W, H);
+    s.globalCompositeOperation = 'lighter';
+    Object.entries(S.cells).forEach(([k, c]) => {
+      if (c.kind !== 'hazard' || CH[c.type][0] !== ti) return;
+      const [x, y] = k.split(',').map(Number);
+      s.fillStyle = ['#ff0000', '#00ff00', '#0000ff'][CH[c.type][1]];
+      s.fillRect(x * MRES, y * MRES, MRES, MRES);
+    });
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.filter = 'blur(5px)'; g.drawImage(sharp, 0, 0); g.filter = 'none';
+  });
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCv[0]);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCv[1]);
+  masksDirty = false;
+}
+function attachFx() {
+  const map = stage.querySelector('#map'); if (!map) return;
+  if (!gl && !glFailed) initGL();
+  if (glFailed) { map.insertAdjacentHTML('beforeend', '<span class="no-gl">WebGL2 недоступний: ефекти вимкнено</span>'); return; }
+  map.querySelector('.cells').after(fxCanvas);
+  const cell = map.offsetWidth / 18, dpr = Math.min(2, devicePixelRatio || 1);
+  const w = Math.round(18 * cell * dpr), h = Math.round(11 * cell * dpr);
+  if (fxCanvas.width !== w || fxCanvas.height !== h) { fxCanvas.width = w; fxCanvas.height = h; }
+  if (reduce) drawFx(8000);
+}
+const T0 = performance.now();
+function drawFx(now) {
+  if (!gl || !fxCanvas.isConnected) return;
+  if (masksDirty) buildMasks();
+  gl.viewport(0, 0, fxCanvas.width, fxCanvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.uGrid, 18, 11); gl.uniform1f(U.uT, (now - T0) / 1000); gl.uniform1f(U.uDm, S.player ? 0 : 1);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+(function loop(now) { if (!reduce) drawFx(now); requestAnimationFrame(loop); })(performance.now());
+
+/* ================= battle start sequence ================= */
+let introTimers = [];
+function playIntro() {
+  introTimers.forEach(clearTimeout); introTimers = [];
+  stage.classList.remove('s-2', 's-blur', 's-hide-tok', 's-tok', 's-hide-ui', 's-init', 's-round');
+  if (reduce) { S.intro = false; render(); return; }
+  S.intro = true; S.selToken = null;
+  stage.classList.add('s-blur', 's-hide-tok', 's-hide-ui');
+  render();
+  const at = (ms, fn) => introTimers.push(setTimeout(fn, ms));
+  at(1500, () => { stage.classList.add('s-2'); stage.classList.remove('s-blur'); });
+  at(2100, () => { stage.classList.remove('s-hide-tok'); stage.classList.add('s-tok'); });
+  at(2900, () => stage.classList.add('s-init'));
+  at(4300, () => { stage.classList.add('s-round'); stage.classList.remove('s-hide-ui'); });
+  at(5900, () => { stage.classList.remove('s-2', 's-tok', 's-init', 's-round'); S.intro = false; render(); });
+}
+
+/* ================= tooltip ================= */
+const tipEl = document.getElementById('tip');
+let tipTimer = 0, tipFor = null;
+function hideTip() { clearTimeout(tipTimer); tipEl.classList.remove('on'); tipFor = null; }
+document.addEventListener('pointerover', (e) => {
+  const el = e.target.closest('[data-tip]');
+  if (el === tipFor) return;
+  hideTip();
+  if (!el || e.pointerType === 'touch') return;
+  tipFor = el;
+  tipTimer = setTimeout(() => {
+    tipEl.innerHTML = `<b>${el.dataset.tip}${el.dataset.tipK ? `<kbd>${el.dataset.tipK}</kbd>` : ''}</b>${el.dataset.tipD || ''}`;
+    const r = el.getBoundingClientRect();
+    tipEl.style.left = '0px'; tipEl.style.top = '0px';
+    const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+    let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 8;
+    if (y < 6) y = r.bottom + 8;
+    x = Math.max(6, Math.min(x, innerWidth - tw - 6));
+    tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+    tipEl.classList.add('on');
+  }, 280);
+});
+
+/* ================= interactions ================= */
+let painting = false;
+function paint(key) {
+  const b = S.brush; if (!b || b === 'place' || b === 'fog' || b.startsWith('edge')) return;
+  const before = JSON.stringify(S.cells[key] || null);
+  if (b === 'erase') delete S.cells[key];
+  else if (b === 'erase-zone') { const g = S.cells[key]?.group; if (g) Object.keys(S.cells).forEach((k) => S.cells[k].group === g && delete S.cells[k]); }
+  else if (b === 'hazard') S.cells[key] = { kind: 'hazard', type: S.hazard.type, label: S.hazard.label || 'Небезпечна зона', dice: S.hazard.dice, group: 'u-' + S.hazard.type + S.hazard.label };
+  else S.cells[key] = { kind: b };
+  if (JSON.stringify(S.cells[key] || null) === before && b !== 'erase-zone') return;
+  masksDirty = true;
+  render();
+}
+stage.addEventListener('pointerdown', (e) => {
+  if (S.intro) return;
+  const c = e.target.closest('[data-cell]');
+  if (c && S.brush && !S.player) { painting = true; paint(c.dataset.cell); }
+});
+stage.addEventListener('pointerover', (e) => { if (!painting) return; const c = e.target.closest('[data-cell]'); if (c) paint(c.dataset.cell); });
+addEventListener('pointerup', () => painting = false);
+
+function openBlock(k) {
+  if (S.block === k) return leave('#sheet', () => { S.block = null; S.brush = null; });
+  S.fx.add(S.block && !(S.block === 'map' || k === 'map') ? 'swap' : 'sheet');
+  if (S.block && (S.block === 'map' || k === 'map')) S.fx.add('sheet');
+  S.block = k; S.brush = null; S.selToken = null; render();
+}
+function toggleRow(id) {
+  if (S.expanded === id) return leave(`[data-expand="${id}"]`, () => { S.expanded = null; }, 'leave', 190);
+  S.expanded = id; S.fx.add('row:' + id); render();
+}
+stage.addEventListener('click', (e) => {
+  if (S.intro) return;
+  const el = e.target.closest('[data-block],[data-act],[data-row],[data-dmg],[data-weather],[data-acc],[data-token],[data-fog]');
+  if (!el) return;
+  if (S.player && el.dataset.act !== 'log') return;
+  const d = el.dataset;
+  if (d.block) return openBlock(d.block);
+  if (d.acc) {
+    const k = d.acc;
+    if (S.accOpen[k]) return leave(`[data-expand="acc:${k}"]`, () => { S.accOpen[k] = false; }, 'leave', 190);
+    S.accOpen[k] = true; S.fx.add('acc:' + k); return render();
+  }
+  if (d.row) return toggleRow(d.row);
+  if (d.dmg) { S.hazard.type = d.dmg; return render(); }
+  if (d.fog) { S.fog = +d.fog; return render(); }
+  if (d.weather) { S.weather = +d.weather; return render(); }
+  if (d.token) {
+    if (S.player || S.brush) return;
+    if (S.selToken === d.token) return leave('#popover', () => { S.selToken = null; }, 'leave', 140);
+    S.selToken = d.token; S.fx.add('pop'); return render();
+  }
+  const a = d.act;
+  if (!a) return;
+  if (a.startsWith('brush:')) {
+    const b = a.slice(6);
+    if (S.brush === b) S.brush = null; else { if (!S.brush) { S.fx.add('brush'); S.fx.add('props'); } S.brush = b; }
+    S.selToken = null; return render();
+  }
+  const acts = {
+    'brush-off': () => { S.brush = null; },
+    adv: () => { S.adv = !S.adv; S.fx.add('swap'); },
+    reset: () => { S.confirmReset = true; },
+    'reset-no': () => { S.confirmReset = false; },
+    'reset-yes': () => { S.confirmReset = false; },
+    play: () => { S.playing = !S.playing; },
+    pview: () => setPlayer(!S.player),
+    'edit-on': () => { if (!S.edit) S.fx.add('palette'); S.edit = true; },
+    'edit-off': () => { S.edit = false; S.brush = null; },
+    'side-toggle': () => { S.sideCollapsed = !S.sideCollapsed; },
+    'pal-hide': () => { S.palHidden = true; S.brush = null; S.fx.add('paltab'); },
+    'pal-show': () => { S.palHidden = false; S.fx.add('palette'); },
+  };
+  if (a === 'log') {
+    if (S.logOpen) return leave('#logpop', () => { S.logOpen = false; }, 'leave', 140);
+    S.logOpen = true; S.fx.add('log'); return render();
+  }
+  if (a === 'close') return leave('#sheet', () => { S.block = null; S.brush = null; });
+  if (a === 'pop-close') return leave('#popover', () => { S.selToken = null; }, 'leave', 140);
+  if (acts[a]) { acts[a](); render(); }
+});
+stage.addEventListener('input', (e) => {
+  if (e.target.id === 'hz-label') S.hazard.label = e.target.value;
+  if (e.target.id === 'hz-dice') S.hazard.dice = e.target.value;
+  if (e.target.id === 'br-rounds') S.barrierRounds = e.target.value;
+});
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input')) return;
+  if (e.key === 'Escape') {
+    if (S.brush) { S.brush = null; render(); }
+    else if (S.selToken) leave('#popover', () => { S.selToken = null; }, 'leave', 140);
+    else if (S.block && S.variant === 'B') leave('#sheet', () => { S.block = null; });
+  }
+  if (e.key === 'p' || e.key === 'P') { setPlayer(!S.player); render(); }
+  if (e.key === 'l' || e.key === 'L') { S.logOpen = !S.logOpen; if (S.logOpen) S.fx.add('log'); render(); }
+});
+
+function setSeg(id, attr, val) { document.querySelectorAll(`#${id} button`).forEach((x) => x.setAttribute('aria-pressed', x.dataset[attr] === val)); }
+function setPlayer(v) { S.player = v; S.selToken = null; setSeg('sw-view', 'p', v ? 'player' : 'dm'); }
+function bindSeg(id, attr, fn) {
+  document.getElementById(id).addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || S.intro) return;
+    setSeg(id, attr, b.dataset[attr]); fn(b.dataset[attr]); render();
+  });
+}
+bindSeg('sw-device', 'd', (d) => { S.phone = d === 'phone'; S.sideCollapsed = S.phone; S.selToken = null; });
+bindSeg('sw-view', 'p', (p) => { S.player = p === 'player'; S.selToken = null; });
+document.getElementById('replay').addEventListener('click', playIntro);
+addEventListener('resize', placePopover);
+
+playIntro();
+})();
+</script>
