@@ -49,6 +49,9 @@ export {
     type DmParticipantActions,
     useDmParticipantActions,
 } from './useDmParticipantActions';
+export { type DmLayoutBlockId, type DmToolsLayout, useDmToolsLayout } from './useDmToolsLayout';
+export { useDmToolsMode } from './useDmToolsMode';
+export { useDmToolsUsage } from './useDmToolsUsage';
 export {
     type DownedHeroPrompt,
     useDownedHeroPrompt,
