@@ -29,7 +29,7 @@
 
 ### Task 1: verdicts.json from the four reports (parser agent)
 
-**Files:** Create `docs/superpowers/research/2026-11-28-content-gaps/verdicts.json`, `scripts/content/build-verdicts.ts` (one-off, kept for reproducibility).
+**Files:** Create `docs/superpowers/research/2026-11-28-content-gaps/verdicts.json`, `scripts/srd/build-coverage-verdicts.ts` (one-off, kept for reproducibility).
 
 **Produces:**
 ```ts
@@ -39,7 +39,7 @@ type CoverageSet = 'spells' | 'monsterActions' | 'feats' | 'talents' | 'skills';
 ```
 - Parse §4 of `gap-srd-al.md`/`gap-srd-mz.md` (`- Name (Lx) - VERDICT - KEYS`, `[mon]` → `monsterActions`, `[data]` marker ignored), §4 of `gap-grim.md` (grouped lines `STATUS | keys | fill` + `; `-separated names, SPELLS → spells, TALENTS → talents), §5a/5b/5c of `gap-homm.md` (`F`, `F*` → FULL, `P`, `N`; 5c feats are SRD → `srd-5.2` set `feats`; skills by `#N Name`).
 - Match names → slugs against `data/templates/<key>/{spells,feats,skills}.json` by exact `name`, then case/space-insensitive. Print unmatched names; target 0 unmatched (fix by hand in the script's alias map).
-- [ ] Write script, run `pnpm exec tsx scripts/content/build-verdicts.ts`, check totals per set equal the report tables, commit both files.
+- [ ] Write script, run `pnpm exec tsx scripts/srd/build-coverage-verdicts.ts`, check totals per set equal the report tables, commit both files.
 
 ### Task 2: coverage script + test
 

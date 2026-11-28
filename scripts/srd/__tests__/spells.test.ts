@@ -228,8 +228,8 @@ describe('convertSpells', () => {
             {
                 kind: 'applyCondition',
                 condition: 'restrained',
-                duration: { rounds: 10 },
-                saveEnds: { ability: 'strength' },
+                duration: { rounds: 600 },
+                escapeDc: true,
             },
         ]);
         expect(spell('web').dieSides).toBeUndefined();
@@ -244,6 +244,12 @@ describe('convertSpells', () => {
                     kind: 'modifyStat',
                     stat: 'armor',
                     flat: 5,
+                    duration: { rounds: 1 },
+                },
+                {
+                    kind: 'flag',
+                    flag: 'spellImmunity',
+                    spellIds: ['srd-2024_magic-missile'],
                     duration: { rounds: 1 },
                 },
             ],

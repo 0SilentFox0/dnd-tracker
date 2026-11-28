@@ -134,7 +134,7 @@ function parseGrim(): Parsed[] {
     return out;
 }
 
-const HOMM_VERDICT: Record<string, Verdict> = {
+const TAG_VERDICT: Record<string, Verdict> = {
     F: 'FULL',
     'F*': 'FULL',
     P: 'PARTIAL',
@@ -193,7 +193,7 @@ function parseHomm(): Parsed[] {
 
             out.push({
                 name: name.trim(),
-                verdict: HOMM_VERDICT[m[1]],
+                verdict: TAG_VERDICT[m[1]],
                 keys: [],
                 set,
                 template,

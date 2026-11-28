@@ -58,7 +58,7 @@ describe('convertFeats', () => {
         expect(feat('Magic Initiate').description).not.toContain('Repeatable');
     });
 
-    it('mechanics: Alert initiative = prof, Archery +2 ranged, Defense +1 AC in armor, notes elsewhere', () => {
+    it('mechanics: Alert initiative = prof, Archery +2 ranged, Defense +1 AC in armor, no placeholder notes', () => {
         expect(feat('Alert').abilities[0]).toMatchObject({
             id: 'initiative-proficiency',
             trigger: { event: 'passive' },
@@ -85,9 +85,7 @@ describe('convertFeats', () => {
             },
             effects: [{ kind: 'modifyStat', stat: 'armor', flat: 1 }],
         });
-        expect(feat('Savage Attacker').abilities[0].effects).toEqual([
-            { kind: 'note', text: 'Savage Attacker' },
-        ]);
+        expect(feat('Savage Attacker').abilities).toEqual([]);
     });
 
     it('choices: ASI 2/20, Grappler STR|DEX 1/20, boons 1/30, Skilled 3 skills, Magic Initiate two spell picks', () => {

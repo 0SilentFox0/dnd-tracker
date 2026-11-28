@@ -18,7 +18,7 @@ const pack = readPack('grim-d100');
 
 const data = wfrpDataOf(pack);
 
-const MECHANICAL_STATS = ['attackBonus', 'maxHp', 'initiative'];
+const MECHANICAL_STATS = ['attackBonus', 'maxHp', 'initiative', 'speed'];
 
 const abilitiesOf = (feat: Record<string, unknown>) =>
     (feat.abilities ?? []) as Array<{
@@ -143,13 +143,25 @@ describe('grim-d100 catalog', () => {
         expect(data.raceProfiles).toHaveLength(data.races.length);
     });
 
-    it('feat abilities are passive wfrpTalent or modifyStat on stats that act on a wfrp hero', () => {
+    it('feat abilities are passive wfrpTalent/wfrpPassion/wfrpPsychology, a sense flag or modifyStat on stats that act on a wfrp hero', () => {
         for (const feat of data.feats)
             for (const ability of abilitiesOf(feat)) {
                 expect(ability.trigger.event).toBe('passive');
 
                 for (const effect of ability.effects) {
-                    if (effect.kind === 'wfrpTalent') continue;
+                    if (
+                        [
+                            'wfrpTalent',
+                            'wfrpPassion',
+                            'wfrpPsychology',
+                        ].includes(effect.kind)
+                    )
+                        continue;
+
+                    if (effect.kind === 'flag') {
+                        expect(effect.flag).toBe('sense');
+                        continue;
+                    }
 
                     expect(effect.kind).toBe('modifyStat');
                     expect(MECHANICAL_STATS).toContain(effect.stat);

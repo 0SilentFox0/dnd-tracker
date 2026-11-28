@@ -176,8 +176,10 @@ export function loadPackMarkReaders(key: string): Set<string> {
     return readers;
 }
 
+const featSetOf = (verdicts: SetVerdicts): CoverageSet =>
+    verdicts.talents ? 'talents' : 'feats';
+
 const spellSet = (
-    key: string,
     slug: string,
     verdicts: SetVerdicts
 ): CoverageSet => {
@@ -185,7 +187,7 @@ const spellSet = (
 
     if (verdicts.spells?.[slug]) return 'spells';
 
-    return key === 'srd-5.2' && slug.split('_').length > 2
+    return slug.split('_').length > 2
         ? 'monsterActions'
         : 'spells';
 };
@@ -207,9 +209,9 @@ export function loadTemplateRows(
     const schools = schoolNames(key);
 
     for (const r of readPackFile(key, 'spells.json'))
-        rows.push(rowFromRaw(r, spellSet(key, str(r.slug) ?? '', verdicts)));
+        rows.push(rowFromRaw(r, spellSet(str(r.slug) ?? '', verdicts)));
     for (const r of readPackFile(key, 'feats.json'))
-        rows.push(rowFromRaw(r, key === 'grim-d100' ? 'talents' : 'feats'));
+        rows.push(rowFromRaw(r, featSetOf(verdicts)));
     for (const r of readPackFile(key, 'skills.json'))
         rows.push(rowFromRaw(r, 'skills', schools));
     for (const r of readPackFile(key, 'units.json'))
@@ -222,32 +224,30 @@ export async function loadCampaignRows(
     campaignId: string,
     verdictsByKey: VerdictFile
 ): Promise<{ templateKey: string | null; rows: CoverageRow[] }> {
-    const { prisma } = await import('@/lib/db');
+    const { prisma: client } = await import('@/lib/db');
 
     const where = { campaignId };
 
     const [campaign, spells, feats, skills, units] = await Promise.all([
-        prisma.campaign.findUnique({
+        client.campaign.findUnique({
             where: { id: campaignId },
             select: { templateKey: true },
         }),
-        prisma.spell.findMany({ where }),
-        prisma.feat.findMany({ where }),
-        prisma.skill.findMany({ where }),
-        prisma.unit.findMany({ where }),
+        client.spell.findMany({ where }),
+        client.feat.findMany({ where }),
+        client.skill.findMany({ where }),
+        client.unit.findMany({ where }),
     ]);
 
     const templateKey = campaign?.templateKey ?? null;
 
-    const featSet: CoverageSet =
-        templateKey === 'grim-d100' ? 'talents' : 'feats';
+    const featSet = featSetOf(verdictsByKey[templateKey ?? ''] ?? {});
 
     const rows = [
         ...spells.map((r) =>
             rowFromRaw(
                 r as unknown as Raw,
                 spellSet(
-                    templateKey ?? '',
                     r.slug ?? '',
                     verdictsByKey[templateKey ?? ''] ?? {}
                 )
