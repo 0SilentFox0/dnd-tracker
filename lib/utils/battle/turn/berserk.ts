@@ -10,8 +10,11 @@ import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { processAttack } from '@/lib/utils/battle/attack';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
-import { footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import {
+    isOnMap,
+    participantDistance,
+} from '@/lib/utils/battle/grid/occupancy';
 import { logFields, withPrefix } from '@/lib/utils/battle/log/lines';
 import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
 import { pickOne, rollDiceList, rollDie } from '@/lib/utils/common/dice';
@@ -122,11 +125,11 @@ function nearestVictim(
 ): BattleParticipant {
     const grid = gridOf(params.map);
 
-    const origin = params.map ? cellsOf(berserker, grid) : [];
+    const placed = !!params.map && !!berserker.battleData.position;
 
     const distance = (p: BattleParticipant) =>
-        origin.length > 0 && isOnMap(p)
-            ? footprintDistance(origin, cellsOf(p, grid), grid)
+        placed && isOnMap(p)
+            ? participantDistance(berserker, p, grid)
             : Infinity;
 
     const best = Math.min(...victims.map(distance));

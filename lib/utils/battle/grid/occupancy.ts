@@ -54,6 +54,14 @@ export function cellsOf(p: BattleParticipant, grid: GridKind): GridPoint[] {
         : [];
 }
 
+export function participantDistance(
+    a: BattleParticipant,
+    b: BattleParticipant,
+    grid: GridKind
+): number {
+    return footprintDistance(cellsOf(a, grid), cellsOf(b, grid), grid);
+}
+
 export function isAdjacent(
     a: BattleParticipant,
     b: BattleParticipant,
@@ -62,7 +70,7 @@ export function isAdjacent(
     return (
         isOnMap(a) &&
         isOnMap(b) &&
-        footprintDistance(cellsOf(a, grid), cellsOf(b, grid), grid) <= 1
+        participantDistance(a, b, grid) <= 1
     );
 }
 

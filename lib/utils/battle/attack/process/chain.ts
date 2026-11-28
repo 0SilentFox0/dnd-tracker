@@ -6,9 +6,9 @@ import {
     attackRangeCells,
     cellsConnected,
     cellsOf,
-    footprintDistance,
     isOnMap,
     nearestTo,
+    participantDistance,
     wallsAllowSight,
 } from '@/lib/utils/battle/grid';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
@@ -47,7 +47,7 @@ export function nextChainTarget({
         range === null ||
         origin.length === 0 ||
         !isOnMap(p) ||
-        footprintDistance(origin, cellsOf(p, grid), grid) <= range;
+        participantDistance(from, p, grid) <= range;
 
     const candidates = order.filter(
         (p) =>

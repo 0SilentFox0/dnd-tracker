@@ -1,8 +1,8 @@
 import { isAdjacentOnMap } from './adjacency';
 import { cellFeetOf } from './cell-feet';
-import { footprintDistance, gridOf } from './geometry';
+import { gridOf } from './geometry';
 import { lineOfFire } from './line-of-fire';
-import { cellsOf, isOnMap } from './occupancy';
+import { isOnMap, participantDistance } from './occupancy';
 import { wallsAllowSight } from './sight';
 
 import { AttackType, EffectMarker } from '@/lib/constants/battle';
@@ -82,9 +82,7 @@ export function rangeDisadvantageReasons(
 
     const grid = gridOf(map);
 
-    const mine = cellsOf(attacker, grid);
-
-    const distance = footprintDistance(mine, cellsOf(target, grid), grid);
+    const distance = participantDistance(attacker, target, grid);
 
     const thrown =
         isThrownMelee(attack, rules) &&
@@ -135,10 +133,8 @@ export function attackReachError(
 
     const grid = gridOf(map);
 
-    const mine = cellsOf(attacker, grid);
-
     const distanceTo = (p: BattleParticipant) =>
-        footprintDistance(mine, cellsOf(p, grid), grid);
+        participantDistance(attacker, p, grid);
 
     const placed = targets.filter((t) => t.battleData.position);
 

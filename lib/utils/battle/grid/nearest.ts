@@ -1,5 +1,4 @@
-import { footprintDistance } from './geometry';
-import { cellsOf, isOnMap } from './occupancy';
+import { cellsOf, isOnMap, participantDistance } from './occupancy';
 
 import type { BattleParticipant } from '@/types/battle';
 import type { GridKind } from '@/types/battle-grid';
@@ -14,9 +13,7 @@ export function nearestTo(
     if (origin.length === 0) return candidates[0];
 
     const distance = (p: BattleParticipant) =>
-        isOnMap(p)
-            ? footprintDistance(origin, cellsOf(p, grid), grid)
-            : Infinity;
+        isOnMap(p) ? participantDistance(from, p, grid) : Infinity;
 
     let best: BattleParticipant | undefined;
 
