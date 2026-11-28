@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /** Calls `onEscape` on an unhandled Esc while `active`; `capture` wins over bubble-phase handlers. */
 export function useEscape(
@@ -8,6 +8,12 @@ export function useEscape(
     onEscape: () => void,
     capture = false
 ) {
+    const handler = useRef(onEscape);
+
+    useEffect(() => {
+        handler.current = onEscape;
+    });
+
     useEffect(() => {
         if (!active) return;
 
@@ -17,7 +23,7 @@ export function useEscape(
 
             e.preventDefault();
 
-            onEscape();
+            handler.current();
         };
 
         const target = capture ? window : document;
@@ -25,5 +31,5 @@ export function useEscape(
         target.addEventListener('keydown', onKey, capture);
 
         return () => target.removeEventListener('keydown', onKey, capture);
-    }, [active, onEscape, capture]);
+    }, [active, capture]);
 }

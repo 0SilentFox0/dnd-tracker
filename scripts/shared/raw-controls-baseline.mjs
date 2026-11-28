@@ -1,6 +1,7 @@
-// node scripts/shared/raw-controls-baseline.mjs [--write]: ratchets/raw-controls-exempt.json = files that still hold raw controls (only shrinks)
+// pnpm exec tsx scripts/shared/raw-controls-baseline.mjs [--write]: ratchets/raw-controls-exempt.json = files that still hold raw controls (only shrinks)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { ESLint } from 'eslint';
+import { enforceNoGrowth } from './ratchet-growth.ts';
 import typescriptParser from '@typescript-eslint/parser';
 import {
     RAW_CONTROL_FILES,
@@ -42,6 +43,14 @@ const current = results
     .sort((a, b) => a.file.localeCompare(b.file));
 
 if (process.argv.includes('--write')) {
+    const counts = (list) =>
+        Object.fromEntries(list.map((e) => [e.file, e.count]));
+
+    enforceNoGrowth(
+        FILE,
+        counts(current),
+        counts(JSON.parse(readFileSync(FILE, 'utf8')))
+    );
     writeFileSync(FILE, JSON.stringify(current, null, 4) + '\n');
     console.log(`${FILE}: ${current.length} files`);
 } else {

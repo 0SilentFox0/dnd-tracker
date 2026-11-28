@@ -72,7 +72,16 @@
     "hint": "Версія для друку. Натисніть Cmd/Ctrl+P щоб зберегти PDF.",
     "button": "Друкувати",
     "empty": "У кампанії немає скілів для друку.",
-    "school": "Школа магії: {group}"
+    "school": "Школа магії: {group}",
+    "placement": {
+      "branchLevel": "Рівень гілки · {tier, select, basic {Основи} advanced {Просунутий} other {Експерт}}",
+      "outer": "Зовнішнє коло",
+      "middle": "Середнє коло",
+      "inner": "Внутрішнє коло",
+      "racial": "Расове · {tier, select, basic {Основи} advanced {Просунутий} other {Експерт}}",
+      "ultimate": "Ультимейт",
+      "unplaced": "Без місця в дереві"
+    }
   },
   "mainSkills": {
     "roles": {

@@ -17,6 +17,7 @@ pnpm test:run path/to/file.test.ts   # single file; -t "name" filters by test na
 pnpm test:changed [main]             # only tests affected by uncommitted changes / the branch vs main
 pnpm test:related lib/a.ts lib/b.ts  # only tests that import these files
 pnpm exec prisma migrate dev --name X  # create + apply a migration locally
+pnpm hooks:install                   # pre-push hook (cycles + ratchet tests + tsc, ~1 min); ratchet `--write` refuses growth without `--allow-growth "<reason>"`
 ```
 
 ## Working on a feature

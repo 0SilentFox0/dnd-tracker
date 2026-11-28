@@ -5,6 +5,10 @@ import {
     collectPropsCounts,
     overBudget,
 } from '@/lib/__tests__/helpers/props-budget';
+import {
+    enforceNoGrowth,
+    readCountsFile,
+} from '@/scripts/shared/ratchet-growth';
 
 export const PROPS_BUDGET_FILE = 'ratchets/props-budget-exempt.json';
 
@@ -13,6 +17,12 @@ if (process.argv.includes('--write')) {
         Object.entries(overBudget(collectPropsCounts())).sort(([a], [b]) =>
             a.localeCompare(b)
         )
+    );
+
+    enforceNoGrowth(
+        PROPS_BUDGET_FILE,
+        sorted,
+        readCountsFile(PROPS_BUDGET_FILE) ?? sorted
     );
 
     fs.writeFileSync(

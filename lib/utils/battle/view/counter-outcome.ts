@@ -1,11 +1,14 @@
 import { damageTaken } from './damage-taken';
 
 import { isCounterAction } from '@/lib/utils/battle/action-types';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type { BattleAction } from '@/types/battle-actions';
 
 export interface CounterOutcome {
     name: string;
     damage: number;
+    /** Message key of the "target's reply" line, taken from the module that owns the action type */
+    resultKey: string;
 }
 
 export function counterOutcome(
@@ -22,5 +25,11 @@ export function counterOutcome(
 
     const damage = damageTaken(e, targetId);
 
-    return { name: e.actorName, damage };
+    const resultKey = moduleVocab('actionTypes').find(
+        (t) => t.id === e.actionType
+    )?.label?.result;
+
+    return resultKey
+        ? { name: e.actorName, damage, resultKey }
+        : undefined;
 }

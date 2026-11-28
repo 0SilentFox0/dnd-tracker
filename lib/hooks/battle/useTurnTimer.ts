@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { useBattleScene } from './useBattleScene';
 
 import { ApiError } from '@/lib/api/client';
 import { BattleStatus } from '@/lib/constants/battle';
 import { useNextTurn } from '@/lib/hooks/battles';
+import { useNow } from '@/lib/hooks/common';
 
 const TICK_MS = 500;
 
@@ -29,15 +30,7 @@ export function useTurnCountdown(): {
         !!turnStartedAt &&
         !!turn.current;
 
-    const [now, setNow] = useState(() => Date.now());
-
-    useEffect(() => {
-        if (!running) return;
-
-        const id = setInterval(() => setNow(Date.now()), TICK_MS);
-
-        return () => clearInterval(id);
-    }, [running]);
+    const now = useNow(TICK_MS, running);
 
     const secondsLeft = running
         ? Math.max(

@@ -37,13 +37,4 @@ describe('skillTree label registries have translations', () => {
     expectLabelKeys('skillTree', 'circleShort', CIRCLES);
     expectLabelKeys('skillTree', 'reasons', [...LEARN, ...UNLEARN]);
     expectLabelKeys('skillTree', 'treeErrors', TREE_ERRORS);
-    expectLabelKeys('skillTree', 'placement', [
-        'branchLevel',
-        'outer',
-        'middle',
-        'inner',
-        'racial',
-        'ultimate',
-        'unplaced',
-    ]);
 });

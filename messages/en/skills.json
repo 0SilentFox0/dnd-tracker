@@ -72,7 +72,16 @@
     "hint": "Print version. Press Cmd/Ctrl+P to save as PDF.",
     "button": "Print",
     "empty": "The campaign has no skills to print.",
-    "school": "School of magic: {group}"
+    "school": "School of magic: {group}",
+    "placement": {
+      "branchLevel": "Branch tier · {tier, select, basic {Basics} advanced {Advanced} other {Expert}}",
+      "outer": "Outer circle",
+      "middle": "Middle circle",
+      "inner": "Inner circle",
+      "racial": "Racial · {tier, select, basic {Basics} advanced {Advanced} other {Expert}}",
+      "ultimate": "Ultimate",
+      "unplaced": "Not placed in a tree"
+    }
   },
   "mainSkills": {
     "roles": {

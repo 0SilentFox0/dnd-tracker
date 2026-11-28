@@ -227,6 +227,10 @@ export interface LairRules {
     /** The lair toggle is shown for the participant */
     present(p: BattleParticipant): boolean;
     active(p: BattleParticipant): boolean;
+    /** Log line of the DM moving the creature into or out of its lair */
+    toggleRef(active: boolean, name: string): TextRef;
+    /** Message key of the refusal to use a lair action as a plain ability */
+    rejectKey: string;
 }
 
 export interface AttackAbilityResult {
@@ -254,6 +258,8 @@ export type DamagePart = (
 ) => DamagePartResult | null;
 
 export interface InspirationRules {
+    /** How the die shows up in the roll-mode reasons */
+    label: TextRef;
     /** The campaign's switch for the token */
     enabled(rules: Ruleset): boolean;
     available(p: BattleParticipant): boolean;

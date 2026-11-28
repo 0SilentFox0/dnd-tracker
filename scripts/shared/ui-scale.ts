@@ -3,6 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { collectUiScale } from '@/lib/__tests__/helpers/ui-scale';
+import {
+    enforceNoGrowth,
+    readCountsFile,
+} from '@/scripts/shared/ratchet-growth';
 
 export const UI_SCALE_FILE = 'ratchets/ui-scale-exempt.json';
 
@@ -11,6 +15,12 @@ if (process.argv.includes('--write')) {
 
     const sorted = Object.fromEntries(
         Object.entries(counts).sort(([a], [b]) => a.localeCompare(b))
+    );
+
+    enforceNoGrowth(
+        UI_SCALE_FILE,
+        sorted,
+        readCountsFile(UI_SCALE_FILE) ?? sorted
     );
 
     fs.writeFileSync(

@@ -1,0 +1,176 @@
+# План: закриття знахідок аудиту 2026-11-28
+
+Джерело: `docs/superpowers/research/2026-11-28-code-audit.md` (далі «звіт», посилання `§3 п.N`), деталі по зонах у `research/2026-11-28-audit-slices/*.md`. Ціль: повернути виміри до ≥8 (якість, декомпозиція, reuse) і межу core↔systems до ≥8 без зміни поведінки. Усі смуги — чистий рефакторинг: публічна поведінка, API-відповіді, схема БД і прод-дані не змінюються (виняток — смуга 7, вона має окремий spec).
+
+## Загальні правила для всіх смуг
+
+- Кожна смуга — окремий worktree і гілка від локального `main`: `../dnd-tracker-q<N>`, `refactor/q<N>-<slug>`. Головну теку не чіпати (там може працювати інша сесія; сторонні файли `15`, `battle`, `world` у корені не видаляти).
+- Порядок: **Q0 першою й окремо** (чіпає файли багатьох зон). Після мерджу Q0 — Q1…Q6 паралельно. Q7 — лише після мерджу Q2 і Q5, і спочатку spec.
+- Поведінка не змінюється: перенос коду — механічний, з тими самими тестами. Якщо під час розбиття знайдено баг — записати в «Хвости» смуги, не лагодити мовчки.
+- Розміри-цілі: функція ≤120 рядків (оркестратор фаз ≤80), файл ≤500, хук ≤300, компонент ≤250. Нові файли розбиття кладуться в теку з іменем вихідного модуля (`resolve-attack/` поруч із колишнім `resolve-attack.ts`), публічний імпорт зберігається через `index.ts`.
+- Перевикористання: канонічні примітиви вже є — `lib/utils/common/{clamp,is-record,format(signed)}.ts`, `lib/hooks/common/{storage-value(createStorageValue),useEscape}.ts`, `removeEffects` у `lib/utils/battle/conditions/query.ts:112`. Нових дублікатів не створювати.
+- Ratchet-файли (`ratchets/*.json`) лише зменшуються. Після rebase на свіжий `main` — регенерувати, не мерджити вручну.
+- Тести: агенти-виконавці тести пишуть/переносять, але не запускають; одна повна `pnpm test:run` наприкінці смуги + `pnpm exec tsc --noEmit` + `pnpm cycles` + `pnpm lint:dirs --changed main`. Ревʼю — одне фінальне Opus-ревʼю на смугу, без поетапних.
+- Перевірка наживо (глобальне правило): після гейтів — live-run уражених екранів через Sonnet-субагента (`next build && next start`, не `next dev`), з бойовою кампанією d20 і wfrp, де смуга чіпає бій.
+- Кожна задача відмічається `[x]` у цьому файлі в тому ж коміті, що й робота, з хешем.
+- Мердж у `main` і push — лише після «так» власника.
+
+---
+
+## Q0. Швидкі виправлення й ворота (S×6 ≈ M) — `refactor/q0-gates`
+
+- [x] **Q0.1 removeEffects** (486293b97) — refactor(q0): removeEffects for direct activeEffects filters (§3 п.17). Замінити прямі `activeEffects.filter` на `removeEffects` у `lib/utils/battle/d20-rider/held.ts:46`, `lib/utils/battle/actions/effects.ts:86`, `systems/deathsaves/rules/state.ts:77`, `lib/utils/battle/participant/fallen.ts:14`. Тест: ефект із привʼязаним (`linkedTo`) знімається каскадом в кожному шляху.
+- [x] **Q0.2 Ratchet не приймає ріст** (314c91e2c) (§3 п.4). `scripts/shared/system-ratchet.ts` `writeSnapshots` (`:526-556`): `--write` відмовляє (exit 1, список файлів), якщо будь-який лічильник/файл росте; явний `--allow-growth "<причина>"` друкує рядок `Ratchet-growth: …` для повідомлення коміту. Те саме правило для `props-budget-exempt` і `ui-scale-exempt` генераторів, якщо вони мають `--write`. — refactor(q0): ratchet --write refuses growth
+- [x] **Q0.3 pre-push без нових залежностей** (ca06eade2). `scripts/git-hooks/pre-push`: `pnpm cycles` + system-ratchet у режимі check (surface/literals/imports) + `tsc --noEmit` на змінених (або повний, якщо ≤90 с). Скрипт `pnpm hooks:install` = `git config core.hooksPath scripts/git-hooks`; згадати в `CLAUDE.md` → Commands. CI не робимо (власник відклав). — refactor(q0): pre-push hook
+- [x] **Q0.4 Owned i18n-namespace-и** (28df43370) (§3 п.1). Сканер: namespace, оголошений у `systems/<id>/meta.ts` як власний, не можна вживати з ядра (новий ratchet-тест). 21 використання: ключі, які описують ядрові події (reject, thorns, move-self, hp-ефекти, `effects.ts`), переїжджають у core-namespace (`battleLog.*`); ті, що справді модульні (`lairLog.*`, `moraleLog.*`, `inspirationLog.*`, `retaliationLog`, `skillTree.placement.*`), повертаються з системи як ключ через наявний слот/хук (`systemUiOf`/`ruleSystemOf`), ядро лише рендерить. Ключі в `messages/{uk,en}` переносяться, старі видаляються. — refactor(q0): Q0.4 core keys back to core namespaces, module keys via slots, owned-namespace ratchet
+- [x] **Q0.5 Примітиви** (b909f8a8b, частково — див. Хвости Q0) — refactor(q0): canonical primitives, clamp ratchet, useNow, useHudVisibility on createStorageValue (§3 п.19). Локальні `clamp`/`signed`/`isRecord` → канонічні (`stamp-snap.ts:12`, `TablesSection.tsx:23`, `damage-breakdown.ts:11`, `choice-help.ts:24` + решта з S7). ESLint `no-restricted-syntax` на `Math.min(Math.max(` у нових файлах з baseline-винятками (ratchet, лише зменшується). Storage-хуки `useHudVisibility`, `useBattleViewMode`, `useFogMemory` → `createStorageValue`; 10 ручних Escape-слухачів → `useEscape`; 3 `setInterval`-годинники → новий `lib/hooks/common/useNow.ts` (один інтервал, параметр кроку).
+- [x] **Q0.6 Дрібниці** (74cf34580, частково — див. Хвости Q0). `lib/hooks/account/keys.ts`; розділ Ratchet у `docs/architecture/rule-systems.md`; `lib/utils/api/api-auth.ts` не імпортує `@/lib/db` (через `lib/server`), якщо це не тягне цикл. — refactor(q0): account keys, ratchet docs (api-auth db import skipped)
+
+Приймання: ratchet-тест owned-namespace зелений з 0 винятків; `system-ratchet --write` на штучному рості падає; pre-push проходить на чистому дереві ≤2 хв.
+
+### Заміри Q0
+
+Записи в `ratchets/*.json` (до `ea2cb7955` → після HEAD):
+- Без змін: cyrillic 3, grid-square-only 13, i18n 11, cycles 0, props-budget 6, raw-controls 0, system-imports 0, system-literals 3, system-surface 364 → 362, ui-layers 0, ui-scale 68.
+- Новий `clamp-inline-exempt.json`: 130 файлів (лише зменшується).
+- Owned-namespace порушення: 21 → 0 (тест `system-owned-namespaces`, без винятків).
+- Рядки: `useHudVisibility.ts` 129 → 94, `useAudioPosition.ts` 37 → 28, `use-counter-window.ts` 203 → 196, `useTurnTimer.ts` 91 → 84, `held.ts` 53 → 46; зросли `fallen.ts` 53 → 65 (каскад `removeEffects`) і `system-ratchet.ts` 566 → 649 (сканер owned-ns, no-growth). Загалом 77 файлів, +1363/-324 (з тестами й `clamp-inline-exempt.json` 392 рядки).
+
+### Хвости Q0
+
+Що лишилось від Q0.5/Q0.6 і чому (семантика відрізняється — механічна заміна змінила б поведінку):
+- Два storage-хуки `useBattleViewMode` і `useFogMemory` не переведені на `createStorageValue`.
+- ~24 ручні Escape-слухачі не переведені на `useEscape` (зроблено 1). Ідея: опція `useEscape` для window-цілі без `preventDefault`.
+- Локальний `signed` у `TablesSection.tsx` лишився (інша семантика знаку); `damage-breakdown.ts` так само.
+- Інші локальні `clamp` з іншою семантикою (діапазон/округлення) не замінені.
+- `TurnCountdown` має власний інтервал — не на `useNow`.
+- 130 inline-clamp файлів зафіксовані в `ratchets/clamp-inline-exempt.json` (лише зменшується), а не виправлені.
+- `lib/utils/api/api-auth.ts` лишає імпорт `@/lib/db`: перенос порушує ratchet `utils-no-server-imports`, а перенос файла зачіпає 159 імпортерів.
+
+Примітки щодо поведінки:
+- `clearFallenEffects` через `removeEffects` повертає maxHp при зніманні виснаження під час падіння (раніше maxHp лишався зменшеним без ефекту). Ефекти з `keepsWhenDown` виживають, навіть якщо привʼязані до знятого.
+- `useHudVisibility` на `createStorageValue` отримав синхронізацію між вкладками.
+
+Відкладені дрібниці фінального рев'ю:
+- M4: ріст `ratchets/*.json` ручною правкою не ловиться (порівняння з `main` відсутнє).
+- M5: `counterOutcome` мовчки губить рядок відповіді без `label.result`; opportunity посилається на ключ `retaliationLog.result`.
+- M6: `noLair.toggleRef` пише в лог оманливий рядок для прямого PATCH без модуля lair (краще 4xx).
+- M12: cycles-ratchet рахує ріст лише за входженням файлів у SCC.
+
+## Q1. Бойовий рушій (M–L) — `refactor/q1-engine`
+
+- [ ] **Q1.1 castSpell** (§3 п.11, `lib/utils/battle/spell/cast/index.ts:82`, 608 р.) → фази в `spell/cast/`: `prepare-cast-test.ts`, `pay-cost.ts`, `begin-sustain.ts`, `resolve-effects.ts`, одна `fizzle.ts` (зняти клон `:398-411`↔`:414-428`). `castSpell` — оркестратор ≤80 р.
+- [ ] **Q1.2 counter-window** (§3 п.13, `counter-window-mutation.ts:91`, 329 р.) → `open.ts`/`resolve.ts`/`deps.ts` з явним об'єктом `deps`; слоти заклять (`:52,79-86`) читати через `ruleSystemOf(...).magic`, а не напряму (підготовка до Q7).
+- [ ] **Q1.3 run-battle-mutation** (`pipeline/run-battle-mutation.ts:316`, 287 р.) → фази guard/load/apply/persist/emit, кожна ≤80.
+- [ ] **Q1.4 spell-targeting.ts** (746 р., `resolveRaw:409` 231) → обробник на форму цілі (`self/single/area/line/cone`) у `spell/targeting/`, мапа обробників.
+- [ ] **Q1.5 map-scene.ts** (790 р.): планувальник взаємодій з правилами атаки → `lib/utils/battle/interaction/`; у `grid/` лишається геометрія.
+- [ ] **Q1.6 Дублі рушія**: `participantDistance(a,b)` замість 7 обгорток; `reanchorTurnIndex` один (з `patch-participant-mutation.ts:160-170`, `add-participant-mutation.ts:237-256`, `maze/maze-tunnel.ts:50-60`); спільна частина `add-participant`↔`refresh-sources` (`:63-87`↔`:30-54`); `persist-consumables`↔`persist-ingredients`; non-null `!` у `plan-update-mutation.ts:35`, `spell/cast/extension.ts:21,29,35` → явні guard-и.
+- [ ] **Q1.7 from-character.ts** (800 р.) → `from-character/{stats,attacks,spells,resources}.ts`.
+
+Приймання: у `lib/server` 0 функцій >150, у `lib/utils/battle` 0 >120 серед торканих; поведінкові тести рушія зелені без змін очікувань; sweep бою (якщо є профіль для prodcopy — з «так» власника на БД).
+
+## Q2. wfrp (L) — `refactor/q2-wfrp`
+
+- [ ] **Q2.1 resolveAttackCore** (§3 п.9, `systems/wfrp/rules/combat/resolve-attack.ts:807`, 629 р.; файл 1435) → `rules/combat/resolve-attack/` кроками (тест, перевага, локація, броня, рани, критичний, наслідки), кожен ≤120; оркестратор ≤80.
+- [ ] **Q2.2 downtime** (§3 п.14, `server/downtime-handler.ts` 629 р.) → `server/downtime/{repo.ts (усі prisma + $transaction), plan-period.ts, undo-period.ts, handler.ts}`; юніт-тести на `undoPeriod` і `planPeriod`.
+- [ ] **Q2.3 MomentumPanel** (308 р., 10 `useState`) → `useMomentumPanel` + секції.
+- [ ] **Q2.4 Преамбули/дублі**: `requireOwnTurnActor` (×22), `assertParticipantMomentum` (×6), `inflictWounds` через канон `rules/combat/direct-damage.ts:35` (4 копії); `wfrpCastTest` (~295) і `planPeriod` (~246) на кроки.
+- [ ] **Q2.5 Касти/дрібне**: 7 `as unknown as` у `rules/slots.ts:88-109` → типізовані геттери слотів; `server/index.ts` 406 → підфайли; тест `createWfrpDraft`; `RestBadges` спільний з d20 через core-kit, якщо форма однакова (інакше — хвіст).
+
+Приймання: жодного файлу wfrp >500, функції ≤120; тест/код LOC не нижче 1.21; live-run wfrp-бою (атака, каст, momentum) і downtime.
+
+## Q3. World / мапи (L) — `refactor/q3-world`
+
+- [ ] **Q3.1 Світ DM** (§3 п.10): `app/campaigns/[id]/dm/world/page-client.tsx` (959) → layout-компоненти в `components/world/editor/` (≤250 кожен); `useWorldEditorPage` (483) → `useWorldSelection`, `useWorldDialogs`, `useWorldEditorData`; прибрати setState під час рендера (`:70-90`) — похідний стан або ефект з ключем.
+- [ ] **Q3.2 WorldMapView** (`components/world/map/WorldMapView.tsx:194`, 607) → `useWorldMapGeometry`, `useWorldMapGestures` + підкомпоненти; повернути запис у `props-budget-exempt` (12→14 назад ≤12).
+- [ ] **Q3.3 Один fog-конвеєр** (§3 п.18): `lib/hooks/common/useFogCanvas.ts` (або `lib/utils/canvas/fog/` — врахувати новий untracked `hero-fog.ts` з іншої сесії, якщо вже в `main`) для `WorldFog.tsx` і `battle/map/fog/FogSurface.tsx`; один DPR-кап (параметр).
+- [ ] **Q3.4 Один undo-стек**: `lib/hooks/common/useUndoStack.ts` для `useMapArtEditor` (`:110-284`) і `useTileEditor` (`:64-132`); `useMapArtEditor` (581) → підхуки (tools, selection, persistence).
+- [ ] **Q3.5 Камера**: одна математика viewport (`lib/utils/common/viewport-math.ts` як канон) для `battle/camera/camera.ts:65-77` і `useGraphViewport.ts:118-132`.
+- [ ] **Q3.6** `WorldPlayClient.tsx:40-392` — дані в хук `useWorldPlayView`; клон `useWorldEditorPage:284`↔`useWorldPlay:70` → спільна функція; `lib/server/battle-maps/library-service.ts` (636) → підфайли; `WorldFog.tsx` (558) після Q3.3 ≤300.
+
+Приймання: у зоні 0 файлів >500, функцій >120 ≤10 (було 61); live-run: редактор світу (точки, шари, туман, undo), map art (штамп, undo/redo), гравець на світовій мапі, туман у бою.
+
+## Q4. Battle UI (M) — `refactor/q4-battle-ui`
+
+- [ ] **Q4.1 Підтеки `lib/hooks/battle/`** (115 файлів): `{scene,attack,spells,camera,map-tools,dm,dev}/` з барелем у корені (зовнішні імпорти не змінюються). Окремий коміт «move only».
+- [ ] **Q4.2 maze через реєстр режимів** (§3 п.8): ключі `battleDm.maze.*` у `ParticipantRow.tsx:72`, `dm/tools/ParticipantActions.tsx:106` (+дубль `maskedIds` `:108-110`), `useBattleActions.ts:73-74`, `grid/walls.ts:136`, `grid/map-library.ts:34` → слот `MapModeUi`/mode-hook; ratchet-тест: core не вживає namespace режимів.
+- [ ] **Q4.3 Декомпозиція**: `useBattleMapScene` (286), `MyTurnControls` → `useMyTurn` (і `hero.spellcasting?.spellSlots` `:149-153` через ruleSystem), `ConditionsDialog`, `GridCalibration` (240); `DesktopBattleLayout`↔`MobileBattleLayout` спільна частина; `ActiveBattleBanner`↔`BattleRow`.
+- [ ] **Q4.4 BattleSceneContext** (66 споживачів): спершу виміряти React Profiler (типовий хід, 6 учасників); ділити на fast/slow лише якщо зайвих рендерів >20% — інакше запис «виміряно, не потрібно».
+- [ ] **Q4.5** dev/demo-код (1533 р.) з прод-тек battle → `components/battle/dev/` під dev-прапором; FX: дублі `wing`/`leaf` → спільний примітив.
+
+Приймання: live-run бою desktop + phone (DM і гравець), maze-бій.
+
+## Q5. d20 + модулі (M–L) — `refactor/q5-d20`
+
+- [ ] **Q5.1 Публічна поверхня d20** (§3 п.6): `systems/d20/rules/public.ts`; ESLint-правило «аддон → d20 лише через `public`» з baseline (14–15 імпортів → 0).
+- [ ] **Q5.2 balance без чужого ext** (§3 п.5, `systems/d20/server/balance.ts:14-19`): skilltrees віддає `powerParts` через контракт модуля; d20 не дублює форму.
+- [ ] **Q5.3** `lib/utils/battle/{d20-rider,weapon-mastery}` → `systems/d20/rules/` (ядро викликає через слот); `damageModel === '5e'` (3 місця §3 п.7) → предикат/hook системи; один механізм стану модуля (`registerD20Ext` vs `D20_STATE.extend` — обрати перший, мігрувати другий).
+- [ ] **Q5.4 God-форми**: `BackgroundForm` (238), `ClassBasicsTab`, `useSkillTreeEditor` (267), `runCoreAction` (218); `SpellGroupAccordion`↔`SkillGroupAccordion` → `components/common/GroupAccordion`; `ConditionsSection.tsx:23` без хардкоду `artifactSets`.
+- [ ] **Q5.5** `systems/unitstacks` — рішення власника: видалити порожню оболонку або лишити з TODO-контрактом (питання в кінці); legacy-fallback `systems/lair/rules/state.ts:31-47`, `split-participant.ts:161` — додати умову видалення (лічильник на проді = 0 → видалити в Q7).
+
+Приймання: `pnpm exec tsx scripts/shared/system-ratchet.ts` surface знижується; `system-contract` і `d6pool` тести зелені; live-run d20-бою з модулями (offhand, opportunity, morale, skilltrees).
+
+## Q6. Server/API + решта UI (M–L) — `refactor/q6-server-ui`
+
+- [ ] **Q6.1 Prisma з `app/api` handler-файлів** (§3 п.20, 11 файлів: `characters/draft/create-draft.ts`, `ai/ai-handlers.ts`, `pusher/auth/channel-access.ts`, …) → `lib/server/<domain>`; ratchet `route-no-prisma` розширити на весь `app/api/**`.
+- [ ] **Q6.2** `ai-handlers.ts` (492, 9 хендлерів, inline Zod) → підфайли + схеми в `lib/schemas`; `campaigns/action-service.ts` (688) → members/settings/template + спільний каркас операцій для трьох `action-service.ts`; `assistant/proposals.ts` (662), `characters/operations/patch.ts` (618) → підфайли.
+- [ ] **Q6.3** `app/campaigns/page.tsx` (394, 4 запити, `P1001`) → `lib/server/campaigns/list-for-user.ts`; `[id]/page.tsx` (398) аналогічно.
+- [ ] **Q6.4 UI**: `ProfileEditor` (472-рядкова функція) → секції + `useProfileEditor`; `GoalList` (253, правило прав → `lib/utils`); `components/common/FormDialog` + `useDraftState` і перевести ≥10 з 36 `*Dialog.tsx` (решта — хвіст із переліком); `useCompendiumImport`↔`useContentImport` спільне ядро.
+- [ ] **Q6.5** raw-controls правило бачить `<label>` (93 у 49 файлах) — baseline, лише зменшується.
+
+Приймання: ratchet на `app/api` з 0 винятків; live-run: профіль, список кампаній, імпорт компендіуму, AI-чат (якщо є ключ).
+
+## Q7. Словник систем із ядра (L) — спочатку spec (Opus), після Q2 і Q5
+
+Не виконувати за цим планом. Окрема сесія пише spec+план у `docs/superpowers/specs/`, бо є міграція даних і перенос моделей схеми:
+- Fortune/Fate/Sin у `types/characters.ts:412-506`, `lib/schemas/out-of-combat.ts`, `roll-handler.ts` → нейтральні `pools`/слот системи; `resources/edit.ts:21-37` → хук `SystemServer`.
+- 49 кодів помилок wfrp (`api-errors.ts`) і log-типи (`character-log.ts:15-21`) → `meta.vocab` системи; сканер отримує `vocabTokens` бази.
+- `prisma/schema/systems/{wfrp,d20,skilltrees}.prisma` (Career, Background, Skill, MainSkill) + `prisma migrate diff` = порожній; `CONTENT_KINDS` з meta.
+- Барелі `lib/utils/battle/kit`, `lib/server/systems/kit` з baseline 399 шляхів.
+- `combatStats.morale/moraleCap` → `ext.morale` (міграція snapshot, бекфіл, expand-only).
+- `hpTerm`/`result.kind === 'percentile'` як приховані розрізнювачі; шов магії з термінів wfrp (`percentile-input.ts:32-35`, `spell/cast/index.ts` після Q1).
+
+## Хвости поза планом
+
+Безпека, покриття тестами, MCP, продуктивність — не міряні цим аудитом. CI — відкладено власником. Повторний міні-аудит (S7-метрики + F1-межа) після Q0–Q6.
+
+## Питання власнику
+
+1. `systems/unitstacks` (порожній аддон): видалити чи лишити? (Q5.5, за замовчуванням — лишити, додати TODO-контракт.)
+2. Q4.4: ділити `BattleSceneContext` лише за виміром — ок?
+
+---
+
+## Промпт для виконавця (одна смуга на сесію)
+
+```
+Виконай смугу Q<N> з плану docs/superpowers/plans/2026-11-28-audit-fixes.md
+(у worktree ../dnd-tracker-audit, гілка refactor/audit-2026-11-28 — план і звіт аудиту лежать там;
+якщо гілку вже змерджено в main — бери з main).
+
+Модель сесії: Sonnet (оркеструє); розмова з власником українською.
+
+1. Підготовка: перевір `git -C ../dnd-tracker-audit log -1` і що Q0 змерджено в main (для Q1–Q6);
+   створи worktree `git worktree add -b refactor/q<N>-<slug> ../dnd-tracker-q<N> main`,
+   `pnpm install --frozen-lockfile`. Головну теку не чіпай, сторонні файли в ній не видаляй.
+2. Прочитай: розділ «Загальні правила» і свою смугу в плані; відповідні §3-пункти звіту
+   docs/superpowers/research/2026-11-28-code-audit.md і зріз(и) в research/2026-11-28-audit-slices/
+   (Q1→F2, Q2→S3, Q3→S2, Q4→S1, Q5→S4+F1, Q6→S5+S6, Q0→F1+S7).
+   Перед зміною підсистеми — відповідний docs/architecture/*.md.
+3. Виконання: superpowers:subagent-driven-development, виконавці — Sonnet, 2–3 сусідні задачі
+   на одного виконавця. Виконавці пишуть/переносять тести, але НЕ запускають повний набір;
+   дозволено pnpm test:related на свої файли та eslint --fix на торкані файли.
+   Поведінку не змінювати; знайдені баги — у «Хвости» смуги, не лагодити мовчки.
+   Кожна задача — свій коміт з [x] і хешем у плані.
+4. Кінець смуги: pnpm exec tsc --noEmit, pnpm cycles, pnpm lint:dirs --changed main,
+   один повний pnpm test:run; потім одне фінальне ревʼю Opus-субагентом
+   (superpowers:requesting-code-review) на весь diff смуги, виправити Critical/Important;
+   /simplify одним агентом, якщо diff не механічний перенос.
+5. Live-run: Sonnet-субагент, next build && next start (не next dev), сценарії з розділу
+   «Приймання» смуги; результат — таблиця сценарій/ок/проблема. Якщо не вдалось — так і скажи.
+6. Оновити торкані docs/architecture/*.md і docs/STATUS.md (рядок про смугу), заміряти
+   до/після: розміри файлів і функцій зони, лічильники ratchet-ів.
+7. Мердж у main і push — тільки після «так» власника; мерджити в тимчасовому worktree від main
+   (головна тека може бути на іншій гілці). Після мерджу — видалити worktree смуги.
+8. Якщо контекст сесії >150k — зупинись, онови план (статуси) і дай промпт для продовження.
+```

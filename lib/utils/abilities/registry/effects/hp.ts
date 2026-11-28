@@ -180,7 +180,7 @@ export function applyHeal(
 
         if (regenSuppressed(t, effect.unlessDamagedBy)) {
             messages.push(
-                textRef('battleD20.abilityLog.regenSuppressed', {
+                textRef('abilityText.log.regenSuppressed', {
                     label,
                     target: t.basicInfo.name,
                 })
@@ -429,7 +429,7 @@ export function applyMaxHpBoost(
             },
         });
         messages.push(
-            textRef('battleD20.abilityLog.maxHpBoost', {
+            textRef('abilityText.log.maxHpBoost', {
                 ability: ability.name,
                 target: t.basicInfo.name,
                 amount,
@@ -493,7 +493,7 @@ export function applyHot(
         messages.push(
             textRef(
                 effect.temp
-                    ? 'battleD20.abilityLog.hotTemp'
+                    ? 'abilityText.log.hotTemp'
                     : 'abilityText.log.hot',
                 {
                     ability: ability.name,

@@ -1,7 +1,11 @@
 import { CombatStatus } from '@/lib/constants/battle';
-import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    isEscaped,
+    withActiveEffects,
+} from '@/lib/utils/abilities/engine/core/participants';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import { dropHelpFrom } from '@/lib/utils/battle/actions/effects';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -33,13 +37,21 @@ export function clearFallenEffects(
 
         const freed = restoreCharm(p);
 
-        return {
-            ...freed,
-            battleData: {
-                ...freed.battleData,
-                activeEffects: keptEffects(freed, keeps),
-            },
-        };
+        const kept = new Set(keptEffects(freed, keeps));
+
+        const { participant, removed } = removeEffects(
+            freed,
+            (e) => !kept.has(e)
+        );
+
+        // a kept effect linked to a removed one must still survive
+        const cascaded = removed.filter((e) => kept.has(e));
+
+        if (!cascaded.length) return participant;
+
+        return withActiveEffects(participant, () =>
+            freed.battleData.activeEffects.filter((e) => kept.has(e))
+        );
     });
 }
 

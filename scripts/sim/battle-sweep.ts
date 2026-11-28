@@ -38,6 +38,7 @@ import {
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
+import { currentLogKey } from '@/lib/i18n/legacy-log-keys';
 import {
     abilityActionSchema,
     attackBodySchema,
@@ -157,6 +158,15 @@ import {
 } from '@/lib/utils/skills/progression';
 import { spellEffects } from '@/lib/utils/spells/model/read';
 import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
+
+const FIRST_REJECT_LEGACY = 'battleLog.reject.moraleFirst';
+
+const FIRST_REJECT_KEY = currentLogKey(FIRST_REJECT_LEGACY);
+
+if (FIRST_REJECT_KEY === FIRST_REJECT_LEGACY)
+    throw new Error(
+        'legacy log key mapping is gone; the first-reject check would pass vacuously'
+    );
 
 try {
     assertLocalProdcopy(process.env.DATABASE_URL);
@@ -536,7 +546,7 @@ async function call(
 
         rejections.set(key, (rejections.get(key) ?? 0) + 1);
 
-        if (JSON.stringify(json).includes(REJECT.moraleFirst))
+        if (JSON.stringify(json).includes(FIRST_REJECT_KEY))
             moraleStats.moraleFirstRejects++;
 
         if (res.status >= 500)

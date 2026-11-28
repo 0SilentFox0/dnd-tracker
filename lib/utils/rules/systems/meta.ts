@@ -119,7 +119,7 @@ export interface VocabShapes {
         fx?: 'attack';
         logged?: true;
         blockFlag?: string;
-        label?: { title: string; noun: string };
+        label?: { title: string; noun: string; result: string };
     };
     legendaryKinds: {
         id: string;

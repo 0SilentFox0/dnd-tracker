@@ -97,4 +97,7 @@ export const LAIR_RULES: LairRules = {
     toggle,
     present: (p) => !!lairStateOf(p) || abilities(p).length > 0,
     active: (p) => !!lairStateOf(p)?.active,
+    toggleRef: (active, name) =>
+        textRef(active ? 'lairLog.dmIn' : 'lairLog.dmOut', { name }),
+    rejectKey: 'lairLog.rejectAbility',
 };

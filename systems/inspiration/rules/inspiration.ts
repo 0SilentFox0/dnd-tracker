@@ -1,8 +1,10 @@
 import './ext-codec';
+import { textRef } from '@/lib/i18n/text-ref';
 import type { InspirationRules } from '@/lib/utils/rules/systems/types';
 import { d20State, withD20State } from '@/systems/d20/rules/state';
 
 export const INSPIRATION_RULES: InspirationRules = {
+    label: textRef('inspirationLog.rollMode'),
     enabled: (rules) => rules.outOfCombat.inspiration,
     available: (p) => !!d20State(p).inspiration,
     spend: (p) =>

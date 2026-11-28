@@ -39,6 +39,7 @@ export { useMediaQuery } from './useMediaQuery';
 export { useNavigateFresh } from './useNavigateFresh';
 export { useIsNotFound, useMarkNotFound } from './useNotFoundMarker';
 export { useNotify, useOptionalNotify } from './useNotify';
+export { useNow } from './useNow';
 export { usePageHidden } from './usePageHidden';
 export {
     offsetPager,

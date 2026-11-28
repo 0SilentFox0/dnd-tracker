@@ -194,7 +194,11 @@ describe('useAttackWizard', () => {
             expect(scene.showResult).toHaveBeenCalledWith(
                 expect.objectContaining({
                     kind: 'hit',
-                    retaliation: { name: 'Гоблін', damage: 4 },
+                    retaliation: {
+                        name: 'Гоблін',
+                        damage: 4,
+                        resultKey: 'retaliationLog.result',
+                    },
                 })
             )
         );

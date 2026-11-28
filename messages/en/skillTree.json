@@ -83,15 +83,6 @@
     "notLearned": "This skill is not learned",
     "hasDependents": "Other learned skills depend on this one — unlearn them first"
   },
-  "placement": {
-    "branchLevel": "Branch tier · {tier, select, basic {Basics} advanced {Advanced} other {Expert}}",
-    "outer": "Outer circle",
-    "middle": "Middle circle",
-    "inner": "Inner circle",
-    "racial": "Racial · {tier, select, basic {Basics} advanced {Advanced} other {Expert}}",
-    "ultimate": "Ultimate",
-    "unplaced": "Not placed in a tree"
-  },
   "progression": {
     "title": "Progression · level {level}",
     "points": "{count, plural, one {# free point} other {# free points}}",

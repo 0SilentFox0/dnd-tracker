@@ -32,7 +32,10 @@
     "pushNoMap": "↔️ {ability}: відштовхування — без мапи не застосовано",
     "pushNowhere": "↔️ {target}: відштовхнути нікуди",
     "pushed": "↔️ {ability}: {target} відштовхнуто на {feet} фт",
-    "help": "🤝 {ability}: {target} має перевагу на наступну атаку"
+    "help": "🤝 {ability}: {target} має перевагу на наступну атаку",
+    "regenSuppressed": "🚫 {label}: {target} не регенерує цього ходу",
+    "hotTemp": "🛡 {ability}: +{amount} тимч. HP/раунд → {target} ({rounds})",
+    "maxHpBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних HP"
   },
   "derived": {
     "multiattack": "Мультиатака ×{count}",

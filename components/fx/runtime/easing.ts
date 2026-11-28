@@ -1,5 +1,7 @@
+import { clamp } from '@/lib/utils/common/clamp';
+
 export function clamp01(v: number) {
-    return Math.max(0, Math.min(1, v));
+    return clamp(v, 0, 1);
 }
 
 /** Rises over the first `inEdge` of k and falls over the last `outEdge`. */

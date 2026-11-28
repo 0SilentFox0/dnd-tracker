@@ -28,27 +28,9 @@
   "rider": {
     "spent": "🎲 кубик натхнення d{die}: +{bonus}, разом {total}"
   },
-  "attack": {
-    "thorns": "🧊 {target} відповідає: {attacker} отримує {damage} шкоди ({type})"
-  },
-  "turn": {
-    "hotTemp": "{name}: тимчасові HP до {heal} від {effect}"
-  },
-  "reject": {
-    "cannotCast": "{name} зараз не може творити закляття (Лють)"
-  },
-  "spellFx": {
-    "teleport": "🌀 {mover}: телепортується",
-    "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна"
-  },
   "regen": {
     "down": "💤 {name} непритомніє, регенерація може повернути його",
     "wakes": "💚 {name} регенерує й приходить до тями",
     "dies": "💀 {name} не може регенерувати й помирає"
-  },
-  "abilityLog": {
-    "regenSuppressed": "🚫 {label}: {target} не регенерує цього ходу",
-    "hotTemp": "🛡 {ability}: +{amount} тимч. HP/раунд → {target} ({rounds})",
-    "maxHpBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних HP"
   }
 }

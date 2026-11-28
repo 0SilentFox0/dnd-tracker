@@ -3,6 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 
+import {
+    enforceNoGrowth,
+    readCountsFile,
+} from '@/scripts/shared/ratchet-growth';
+
 export const ROOT = path.resolve(__dirname, '../..');
 
 export const COMMENTS_FILE = 'ratchets/cyrillic-comments-exempt.json';
@@ -115,17 +120,11 @@ if (require.main === module) {
     const found = scanCyrillicComments();
 
     if (process.argv.includes('--write')) {
-        const known = fs.existsSync(path.join(ROOT, COMMENTS_FILE))
-            ? readCommentsExempt()
-            : found;
-
-        const grew = Object.entries(found).filter(
-            ([file, n]) => n > (known[file] ?? 0)
+        enforceNoGrowth(
+            COMMENTS_FILE,
+            found,
+            readCountsFile(COMMENTS_FILE) ?? found
         );
-
-        grew.forEach(([file]) => console.error(`refusing to grow: ${file}`));
-
-        if (grew.length) process.exit(1);
 
         fs.writeFileSync(
             path.join(ROOT, COMMENTS_FILE),

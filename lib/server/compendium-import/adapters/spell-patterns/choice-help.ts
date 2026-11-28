@@ -1,6 +1,7 @@
 import { renderEntries } from '../../entries';
 import type { SpellRecognizer } from './index';
 
+import { isRecord } from '@/lib/utils/common/is-record';
 import {
     durationRounds,
     spellRange,
@@ -20,9 +21,6 @@ const SPEED = /\bspeed increases by (\d+) feet/i;
 
 const IGNORES_RESISTANCE =
     /\b(?:ignores?|bypass(?:es)?|loses?) (?:its |any )?resistance to (\w+) damage/i;
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-    typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function optionTexts(entries: unknown): string[] | null {
     const list = Array.isArray(entries) ? entries : [];
