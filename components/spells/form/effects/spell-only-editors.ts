@@ -4,6 +4,7 @@ import { AnchoredZoneEditor } from './editors/AnchoredZoneEditor';
 import { BurstEditor } from './editors/BurstEditor';
 import { ChooseOneEditor } from './editors/ChooseOneEditor';
 import { CreateTerrainEditor } from './editors/CreateTerrainEditor';
+import { GrantAbilityEditor } from './editors/GrantAbilityEditor';
 import { GrantCastEditor } from './editors/GrantCastEditor';
 import { GrantSpellEditor } from './editors/GrantSpellEditor';
 import { HitRiderEditor } from './editors/HitRiderEditor';
@@ -36,6 +37,7 @@ export const SPELL_ONLY_EDITORS: EditorMap = {
     createTerrain: CreateTerrainEditor,
     transform: TransformEditor,
     hitRider: HitRiderEditor,
+    grantAbility: GrantAbilityEditor,
     grantCast: GrantCastEditor,
     anchoredZone: AnchoredZoneEditor,
     summonInline: SummonInlineEditor,

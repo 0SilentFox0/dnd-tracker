@@ -807,7 +807,7 @@ describe('validatePack: wfrp spells', () => {
                         duration: { rounds: 1 },
                     },
                 ]),
-            'effect "applyCondition" is not allowed (dealDamage, heal, flag sense, modifyStat speed or charm only)',
+            'effect "applyCondition" is not allowed (dealDamage, heal, flag sense, modifyStat speed, charm or grantAbility only)',
         ],
         [
             'zero dice with an effect',
@@ -898,6 +898,18 @@ describe('validatePack: wfrp spells', () => {
 
     const supportWhere = 'spells #1 "Fixture Support": ';
 
+    const grant = (effects: Record<string, unknown>[]) => ({
+        kind: 'grantAbility',
+        target: 'targets',
+        duration: { rounds: 5 },
+        ability: {
+            id: 'g',
+            name: 'Granted',
+            trigger: { event: 'passive' },
+            effects,
+        },
+    });
+
     it.each<[string, Mutate]>([
         ['a self sense flag', support(sense, { kind: 'self' })],
         ['an ally speed modifier', support(speed, { kind: 'ally', range: 18 })],
@@ -906,6 +918,13 @@ describe('validatePack: wfrp spells', () => {
             support(
                 { kind: 'charm', duration: { rounds: 60 } },
                 { kind: 'enemy', range: 5 }
+            ),
+        ],
+        [
+            'a granted trait on an ally',
+            support(
+                grant([{ kind: 'wfrpPassion', passion: 'hatred' }]),
+                { kind: 'ally', range: 18 }
             ),
         ],
     ])('accepts %s without dice', (_name, mutate) => {
@@ -953,6 +972,21 @@ describe('validatePack: wfrp spells', () => {
                 { kind: 'ally', range: 18 }
             ),
             'effect "modifyStat" is not allowed',
+        ],
+        [
+            'a grant of an unsupported effect',
+            support(grant([{ kind: 'cleanse', includeConditions: true }]), {
+                kind: 'self',
+            }),
+            'granted effect "cleanse" is not honoured by the wfrp engine',
+        ],
+        [
+            'a grant on an enemy',
+            support(grant([{ kind: 'note', text: 'x' }]), {
+                kind: 'enemy',
+                range: 30,
+            }),
+            'targeting "enemy" does not fit a grant spell',
         ],
         [
             'a cleanse',

@@ -116,6 +116,12 @@
           "onEnter": "Тригер входу",
           "onTurnStart": "Тригер початку ходу"
         }
+      },
+      "grantAbility": {
+        "target": "Кому надається",
+        "duration": "Тривалість (раунди)",
+        "useCasterDc": "СК заклинання кастера",
+        "consumeOnUse": "Витрачається після одного використання"
       }
     },
     "options": {
@@ -134,7 +140,8 @@
       },
       "target": {
         "self": "Я",
-        "eventTarget": "Ціль події"
+        "eventTarget": "Ціль події",
+        "targets": "Цілі"
       },
       "cost": {
         "action": "Дія",

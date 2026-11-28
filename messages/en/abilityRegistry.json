@@ -818,7 +818,7 @@
         "melee": "melee",
         "ranged": "ranged"
       },
-      "grantAbility": "grants “{name}” {target} for {rounds}: {effects}",
+      "grantAbility": "grants “{name}” {target} for {rounds} ({when}): {effects}",
       "grantTarget": {
         "self": "to the caster",
         "targets": "to the targets"

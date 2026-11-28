@@ -51,6 +51,12 @@ describe('spell effect editor T6.3 labels', () => {
         'save',
         'onFail',
     ]);
+    expectLabelKeys('editors', 'spellEffects.fields.grantAbility', [
+        'target',
+        'duration',
+        'useCasterDc',
+        'consumeOnUse',
+    ]);
     expectLabelKeys('editors', 'spellEffects.fields.grantCast', [
         'label',
         'cost',

@@ -62,6 +62,25 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
         },
         edit: { id: 'charges', value: '4', patch: { charges: 4 } },
     },
+    grantAbility: {
+        effect: {
+            kind: 'grantAbility',
+            target: 'targets',
+            duration: { rounds: 10 },
+            useCasterDc: true,
+            ability: {
+                id: 'granted',
+                name: 'Granted',
+                trigger: { event: 'turnEnd' },
+                effects: [{ kind: 'note', text: 'Extra' }],
+            },
+        },
+        edit: {
+            id: 'duration',
+            value: '5',
+            patch: { duration: { rounds: 5 } },
+        },
+    },
     anchoredZone: {
         effect: {
             kind: 'anchoredZone',

@@ -5,6 +5,7 @@ import { ukT } from '@/lib/utils/abilities/__tests__/describe-fixtures';
 import {
     makeEffect,
     makeParticipant,
+    resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     effectLines,
@@ -32,6 +33,29 @@ describe('effectSummary', () => {
             'ще 2 раунди',
             'від: Вишкіл війська (Люди)',
         ]);
+    });
+
+    it('lists the granted abilities by name', async () => {
+        const e = makeEffect('grant', {
+            granted: {
+                casterId: 'c',
+                abilities: [
+                    {
+                        ...resolved({
+                            name: 'Haste',
+                            trigger: { event: 'turnEnd' },
+                            effects: [{ kind: 'note', text: 'Extra action' }],
+                        }),
+                        key: 'grant:haste#0:a',
+                    },
+                ],
+            },
+        });
+
+        const lines = effectLines(e, await tPromise).map((l) => textOf(l));
+
+        expect(lines).toHaveLength(1);
+        expect(lines[0]).toMatch(/^Haste: .*Extra action/);
     });
 
     it('опис ефекту має перевагу, DoT додає шкоду щораунду', async () => {

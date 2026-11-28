@@ -44,6 +44,13 @@ function collectZone(z: unknown, acc: Collected) {
 function collectEffect(e: Raw, acc: Collected) {
     const kind = str(e.kind) ?? 'unknown';
 
+    // The wrapper adds no mechanics of its own: its nested effects decide (all notes = note-only).
+    if (kind === 'grantAbility') {
+        if (isObj(e.ability)) collectEffects(e.ability.effects, acc);
+
+        return;
+    }
+
     acc.effects.push({
         kind,
         ...(str(e.markId) && { markId: str(e.markId) }),

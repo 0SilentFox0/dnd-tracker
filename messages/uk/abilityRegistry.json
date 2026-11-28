@@ -818,7 +818,7 @@
         "melee": "ближню",
         "ranged": "дальню"
       },
-      "grantAbility": "надає «{name}» {target} на {rounds}: {effects}",
+      "grantAbility": "надає «{name}» {target} на {rounds} ({when}): {effects}",
       "grantTarget": {
         "self": "кастеру",
         "targets": "цілям"

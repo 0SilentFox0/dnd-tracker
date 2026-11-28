@@ -5,6 +5,7 @@ import {
     type CoverageRow,
     finalVerdict,
 } from '@/scripts/content/lib/classify';
+import { rowFromRaw } from '@/scripts/content/lib/load';
 
 const row = (over: Partial<CoverageRow>): CoverageRow => ({
     slug: 's',
@@ -18,6 +19,26 @@ const row = (over: Partial<CoverageRow>): CoverageRow => ({
 });
 
 const readers = new Set<string>(['read']);
+
+describe('grantAbility rows', () => {
+    const grant = (effects: unknown[]) =>
+        rowFromRaw(
+            { spellEffects: [{ kind: 'grantAbility', ability: { effects } }] },
+            'spells'
+        );
+
+    it('counts as note-only when the granted ability only has notes', () => {
+        expect(
+            classifyRow(grant([{ kind: 'note', text: 'x' }]), readers)
+        ).toBe('noteOnly');
+    });
+
+    it('counts as structured when the granted ability does something', () => {
+        expect(
+            classifyRow(grant([{ kind: 'changeMorale', delta: 1 }]), readers)
+        ).toBe('structured');
+    });
+});
 
 describe('classifyRow', () => {
     it('manual', () => {

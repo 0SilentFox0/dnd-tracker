@@ -1,3 +1,4 @@
+import { describeTrigger } from '@/lib/utils/abilities/registry/triggers';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
@@ -104,6 +105,10 @@ export function describeSpellOnly(
                     target: seg(
                         `summary.spellOnly.grantTarget.${effect.target}`
                     ),
+                    when: {
+                        join: ' ',
+                        items: describeTrigger(effect.ability.trigger),
+                    },
                     effects: list(effect.ability.effects, describe),
                 }),
             ];
