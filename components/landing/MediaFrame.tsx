@@ -76,7 +76,7 @@ export function Screen({
                 }
                 priority={priority}
                 fetchPriority={priority ? 'high' : undefined}
-                quality={60}
+                quality={75}
                 className="object-cover object-top"
             />
         </div>

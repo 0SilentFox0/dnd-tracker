@@ -107,8 +107,10 @@ export async function updateSession(request: NextRequest) {
 
     // Routes check the session themselves (401) and refresh the token through their own server client.
     // The sign-out route must receive its POST as is (a redirect to /sign-in would downgrade it) and clears the cookies itself.
+    // /.well-known probes (agents, crawlers) must get a real 404, not the sign-in HTML
     if (
         request.nextUrl.pathname.startsWith('/api/') ||
+        request.nextUrl.pathname.startsWith('/.well-known/') ||
         request.nextUrl.pathname === SIGN_OUT_PATH
     )
         return NextResponse.next();
