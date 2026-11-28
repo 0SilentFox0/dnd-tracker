@@ -12,6 +12,7 @@ type EventDetails = {
     actorSide?: BattleAction['actorSide'];
     actionDetails?: BattleAction['actionDetails'];
     log?: LogLine[];
+    dmOnly?: true;
 };
 
 // a plain string stays a legacy `resultText`; refs and line lists go to `details.log` with an empty `resultText`
@@ -92,7 +93,8 @@ export function dmEvent(
     text: EventText,
     targets?: BattleAction['targets'],
     hpChanges?: BattleAction['hpChanges'],
-    diceRolls?: DiceRollGroup[]
+    diceRolls?: DiceRollGroup[],
+    opts?: { dmOnly?: true }
 ): NewBattleEvent {
     const { resultText, log } = logFields(text);
 
@@ -108,6 +110,7 @@ export function dmEvent(
             actorSide: DM_ACTOR.actorSide,
             actionDetails: diceRolls ? { diceRolls } : {},
             ...(log && { log }),
+            ...(opts?.dmOnly && { dmOnly: true as const }),
         },
     };
 }
@@ -135,6 +138,7 @@ export function eventToBattleAction(
         actionDetails: d.actionDetails ?? {},
         resultText: log ? '' : e.resultText,
         ...(log && { log }),
+        ...(d.dmOnly && { dmOnly: true as const }),
         hpChanges: e.hpChanges as BattleAction['hpChanges'],
         isCancelled: Boolean(meta.cancelledAt),
     };

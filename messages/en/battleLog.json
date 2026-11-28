@@ -187,7 +187,8 @@
     "lost": "💀 Defeat! All allies are defeated!",
     "completeWon": "🎉 Battle over! The allies won!",
     "completeLost": "💀 Battle over! The allies lost!",
-    "withXp": "{text} · ⭐ Experience: {share} each"
+    "withXp": "{text} · ⭐ Experience: {share} each",
+    "planPending": "The battle plan has actions awaiting the DM's decision"
   },
   "death": {
     "wake": "🎲 {name}: death save 20 — wakes up with 1 HP",
@@ -266,7 +267,15 @@
     "doorOpened": "DM opened a door",
     "doorClosed": "DM closed a door",
     "doorLocked": "DM locked a door",
-    "doorUnlocked": "DM unlocked a door"
+    "doorUnlocked": "DM unlocked a door",
+    "planFired": "Plan: {label}",
+    "planPending": "Plan: {label} — awaiting the DM's decision",
+    "planSkipped": "Plan: action skipped — {reason}",
+    "planMessage": "{text}",
+    "planUnbound": "Plan: {label} — the participant is gone, action skipped",
+    "planSkipNoMap": "there is no map on the field",
+    "planSkipTerrain": "all cells are unavailable",
+    "planSkipMissing": "not found in reserve: {count}"
   },
   "aura": {
     "inZone": "{ability}: in the zone — {who}",

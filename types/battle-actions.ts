@@ -177,6 +177,7 @@ export interface BattleAction {
         newHp: number;
         change: number;
     }>;
+    dmOnly?: true;
     isCancelled: boolean;
     cancelledAt?: Date;
     stateBefore?: {
