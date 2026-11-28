@@ -72,9 +72,9 @@ describe('derivePathPreview', () => {
         );
 
         expect(preview?.path).toEqual(pathTo(map, [hero], hero, to, budget));
-        expect(preview?.cost).toBe(2);
-        expect(preview?.feet).toBe(10);
-        expect(preview?.metres).toBe(3);
+        expect(preview?.cost).toBeCloseTo(2 * Math.SQRT2, 5);
+        expect(preview?.feet).toBe(14);
+        expect(preview?.metres).toBe(4.5);
     });
 
     it('is null for an unreachable cell', () => {

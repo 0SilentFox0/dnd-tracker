@@ -187,7 +187,7 @@ export function resolveOpportunityAttacks(
                 return {
                     participants: flow.ps,
                     stopAt: from,
-                    cost: i,
+                    cost: Math.hypot(from.x - start.x, from.y - start.y),
                     actions,
                     messages,
                     sceneState: flow.sceneState,

@@ -43,7 +43,9 @@ describe('підсвітка карти', () => {
 
         const marks = moveMarks(map, [hero], hero, { rules: DEFAULT_RULES });
 
-        expect(marks.get('2:2')).toBe(2);
+        expect(marks.get('2:0')).toBe(2);
+        expect(marks.get('1:1')).toBeCloseTo(Math.SQRT2, 5);
+        expect(marks.has('2:2')).toBe(false);
         expect(marks.has('3:0')).toBe(false);
     });
 

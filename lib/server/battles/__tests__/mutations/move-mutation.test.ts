@@ -52,8 +52,11 @@ describe('move mutation', () => {
 
         expect(out.participants[0].battleData).toMatchObject({
             position: { x: 3, y: 2 },
-            movementUsed: 3,
         });
+        expect(out.participants[0].battleData.movementUsed).toBeCloseTo(
+            Math.hypot(3, 2),
+            5
+        );
         expect(out.events).toEqual([]);
     });
 
@@ -444,7 +447,7 @@ describe('move mutation', () => {
             expect(
                 moveMutation(withTerrain({ '1:0': fire }), {
                     participantId: 'hero',
-                    to: { x: 2, y: 0 },
+                    to: { x: 2, y: 1 },
                 }).events
             ).toEqual([]);
 

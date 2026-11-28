@@ -93,8 +93,8 @@ describe('deriveMapScene: reach', () => {
         const s = deriveMapScene(input());
 
         expect(s.view.reach?.moverId).toBe('h');
-        expect(s.view.reach?.search.cost.get('2:0')).toBe(2);
-        expect(s.view.reach?.steps.get('2:0')?.anchor).toEqual({ x: 2, y: 0 });
+        expect(s.view.reach?.search.cost.get('0:2')).toBe(2);
+        expect(s.view.reach?.steps.get('0:2')?.anchor).toEqual({ x: 0, y: 2 });
     });
 
     it('has no search when the viewer cannot act', () => {

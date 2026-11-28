@@ -400,7 +400,7 @@ describe('pathTo', () => {
 
         const path = pathTo(map, ps, mover, { x: 4, y: 3 }, 8);
 
-        expect(path).toHaveLength(cost!);
+        expect(path!.length).toBeLessThanOrEqual(Math.ceil(cost!));
         expect(path!.at(-1)).toEqual({ x: 4, y: 3 });
         expect(
             path!.some((c) =>
