@@ -23,6 +23,7 @@ interface ToolTileProps {
     active?: boolean;
     disabled?: boolean;
     disabledHint?: string;
+    hint?: string;
     danger?: boolean;
     compact?: boolean;
     'data-tour'?: string;
@@ -35,6 +36,7 @@ export function ToolTile({
     active,
     disabled,
     disabledHint,
+    hint: hintOverride,
     danger,
     compact,
     'data-tour': dataTour,
@@ -66,7 +68,10 @@ export function ToolTile({
         </HudButton>
     );
 
-    const hint = disabled && disabledHint ? disabledHint : t(`${tool}.hint`);
+    const hint =
+        disabled && disabledHint
+            ? disabledHint
+            : (hintOverride ?? t(`${tool}.hint`));
 
     return (
         <TooltipProvider delayDuration={TOOLTIP_DELAY_MS}>

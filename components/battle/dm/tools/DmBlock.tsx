@@ -46,7 +46,7 @@ export function DmBlock({
             </HudButton>
             <div
                 data-open={open || undefined}
-                className="grid grid-rows-[0fr] motion-safe:transition-[grid-template-rows] data-[open]:grid-rows-[1fr]"
+                className="grid grid-rows-[0fr] data-[open]:grid-rows-[1fr] motion-safe:transition-[grid-template-rows]"
             >
                 <div className="overflow-hidden" inert={!open}>
                     <div className="flex flex-wrap gap-1 px-1 pt-1 pb-2">

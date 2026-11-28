@@ -47,7 +47,11 @@
     "remove": "Remove from battle",
     "toReserve": "Return to reserve",
     "toReserveConfirm": "Return {name} to reserve?",
-    "removeConfirm": "Remove {name} from the battle?"
+    "removeConfirm": "Remove {name} from the battle?",
+    "hpMinus": "Less HP",
+    "hpPlus": "More HP",
+    "hpApply": "Apply",
+    "hpField": "HP"
   },
   "conditions": {
     "title": "Conditions",
@@ -406,7 +410,9 @@
     "hide": "Hide",
     "reopen": "DM tools",
     "simple": "Simple",
-    "advanced": "Advanced"
+    "advanced": "Advanced",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
   },
   "palette": {
     "title": "Map palette",

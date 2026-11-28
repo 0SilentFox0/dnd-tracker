@@ -89,7 +89,9 @@ describe('DmBlock', () => {
         );
 
         expect(
-            screen.getByRole('button', { name: /Бій/ }).getAttribute('aria-expanded')
+            screen
+                .getByRole('button', { name: /Бій/ })
+                .getAttribute('aria-expanded')
         ).toBe('true');
     });
 });

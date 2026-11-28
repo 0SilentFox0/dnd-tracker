@@ -47,7 +47,11 @@
     "remove": "Видалити з бою",
     "removeConfirm": "Видалити {name} з бою?",
     "toReserve": "Повернути в резерв",
-    "toReserveConfirm": "Повернути {name} в резерв?"
+    "toReserveConfirm": "Повернути {name} в резерв?",
+    "hpMinus": "Менше HP",
+    "hpPlus": "Більше HP",
+    "hpApply": "Застосувати",
+    "hpField": "HP"
   },
   "conditions": {
     "title": "Стани",
@@ -406,7 +410,9 @@
     "hide": "Сховати",
     "reopen": "Інструменти ДМ",
     "simple": "Простий",
-    "advanced": "Розширений"
+    "advanced": "Розширений",
+    "confirm": "Підтвердити",
+    "cancel": "Скасувати"
   },
   "palette": {
     "title": "Палітра мапи",

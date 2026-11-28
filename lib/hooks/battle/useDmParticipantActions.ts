@@ -18,6 +18,7 @@ import type { BattleParticipant } from '@/types/battle';
 
 export interface DmParticipantActions {
     onChangeHp: (p: BattleParticipant) => void;
+    onSetHp?: (p: BattleParticipant, hp: number) => void;
     onTakeControl: (p: BattleParticipant | null) => void;
     onRemove: (p: BattleParticipant) => void;
     onToReserve?: (p: BattleParticipant) => void;
@@ -88,6 +89,11 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
 
     const row: DmParticipantActions = {
         onChangeHp,
+        onSetHp: (p, currentHp) =>
+            actions.updateParticipant.mutate({
+                participantId: p.basicInfo.id,
+                data: { currentHp },
+            }),
         onTakeControl: (p) => dmControl.set(p?.basicInfo.id ?? null),
         onRemove: (p) => update(p, { removeFromBattle: true }),
         onToReserve: isActive
