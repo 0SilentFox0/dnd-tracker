@@ -4,6 +4,7 @@ import {
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -78,16 +79,6 @@ export function dropHelpFrom(
     if (!participants.some(holds)) return participants;
 
     return participants.map((p) =>
-        holds(p)
-            ? {
-                  ...p,
-                  battleData: {
-                      ...p.battleData,
-                      activeEffects: p.battleData.activeEffects.filter(
-                          (e) => e.abilityKey !== key
-                      ),
-                  },
-              }
-            : p
+        holds(p) ? removeEffects(p, (e) => e.abilityKey === key).participant : p
     );
 }

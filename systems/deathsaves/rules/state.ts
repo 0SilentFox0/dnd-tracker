@@ -1,3 +1,4 @@
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { isRecord } from '@/lib/utils/common/is-record';
 import {
     d20State,
@@ -70,13 +71,6 @@ export function clearDeathSaves(p: BattleParticipant): BattleParticipant {
 
     const cleared = withDeathSaves(p, undefined);
 
-    return {
-        ...cleared,
-        battleData: {
-            ...cleared.battleData,
-            activeEffects: cleared.battleData.activeEffects.filter(
-                (e) => e.abilityKey !== DEATH_SAVES_TIMED_KEY
-            ),
-        },
-    };
+    return removeEffects(cleared, (e) => e.abilityKey === DEATH_SAVES_TIMED_KEY)
+        .participant;
 }

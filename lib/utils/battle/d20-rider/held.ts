@@ -1,4 +1,5 @@
 import type { Amount } from '@/lib/utils/abilities/schema';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 export const HELD_DIE_EFFECT = 'd20Rider';
@@ -39,15 +40,7 @@ export function consumeRider(
 ): BattleParticipant[] {
     return ps.map((p) =>
         p.basicInfo.id === holderId
-            ? {
-                  ...p,
-                  battleData: {
-                      ...p.battleData,
-                      activeEffects: p.battleData.activeEffects.filter(
-                          (e) => e.id !== effectId
-                      ),
-                  },
-              }
+            ? removeEffects(p, (e) => e.id === effectId).participant
             : p
     );
 }

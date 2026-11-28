@@ -2,6 +2,7 @@ import { CombatStatus } from '@/lib/constants/battle';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import { dropHelpFrom } from '@/lib/utils/battle/actions/effects';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -33,13 +34,9 @@ export function clearFallenEffects(
 
         const freed = restoreCharm(p);
 
-        return {
-            ...freed,
-            battleData: {
-                ...freed.battleData,
-                activeEffects: keptEffects(freed, keeps),
-            },
-        };
+        const kept = new Set(keptEffects(freed, keeps));
+
+        return removeEffects(freed, (e) => !kept.has(e)).participant;
     });
 }
 
