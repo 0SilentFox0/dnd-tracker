@@ -134,6 +134,22 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
                     </Button>
                 </div>
             </div>
+            {draft.serverChanged && (
+                <div
+                    role="status"
+                    className="flex flex-wrap items-center gap-2 text-sm text-hud-muted"
+                >
+                    {t('editor.serverChanged')}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={draft.reset}
+                    >
+                        {t('editor.reload')}
+                    </Button>
+                </div>
+            )}
             {save.issues.length > 0 && (
                 <p role="alert" className="text-sm text-hud-crimson-fg">
                     {t('editor.invalid')}
@@ -170,12 +186,5 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
 }
 
 export function BattlePlanEditor(props: BattlePlanEditorProps) {
-    const { plan } = useBattlePlan(props.campaignId, props.battleId);
-
-    return (
-        <PlanEditorBody
-            key={JSON.stringify(plan?.triggers ?? [])}
-            {...props}
-        />
-    );
+    return <PlanEditorBody {...props} />;
 }

@@ -120,4 +120,44 @@ describe('BattlePlanEditor', () => {
                 .length
         ).toBeGreaterThan(0);
     });
+
+    it('keeps unsaved edits and offers a reload when the server triggers change', () => {
+        const first = { ...newPlanTrigger('roundStart'), id: 't1' };
+
+        hooks.plan = planWith(first);
+
+        const view = mount();
+
+        fireEvent.click(screen.getByRole('switch', { name: 'Режим' }));
+
+        hooks.plan = planWith({ ...first, label: 'server' });
+
+        view.rerender(<BattlePlanEditor campaignId="c1" battleId="b1" />);
+
+        expect(screen.getByText(/План змінився на сервері/)).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Перезавантажити' }));
+
+        expect(screen.queryByText(/План змінився на сервері/)).toBeNull();
+    });
+
+    it('does not touch the draft when only plan state changes', () => {
+        const first = { ...newPlanTrigger('roundStart'), id: 't1' };
+
+        hooks.plan = planWith(first);
+
+        const view = mount();
+
+        fireEvent.click(screen.getByRole('switch', { name: 'Режим' }));
+
+        hooks.plan = {
+            triggers: [first],
+            state: { fired: { t1: 1 }, pending: [] },
+        };
+
+        view.rerender(<BattlePlanEditor campaignId="c1" battleId="b1" />);
+
+        expect(screen.queryByText(/План змінився на сервері/)).toBeNull();
+        expect(screen.getByText('Є незбережені зміни')).toBeTruthy();
+    });
 });

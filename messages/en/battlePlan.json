@@ -126,6 +126,8 @@
     "cellsOptional": "Spawn cells (optional)",
     "triggersMax": "Max 30 triggers",
     "alreadyRevealed": "Already revealed",
+    "serverChanged": "The plan changed on the server",
+    "reload": "Reload",
     "unsaved": "Unsaved changes",
     "revert": "Revert",
     "saving": "Saving...",

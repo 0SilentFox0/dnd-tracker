@@ -40,18 +40,44 @@ export interface PlanDraft {
         move: (id: string, dir: -1 | 1) => void;
     };
     dirty: boolean;
+    serverChanged: boolean;
     reset: () => void;
 }
 
 export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
-    const [triggers, setTriggers] = useState(initial);
+    const [state, setState] = useState({
+        triggers: initial,
+        seen: JSON.stringify(initial),
+        stale: false,
+    });
 
     const baseline = useMemo(() => JSON.stringify(initial), [initial]);
+
+    const { triggers } = state;
+
+    const setTriggers = useCallback(
+        (next: PlanTrigger[] | ((list: PlanTrigger[]) => PlanTrigger[])) =>
+            setState((s) => ({
+                ...s,
+                triggers: typeof next === 'function' ? next(s.triggers) : next,
+            })),
+        []
+    );
+
+    if (baseline !== state.seen) {
+        const clean = JSON.stringify(state.triggers) === state.seen;
+
+        setState({
+            triggers: clean ? initial : state.triggers,
+            seen: baseline,
+            stale: !clean && JSON.stringify(state.triggers) !== baseline,
+        });
+    }
 
     const add = useCallback(
         (kind: PlanEvent['type']) =>
             setTriggers((list) => [...list, newPlanTrigger(kind)]),
-        []
+        [setTriggers]
     );
 
     const update = useCallback(
@@ -59,12 +85,12 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
             setTriggers((list) =>
                 list.map((t) => (t.id === id ? { ...t, ...patch } : t))
             ),
-        []
+        [setTriggers]
     );
 
     const remove = useCallback(
         (id: string) => setTriggers((list) => list.filter((t) => t.id !== id)),
-        []
+        [setTriggers]
     );
 
     const move = useCallback((id: string, dir: -1 | 1) => {
@@ -81,14 +107,20 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
 
             return next;
         });
-    }, []);
+    }, [setTriggers]);
 
-    const reset = useCallback(() => setTriggers(initial), [initial]);
+    const reset = useCallback(
+        () => setState((s) => ({ ...s, triggers: initial, stale: false })),
+        [initial]
+    );
+
+    const dirty = JSON.stringify(triggers) !== baseline;
 
     return {
         triggers,
         set: { add, update, remove, move },
-        dirty: JSON.stringify(triggers) !== baseline,
+        dirty,
+        serverChanged: state.stale && dirty,
         reset,
     };
 }
