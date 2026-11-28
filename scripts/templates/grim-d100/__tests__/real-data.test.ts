@@ -23,7 +23,7 @@ const MECHANICAL_STATS = ['attackBonus', 'maxHp', 'initiative', 'speed'];
 const abilitiesOf = (feat: Record<string, unknown>) =>
     (feat.abilities ?? []) as Array<{
         trigger: { event: string };
-        effects: Array<{ kind: string; stat: string }>;
+        effects: Array<{ kind: string; stat?: string; flag?: string }>;
     }>;
 
 describe('grim-d100 catalog', () => {

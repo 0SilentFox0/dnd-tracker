@@ -179,17 +179,12 @@ export function loadPackMarkReaders(key: string): Set<string> {
 const featSetOf = (verdicts: SetVerdicts): CoverageSet =>
     verdicts.talents ? 'talents' : 'feats';
 
-const spellSet = (
-    slug: string,
-    verdicts: SetVerdicts
-): CoverageSet => {
+const spellSet = (slug: string, verdicts: SetVerdicts): CoverageSet => {
     if (verdicts.monsterActions?.[slug]) return 'monsterActions';
 
     if (verdicts.spells?.[slug]) return 'spells';
 
-    return slug.split('_').length > 2
-        ? 'monsterActions'
-        : 'spells';
+    return slug.split('_').length > 2 ? 'monsterActions' : 'spells';
 };
 
 function schoolNames(key: string): Set<string> {
@@ -224,19 +219,19 @@ export async function loadCampaignRows(
     campaignId: string,
     verdictsByKey: VerdictFile
 ): Promise<{ templateKey: string | null; rows: CoverageRow[] }> {
-    const { prisma: client } = await import('@/lib/db');
+    // Skills are a module model (system-surface ratchet); audit them with --template.
+    const { prisma } = await import('@/lib/db');
 
     const where = { campaignId };
 
-    const [campaign, spells, feats, skills, units] = await Promise.all([
-        client.campaign.findUnique({
+    const [campaign, spells, feats, units] = await Promise.all([
+        prisma.campaign.findUnique({
             where: { id: campaignId },
             select: { templateKey: true },
         }),
-        client.spell.findMany({ where }),
-        client.feat.findMany({ where }),
-        client.skill.findMany({ where }),
-        client.unit.findMany({ where }),
+        prisma.spell.findMany({ where }),
+        prisma.feat.findMany({ where }),
+        prisma.unit.findMany({ where }),
     ]);
 
     const templateKey = campaign?.templateKey ?? null;
@@ -247,20 +242,10 @@ export async function loadCampaignRows(
         ...spells.map((r) =>
             rowFromRaw(
                 r as unknown as Raw,
-                spellSet(
-                    r.slug ?? '',
-                    verdictsByKey[templateKey ?? ''] ?? {}
-                )
+                spellSet(r.slug ?? '', verdictsByKey[templateKey ?? ''] ?? {})
             )
         ),
         ...feats.map((r) => rowFromRaw(r as unknown as Raw, featSet)),
-        ...skills.map((r) =>
-            rowFromRaw(
-                r as unknown as Raw,
-                'skills',
-                schoolNames(templateKey ?? '')
-            )
-        ),
         ...units.map((r) => rowFromRaw(r as unknown as Raw, 'units')),
     ];
 
