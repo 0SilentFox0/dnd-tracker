@@ -91,7 +91,8 @@
       "srd-2024_arcane-hand": {
         "verdict": "PARTIAL",
         "keys": [
-          "SUMMON_MULTI_MODE"
+          "SUMMON_MULTI_MODE",
+          "SUMMON_SCALING"
         ]
       },
       "srd-2024_arcane-lock": {
@@ -101,7 +102,7 @@
         ]
       },
       "srd-2024_arcane-sword": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_arcanists-magic-aura": {
@@ -128,7 +129,9 @@
       },
       "srd-2024_aura-of-life": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "TARGET_FILTER_STATE"
+        ]
       },
       "srd-2024_awaken": {
         "verdict": "NONE",
@@ -160,7 +163,7 @@
         ]
       },
       "srd-2024_befuddlement": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_bestow-curse": {
@@ -218,7 +221,7 @@
       "srd-2024_calm-emotions": {
         "verdict": "PARTIAL",
         "keys": [
-          "CHARM_NO_MECHANICS"
+          "SUPPRESS_ONGOING_MAGIC"
         ]
       },
       "srd-2024_chain-lightning": {
@@ -332,12 +335,15 @@
       "srd-2024_conjure-elemental": {
         "verdict": "PARTIAL",
         "keys": [
-          "SUMMON_FORM_CHOICE"
+          "SUMMON_FORM_CHOICE",
+          "STAGED_SAVE"
         ]
       },
       "srd-2024_conjure-fey": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "PERSISTENT_COMPANION"
+        ]
       },
       "srd-2024_conjure-minor-elementals": {
         "verdict": "PARTIAL",
@@ -351,7 +357,7 @@
         "keys": []
       },
       "srd-2024_contact-other-plane": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "INFO_DETECTION"
         ]
@@ -607,7 +613,10 @@
       },
       "srd-2024_ensnaring-strike": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "SAVE_MOD_BY_CREATURE_TYPE",
+          "SUMMON_SCALING"
+        ]
       },
       "srd-2024_entangle": {
         "verdict": "FULL",
@@ -718,7 +727,7 @@
         "keys": []
       },
       "srd-2024_flame-blade": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_flame-strike": {
@@ -769,7 +778,7 @@
         "keys": []
       },
       "srd-2024_freedom-of-movement": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_freezing-sphere": {
@@ -789,7 +798,7 @@
         ]
       },
       "srd-2024_geas": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "FORCED_BEHAVIOR"
         ]
@@ -825,7 +834,7 @@
         ]
       },
       "srd-2024_goodberry": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "CONSUMABLE_ITEMS_CREATED"
         ]
@@ -929,8 +938,10 @@
         "keys": []
       },
       "srd-2024_hex": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "DICE_BONUS_ROLL"
+        ]
       },
       "srd-2024_hideous-laughter": {
         "verdict": "PARTIAL",
@@ -953,8 +964,10 @@
         ]
       },
       "srd-2024_hunters-mark": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "DICE_BONUS_ROLL"
+        ]
       },
       "srd-2024_hypnotic-pattern": {
         "verdict": "FULL",
@@ -1271,7 +1284,9 @@
       },
       "srd-2024_phantasmal-killer": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "DOT_FAIL_SAVE_TIMING"
+        ]
       },
       "srd-2024_phantom-steed": {
         "verdict": "PARTIAL",
@@ -1410,7 +1425,7 @@
         ]
       },
       "srd-2024_ray-of-frost": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_ray-of-sickness": {
@@ -1487,7 +1502,9 @@
       },
       "srd-2024_searing-smite": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "RIDER_UNCONDITIONAL_EFFECT"
+        ]
       },
       "srd-2024_secret-chest": {
         "verdict": "NONE",
@@ -1514,7 +1531,7 @@
         ]
       },
       "srd-2024_sequester": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "EXTRADIM_SPACE",
           "ILLUSION_INFO"
@@ -1589,7 +1606,8 @@
       "srd-2024_slow": {
         "verdict": "PARTIAL",
         "keys": [
-          "ACTION_OR_BONUS_ONLY"
+          "ACTION_OR_BONUS_ONLY",
+          "SAVE_MOD_BY_CREATURE_TYPE"
         ]
       },
       "srd-2024_sorcerous-burst": {
@@ -1683,13 +1701,11 @@
         ]
       },
       "srd-2024_sunbeam": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ZONE_RELOCATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sunburst": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_symbol": {
@@ -1859,7 +1875,9 @@
       },
       "srd-2024_weird": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "DOT_FAIL_SAVE_TIMING"
+        ]
       },
       "srd-2024_wind-walk": {
         "verdict": "NONE",
@@ -2021,10 +2039,8 @@
         "keys": []
       },
       "srd-2024_swarm-of-ravens_cacophony": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONDITION_DEAFENED_EMPTY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_pirate-captain_captains-charm": {
         "verdict": "PARTIAL",
@@ -2408,8 +2424,7 @@
       "srd-2024_harpy_luring-song": {
         "verdict": "PARTIAL",
         "keys": [
-          "FORCED_BEHAVIOR",
-          "CHARM_NO_MECHANICS"
+          "FORCED_BEHAVIOR"
         ]
       },
       "srd-2024_sphinx-of-lore_mind-rending-roar": {
@@ -2492,7 +2507,8 @@
       "srd-2024_bugbear-stalker_quick-grapple": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_FILTER_STATE"
+          "TARGET_FILTER_STATE",
+          "ESCAPE_DC_CUSTOM"
         ]
       },
       "srd-2024_solar_radiant-teleport": {
@@ -2514,7 +2530,7 @@
         ]
       },
       "srd-2024_bronze-dragon-wyrmling_repulsion-breath": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_young-bronze-dragon_repulsion-breath": {
@@ -2574,7 +2590,7 @@
         ]
       },
       "srd-2024_vrock_spores": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_dragon-turtle_steam-breath": {
@@ -2582,7 +2598,7 @@
         "keys": []
       },
       "srd-2024_steam-mephit_steam-breath": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_pseudodragon_sting": {
@@ -2686,7 +2702,10 @@
       },
       "srd-2024_invisible-stalker_vortex": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "VERBAL_CASTING_BLOCK",
+          "ESCAPE_DC_CUSTOM"
+        ]
       },
       "srd-2024_giant-spider_web": {
         "verdict": "PARTIAL",
@@ -2716,12 +2735,16 @@
       "srd-2024_water-elemental_whelm": {
         "verdict": "PARTIAL",
         "keys": [
-          "ENGULF_SWALLOW"
+          "ENGULF_SWALLOW",
+          "ESCAPE_DC_CUSTOM",
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_air-elemental_whirlwind": {
         "verdict": "PARTIAL",
-        "keys": []
+        "keys": [
+          "TARGET_SIZE_FILTER"
+        ]
       }
     },
     "feats": {
@@ -2750,19 +2773,24 @@
         "keys": []
       },
       "srd-2024_boon-of-irresistible-offense": {
-        "verdict": "NONE",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "IGNORE_RESISTANCE",
+          "CHOICE_BOUND_ABILITY_VAR"
+        ]
       },
       "srd-2024_boon-of-spell-recall": {
-        "verdict": "NONE",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "RESTORE_SLOT_LOWEST_NOT_SAME_LEVEL"
+        ]
       },
       "srd-2024_boon-of-the-night-spirit": {
         "verdict": "NONE",
         "keys": []
       },
       "srd-2024_boon-of-truesight": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_defense": {
@@ -5756,7 +5784,7 @@
         "keys": []
       },
       "roots": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "ice-bolt": {
@@ -5768,7 +5796,7 @@
         "keys": []
       },
       "puppet-master": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "magic-immunity": {
@@ -5888,7 +5916,7 @@
         "keys": []
       },
       "berserk": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "nature-storm": {

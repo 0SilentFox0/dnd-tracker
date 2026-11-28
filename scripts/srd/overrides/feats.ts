@@ -3,8 +3,7 @@ import type { AbilityCore } from '../lib/abilities';
 import type { Choice } from '@/types/choices';
 
 export interface FeatMechanics {
-    /** "note" — a note carrying the full feat text; absent means note only */
-    abilities?: Array<{ id: string; name: string; core: AbilityCore } | 'note'>;
+    abilities?: Array<{ id: string; name: string; core: AbilityCore }>;
     choices?: Choice[];
 }
 
@@ -28,7 +27,7 @@ const MI_LISTS = ['Cleric', 'Druid', 'Wizard'];
 // no SRD background grants these, but the feat text allows them
 export const EXTRA_MAGIC_INITIATE_LISTS = ['Druid'];
 
-const boon: FeatMechanics = { abilities: ['note'], choices: [asi(1, 30)] };
+const boon: FeatMechanics = { abilities: [], choices: [asi(1, 30)] };
 
 export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
     'srd-2024_alert': {
@@ -47,11 +46,10 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     ],
                 },
             },
-            'note',
         ],
     },
     'srd-2024_magic-initiate': {
-        abilities: ['note'],
+        abilities: [],
         choices: [
             {
                 id: 'cantrips',
@@ -94,7 +92,7 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
         choices: [asi(2, 20)],
     },
     'srd-2024_grappler': {
-        abilities: ['note'],
+        abilities: [],
         choices: [asi(1, 20, ['strength', 'dexterity'])],
     },
     'srd-2024_archery': {
@@ -164,15 +162,76 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     ],
                 },
             },
-            'note',
         ],
         choices: [asi(1, 20, ['wisdom', 'charisma'])],
     },
     'srd-2024_boon-of-combat-prowess': boon,
     'srd-2024_boon-of-dimensional-travel': boon,
     'srd-2024_boon-of-fate': boon,
-    'srd-2024_boon-of-irresistible-offense': boon,
-    'srd-2024_boon-of-spell-recall': boon,
+    'srd-2024_boon-of-irresistible-offense': {
+        ...boon,
+        abilities: [
+            {
+                id: 'overwhelming-strike',
+                name: 'Overwhelming Strike',
+                core: {
+                    trigger: { event: 'hit', role: 'attacker' },
+                    condition: { type: 'critical' },
+                    effects: [
+                        {
+                            kind: 'dealDamage',
+                            amount: {
+                                formula:
+                                    '10 + 2 * max(max(max(str_mod, dex_mod), max(con_mod, int_mod)), max(wis_mod, cha_mod))',
+                            },
+                            target: 'eventTarget',
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_boon-of-spell-recall': {
+        ...boon,
+        abilities: [
+            {
+                id: 'spell-recall',
+                name: 'Spell Recall',
+                core: {
+                    trigger: {
+                        event: 'spellCast',
+                        phase: 'after',
+                        role: 'caster',
+                        whose: 'self',
+                        spellLevels: [1, 2, 3, 4],
+                    },
+                    chance: 25,
+                    effects: [
+                        { kind: 'restoreSpellSlot', count: 1, target: 'self' },
+                    ],
+                },
+            },
+        ],
+    },
     'srd-2024_boon-of-the-night-spirit': boon,
-    'srd-2024_boon-of-truesight': boon,
+    'srd-2024_boon-of-truesight': {
+        ...boon,
+        abilities: [
+            {
+                id: 'truesight',
+                name: 'Truesight',
+                core: {
+                    trigger: { event: 'passive' },
+                    effects: [
+                        {
+                            kind: 'flag',
+                            flag: 'sense',
+                            sense: 'truesight',
+                            range: 60,
+                        },
+                    ],
+                },
+            },
+        ],
+    },
 };

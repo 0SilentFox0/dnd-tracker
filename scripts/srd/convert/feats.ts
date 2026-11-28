@@ -1,10 +1,9 @@
-import { coreAbility, noteAbility } from '../lib/abilities';
+import { coreAbility } from '../lib/abilities';
 import {
     type Fixture,
     type O5Feat,
     type O5FeatBenefit,
     type Open5eData,
-    slugTail,
 } from '../lib/open5e';
 import { bySlug } from '../lib/text';
 import type { FeatRow } from '../lib/types';
@@ -91,10 +90,8 @@ export function convertFeats(data: Open5eData): FeatRow[] {
 
             const mech = FEAT_MECHANICS[f.pk] ?? {};
 
-            const abilities = (mech.abilities ?? ['note']).map((a) =>
-                a === 'note'
-                    ? noteAbility(slugTail(f.pk), f.fields.name, description)
-                    : coreAbility(a.id, a.name, description, a.core)
+            const abilities = (mech.abilities ?? []).map((a) =>
+                coreAbility(a.id, a.name, description, a.core)
             );
 
             return {
