@@ -291,6 +291,24 @@ const I18N_EXEMPT = JSON.parse(
     )
 ).map((e) => e.glob);
 
+const CLAMP_EXEMPT = JSON.parse(
+    readFileSync(
+        new URL('./ratchets/clamp-inline-exempt.json', import.meta.url),
+        'utf8'
+    )
+).map((e) => e.file.replace(/[[\]]/g, '\\$&'));
+
+const CLAMP_MESSAGE =
+    'Use clamp from @/lib/utils/common/clamp (baseline ratchets/clamp-inline-exempt.json only shrinks)';
+
+const MATH_CALL = (name) =>
+    `CallExpression[callee.object.name="Math"][callee.property.name="${name}"]`;
+
+const CLAMP_SELECTORS = ['min', 'max'].map(
+    (outer) =>
+        `${MATH_CALL(outer)}:has(> ${MATH_CALL(outer === 'min' ? 'max' : 'min')})`
+);
+
 const CYRILLIC_MESSAGE = 'Текст — у messages/*.json через t()';
 
 const CYRILLIC_SELECTORS = [
@@ -808,19 +826,43 @@ const eslintConfig = defineConfig([
             ],
         },
     },
-    {
-        files: ['**/*.{ts,tsx}'],
-        ignores: ['**/__tests__/**', ...I18N_EXEMPT],
-        rules: {
-            'no-restricted-syntax': [
-                'error',
+    ...[
+        {
+            ignores: [...I18N_EXEMPT, ...CLAMP_EXEMPT],
+            selectors: [
                 ...CYRILLIC_SELECTORS.map((selector) => ({
                     selector,
                     message: CYRILLIC_MESSAGE,
                 })),
+                ...CLAMP_SELECTORS.map((selector) => ({
+                    selector,
+                    message: CLAMP_MESSAGE,
+                })),
             ],
         },
-    },
+        CLAMP_EXEMPT.length && {
+            files: CLAMP_EXEMPT,
+            ignores: I18N_EXEMPT,
+            selectors: CYRILLIC_SELECTORS.map((selector) => ({
+                selector,
+                message: CYRILLIC_MESSAGE,
+            })),
+        },
+        {
+            files: I18N_EXEMPT,
+            ignores: CLAMP_EXEMPT,
+            selectors: CLAMP_SELECTORS.map((selector) => ({
+                selector,
+                message: CLAMP_MESSAGE,
+            })),
+        },
+    ]
+        .filter(Boolean)
+        .map(({ files, ignores, selectors }) => ({
+            files: files ?? ['**/*.{ts,tsx}'],
+            ignores: ['**/__tests__/**', ...ignores],
+            rules: { 'no-restricted-syntax': ['error', ...selectors] },
+        })),
     {
         files: ['**/*.tsx'],
         rules: {

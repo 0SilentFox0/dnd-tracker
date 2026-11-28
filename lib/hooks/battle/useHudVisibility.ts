@@ -1,7 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect } from 'react';
 
+import { createStorageValue, useStorageValue } from '@/lib/hooks/common';
+import { isRecord } from '@/lib/utils/common/is-record';
 import { isTyping } from '@/lib/utils/world/is-typing';
 
 export type HudBlockKey = 'hero' | 'dock' | 'initiative' | 'tools';
@@ -11,83 +13,46 @@ interface HudVisibility {
     collapsed: Partial<Record<HudBlockKey, boolean>>;
 }
 
-const STORAGE_KEY = 'battle-hud-visibility';
-
 const EMPTY: HudVisibility = { all: false, collapsed: {} };
 
-let state: HudVisibility = EMPTY;
+const store = createStorageValue<HudVisibility>(
+    'battle-hud-visibility',
+    EMPTY,
+    {
+        parse: (raw) => {
+            const parsed: unknown = raw ? JSON.parse(raw) : null;
 
-let loaded = false;
+            if (!isRecord(parsed)) return EMPTY;
 
-const listeners = new Set<() => void>();
-
-function load() {
-    if (loaded || typeof window === 'undefined') return;
-
-    loaded = true;
-
-    try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-
-        const parsed: unknown = raw ? JSON.parse(raw) : null;
-
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
             const p = parsed as Partial<HudVisibility>;
 
-            state = {
+            return {
                 all: p.all === true,
-                collapsed:
-                    p.collapsed &&
-                    typeof p.collapsed === 'object' &&
-                    !Array.isArray(p.collapsed)
-                        ? p.collapsed
-                        : {},
+                collapsed: isRecord(p.collapsed) ? p.collapsed : {},
             };
-        }
-    } catch {}
-}
-
-function commit(next: HudVisibility) {
-    state = next;
-
-    try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {}
-
-    listeners.forEach((l) => l());
-}
+        },
+        serialize: JSON.stringify,
+    }
+);
 
 export function toggleHudBlock(key: HudBlockKey) {
-    load();
+    const state = store.get();
 
-    commit({
+    store.set({
         ...state,
         collapsed: { ...state.collapsed, [key]: !state.collapsed[key] },
     });
 }
 
 export function toggleHudAll() {
-    load();
+    const state = store.get();
 
-    commit({ ...state, all: !state.all });
+    store.set({ ...state, all: !state.all });
 }
 
-export function getHudVisibility(): HudVisibility {
-    load();
+export const getHudVisibility = (): HudVisibility => store.get();
 
-    return state;
-}
-
-const subscribe = (cb: () => void) => {
-    listeners.add(cb);
-
-    return () => {
-        listeners.delete(cb);
-    };
-};
-
-const useHudState = () =>
-    useSyncExternalStore(subscribe, getHudVisibility, () => EMPTY);
+const useHudState = () => useStorageValue(store, EMPTY);
 
 export function useHudBlock(key: HudBlockKey, ignoreAll = false) {
     const s = useHudState();

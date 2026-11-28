@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
 import { useBattleScene } from './useBattleScene';
 
@@ -11,6 +11,7 @@ import {
     COUNTER_WINDOW_MS,
 } from '@/lib/constants/battle';
 import { useCounterWindowOp } from '@/lib/hooks/battles';
+import { useNow } from '@/lib/hooks/common';
 import { asShownCounter } from '@/lib/utils/battle/counter/pending';
 import type {
     CounterOffer,
@@ -132,17 +133,9 @@ export function useCounterWindow(): {
 
     const { shown, viewer, controls, nameOf } = useCounterContext();
 
-    const [now, setNow] = useState(() => Date.now());
-
     const open = !!shown;
 
-    useEffect(() => {
-        if (!open) return;
-
-        const id = setInterval(() => setNow(Date.now()), TICK_MS);
-
-        return () => clearInterval(id);
-    }, [open]);
+    const now = useNow(TICK_MS, open);
 
     const offers = (shown?.offers ?? [])
         .filter((o) => o.answer === undefined)

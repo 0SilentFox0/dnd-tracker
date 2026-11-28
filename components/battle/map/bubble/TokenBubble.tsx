@@ -19,7 +19,7 @@ import {
     useBattleScene,
     useTokenAnchor,
 } from '@/lib/hooks/battle';
-import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
+import { DESKTOP_QUERY, useEscape, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { isFallen } from '@/lib/utils/battle/grid';
 import { NO_EFFECTS } from '@/lib/utils/battle/view';
@@ -84,21 +84,7 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
         };
     }, [anchor]);
 
-    useEffect(() => {
-        if (!open) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape' || e.defaultPrevented) return;
-
-            e.preventDefault();
-
-            select(null);
-        };
-
-        document.addEventListener('keydown', onKey);
-
-        return () => document.removeEventListener('keydown', onKey);
-    }, [open, select]);
+    useEscape(open, () => select(null));
 
     // a repeat click on the open token closes it; capture beats the map's own click handler
     useEffect(() => {

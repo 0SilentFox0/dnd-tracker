@@ -6,10 +6,9 @@ import {
     UNIT,
 } from '@/lib/utils/battle/grid/layout';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
+import { clamp } from '@/lib/utils/common/clamp';
 
 type Point = { x: number; y: number };
-
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Centre that lines a cols x rows footprint up with the grid: even sides sit on cell edges, odd ones on cell centres. */
 export function snapStampCenter(
@@ -33,10 +32,12 @@ export function snapStampCenter(
         return {
             x: evenX
                 ? clamp(Math.round(at.x / UNIT), 0, map.cols) * UNIT
-                : (clamp(Math.floor(at.x / UNIT), 0, map.cols - 1) + 0.5) * UNIT,
+                : (clamp(Math.floor(at.x / UNIT), 0, map.cols - 1) + 0.5) *
+                  UNIT,
             y: evenY
                 ? clamp(Math.round(at.y / UNIT), 0, map.rows) * UNIT
-                : (clamp(Math.floor(at.y / UNIT), 0, map.rows - 1) + 0.5) * UNIT,
+                : (clamp(Math.floor(at.y / UNIT), 0, map.rows - 1) + 0.5) *
+                  UNIT,
         };
 
     const cell = cellAtUnitPoint(at, grid);
