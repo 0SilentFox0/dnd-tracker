@@ -385,6 +385,7 @@
   "spellFx": {
     "riderSave": "🎲 {target}: {rider} — рятівний {ability} {total} проти СК {dc}: {success, select, true {успіх} other {провал}}",
     "riderMissSpent": "✨ {rider}: заряд витрачено на промах",
+    "abilityGranted": "✨ {holder}: {spell} — отримує «{ability}»",
     "riderCharges": "✨ {holder}: {ability} — {charges} {charges, plural, one {заряд} few {заряди} many {зарядів} other {заряду}} (+{dice} {type})",
     "anchoredEnds": "✨ {target}: «{spell}» закінчується (початок ходу поза аурою)",
     "anchoredAura": "✨ {holder}: «{ability}» — аура {radius} фт",

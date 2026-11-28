@@ -28,10 +28,29 @@ import { isEffectInSystem } from '@/lib/utils/abilities/registry/effects/ownersh
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
+
+function consumeGrant(
+    ps: BattleParticipant[],
+    ownerId: string,
+    abilityKey: string
+): BattleParticipant[] {
+    return updateParticipant(
+        ps,
+        ownerId,
+        (p) =>
+            removeEffects(
+                p,
+                (e) =>
+                    !!e.granted?.consumeOnUse &&
+                    e.granted.abilities.some((a) => a.key === abilityKey)
+            ).participant
+    );
+}
 
 function applyUsageResets(
     ps: BattleParticipant[],
@@ -249,6 +268,9 @@ export function runAbilities(
                 downed.push(...(r.downed ?? []));
                 summons.push(...(r.summons ?? []));
             }
+
+            if (ability.source.type === 'effect')
+                ps = consumeGrant(ps, ownerId, ability.key);
         }
     }
 

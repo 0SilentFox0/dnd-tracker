@@ -23,7 +23,7 @@ const deathWard = {
         id: 'death-ward',
         name: 'Death Ward',
         trigger: { event: 'lethalDamage' },
-        effects: [{ kind: 'heal', amount: 1, revive: true, target: 'self' }],
+        effects: [{ kind: 'heal', amount: 1, revive: true }],
     },
 };
 

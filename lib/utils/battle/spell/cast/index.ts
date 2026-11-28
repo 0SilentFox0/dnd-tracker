@@ -28,6 +28,7 @@ import {
     finishSpellAction,
     spendCastCost,
 } from '@/lib/utils/battle/spell/cast/finish';
+import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grant-cast';
 import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
 import { applyHitRiders } from '@/lib/utils/battle/spell/cast/hit-rider';
@@ -530,6 +531,16 @@ export function castSpell(params: CastSpellParams): CastSpellResult {
             spell.level,
             castLevel
         ),
+    });
+
+    applyGrantAbilities({
+        flow,
+        effects: source.definition.effects,
+        casterId,
+        targetIds,
+        ability: state.ability,
+        saveDc: state.saveDc,
+        round: currentRound,
     });
 
     applyAnchoredZones({

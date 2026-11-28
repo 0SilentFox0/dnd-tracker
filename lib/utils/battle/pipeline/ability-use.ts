@@ -3,6 +3,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import {
     findParticipant,
     isActive,
+    resolvedAbilitiesOf,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
@@ -109,7 +110,7 @@ export async function runAbilityUse(
 
     assertCanAct(ctx, participant.basicInfo.id);
 
-    const ability = (participant.battleData.resolvedAbilities ?? []).find(
+    const ability = resolvedAbilitiesOf(participant).find(
         (a) => a.key === req.abilityKey && a.trigger.event === trigger
     );
 

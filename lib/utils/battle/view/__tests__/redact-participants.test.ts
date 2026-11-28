@@ -352,6 +352,42 @@ describe('enemy battleData allowlist', () => {
         ]);
     });
 
+    it('granted abilities on an active effect are redacted like resolvedAbilities', () => {
+        const p = withLeaks();
+
+        p.battleData.activeEffects = [
+            {
+                id: 'fx',
+                name: 'Ward',
+                type: 'buff',
+                duration: 3,
+                appliedAt: { round: 1, timestamp: new Date(0) },
+                effects: [],
+                granted: {
+                    casterId: 'c',
+                    abilities: [
+                        {
+                            key: 'grant:k',
+                            name: 'n',
+                            description: 'secret text',
+                            trigger: { event: 'passive' },
+                            effects: [{ kind: 'note', text: 'open' }],
+                            source: { type: 'effect', id: 'e', name: 'E' },
+                        },
+                    ],
+                },
+            },
+        ] as unknown as BattleParticipant['battleData']['activeEffects'];
+
+        const [out] = redactParticipantsForViewer(player, [p], DEFAULT_RULES);
+
+        const [ability] = out.battleData.activeEffects[0].granted
+            ?.abilities as unknown as Record<string, unknown>[];
+
+        expect(ability.description).toBeUndefined();
+        expect(ability.key).toBe('grant:k');
+    });
+
     it('movement is public (fly filter), the rest of the speeds stay out of the allowlist', () => {
         const p = withLeaks();
 
