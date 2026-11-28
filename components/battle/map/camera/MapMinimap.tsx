@@ -111,7 +111,7 @@ export function MapMinimap({
         <div
             className={cn(
                 'absolute z-30',
-                phone ? 'top-11 right-2' : 'top-2 right-2'
+                phone ? 'top-[8.5rem] right-2' : 'top-2 right-2'
             )}
         >
             {!expanded ? (

@@ -137,7 +137,7 @@ export function BrushSettingsCard({
             data-slot="brush-settings-card"
             className={
                 phone
-                    ? 'pointer-events-auto absolute top-[8.5rem] right-2 left-14 z-20 flex flex-col gap-1.5'
+                    ? 'pointer-events-auto absolute top-[8.5rem] right-14 left-16 z-20 flex flex-col gap-1.5'
                     : 'pointer-events-auto absolute top-14 left-[3.75rem] z-20 flex max-w-[min(420px,calc(100%-5rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             }
         >

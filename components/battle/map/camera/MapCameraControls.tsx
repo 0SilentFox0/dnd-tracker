@@ -38,7 +38,7 @@ export function MapCameraControls({
                 HUD_GLASS,
                 'absolute z-50 flex items-center rounded-xl',
                 phone
-                    ? 'top-1 right-[calc(0.875rem+var(--hud-top-w,2.5rem))] z-20 rounded-lg'
+                    ? 'top-11 right-2 z-20 rounded-lg'
                     : 'top-2 right-[calc(0.75rem+max(var(--hud-side-w,0px),var(--hud-top-w,0px)+0.5rem))]'
             )}
         >

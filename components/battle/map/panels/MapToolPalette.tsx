@@ -88,7 +88,7 @@ export function MapToolPalette({
                 className={cn(
                     HUD_GLASS,
                     'pointer-events-auto absolute z-20 flex items-center justify-center rounded-xl',
-                    phone ? 'top-[4.75rem] left-14' : 'top-14 left-3'
+                    phone ? 'top-[5.25rem] left-16' : 'top-14 left-3'
                 )}
             >
                 <PLACE_ICON className="size-5" aria-hidden />
@@ -201,7 +201,7 @@ export function MapToolPalette({
                 HUD_GLASS,
                 'pointer-events-auto absolute z-20 flex items-center gap-1 p-1',
                 phone
-                    ? 'top-[4.75rem] right-2 left-14 flex-row overflow-x-auto rounded-xl'
+                    ? 'top-[5.25rem] right-2 left-16 flex-row overflow-x-auto rounded-xl'
                     : 'top-14 left-3 max-h-[calc(100%-14.5rem)] flex-col overflow-y-auto rounded-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             )}
         >
