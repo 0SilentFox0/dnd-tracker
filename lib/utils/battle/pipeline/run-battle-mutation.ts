@@ -10,6 +10,7 @@ import {
     viewerOf,
 } from './battle-response';
 import { buildClientDelta } from './client-delta';
+import { withGrantExpiry } from './grant-expiry';
 import { guardTurnOrder } from './turn-order-guard';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -442,9 +443,19 @@ export async function runGuardedBattleOperationCore<TBody>(
         ? { ...unswept, scene: { ...unswept.scene, map: swept } }
         : unswept;
 
+    const expired = isDryRun
+        ? placed
+        : withGrantExpiry(loaded.participants, placed, {
+              round: placed.scene?.round ?? loaded.scene.round,
+              rules: loaded.meta.rules,
+              rng: rngOf(ctx),
+              map,
+              skip: !!mutated.history,
+          });
+
     const victorious = withVictory(
         loaded.scene,
-        isDryRun ? placed : withModeAfterMutation(map, loaded.scene, placed),
+        isDryRun ? expired : withModeAfterMutation(map, loaded.scene, expired),
         loaded.meta.rules,
         planHolds(currentPlan)
     );
