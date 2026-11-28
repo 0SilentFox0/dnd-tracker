@@ -53,7 +53,7 @@
 
 ## Сирі контроли
 
-ESLint `raw-controls/no-raw-control` (`eslint/raw-controls.mjs`) забороняє `<button|input|select|img>` у `components/**`, `app/**`, `systems/**` поза `components/ui` і `components/hud`. Наявні порушення — `ratchets/raw-controls-exempt.json` (файл + кількість; лише скорочується). Перегенерація/перевірка росту: `node scripts/shared/raw-controls-baseline.mjs [--write]`. Таблиця «що коли» для kit — `.claude/rules/components.md`.
+ESLint `raw-controls/no-raw-control` (`eslint/raw-controls.mjs`) забороняє `<button|input|select|img>` у `components/**`, `app/**`, `systems/**` поза `components/ui` і `components/hud`. Наявні порушення — `ratchets/raw-controls-exempt.json` (файл + кількість; лише скорочується). Перегенерація/перевірка росту: `pnpm ratchet:raw-controls [--write]`. Таблиця «що коли» для kit — `.claude/rules/components.md`.
 
 ## Дизайн-система (DS)
 

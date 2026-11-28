@@ -12,6 +12,7 @@ pnpm -s exec vitest run \
     lib/__tests__/system-surface.test.ts \
     lib/__tests__/system-literals.test.ts \
     lib/__tests__/system-imports.test.ts \
+    lib/__tests__/system-owned-namespaces.test.ts \
     lib/__tests__/clamp-inline-baseline.test.ts \
     lib/__tests__/props-budget.test.ts \
     lib/__tests__/ui-scale.test.ts \

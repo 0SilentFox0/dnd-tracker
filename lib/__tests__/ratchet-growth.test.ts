@@ -5,18 +5,36 @@ import {
     allowGrowthReason,
     growthOf,
     growthVerdict,
+    movesOf,
 } from '@/scripts/shared/ratchet-growth';
 
 describe('growthOf', () => {
-    it('reports new keys and increased counters only', () => {
+    it('reports the grown keys when the total grows', () => {
         expect(
-            growthOf({ a: 2, b: 1, c: 1, d: 0 }, { a: 1, b: 1, c: 3 })
-        ).toEqual(['a: 1 -> 2']);
+            growthOf({ a: 2, b: 1, c: 1, d: 0 }, { a: 1, b: 1, c: 0 })
+        ).toEqual(['a: 1 -> 2', 'c: 0 -> 1']);
         expect(growthOf({ x: 1 }, {})).toEqual(['x: 0 -> 1']);
+    });
+
+    it('lets a split or move with the same total pass', () => {
+        const prev = { 'big.ts': 4 };
+
+        const next = { 'a.ts': 2, 'b.ts': 2 };
+
+        expect(growthOf(next, prev)).toEqual([]);
+        expect(movesOf(next, prev)).toEqual(['a.ts: 0 -> 2', 'b.ts: 0 -> 2']);
+    });
+
+    it('refuses a split that also grows the total', () => {
+        expect(growthOf({ 'a.ts': 3, 'b.ts': 2 }, { 'big.ts': 4 })).toEqual([
+            'a.ts: 0 -> 3',
+            'b.ts: 0 -> 2',
+        ]);
     });
 
     it('treats shrinking as fine', () => {
         expect(growthOf({ a: 1 }, { a: 5, b: 2 })).toEqual([]);
+        expect(movesOf({ a: 1 }, { a: 5, b: 2 })).toEqual([]);
     });
 });
 

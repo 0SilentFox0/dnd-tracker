@@ -11,6 +11,7 @@ import {
     DEATH_SAVES_TIMED_KEY,
     withDeathSaves,
 } from '@/systems/deathsaves/rules/state';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const holding = (
@@ -77,7 +78,7 @@ describe('direct activeEffects removal cascades linked effects', () => {
         expect(ids(clearDeathSaves(p))).toEqual(['other']);
     });
 
-    it('clearFallenEffects drops linked effects but keeps the kept ones', () => {
+    it('clearFallenEffects drops linked effects', () => {
         const [out] = clearFallenEffects([
             holding(
                 [makeEffect('a'), makeEffect('b', { linkedTo: 'a' })],
@@ -86,5 +87,46 @@ describe('direct activeEffects removal cascades linked effects', () => {
         ]);
 
         expect(ids(out)).toEqual([]);
+    });
+
+    it('clearFallenEffects keeps a kept effect even when linked to a removed one', () => {
+        const [out] = clearFallenEffects(
+            [
+                holding(
+                    [
+                        makeEffect('a'),
+                        makeEffect('keep', {
+                            abilityKey: 'wfrp:cond:bleeding',
+                            linkedTo: 'a',
+                        }),
+                    ],
+                    CombatStatus.UNCONSCIOUS
+                ),
+            ],
+            WFRP_RULES
+        );
+
+        expect(ids(out)).toEqual(['keep']);
+    });
+
+    it('clearFallenEffects restores maxHp when exhaustion is removed on fall', () => {
+        const p = holding(
+            [
+                makeEffect('ex', {
+                    effects: [
+                        { type: 'exhaustion', value: 4 },
+                    ] as ActiveEffect['effects'],
+                    exhaustionHpHalved: 20,
+                }),
+            ],
+            CombatStatus.DEAD
+        );
+
+        const [out] = clearFallenEffects([
+            { ...p, combatStats: { ...p.combatStats, maxHp: 20 } },
+        ]);
+
+        expect(ids(out)).toEqual([]);
+        expect(out.combatStats.maxHp).toBe(40);
     });
 });

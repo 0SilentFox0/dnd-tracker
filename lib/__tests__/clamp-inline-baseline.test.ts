@@ -12,6 +12,8 @@ const exempt: { file: string }[] = JSON.parse(
     )
 );
 
+const SCAN_DIRS = ['lib', 'app', 'components', 'types', 'scripts', 'systems'];
+
 const SKIP_DIRS = new Set([
     'node_modules',
     '.next',
@@ -77,7 +79,7 @@ describe('clamp-inline baseline', () => {
 
     const actual: string[] = [];
 
-    collect(ROOT, actual);
+    for (const dir of SCAN_DIRS) collect(path.join(ROOT, dir), actual);
 
     it('lists no duplicate files', () =>
         expect(new Set(files).size).toBe(files.length));

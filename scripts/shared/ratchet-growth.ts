@@ -5,11 +5,21 @@ const ROOT = path.resolve(__dirname, '../..');
 
 export type Counts = Record<string, number>;
 
-export const growthOf = (next: Counts, prev: Counts): string[] =>
+const total = (c: Counts): number =>
+    Object.values(c).reduce((sum, n) => sum + n, 0);
+
+const grownKeys = (next: Counts, prev: Counts): string[] =>
     Object.entries(next)
         .filter(([key, n]) => n > (prev[key] ?? 0))
         .map(([key, n]) => `${key}: ${prev[key] ?? 0} -> ${n}`)
         .sort();
+
+/** Growth is the ratchet's total going up; moves and splits with the same or lower total pass. */
+export const growthOf = (next: Counts, prev: Counts): string[] =>
+    total(next) > total(prev) ? grownKeys(next, prev) : [];
+
+export const movesOf = (next: Counts, prev: Counts): string[] =>
+    total(next) > total(prev) ? [] : grownKeys(next, prev);
 
 export const allowGrowthReason = (argv: string[]): string | null => {
     const i = argv.indexOf('--allow-growth');
@@ -54,6 +64,13 @@ export const enforceNoGrowth = (
     prev: Counts,
     argv: string[] = process.argv
 ): void => {
+    const moves = movesOf(next, prev);
+
+    if (moves.length)
+        console.info(
+            `${file}: per-key moves with a non-growing total:\n${moves.map((m) => `  ${m}`).join('\n')}`
+        );
+
     const verdict = growthVerdict(file, growthOf(next, prev), argv);
 
     if (verdict.message)

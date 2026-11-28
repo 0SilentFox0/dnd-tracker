@@ -848,7 +848,7 @@ const eslintConfig = defineConfig([
                 message: CYRILLIC_MESSAGE,
             })),
         },
-        {
+        I18N_EXEMPT.length && {
             files: I18N_EXEMPT,
             ignores: CLAMP_EXEMPT,
             selectors: CLAMP_SELECTORS.map((selector) => ({

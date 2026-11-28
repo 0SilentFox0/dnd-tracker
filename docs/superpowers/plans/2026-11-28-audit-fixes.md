@@ -19,14 +19,35 @@
 
 ## Q0. Швидкі виправлення й ворота (S×6 ≈ M) — `refactor/q0-gates`
 
-- [x] **Q0.1 removeEffects** — refactor(q0): removeEffects for direct activeEffects filters (§3 п.17). Замінити прямі `activeEffects.filter` на `removeEffects` у `lib/utils/battle/d20-rider/held.ts:46`, `lib/utils/battle/actions/effects.ts:86`, `systems/deathsaves/rules/state.ts:77`, `lib/utils/battle/participant/fallen.ts:14`. Тест: ефект із привʼязаним (`linkedTo`) знімається каскадом в кожному шляху.
-- [x] **Q0.2 Ratchet не приймає ріст** (§3 п.4). `scripts/shared/system-ratchet.ts` `writeSnapshots` (`:526-556`): `--write` відмовляє (exit 1, список файлів), якщо будь-який лічильник/файл росте; явний `--allow-growth "<причина>"` пише причину в лог коміту. Те саме правило для `props-budget-exempt` і `ui-scale-exempt` генераторів, якщо вони мають `--write`. — refactor(q0): ratchet --write refuses growth
-- [x] **Q0.3 pre-push без нових залежностей.** `scripts/git-hooks/pre-push`: `pnpm cycles` + system-ratchet у режимі check (surface/literals/imports) + `tsc --noEmit` на змінених (або повний, якщо ≤90 с). Скрипт `pnpm hooks:install` = `git config core.hooksPath scripts/git-hooks`; згадати в `CLAUDE.md` → Commands. CI не робимо (власник відклав). — refactor(q0): pre-push hook
-- [x] **Q0.4 Owned i18n-namespace-и** (§3 п.1). Сканер: namespace, оголошений у `systems/<id>/meta.ts` як власний, не можна вживати з ядра (новий ratchet-тест). 21 використання: ключі, які описують ядрові події (reject, thorns, move-self, hp-ефекти, `effects.ts`), переїжджають у core-namespace (`battleLog.*`); ті, що справді модульні (`lairLog.*`, `moraleLog.*`, `inspirationLog.*`, `retaliationLog`, `skillTree.placement.*`), повертаються з системи як ключ через наявний слот/хук (`systemUiOf`/`ruleSystemOf`), ядро лише рендерить. Ключі в `messages/{uk,en}` переносяться, старі видаляються. — refactor(q0): Q0.4 core keys back to core namespaces, module keys via slots, owned-namespace ratchet
-- [x] **Q0.5 Примітиви** — refactor(q0): canonical primitives, clamp ratchet, useNow, useHudVisibility on createStorageValue (§3 п.19). Локальні `clamp`/`signed`/`isRecord` → канонічні (`stamp-snap.ts:12`, `TablesSection.tsx:23`, `damage-breakdown.ts:11`, `choice-help.ts:24` + решта з S7). ESLint `no-restricted-syntax` на `Math.min(Math.max(` у нових файлах з baseline-винятками (ratchet, лише зменшується). Storage-хуки `useHudVisibility`, `useBattleViewMode`, `useFogMemory` → `createStorageValue`; 10 ручних Escape-слухачів → `useEscape`; 3 `setInterval`-годинники → новий `lib/hooks/common/useNow.ts` (один інтервал, параметр кроку).
-- [x] **Q0.6 Дрібниці.** `lib/hooks/account/keys.ts`; розділ Ratchet у `docs/architecture/rule-systems.md`; `lib/utils/api/api-auth.ts` не імпортує `@/lib/db` (через `lib/server`), якщо це не тягне цикл. — refactor(q0): account keys, ratchet docs (api-auth db import skipped)
+- [x] **Q0.1 removeEffects** (486293b97) — refactor(q0): removeEffects for direct activeEffects filters (§3 п.17). Замінити прямі `activeEffects.filter` на `removeEffects` у `lib/utils/battle/d20-rider/held.ts:46`, `lib/utils/battle/actions/effects.ts:86`, `systems/deathsaves/rules/state.ts:77`, `lib/utils/battle/participant/fallen.ts:14`. Тест: ефект із привʼязаним (`linkedTo`) знімається каскадом в кожному шляху.
+- [x] **Q0.2 Ratchet не приймає ріст** (314c91e2c) (§3 п.4). `scripts/shared/system-ratchet.ts` `writeSnapshots` (`:526-556`): `--write` відмовляє (exit 1, список файлів), якщо будь-який лічильник/файл росте; явний `--allow-growth "<причина>"` друкує рядок `Ratchet-growth: …` для повідомлення коміту. Те саме правило для `props-budget-exempt` і `ui-scale-exempt` генераторів, якщо вони мають `--write`. — refactor(q0): ratchet --write refuses growth
+- [x] **Q0.3 pre-push без нових залежностей** (ca06eade2). `scripts/git-hooks/pre-push`: `pnpm cycles` + system-ratchet у режимі check (surface/literals/imports) + `tsc --noEmit` на змінених (або повний, якщо ≤90 с). Скрипт `pnpm hooks:install` = `git config core.hooksPath scripts/git-hooks`; згадати в `CLAUDE.md` → Commands. CI не робимо (власник відклав). — refactor(q0): pre-push hook
+- [x] **Q0.4 Owned i18n-namespace-и** (28df43370) (§3 п.1). Сканер: namespace, оголошений у `systems/<id>/meta.ts` як власний, не можна вживати з ядра (новий ratchet-тест). 21 використання: ключі, які описують ядрові події (reject, thorns, move-self, hp-ефекти, `effects.ts`), переїжджають у core-namespace (`battleLog.*`); ті, що справді модульні (`lairLog.*`, `moraleLog.*`, `inspirationLog.*`, `retaliationLog`, `skillTree.placement.*`), повертаються з системи як ключ через наявний слот/хук (`systemUiOf`/`ruleSystemOf`), ядро лише рендерить. Ключі в `messages/{uk,en}` переносяться, старі видаляються. — refactor(q0): Q0.4 core keys back to core namespaces, module keys via slots, owned-namespace ratchet
+- [x] **Q0.5 Примітиви** (b909f8a8b, частково — див. Хвости Q0) — refactor(q0): canonical primitives, clamp ratchet, useNow, useHudVisibility on createStorageValue (§3 п.19). Локальні `clamp`/`signed`/`isRecord` → канонічні (`stamp-snap.ts:12`, `TablesSection.tsx:23`, `damage-breakdown.ts:11`, `choice-help.ts:24` + решта з S7). ESLint `no-restricted-syntax` на `Math.min(Math.max(` у нових файлах з baseline-винятками (ratchet, лише зменшується). Storage-хуки `useHudVisibility`, `useBattleViewMode`, `useFogMemory` → `createStorageValue`; 10 ручних Escape-слухачів → `useEscape`; 3 `setInterval`-годинники → новий `lib/hooks/common/useNow.ts` (один інтервал, параметр кроку).
+- [x] **Q0.6 Дрібниці** (74cf34580, частково — див. Хвости Q0). `lib/hooks/account/keys.ts`; розділ Ratchet у `docs/architecture/rule-systems.md`; `lib/utils/api/api-auth.ts` не імпортує `@/lib/db` (через `lib/server`), якщо це не тягне цикл. — refactor(q0): account keys, ratchet docs (api-auth db import skipped)
 
 Приймання: ratchet-тест owned-namespace зелений з 0 винятків; `system-ratchet --write` на штучному рості падає; pre-push проходить на чистому дереві ≤2 хв.
+
+### Хвости Q0
+
+Що лишилось від Q0.5/Q0.6 і чому (семантика відрізняється — механічна заміна змінила б поведінку):
+- Два storage-хуки `useBattleViewMode` і `useFogMemory` не переведені на `createStorageValue`.
+- ~24 ручні Escape-слухачі не переведені на `useEscape` (зроблено 1). Ідея: опція `useEscape` для window-цілі без `preventDefault`.
+- Локальний `signed` у `TablesSection.tsx` лишився (інша семантика знаку); `damage-breakdown.ts` так само.
+- Інші локальні `clamp` з іншою семантикою (діапазон/округлення) не замінені.
+- `TurnCountdown` має власний інтервал — не на `useNow`.
+- 130 inline-clamp файлів зафіксовані в `ratchets/clamp-inline-exempt.json` (лише зменшується), а не виправлені.
+- `lib/utils/api/api-auth.ts` лишає імпорт `@/lib/db`: перенос порушує ratchet `utils-no-server-imports`, а перенос файла зачіпає 159 імпортерів.
+
+Примітки щодо поведінки:
+- `clearFallenEffects` через `removeEffects` повертає maxHp при зніманні виснаження під час падіння (раніше maxHp лишався зменшеним без ефекту). Ефекти з `keepsWhenDown` виживають, навіть якщо привʼязані до знятого.
+- `useHudVisibility` на `createStorageValue` отримав синхронізацію між вкладками.
+
+Відкладені дрібниці фінального рев'ю:
+- M4: ріст `ratchets/*.json` ручною правкою не ловиться (порівняння з `main` відсутнє).
+- M5: `counterOutcome` мовчки губить рядок відповіді без `label.result`; opportunity посилається на ключ `retaliationLog.result`.
+- M6: `noLair.toggleRef` пише в лог оманливий рядок для прямого PATCH без модуля lair (краще 4xx).
+- M12: cycles-ratchet рахує ріст лише за входженням файлів у SCC.
 
 ## Q1. Бойовий рушій (M–L) — `refactor/q1-engine`
 
