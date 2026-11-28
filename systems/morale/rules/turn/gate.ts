@@ -16,6 +16,8 @@ export function isPanicking(
     );
 }
 
+export const MORALE_FIRST = 'moraleLog.rejectFirst';
+
 export const moraleGate: ActGate = (
     scope,
     participantId,
@@ -25,7 +27,7 @@ export const moraleGate: ActGate = (
         (phase === 'end' || !skipCheck) &&
         awaitsMoraleCheck(scope, participantId)
     )
-        return { code: 'action_rejected', key: REJECT.moraleFirst };
+        return { code: 'action_rejected', key: MORALE_FIRST };
 
     if (
         phase === 'act' &&

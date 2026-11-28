@@ -86,7 +86,11 @@ describe('ActionResultCard', () => {
                 damage: 10,
                 downed: false,
                 d20: 14,
-                retaliation: { name: 'Циклоп', damage: 4 },
+                retaliation: {
+                    name: 'Циклоп',
+                    damage: 4,
+                    resultKey: 'retaliationLog.result',
+                },
             },
             ['Відповідь цілі: Циклоп −4'],
         ],

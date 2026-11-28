@@ -16,6 +16,7 @@ import {
     conditionRequiresStill,
     evaluateCondition,
 } from '@/lib/utils/abilities/registry/conditions';
+import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
@@ -117,7 +118,10 @@ export async function runAbilityUse(
         throw new BattleRuleError('action_rejected', REJECT.noSuchAbility);
 
     if (ability.limits?.lair)
-        throw new BattleRuleError('action_rejected', REJECT.abilityIsLair);
+        throw new BattleRuleError(
+            'action_rejected',
+            sceneActionsOf(ctx.meta.rules).rejectKey
+        );
 
     if (ability.limits?.legendaryCost)
         throw new BattleRuleError('action_rejected', REJECT.abilityIsLegendary);

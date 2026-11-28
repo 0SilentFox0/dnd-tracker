@@ -1,10 +1,7 @@
-import { textRef } from '@/lib/i18n/text-ref';
 import type { Ruleset } from '@/lib/utils/rules';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-
-export const INSPIRATION_LABEL = textRef('inspirationLog.rollMode');
 
 export function canUseInspiration(
     p: BattleParticipant | undefined | null,

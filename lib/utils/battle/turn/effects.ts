@@ -76,7 +76,7 @@ export function applyHOTEffects(participant: BattleParticipant): {
             if (effect.hotHeal.healPerRound > tempHp) {
                 tempHp = effect.hotHeal.healPerRound;
                 healMessages.push(
-                    textRef('battleD20.turn.hotTemp', {
+                    textRef('battleLog.turn.hotTemp', {
                         name: participant.basicInfo.name,
                         heal: tempHp,
                         effect: effectName(effect),

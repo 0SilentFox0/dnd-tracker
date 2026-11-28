@@ -32,7 +32,10 @@
     "pushNoMap": "↔️ {ability}: push not applied — there is no map",
     "pushNowhere": "↔️ {target}: nowhere to be pushed",
     "pushed": "↔️ {ability}: {target} pushed {feet} ft",
-    "help": "🤝 {ability}: {target} has advantage on the next attack"
+    "help": "🤝 {ability}: {target} has advantage on the next attack",
+    "regenSuppressed": "🚫 {label}: {target} does not regenerate this turn",
+    "hotTemp": "🛡 {ability}: +{amount} temp. HP/round → {target} ({rounds})",
+    "maxHpBoost": "✚ {ability}: {target} gains +{amount} maximum and current HP"
   },
   "derived": {
     "multiattack": "Multiattack ×{count}",

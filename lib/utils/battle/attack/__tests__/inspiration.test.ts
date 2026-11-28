@@ -5,11 +5,11 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { rollModeReasons } from '@/lib/utils/battle/attack/bonus';
 import {
     canUseInspiration,
-    INSPIRATION_LABEL,
     spendInspiration,
 } from '@/lib/utils/battle/attack/inspiration';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20State, withD20State } from '@/systems/d20/rules/state';
+import { INSPIRATION_RULES } from '@/systems/inspiration/rules/inspiration';
 import type { BattleAttack } from '@/types/battle';
 
 const sword: BattleAttack = {
@@ -35,7 +35,7 @@ describe('inspiration in attacks', () => {
                 rules: DEFAULT_RULES,
                 inspiration: true,
             }).advantage
-        ).toEqual([INSPIRATION_LABEL]);
+        ).toEqual([INSPIRATION_RULES.label]);
         expect(
             rollModeReasons(p, sword, [p], { rules: DEFAULT_RULES }).advantage
         ).toEqual([]);

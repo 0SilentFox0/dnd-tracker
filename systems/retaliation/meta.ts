@@ -27,6 +27,7 @@ export const RETALIATION_META = {
                 label: {
                     title: 'retaliationLog.title',
                     noun: 'retaliationLog.noun',
+                    result: 'retaliationLog.result',
                 },
             },
         ],

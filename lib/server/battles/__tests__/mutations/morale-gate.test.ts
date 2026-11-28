@@ -7,8 +7,8 @@ import { attackBodySchema } from '@/lib/schemas/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { REJECT } from '@/lib/utils/battle/store/reject';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
+import { MORALE_FIRST } from '@/systems/morale/rules/turn/gate';
 import type { BattleParticipant } from '@/types/battle';
 
 const map = { cols: 10, rows: 5, background: null, opacity: 0.3 };
@@ -56,7 +56,7 @@ describe('мораль блокує дії до перевірки', () => {
         expect(() => moveMutation(ctx(), move)).toThrow(
             expect.objectContaining({
                 code: 'action_rejected',
-                message: REJECT.moraleFirst,
+                message: MORALE_FIRST,
             })
         );
     });

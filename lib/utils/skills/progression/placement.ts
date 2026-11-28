@@ -9,13 +9,13 @@ export interface SkillPlacement {
 
 export const PLACEMENT_UNPLACED: SkillPlacement = {
     group: 6,
-    label: 'skillTree.placement.unplaced',
+    label: 'skills.print.placement.unplaced',
 };
 
 const CIRCLE_PLACEMENT = {
-    outer: { group: 1, label: 'skillTree.placement.outer' },
-    middle: { group: 2, label: 'skillTree.placement.middle' },
-    inner: { group: 3, label: 'skillTree.placement.inner' },
+    outer: { group: 1, label: 'skills.print.placement.outer' },
+    middle: { group: 2, label: 'skills.print.placement.middle' },
+    inner: { group: 3, label: 'skills.print.placement.inner' },
 } as const;
 
 function placementOf(node: ProgressionNode): SkillPlacement {
@@ -23,7 +23,7 @@ function placementOf(node: ProgressionNode): SkillPlacement {
         case 'branchLevel':
             return {
                 group: 0,
-                label: 'skillTree.placement.branchLevel',
+                label: 'skills.print.placement.branchLevel',
                 params: { tier: node.level },
             };
         case 'slot':
@@ -31,11 +31,11 @@ function placementOf(node: ProgressionNode): SkillPlacement {
         case 'racial':
             return {
                 group: 4,
-                label: 'skillTree.placement.racial',
+                label: 'skills.print.placement.racial',
                 params: { tier: node.level },
             };
         case 'ultimate':
-            return { group: 5, label: 'skillTree.placement.ultimate' };
+            return { group: 5, label: 'skills.print.placement.ultimate' };
     }
 }
 

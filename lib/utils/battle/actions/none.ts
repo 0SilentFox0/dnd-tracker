@@ -3,6 +3,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { legendaryAttack } from '@/lib/utils/battle/actions/legendary-attack';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
+import { REJECT } from '@/lib/utils/battle/store/reject';
 import type {
     LairRules,
     RuleSystemActions,
@@ -41,6 +42,8 @@ export const noLair: LairRules = {
     toggle: (p) => p,
     present: () => false,
     active: () => false,
+    toggleRef: (_active, name) => textRef(REJECT.noSuchAbility, { name }),
+    rejectKey: REJECT.noSuchAbility,
 };
 
 export const noReactions: RuleSystemReactions = {

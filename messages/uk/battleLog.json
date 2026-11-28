@@ -101,7 +101,8 @@
     "serverDamageDice": "🎲 кубики шкоди кинув сервер: {rolls}",
     "guard": "🛡 {guardian} приймає {damage} шкоди — захищає: {target}",
     "fireWave": "🔥 Вогняна хвиля: {parts}",
-    "obstacle": "🧱 перешкода: шкода ×0.5 → {damage}"
+    "obstacle": "🧱 перешкода: шкода ×0.5 → {damage}",
+    "thorns": "🧊 {target} відповідає: {attacker} отримує {damage} шкоди ({type})"
   },
   "offTurn": {
     "hitPercentile": "{title}: {attacker} → {target}: d100 {roll}, {damage} шкоди{plainCrit}{crit}",
@@ -163,7 +164,8 @@
     "hot": "{name}: +{heal} HP від {effect}",
     "effectsEnded": "ефекти завершилися: {names}",
     "effectsEndedCap": "Ефекти завершилися: {names}",
-    "extraTurn": "{name} отримує додатковий хід"
+    "extraTurn": "{name} отримує додатковий хід",
+    "hotTemp": "{name}: тимчасові HP до {heal} від {effect}"
   },
   "round": {
     "start": "🔁 Початок Раунду {round}"
@@ -380,7 +382,8 @@
     "doorDmOnly": "Замикати двері може лише ДМ",
     "doorOpenLock": "Замкнути можна лише зачинені двері",
     "doorNotAdjacent": "Двері надто далеко: підійдіть до них упритул",
-    "mapGridChanged": "Бібліотечна карта змінила тип сітки; її не можна застосувати до цього бою"
+    "mapGridChanged": "Бібліотечна карта змінила тип сітки; її не можна застосувати до цього бою",
+    "cannotCast": "{name} зараз не може творити закляття (Лють)"
   },
   "spellFx": {
     "riderSave": "🎲 {target}: {rider} — рятівний {ability} {total} проти СК {dc}: {success, select, true {успіх} other {провал}}",
@@ -407,7 +410,9 @@
     "zoneSave": "🎲 {target}: «{spell}» — рятівний {ability} {total} проти СК {dc}: {success, select, true {успіх} other {провал}}",
     "zoneAttack": "🎯 {target}: «{spell}» — атака {roll}+{bonus}={total} проти КЗ {ac}: {hit, select, true {влучання} other {промах}}",
     "zoneAutoHit": "🎯 {target}: «{spell}» — влучає автоматично (у цій системі немає кидка атаки)",
-    "zonePull": "🌀 {name}: «{spell}» тягне назад до центру"
+    "zonePull": "🌀 {name}: «{spell}» тягне назад до центру",
+    "teleport": "🌀 {mover}: телепортується",
+    "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна"
   },
   "transform": {
     "targetMissing": "ціль перетворення не знайдено",

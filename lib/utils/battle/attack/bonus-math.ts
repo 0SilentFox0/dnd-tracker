@@ -6,7 +6,6 @@ import {
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
-import { INSPIRATION_LABEL } from '@/lib/utils/battle/attack/inspiration';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
@@ -25,6 +24,7 @@ import {
     isWeaponProficient,
 } from '@/lib/utils/battle/proficiency';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
     AttackAbilityResult,
     ReachRules,
@@ -192,6 +192,8 @@ export function rollModeReasonsOf(
 
     const targetBlind = !!target && isObscured(opts.map, target) && !targetSees;
 
+    const rerollToken = ruleSystemOf(opts.rules).combat.rerollToken;
+
     const advantage = [
         ...labels(
             flagEntries(id, 'advantage', opts.extra).filter(
@@ -216,7 +218,7 @@ export function rollModeReasonsOf(
             : []),
         ...(adjacent ? proneDefense : []),
         ...(targetBlind ? [OBSCURED_TARGET_LABEL] : []),
-        ...(opts.inspiration ? [INSPIRATION_LABEL] : []),
+        ...(opts.inspiration && rerollToken ? [rerollToken.label] : []),
     ];
 
     const disadvantage = [

@@ -12,6 +12,7 @@ import {
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { systemUiByKey } from '@/components/systems';
 import { useActionResult, useBattleRules } from '@/lib/hooks/battle';
+import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
@@ -60,8 +61,6 @@ const strikeText = (
 
 function AttackBody({ fx }: { fx: AttackFx }) {
     const t = useTranslations('battle.result');
-
-    const tr = useTranslations('retaliationLog');
 
     const text = useText();
 
@@ -142,13 +141,15 @@ function AttackBody({ fx }: { fx: AttackFx }) {
             )}
             {fx.retaliation && (
                 <div className="mt-1 text-sm text-[#e9a08f]">
-                    {tr('result', {
-                        name: fx.retaliation.name,
-                        outcome:
-                            fx.retaliation.damage > 0
-                                ? `−${fx.retaliation.damage}`
-                                : t('miss'),
-                    })}
+                    {text(
+                        dynamicTextRef(fx.retaliation.resultKey, {
+                            name: fx.retaliation.name,
+                            outcome:
+                                fx.retaliation.damage > 0
+                                    ? `−${fx.retaliation.damage}`
+                                    : t('miss'),
+                        })
+                    )}
                 </div>
             )}
         </>

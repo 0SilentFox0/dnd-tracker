@@ -139,7 +139,7 @@ export function teleportTo(
     )
         return {
             participants,
-            message: textRef('battleD20.spellFx.teleportBlocked', {
+            message: textRef('battleLog.spellFx.teleportBlocked', {
                 mover: mover.basicInfo.name,
             }),
         };
@@ -150,7 +150,7 @@ export function teleportTo(
                 ? { ...p, battleData: { ...p.battleData, position: cell } }
                 : p
         ),
-        message: textRef('battleD20.spellFx.teleport', {
+        message: textRef('battleLog.spellFx.teleport', {
             mover: mover.basicInfo.name,
         }),
     };

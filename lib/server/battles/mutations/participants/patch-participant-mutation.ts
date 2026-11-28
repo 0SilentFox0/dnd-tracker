@@ -54,11 +54,9 @@ export function patchParticipantMutation(
             events: [
                 dmEvent(
                     ctx.scene.round,
-                    textRef(
-                        data.lairActive
-                            ? 'lairLog.dmIn'
-                            : 'lairLog.dmOut',
-                        { name: actor.basicInfo.name }
+                    lairOf(ctx.meta.rules).toggleRef(
+                        data.lairActive,
+                        actor.basicInfo.name
                     )
                 ),
             ],
