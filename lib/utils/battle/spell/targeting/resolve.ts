@@ -1,0 +1,268 @@
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { textRef } from '@/lib/i18n/text-ref';
+import {
+    findParticipant,
+    isAirborne,
+} from '@/lib/utils/abilities/engine/core/participants';
+import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
+import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import {
+    isHostile,
+    modeTargetHiddenText,
+} from '@/lib/utils/battle/modes/engine';
+import { findEffectMarker } from '@/lib/utils/battle/participant/state';
+import { TOUCH_FEET } from '@/lib/utils/battle/spell/attack-type';
+import {
+    outOfRange,
+    resolveSkillRadius,
+    resolveTemplate,
+} from '@/lib/utils/battle/spell/targeting/aim';
+import type { TargetingCtx } from '@/lib/utils/battle/spell/targeting/context';
+import { KIND_HANDLERS } from '@/lib/utils/battle/spell/targeting/kind-handlers';
+import {
+    skillAllTargets,
+    spellTargetingFor,
+    spreadProjectiles,
+    upcastExtra,
+} from '@/lib/utils/battle/spell/targeting/skill-widening';
+import {
+    fail,
+    type SpellMapContext,
+    type SpellRef,
+    type SpellTargetResolution,
+} from '@/lib/utils/battle/spell/targeting/types';
+import { REJECT } from '@/lib/utils/battle/store/reject';
+import type { CastExtension } from '@/lib/utils/rules/systems/types';
+import type { SpellTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
+
+const SIGHTED_KINDS: ReadonlySet<SpellTargetingDef['kind']> = new Set([
+    'ally',
+    'enemy',
+    'allyDead',
+    'area',
+    'template',
+]);
+
+type Base = Omit<TargetingCtx, 'picked'>;
+
+function resolveSkillWidened(
+    targeting: SpellTargetingDef,
+    { ps, caster, spell, map, live, mapCtx }: Base
+): SpellTargetResolution | null {
+    if (targeting.kind !== 'ally' && targeting.kind !== 'enemy') return null;
+
+    const skill = spellTargetingFor(ps, caster.basicInfo.id, spell);
+
+    if (skill.mode === 'all') {
+        const all = sightedTargets(
+            map,
+            ps,
+            caster,
+            skillAllTargets(ps, caster, targeting.kind, map)
+        );
+
+        return all.length > 0
+            ? { ok: true, targetIds: all }
+            : fail(textRef('battleActions.spell.target.noTargets'));
+    }
+
+    if (live && skill.mode === 'area')
+        return resolveSkillRadius(
+            { map: live.map, participants: ps, caster, rules: live.rules },
+            { side: targeting.kind, maxTargets: skill.maxTargets },
+            { cell: mapCtx?.targetCell, range: targeting.range }
+        );
+
+    return null;
+}
+
+function pickedOrError(
+    targeting: SpellTargetingDef,
+    ctx: Base
+): BattleParticipant[] | SpellTargetResolution {
+    const { ps, caster, map, live, chosenIds } = ctx;
+
+    const chosen = [...new Set(chosenIds)].map((id) => findParticipant(ps, id));
+
+    if (chosen.some((p) => !p))
+        return fail(textRef('battleActions.spell.target.targetMissing'));
+
+    const picked = chosen as BattleParticipant[];
+
+    if (picked.some(isAirborne))
+        return fail(textRef(API_ERRORS.TARGET_AIRBORNE));
+
+    if (
+        live &&
+        'range' in targeting &&
+        outOfRange(
+            caster,
+            picked,
+            targeting.range,
+            live.rules,
+            gridOf(live.map)
+        )
+    )
+        return fail(textRef('battleActions.spell.target.targetOutOfRange'));
+
+    const hidden =
+        map && SIGHTED_KINDS.has(targeting.kind)
+            ? modeTargetHiddenText(map, caster, picked)
+            : null;
+
+    if (hidden) return fail(hidden);
+
+    if (
+        map &&
+        (targeting.kind === 'ally' || targeting.kind === 'enemy') &&
+        picked.some((p) => !wallsAllowSight(map, caster, p))
+    )
+        return fail(textRef(REJECT.targetUnreachable));
+
+    return picked;
+}
+
+function resolveRaw(
+    ps: BattleParticipant[],
+    caster: BattleParticipant,
+    spell: SpellRef,
+    targeting: SpellTargetingDef,
+    chosenIds: string[],
+    mapCtx?: SpellMapContext
+): SpellTargetResolution {
+    const live =
+        mapCtx?.map && isOnMap(caster)
+            ? { map: mapCtx.map, rules: mapCtx.rules }
+            : null;
+
+    const base: Base = {
+        ps,
+        caster,
+        spell,
+        chosenIds,
+        mapCtx,
+        map: live?.map ?? null,
+        live,
+    };
+
+    if (live && targeting.kind === 'template')
+        return resolveTemplate(targeting, {
+            ps,
+            caster,
+            map: live.map,
+            aim: mapCtx?.targetCell,
+            level: { spellLevel: spell.level, castLevel: mapCtx?.castLevel },
+            rules: live.rules,
+        });
+
+    const widened = resolveSkillWidened(targeting, base);
+
+    if (widened) return widened;
+
+    const picked = pickedOrError(targeting, base);
+
+    if (!Array.isArray(picked)) return picked;
+
+    const handler = KIND_HANDLERS[targeting.kind] as (
+        t: SpellTargetingDef,
+        c: TargetingCtx
+    ) => SpellTargetResolution;
+
+    return handler(targeting, { ...base, picked });
+}
+
+function stretched(
+    targeting: SpellTargetingDef,
+    ext: CastExtension | undefined
+): SpellTargetingDef {
+    if (!ext) return targeting;
+
+    const rangeMul = ext.rangeMul ?? 1;
+
+    const withRange =
+        rangeMul > 1 &&
+        'range' in targeting &&
+        targeting.range !== undefined &&
+        targeting.range > TOUCH_FEET
+            ? { ...targeting, range: targeting.range * rangeMul }
+            : targeting;
+
+    return withRange.kind === 'template' && (ext.areaMul ?? 1) > 1
+        ? { ...withRange, size: withRange.size * (ext.areaMul ?? 1) }
+        : withRange;
+}
+
+const HOSTILE_KINDS = new Set(['enemy', 'area', 'template', 'allEnemies']);
+
+function hostile(targeting: SpellTargetingDef): boolean {
+    if (targeting.kind === 'area' || targeting.kind === 'template')
+        return targeting.side !== 'ally';
+
+    return HOSTILE_KINDS.has(targeting.kind);
+}
+
+export function pacifiedBlock(
+    ps: BattleParticipant[],
+    caster: BattleParticipant,
+    targeting: SpellTargetingDef,
+    targetIds: string[],
+    map?: BattleMapConfig | null
+): { state: string } | null {
+    const marker = findEffectMarker(caster, 'no_hostile_spells');
+
+    if (!marker) return null;
+
+    const hitsEnemy = targetIds.some((id) => {
+        const t = ps.find((p) => p.basicInfo.id === id);
+
+        return !!t && isHostile(map, caster, t);
+    });
+
+    return hostile(targeting) || hitsEnemy
+        ? { state: marker.effect.name }
+        : null;
+}
+
+export function resolveSpellTargets(
+    ps: BattleParticipant[],
+    caster: BattleParticipant,
+    spell: SpellRef,
+    targeting: SpellTargetingDef,
+    chosenIds: string[],
+    mapCtx?: SpellMapContext
+): SpellTargetResolution {
+    const extra = upcastExtra(caster, spell, mapCtx);
+
+    const reached = stretched(targeting, mapCtx?.extension);
+
+    const widened =
+        extra > 0 && (reached.kind === 'area' || reached.kind === 'template')
+            ? { ...reached, maxTargets: reached.maxTargets + extra }
+            : reached;
+
+    const res = resolveRaw(ps, caster, spell, widened, chosenIds, mapCtx);
+
+    const charmers = conditionSourceIds(caster, 'charmed', ps);
+
+    if (!res.ok || !charmers.length || !hostile(targeting)) return res;
+
+    const targetIds = res.targetIds.filter((id) => !charmers.includes(id));
+
+    if (targetIds.length === res.targetIds.length) return res;
+
+    if (targetIds.length === 0)
+        return fail(textRef('battleActions.spell.target.charmerHostile'));
+
+    if ('projectiles' in targeting && targeting.projectiles)
+        return spreadProjectiles(
+            [...new Set(targetIds)],
+            targetIds,
+            res.targetIds.length
+        );
+
+    return { ...res, targetIds };
+}

@@ -1,0 +1,58 @@
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { CastExtension } from '@/lib/utils/rules/systems/types';
+import type { BattleParticipant } from '@/types/battle';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    SpellTemplate,
+} from '@/types/battle-grid';
+import type { LogLine } from '@/types/text';
+
+export interface SpellRef {
+    id: string;
+    groupId: string | null;
+    level: number;
+}
+
+export interface SkillSpellTargeting {
+    mode: 'single' | 'area' | 'all';
+    maxTargets: number;
+}
+
+export interface SkillRadius {
+    side: 'ally' | 'enemy';
+    maxTargets: number;
+}
+
+export interface AimScene {
+    map: BattleMapConfig;
+    participants: BattleParticipant[];
+    caster: BattleParticipant;
+    rules: Ruleset;
+}
+
+export interface SpellChain {
+    side: 'ally' | 'enemy';
+    maxTargets: number;
+}
+
+export type SpellTargetResolution =
+    | { ok: true; targetIds: string[]; cells?: string[]; centre?: GridPoint }
+    | { ok: false; error: LogLine };
+
+export interface SpellMapContext {
+    map: BattleMapConfig | null;
+    rules: Ruleset;
+    targetCell?: GridPoint;
+    castLevel?: number;
+    upcastTargets?: number;
+    /** Declared overcast extension: wider range, area and target count */
+    extension?: CastExtension;
+}
+
+export type { SpellTemplate };
+
+export const fail = (error: LogLine): SpellTargetResolution => ({
+    ok: false,
+    error,
+});
