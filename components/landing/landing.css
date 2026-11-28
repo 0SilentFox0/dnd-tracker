@@ -52,8 +52,8 @@ body:has([data-landing])::after { display: none; }
 .ld-fog-hero {
   top: -40px; left: -56px; right: -56px; height: calc(100svh + 120px);
   transform: translate3d(calc(var(--mx, 0) * 30px), calc(var(--my, 0) * 20px), 0);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52%, rgba(0, 0, 0, 0.82) 64%, rgba(0, 0, 0, 0.45) 78%, rgba(0, 0, 0, 0.14) 90%, transparent);
-  mask-image: linear-gradient(to bottom, #000 0, #000 52%, rgba(0, 0, 0, 0.82) 64%, rgba(0, 0, 0, 0.45) 78%, rgba(0, 0, 0, 0.14) 90%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 70%, rgba(0, 0, 0, 0.7) 82%, rgba(0, 0, 0, 0.25) 92%, transparent);
+  mask-image: linear-gradient(to bottom, #000 0, #000 70%, rgba(0, 0, 0, 0.7) 82%, rgba(0, 0, 0, 0.25) 92%, transparent);
 }
 /* bookend: the same fog closes back in around the final call to action */
 .ld-fog-final {
@@ -67,11 +67,12 @@ body:has([data-landing])::after { display: none; }
   .ld-fog-canvas { transition: opacity 1.8s ease-out; }
 }
 
-/* hero: the map is the stage; darkening only behind the copy and towards the sections below */
+/* hero: fog over the map is the stage; darkening only behind the copy and towards the sections below */
 .ld-hero-scrim {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(8, 6, 5, 0.9) 0%, rgba(8, 6, 5, 0.86) 34%, rgba(8, 6, 5, 0.74) 54%, rgba(8, 6, 5, 0.42) 65%, rgba(8, 6, 5, 0.12) 72%, transparent 80%),
+    radial-gradient(ellipse at 22% 55%, rgba(8, 6, 5, 0.62), transparent 58%),
+    linear-gradient(90deg, rgba(8, 6, 5, 0.35), transparent 60%),
     linear-gradient(to bottom, rgba(8, 6, 5, 0.45), transparent 12rem),
     linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.55) 100%);
 }
@@ -100,21 +101,12 @@ body:has([data-landing])::after { display: none; }
 
 .ld-hero-shot { position: relative; padding-bottom: 6rem; perspective: 1800px; view-timeline: --ld-shot block; }
 .ld-tilt { transform-origin: 50% 100%; }
-.ld-shot-fog {
-  position: absolute; left: -12%; right: -12%; top: -11rem; height: 14rem; pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='700'%3E%3Cfilter id='n' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0042 0.009' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .91 0 0 0 0 .93 2.4 0 0 0 -1.0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E") repeat, radial-gradient(50% 45% at 50% 55%, rgba(190, 196, 204, 0.3), transparent 100%);
-  opacity: 0.6;
-  -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(50% 50% at 50% 50%, #000 35%, transparent 100%);
-}
 @media (prefers-reduced-motion: no-preference) and (min-width: 769px) {
   @supports (animation-timeline: view()) {
     .ld-tilt { animation: ld-tilt linear both; animation-timeline: --ld-shot; animation-range: entry 0% cover 45%; }
-    .ld-shot-fog { animation: ld-shot-fog linear both; animation-timeline: --ld-shot; animation-range: entry 0% cover 45%; }
   }
 }
 @keyframes ld-tilt { from { transform: translateY(-8rem) rotateX(24deg) scale(0.9); } }
-@keyframes ld-shot-fog { from { translate: 0 9rem; scale: 1.15 1.5; opacity: 1; } to { translate: 0 3rem; opacity: 0; } }
 
 /* fluid layout utilities; inside a padded section the container already has its gutter */
 [data-landing] { --ld-max: clamp(72rem, 80vw, 120rem); }

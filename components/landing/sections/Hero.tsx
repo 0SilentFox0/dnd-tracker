@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { LandingFog } from '@/components/landing/LandingFog';
+import { LandingHeroFog } from '@/components/landing/LandingHeroFog';
 import { HERO_SHOT } from '@/components/landing/media';
 import { MediaFrame, Screen } from '@/components/landing/MediaFrame';
 import { BrandMark } from '@/components/landing/parts';
@@ -22,7 +22,7 @@ function Ornament() {
 export function Hero({ t, locale }: { t: Translator; locale: Locale }) {
     return (
         <section className="ld-hero relative isolate px-4">
-            <LandingFog />
+            <LandingHeroFog />
             <div aria-hidden className="ld-hero-scrim" />
             <div className="ld-hero-stage ld-container">
                 <div className="ld-hero-copy">
@@ -77,7 +77,6 @@ export function Hero({ t, locale }: { t: Translator; locale: Locale }) {
                         />
                     </MediaFrame>
                 </div>
-                <div aria-hidden className="ld-shot-fog" />
             </div>
         </section>
     );
