@@ -34,7 +34,9 @@ export const battleActionCoverage = () => {
     ...BATTLE_COMMANDS.map((operation) =>
         operation === 'participants.patch'
             ? ['PATCH', `${battle}/participants/[participantId]`, operation]
-            : system.has(operation)
+            : operation === 'plan-update'
+              ? ['PUT', `${battle}/plan`, operation]
+              : system.has(operation)
               ? ['POST', `${battle}/system/[action]`, operation]
               : ['POST', `${battle}/${operation}`, operation]
     ),

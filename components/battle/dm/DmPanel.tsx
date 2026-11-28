@@ -99,14 +99,14 @@ export function DmPanel(drawerProps: DmPanelProps) {
                 open={dialogs.addParticipant.open}
                 onOpenChange={dialogs.addParticipant.setOpen}
                 campaignId={campaignId}
-                isPending={actions.addParticipant.isPending}
-                isError={actions.addParticipant.isError}
+                status={actions.addParticipant}
                 onAdd={(data) =>
                     actions.addParticipant.mutate(data, {
                         onSuccess: () => dialogs.addParticipant.setOpen(false),
                     })
                 }
                 onPlace={onPlace}
+                defaultReserved={dialogs.addParticipant.defaultReserved}
             />
             <ChangeHpDialog
                 participant={dialogs.hp.target}

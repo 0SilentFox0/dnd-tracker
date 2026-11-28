@@ -12,7 +12,10 @@ export interface OpenableDialog {
 
 export interface BattlePageDialogs {
     log: OpenableDialog;
-    addParticipant: OpenableDialog;
+    addParticipant: OpenableDialog & {
+        defaultReserved: boolean;
+        showReserved(): void;
+    };
     hp: {
         target: BattleParticipant | null;
         show(participant: BattleParticipant | null): void;
@@ -29,7 +32,22 @@ function useOpenable(): OpenableDialog {
 export function useBattlePageDialogs(): BattlePageDialogs {
     const log = useOpenable();
 
-    const addParticipant = useOpenable();
+    const addParticipantBase = useOpenable();
+
+    const [defaultReserved, setDefaultReserved] = useState(false);
+
+    const addParticipant = {
+        ...addParticipantBase,
+        defaultReserved,
+        show: () => {
+            setDefaultReserved(false);
+            addParticipantBase.show();
+        },
+        showReserved: () => {
+            setDefaultReserved(true);
+            addParticipantBase.show();
+        },
+    };
 
     const [target, setTarget] = useState<BattleParticipant | null>(null);
 

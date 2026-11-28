@@ -149,6 +149,27 @@ describe('advanceTurn', () => {
         expect(out.scene.status).toBe('completed');
     });
 
+    it('усі вороги впали, але план тримає — бій не завершується', () => {
+        const dead = {
+            ...goblin,
+            combatStats: {
+                ...goblin.combatStats,
+                currentHp: 0,
+                status: 'dead' as const,
+            },
+        };
+
+        const out = advanceTurn({
+            rules: DEFAULT_RULES,
+            participants: [hero, dead],
+            pending: [],
+            scene,
+            hold: true,
+        });
+
+        expect(out.scene.status).not.toBe('completed');
+    });
+
     it('невикористаний відкладений кидок моралі застосовується і скидається', () => {
         const out = advanceTurn({
             rules: DEFAULT_RULES,

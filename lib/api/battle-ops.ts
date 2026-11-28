@@ -1,7 +1,11 @@
-import { campaignPatch, campaignPost } from './client';
+import { campaignPatch, campaignPost, campaignPut } from './client';
 import { systemPath } from './system';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type {
+    PlanResolveBody,
+    PlanUpdateBody,
+} from '@/lib/schemas/battle-plan';
 import type { CounterWindowBody } from '@/lib/schemas/battles';
 import type {
     CustomConditionKey,
@@ -114,7 +118,7 @@ export interface BattleOp<
     TRes = Record<string, unknown>,
 > {
     path: string | ((body: TBody) => string);
-    method?: 'PATCH';
+    method?: 'PATCH' | 'PUT';
     payload?: (body: WithVersion<TBody>) => object;
     invalidate?: ('battles' | 'active-battles')[];
     retryOnConflict?: true;
@@ -208,6 +212,8 @@ export const battleOps = {
     }),
     addParticipant: op<AddParticipantData>({ path: '/add-participant' }),
     reveal: op<{ participantIds: string[] }>({ path: '/reveal-participant' }),
+    planUpdate: op<PlanUpdateBody>({ path: '/plan', method: 'PUT' }),
+    planResolve: op<PlanResolveBody>({ path: '/plan-resolve' }),
     conditions: op<BattleConditionsBody>({ path: '/conditions' }),
     systemCondition: op<SystemConditionBody>({
         path: systemPath.battle('system-condition'),
@@ -248,7 +254,12 @@ export async function callBattleOp<TBody extends object, TRes>(
 
     const body = operation.payload ? operation.payload(data) : data;
 
-    const send = operation.method === 'PATCH' ? campaignPatch : campaignPost;
+    const send =
+        operation.method === 'PATCH'
+            ? campaignPatch
+            : operation.method === 'PUT'
+              ? campaignPut
+              : campaignPost;
 
     const res = await send<BattleMutationResponse<TRes>>(
         campaignId,

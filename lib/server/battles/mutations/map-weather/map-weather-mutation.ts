@@ -1,5 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { mapWeatherSchema } from '@/lib/schemas/battles';
+import { applyWeather } from '@/lib/utils/battle/map-ops/scene-ops';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -16,14 +17,12 @@ export function mapWeatherMutation(
     if (!map)
         throw new BattleRuleError('action_rejected', API_ERRORS.BATTLE_NO_MAP);
 
-    const { weather: _previous, ...rest } = map;
-
     return {
         participants: ctx.participants,
         pending: ctx.pending,
         events: [],
         scene: {
-            map: body.weather ? { ...rest, weather: body.weather } : rest,
+            map: applyWeather(map, body.weather),
         },
     };
 }

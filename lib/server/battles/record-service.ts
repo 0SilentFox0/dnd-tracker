@@ -50,7 +50,7 @@ import {
     materializeEdges,
 } from '@/lib/utils/battle/map-storage/relink-scene';
 import { toInputJson } from '@/lib/utils/common/json';
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 export class BattleAudioRateLimitError extends ContentError {
@@ -447,23 +447,26 @@ async function patchBattleRecord(
     return { id: row.id, version: row.version + 1 };
 }
 
-async function audioBattleRecord(
-    { campaignId, userId, execution }: Scope,
-    row: RecordRow,
-    input: unknown
-) {
-    const rate = await checkRateLimit({
-        userId,
-        scope: 'audio',
-        battleId: row.id,
-        failClosed: true,
-        ...BATTLE_RATE_LIMITS.audio,
+export async function writeBattleAudioCommand(
+    campaignId: string,
+    battleId: string,
+    cmd: BattleAudioCommand
+): Promise<BattleAudioState> {
+    const row = await prisma.battleScene.findFirst({
+        where: { id: battleId, campaignId },
+        select: { id: true, audio: true },
     });
 
-    if (!rate.allowed) throw new BattleAudioRateLimitError(rate);
+    if (!row) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
 
-    const cmd = input as z.infer<typeof battleAudioCommandSchema>;
+    return applyBattleAudio({ campaignId }, row, cmd);
+}
 
+async function applyBattleAudio(
+    { campaignId, execution }: Pick<Scope, 'campaignId' | 'execution'>,
+    row: { id: string; audio: unknown },
+    cmd: BattleAudioCommand
+): Promise<BattleAudioState> {
     const prev = row.audio as BattleAudioState | null;
 
     const result = applyAudioCommand(prev, cmd, {
@@ -515,7 +518,31 @@ async function audioBattleRecord(
             )
         );
 
-    return { audio: next };
+    return next;
+}
+
+async function audioBattleRecord(
+    { campaignId, userId, execution }: Scope,
+    row: RecordRow,
+    input: unknown
+) {
+    const rate = await checkRateLimit({
+        userId,
+        scope: 'audio',
+        battleId: row.id,
+        failClosed: true,
+        ...BATTLE_RATE_LIMITS.audio,
+    });
+
+    if (!rate.allowed) throw new BattleAudioRateLimitError(rate);
+
+    const audio = await applyBattleAudio(
+        { campaignId, execution },
+        row,
+        input as BattleAudioCommand
+    );
+
+    return { audio };
 }
 
 /** Called only inside runGuardedBattleRecordOperation, by HTTP and assistant alike. */

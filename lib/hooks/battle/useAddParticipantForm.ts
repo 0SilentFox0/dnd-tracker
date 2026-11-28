@@ -19,6 +19,7 @@ interface Options {
     onAdd: (data: AddParticipantData) => void;
     onPlace?: (data: AddParticipantData) => void;
     isError?: boolean;
+    defaultReserved?: boolean;
 }
 
 export function useAddParticipantForm({
@@ -28,6 +29,7 @@ export function useAddParticipantForm({
     onAdd,
     onPlace,
     isError,
+    defaultReserved,
 }: Options) {
     const [type, setType] = useState<ParticipantSourceTypeValue>(
         ParticipantSourceType.CHARACTER
@@ -60,6 +62,8 @@ export function useAddParticipantForm({
     // the parent closes the dialog in onSuccess: only then reset the input
     if (open !== wasOpen) {
         setWasOpen(open);
+
+        if (open && defaultReserved) setReserved(true);
 
         if (!open && submitted) {
             setSubmitted(false);

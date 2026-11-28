@@ -37,6 +37,7 @@ export type PackKey =
     | 'story'
     | 'mapStamps'
     | 'battle'
+    | 'battlePlan'
     | 'ai'
     | 'units'
     | 'reference'

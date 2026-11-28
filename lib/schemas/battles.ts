@@ -183,7 +183,7 @@ export const mapBackgroundSchema = z
     )
     .nullable();
 
-const motionConfigSchema = z.object({
+export const motionConfigSchema = z.object({
     axis: z.enum(['x', 'y']),
     speed: z.number().min(-MAP_MOTION_MAX_SPEED).max(MAP_MOTION_MAX_SPEED),
 });

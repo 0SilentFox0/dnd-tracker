@@ -8,6 +8,7 @@ const db = vi.hoisted(() => {
         battleMapVersion: { findFirst: vi.fn() },
         battleScene: { findFirst: vi.fn() },
         $executeRaw: vi.fn(async () => 1),
+        $queryRaw: vi.fn(async (): Promise<unknown[]> => []),
         $transaction: vi.fn(),
     };
 
@@ -53,6 +54,7 @@ describe('discard unused battle map background', () => {
         db.battleMap.findFirst.mockResolvedValue(null);
         db.battleMapVersion.findFirst.mockResolvedValue(null);
         db.battleScene.findFirst.mockResolvedValue(null);
+        db.$queryRaw.mockResolvedValue([]);
         remove.mockResolvedValue({ error: null });
     });
 

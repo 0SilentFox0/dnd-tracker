@@ -90,6 +90,14 @@ const DmRevivePrompt = dynamic(
     { ssr: false }
 );
 
+const PlanPendingCard = dynamic(
+    () =>
+        import('@/components/battle/plan/PlanPendingCard').then(
+            (m) => m.PlanPendingCard
+        ),
+    { ssr: false }
+);
+
 const BattleFxLayer = dynamic(
     () => import('@/components/fx/BattleFxLayer').then((m) => m.BattleFxLayer),
     { ssr: false }
@@ -241,6 +249,12 @@ export function BattleScreen() {
                         )}
                     </div>
                     {isDM && <DmRevivePrompt />}
+                    {isDM && (
+                        <PlanPendingCard
+                            campaignId={battle.campaignId}
+                            battleId={battle.id}
+                        />
+                    )}
                     <CounterWindowDialog />
                     {systemDialogs?.map((Dialog, i) => (
                         <Dialog key={i} />

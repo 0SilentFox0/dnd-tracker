@@ -22,6 +22,7 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import { isEmptyMapState } from '@/lib/utils/battle/store/snapshot-state';
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
 import type { BattleMapConfig } from '@/types/battle-grid';
+import { type BattlePlan, EMPTY_PLAN_STATE } from '@/types/battle-plan';
 
 export const rollbackSchema = z.object({
     actionIndex: z.number().int().min(1),
@@ -52,6 +53,25 @@ function restoreMap(
     );
 
     return restored === map ? undefined : restored;
+}
+
+function restorePlan(
+    plan: BattlePlan,
+    planState: BattlePlan['state'] | undefined
+): BattlePlan {
+    const state = planState ?? EMPTY_PLAN_STATE;
+
+    const ids = new Set(plan.triggers.map((t) => t.id));
+
+    return {
+        ...plan,
+        state: {
+            fired: Object.fromEntries(
+                Object.entries(state.fired).filter(([id]) => ids.has(id))
+            ),
+            pending: state.pending.filter((p) => ids.has(p.triggerId)),
+        },
+    };
 }
 
 export function createRollbackMutation(
@@ -123,6 +143,9 @@ export function createRollbackMutation(
                     completedAt: null,
                 }),
                 ...(map && { map }),
+                ...(ctx.meta.plan && {
+                    plan: restorePlan(ctx.meta.plan, scene.planState),
+                }),
                 ...(stateChanged && { mapState }),
             },
             events: [],

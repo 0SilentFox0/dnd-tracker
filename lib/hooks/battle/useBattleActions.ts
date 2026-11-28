@@ -32,6 +32,7 @@ import {
     useNextTurn,
     useRefreshBattleSources,
     useResetBattle,
+    useResolvePlanItem,
     useRevealBattleParticipants,
     useRollbackBattleAction,
     useScaleBattleUnits,
@@ -41,6 +42,7 @@ import {
     useSystemCondition,
     useUnitControl,
     useUpdateBattleParticipant,
+    useUpdateBattlePlan,
 } from '@/lib/hooks/battles';
 
 export function useBattleActions(
@@ -84,6 +86,8 @@ export function useBattleActions(
         rollback: useRollbackBattleAction(campaignId, battleId, o),
         addParticipant: useAddBattleParticipant(campaignId, battleId, o),
         reveal: useRevealBattleParticipants(campaignId, battleId, o),
+        planUpdate: useUpdateBattlePlan(campaignId, battleId, o),
+        planResolve: useResolvePlanItem(campaignId, battleId, o),
         conditions: useBattleConditions(campaignId, battleId, o),
         systemCondition: useSystemCondition(campaignId, battleId, o),
         initiativeReorder: useInitiativeReorder(campaignId, battleId, o),

@@ -541,6 +541,20 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/battles/[battleId]/plan',
+        methods: ['PUT'],
+        task: 10,
+        adapter: 'battles',
+        state: 'planned',
+    },
+    {
+        route: 'campaigns/[id]/battles/[battleId]/plan-resolve',
+        methods: ['POST'],
+        task: 10,
+        adapter: 'battles',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/battles/[battleId]/refresh-sources',
         methods: ['POST'],
         task: 10,

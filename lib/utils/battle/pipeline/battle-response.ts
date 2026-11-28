@@ -17,7 +17,10 @@ import {
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
 import { publicSetup, reserveOf } from '@/lib/utils/battle/participant/reserve';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import {
+    checkVictoryConditions,
+    planHolds,
+} from '@/lib/utils/battle/turn/victory';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,
@@ -181,13 +184,17 @@ export function toBattleResponse(
         ...(viewer &&
             !viewer.isDM &&
             !viewer.canSeeEnemyHp && { redacted: true as const }),
-        pendingSummons: viewer ? redactPendingForViewer(viewer, pending, meta.rules) : pending,
+        pendingSummons: viewer
+            ? redactPendingForViewer(viewer, pending, meta.rules)
+            : pending,
         pendingChoice: hide
             ? redactPendingForPlayers(publicPending(scene.pendingChoice))
             : publicPending(scene.pendingChoice),
         ...(scene.sceneState && { system: scene.sceneState }),
         ...mapFields(meta),
         audio: meta.audio ?? null,
+        ...(view?.isDM && meta.plan && { plan: meta.plan }),
+        ...(planHolds(meta.plan) && { planHold: true }),
         rules: hide ? stripPlayerHiddenRules(meta.rules) : meta.rules,
         turnTimerSeconds: meta.turnTimerSeconds ?? null,
         battleLog: log.entries,
@@ -221,9 +228,7 @@ export function redactDeltaForPlayers(
     });
 
     const fogged =
-        fog && !viewer.isDM
-            ? fogFilterDelta(delta, fog, participants)
-            : delta;
+        fog && !viewer.isDM ? fogFilterDelta(delta, fog, participants) : delta;
 
     const upserted = redactParticipantsForViewer(
         viewer,
@@ -246,10 +251,14 @@ export function redactDeltaForPlayers(
         ? sceneIn?.pendingChoice
         : redactPendingForPlayers(sceneIn?.pendingChoice);
 
-    const sceneChanged =
-        !!sceneIn && pendingChoice !== sceneIn.pendingChoice;
+    const sceneChanged = !!sceneIn && pendingChoice !== sceneIn.pendingChoice;
+
+    const planStripped =
+        !viewer.isDM &&
+        (delta.plan !== undefined || delta.planState !== undefined);
 
     const touched =
+        planStripped ||
         logChanged ||
         sceneChanged ||
         upserted !== delta.upserted ||
@@ -257,9 +266,11 @@ export function redactDeltaForPlayers(
         pending !== delta.pending ||
         setup !== delta.setup;
 
+    const { plan: _plan, planState: _planState, ...publicDelta } = delta;
+
     const projected: ClientBattleDelta = touched
         ? {
-              ...delta,
+              ...(viewer.isDM ? delta : publicDelta),
               log: entries,
               upserted,
               ...(patched && { patched }),
@@ -285,8 +296,12 @@ function sameDeltaPayload(a: ClientBattleDelta, b: ClientBattleDelta): boolean {
         pending,
         setup,
         scene,
+        plan,
+        planState,
     }: ClientBattleDelta) =>
         JSON.stringify([
+            plan,
+            planState,
             log,
             upserted,
             patched,
@@ -322,6 +337,7 @@ export function buildPusherMessages(args: {
     rules: Ruleset;
     pending?: BattleParticipant[];
     wasAwaiting?: boolean;
+    hold?: boolean;
     delta: ClientBattleDelta;
     fog?: DeltaFog;
 }): PusherMessage[] {
@@ -332,6 +348,7 @@ export function buildPusherMessages(args: {
         rules,
         pending = [],
         wasAwaiting = false,
+        hold = false,
         delta,
         fog,
     } = args;
@@ -370,8 +387,9 @@ export function buildPusherMessages(args: {
     const active = participants[after.turnIndex];
 
     const awaiting =
-        checkVictoryConditions(participants, reserveOf(pending), rules)
-            .awaiting !== null;
+        checkVictoryConditions(participants, reserveOf(pending), rules, {
+            hold,
+        }).awaiting !== null;
 
     if (
         after.status === BattleStatus.ACTIVE &&

@@ -1,0 +1,156 @@
+import { useCallback, useMemo, useState } from 'react';
+
+import type { PlanEvent, PlanTrigger } from '@/types/battle-plan';
+
+const WHEN_DEFAULTS: {
+    [K in PlanEvent['type']]: Extract<PlanEvent, { type: K }>;
+} = {
+    roundStart: { type: 'roundStart', round: 1 },
+    roundEnd: { type: 'roundEnd', round: 1 },
+    turnStart: { type: 'turnStart', participantId: '' },
+    hpCrossBelow: { type: 'hpCrossBelow', who: 'any', percent: 50 },
+    down: { type: 'down', who: 'any' },
+    dead: { type: 'dead', who: 'any' },
+    aliveAtMost: { type: 'aliveAtMost', side: 'enemy', count: 1 },
+};
+
+export const newPlanEvent = (kind: PlanEvent['type']): PlanEvent => ({
+    ...WHEN_DEFAULTS[kind],
+});
+
+export function newPlanTrigger(kind: PlanEvent['type']): PlanTrigger {
+    return {
+        id: crypto.randomUUID(),
+        label: '',
+        mode: 'ask',
+        repeat: false,
+        enabled: true,
+        when: newPlanEvent(kind),
+        conditions: [],
+        actions: [{ type: 'message', text: '', audience: 'dm' }],
+    };
+}
+
+export interface PlanDraft {
+    triggers: PlanTrigger[];
+    set: {
+        add: (kind: PlanEvent['type']) => void;
+        update: (id: string, patch: Partial<PlanTrigger>) => void;
+        remove: (id: string) => void;
+        move: (id: string, dir: -1 | 1) => void;
+    };
+    dirty: boolean;
+    serverChanged: boolean;
+    reset: () => void;
+    submit: () => void;
+    unsubmit: () => void;
+}
+
+export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
+    const [state, setState] = useState({
+        triggers: initial,
+        seen: JSON.stringify(initial),
+        stale: false,
+        submitted: null as string | null,
+    });
+
+    const baseline = useMemo(() => JSON.stringify(initial), [initial]);
+
+    const { triggers } = state;
+
+    const setTriggers = useCallback(
+        (next: PlanTrigger[] | ((list: PlanTrigger[]) => PlanTrigger[])) =>
+            setState((s) => ({
+                ...s,
+                triggers: typeof next === 'function' ? next(s.triggers) : next,
+                submitted: null,
+            })),
+        []
+    );
+
+    if (baseline !== state.seen) {
+        const draftJson = JSON.stringify(state.triggers);
+
+        // the server may normalize what was saved (uploaded urls, defaults), so adopt its version
+        const adopt = draftJson === state.seen || draftJson === state.submitted;
+
+        setState({
+            triggers: adopt ? initial : state.triggers,
+            seen: baseline,
+            stale: !adopt && draftJson !== baseline,
+            submitted: null,
+        });
+    }
+
+    const add = useCallback(
+        (kind: PlanEvent['type']) =>
+            setTriggers((list) => [...list, newPlanTrigger(kind)]),
+        [setTriggers]
+    );
+
+    const update = useCallback(
+        (id: string, patch: Partial<PlanTrigger>) =>
+            setTriggers((list) =>
+                list.map((t) => (t.id === id ? { ...t, ...patch } : t))
+            ),
+        [setTriggers]
+    );
+
+    const remove = useCallback(
+        (id: string) => setTriggers((list) => list.filter((t) => t.id !== id)),
+        [setTriggers]
+    );
+
+    const move = useCallback((id: string, dir: -1 | 1) => {
+        setTriggers((list) => {
+            const from = list.findIndex((t) => t.id === id);
+
+            const to = from + dir;
+
+            if (from < 0 || to < 0 || to >= list.length) return list;
+
+            const next = [...list];
+
+            [next[from], next[to]] = [next[to], next[from]];
+
+            return next;
+        });
+    }, [setTriggers]);
+
+    const reset = useCallback(
+        () =>
+            setState((s) => ({
+                ...s,
+                triggers: initial,
+                stale: false,
+                submitted: null,
+            })),
+        [initial]
+    );
+
+    const submit = useCallback(
+        () =>
+            setState((s) => ({
+                ...s,
+                submitted: JSON.stringify(s.triggers),
+            })),
+        []
+    );
+
+    const unsubmit = useCallback(
+        () => setState((s) => ({ ...s, submitted: null })),
+        []
+    );
+
+    const dirty = JSON.stringify(triggers) !== baseline;
+
+    return {
+        triggers,
+        set: { add, update, remove, move },
+        dirty,
+        serverChanged: state.stale && dirty,
+        reset,
+        submit,
+        unsubmit,
+    };
+}

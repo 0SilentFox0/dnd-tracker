@@ -1,0 +1,164 @@
+{
+  "title": "План бою",
+  "empty": "Тригерів ще немає. Додайте перший, щоб бій сам реагував на події.",
+  "add": "Додати тригер",
+  "enabled": "Увімкнено",
+  "repeat": "Повторювати",
+  "firedTimes": "{count, plural, one {спрацював # раз} few {спрацював # рази} many {спрацював # разів} other {спрацював # разів}}",
+  "saveFirst": "Спочатку збережіть бій, щоб налаштувати план.",
+  "mode": {
+    "auto": "авто",
+    "ask": "спитати"
+  },
+  "when": {
+    "roundStart": "Раунд {round}, початок",
+    "roundEnd": "Раунд {round}, кінець",
+    "turnStart": "Початок ходу: {name}",
+    "hpCrossBelow": "{who}: HP нижче {percent}%",
+    "down": "{who} — виведено з бою",
+    "dead": "{who} — загинув",
+    "aliveAtMost": "{side}: лишилось не більше {count}"
+  },
+  "who": {
+    "any": "Будь-хто",
+    "ally": "Союзник",
+    "enemy": "Ворог",
+    "participant": "{name}"
+  },
+  "side": {
+    "ally": "Союзники",
+    "enemy": "Вороги"
+  },
+  "cond": {
+    "roundAtLeast": "раунд ≥ {n}",
+    "hpBelow": "{who}: HP нижче {percent}%",
+    "hpAbove": "{who}: HP вище {percent}%",
+    "alive": "{name} живий",
+    "all": "усі"
+  },
+  "action": {
+    "revealReserve": "з резерву: {names}",
+    "background": "змінити фон карти",
+    "motion": "рух фону",
+    "motionOff": "вимкнути рух фону",
+    "weather": "{weather}",
+    "weatherOff": "прибрати погоду",
+    "terrain": "{kind}: {count, plural, one {# клітинка} few {# клітинки} many {# клітинок} other {# клітинки}}",
+    "audio": "змінити музику",
+    "audioOff": "зупинити музику",
+    "message": "повідомлення ({audience}): {text}"
+  },
+  "terrainKind": {
+    "wall": "Непрохідне",
+    "barrier": "Барʼєр",
+    "hazard": "Небезпека",
+    "difficult": "Складна місцевість"
+  },
+  "audience": {
+    "dm": "лише ДМ",
+    "players": "гравці",
+    "all": "усі"
+  },
+  "cells": {
+    "pick": "Обрати клітинки на карті",
+    "clear": "Скинути клітинки",
+    "count": "{count, plural, one {# клітинка} few {# клітинки} many {# клітинок} other {# клітинки}}",
+    "hint": "Клацайте клітинки, щоб вибрати. Вибрані — пунктиром.",
+    "done": "Готово"
+  },
+  "addToReserve": "Додати до резерву",
+  "pending": {
+    "title": "План: очікує рішення",
+    "apply": "Застосувати",
+    "skip": "Пропустити",
+    "later": "Пізніше",
+    "reason": "Причина: {label}"
+  },
+  "errors": {
+    "invalidRef": "Посилання на учасника, якого більше немає"
+  },
+  "editor": {
+    "label": "Назва",
+    "labelPlaceholder": "Наприклад, «Підкріплення»",
+    "event": "Подія",
+    "conditions": "Умови",
+    "actions": "Дії",
+    "addCondition": "Додати умову",
+    "addAction": "Додати дію",
+    "save": "Зберегти",
+    "cancel": "Скасувати",
+    "delete": "Видалити",
+    "moveUp": "Вгору",
+    "moveDown": "Вниз",
+    "round": "Раунд",
+    "percent": "Відсоток HP",
+    "count": "Кількість",
+    "side": "Сторона",
+    "who": "Хто",
+    "participant": "Учасник",
+    "weather": "Погода",
+    "terrainKind": "Вид місцевості",
+    "terrainLabel": "Підпис",
+    "rounds": "Раундів",
+    "text": "Текст",
+    "audience": "Кому",
+    "url": "Адреса зображення",
+    "track": "Трек",
+    "participants": "Учасники",
+    "mode": "Режим",
+    "none": "Немає",
+    "edit": "Редагувати",
+    "specific": "Конкретний учасник",
+    "eventGroup": {
+      "round": "Раунд",
+      "turn": "Хід",
+      "health": "Здоров'я",
+      "exit": "Вибуття"
+    },
+    "noReserve": "У резерві ще нікого немає.",
+    "axis": "Вісь",
+    "axisX": "Горизонтально",
+    "axisY": "Вертикально",
+    "speed": "Швидкість",
+    "motionOff": "Зупинити рух",
+    "audioStop": "Зупинити музику",
+    "limit": "До 10 дій на тригер",
+    "cellsOptional": "Клітинки появи (необов'язково)",
+    "triggersMax": "Максимум 30 тригерів",
+    "alreadyRevealed": "Уже розкрито",
+    "serverChanged": "План змінився на сервері",
+    "reload": "Перезавантажити",
+    "backgroundFromLibrary": "Або з бібліотеки мап",
+    "pickMap": "Оберіть мапу",
+    "unsaved": "Є незбережені зміни",
+    "revert": "Скасувати зміни",
+    "saving": "Збереження...",
+    "allOf": "Усі, хто підходить",
+    "invalid": "Виправте підсвічені поля",
+    "background": "Фон карти"
+  },
+  "eventType": {
+    "roundStart": "Початок раунду",
+    "roundEnd": "Кінець раунду",
+    "turnStart": "Початок ходу",
+    "hpCrossBelow": "HP впало нижче",
+    "down": "Виведено з бою",
+    "dead": "Загибель",
+    "aliveAtMost": "Лишилось не більше"
+  },
+  "conditionType": {
+    "roundAtLeast": "Раунд не раніше",
+    "hpBelow": "HP нижче",
+    "hpAbove": "HP вище",
+    "alive": "Живий"
+  },
+  "actionType": {
+    "revealReserve": "Вивести з резерву",
+    "background": "Фон карти",
+    "motion": "Рух фону",
+    "weather": "Погода",
+    "terrain": "Місцевість",
+    "audio": "Музика",
+    "message": "Повідомлення"
+  }
+}

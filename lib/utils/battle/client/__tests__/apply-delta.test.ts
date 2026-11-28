@@ -590,3 +590,52 @@ describe('applyBattleDelta: mapState', () => {
         expect(next.mapRef).toEqual({ mapId: 'm', version: 2 });
     });
 });
+
+describe('applyBattleDelta: plan', () => {
+    const plan = { triggers: [], state: { fired: { t: 1 }, pending: [] } };
+
+    it('merges plan and planHold, and keeps them when the delta has none', () => {
+        const merged = applyBattleDelta(
+            cached,
+            delta({
+                plan,
+                scene: { ...delta().scene, planHold: true },
+            })
+        ) as BattleScene;
+
+        expect(merged.plan).toBe(plan);
+        expect(merged.planHold).toBe(true);
+
+        const next = applyBattleDelta(merged, {
+            ...delta(),
+            version: 7,
+        }) as BattleScene;
+
+        expect(next.plan).toBe(plan);
+        expect(next.planHold).toBe(true);
+    });
+
+    it('a state-only patch keeps the cached triggers', () => {
+        const triggers = [{ id: 't' }] as unknown as (typeof plan)['triggers'];
+
+        const out = applyBattleDelta(
+            { ...cached, plan: { ...plan, triggers } },
+            delta({ planState: { fired: { t: 2 }, pending: [] } })
+        ) as BattleScene;
+
+        expect(out.plan?.triggers).toBe(triggers);
+        expect(out.plan?.state.fired).toEqual({ t: 2 });
+    });
+
+    it('plan null clears it, planHold false releases the hold', () => {
+        const held = { ...cached, plan, planHold: true };
+
+        const out = applyBattleDelta(
+            held,
+            delta({ plan: null, scene: { ...delta().scene, planHold: false } })
+        ) as BattleScene;
+
+        expect(out.plan).toBeNull();
+        expect(out.planHold).toBe(false);
+    });
+});

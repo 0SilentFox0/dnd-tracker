@@ -26,7 +26,9 @@ export function deriveScene(
 
     const awaiting =
         battle.status === BattleStatus.ACTIVE
-            ? checkVictoryConditions(order, reserveAll, battle.rules).awaiting
+            ? checkVictoryConditions(order, reserveAll, battle.rules, {
+                  hold: battle.planHold,
+              }).awaiting
             : null;
 
     const queue = turnQueue(

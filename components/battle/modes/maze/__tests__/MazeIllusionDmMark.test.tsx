@@ -29,7 +29,13 @@ vi.unmock('next-intl');
 afterEach(cleanup);
 
 const dialogs = {
-    addParticipant: { open: false, setOpen: vi.fn(), show: vi.fn() },
+    addParticipant: {
+        open: false,
+        setOpen: vi.fn(),
+        show: vi.fn(),
+        defaultReserved: false,
+        showReserved: vi.fn(),
+    },
 };
 
 function DmDrawer() {
@@ -39,7 +45,7 @@ function DmDrawer() {
         <DmToolsDrawer
             dm={dm}
             dialogs={dialogs}
-            onOpenCastSpell={vi.fn()}
+            onOpen={{ castSpell: vi.fn(), plan: vi.fn() }}
         />
     );
 }

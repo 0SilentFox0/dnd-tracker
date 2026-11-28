@@ -21,6 +21,7 @@ import type {
     MapBase,
     PendingHit,
 } from '@/types/battle-grid';
+import type { BattlePlan } from '@/types/battle-plan';
 
 /** A pause the system raised for a decision: `shown` goes to clients, `hidden` stays on the server */
 export interface PendingChoice {
@@ -128,6 +129,7 @@ export interface BattleMeta {
     /** stored own walls/bars of an inline map: `map` has the removed edges already subtracted */
     mapBase?: MapBase | null;
     audio?: BattleAudioState | null;
+    plan?: BattlePlan | null;
     turnTimerSeconds?: number | null;
     createdAt: Date;
 }
@@ -157,6 +159,7 @@ export type ScenePatch = Partial<
     map?: BattleMapConfig | null;
     mapState?: BattleMapState | null;
     /** map-update: re-pin the battle to another library version */
+    plan?: BattlePlan | null;
     mapRef?: BattleMapRef;
     rules?: Ruleset;
     sceneState?: SystemSlot | null;

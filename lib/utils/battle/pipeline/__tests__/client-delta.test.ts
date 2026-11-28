@@ -11,6 +11,7 @@ import {
     sceneOf,
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattlePlan } from '@/types/battle-plan';
 
 const p = (
     id: string,
@@ -599,5 +600,89 @@ describe('buildClientDelta: шар стану карти', () => {
         });
 
         expect(s).not.toHaveProperty('walls');
+    });
+});
+
+describe('buildClientDelta: plan', () => {
+    const empty: BattlePlan = {
+        triggers: [],
+        state: { fired: {}, pending: [] },
+    };
+
+    const holding: BattlePlan = {
+        triggers: [],
+        state: {
+            fired: {},
+            pending: [
+                { id: 'p1', triggerId: 't', firedAt: { round: 1, seq: 1 } },
+            ],
+        },
+    };
+
+    const build = (before: BattlePlan | undefined, plan?: BattlePlan) => {
+        const a = p('a');
+
+        return buildClientDelta({
+            before: {
+                scene,
+                meta: { ...meta, plan: before },
+                participants: [a],
+                pending: [],
+            },
+            after: { ...scene, version: 8 },
+            participants: [a],
+            pending: [],
+            stored: [],
+            fullIds: [],
+            log: [],
+            plan,
+        });
+    };
+
+    it('carries a changed plan and flips planHold only when the hold changes', () => {
+        const d = build(empty, holding);
+
+        expect(d.planState).toEqual(holding.state);
+        expect(d.scene.planHold).toBe(true);
+        expect(build(holding, { ...holding }).scene).not.toHaveProperty(
+            'planHold'
+        );
+        expect(build(holding, empty).scene.planHold).toBe(false);
+    });
+
+    it('omits plan and planHold when it did not change', () => {
+        expect(build(empty)).not.toHaveProperty('plan');
+        expect(build(empty, empty)).not.toHaveProperty('plan');
+        expect(build(empty).scene).not.toHaveProperty('planHold');
+    });
+
+    it('sends only the state when the triggers are unchanged', () => {
+        const withTrigger = {
+            ...empty,
+            triggers: [{ id: 't' }] as unknown as BattlePlan['triggers'],
+        };
+
+        const next = {
+            triggers: [{ id: 't' }] as unknown as BattlePlan['triggers'],
+            state: holding.state,
+        };
+
+        const s = build(withTrigger, next);
+
+        expect(s).not.toHaveProperty('plan');
+        expect(s.planState).toEqual(holding.state);
+        expect(s.scene.planHold).toBe(true);
+    });
+
+    it('sends the full plan when the triggers changed', () => {
+        const next = {
+            triggers: [{ id: 'x' }] as unknown as BattlePlan['triggers'],
+            state: empty.state,
+        };
+
+        const d = build(empty, next);
+
+        expect(d.plan).toBe(next);
+        expect(d).not.toHaveProperty('planState');
     });
 });

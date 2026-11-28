@@ -19,6 +19,7 @@ export {
     useMapArtEditor,
 } from './useMapArtEditor';
 export { useMapArtSave } from './useMapArtSave';
+export { useMapBackgroundPicker } from './useMapBackgroundPicker';
 export { useMapCatalog } from './useMapCatalog';
 export { useMapEditorDraft } from './useMapEditorDraft';
 export { type EditorPanel, useMapEditorWorkspace } from './useMapEditorWorkspace';

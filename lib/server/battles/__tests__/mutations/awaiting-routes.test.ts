@@ -71,6 +71,8 @@ describe('allowWhileAwaitingDm', () => {
             'crit-choice',
             'morale-check',
             'participants/[participantId]',
+            'plan',
+            'plan-resolve',
             'refresh-sources',
             'reset',
             'reveal-participant',
@@ -83,6 +85,7 @@ describe('allowWhileAwaitingDm', () => {
             'complete',
             'counter-window',
             'crit-choice',
+            'plan',
             'reset',
             'rollback',
         ]);

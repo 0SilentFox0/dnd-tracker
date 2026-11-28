@@ -272,6 +272,7 @@ export const BATTLE_RATE_LIMITS = {
     mapMotion: { limit: 20, windowSeconds: 10 },
     mapBackground: { limit: 5, windowSeconds: 10 },
     mapWeather: { limit: 10, windowSeconds: 10 },
+    plan: { limit: 10, windowSeconds: 10 },
     audio: { limit: 20, windowSeconds: 10 },
     show: { limit: 30, windowSeconds: 10 },
     puzzle: { limit: 30, windowSeconds: 10 },

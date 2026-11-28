@@ -78,7 +78,8 @@
     },
     "tabs": {
       "participants": "Participants",
-      "map": "Map"
+      "map": "Map",
+      "plan": "Battle plan"
     },
     "saveChanges": "Save changes",
     "confirmDelete": "Are you sure you want to delete this battle scene?",
