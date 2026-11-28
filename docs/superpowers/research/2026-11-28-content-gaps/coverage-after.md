@@ -6,7 +6,7 @@
 
 | set | total | FULL | PARTIAL | NONE | UNREVIEWED | manual | empty | noteOnly | markUnread | flagUnread | structured |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| feats | 21 | 5 | 8 | 8 | 0 | 0 | 8 | 0 | 0 | 0 | 13 |
+| feats | 21 | 6 | 8 | 7 | 0 | 0 | 2 | 0 | 0 | 0 | 19 |
 | monsterActions | 159 | 79 | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 159 |
 | spells | 340 | 81 | 151 | 108 | 0 | 0 | 1 | 34 | 68 | 0 | 237 |
 | units | 331 | 0 | 0 | 171 | 160 | 0 | 0 | 171 | 0 | 0 | 160 |
@@ -17,7 +17,6 @@
 - CHOICE_BOUND_ABILITY_VAR: 1
 - IGNORE_RESISTANCE: 1
 - RESTORE_SLOT_LOWEST_NOT_SAME_LEVEL: 1
-- verdict:FULL: 1
 
 ## monsterActions: top keys of non-FULL rows
 - ACTION_COOLDOWN: 18

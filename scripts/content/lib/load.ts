@@ -108,7 +108,7 @@ function otherMechanics(
     }
 
     if (set === 'feats' || set === 'talents')
-        return objs(raw.choices).some((c) => str(c.kind) !== 'abilityScore');
+        return objs(raw.choices).length > 0;
 
     if (set === 'skills')
         return (
