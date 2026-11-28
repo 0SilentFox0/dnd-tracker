@@ -125,6 +125,7 @@
     "limit": "Up to 10 actions per trigger",
     "cellsOptional": "Spawn cells (optional)",
     "triggersMax": "Max 30 triggers",
+    "alreadyRevealed": "Already revealed",
     "unsaved": "Unsaved changes",
     "revert": "Revert",
     "saving": "Saving...",

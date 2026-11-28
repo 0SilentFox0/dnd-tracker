@@ -21,6 +21,7 @@ export interface PlanTriggerFormProps {
     issues: string[];
     onChange: (patch: Partial<PlanTrigger>) => void;
     addToReserve?: () => void;
+    storedRefs?: ReadonlySet<string>;
 }
 
 export function PlanTriggerForm({
@@ -30,6 +31,7 @@ export function PlanTriggerForm({
     issues,
     onChange,
     addToReserve,
+    storedRefs,
 }: PlanTriggerFormProps) {
     const t = useTranslations('battlePlan');
 
@@ -68,6 +70,7 @@ export function PlanTriggerForm({
                 issues={issues}
                 onChange={(actions) => onChange({ actions })}
                 addToReserve={addToReserve}
+                storedRefs={storedRefs}
             />
             <SwitchField
                 id={`plan-repeat-${trigger.id}`}

@@ -15,6 +15,7 @@ export function RevealReserveAction({
     issues,
     onChange,
     addToReserve,
+    storedRefs,
 }: ActionFormProps<'revealReserve'>) {
     const t = useTranslations('battlePlan');
 
@@ -44,19 +45,29 @@ export function RevealReserveAction({
                     {e.name}
                 </label>
             ))}
-            {stale.map((ref) => (
-                <label
-                    key={ref}
-                    className={cn(
-                        'flex items-center gap-2 text-sm',
-                        issues.length > 0 && 'text-hud-crimson-fg'
-                    )}
-                >
-                    <Checkbox checked onCheckedChange={() => toggle(ref, false)} />
-                    {roster.nameOf(ref) || ref}
-                    <span role="alert">{t('errors.invalidRef')}</span>
-                </label>
-            ))}
+            {stale.map((ref) => {
+                const revealed = storedRefs?.has(ref) ?? false;
+
+                return (
+                    <label
+                        key={ref}
+                        className={cn(
+                            'flex items-center gap-2 text-sm',
+                            !revealed && issues.length > 0 && 'text-hud-crimson-fg'
+                        )}
+                    >
+                        <Checkbox checked onCheckedChange={() => toggle(ref, false)} />
+                        {roster.nameOf(ref) || ref}
+                        {revealed ? (
+                            <span className="text-hud-muted">
+                                {t('editor.alreadyRevealed')}
+                            </span>
+                        ) : (
+                            <span role="alert">{t('errors.invalidRef')}</span>
+                        )}
+                    </label>
+                );
+            })}
             {addToReserve && (
                 <Button
                     type="button"

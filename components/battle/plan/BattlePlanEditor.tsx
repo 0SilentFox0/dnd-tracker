@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
@@ -16,6 +16,7 @@ import {
     usePlanDraft,
     usePlanRoster,
 } from '@/lib/hooks/battles';
+import { mapTriggerRefs } from '@/lib/utils/battle/plan/bind';
 import type { PlanTrigger } from '@/types/battle-plan';
 
 const NO_TRIGGERS: PlanTrigger[] = [];
@@ -39,6 +40,19 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
     const roster = usePlanRoster(campaignId, battleId);
 
     const draft = usePlanDraft(plan?.triggers ?? NO_TRIGGERS);
+
+    const storedRefs = useMemo(() => {
+        const refs = new Set<string>();
+
+        for (const trigger of plan?.triggers ?? [])
+            mapTriggerRefs(trigger, (ref) => {
+                refs.add(ref);
+
+                return ref;
+            });
+
+        return refs;
+    }, [plan?.triggers]);
 
     const [editing, setEditing] = useState<number | null>(null);
 
@@ -147,6 +161,7 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
                             draft.set.update(editingTrigger.id, patch)
                         }
                         addToReserve={addToReserve}
+                        storedRefs={storedRefs}
                     />
                 )}
             </ResponsiveDialog>

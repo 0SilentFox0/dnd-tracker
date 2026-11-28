@@ -54,6 +54,7 @@ interface PlanActionsFieldProps {
     issues: string[];
     onChange: (actions: PlanAction[]) => void;
     addToReserve?: () => void;
+    storedRefs?: ReadonlySet<string>;
 }
 
 export function PlanActionsField({
@@ -63,6 +64,7 @@ export function PlanActionsField({
     issues,
     onChange,
     addToReserve,
+    storedRefs,
 }: PlanActionsFieldProps) {
     const t = useTranslations('battlePlan');
 
@@ -130,6 +132,7 @@ export function PlanActionsField({
                             issues={own}
                             onChange={(next) => replace(i, next)}
                             addToReserve={addToReserve}
+                            storedRefs={storedRefs}
                         />
                     </div>
                 );
