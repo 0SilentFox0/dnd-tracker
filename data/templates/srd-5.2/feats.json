@@ -39,20 +39,6 @@
             "target": "eventTarget"
           }
         ]
-      },
-      {
-        "id": "inspiring-leader",
-        "name": "Inspiring Leader",
-        "description": "You can spend 10 minutes inspiring your companions, shoring up their resolve to fight.\n\n**Ability Score Increase.** Increase your Wisdom or Charisma score by 1, to a maximum of 20.\n\n**Bolstering Performance.** When you finish a Short or Long Rest, you can give a performance of up to 10 minutes. Choose up to six allies (which can include yourself) who witness it. Each gains Temporary Hit Points equal to your character level plus the modifier of the ability score you increased with this feat.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Inspiring Leader"
-          }
-        ]
       }
     ],
     "choices": [
@@ -117,20 +103,6 @@
             }
           }
         ]
-      },
-      {
-        "id": "alert",
-        "name": "Alert",
-        "description": "You gain the following benefits.\n\n**Initiative Proficiency.** When you roll Initiative, you can add your Proficiency Bonus to the roll.\n\n**Initiative Swap.** Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Alert"
-          }
-        ]
       }
     ],
     "choices": []
@@ -173,22 +145,7 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Peerless Aim.** When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn.",
-    "abilities": [
-      {
-        "id": "boon-of-combat-prowess",
-        "name": "Boon of Combat Prowess",
-        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Peerless Aim.** When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Boon of Combat Prowess"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -210,22 +167,7 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Blink Steps.** Immediately after you take the Attack action or the Magic action, you can teleport up to 30 feet to an unoccupied space you can see.",
-    "abilities": [
-      {
-        "id": "boon-of-dimensional-travel",
-        "name": "Boon of Dimensional Travel",
-        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Blink Steps.** Immediately after you take the Attack action or the Magic action, you can teleport up to 30 feet to an unoccupied space you can see.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Boon of Dimensional Travel"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -247,22 +189,7 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Improve Fate.** When you or another creature within 60 feet of you succeeds on or fails a D20 Test, you can roll 2d4 and apply the total rolled as a bonus or penalty to the d20 roll. Once you use this benefit, you can't use it again until you roll Initiative or finish a Short or Long Rest.",
-    "abilities": [
-      {
-        "id": "boon-of-fate",
-        "name": "Boon of Fate",
-        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Improve Fate.** When you or another creature within 60 feet of you succeeds on or fails a D20 Test, you can roll 2d4 and apply the total rolled as a bonus or penalty to the d20 roll. Once you use this benefit, you can't use it again until you roll Initiative or finish a Short or Long Rest.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Boon of Fate"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -286,16 +213,23 @@
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Overcome Defenses.** The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\n**Overwhelming Strike.** When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.",
     "abilities": [
       {
-        "id": "boon-of-irresistible-offense",
-        "name": "Boon of Irresistible Offense",
+        "id": "overwhelming-strike",
+        "name": "Overwhelming Strike",
         "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Overcome Defenses.** The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\n**Overwhelming Strike.** When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.",
         "trigger": {
-          "event": "passive"
+          "event": "hit",
+          "role": "attacker"
+        },
+        "condition": {
+          "type": "critical"
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Boon of Irresistible Offense"
+            "kind": "dealDamage",
+            "amount": {
+              "formula": "10 + 2 * max(max(max(str_mod, dex_mod), max(con_mod, int_mod)), max(wis_mod, cha_mod))"
+            },
+            "target": "eventTarget"
           }
         ]
       }
@@ -324,16 +258,27 @@
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Free Casting.** Whenever you cast a spell with a level 1–4 spell slot, roll 1d4. If the number you roll is the same as the slot's level, the slot isn't expended.",
     "abilities": [
       {
-        "id": "boon-of-spell-recall",
-        "name": "Boon of Spell Recall",
+        "id": "spell-recall",
+        "name": "Spell Recall",
         "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Free Casting.** Whenever you cast a spell with a level 1–4 spell slot, roll 1d4. If the number you roll is the same as the slot's level, the slot isn't expended.",
         "trigger": {
-          "event": "passive"
+          "event": "spellCast",
+          "phase": "after",
+          "role": "caster",
+          "whose": "self",
+          "spellLevels": [
+            1,
+            2,
+            3,
+            4
+          ]
         },
+        "chance": 25,
         "effects": [
           {
-            "kind": "note",
-            "text": "Boon of Spell Recall"
+            "kind": "restoreSpellSlot",
+            "count": 1,
+            "target": "self"
           }
         ]
       }
@@ -359,22 +304,7 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
-    "abilities": [
-      {
-        "id": "boon-of-the-night-spirit",
-        "name": "Boon of the Night Spirit",
-        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Merge with Shadows.** While within Dim Light or Darkness, you can give yourself the Invisible condition as a Bonus Action. The condition ends on you immediately after you take an action, a Bonus Action, or a Reaction.\n\n**Shadowy Form.** While within Dim Light or Darkness, you have Resistance to all damage except Psychic and Radiant.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Boon of the Night Spirit"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -398,16 +328,18 @@
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Truesight.** You have Truesight with a range of 60 feet.",
     "abilities": [
       {
-        "id": "boon-of-truesight",
-        "name": "Boon of Truesight",
+        "id": "truesight",
+        "name": "Truesight",
         "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Truesight.** You have Truesight with a range of 60 feet.",
         "trigger": {
           "event": "passive"
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Boon of Truesight"
+            "kind": "flag",
+            "flag": "sense",
+            "sense": "truesight",
+            "range": 60
           }
         ]
       }
@@ -476,22 +408,7 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Punch and Grab.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\n**Attack Advantage.** You have Advantage on attack rolls against a creature Grappled by you.\n\n**Fast Wrestler.** You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.",
-    "abilities": [
-      {
-        "id": "grappler",
-        "name": "Grappler",
-        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Punch and Grab.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can use both the Damage and the Grapple option. You can use this benefit only once per turn.\n\n**Attack Advantage.** You have Advantage on attack rolls against a creature Grappled by you.\n\n**Fast Wrestler.** You don't have to spend extra movement to move a creature Grappled by you if the creature is your size or smaller.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Grappler"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -517,22 +434,7 @@
     },
     "repeatable": false,
     "description": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit.",
-    "abilities": [
-      {
-        "id": "great-weapon-fighting",
-        "name": "Great Weapon Fighting",
-        "description": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Great Weapon Fighting"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": []
   },
   {
@@ -542,22 +444,7 @@
     "prerequisite": {},
     "repeatable": true,
     "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-    "abilities": [
-      {
-        "id": "magic-initiate",
-        "name": "Magic Initiate",
-        "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Magic Initiate"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "cantrips",
@@ -606,22 +493,7 @@
     "prerequisite": {},
     "repeatable": true,
     "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-    "abilities": [
-      {
-        "id": "magic-initiate",
-        "name": "Magic Initiate",
-        "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Magic Initiate"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "cantrips",
@@ -666,22 +538,7 @@
     "prerequisite": {},
     "repeatable": true,
     "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-    "abilities": [
-      {
-        "id": "magic-initiate",
-        "name": "Magic Initiate",
-        "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Magic Initiate"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "cantrips",
@@ -726,22 +583,7 @@
     "prerequisite": {},
     "repeatable": true,
     "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-    "abilities": [
-      {
-        "id": "magic-initiate",
-        "name": "Magic Initiate",
-        "description": "You gain the following benefits.\n\n**Two Cantrips.** You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\n\n**Level One Spell.** Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\n\n**Spell Change.** Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Magic Initiate"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": [
       {
         "id": "cantrips",
@@ -786,22 +628,7 @@
     "prerequisite": {},
     "repeatable": false,
     "description": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target.",
-    "abilities": [
-      {
-        "id": "savage-attacker",
-        "name": "Savage Attacker",
-        "description": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target.",
-        "trigger": {
-          "event": "passive"
-        },
-        "effects": [
-          {
-            "kind": "note",
-            "text": "Savage Attacker"
-          }
-        ]
-      }
-    ],
+    "abilities": [],
     "choices": []
   },
   {
