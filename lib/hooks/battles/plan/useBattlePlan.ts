@@ -1,0 +1,32 @@
+import { useResolvePlanItem, useUpdateBattlePlan } from '../useBattles';
+import { useBattle } from '../useBattles';
+
+import type { PlanUpdateBody } from '@/lib/schemas/battle-plan';
+import type { PendingPlanItem, PlanTrigger } from '@/types/battle-plan';
+
+export function useBattlePlan(campaignId: string, battleId: string) {
+    const { data } = useBattle(campaignId, battleId);
+
+    const save = useUpdateBattlePlan(campaignId, battleId);
+
+    const resolve = useResolvePlanItem(campaignId, battleId);
+
+    const plan = data?.plan ?? null;
+
+    const pending: PendingPlanItem[] = plan?.state.pending ?? [];
+
+    return {
+        plan,
+        pending,
+        save: {
+            // TerrainDamage.dice is optional in the client type; the server schema validates it
+            mutate: (triggers: PlanTrigger[]) =>
+                save.mutate({
+                    triggers: triggers as PlanUpdateBody['triggers'],
+                }),
+            isPending: save.isPending,
+            error: save.error,
+        },
+        resolve: { mutate: resolve.mutate, isPending: resolve.isPending },
+    };
+}
