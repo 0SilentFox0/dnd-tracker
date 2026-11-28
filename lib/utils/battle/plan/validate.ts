@@ -1,6 +1,7 @@
 import { slotRef } from './bind';
 
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
+import { isReservedSlot } from '@/lib/utils/battle/participant/reserve';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
@@ -32,7 +33,7 @@ export function rosterOf(
 
                 refs.add(ref);
 
-                if (i >= count - Math.min(entry.reserved ?? 0, count))
+                if (isReservedSlot({ quantity: count, reserved: entry.reserved }, i))
                     reserve.add(ref);
             }
         }

@@ -7,7 +7,7 @@ import {
     motionConfigSchema,
     weatherKindSchema,
 } from '@/lib/schemas/battles';
-import type { BattlePlan, PlanTrigger } from '@/types/battle-plan';
+import type { BattlePlan } from '@/types/battle-plan';
 
 const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
 
@@ -113,9 +113,7 @@ const storedUrl = z.string().max(2048).regex(STORED_URL);
 
 const inputUrl = mapBackgroundSchema.unwrap();
 
-export const planTriggerSchema = triggerSchemaFor(
-    storedUrl
-) as unknown as z.ZodType<PlanTrigger>;
+export const planTriggerSchema = triggerSchemaFor(storedUrl);
 
 const planStateSchema = z.object({
     fired: z.record(z.string(), z.number().int()).default({}),
@@ -136,7 +134,7 @@ const planStateSchema = z.object({
 export const battlePlanSchema = z.object({
     triggers: z.array(planTriggerSchema).max(PLAN_LIMITS.triggers),
     state: planStateSchema.default({ fired: {}, pending: [] }),
-}) as unknown as z.ZodType<BattlePlan>;
+});
 
 export const planUpdateBodySchema = z.object({
     triggers: z
