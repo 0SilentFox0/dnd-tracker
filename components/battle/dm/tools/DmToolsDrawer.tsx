@@ -28,7 +28,7 @@ import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
 export interface DmToolsDrawerProps {
     dm: ReturnType<typeof useDmParticipantActions>;
     dialogs: Pick<BattlePageDialogs, 'addParticipant'>;
-    onOpenCastSpell: () => void;
+    onOpen: { castSpell(): void; plan(): void };
     onComplete?: () => void;
     phone?: boolean;
     // a side sheet (log, reserve) is open over the same corner
@@ -39,7 +39,7 @@ export interface DmToolsDrawerProps {
 function DmToolsBlocks({
     dm,
     dialogs,
-    onOpenCastSpell,
+    onOpen,
     onComplete,
     phone,
     previewHost,
@@ -65,6 +65,7 @@ function DmToolsBlocks({
                     {...common}
                     initiative={dm.initiative}
                     onComplete={onComplete}
+                    onOpenPlan={onOpen.plan}
                 />
             </DmBlock>
             <DmBlock
@@ -77,7 +78,7 @@ function DmToolsBlocks({
                     {...common}
                     dm={dm}
                     dialogs={dialogs}
-                    onOpenCastSpell={onOpenCastSpell}
+                    onOpenCastSpell={onOpen.castSpell}
                 />
             </DmBlock>
             <DmBlock

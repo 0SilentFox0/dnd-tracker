@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import {
     ChevronsDown,
     ChevronsUp,
+    ClipboardList,
     Dices,
     ListOrdered,
     RotateCcw,
@@ -21,6 +22,7 @@ import {
     useBattleScene,
     type useDmParticipantActions,
 } from '@/lib/hooks/battle';
+import { reopenPlanItems, useBattlePlan } from '@/lib/hooks/battles';
 import { isLiveScalable } from '@/lib/utils/battle/balance/live-scale';
 import { visibleTools } from '@/lib/utils/battle/dm-tools';
 
@@ -29,6 +31,7 @@ const CONFIRM_MS = 4000;
 interface BattleBlockProps extends DmBlockToolsProps {
     initiative: ReturnType<typeof useDmParticipantActions>['initiative'];
     onComplete?: () => void;
+    onOpenPlan: () => void;
 }
 
 export function BattleBlock({
@@ -36,12 +39,18 @@ export function BattleBlock({
     inUse,
     initiative,
     onComplete,
+    onOpenPlan,
 }: BattleBlockProps) {
     const t = useTranslations('battleDm');
 
     const { battle, actions } = useBattleScene();
 
     const { hpTerm } = useBattleRules();
+
+    const { pending: planPending } = useBattlePlan(
+        battle.campaignId,
+        battle.id
+    );
 
     const [confirming, setConfirming] = useState(false);
 
@@ -81,6 +90,22 @@ export function BattleBlock({
                     onClick={() =>
                         onComplete ? onComplete() : actions.complete.mutate({})
                     }
+                />
+            )}
+            {shown.has('battlePlan') && (
+                <ToolTile
+                    tool="battlePlan"
+                    icon={ClipboardList}
+                    badge={planPending.length}
+                    onClick={onOpenPlan}
+                />
+            )}
+            {shown.has('battlePlanPending') && planPending.length > 0 && (
+                <ToolTile
+                    tool="battlePlanPending"
+                    icon={ClipboardList}
+                    badge={planPending.length}
+                    onClick={() => reopenPlanItems(battle.id)}
                 />
             )}
             {shown.has('reorderInitiative') && isActive && (

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { InitiativeOrderDialog } from './dialogs/InitiativeOrderDialog';
 import { ConditionsDialog } from './ConditionsDialog';
@@ -15,8 +16,10 @@ import {
     DmToolsDrawer,
     type DmToolsDrawerProps,
 } from '@/components/battle/dm/tools/DmToolsDrawer';
+import { BattlePlanEditor } from '@/components/battle/plan/BattlePlanEditor';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { SpellBook } from '@/components/battle/wizards/SpellBook';
+import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattlePageDialogs,
@@ -33,11 +36,15 @@ type DmPanelProps = Pick<
 >;
 
 export function DmPanel(drawerProps: DmPanelProps) {
+    const t = useTranslations('battleDm');
+
     const { battle, campaignId, actions } = useBattleScene();
 
     const dialogs = useBattlePageDialogs();
 
     const [pickCaster, setPickCaster] = useState(false);
+
+    const [planOpen, setPlanOpen] = useState(false);
 
     const { caster, select } = useDmCaster();
 
@@ -64,7 +71,10 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     {...drawerProps}
                     dm={dm}
                     dialogs={dialogs}
-                    onOpenCastSpell={() => setPickCaster(true)}
+                    onOpen={{
+                        castSpell: () => setPickCaster(true),
+                        plan: () => setPlanOpen(true),
+                    }}
                 />
             )}
             {SystemDialog ? (
@@ -129,6 +139,22 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     book.actions.open(undefined, p);
                 }}
             />
+            <ResponsiveDialog
+                open={planOpen}
+                onOpenChange={setPlanOpen}
+                hud
+                size="lg"
+                title={t('panel.plan')}
+            >
+                <BattlePlanEditor
+                    campaignId={campaignId}
+                    battleId={battle.id}
+                    addToReserve={() => {
+                        setPlanOpen(false);
+                        dialogs.addParticipant.showReserved();
+                    }}
+                />
+            </ResponsiveDialog>
             <AwaitingDmDialog />
             <SpellBook book={book} />
         </>

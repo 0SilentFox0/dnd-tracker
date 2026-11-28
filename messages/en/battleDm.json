@@ -401,6 +401,14 @@
     "followTurn": {
       "name": "Camera",
       "hint": "The camera follows the turn"
+    },
+    "battlePlan": {
+      "name": "Battle plan",
+      "hint": "Triggers: when X happens, do Y"
+    },
+    "battlePlanPending": {
+      "name": "Postponed items",
+      "hint": "Reopen postponed plan items"
     }
   },
   "blocks": {

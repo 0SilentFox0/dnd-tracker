@@ -9,6 +9,8 @@ export type DmToolId =
     | 'buffEnemies'
     | 'debuffEnemies'
     | 'resetBattle'
+    | 'battlePlan'
+    | 'battlePlanPending'
     | 'addParticipant'
     | 'castSpell'
     | 'randomUnits'
@@ -58,7 +60,7 @@ const def = (
 ): DmToolDef[] => ids.map((id) => ({ id, block, tier }));
 
 export const DM_TOOLS: readonly DmToolDef[] = [
-    ...def('battle', 'simple', ['rollInitiative', 'completeBattle']),
+    ...def('battle', 'simple', ['rollInitiative', 'completeBattle', 'battlePlan', 'battlePlanPending']),
     ...def('battle', 'advanced', [
         'reorderInitiative',
         'buffEnemies',

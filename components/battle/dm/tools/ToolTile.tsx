@@ -26,6 +26,7 @@ interface ToolTileProps {
     hint?: string;
     danger?: boolean;
     compact?: boolean;
+    badge?: number;
     'data-tour'?: string;
 }
 
@@ -39,6 +40,7 @@ export function ToolTile({
     hint: hintOverride,
     danger,
     compact,
+    badge,
     'data-tour': dataTour,
 }: ToolTileProps) {
     const t = useTranslations('battleDm.tools');
@@ -65,6 +67,11 @@ export function ToolTile({
         >
             <Icon aria-hidden className="size-4 shrink-0" />
             {!compact && <span className="min-w-0 truncate">{name}</span>}
+            {!!badge && (
+                <span className="rounded-sm bg-hud-accent px-1.5 text-xs font-bold text-hud-accent-ink">
+                    {badge}
+                </span>
+            )}
         </HudButton>
     );
 

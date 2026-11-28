@@ -20,6 +20,16 @@ vi.mock('@/components/soundboard/SoundboardPanel', () => ({
     SoundboardPanel: () => <div data-testid="soundboard" />,
 }));
 
+const planMock = vi.hoisted(() => ({
+    pending: [] as { id: string }[],
+    reopen: vi.fn(),
+}));
+
+vi.mock('@/lib/hooks/battles', () => ({
+    useBattlePlan: () => ({ pending: planMock.pending }),
+    reopenPlanItems: planMock.reopen,
+}));
+
 import { DmToolsDrawer } from '../DmToolsDrawer';
 
 import '@/components/systems/registry';
@@ -29,8 +39,16 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 vi.unmock('next-intl');
 
 const dialogs = {
-    addParticipant: { open: false, setOpen: vi.fn(), show: vi.fn() },
+    addParticipant: {
+        open: false,
+        setOpen: vi.fn(),
+        show: vi.fn(),
+        defaultReserved: false,
+        showReserved: vi.fn(),
+    },
 };
+
+const onOpenPlan = vi.fn();
 
 function Harness({ onComplete }: { onComplete?: () => void }) {
     const dm = useDmParticipantActions({ onChangeHp: vi.fn() });
@@ -39,7 +57,7 @@ function Harness({ onComplete }: { onComplete?: () => void }) {
         <DmToolsDrawer
             dm={dm}
             dialogs={dialogs}
-            onOpenCastSpell={vi.fn()}
+            onOpen={{ castSpell: vi.fn(), plan: onOpenPlan }}
             onComplete={onComplete}
         />
     );
@@ -63,7 +81,12 @@ const setMode = (mode: 'simple' | 'advanced') =>
         })
     );
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+    localStorage.clear();
+    planMock.pending = [];
+    onOpenPlan.mockClear();
+    planMock.reopen.mockClear();
+});
 
 afterEach(cleanup);
 
@@ -168,6 +191,36 @@ describe('DmToolsDrawer', () => {
         await Promise.resolve();
 
         expect(value.actions.initiativeRoll.mutate).not.toHaveBeenCalled();
+    });
+
+    it('plan tile shows the pending count and opens the editor', () => {
+        planMock.pending = [{ id: 'a' }, { id: 'b' }];
+
+        setup();
+
+        const tile = screen.getByRole('button', { name: /План бою/ });
+
+        expect(tile.textContent).toContain('2');
+
+        fireEvent.click(tile);
+
+        expect(onOpenPlan).toHaveBeenCalledOnce();
+    });
+
+    it('pending tile appears only with pending items and reopens them', () => {
+        setup();
+
+        expect(screen.queryByRole('button', { name: /Відкладені/ })).toBeNull();
+
+        cleanup();
+
+        planMock.pending = [{ id: 'a' }];
+
+        const scene = setup();
+
+        fireEvent.click(screen.getByRole('button', { name: /Відкладені/ }));
+
+        expect(planMock.reopen).toHaveBeenCalledWith(scene.battle.id);
     });
 
     it('renders nothing for a player', () => {
