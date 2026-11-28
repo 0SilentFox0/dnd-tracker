@@ -40,7 +40,7 @@ export function DmReopenButton({ phone = false }: { phone?: boolean }) {
             className={cn(
                 HUD_GLASS,
                 'pointer-events-auto flex items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:outline-none',
-                "max-md:relative max-md:size-9 max-md:pointer-coarse:min-h-9 max-md:pointer-coarse:min-w-9 max-md:before:absolute max-md:before:-inset-1 max-md:before:content-['']",
+                "max-md:relative max-md:pointer-coarse:min-h-10 max-md:pointer-coarse:min-w-10 max-md:before:absolute max-md:before:-inset-1 max-md:before:content-['']",
                 'motion-safe:animate-in motion-safe:duration-200 motion-safe:zoom-in-90 motion-safe:fade-in'
             )}
         >

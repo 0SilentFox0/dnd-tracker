@@ -172,7 +172,7 @@ export function MobileBattleLayout({
                             )}
                             <div
                                 ref={topButtonsRef}
-                                className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5"
+                                className="pointer-events-none absolute top-0.5 right-2 z-30 flex gap-1.5"
                             >
                                 <DmReopenButton phone />
                                 <BattleSettingsButton

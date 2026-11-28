@@ -89,7 +89,7 @@ interface Route {
 // Hex steps are all the same length, so among the equal-cost routes (the `preds` DAG) pick the one
 // that passes through the fewest occupied cells, then stays closest to the straight segment.
 function straightestHexPath(
-    { cost, preds }: Required<PathSearch>,
+    { cost, preds }: Required<Omit<PathSearch, 'anyAngle'>>,
     start: GridPoint,
     to: GridPoint
 ): GridPoint[] {

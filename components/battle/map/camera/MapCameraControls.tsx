@@ -38,7 +38,7 @@ export function MapCameraControls({
                 HUD_GLASS,
                 'absolute z-50 flex items-center rounded-xl',
                 phone
-                    ? 'top-1 right-[calc(0.5rem+var(--hud-top-w,7.5rem)+0.375rem)] z-30 rounded-lg'
+                    ? 'top-0.5 right-[calc(0.5rem+var(--hud-top-w,7.5rem)+0.375rem)] z-30 rounded-lg'
                     : 'top-2 right-[calc(0.75rem+max(var(--hud-side-w,0px),var(--hud-top-w,0px)+0.5rem))]'
             )}
         >
@@ -49,8 +49,7 @@ export function MapCameraControls({
                 aria-label={t('zoomOut')}
                 onClick={onZoomOut}
                 className={cn(
-                    phone &&
-                        'size-9 pointer-coarse:min-h-9 pointer-coarse:min-w-9'
+                    phone && 'pointer-coarse:min-h-10 pointer-coarse:min-w-10'
                 )}
             >
                 <Minus />
@@ -72,8 +71,7 @@ export function MapCameraControls({
                 aria-label={t('zoomIn')}
                 onClick={onZoomIn}
                 className={cn(
-                    phone &&
-                        'size-9 pointer-coarse:min-h-9 pointer-coarse:min-w-9'
+                    phone && 'pointer-coarse:min-h-10 pointer-coarse:min-w-10'
                 )}
             >
                 <Plus />
@@ -88,7 +86,7 @@ export function MapCameraControls({
                     onClick={onRecenter}
                     className={cn(
                         phone &&
-                            'size-9 pointer-coarse:min-h-9 pointer-coarse:min-w-9',
+                            'pointer-coarse:min-h-10 pointer-coarse:min-w-10',
                         userMoved && 'text-hud-accent-fg'
                     )}
                 >

@@ -143,9 +143,6 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                         onClick={() => select(e.participant.basicInfo.id)}
                         className={cn(
                             'shrink-0',
-                            compact &&
-                                vertical &&
-                                'min-h-0 pointer-coarse:min-h-0',
                             dragProps && 'cursor-grab touch-none'
                         )}
                         {...dragProps?.(e.participant.basicInfo.id)}
