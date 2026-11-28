@@ -1,5 +1,8 @@
-import { useResolvePlanItem, useUpdateBattlePlan } from '../useBattles';
-import { useBattle } from '../useBattles';
+import {
+    useBattle,
+    useResolvePlanItem,
+    useUpdateBattlePlan,
+} from '../useBattles';
 
 import { ApiError } from '@/lib/api/client';
 import type { PlanUpdateBody } from '@/lib/schemas/battle-plan';
@@ -7,7 +10,7 @@ import { planIssuePaths } from '@/lib/utils/battle/plan/issues';
 import type { PendingPlanItem, PlanTrigger } from '@/types/battle-plan';
 
 export function useBattlePlan(campaignId: string, battleId: string) {
-    const { data } = useBattle(campaignId, battleId);
+    const { data } = useBattle(campaignId, battleId, { pausePolling: true });
 
     const save = useUpdateBattlePlan(campaignId, battleId);
 

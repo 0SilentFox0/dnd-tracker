@@ -43,18 +43,19 @@ export function detectEvents(
         events.push({ type: 'roundStart', round: r + 1 });
     }
 
-    if (
-        after.round !== before.round ||
-        after.turnIndex !== before.turnIndex
-    ) {
-        const current = after.participants[after.turnIndex];
+    const current = after.participants[after.turnIndex];
 
-        if (current)
-            events.push({
-                type: 'turnStart',
-                participantId: current.basicInfo.id,
-            });
-    }
+    const previous = before.participants[before.turnIndex];
+
+    if (
+        current &&
+        (after.round !== before.round ||
+            current.basicInfo.id !== previous?.basicInfo.id)
+    )
+        events.push({
+            type: 'turnStart',
+            participantId: current.basicInfo.id,
+        });
 
     const prev = new Map(before.participants.map((p) => [p.basicInfo.id, p]));
 

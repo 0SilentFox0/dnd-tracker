@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useBattleScene } from '@/lib/hooks/battle';
+import { reopenPlanItems } from '@/lib/hooks/battles';
 
 export function AwaitingDmDialog() {
     const t = useTranslations('battleDm');
@@ -49,18 +50,31 @@ export function AwaitingDmDialog() {
                     >
                         {t('completeBattle')}
                     </Button>
-                    <Button
-                        disabled={busy}
-                        onClick={() =>
-                            actions.reveal.mutate({
-                                participantIds: waiting.map(
-                                    (p) => p.basicInfo.id
-                                ),
-                            })
-                        }
-                    >
-                        {t('awaiting.revealAll')}
-                    </Button>
+                    {battle.planHold && (
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                reopenPlanItems(battle.id);
+                                dialogs.awaitingDm.setOpen(false);
+                            }}
+                        >
+                            {t('awaiting.resolvePlan')}
+                        </Button>
+                    )}
+                    {waiting.length > 0 && (
+                        <Button
+                            disabled={busy}
+                            onClick={() =>
+                                actions.reveal.mutate({
+                                    participantIds: waiting.map(
+                                        (p) => p.basicInfo.id
+                                    ),
+                                })
+                            }
+                        >
+                            {t('awaiting.revealAll')}
+                        </Button>
+                    )}
                 </>
             }
         >

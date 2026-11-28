@@ -22,6 +22,7 @@
     "nobody": "Nobody on the field",
     "rollInitiative": "Roll initiative",
     "reorderInitiative": "Initiative order",
+    "planPending": "Postponed items",
     "plan": "Battle plan"
   },
   "refresh": {
@@ -78,6 +79,7 @@
     "descriptionVictory": "The visible enemies are defeated. Bring the reserve into the battle or end the battle?",
     "descriptionDefeat": "The visible allies are defeated. Bring the reserve into the battle or end the battle?",
     "revealAll": "Bring in all",
+    "resolvePlan": "Resolve plan",
     "planHold": "There are unresolved battle plan items — the battle waits for the DM."
   },
   "complete": {

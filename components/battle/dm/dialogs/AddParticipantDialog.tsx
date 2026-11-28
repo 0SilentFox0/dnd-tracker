@@ -39,6 +39,7 @@ interface AddParticipantDialogProps {
     isError?: boolean;
     /** maze: the unit is not added right away but waits for a cell click */
     onPlace?: (data: AddParticipantData) => void;
+    defaultReserved?: boolean;
 }
 
 export function AddParticipantDialog({
@@ -49,6 +50,7 @@ export function AddParticipantDialog({
     isPending,
     isError,
     onPlace,
+    defaultReserved,
 }: AddParticipantDialogProps) {
     const t = useTranslations('battleDm.addParticipant');
 
@@ -67,6 +69,7 @@ export function AddParticipantDialog({
         onAdd,
         onPlace,
         isError,
+        defaultReserved,
     });
 
     const { unitId } = picker;

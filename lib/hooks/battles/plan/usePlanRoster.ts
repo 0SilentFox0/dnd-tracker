@@ -6,6 +6,7 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
+import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/reserve';
 import { slotRef } from '@/lib/utils/battle/plan/bind';
 import { originalSide } from '@/lib/utils/battle/turn/original-side';
 
@@ -26,13 +27,18 @@ export interface PlanRoster {
 
 export function usePlanRoster(
     campaignId: string,
-    battleId: string
+    battleId: string,
+    opts?: { loadNames?: boolean }
 ): PlanRoster {
-    const { data: battle } = useBattle(campaignId, battleId);
-
-    const { characters, units } = useSetupRoster(campaignId);
+    const { data: battle } = useBattle(campaignId, battleId, {
+        pausePolling: true,
+    });
 
     const isPrepared = battle?.status === BattleStatus.PREPARED;
+
+    const { characters, units } = useSetupRoster(campaignId, {
+        enabled: isPrepared && (opts?.loadNames ?? true),
+    });
 
     const entries: PlanRosterEntry[] = [];
 
@@ -47,8 +53,6 @@ export function usePlanRoster(
 
             const count = isUnit ? entry.quantity || 1 : 1;
 
-            const reservedFrom = count - Math.min(entry.reserved ?? 0, count);
-
             const base = nameById.get(entry.id) ?? '';
 
             for (let i = 0; i < count; i++)
@@ -56,7 +60,10 @@ export function usePlanRoster(
                     ref: slotRef(entry.id, isUnit ? i + 1 : 0),
                     name: isUnit && count > 1 ? `${base} ${i + 1}` : base,
                     side: entry.side,
-                    reserve: i >= reservedFrom,
+                    reserve: isReservedSlot(
+                        { quantity: count, reserved: entry.reserved },
+                        i
+                    ),
                 });
         }
     } else if (battle) {
@@ -74,7 +81,7 @@ export function usePlanRoster(
                 ref: p.basicInfo.id,
                 name: p.basicInfo.name,
                 side: originalSide(p),
-                reserve: true,
+                reserve: isReserved(p),
             });
     }
 

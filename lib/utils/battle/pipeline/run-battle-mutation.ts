@@ -292,6 +292,25 @@ function parseBody<TBody>(schema: ZodType<TBody>, raw: unknown) {
 }
 
 /** Shared guard/mutation/save pipeline. Errors escape the transaction boundary. */
+const PLAN_EDIT_OPERATIONS = new Set(['plan-update', 'plan-resolve']);
+
+const isStartOf = (loaded: LoadedBattle, mutated: MutationResult): boolean =>
+    loaded.scene.status === BattleStatus.PREPARED &&
+    mutated.scene?.status === BattleStatus.ACTIVE;
+
+/** Rollback restores state, reset empties it, and plan edits must not chain triggers. */
+const skipsPlan = (
+    operation: string | undefined,
+    isDryRun: boolean,
+    loaded: LoadedBattle,
+    mutated: MutationResult
+): boolean =>
+    isDryRun ||
+    (!!operation && PLAN_EDIT_OPERATIONS.has(operation)) ||
+    (!!mutated.history && 'cancelFromSeq' in mutated.history) ||
+    (!!mutated.history && !isStartOf(loaded, mutated));
+
+
 export async function runGuardedBattleOperationCore<TBody>(
     userId: string,
     raw: unknown,
@@ -355,15 +374,16 @@ export async function runGuardedBattleOperationCore<TBody>(
         options.operation
     );
 
-    // a rollback restores state; it must not fire triggers
-    const planned = isDryRun || mutated.history
+    const planned = skipsPlan(options.operation, isDryRun, loaded, mutated)
         ? { result: mutated, plan: undefined, effects: {} }
         : evaluatePlan(
-              {
-                  participants: loaded.participants,
-                  round: loaded.scene.round,
-                  turnIndex: loaded.scene.turnIndex,
-              },
+              isStartOf(loaded, mutated)
+                  ? { participants: [], round: 0, turnIndex: -1 }
+                  : {
+                        participants: loaded.participants,
+                        round: loaded.scene.round,
+                        turnIndex: loaded.scene.turnIndex,
+                    },
               mutated,
               mutated.scene?.plan !== undefined
                   ? mutated.scene.plan

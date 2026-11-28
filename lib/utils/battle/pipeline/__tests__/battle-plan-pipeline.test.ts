@@ -61,7 +61,11 @@ const planOf = (...triggers: PlanTrigger[]): BattlePlan => ({
     state: { ...EMPTY_PLAN_STATE, fired: {}, pending: [] },
 });
 
-function setup(plan: BattlePlan, extra: Partial<BattleParticipant>[] = []) {
+function setup(
+    plan: BattlePlan,
+    extra: Partial<BattleParticipant>[] = [],
+    opts: { scene?: Partial<Omit<typeof SCENE, 'status'>> & { status?: BattleStatus }; reserve?: boolean } = {}
+) {
     const hero = placed('hero', {
         side: ParticipantSide.ALLY,
         at: { x: 1, y: 1 },
@@ -78,7 +82,7 @@ function setup(plan: BattlePlan, extra: Partial<BattleParticipant>[] = []) {
     } as BattleParticipant;
 
     return memoryPipeline({
-        scene: SCENE,
+        scene: { ...SCENE, ...opts.scene },
         meta: {
             name: 'Battle',
             description: null,
@@ -91,7 +95,7 @@ function setup(plan: BattlePlan, extra: Partial<BattleParticipant>[] = []) {
             plan,
         } as never,
         participants: [hero, gob, ...(extra as BattleParticipant[])],
-        pending: [imp],
+        pending: opts.reserve === false ? [] : [imp],
     });
 }
 
@@ -325,5 +329,101 @@ describe('plan in the battle pipeline', () => {
         expect(dmPayload.plan?.state.pending).toHaveLength(1);
         expect(dmPayload.log.some((e) => e.dmOnly)).toBe(true);
         expect(JSON.stringify(dmPayload)).toContain('SECRET-DM-TEXT');
+    });
+
+    it('start evaluates the plan from round 0: roundStart 1 and the first turnStart fire', async () => {
+        const store = setup(
+            planOf(
+                trigger({
+                    id: 'r1',
+                    when: { type: 'roundStart', round: 1 },
+                }),
+                trigger({
+                    id: 'first',
+                    when: { type: 'turnStart', participantId: 'hero' },
+                    actions: [{ type: 'weather', weather: 'rain' }],
+                })
+            ),
+            [],
+            { scene: { status: BattleStatus.PREPARED } }
+        );
+
+        await run(store, ((ctx: {
+            participants: BattleParticipant[];
+            pending: BattleParticipant[];
+        }) => ({
+            participants: ctx.participants,
+            pending: ctx.pending,
+            events: [],
+            scene: { status: BattleStatus.ACTIVE, round: 1, turnIndex: 0 },
+            history: { clear: true as const },
+        })) as never);
+
+        expect(store.state.meta.plan?.state.fired).toEqual({ r1: 1, first: 1 });
+        expect(store.participant('imp')?.battleData.position).toBeDefined();
+    });
+
+    it('reset does not evaluate the plan', async () => {
+        const store = setup(planOf(trigger({ when: { type: 'dead', who: 'any' } })));
+
+        await run(store, ((ctx: { participants: BattleParticipant[] }) => ({
+            participants: ctx.participants.map((p) =>
+                p.basicInfo.id === 'gob' ? dead(p) : p
+            ),
+            pending: [],
+            events: [],
+            scene: { status: BattleStatus.PREPARED },
+            history: { clear: true as const },
+        })) as never);
+
+        expect(store.state.meta.plan?.state.fired).toEqual({});
+    });
+
+    it('plan-update with no triggers stores a null plan', async () => {
+        const store = setup(planOf(trigger()));
+
+        await run(store, ((ctx: {
+            participants: BattleParticipant[];
+            pending: BattleParticipant[];
+        }) => ({
+            participants: ctx.participants,
+            pending: ctx.pending,
+            events: [],
+            scene: { plan: null },
+        })) as never, { operation: 'plan-update' });
+
+        expect(store.state.meta.plan).toBeNull();
+    });
+
+    it('plan-resolve of the last pending item completes the battle held by the plan', async () => {
+        const plan: BattlePlan = {
+            triggers: [trigger({ mode: 'ask' })],
+            state: {
+                fired: { t1: 1 },
+                pending: [
+                    { id: 'p1', triggerId: 't1', firedAt: { round: 1, seq: 1 } },
+                ],
+            },
+        };
+
+        const store = setup(plan, [], { reserve: false });
+
+        store.state.participants = store.state.participants.map((p) =>
+            p.basicInfo.id === 'gob' ? dead(p) : p
+        );
+
+        const { planResolveMutation } = await import(
+            '@/lib/server/battles/mutations/plan/plan-resolve-mutation'
+        );
+
+        await run(
+            store,
+            ((ctx: never) =>
+                planResolveMutation(ctx, { itemId: 'p1', apply: 'none' })) as never,
+            { operation: 'plan-resolve', allowWhileAwaitingDm: true }
+        );
+
+        expect(store.state.scene.status).toBe(BattleStatus.COMPLETED);
+        expect(store.state.meta.plan?.state.pending).toEqual([]);
     });
 });

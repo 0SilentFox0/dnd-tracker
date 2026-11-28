@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentType } from 'react';
+import { type ComponentType, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
@@ -71,6 +71,16 @@ export function PlanActionsField({
         label: t(`actionType.${type}`),
     }));
 
+    const [keys, setKeys] = useState(() => value.map(() => crypto.randomUUID()));
+
+    if (keys.length !== value.length)
+        setKeys(value.map((_, i) => keys[i] ?? crypto.randomUUID()));
+
+    const remove = (i: number) => {
+        setKeys(keys.filter((_, k) => k !== i));
+        onChange(value.filter((_, k) => k !== i));
+    };
+
     const replace = (i: number, action: PlanAction) =>
         onChange(value.map((a, k) => (k === i ? action : a)));
 
@@ -88,7 +98,7 @@ export function PlanActionsField({
 
                 return (
                     <div
-                        key={i}
+                        key={keys[i]}
                         data-testid="plan-action"
                         className="ds-inset grid gap-2 rounded-lg p-2"
                     >
@@ -108,9 +118,7 @@ export function PlanActionsField({
                                 tone="muted"
                                 aria-label={t('editor.delete')}
                                 disabled={value.length <= 1}
-                                onClick={() =>
-                                    onChange(value.filter((_, k) => k !== i))
-                                }
+                                onClick={() => remove(i)}
                             >
                                 <X className="size-4" />
                             </HudIconButton>

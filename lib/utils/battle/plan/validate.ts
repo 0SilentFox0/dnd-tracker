@@ -1,7 +1,7 @@
-import { slotRef } from './bind';
+import { mapTriggerRefs, slotRef } from './bind';
 
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import { isReservedSlot } from '@/lib/utils/battle/participant/reserve';
+import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/reserve';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
@@ -45,7 +45,8 @@ export function rosterOf(
 
     for (const p of scene.pending) {
         refs.add(p.basicInfo.id);
-        reserve.add(p.basicInfo.id);
+
+        if (isReserved(p)) reserve.add(p.basicInfo.id);
     }
 
     return { refs, reserve };
@@ -53,14 +54,28 @@ export function rosterOf(
 
 export type PlanRefIssue = { path: (string | number)[]; ref: string };
 
+/** Refs already stored are tolerated, and so are spent one-shot triggers; only new refs must resolve. */
 export function planRefIssues(
     triggers: PlanTrigger[],
-    roster: PlanRoster
+    roster: PlanRoster,
+    stored?: BattlePlan | null
 ): PlanRefIssue[] {
     const issues: PlanRefIssue[] = [];
 
+    const known = new Set<string>();
+
+    for (const t of stored?.triggers ?? [])
+        mapTriggerRefs(t, (ref) => {
+            known.add(ref);
+
+            return ref;
+        });
+
+    const spent = (t: PlanTrigger) =>
+        !t.repeat && (stored?.state.fired[t.id] ?? 0) > 0;
+
     const check = (path: (string | number)[], ref: string, pool = roster.refs) => {
-        if (!pool.has(ref)) issues.push({ path, ref });
+        if (!pool.has(ref) && !known.has(ref)) issues.push({ path, ref });
     };
 
     const checkWho = (path: (string | number)[], who: Who) => {
@@ -69,6 +84,8 @@ export function planRefIssues(
     };
 
     triggers.forEach((t, ti) => {
+        if (spent(t)) return;
+
         const base = ['triggers', ti];
 
         const e = t.when;

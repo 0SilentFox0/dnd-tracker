@@ -33,6 +33,7 @@ vi.mock('@/lib/hooks/battles', async () => {
 
 import { PlanPendingCard } from '../PlanPendingCard';
 
+import { reopenPlanItems } from '@/lib/hooks/battles/plan/planPostponed';
 import { newPlanTrigger } from '@/lib/hooks/battles/plan/usePlanDraft';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -53,6 +54,7 @@ const mount = () =>
     render(<PlanPendingCard campaignId="c1" battleId="b1" />);
 
 beforeEach(() => {
+    reopenPlanItems('b1');
     hooks.plan = {
         triggers: [trigger('t1', 'Перший'), trigger('t2', 'Другий')],
         state: { fired: {}, pending: [] },

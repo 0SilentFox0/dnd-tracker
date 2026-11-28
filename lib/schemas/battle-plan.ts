@@ -9,7 +9,8 @@ import {
 } from '@/lib/schemas/battles';
 import type { BattlePlan } from '@/types/battle-plan';
 
-const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
+const STORED_URL =
+    /^(https:\/\/\S+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
 
 const side = z.enum(['ally', 'enemy']);
 
@@ -111,7 +112,7 @@ function triggerSchemaFor(background: z.ZodType<string>) {
 
 const storedUrl = z.string().max(2048).regex(STORED_URL);
 
-const inputUrl = mapBackgroundSchema.unwrap();
+const inputUrl = z.union([mapBackgroundSchema.unwrap(), storedUrl]);
 
 export const planTriggerSchema = triggerSchemaFor(storedUrl);
 
@@ -139,7 +140,11 @@ export const battlePlanSchema = z.object({
 export const planUpdateBodySchema = z.object({
     triggers: z
         .array(triggerSchemaFor(inputUrl))
-        .max(PLAN_LIMITS.triggers),
+        .max(PLAN_LIMITS.triggers)
+        .refine(
+            (list) => new Set(list.map((t) => t.id)).size === list.length,
+            'duplicate trigger id'
+        ),
 });
 
 export const planResolveBodySchema = z.object({
@@ -155,6 +160,11 @@ export function parsePlan(raw: unknown): BattlePlan | null {
     if (raw == null) return null;
 
     const res = battlePlanSchema.safeParse(raw);
+
+    if (!res.success)
+        console.warn('[battle-plan] stored plan failed validation', {
+            issues: res.error.issues.slice(0, 5).map((i) => i.path.join('.')),
+        });
 
     return res.success ? res.data : null;
 }

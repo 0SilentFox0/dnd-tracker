@@ -104,6 +104,23 @@ describe('detectEvents', () => {
         ]);
     });
 
+    it('removing a participant before the current index is not a new turn', () => {
+        const before = [mk('a', A), mk('b', A), mk('c', E)];
+
+        const ev = detectEvents(frame(before, 1, 2), frame(before.slice(1), 1, 1));
+
+        expect(ev.some((e) => e.type === 'turnStart')).toBe(false);
+    });
+
+    it('a start from round 0 emits roundStart 1 and the first turnStart', () => {
+        const ps = [mk('a', A), mk('b', E)];
+
+        const ev = detectEvents(frame([], 0, -1), frame(ps, 1, 0));
+
+        expect(ev).toContainEqual({ type: 'roundStart', round: 1 });
+        expect(ev).toContainEqual({ type: 'turnStart', participantId: 'a' });
+    });
+
     it('no turnStart when nothing changed', () => {
         const ps = [mk('a', A)];
 

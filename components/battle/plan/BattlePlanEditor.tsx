@@ -84,7 +84,7 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
                 </ul>
             )}
             {atLimit && (
-                <p className="text-sm text-hud-muted">{t('editor.cellsMax')}</p>
+                <p className="text-sm text-hud-muted">{t('editor.triggersMax')}</p>
             )}
             <div className="flex flex-wrap items-center gap-2">
                 <Button

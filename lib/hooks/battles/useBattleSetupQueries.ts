@@ -15,10 +15,16 @@ import type {
     UnitEntityStats,
 } from '@/types/battle-setup';
 
-export function useSetupRoster(campaignId: string) {
-    const characters = useCharacters(campaignId, { compact: true });
+export function useSetupRoster(
+    campaignId: string,
+    opts?: { enabled?: boolean }
+) {
+    const characters = useCharacters(campaignId, {
+        compact: true,
+        enabled: opts?.enabled,
+    });
 
-    const units = useUnits(campaignId);
+    const units = useUnits(campaignId, undefined, opts);
 
     return {
         characters: fromJson<SetupCharacter[]>(characters.data ?? []),

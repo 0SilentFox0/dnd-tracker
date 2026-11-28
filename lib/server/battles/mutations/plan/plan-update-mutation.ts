@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { PlanUpdateBody } from '@/lib/schemas/battle-plan';
+import { battlePlanSchema, type PlanUpdateBody } from '@/lib/schemas/battle-plan';
 import { ContentError } from '@/lib/server/content/errors';
 import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
 import {
@@ -31,7 +31,8 @@ export function createPlanUpdateMutation(campaignId: string) {
                 participants: ctx.participants,
                 pending: ctx.pending,
                 setup: ctx.meta.setup,
-            })
+            }),
+            ctx.meta.plan
         );
 
         if (issues.length > 0)
@@ -68,22 +69,25 @@ export function createPlanUpdateMutation(campaignId: string) {
             stored.push({ ...trigger, actions });
         }
 
+        const plan =
+            stored.length === 0
+                ? null
+                : {
+                      triggers: stored,
+                      state: prunePlanState(
+                          ctx.meta.plan?.state ?? EMPTY_PLAN_STATE,
+                          stored
+                      ),
+                  };
+
+        if (plan && !battlePlanSchema.safeParse(plan).success)
+            throw new BattleOperationError(400, API_ERRORS.INVALID_BODY);
+
         return {
             participants: ctx.participants,
             pending: ctx.pending,
             events: [],
-            scene: {
-                plan:
-                    stored.length === 0
-                        ? null
-                        : {
-                              triggers: stored,
-                              state: prunePlanState(
-                                  ctx.meta.plan?.state ?? EMPTY_PLAN_STATE,
-                                  stored
-                              ),
-                          },
-            },
+            scene: { plan },
         };
     };
 }

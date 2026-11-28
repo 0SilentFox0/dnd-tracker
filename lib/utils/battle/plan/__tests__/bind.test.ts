@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bindPlanRefs, slotRef } from '../bind';
+import { bindPlanRefs, slotRef, unbindPlanRefs } from '../bind';
 
 import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import type { BattlePlan, PlanTrigger } from '@/types/battle-plan';
@@ -79,5 +79,38 @@ describe('bindPlanRefs', () => {
 
         expect(out.unbound).toEqual(['bad']);
         expect(out.plan.triggers.map((t) => t.enabled)).toEqual([true, false]);
+    });
+});
+
+describe('bind and unbind', () => {
+    it('disables a trigger whose runtime id is not among the participants', () => {
+        const out = bindPlanRefs(
+            plan(trigger('stale', { when: { type: 'turnStart', participantId: 'old-run-id' } })),
+            roster
+        );
+
+        expect(out.unbound).toEqual(['stale']);
+        expect(out.plan.triggers[0].enabled).toBe(false);
+    });
+
+    it('unbind maps runtime ids back to slots and clears the run state', () => {
+        const bound = {
+            triggers: [
+                trigger('t', { when: { type: 'turnStart', participantId: 'unit1-2-9' } }),
+            ],
+            state: {
+                fired: { t: 1 },
+                pending: [{ id: 'p', triggerId: 't', firedAt: { round: 1, seq: 1 } }],
+            },
+        };
+
+        const out = unbindPlanRefs(bound, roster);
+
+        expect(out.triggers[0].when).toEqual({
+            type: 'turnStart',
+            participantId: slotRef('unit1', 2),
+        });
+        expect(out.state).toEqual({ fired: {}, pending: [] });
+        expect(bindPlanRefs(out, roster).plan.triggers[0].when).toEqual(bound.triggers[0].when);
     });
 });

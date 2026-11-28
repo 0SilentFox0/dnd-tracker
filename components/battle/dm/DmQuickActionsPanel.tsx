@@ -34,7 +34,7 @@ import {
     useBattleScene,
     useDmParticipantActions,
 } from '@/lib/hooks/battle';
-import { useBattlePlan } from '@/lib/hooks/battles';
+import { reopenPlanItems, useBattlePlan } from '@/lib/hooks/battles';
 import { cn } from '@/lib/utils';
 import { isLiveScalable } from '@/lib/utils/battle/balance/live-scale';
 import type { BattleParticipant } from '@/types/battle';
@@ -344,6 +344,15 @@ export function DmQuickActionsPanel({
                             badge={planPending.length}
                             onClick={() => setPlanOpen(true)}
                         />
+                        {planPending.length > 0 && (
+                            <QuickAction
+                                icon={ClipboardList}
+                                label={t('panel.planPending')}
+                                badge={planPending.length}
+                                onClick={() => reopenPlanItems(battle.id)}
+                                closeAfter={closePanel}
+                            />
+                        )}
                     </PanelSection>
 
                     <PanelSection
@@ -412,7 +421,7 @@ export function DmQuickActionsPanel({
                     battleId={battle.id}
                     addToReserve={() => {
                         setPlanOpen(false);
-                        dialogs.addParticipant.show();
+                        dialogs.addParticipant.showReserved();
                         closePanel();
                     }}
                 />

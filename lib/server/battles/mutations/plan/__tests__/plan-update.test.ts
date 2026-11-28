@@ -121,4 +121,42 @@ describe('plan-update', () => {
 
         expect(empty.scene?.plan).toBeNull();
     });
+
+    it('keeps a spent reserve trigger and its refs when another trigger is saved', async () => {
+        const ctx = context({ participants: [participant('a')], isDM: true });
+
+        const spent = trig('spent', {
+            actions: [{ type: 'revealReserve', participantIds: ['gone'] }],
+        });
+
+        ctx.meta.plan = {
+            triggers: [spent] as never,
+            state: { fired: { spent: 1 }, pending: [] },
+        };
+
+        const out = await update(ctx, body([spent, trig('other')]));
+
+        expect(out.scene?.plan?.triggers).toHaveLength(2);
+        expect(out.scene?.plan?.state.fired).toEqual({ spent: 1 });
+    });
+
+    it('accepts a local http storage background but rejects data URLs after resolve', async () => {
+        resolve.mockResolvedValue({ ok: true, background: 'http://127.0.0.1:54321/storage/v1/object/public/battle-maps/x.webp' });
+
+        const ok = await update(
+            context({ isDM: true }),
+            body([trig('t', { actions: [{ type: 'background', url: 'data:image/png;base64,AAA' }] })])
+        );
+
+        expect(ok.scene?.plan).toBeTruthy();
+
+        resolve.mockResolvedValue({ ok: true, background: 'data:image/png;base64,AAA' });
+
+        await expect(
+            update(
+                context({ isDM: true }),
+                body([trig('t', { actions: [{ type: 'background', url: 'data:image/png;base64,AAA' }] })])
+            )
+        ).rejects.toMatchObject({ status: 400 });
+    });
 });

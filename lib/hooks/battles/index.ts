@@ -5,10 +5,12 @@ export {
     type PlanDraft,
     type PlanRoster,
     type PlanRosterEntry,
+    reopenPlanItems,
     useBattlePlan,
     usePlanDraft,
     usePlanPendingQueue,
     usePlanRoster,
+    usePostponedPlanItems,
 } from './plan';
 export { type BalanceSuggestions } from './setup/useBalanceSuggestions';
 export {

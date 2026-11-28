@@ -124,7 +124,7 @@
     "audioStop": "Stop music",
     "limit": "Up to 10 actions per trigger",
     "cellsOptional": "Spawn cells (optional)",
-    "cellsMax": "Max 30 triggers",
+    "triggersMax": "Max 30 triggers",
     "unsaved": "Unsaved changes",
     "revert": "Revert",
     "saving": "Saving...",

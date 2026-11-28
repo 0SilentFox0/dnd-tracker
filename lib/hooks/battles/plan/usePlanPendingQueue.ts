@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { postponePlanItem, usePostponedPlanItems } from './planPostponed';
 import { useBattlePlan } from './useBattlePlan';
 import { usePlanRoster } from './usePlanRoster';
 
@@ -17,9 +18,11 @@ export interface PlanPendingCurrent {
 export function usePlanPendingQueue(campaignId: string, battleId: string) {
     const { plan, pending, resolve } = useBattlePlan(campaignId, battleId);
 
-    const { nameOf } = usePlanRoster(campaignId, battleId);
+    const { nameOf } = usePlanRoster(campaignId, battleId, {
+        loadNames: false,
+    });
 
-    const [later, setLater] = useState<string[]>([]);
+    const later = usePostponedPlanItems(battleId);
 
     const [off, setOff] = useState<{ itemId: string; indexes: number[] }>({
         itemId: '',
@@ -80,7 +83,7 @@ export function usePlanPendingQueue(campaignId: string, battleId: string) {
     };
 
     const postpone = () => {
-        if (item) setLater((ids) => [...ids, item.id]);
+        if (item) postponePlanItem(battleId, item.id);
     };
 
     return {

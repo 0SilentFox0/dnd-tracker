@@ -72,11 +72,17 @@ export function bindPlanRefs(
         participants.map((p) => [slotOfParticipant(p), p.basicInfo.id])
     );
 
+    const ids = new Set(participants.map((p) => p.basicInfo.id));
+
     const unbound: string[] = [];
 
     const triggers = plan.triggers.map((t) => {
         const { trigger, unresolved } = mapTriggerRefs(t, (ref) =>
-            ref.startsWith(SLOT_PREFIX) ? (bySlot.get(ref) ?? null) : ref
+            ref.startsWith(SLOT_PREFIX)
+                ? (bySlot.get(ref) ?? null)
+                : ids.has(ref)
+                  ? ref
+                  : null
         );
 
         if (!unresolved) return trigger;
@@ -87,4 +93,21 @@ export function bindPlanRefs(
     });
 
     return { plan: { ...plan, triggers }, unbound };
+}
+
+/** Reset: runtime ids go back to slot refs and the run state is cleared. */
+export function unbindPlanRefs(
+    plan: BattlePlan,
+    participants: BattleParticipant[]
+): BattlePlan {
+    const byId = new Map(
+        participants.map((p) => [p.basicInfo.id, slotOfParticipant(p)])
+    );
+
+    return {
+        triggers: plan.triggers.map(
+            (t) => mapTriggerRefs(t, (ref) => byId.get(ref) ?? ref).trigger
+        ),
+        state: { fired: {}, pending: [] },
+    };
 }

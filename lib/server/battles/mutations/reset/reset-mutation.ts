@@ -5,6 +5,7 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { unbindPlanRefs } from '@/lib/utils/battle/plan/bind';
 import { isEmptyMapState } from '@/lib/utils/battle/store/snapshot-state';
 
 export function resetMutation(ctx: BattleMutationContext): MutationResult {
@@ -21,11 +22,16 @@ export function resetMutation(ctx: BattleMutationContext): MutationResult {
             status: BattleStatus.PREPARED,
             round: 1,
             turnIndex: 0,
-            
             pendingChoice: null,
             sceneState: null,
             startedAt: null,
             completedAt: null,
+            ...(ctx.meta.plan && {
+                plan: unbindPlanRefs(ctx.meta.plan, [
+                    ...ctx.participants,
+                    ...ctx.pending,
+                ]),
+            }),
             ...(map && { map }),
             ...(!isEmptyMapState(ctx.meta.mapState) && { mapState: null }),
         },

@@ -52,6 +52,7 @@ export function DmPanel({
                     })
                 }
                 onPlace={onPlace}
+                defaultReserved={dialogs.addParticipant.defaultReserved}
             />
             <ChangeHpDialog
                 participant={dialogs.hp.target}

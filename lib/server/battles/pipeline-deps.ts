@@ -52,7 +52,14 @@ export const defaultPipelineDeps: PipelineDeps = {
     loadKnowledge: async (battleId) =>
         summarizeKnowledge(await loadKnowledgeEvents(prisma, battleId)),
     planAudio: async (campaignId, battleId, cmd) => {
-        await writeBattleAudioCommand(campaignId, battleId, cmd);
+        afterContentCommit(() =>
+            after(() =>
+                writeBattleAudioCommand(campaignId, battleId, cmd).catch(
+                    (error) =>
+                        console.error('[battle-plan] audio command failed', error)
+                )
+            )
+        );
     },
     onLeftActive(campaignId, battleId) {
         afterContentCommit(() =>

@@ -45,11 +45,11 @@ describe('rosterOf', () => {
     it('uses runtime ids for an active battle', () => {
         const roster = rosterOf(BattleStatus.ACTIVE, {
             participants: [participant('a')],
-            pending: [participant('r')],
+            pending: [participant('r', {}, { battleData: { reserved: true } as never }), participant('s')],
             setup: [],
         });
 
-        expect([...roster.refs].sort()).toEqual(['a', 'r']);
+        expect([...roster.refs].sort()).toEqual(['a', 'r', 's']);
         expect([...roster.reserve]).toEqual(['r']);
     });
 });
@@ -114,5 +114,36 @@ describe('prunePlanState', () => {
 
         expect(state.fired).toEqual({ keep: 1 });
         expect(state.pending.map((p) => p.id)).toEqual(['p1']);
+    });
+});
+
+describe('planRefIssues with a stored plan', () => {
+    const roster = { refs: new Set(['a']), reserve: new Set<string>() };
+
+    const spentReveal = trigger('t', {
+        actions: [{ type: 'revealReserve', participantIds: ['gone'] }],
+    });
+
+    const stored = {
+        triggers: [spentReveal],
+        state: { fired: { t: 1 }, pending: [] },
+    };
+
+    it('keeps refs already stored and skips spent one-shot triggers', () => {
+        expect(planRefIssues([spentReveal], roster, stored)).toEqual([]);
+        expect(
+            planRefIssues([{ ...spentReveal, repeat: true }], roster, {
+                ...stored,
+                state: { fired: {}, pending: [] },
+            })
+        ).toEqual([]);
+    });
+
+    it('still rejects a new unknown ref', () => {
+        const fresh = trigger('n', {
+            when: { type: 'turnStart', participantId: 'zzz' },
+        });
+
+        expect(planRefIssues([fresh], roster, stored)).toHaveLength(1);
     });
 });
