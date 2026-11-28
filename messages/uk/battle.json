@@ -122,6 +122,7 @@
     "hazardDefault": "Небезпечна зона",
     "hazardUntilEnd": "{label} · до кінця раунду {round}",
     "hazardRoundsLeft": "{label} · ще {rounds}",
+    "hazardTagDamage": "{amount} {type}",
     "barrier": "Барʼєр",
     "barrierUntil": "Барʼєр до кінця раунду {round}",
     "returnToToken": "Повернутися",
@@ -429,6 +430,12 @@
       "hit": "{name} вражає {target}: -{damage}",
       "turn": "Хід: {name}"
     }
+  },
+  "intro": {
+    "title": "Бій починається",
+    "sides": "{allies, plural, one {# герой} few {# герої} many {# героїв} other {# героїв}} проти {enemies, plural, one {# ворога} other {# ворогів}}",
+    "banner": "Раунд {round} · Хід: {name}",
+    "skip": "Пропустити заставку"
   },
   "dock": {
     "actions": "Дія",

@@ -46,14 +46,15 @@ async function loadFx() {
 async function loadQueue() {
     vi.resetModules();
 
-    const [queue, scene, impact, busy] = await Promise.all([
+    const [queue, scene, impact, busy, hold] = await Promise.all([
         import('@/lib/hooks/battle/useBattleFxQueue'),
         import('@/lib/hooks/battle/useBattleScene'),
         import('@/lib/hooks/battle/fx-impact'),
         import('@/lib/hooks/battle/fx-busy'),
+        import('@/lib/hooks/battle/fx-hold'),
     ]);
 
-    return { ...queue, ...scene, ...impact, ...busy };
+    return { ...queue, ...scene, ...impact, ...busy, ...hold };
 }
 
 beforeEach(() => window.localStorage.clear());
@@ -311,6 +312,37 @@ describe('useBattleFxQueue', () => {
         rerender({ on: false });
 
         expect(result.current.busy).toBe(false);
+    });
+
+    it('hold: queued FX wait while held and start after release', async () => {
+        const { BattleSceneDataContext, useBattleFxQueue, holdFxQueue } =
+            modules;
+
+        let log: BattleAction[] = range(1);
+
+        const wrapper = ({ children }: { children: ReactNode }) => (
+            <BattleSceneDataContext.Provider
+                value={{ battle: { battleLog: log } } as never}
+            >
+                {children}
+            </BattleSceneDataContext.Provider>
+        );
+
+        const { result, rerender } = renderHook(() => useBattleFxQueue(true), {
+            wrapper,
+        });
+
+        act(() => holdFxQueue(true));
+
+        log = range(2);
+        rerender();
+
+        expect(result.current.current).toBeNull();
+        expect(result.current.queue).toHaveLength(1);
+
+        act(() => holdFxQueue(false));
+
+        expect(result.current.current?.key).toBe('b-2:0');
     });
 
     it('FX off with a pending queue → current null', async () => {

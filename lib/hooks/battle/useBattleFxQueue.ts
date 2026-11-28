@@ -10,6 +10,7 @@ import {
 
 import { useModeView } from './modes/useModeView';
 import { setFxBusy } from './fx-busy';
+import { useFxHeld } from './fx-hold';
 import { fireFxImpact } from './fx-impact';
 import { useSystemDice } from './useSystemDice';
 
@@ -25,6 +26,8 @@ import {
 
 export function useBattleFxQueue(enabled: boolean, fx?: SystemFx) {
     const { fxLog: log } = useModeView();
+
+    const held = useFxHeld();
 
     const dice = useSystemDice(fx);
 
@@ -79,7 +82,7 @@ export function useBattleFxQueue(enabled: boolean, fx?: SystemFx) {
     }, [setState]);
 
     return {
-        current: active ? (state.queue[0] ?? null) : null,
+        current: active && !held ? (state.queue[0] ?? null) : null,
         queue: state.queue,
         done,
         active,

@@ -122,6 +122,7 @@
     "hazardDefault": "Hazardous zone",
     "hazardUntilEnd": "{label} · until the end of round {round}",
     "hazardRoundsLeft": "{label} · {rounds} left",
+    "hazardTagDamage": "{amount} {type}",
     "barrier": "Barrier",
     "barrierUntil": "Barrier until the end of round {round}",
     "returnToToken": "Return",
@@ -429,6 +430,12 @@
       "hit": "{name} hits {target}: -{damage}",
       "turn": "Turn: {name}"
     }
+  },
+  "intro": {
+    "title": "The battle begins",
+    "sides": "{allies, plural, one {# hero} other {# heroes}} vs {enemies, plural, one {# foe} other {# foes}}",
+    "banner": "Round {round} · Turn: {name}",
+    "skip": "Skip intro"
   },
   "dock": {
     "actions": "Act",

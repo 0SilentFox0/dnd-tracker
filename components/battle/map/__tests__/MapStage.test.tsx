@@ -11,6 +11,20 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 
 vi.unmock('next-intl');
 
+vi.mock('../hazard-fx/renderer', () => ({
+    createHazardRenderer: () => ({
+        setMasks: vi.fn(),
+        frame: vi.fn(),
+        resize: vi.fn(),
+        dispose: vi.fn(),
+    }),
+}));
+
+vi.mock('../hazard-fx/mask-texture', async (orig) => ({
+    ...(await orig<typeof import('../hazard-fx/mask-texture')>()),
+    drawMasks: () => [{}, {}, {}],
+}));
+
 afterEach(cleanup);
 
 const base = createMockParticipant();
@@ -112,6 +126,79 @@ describe('MapStage', () => {
         );
 
         expect(editing.container.querySelector('[data-edge-editor]')).not.toBeNull();
+    });
+
+    describe('hazard FX layer', () => {
+        const hazardMap: BattleMapConfig = {
+            ...map,
+            terrain: {
+                '1:1': {
+                    kind: 'hazard',
+                    label: 'Lava',
+                    damage: { dice: '1d6', type: 'fire' },
+                },
+            },
+        };
+
+        const order = (container: HTMLElement) => {
+            const all = [...container.querySelectorAll('*')];
+
+            return (sel: string) => all.indexOf(container.querySelector(sel) as Element);
+        };
+
+        it('places the canvas after the bleed source, before the grid svg and fog, outside the bleed source', () => {
+            const p = props({
+                map: hazardMap,
+                editing: {
+                    mode: null,
+                    fog: {
+                        mode: 'reveal',
+                        revealed: [],
+                        visible: new Set(),
+                        explored: new Set(),
+                        dmEditing: false,
+                    },
+                },
+            });
+
+            const { container } = render(<MapStage {...p} />);
+
+            const at = order(container);
+
+            const canvas = container.querySelector('canvas[data-hazard-fx]');
+
+            expect(canvas).not.toBeNull();
+            expect(canvas?.closest('[data-map-bleed-source]')).toBeNull();
+            expect(at('canvas[data-hazard-fx]')).toBeLessThan(at('svg[data-fx-grid]'));
+            expect(at('canvas[data-hazard-fx]')).toBeLessThan(at('[data-fx-participant="hero"]'));
+        });
+
+        it('shows the label tags to the DM only, never on a phone', () => {
+            const withView = (dmView: boolean, phone = false) => {
+                const p = props({ map: hazardMap, view: { round: 2 } });
+
+                p.editing = { ...p.editing, dmView };
+                p.layout = { ...p.layout, phone };
+
+                return render(<MapStage {...p} />).container;
+            };
+
+            expect(withView(true).querySelector('[data-hazard-tag]')).not.toBeNull();
+
+            cleanup();
+
+            expect(withView(false).querySelector('[data-hazard-tag]')).toBeNull();
+
+            cleanup();
+
+            expect(withView(true, true).querySelector('[data-hazard-tag]')).toBeNull();
+        });
+
+        it('drops the SVG flames once the canvas is live', () => {
+            const { container } = render(<MapStage {...props({ map: hazardMap })} />);
+
+            expect(container.querySelector('[data-hazard-flame]')).toBeNull();
+        });
     });
 
     it('is wrapped in React.memo', () => {

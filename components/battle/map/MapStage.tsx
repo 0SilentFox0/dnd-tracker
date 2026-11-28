@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 import { ArtCanvas } from './art/ArtCanvas';
@@ -11,6 +11,8 @@ import { FogWindowContext } from './fog/fog-window-context';
 import { MapFogLayer } from './fog/MapFogLayer';
 import { type GridCellActions, GridLayer } from './grid/GridLayer';
 import { MapPathPreview } from './grid/MapPathPreview';
+import { HazardFxCanvas } from './hazard-fx/HazardFxCanvas';
+import { HazardTags } from './hazard-fx/HazardTags';
 import { DoorsLayer } from './layers/DoorsLayer';
 import { MapBackground } from './layers/MapBackground';
 import { StrokeLayer, TemplateLayer } from './layers/MapLayers';
@@ -67,6 +69,7 @@ function MapStageImpl({
         edges,
         doors: doorsTool,
         doorLocks,
+        dmView = false,
         fog,
         fogActive,
         showDefaultBackground = true,
@@ -79,6 +82,8 @@ function MapStageImpl({
             : undefined;
 
     const menuDoor = doorsTool?.menu ? map.doors?.[doorsTool.menu] : undefined;
+
+    const [fxLive, setFxLive] = useState(false);
 
     const ui = modeUiOf(map);
 
@@ -189,6 +194,12 @@ function MapStageImpl({
                     />
                 )}
             </div>
+            <HazardFxCanvas
+                map={map}
+                isDM={dmView}
+                phone={phone}
+                onLive={setFxLive}
+            />
             <svg
                 ref={svgRef}
                 className="absolute inset-0 h-full w-full"
@@ -206,6 +217,7 @@ function MapStageImpl({
                     cellActions={cellActions}
                     onStrokeStart={painting ? onStrokeStart : undefined}
                     scene={gridScene}
+                    hazardFx={fxLive}
                 />
                 <WallsLayer map={map} ghost={edges?.ghost} />
                 {map.doors && Object.keys(map.doors).length > 0 && (
@@ -263,6 +275,9 @@ function MapStageImpl({
                     />
                 )}
             </svg>
+            {fxLive && dmView && !phone && !rotated && round !== undefined && (
+                <HazardTags map={map} round={round} cellPx={cellPx} />
+            )}
             {fog && (
                 <FogWindowContext.Provider value={gridWindow}>
                     <MapFogLayer map={map} cellPx={cellPx} {...fog} />

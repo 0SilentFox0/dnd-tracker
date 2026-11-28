@@ -52,6 +52,7 @@ export interface BattleMapEditing {
     edges?: EdgeEditing | null;
     doors?: MapDoorsTool | null;
     doorLocks?: boolean;
+    dmView?: boolean;
     mode?: ModeTools | null;
     fog?: {
         mode: 'off' | 'reveal' | 'vision';

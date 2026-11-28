@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronsRight } from 'lucide-react';
 
@@ -129,6 +129,8 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                         key={keys[i]}
                         data-flip={keys[i]}
                         data-current={e.current ? '' : undefined}
+                        data-initiative-chip=""
+                        style={{ '--i': i } as CSSProperties}
                         type="button"
                         data-ux-tile
                         onClick={() => select(e.participant.basicInfo.id)}
