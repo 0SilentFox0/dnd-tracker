@@ -6794,16 +6794,26 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "death-ward",
-        "positive": true,
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 4800
+        },
+        "consumeOnUse": true,
+        "ability": {
+          "id": "death-ward",
+          "name": "Death Ward",
+          "trigger": {
+            "event": "lethalDamage"
+          },
+          "effects": [
+            {
+              "kind": "heal",
+              "amount": 1,
+              "revive": true
+            }
+          ]
         }
-      },
-      {
-        "kind": "note",
-        "text": "The first time the target would drop to 0 hit points it drops to 1 instead; the DM applies it."
       }
     ],
     "lists": [
@@ -12518,6 +12528,37 @@
         ],
         "duration": {
           "rounds": 10
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "lethargy",
+          "name": "Lethargy",
+          "trigger": {
+            "event": "effectExpired"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "incapacitated",
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "modifyStat",
+              "stat": "speed",
+              "percent": -100,
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
         }
       }
     ],

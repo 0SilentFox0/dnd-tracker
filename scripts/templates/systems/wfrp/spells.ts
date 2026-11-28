@@ -164,6 +164,9 @@ function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
 }
 
 const GRANT_TRAIT_KINDS: readonly string[] = [
+    'wfrpArmour',
+    'wfrpWard',
+    'wfrpCreature',
     'wfrpPassion',
     'wfrpPsychology',
     'note',
@@ -275,10 +278,15 @@ function targetingIssues(
         if (hasAttribute)
             issues.push('a support spell cannot carry an attribute');
 
+        const alliedArea =
+            effect.support === 'grant' &&
+            (kind === 'area' || kind === 'template') &&
+            side === 'ally';
+
         const fits =
             effect.support === 'charm'
                 ? kind === 'enemy'
-                : kind === 'self' || kind === 'ally';
+                : kind === 'self' || kind === 'ally' || alliedArea;
 
         if (!fits)
             issues.push(

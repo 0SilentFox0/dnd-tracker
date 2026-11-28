@@ -356,6 +356,29 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 abilities: ['dexterity'],
                 duration: rounds(10),
             },
+            {
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(10),
+                ability: {
+                    id: 'lethargy',
+                    name: 'Lethargy',
+                    trigger: { event: 'effectExpired' },
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'incapacitated',
+                            duration: rounds(1),
+                        },
+                        {
+                            kind: 'modifyStat',
+                            stat: 'speed',
+                            percent: -100,
+                            duration: rounds(1),
+                        },
+                    ],
+                },
+            },
         ],
     },
     'srd-2024_slow': {

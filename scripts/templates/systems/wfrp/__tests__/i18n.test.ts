@@ -13,7 +13,7 @@ const pack = grimPack();
 
 const data = grimData();
 
-const SRD_CATALOG_SIZE = 9304;
+const SRD_CATALOG_SIZE = 9305;
 
 describe('wfrp catalog', () => {
     const catalog = catalogOfPack(pack);

@@ -668,12 +668,20 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 LONG,
                 area('ally', 10, 30)
             ),
-            'death-ward': narrative(
-                'death-ward',
-                'The first time the target would drop to 0 hit points it drops to 1 instead; the DM applies it.',
-                LONG,
-                touch()
-            ),
+            'death-ward': effects(touch(), [
+                {
+                    kind: 'grantAbility',
+                    target: 'targets',
+                    duration: rounds(LONG),
+                    consumeOnUse: true,
+                    ability: {
+                        id: 'death-ward',
+                        name: 'Death Ward',
+                        trigger: { event: 'lethalDamage' },
+                        effects: [{ kind: 'heal', amount: 1, revive: true }],
+                    },
+                },
+            ]),
             nondetection: narrative(
                 'nondetection',
                 'The target cannot be targeted by divination magic or perceived by scrying sensors.',

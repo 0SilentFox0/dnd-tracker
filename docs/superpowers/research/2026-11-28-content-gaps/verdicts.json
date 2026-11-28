@@ -450,10 +450,8 @@
         ]
       },
       "srd-2024_death-ward": {
-        "verdict": "NONE",
-        "keys": [
-          "TIMED_TRIGGERED_ABILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_delayed-blast-fireball": {
         "verdict": "PARTIAL",
@@ -914,8 +912,7 @@
       "srd-2024_haste": {
         "verdict": "PARTIAL",
         "keys": [
-          "RESTRICTED_EXTRA_ACTION",
-          "SPELL_END_TRIGGER"
+          "RESTRICTED_EXTRA_ACTION"
         ]
       },
       "srd-2024_heal": {
@@ -4077,10 +4074,8 @@
         ]
       },
       "battle-fury": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "betrayal-whisper": {
         "verdict": "NONE",
@@ -4095,15 +4090,15 @@
         ]
       },
       "dread-mantle": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "SL_SCALING"
         ]
       },
       "dusk-shroud": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "SL_SCALING"
         ]
       },
       "fang-gift": {
@@ -4131,9 +4126,9 @@
         ]
       },
       "menace-mantle": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "SL_SCALING"
         ]
       },
       "mirage-swirl": {
@@ -4155,16 +4150,14 @@
         ]
       },
       "reaper-mien": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "IMMUNITY_OVERRIDE"
         ]
       },
       "sky-lift": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "stag-leap": {
         "verdict": "PARTIAL",
@@ -4180,15 +4173,13 @@
         ]
       },
       "ward-shell": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "winter-glare": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "ADVANTAGE_STRIP"
         ]
       },
       "cinder-mantle": {
@@ -4198,22 +4189,18 @@
         ]
       },
       "mantle-ward": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "scale-mirage": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "AURA_LIGHT_BLIND"
         ]
       },
       "shield-wall-glow": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "static-cage": {
         "verdict": "NONE",
@@ -4222,9 +4209,8 @@
         ]
       },
       "pack-frenzy": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT",
           "RT"
         ]
       },
