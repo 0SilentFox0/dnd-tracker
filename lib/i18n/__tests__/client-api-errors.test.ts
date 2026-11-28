@@ -30,7 +30,8 @@ function clientGraph(): Map<string, string> {
 const SERVER_ONLY_TEXT = new Set([
     'lib/constants/api-errors.ts',
     'lib/utils/items/item-stats.ts',
-    'lib/utils/battle/spell/spell-targeting.ts',
+    'lib/utils/battle/spell/targeting/picked.ts',
+    'lib/utils/battle/spell/targeting/resolve.ts',
     'lib/utils/battle/validation/ability-targets.ts',
     'lib/utils/battle/store/errors.ts',
     'lib/utils/battle/actions/none.ts',

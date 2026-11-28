@@ -189,9 +189,6 @@
     "file": "lib/hooks/scenario/useGraphViewport.ts"
   },
   {
-    "file": "lib/server/battles/mutations/participants/patch-participant-mutation.ts"
-  },
-  {
     "file": "lib/server/compendium-import/adapters/item-effects.ts"
   },
   {
