@@ -151,19 +151,21 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
             )}
         >
             <header className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-white/15 pr-2 pl-4">
-                <h2 className="hud-sc text-base font-bold tracking-[.1em] text-hud-ink">
+                <h2 className="hud-sc min-w-0 truncate text-base font-bold tracking-[.1em] text-hud-ink">
                     {t('title')}
                 </h2>
-                <HudSegmented<DmToolsMode>
-                    id="dm-tools-mode"
-                    label={t('title')}
-                    value={mode}
-                    onValueChange={setMode}
-                    options={[
-                        { value: 'simple', label: t('simple') },
-                        { value: 'advanced', label: t('advanced') },
-                    ]}
-                />
+                <div className="shrink-0">
+                    <HudSegmented<DmToolsMode>
+                        id="dm-tools-mode"
+                        label={t('title')}
+                        value={mode}
+                        onValueChange={setMode}
+                        options={[
+                            { value: 'simple', label: t('simple') },
+                            { value: 'advanced', label: t('advanced') },
+                        ]}
+                    />
+                </div>
                 <HudIconButton
                     type="button"
                     data-tour="battle.dm-close"

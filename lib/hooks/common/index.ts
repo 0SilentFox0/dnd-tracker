@@ -17,7 +17,7 @@ export { useConfirm } from './useConfirm';
 export { useCopyToClipboard } from './useCopyToClipboard';
 export { useCountUp } from './useCountUp';
 export { useCrudMutation } from './useCrudMutation';
-export { useCssVarHeight } from './useCssVarHeight';
+export { useCssVarHeight, useCssVarWidth } from './useCssVarHeight';
 export { useDebouncedCommit } from './useDebouncedCommit';
 export { useDebouncedValue } from './useDebouncedValue';
 export { useElementSize } from './useElementSize';

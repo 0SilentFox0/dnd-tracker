@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
@@ -38,6 +38,7 @@ import {
     useSceneDrawers,
     useTrackReorder,
 } from '@/lib/hooks/battle';
+import { useCssVarWidth } from '@/lib/hooks/common';
 import { myTurnKey } from '@/lib/utils/battle/view';
 
 const ActionResultCard = dynamic(
@@ -86,6 +87,11 @@ export function MobileBattleLayout({
     const [resultSlot, setResultSlot] = useState<HTMLDivElement | null>(null);
 
     const [slots, setSlots] = useState<SceneSlots>(EMPTY_SCENE_SLOTS);
+
+    const topButtonsRef = useRef<HTMLDivElement>(null);
+
+    // map camera controls sit left of the top-right buttons
+    useCssVarWidth(topButtonsRef, '--hud-top-w');
 
     const bindDock = useCallback(
         (el: HTMLDivElement | null) =>
@@ -154,7 +160,10 @@ export function MobileBattleLayout({
                             </InNoticeStack>
                             <TokenBubble mapBusy={mapBusy} />
                             <AudioDock placement="strip" collapseOn={turnKey} />
-                            <div className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5">
+                            <div
+                                ref={topButtonsRef}
+                                className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5"
+                            >
                                 <BattleSettingsButton
                                     tabs={{ value: tab, set: setTab }}
                                     onOpenReserve={() => toggle('reserve')}

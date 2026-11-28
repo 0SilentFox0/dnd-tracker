@@ -41,6 +41,7 @@ import {
     useSceneDrawers,
     useTrackReorder,
 } from '@/lib/hooks/battle';
+import { useCssVarWidth } from '@/lib/hooks/common';
 
 const ActionResultCard = dynamic(
     () =>
@@ -140,6 +141,11 @@ export function DesktopBattleLayout({
 
     const rootRef = useRef<HTMLDivElement>(null);
 
+    const topButtonsRef = useRef<HTMLDivElement>(null);
+
+    // map camera controls sit left of the top-right buttons
+    useCssVarWidth(topButtonsRef, '--hud-top-w');
+
     const observeHeight = useCallback(
         (cssVar: string) => (el: HTMLDivElement | null) => {
             if (!el || typeof ResizeObserver === 'undefined') return;
@@ -236,7 +242,10 @@ export function DesktopBattleLayout({
                             )}
                             <TurnDock />
                             <HudRestoreButton />
-                            <div className="pointer-events-none absolute top-2 right-3 z-50 flex gap-1.5">
+                            <div
+                                ref={topButtonsRef}
+                                className="pointer-events-none absolute top-2 right-3 z-50 flex gap-1.5"
+                            >
                                 <DmReopenButton />
                                 <BattleSettingsButton
                                     view={{ mode: viewMode, set: setViewMode }}

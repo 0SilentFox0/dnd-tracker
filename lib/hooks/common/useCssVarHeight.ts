@@ -2,10 +2,12 @@
 
 import { type RefObject, useEffect } from 'react';
 
-/** Mirrors an element's height into a CSS variable on the anchor's parent: the anchor itself, or the first element matching `selector`. */
-export function useCssVarHeight(
+type Dimension = 'offsetHeight' | 'offsetWidth';
+
+function useCssVarSize(
     anchor: RefObject<HTMLElement | null>,
     name: string,
+    dimension: Dimension,
     selector?: string
 ) {
     useEffect(() => {
@@ -17,7 +19,7 @@ export function useCssVarHeight(
 
         if (!host || !el) return;
 
-        const sync = () => host.style.setProperty(name, `${el.offsetHeight}px`);
+        const sync = () => host.style.setProperty(name, `${el[dimension]}px`);
 
         sync();
 
@@ -29,5 +31,22 @@ export function useCssVarHeight(
             observer.disconnect();
             host.style.removeProperty(name);
         };
-    }, [anchor, name, selector]);
+    }, [anchor, name, dimension, selector]);
+}
+
+/** Mirrors an element's height into a CSS variable on the anchor's parent: the anchor itself, or the first element matching `selector`. */
+export function useCssVarHeight(
+    anchor: RefObject<HTMLElement | null>,
+    name: string,
+    selector?: string
+) {
+    useCssVarSize(anchor, name, 'offsetHeight', selector);
+}
+
+/** Width counterpart of `useCssVarHeight`. */
+export function useCssVarWidth(
+    anchor: RefObject<HTMLElement | null>,
+    name: string
+) {
+    useCssVarSize(anchor, name, 'offsetWidth');
 }
