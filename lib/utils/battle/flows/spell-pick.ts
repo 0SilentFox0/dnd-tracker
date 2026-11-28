@@ -97,24 +97,17 @@ function choiceOf(
     return undefined;
 }
 
-export function buildSpellPick(
-    order: BattleParticipant[],
-    caster: BattleParticipant | null,
-    s: BookSpell,
-    rules: Pick<Ruleset, 'system'>,
-    map: BattleMapConfig | null = null,
-    opts: { castLevel?: number; castTest?: boolean } = {}
-): SpellPick {
-    const def = spellDefinition(s);
+function pickShape(args: {
+    caster: BattleParticipant | null;
+    s: BookSpell;
+    rules: Pick<Ruleset, 'system'>;
+    onMap: boolean;
+    base: ReturnType<typeof spellTargetingFor>;
+    opts: { castLevel?: number };
+}) {
+    const { caster, s, rules, onMap, base, opts } = args;
 
-    const { targeting } = def;
-
-    const onMap = !!map && !!caster && isOnMap(caster);
-
-    const base =
-        caster && (targeting.kind === 'ally' || targeting.kind === 'enemy')
-            ? spellTargetingFor(order, caster.basicInfo.id, spellSpec(s))
-            : { mode: 'single' as const, maxTargets: 1 };
+    const { targeting } = spellDefinition(s);
 
     const extra =
         caster &&
@@ -192,6 +185,47 @@ export function buildSpellPick(
             : skill.mode === 'area'
               ? skill.maxTargets
               : undefined;
+
+    return {
+        extra,
+        skillRadius,
+        chain,
+        template,
+        shotCap,
+        auto,
+        targetMode,
+        maxTargets,
+    };
+}
+
+export function buildSpellPick(
+    order: BattleParticipant[],
+    caster: BattleParticipant | null,
+    s: BookSpell,
+    rules: Pick<Ruleset, 'system'>,
+    map: BattleMapConfig | null = null,
+    opts: { castLevel?: number; castTest?: boolean } = {}
+): SpellPick {
+    const def = spellDefinition(s);
+
+    const { targeting } = def;
+
+    const onMap = !!map && !!caster && isOnMap(caster);
+
+    const base =
+        caster && (targeting.kind === 'ally' || targeting.kind === 'enemy')
+            ? spellTargetingFor(order, caster.basicInfo.id, spellSpec(s))
+            : { mode: 'single' as const, maxTargets: 1 };
+
+    const {
+        skillRadius,
+        chain,
+        template,
+        shotCap,
+        auto,
+        targetMode,
+        maxTargets,
+    } = pickShape({ caster, s, rules, onMap, base, opts });
 
     const range = 'range' in targeting ? targeting.range : undefined;
 

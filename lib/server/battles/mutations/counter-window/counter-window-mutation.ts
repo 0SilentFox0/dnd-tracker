@@ -1,18 +1,18 @@
 import {
-    type CounterWindowDeps,
-    forbidden,
-    type ResolvedDeps,
-    type SpellOptions,
-    stale,
-} from './deps';
-import {
     answerFor,
     castAnswer,
     closeAll,
     expire,
     passAnswer,
     reactAnswer,
-} from './open';
+} from './answer';
+import {
+    type CounterWindowDeps,
+    forbidden,
+    type ResolvedDeps,
+    type SpellOptions,
+    stale,
+} from './deps';
 
 import type { CounterWindowBody } from '@/lib/schemas/battles';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';

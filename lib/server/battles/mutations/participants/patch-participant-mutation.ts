@@ -147,7 +147,7 @@ function takeOutOfOrder(
             scene: ctx.scene,
             map: ctx.meta.map,
             rules: ctx.meta.rules,
-        hold: planHolds(ctx.meta.plan),
+            hold: planHolds(ctx.meta.plan),
             before: removedIndex,
         });
 

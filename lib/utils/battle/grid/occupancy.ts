@@ -67,11 +67,7 @@ export function isAdjacent(
     b: BattleParticipant,
     grid: GridKind
 ): boolean {
-    return (
-        isOnMap(a) &&
-        isOnMap(b) &&
-        participantDistance(a, b, grid) <= 1
-    );
+    return isOnMap(a) && isOnMap(b) && participantDistance(a, b, grid) <= 1;
 }
 
 export function occupiedBy(

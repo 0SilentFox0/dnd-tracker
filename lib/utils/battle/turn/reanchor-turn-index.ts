@@ -11,8 +11,7 @@ export function reanchorTurnIndex(
 
     const currentId = before[turnIndex]?.basicInfo.id;
 
-    if (currentId === undefined)
-        return clamp(turnIndex, 0, after.length - 1);
+    if (currentId === undefined) return clamp(turnIndex, 0, after.length - 1);
 
     const at = after.findIndex((p) => p.basicInfo.id === currentId);
 

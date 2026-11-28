@@ -1,4 +1,8 @@
-import { battleDataOf, type BuildRefs, type ResolvedClasses } from './resources';
+import {
+    battleDataOf,
+    type BuildRefs,
+    type ResolvedClasses,
+} from './resources';
 import type { characterSpellcasting } from './spells';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
@@ -225,12 +229,7 @@ export function assembleParticipant(a: {
     );
 
     return {
-        basicInfo: basicInfoOf(
-            character,
-            a.battleId,
-            a.side,
-            a.instanceNumber
-        ),
+        basicInfo: basicInfoOf(character, a.battleId, a.side, a.instanceNumber),
         abilities: participantAbilities({
             character,
             rules,

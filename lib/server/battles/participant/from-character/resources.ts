@@ -185,7 +185,10 @@ export function resolveCharacterAbilities(
     ];
 }
 
-export function ingredientStockOf(character: CharacterFromPrisma, rules: Ruleset) {
+export function ingredientStockOf(
+    character: CharacterFromPrisma,
+    rules: Ruleset
+) {
     return rules.spellIngredients.enabled &&
         character.controlledBy &&
         character.controlledBy !== CONTROLLED_BY_DM
@@ -195,7 +198,6 @@ export function ingredientStockOf(character: CharacterFromPrisma, rules: Ruleset
           })
         : undefined;
 }
-
 
 export function battleDataOf(a: {
     character: CharacterFromPrisma;

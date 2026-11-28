@@ -1,6 +1,10 @@
 import { derivePathPreview } from './path-preview';
 
-import { type aimView, deriveTrajectory, type MapScene } from '@/lib/utils/battle/interaction';
+import {
+    type aimView,
+    deriveTrajectory,
+    type MapScene,
+} from '@/lib/utils/battle/interaction';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type {
