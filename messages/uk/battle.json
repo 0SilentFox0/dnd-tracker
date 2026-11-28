@@ -122,6 +122,7 @@
     "hazardDefault": "Небезпечна зона",
     "hazardUntilEnd": "{label} · до кінця раунду {round}",
     "hazardRoundsLeft": "{label} · ще {rounds}",
+    "hazardTagDamage": "{amount} {type}",
     "barrier": "Барʼєр",
     "barrierUntil": "Барʼєр до кінця раунду {round}",
     "returnToToken": "Повернутися",

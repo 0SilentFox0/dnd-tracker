@@ -40,6 +40,7 @@ export interface MapStageEditing {
     edges?: EdgeEditing | null;
     doors?: MapDoorsTool | null;
     doorLocks?: boolean;
+    dmView?: boolean;
     fogActive?: boolean;
     fog?: {
         mode: 'off' | 'reveal' | 'vision';

@@ -280,6 +280,9 @@ function BattleMapPanelContent({
 
     const terrainEdges = terrainTool?.edges;
 
+    const dmView =
+        scene.viewer.isDM && !scene.viewer.readOnly && !fog.preview.isPlayer;
+
     const editing = useMemo(
         () => ({
             strokeTool,
@@ -287,8 +290,9 @@ function BattleMapPanelContent({
             doors: scene.doors,
             mode: modeTools,
             fog: fog.editing,
+            dmView,
         }),
-        [strokeTool, terrainEdges, scene.doors, modeTools, fog.editing]
+        [strokeTool, terrainEdges, scene.doors, modeTools, fog.editing, dmView]
     );
 
     return (

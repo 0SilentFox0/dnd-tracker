@@ -122,6 +122,7 @@
     "hazardDefault": "Hazardous zone",
     "hazardUntilEnd": "{label} · until the end of round {round}",
     "hazardRoundsLeft": "{label} · {rounds} left",
+    "hazardTagDamage": "{amount} {type}",
     "barrier": "Barrier",
     "barrierUntil": "Barrier until the end of round {round}",
     "returnToToken": "Return",

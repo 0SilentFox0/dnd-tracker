@@ -18,7 +18,12 @@ const map = (terrain: BattleMapConfig['terrain']): BattleMapConfig => ({
 
 const renderStatic = (
     terrain: BattleMapConfig['terrain'],
-    props: { blocked?: Set<string>; showBlocked?: boolean; rotated?: boolean } = {}
+    props: {
+        blocked?: Set<string>;
+        showBlocked?: boolean;
+        rotated?: boolean;
+        hazardFx?: boolean;
+    } = {}
 ) =>
     render(
         <svg>
@@ -28,6 +33,7 @@ const renderStatic = (
                 window={null}
                 rotated={props.rotated ?? false}
                 showBlocked={props.showBlocked}
+                hazardFx={props.hazardFx}
             />
         </svg>
     );
@@ -89,5 +95,24 @@ describe('GridStatic', () => {
 
         expect(container.querySelector('[data-difficult]')).not.toBeNull();
         expect(container.querySelector('[data-obscured]')).not.toBeNull();
+    });
+
+    it('skips the SVG hazard fill, embers and flames when the WebGL layer is live', () => {
+        const terrain = {
+            '1:1': { kind: 'hazard' as const, damage: { dice: '1d6', type: 'fire' } },
+            '2:1': { kind: 'hazard' as const, untilRound: 3 },
+        };
+
+        const fallback = renderStatic(terrain);
+
+        expect(fallback.container.querySelector('[data-hazard-flame]')).not.toBeNull();
+
+        cleanup();
+
+        const { container } = renderStatic(terrain, { hazardFx: true });
+
+        expect(container.querySelector('[data-hazard-flame]')).toBeNull();
+        expect(container.querySelector('[data-hazard-layer]')).toBeNull();
+        expect(container.querySelector('[data-hazard-timed]')).toBeNull();
     });
 });
