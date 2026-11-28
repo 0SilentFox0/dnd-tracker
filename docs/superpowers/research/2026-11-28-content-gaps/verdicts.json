@@ -3328,10 +3328,9 @@
         ]
       },
       "flare-flash": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "FACE",
-          "MC"
+          "FACE"
         ]
       },
       "fickle-omen": {
@@ -3377,7 +3376,7 @@
         ]
       },
       "deck-heave": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "MC"
         ]
@@ -3401,7 +3400,7 @@
         ]
       },
       "pinprick-doll": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "MC"
         ]
