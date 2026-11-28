@@ -60,11 +60,11 @@
 ## Q1. Бойовий рушій (M–L) — `refactor/q1-engine`
 
 - [x] **Q1.1 castSpell** (§3 п.11, `lib/utils/battle/spell/cast/index.ts:82`, 608 р.) → фази в `spell/cast/`: `prepare-cast-test.ts`, `pay-cost.ts`, `begin-sustain.ts`, `resolve-effects.ts`, одна `fizzle.ts` (зняти клон `:398-411`↔`:414-428`). `castSpell` — оркестратор ≤80 р. (668739284)
-- [ ] **Q1.2 counter-window** (§3 п.13, `counter-window-mutation.ts:91`, 329 р.) → `open.ts`/`resolve.ts`/`deps.ts` з явним об'єктом `deps`; слоти заклять (`:52,79-86`) читати через `ruleSystemOf(...).magic`, а не напряму (підготовка до Q7).
-- [ ] **Q1.3 run-battle-mutation** (`pipeline/run-battle-mutation.ts:316`, 287 р.) → фази guard/load/apply/persist/emit, кожна ≤80.
+- [x] **Q1.2 counter-window** (§3 п.13, `counter-window-mutation.ts:91`, 329 р.) → `open.ts`/`resolve.ts`/`deps.ts` з явним об'єктом `deps`; слоти заклять (`:52,79-86`) читати через `ruleSystemOf(...).magic`, а не напряму (підготовка до Q7). (0c94777f8; слоти лишені в одному хелпері `deps.ts:slotKeyFor` — шов магії не має еквівалента, Q7)
+- [x] **Q1.3 run-battle-mutation** (`pipeline/run-battle-mutation.ts:316`, 287 р.) → фази guard/load/apply/persist/emit, кожна ≤80. (746ae1776)
 - [ ] **Q1.4 spell-targeting.ts** (746 р., `resolveRaw:409` 231) → обробник на форму цілі (`self/single/area/line/cone`) у `spell/targeting/`, мапа обробників.
 - [ ] **Q1.5 map-scene.ts** (790 р.): планувальник взаємодій з правилами атаки → `lib/utils/battle/interaction/`; у `grid/` лишається геометрія.
-- [ ] **Q1.6 Дублі рушія**: `participantDistance(a,b)` замість 7 обгорток; `reanchorTurnIndex` один (з `patch-participant-mutation.ts:160-170`, `add-participant-mutation.ts:237-256`, `maze/maze-tunnel.ts:50-60`); спільна частина `add-participant`↔`refresh-sources` (`:63-87`↔`:30-54`); `persist-consumables`↔`persist-ingredients`; non-null `!` у `plan-update-mutation.ts:35`, `spell/cast/extension.ts:21,29,35` → явні guard-и.
+- [ ] **Q1.6 Дублі рушія**: `participantDistance(a,b)` замість 7 обгорток; `reanchorTurnIndex` один (з `patch-participant-mutation.ts:160-170`, `add-participant-mutation.ts:237-256`, `maze/maze-tunnel.ts:50-60`); спільна частина `add-participant`↔`refresh-sources` (`:63-87`↔`:30-54`); `persist-consumables`↔`persist-ingredients`; non-null `!` у `plan-update-mutation.ts:35`, `spell/cast/extension.ts:21,29,35` → явні guard-и. [частково: plan-update cast прибрано aff6dd51e, `!` там не було]
 - [ ] **Q1.7 from-character.ts** (800 р.) → `from-character/{stats,attacks,spells,resources}.ts`.
 
 Приймання: у `lib/server` 0 функцій >150, у `lib/utils/battle` 0 >120 серед торканих; поведінкові тести рушія зелені без змін очікувань; sweep бою (якщо є профіль для prodcopy — з «так» власника на БД).
