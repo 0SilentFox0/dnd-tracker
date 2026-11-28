@@ -358,6 +358,8 @@ export const MIN_TAP_CELL_PX = 30;
 
 export const MAX_FIT_CELL_PX = 96;
 
+export const PHONE_FOCUS_CELL_PX = 44;
+
 export function fitMapView(
     avail: { width: number; height: number },
     map: Pick<BattleMapConfig, 'cols' | 'rows'>,

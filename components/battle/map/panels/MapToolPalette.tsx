@@ -88,7 +88,7 @@ export function MapToolPalette({
                 className={cn(
                     HUD_GLASS,
                     'pointer-events-auto absolute z-20 flex items-center justify-center rounded-xl',
-                    phone ? 'top-[5.25rem] left-16' : 'top-14 left-3'
+                    phone ? 'top-[6.25rem] left-16' : 'top-14 left-3'
                 )}
             >
                 <PLACE_ICON className="size-5" aria-hidden />

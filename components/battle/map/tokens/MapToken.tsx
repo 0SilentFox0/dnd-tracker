@@ -2,13 +2,19 @@
 
 import { type CSSProperties, memo, useMemo } from 'react';
 
-import { PORTRAIT_DROP, PORTRAIT_SHARE } from '../constants';
+import {
+    PHONE_PORTRAIT_DROP,
+    PHONE_PORTRAIT_SHARE,
+    PORTRAIT_DROP,
+    PORTRAIT_SHARE,
+} from '../constants';
 import { type MapPlacement, routeFrames, tokenBoxStyle } from './token-box';
 
 import { hitFlashClass, Portrait } from '@/components/battle/hud';
 import { StatusAuras } from '@/components/fx/auras/StatusAuras';
 import { HitFrame } from '@/components/fx/PortraitFx';
 import { useHitFx, useTokenGlide } from '@/lib/hooks/battle';
+import { useIsMobile } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isFallen } from '@/lib/utils/battle/grid';
@@ -51,6 +57,12 @@ function MapTokenImpl({
 
     const { box, mapSize, pxPerUnit, route } = placement;
 
+    const phone = useIsMobile();
+
+    const share = phone ? PHONE_PORTRAIT_SHARE : PORTRAIT_SHARE;
+
+    const drop = phone ? PHONE_PORTRAIT_DROP : PORTRAIT_DROP;
+
     const frames = useMemo(
         () => routeFrames(route, { box, mapSize }),
         [route, box, mapSize]
@@ -64,10 +76,7 @@ function MapTokenImpl({
 
     const active = !!current && !isDown(participant);
 
-    const portraitPx = Math.max(
-        12,
-        Math.round(box.size * pxPerUnit * PORTRAIT_SHARE)
-    );
+    const portraitPx = Math.max(12, Math.round(box.size * pxPerUnit * share));
 
     return (
         <div
@@ -76,11 +85,13 @@ function MapTokenImpl({
             data-dimmed={placement.dimmed || undefined}
             data-token=""
             className="pointer-events-none absolute"
-            style={{
-                ...tokenBoxStyle(box, mapSize),
-                '--i': index,
-                zIndex: isDown(participant) ? 1 : active ? 3 : 2,
-            } as CSSProperties}
+            style={
+                {
+                    ...tokenBoxStyle(box, mapSize),
+                    '--i': index,
+                    zIndex: isDown(participant) ? 1 : active ? 3 : 2,
+                } as CSSProperties
+            }
         >
             {/* eslint-disable-next-line raw-controls/no-raw-control -- shakeRef/FX anchor needs the bare element */}
             <button
@@ -102,9 +113,9 @@ function MapTokenImpl({
                     selected && 'ring-2'
                 )}
                 style={{
-                    top: `${PORTRAIT_DROP * 100}%`,
-                    width: `${PORTRAIT_SHARE * 100}%`,
-                    height: `${PORTRAIT_SHARE * 100}%`,
+                    top: `${drop * 100}%`,
+                    width: `${share * 100}%`,
+                    height: `${share * 100}%`,
                 }}
             >
                 {active && (

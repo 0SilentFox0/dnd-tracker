@@ -11,6 +11,7 @@ import {
     mapSize,
     MAX_FIT_CELL_PX,
     MIN_TAP_CELL_PX,
+    PHONE_FOCUS_CELL_PX,
     playableBounds,
     UNIT,
     viewCellPx,
@@ -53,7 +54,7 @@ export function useBattleMapFrame(
                 bothWays: !phone,
                 fillWidth: false,
                 taller: 1,
-                minCell: MIN_TAP_CELL_PX,
+                minCell: phone ? PHONE_FOCUS_CELL_PX : MIN_TAP_CELL_PX,
                 maxCell: phone && grid !== 'hex' ? MAX_FIT_CELL_PX : 0,
                 grid,
                 cover: phone ? undefined : Infinity,
@@ -124,7 +125,10 @@ export function useBattleMapFrame(
                 pad: MAP_EDGE_PAD,
             };
 
-        const focusPx = focusCellPx(avail);
+        const focusPx = focusCellPx(
+            avail,
+            phone ? PHONE_FOCUS_CELL_PX : MIN_TAP_CELL_PX
+        );
 
         return {
             avail,

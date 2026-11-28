@@ -134,17 +134,15 @@ export function MobileBattleLayout({
                                     ignoreAll
                                     block="initiative"
                                     edge="top"
-                                    className="static"
-                                    detachedButton="absolute top-0 left-1/2 -translate-x-1/2"
+                                    detachedButton="relative mt-1 shrink-0"
+                                    className={cn(
+                                        'absolute bottom-0 left-0 items-start',
+                                        dmActive
+                                            ? 'top-[5.25rem]'
+                                            : 'top-[6rem]'
+                                    )}
                                 >
-                                    <div
-                                        className={cn(
-                                            'absolute bottom-0 left-0 flex items-start',
-                                            dmActive
-                                                ? 'top-[4.25rem]'
-                                                : 'top-[5rem]'
-                                        )}
-                                    >
+                                    <div className="flex min-h-0 items-start">
                                         <InitiativeTrack
                                             compact
                                             vertical
@@ -167,9 +165,8 @@ export function MobileBattleLayout({
                                     collapseOn={turnKey}
                                 />
                             )}
-                            <div
-                                className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5"
-                            >
+                            <div className="pointer-events-none absolute top-[7px] right-2 z-30 flex gap-1.5">
+                                <DmReopenButton phone />
                                 <BattleSettingsButton
                                     tabs={{ value: tab, set: setTab }}
                                     onOpenReserve={() => toggle('reserve')}
@@ -179,7 +176,6 @@ export function MobileBattleLayout({
                                     onToggle={() => toggle('log')}
                                 />
                             </div>
-                            <DmReopenButton phone />
                             <div
                                 ref={setResultSlot}
                                 className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex flex-col items-center *:pointer-events-auto"

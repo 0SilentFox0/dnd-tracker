@@ -27,9 +27,9 @@ export const CAMERA_MAX_CELL_PX = 3 * MIN_TAP_CELL_PX;
 
 const FOCUS_VISIBLE_CELLS = 20;
 
-export function focusCellPx(avail: Size): number {
+export function focusCellPx(avail: Size, minPx = MIN_TAP_CELL_PX): number {
     return Math.max(
-        MIN_TAP_CELL_PX,
+        minPx,
         Math.max(avail.width, avail.height) / FOCUS_VISIBLE_CELLS
     );
 }

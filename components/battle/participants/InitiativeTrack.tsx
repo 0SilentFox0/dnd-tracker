@@ -1,6 +1,13 @@
 'use client';
 
-import { type CSSProperties, memo, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    type CSSProperties,
+    memo,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronsRight } from 'lucide-react';
 
@@ -136,6 +143,9 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                         onClick={() => select(e.participant.basicInfo.id)}
                         className={cn(
                             'shrink-0',
+                            compact &&
+                                vertical &&
+                                'min-h-0 pointer-coarse:min-h-0',
                             dragProps && 'cursor-grab touch-none'
                         )}
                         {...dragProps?.(e.participant.basicInfo.id)}
@@ -151,9 +161,13 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                                 participant={e.participant}
                                 size={
                                     compact
-                                        ? e.current
-                                            ? 24
-                                            : 19
+                                        ? vertical
+                                            ? e.current
+                                                ? 46
+                                                : 40
+                                            : e.current
+                                              ? 24
+                                              : 19
                                         : e.current
                                           ? 48
                                           : 38

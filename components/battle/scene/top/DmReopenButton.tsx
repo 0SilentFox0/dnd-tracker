@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { HUD_GLASS, HudButton, HudIconButton } from '@/components/hud';
+import { HUD_GLASS, HudIconButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import {
     useBattleScene,
@@ -30,30 +30,12 @@ export function DmReopenButton({ phone = false }: { phone?: boolean }) {
 
     if (!isDM || readOnly || drawerOpen) return null;
 
-    if (phone)
-        return (
-            <div className="pointer-events-none absolute inset-x-0 bottom-[7.5rem] z-30 flex justify-center">
-                <HudButton
-                    data-tour="battle.dm-open"
-                    onClick={() => setDrawerOpen(true)}
-                    className={cn(
-                        HUD_GLASS,
-                        'hud-sc pointer-events-auto flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold text-hud-ink focus-visible:ring-2 focus-visible:outline-none',
-                        'motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in motion-safe:slide-in-from-bottom-2'
-                    )}
-                >
-                    <DmIcon className="size-4" aria-hidden />
-                    {t('strip')}
-                </HudButton>
-            </div>
-        );
-
     return (
         <HudIconButton
             size="md"
             data-tour="battle.dm-open"
-            aria-label={t('reopen')}
-            title={t('reopen')}
+            aria-label={t(phone ? 'strip' : 'reopen')}
+            title={t(phone ? 'strip' : 'reopen')}
             onClick={() => setDrawerOpen(true)}
             className={cn(
                 HUD_GLASS,

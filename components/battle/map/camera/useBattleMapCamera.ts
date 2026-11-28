@@ -103,7 +103,6 @@ export function useBattleMapCamera({
                       }
                     : null,
             enabled: cameraMode && (view?.camera?.follow ?? false),
-            startOverview: phone,
             overview,
         },
     });
