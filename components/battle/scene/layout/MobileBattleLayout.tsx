@@ -146,7 +146,7 @@ export function MobileBattleLayout({
                 <div className="scene-full relative overflow-hidden">
                     <div className="absolute inset-0">
                         {mapView ? (
-                            <main className="absolute inset-y-0 right-2 left-2">
+                            <main className="absolute inset-0">
                                 <MapToolsSlotContext.Provider
                                     value={
                                         drawer === 'tools' ? toolsSlot : null

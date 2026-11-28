@@ -335,3 +335,8 @@
 .map-wall { stroke: var(--map-wall-edge, #17120f); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .map-wall-light { fill: rgba(255, 255, 255, 0.34); stroke: rgba(255,255,255,.18); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .map-bars { fill: none; stroke: var(--map-bars, #9aa3ad); stroke-width: 3px; stroke-dasharray: 10 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+.map-bleed {
+  filter: blur(10px) brightness(0.55) saturate(1.1);
+  transform: scale(1.08);
+}

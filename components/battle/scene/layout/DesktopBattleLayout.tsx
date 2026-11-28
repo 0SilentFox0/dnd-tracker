@@ -202,7 +202,7 @@ export function DesktopBattleLayout({
                 >
                     <div className="relative min-h-0 flex-1">
                         {battle.map && viewMode === 'map' ? (
-                            <main className="absolute inset-y-0 right-4 left-4">
+                            <main className="absolute inset-0">
                                 <MapToolsSlotContext.Provider
                                     value={drawer === 'tools' ? toolsSlot : null}
                                 >

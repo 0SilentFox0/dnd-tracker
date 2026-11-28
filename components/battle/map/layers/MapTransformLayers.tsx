@@ -27,15 +27,11 @@ export function MapTransformLayers({
 }: Props) {
     return (
         <div
-            className={cn(
-                'origin-top-left',
-                cameraMode ? 'absolute top-0 left-0' : 'absolute inset-0'
-            )}
+            data-map-content
+            className="absolute top-0 left-0 origin-top-left"
             style={{
-                ...(cameraMode && {
-                    width: fitAll.width,
-                    height: fitAll.height,
-                }),
+                width: cameraMode ? fitAll.width : renderedFit.width,
+                height: cameraMode ? fitAll.height : renderedFit.height,
                 transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
             }}
         >
