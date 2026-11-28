@@ -64,10 +64,17 @@
 - [x] **Q1.3 run-battle-mutation** (`pipeline/run-battle-mutation.ts:316`, 287 р.) → фази guard/load/apply/persist/emit, кожна ≤80. (746ae1776)
 - [x] **Q1.4 spell-targeting.ts** (746 р., `resolveRaw:409` 231) → обробник на форму цілі (`self/single/area/line/cone`) у `spell/targeting/`, мапа обробників. (2f9b77d36)
 - [x] **Q1.5 map-scene.ts** (790 р.): планувальник взаємодій з правилами атаки → `lib/utils/battle/interaction/`; у `grid/` лишається геометрія. (df6fad350)
-- [ ] **Q1.6 Дублі рушія**: `participantDistance(a,b)` замість 7 обгорток; `reanchorTurnIndex` один (з `patch-participant-mutation.ts:160-170`, `add-participant-mutation.ts:237-256`, `maze/maze-tunnel.ts:50-60`); спільна частина `add-participant`↔`refresh-sources` (`:63-87`↔`:30-54`); `persist-consumables`↔`persist-ingredients`; non-null `!` у `plan-update-mutation.ts:35`, `spell/cast/extension.ts:21,29,35` → явні guard-и. [частково: plan-update cast прибрано aff6dd51e, `!` там не було]
-- [ ] **Q1.7 from-character.ts** (800 р.) → `from-character/{stats,attacks,spells,resources}.ts`.
+- [x] **Q1.6 Дублі рушія**: `participantDistance(a,b)` замість 7 обгорток; `reanchorTurnIndex` один (з `patch-participant-mutation.ts:160-170`, `add-participant-mutation.ts:237-256`, `maze/maze-tunnel.ts:50-60`); спільна частина `add-participant`↔`refresh-sources` (`:63-87`↔`:30-54`); `persist-consumables`↔`persist-ingredients`; non-null `!` у `plan-update-mutation.ts:35`, `spell/cast/extension.ts:21,29,35` → явні guard-и. (668739284, aff6dd51e, ff39c053a, 2b147cfb3, ada14247c, 84f4ccecf)
+- [x] **Q1.7 from-character.ts** (800 р.) → `from-character/{stats,attacks,spells,resources}.ts`. (4661c1543)
 
 Приймання: у `lib/server` 0 функцій >150, у `lib/utils/battle` 0 >120 серед торканих; поведінкові тести рушія зелені без змін очікувань; sweep бою (якщо є профіль для prodcopy — з «так» власника на БД).
+
+## Хвости Q1
+
+- `participantDistance` живе в `grid/occupancy.ts`, а не в `geometry.ts` (geometry не може імпортувати occupancy: цикл). Не замінено, бо семантика інша: `spell/anchored-zone.ts:62` (позиції підмінені, не участників), `systems/wfrp/rules/traits/frenzy.ts:23` (від клітинки, не від учасника); `withinFeet` не додавався. `berserk.ts` лишив власний тай-брейк (випадковий серед рівних), на відміну від `nearestTo`.
+- `reanchorTurnIndex` обʼєднано для `patch-participant-mutation` і `maze-tunnel` (еквівалентні); `add-participant-mutation.ts:237-256` — не перепривʼязка, а вставка з умовним `turnIndex++` у циклі за ініціативою, лишено як є.
+- `persist-consumables` тепер також читає колонки гаманця (`gold/silver/copper`) у `findMany` (спільний `loadSpendContext`); поведінка не змінилась.
+- `maze-mutation.ts:3`: `mazeActionSchema` імпортовано, але не використано (eslint warning, не наш).
 
 ## Q2. wfrp (L) — `refactor/q2-wfrp`
 
