@@ -119,6 +119,7 @@ export const FORBIDDEN_CONDITIONS: readonly string[] = [
 ];
 
 const TARGETING_KINDS: readonly string[] = [
+    'self',
     'ally',
     'enemy',
     'area',
@@ -142,43 +143,72 @@ export function spellMagicOf(row: Row): { cn: number; kind: string } | null {
 
 const SPELL_ROLL = { spellRoll: 100 };
 
-function effectIssues(effects: unknown[], issues: string[]): string | null {
+export type SupportEffect = 'sense' | 'speed' | 'charm';
+
+/** Non-damage effects the wfrp engine honours: sense flag and speed modifier (timed, on self or an ally), charm (on an enemy) */
+function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
+    if (e.kind === 'flag' && e.flag === 'sense') return 'sense';
+
+    if (
+        e.kind === 'modifyStat' &&
+        e.stat === 'speed' &&
+        typeof e.flat === 'number' &&
+        e.flat > 0
+    )
+        return 'speed';
+
+    return e.kind === 'charm' ? 'charm' : null;
+}
+
+interface EffectKinds {
+    power: string | null;
+    support: SupportEffect | null;
+}
+
+function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
     if (effects.length > 1) issues.push('a spell may have at most one effect');
 
-    let kind: string | null = null;
+    const found: EffectKinds = { power: null, support: null };
 
     for (const e of effects) {
-        const k = isRecord(e) ? e.kind : undefined;
+        const rec = isRecord(e) ? e : {};
+
+        const k = rec.kind;
+
+        const support = supportKindOf(rec);
+
+        if (support) {
+            found.support ??= support;
+
+            if (!isRecord(rec.duration))
+                issues.push(`${support} effect needs a duration`);
+
+            continue;
+        }
 
         if (k !== 'dealDamage' && k !== 'heal') {
             issues.push(
-                `effect "${String(k)}" is not allowed (dealDamage or heal only)`
+                `effect "${String(k)}" is not allowed (dealDamage, heal, flag sense, modifyStat speed or charm only)`
             );
 
             continue;
         }
 
-        kind ??= k;
+        found.power ??= k;
 
-        if (
-            JSON.stringify((e as Record<string, unknown>).amount) !==
-            JSON.stringify(SPELL_ROLL)
-        )
+        if (JSON.stringify(rec.amount) !== JSON.stringify(SPELL_ROLL))
             issues.push(`${k} amount must be { spellRoll: 100 }`);
 
-        if (
-            k === 'dealDamage' &&
-            (e as Record<string, unknown>).damageType !== 'magic'
-        )
+        if (k === 'dealDamage' && rec.damageType !== 'magic')
             issues.push('dealDamage needs damageType "magic"');
     }
 
-    return kind;
+    return found;
 }
 
 function targetingIssues(
     targeting: unknown,
-    effect: string | null,
+    effect: EffectKinds,
     hasAttribute: boolean,
     issues: string[]
 ) {
@@ -194,7 +224,24 @@ function targetingIssues(
     if (kind === 'template' && shape !== 'circle')
         issues.push('template targeting must be a "circle"');
 
-    const heals = effect === 'heal';
+    if (effect.support) {
+        if (hasAttribute)
+            issues.push('a support spell cannot carry an attribute');
+
+        const fits =
+            effect.support === 'charm'
+                ? kind === 'enemy'
+                : kind === 'self' || kind === 'ally';
+
+        if (!fits)
+            issues.push(
+                `targeting "${kind}" does not fit a ${effect.support} spell`
+            );
+
+        return;
+    }
+
+    const heals = effect.power === 'heal';
 
     if (heals && hasAttribute)
         issues.push('a heal spell cannot carry an attribute');
@@ -344,6 +391,8 @@ export function spellIssues(row: Row): string[] {
 
     const effect = effectIssues(effects, issues);
 
+    const hasPower = effect.power !== null;
+
     const dice = typeof row.dice === 'number' ? row.dice : 0;
 
     const attribute =
@@ -372,7 +421,7 @@ export function spellIssues(row: Row): string[] {
                 'manual spells carry no effect, attribute, dice or damageBonus (the table resolves them)'
             );
     } else {
-        if (effects.length > 0 !== (dice >= 1 || flat))
+        if (hasPower !== (dice >= 1 || flat))
             issues.push(
                 'a spell with an effect needs dice ≥ 1 or a damageBonus, and one without needs neither'
             );
@@ -416,7 +465,7 @@ export function spellIssues(row: Row): string[] {
 
     ingredientIssues(row, kind, issues);
 
-    issues.push(...spellPowerIssues(row, manual ? null : effect));
+    issues.push(...spellPowerIssues(row, manual ? null : effect.power));
 
     issues.push(...descriptionIssues(row));
 

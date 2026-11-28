@@ -396,8 +396,80 @@ describe('validatePack: wfrp', () => {
         );
         expect(
             issues.some((i) =>
-                i.includes('only modifyStat on attackBonus/maxHp/initiative')
+                i.includes(
+                    'only modifyStat on attackBonus/maxHp/initiative/speed'
+                )
             )
+        ).toBe(true);
+    });
+
+    it.each([
+        [
+            'a hatred passion',
+            { kind: 'wfrpPassion', passion: 'hatred', group: 'Beasts' },
+        ],
+        [
+            'a fear psychology',
+            { kind: 'wfrpPsychology', psychology: 'fear', value: 1 },
+        ],
+        ['a speed modifier', { kind: 'modifyStat', stat: 'speed', flat: 6 }],
+        [
+            'a sense flag',
+            { kind: 'flag', flag: 'sense', sense: 'darkvision', range: 60 },
+        ],
+    ])('accepts %s on a feat', (_name, effect) => {
+        const data = load();
+
+        data.feats[0].abilities = [
+            {
+                id: 'a1',
+                name: 'x',
+                trigger: { event: 'passive' },
+                effects: [effect],
+            },
+        ];
+
+        expect(
+            issuesOf(data).filter((i) => i.includes('acts on a wfrp hero'))
+        ).toEqual([]);
+    });
+
+    it.each([
+        ['a damage bonus', { kind: 'damageBonus', flat: 1 }],
+        [
+            'a resistance flag',
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: 'fire',
+                percent: 100,
+            },
+        ],
+        [
+            'a thorns flag',
+            {
+                kind: 'flag',
+                flag: 'thorns',
+                damage: 2,
+                damageType: 'fire',
+                attackKinds: ['melee'],
+            },
+        ],
+        ['an armor modifier', { kind: 'modifyStat', stat: 'armor', flat: 1 }],
+    ])('still rejects %s on a feat', (_name, effect) => {
+        const data = load();
+
+        data.feats[0].abilities = [
+            {
+                id: 'a1',
+                name: 'x',
+                trigger: { event: 'passive' },
+                effects: [effect],
+            },
+        ];
+
+        expect(
+            issuesOf(data).some((i) => i.includes('acts on a wfrp hero'))
         ).toBe(true);
     });
 
@@ -735,7 +807,7 @@ describe('validatePack: wfrp spells', () => {
                         duration: { rounds: 1 },
                     },
                 ]),
-            'effect "applyCondition" is not allowed (dealDamage or heal only)',
+            'effect "applyCondition" is not allowed (dealDamage, heal, flag sense, modifyStat speed or charm only)',
         ],
         [
             'zero dice with an effect',
@@ -788,6 +860,149 @@ describe('validatePack: wfrp spells', () => {
     ];
 
     it.each(cases)('rejects %s', (_name, mutate, expected) => {
+        const data = load();
+
+        mutate(data as never);
+        expect(issuesOf(data)).toContain(where + expected);
+    });
+
+    const support =
+        (
+            effect: Record<string, unknown>,
+            targeting: Record<string, unknown>
+        ): Mutate =>
+        (d) => {
+            arcane(d);
+            Object.assign(d.spells[0], {
+                name: 'Fixture Support',
+                dice: 0,
+                targeting,
+                spellEffects: [effect],
+            });
+        };
+
+    const sense = {
+        kind: 'flag',
+        flag: 'sense',
+        sense: 'darkvision',
+        range: 60,
+        duration: { rounds: 5 },
+    };
+
+    const speed = {
+        kind: 'modifyStat',
+        stat: 'speed',
+        flat: 6,
+        duration: { rounds: 3 },
+    };
+
+    const supportWhere = 'spells #1 "Fixture Support": ';
+
+    it.each<[string, Mutate]>([
+        ['a self sense flag', support(sense, { kind: 'self' })],
+        ['an ally speed modifier', support(speed, { kind: 'ally', range: 18 })],
+        [
+            'a charm on an enemy',
+            support(
+                { kind: 'charm', duration: { rounds: 60 } },
+                { kind: 'enemy', range: 5 }
+            ),
+        ],
+    ])('accepts %s without dice', (_name, mutate) => {
+        const data = load();
+
+        mutate(data as never);
+        expect(
+            issuesOf(data).filter((i) => i.startsWith(supportWhere))
+        ).toEqual([]);
+    });
+
+    it.each<[string, Mutate, string]>([
+        [
+            'a sense flag on an enemy',
+            support(sense, { kind: 'enemy', range: 30 }),
+            'targeting "enemy" does not fit a sense spell',
+        ],
+        [
+            'a charm on self',
+            support(
+                { kind: 'charm', duration: { rounds: 60 } },
+                { kind: 'self' }
+            ),
+            'targeting "self" does not fit a charm spell',
+        ],
+        [
+            'a sense flag without a duration',
+            support({ ...sense, duration: undefined }, { kind: 'self' }),
+            'sense effect needs a duration',
+        ],
+        [
+            'a negative speed modifier',
+            support({ ...speed, flat: -6 }, { kind: 'self' }),
+            'effect "modifyStat" is not allowed',
+        ],
+        [
+            'an initiative modifier',
+            support(
+                {
+                    kind: 'modifyStat',
+                    stat: 'initiative',
+                    flat: 10,
+                    duration: { rounds: 6 },
+                },
+                { kind: 'ally', range: 18 }
+            ),
+            'effect "modifyStat" is not allowed',
+        ],
+        [
+            'a cleanse',
+            support(
+                { kind: 'cleanse', includeConditions: true },
+                { kind: 'ally', range: 18 }
+            ),
+            'effect "cleanse" is not allowed',
+        ],
+        [
+            'a resistance flag',
+            support(
+                {
+                    kind: 'flag',
+                    flag: 'resistance',
+                    damageType: 'fire',
+                    percent: 100,
+                    duration: { rounds: 3 },
+                },
+                { kind: 'self' }
+            ),
+            'effect "flag" is not allowed',
+        ],
+    ])('rejects %s', (_name, mutate, expected) => {
+        const data = load();
+
+        mutate(data as never);
+        expect(
+            issuesOf(data)
+                .filter((i) => i.startsWith(supportWhere))
+                .join('\n')
+        ).toContain(expected);
+    });
+
+    it.each<[string, Mutate, string]>([
+        [
+            'a self-targeted damage spell',
+            (d) => (d.spells[0].targeting = { kind: 'self' }),
+            'targeting "self" does not fit a harmful spell',
+        ],
+        [
+            'an unconscious attribute',
+            (d) =>
+                (d.spells[0].casting.magic.attribute = {
+                    condition: 'unconscious',
+                    levels: 1,
+                }),
+            'attribute condition "unconscious" is not allowed',
+        ],
+    ])('rejects %s', (_name, mutate, expected) => {
         const data = load();
 
         mutate(data as never);

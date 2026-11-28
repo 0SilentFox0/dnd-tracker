@@ -3373,9 +3373,9 @@
         ]
       },
       "gentle-beast": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "SIZE"
         ]
       },
       "monk-fortitude": {
@@ -4108,9 +4108,10 @@
         ]
       },
       "stag-leap": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "DUR",
+          "NARR"
         ]
       },
       "steadfast-ranks": {
@@ -4229,12 +4230,18 @@
         ]
       },
       "gloom-sight": {
-        "verdict": "NONE",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "SENSE",
+          "DUR"
+        ]
       },
       "owl-eyes": {
-        "verdict": "NONE",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "SENSE",
+          "DUR"
+        ]
       },
       "quick-wits-boon": {
         "verdict": "NONE",
@@ -4377,10 +4384,8 @@
         ]
       },
       "dread-aspect": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "crack-marksman": {
         "verdict": "NONE",
@@ -5649,23 +5654,25 @@
         ]
       },
       "bitter-grudge-beasts": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "bitter-grudge-raiders": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "bitter-grudge-restless-dead": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "simmering-fury": {
-        "verdict": "NONE",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "TEST"
+        ]
       },
       "swift-stride": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       }
     }
