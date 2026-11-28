@@ -75,7 +75,7 @@ export function MapDmTools({
                 />
             )}
             {name && paletteOpen && (
-                <BrushHud name={name} onDone={closeTools} />
+                <BrushHud name={name} phone={phone} onDone={closeTools} />
             )}
         </>
     );
