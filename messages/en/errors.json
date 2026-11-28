@@ -384,6 +384,8 @@
   "battleNoFreeSlot": "No free slot for this spell",
   "battleNoLiveEnemies": "No living enemy units",
   "battleNoMap": "This battle has no map",
+  "battlePlanInvalidRef": "The plan refers to a participant who is not in the battle",
+  "battlePlanItemNotFound": "The plan item was not found or has already been resolved",
   "battleNoParticipants": "No participants for the battle",
   "battleNoSuchAura": "The participant has no such aura",
   "battleNoSuchLegendary": "The participant has no such legendary action",

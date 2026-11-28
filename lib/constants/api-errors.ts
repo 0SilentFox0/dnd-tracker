@@ -446,6 +446,8 @@ export const API_ERRORS = {
     BATTLE_CHANNEL_UNSUPPORTED: 'errors.battleChannelUnsupported',
     BATTLE_NO_LIVE_ENEMIES: 'errors.battleNoLiveEnemies',
     BATTLE_NO_MAP: 'errors.battleNoMap',
+    BATTLE_PLAN_INVALID_REF: 'errors.battlePlanInvalidRef',
+    BATTLE_PLAN_ITEM_NOT_FOUND: 'errors.battlePlanItemNotFound',
     BATTLE_NO_PARTICIPANTS: 'errors.battleNoParticipants',
     BATTLE_NO_SUCH_AURA: 'errors.battleNoSuchAura',
     BATTLE_NO_SUCH_LEGENDARY: 'errors.battleNoSuchLegendary',

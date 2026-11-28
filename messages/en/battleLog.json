@@ -273,6 +273,8 @@
     "planSkipped": "Plan: action skipped — {reason}",
     "planMessage": "{text}",
     "planUnbound": "Plan: {label} — the participant is gone, action skipped",
+    "planApplied": "Plan: applied — {label}",
+    "planDeclined": "Plan: declined — {label}",
     "planSkipNoMap": "there is no map on the field",
     "planSkipTerrain": "all cells are unavailable",
     "planSkipMissing": "not found in reserve: {count}"

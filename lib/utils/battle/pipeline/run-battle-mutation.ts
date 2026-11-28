@@ -89,6 +89,7 @@ export interface BattleMutationContext {
 
 export interface MutationResult extends BattleMutationOutcome {
     response?: Record<string, unknown>;
+    planAudio?: BattleAudioCommand;
 }
 
 export interface PipelineDeps {
@@ -364,7 +365,9 @@ export async function runGuardedBattleOperationCore<TBody>(
                   turnIndex: loaded.scene.turnIndex,
               },
               mutated,
-              loaded.meta.plan,
+              mutated.scene?.plan !== undefined
+                  ? mutated.scene.plan
+                  : loaded.meta.plan,
               {
                   round: mutated.scene?.round ?? loaded.scene.round,
                   turnIndex:
@@ -461,7 +464,7 @@ export async function runGuardedBattleOperationCore<TBody>(
 
     const delta = await deps.saveBattle(loaded, result, write);
 
-    const planAudio = planned.effects.audio;
+    const planAudio = planned.effects.audio ?? mutated.planAudio;
 
     if (planAudio && deps.planAudio)
         void deps

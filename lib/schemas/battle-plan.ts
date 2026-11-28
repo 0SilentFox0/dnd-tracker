@@ -166,3 +166,7 @@ export function parsePlan(raw: unknown): BattlePlan | null {
 
     return res.success ? res.data : null;
 }
+
+export type PlanUpdateBody = z.infer<typeof planUpdateBodySchema>;
+
+export type PlanResolveBody = z.infer<typeof planResolveBodySchema>;

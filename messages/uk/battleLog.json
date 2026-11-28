@@ -273,6 +273,8 @@
     "planSkipped": "План: дію пропущено — {reason}",
     "planMessage": "{text}",
     "planUnbound": "План: {label} — учасника більше немає, дію пропущено",
+    "planApplied": "План: застосовано — {label}",
+    "planDeclined": "План: пропущено — {label}",
     "planSkipNoMap": "на полі немає карти",
     "planSkipTerrain": "усі клітинки недоступні",
     "planSkipMissing": "не знайдено в резерві: {count}"
