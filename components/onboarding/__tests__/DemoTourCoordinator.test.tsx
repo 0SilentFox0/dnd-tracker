@@ -65,7 +65,7 @@ function ScenarioLauncher() {
     );
 }
 
-const LAST = 7;
+const LAST = 9;
 
 function renderCoordinator() {
     return render(
@@ -83,7 +83,9 @@ function emit(type: string, index: number, status: string, action: string) {
         index,
         status,
         action,
-        step: { id: `dashboard.${index === LAST ? 'summary' : 'header'}` },
+        step: {
+            id: `dashboard.${index === LAST ? 'group-libraries' : 'header'}`,
+        },
     });
 }
 
@@ -126,7 +128,7 @@ describe('DemoTourCoordinator', () => {
             content: 'steps.dashboard.header.description',
             placement: 'bottom',
         });
-        expect(props.steps[LAST]).toMatchObject({ placement: 'left' });
+        expect(props.steps[LAST]).toMatchObject({ placement: 'bottom' });
         expect(props.locale.skip).toBe('controls.skip');
         expect(props.options.overlayClickAction).toBe(false);
         expect(props.options.closeButtonAction).toBe('skip');

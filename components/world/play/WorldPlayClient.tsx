@@ -240,6 +240,7 @@ export function WorldPlayClient({
                                                     }}
                                                     sections={
                                                         <HudButton
+                                                            data-tour="world.journal-open"
                                                             className="world-journey-icon"
                                                             aria-label={t(
                                                                 'play.journal'

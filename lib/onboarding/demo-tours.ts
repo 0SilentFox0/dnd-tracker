@@ -116,7 +116,10 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         }),
         step('world', 'zoom', { placement: 'top' }),
         step('world', 'places', { placement: 'right' }),
-        step('world', 'journal', { placement: 'left' }),
+        step('world', 'journal', {
+            clickFromTarget: 'world.journal-open',
+            placement: 'left',
+        }),
     ]),
     tour('music', '/dm/music', [
         step('music', 'library', { route: '/dm/music' }),

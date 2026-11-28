@@ -322,22 +322,29 @@ export function DmQuickActionsPanel({
                         )}
                     </div>
 
-                    <PanelSection
-                        title={t('panel.participants')}
-                        data-tour="battle.dm-participants"
-                    >
+                    <PanelSection title={t('panel.participants')}>
                         {participants.length === 0 ? (
                             <p className="py-2 text-sm text-[var(--hud-muted)] italic">
                                 {t('panel.nobody')}
                             </p>
                         ) : (
-                            participants.map((p) => (
-                                <DmParticipantRow
+                            participants.map((p, index) => (
+                                <div
                                     key={p.basicInfo.id}
-                                    participant={p}
-                                    controlled={dmControl.id === p.basicInfo.id}
-                                    actions={row}
-                                />
+                                    data-tour={
+                                        index === 0
+                                            ? 'battle.dm-participants'
+                                            : undefined
+                                    }
+                                >
+                                    <DmParticipantRow
+                                        participant={p}
+                                        controlled={
+                                            dmControl.id === p.basicInfo.id
+                                        }
+                                        actions={row}
+                                    />
+                                </div>
                             ))
                         )}
                     </PanelSection>
