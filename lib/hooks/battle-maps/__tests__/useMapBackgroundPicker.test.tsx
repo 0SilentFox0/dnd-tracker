@@ -13,11 +13,16 @@ vi.mock('../useBattleMaps', () => ({
 }));
 vi.mock('@/lib/api/battle-maps', () => ({ getBattleMap: vi.fn() }));
 
+const client = new QueryClient();
+
 const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
 );
 
-beforeEach(() => vi.mocked(getBattleMap).mockReset());
+beforeEach(() => {
+    client.clear();
+    vi.mocked(getBattleMap).mockReset();
+});
 
 describe('useMapBackgroundPicker', () => {
     it('returns the background of the picked map', async () => {

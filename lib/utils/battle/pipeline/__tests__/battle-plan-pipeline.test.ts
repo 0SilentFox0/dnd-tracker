@@ -154,7 +154,7 @@ describe('plan in the battle pipeline', () => {
 
         expect(store.state.scene.status).toBe(BattleStatus.ACTIVE);
         expect(store.state.meta.plan?.state.pending).toHaveLength(1);
-        expect(out.delta?.plan?.state.pending).toHaveLength(1);
+        expect(out.delta?.planState?.pending).toHaveLength(1);
         expect(out.delta?.scene.planHold).toBe(true);
 
         await expect(
@@ -326,7 +326,7 @@ describe('plan in the battle pipeline', () => {
         expect(JSON.stringify(publicPayload)).not.toContain('SECRET-DM-TEXT');
         expect(publicPayload.scene.planHold).toBe(true);
 
-        expect(dmPayload.plan?.state.pending).toHaveLength(1);
+        expect(dmPayload.planState?.pending).toHaveLength(1);
         expect(dmPayload.log.some((e) => e.dmOnly)).toBe(true);
         expect(JSON.stringify(dmPayload)).toContain('SECRET-DM-TEXT');
     });

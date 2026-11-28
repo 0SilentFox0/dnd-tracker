@@ -642,7 +642,7 @@ describe('buildClientDelta: plan', () => {
     it('carries a changed plan and flips planHold only when the hold changes', () => {
         const d = build(empty, holding);
 
-        expect(d.plan).toBe(holding);
+        expect(d.planState).toEqual(holding.state);
         expect(d.scene.planHold).toBe(true);
         expect(build(holding, { ...holding }).scene).not.toHaveProperty(
             'planHold'
@@ -657,10 +657,6 @@ describe('buildClientDelta: plan', () => {
     });
 
     it('sends only the state when the triggers are unchanged', () => {
-        const d = build(empty, holding);
-
-        expect(d.plan).toBe(holding);
-
         const withTrigger = {
             ...empty,
             triggers: [{ id: 't' }] as unknown as BattlePlan['triggers'],

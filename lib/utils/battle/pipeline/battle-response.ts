@@ -297,9 +297,11 @@ function sameDeltaPayload(a: ClientBattleDelta, b: ClientBattleDelta): boolean {
         setup,
         scene,
         plan,
+        planState,
     }: ClientBattleDelta) =>
         JSON.stringify([
             plan,
+            planState,
             log,
             upserted,
             patched,
