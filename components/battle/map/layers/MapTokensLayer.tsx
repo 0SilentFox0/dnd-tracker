@@ -58,8 +58,9 @@ export function MapTokensLayer({
             className={cn(rotated && '*:-rotate-90')}
             style={painting ? { opacity: 0.35 } : undefined}
         >
-            {placed.map(({ p, placement }) => (
+            {placed.map(({ p, placement }, index) => (
                 <MapToken
+                    index={index}
                     key={p.basicInfo.id}
                     participant={p}
                     placement={placement}

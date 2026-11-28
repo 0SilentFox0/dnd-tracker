@@ -22,7 +22,10 @@ vi.mock('@/lib/hooks/battle-maps', async (orig) => ({
 
 vi.unmock('next-intl');
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    localStorage.clear();
+});
 
 vi.stubGlobal(
     'ResizeObserver',
@@ -41,6 +44,8 @@ vi.stubGlobal(
 );
 
 function panel(opts: { isDM?: boolean; linked?: boolean; confirm?: boolean }) {
+    localStorage.setItem('dm-tools-mode', 'advanced');
+
     const scene = fakeScene({
         isDM: opts.isDM ?? true,
         map: { cols: 10, rows: 5, background: null, opacity: 0.3 },
@@ -67,7 +72,7 @@ describe('update map button', () => {
     it('is hidden for non-linked battles and for players', () => {
         expect(
             panel({ linked: false }).queryByRole('button', {
-                name: 'Оновити карту',
+                name: 'Оновити мапу',
             })
         ).toBeNull();
 
@@ -75,7 +80,7 @@ describe('update map button', () => {
 
         expect(
             panel({ isDM: false }).queryByRole('button', {
-                name: 'Оновити карту',
+                name: 'Оновити мапу',
             })
         ).toBeNull();
     });
@@ -84,11 +89,10 @@ describe('update map button', () => {
         library.version = 1;
 
         const button = panel({}).getByRole('button', {
-            name: 'Оновити карту',
+            name: 'Оновити мапу',
         });
 
         expect(button.hasAttribute('disabled')).toBe(true);
-        expect(button.getAttribute('title')).toBe('Карта актуальна');
     });
 
     it('confirms and runs the update when a newer version exists', async () => {
@@ -96,7 +100,7 @@ describe('update map button', () => {
 
         const { scene, getByRole } = panel({});
 
-        fireEvent.click(getByRole('button', { name: 'Оновити карту' }));
+        fireEvent.click(getByRole('button', { name: 'Оновити мапу' }));
 
         await waitFor(() =>
             expect(scene.value.actions.mapUpdate.mutate).toHaveBeenCalledTimes(
@@ -116,7 +120,7 @@ describe('update map button', () => {
 
         const { scene, getByRole } = panel({ confirm: false });
 
-        fireEvent.click(getByRole('button', { name: 'Оновити карту' }));
+        fireEvent.click(getByRole('button', { name: 'Оновити мапу' }));
 
         await waitFor(() => expect(scene.confirm).toHaveBeenCalled());
 
@@ -128,7 +132,7 @@ describe('update map button', () => {
 
         const { scene, getByRole } = panel({});
 
-        fireEvent.click(getByRole('button', { name: 'Оновити карту' }));
+        fireEvent.click(getByRole('button', { name: 'Оновити мапу' }));
 
         await waitFor(() =>
             expect(scene.value.actions.mapUpdate.mutate).toHaveBeenCalled()

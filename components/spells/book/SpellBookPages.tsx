@@ -66,7 +66,7 @@ export function SpellBookPages({
             <div
                 className={cn(
                     PAPER,
-                    'min-h-[70dvh]',
+                    'min-h-[60dvh]',
                     wide ? 'grid grid-cols-2' : 'flex flex-col'
                 )}
             >
@@ -116,7 +116,7 @@ export function SpellBookPages({
                     </div>
                 )}
                 {wide ? (
-                    <div className="sticky top-0 flex min-h-[70dvh] flex-col self-start">
+                    <div className="sticky top-0 flex min-h-[60dvh] flex-col self-start">
                         {detail ?? (
                             <div className="spell-book-muted flex flex-1 items-center justify-center italic">
                                 {t('pick')}
@@ -232,7 +232,7 @@ export function SpellDetail({
                     {rows.map(([a, b]) => (
                         <div
                             key={a}
-                            className="spell-book-border flex h-12 flex-col justify-center border-b odd:border-r odd:pr-3 even:pl-3"
+                            className="spell-book-border flex min-h-12 min-w-0 flex-col justify-center border-b py-1 odd:border-r odd:pr-3 even:pl-3"
                         >
                             <span className="spell-book-muted text-xs italic">
                                 {a}

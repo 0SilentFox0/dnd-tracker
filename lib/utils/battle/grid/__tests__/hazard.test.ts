@@ -247,7 +247,14 @@ describe('hazardOnMove', () => {
         const mover = at({ x: 0, y: 0 });
 
         expect(
-            hazardOnMove(m, [mover], mover, { x: 2, y: 0 }, 2, DEFAULT_RULES)
+            hazardOnMove(
+                m,
+                [mover],
+                mover,
+                { x: 2, y: 1 },
+                Math.hypot(2, 1),
+                DEFAULT_RULES
+            )
         ).toBeNull();
     });
 

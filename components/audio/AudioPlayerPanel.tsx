@@ -17,7 +17,7 @@ export function AudioPlayerPanel({
     view,
     children,
 }: {
-    view: { onCollapse(): void; capped?: boolean };
+    view: { onCollapse?(): void; capped?: boolean };
     children?: ReactNode;
 }) {
     const t = useTranslations('music');
@@ -63,15 +63,17 @@ export function AudioPlayerPanel({
                         {t('player.video')}
                     </HudButton>
                 )}
-                <HudButton
-                    type="button"
-                    data-tour="music.collapse"
-                    aria-label={t('player.collapse')}
-                    onClick={view.onCollapse}
-                    className="flex size-8 items-center justify-center text-hud-muted hover:text-hud-bone"
-                >
-                    <ChevronDown className="size-4" />
-                </HudButton>
+                {view.onCollapse && (
+                    <HudButton
+                        type="button"
+                        data-tour="music.collapse"
+                        aria-label={t('player.collapse')}
+                        onClick={view.onCollapse}
+                        className="flex size-8 items-center justify-center text-hud-muted hover:text-hud-bone"
+                    >
+                        <ChevronDown className="size-4" />
+                    </HudButton>
+                )}
             </header>
             {sound.unlocked ? (
                 <div className="mt-2 flex items-center gap-2">

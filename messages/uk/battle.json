@@ -96,8 +96,6 @@
   },
   "topBar": {
     "fxDisabledHint": "Анімації вимкнено: у системі ввімкнено «Зменшити рух»",
-    "resetTitle": "Скинути бій?",
-    "resetDescription": "Бій повернеться до підготовки, журнал буде очищено.",
     "reset": "Скинути",
     "turnTimer": "Таймер ходу",
     "yourTurn": "Твій хід",
@@ -122,6 +120,7 @@
     "hazardDefault": "Небезпечна зона",
     "hazardUntilEnd": "{label} · до кінця раунду {round}",
     "hazardRoundsLeft": "{label} · ще {rounds}",
+    "hazardTagDamage": "{amount} {type}",
     "barrier": "Барʼєр",
     "barrierUntil": "Барʼєр до кінця раунду {round}",
     "returnToToken": "Повернутися",
@@ -161,7 +160,6 @@
       "minimapShow": "Показати мінімапу",
       "minimapHide": "Згорнути мінімапу",
       "follow": "Слідкувати за ходом",
-      "followHint": "Автоматично переводити камеру до активного учасника на початку його ходу",
       "zoomLevel": "Масштаб"
     },
     "backgroundLabel": "Фон карти",
@@ -430,6 +428,12 @@
       "turn": "Хід: {name}"
     }
   },
+  "intro": {
+    "title": "Бій починається",
+    "sides": "{allies, plural, one {# герой} few {# герої} many {# героїв} other {# героїв}} проти {enemies, plural, one {# ворога} other {# ворогів}}",
+    "banner": "Раунд {round} · Хід: {name}",
+    "skip": "Пропустити заставку"
+  },
   "dock": {
     "actions": "Дія",
     "action": "Дія",
@@ -459,10 +463,8 @@
     "dmSection": "Ведучий",
     "more": "Меню",
     "mode": "Режим інструментів",
-    "modePlay": "Грати",
-    "modeEdit": "Редагувати мапу",
     "mapTools": "Інструменти мапи",
-    "dmPanel": "DM панель",
+    "settings": "Налаштування",
     "close": "Закрити"
   },
   "initiative": {

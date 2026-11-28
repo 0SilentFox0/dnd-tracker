@@ -1,28 +1,12 @@
 {
   "completeBattle": "End battle",
   "panel": {
-    "open": "Open DM quick actions",
-    "title": "DM quick actions",
-    "close": "Close",
-    "logOpen": "Battle log is open below",
-    "openLog": "Open battle log",
-    "addParticipant": "Add hero / unit",
-    "castSpell": "Cast a spell",
-    "refreshSources": "Refresh from library",
-    "randomUnits": "Deal units at random",
     "randomUnitsHint": "Free allied units (under the DM) are distributed among the players",
-    "enemyUnits": "Enemy units (this battle only)",
-    "buff": "Strengthen",
     "buffHint": "HP and damage ×1.1, stacks",
     "buffHintWounds": "Wounds and damage ×1.1, stacks",
-    "debuff": "Weaken",
     "debuffHint": "HP and damage ÷1.1, stacks",
     "debuffHintWounds": "Wounds and damage ÷1.1, stacks",
-    "participants": "Participants",
     "nobody": "Nobody on the field",
-    "rollInitiative": "Roll initiative",
-    "reorderInitiative": "Initiative order",
-    "planPending": "Postponed items",
     "plan": "Battle plan"
   },
   "refresh": {
@@ -35,13 +19,6 @@
     "scaleWounds": "{value} Wounds",
     "scaleDamage": "{value} damage",
     "controls": "Controls:",
-    "changeHp": "Change HP",
-    "releaseControl": "Release control",
-    "takeControl": "Take control",
-    "lairOff": "Turn the lair off",
-    "lairOn": "Turn the lair on",
-    "inLair": "In the lair",
-    "outLair": "Outside the lair",
     "legendary": "Legendary action ({left}/{max})",
     "conditions": "Conditions",
     "kill": "Kill",
@@ -49,7 +26,11 @@
     "remove": "Remove from battle",
     "toReserve": "Return to reserve",
     "toReserveConfirm": "Return {name} to reserve?",
-    "removeConfirm": "Remove {name} from the battle?"
+    "removeConfirm": "Remove {name} from the battle?",
+    "hpMinus": "Less HP",
+    "hpPlus": "More HP",
+    "hpApply": "Apply",
+    "hpField": "HP"
   },
   "conditions": {
     "title": "Conditions",
@@ -236,5 +217,200 @@
     "down": "Move down: {name}",
     "apply": "Apply",
     "close": "Close"
+  },
+  "tools": {
+    "rollInitiative": {
+      "name": "Roll initiative",
+      "hint": "Rolls initiative for everyone"
+    },
+    "completeBattle": {
+      "name": "End battle",
+      "hint": "Ends the battle"
+    },
+    "reorderInitiative": {
+      "name": "Order",
+      "hint": "Change the initiative order"
+    },
+    "buffEnemies": {
+      "name": "Strengthen",
+      "hint": "Strengthens enemies: HP and damage ×1.1"
+    },
+    "debuffEnemies": {
+      "name": "Weaken",
+      "hint": "Weakens enemies: HP and damage ÷1.1"
+    },
+    "resetBattle": {
+      "name": "Reset battle",
+      "hint": "Returns the battle to preparation"
+    },
+    "addParticipant": {
+      "name": "Add",
+      "hint": "Add a hero or unit to the battle"
+    },
+    "castSpell": {
+      "name": "Spell",
+      "hint": "Cast a spell as the DM"
+    },
+    "randomUnits": {
+      "name": "Deal units",
+      "hint": "Deals free allied units to the players at random"
+    },
+    "refreshSources": {
+      "name": "Refresh",
+      "hint": "Refresh participants from the library"
+    },
+    "reserve": {
+      "name": "Reserve",
+      "hint": "Hidden participants held in reserve"
+    },
+    "pHp": {
+      "name": "HP",
+      "hint": "Change HP"
+    },
+    "pConditions": {
+      "name": "Conditions",
+      "hint": "Participant conditions"
+    },
+    "pKill": {
+      "name": "Kill",
+      "hint": "Kill the participant"
+    },
+    "pRemove": {
+      "name": "Remove",
+      "hint": "Remove the participant from the battle"
+    },
+    "pControl": {
+      "name": "Control",
+      "hint": "Take control of the participant"
+    },
+    "pLegendary": {
+      "name": "Legendary",
+      "hint": "Legendary action"
+    },
+    "pLair": {
+      "name": "Lair",
+      "hint": "Lair action"
+    },
+    "pToReserve": {
+      "name": "To reserve",
+      "hint": "Move off the map into reserve"
+    },
+    "place": {
+      "name": "Place",
+      "hint": "Place a participant on the map"
+    },
+    "wall": {
+      "name": "Blocked",
+      "hint": "Impassable cells"
+    },
+    "difficult": {
+      "name": "Difficult",
+      "hint": "Difficult terrain"
+    },
+    "hazard": {
+      "name": "Hazard",
+      "hint": "Hazardous cells"
+    },
+    "erase": {
+      "name": "Erase",
+      "hint": "Erase terrain"
+    },
+    "barrier": {
+      "name": "Barrier",
+      "hint": "Temporary barrier"
+    },
+    "eraseZone": {
+      "name": "Erase zone",
+      "hint": "Remove a spell zone"
+    },
+    "edgeWall": {
+      "name": "Wall",
+      "hint": "Wall on a cell edge"
+    },
+    "edgeBars": {
+      "name": "Bars",
+      "hint": "Bars on a cell edge"
+    },
+    "edgeErase": {
+      "name": "Erase edge",
+      "hint": "Remove a wall or bars from an edge"
+    },
+    "edgeBreak": {
+      "name": "Break",
+      "hint": "Break a wall or bars"
+    },
+    "edgeRestore": {
+      "name": "Restore",
+      "hint": "Restore a broken edge"
+    },
+    "fog": {
+      "name": "Fog",
+      "hint": "Fog of war and vision"
+    },
+    "background": {
+      "name": "Background",
+      "hint": "Change the map background"
+    },
+    "updateMap": {
+      "name": "Update map",
+      "hint": "Update the map from the library"
+    },
+    "motion": {
+      "name": "Motion",
+      "hint": "Map motion settings"
+    },
+    "modeTools": {
+      "name": "Mode",
+      "hint": "Map mode tools"
+    },
+    "weather": {
+      "name": "Weather",
+      "hint": "Weather on the map"
+    },
+    "playerView": {
+      "name": "Player view",
+      "hint": "See the battle as a player does"
+    },
+    "fx": {
+      "name": "Animations",
+      "hint": "Action animations"
+    },
+    "followTurn": {
+      "name": "Camera",
+      "hint": "The camera follows the turn"
+    },
+    "battlePlan": {
+      "name": "Battle plan",
+      "hint": "Triggers: when X happens, do Y"
+    },
+    "battlePlanPending": {
+      "name": "Postponed items",
+      "hint": "Reopen postponed plan items"
+    }
+  },
+  "blocks": {
+    "battle": "Battle",
+    "party": "Participants",
+    "map": "Map",
+    "atmosphere": "Atmosphere",
+    "sound": "Sound"
+  },
+  "drawer": {
+    "title": "DM tools",
+    "hide": "Hide",
+    "reopen": "DM tools",
+    "strip": "DM panel",
+    "simple": "Simple",
+    "advanced": "Advanced",
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "palette": {
+    "title": "Map palette",
+    "hide": "Hide palette",
+    "show": "Palette",
+    "brush": "Brush",
+    "done": "Done",
+    "esc": "Esc to exit"
   }
 }

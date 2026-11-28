@@ -62,10 +62,11 @@ describe('demo visual tours', () => {
         });
         expect(by('music', 'tools')).toMatchObject({
             routeFromTarget: 'battle.open',
-            target: '[data-tour="battle.map-tools"]',
+            target: '[data-tour="battle.dm-sound"]',
         });
         expect(by('music', 'dock')).toMatchObject({
-            clickFromTarget: 'battle.map-tools',
+            clickFromTarget: 'battle.dm-sound',
+            optional: true,
         });
 
         expect(by('world', 'bubble')).toMatchObject({
@@ -82,11 +83,11 @@ describe('demo visual tours', () => {
             clickUntilTarget: true,
         });
         expect(by('battle', 'dm-actions')).toMatchObject({
-            clickFromTarget: 'battle.dm-open',
-            placement: 'left',
+            target: '[data-tour="battle.dm-actions"]',
+            optional: true,
         });
         expect(by('battle', 'audio')).toMatchObject({
-            clickFromTarget: 'battle.map-tools',
+            clickFromTarget: 'battle.dm-sound',
             target: '[data-tour="music.dock"]',
         });
         expect(by('libraries', 'dashboard')).toMatchObject({

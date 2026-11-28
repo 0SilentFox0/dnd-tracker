@@ -11,6 +11,7 @@ import {
     mapSize,
     MAX_FIT_CELL_PX,
     MIN_TAP_CELL_PX,
+    PHONE_FOCUS_CELL_PX,
     playableBounds,
     UNIT,
     viewCellPx,
@@ -53,7 +54,7 @@ export function useBattleMapFrame(
                 bothWays: !phone,
                 fillWidth: false,
                 taller: 1,
-                minCell: MIN_TAP_CELL_PX,
+                minCell: phone ? PHONE_FOCUS_CELL_PX : MIN_TAP_CELL_PX,
                 maxCell: phone && grid !== 'hex' ? MAX_FIT_CELL_PX : 0,
                 grid,
                 cover: phone ? undefined : Infinity,
@@ -96,11 +97,13 @@ export function useBattleMapFrame(
 
     const scrolls = scrollsX || scrollsY;
 
-    const spanWidth = mapSize(win, grid).width;
+    const span = mapSize(win, grid);
 
-    const pxPerUnit = renderedFit.width / spanWidth;
+    const spanAcross = renderedFit.rotated ? span.height : span.width;
 
-    const gridCols = spanWidth / UNIT;
+    const pxPerUnit = renderedFit.width / spanAcross;
+
+    const gridCols = spanAcross / UNIT;
 
     const fitCell =
         grid === 'hex' ? fitAll.width / gridCols : viewCellPx(fitAll, win);
@@ -122,7 +125,10 @@ export function useBattleMapFrame(
                 pad: MAP_EDGE_PAD,
             };
 
-        const focusPx = focusCellPx(avail);
+        const focusPx = focusCellPx(
+            avail,
+            phone ? PHONE_FOCUS_CELL_PX : MIN_TAP_CELL_PX
+        );
 
         return {
             avail,
@@ -130,6 +136,7 @@ export function useBattleMapFrame(
             bounds: cameraBounds(fitCell, focusPx),
             focusZoom: Math.max(1, focusPx / fitCell),
             pad: MAP_EDGE_PAD,
+            snapPx: focusPx,
         };
     }, [
         cameraMode,

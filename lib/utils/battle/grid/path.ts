@@ -22,6 +22,7 @@ import {
     isOnMap,
     occupiedBy,
 } from './occupancy';
+import { expandSegments, searchSquare } from './path-square';
 
 import { EffectMarker } from '@/lib/constants/battle';
 import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -66,6 +67,7 @@ export interface PathSearch {
     cost: Map<string, number>;
     parent: Map<string, GridPoint>;
     preds?: Map<string, GridPoint[]>;
+    anyAngle?: boolean;
 }
 
 export function reachable(
@@ -87,7 +89,7 @@ interface Route {
 // Hex steps are all the same length, so among the equal-cost routes (the `preds` DAG) pick the one
 // that passes through the fewest occupied cells, then stays closest to the straight segment.
 function straightestHexPath(
-    { cost, preds }: Required<PathSearch>,
+    { cost, preds }: Required<Omit<PathSearch, 'anyAngle'>>,
     start: GridPoint,
     to: GridPoint
 ): GridPoint[] {
@@ -176,16 +178,16 @@ export function pathFrom(
 
     if (preds) return straightestHexPath({ cost, parent, preds }, start, to);
 
-    const path: GridPoint[] = [];
+    const chain: GridPoint[] = [];
 
     for (
         let cur: GridPoint | undefined = to;
         cur && cellKey(cur) !== cellKey(start);
         cur = parent.get(cellKey(cur))
     )
-        path.unshift(cur);
+        chain.unshift(cur);
 
-    return path;
+    return search.anyAngle ? expandSegments(chain, start) : chain;
 }
 
 export const pathTo = (
@@ -256,6 +258,19 @@ export function searchPaths(
         footprint(anchor, size, grid).some((c) => difficult.has(cellKey(c)))
             ? 2
             : 1;
+
+    if (grid === 'square') {
+        const found = searchSquare({
+            start,
+            budget,
+            passable: (a) => fits(map, a, size, walls) && !touchesAvoid(a),
+            standable: (a) => fits(map, a, size, taken),
+            stepCost,
+            stepBlocked,
+        });
+
+        return { ...found, anyAngle: true };
+    }
 
     const seen = new Map([[cellKey(start), 0]]);
 

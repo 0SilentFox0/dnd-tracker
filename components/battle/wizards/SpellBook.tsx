@@ -124,7 +124,7 @@ export function SpellBook({ book }: { book: Book }) {
                             ? () => void actions.prepareCast()
                             : actions.toTargets
                     }
-                    className={cn(seal, 'mt-auto')}
+                    className={cn(seal, 'sticky bottom-0 mt-auto')}
                 >
                     <Swords className="size-5" />
                     {preparing

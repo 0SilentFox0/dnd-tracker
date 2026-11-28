@@ -115,7 +115,7 @@
       },
       "battle-scene": {
         "title": "Running a battle",
-        "body": "The map fills the screen. You see all sides and take the units' turns yourself (Next turn is in the dock); the log, DM actions, reserve and tools are drawers on the right. The server calculates rolls and damage."
+        "body": "The map fills the screen. You see all sides and take the units' turns yourself (Next turn is in the dock); the log and settings are at the top right, the DM panel is a drawer on the right, and map tools are a palette on the left. The server calculates rolls and damage."
       },
       "scenario": {
         "title": "Scenario",

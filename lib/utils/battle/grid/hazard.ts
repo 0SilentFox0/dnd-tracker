@@ -7,6 +7,7 @@ import {
 } from './geometry';
 import { cellsOf, footprintSizeOf } from './occupancy';
 import { reachable } from './path';
+import { MOVE_EPS } from './path-square';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
@@ -107,9 +108,10 @@ export function hazardOnMove(
 
     if (
         avoid.size === 0 ||
-        reachable(map, participants, mover, cost, { avoid }).get(
+        (reachable(map, participants, mover, cost, { avoid }).get(
             cellKey(to)
-        ) === cost
+        ) ?? Infinity) <=
+            cost + MOVE_EPS
     )
         return null;
 

@@ -128,11 +128,13 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('music', 'battle', { route: BATTLES, anchor: 'battle.open' }),
         step('music', 'tools', {
             routeFromTarget: 'battle.open',
-            anchor: 'battle.map-tools',
+            anchor: 'battle.dm-sound',
             placement: 'left',
         }),
         step('music', 'dock', {
-            clickFromTarget: 'battle.map-tools',
+            clickFromTarget: 'battle.dm-sound',
+            anchor: 'music.dock',
+            optional: true,
             placement: 'left',
         }),
         step('music', 'transport', {
@@ -169,7 +171,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('battle', 'topbar', { clickFromTarget: 'battle.start' }),
         step('battle', 'initiative'),
         step('battle', 'hero', { placement: 'right' }),
-        step('battle', 'map-tools', { placement: 'left' }),
+        step('battle', 'map-tools', { placement: 'right', optional: true }),
         step('battle', 'map', { placement: 'left' }),
         step('battle', 'log', { placement: 'left' }),
         step('battle', 'next-turn'),
@@ -178,17 +180,21 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
             clickUntilTarget: true,
             placement: 'right',
         }),
-        step('battle', 'dm-actions', {
-            clickFromTarget: 'battle.dm-open',
+        step('battle', 'dm-actions', { optional: true, placement: 'left' }),
+        step('battle', 'initiative-roll', {
+            optional: true,
             placement: 'left',
         }),
-        step('battle', 'initiative-roll', { placement: 'left' }),
-        step('battle', 'dm-participants', { placement: 'left' }),
-        step('battle', 'audio', {
-            clickFromTarget: 'battle.map-tools',
-            anchor: 'music.dock',
-            placement: 'right',
+        step('battle', 'dm-participants', {
+            optional: true,
+            placement: 'left',
         }),
-        step('battle', 'reset'),
+        step('battle', 'audio', {
+            clickFromTarget: 'battle.dm-sound',
+            anchor: 'music.dock',
+            optional: true,
+            placement: 'left',
+        }),
+        step('battle', 'reset', { optional: true, placement: 'left' }),
     ]),
 ];

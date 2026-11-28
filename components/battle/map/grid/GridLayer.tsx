@@ -31,6 +31,7 @@ interface GridLayerProps {
     cellActions: GridCellActions;
     onStrokeStart?: (p: GridPoint, e: PointerEvent) => void;
     scene: GridScene;
+    hazardFx?: boolean;
 }
 
 export const GridLayer = memo(function GridLayer({
@@ -40,6 +41,7 @@ export const GridLayer = memo(function GridLayer({
     cellActions,
     onStrokeStart,
     scene,
+    hazardFx,
 }: GridLayerProps) {
     const maskId = `battle-map-mask-${useId().replace(/:/g, '')}`;
 
@@ -57,6 +59,7 @@ export const GridLayer = memo(function GridLayer({
                 window={scene.window}
                 rotated={scene.rotated}
                 showBlocked={scene.showBlocked}
+                hazardFx={hazardFx}
             />
             <GridMarks
                 map={map}

@@ -63,7 +63,7 @@ const ALLOWED = [
     /^(Союзники|Вороги) \d+$/,
     /^(Закрити|Згорнути)$/,
     /^Колонки$/,
-    /^(Журнал|Інструменти|Меню)$/,
+    /^(Журнал|Налаштування)$/,
     /^(Фрейда|Гоблін|Годрік)$/,
     /^(Фр|Го)/,
     /^ходить /,
@@ -114,7 +114,7 @@ describe('BattleScreen: player view is view-only', () => {
         media.wide = true;
         mount({});
         await screen.findByRole('button', { name: 'Журнал' });
-        fireEvent.click(screen.getByRole('button', { name: 'Інструменти' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Налаштування' }));
 
         const names = buttonNames();
 
@@ -156,8 +156,7 @@ describe('BattleScreen: player view is view-only', () => {
         media.wide = false;
         mount({});
 
-        fireEvent.click(screen.getByRole('button', { name: 'Меню' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Інструменти' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Налаштування' }));
 
         expect(
             await screen.findByRole('button', { name: 'Вигляд гравця: увімк.' })
@@ -202,6 +201,7 @@ describe('BattleScreen: player view is view-only', () => {
             <MazeViewProvider>{children}</MazeViewProvider>
         ));
         await screen.findByRole('button', { name: 'Журнал' });
+        fireEvent.click(screen.getByRole('button', { name: 'Налаштування' }));
 
         expect(
             buttonNames().filter((n) => !ALLOWED.some((re) => re.test(n)))

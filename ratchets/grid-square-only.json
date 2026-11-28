@@ -1,4 +1,7 @@
 {
+  "lib/utils/abilities/registry/conditions.ts": "default lambda when no map is injected: square fallback",
+  "lib/utils/battle/grid/path-square.ts": "square-only: any-angle movement search; hex uses its own branch in path.ts",
+  "lib/utils/battle/grid/walls.ts": "square-only: mazeNeighbors (maze mode, capability grids=[square])",
   "lib/utils/battle/modes/maze/features.ts": "square-only: maze mode (capability grids=['square'])",
   "lib/utils/battle/modes/maze/movement.ts": "square-only: maze mode (capability grids=['square'])",
   "lib/utils/battle/modes/maze/placement.ts": "square-only: maze mode (capability grids=['square'])",
@@ -6,8 +9,6 @@
   "lib/utils/battle/modes/maze/scatter.ts": "square-only: maze mode (capability grids=['square'])",
   "lib/utils/battle/modes/maze/tunnel.ts": "square-only: maze mode (capability grids=['square'])",
   "lib/utils/battle/modes/maze/vision.ts": "square-only: maze mode (capability grids=['square'])",
-  "lib/utils/abilities/registry/conditions.ts": "default lambda when no map is injected: square fallback",
-  "lib/utils/battle/grid/walls.ts": "square-only: mazeNeighbors (maze mode, capability grids=[square])",
   "unit:components/battle/map/edges/DoorMenu.tsx": "square unit-pixel geometry: hex edges use hex layout helpers",
   "unit:components/battle/map/edges/edge-geometry.ts": "square unit-pixel geometry: hex edges use hex layout helpers",
   "unit:components/battle/map/layers/DoorsLayer.tsx": "square unit-pixel geometry: hex edges use hex layout helpers"

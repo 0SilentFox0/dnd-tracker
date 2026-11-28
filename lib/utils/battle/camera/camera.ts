@@ -21,15 +21,17 @@ export interface Frame {
     inset?: Size;
     /** horizontal gap the pan keeps between the content edge and the visible edge */
     pad?: number;
+    /** a focus landing within this many px of the top/bottom edge snaps to it, so the first/last row is never half-cut */
+    snapPx?: number;
 }
 
 export const CAMERA_MAX_CELL_PX = 3 * MIN_TAP_CELL_PX;
 
 const FOCUS_VISIBLE_CELLS = 20;
 
-export function focusCellPx(avail: Size): number {
+export function focusCellPx(avail: Size, minPx = MIN_TAP_CELL_PX): number {
     return Math.max(
-        MIN_TAP_CELL_PX,
+        minPx,
         Math.max(avail.width, avail.height) / FOCUS_VISIBLE_CELLS
     );
 }
@@ -111,7 +113,7 @@ export function centerOn(
 ): Camera {
     const z = clamp(zoom, frame.bounds.min, frame.bounds.max);
 
-    return clampCamera(
+    const cam = clampCamera(
         {
             zoom: z,
             x: frame.avail.width / 2 - p.x * z,
@@ -119,6 +121,26 @@ export function centerOn(
         },
         frame
     );
+
+    return snapCamera(cam, frame);
+}
+
+export function snapCamera(cam: Camera, frame: Frame): Camera {
+    return { ...cam, y: snapEdge(cam.y, frame, cam.zoom) };
+}
+
+function snapEdge(y: number, frame: Frame, zoom: number): number {
+    const snap = frame.snapPx ?? 0;
+
+    const span = frame.content.height * zoom;
+
+    if (!snap || span <= frame.avail.height) return y;
+
+    const bottom = frame.avail.height - span;
+
+    if (y < 0 && y > -snap) return 0;
+
+    return y < bottom + snap && y > bottom ? bottom : y;
 }
 
 export function zoomAround(

@@ -1,4 +1,5 @@
 export { useFxBusy } from './fx-busy';
+export { holdFxQueue } from './fx-hold';
 export { fireFxImpact, onFxImpact } from './fx-impact';
 export * from './modes';
 export { isSystemActionPending } from './system-action';
@@ -36,6 +37,7 @@ export {
     useBattleSceneValue,
 } from './useBattleScene';
 export { useBattleSpellLibrary } from './useBattleSpellLibrary';
+export { useBattleStartIntro } from './useBattleStartIntro';
 export { useBattleTitle } from './useBattleTitle';
 export { type BattleViewMode, useBattleViewMode } from './useBattleViewMode';
 export {
@@ -49,6 +51,9 @@ export {
     type DmParticipantActions,
     useDmParticipantActions,
 } from './useDmParticipantActions';
+export { type DmLayoutBlockId, type DmToolsLayout, useDmToolsLayout } from './useDmToolsLayout';
+export { useDmToolsMode } from './useDmToolsMode';
+export { useDmToolsUsage } from './useDmToolsUsage';
 export {
     type DownedHeroPrompt,
     useDownedHeroPrompt,
@@ -110,6 +115,7 @@ export {
     useParticipantFace,
     useParticipantFacesValue,
 } from './useParticipantFace';
+export { usePhoneDmDrawer } from './usePhoneDmDrawer';
 export { usePlayerTurn } from './usePlayerTurn';
 export { type PrepRoster, usePrepRoster } from './usePrepRoster';
 export { type QuickAttackModel, useQuickAttack } from './useQuickAttack';

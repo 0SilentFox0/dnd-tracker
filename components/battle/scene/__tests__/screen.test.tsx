@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { renderToString } from 'react-dom/server';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
@@ -59,13 +59,8 @@ const IMP = {
     battleData: { ...base.battleData, reserved: true },
 };
 
-const openTools = () => {
-    const menu = screen.queryByRole('button', { name: 'Меню' });
-
-    if (menu) fireEvent.click(menu);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Інструменти' }));
-};
+const openTools = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Налаштування' }));
 
 describe('BattleScreen', () => {
     afterEach(cleanup);
@@ -127,7 +122,8 @@ describe('BattleScreen', () => {
 
         render(<BattleScreen />, { wrapper });
 
-        fireEvent.click(await screen.findByRole('button', { name: 'Резерв' }));
+        openTools();
+        fireEvent.click(await screen.findByRole('button', { name: /Резерв/ }));
 
         const group = (
             await screen.findAllByRole('region', { name: 'Резерв' })
@@ -141,13 +137,7 @@ describe('BattleScreen', () => {
             participantIds: ['imp'],
         });
 
-        openTools();
         fireEvent.click(screen.getByRole('button', { name: 'Колонки' }));
-        fireEvent.click(
-            within(
-                document.querySelector('[data-drawer-rail]') as HTMLElement
-            ).getByRole('button', { name: 'Резерв' })
-        );
         expect(
             screen.getAllByRole('button', { name: 'Ввести в бій: Біс' })
         ).toHaveLength(2);
@@ -165,8 +155,8 @@ describe('BattleScreen', () => {
 
         render(<BattleScreen />, { wrapper });
 
-        fireEvent.click(screen.getByRole('button', { name: 'Меню' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Резерв' }));
+        openTools();
+        fireEvent.click(screen.getByRole('button', { name: /Резерв/ }));
         fireEvent.click(
             await screen.findByRole('button', { name: 'Ввести в бій: Біс' })
         );
@@ -178,7 +168,7 @@ describe('BattleScreen', () => {
         render(<BattleScreen />, {
             wrapper: fakeScene({ isMyTurn: false, map: MAP }).wrapper,
         });
-        fireEvent.click(screen.getByRole('button', { name: 'Меню' }));
+        openTools();
         expect(screen.queryByRole('button', { name: /Резерв/ })).toBeNull();
     });
 
@@ -358,11 +348,10 @@ describe('BattleScreen', () => {
 
         render(<BattleScreen />, { wrapper });
 
-        await screen.findByRole('button', { name: 'Інструменти' });
-        openTools();
+        window.localStorage.setItem('dm-tools-mode', 'advanced');
 
         expect(
-            await screen.findByRole('button', { name: 'Скинути' })
+            await screen.findByRole('button', { name: 'Скинути бій' })
         ).toBeTruthy();
         expect(
             screen.queryByRole('button', { name: 'Наступний хід' })

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { BattleToast } from './banners/BattleToast';
+import { BattleStartIntro } from './intro/BattleStartIntro';
 import { NoticeStackContext } from './layout/MapStrip';
 import { MobileBattleLayout } from './layout/MobileBattleLayout';
 import { BattlePlayerViewToggle } from './BattlePlayerViewToggle';
@@ -22,6 +23,7 @@ import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import {
     useBattleScene,
+    useBattleStartIntro,
     useFxEnabled,
     useModeAutoSkip,
     usePrepRoster,
@@ -166,6 +168,8 @@ export function BattleScreen() {
 
     useModeAutoSkip();
 
+    const intro = useBattleStartIntro();
+
     const { userEnabled: fxOn } = useFxEnabled();
 
     useEffect(() => {
@@ -262,6 +266,12 @@ export function BattleScreen() {
                         />
                     )}
                     <BattleFxLayer fx={fx} />
+                    {intro.playing && (
+                        <BattleStartIntro
+                            finish={intro.finish}
+                            summary={intro.summary}
+                        />
+                    )}
                 </div>
             )}
         </BattleAudioProvider>

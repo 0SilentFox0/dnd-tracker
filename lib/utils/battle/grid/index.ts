@@ -6,6 +6,7 @@ export * from './edge-path';
 export * from './edges';
 export * from './geometry';
 export * from './hazard';
+export * from './hazard-mask';
 export * from './layout';
 export * from './line-of-fire';
 export * from './map-click';

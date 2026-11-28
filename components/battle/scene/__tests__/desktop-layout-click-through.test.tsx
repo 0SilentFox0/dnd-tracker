@@ -27,6 +27,9 @@ vi.mock('@/components/battle/map/bubble/TokenBubble', async () => {
         },
     };
 });
+vi.mock('@/components/audio/AudioDock', () => ({
+    AudioDock: () => <div data-battle-audio="corner" />,
+}));
 vi.mock('@/components/battle/map/panels/BattleMapPanel', () => ({
     BattleMapPanel: () => null,
 }));
@@ -42,7 +45,6 @@ vi.mock('@/components/battle/participants/ParticipantList', () => ({
 vi.mock('@/components/battle/turn/dock/TurnDock', () => ({
     TurnDock: () => null,
 }));
-vi.mock('../drawers/ToolsDrawer', () => ({ ToolsDrawer: () => null }));
 
 import { DesktopBattleLayout } from '../layout/DesktopBattleLayout';
 
@@ -78,6 +80,19 @@ describe('DesktopBattleLayout click-through', () => {
         );
         expect(button.parentElement?.parentElement?.className).toContain(
             'pointer-events-none'
+        );
+    });
+
+    it('renders exactly one audio dock on the stage', () => {
+        const { wrapper } = fakeScene({ isMyTurn: true });
+
+        const { container } = render(
+            <DesktopBattleLayout onComplete={vi.fn()} />,
+            { wrapper }
+        );
+
+        expect(container.querySelectorAll('[data-battle-audio]')).toHaveLength(
+            1
         );
     });
 });

@@ -11,6 +11,7 @@ const CORE_WHATS_NEW: WhatsNewEntry[] = [
         audience: 'dm',
         href: '/help/dm-battle-plan',
     },
+    { id: '2026-11-28-dm-battle-tools', date: '2026-11-28', audience: 'dm' },
     { id: '2026-11-28-notification-bell', date: '2026-11-28', audience: 'all' },
     { id: '2026-11-28-text-slide', date: '2026-11-28', audience: 'dm' },
     { id: '2026-11-28-acquaintance-dm-note', date: '2026-11-28', audience: 'dm' },

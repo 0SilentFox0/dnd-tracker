@@ -181,16 +181,16 @@ describe('вибір маршруту', () => {
     it('при зсуві по обох осях діагональ не робить гак', () => {
         const hero = at('h', { x: 0, y: 4 });
 
-        const path = pathTo(wide, [hero], hero, { x: 6, y: 6 }, 6) ?? [];
+        const path = pathTo(wide, [hero], hero, { x: 5, y: 6 }, 6) ?? [];
 
-        expect(path).toHaveLength(6);
+        expect(path).toHaveLength(5);
         expect(Math.max(...path.map((c) => c.y))).toBe(6);
         expect(path.map((c) => c.y)).toEqual(
             [...path.map((c) => c.y)].sort((a, b) => a - b)
         );
     });
 
-    it('обходить союзника, якщо обхід коштує стільки ж, і проходить крізь нього, коли інакше не можна', () => {
+    it('проходить крізь союзника по прямій (стати на нього не можна)', () => {
         const hero = at('h', { x: 0, y: 4 });
 
         const ally = at('a', { x: 3, y: 4 });
@@ -198,7 +198,7 @@ describe('вибір маршруту', () => {
         const around = pathTo(wide, [hero, ally], hero, { x: 6, y: 4 }, 6) ?? [];
 
         expect(around).toHaveLength(6);
-        expect(around.some((c) => c.x === 3 && c.y === 4)).toBe(false);
+        expect(around.at(-1)).toEqual({ x: 6, y: 4 });
 
         const corridor: BattleMapConfig = {
             ...map,

@@ -35,6 +35,7 @@ export interface MapTerrainTool {
     close(): void;
     brush: TerrainBrushSettings;
     setBrush(patch: Partial<TerrainBrushSettings>): void;
+    selectBrush(kind: TerrainBrushSettings['kind']): void;
     commit(cells: GridPoint[]): void;
     pending: ReadonlySet<string>;
     edges: EdgeEditing | null;
@@ -147,6 +148,18 @@ export function useMapTerrainTool({
         setOn((v) => !v);
         onActivate?.();
     }, [onActivate]);
+
+    const selectBrush = useCallback(
+        (kind: TerrainBrushSettings['kind']) => {
+            setBrushState((b) => ({ ...b, kind }));
+
+            if (!on) {
+                setOn(true);
+                onActivate?.();
+            }
+        },
+        [on, onActivate]
+    );
 
     const commit = useCallback(
         (points: GridPoint[]) => {
@@ -276,5 +289,15 @@ export function useMapTerrainTool({
         committed,
     ]);
 
-    return { active, toggle, close, brush, setBrush, commit, pending, edges };
+    return {
+        active,
+        toggle,
+        close,
+        brush,
+        setBrush,
+        selectBrush,
+        commit,
+        pending,
+        edges,
+    };
 }

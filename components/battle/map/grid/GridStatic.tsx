@@ -27,6 +27,8 @@ import {
 } from '@/lib/utils/battle/grid';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
+const NO_KEYS: string[] = [];
+
 interface TerrainGroups {
     wall: string[];
     barrier: string[];
@@ -144,6 +146,7 @@ interface GridStaticProps {
     window: GridWindow | null;
     rotated: boolean;
     showBlocked?: boolean;
+    hazardFx?: boolean;
 }
 
 export const GridStatic = memo(function GridStatic({
@@ -152,6 +155,7 @@ export const GridStatic = memo(function GridStatic({
     window,
     rotated,
     showBlocked,
+    hazardFx,
 }: GridStaticProps) {
     const g = useMemo(
         () => groupTerrain(map.terrain, blocked),
@@ -161,6 +165,8 @@ export const GridStatic = memo(function GridStatic({
     const grid = gridOf(map);
 
     const hazardKeys = useMemo(() => [...g.damaging, ...g.timed], [g]);
+
+    const layerKeys = hazardFx ? NO_KEYS : hazardKeys;
 
     const paths = useMemo(
         () => ({
@@ -212,17 +218,17 @@ export const GridStatic = memo(function GridStatic({
                     {g.zone.length > 0 && (
                         <path d={paths.zone} fill={ZONE_FILL} />
                     )}
-                    {g.damaging.length > 0 && (
+                    {!hazardFx && g.damaging.length > 0 && (
                         <path d={paths.damaging} fill={TERRAIN_FILL.hazard} />
                     )}
-                    {g.timed.length > 0 && (
+                    {!hazardFx && g.timed.length > 0 && (
                         <path
                             data-hazard-timed=""
                             d={paths.timed}
                             fill={TERRAIN_FILL.hazard}
                         />
                     )}
-                    {hazardKeys.length > 0 && (
+                    {!hazardFx && hazardKeys.length > 0 && (
                         <path
                             d={paths.hazardOutline}
                             fill="none"
@@ -248,7 +254,7 @@ export const GridStatic = memo(function GridStatic({
                     fill={GRID_COLORS.obscured}
                 />
             )}
-            {hazardKeys.length > 0 && (
+            {layerKeys.length > 0 && (
                 <g data-hazard-layer="">
                     <g className="battle-map-ember">
                         <path

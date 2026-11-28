@@ -96,8 +96,6 @@
   },
   "topBar": {
     "fxDisabledHint": "Animations are off: “Reduce motion” is enabled in the system",
-    "resetTitle": "Reset the battle?",
-    "resetDescription": "The battle returns to preparation and the log is cleared.",
     "reset": "Reset",
     "turnTimer": "Turn timer",
     "yourTurn": "Your turn",
@@ -122,6 +120,7 @@
     "hazardDefault": "Hazardous zone",
     "hazardUntilEnd": "{label} · until the end of round {round}",
     "hazardRoundsLeft": "{label} · {rounds} left",
+    "hazardTagDamage": "{amount} {type}",
     "barrier": "Barrier",
     "barrierUntil": "Barrier until the end of round {round}",
     "returnToToken": "Return",
@@ -161,7 +160,6 @@
       "minimapShow": "Show minimap",
       "minimapHide": "Collapse minimap",
       "follow": "Follow the turn",
-      "followHint": "Automatically move the camera to the active participant at the start of their turn",
       "zoomLevel": "Zoom level"
     },
     "backgroundLabel": "Map background",
@@ -430,6 +428,12 @@
       "turn": "Turn: {name}"
     }
   },
+  "intro": {
+    "title": "The battle begins",
+    "sides": "{allies, plural, one {# hero} other {# heroes}} vs {enemies, plural, one {# foe} other {# foes}}",
+    "banner": "Round {round} · Turn: {name}",
+    "skip": "Skip intro"
+  },
   "dock": {
     "actions": "Act",
     "action": "Action",
@@ -459,10 +463,8 @@
     "dmSection": "DM",
     "more": "Menu",
     "mode": "Tools mode",
-    "modePlay": "Play",
-    "modeEdit": "Edit map",
     "mapTools": "Map tools",
-    "dmPanel": "DM panel",
+    "settings": "Settings",
     "close": "Close"
   },
   "initiative": {

@@ -65,7 +65,7 @@ describe('MazeToolbar', () => {
         const { queryByRole } = panel({ phone: true });
 
         expect(queryByRole('button', { name: 'Згенерувати' })).toBeNull();
-        expect(queryByRole('button', { name: 'Розставити' })).not.toBeNull();
+        expect(queryByRole('button', { name: 'Поставити' })).not.toBeNull();
     });
 
     it('ДМ до першого кроку: «Згенерувати», «Перетасувати» і «Розкидати старти», без «Місцевість»', () => {
@@ -135,10 +135,10 @@ describe('MazeToolbar', () => {
         );
     });
 
-    it('«Правити» вимикає «Розставити», Esc виходить', () => {
+    it('«Правити» вимикає «Поставити», Esc виходить', () => {
         const { getByRole } = panel();
 
-        fireEvent.click(getByRole('button', { name: 'Розставити' }));
+        fireEvent.click(getByRole('button', { name: 'Поставити' }));
         fireEvent.click(getByRole('button', { name: 'Правити' }));
 
         expect(
@@ -147,7 +147,7 @@ describe('MazeToolbar', () => {
             )
         ).toBe('true');
         expect(
-            getByRole('button', { name: 'Розставити' }).getAttribute(
+            getByRole('button', { name: 'Поставити' }).getAttribute(
                 'aria-pressed'
             )
         ).toBe('false');

@@ -3,6 +3,7 @@ import { check, sleep } from 'k6';
 import { api, login, users } from './lib.js';
 
 const campaignId = users.campaignId;
+
 const PATHS = [
     '',
     '/characters',
@@ -39,8 +40,10 @@ export function setup() {
 
 export default function (data) {
     const cookie = data.cookies[__VU % data.cookies.length];
+
     for (const p of PATHS) {
         const r = api(cookie, 'GET', `/campaigns/${campaignId}${p}`, null, { name: `open${p || '/campaign'}` });
+
         check(r, { ok: (x) => x.status === 200 });
     }
     sleep(1 + Math.random() * 3);
