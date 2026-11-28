@@ -183,6 +183,8 @@ export function DesktopBattleLayout({
                         style={
                             {
                                 '--hud-side-w': hudSideOpen ? '340px' : '0px',
+                                // The DM drawer stops above the action column instead of pushing it aside.
+                                '--hud-dock-side-w': sideOpen ? '340px' : '0px',
                             } as React.CSSProperties
                         }
                         className="scene-full relative flex flex-col overflow-hidden"
@@ -247,7 +249,7 @@ export function DesktopBattleLayout({
                             </div>
                             <div
                                 ref={bindColumn}
-                                className="pointer-events-none absolute right-[calc(0.75rem+var(--hud-side-w,0px))] bottom-3 z-20 flex w-[min(370px,calc(100%-24px-var(--hud-side-w,0px)))] flex-col items-stretch gap-2"
+                                className="pointer-events-none absolute right-[calc(0.75rem+var(--hud-dock-side-w,0px))] bottom-3 z-20 flex w-[min(370px,calc(100%-24px-var(--hud-dock-side-w,0px)))] flex-col items-stretch gap-2"
                             >
                                 <div
                                     ref={setResultSlot}
