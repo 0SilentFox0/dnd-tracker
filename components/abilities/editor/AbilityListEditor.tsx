@@ -18,12 +18,11 @@ import type { ClassColumn } from '@/types/classes';
 interface AbilityListEditorProps {
     classColumns?: readonly ClassColumn[];
     itemCharges?: boolean;
-    withIcon?: boolean;
+    display?: { withIcon?: boolean; single?: boolean };
     performChoices?: {
         attacks: readonly { name: string }[];
         spells: readonly { id: string; name: string }[];
     };
-    single?: boolean;
     campaignId: string;
     value: Ability[];
     onChange: (next: Ability[]) => void;
@@ -40,9 +39,10 @@ export function AbilityListEditor({
     classColumns,
     itemCharges,
     performChoices,
-    withIcon,
-    single,
+    display,
 }: AbilityListEditorProps) {
+    const { withIcon, single } = display ?? {};
+
     const t = useTranslations('abilities.editor');
 
     const text = useText();

@@ -49,7 +49,7 @@ function Harness({
         <QueryClientProvider client={new QueryClient()}>
             <AbilityListEditor
                 campaignId="c1"
-                single={single}
+                display={{ single }}
                 value={value}
                 onChange={setValue}
                 issues={issues}
