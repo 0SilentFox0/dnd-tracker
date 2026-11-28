@@ -98,3 +98,15 @@ export function hazardMaskCells(
 
     return result;
 }
+
+export function visibleHazardMask(
+    mask: HazardMask,
+    visible: ReadonlySet<string> | null | undefined
+): HazardMask {
+    if (!visible) return mask;
+
+    return {
+        ...mask,
+        cells: mask.cells.filter((cell) => visible.has(cell.key)),
+    };
+}

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { hazardChannelOf, hazardMaskCells } from '../hazard-mask';
+import {
+    hazardChannelOf,
+    hazardMaskCells,
+    visibleHazardMask,
+} from '../hazard-mask';
 
 import type { TerrainCell } from '@/types/battle-grid';
 
@@ -87,5 +91,22 @@ describe('hazardMaskCells', () => {
         const terrain = { '0:0': hazard('fire') };
 
         expect(hazardMaskCells(terrain)).toBe(hazardMaskCells(terrain));
+    });
+});
+
+describe('visibleHazardMask', () => {
+    const mask = hazardMaskCells({
+        '0:0': hazard('fire'),
+        '1:0': hazard('acid'),
+    });
+
+    it('keeps everything without a visibility set', () => {
+        expect(visibleHazardMask(mask, null)).toBe(mask);
+    });
+
+    it('drops fogged cells', () => {
+        const { cells } = visibleHazardMask(mask, new Set(['1:0']));
+
+        expect(cells.map((c) => c.key)).toEqual(['1:0']);
     });
 });

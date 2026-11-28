@@ -35,7 +35,12 @@ const at = (id: string, x: number, y: number): BattleParticipant => ({
     battleData: { ...base.battleData, position: { x, y }, reserved: false },
 });
 
-const map: BattleMapConfig = { cols: 4, rows: 3, background: null, opacity: 0.3 };
+const map: BattleMapConfig = {
+    cols: 4,
+    rows: 3,
+    background: null,
+    opacity: 0.3,
+};
 
 const props = (overrides: Partial<MapStageProps> = {}): MapStageProps => ({
     map,
@@ -64,8 +69,12 @@ describe('MapStage', () => {
         const { container } = render(<MapStage {...props()} />);
 
         expect(container.querySelector('svg[data-fx-grid]')).not.toBeNull();
-        expect(container.querySelector('[data-fx-participant="hero"]')).not.toBeNull();
-        expect(container.querySelector('[data-fx-participant="orc"]')).not.toBeNull();
+        expect(
+            container.querySelector('[data-fx-participant="hero"]')
+        ).not.toBeNull();
+        expect(
+            container.querySelector('[data-fx-participant="orc"]')
+        ).not.toBeNull();
     });
 
     it('leaves out reserve participants', () => {
@@ -74,10 +83,14 @@ describe('MapStage', () => {
         reserve.battleData.reserved = true;
 
         const { container } = render(
-            <MapStage {...props({ participants: [at('hero', 0, 0), reserve] })} />
+            <MapStage
+                {...props({ participants: [at('hero', 0, 0), reserve] })}
+            />
         );
 
-        expect(container.querySelector('[data-fx-participant="bench"]')).toBeNull();
+        expect(
+            container.querySelector('[data-fx-participant="bench"]')
+        ).toBeNull();
     });
 
     it('forwards a token click unless the pointer was dragged', () => {
@@ -88,7 +101,9 @@ describe('MapStage', () => {
         );
 
         fireEvent.click(
-            first.container.querySelector('[data-fx-participant="hero"]') as Element
+            first.container.querySelector(
+                '[data-fx-participant="hero"]'
+            ) as Element
         );
         expect(onTokenClick).toHaveBeenCalledWith('hero');
 
@@ -102,7 +117,9 @@ describe('MapStage', () => {
         const second = render(<MapStage {...dragged} />);
 
         fireEvent.click(
-            second.container.querySelector('[data-fx-participant="hero"]') as Element
+            second.container.querySelector(
+                '[data-fx-participant="hero"]'
+            ) as Element
         );
         expect(onTokenClick).not.toHaveBeenCalled();
     });
@@ -125,7 +142,9 @@ describe('MapStage', () => {
             />
         );
 
-        expect(editing.container.querySelector('[data-edge-editor]')).not.toBeNull();
+        expect(
+            editing.container.querySelector('[data-edge-editor]')
+        ).not.toBeNull();
     });
 
     describe('hazard FX layer', () => {
@@ -143,7 +162,8 @@ describe('MapStage', () => {
         const order = (container: HTMLElement) => {
             const all = [...container.querySelectorAll('*')];
 
-            return (sel: string) => all.indexOf(container.querySelector(sel) as Element);
+            return (sel: string) =>
+                all.indexOf(container.querySelector(sel) as Element);
         };
 
         it('places the canvas after the bleed source, before the grid svg and fog, outside the bleed source', () => {
@@ -154,7 +174,7 @@ describe('MapStage', () => {
                     fog: {
                         mode: 'reveal',
                         revealed: [],
-                        visible: new Set(),
+                        visible: new Set(['1:1']),
                         explored: new Set(),
                         dmEditing: false,
                     },
@@ -169,8 +189,12 @@ describe('MapStage', () => {
 
             expect(canvas).not.toBeNull();
             expect(canvas?.closest('[data-map-bleed-source]')).toBeNull();
-            expect(at('canvas[data-hazard-fx]')).toBeLessThan(at('svg[data-fx-grid]'));
-            expect(at('canvas[data-hazard-fx]')).toBeLessThan(at('[data-fx-participant="hero"]'));
+            expect(at('canvas[data-hazard-fx]')).toBeLessThan(
+                at('svg[data-fx-grid]')
+            );
+            expect(at('canvas[data-hazard-fx]')).toBeLessThan(
+                at('[data-fx-participant="hero"]')
+            );
         });
 
         it('shows the label tags to the DM only, never on a phone', () => {
@@ -183,19 +207,27 @@ describe('MapStage', () => {
                 return render(<MapStage {...p} />).container;
             };
 
-            expect(withView(true).querySelector('[data-hazard-tag]')).not.toBeNull();
+            expect(
+                withView(true).querySelector('[data-hazard-tag]')
+            ).not.toBeNull();
 
             cleanup();
 
-            expect(withView(false).querySelector('[data-hazard-tag]')).toBeNull();
+            expect(
+                withView(false).querySelector('[data-hazard-tag]')
+            ).toBeNull();
 
             cleanup();
 
-            expect(withView(true, true).querySelector('[data-hazard-tag]')).toBeNull();
+            expect(
+                withView(true, true).querySelector('[data-hazard-tag]')
+            ).toBeNull();
         });
 
         it('drops the SVG flames once the canvas is live', () => {
-            const { container } = render(<MapStage {...props({ map: hazardMap })} />);
+            const { container } = render(
+                <MapStage {...props({ map: hazardMap })} />
+            );
 
             expect(container.querySelector('[data-hazard-flame]')).toBeNull();
         });

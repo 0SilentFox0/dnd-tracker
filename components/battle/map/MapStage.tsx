@@ -198,6 +198,9 @@ function MapStageImpl({
                 map={map}
                 isDM={dmView}
                 phone={phone}
+                visibleCells={
+                    fog && !dmView && fog.mode !== 'off' ? fog.visible : null
+                }
                 onLive={setFxLive}
             />
             <svg
