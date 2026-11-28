@@ -1581,7 +1581,13 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_mass-suggestion': {
         targeting: { kind: 'area', side: 'enemy', maxTargets: 12, range: 60 },
-        spellEffects: [{ kind: 'charm', duration: rounds(14400) }],
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(14400),
+            },
+        ],
     },
     'srd-2024_dominate-person': {
         targeting: {
@@ -1589,7 +1595,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 60,
             filter: { creatureTypes: ['humanoid'] },
         },
-        spellEffects: [{ kind: 'charm', duration: rounds(SPELL_DURATION) }],
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom' },
+            },
+        ],
     },
     'srd-2024_dominate-beast': {
         targeting: {
@@ -1597,10 +1610,24 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 60,
             filter: { creatureTypes: ['beast'] },
         },
-        spellEffects: [{ kind: 'charm', duration: rounds(SPELL_DURATION) }],
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom' },
+            },
+        ],
     },
     'srd-2024_dominate-monster': {
-        spellEffects: [{ kind: 'charm', duration: rounds(SPELL_DURATION) }],
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom' },
+            },
+        ],
     },
     'srd-2024_animal-friendship': {
         targeting: {

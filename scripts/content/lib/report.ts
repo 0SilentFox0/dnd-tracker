@@ -38,12 +38,21 @@ export interface CoverageReport {
 const zero = <K extends string>(keys: readonly K[]) =>
     Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
 
+interface ReportOptions {
+    extraReaders?: ReadonlySet<string>;
+    listStale?: boolean;
+}
+
 export function buildReport(
     template: string,
     rows: CoverageRow[],
-    verdicts: SetVerdicts
+    verdicts: SetVerdicts,
+    { extraReaders = new Set(), listStale = true }: ReportOptions = {}
 ): CoverageReport {
-    const readers = new Set(rows.flatMap((r) => r.readsMarks));
+    const readers = new Set([
+        ...rows.flatMap((r) => r.readsMarks),
+        ...extraReaders,
+    ]);
 
     const bySet = new Map<CoverageSet, SetReport>();
 
@@ -81,7 +90,9 @@ export function buildReport(
 
             keyCounts.set(row.set, counts);
 
-            const keys = manual?.keys.length ? manual.keys : [`auto:${auto}`];
+            const keys = manual?.keys.length
+                ? manual.keys
+                : [manual ? `verdict:${manual.verdict}` : `auto:${auto}`];
 
             for (const k of keys) counts.set(k, (counts.get(k) ?? 0) + 1);
         }
@@ -101,12 +112,14 @@ export function buildReport(
     return {
         template,
         sets: [...bySet.values()].sort((a, b) => a.set.localeCompare(b.set)),
-        staleVerdicts: Object.entries(verdicts)
-            .flatMap(([set, bySlug]) =>
-                Object.keys(bySlug ?? {}).map((slug) => `${set}/${slug}`)
-            )
-            .filter((id) => !seen.has(id))
-            .sort(),
+        staleVerdicts: listStale
+            ? Object.entries(verdicts)
+                  .flatMap(([set, bySlug]) =>
+                      Object.keys(bySlug ?? {}).map((slug) => `${set}/${slug}`)
+                  )
+                  .filter((id) => !seen.has(id))
+                  .sort()
+            : [],
     };
 }
 
@@ -132,8 +145,13 @@ export function formatReport(report: CoverageReport): string {
             lines.push(`- ${key}: ${count}`);
     }
 
-    lines.push('', `## Stale verdict slugs (${report.staleVerdicts.length})`);
-    for (const slug of report.staleVerdicts) lines.push(`- ${slug}`);
+    if (report.staleVerdicts.length > 0) {
+        lines.push(
+            '',
+            `## Stale verdict slugs (${report.staleVerdicts.length})`
+        );
+        for (const slug of report.staleVerdicts) lines.push(`- ${slug}`);
+    }
 
     return lines.join('\n');
 }

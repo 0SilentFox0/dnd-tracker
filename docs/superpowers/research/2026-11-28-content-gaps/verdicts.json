@@ -173,8 +173,10 @@
         ]
       },
       "srd-2024_black-tentacles": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ESCAPE_RESTRAINED"
+        ]
       },
       "srd-2024_blade-barrier": {
         "verdict": "PARTIAL",
@@ -342,7 +344,8 @@
       "srd-2024_conjure-fey": {
         "verdict": "PARTIAL",
         "keys": [
-          "PERSISTENT_COMPANION"
+          "PERSISTENT_COMPANION",
+          "UPCAST_GRANT"
         ]
       },
       "srd-2024_conjure-minor-elementals": {
@@ -553,19 +556,22 @@
       "srd-2024_dominate-beast": {
         "verdict": "PARTIAL",
         "keys": [
-          "REPEAT_SAVE_ON_DAMAGE"
+          "REPEAT_SAVE_ON_DAMAGE",
+          "CHARM_NO_MECHANICS"
         ]
       },
       "srd-2024_dominate-monster": {
         "verdict": "PARTIAL",
         "keys": [
-          "REPEAT_SAVE_ON_DAMAGE"
+          "REPEAT_SAVE_ON_DAMAGE",
+          "CHARM_NO_MECHANICS"
         ]
       },
       "srd-2024_dominate-person": {
         "verdict": "PARTIAL",
         "keys": [
-          "REPEAT_SAVE_ON_DAMAGE"
+          "REPEAT_SAVE_ON_DAMAGE",
+          "CHARM_NO_MECHANICS"
         ]
       },
       "srd-2024_dragons-breath": {
@@ -615,12 +621,15 @@
         "verdict": "PARTIAL",
         "keys": [
           "SAVE_MOD_BY_CREATURE_TYPE",
-          "SUMMON_SCALING"
+          "SUMMON_SCALING",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_entangle": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ESCAPE_RESTRAINED"
+        ]
       },
       "srd-2024_enthrall": {
         "verdict": "PARTIAL",
@@ -727,8 +736,10 @@
         "keys": []
       },
       "srd-2024_flame-blade": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "UPCAST_GRANT"
+        ]
       },
       "srd-2024_flame-strike": {
         "verdict": "FULL",
@@ -1164,7 +1175,8 @@
       "srd-2024_mass-suggestion": {
         "verdict": "PARTIAL",
         "keys": [
-          "MIND_CONTROL_COMMAND"
+          "MIND_CONTROL_COMMAND",
+          "CHARM_NO_MECHANICS"
         ]
       },
       "srd-2024_maze": {
@@ -1376,7 +1388,8 @@
       "srd-2024_produce-flame": {
         "verdict": "PARTIAL",
         "keys": [
-          "LIGHT_VISION"
+          "LIGHT_VISION",
+          "UPCAST_GRANT"
         ]
       },
       "srd-2024_programmed-illusion": {
@@ -1667,8 +1680,10 @@
         ]
       },
       "srd-2024_stinking-cloud": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ZONE_TURNSTART_ACTION_DENIAL"
+        ]
       },
       "srd-2024_stone-shape": {
         "verdict": "NONE",
@@ -1822,8 +1837,10 @@
         ]
       },
       "srd-2024_vitriolic-sphere": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "DOT_TIMING"
+        ]
       },
       "srd-2024_wall-of-fire": {
         "verdict": "FULL",
@@ -1846,8 +1863,10 @@
         ]
       },
       "srd-2024_wall-of-thorns": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ZONE_TIMING"
+        ]
       },
       "srd-2024_warding-bond": {
         "verdict": "PARTIAL",
@@ -2121,7 +2140,8 @@
         "verdict": "PARTIAL",
         "keys": [
           "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM"
+          "ESCAPE_DC_CUSTOM",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_constrictor-snake_constrict": {
@@ -2135,7 +2155,8 @@
         "verdict": "PARTIAL",
         "keys": [
           "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM"
+          "ESCAPE_DC_CUSTOM",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_giant-constrictor-snake_constrict": {
@@ -2149,14 +2170,16 @@
         "verdict": "PARTIAL",
         "keys": [
           "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM"
+          "ESCAPE_DC_CUSTOM",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_salamander_constrict": {
         "verdict": "PARTIAL",
         "keys": [
           "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM"
+          "ESCAPE_DC_CUSTOM",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_aboleth_consume-memories": {
@@ -2220,14 +2243,16 @@
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_CARRY",
-          "TARGET_SIZE_FILTER"
+          "TARGET_SIZE_FILTER",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_shambling-mound_engulf": {
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_CARRY",
-          "TARGET_SIZE_FILTER"
+          "TARGET_SIZE_FILTER",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_erinyes_entangling-rope": {
@@ -2615,35 +2640,40 @@
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_SWALLOW",
-          "TARGET_FILTER_STATE"
+          "TARGET_FILTER_STATE",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_kraken_swallow": {
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_SWALLOW",
-          "TARGET_FILTER_STATE"
+          "TARGET_FILTER_STATE",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_purple-worm_swallow": {
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_SWALLOW",
-          "TARGET_FILTER_STATE"
+          "TARGET_FILTER_STATE",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_remorhaz_swallow": {
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_SWALLOW",
-          "TARGET_FILTER_STATE"
+          "TARGET_FILTER_STATE",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_tarrasque_swallow": {
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_SWALLOW",
-          "TARGET_FILTER_STATE"
+          "TARGET_FILTER_STATE",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_otyugh_tentacle-slam": {
@@ -2737,7 +2767,8 @@
         "keys": [
           "ENGULF_SWALLOW",
           "ESCAPE_DC_CUSTOM",
-          "TARGET_SIZE_FILTER"
+          "TARGET_SIZE_FILTER",
+          "ESCAPE_RESTRAINED"
         ]
       },
       "srd-2024_air-elemental_whirlwind": {

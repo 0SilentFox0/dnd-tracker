@@ -3190,9 +3190,8 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -3256,18 +3255,25 @@
     "spellEffects": [
       {
         "kind": "applyCondition",
-        "condition": "blinded",
+        "condition": "grappled",
         "duration": {
           "rounds": 99
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "blinded",
+        "duration": {
+          "rounds": 1
         }
       },
       {
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",
@@ -6285,9 +6291,8 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -7657,9 +7662,13 @@
     },
     "spellEffects": [
       {
-        "kind": "charm",
+        "kind": "applyCondition",
+        "condition": "charmed",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom"
         }
       }
     ],
@@ -7699,9 +7708,13 @@
     },
     "spellEffects": [
       {
-        "kind": "charm",
+        "kind": "applyCondition",
+        "condition": "charmed",
         "duration": {
           "rounds": 600
+        },
+        "saveEnds": {
+          "ability": "wisdom"
         }
       }
     ],
@@ -7747,9 +7760,13 @@
     },
     "spellEffects": [
       {
-        "kind": "charm",
+        "kind": "applyCondition",
+        "condition": "charmed",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom"
         }
       }
     ],
@@ -9993,8 +10010,7 @@
     "casting": {
       "text": "bonus-action"
     },
-    "dice": 3,
-    "dieSides": 6,
+    "dice": 0,
     "concentration": true,
     "ritual": false,
     "componentFlags": {
@@ -10010,22 +10026,13 @@
         "focus": true
       }
     ],
-    "upcastDice": 1,
     "targeting": {
-      "kind": "enemy",
-      "range": 5
+      "kind": "self"
     },
     "resolution": {
-      "kind": "attack"
+      "kind": "auto"
     },
     "spellEffects": [
-      {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "fire"
-      },
       {
         "kind": "grantCast",
         "label": "Flame Blade",
@@ -10059,8 +10066,7 @@
     "lists": [
       "Druid",
       "Sorcerer"
-    ],
-    "addAbilityMod": true
+    ]
   },
   {
     "slug": "srd-2024_flame-strike",
@@ -11004,11 +11010,18 @@
       },
       {
         "kind": "applyCondition",
-        "condition": "restrained",
+        "condition": "grappled",
         "duration": {
           "rounds": 99
         },
         "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",
@@ -14392,11 +14405,18 @@
       },
       {
         "kind": "applyCondition",
-        "condition": "restrained",
+        "condition": "grappled",
         "duration": {
           "rounds": 99
         },
         "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",
@@ -15568,9 +15588,8 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -15745,7 +15764,8 @@
     },
     "spellEffects": [
       {
-        "kind": "charm",
+        "kind": "applyCondition",
+        "condition": "charmed",
         "duration": {
           "rounds": 14400
         }
@@ -18179,18 +18199,25 @@
     "spellEffects": [
       {
         "kind": "applyCondition",
-        "condition": "blinded",
+        "condition": "grappled",
         "duration": {
           "rounds": 99
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "blinded",
+        "duration": {
+          "rounds": 1
         }
       },
       {
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",
@@ -18654,18 +18681,25 @@
     "spellEffects": [
       {
         "kind": "applyCondition",
-        "condition": "blinded",
+        "condition": "grappled",
         "duration": {
           "rounds": 99
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "blinded",
+        "duration": {
+          "rounds": 1
         }
       },
       {
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",
@@ -19142,9 +19176,8 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -19693,16 +19726,15 @@
         "kind": "applyCondition",
         "condition": "blinded",
         "duration": {
-          "rounds": 99
+          "rounds": 1
         }
       },
       {
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",
@@ -21996,18 +22028,25 @@
     "spellEffects": [
       {
         "kind": "applyCondition",
-        "condition": "blinded",
+        "condition": "grappled",
         "duration": {
           "rounds": 99
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "blinded",
+        "duration": {
+          "rounds": 1
         }
       },
       {
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",
@@ -23773,9 +23812,8 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 99
-        },
-        "escapeDc": true
+          "rounds": 1
+        }
       },
       {
         "kind": "dot",

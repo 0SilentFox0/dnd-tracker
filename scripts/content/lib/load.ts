@@ -108,7 +108,7 @@ function otherMechanics(
     }
 
     if (set === 'feats' || set === 'talents')
-        return Array.isArray(raw.choices) && raw.choices.length > 0;
+        return objs(raw.choices).some((c) => str(c.kind) !== 'abilityScore');
 
     if (set === 'skills')
         return (
@@ -156,6 +156,24 @@ function readPackFile(key: string, file: string): Raw[] {
     if (!fs.existsSync(p)) return [];
 
     return objs(JSON.parse(fs.readFileSync(p, 'utf8')));
+}
+
+export function loadPackMarkReaders(key: string): Set<string> {
+    const readers = new Set<string>();
+
+    for (const file of ['classes.json', 'races.json'])
+        for (const raw of readPackFile(key, file)) {
+            const acc: Collected = { effects: [], reads: new Set() };
+
+            for (const ability of objs(raw.abilities)) {
+                collectEffects(ability.effects, acc);
+                collectCondition(ability.condition, acc);
+            }
+
+            for (const r of acc.reads) readers.add(r);
+        }
+
+    return readers;
 }
 
 const spellSet = (

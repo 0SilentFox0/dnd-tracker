@@ -6,22 +6,24 @@
 
 | set | total | FULL | PARTIAL | NONE | UNREVIEWED | manual | empty | noteOnly | markUnread | flagUnread | structured |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| feats | 21 | 6 | 8 | 7 | 0 | 0 | 2 | 0 | 0 | 0 | 19 |
+| feats | 21 | 5 | 8 | 8 | 0 | 0 | 8 | 0 | 0 | 0 | 13 |
 | monsterActions | 159 | 79 | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 159 |
-| spells | 340 | 87 | 145 | 108 | 0 | 0 | 1 | 34 | 68 | 0 | 237 |
+| spells | 340 | 81 | 151 | 108 | 0 | 0 | 1 | 34 | 68 | 0 | 237 |
 | units | 331 | 0 | 0 | 171 | 160 | 0 | 0 | 171 | 0 | 0 | 160 |
 
 ## feats: top keys of non-FULL rows
-- auto:structured: 11
-- auto:empty: 2
+- verdict:NONE: 7
+- verdict:PARTIAL: 6
 - CHOICE_BOUND_ABILITY_VAR: 1
 - IGNORE_RESISTANCE: 1
 - RESTORE_SLOT_LOWEST_NOT_SAME_LEVEL: 1
+- verdict:FULL: 1
 
 ## monsterActions: top keys of non-FULL rows
 - ACTION_COOLDOWN: 18
 - TARGET_SIZE_FILTER: 14
 - TARGET_FILTER_STATE: 13
+- ESCAPE_RESTRAINED: 12
 - ESCAPE_DC_CUSTOM: 9
 - ENGULF_SWALLOW: 6
 - HP_MAX_REDUCTION: 4
@@ -33,19 +35,18 @@
 - PUSH_RANGE_LIMIT: 3
 - BREAKABLE_RESTRAINT: 2
 - CONCENTRATION_INTERACTION: 2
-- CONDITION_END_BY_OBJECT_OR_ACTION: 2
 
 ## spells: top keys of non-FULL rows
 - ILLUSION_INFO: 18
 - INFO_DETECTION: 16
 - OOC_UTILITY: 14
 - WORLD_OBJECTS: 13
+- CHARM_NO_MECHANICS: 9
 - FORCED_BEHAVIOR: 9
 - DICE_BONUS_ROLL: 8
 - NARRATIVE_UTILITY: 8
 - OBJECT_TERRAIN_MANIP: 7
 - TRAVEL_PLANAR: 6
-- CHARM_NO_MECHANICS: 5
 - EXTRADIM_TELEPORT: 5
 - GRANT_MOVEMENT_MODE: 5
 - ILLUSION_DISGUISE: 5
@@ -55,8 +56,6 @@
 ## units: top keys of non-FULL rows
 - auto:noteOnly: 171
 - auto:structured: 160
-
-## Stale verdict slugs (0)
 ```
 
 ## grim-d100
@@ -84,7 +83,7 @@
 - COND: 4
 - DUR: 4
 - AR: 3
-- auto:manual: 3
+- DT: 3
 
 ## talents: top keys of non-FULL rows
 - SK: 69
@@ -105,8 +104,6 @@
 
 ## units: top keys of non-FULL rows
 - auto:structured: 80
-
-## Stale verdict slugs (0)
 ```
 
 ## heroes-homm
@@ -120,15 +117,13 @@
 | units | 153 | 0 | 0 | 14 | 139 | 0 | 14 | 0 | 0 | 0 | 139 |
 
 ## skills: top keys of non-FULL rows
-- auto:noteOnly: 2
-- auto:structured: 2
+- verdict:NONE: 2
+- verdict:PARTIAL: 2
 
 ## spells: top keys of non-FULL rows
-- auto:noteOnly: 1
+- verdict:NONE: 1
 
 ## units: top keys of non-FULL rows
 - auto:structured: 139
 - auto:empty: 14
-
-## Stale verdict slugs (0)
 ```

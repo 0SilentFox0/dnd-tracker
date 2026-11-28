@@ -2,7 +2,12 @@
 // pnpm content:coverage (--template <key> | --campaign <id>) [--json]  (read-only)
 import * as fs from 'node:fs';
 
-import { loadCampaignRows, loadTemplateRows, loadVerdicts } from './lib/load';
+import {
+    loadCampaignRows,
+    loadPackMarkReaders,
+    loadTemplateRows,
+    loadVerdicts,
+} from './lib/load';
 import { buildReport, formatReport } from './lib/report';
 
 const USAGE =
@@ -42,7 +47,10 @@ async function main() {
         rows = loaded.rows;
     }
 
-    const report = buildReport(key, rows, verdicts[key] ?? {});
+    const report = buildReport(key, rows, verdicts[key] ?? {}, {
+        extraReaders: loadPackMarkReaders(key),
+        listStale: Boolean(template),
+    });
 
     console.log(
         args.includes('--json')

@@ -273,7 +273,9 @@
             4
           ]
         },
-        "chance": 25,
+        "limits": {
+          "chance": 25
+        },
         "effects": [
           {
             "kind": "restoreSpellSlot",

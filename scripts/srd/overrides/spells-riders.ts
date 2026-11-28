@@ -505,9 +505,8 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_flame-blade': {
-        addAbilityMod: true,
+        ...selfCast,
         spellEffects: [
-            strike('fire'),
             repeat('Flame Blade', 'action', {
                 targeting: { kind: 'enemy', range: 5 },
                 resolution: { kind: 'attack' },

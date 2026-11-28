@@ -34,7 +34,7 @@ const cond = (
 
 const grapple = cond('grappled', 99, { escape: true });
 
-const restrain = cond('restrained', 99, { escape: true });
+const restrain = cond('restrained', 1);
 
 const dot = (
     damagePerRound: string,
@@ -62,7 +62,8 @@ const speed = (value: { percent: number } | { flat: number }): SpellEffect => ({
 });
 
 const swallowed = (...dots: [string, string][]): SpellEffect[] => [
-    cond('blinded'),
+    grapple,
+    cond('blinded', 1),
     restrain,
     ...dots.map(([dice, type]) => dot(dice, type)),
 ];
@@ -179,15 +180,20 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         spellEffects: swallowed(['3d6', 'acid'], ['3d6', 'fire']),
     },
     'srd-2024_kraken_swallow': {
-        spellEffects: [strike('piercing'), restrain, dot('7d6', 'acid')],
+        spellEffects: [
+            strike('piercing'),
+            grapple,
+            restrain,
+            dot('7d6', 'acid'),
+        ],
     },
     'srd-2024_gelatinous-cube_engulf': {
-        spellEffects: [strike('acid'), restrain, dot('3d6', 'acid')],
+        spellEffects: [strike('acid'), grapple, restrain, dot('3d6', 'acid')],
     },
     'srd-2024_shambling-mound_engulf': {
         spellEffects: [
             grapple,
-            cond('blinded'),
+            cond('blinded', 1),
             restrain,
             dot('3d6', 'lightning'),
         ],
