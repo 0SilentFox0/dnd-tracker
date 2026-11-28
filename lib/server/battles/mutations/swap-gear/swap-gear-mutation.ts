@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 import {
-    type CharacterRow,
     defaultRefreshDeps,
     type RefreshSourcesDeps,
 } from '../refresh-sources/refresh-sources-mutation';
+import { type CharacterRow } from '../source-loaders';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSourceType } from '@/lib/constants/battle';

@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { prisma } from '@/lib/db';
 import { textRef } from '@/lib/i18n/text-ref';
+import {
+    type CharacterRow,
+    defaultSourceLoaders,
+    type SourceLoaders,
+    type UnitRow,
+} from '@/lib/server/battles/mutations/source-loaders';
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
-import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
-import { loadUnitRace } from '@/lib/server/battles/participant/load-race';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
 import type {
     BattleMutationContext,
@@ -18,20 +20,7 @@ import type { BattleParticipant } from '@/types/battle';
 
 export const refreshSourcesSchema = z.object({});
 
-export type CharacterRow = Parameters<
-    typeof createBattleParticipantFromCharacter
->[0] & { campaignId: string };
-
-type UnitRow = Parameters<typeof createBattleParticipantFromUnit>[0] & {
-    campaignId: string;
-};
-
-export interface RefreshSourcesDeps {
-    loadCharacter(id: string): Promise<CharacterRow | null>;
-    loadUnit(id: string, campaignId: string): Promise<UnitRow | null>;
-    loadRace: typeof loadUnitRace;
-    fromCharacter: typeof createBattleParticipantFromCharacter;
-    fromUnit: typeof createBattleParticipantFromUnit;
+export interface RefreshSourcesDeps extends SourceLoaders {
     buildContext(
         campaignId: string,
         characters: CharacterRow[]
@@ -39,18 +28,7 @@ export interface RefreshSourcesDeps {
 }
 
 export const defaultRefreshDeps: RefreshSourcesDeps = {
-    loadCharacter: (id) =>
-        prisma.character.findUnique({
-            where: { id },
-            include: { inventory: true },
-        }) as Promise<CharacterRow | null>,
-    loadUnit: (id, campaignId) =>
-        prisma.unit.findFirst({
-            where: { id, campaignId },
-        }) as Promise<UnitRow | null>,
-    loadRace: loadUnitRace,
-    fromCharacter: createBattleParticipantFromCharacter,
-    fromUnit: createBattleParticipantFromUnit,
+    ...defaultSourceLoaders,
     buildContext: async (campaignId, characters) =>
         (
             await buildCampaignContextForStart(
@@ -89,7 +67,7 @@ export function createRefreshSourcesMutation(
             return loading;
         };
 
-        const races = new Map<string, ReturnType<typeof loadUnitRace>>();
+        const races = new Map<string, ReturnType<SourceLoaders['loadRace']>>();
 
         const raceOf = (raceId: string | null) => {
             const key = raceId ?? '';

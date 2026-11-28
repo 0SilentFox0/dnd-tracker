@@ -3,16 +3,17 @@ import { z } from 'zod';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { UNIT_QUANTITY } from '@/lib/constants/battle-units';
-import { prisma } from '@/lib/db';
 import { textRef } from '@/lib/i18n/text-ref';
 import { mapCellSchema } from '@/lib/schemas/battles';
+import {
+    type CharacterRow,
+    defaultSourceLoaders,
+    type SourceLoaders,
+} from '@/lib/server/battles/mutations/source-loaders';
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
-import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
-import { loadUnitRace } from '@/lib/server/battles/participant/load-race';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { modeEnter, modePlaceOne } from '@/lib/utils/battle/modes/server';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import { reserveOf, toReserve } from '@/lib/utils/battle/participant/reserve';
 import type {
     BattleMutationContext,
@@ -51,20 +52,7 @@ export const addParticipantSchema = z.object({
 
 export type AddParticipantBody = z.infer<typeof addParticipantSchema>;
 
-type CharacterRow = Parameters<
-    typeof createBattleParticipantFromCharacter
->[0] & { campaignId: string };
-
-type UnitRow = Parameters<typeof createBattleParticipantFromUnit>[0] & {
-    campaignId: string;
-};
-
-export interface AddParticipantDeps {
-    loadCharacter(id: string): Promise<CharacterRow | null>;
-    loadUnit(id: string, campaignId: string): Promise<UnitRow | null>;
-    loadRace: typeof loadUnitRace;
-    fromCharacter: typeof createBattleParticipantFromCharacter;
-    fromUnit: typeof createBattleParticipantFromUnit;
+export interface AddParticipantDeps extends SourceLoaders {
     buildContext(
         campaignId: string,
         character: CharacterRow
@@ -72,18 +60,7 @@ export interface AddParticipantDeps {
 }
 
 const defaultDeps: AddParticipantDeps = {
-    loadCharacter: (id) =>
-        prisma.character.findUnique({
-            where: { id },
-            include: { inventory: true },
-        }) as Promise<CharacterRow | null>,
-    loadUnit: (id, campaignId) =>
-        prisma.unit.findFirst({
-            where: { id, campaignId },
-        }) as Promise<UnitRow | null>,
-    loadRace: loadUnitRace,
-    fromCharacter: createBattleParticipantFromCharacter,
-    fromUnit: createBattleParticipantFromUnit,
+    ...defaultSourceLoaders,
     buildContext: async (campaignId, character) =>
         (
             await buildCampaignContextForStart(
