@@ -10,7 +10,8 @@ import { useBattleScene } from '@/lib/hooks/battle';
 export function AwaitingDmDialog() {
     const t = useTranslations('battleDm');
 
-    const { awaiting, roster, actions, viewer, dialogs } = useBattleScene();
+    const { awaiting, roster, actions, viewer, dialogs, battle } =
+        useBattleScene();
 
     if (!viewer.isDM || !awaiting || !dialogs.awaitingDm.open) return null;
 
@@ -68,6 +69,9 @@ export function AwaitingDmDialog() {
                     <li key={p.basicInfo.id}>{p.basicInfo.name}</li>
                 ))}
             </ul>
+            {battle.planHold && (
+                <p className="text-sm text-hud-muted">{t('awaiting.planHold')}</p>
+            )}
         </ResponsiveDialog>
     );
 }

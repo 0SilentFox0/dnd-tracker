@@ -17,6 +17,7 @@ import { useBattleSceneMap } from './useBattleSceneMap';
 import { useBattleToast } from './useBattleToast';
 import { useDisplayEffectMap } from './useDisplayEffectMap';
 import { useParticipantClick } from './useParticipantClick';
+import { usePlanMessageToast } from './usePlanMessageToast';
 import { usePusherBattleSync } from './usePusherBattleSync';
 
 import { BattleStatus } from '@/lib/constants/battle';
@@ -139,6 +140,8 @@ export function useBattleSceneValue(
     );
 
     const sceneMap = useBattleSceneMap(campaignId, rawBattle);
+
+    usePlanMessageToast(rawBattle?.battleLog, isDM, show, text);
 
     const {
         battle,

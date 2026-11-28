@@ -77,7 +77,8 @@
     "titleDefeat": "Allies are still in reserve",
     "descriptionVictory": "The visible enemies are defeated. Bring the reserve into the battle or end the battle?",
     "descriptionDefeat": "The visible allies are defeated. Bring the reserve into the battle or end the battle?",
-    "revealAll": "Bring in all"
+    "revealAll": "Bring in all",
+    "planHold": "There are unresolved battle plan items — the battle waits for the DM."
   },
   "complete": {
     "title": "End the battle?",

@@ -333,6 +333,19 @@ Campaign setting `critChoiceByDm` (off by default). Triggers: natural 20/1 on an
 - **Відомі межі Ч6b:** панель не закривається кліком поза нею (лише Esc з фокусом усередині); якорі phone-туру для пунктів рейки існують, лише поки меню відкрито; `Q` = «закрити» (значення клавіші не підтверджене власником); maze-режим — `unknownSystem` для даних до бекфілу; гекс-сітка — окремий епік.
 - **Тести:** `scene/__tests__/{screen,screen-player-view,render-count,MobileBattleLayout}`, `scene/drawers/__tests__`, `turn/dock/__tests__`, `map/bubble/__tests__`, `lib/hooks/battle/__tests__/useTokenAnchor`.
 
+## План бою
+
+Спека: `docs/superpowers/specs/2026-11-28-battle-plan-design.md`. ДМ задає тригери «подія → дії» (підкріплення з резерву, фон, рух, погода, місцевість, трек, повідомлення); рушій — `lib/utils/battle/plan/` (`evaluatePlan`, `applyPlanAction`, `describeTrigger`), типи — `types/battle-plan.ts`, схеми — `lib/schemas/battle-plan.ts`.
+
+- **Модель:** `battle_scenes.plan` (JSONB, `{ triggers, state: { fired, pending } }`; міграція `20261229000000_battle_plan`, expand-only). Ліміти: ≤30 тригерів, 1..10 дій, `label` ≤80, `message.text` ≤500, `percent` 1..99; фон лише `https://…` або `/battle-maps/…`, ніколи `data:`.
+- **Місце в пайплайні:** `mutate → guardTurnOrder → evaluatePlan → withPlacement → sweepDeadZones → withVictory → …`. До `withPlacement` — виведені з резерву учасники розставляються наявним кроком; до `withVictory` — авто-підкріплення на смерть останнього ворога продовжує бій. Без ланцюжків: дії плану не запускають тригери в тій самій мутації. У `dryRun` крок пропускається.
+- **Режими:** `auto` виконує дії одразу, `ask` додає `PendingPlanItem` (картка «Очікує», `PlanPendingCard` у `overlays` DM). `plan-resolve` (`{ itemId, apply: 'all' | 'none' | number[] }`) перед застосуванням перевіряє кожну дію знову: недійсна дія пропускається DM-рядком у лозі, а не помилкою. Невирішені `pending` не дають бою завершитись перемогою (`awaiting_dm`); після завершення бою `pending` очищається.
+- **Слот-посилання:** до старту учасник резерву адресується `slot:<sourceId>:<n>` (`slotRef`); `bindPlanRefs` прив'язує їх до справжніх id при старті бою, зниклий учасник → `planUnbound` і дія пропускається. `plan-update` (будь-який статус, крім `completed`) валідує посилання (`planRefIssues`) і прибирає `fired`/`pending` видалених тригерів.
+- **Приватність:** `plan` і рядки «План: …» (`battleLog.dm.plan*`) мають `dmOnly` і ніколи не потрапляють гравцям (публічна дельта, публічна сцена, `GET /events`); `ClientBattleDelta.plan` йде лише у відповідь ДМ і в `private-battle-dm-<id>`. Гравці бачать лише наслідки й публічне поле `planHold` (невирішені пункти тримають результат — рядок в `AwaitingDmDialog`). Повідомлення з аудиторією `players`/`all` — звичайний рядок лога (`battleLog.dm.planMessage`, без `dmOnly`); гравцям його показує тост (`usePlanMessageToast`).
+- **Відкат:** знімки (`battle_snapshots`) несуть `planState` → відкат повертає `fired`/`pending`; самі тригери (правки ДМ) не відкочуються, а відкат пропускає `evaluatePlan`. `saveBattle` пише `plan` лише коли змінився.
+- **Музика:** дія `audio` повертається як `planAudio` (залежність `deps.planAudio` пайплайна) і пишеться після збереження тим самим шляхом, що `audio-handler`; відкат музику не відновлює.
+- **Клієнт:** `lib/hooks/battles/plan/` (`useBattlePlan`, `usePlanDraft`, `usePlanRoster`, `usePlanPendingQueue`), редактор — `components/battle/plan/` (налаштування бою + `DmQuickActionsPanel` з бейджем невирішених), довідка `dm-battle-plan`, запис «Що нового» `2026-11-28-battle-plan`.
+
 ## Changing battle behavior
 
 Expect to touch the mutation, the engine util, and possibly the hook and UI under `components/battle/`.

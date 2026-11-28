@@ -7,6 +7,7 @@ export {
     type PlanRosterEntry,
     useBattlePlan,
     usePlanDraft,
+    usePlanPendingQueue,
     usePlanRoster,
 } from './plan';
 export { type BalanceSuggestions } from './setup/useBalanceSuggestions';

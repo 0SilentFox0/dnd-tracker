@@ -114,6 +114,30 @@
       }
     }
   },
+  "dm-battle-plan": {
+    "title": "Battle plan",
+    "summary": "Triggers that change the battle by themselves: reinforcements, weather, terrain, messages.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "The battle plan is a set of \"when → do\" triggers. Only you see it: players see just the results and the messages meant for them."
+      },
+      "s1": {
+        "heading": "Triggers and actions",
+        "b0": "A trigger fires on an event: round start or end, a turn start, health dropping below a percentage, a participant going down or dying, the number of living members of a side. You can add conditions.",
+        "b1": {
+          "i0": "Actions: bring creatures in from the reserve, change the background, motion, weather or terrain, switch the track, show a message.",
+          "i1": "\"Auto\" mode runs the actions at once, \"ask\" adds an item to the pending card.",
+          "i2": "A repeatable trigger fires again, otherwise once per battle."
+        }
+      },
+      "s2": {
+        "heading": "The pending card",
+        "b0": "In \"ask\" mode a card appears on screen: untick the actions you do not want and press \"Apply\" or \"Skip\". \"Later\" hides the card; the item stays on the \"Battle plan\" badge in the DM panel.",
+        "b1": "While items are unresolved the battle cannot end in victory: it waits for your decision. Rolling back an action restores the triggers' state too."
+      }
+    }
+  },
   "dm-scenario-show": {
     "title": "Scenario and show",
     "summary": "The campaign manuscript, slides for players and the curtain.",
