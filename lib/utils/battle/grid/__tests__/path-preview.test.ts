@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { composeMapView } from '../map-compose';
-import { deriveMapScene } from '../map-scene';
 import { moveBudget, pathTo } from '../path';
 import { derivePathPreview } from '../path-preview';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { deriveMapScene } from '@/lib/utils/battle/interaction';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

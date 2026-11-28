@@ -28,3 +28,4 @@ export * from './sight';
 export * from './template';
 export * from './terrain';
 export * from './walls';
+export * from '@/lib/utils/battle/interaction';

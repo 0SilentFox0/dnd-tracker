@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { GridWindow } from '../layout';
 import { composeMapView } from '../map-compose';
-import type { MapScene } from '../map-scene';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { AttackType } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import type { MapScene } from '@/lib/utils/battle/interaction';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type {

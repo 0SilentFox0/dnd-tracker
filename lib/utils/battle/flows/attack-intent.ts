@@ -3,7 +3,7 @@ import {
     isAttackable,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { pickAttack } from '@/lib/utils/battle/grid/attack-reach';
-import { canStartAttack } from '@/lib/utils/battle/grid/map-scene';
+import { canStartAttack } from '@/lib/utils/battle/interaction';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';

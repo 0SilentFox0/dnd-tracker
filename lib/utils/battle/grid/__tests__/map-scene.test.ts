@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { aimInRange } from '../template';
+
+import { AttackType, ParticipantSide } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/text-ref';
+import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import {
     aimView,
     deriveMapScene,
@@ -9,12 +14,7 @@ import {
     type MapSceneActor,
     type MapSceneInput,
     type MapSceneMode,
-} from '../map-scene';
-import { aimInRange } from '../template';
-
-import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+} from '@/lib/utils/battle/interaction';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

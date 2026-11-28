@@ -1,6 +1,5 @@
-import type { MapAim, MapClick, MapPick } from './map-scene';
-
 import type { AttackIntent } from '@/lib/utils/battle/flows';
+import type { MapAim, MapClick, MapPick } from '@/lib/utils/battle/interaction';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
