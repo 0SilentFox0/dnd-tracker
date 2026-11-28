@@ -48,6 +48,7 @@ export const BATTLE_NAMESPACES = [
     'battleDm',
     'battleSetup',
     'battleLog',
+    'battlePlan',
     'battleActions',
 ] as const;
 

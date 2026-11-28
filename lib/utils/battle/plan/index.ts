@@ -5,6 +5,7 @@ export {
     type PlanSideEffects,
 } from './actions';
 export { conditionsHold } from './conditions';
+export { describeTrigger } from './describe';
 export { evaluatePlan } from './evaluate';
 export {
     type DetectedEvent,

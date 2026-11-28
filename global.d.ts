@@ -14,6 +14,7 @@ import type battleActions from './messages/uk/battleActions.json';
 import type battleCommon from './messages/uk/battleCommon.json';
 import type battleDm from './messages/uk/battleDm.json';
 import type battleLog from './messages/uk/battleLog.json';
+import type battlePlan from './messages/uk/battlePlan.json';
 import type battleSetup from './messages/uk/battleSetup.json';
 import type battleTerms from './messages/uk/battleTerms.json';
 import type battleWizards from './messages/uk/battleWizards.json';
@@ -150,6 +151,7 @@ declare module 'next-intl' {
             battleDm: typeof battleDm;
             battleSetup: typeof battleSetup;
             battleLog: typeof battleLog;
+            battlePlan: typeof battlePlan;
             battleActions: typeof battleActions;
             admin: typeof admin;
             ops: typeof ops;
