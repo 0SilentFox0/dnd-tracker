@@ -10,6 +10,7 @@ import {
 import {
     checkVictoryConditions as checkVictory,
     completeBattle as complete,
+    planHolds,
 } from '@/lib/utils/battle/turn/victory';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20StateData } from '@/systems/d20/rules/state';
@@ -469,5 +470,51 @@ describe('поразка з death saves', () => {
             checkVictoryConditions([downedHero('a'), gob], [], WFRP_RULES)
                 .result
         ).toBe('defeat');
+    });
+});
+
+describe('plan hold', () => {
+    const base = createMockParticipant();
+
+    const hero = createMockParticipant({
+        basicInfo: {
+            ...base.basicInfo,
+            id: 'hero',
+            side: ParticipantSide.ALLY,
+        },
+    });
+
+    const deadGob = createMockParticipant({
+        basicInfo: {
+            ...base.basicInfo,
+            id: 'gob',
+            side: ParticipantSide.ENEMY,
+        },
+        combatStats: { ...base.combatStats, currentHp: 0, status: 'dead' },
+    });
+
+    it('holds a victory while plan items are pending', () => {
+        expect(
+            checkVictory([hero, deadGob], [], DEFAULT_RULES, { hold: true })
+        ).toMatchObject({ result: null, awaiting: 'victory' });
+    });
+
+    it('without hold the victory is immediate', () => {
+        expect(checkVictory([hero, deadGob], [], DEFAULT_RULES)).toMatchObject({
+            result: 'victory',
+            awaiting: null,
+        });
+    });
+
+    it('planHolds is true only with pending items', () => {
+        const item = { id: 'i', triggerId: 't', firedAt: { round: 1, seq: 1 } };
+
+        expect(planHolds(null)).toBe(false);
+        expect(
+            planHolds({ triggers: [], state: { fired: {}, pending: [] } })
+        ).toBe(false);
+        expect(
+            planHolds({ triggers: [], state: { fired: {}, pending: [item] } })
+        ).toBe(true);
     });
 });

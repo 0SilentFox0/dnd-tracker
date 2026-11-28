@@ -31,8 +31,10 @@ import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import {
     withoutTimedTerrainOnEnd,
     withPlacement,
+    withPlanSettled,
     withVictory,
 } from '@/lib/utils/battle/pipeline/post-mutation';
+import { evaluatePlan } from '@/lib/utils/battle/plan';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { sweepDeadZones } from '@/lib/utils/battle/spell/zone-triggers';
 import type {
@@ -50,13 +52,18 @@ import {
     eventToBattleAction,
 } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import {
+    checkVictoryConditions,
+    planHolds,
+} from '@/lib/utils/battle/turn/victory';
 import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
 import {
     alwaysSeesEnemyStats,
     redactLogForPlayers,
 } from '@/lib/utils/battle/view/visibility';
+import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
+import type { BattleAudioCommand } from '@/types/audio';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 
@@ -103,6 +110,11 @@ export interface PipelineDeps {
     ): Promise<BattleDelta>;
     publish(messages: PusherMessage[]): void;
     onLeftActive?(campaignId: string, battleId: string): void;
+    planAudio?(
+        campaignId: string,
+        battleId: string,
+        cmd: BattleAudioCommand
+    ): Promise<void>;
     loadRecentEvents(battleId: string, limit: number): Promise<BattleAction[]>;
     loadKnowledge?(battleId: string): Promise<BattleKnowledge>;
     withWrite?<T>(campaignId: string, callback: () => Promise<T>): Promise<T>;
@@ -247,7 +259,12 @@ export function readScenePreview(
     return buildScenePreview(
         userId,
         loaded,
-        withVictory(loaded.scene, placed, loaded.meta.rules),
+        withVictory(
+            loaded.scene,
+            placed,
+            loaded.meta.rules,
+            planHolds(loaded.meta.plan)
+        ),
         options,
         deps
     );
@@ -337,8 +354,45 @@ export async function runGuardedBattleOperationCore<TBody>(
         options.operation
     );
 
+    // a rollback restores state; it must not fire triggers
+    const planned = isDryRun || mutated.history
+        ? { result: mutated, plan: undefined, effects: {} }
+        : evaluatePlan(
+              {
+                  participants: loaded.participants,
+                  round: loaded.scene.round,
+                  turnIndex: loaded.scene.turnIndex,
+              },
+              mutated,
+              loaded.meta.plan,
+              {
+                  round: mutated.scene?.round ?? loaded.scene.round,
+                  turnIndex:
+                      mutated.scene?.turnIndex ?? loaded.scene.turnIndex,
+                  map: loaded.meta.map,
+                  rules: loaded.meta.rules,
+                  rng: rngOf(ctx),
+                  seq: loaded.scene.eventSeq + 1,
+                  newId: () => crypto.randomUUID(),
+              }
+          );
+
+    const withPlan: MutationResult = planned.plan
+        ? {
+              ...planned.result,
+              scene: { ...planned.result.scene, plan: planned.plan },
+          }
+        : planned.result;
+
+    const currentPlan =
+        withPlan.scene?.plan !== undefined
+            ? withPlan.scene.plan
+            : loaded.meta.plan;
+
     const mutatedMap =
-        mutated.scene?.map !== undefined ? mutated.scene.map : loaded.meta.map;
+        withPlan.scene?.map !== undefined
+            ? withPlan.scene.map
+            : loaded.meta.map;
 
     const unswept = withPlacement(
         mutatedMap,
@@ -347,7 +401,7 @@ export async function runGuardedBattleOperationCore<TBody>(
             round: loaded.scene.round,
             participants: loaded.participants,
         },
-        mutated,
+        withPlan,
         !isDryRun,
         loaded.meta.rules
     );
@@ -367,12 +421,17 @@ export async function runGuardedBattleOperationCore<TBody>(
     const victorious = withVictory(
         loaded.scene,
         isDryRun ? placed : withModeAfterMutation(map, loaded.scene, placed),
-        loaded.meta.rules
+        loaded.meta.rules,
+        planHolds(currentPlan)
     );
 
-    const ended = isDryRun
+    const settled = isDryRun
         ? victorious
-        : withoutTimedTerrainOnEnd(map, loaded.scene.status, victorious);
+        : withPlanSettled(currentPlan, victorious);
+
+    const ended = isDryRun
+        ? settled
+        : withoutTimedTerrainOnEnd(map, loaded.scene.status, settled);
 
     const result = isDryRun
         ? victorious
@@ -401,6 +460,13 @@ export async function runGuardedBattleOperationCore<TBody>(
         throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
 
     const delta = await deps.saveBattle(loaded, result, write);
+
+    const planAudio = planned.effects.audio;
+
+    if (planAudio && deps.planAudio)
+        void deps
+            .planAudio(campaignId, battleId, planAudio)
+            .catch((error) => console.error('[battle-plan] audio command failed', error));
 
     const after: BattleSceneState = {
         ...applyScenePatch(loaded.scene, result.scene ?? {}),
@@ -529,7 +595,8 @@ export function guardBattleContext<TBody>(
             ? checkVictoryConditions(
                   loaded.participants,
                   reserveOf(loaded.pending),
-                  loaded.meta.rules
+                  loaded.meta.rules,
+                  { hold: planHolds(loaded.meta.plan) }
               ).awaiting
             : null;
 

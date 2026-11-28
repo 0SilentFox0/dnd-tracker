@@ -7,6 +7,7 @@ import { getSessionUserId } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
+import { writeBattleAudioCommand } from '@/lib/server/battles/record-service';
 import { loadBattle, loadBattleAccess } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
@@ -50,6 +51,9 @@ export const defaultPipelineDeps: PipelineDeps = {
         loadRecentEvents(prisma, battleId, limit),
     loadKnowledge: async (battleId) =>
         summarizeKnowledge(await loadKnowledgeEvents(prisma, battleId)),
+    planAudio: async (campaignId, battleId, cmd) => {
+        await writeBattleAudioCommand(campaignId, battleId, cmd);
+    },
     onLeftActive(campaignId, battleId) {
         afterContentCommit(() =>
             after(() => clearShowBattle(campaignId, battleId))
