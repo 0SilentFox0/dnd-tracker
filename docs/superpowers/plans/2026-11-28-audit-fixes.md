@@ -59,7 +59,7 @@
 
 ## Q1. Бойовий рушій (M–L) — `refactor/q1-engine`
 
-- [ ] **Q1.1 castSpell** (§3 п.11, `lib/utils/battle/spell/cast/index.ts:82`, 608 р.) → фази в `spell/cast/`: `prepare-cast-test.ts`, `pay-cost.ts`, `begin-sustain.ts`, `resolve-effects.ts`, одна `fizzle.ts` (зняти клон `:398-411`↔`:414-428`). `castSpell` — оркестратор ≤80 р.
+- [x] **Q1.1 castSpell** (§3 п.11, `lib/utils/battle/spell/cast/index.ts:82`, 608 р.) → фази в `spell/cast/`: `prepare-cast-test.ts`, `pay-cost.ts`, `begin-sustain.ts`, `resolve-effects.ts`, одна `fizzle.ts` (зняти клон `:398-411`↔`:414-428`). `castSpell` — оркестратор ≤80 р. (668739284)
 - [ ] **Q1.2 counter-window** (§3 п.13, `counter-window-mutation.ts:91`, 329 р.) → `open.ts`/`resolve.ts`/`deps.ts` з явним об'єктом `deps`; слоти заклять (`:52,79-86`) читати через `ruleSystemOf(...).magic`, а не напряму (підготовка до Q7).
 - [ ] **Q1.3 run-battle-mutation** (`pipeline/run-battle-mutation.ts:316`, 287 р.) → фази guard/load/apply/persist/emit, кожна ≤80.
 - [ ] **Q1.4 spell-targeting.ts** (746 р., `resolveRaw:409` 231) → обробник на форму цілі (`self/single/area/line/cone`) у `spell/targeting/`, мапа обробників.
