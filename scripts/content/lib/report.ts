@@ -1,0 +1,138 @@
+import {
+    type AutoClass,
+    classifyRow,
+    type CoverageRow,
+    type CoverageSet,
+    finalVerdict,
+    type Verdict,
+} from './classify';
+import type { VerdictEntry } from './load';
+
+const AUTO_CLASSES: AutoClass[] = [
+    'manual',
+    'empty',
+    'noteOnly',
+    'markUnread',
+    'flagUnread',
+    'structured',
+];
+
+type FinalLabel = Verdict | 'UNREVIEWED';
+
+const LABELS: FinalLabel[] = ['FULL', 'PARTIAL', 'NONE', 'UNREVIEWED'];
+
+export interface SetReport {
+    set: CoverageSet;
+    total: number;
+    final: Record<FinalLabel, number>;
+    auto: Record<AutoClass, number>;
+    topKeys: { key: string; count: number }[];
+}
+
+export interface CoverageReport {
+    template: string;
+    sets: SetReport[];
+    staleVerdicts: string[];
+}
+
+const zero = <K extends string>(keys: readonly K[]) =>
+    Object.fromEntries(keys.map((k) => [k, 0])) as Record<K, number>;
+
+export function buildReport(
+    template: string,
+    rows: CoverageRow[],
+    verdicts: Record<string, VerdictEntry>
+): CoverageReport {
+    const readers = new Set(rows.flatMap((r) => r.readsMarks));
+
+    const bySet = new Map<CoverageSet, SetReport>();
+
+    const keyCounts = new Map<CoverageSet, Map<string, number>>();
+
+    const seen = new Set<string>();
+
+    for (const row of rows) {
+        const report =
+            bySet.get(row.set) ??
+            ({
+                set: row.set,
+                total: 0,
+                final: zero(LABELS),
+                auto: zero(AUTO_CLASSES),
+                topKeys: [],
+            } satisfies SetReport);
+
+        bySet.set(row.set, report);
+
+        const entry = verdicts[row.slug];
+
+        const manual = entry && entry.set === row.set ? entry : undefined;
+
+        if (manual) seen.add(row.slug);
+
+        const auto = classifyRow(row, readers);
+
+        const final = finalVerdict(auto, manual?.verdict);
+
+        report.total++;
+        report.auto[auto]++;
+        report.final[final]++;
+
+        if (final !== 'FULL') {
+            const counts = keyCounts.get(row.set) ?? new Map<string, number>();
+
+            keyCounts.set(row.set, counts);
+
+            const keys = manual?.keys.length ? manual.keys : [`auto:${auto}`];
+
+            for (const k of keys) counts.set(k, (counts.get(k) ?? 0) + 1);
+        }
+    }
+
+    for (const [set, counts] of keyCounts) {
+        const report = bySet.get(set);
+
+        if (!report) continue;
+
+        report.topKeys = [...counts]
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .slice(0, 15)
+            .map(([key, count]) => ({ key, count }));
+    }
+
+    return {
+        template,
+        sets: [...bySet.values()].sort((a, b) => a.set.localeCompare(b.set)),
+        staleVerdicts: Object.keys(verdicts)
+            .filter((s) => !seen.has(s))
+            .sort(),
+    };
+}
+
+export function formatReport(report: CoverageReport): string {
+    const lines = [`# Ability coverage: ${report.template}`, ''];
+
+    lines.push(
+        '| set | total | FULL | PARTIAL | NONE | UNREVIEWED | ' +
+            AUTO_CLASSES.join(' | ') +
+            ' |',
+        '|' + '---|'.repeat(6 + AUTO_CLASSES.length)
+    );
+    for (const s of report.sets)
+        lines.push(
+            `| ${s.set} | ${s.total} | ${LABELS.map((l) => s.final[l]).join(' | ')} | ${AUTO_CLASSES.map((c) => s.auto[c]).join(' | ')} |`
+        );
+
+    for (const s of report.sets) {
+        if (s.topKeys.length === 0) continue;
+
+        lines.push('', `## ${s.set}: top keys of non-FULL rows`);
+        for (const { key, count } of s.topKeys)
+            lines.push(`- ${key}: ${count}`);
+    }
+
+    lines.push('', `## Stale verdict slugs (${report.staleVerdicts.length})`);
+    for (const slug of report.staleVerdicts) lines.push(`- ${slug}`);
+
+    return lines.join('\n');
+}
