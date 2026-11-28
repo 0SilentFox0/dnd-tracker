@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { enforceNoGrowth } from './ratchet-growth';
 import { ROOT_SPECS } from './systems-index';
 
 import {
@@ -524,7 +525,39 @@ const sortedObject = (o: Record<string, number>) =>
         Object.entries(o).sort(([a], [b]) => a.localeCompare(b))
     );
 
-export const writeSnapshots = (): void => {
+const flatSnapshots = (
+    imports: string[],
+    surface: SurfaceExempt,
+    literals: Record<string, number>
+): Record<string, number> => ({
+    ...Object.fromEntries(imports.map((f) => [`imports:${f}`, 1])),
+    ...Object.fromEntries(
+        Object.entries(surface.code).map(([f, n]) => [`surface.code:${f}`, n])
+    ),
+    ...Object.fromEntries(
+        surface.schema.map((s) => [`surface.schema:${s}`, 1])
+    ),
+    ...Object.fromEntries(
+        surface.messages.map((s) => [`surface.messages:${s}`, 1])
+    ),
+    ...Object.fromEntries(
+        Object.entries(literals).map(([f, n]) => [`literals:${f}`, n])
+    ),
+});
+
+const existingSnapshots = (): Record<string, number> => {
+    const exists = (f: string) => fs.existsSync(path.join(ROOT, f));
+
+    return flatSnapshots(
+        exists(IMPORTS_FILE) ? readImportsExempt().map((e) => e.file) : [],
+        exists(SURFACE_FILE)
+            ? readSurfaceExempt()
+            : { code: {}, schema: [], messages: [] },
+        exists(LITERALS_FILE) ? readLiteralsExempt() : {}
+    );
+};
+
+export const writeSnapshots = (argv: string[] = process.argv): void => {
     const known = fs.existsSync(path.join(ROOT, IMPORTS_FILE))
         ? new Map(readImportsExempt().map((e) => [e.file, e.reason]))
         : new Map<string, string>();
@@ -534,16 +567,29 @@ export const writeSnapshots = (): void => {
         reason: known.get(file) ?? 'e1:unassigned',
     }));
 
-    fs.writeFileSync(
-        path.join(ROOT, IMPORTS_FILE),
-        `${JSON.stringify(imports, null, 2)}\n`
-    );
-
     const surface: SurfaceExempt = {
         code: sortedObject(scanModuleSurface()),
         schema: scanSchemaColumns(),
         messages: scanCoreMessageKeys(),
     };
+
+    const literals = sortedObject(scanLiterals());
+
+    enforceNoGrowth(
+        'ratchets/system-*.json',
+        flatSnapshots(
+            imports.map((e) => e.file),
+            surface,
+            literals
+        ),
+        existingSnapshots(),
+        argv
+    );
+
+    fs.writeFileSync(
+        path.join(ROOT, IMPORTS_FILE),
+        `${JSON.stringify(imports, null, 2)}\n`
+    );
 
     fs.writeFileSync(
         path.join(ROOT, SURFACE_FILE),
@@ -551,7 +597,7 @@ export const writeSnapshots = (): void => {
     );
     fs.writeFileSync(
         path.join(ROOT, LITERALS_FILE),
-        `${JSON.stringify(sortedObject(scanLiterals()), null, 2)}\n`
+        `${JSON.stringify(literals, null, 2)}\n`
     );
 };
 

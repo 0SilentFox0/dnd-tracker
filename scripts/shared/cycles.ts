@@ -6,6 +6,7 @@ import {
     resolveSpec,
     ROOT,
 } from '../../lib/__tests__/helpers/static-graph';
+import { enforceNoGrowth } from './ratchet-growth';
 
 export const BASELINE_FILE = 'ratchets/import-cycles-baseline.json';
 
@@ -148,6 +149,11 @@ export function diffBaseline(found: string[], baseline: string[]) {
     };
 }
 
+export const cycleFileCounts = (sccs: string[]): Record<string, number> =>
+    Object.fromEntries(
+        sccs.flatMap((scc) => scc.split(' | ')).map((f) => [f, 1])
+    );
+
 export const readBaseline = (): string[] =>
     JSON.parse(fs.readFileSync(path.join(ROOT, BASELINE_FILE), 'utf8'));
 
@@ -159,6 +165,12 @@ function main() {
     const secs = ((Date.now() - start) / 1000).toFixed(1);
 
     if (process.argv.includes('--write')) {
+        enforceNoGrowth(
+            BASELINE_FILE,
+            cycleFileCounts(found),
+            cycleFileCounts(readBaseline())
+        );
+
         fs.writeFileSync(
             path.join(ROOT, BASELINE_FILE),
             JSON.stringify(found, null, 4) + '\n'
