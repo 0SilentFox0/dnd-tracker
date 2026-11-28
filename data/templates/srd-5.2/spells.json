@@ -396,6 +396,14 @@
           "spellRoll": 100
         },
         "damageType": "fire"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "percent": -50,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -502,6 +510,11 @@
       ]
     },
     "spellEffects": [
+      {
+        "kind": "push",
+        "feet": 30,
+        "from": "caster"
+      },
       {
         "kind": "applyCondition",
         "condition": "prone",
@@ -730,6 +743,14 @@
           "spellRoll": 100
         },
         "damageType": "poison"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "armor",
+        "flat": -2,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -875,6 +896,11 @@
           "spellRoll": 100
         },
         "damageType": "cold"
+      },
+      {
+        "kind": "push",
+        "feet": 30,
+        "from": "caster"
       }
     ],
     "lists": []
@@ -948,6 +974,14 @@
           "spellRoll": 100
         },
         "damageType": "cold"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "percent": -100,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -1030,6 +1064,11 @@
           "spellRoll": 100
         },
         "damageType": "thunder"
+      },
+      {
+        "kind": "push",
+        "feet": 20,
+        "from": "caster"
       },
       {
         "kind": "applyCondition",
@@ -1306,6 +1345,14 @@
           "spellRoll": 100
         },
         "damageType": "fire"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "percent": -50,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -1412,6 +1459,11 @@
       ]
     },
     "spellEffects": [
+      {
+        "kind": "push",
+        "feet": 30,
+        "from": "caster"
+      },
       {
         "kind": "applyCondition",
         "condition": "prone",
@@ -1640,6 +1692,14 @@
           "spellRoll": 100
         },
         "damageType": "poison"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "armor",
+        "flat": -2,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -1785,6 +1845,11 @@
           "spellRoll": 100
         },
         "damageType": "cold"
+      },
+      {
+        "kind": "push",
+        "feet": 30,
+        "from": "caster"
       }
     ],
     "lists": []
@@ -1858,6 +1923,14 @@
           "spellRoll": 100
         },
         "damageType": "cold"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "percent": -100,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -2406,7 +2479,7 @@
         "kind": "summonInline",
         "name": "Arcane Hand",
         "size": "large",
-        "ac": 18,
+        "ac": 20,
         "hp": 40,
         "count": 1,
         "duration": {
@@ -2416,7 +2489,7 @@
           {
             "name": "Clenched Fist",
             "attackBonus": 8,
-            "damageDice": "4d8",
+            "damageDice": "5d8",
             "damageType": "force"
           }
         ]
@@ -2513,12 +2586,42 @@
           "spellRoll": 100
         },
         "damageType": "force"
+      },
+      {
+        "kind": "grantCast",
+        "label": "Arcane Sword",
+        "cost": "bonusAction",
+        "duration": {
+          "rounds": 10
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 90
+          },
+          "resolution": {
+            "kind": "attack"
+          },
+          "dice": 4,
+          "dieSides": 12,
+          "addAbilityMod": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "force"
+            }
+          ]
+        }
       }
     ],
     "lists": [
       "Bard",
       "Wizard"
-    ]
+    ],
+    "addAbilityMod": true
   },
   {
     "slug": "srd-2024_arcanists-magic-aura",
@@ -2708,6 +2811,23 @@
         "flag": "resistance",
         "damageType": "necrotic",
         "percent": 50,
+        "duration": {
+          "rounds": 100
+        }
+      },
+      {
+        "kind": "anchoredZone",
+        "radiusFeet": 30,
+        "side": "allies",
+        "onTurnStart": {
+          "effects": [
+            {
+              "kind": "heal",
+              "amount": 1,
+              "revive": true
+            }
+          ]
+        },
         "duration": {
           "rounds": 100
         }
@@ -3013,6 +3133,13 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "disable_spell_casting",
+        "duration": {
+          "rounds": 600
+        }
       }
     ],
     "lists": [
@@ -3056,7 +3183,16 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 99
+        },
+        "escapeDc": true
       }
     ],
     "lists": []
@@ -3130,7 +3266,17 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "6d6",
+        "damageType": "acid",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -3145,8 +3291,7 @@
     "casting": {
       "text": "action"
     },
-    "dice": 1,
-    "dieSides": 8,
+    "dice": 0,
     "concentration": true,
     "ritual": false,
     "componentFlags": {
@@ -3166,11 +3311,51 @@
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": "all",
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "disadvantage",
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "skip_action",
+            "percent": 50,
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "mark",
+            "markId": "bestow-curse",
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
+      },
+      {
+        "kind": "damageBonus",
+        "filter": {
+          "kind": "all"
         },
-        "damageType": "necrotic"
+        "flat": 4,
+        "perMark": "bestow-curse",
+        "target": "self",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -3835,6 +4020,11 @@
     },
     "spellEffects": [
       {
+        "kind": "push",
+        "feet": 30,
+        "from": "caster"
+      },
+      {
         "kind": "applyCondition",
         "condition": "prone",
         "duration": {
@@ -3869,7 +4059,8 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
       }
     ],
     "lists": []
@@ -4070,7 +4261,12 @@
       "side": "all",
       "maxTargets": 20,
       "range": 60,
-      "exact": true
+      "exact": true,
+      "filter": {
+        "creatureTypes": [
+          "humanoid"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -4079,11 +4275,27 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "no_damage_dealt",
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "conditionImmunity",
+            "conditions": [
+              "charmed",
+              "frightened"
+            ],
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "no_damage_dealt",
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -4514,7 +4726,17 @@
         "kind": "applyCondition",
         "condition": "poisoned",
         "duration": {
-          "rounds": 99
+          "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "constitution"
+        }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "paralyzed",
+        "duration": {
+          "rounds": 10
         },
         "saveEnds": {
           "ability": "constitution"
@@ -4890,11 +5112,23 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "prone",
-        "duration": {
-          "rounds": 1
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 1
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "skip_action",
+            "duration": {
+              "rounds": 1
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -5182,6 +5416,20 @@
         "duration": {
           "rounds": 10
         }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "no_bonus_action",
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "no_reaction",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -5213,21 +5461,60 @@
     "ingredients": [],
     "upcastDice": 1,
     "targeting": {
-      "kind": "enemy",
+      "kind": "template",
+      "shape": "circle",
+      "size": 10,
+      "side": "all",
+      "maxTargets": 1,
+      "exact": true,
       "range": 60
     },
     "resolution": {
-      "kind": "save",
-      "ability": "strength",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "summonInline",
+        "name": "Spectral Pack",
+        "size": "large",
+        "ac": 10,
+        "hp": null,
+        "count": 1,
+        "aura": {
+          "radiusFeet": 10,
+          "side": "enemies",
+          "onEnter": {
+            "save": {
+              "ability": "dexterity"
+            },
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": {
+                  "spellRoll": 100
+                },
+                "damageType": "slashing"
+              }
+            ]
+          },
+          "onTurnStart": {
+            "save": {
+              "ability": "dexterity"
+            },
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": {
+                  "spellRoll": 100
+                },
+                "damageType": "slashing"
+              }
+            ]
+          }
         },
-        "damageType": "slashing"
+        "duration": {
+          "rounds": 100
+        }
       }
     ],
     "lists": [
@@ -5245,7 +5532,7 @@
     "casting": {
       "text": "action"
     },
-    "dice": 6,
+    "dice": 4,
     "dieSides": 12,
     "concentration": true,
     "ritual": false,
@@ -5291,7 +5578,7 @@
     "casting": {
       "text": "action"
     },
-    "dice": 0,
+    "dice": 8,
     "concentration": true,
     "ritual": false,
     "componentFlags": {
@@ -5301,30 +5588,88 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "enemy",
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 1,
+      "exact": true,
       "range": 60
     },
     "resolution": {
-      "kind": "save",
-      "ability": "dexterity",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "restrained",
+        "kind": "summonInline",
+        "name": "Elemental Spirit",
+        "size": "large",
+        "ac": 10,
+        "hp": null,
+        "count": 1,
+        "aura": {
+          "radiusFeet": 5,
+          "side": "enemies",
+          "onEnter": {
+            "save": {
+              "ability": "dexterity"
+            },
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": {
+                  "spellRoll": 100
+                },
+                "damageType": "lightning"
+              },
+              {
+                "kind": "applyCondition",
+                "condition": "restrained",
+                "duration": {
+                  "rounds": 100
+                },
+                "saveEnds": {
+                  "ability": "dexterity"
+                }
+              }
+            ]
+          },
+          "onTurnStart": {
+            "save": {
+              "ability": "dexterity"
+            },
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": {
+                  "spellRoll": 100
+                },
+                "damageType": "lightning"
+              },
+              {
+                "kind": "applyCondition",
+                "condition": "restrained",
+                "duration": {
+                  "rounds": 100
+                },
+                "saveEnds": {
+                  "ability": "dexterity"
+                }
+              }
+            ]
+          }
+        },
         "duration": {
           "rounds": 100
-        },
-        "saveEnds": {
-          "ability": "dexterity"
         }
       }
     ],
     "lists": [
       "Druid",
       "Wizard"
-    ]
+    ],
+    "dieSides": 8,
+    "upcastDice": 1
   },
   {
     "slug": "srd-2024_conjure-fey",
@@ -5361,11 +5706,55 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "frightened",
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
+        "kind": "grantCast",
+        "label": "Fey Spirit",
+        "cost": "bonusAction",
+        "duration": {
+          "rounds": 100
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 35
+          },
+          "resolution": {
+            "kind": "attack"
+          },
+          "dice": 3,
+          "dieSides": 12,
+          "addAbilityMod": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "psychic"
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "frightened",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        }
       }
     ],
     "lists": [
       "Druid"
-    ]
+    ],
+    "addAbilityMod": true
   },
   {
     "slug": "srd-2024_conjure-minor-elementals",
@@ -5525,7 +5914,8 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
       }
     ],
     "lists": []
@@ -5566,6 +5956,13 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "incapacitated",
+        "duration": {
+          "rounds": 14400
+        }
       }
     ],
     "lists": [
@@ -5881,7 +6278,16 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 99
+        },
+        "escapeDc": true
       }
     ],
     "lists": []
@@ -7152,10 +7558,16 @@
     },
     "spellEffects": [
       {
+        "kind": "dealDamage",
+        "amount": 0,
+        "damageType": "radiant",
+        "killIfHpAtMost": 20
+      },
+      {
         "kind": "applyCondition",
         "condition": "deafened",
         "duration": {
-          "rounds": 1
+          "rounds": 10
         }
       }
     ],
@@ -7197,6 +7609,15 @@
         "saveEnds": {
           "ability": "strength"
         }
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "6d6",
+        "damageType": "thunder",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -8408,8 +8829,7 @@
     "casting": {
       "text": "bonus-action"
     },
-    "dice": 1,
-    "dieSides": 6,
+    "dice": 0,
     "concentration": true,
     "ritual": false,
     "componentFlags": {
@@ -8418,23 +8838,44 @@
       "m": false
     },
     "ingredients": [],
-    "upcastDice": 1,
     "targeting": {
-      "kind": "enemy",
-      "range": 5
+      "kind": "self"
     },
     "resolution": {
-      "kind": "save",
-      "ability": "strength",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "hitRider",
+        "attackKind": "melee",
+        "extraDice": "0d6",
+        "damageType": "piercing",
+        "charges": 1,
+        "duration": {
+          "rounds": 10
         },
-        "damageType": "piercing"
+        "save": {
+          "ability": "strength",
+          "onFail": [
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 10
+              },
+              "escapeDc": true
+            },
+            {
+              "kind": "dot",
+              "damagePerRound": "1d6",
+              "damageType": "piercing",
+              "duration": {
+                "rounds": 10
+              },
+              "linkedToCondition": true
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -8735,11 +9176,31 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "unconscious",
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "applyCondition",
+            "condition": "unconscious",
+            "duration": {
+              "rounds": 10
+            },
+            "breakOnDamage": true
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "frightened",
+            "duration": {
+              "rounds": 10
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "poisoned",
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -9564,12 +10025,42 @@
           "spellRoll": 100
         },
         "damageType": "fire"
+      },
+      {
+        "kind": "grantCast",
+        "label": "Flame Blade",
+        "cost": "action",
+        "duration": {
+          "rounds": 100
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 5
+          },
+          "resolution": {
+            "kind": "attack"
+          },
+          "dice": 3,
+          "dieSides": 6,
+          "addAbilityMod": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "fire"
+            }
+          ]
+        }
       }
     ],
     "lists": [
       "Druid",
       "Sorcerer"
-    ]
+    ],
+    "addAbilityMod": true
   },
   {
     "slug": "srd-2024_flame-strike",
@@ -10176,8 +10667,16 @@
         "flag": "conditionImmunity",
         "conditions": [
           "restrained",
-          "grappled"
+          "grappled",
+          "paralyzed"
         ],
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "ignoreDifficultTerrain",
         "duration": {
           "rounds": 600
         }
@@ -10310,7 +10809,50 @@
       },
       {
         "kind": "flag",
+        "flag": "conditionImmunity",
+        "conditions": [
+          "prone"
+        ],
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "saveAdvantage",
+        "abilities": [
+          "strength",
+          "dexterity",
+          "constitution"
+        ],
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "flag",
         "flag": "passesWalls",
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "disable_melee_attacks",
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "disable_ranged_attacks",
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "disable_spell_casting",
         "duration": {
           "rounds": 600
         }
@@ -10395,8 +10937,7 @@
       "rounds": 10,
       "text": "1minute"
     },
-    "dice": 5,
-    "dieSides": 10,
+    "dice": 0,
     "concentration": false,
     "ritual": false,
     "componentFlags": {
@@ -10416,11 +10957,11 @@
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "psychic"
+        "kind": "applyCondition",
+        "condition": "charmed",
+        "duration": {
+          "rounds": 14400
+        }
       }
     ],
     "lists": [
@@ -10466,7 +11007,17 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "3d6",
+        "damageType": "acid",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -10674,7 +11225,8 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
       }
     ],
     "lists": []
@@ -11089,18 +11641,36 @@
       }
     ],
     "targeting": {
-      "kind": "area",
-      "side": "ally",
-      "maxTargets": 10,
-      "range": 5
+      "kind": "self"
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "heal",
-        "amount": 1
+        "kind": "grantCast",
+        "label": "Goodberry",
+        "cost": "bonusAction",
+        "uses": 10,
+        "duration": {
+          "rounds": 14400
+        },
+        "cast": {
+          "targeting": {
+            "kind": "ally",
+            "range": 5
+          },
+          "resolution": {
+            "kind": "auto"
+          },
+          "dice": 0,
+          "effects": [
+            {
+              "kind": "heal",
+              "amount": 1
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -11849,6 +12419,16 @@
       {
         "kind": "applyCondition",
         "condition": "charmed",
+        "duration": {
+          "rounds": 99
+        },
+        "saveEnds": {
+          "ability": "wisdom"
+        }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "incapacitated",
         "duration": {
           "rounds": 99
         },
@@ -12686,6 +13266,14 @@
           "spellRoll": 100
         },
         "damageType": "necrotic"
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "3d6",
+        "damageType": "necrotic",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": []
@@ -13231,7 +13819,7 @@
     "description": "Wisdom Saving Throw: DC 15, one creature the incubus can see within 60 feet. Failure: If the target has 20 Hit Points or fewer, it has the Unconscious condition for 1 hour, until it takes damage, or until a creature within 5 feet of it takes an action to wake it. Otherwise, the target takes 18 (4d8) Psychic damage.",
     "level": 0,
     "cost": "bonusAction",
-    "dice": 0,
+    "dice": 4,
     "fixedDice": true,
     "concentration": false,
     "targeting": {
@@ -13245,14 +13833,15 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "unconscious",
-        "duration": {
-          "rounds": 99
-        }
+        "kind": "dealDamage",
+        "amount": {
+          "spellRoll": 100
+        },
+        "damageType": "psychic"
       }
     ],
-    "lists": []
+    "lists": [],
+    "dieSides": 8
   },
   {
     "slug": "srd-2024_inflict-wounds",
@@ -13519,7 +14108,17 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "2d6",
+        "damageType": "thunder",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -13796,7 +14395,17 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "7d6",
+        "damageType": "acid",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -14952,7 +15561,16 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 99
+        },
+        "escapeDc": true
       }
     ],
     "lists": []
@@ -15403,6 +16021,15 @@
         "conditions": [
           "charmed"
         ],
+        "duration": {
+          "rounds": 14400
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "resistance",
+        "damageType": "psychic",
+        "percent": 100,
         "duration": {
           "rounds": 14400
         }
@@ -16274,6 +16901,27 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "frightened",
+        "duration": {
+          "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom"
+        }
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": {
+          "spellRoll": 100
+        },
+        "damageType": "psychic",
+        "duration": {
+          "rounds": 10
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": [
@@ -16843,7 +17491,10 @@
         "kind": "applyCondition",
         "condition": "stunned",
         "duration": {
-          "rounds": 1
+          "rounds": 99
+        },
+        "saveEnds": {
+          "ability": "constitution"
         }
       }
     ],
@@ -17112,6 +17763,34 @@
           "spellRoll": 100
         },
         "damageType": "fire"
+      },
+      {
+        "kind": "grantCast",
+        "label": "Produce Flame",
+        "cost": "action",
+        "duration": {
+          "rounds": 100
+        },
+        "cast": {
+          "targeting": {
+            "kind": "enemy",
+            "range": 60
+          },
+          "resolution": {
+            "kind": "attack"
+          },
+          "dice": 1,
+          "dieSides": 8,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "fire"
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -17510,7 +18189,17 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "5d6",
+        "damageType": "acid",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -17739,6 +18428,14 @@
           "spellRoll": 100
         },
         "damageType": "cold"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "flat": -10,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": [
@@ -17967,7 +18664,26 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "3d6",
+        "damageType": "acid",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "3d6",
+        "damageType": "fire",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -18410,11 +19126,25 @@
         "damageType": "bludgeoning"
       },
       {
+        "kind": "dealDamage",
+        "amount": "2d6",
+        "damageType": "fire"
+      },
+      {
         "kind": "applyCondition",
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 99
+        },
+        "escapeDc": true
       }
     ],
     "lists": []
@@ -18617,8 +19347,7 @@
     "casting": {
       "text": "bonus-action"
     },
-    "dice": 1,
-    "dieSides": 6,
+    "dice": 0,
     "concentration": false,
     "ritual": false,
     "componentFlags": {
@@ -18627,23 +19356,36 @@
       "m": false
     },
     "ingredients": [],
-    "upcastDice": 1,
     "targeting": {
-      "kind": "enemy",
-      "range": 5
+      "kind": "self"
     },
     "resolution": {
-      "kind": "save",
-      "ability": "constitution",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "hitRider",
+        "attackKind": "melee",
+        "extraDice": "1d6",
+        "upcastDice": 1,
+        "damageType": "fire",
+        "charges": 1,
+        "duration": {
+          "rounds": 10
         },
-        "damageType": "fire"
+        "save": {
+          "ability": "constitution",
+          "onFail": [
+            {
+              "kind": "dot",
+              "damagePerRound": "1d6",
+              "damageType": "fire",
+              "duration": {
+                "rounds": 10
+              }
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -18898,6 +19640,21 @@
       {
         "kind": "note",
         "text": "The target becomes invisible and undetectable by divination."
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "invisible",
+        "duration": {
+          "rounds": 14400
+        }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "unconscious",
+        "duration": {
+          "rounds": 14400
+        },
+        "breakOnDamage": true
       }
     ],
     "lists": [
@@ -18929,7 +19686,32 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "blinded",
+        "duration": {
+          "rounds": 99
         }
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 99
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "3d6",
+        "damageType": "lightning",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -19074,6 +19856,16 @@
         "kind": "modifyStat",
         "stat": "armor",
         "flat": 5,
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "spellImmunity",
+        "spellIds": [
+          "srd-2024_magic-missile"
+        ],
         "duration": {
           "rounds": 1
         }
@@ -19302,6 +20094,22 @@
               "duration": {
                 "rounds": 1
               }
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "deafened",
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "flag",
+              "flag": "resistance",
+              "damageType": "thunder",
+              "percent": 100,
+              "duration": {
+                "rounds": 1
+              }
             }
           ]
         },
@@ -19310,6 +20118,22 @@
             {
               "kind": "applyCondition",
               "condition": "disable_spell_casting",
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "deafened",
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "flag",
+              "flag": "resistance",
+              "damageType": "thunder",
+              "percent": 100,
               "duration": {
                 "rounds": 1
               }
@@ -19654,6 +20478,14 @@
     "spellEffects": [
       {
         "kind": "modifyStat",
+        "stat": "speed",
+        "percent": -50,
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "modifyStat",
         "stat": "armor",
         "flat": -2,
         "duration": {
@@ -19661,11 +20493,13 @@
         }
       },
       {
-        "kind": "modifyStat",
-        "stat": "savingThrow",
-        "flat": -2,
+        "kind": "applyCondition",
+        "condition": "no_reaction",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom"
         }
       }
     ],
@@ -20447,6 +21281,14 @@
           "spellRoll": 100
         },
         "damageType": "fire"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "flat": -10,
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -20909,6 +21751,53 @@
           "spellRoll": 100
         },
         "damageType": "radiant"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "blinded",
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
+        "kind": "grantCast",
+        "label": "Sunbeam",
+        "cost": "action",
+        "duration": {
+          "rounds": 10
+        },
+        "cast": {
+          "targeting": {
+            "kind": "template",
+            "shape": "line",
+            "size": 60,
+            "side": "enemy",
+            "maxTargets": 20
+          },
+          "resolution": {
+            "kind": "save",
+            "ability": "constitution",
+            "onSuccess": "half"
+          },
+          "dice": 6,
+          "dieSides": 8,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "radiant"
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "blinded",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -20966,6 +21855,16 @@
           "spellRoll": 100
         },
         "damageType": "radiant"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "blinded",
+        "duration": {
+          "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "constitution"
+        }
       }
     ],
     "lists": [
@@ -20998,6 +21897,21 @@
       {
         "kind": "applyCondition",
         "condition": "deafened",
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "disadvantage",
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "checkDisadvantage",
+        "skills": "all",
         "duration": {
           "rounds": 1
         }
@@ -21092,7 +22006,17 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "16d6",
+        "damageType": "acid",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -21999,6 +22923,19 @@
           "spellRoll": 100
         },
         "damageType": "piercing"
+      },
+      {
+        "kind": "dealDamage",
+        "amount": "3d8",
+        "damageType": "necrotic"
+      },
+      {
+        "kind": "heal",
+        "amount": {
+          "percentOf": "eventDamage",
+          "value": 100
+        },
+        "target": "self"
       }
     ],
     "lists": []
@@ -22031,6 +22968,19 @@
           "spellRoll": 100
         },
         "damageType": "piercing"
+      },
+      {
+        "kind": "dealDamage",
+        "amount": "3d6",
+        "damageType": "necrotic"
+      },
+      {
+        "kind": "heal",
+        "amount": {
+          "percentOf": "eventDamage",
+          "value": 100
+        },
+        "target": "self"
       }
     ],
     "lists": []
@@ -22158,6 +23108,13 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "flag",
+        "flag": "disadvantage",
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": [
@@ -22260,6 +23217,15 @@
         "saveEnds": {
           "ability": "constitution"
         }
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "1d10",
+        "damageType": "poison",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -22692,6 +23658,15 @@
         "duration": {
           "rounds": 600
         }
+      },
+      {
+        "kind": "flag",
+        "flag": "resistance",
+        "damageType": "all",
+        "percent": 50,
+        "duration": {
+          "rounds": 600
+        }
       }
     ],
     "lists": [
@@ -22791,7 +23766,25 @@
         "condition": "grappled",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 99
+        },
+        "escapeDc": true
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "2d8",
+        "damageType": "bludgeoning",
+        "duration": {
+          "rounds": 99
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -22984,6 +23977,25 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "frightened",
+        "duration": {
+          "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom"
+        }
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "5d10",
+        "damageType": "psychic",
+        "duration": {
+          "rounds": 10
+        },
+        "linkedToCondition": true
       }
     ],
     "lists": [
@@ -23521,6 +24533,11 @@
       ]
     },
     "spellEffects": [
+      {
+        "kind": "push",
+        "feet": 30,
+        "from": "caster"
+      },
       {
         "kind": "applyCondition",
         "condition": "prone",

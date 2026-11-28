@@ -74,7 +74,17 @@ const resist = (damageType: string): NonRandomEffect => ({
 });
 
 const noCasting = {
-    effects: [cond('disable_spell_casting', 1)],
+    effects: [
+        cond('disable_spell_casting', 1),
+        cond('deafened', 1),
+        {
+            kind: 'flag' as const,
+            flag: 'resistance' as const,
+            damageType: 'thunder',
+            percent: 100,
+            duration: rounds(1),
+        },
+    ],
 };
 
 const area = (
@@ -1224,7 +1234,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 {
                     kind: 'chooseOne',
                     options: [
-                        { kind: 'note', text: 'Spell Duplication: cast any spell of level 8 or lower without a slot or components (pick it below).' },
+                        {
+                            kind: 'note',
+                            text: 'Spell Duplication: cast any spell of level 8 or lower without a slot or components (pick it below).',
+                        },
                         {
                             kind: 'heal',
                             amount: { percentOf: 'maxHp', value: 100 },
@@ -1238,7 +1251,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         },
                     ],
                 },
-                { kind: 'grantSpell', maxLevel: 8, onOption: 0, duration: rounds(1) },
+                {
+                    kind: 'grantSpell',
+                    maxLevel: 8,
+                    onOption: 0,
+                    duration: rounds(1),
+                },
                 note(
                     'Beyond these stock wishes the DM adjudicates what the wish does.'
                 ),

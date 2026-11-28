@@ -1,5 +1,6 @@
 import type { SpellRow } from '../lib/types';
 import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
+import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
 import type { DndSkill } from '@/lib/constants/skills';
@@ -1664,3 +1665,6 @@ export const SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ])
     ),
 };
+
+for (const [slug, override] of Object.entries(SPELL_RIDER_OVERRIDES))
+    SPELL_OVERRIDES[slug] = { ...SPELL_OVERRIDES[slug], ...override };
