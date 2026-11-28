@@ -1,13 +1,13 @@
 import type { Prisma } from '@prisma/client';
 
 import { persistedHeroes } from './persist-resources';
+import { loadSpendContext, type SpendTx } from './spend-context';
 
 import {
     type Coin,
     COIN_VALUE,
     InventoryLogKind,
 } from '@/lib/constants/inventory';
-import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 import { toInputJson } from '@/lib/utils/common/json';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import {
@@ -48,10 +48,7 @@ export function spendCp(
 }
 
 export async function persistIngredients(
-    tx: Pick<
-        Prisma.TransactionClient,
-        'characterInventory' | 'inventoryLog' | 'campaign' | '$executeRaw'
-    >,
+    tx: SpendTx,
     battle: { campaignId: string; rules: Ruleset },
     participants: BattleParticipant[]
 ): Promise<void> {
@@ -79,29 +76,11 @@ export async function persistIngredients(
 
     if (spent.length === 0) return;
 
-    await lockCampaignArtifacts(
-        tx as Prisma.TransactionClient,
-        battle.campaignId
+    const { campaign, inventoryOf } = await loadSpendContext(
+        tx,
+        battle.campaignId,
+        spent.map((s) => s.characterId)
     );
-
-    const [campaign, inventories] = await Promise.all([
-        tx.campaign.findUnique({
-            where: { id: battle.campaignId },
-            select: { dmUserId: true },
-        }),
-        tx.characterInventory.findMany({
-            where: { characterId: { in: spent.map((s) => s.characterId) } },
-            select: {
-                characterId: true,
-                items: true,
-                gold: true,
-                silver: true,
-                copper: true,
-            },
-        }),
-    ]);
-
-    const inventoryOf = new Map(inventories.map((i) => [i.characterId, i]));
 
     const value = currencyValueOf(battle.rules);
 
