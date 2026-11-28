@@ -41,6 +41,7 @@ function renderDialog(over: Partial<BattleSceneValue> = {}) {
 
     const value = {
         viewer: { isDM: true },
+        battle: {},
         awaiting: 'victory',
         roster: { reserve },
         dialogs: { awaitingDm: { open: true, setOpen } },

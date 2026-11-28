@@ -6,7 +6,7 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { slotRef } from '@/lib/utils/battle/plan';
+import { slotRef } from '@/lib/utils/battle/plan/bind';
 import { originalSide } from '@/lib/utils/battle/turn/original-side';
 
 export interface PlanRosterEntry {

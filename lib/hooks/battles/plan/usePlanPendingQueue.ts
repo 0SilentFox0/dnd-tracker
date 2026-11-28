@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useBattlePlan } from './useBattlePlan';
 import { usePlanRoster } from './usePlanRoster';
 
-import { describeTrigger } from '@/lib/utils/battle/plan';
+import { describeTrigger } from '@/lib/utils/battle/plan/describe';
 import type { PendingPlanItem, PlanTrigger } from '@/types/battle-plan';
 import type { TextRef } from '@/types/text';
 

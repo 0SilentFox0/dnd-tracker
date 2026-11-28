@@ -9,7 +9,7 @@ import { SwitchField } from '@/components/ui/switch-field';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
-import { describeTrigger } from '@/lib/utils/battle/plan';
+import { describeTrigger } from '@/lib/utils/battle/plan/describe';
 import type { PlanTrigger } from '@/types/battle-plan';
 
 export interface PlanTriggerCardProps {

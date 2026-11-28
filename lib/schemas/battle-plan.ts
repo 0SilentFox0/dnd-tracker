@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
 import {
     mapBackgroundSchema,
     mapTerrainSchema,
@@ -7,13 +8,6 @@ import {
     weatherKindSchema,
 } from '@/lib/schemas/battles';
 import type { BattlePlan, PlanTrigger } from '@/types/battle-plan';
-
-export const PLAN_LIMITS = {
-    triggers: 30,
-    actions: 10,
-    label: 80,
-    text: 500,
-} as const;
 
 const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
 

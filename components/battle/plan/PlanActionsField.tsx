@@ -16,8 +16,8 @@ import { WeatherAction } from './actions/WeatherAction';
 import { HudIconButton } from '@/components/hud';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
 import type { PlanRoster } from '@/lib/hooks/battles';
-import { PLAN_LIMITS } from '@/lib/schemas/battle-plan';
 import type { PlanAction } from '@/types/battle-plan';
 
 type ActionType = PlanAction['type'];

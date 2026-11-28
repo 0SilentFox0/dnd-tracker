@@ -121,10 +121,6 @@
     "done": "Done",
     "text": "Slide text (paragraphs and tables)"
   },
-  "trackPicker": {
-    "search": "Search tracks",
-    "none": "No track"
-  },
   "sceneSelect": {
     "label": "Scene",
     "none": "No scene"

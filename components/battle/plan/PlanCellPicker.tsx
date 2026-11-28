@@ -50,7 +50,7 @@ function CellGrid({
                         aria-pressed={on}
                         onClick={() => toggle(key)}
                         className={cn(
-                            'ds-interactive aspect-square min-h-6 bg-hud-panel',
+                            'ds-interactive aspect-square min-h-8 bg-hud-panel',
                             on &&
                                 'border-2 border-dashed border-hud-accent bg-hud-accent/25'
                         )}

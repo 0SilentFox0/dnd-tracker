@@ -6,7 +6,7 @@ import type { ActionFormProps } from './types';
 
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { PLAN_LIMITS } from '@/lib/schemas/battle-plan';
+import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
 
 const AUDIENCES = ['dm', 'players', 'all'] as const;
 

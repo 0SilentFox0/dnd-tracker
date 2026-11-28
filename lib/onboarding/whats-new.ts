@@ -9,7 +9,7 @@ const CORE_WHATS_NEW: WhatsNewEntry[] = [
         id: '2026-11-28-battle-plan',
         date: '2026-11-28',
         audience: 'dm',
-        helpSlug: 'dm-battle-plan',
+        href: '/help/dm-battle-plan',
     },
     { id: '2026-11-28-notification-bell', date: '2026-11-28', audience: 'all' },
     { id: '2026-11-28-text-slide', date: '2026-11-28', audience: 'dm' },

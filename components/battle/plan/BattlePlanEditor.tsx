@@ -10,12 +10,12 @@ import { PlanTriggerForm } from './PlanTriggerForm';
 import { EmptyState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
 import {
     useBattlePlan,
     usePlanDraft,
     usePlanRoster,
 } from '@/lib/hooks/battles';
-import { PLAN_LIMITS } from '@/lib/schemas/battle-plan';
 import type { PlanTrigger } from '@/types/battle-plan';
 
 const NO_TRIGGERS: PlanTrigger[] = [];
