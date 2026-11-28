@@ -86,15 +86,46 @@ function collectCondition(c: unknown, acc: Collected) {
 }
 
 function targetingZone(targeting: unknown): unknown {
-    if (!isObj(targeting) || !isObj(targeting.template)) return undefined;
-
-    return targeting.template.zone;
+    return isObj(targeting) ? targeting.zone : undefined;
 }
 
 const hasMagicAttribute = (casting: unknown): boolean =>
     isObj(casting) && isObj(casting.magic) && isObj(casting.magic.attribute);
 
-export function rowFromRaw(raw: Raw, set: CoverageSet): CoverageRow {
+const SCHOOL_TIER_RE = /-(basic|advanced|expert)$/;
+
+function otherMechanics(
+    raw: Raw,
+    set: CoverageSet,
+    acc: Collected,
+    schools: ReadonlySet<string>
+): boolean {
+    if (set === 'spells' || set === 'monsterActions') {
+        const zone = targetingZone(raw.targeting);
+
+        const terrain = isObj(zone) && Array.isArray(zone.terrain);
+
+        return terrain || acc.effects.some((e) => e.kind === 'createTerrain');
+    }
+
+    if (set === 'feats' || set === 'talents')
+        return Array.isArray(raw.choices) && raw.choices.length > 0;
+
+    if (set === 'skills')
+        return (
+            Boolean(raw.grantedSpellId) ||
+            (SCHOOL_TIER_RE.test(str(raw.slug) ?? '') &&
+                schools.has((str(raw.mainSkillId) ?? '').toLowerCase()))
+        );
+
+    return false;
+}
+
+export function rowFromRaw(
+    raw: Raw,
+    set: CoverageSet,
+    schools: ReadonlySet<string> = new Set()
+): CoverageRow {
     const acc: Collected = { effects: [], reads: new Set() };
 
     collectEffects(raw.spellEffects, acc);
@@ -116,6 +147,7 @@ export function rowFromRaw(raw: Raw, set: CoverageSet): CoverageRow {
         effects: acc.effects,
         readsMarks: [...acc.reads],
         hasAttribute: hasMagicAttribute(raw.casting),
+        otherMechanics: otherMechanics(raw, set, acc, schools),
     };
 }
 
@@ -130,25 +162,39 @@ function readPackFile(key: string, file: string): Raw[] {
 const spellSet = (
     key: string,
     slug: string,
-    verdicts: Record<string, VerdictEntry>
-): CoverageSet =>
-    verdicts[slug]?.set ??
-    (key === 'srd-5.2' && slug.split('_').length > 2
+    verdicts: SetVerdicts
+): CoverageSet => {
+    if (verdicts.monsterActions?.[slug]) return 'monsterActions';
+
+    if (verdicts.spells?.[slug]) return 'spells';
+
+    return key === 'srd-5.2' && slug.split('_').length > 2
         ? 'monsterActions'
-        : 'spells');
+        : 'spells';
+};
+
+function schoolNames(key: string): Set<string> {
+    return new Set(
+        readPackFile(key, 'spell-groups.json').map((g) =>
+            (str(g.name) ?? '').toLowerCase()
+        )
+    );
+}
 
 export function loadTemplateRows(
     key: string,
-    verdicts: Record<string, VerdictEntry> = {}
+    verdicts: SetVerdicts = {}
 ): CoverageRow[] {
     const rows: CoverageRow[] = [];
+
+    const schools = schoolNames(key);
 
     for (const r of readPackFile(key, 'spells.json'))
         rows.push(rowFromRaw(r, spellSet(key, str(r.slug) ?? '', verdicts)));
     for (const r of readPackFile(key, 'feats.json'))
         rows.push(rowFromRaw(r, key === 'grim-d100' ? 'talents' : 'feats'));
     for (const r of readPackFile(key, 'skills.json'))
-        rows.push(rowFromRaw(r, 'skills'));
+        rows.push(rowFromRaw(r, 'skills', schools));
     for (const r of readPackFile(key, 'units.json'))
         rows.push(rowFromRaw(r, 'units'));
 
@@ -191,7 +237,13 @@ export async function loadCampaignRows(
             )
         ),
         ...feats.map((r) => rowFromRaw(r as unknown as Raw, featSet)),
-        ...skills.map((r) => rowFromRaw(r as unknown as Raw, 'skills')),
+        ...skills.map((r) =>
+            rowFromRaw(
+                r as unknown as Raw,
+                'skills',
+                schoolNames(templateKey ?? '')
+            )
+        ),
         ...units.map((r) => rowFromRaw(r as unknown as Raw, 'units')),
     ];
 

@@ -13,6 +13,7 @@ const row = (over: Partial<CoverageRow>): CoverageRow => ({
     effects: [],
     readsMarks: [],
     hasAttribute: false,
+    otherMechanics: false,
     ...over,
 });
 
@@ -72,6 +73,22 @@ describe('classifyRow', () => {
         expect(classifyRow(row({ hasAttribute: true }), readers)).toBe(
             'structured'
         );
+    });
+
+    it('zone terrain or feat choices (otherMechanics) are structured, not empty', () => {
+        expect(classifyRow(row({ otherMechanics: true }), readers)).toBe(
+            'structured'
+        );
+        expect(
+            classifyRow(
+                row({
+                    set: 'feats',
+                    otherMechanics: true,
+                    effects: [{ kind: 'note' }],
+                }),
+                readers
+            )
+        ).toBe('structured');
     });
 
     it('structured', () => {

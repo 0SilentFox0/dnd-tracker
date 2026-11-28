@@ -1,5 +1,7 @@
 #!/usr/bin/env tsx
 // pnpm content:coverage (--template <key> | --campaign <id>) [--json]  (read-only)
+import * as fs from 'node:fs';
+
 import { loadCampaignRows, loadTemplateRows, loadVerdicts } from './lib/load';
 import { buildReport, formatReport } from './lib/report';
 
@@ -20,6 +22,9 @@ async function main() {
     const campaign = option(args, '--campaign');
 
     if (!template === !campaign) throw new Error(USAGE);
+
+    if (campaign && fs.existsSync('.env.local'))
+        process.loadEnvFile('.env.local');
 
     const verdicts = loadVerdicts();
 

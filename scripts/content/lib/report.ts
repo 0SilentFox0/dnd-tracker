@@ -6,7 +6,7 @@ import {
     finalVerdict,
     type Verdict,
 } from './classify';
-import type { VerdictEntry } from './load';
+import type { SetVerdicts } from './load';
 
 const AUTO_CLASSES: AutoClass[] = [
     'manual',
@@ -41,7 +41,7 @@ const zero = <K extends string>(keys: readonly K[]) =>
 export function buildReport(
     template: string,
     rows: CoverageRow[],
-    verdicts: Record<string, VerdictEntry>
+    verdicts: SetVerdicts
 ): CoverageReport {
     const readers = new Set(rows.flatMap((r) => r.readsMarks));
 
@@ -64,11 +64,9 @@ export function buildReport(
 
         bySet.set(row.set, report);
 
-        const entry = verdicts[row.slug];
+        const manual = verdicts[row.set]?.[row.slug];
 
-        const manual = entry && entry.set === row.set ? entry : undefined;
-
-        if (manual) seen.add(row.slug);
+        if (manual) seen.add(`${row.set}/${row.slug}`);
 
         const auto = classifyRow(row, readers);
 
@@ -103,8 +101,11 @@ export function buildReport(
     return {
         template,
         sets: [...bySet.values()].sort((a, b) => a.set.localeCompare(b.set)),
-        staleVerdicts: Object.keys(verdicts)
-            .filter((s) => !seen.has(s))
+        staleVerdicts: Object.entries(verdicts)
+            .flatMap(([set, bySlug]) =>
+                Object.keys(bySlug ?? {}).map((slug) => `${set}/${slug}`)
+            )
+            .filter((id) => !seen.has(id))
             .sort(),
     };
 }

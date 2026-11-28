@@ -9,7 +9,10 @@ interface Entry {
     set: CoverageSet;
 }
 type TemplateKey = 'srd-5.2' | 'grim-d100' | 'heroes-homm';
-type VerdictFile = Record<TemplateKey, Record<string, Entry>>;
+type VerdictFile = Record<
+    TemplateKey,
+    Partial<Record<CoverageSet, Record<string, Omit<Entry, 'set'>>>>
+>;
 interface Parsed {
     name: string;
     verdict: Verdict;
@@ -359,7 +362,10 @@ for (const p of parsed) {
 
     const group = `${p.template}/${p.set}`;
 
-    result[p.template][slug] = { verdict: p.verdict, keys: p.keys, set: p.set };
+    (result[p.template][p.set] ??= {})[slug] = {
+        verdict: p.verdict,
+        keys: p.keys,
+    };
 
     const tot = totals.get(group) ?? { FULL: 0, PARTIAL: 0, NONE: 0 };
 

@@ -24,6 +24,7 @@ export interface CoverageRow {
     effects: { kind: string; markId?: string; key?: string }[];
     readsMarks: string[];
     hasAttribute: boolean;
+    otherMechanics: boolean;
 }
 
 // Every flag key in the schemas has a runtime consumer today; add a key here when its consumer is removed.
@@ -35,11 +36,15 @@ export function classifyRow(
 ): AutoClass {
     if (row.executionMode === 'manual') return 'manual';
 
-    if (row.effects.length === 0 && !row.hasAttribute) return 'empty';
+    if (row.effects.length === 0 && !row.hasAttribute && !row.otherMechanics)
+        return 'empty';
 
     const real = row.effects.filter((e) => e.kind !== 'note');
 
-    if (real.length === 0) return row.hasAttribute ? 'structured' : 'noteOnly';
+    if (real.length === 0)
+        return row.hasAttribute || row.otherMechanics
+            ? 'structured'
+            : 'noteOnly';
 
     if (
         real.every((e) => e.kind === 'mark' && !markReaders.has(e.markId ?? ''))
