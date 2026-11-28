@@ -10,6 +10,7 @@ import { MapFogToolbar } from '../fog/MapFogToolbar';
 import { MapBackgroundPanel } from './MapBackgroundPanel';
 import { MapMotionPanel } from './MapMotionPanel';
 import { MapTerrainToolbar } from './MapTerrainToolbar';
+import { MapToolsContext } from './MapToolsContext';
 import { useMapToolsSlot } from './MapToolsSlot';
 import { MapWeatherPicker } from './MapWeatherPicker';
 
@@ -106,6 +107,11 @@ function BattleMapPanelContent({
     );
 
     const { closeTools } = scene;
+
+    const mapTools = useMemo(
+        () => ({ weatherTool, followTurn: scene.followTurn, fogTool }),
+        [weatherTool, scene.followTurn, fogTool]
+    );
 
     // a hidden tools drawer must not leave a tool grabbing map clicks
     useEffect(() => {
@@ -292,30 +298,32 @@ function BattleMapPanelContent({
     );
 
     return (
-        <div
-            data-tour="battle.map"
-            className={cn('relative h-full', phone && 'flex flex-col')}
-        >
-            {hasDoors && (
-                <OnboardingHint
-                    id="battle.map-doors"
-                    className={cn(
-                        'z-20 max-w-sm',
-                        phone ? 'mx-1 mb-1' : 'absolute bottom-2 left-2'
-                    )}
+        <MapToolsContext.Provider value={mapTools}>
+            <div
+                data-tour="battle.map"
+                className={cn('relative h-full', phone && 'flex flex-col')}
+            >
+                {hasDoors && (
+                    <OnboardingHint
+                        id="battle.map-doors"
+                        className={cn(
+                            'z-20 max-w-sm',
+                            phone ? 'mx-1 mb-1' : 'absolute bottom-2 left-2'
+                        )}
+                    />
+                )}
+                <BattleMap
+                    map={scene.map}
+                    participants={fog.visibleParticipants}
+                    view={scene.view}
+                    actions={mapActions}
+                    editing={editing}
+                    look={look}
+                    phone={phone}
                 />
-            )}
-            <BattleMap
-                map={scene.map}
-                participants={fog.visibleParticipants}
-                view={scene.view}
-                actions={mapActions}
-                editing={editing}
-                look={look}
-                phone={phone}
-            />
-            {noHost ? tools : inRow && tools && createPortal(tools, slot)}
-            {phone ? inRow && createPortal(fogControls, slot) : fogControls}
-        </div>
+                {noHost ? tools : inRow && tools && createPortal(tools, slot)}
+                {phone ? inRow && createPortal(fogControls, slot) : fogControls}
+            </div>
+        </MapToolsContext.Provider>
     );
 }

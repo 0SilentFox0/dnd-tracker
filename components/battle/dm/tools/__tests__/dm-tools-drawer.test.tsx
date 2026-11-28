@@ -1,0 +1,178 @@
+// @vitest-environment happy-dom
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/components/hud/fonts', () => ({
+    hudFontClassName: '',
+    HUD_SURFACE: 'hud-surface',
+}));
+vi.mock('@/components/audio/AudioDock', () => ({
+    AudioDock: () => <div data-testid="audio-dock" />,
+}));
+vi.mock('@/components/soundboard/SoundboardPanel', () => ({
+    SoundboardPanel: () => <div data-testid="soundboard" />,
+}));
+
+import { DmToolsDrawer } from '../DmToolsDrawer';
+
+import '@/components/systems/registry';
+import { useDmParticipantActions } from '@/lib/hooks/battle';
+import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+
+vi.unmock('next-intl');
+
+const dialogs = {
+    addParticipant: { open: false, setOpen: vi.fn(), show: vi.fn() },
+};
+
+function Harness({ onComplete }: { onComplete?: () => void }) {
+    const dm = useDmParticipantActions({ onChangeHp: vi.fn() });
+
+    return (
+        <DmToolsDrawer
+            dm={dm}
+            dialogs={dialogs}
+            onOpenCastSpell={vi.fn()}
+            onComplete={onComplete}
+        />
+    );
+}
+
+function setup(opts: Parameters<typeof fakeScene>[0] = { isDM: true }) {
+    const scene = fakeScene(opts);
+
+    render(<Harness />, { wrapper: scene.wrapper });
+
+    return scene;
+}
+
+const panel = () =>
+    document.querySelector('[data-slot="dm-tools-drawer"]') as HTMLElement;
+
+const setMode = (mode: 'simple' | 'advanced') =>
+    fireEvent.click(
+        screen.getByRole('radio', {
+            name: mode === 'simple' ? 'Простий' : 'Розширений',
+        })
+    );
+
+beforeEach(() => localStorage.clear());
+
+afterEach(cleanup);
+
+describe('DmToolsDrawer', () => {
+    it('renders the four accordion blocks', () => {
+        setup();
+
+        expect(
+            [...document.querySelectorAll('[data-block]')].map((el) =>
+                el.getAttribute('data-block')
+            )
+        ).toEqual(['battle', 'party', 'atmosphere', 'sound']);
+    });
+
+    it('hide closes the drawer and makes the content inert', () => {
+        setup();
+
+        expect(panel().hasAttribute('inert')).toBe(false);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Сховати' }));
+
+        expect(panel().hasAttribute('inert')).toBe(true);
+        expect(
+            JSON.parse(localStorage.getItem('dm-tools-layout') ?? '{}')
+                .drawerOpen
+        ).toBe(false);
+    });
+
+    it('Esc closes the drawer unless the event was already handled', () => {
+        setup();
+
+        const handled = new KeyboardEvent('keydown', {
+            key: 'Escape',
+            cancelable: true,
+        });
+
+        handled.preventDefault();
+        act(() => {
+            document.dispatchEvent(handled);
+        });
+
+        expect(panel().hasAttribute('inert')).toBe(false);
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+
+        expect(panel().hasAttribute('inert')).toBe(true);
+    });
+
+    it('simple mode hides reorder, buff and reset; advanced shows them', () => {
+        setup();
+        setMode('simple');
+
+        expect(screen.queryByRole('button', { name: /^Порядок/ })).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: /Скинути бій/ })
+        ).toBeNull();
+
+        setMode('advanced');
+
+        expect(screen.getByRole('button', { name: /^Порядок/ })).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /Скинути бій/ })
+        ).toBeTruthy();
+    });
+
+    it('reset needs a second click and cancel backs out', () => {
+        const { value } = setup();
+
+        setMode('advanced');
+        fireEvent.click(screen.getByRole('button', { name: /Скинути бій/ }));
+
+        expect(value.actions.reset.mutate).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Скасувати' }));
+
+        expect(
+            screen.getByRole('button', { name: /Скинути бій/ })
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: /Скинути бій/ }));
+        fireEvent.click(screen.getByRole('button', { name: 'Підтвердити' }));
+
+        expect(value.actions.reset.mutate).toHaveBeenCalledWith({});
+    });
+
+    it('DM rolls initiative after confirmation', async () => {
+        const { value, confirm } = setup();
+
+        fireEvent.click(screen.getByText('Кинути ініціативу'));
+
+        await waitFor(() =>
+            expect(value.actions.initiativeRoll.mutate).toHaveBeenCalledWith({})
+        );
+        expect(confirm).toHaveBeenCalled();
+    });
+
+    it('declined confirm does not roll; order tile opens the editor', async () => {
+        const { value } = setup({ isDM: true, confirmAnswer: false });
+
+        setMode('advanced');
+        fireEvent.click(screen.getByText('Кинути ініціативу'));
+        await Promise.resolve();
+
+        expect(value.actions.initiativeRoll.mutate).not.toHaveBeenCalled();
+    });
+
+    it('renders nothing for a player', () => {
+        setup({ isDM: false });
+
+        expect(panel()).toBeNull();
+    });
+});

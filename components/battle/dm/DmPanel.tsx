@@ -2,25 +2,36 @@
 
 import { useState } from 'react';
 
+import { InitiativeOrderDialog } from './dialogs/InitiativeOrderDialog';
+import { ConditionsDialog } from './ConditionsDialog';
+import { LegendaryActionDialog } from './LegendaryActionDialog';
+
 import { AddParticipantDialog } from '@/components/battle/dm/dialogs/AddParticipantDialog';
 import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialog';
 import { ChangeHpDialog } from '@/components/battle/dm/dialogs/ChangeHpDialog';
 import { DmCasterPickerDialog } from '@/components/battle/dm/dialogs/DmCasterPickerDialog';
-import { DmQuickActionsPanel } from '@/components/battle/dm/DmQuickActionsPanel';
+import {
+    DmToolsDrawer,
+    type DmToolsDrawerProps,
+} from '@/components/battle/dm/tools/DmToolsDrawer';
+import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { SpellBook } from '@/components/battle/wizards/SpellBook';
+import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattlePageDialogs,
     useBattleScene,
     useDmCaster,
+    useDmParticipantActions,
     useModeDmPlace,
     useSpellBook,
 } from '@/lib/hooks/battle';
 
-export function DmPanel({
-    panel,
-}: {
-    panel?: { open: boolean; onOpenChange: (open: boolean) => void };
-}) {
+type DmPanelProps = Pick<
+    DmToolsDrawerProps,
+    'panel' | 'phone' | 'onComplete' | 'previewHost'
+>;
+
+export function DmPanel(drawerProps: DmPanelProps) {
     const { battle, campaignId, actions } = useBattleScene();
 
     const dialogs = useBattlePageDialogs();
@@ -33,12 +44,53 @@ export function DmPanel({
 
     const onPlace = useModeDmPlace(battle.map);
 
+    const dm = useDmParticipantActions({ onChangeHp: dialogs.hp.show });
+
+    const { conditions, systemConditions, legendary, initiative } = dm;
+
+    const SystemDialog = useSystemBattleUi().ConditionsDialog;
+
+    const conditionSources = (battle.initiativeOrder ?? [])
+        .filter((p) => p.basicInfo.id !== conditions.target?.basicInfo.id)
+        .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
+
     return (
         <>
-            <DmQuickActionsPanel
-                dialogs={dialogs}
-                panel={panel}
-                onOpenCastSpell={() => setPickCaster(true)}
+            {battle.status !== BattleStatus.PREPARED && (
+                <DmToolsDrawer
+                    {...drawerProps}
+                    dm={dm}
+                    dialogs={dialogs}
+                    onOpenCastSpell={() => setPickCaster(true)}
+                />
+            )}
+            {SystemDialog ? (
+                <SystemDialog
+                    participant={conditions.target}
+                    onClose={conditions.close}
+                    onSubmit={systemConditions.submit}
+                    isPending={systemConditions.isPending}
+                />
+            ) : (
+                <ConditionsDialog
+                    participant={conditions.target}
+                    standard={conditions.standard}
+                    custom={conditions.custom}
+                    sources={conditionSources}
+                    onClose={conditions.close}
+                    onSubmit={conditions.submit}
+                    isPending={conditions.isPending}
+                />
+            )}
+            <InitiativeOrderDialog
+                participants={initiative.orderTarget}
+                onClose={initiative.closeOrder}
+                onSubmit={initiative.submitOrder}
+                isPending={initiative.isReordering}
+            />
+            <LegendaryActionDialog
+                participant={legendary.target}
+                onClose={legendary.close}
             />
             <AddParticipantDialog
                 open={dialogs.addParticipant.open}

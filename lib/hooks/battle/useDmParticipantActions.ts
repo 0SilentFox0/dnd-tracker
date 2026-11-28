@@ -33,7 +33,7 @@ export interface DmParticipantActions {
 
 interface Options {
     onChangeHp: (p: BattleParticipant) => void;
-    onDone: () => void;
+    onDone?: () => void;
 }
 
 export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
