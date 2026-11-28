@@ -1,0 +1,97 @@
+import { beginSustain } from '@/lib/utils/battle/spell/cast/begin-sustain';
+import { applyCastAttribute } from '@/lib/utils/battle/spell/cast/cast-test';
+import { finishSpellAction } from '@/lib/utils/battle/spell/cast/finish';
+import { fizzleCast } from '@/lib/utils/battle/spell/cast/fizzle';
+import type { CastInit } from '@/lib/utils/battle/spell/cast/init-cast';
+import { interruptedTargets } from '@/lib/utils/battle/spell/cast/interrupt';
+import {
+    type CastCost,
+    payCastCost,
+} from '@/lib/utils/battle/spell/cast/pay-cost';
+import type { CastTestPhase } from '@/lib/utils/battle/spell/cast/prepare-cast-test';
+import { resolveEffects } from '@/lib/utils/battle/spell/cast/resolve-effects';
+import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
+import type {
+    CastSpellParams,
+    CastSpellResult,
+} from '@/lib/utils/battle/types/spell-process';
+
+export interface CompleteCastInput {
+    state: SpellCastState;
+    params: CastSpellParams;
+    source: CastSpellParams['spell'];
+    init: CastInit;
+    phase: CastTestPhase;
+    cost: CastCost;
+    cast: (params: CastSpellParams) => CastSpellResult;
+}
+
+export function completeCast({
+    state,
+    params,
+    source,
+    init,
+    phase,
+    cost,
+    cast,
+}: CompleteCastInput): CastSpellResult {
+    const { flow, readyCaster, before, targetsBefore } = init;
+
+    const { settle } = phase;
+
+    if (phase.test)
+        flow.messages.push(...phase.test.lines, ...phase.extensionMessages);
+
+    const finish = {
+        before,
+        targetsBefore,
+        allParticipants: params.allParticipants,
+        battleId: params.battleId,
+        round: params.currentRound,
+        sourceEffects: source.definition.effects,
+    };
+
+    if (settle && (!settle.cast.success || params.cancelledBy !== undefined))
+        return fizzleCast(state, {
+            cost,
+            settle,
+            finish,
+            ...(settle.cast.success && { cancelledBy: params.cancelledBy }),
+        });
+
+    const { castId, tag } = beginSustain({
+        params,
+        flow,
+        spell: phase.spell,
+        casterId: readyCaster.basicInfo.id,
+        cn: phase.spell.definition.casting?.magic?.cn,
+    });
+
+    resolveEffects({
+        state,
+        params,
+        source,
+        before,
+        readyCaster,
+        castId,
+        tag,
+        cast,
+    });
+
+    if (settle) applyCastAttribute(state, settle);
+
+    payCastCost(state, cost, settle);
+
+    const result = finishSpellAction(state, {
+        ...finish,
+        ...(phase.test && { details: phase.test.details }),
+    });
+
+    const interruptedIds = interruptedTargets(state, source.definition.effects);
+
+    return {
+        ...result,
+        ...(tag && { concentration: tag }),
+        ...(interruptedIds.length > 0 && { interruptedIds }),
+    };
+}

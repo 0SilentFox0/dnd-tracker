@@ -18,21 +18,18 @@ const scaled = (rounds: number, mul: number) =>
     Math.min(MAX_DURATION_ROUNDS, Math.round(rounds * mul));
 
 function withDuration(e: ChosenEffect, mul: number): ChosenEffect {
-    const bag = e as unknown as Record<string, unknown>;
+    if ('duration' in e) {
+        const own = e.duration as { rounds?: number } | undefined;
 
-    const own = bag.duration as { rounds?: number } | undefined;
+        if (own?.rounds)
+            return {
+                ...e,
+                duration: { ...own, rounds: scaled(own.rounds, mul) },
+            } as typeof e;
+    }
 
-    if (own?.rounds)
-        return {
-            ...bag,
-            duration: { ...own, rounds: scaled(own.rounds, mul) },
-        } as unknown as ChosenEffect;
-
-    return typeof bag.rounds === 'number' && bag.rounds > 0
-        ? ({
-              ...bag,
-              rounds: scaled(bag.rounds, mul),
-          } as unknown as ChosenEffect)
+    return 'rounds' in e && typeof e.rounds === 'number' && e.rounds > 0
+        ? ({ ...e, rounds: scaled(e.rounds, mul) } as typeof e)
         : e;
 }
 
@@ -123,7 +120,8 @@ export function applyCastExtension(
             ) <= reach) &&
             (radius === undefined ||
                 !ctx.aim ||
-                footprintDistance([ctx.aim], cellsOf(p, grid), grid) <= radius));
+                footprintDistance([ctx.aim], cellsOf(p, grid), grid) <=
+                    radius));
 
     const kept: string[] = [];
 

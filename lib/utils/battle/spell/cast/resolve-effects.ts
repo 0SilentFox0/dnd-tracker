@@ -1,0 +1,300 @@
+import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
+import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone';
+import type { SustainTag } from '@/lib/utils/battle/spell/cast/begin-sustain';
+import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
+import { applyTo } from '@/lib/utils/battle/spell/cast/effects';
+import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grant-cast';
+import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
+import { applyHitRiders } from '@/lib/utils/battle/spell/cast/hit-rider';
+import {
+    moveAdjacent,
+    teleportTo,
+} from '@/lib/utils/battle/spell/cast/move-self';
+import { moveSummon } from '@/lib/utils/battle/spell/cast/move-summon';
+import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
+import { phantomRequests } from '@/lib/utils/battle/spell/cast/phantom';
+import {
+    projectileShots,
+    runProjectiles,
+} from '@/lib/utils/battle/spell/cast/projectiles';
+import {
+    hasMoveSelf,
+    hasTeleportSelf,
+    isPerTarget,
+    moveSummonOf,
+    readsEventDamage,
+    type SpellCastState,
+    spellDiceOf,
+    targetOf,
+} from '@/lib/utils/battle/spell/cast/state';
+import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
+import { transformRequests } from '@/lib/utils/battle/spell/cast/transform';
+import type {
+    CastSpellParams,
+    CastSpellResult,
+} from '@/lib/utils/battle/types/spell-process';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { AbilityEvent } from '@/types/abilities';
+import type { BattleParticipant } from '@/types/battle';
+
+export interface ResolveEffectsInput {
+    state: SpellCastState;
+    params: CastSpellParams;
+    source: CastSpellParams['spell'];
+    before: BattleParticipant[];
+    readyCaster: BattleParticipant;
+    castId: string;
+    tag?: SustainTag;
+    cast: (params: CastSpellParams) => CastSpellResult;
+}
+
+function applyMainEffects({ state, params }: ResolveEffectsInput): void {
+    const { flow, targetIds, spell } = state;
+
+    const def = spell.definition;
+
+    const casterId = state.caster.basicInfo.id;
+
+    const shots = projectileShots(
+        def.targeting,
+        params.targetIds,
+        state.diceRolls
+    );
+
+    const shotOutcomes = shots ? runProjectiles(state, shots) : undefined;
+
+    if (!shots) {
+        for (const id of targetIds)
+            state.outcomes.set(id, resolveOutcome(state, id, true));
+
+        for (const [index, id] of targetIds.entries()) {
+            def.effects.forEach((effect, effectIndex) => {
+                if (isPerTarget(effect) && !readsEventDamage(effect))
+                    applyTo(state, effect, effectIndex, id, index);
+            });
+        }
+    }
+
+    def.effects.forEach((effect, effectIndex) => {
+        if (isPerTarget(effect)) return;
+
+        if (
+            'onlyIfAffected' in effect &&
+            effect.onlyIfAffected &&
+            (
+                shotOutcomes ?? targetIds.map((id) => state.outcomes.get(id))
+            ).every((o) => o?.skip !== false)
+        )
+            return;
+
+        const event: AbilityEvent = {
+            type: 'spellCast',
+            phase: 'after',
+            actorId: casterId,
+            targetIds,
+            ...state.info,
+        };
+
+        resolveTargetIds(
+            targetOf(effect) as Parameters<typeof resolveTargetIds>[0],
+            casterId,
+            event,
+            flow.ps,
+            flow.ctx
+        ).forEach((id, index) =>
+            applyTo(state, effect, effectIndex, id, index)
+        );
+    });
+
+    for (const [index, id] of targetIds.entries()) {
+        def.effects.forEach((effect, effectIndex) => {
+            if (isPerTarget(effect) && readsEventDamage(effect))
+                applyTo(state, effect, effectIndex, id, index);
+        });
+    }
+}
+
+function applyAreaAndMovement(input: ResolveEffectsInput): void {
+    const { state, params, source, before, cast } = input;
+
+    const { flow, targetIds, spell, castLevel } = state;
+
+    const casterId = state.caster.basicInfo.id;
+
+    const effects = source.definition.effects;
+
+    const upcastSteps = ruleSystemOf(params.rules).magic.upcast.steps(
+        spell.level,
+        castLevel
+    );
+
+    applyHitRiders({
+        flow,
+        effects,
+        casterId,
+        targetIds,
+        ability: state.ability,
+        saveDc: state.saveDc,
+        round: params.currentRound,
+        upcastSteps,
+    });
+
+    applyAnchoredZones({
+        flow,
+        effects,
+        casterId,
+        targetIds,
+        ability: state.ability,
+        spellId: spell.id,
+        saveDc: state.saveDc,
+        dice: spellDiceOf(state),
+        round: params.currentRound,
+    });
+
+    applyBursts({
+        flow,
+        effects,
+        casterId,
+        centreId: targetIds[0],
+        spell,
+        saveDc: state.saveDc,
+        upcastSteps,
+    });
+
+    const summonMove = moveSummonOf(effects);
+
+    if (summonMove?.kind === 'moveSummon' && !params.dryRun)
+        moveSummon({
+            flow,
+            casterId,
+            spell,
+            feet: summonMove.feet,
+            aim: params.aim,
+        });
+
+    if (hasMoveSelf(effects) && targetIds[0]) {
+        const moved = moveAdjacent(
+            flow.ctx.map,
+            flow.ps,
+            casterId,
+            targetIds[0]
+        );
+
+        flow.ps = moved.participants;
+
+        if (moved.message) flow.messages.push(moved.message);
+    }
+
+    if (hasTeleportSelf(effects) && !params.dryRun) {
+        const teleported = teleportTo(
+            flow.ctx.map,
+            flow.ps,
+            casterId,
+            params.aim
+        );
+
+        flow.ps = teleported.participants;
+
+        if (teleported.message) flow.messages.push(teleported.message);
+    }
+
+    if (
+        spell.definition.resolution.kind === 'attack' &&
+        !params.grant?.inline?.auto
+    ) {
+        for (const id of targetIds)
+            runAutoReactions(
+                flow,
+                {
+                    attackerId: casterId,
+                    targetId: id,
+                    targetHpBefore:
+                        findParticipant(before, id)?.combatStats.currentHp ?? 0,
+                },
+                cast
+            );
+    }
+}
+
+function registerFollowUps(input: ResolveEffectsInput): void {
+    const { state, params, source, readyCaster, castId, tag } = input;
+
+    const { flow, targetIds, spell, castLevel } = state;
+
+    const casterId = state.caster.basicInfo.id;
+
+    const effects = source.definition.effects;
+
+    const round = params.currentRound;
+
+    applyGrantCasts({
+        flow,
+        effects,
+        casterId,
+        targetIds,
+        spell,
+        castId,
+        round,
+        concentrationOf: tag,
+    });
+
+    applyGrantSpells({
+        flow,
+        effects,
+        casterId,
+        spell,
+        picked: params.pickedSpell,
+        optionIndex: params.optionIndex,
+        castId,
+        round,
+    });
+
+    state.summons.push(
+        ...inlineSummonRequests({
+            effects,
+            caster: readyCaster,
+            rules: flow.ctx.rules,
+            spell,
+            castLevel,
+            saveDc: state.saveDc,
+            dice: spellDiceOf(state),
+            round,
+            castId,
+            concentrationOf: tag,
+        })
+    );
+
+    state.summons.push(...phantomRequests(state, effects, castId));
+
+    state.transforms.push(
+        ...transformRequests(
+            state,
+            effects,
+            round,
+            castId,
+            tag,
+            params.pickedId
+        )
+    );
+}
+
+export function resolveEffects(input: ResolveEffectsInput): void {
+    const { state, tag } = input;
+
+    const psBeforeEffects = state.flow.ps;
+
+    applyMainEffects(input);
+    applyAreaAndMovement(input);
+
+    if (tag)
+        state.flow.ps = ruleSystemOf(input.params.rules).magic.sustain.tag(
+            psBeforeEffects,
+            state.flow.ps,
+            tag,
+            state.ability.key
+        );
+
+    registerFollowUps(input);
+}
