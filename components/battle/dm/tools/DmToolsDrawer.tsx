@@ -55,6 +55,7 @@ function DmToolsBlocks({
         <div className="flex flex-col gap-1">
             <DmBlock
                 id="battle"
+                data-tour="battle.dm-actions"
                 icon={Swords}
                 open={layout.blocks.battle}
                 onToggle={() => layout.toggleBlock('battle')}
@@ -88,6 +89,7 @@ function DmToolsBlocks({
             </DmBlock>
             <DmBlock
                 id="sound"
+                data-tour="battle.dm-sound"
                 icon={Music}
                 open={layout.blocks.sound}
                 onToggle={() => layout.toggleBlock('sound')}

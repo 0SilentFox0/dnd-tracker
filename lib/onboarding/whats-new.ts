@@ -5,6 +5,7 @@ import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
+    { id: '2026-11-28-dm-battle-tools', date: '2026-11-28', audience: 'dm' },
     { id: '2026-11-28-notification-bell', date: '2026-11-28', audience: 'all' },
     { id: '2026-11-28-text-slide', date: '2026-11-28', audience: 'dm' },
     { id: '2026-11-28-acquaintance-dm-note', date: '2026-11-28', audience: 'dm' },

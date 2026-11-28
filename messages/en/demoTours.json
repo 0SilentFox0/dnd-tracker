@@ -199,12 +199,12 @@
         "description": "The player for the party lives on the battle screen. Let's open the prepared battle."
       },
       "tools": {
-        "title": "Battle tools",
-        "description": "The Tools button on the right edge opens the panel with the battle player."
+        "title": "DM panel: Sound",
+        "description": "The Sound block of the DM panel on the right holds the battle player."
       },
       "dock": {
         "title": "Player",
-        "description": "The music panel inside the Tools panel. It keeps playing while the panel is closed."
+        "description": "The music player inside the Sound block. It keeps playing while the block is collapsed."
       },
       "transport": {
         "title": "Controls",
@@ -280,7 +280,7 @@
       },
       "map-tools": {
         "title": "Map tools",
-        "description": "The Tools panel on the right edge: map tools, Map/Columns switch, animations, player view, sound, complete and reset."
+        "description": "The palette on the left: brushes for terrain, hazards, walls and fog. Hover a tool for what it does, pick a brush to get its settings card."
       },
       "map": {
         "title": "Battle map",
@@ -288,7 +288,7 @@
       },
       "log": {
         "title": "Log",
-        "description": "The log button on the right edge: every battle event. Tapping the last-action line at the top opens it too."
+        "description": "The log button at the top right: every battle event. Tapping the last-action line at the top opens it too."
       },
       "next-turn": {
         "title": "Next turn",
@@ -299,8 +299,8 @@
         "description": "Attack opens the attack wizard, Magic the spell book, Bonus and Actions the abilities. End turn passes the order."
       },
       "dm-actions": {
-        "title": "DM quick actions",
-        "description": "Battle log, add a participant, cast a spell as anyone, refresh from the library, hand out units, buff or weaken enemies."
+        "title": "Battle block",
+        "description": "Add a participant, cast a spell as anyone, roll initiative, complete the battle. Rare tools appear in Advanced mode."
       },
       "initiative-roll": {
         "title": "Initiative",
@@ -308,15 +308,15 @@
       },
       "dm-participants": {
         "title": "Participants",
-        "description": "Each row: change HP, apply conditions, legendary actions, remove from battle."
+        "description": "Each row: change HP, apply conditions, kill or remove from battle. Clicking a token opens the same actions."
       },
       "audio": {
         "title": "Music",
-        "description": "The battle player, in the Tools panel."
+        "description": "The battle player, in the Sound block of the DM panel."
       },
       "reset": {
         "title": "Reset the battle",
-        "description": "Returns the battle to the prepared state. Press it to leave the demo clean for the next time."
+        "description": "Advanced mode, Battle block: returns the battle to the prepared state. Press it to leave the demo clean for the next time."
       }
     }
   },

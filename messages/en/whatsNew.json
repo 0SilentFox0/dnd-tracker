@@ -1,4 +1,8 @@
 {
+  "2026-11-28-dm-battle-tools": {
+    "title": "New DM battle panel",
+    "body": "A floating DM panel with Battle, Party, Atmosphere and Sound blocks, a tool palette for the map, and a Simple/Advanced switch. Hazards now render as real fire, ice, poison and more with WebGL textures, and every battle opens with an animated start intro."
+  },
   "2026-11-28-notification-bell": {
     "title": "Notification center",
     "body": "The bell in the header collects new levels, items, spells and acquaintances from all campaigns, shows a battle or show running right now, and What's new. Mark everything read in one click."
