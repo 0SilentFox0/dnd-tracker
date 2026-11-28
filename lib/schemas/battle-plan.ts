@@ -1,0 +1,168 @@
+import { z } from 'zod';
+
+import {
+    mapBackgroundSchema,
+    mapTerrainSchema,
+    motionConfigSchema,
+    weatherKindSchema,
+} from '@/lib/schemas/battles';
+import type { BattlePlan, PlanTrigger } from '@/types/battle-plan';
+
+export const PLAN_LIMITS = {
+    triggers: 30,
+    actions: 10,
+    label: 80,
+    text: 500,
+} as const;
+
+const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
+
+const side = z.enum(['ally', 'enemy']);
+
+const ref = z.string().min(1).max(200);
+
+const cell = z.string().regex(/^\d+:\d+$/);
+
+const cells = z.array(cell).min(1).max(400);
+
+const percent = z.number().int().min(1).max(99);
+
+const whoSchema = z.union([
+    z.object({ side }),
+    z.object({ participantId: ref }),
+    z.literal('any'),
+]);
+
+const eventSchema = z.discriminatedUnion('type', [
+    z.object({
+        type: z.literal('roundStart'),
+        round: z.number().int().min(1),
+    }),
+    z.object({ type: z.literal('roundEnd'), round: z.number().int().min(1) }),
+    z.object({ type: z.literal('turnStart'), participantId: ref }),
+    z.object({ type: z.literal('hpCrossBelow'), who: whoSchema, percent }),
+    z.object({ type: z.literal('down'), who: whoSchema }),
+    z.object({ type: z.literal('dead'), who: whoSchema }),
+    z.object({
+        type: z.literal('aliveAtMost'),
+        side,
+        count: z.number().int().min(0).max(100),
+    }),
+]);
+
+const conditionSchema = z.discriminatedUnion('type', [
+    z.object({ type: z.literal('roundAtLeast'), n: z.number().int().min(1) }),
+    z.object({
+        type: z.enum(['hpBelow', 'hpAbove']),
+        who: whoSchema,
+        all: z.literal(true).optional(),
+        percent,
+    }),
+    z.object({ type: z.literal('alive'), participantId: ref }),
+]);
+
+const terrainShape = mapTerrainSchema.shape.terrain.unwrap();
+
+function actionSchemaFor(background: z.ZodType<string>) {
+    return z.discriminatedUnion('type', [
+        z.object({
+            type: z.literal('revealReserve'),
+            participantIds: z.array(ref).min(1).max(50),
+            cells: cells.optional(),
+        }),
+        z.object({ type: z.literal('background'), url: background }),
+        z.object({
+            type: z.literal('motion'),
+            motion: motionConfigSchema.nullable(),
+        }),
+        z.object({
+            type: z.literal('weather'),
+            weather: weatherKindSchema.nullable(),
+        }),
+        z.object({
+            type: z.literal('terrain'),
+            cells,
+            kind: z.enum(['wall', 'barrier', 'hazard', 'difficult']),
+            label: z.string().max(60).optional(),
+            rounds: z.number().int().min(1).max(20).optional(),
+            damage: terrainShape.shape.damage,
+        }),
+        z.object({
+            type: z.literal('audio'),
+            trackId: z.string().min(1).max(200).nullable(),
+        }),
+        z.object({
+            type: z.literal('message'),
+            text: z.string().min(1).max(PLAN_LIMITS.text),
+            audience: z.enum(['dm', 'players', 'all']),
+        }),
+    ]);
+}
+
+function triggerSchemaFor(background: z.ZodType<string>) {
+    return z.object({
+        id: z.string().min(1).max(100),
+        label: z.string().max(PLAN_LIMITS.label),
+        mode: z.enum(['auto', 'ask']).default('ask'),
+        repeat: z.boolean().default(false),
+        enabled: z.boolean().default(true),
+        when: eventSchema,
+        conditions: z.array(conditionSchema).max(10),
+        actions: z
+            .array(actionSchemaFor(background))
+            .min(1)
+            .max(PLAN_LIMITS.actions),
+    });
+}
+
+const storedUrl = z.string().max(2048).regex(STORED_URL);
+
+const inputUrl = mapBackgroundSchema.unwrap();
+
+export const planTriggerSchema = triggerSchemaFor(
+    storedUrl
+) as unknown as z.ZodType<PlanTrigger>;
+
+const planStateSchema = z.object({
+    fired: z.record(z.string(), z.number().int()).default({}),
+    pending: z
+        .array(
+            z.object({
+                id: z.string(),
+                triggerId: z.string(),
+                firedAt: z.object({
+                    round: z.number().int(),
+                    seq: z.number().int(),
+                }),
+            })
+        )
+        .default([]),
+});
+
+export const battlePlanSchema = z.object({
+    triggers: z.array(planTriggerSchema).max(PLAN_LIMITS.triggers),
+    state: planStateSchema.default({ fired: {}, pending: [] }),
+}) as unknown as z.ZodType<BattlePlan>;
+
+export const planUpdateBodySchema = z.object({
+    triggers: z
+        .array(triggerSchemaFor(inputUrl))
+        .max(PLAN_LIMITS.triggers),
+});
+
+export const planResolveBodySchema = z.object({
+    itemId: z.string().min(1),
+    apply: z.union([
+        z.literal('all'),
+        z.literal('none'),
+        z.array(z.number().int().min(0)).max(PLAN_LIMITS.actions),
+    ]),
+});
+
+export function parsePlan(raw: unknown): BattlePlan | null {
+    if (raw == null) return null;
+
+    const res = battlePlanSchema.safeParse(raw);
+
+    return res.success ? res.data : null;
+}

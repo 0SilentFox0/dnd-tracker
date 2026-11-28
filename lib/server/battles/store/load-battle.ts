@@ -1,6 +1,7 @@
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole, isDemoKind } from '@/lib/constants/campaigns';
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
+import { parsePlan } from '@/lib/schemas/battle-plan';
 import { storedRecord, storedRecordList } from '@/lib/schemas/stored-json';
 import { getPinnedGeometry } from '@/lib/server/battle-maps/library-service';
 import { getPinnedTileChunks } from '@/lib/server/battle-maps/tiles-service';
@@ -246,6 +247,7 @@ export async function loadBattle(
                 select: { removedEdges: true, doors: true, fog: true },
             },
             audio: true,
+            plan: true,
             rules: true,
             startedAt: true,
             turnStartedAt: true,
@@ -345,6 +347,7 @@ export async function loadBattle(
             mapState,
             mapBase,
             audio: (row.audio ?? null) as BattleAudioState | null,
+            plan: parsePlan(row.plan),
             turnTimerSeconds: row.turnTimerSeconds,
             createdAt: row.createdAt,
         },
