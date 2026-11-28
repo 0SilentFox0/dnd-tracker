@@ -17,8 +17,8 @@ export function BackgroundAction({
 
     const library = useMapBackgroundPicker(campaignId);
 
-    const fromLibrary = async (mapId: string) => {
-        const url = await library.pick(mapId);
+    const fromLibrary = (mapId: string) => {
+        const url = library.pick(mapId);
 
         if (url) onChange({ ...action, url });
     };
@@ -33,24 +33,16 @@ export function BackgroundAction({
                 allowFile
             />
             {library.maps.length > 0 && (
-                <div className="grid gap-1">
-                    <SelectField
-                        aria-label={t('editor.backgroundFromLibrary')}
-                        value=""
-                        placeholder={t('editor.pickMap')}
-                        disabled={library.isPending}
-                        options={library.maps.map((m) => ({
-                            value: m.id,
-                            label: m.name,
-                        }))}
-                        onValueChange={fromLibrary}
-                    />
-                    {library.failed && (
-                        <p role="alert" className="text-sm text-hud-crimson-fg">
-                            {t('editor.mapNoBackground')}
-                        </p>
-                    )}
-                </div>
+                <SelectField
+                    aria-label={t('editor.backgroundFromLibrary')}
+                    value=""
+                    placeholder={t('editor.pickMap')}
+                    options={library.maps.map((m) => ({
+                        value: m.id,
+                        label: m.name,
+                    }))}
+                    onValueChange={fromLibrary}
+                />
             )}
         </div>
     );

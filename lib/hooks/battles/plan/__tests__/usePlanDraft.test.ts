@@ -125,3 +125,51 @@ describe('usePlanDraft', () => {
         });
     });
 });
+
+describe('usePlanDraft submit', () => {
+    const server = (url: string) => [
+        {
+            ...newPlanTrigger('roundStart'),
+            id: 't1',
+            actions: [{ type: 'background' as const, url }],
+        },
+    ];
+
+    it('adopts the normalized server value after a save without a notice', () => {
+        const { result, rerender } = renderHook(
+            ({ initial }) => usePlanDraft(initial),
+            { initialProps: { initial: server('https://x.test/old.webp') } }
+        );
+
+        act(() =>
+            result.current.set.update('t1', {
+                actions: [{ type: 'background', url: 'data:image/png;base64,AA' }],
+            })
+        );
+        act(() => result.current.submit());
+
+        rerender({ initial: server('https://x.test/new.webp') });
+
+        expect(result.current.triggers).toEqual(server('https://x.test/new.webp'));
+        expect(result.current.dirty).toBe(false);
+        expect(result.current.serverChanged).toBe(false);
+    });
+
+    it('keeps the draft when the save failed and the server changed', () => {
+        const { result, rerender } = renderHook(
+            ({ initial }) => usePlanDraft(initial),
+            { initialProps: { initial: server('https://x.test/a.webp') } }
+        );
+
+        act(() =>
+            result.current.set.update('t1', { label: 'mine' })
+        );
+        act(() => result.current.submit());
+        act(() => result.current.unsubmit());
+
+        rerender({ initial: server('https://x.test/b.webp') });
+
+        expect(result.current.triggers[0].label).toBe('mine');
+        expect(result.current.serverChanged).toBe(true);
+    });
+});

@@ -16,6 +16,7 @@ export interface ApplyVictoryParams {
     newLogEntries: BattleAction[];
     reserve?: BattleParticipant[];
     rules: Ruleset;
+    hold?: boolean;
     getStateBeforeForEntry: () =>
         | {
               initiativeOrder: BattleParticipant[];
@@ -43,10 +44,13 @@ export function applyVictoryCompletion(
         newLogEntries,
         reserve = [],
         rules,
+        hold = false,
         getStateBeforeForEntry,
     } = params;
 
-    const { result } = checkVictoryConditions(order, reserve, rules);
+    const { result } = checkVictoryConditions(order, reserve, rules, {
+        hold,
+    });
 
     if (!result || battleStatus !== BattleStatus.ACTIVE)
         return {

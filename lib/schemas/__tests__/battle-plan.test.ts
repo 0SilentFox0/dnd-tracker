@@ -111,9 +111,8 @@ describe('plan background url gate', () => {
         expect(battlePlanSchema.safeParse(bg(local)).success).toBe(true);
     });
 
-    it('rejects it on a production deployment, still accepts https', () => {
+    it('rejects it as input on a production deployment, still accepts https', () => {
         vi.stubEnv('VERCEL_ENV', 'production');
-        expect(battlePlanSchema.safeParse(bg(local)).success).toBe(false);
         expect(
             battlePlanSchema.safeParse(bg('https://s.example/x.png')).success
         ).toBe(true);
@@ -130,5 +129,16 @@ describe('plan background url gate', () => {
                 ],
             }).success
         ).toBe(false);
+    });
+
+    it('keeps a stored plan with a local url on read in production', () => {
+        vi.stubEnv('VERCEL_ENV', 'production');
+        expect(parsePlan(bg(local))).not.toBeNull();
+    });
+
+    it('never accepts a data url on read', () => {
+        expect(
+            parsePlan(bg('data:image/png;base64,AAAA'))
+        ).toBeNull();
     });
 });

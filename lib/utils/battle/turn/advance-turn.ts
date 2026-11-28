@@ -41,6 +41,7 @@ export interface AdvanceTurnInput {
     scene: BattleSceneState;
     map?: BattleMapConfig | null;
     rules: Ruleset;
+    hold?: boolean;
 }
 
 export interface AdvanceTurnOutput {
@@ -78,7 +79,7 @@ export function advanceAfterRemoval({
 }
 
 function advanceFrom(
-    { participants, pending, scene, rng, map, rules }: AdvanceTurnInput,
+    { participants, pending, scene, rng, map, rules, hold }: AdvanceTurnInput,
     skipEnding: boolean,
     persistedSceneState: SystemSlot | undefined = scene.sceneState
 ): AdvanceTurnOutput {
@@ -248,6 +249,7 @@ function advanceFrom(
         rng,
         map,
         rules,
+        hold,
     });
 
     const newLogEntries = [...loop.newLogEntries];
@@ -261,6 +263,7 @@ function advanceFrom(
         newLogEntries,
         reserve,
         rules,
+        hold,
         getStateBeforeForEntry: () => undefined,
     });
 

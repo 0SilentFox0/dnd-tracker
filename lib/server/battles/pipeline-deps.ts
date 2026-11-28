@@ -61,6 +61,9 @@ export const defaultPipelineDeps: PipelineDeps = {
             )
         );
     },
+    afterResponse(task) {
+        afterContentCommit(() => after(task));
+    },
     onLeftActive(campaignId, battleId) {
         afterContentCommit(() =>
             after(() => clearShowBattle(campaignId, battleId))

@@ -11,6 +11,9 @@ import type { BattlePlan } from '@/types/battle-plan';
 
 const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
 
+const STORED_READ_URL =
+    /^(https?:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
+
 const LOCAL_URL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S+$/;
 
 // NEXT_PUBLIC_ twin covers client bundles; local `next start` runs are not production deployments
@@ -120,9 +123,15 @@ function triggerSchemaFor(background: z.ZodType<string>) {
     });
 }
 
-const storedUrl = z.string().max(2048).refine(isStoredPlanUrl);
+// lenient on read so an environment gate never drops a stored plan; the gate applies to input only
+const storedUrl = z
+    .string()
+    .max(2048)
+    .refine((value) => STORED_READ_URL.test(value));
 
-const inputUrl = z.union([mapBackgroundSchema.unwrap(), storedUrl]);
+const gatedUrl = z.string().max(2048).refine(isStoredPlanUrl);
+
+const inputUrl = z.union([mapBackgroundSchema.unwrap(), gatedUrl]);
 
 export const planTriggerSchema = triggerSchemaFor(storedUrl);
 

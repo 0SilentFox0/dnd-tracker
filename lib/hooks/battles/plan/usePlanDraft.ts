@@ -42,6 +42,8 @@ export interface PlanDraft {
     dirty: boolean;
     serverChanged: boolean;
     reset: () => void;
+    submit: () => void;
+    unsubmit: () => void;
 }
 
 export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
@@ -49,6 +51,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         triggers: initial,
         seen: JSON.stringify(initial),
         stale: false,
+        submitted: null as string | null,
     });
 
     const baseline = useMemo(() => JSON.stringify(initial), [initial]);
@@ -60,17 +63,22 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
             setState((s) => ({
                 ...s,
                 triggers: typeof next === 'function' ? next(s.triggers) : next,
+                submitted: null,
             })),
         []
     );
 
     if (baseline !== state.seen) {
-        const clean = JSON.stringify(state.triggers) === state.seen;
+        const draftJson = JSON.stringify(state.triggers);
+
+        // the server may normalize what was saved (uploaded urls, defaults), so adopt its version
+        const adopt = draftJson === state.seen || draftJson === state.submitted;
 
         setState({
-            triggers: clean ? initial : state.triggers,
+            triggers: adopt ? initial : state.triggers,
             seen: baseline,
-            stale: !clean && JSON.stringify(state.triggers) !== baseline,
+            stale: !adopt && draftJson !== baseline,
+            submitted: null,
         });
     }
 
@@ -110,8 +118,28 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
     }, [setTriggers]);
 
     const reset = useCallback(
-        () => setState((s) => ({ ...s, triggers: initial, stale: false })),
+        () =>
+            setState((s) => ({
+                ...s,
+                triggers: initial,
+                stale: false,
+                submitted: null,
+            })),
         [initial]
+    );
+
+    const submit = useCallback(
+        () =>
+            setState((s) => ({
+                ...s,
+                submitted: JSON.stringify(s.triggers),
+            })),
+        []
+    );
+
+    const unsubmit = useCallback(
+        () => setState((s) => ({ ...s, submitted: null })),
+        []
     );
 
     const dirty = JSON.stringify(triggers) !== baseline;
@@ -122,5 +150,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         dirty,
         serverChanged: state.stale && dirty,
         reset,
+        submit,
+        unsubmit,
     };
 }

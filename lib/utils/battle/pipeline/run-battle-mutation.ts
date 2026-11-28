@@ -118,6 +118,7 @@ export interface PipelineDeps {
         battleId: string,
         cmd: BattleAudioCommand
     ): Promise<void>;
+    afterResponse?(task: () => Promise<void>): void;
     loadRecentEvents(battleId: string, limit: number): Promise<BattleAction[]>;
     loadKnowledge?(battleId: string): Promise<BattleKnowledge>;
     withWrite?<T>(campaignId: string, callback: () => Promise<T>): Promise<T>;
@@ -493,12 +494,18 @@ export async function runGuardedBattleOperationCore<TBody>(
                 console.error('[battle-plan] audio command failed', error)
             );
 
-    if (mutated.afterSave)
-        void mutated
-            .afterSave()
-            .catch((error) =>
-                console.error('[battle] after-save hook failed', error)
-            );
+    const { afterSave } = mutated;
+
+    if (afterSave) {
+        const task = () =>
+            afterSave()
+                .catch((error) =>
+                    console.error('[battle] after-save hook failed', error)
+                );
+
+        if (deps.afterResponse) deps.afterResponse(task);
+        else void task();
+    }
 
     const after: BattleSceneState = {
         ...applyScenePatch(loaded.scene, result.scene ?? {}),

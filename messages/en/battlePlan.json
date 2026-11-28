@@ -130,7 +130,6 @@
     "reload": "Reload",
     "backgroundFromLibrary": "Or from the map library",
     "pickMap": "Pick a map",
-    "mapNoBackground": "This map has no background",
     "unsaved": "Unsaved changes",
     "revert": "Revert",
     "saving": "Saving...",

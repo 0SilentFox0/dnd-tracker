@@ -8,6 +8,7 @@ import { actorEvent, battleActionToEvent } from '@/lib/utils/battle/store';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { advanceTurn, assertCanEndTurn } from '@/lib/utils/battle/turn';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
 
 export const TURN_TIMER_GRACE_MS = 2000;
 
@@ -44,6 +45,7 @@ export function nextTurnMutation(
         rng: ctx.rng,
         map: ctx.meta.map,
         rules: ctx.meta.rules,
+        hold: planHolds(ctx.meta.plan),
     });
 
     const events = out.actions.map(battleActionToEvent);

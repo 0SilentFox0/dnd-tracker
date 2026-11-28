@@ -1,46 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 
-import { battleMapKeys } from './keys';
 import { useBattleMaps } from './useBattleMaps';
 
-import { getBattleMap } from '@/lib/api/battle-maps';
-
 export function useMapBackgroundPicker(campaignId: string) {
-    const queryClient = useQueryClient();
+    const { data: all = [] } = useBattleMaps(campaignId);
 
-    const { data: maps = [] } = useBattleMaps(campaignId);
+    const maps = useMemo(() => all.filter((m) => m.thumb), [all]);
 
-    const [isPending, setPending] = useState(false);
+    const pick = (mapId: string): string | null =>
+        maps.find((m) => m.id === mapId)?.thumb ?? null;
 
-    const [failed, setFailed] = useState(false);
-
-    const pick = async (mapId: string): Promise<string | null> => {
-        setPending(true);
-        setFailed(false);
-
-        try {
-            const full = await queryClient.fetchQuery({
-                queryKey: battleMapKeys.detail(campaignId, mapId),
-                queryFn: () => getBattleMap(campaignId, mapId),
-                staleTime: 0,
-            });
-
-            const background = full.map.background ?? null;
-
-            if (!background) setFailed(true);
-
-            return background;
-        } catch {
-            setFailed(true);
-
-            return null;
-        } finally {
-            setPending(false);
-        }
-    };
-
-    return { maps, pick, isPending, failed };
+    return { maps, pick };
 }

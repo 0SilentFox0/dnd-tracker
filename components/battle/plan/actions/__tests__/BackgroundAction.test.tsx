@@ -18,8 +18,6 @@ vi.mock('@/components/common/fields/ImageUpload', () => ({
 const picker = vi.hoisted(() => ({
     maps: [{ id: 'm1', name: 'Cave' }],
     pick: vi.fn(),
-    isPending: false,
-    failed: false,
 }));
 
 vi.mock('@/lib/hooks/battle-maps', () => ({
@@ -58,12 +56,11 @@ const mount = (onChange = vi.fn()) => {
 afterEach(() => {
     cleanup();
     picker.pick.mockReset();
-    picker.failed = false;
 });
 
 describe('BackgroundAction', () => {
     it('sets the url from a library map', async () => {
-        picker.pick.mockResolvedValue('https://x.test/a.webp');
+        picker.pick.mockReturnValue('https://x.test/a.webp');
 
         const onChange = mount();
 
@@ -79,8 +76,8 @@ describe('BackgroundAction', () => {
         );
     });
 
-    it('does not change the action when the map has no background', async () => {
-        picker.pick.mockResolvedValue(null);
+    it('does not change the action when the pick has no url', async () => {
+        picker.pick.mockReturnValue(null);
 
         const onChange = mount();
 
@@ -90,15 +87,5 @@ describe('BackgroundAction', () => {
 
         await waitFor(() => expect(picker.pick).toHaveBeenCalledWith('m1'));
         expect(onChange).not.toHaveBeenCalled();
-    });
-
-    it('shows the failure message', () => {
-        picker.failed = true;
-
-        mount();
-
-        expect(screen.getByRole('alert').textContent).toBe(
-            'У цієї мапи немає фону'
-        );
     });
 });

@@ -23,6 +23,7 @@ import {
     systemEvent,
 } from '@/lib/utils/battle/store';
 import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { PatchParticipantData } from '@/types/api';
@@ -143,6 +144,7 @@ function takeOutOfOrder(
             scene: ctx.scene,
             map: ctx.meta.map,
             rules: ctx.meta.rules,
+        hold: planHolds(ctx.meta.plan),
             before: removedIndex,
         });
 

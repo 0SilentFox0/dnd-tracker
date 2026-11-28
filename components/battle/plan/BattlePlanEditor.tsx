@@ -128,7 +128,10 @@ function PlanEditorBody({ campaignId, battleId, addToReserve }: BattlePlanEditor
                     <Button
                         type="button"
                         disabled={!draft.dirty || save.isPending}
-                        onClick={() => save.mutate(triggers)}
+                        onClick={() => {
+                            draft.submit();
+                            save.mutate(triggers, { onError: draft.unsubmit });
+                        }}
                     >
                         {save.isPending ? t('editor.saving') : t('editor.save')}
                     </Button>
