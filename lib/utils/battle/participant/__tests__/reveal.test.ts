@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+
+import { placeAtCells, revealReserve } from '../reveal';
+
+import { ParticipantSide } from '@/lib/constants/battle';
+import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { BattleParticipant } from '@/types/battle';
+
+const reserved = (id: string): BattleParticipant => {
+    const p = placed(id);
+
+    return { ...p, battleData: { ...p.battleData, reserved: true } };
+};
+
+const input = (over: Partial<Parameters<typeof revealReserve>[0]> = {}) => ({
+    participants: [
+        placed('hero', { side: ParticipantSide.ALLY }),
+        placed('gob'),
+    ],
+    pending: [reserved('a'), reserved('b')],
+    turnIndex: 0,
+    round: 1,
+    map: null,
+    rules: DEFAULT_RULES,
+    rng: () => 0.5,
+    ...over,
+});
+
+const idsOf = (ps: BattleParticipant[]) => ps.map((p) => p.basicInfo.id);
+
+describe('revealReserve', () => {
+    it('inserts revealed after the current one, clears reserved, rolls initiative', () => {
+        const out = revealReserve(input(), ['a', 'b'], { strict: true });
+
+        expect(idsOf(out.participants)).toEqual(['hero', 'a', 'b', 'gob']);
+        expect(out.pending).toEqual([]);
+        expect(out.revealed).toEqual(['a', 'b']);
+        expect(out.missing).toEqual([]);
+        expect(out.participants[1].battleData.reserved).toBeUndefined();
+        expect(out.participants[1].battleData.revealPending).toBe(true);
+        expect(typeof out.participants[1].abilities.initiative).toBe('number');
+        expect(out.events.length).toBeGreaterThan(0);
+    });
+
+    it('skips over earlier revealPending entries', () => {
+        const first = revealReserve(input(), ['a'], { strict: true });
+
+        const second = revealReserve(
+            input({
+                participants: first.participants,
+                pending: first.pending,
+            }),
+            ['b'],
+            { strict: true }
+        );
+
+        expect(idsOf(second.participants)).toEqual(['hero', 'a', 'b', 'gob']);
+    });
+
+    it('strict: unknown id throws 404', () => {
+        expect(() =>
+            revealReserve(input(), ['x'], { strict: true })
+        ).toThrow(expect.objectContaining({ status: 404 }));
+    });
+
+    it('non-strict: collects missing ids and reveals the rest', () => {
+        const out = revealReserve(input(), ['x', 'a'], { strict: false });
+
+        expect(out.missing).toEqual(['x']);
+        expect(out.revealed).toEqual(['a']);
+        expect(idsOf(out.participants)).toContain('a');
+    });
+
+    it('nothing revealed yields no events', () => {
+        const out = revealReserve(input(), ['x'], { strict: false });
+
+        expect(out.revealed).toEqual([]);
+        expect(out.events).toEqual([]);
+        expect(idsOf(out.participants)).toEqual(['hero', 'gob']);
+    });
+});
+
+describe('placeAtCells', () => {
+    const map = testMap(10);
+
+    const posOf = (ps: BattleParticipant[], id: string) =>
+        ps.find((p) => p.basicInfo.id === id)?.battleData.position;
+
+    it('puts a creature on a free cell', () => {
+        const out = placeAtCells(map, [placed('a')], ['3:4'], ['3:4']);
+
+        expect(posOf(out, 'a')).toEqual({ x: 3, y: 4 });
+    });
+
+    it('moves to a neighbouring cell when the cell is taken', () => {
+        const out = placeAtCells(
+            map,
+            [placed('a'), placed('b', { at: { x: 3, y: 4 } })],
+            ['a'],
+            ['3:4']
+        );
+
+        const pos = posOf(out, 'a');
+
+        expect(pos).toBeDefined();
+        expect(pos).not.toEqual({ x: 3, y: 4 });
+        expect(Math.abs((pos?.x ?? 99) - 3)).toBeLessThanOrEqual(1);
+        expect(Math.abs((pos?.y ?? 99) - 4)).toBeLessThanOrEqual(1);
+    });
+
+    it('spreads three creatures over one cell onto distinct cells', () => {
+        const out = placeAtCells(
+            map,
+            [placed('a'), placed('b'), placed('c')],
+            ['a', 'b', 'c'],
+            ['5:5']
+        );
+
+        const keys = ['a', 'b', 'c'].map((id) => {
+            const p = posOf(out, id);
+
+            return `${p?.x}:${p?.y}`;
+        });
+
+        expect(new Set(keys).size).toBe(3);
+    });
+});
