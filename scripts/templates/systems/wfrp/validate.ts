@@ -7,7 +7,7 @@ import {
     wfrpDataOf,
 } from './common';
 import { equipmentIssues } from './equipment';
-import { unlistedPowerIssues } from './spell-damage';
+import { powerKindOf, unlistedPowerIssues } from './spell-damage';
 import { FORBIDDEN_CONDITIONS, spellIssues, unitSpellIssues } from './spells';
 import { unitIssues } from './units';
 
@@ -48,7 +48,9 @@ const PROFILE_LISTS = [
     'careerTable',
 ] as const;
 
-const FEAT_STATS = ['attackBonus', 'maxHp', 'initiative'];
+const FEAT_STATS = ['attackBonus', 'maxHp', 'initiative', 'speed'];
+
+const FEAT_TRAIT_KINDS: readonly string[] = ['wfrpPassion', 'wfrpPsychology'];
 
 const STATUS_RE = /^(brass|silver|gold)\s+[1-9]$/i;
 
@@ -227,17 +229,23 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                 );
 
             for (const effect of Array.isArray(effects) ? effects : []) {
-                const { kind, stat, talent } = (
+                const { kind, stat, talent, flag } = (
                     isRecord(effect) ? effect : {}
                 ) as {
                     kind?: unknown;
                     stat?: unknown;
                     talent?: unknown;
+                    flag?: unknown;
                 };
 
                 if (
-                    kind === 'wfrpTalent' &&
-                    (TALENT_KINDS as readonly unknown[]).includes(talent)
+                    (kind === 'wfrpTalent' &&
+                        (TALENT_KINDS as readonly unknown[]).includes(
+                            talent
+                        )) ||
+                    (typeof kind === 'string' &&
+                        FEAT_TRAIT_KINDS.includes(kind)) ||
+                    (kind === 'flag' && flag === 'sense')
                 )
                     continue;
 
@@ -247,7 +255,7 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                     !FEAT_STATS.includes(stat)
                 )
                     issues.push(
-                        `${where}: only modifyStat on ${FEAT_STATS.join('/')} or a wfrpTalent acts on a wfrp hero`
+                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a wfrpTalent/wfrpPassion/wfrpPsychology or a sense flag acts on a wfrp hero`
                     );
             }
         });
@@ -329,16 +337,9 @@ function validateSpells(data: WfrpData, issues: string[]) {
     data.spells.forEach((row, index) => {
         const effects = Array.isArray(row.spellEffects) ? row.spellEffects : [];
 
-        const first = effects[0];
-
-        const kind =
-            typeof first === 'object' && first !== null && 'kind' in first
-                ? String(first.kind)
-                : null;
-
         for (const issue of [
             ...spellIssues(row),
-            ...unlistedPowerIssues(row, kind),
+            ...unlistedPowerIssues(row, powerKindOf(effects)),
         ])
             issues.push(`${label('spells', index, row.name)}: ${issue}`);
     });

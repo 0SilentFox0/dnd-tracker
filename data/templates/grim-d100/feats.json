@@ -711,7 +711,24 @@
     "name": "Deep Sight",
     "type": "origin",
     "description": "Delver. Sees well in dim light. The DM waives penalties for dim light.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Sight",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "sense",
+            "sense": "darkvision",
+            "range": 60
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "light-step",
@@ -732,7 +749,24 @@
     "name": "Twilight Eyes",
     "type": "origin",
     "description": "Veyl. Sees clearly at dusk and under starlight. The DM waives penalties for low light.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Twilight Eyes",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "sense",
+            "sense": "darkvision",
+            "range": 60
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "long-memory",
@@ -791,8 +825,15 @@
       {
         "id": "a1",
         "name": "Both-Handed",
-        "trigger": { "event": "passive" },
-        "effects": [{ "kind": "wfrpTalent", "talent": "ambidextrous" }]
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "ambidextrous"
+          }
+        ]
       }
     ]
   },
@@ -938,7 +979,22 @@
     "type": "general",
     "description": "Fall into a frenzy without a test and enjoy its benefits.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Simmering Fury",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpPassion",
+            "passion": "frenzy"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "blade-bind",
@@ -1270,8 +1326,15 @@
       {
         "id": "a1",
         "name": "Twin Blades",
-        "trigger": { "event": "passive" },
-        "effects": [{ "kind": "wfrpTalent", "talent": "dualWielder" }]
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "dualWielder"
+          }
+        ]
       }
     ]
   },
@@ -1393,7 +1456,23 @@
     "type": "general",
     "description": "+1 Move.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Swift Stride",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "speed",
+            "flat": 6
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "blood-fury",
@@ -1409,7 +1488,23 @@
     "type": "general",
     "description": "Your menacing look forces foes in melee to pass a nerve test before standing against you.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Dread Aspect",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpPsychology",
+            "psychology": "fear",
+            "value": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "bitter-grudge-beasts",
@@ -1417,7 +1512,23 @@
     "type": "general",
     "description": "Deep hatred of beasts: you feel compelled to attack them whenever you can.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Bitter Grudge (Beasts)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpPassion",
+            "passion": "hatred",
+            "group": "Beasts"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "bitter-grudge-raiders",
@@ -1425,7 +1536,23 @@
     "type": "general",
     "description": "Deep hatred of raiders: you feel compelled to attack them whenever you can.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Bitter Grudge (Raiders)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpPassion",
+            "passion": "hatred",
+            "group": "Raiders"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "bitter-grudge-restless-dead",
@@ -1433,7 +1560,23 @@
     "type": "general",
     "description": "Deep hatred of restless dead: you feel compelled to attack them whenever you can.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Bitter Grudge (Restless Dead)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpPassion",
+            "passion": "hatred",
+            "group": "Restless Dead"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "wrathful-prayer",

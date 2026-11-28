@@ -153,16 +153,88 @@
     "addAbilityMod": null,
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "checkDisadvantage",
-        "skills": "all",
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "athletics"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "acrobatics",
+              "sleightOfHand",
+              "stealth"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "arcana",
+              "history",
+              "investigation",
+              "nature",
+              "religion"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "animalHandling",
+              "insight",
+              "medicine",
+              "perception",
+              "survival"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "deception",
+              "intimidation",
+              "performance",
+              "persuasion"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          }
+        ]
+      },
+      {
+        "kind": "mark",
+        "markId": "hex",
         "duration": {
           "rounds": 600
         }
       },
       {
-        "kind": "mark",
-        "markId": "hex",
+        "kind": "damageBonus",
+        "filter": {
+          "kind": "all"
+        },
+        "flat": 3,
+        "perMark": "hex",
+        "target": "self",
         "duration": {
           "rounds": 600
         }
@@ -173,7 +245,12 @@
     "slug": "srd-2024_hold-person",
     "targeting": {
       "kind": "enemy",
-      "range": 60
+      "range": 60,
+      "filter": {
+        "creatureTypes": [
+          "humanoid"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -329,6 +406,16 @@
         "duration": {
           "rounds": 1
         }
+      },
+      {
+        "kind": "flag",
+        "flag": "spellImmunity",
+        "spellIds": [
+          "srd-2024_magic-missile"
+        ],
+        "duration": {
+          "rounds": 1
+        }
       }
     ]
   },
@@ -420,7 +507,44 @@
       "size": 20,
       "side": "all",
       "maxTargets": 20,
-      "range": 60
+      "range": 60,
+      "zone": {
+        "rounds": 600,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 600
+              },
+              "escapeDc": true
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 600
+              },
+              "escapeDc": true
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -437,11 +561,9 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 10
+          "rounds": 600
         },
-        "saveEnds": {
-          "ability": "strength"
-        }
+        "escapeDc": true
       }
     ]
   }

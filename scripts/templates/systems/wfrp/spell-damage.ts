@@ -118,7 +118,9 @@ export function spellPowerIssues(
         issues.push(`casting.magic.ignore must be ${spec.ignore ?? 'absent'}`);
 
     if (magic.slBonus !== spec.slBonus)
-        issues.push(`casting.magic.slBonus must be ${spec.slBonus ?? 'absent'}`);
+        issues.push(
+            `casting.magic.slBonus must be ${spec.slBonus ?? 'absent'}`
+        );
 
     if (magic.scale !== spec.scale)
         issues.push(`casting.magic.scale must be ${spec.scale ?? 'absent'}`);
@@ -139,4 +141,11 @@ export function unlistedPowerIssues(
         !SPELL_POWER[String(row.name)]
         ? ['a damage or heal spell needs an entry in SPELL_POWER']
         : [];
+}
+
+/** The dealDamage/heal kind of a row's first effect; a support effect has no listed power */
+export function powerKindOf(effects: readonly unknown[]): string | null {
+    const kind = isRecord(effects[0]) ? effects[0].kind : undefined;
+
+    return kind === 'dealDamage' || kind === 'heal' ? kind : null;
 }

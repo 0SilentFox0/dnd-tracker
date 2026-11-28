@@ -1,0 +1,643 @@
+import { MINUTE, rounds, SPELL_DURATION } from './durations';
+import type { SpellOverride } from './spells';
+
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import type {
+    InlineCast,
+    SpellEffect,
+    ZoneTrigger,
+} from '@/lib/utils/spells/model/schema';
+
+const strike = (damageType: string): NonRandomEffect => ({
+    kind: 'dealDamage',
+    amount: { spellRoll: 100 },
+    damageType,
+});
+
+const cond = (
+    condition: string,
+    n: number,
+    saveEnds?: 'wisdom' | 'constitution'
+): Extract<NonRandomEffect, { kind: 'applyCondition' }> => ({
+    kind: 'applyCondition',
+    condition,
+    duration: rounds(n),
+    ...(saveEnds && { saveEnds: { ability: saveEnds } }),
+});
+
+const flat = (): SpellOverride => ({
+    dice: 0,
+    dieSides: undefined,
+    upcastDice: undefined,
+});
+
+const selfCast: SpellOverride = {
+    ...flat(),
+    targeting: { kind: 'self' },
+    resolution: { kind: 'auto' },
+};
+
+const repeat = (
+    label: string,
+    cost: 'action' | 'bonusAction',
+    cast: InlineCast
+): SpellEffect => ({
+    kind: 'grantCast',
+    label,
+    cost,
+    duration: rounds(SPELL_DURATION),
+    cast,
+});
+
+const strikeZone = (ability: 'dexterity'): ZoneTrigger => ({
+    save: { ability },
+    effects: [strike('slashing')],
+});
+
+const abilityCheckCurse = (): NonRandomEffect => ({
+    kind: 'flag',
+    flag: 'checkDisadvantage',
+    skills: 'all',
+    duration: rounds(SPELL_DURATION),
+});
+
+export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
+    'srd-2024_ray-of-frost': {
+        spellEffects: [
+            strike('cold'),
+            {
+                kind: 'modifyStat',
+                stat: 'speed',
+                flat: -10,
+                duration: rounds(1),
+            },
+        ],
+    },
+    'srd-2024_searing-smite': {
+        ...selfCast,
+        spellEffects: [
+            {
+                kind: 'hitRider',
+                attackKind: 'melee',
+                extraDice: '1d6',
+                upcastDice: 1,
+                damageType: 'fire',
+                charges: 1,
+                duration: rounds(SPELL_DURATION),
+                save: {
+                    ability: 'constitution',
+                    onFail: [
+                        {
+                            kind: 'dot',
+                            damagePerRound: '1d6',
+                            damageType: 'fire',
+                            duration: rounds(MINUTE),
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_ensnaring-strike': {
+        ...selfCast,
+        spellEffects: [
+            {
+                kind: 'hitRider',
+                attackKind: 'melee',
+                extraDice: '0d6',
+                damageType: 'piercing',
+                charges: 1,
+                duration: rounds(SPELL_DURATION),
+                save: {
+                    ability: 'strength',
+                    onFail: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'restrained',
+                            duration: rounds(SPELL_DURATION),
+                            escapeDc: true,
+                        },
+                        {
+                            kind: 'dot',
+                            damagePerRound: '1d6',
+                            damageType: 'piercing',
+                            duration: rounds(SPELL_DURATION),
+                            linkedToCondition: true,
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_sunburst': {
+        spellEffects: [
+            strike('radiant'),
+            cond('blinded', MINUTE, 'constitution'),
+        ],
+    },
+    'srd-2024_sunbeam': {
+        spellEffects: [
+            strike('radiant'),
+            cond('blinded', 1),
+            repeat('Sunbeam', 'action', {
+                targeting: {
+                    kind: 'template',
+                    shape: 'line',
+                    size: 60,
+                    side: 'enemy',
+                    maxTargets: 20,
+                },
+                resolution: {
+                    kind: 'save',
+                    ability: 'constitution',
+                    onSuccess: 'half',
+                },
+                dice: 6,
+                dieSides: 8,
+                effects: [strike('radiant'), cond('blinded', 1)],
+            }),
+        ],
+    },
+    'srd-2024_weird': {
+        spellEffects: [
+            strike('psychic'),
+            cond('frightened', SPELL_DURATION, 'wisdom'),
+            {
+                kind: 'dot',
+                damagePerRound: '5d10',
+                damageType: 'psychic',
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: true,
+            },
+        ],
+    },
+    'srd-2024_phantasmal-killer': {
+        spellEffects: [
+            strike('psychic'),
+            cond('frightened', SPELL_DURATION, 'wisdom'),
+            {
+                kind: 'dot',
+                damagePerRound: { spellRoll: 100 },
+                damageType: 'psychic',
+                duration: rounds(SPELL_DURATION),
+                linkedToCondition: true,
+            },
+        ],
+    },
+    'srd-2024_shield': {
+        spellEffects: [
+            { kind: 'modifyStat', stat: 'armor', flat: 5, duration: rounds(1) },
+            {
+                kind: 'flag',
+                flag: 'spellImmunity',
+                spellIds: ['srd-2024_magic-missile'],
+                duration: rounds(1),
+            },
+        ],
+    },
+    'srd-2024_warding-bond': {
+        spellEffects: [
+            {
+                kind: 'modifyStat',
+                stat: 'armor',
+                flat: 1,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'modifyStat',
+                stat: 'savingThrow',
+                flat: 1,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: 'all',
+                percent: 50,
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_mind-blank': {
+        spellEffects: [
+            {
+                kind: 'flag',
+                flag: 'conditionImmunity',
+                conditions: ['charmed'],
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: 'psychic',
+                percent: 100,
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_slow': {
+        spellEffects: [
+            {
+                kind: 'modifyStat',
+                stat: 'speed',
+                percent: -50,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'modifyStat',
+                stat: 'armor',
+                flat: -2,
+                duration: rounds(SPELL_DURATION),
+            },
+            cond('no_reaction', SPELL_DURATION, 'wisdom'),
+        ],
+    },
+    'srd-2024_vicious-mockery': {
+        spellEffects: [
+            strike('psychic'),
+            { kind: 'flag', flag: 'disadvantage', duration: rounds(1) },
+        ],
+    },
+    'srd-2024_befuddlement': {
+        spellEffects: [strike('psychic'), cond('disable_spell_casting', 600)],
+    },
+    'srd-2024_gaseous-form': {
+        spellEffects: [
+            ...(['slashing', 'piercing', 'bludgeoning'] as const).map(
+                (damageType): NonRandomEffect => ({
+                    kind: 'flag',
+                    flag: 'resistance',
+                    damageType,
+                    percent: 50,
+                    duration: rounds(SPELL_DURATION),
+                })
+            ),
+            {
+                kind: 'flag',
+                flag: 'conditionImmunity',
+                conditions: ['prone'],
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'flag',
+                flag: 'saveAdvantage',
+                abilities: ['strength', 'dexterity', 'constitution'],
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'flag',
+                flag: 'passesWalls',
+                duration: rounds(SPELL_DURATION),
+            },
+            cond('disable_melee_attacks', SPELL_DURATION),
+            cond('disable_ranged_attacks', SPELL_DURATION),
+            cond('disable_spell_casting', SPELL_DURATION),
+            {
+                kind: 'mark',
+                markId: 'gaseous-form',
+                positive: true,
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_freedom-of-movement': {
+        spellEffects: [
+            {
+                kind: 'flag',
+                flag: 'conditionImmunity',
+                conditions: ['restrained', 'grappled', 'paralyzed'],
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'flag',
+                flag: 'ignoreDifficultTerrain',
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_arcane-hand': {
+        spellEffects: [
+            {
+                kind: 'summonInline',
+                name: 'Arcane Hand',
+                size: 'large',
+                ac: 20,
+                hp: 40,
+                count: 1,
+                duration: rounds(SPELL_DURATION),
+                attacks: [
+                    {
+                        name: 'Clenched Fist',
+                        attackBonus: 8,
+                        damageDice: '5d8',
+                        damageType: 'force',
+                    },
+                ],
+            },
+        ],
+    },
+    'srd-2024_bestow-curse': {
+        ...flat(),
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: [
+                    abilityCheckCurse(),
+                    {
+                        kind: 'flag',
+                        flag: 'disadvantage',
+                        duration: rounds(SPELL_DURATION),
+                    },
+                    {
+                        kind: 'applyCondition',
+                        condition: 'skip_action',
+                        percent: 50,
+                        duration: rounds(SPELL_DURATION),
+                    },
+                    {
+                        kind: 'mark',
+                        markId: 'bestow-curse',
+                        duration: rounds(SPELL_DURATION),
+                    },
+                ],
+            },
+            {
+                kind: 'damageBonus',
+                filter: { kind: 'all' },
+                flat: 4,
+                perMark: 'bestow-curse',
+                target: 'self',
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_conjure-celestial': {
+        dice: 4,
+        dieSides: 12,
+    },
+    'srd-2024_goodberry': {
+        ...selfCast,
+        spellEffects: [
+            {
+                kind: 'grantCast',
+                label: 'Goodberry',
+                cost: 'bonusAction',
+                uses: 10,
+                duration: rounds(SPELL_DURATION),
+                cast: {
+                    targeting: { kind: 'ally', range: 5 },
+                    resolution: { kind: 'auto' },
+                    dice: 0,
+                    effects: [{ kind: 'heal', amount: 1 }],
+                },
+            },
+        ],
+    },
+    'srd-2024_geas': {
+        ...flat(),
+        spellEffects: [cond('charmed', SPELL_DURATION)],
+    },
+    'srd-2024_contact-other-plane': {
+        spellEffects: [strike('psychic'), cond('incapacitated', 14400)],
+    },
+    'srd-2024_sequester': {
+        spellEffects: [
+            {
+                kind: 'mark',
+                markId: 'sequester',
+                positive: true,
+                duration: rounds(14400),
+            },
+            {
+                kind: 'note',
+                text: 'The target becomes invisible and undetectable by divination.',
+            },
+            cond('invisible', 14400),
+            { ...cond('unconscious', 14400), breakOnDamage: true },
+        ],
+    },
+    'srd-2024_power-word-stun': {
+        spellEffects: [cond('stunned', 99, 'constitution')],
+    },
+    'srd-2024_divine-word': {
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: 0,
+                damageType: 'radiant',
+                killIfHpAtMost: 20,
+            },
+            cond('deafened', MINUTE),
+        ],
+    },
+    'srd-2024_command': {
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: [cond('prone', 1), cond('skip_action', 1)],
+            },
+        ],
+    },
+    'srd-2024_confusion': {
+        spellEffects: [
+            {
+                kind: 'berserk',
+                damageBonusPercent: 0,
+                duration: rounds(SPELL_DURATION),
+            },
+            cond('no_bonus_action', SPELL_DURATION),
+            cond('no_reaction', SPELL_DURATION),
+        ],
+    },
+    'srd-2024_calm-emotions': {
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 20,
+            side: 'all',
+            maxTargets: 20,
+            range: 60,
+            exact: true,
+            filter: { creatureTypes: ['humanoid'] },
+        },
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: [
+                    {
+                        kind: 'flag',
+                        flag: 'conditionImmunity',
+                        conditions: ['charmed', 'frightened'],
+                        duration: rounds(SPELL_DURATION),
+                    },
+                    cond('no_damage_dealt', SPELL_DURATION),
+                ],
+            },
+        ],
+    },
+    'srd-2024_eyebite': {
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: [
+                    {
+                        ...cond('unconscious', SPELL_DURATION),
+                        breakOnDamage: true,
+                    },
+                    cond('frightened', SPELL_DURATION),
+                    cond('poisoned', SPELL_DURATION),
+                ],
+            },
+        ],
+    },
+    'srd-2024_arcane-sword': {
+        addAbilityMod: true,
+        spellEffects: [
+            strike('force'),
+            repeat('Arcane Sword', 'bonusAction', {
+                targeting: { kind: 'enemy', range: 90 },
+                resolution: { kind: 'attack' },
+                dice: 4,
+                dieSides: 12,
+                addAbilityMod: true,
+                effects: [strike('force')],
+            }),
+        ],
+    },
+    'srd-2024_flame-blade': {
+        ...selfCast,
+        spellEffects: [
+            repeat('Flame Blade', 'action', {
+                targeting: { kind: 'enemy', range: 5 },
+                resolution: { kind: 'attack' },
+                dice: 3,
+                dieSides: 6,
+                addAbilityMod: true,
+                effects: [strike('fire')],
+            }),
+        ],
+    },
+    'srd-2024_produce-flame': {
+        spellEffects: [
+            strike('fire'),
+            repeat('Produce Flame', 'action', {
+                targeting: { kind: 'enemy', range: 60 },
+                resolution: { kind: 'attack' },
+                dice: 1,
+                dieSides: 8,
+                effects: [strike('fire')],
+            }),
+        ],
+    },
+    'srd-2024_aura-of-life': {
+        spellEffects: [
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: 'necrotic',
+                percent: 50,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'anchoredZone',
+                radiusFeet: 30,
+                side: 'allies',
+                onTurnStart: {
+                    effects: [{ kind: 'heal', amount: 1, revive: true }],
+                },
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_conjure-animals': {
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 10,
+            side: 'all',
+            maxTargets: 1,
+            exact: true,
+            range: 60,
+        },
+        resolution: { kind: 'auto' },
+        spellEffects: [
+            {
+                kind: 'summonInline',
+                name: 'Spectral Pack',
+                size: 'large',
+                ac: 10,
+                hp: null,
+                count: 1,
+                aura: {
+                    radiusFeet: 10,
+                    side: 'enemies',
+                    onEnter: strikeZone('dexterity'),
+                    onTurnStart: strikeZone('dexterity'),
+                },
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_conjure-elemental': {
+        dice: 8,
+        dieSides: 8,
+        upcastDice: 1,
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 5,
+            side: 'all',
+            maxTargets: 1,
+            exact: true,
+            range: 60,
+        },
+        resolution: { kind: 'auto' },
+        spellEffects: [
+            {
+                kind: 'summonInline',
+                name: 'Elemental Spirit',
+                size: 'large',
+                ac: 10,
+                hp: null,
+                count: 1,
+                aura: {
+                    radiusFeet: 5,
+                    side: 'enemies',
+                    onEnter: elementalGrasp(),
+                    onTurnStart: elementalGrasp(),
+                },
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    'srd-2024_conjure-fey': {
+        addAbilityMod: true,
+        spellEffects: [
+            strike('psychic'),
+            cond('frightened', 1),
+            repeat('Fey Spirit', 'bonusAction', {
+                targeting: { kind: 'enemy', range: 35 },
+                resolution: { kind: 'attack' },
+                dice: 3,
+                dieSides: 12,
+                addAbilityMod: true,
+                effects: [strike('psychic'), cond('frightened', 1)],
+            }),
+        ],
+    },
+};
+
+function elementalGrasp(): ZoneTrigger {
+    return {
+        save: { ability: 'dexterity' },
+        effects: [
+            strike('lightning'),
+            {
+                kind: 'applyCondition',
+                condition: 'restrained',
+                duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'dexterity' },
+            },
+        ],
+    };
+}

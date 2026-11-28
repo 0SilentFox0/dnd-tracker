@@ -1101,7 +1101,16 @@
         "duration": {
           "rounds": 2
         },
-        "conditions": "all"
+        "conditions": [
+          "charm",
+          "berserk",
+          "fear",
+          "skip_action",
+          "disable_melee_attacks",
+          "disable_ranged_attacks",
+          "disable_spell_casting",
+          "immobilized"
+        ]
       }
     ],
     "fx": {
@@ -1447,6 +1456,13 @@
           "rounds": 1
         },
         "condition": "disable_ranged_attacks"
+      },
+      {
+        "kind": "applyCondition",
+        "duration": {
+          "rounds": 1
+        },
+        "condition": "immobilized"
       },
       {
         "flat": -2,

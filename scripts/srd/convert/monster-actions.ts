@@ -6,6 +6,7 @@ import type {
 } from '../lib/open5e';
 import { bySlug, clamp } from '../lib/text';
 import type { SpellRow } from '../lib/types';
+import { MONSTER_ACTION_OVERRIDES } from '../overrides/monster-actions';
 import { MONSTER_ACTIONS_GROUP } from './spell-groups';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
@@ -224,7 +225,14 @@ export function convertMonsterActions(data: Open5eData): SpellRow[] {
 
             const result = creature ? saveAction(a, creature) : null;
 
-            return result ? [result.spell] : [];
+            return result
+                ? [
+                      {
+                          ...result.spell,
+                          ...MONSTER_ACTION_OVERRIDES[result.spell.slug],
+                      },
+                  ]
+                : [];
         })
         .sort(bySlug);
 }

@@ -8,7 +8,10 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import type { SpellPowerSource } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
-import { unlistedPowerIssues } from '@/scripts/templates/systems/wfrp/spell-damage';
+import {
+    powerKindOf,
+    unlistedPowerIssues,
+} from '@/scripts/templates/systems/wfrp/spell-damage';
 import { spellIssues } from '@/scripts/templates/systems/wfrp/spells';
 import {
     type Characteristics,
@@ -308,7 +311,7 @@ describe('grim spells: listed power', () => {
             const effects = row.spellEffects as Array<{ kind: string }>;
 
             expect(
-                unlistedPowerIssues(row, effects[0]?.kind ?? null),
+                unlistedPowerIssues(row, powerKindOf(effects)),
                 String(row.name)
             ).toEqual([]);
         }

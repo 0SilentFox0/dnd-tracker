@@ -52,6 +52,7 @@
     "template:index": "pnpm template index",
     "template:i18n": "pnpm template i18n",
     "template:validate": "pnpm template validate",
+    "content:coverage": "tsx --tsconfig tsconfig.scripts.json scripts/content/ability-coverage.ts",
     "srd:build": "pnpm template build srd-5.2",
     "admin:seed": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/admin/seed-fake-activity.ts",
     "seed-library": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/seed/seed-library.ts",
