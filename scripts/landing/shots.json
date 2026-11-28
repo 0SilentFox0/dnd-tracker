@@ -7,7 +7,7 @@
             "battleId": "demo-battle-grove",
             "scenePageId": "demo-bell-scene",
             "deckId": "demo-deck-listening-grove",
-            "heroId": "demo-character-scout",
+            "heroId": "demo-character-wizard",
             "sheetId": "demo-character-rogue",
             "classLink": "Ranger",
             "shots": [
@@ -91,6 +91,10 @@
                             "wait": 2500
                         }
                     ]
+                },
+                {
+                    "name": "hero",
+                    "path": "/dm/characters/{heroId}"
                 },
                 {
                     "name": "constructor",
@@ -189,19 +193,6 @@
                             "wait": 300
                         }
                     ]
-                }
-            ]
-        },
-        "en-homm": {
-            "locale": "en",
-            "db": "landing_homm",
-            "campaignId": "cmuylhk0c0001ia06lg5eommv",
-            "heroId": "cmv3tpjyk0015eyo0azxe9oq2",
-            "sheetId": "cmv3tpjyk0015eyo0azxe9oq2",
-            "shots": [
-                {
-                    "name": "hero",
-                    "path": "/dm/characters/{heroId}"
                 }
             ]
         },
