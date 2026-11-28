@@ -1,0 +1,108 @@
+import { toBattleResponse } from '../battle-response';
+import { guardTurnOrder } from '../turn-order-guard';
+import type {
+    MutationResult,
+    PipelineDeps,
+    RunBattleMutationOptions,
+} from './types';
+
+import {
+    withPlacement,
+    withVictory,
+} from '@/lib/utils/battle/pipeline/post-mutation';
+import type { LoadedBattle } from '@/lib/utils/battle/store';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
+import {
+    alwaysSeesEnemyStats,
+    redactLogForPlayers,
+} from '@/lib/utils/battle/view/visibility';
+
+export type PreviewOptions = Pick<
+    RunBattleMutationOptions<unknown>,
+    'includeRecentEvents' | 'includeKnowledge'
+>;
+
+export type PreviewDeps = Pick<
+    PipelineDeps,
+    'loadRecentEvents' | 'loadKnowledge'
+>;
+
+export async function buildScenePreview(
+    userId: string,
+    loaded: LoadedBattle,
+    result: MutationResult,
+    options: PreviewOptions,
+    deps: PreviewDeps
+) {
+    const needsKnowledge =
+        options.includeKnowledge &&
+        !loaded.isDM &&
+        !alwaysSeesEnemyStats(loaded.participants, userId);
+
+    const [recent, knowledge] = await Promise.all([
+        options.includeRecentEvents
+            ? deps.loadRecentEvents(
+                  loaded.scene.id,
+                  options.includeRecentEvents
+              )
+            : [],
+        needsKnowledge ? deps.loadKnowledge?.(loaded.scene.id) : undefined,
+    ]);
+
+    const entries = loaded.isDM
+        ? recent
+        : redactLogForPlayers(recent, {
+              participants: loaded.participants,
+              rules: loaded.meta.rules,
+          }).entries;
+
+    const battle = toBattleResponse(
+        loaded,
+        loaded.scene,
+        result.participants,
+        result.pending,
+        { mode: 'full', entries },
+        { isDM: loaded.isDM, userId }
+    );
+
+    return knowledge ? { ...battle, knowledge } : battle;
+}
+
+/** Read path: the normalisations a no-op mutation would get, without a request, rate limit or write. */
+export function readScenePreview(
+    userId: string,
+    loaded: LoadedBattle,
+    options: PreviewOptions,
+    deps: PreviewDeps
+) {
+    const unchanged = guardTurnOrder(loaded.scene, loaded.participants, {
+        participants: loaded.participants,
+        pending: loaded.pending,
+        events: [],
+    });
+
+    const placed = withPlacement(
+        loaded.meta.map,
+        {
+            status: loaded.scene.status,
+            round: loaded.scene.round,
+            participants: loaded.participants,
+        },
+        unchanged,
+        false,
+        loaded.meta.rules
+    );
+
+    return buildScenePreview(
+        userId,
+        loaded,
+        withVictory(
+            loaded.scene,
+            placed,
+            loaded.meta.rules,
+            planHolds(loaded.meta.plan)
+        ),
+        options,
+        deps
+    );
+}

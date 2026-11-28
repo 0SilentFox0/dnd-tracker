@@ -1,0 +1,125 @@
+import type { ZodType } from 'zod';
+
+import type { PusherMessage } from '../battle-response';
+
+import type { BattleStatus } from '@/lib/constants/battle';
+import type { Locale } from '@/lib/i18n/config';
+import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import type {
+    BATTLE_RATE_LIMITS,
+    RateLimitResult,
+} from '@/lib/utils/api/rate-limit';
+import type {
+    BattleDelta,
+    BattleMeta,
+    BattleMutationOutcome,
+    BattleSceneState,
+    BattleWrite,
+    LoadedBattle,
+} from '@/lib/utils/battle/store';
+import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
+import type { BattleScene, ClientBattleDelta } from '@/types/api';
+import type { BattleAudioCommand } from '@/types/audio';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleAction } from '@/types/battle-actions';
+
+export const BattleAccess = {
+    DM: 'dm',
+    CURRENT_CONTROLLER: 'currentController',
+    MEMBER: 'member',
+} as const;
+
+export type BattleAccess = (typeof BattleAccess)[keyof typeof BattleAccess];
+
+export interface BattleMutationContext {
+    scene: BattleSceneState;
+    meta: BattleMeta;
+    participants: BattleParticipant[];
+    pending: BattleParticipant[];
+    userId: string;
+    isDM: boolean;
+    rng?: Rng;
+}
+
+export interface MutationResult extends BattleMutationOutcome {
+    response?: Record<string, unknown>;
+    planAudio?: BattleAudioCommand;
+    /** Best-effort follow-up that must run only once the save committed. */
+    afterSave?: () => Promise<void>;
+}
+
+export interface PipelineDeps {
+    getUserId(): Promise<string | null>;
+    rateLimit(input: {
+        userId: string;
+        scope: keyof typeof BATTLE_RATE_LIMITS;
+        battleId: string;
+    }): Promise<RateLimitResult>;
+    loadBattle(args: {
+        battleId: string;
+        campaignId: string;
+        userId: string;
+    }): Promise<(LoadedBattle & { isMember: boolean }) | null>;
+    saveBattle(
+        before: LoadedBattle,
+        outcome: BattleMutationOutcome,
+        write?: BattleWrite
+    ): Promise<BattleDelta>;
+    publish(messages: PusherMessage[]): void;
+    onLeftActive?(campaignId: string, battleId: string): void;
+    planAudio?(
+        campaignId: string,
+        battleId: string,
+        cmd: BattleAudioCommand
+    ): Promise<void>;
+    afterResponse?(task: () => Promise<void>): void;
+    loadRecentEvents(battleId: string, limit: number): Promise<BattleAction[]>;
+    loadKnowledge?(battleId: string): Promise<BattleKnowledge>;
+    withWrite?<T>(campaignId: string, callback: () => Promise<T>): Promise<T>;
+    recheckAccess?(args: {
+        battleId: string;
+        campaignId: string;
+        userId: string;
+    }): Promise<{ isMember: boolean; isDM: boolean } | null>;
+    rng?: Rng;
+    logLocale?(): Promise<Locale>;
+}
+
+export interface RunBattleMutationOptions<TBody> {
+    params: { id: string; battleId: string; participantId?: string };
+    operation?: string;
+    access: BattleAccess;
+    requireStatus?: BattleStatus | BattleStatus[];
+    allowWhileAwaitingDm?: boolean;
+    allowWhileCritPending?: boolean;
+    schema?: ZodType<TBody>;
+    rateLimitScope?: keyof typeof BATTLE_RATE_LIMITS;
+    dryRun?: (body: TBody) => boolean;
+    respond?: 'battle' | 'wrapped' | 'response';
+    includeRecentEvents?: number;
+    includeKnowledge?: boolean;
+    blockedByMode?: boolean;
+    mutate(
+        ctx: BattleMutationContext,
+        body: TBody
+    ): MutationResult | Promise<MutationResult>;
+}
+
+export class BattleOperationError extends Error {
+    constructor(
+        readonly status: number,
+        message: string,
+        readonly issues?: unknown,
+        readonly rate?: RateLimitResult
+    ) {
+        super(message);
+        this.name = 'BattleOperationError';
+    }
+}
+
+export type BattleOperationOutcome = {
+    delta: ClientBattleDelta | null;
+    version: number;
+    response?: Record<string, unknown>;
+    preview?: BattleScene & { knowledge?: BattleKnowledge };
+};
