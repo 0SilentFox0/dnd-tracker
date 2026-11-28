@@ -32,6 +32,7 @@ export const TriggerSchema = z.discriminatedUnion('event', [
         role: z.enum(['killer', 'killerSide', 'victimSide']),
     }),
     z.object({ event: z.literal('lethalDamage') }),
+    z.object({ event: z.literal('effectExpired') }),
     z.object({
         event: z.literal('spellCast'),
         phase,

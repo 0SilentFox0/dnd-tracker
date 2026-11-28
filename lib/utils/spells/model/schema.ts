@@ -2,11 +2,14 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import { DurationSchema } from '@/lib/utils/abilities/schema/common';
 import {
     BASE_EFFECTS,
+    isBakedStat,
     NonRandomEffectSchema,
     RandomOfSchema,
+    TIMED_STATS,
 } from '@/lib/utils/abilities/schema/effects';
 import {
     DICE_RE,
@@ -279,6 +282,33 @@ const HitRiderSchema = z.object({
     target: z.enum(['self', 'eventTarget']).optional(),
 });
 
+const GrantAbilitySchema = z
+    .object({
+        kind: z.literal('grantAbility'),
+        ability: AbilitySchema,
+        target: z.enum(['self', 'targets']),
+        duration: DurationSchema,
+        useCasterDc: z.literal(true).optional(),
+        consumeOnUse: z.literal(true).optional(),
+    })
+    .superRefine((g, ctx) => {
+        if (g.ability.trigger.event !== 'passive') return;
+
+        g.ability.effects.forEach((e, i) => {
+            if (
+                e.kind === 'modifyStat' &&
+                isBakedStat(e.stat) &&
+                !(TIMED_STATS as readonly string[]).includes(e.stat)
+            ) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: ['ability', 'effects', i],
+                    message: 'spellEditor.validation.grantBakedStat',
+                });
+            }
+        });
+    });
+
 const MoveSelfSchema = z.object({
     kind: z.literal('moveSelf'),
     to: z.literal('adjacentToTarget'),
@@ -376,6 +406,7 @@ const SPELL_ONLY_EFFECTS = [
     InputDiceSchema,
     GrantCastSchema,
     HitRiderSchema,
+    GrantAbilitySchema,
     MoveSelfSchema,
     TeleportSelfSchema,
     CreateTerrainSchema,
@@ -418,6 +449,8 @@ export type TransformEffect = z.infer<typeof TransformSchema>;
 export type CreateTerrainEffect = z.infer<typeof CreateTerrainSchema>;
 
 export type HitRiderEffect = z.infer<typeof HitRiderSchema>;
+
+export type GrantAbilityEffect = z.infer<typeof GrantAbilitySchema>;
 
 export type InlineCast = z.infer<typeof InlineCastSchema>;
 

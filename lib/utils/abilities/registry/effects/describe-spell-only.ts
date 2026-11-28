@@ -8,6 +8,7 @@ type SpellOnly = Extract<
             | 'inputDice'
             | 'grantCast'
             | 'hitRider'
+            | 'grantAbility'
             | 'anchoredZone'
             | 'burst'
             | 'moveSummon'
@@ -27,6 +28,7 @@ const SPELL_ONLY_KINDS = new Set([
     'inputDice',
     'grantCast',
     'hitRider',
+    'grantAbility',
     'anchoredZone',
     'burst',
     'moveSummon',
@@ -91,6 +93,18 @@ export function describeSpellOnly(
                     onFail: effect.save
                         ? list(effect.save.onFail, describe)
                         : '',
+                }),
+            ];
+
+        case 'grantAbility':
+            return [
+                seg('summary.spellOnly.grantAbility', {
+                    name: effect.ability.name,
+                    rounds: durationSeg(effect.duration.rounds),
+                    target: seg(
+                        `summary.spellOnly.grantTarget.${effect.target}`
+                    ),
+                    effects: list(effect.ability.effects, describe),
                 }),
             ];
 

@@ -280,6 +280,10 @@
       "label": "Летальна шкода",
       "hint": "Спрацьовує, коли вам завдано смертельної шкоди. Приклад: лишитися з 1 HP."
     },
+    "effectExpired": {
+      "label": "Ефект закінчується",
+      "hint": "Спрацьовує, коли закінчується ефект, що надав цю здібність. Приклад: летаргія після Haste."
+    },
     "spellCast": {
       "label": "Заклинання",
       "fields": {
@@ -813,6 +817,11 @@
         "any": "будь-яку",
         "melee": "ближню",
         "ranged": "дальню"
+      },
+      "grantAbility": "надає «{name}» {target} на {rounds}: {effects}",
+      "grantTarget": {
+        "self": "кастеру",
+        "targets": "цілям"
       },
       "hitRider": "заряди ×{charges}: +{dice} {type} на {attack} атаку{consumeOnMiss, select, yes { (і промах)} other {}}{hasSave, select, yes {, СК {ability}: {onFail}} other {}}",
       "side": {

@@ -5,6 +5,7 @@
       "inputDice": "Dice from input",
       "grantCast": "Temporary subcast",
       "hitRider": "Extra damage charges",
+      "grantAbility": "Grant an ability",
       "moveSelf": "Caster moves to the target",
       "teleportSelf": "Caster teleports to the aimed cell",
       "burst": "Burst around the target",
