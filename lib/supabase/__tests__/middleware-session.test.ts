@@ -50,6 +50,17 @@ describe('updateSession', () => {
         expect(createServerClient).not.toHaveBeenCalled();
     });
 
+    it('/.well-known — no sign-in redirect for guests', async () => {
+        signedOut();
+
+        const res = await updateSession(
+            request('/.well-known/ai-catalog.json')
+        );
+
+        expect(res.headers.get('location')).toBeNull();
+        expect(createServerClient).not.toHaveBeenCalled();
+    });
+
     it('/api — CSRF-перевірка лишається', async () => {
         const res = await updateSession(
             request('/api/campaigns', {
