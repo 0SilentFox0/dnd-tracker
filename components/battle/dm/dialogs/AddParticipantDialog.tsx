@@ -35,8 +35,7 @@ interface AddParticipantDialogProps {
     onOpenChange: (open: boolean) => void;
     campaignId: string;
     onAdd: (data: AddParticipantData) => void;
-    isPending?: boolean;
-    isError?: boolean;
+    status?: { isPending?: boolean; isError?: boolean };
     /** maze: the unit is not added right away but waits for a cell click */
     onPlace?: (data: AddParticipantData) => void;
     defaultReserved?: boolean;
@@ -47,8 +46,7 @@ export function AddParticipantDialog({
     onOpenChange,
     campaignId,
     onAdd,
-    isPending,
-    isError,
+    status,
     onPlace,
     defaultReserved,
 }: AddParticipantDialogProps) {
@@ -68,7 +66,7 @@ export function AddParticipantDialog({
         onOpenChange,
         onAdd,
         onPlace,
-        isError,
+        isError: status?.isError,
         defaultReserved,
     });
 
@@ -94,9 +92,9 @@ export function AddParticipantDialog({
                     <Button
                         type="submit"
                         form={FORM_ID}
-                        disabled={!canSubmit || isPending}
+                        disabled={!canSubmit || status?.isPending}
                     >
-                        {isPending
+                        {status?.isPending
                             ? t('adding')
                             : placing
                               ? t('pickCell')
