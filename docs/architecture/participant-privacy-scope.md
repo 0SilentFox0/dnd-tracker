@@ -8,7 +8,7 @@
 |---|---|---|---|
 | GET сцени | `readBattleScene` (`lib/server/battles/read-battle.ts`) -> `toBattleResponse` (`lib/utils/battle/pipeline/battle-response.ts`) | `initiativeOrder`, `pendingSummons`, `setup`, `battleLog` | усе для не-DM (L8b): учасники, журнал, `redacted: true` на сцені |
 | SSR першого HTML | `app/campaigns/[id]/battles/[battleId]/page.tsx` через `PrefetchedQuery` (та сама відповідь `readBattleScene`) | те саме, потрапляє в HTML | як GET |
-| Відповідь мутації | `runBattleMutation` (`run-battle-mutation.ts`): `ClientBattleDelta` | `upserted`/`patched`/`pending`/`setup` | `log` і учасники для не-DM; preview заклинання проходить `sanitizeLogEntry` |
+| Відповідь мутації | `runBattleMutation` (`pipeline/run-battle-mutation.ts` + `run-battle-mutation/`): `ClientBattleDelta` | `upserted`/`patched`/`pending`/`setup` | `log` і учасники для не-DM; preview заклинання проходить `sanitizeLogEntry` |
 | Pusher `private-battle-<id>` | `buildPusherMessages` | та сама дельта, що й гравцю; `redacted: true`, якщо щось змінено | `log` і учасники |
 | Pusher `private-battle-dm-<id>` | `buildPusherMessages` (лише коли `changed`) | повна дельта для ДМ | не потрібна |
 | Refetch-сигнал при переповненні | `fitOrRefetch` | без даних, далі GET сцени | див. GET |
@@ -28,7 +28,7 @@
 
 ## Що вже обмежено на клієнті
 
-`canSeeExactStats(p, viewer)` (`lib/utils/battle/view/visibility.ts`): точні стати бачить ДМ, глядач з прапорцем `seeEnemyHp` (`canSeeEnemyHp`/`alwaysSeesEnemyStats`) або союзник. Для решти UI ховає HP/AC/опори (`ParticipantList`, `ParticipantDetails`, `map-scene` HUD, `strike-steps`, майстер атаки, `useAttackSubmit`); `resolveObservedTraits` і `knowledge` дають лише спостережене. Це суто презентаційний гейт: дані в кеші клієнта повні.
+`canSeeExactStats(p, viewer)` (`lib/utils/battle/view/visibility.ts`): точні стати бачить ДМ, глядач з прапорцем `seeEnemyHp` (`canSeeEnemyHp`/`alwaysSeesEnemyStats`) або союзник. Для решти UI ховає HP/AC/опори (`ParticipantList`, `ParticipantDetails`, `interaction/derive-map-scene` HUD, `strike-steps`, майстер атаки, `useAttackSubmit`); `resolveObservedTraits` і `knowledge` дають лише спостережене. Це суто презентаційний гейт: дані в кеші клієнта повні.
 
 ## Що вже закрито на сервері (Ч19)
 

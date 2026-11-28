@@ -69,12 +69,27 @@
 
 Приймання: у `lib/server` 0 функцій >150, у `lib/utils/battle` 0 >120 серед торканих; поведінкові тести рушія зелені без змін очікувань; sweep бою (якщо є профіль для prodcopy — з «так» власника на БД).
 
+
+### Заміри Q1
+
+Файли (рядки, до `5013ba041` → після): `spell/cast/index.ts` 689 → 102; `counter-window-mutation.ts` 419 → 74 (+ `answer.ts` 191, `resolve.ts` 200, `deps.ts` 71); `pipeline/run-battle-mutation.ts` 684 → 108 (+ 7 файлів у `run-battle-mutation/`); `spell/spell-targeting.ts` 746 → 23 (+ `targeting/`, найбільший `resolve.ts` 268); `grid/map-scene.ts` 790 → 66 (+ `interaction/`, найбільший `clicks.ts` 223); `participant/from-character.ts` 800 → `from-character/` (найбільший `stats.ts` 264, `index.ts` 136); `spell-mutation.ts` 249 → 249.
+
+Функції: `castSpell` 608 → 78; `createCounterWindowMutation` 329 → 48; `runGuardedBattleOperationCore` 287 → 72; `resolveRaw` 231 → 48; `emitPhase` 106 → ≤80 (+ `sceneAfter` 31); `buildSpellPick` 157 → 90 (+ `pickShape` 100).
+
+Ratchet: `clamp-inline-exempt.json` 130 → 129 файлів; `system-surface-exempt.json` сума без змін (6 → 3+3).
+
 ## Хвости Q1
 
 - `participantDistance` живе в `grid/occupancy.ts`, а не в `geometry.ts` (geometry не може імпортувати occupancy: цикл). Не замінено, бо семантика інша: `spell/anchored-zone.ts:62` (позиції підмінені, не участників), `systems/wfrp/rules/traits/frenzy.ts:23` (від клітинки, не від учасника); `withinFeet` не додавався. `berserk.ts` лишив власний тай-брейк (випадковий серед рівних), на відміну від `nearestTo`.
 - `reanchorTurnIndex` обʼєднано для `patch-participant-mutation` і `maze-tunnel` (еквівалентні); `add-participant-mutation.ts:237-256` — не перепривʼязка, а вставка з умовним `turnIndex++` у циклі за ініціативою, лишено як є.
 - `persist-consumables` тепер також читає колонки гаманця (`gold/silver/copper`) у `findMany` (спільний `loadSpendContext`); поведінка не змінилась.
 - `maze-mutation.ts:3`: `mazeActionSchema` імпортовано, але не використано (eslint warning, не наш).
+- Q7: `slotKeyFor` у `counter-window/deps.ts` читає `spellSlots`/`slotRestoreOrder`/`slotLevel` напряму, бо шов магії не має пошуку слота за рівнем; потрібен `magic.resource.slotKeyFor(level)` або подібне.
+- M5: подвійний catch `planAudio` тепер у `pipeline/run-battle-mutation/persist.ts` і `pipeline-deps.ts` (поведінка збережена, не зведено в один).
+- `reanchorTurnIndex` (`turn/reanchor-turn-index.ts`) відображає збережений `turnIndex` -1 у 0 (раніше `patch-participant` лишав -1); ніхто не пише -1.
+- `grid/index.ts` лишає `export * from interaction` (≈25 споживачів імпортують `MapAim`/`deriveMapScene` тощо через `grid`); міграція на `@/lib/utils/battle/interaction` + ratchet — окремо.
+- `persist-consumables`: вибірка гаманця (`gold/silver/copper`) та запис ratchet `system-surface` (6 → 3+3, сума та сама) лишено як є.
+
 
 ## Q2. wfrp (L) — `refactor/q2-wfrp`
 
