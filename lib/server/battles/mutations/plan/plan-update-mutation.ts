@@ -1,5 +1,9 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { battlePlanSchema, type PlanUpdateBody } from '@/lib/schemas/battle-plan';
+import {
+    battlePlanSchema,
+    type PlanUpdateBody,
+} from '@/lib/schemas/battle-plan';
+import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
 import { ContentError } from '@/lib/server/content/errors';
 import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
 import {
@@ -17,6 +21,11 @@ import {
     type PlanAction,
     type PlanTrigger,
 } from '@/types/battle-plan';
+
+const backgroundUrls = (triggers: readonly PlanTrigger[] | undefined) =>
+    (triggers ?? []).flatMap((t) =>
+        t.actions.flatMap((a) => (a.type === 'background' ? [a.url] : []))
+    );
 
 export function createPlanUpdateMutation(campaignId: string) {
     return async function planUpdateMutation(
@@ -88,6 +97,16 @@ export function createPlanUpdateMutation(campaignId: string) {
             pending: ctx.pending,
             events: [],
             scene: { plan },
+            afterSave: async () => {
+                const kept = new Set(backgroundUrls(stored));
+
+                const released = backgroundUrls(ctx.meta.plan?.triggers).filter(
+                    (url) => !kept.has(url)
+                );
+
+                if (released.length)
+                    await removeUnreferencedBackgrounds(campaignId, released);
+            },
         };
     };
 }

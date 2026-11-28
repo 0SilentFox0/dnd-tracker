@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     battlePlanSchema,
@@ -93,5 +93,42 @@ describe('battle plan schemas', () => {
     it('parsePlan returns null on garbage', () => {
         expect(parsePlan({ garbage: true })).toBeNull();
         expect(parsePlan(null)).toBeNull();
+    });
+});
+
+describe('plan background url gate', () => {
+    const bg = (url: string) =>
+        plan([trigger({ actions: [{ type: 'background', url }] })]);
+
+    const local =
+        'http://127.0.0.1:54321/storage/v1/object/public/battle-maps/x.png';
+
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('accepts a local storage url outside production deployments', () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.stubEnv('VERCEL_ENV', '');
+        expect(battlePlanSchema.safeParse(bg(local)).success).toBe(true);
+    });
+
+    it('rejects it on a production deployment, still accepts https', () => {
+        vi.stubEnv('VERCEL_ENV', 'production');
+        expect(battlePlanSchema.safeParse(bg(local)).success).toBe(false);
+        expect(
+            battlePlanSchema.safeParse(bg('https://s.example/x.png')).success
+        ).toBe(true);
+        expect(
+            planUpdateBodySchema.safeParse({
+                triggers: [
+                    JSON.parse(
+                        JSON.stringify(
+                            trigger({
+                                actions: [{ type: 'background', url: local }],
+                            })
+                        )
+                    ),
+                ],
+            }).success
+        ).toBe(false);
     });
 });

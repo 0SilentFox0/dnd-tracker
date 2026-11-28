@@ -150,6 +150,8 @@ export interface ClientBattleDelta {
     knowledge?: BattleKnowledge;
     /** DM audience only: stripped from the public delta */
     plan?: BattlePlan | null;
+    /** DM audience only: fired/pending without triggers, when only the state changed */
+    planState?: BattlePlan['state'];
     redacted?: true;
 }
 

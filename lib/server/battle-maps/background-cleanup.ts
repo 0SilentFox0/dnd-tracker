@@ -4,8 +4,30 @@ import {
     removeBattleMapBackgroundFiles,
 } from '@/lib/server/battle-maps/background-upload';
 
+const isInPlan = async (
+    tx: Pick<typeof prisma, '$queryRaw'>,
+    campaignId: string,
+    url: string
+) => {
+    const rows = await tx.$queryRaw<unknown[]>`
+        SELECT 1 FROM battle_scenes
+        WHERE "campaignId" = ${campaignId}
+          AND plan IS NOT NULL
+          AND jsonb_path_exists(
+              plan,
+              '$.triggers[*].actions[*] ? (@.type == "background" && @.url == $url)',
+              jsonb_build_object('url', ${url}::text)
+          )
+        LIMIT 1`;
+
+    return rows.length > 0;
+};
+
 const isReferenced = async (
-    tx: Pick<typeof prisma, 'battleMap' | 'battleMapVersion' | 'battleScene'>,
+    tx: Pick<
+        typeof prisma,
+        'battleMap' | 'battleMapVersion' | 'battleScene' | '$queryRaw'
+    >,
     campaignId: string,
     url: string
 ) =>
@@ -28,7 +50,8 @@ const isReferenced = async (
         (await tx.battleScene.findFirst({
             where: { campaignId, map: { path: ['background'], equals: url } },
             select: { id: true },
-        }))
+        })) ||
+        (await isInPlan(tx, campaignId, url))
     );
 
 /** Best-effort and idempotent: runs after the DB commit, never throws; a file still referenced by any map or version stays. */

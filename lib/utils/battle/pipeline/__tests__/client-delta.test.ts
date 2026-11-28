@@ -613,7 +613,9 @@ describe('buildClientDelta: plan', () => {
         triggers: [],
         state: {
             fired: {},
-            pending: [{ id: 'p1', triggerId: 't', firedAt: { round: 1, seq: 1 } }],
+            pending: [
+                { id: 'p1', triggerId: 't', firedAt: { round: 1, seq: 1 } },
+            ],
         },
     };
 
@@ -652,5 +654,39 @@ describe('buildClientDelta: plan', () => {
         expect(build(empty)).not.toHaveProperty('plan');
         expect(build(empty, empty)).not.toHaveProperty('plan');
         expect(build(empty).scene).not.toHaveProperty('planHold');
+    });
+
+    it('sends only the state when the triggers are unchanged', () => {
+        const d = build(empty, holding);
+
+        expect(d.plan).toBe(holding);
+
+        const withTrigger = {
+            ...empty,
+            triggers: [{ id: 't' }] as unknown as BattlePlan['triggers'],
+        };
+
+        const next = {
+            triggers: [{ id: 't' }] as unknown as BattlePlan['triggers'],
+            state: holding.state,
+        };
+
+        const s = build(withTrigger, next);
+
+        expect(s).not.toHaveProperty('plan');
+        expect(s.planState).toEqual(holding.state);
+        expect(s.scene.planHold).toBe(true);
+    });
+
+    it('sends the full plan when the triggers changed', () => {
+        const next = {
+            triggers: [{ id: 'x' }] as unknown as BattlePlan['triggers'],
+            state: empty.state,
+        };
+
+        const d = build(empty, next);
+
+        expect(d.plan).toBe(next);
+        expect(d).not.toHaveProperty('planState');
     });
 });

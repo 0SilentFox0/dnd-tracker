@@ -119,6 +119,16 @@ export function checkVictoryConditions(
             };
         }
 
+        if (opts.hold) {
+            return {
+                isVictory: false,
+                isDefeat: false,
+                result: null,
+                awaiting: 'defeat',
+                message: textRef('battleLog.victory.planPending'),
+            };
+        }
+
         return {
             isVictory: false,
             isDefeat: true,

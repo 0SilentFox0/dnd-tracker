@@ -615,6 +615,18 @@ describe('applyBattleDelta: plan', () => {
         expect(next.planHold).toBe(true);
     });
 
+    it('a state-only patch keeps the cached triggers', () => {
+        const triggers = [{ id: 't' }] as unknown as (typeof plan)['triggers'];
+
+        const out = applyBattleDelta(
+            { ...cached, plan: { ...plan, triggers } },
+            delta({ planState: { fired: { t: 2 }, pending: [] } })
+        ) as BattleScene;
+
+        expect(out.plan?.triggers).toBe(triggers);
+        expect(out.plan?.state.fired).toEqual({ t: 2 });
+    });
+
     it('plan null clears it, planHold false releases the hold', () => {
         const held = { ...cached, plan, planHold: true };
 

@@ -17,7 +17,10 @@ import {
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
 import { publicSetup, reserveOf } from '@/lib/utils/battle/participant/reserve';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
-import { checkVictoryConditions, planHolds } from '@/lib/utils/battle/turn/victory';
+import {
+    checkVictoryConditions,
+    planHolds,
+} from '@/lib/utils/battle/turn/victory';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,
@@ -181,7 +184,9 @@ export function toBattleResponse(
         ...(viewer &&
             !viewer.isDM &&
             !viewer.canSeeEnemyHp && { redacted: true as const }),
-        pendingSummons: viewer ? redactPendingForViewer(viewer, pending, meta.rules) : pending,
+        pendingSummons: viewer
+            ? redactPendingForViewer(viewer, pending, meta.rules)
+            : pending,
         pendingChoice: hide
             ? redactPendingForPlayers(publicPending(scene.pendingChoice))
             : publicPending(scene.pendingChoice),
@@ -223,9 +228,7 @@ export function redactDeltaForPlayers(
     });
 
     const fogged =
-        fog && !viewer.isDM
-            ? fogFilterDelta(delta, fog, participants)
-            : delta;
+        fog && !viewer.isDM ? fogFilterDelta(delta, fog, participants) : delta;
 
     const upserted = redactParticipantsForViewer(
         viewer,
@@ -248,10 +251,11 @@ export function redactDeltaForPlayers(
         ? sceneIn?.pendingChoice
         : redactPendingForPlayers(sceneIn?.pendingChoice);
 
-    const sceneChanged =
-        !!sceneIn && pendingChoice !== sceneIn.pendingChoice;
+    const sceneChanged = !!sceneIn && pendingChoice !== sceneIn.pendingChoice;
 
-    const planStripped = !viewer.isDM && delta.plan !== undefined;
+    const planStripped =
+        !viewer.isDM &&
+        (delta.plan !== undefined || delta.planState !== undefined);
 
     const touched =
         planStripped ||
@@ -262,7 +266,7 @@ export function redactDeltaForPlayers(
         pending !== delta.pending ||
         setup !== delta.setup;
 
-    const { plan: _plan, ...publicDelta } = delta;
+    const { plan: _plan, planState: _planState, ...publicDelta } = delta;
 
     const projected: ClientBattleDelta = touched
         ? {
@@ -381,8 +385,9 @@ export function buildPusherMessages(args: {
     const active = participants[after.turnIndex];
 
     const awaiting =
-        checkVictoryConditions(participants, reserveOf(pending), rules, { hold })
-            .awaiting !== null;
+        checkVictoryConditions(participants, reserveOf(pending), rules, {
+            hold,
+        }).awaiting !== null;
 
     if (
         after.status === BattleStatus.ACTIVE &&

@@ -9,8 +9,18 @@ import {
 } from '@/lib/schemas/battles';
 import type { BattlePlan } from '@/types/battle-plan';
 
-const STORED_URL =
-    /^(https:\/\/\S+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
+const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
+
+const LOCAL_URL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S+$/;
+
+// NEXT_PUBLIC_ twin covers client bundles; local `next start` runs are not production deployments
+const isProductionDeployment = () =>
+    (process.env.VERCEL_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV) ===
+    'production';
+
+export const isStoredPlanUrl = (value: string) =>
+    STORED_URL.test(value) ||
+    (!isProductionDeployment() && LOCAL_URL.test(value));
 
 const side = z.enum(['ally', 'enemy']);
 
@@ -110,7 +120,7 @@ function triggerSchemaFor(background: z.ZodType<string>) {
     });
 }
 
-const storedUrl = z.string().max(2048).regex(STORED_URL);
+const storedUrl = z.string().max(2048).refine(isStoredPlanUrl);
 
 const inputUrl = z.union([mapBackgroundSchema.unwrap(), storedUrl]);
 

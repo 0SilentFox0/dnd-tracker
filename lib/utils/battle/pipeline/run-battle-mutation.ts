@@ -90,6 +90,8 @@ export interface BattleMutationContext {
 export interface MutationResult extends BattleMutationOutcome {
     response?: Record<string, unknown>;
     planAudio?: BattleAudioCommand;
+    /** Best-effort follow-up that must run only once the save committed. */
+    afterSave?: () => Promise<void>;
 }
 
 export interface PipelineDeps {
@@ -310,7 +312,6 @@ const skipsPlan = (
     (!!mutated.history && 'cancelFromSeq' in mutated.history) ||
     (!!mutated.history && !isStartOf(loaded, mutated));
 
-
 export async function runGuardedBattleOperationCore<TBody>(
     userId: string,
     raw: unknown,
@@ -390,8 +391,7 @@ export async function runGuardedBattleOperationCore<TBody>(
                   : loaded.meta.plan,
               {
                   round: mutated.scene?.round ?? loaded.scene.round,
-                  turnIndex:
-                      mutated.scene?.turnIndex ?? loaded.scene.turnIndex,
+                  turnIndex: mutated.scene?.turnIndex ?? loaded.scene.turnIndex,
                   map: loaded.meta.map,
                   rules: loaded.meta.rules,
                   rng: rngOf(ctx),
@@ -489,7 +489,16 @@ export async function runGuardedBattleOperationCore<TBody>(
     if (planAudio && deps.planAudio)
         void deps
             .planAudio(campaignId, battleId, planAudio)
-            .catch((error) => console.error('[battle-plan] audio command failed', error));
+            .catch((error) =>
+                console.error('[battle-plan] audio command failed', error)
+            );
+
+    if (mutated.afterSave)
+        void mutated
+            .afterSave()
+            .catch((error) =>
+                console.error('[battle] after-save hook failed', error)
+            );
 
     const after: BattleSceneState = {
         ...applyScenePatch(loaded.scene, result.scene ?? {}),

@@ -83,6 +83,23 @@ function mapChange(
     };
 }
 
+const jsonSame = (a: unknown, b: unknown) =>
+    JSON.stringify(a) === JSON.stringify(b);
+
+function planDeltaOf(
+    before: BattlePlan | null | undefined,
+    plan: BattlePlan | null | undefined
+): Pick<ClientBattleDelta, 'plan' | 'planState'> {
+    if (plan === undefined || plan === before) return {};
+
+    if (plan && before && jsonSame(plan.triggers, before.triggers))
+        return jsonSame(plan.state, before.state)
+            ? {}
+            : { planState: plan.state };
+
+    return { plan };
+}
+
 export function buildClientDelta(args: {
     before: {
         scene: BattleSceneState;
@@ -226,7 +243,7 @@ export function buildClientDelta(args: {
             setup: before.meta.setup,
         }),
         log,
-        ...(plan !== undefined && plan !== before.meta.plan && { plan }),
+        ...planDeltaOf(before.meta.plan, plan),
         ...(cancelledFrom !== undefined && { cancelledFrom }),
         ...(knowledge && { knowledge }),
     };

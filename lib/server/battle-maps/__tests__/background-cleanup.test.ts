@@ -7,17 +7,21 @@ const h = vi.hoisted(() => ({
     version: vi.fn(),
     scene: vi.fn(),
     remove: vi.fn(),
+    raw: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => {
     const tx = {
         $executeRaw: vi.fn(),
+        $queryRaw: h.raw,
         battleMap: { findFirst: h.map },
         battleMapVersion: { findFirst: h.version },
         battleScene: { findFirst: h.scene },
     };
 
-    return { prisma: { $transaction: (fn: (t: typeof tx) => unknown) => fn(tx) } };
+    return {
+        prisma: { $transaction: (fn: (t: typeof tx) => unknown) => fn(tx) },
+    };
 });
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({
     ownedBattleMapBackgroundPath: () => 'c1/x.png',
@@ -32,6 +36,7 @@ describe('removeUnreferencedBackgrounds', () => {
         h.map.mockResolvedValue(null);
         h.version.mockResolvedValue(null);
         h.scene.mockResolvedValue(null);
+        h.raw.mockResolvedValue([]);
     });
 
     it('removes a file nothing references', async () => {
@@ -49,6 +54,16 @@ describe('removeUnreferencedBackgrounds', () => {
             campaignId: 'c1',
             map: { path: ['background'], equals: 'https://s/x.png' },
         });
+        expect(h.remove).not.toHaveBeenCalled();
+    });
+
+    it('keeps the file a plan background action still uses', async () => {
+        h.raw.mockResolvedValue([{ '?column?': 1 }]);
+
+        await removeUnreferencedBackgrounds('c1', ['https://s/x.png']);
+
+        expect(h.raw).toHaveBeenCalledTimes(1);
+        expect(h.raw.mock.calls[0].slice(1)).toEqual(['c1', 'https://s/x.png']);
         expect(h.remove).not.toHaveBeenCalled();
     });
 });

@@ -499,6 +499,25 @@ describe('plan hold', () => {
         ).toMatchObject({ result: null, awaiting: 'victory' });
     });
 
+    it('holds a defeat while plan items are pending', () => {
+        const deadHero = createMockParticipant({
+            basicInfo: { ...hero.basicInfo },
+            combatStats: { ...base.combatStats, currentHp: 0, status: 'dead' },
+        });
+
+        const gob = createMockParticipant({
+            basicInfo: { ...deadGob.basicInfo },
+        });
+
+        expect(
+            checkVictory([deadHero, gob], [], DEFAULT_RULES, { hold: true })
+        ).toMatchObject({ result: null, awaiting: 'defeat' });
+        expect(checkVictory([deadHero, gob], [], DEFAULT_RULES)).toMatchObject({
+            result: 'defeat',
+            awaiting: null,
+        });
+    });
+
     it('without hold the victory is immediate', () => {
         expect(checkVictory([hero, deadGob], [], DEFAULT_RULES)).toMatchObject({
             result: 'victory',
