@@ -10,6 +10,7 @@ import { AddParticipantDialog } from '@/components/battle/dm/dialogs/AddParticip
 import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialog';
 import { ChangeHpDialog } from '@/components/battle/dm/dialogs/ChangeHpDialog';
 import { DmCasterPickerDialog } from '@/components/battle/dm/dialogs/DmCasterPickerDialog';
+import { usePublishDmRow } from '@/components/battle/dm/tools/dm-row-store';
 import {
     DmToolsDrawer,
     type DmToolsDrawerProps,
@@ -28,7 +29,7 @@ import {
 
 type DmPanelProps = Pick<
     DmToolsDrawerProps,
-    'panel' | 'phone' | 'onComplete' | 'previewHost'
+    'phone' | 'covered' | 'onComplete' | 'previewHost'
 >;
 
 export function DmPanel(drawerProps: DmPanelProps) {
@@ -45,6 +46,8 @@ export function DmPanel(drawerProps: DmPanelProps) {
     const onPlace = useModeDmPlace(battle.map);
 
     const dm = useDmParticipantActions({ onChangeHp: dialogs.hp.show });
+
+    usePublishDmRow(dm.row);
 
     const { conditions, systemConditions, legendary, initiative } = dm;
 

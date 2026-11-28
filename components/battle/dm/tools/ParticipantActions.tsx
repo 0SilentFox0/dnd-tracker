@@ -12,6 +12,7 @@ import {
     ShieldAlert,
     Skull,
     Trash2,
+    VenetianMask,
 } from 'lucide-react';
 
 import { HpInline } from './HpInline';
@@ -24,15 +25,42 @@ import {
     type DmParticipantActions,
     useBattleRules,
     useBattleScene,
+    useModeView,
 } from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
-import { hasLegendaryActions } from '@/lib/utils/battle/actions/legendary-options';
+import { useText } from '@/lib/i18n/use-text';
+import { cn } from '@/lib/utils';
+import {
+    hasLegendaryActions,
+    legendaryBadge,
+} from '@/lib/utils/battle/actions/legendary-options';
 import {
     type DmToolId,
     type DmToolsMode,
     visibleTools,
 } from '@/lib/utils/battle/dm-tools';
+import { mult } from '@/lib/utils/common/format';
 import type { BattleParticipant } from '@/types/battle';
+
+function scaleLabel(
+    { battleData }: BattleParticipant,
+    t: ReturnType<typeof useTranslations<'battleDm.row'>>,
+    wounds: boolean
+): string | null {
+    const parts = [battleData.hpMultiplier, battleData.damageMultiplier].map(
+        (m) => (m !== undefined && m !== 1 ? m : null)
+    );
+
+    if (parts[0] === null && parts[1] === null) return null;
+
+    return [
+        parts[0] !== null &&
+            t(wounds ? 'scaleWounds' : 'scaleHp', { value: mult(parts[0]) }),
+        parts[1] !== null && t('scaleDamage', { value: mult(parts[1]) }),
+    ]
+        .filter(Boolean)
+        .join(' · ');
+}
 
 export type DmParticipantRowHandlers = DmParticipantActions;
 
@@ -73,7 +101,18 @@ export function ParticipantActions({
 
     const { dmControl, actions } = useBattleScene();
 
-    const { lair } = useBattleRules();
+    const { lair, hpTerm } = useBattleRules();
+
+    const tMask = useTranslations('battleDm.maze.toolbar');
+
+    const text = useText();
+
+    const masked =
+        useModeView().view?.maskedIds?.has(participant.basicInfo.id) ?? false;
+
+    const scale = scaleLabel(participant, t, hpTerm === 'wounds');
+
+    const badge = legendaryBadge(participant);
 
     const [hpOpen, setHpOpen] = useState(false);
 
@@ -211,12 +250,41 @@ export function ParticipantActions({
         );
 
     return (
-        <div className="flex flex-col gap-1 border-b border-white/[.08] py-1">
+        <div
+            className={cn(
+                'flex flex-col gap-1 border-b border-white/[.08] py-1',
+                controlled && 'bg-hud-panel-2'
+            )}
+        >
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <SideDot side={participant.basicInfo.side} />
-                <span className="min-w-0 flex-1 basis-24 text-sm font-medium break-words text-[var(--ink)]">
-                    {name}
-                </span>
+                <div className="min-w-0 flex-1 basis-24">
+                    <div className="text-sm font-medium break-words text-[var(--ink)]">
+                        {name}
+                        {masked && (
+                            <VenetianMask
+                                aria-label={tMask('illusion')}
+                                className="ml-1 inline size-4 text-[var(--hud-muted)]"
+                            />
+                        )}
+                    </div>
+                    {scale && (
+                        <div
+                            className="text-xs break-words text-[var(--hud-muted)]"
+                            data-testid="balance-scale"
+                        >
+                            {scale}
+                        </div>
+                    )}
+                    {badge && (
+                        <div
+                            className="text-xs break-words text-[var(--hud-muted)]"
+                            data-testid="legendary-badge"
+                        >
+                            {text(badge)}
+                        </div>
+                    )}
+                </div>
                 <span className="hud-num text-xs text-[var(--hud-muted)]">
                     {currentHp}/{maxHp}
                 </span>

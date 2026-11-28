@@ -99,7 +99,7 @@ describe('TokenBubble escape and tools', () => {
 
         render(
             <BattleDrawer
-                drawer="tools"
+                drawer="reserve"
                 open
                 onOpenChange={onOpenChange}
                 title="Інструменти"
@@ -119,7 +119,7 @@ describe('TokenBubble escape and tools', () => {
         render(
             <>
                 <BattleDrawer
-                    drawer="tools"
+                    drawer="reserve"
                     open
                     onOpenChange={vi.fn()}
                     title="Інструменти"

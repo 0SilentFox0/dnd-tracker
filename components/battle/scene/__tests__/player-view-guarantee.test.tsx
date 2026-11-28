@@ -53,7 +53,10 @@ vi.stubGlobal(
 const MIN_LEN = 8;
 
 // phrases shared with player UI, not DM-only
-const SHARED = new Set<string>(['Лог битви відкрито нижче']);
+const SHARED = new Set<string>([
+    'Лог битви відкрито нижче',
+    'Вигляд гравця',
+]);
 
 const leaves = (node: unknown): string[] =>
     typeof node === 'string'
@@ -76,7 +79,7 @@ const ALLOWED = [
     /^(Показати|Сховати) наступний раунд$/,
     /^Карта$/,
     /^Колонки$/,
-    /^(Журнал|Інструменти|Меню)$/,
+    /^(Журнал|Налаштування)$/,
     /^(Фрейда|Гоблін|Годрік)$/,
     /^(Фр|Го)/,
     /^ходить /,

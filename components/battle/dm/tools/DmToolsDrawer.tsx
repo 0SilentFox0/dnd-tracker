@@ -30,8 +30,8 @@ export interface DmToolsDrawerProps {
     onOpenCastSpell: () => void;
     onComplete?: () => void;
     phone?: boolean;
-    // controlled open state (legacy layouts); otherwise the persisted layout decides
-    panel?: { open: boolean; onOpenChange: (open: boolean) => void };
+    // a side sheet (log, reserve) is open over the same corner
+    covered?: boolean;
     previewHost?: (el: HTMLDivElement | null) => void;
 }
 
@@ -107,11 +107,11 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
     const { mode, setMode } = useDmToolsMode();
 
-    const { panel, phone } = props;
+    const { phone, covered } = props;
 
-    const open = panel ? panel.open : layout.drawerOpen;
+    const open = layout.drawerOpen && !covered;
 
-    const setOpen = panel ? panel.onOpenChange : layout.setDrawerOpen;
+    const setOpen = layout.setDrawerOpen;
 
     useEffect(() => {
         if (!open) return;

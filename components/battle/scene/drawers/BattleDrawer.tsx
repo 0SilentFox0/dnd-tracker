@@ -4,10 +4,9 @@ import { type ReactNode, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
-import type { DrawerKey } from './rail-items';
-
 import { HUD_GLASS, HUD_SURFACE, HudIconButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import type { SceneDrawerKey } from '@/lib/hooks/battle';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +18,7 @@ export function BattleDrawer({
     keepMounted = false,
     children,
 }: {
-    drawer: DrawerKey;
+    drawer: SceneDrawerKey | 'dm';
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: ReactNode;
@@ -64,7 +63,7 @@ function SideSheet({
     keepMounted,
     children,
 }: {
-    drawer: DrawerKey;
+    drawer: SceneDrawerKey | 'dm';
     open: boolean;
     onOpenChange: (open: boolean) => void;
     title: ReactNode;

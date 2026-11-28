@@ -23,6 +23,7 @@ beforeEach(() => vi.useFakeTimers());
 
 afterEach(() => {
     cleanup();
+    localStorage.clear();
     vi.useRealTimers();
     vi.unstubAllGlobals();
 });
@@ -49,6 +50,8 @@ const base: BattleMapConfig = {
 
 function panel(map: BattleMapConfig = base, { isDM = true, open = true } = {}) {
     vi.stubGlobal('ResizeObserver', RO);
+
+    localStorage.setItem('dm-tools-mode', 'advanced');
 
     const scene = fakeScene({ isDM, map });
 

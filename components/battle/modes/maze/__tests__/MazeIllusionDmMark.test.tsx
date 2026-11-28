@@ -8,12 +8,18 @@ vi.mock('@/components/hud/fonts', () => ({
     HUD_SURFACE: 'hud-surface',
 }));
 
+vi.mock('@/components/audio/AudioDock', () => ({ AudioDock: () => null }));
+vi.mock('@/components/soundboard/SoundboardPanel', () => ({
+    SoundboardPanel: () => null,
+}));
+
 import { MazeViewProvider } from '../view/MazeViewProvider';
 
 import '@/components/systems/registry';
-import { DmQuickActionsPanel } from '@/components/battle/dm/DmQuickActionsPanel';
+import { DmToolsDrawer } from '@/components/battle/dm/tools/DmToolsDrawer';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { useDmParticipantActions } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
@@ -23,12 +29,20 @@ vi.unmock('next-intl');
 afterEach(cleanup);
 
 const dialogs = {
-    log: { open: false, setOpen: vi.fn(), show: vi.fn() },
     addParticipant: { open: false, setOpen: vi.fn(), show: vi.fn() },
-    hp: { target: null, show: vi.fn(), close: vi.fn() },
 };
 
-const panel = { open: true, onOpenChange: vi.fn() };
+function DmDrawer() {
+    const dm = useDmParticipantActions({ onChangeHp: vi.fn() });
+
+    return (
+        <DmToolsDrawer
+            dm={dm}
+            dialogs={dialogs}
+            onOpenCastSpell={vi.fn()}
+        />
+    );
+}
 
 function dmScene() {
     const map = mazeMap(
@@ -74,11 +88,7 @@ describe('позначка підміни в інтерфейсі ДМ', () => {
         const { Wrapper } = dmScene();
 
         render(
-            <DmQuickActionsPanel
-                dialogs={dialogs}
-                onOpenCastSpell={vi.fn()}
-                panel={panel}
-            />,
+            <DmDrawer />,
             { wrapper: Wrapper }
         );
 

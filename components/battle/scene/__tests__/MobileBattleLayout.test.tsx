@@ -20,24 +20,9 @@ vi.mock('@/components/battle/turn/MyTurnControls', () => ({
     },
 }));
 vi.mock('@/components/audio/AudioDock', () => ({ AudioDock: () => null }));
-vi.mock('@/components/battle/map/panels/BattleMapPanel', async () => {
-    const { useMapToolsSlot } = await import(
-        '@/components/battle/map/panels/MapToolsSlot'
-    );
-
-    return {
-        BattleMapPanel: () => {
-            const slot = useMapToolsSlot();
-
-            return (
-                <div
-                    data-testid="map"
-                    data-slot={slot === undefined ? 'none' : slot ? 'ready' : 'pending'}
-                />
-            );
-        },
-    };
-});
+vi.mock('@/components/battle/map/panels/BattleMapPanel', () => ({
+    BattleMapPanel: () => <div data-testid="map" />,
+}));
 vi.mock('@/components/battle/map/bubble/TokenBubble', () => ({
     TokenBubble: () => null,
 }));
@@ -53,9 +38,7 @@ vi.mock('@/components/battle/participants/ParticipantList', () => ({
     ),
 }));
 vi.mock('@/components/battle/dm/DmPanel', () => ({
-    DmPanel: ({ panel }: { panel: { open: boolean } }) => (
-        <div data-testid="dm-panel" data-open={panel.open ? 'y' : 'n'} />
-    ),
+    DmPanel: () => <div data-testid="dm-panel" />,
 }));
 
 import '@/components/systems/registry';
@@ -74,29 +57,18 @@ vi.stubGlobal(
     }
 );
 
-const openMenu = () => fireEvent.click(screen.getByLabelText('Меню'));
+const openSettings = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Налаштування' }));
 
 const MAP = { cols: 8, rows: 4, background: null, opacity: 0.3 };
 
 afterEach(() => {
     cleanup();
     mounts.n = 0;
+    localStorage.clear();
 });
 
 describe('MobileBattleLayout', () => {
-    it('map tools live in the tools drawer slot, not over the map', () => {
-        const { wrapper } = fakeScene({ isMyTurn: false, map: MAP, isDM: true });
-
-        render(<MobileBattleLayout />, { wrapper });
-
-        expect(screen.getByTestId('map').dataset.slot).toBe('pending');
-
-        openMenu();
-        fireEvent.click(screen.getByRole('button', { name: 'Інструменти' }));
-
-        expect(screen.getByTestId('map').dataset.slot).toBe('ready');
-    });
-
     it('hero turn: the dock is mounted in dock mode, the old strip is gone', () => {
         const { wrapper } = fakeScene({ isMyTurn: true, map: MAP });
 
@@ -114,33 +86,28 @@ describe('MobileBattleLayout', () => {
 
         expect(mounts.n).toBe(1);
 
-        openMenu();
-        fireEvent.click(screen.getByLabelText('Інструменти'));
+        openSettings();
         fireEvent.click(screen.getByRole('button', { name: /Вороги/ }));
         expect(screen.getByTestId('list-enemy')).toBeTruthy();
 
         fireEvent.click(screen.getByRole('button', { name: /Карта/ }));
         expect(screen.getByTestId('map')).toBeTruthy();
 
-        openMenu();
-        fireEvent.click(screen.getByLabelText('Журнал'));
-        openMenu();
-        fireEvent.click(screen.getByLabelText('Інструменти'));
+        fireEvent.click(screen.getByRole('button', { name: 'Журнал' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Журнал' }));
 
         expect(mounts.n).toBe(1);
     });
 
-    it('the DM drawer button exists only for the DM', async () => {
+    it('the DM panel and its reopen button exist only for the DM', async () => {
         const dm = fakeScene({ isDM: true, map: MAP });
 
         render(<MobileBattleLayout />, { wrapper: dm.wrapper });
 
-        openMenu();
-
         expect(
-            screen.getByRole('button', { name: 'Дії ведучого' })
+            await screen.findByRole('button', { name: 'Інструменти ДМ' })
         ).toBeTruthy();
-        expect((await screen.findByTestId('dm-panel')).dataset.open).toBe('n');
+        expect(await screen.findByTestId('dm-panel')).toBeTruthy();
 
         cleanup();
 
@@ -148,10 +115,8 @@ describe('MobileBattleLayout', () => {
 
         render(<MobileBattleLayout />, { wrapper: player.wrapper });
 
-        openMenu();
-
         expect(
-            screen.queryByRole('button', { name: 'Дії ведучого' })
+            screen.queryByRole('button', { name: 'Інструменти ДМ' })
         ).toBeNull();
         expect(screen.queryByTestId('dm-panel')).toBeNull();
     });
@@ -164,28 +129,23 @@ describe('MobileBattleLayout', () => {
         expect(screen.queryByTestId('map')).toBeNull();
         expect(screen.getByTestId('list-enemy')).toBeTruthy();
 
-        openMenu();
-        fireEvent.click(screen.getByLabelText('Інструменти'));
+        openSettings();
         fireEvent.click(screen.getByRole('button', { name: /Союзники/ }));
 
         expect(screen.getByTestId('list-ally')).toBeTruthy();
     });
 
-    it('tools, log and DM live behind one menu button, not a permanent rail', () => {
+    it('settings and log are always on the stage, not behind a menu', () => {
         const { wrapper } = fakeScene({ isDM: true, map: MAP });
 
         render(<MobileBattleLayout />, { wrapper });
 
-        expect(screen.queryByLabelText('Інструменти')).toBeNull();
-        expect(screen.queryByLabelText('Журнал')).toBeNull();
-
-        openMenu();
-
-        expect(screen.getByLabelText('Інструменти')).toBeTruthy();
-        expect(screen.getByLabelText('Журнал')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Налаштування' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Журнал' })).toBeTruthy();
+        expect(screen.queryByLabelText('Меню')).toBeNull();
     });
 
-    it('readOnly shows no HUD dock and no DM items', () => {
+    it('player view hides DM UI and keeps log and settings', () => {
         const { wrapper } = fakeScene({
             playerView: true,
             isMyTurn: true,
@@ -194,12 +154,12 @@ describe('MobileBattleLayout', () => {
 
         const { container } = render(<MobileBattleLayout />, { wrapper });
 
-        openMenu();
-
         expect(
-            screen.queryByRole('button', { name: 'Дії ведучого' })
+            screen.queryByRole('button', { name: 'Інструменти ДМ' })
         ).toBeNull();
         expect(screen.queryByTestId('dm-panel')).toBeNull();
+        expect(screen.getByRole('button', { name: 'Журнал' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Налаштування' })).toBeTruthy();
         expect(container.querySelector('[data-slot="action-dock"]')).toBeNull();
     });
 });

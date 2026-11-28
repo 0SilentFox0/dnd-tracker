@@ -23,7 +23,7 @@ describe('dm tools i18n', () => {
         ['uk', uk],
         ['en', en],
     ])('%s has block, drawer and palette texts', (_, messages) => {
-        const m = messages as Record<string, Record<string, string>>;
+        const m = messages as unknown as Record<string, Record<string, string>>;
 
         for (const id of ['battle', 'party', 'map', 'atmosphere', 'sound'])
             expect(m.blocks[id]).toBeTruthy();

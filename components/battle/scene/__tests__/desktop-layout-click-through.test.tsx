@@ -42,7 +42,6 @@ vi.mock('@/components/battle/participants/ParticipantList', () => ({
 vi.mock('@/components/battle/turn/dock/TurnDock', () => ({
     TurnDock: () => null,
 }));
-vi.mock('../drawers/ToolsDrawer', () => ({ ToolsDrawer: () => null }));
 
 import { DesktopBattleLayout } from '../layout/DesktopBattleLayout';
 

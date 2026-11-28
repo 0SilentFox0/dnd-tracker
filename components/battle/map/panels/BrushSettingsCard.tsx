@@ -1,0 +1,147 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { MapFogToolbar } from '../fog/MapFogToolbar';
+import { MapBackgroundPanel } from './MapBackgroundPanel';
+import { MapMotionPanel } from './MapMotionPanel';
+
+import { modeUiOf } from '@/components/battle/modes';
+import { HudToolbar } from '@/components/hud';
+import { Input } from '@/components/ui/input';
+import { NumberInput } from '@/components/ui/number-input';
+import { SelectField } from '@/components/ui/select-field';
+import { HAZARD_DICE_PATTERN } from '@/lib/constants/battle';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import {
+    type BattleMapScene,
+    type MapTerrainTool,
+    MAX_BARRIER_ROUNDS,
+} from '@/lib/hooks/battle';
+
+function TerrainFields({ tool }: { tool: MapTerrainTool }) {
+    const t = useTranslations('battle.map.terrain');
+
+    const tTypes = useTranslations('gameTerms.damageTypes');
+
+    const { brush, setBrush } = tool;
+
+    if (brush.kind === 'barrier')
+        return (
+            <label className="flex items-center gap-1 text-hud-muted">
+                {t('rounds')}
+                <NumberInput
+                    aria-label={t('rounds')}
+                    className="h-7 w-14 px-2 text-xs"
+                    min={1}
+                    max={MAX_BARRIER_ROUNDS}
+                    value={brush.rounds}
+                    onChange={(v) =>
+                        setBrush({
+                            rounds: Math.min(
+                                MAX_BARRIER_ROUNDS,
+                                Math.max(1, v ?? 1)
+                            ),
+                        })
+                    }
+                />
+            </label>
+        );
+
+    if (brush.kind !== 'hazard') return null;
+
+    return (
+        <>
+            <Input
+                aria-label={t('hazardLabel')}
+                placeholder={t('hazardDefault')}
+                className="h-7 w-40 px-2 text-xs"
+                maxLength={60}
+                value={brush.label}
+                onChange={(e) => setBrush({ label: e.target.value })}
+            />
+            <Input
+                aria-label={t('damageDice')}
+                aria-invalid={
+                    brush.dice.trim() !== '' &&
+                    !HAZARD_DICE_PATTERN.test(brush.dice.trim())
+                }
+                className="h-7 w-20 px-2 text-xs"
+                maxLength={12}
+                placeholder={t('noDamage')}
+                value={brush.dice}
+                onChange={(e) => setBrush({ dice: e.target.value })}
+            />
+            <label className="flex items-center gap-1 text-hud-muted">
+                {t('type')}
+                <SelectField
+                    value={brush.damageType}
+                    onValueChange={(damageType) => setBrush({ damageType })}
+                    placeholder={t('type')}
+                    options={DAMAGE_ELEMENT_OPTIONS.map(({ value }) => ({
+                        value,
+                        label: tTypes(value),
+                    }))}
+                    className="h-7 w-28 px-2 text-xs"
+                />
+            </label>
+        </>
+    );
+}
+
+export function BrushSettingsCard({
+    scene,
+    phone,
+    fogControls,
+}: {
+    scene: BattleMapScene;
+    phone: boolean;
+    fogControls?: ReactNode;
+}) {
+    const { terrainTool, fogTool, backgroundTool, motionTool, modeTools } =
+        scene;
+
+    const ui = modeUiOf(scene.map);
+
+    const hasTerrainFields =
+        !!terrainTool?.active &&
+        (terrainTool.brush.kind === 'barrier' ||
+            terrainTool.brush.kind === 'hazard');
+
+    const content = [
+        hasTerrainFields && terrainTool && (
+            <HudToolbar key="terrain" className="max-w-full">
+                <TerrainFields tool={terrainTool} />
+            </HudToolbar>
+        ),
+        fogTool?.active && (
+            <div key="fog" className="flex flex-col gap-1.5">
+                <MapFogToolbar tool={fogTool} />
+                {phone && fogControls}
+            </div>
+        ),
+        backgroundTool?.active && (
+            <MapBackgroundPanel key="background" tool={backgroundTool} />
+        ),
+        motionTool?.active && <MapMotionPanel key="motion" tool={motionTool} />,
+        modeTools?.paletteOpen && ui?.EditPalette && (
+            <ui.EditPalette key="mode" tools={modeTools.raw} />
+        ),
+    ].filter(Boolean);
+
+    if (content.length === 0) return null;
+
+    return (
+        <div
+            data-slot="brush-settings-card"
+            className={
+                phone
+                    ? 'pointer-events-auto absolute top-[5.75rem] right-2 left-14 z-20 flex flex-col gap-1.5'
+                    : 'pointer-events-auto absolute top-14 left-[3.75rem] z-20 flex max-w-[min(420px,calc(100%-5rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+            }
+        >
+            {content}
+        </div>
+    );
+}

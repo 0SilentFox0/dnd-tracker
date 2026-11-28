@@ -7,8 +7,8 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useMediaQuery: () => true,
 }));
 
+import { BattleLogButton } from '../../top/BattleLogButton';
 import { BattleDrawer } from '../BattleDrawer';
-import { DrawerRail } from '../DrawerRail';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
@@ -54,7 +54,7 @@ describe('floating panels', () => {
         expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 
-    it('a collapsed log leaves no panel and the rail button brings it back', () => {
+    it('a collapsed log leaves no panel and the log button brings it back', () => {
         const onToggle = vi.fn();
 
         const { wrapper } = fakeScene({});
@@ -69,7 +69,7 @@ describe('floating panels', () => {
                 >
                     <p>body</p>
                 </BattleDrawer>
-                <DrawerRail active={null} onToggle={onToggle} />
+                <BattleLogButton open={false} onToggle={onToggle} />
             </>,
             { wrapper }
         );
@@ -77,13 +77,13 @@ describe('floating panels', () => {
         expect(screen.queryByText('body')).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'Журнал' }));
-        expect(onToggle).toHaveBeenCalledWith('log');
+        expect(onToggle).toHaveBeenCalled();
     });
 
     it('keepMounted keeps a closed panel hidden in the DOM', () => {
         render(
             <BattleDrawer
-                drawer="tools"
+                drawer="reserve"
                 open={false}
                 onOpenChange={vi.fn()}
                 title="Інструменти"

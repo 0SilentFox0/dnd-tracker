@@ -3,6 +3,8 @@
 import { useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { BubbleDmActions } from './BubbleDmActions';
+
 import { HeroStatesPanel } from '@/components/battle/participants/hero/HeroStatesPanel';
 import { ParticipantDetails } from '@/components/battle/participants/ParticipantDetails';
 import { HUD_GLASS, HudButton } from '@/components/hud';
@@ -45,7 +47,7 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
         intents,
         effects,
         roster: { hero },
-        viewer: { isDM },
+        viewer: { isDM, readOnly },
     } = useBattleScene();
 
     const desktop = useMediaQuery(DESKTOP_QUERY);
@@ -122,6 +124,7 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
     const body = (
         <div className="flex flex-col gap-3">
             <ParticipantDetails participant={participant} />
+            {isDM && !readOnly && <BubbleDmActions participant={participant} />}
             {isOwnHero && (
                 <HeroStatesPanel
                     hero={participant}
@@ -159,9 +162,7 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
             <PopoverContent
                 side={bubbleSide(anchor.box)}
                 align="start"
-                sideOffset={
-                    anchor.inView ? bubbleGap(anchor.box.width) : 6
-                }
+                sideOffset={anchor.inView ? bubbleGap(anchor.box.width) : 6}
                 collisionPadding={12}
                 aria-label={title}
                 data-token-bubble
