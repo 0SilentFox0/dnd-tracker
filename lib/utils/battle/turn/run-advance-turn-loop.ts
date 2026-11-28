@@ -36,6 +36,7 @@ export interface AdvanceTurnLoopParams {
     rng?: () => number;
     map?: BattleMapConfig | null;
     rules: Ruleset;
+    hold?: boolean;
 }
 
 export interface AdvanceTurnLoopResult {
@@ -358,7 +359,9 @@ export function runAdvanceTurnLoop(
     const reserve = reserveOf(pendingSummons);
 
     const verdict = (order: BattleParticipant[]) =>
-        checkVictoryConditions(order, reserve, params.rules);
+        checkVictoryConditions(order, reserve, params.rules, {
+            hold: params.hold,
+        });
 
     let activeParticipantFound = false;
 

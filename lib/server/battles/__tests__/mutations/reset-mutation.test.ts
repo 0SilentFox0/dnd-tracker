@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { context } from './fixtures';
+import { context, participant } from './fixtures';
 
 import { resetMutation } from '@/lib/server/battles/mutations/reset/reset-mutation';
 
@@ -97,5 +97,40 @@ describe('reset mutation', () => {
             }).scene
         ).toHaveProperty('mapState', null);
         expect(resetMutation(ctx).scene).not.toHaveProperty('mapState');
+    });
+
+    it('maps a bound plan back to slot refs and clears its run state', () => {
+        const ctx = context({
+            participants: [
+                participant('rt-1', { sourceId: 'unit1', instanceNumber: 1 }),
+            ],
+        });
+
+        ctx.meta.plan = {
+            triggers: [
+                {
+                    id: 't',
+                    label: 't',
+                    mode: 'ask',
+                    repeat: false,
+                    enabled: true,
+                    when: { type: 'turnStart', participantId: 'rt-1' },
+                    conditions: [],
+                    actions: [{ type: 'weather', weather: 'rain' }],
+                },
+            ],
+            state: {
+                fired: { t: 1 },
+                pending: [{ id: 'p', triggerId: 't', firedAt: { round: 1, seq: 1 } }],
+            },
+        } as never;
+
+        const out = resetMutation(ctx);
+
+        expect(out.scene?.plan?.triggers[0].when).toEqual({
+            type: 'turnStart',
+            participantId: 'slot:unit1:1',
+        });
+        expect(out.scene?.plan?.state).toEqual({ fired: {}, pending: [] });
     });
 });

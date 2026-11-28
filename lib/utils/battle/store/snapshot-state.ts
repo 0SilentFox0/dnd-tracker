@@ -17,6 +17,7 @@ import type {
     FogState,
     TerrainCell,
 } from '@/types/battle-grid';
+import type { BattlePlan } from '@/types/battle-plan';
 
 export const isEmptyMapState = (state: BattleMapState | null | undefined) =>
     !state ||
@@ -41,6 +42,7 @@ export interface SnapshotState {
         mapState?: BattleMapState;
         mapStateChanged?: true;
         mapVersion?: number;
+        planState?: BattlePlan['state'];
     } & {
         terrain?: Record<string, TerrainCell> | null;
     } & Partial<Record<MapModeKey, unknown>>;
@@ -61,7 +63,8 @@ export function buildSnapshotState(
         mapState?: BattleMapState | null;
         mapRef?: BattleMapRef | null;
         mapStateChanged?: boolean;
-    } = {}
+    } = {},
+    planState?: BattlePlan['state']
 ): SnapshotState {
     const prev = new Map(before.map((p) => [p.columns.id, p]));
 
@@ -79,6 +82,7 @@ export function buildSnapshotState(
                     : (mapLayer.mapState as BattleMapState),
                 mapStateChanged: true as const,
             }),
+            ...(planState && { planState }),
             ...(mapLayer.mapRef && { mapVersion: mapLayer.mapRef.version }),
             ...(map && {
                 terrain: map.terrain ?? null,

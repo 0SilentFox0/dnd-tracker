@@ -1,6 +1,10 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
+    planResolveBodySchema,
+    planUpdateBodySchema,
+} from '@/lib/schemas/battle-plan';
+import {
     abilityActionSchema,
     attackBodySchema,
     auraZoneSchema,
@@ -370,6 +374,39 @@ const OPERATIONS: Record<string, Loader> = {
             );
 
             return { schema: mapWeatherSchema, mutate: mapWeatherMutation };
+        },
+    }),
+    'plan-update': operation({
+        access: DM,
+        requireStatus: [BattleStatus.PREPARED, BattleStatus.ACTIVE],
+        allowWhileAwaitingDm: true,
+        allowWhileCritPending: true,
+        rateLimitScope: 'plan',
+        load: async ({ id }) => {
+            const { createPlanUpdateMutation } = await import(
+                '@/lib/server/battles/mutations/plan/plan-update-mutation'
+            );
+
+            return {
+                schema: planUpdateBodySchema,
+                mutate: createPlanUpdateMutation(id),
+            };
+        },
+    }),
+    'plan-resolve': operation({
+        access: DM,
+        requireStatus: BattleStatus.ACTIVE,
+        allowWhileAwaitingDm: true,
+        rateLimitScope: 'plan',
+        load: async () => {
+            const { planResolveMutation } = await import(
+                '@/lib/server/battles/mutations/plan/plan-resolve-mutation'
+            );
+
+            return {
+                schema: planResolveBodySchema,
+                mutate: planResolveMutation,
+            };
         },
     }),
     maze: operation({

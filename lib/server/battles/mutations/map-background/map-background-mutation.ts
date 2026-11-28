@@ -1,6 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
+import { applyBackground } from '@/lib/utils/battle/map-ops/scene-ops';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -28,20 +29,12 @@ export function createMapBackgroundMutation(campaignId: string) {
 
         if (!resolved.ok) throw new ContentError(resolved.message, 400);
 
-        // a new image has other alignment: reset to the default
-        const {
-            backgroundCols: _cols,
-            backgroundRows: _rows,
-            gridOffset: _offset,
-            ...rest
-        } = map;
-
         return {
             participants: ctx.participants,
             pending: ctx.pending,
             events: [],
             scene: {
-                map: { ...rest, background: resolved.background ?? null },
+                map: applyBackground(map, resolved.background ?? null),
             },
         };
     };

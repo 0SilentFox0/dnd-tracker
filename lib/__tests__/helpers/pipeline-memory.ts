@@ -19,6 +19,8 @@ export function memoryPipeline(initial: MemoryBattle) {
 
     const published: PusherMessage[] = [];
 
+    const order: string[] = [];
+
     const stored = (e: NewBattleEvent, seq: number): StoredBattleEvent => ({
         type: e.type,
         round: e.round,
@@ -37,6 +39,8 @@ export function memoryPipeline(initial: MemoryBattle) {
         recheckAccess: async () => ({ isMember: true, isDM: state.isDM }),
         loadRecentEvents: async () => [],
         async saveBattle(before, outcome) {
+            order.push('save');
+
             const cleared = outcome.history && 'clear' in outcome.history;
 
             if (cleared) events.length = 0;
@@ -59,6 +63,7 @@ export function memoryPipeline(initial: MemoryBattle) {
                 ...before.meta,
                 ...(patch?.map !== undefined && { map: patch.map }),
                 ...(patch?.rules && { rules: patch.rules }),
+                ...(patch?.plan !== undefined && { plan: patch.plan }),
             };
 
             state = {
@@ -94,6 +99,7 @@ export function memoryPipeline(initial: MemoryBattle) {
         deps,
         events,
         published,
+        order,
         get state() {
             return state;
         },

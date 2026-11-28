@@ -41,6 +41,7 @@ function renderDialog(over: Partial<BattleSceneValue> = {}) {
 
     const value = {
         viewer: { isDM: true },
+        battle: {},
         awaiting: 'victory',
         roster: { reserve },
         dialogs: { awaitingDm: { open: true, setOpen } },
@@ -105,5 +106,16 @@ describe('AwaitingDmDialog', () => {
             key: 'Escape',
         });
         expect(setOpen).toHaveBeenCalledWith(false);
+    });
+
+    it('plan-only hold shows the plan title, not the reserve one', () => {
+        renderDialog({
+            battle: { planHold: true } as BattleSceneValue['battle'],
+            roster: { reserve: [] } as unknown as BattleSceneValue['roster'],
+        });
+
+        expect(screen.getByText('Бій чекає на план')).toBeTruthy();
+        expect(screen.queryByText('У резерві ще є вороги')).toBeNull();
+        expect(screen.queryByText('Ввести всіх')).toBeNull();
     });
 });

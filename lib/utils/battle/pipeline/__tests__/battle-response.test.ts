@@ -10,6 +10,7 @@ import {
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
+import type { BattlePlan } from '@/types/battle-plan';
 
 const scene: BattleSceneState = {
     id: 'b1',
@@ -787,7 +788,11 @@ describe('редакція учасників за глядачем', () => {
             log: [],
         } as unknown as ClientBattleDelta;
 
-        const out = redactDeltaForPlayers(delta, [hero, wounded], DEFAULT_RULES);
+        const out = redactDeltaForPlayers(
+            delta,
+            [hero, wounded],
+            DEFAULT_RULES
+        );
 
         expect(out.changed).toBe(true);
         expect(out.delta.upserted[0].combatStats.maxHp).toBe(100);
@@ -804,7 +809,9 @@ describe('редакція учасників за глядачем', () => {
             delta,
         });
 
-        expect(JSON.stringify(msgs[0].payload)).not.toContain('"armorClass":17');
+        expect(JSON.stringify(msgs[0].payload)).not.toContain(
+            '"armorClass":17'
+        );
         expect(JSON.stringify(msgs[1].payload)).toContain('"armorClass":17');
     });
 });
@@ -812,7 +819,11 @@ describe('редакція учасників за глядачем', () => {
 describe('server-side fog', () => {
     const at = (p: ReturnType<typeof createMockParticipant>, x: number) => ({
         ...p,
-        battleData: { ...p.battleData, position: { x, y: 2 }, facing: 'n' as const },
+        battleData: {
+            ...p.battleData,
+            position: { x, y: 2 },
+            facing: 'n' as const,
+        },
     });
 
     const fogMeta = {
@@ -846,7 +857,9 @@ describe('server-side fog', () => {
             { userId: 'u-player' }
         );
 
-        const byId = Object.fromEntries(b.initiativeOrder.map((p) => [p.basicInfo.id, p]));
+        const byId = Object.fromEntries(
+            b.initiativeOrder.map((p) => [p.basicInfo.id, p])
+        );
 
         expect(byId.far.battleData.position).toBeUndefined();
         expect(byId.far.battleData.facing).toBeUndefined();
@@ -858,7 +871,11 @@ describe('server-side fog', () => {
     it('GET and Pusher delta agree: an enemy seen by a teammate keeps its position for both', () => {
         const mate = {
             ...at(hero, 15),
-            basicInfo: { ...hero.basicInfo, id: 'mate', controlledBy: 'u-mate' },
+            basicInfo: {
+                ...hero.basicInfo,
+                id: 'mate',
+                controlledBy: 'u-mate',
+            },
         };
 
         const all = [mine, mate, far];
@@ -867,7 +884,10 @@ describe('server-side fog', () => {
             userId: 'u-player',
         });
 
-        expect(b.initiativeOrder[2].battleData.position).toEqual({ x: 15, y: 2 });
+        expect(b.initiativeOrder[2].battleData.position).toEqual({
+            x: 15,
+            y: 2,
+        });
 
         const c = { map: fogMeta.map, fog: fogMeta.mapState.fog };
 
@@ -875,11 +895,19 @@ describe('server-side fog', () => {
             delta({ upserted: [far] }),
             all,
             DEFAULT_RULES,
-            { userId: 'u-player', isDM: false, readOnly: true, canSeeEnemyHp: false },
+            {
+                userId: 'u-player',
+                isDM: false,
+                readOnly: true,
+                canSeeEnemyHp: false,
+            },
             { before: c, after: c, beforeParticipants: all }
         );
 
-        expect(out.delta.upserted[0].battleData.position).toEqual({ x: 15, y: 2 });
+        expect(out.delta.upserted[0].battleData.position).toEqual({
+            x: 15,
+            y: 2,
+        });
     });
 
     it('GET: a downed hero keeps its position for the owner', () => {
@@ -888,29 +916,56 @@ describe('server-side fog', () => {
             combatStats: { ...mine.combatStats, status: CombatStatus.DEAD },
         };
 
-        const b = toBattleResponse({ meta: fogMeta }, scene, [down, far], [], log, {
-            userId: 'u-player',
-        });
+        const b = toBattleResponse(
+            { meta: fogMeta },
+            scene,
+            [down, far],
+            [],
+            log,
+            {
+                userId: 'u-player',
+            }
+        );
 
-        expect(b.initiativeOrder[0].battleData.position).toEqual({ x: 1, y: 2 });
+        expect(b.initiativeOrder[0].battleData.position).toEqual({
+            x: 1,
+            y: 2,
+        });
     });
 
     it('GET: the DM keeps every position', () => {
-        const b = toBattleResponse({ meta: fogMeta }, scene, [mine, far], [], log, { isDM: true });
+        const b = toBattleResponse(
+            { meta: fogMeta },
+            scene,
+            [mine, far],
+            [],
+            log,
+            { isDM: true }
+        );
 
-        expect(b.initiativeOrder[1].battleData.position).toEqual({ x: 15, y: 2 });
+        expect(b.initiativeOrder[1].battleData.position).toEqual({
+            x: 15,
+            y: 2,
+        });
     });
 
     const ctx = { map: fogMeta.map, fog: fogMeta.mapState.fog };
 
-    const fog = (beforeParticipants: typeof mine[]) => ({
+    const fog = (beforeParticipants: (typeof mine)[]) => ({
         before: ctx,
         after: ctx,
         beforeParticipants,
     });
 
     const delta = (over: Partial<ClientBattleDelta>) =>
-        ({ battleId: 'b1', version: 4, upserted: [], log: [], removed: [], ...over }) as unknown as ClientBattleDelta;
+        ({
+            battleId: 'b1',
+            version: 4,
+            upserted: [],
+            log: [],
+            removed: [],
+            ...over,
+        }) as unknown as ClientBattleDelta;
 
     it('delta: a hidden enemy upsert and patch lose the position, marked changed', () => {
         const all = [mine, near, far];
@@ -918,11 +973,21 @@ describe('server-side fog', () => {
         const out = redactDeltaForPlayers(
             delta({
                 upserted: [far],
-                patched: [{ id: 'far', battleData: { position: { x: 14, y: 2 }, dying: true } }],
+                patched: [
+                    {
+                        id: 'far',
+                        battleData: { position: { x: 14, y: 2 }, dying: true },
+                    },
+                ],
             }),
             all,
             DEFAULT_RULES,
-            { userId: 'u-player', isDM: false, readOnly: true, canSeeEnemyHp: false },
+            {
+                userId: 'u-player',
+                isDM: false,
+                readOnly: true,
+                canSeeEnemyHp: false,
+            },
             fog(all)
         );
 
@@ -932,7 +997,10 @@ describe('server-side fog', () => {
     });
 
     it('delta: an enemy that steps out of sight is upserted without position', () => {
-        const before = [mine, { ...far, ...at(goblin, 4), basicInfo: far.basicInfo }];
+        const before = [
+            mine,
+            { ...far, ...at(goblin, 4), basicInfo: far.basicInfo },
+        ];
 
         const after = [mine, far];
 
@@ -940,7 +1008,12 @@ describe('server-side fog', () => {
             delta({}),
             after,
             DEFAULT_RULES,
-            { userId: 'u-player', isDM: false, readOnly: true, canSeeEnemyHp: false },
+            {
+                userId: 'u-player',
+                isDM: false,
+                readOnly: true,
+                canSeeEnemyHp: false,
+            },
             fog(before)
         );
 
@@ -957,11 +1030,19 @@ describe('server-side fog', () => {
             delta({}),
             after,
             DEFAULT_RULES,
-            { userId: 'u-player', isDM: false, readOnly: true, canSeeEnemyHp: false },
+            {
+                userId: 'u-player',
+                isDM: false,
+                readOnly: true,
+                canSeeEnemyHp: false,
+            },
             fog(before)
         );
 
-        expect(out.delta.upserted[0].battleData.position).toEqual({ x: 4, y: 2 });
+        expect(out.delta.upserted[0].battleData.position).toEqual({
+            x: 4,
+            y: 2,
+        });
     });
 
     it('public pusher delta hides what no player sees; DM twin stays full', () => {
@@ -995,11 +1076,19 @@ describe('server-side fog', () => {
             d,
             all,
             DEFAULT_RULES,
-            { userId: 'u-player', isDM: false, readOnly: true, canSeeEnemyHp: false },
+            {
+                userId: 'u-player',
+                isDM: false,
+                readOnly: true,
+                canSeeEnemyHp: false,
+            },
             { before: off, after: off, beforeParticipants: all }
         );
 
-        expect(out.delta.upserted[0].battleData.position).toEqual({ x: 15, y: 2 });
+        expect(out.delta.upserted[0].battleData.position).toEqual({
+            x: 15,
+            y: 2,
+        });
     });
 });
 
@@ -1010,7 +1099,9 @@ describe('counter window projection', () => {
         actorId: 'hero',
         spell: { name: 'Fireball', level: 3 },
         deadline: '2026-01-01T00:00:10.000Z',
-        offers: [{ reactorId: 'gob', spellId: 'cs', slotLevels: [3], dm: true }],
+        offers: [
+            { reactorId: 'gob', spellId: 'cs', slotLevels: [3], dm: true },
+        ],
     };
 
     const pausedScene = {
@@ -1021,9 +1112,16 @@ describe('counter window projection', () => {
     it('GET: a player sees no DM offer and no spell, the DM sees everything', () => {
         const log = { mode: 'full' as const, entries: [] };
 
-        const player = toBattleResponse({ meta }, pausedScene, [hero], [], log, {
-            isDM: false,
-        });
+        const player = toBattleResponse(
+            { meta },
+            pausedScene,
+            [hero],
+            [],
+            log,
+            {
+                isDM: false,
+            }
+        );
 
         const dm = toBattleResponse({ meta }, pausedScene, [hero], [], log, {
             isDM: true,
@@ -1062,5 +1160,155 @@ describe('counter window projection', () => {
         });
 
         expect(dm.delta.scene.pendingChoice).toEqual(counter);
+    });
+});
+
+describe('battle plan visibility', () => {
+    const plan: BattlePlan = {
+        triggers: [],
+        state: {
+            fired: {},
+            pending: [
+                { id: 'p1', triggerId: 't1', firedAt: { round: 1, seq: 1 } },
+            ],
+        },
+    };
+
+    const planMeta = { ...meta, plan };
+
+    const emptyLog = { mode: 'full' as const, entries: [] };
+
+    it('the DM response carries the plan, the player one does not', () => {
+        const dm = toBattleResponse(
+            { meta: planMeta },
+            scene,
+            [hero],
+            [],
+            emptyLog,
+            {
+                isDM: true,
+            }
+        );
+
+        const player = toBattleResponse(
+            { meta: planMeta },
+            scene,
+            [hero],
+            [],
+            emptyLog,
+            { isDM: false, userId: 'u-player' }
+        );
+
+        expect(dm.plan).toBe(plan);
+        expect(player).not.toHaveProperty('plan');
+    });
+
+    it('planHold goes to everyone while an item is pending', () => {
+        const player = toBattleResponse(
+            { meta: planMeta },
+            scene,
+            [hero],
+            [],
+            emptyLog,
+            { isDM: false, userId: 'u-player' }
+        );
+
+        expect(player.planHold).toBe(true);
+        expect(
+            toBattleResponse({ meta }, scene, [hero], [], emptyLog, {
+                isDM: false,
+            })
+        ).not.toHaveProperty('planHold');
+    });
+
+    const delta: ClientBattleDelta = {
+        battleId: 'b1',
+        version: 4,
+        scene: {
+            status: 'active',
+            round: 1,
+            turnIndex: 0,
+            pendingChoice: null,
+            planHold: true,
+        },
+        upserted: [],
+        removed: [],
+        log: [],
+        plan,
+    };
+
+    it('the public delta drops the plan, keeps planHold and sends a DM twin', () => {
+        const out = redactDeltaForPlayers(delta, [hero], DEFAULT_RULES);
+
+        expect(out.changed).toBe(true);
+        expect(out.delta).not.toHaveProperty('plan');
+        expect(out.delta.scene.planHold).toBe(true);
+
+        const messages = buildPusherMessages({
+            before: scene,
+            after: { ...scene, version: 4 },
+            participants: [hero],
+            rules: DEFAULT_RULES,
+            delta,
+        });
+
+        const byChannel = Object.fromEntries(
+            messages.map((m) => [m.channel, m.payload as ClientBattleDelta])
+        );
+
+        expect(byChannel['private-battle-b1']).not.toHaveProperty('plan');
+        expect(byChannel['private-battle-dm-b1'].plan).toBe(plan);
+    });
+
+    it('the public delta drops a state-only plan patch', () => {
+        const { plan: _plan, ...rest } = delta;
+
+        const out = redactDeltaForPlayers(
+            { ...rest, planState: plan.state },
+            [hero],
+            DEFAULT_RULES
+        );
+
+        expect(out.delta).not.toHaveProperty('planState');
+        expect(out.delta).not.toHaveProperty('plan');
+    });
+
+    it('a pending plan item keeps the turn from starting after the last enemy fell', () => {
+        const fallen = {
+            ...goblin,
+            combatStats: {
+                ...goblin.combatStats,
+                currentHp: 0,
+                status: CombatStatus.DEAD,
+            },
+        };
+
+        const args = {
+            before: { ...scene, turnIndex: 1 },
+            after: scene,
+            rules: DEFAULT_RULES,
+            participants: [hero, fallen],
+            delta: {
+                battleId: 'b1',
+                version: 4,
+                scene: {
+                    status: 'active' as const,
+                    round: 1,
+                    turnIndex: 0,
+                    pendingChoice: null,
+                },
+                upserted: [],
+                removed: [],
+                log: [],
+            },
+        };
+
+        expect(buildPusherMessages(args).map((m) => m.event)).toContain(
+            'turn-started'
+        );
+
+        expect(
+            buildPusherMessages({ ...args, hold: true }).map((m) => m.event)
+        ).not.toContain('turn-started');
     });
 });

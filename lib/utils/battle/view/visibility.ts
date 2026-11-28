@@ -236,13 +236,17 @@ export function redactLogForPlayers(
     entries: BattleAction[],
     ctx: RedactionCtx
 ): { entries: BattleAction[]; changed: boolean } {
-    const redacted = entries.map((e) =>
+    const visible = entries.filter((e) => !e.dmOnly);
+
+    const redacted = visible.map((e) =>
         sanitizeLogEntry(e, PLAYER_VIEWER, ctx)
     );
 
     return {
         entries: redacted,
-        changed: redacted.some((e, i) => e !== entries[i]),
+        changed:
+            visible.length !== entries.length ||
+            redacted.some((e, i) => e !== visible[i]),
     };
 }
 

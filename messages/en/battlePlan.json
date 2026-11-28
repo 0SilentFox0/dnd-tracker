@@ -1,0 +1,164 @@
+{
+  "title": "Battle plan",
+  "empty": "No triggers yet. Add the first one so the battle reacts to events on its own.",
+  "add": "Add trigger",
+  "enabled": "Enabled",
+  "repeat": "Repeat",
+  "firedTimes": "{count, plural, one {fired # time} other {fired # times}}",
+  "saveFirst": "Save the battle first to set up its plan.",
+  "mode": {
+    "auto": "auto",
+    "ask": "ask"
+  },
+  "when": {
+    "roundStart": "Round {round}, start",
+    "roundEnd": "Round {round}, end",
+    "turnStart": "Turn start: {name}",
+    "hpCrossBelow": "{who}: HP below {percent}%",
+    "down": "{who} is down",
+    "dead": "{who} is dead",
+    "aliveAtMost": "{side}: at most {count} left"
+  },
+  "who": {
+    "any": "Anyone",
+    "ally": "Ally",
+    "enemy": "Enemy",
+    "participant": "{name}"
+  },
+  "side": {
+    "ally": "Allies",
+    "enemy": "Enemies"
+  },
+  "cond": {
+    "roundAtLeast": "round ≥ {n}",
+    "hpBelow": "{who}: HP below {percent}%",
+    "hpAbove": "{who}: HP above {percent}%",
+    "alive": "{name} is alive",
+    "all": "all"
+  },
+  "action": {
+    "revealReserve": "from reserve: {names}",
+    "background": "change map background",
+    "motion": "background motion",
+    "motionOff": "stop background motion",
+    "weather": "{weather}",
+    "weatherOff": "clear weather",
+    "terrain": "{kind}: {count, plural, one {# cell} other {# cells}}",
+    "audio": "change music",
+    "audioOff": "stop music",
+    "message": "message ({audience}): {text}"
+  },
+  "terrainKind": {
+    "wall": "Impassable",
+    "barrier": "Barrier",
+    "hazard": "Hazard",
+    "difficult": "Difficult terrain"
+  },
+  "audience": {
+    "dm": "DM only",
+    "players": "players",
+    "all": "everyone"
+  },
+  "cells": {
+    "pick": "Pick cells on the map",
+    "clear": "Clear cells",
+    "count": "{count, plural, one {# cell} other {# cells}}",
+    "hint": "Click cells to toggle them. Selected cells are dashed.",
+    "done": "Done"
+  },
+  "addToReserve": "Add to reserve",
+  "pending": {
+    "title": "Plan: awaiting decision",
+    "apply": "Apply",
+    "skip": "Skip",
+    "later": "Later",
+    "reason": "Reason: {label}"
+  },
+  "errors": {
+    "invalidRef": "References a participant that no longer exists"
+  },
+  "editor": {
+    "label": "Name",
+    "labelPlaceholder": "E.g. \"Reinforcements\"",
+    "event": "Event",
+    "conditions": "Conditions",
+    "actions": "Actions",
+    "addCondition": "Add condition",
+    "addAction": "Add action",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "round": "Round",
+    "percent": "HP percent",
+    "count": "Count",
+    "side": "Side",
+    "who": "Who",
+    "participant": "Participant",
+    "weather": "Weather",
+    "terrainKind": "Terrain kind",
+    "terrainLabel": "Label",
+    "rounds": "Rounds",
+    "text": "Text",
+    "audience": "Audience",
+    "url": "Image URL",
+    "track": "Track",
+    "participants": "Participants",
+    "mode": "Mode",
+    "none": "None",
+    "edit": "Edit",
+    "specific": "Specific participant",
+    "eventGroup": {
+      "round": "Round",
+      "turn": "Turn",
+      "health": "Health",
+      "exit": "Leaving the fight"
+    },
+    "noReserve": "No participants in reserve yet.",
+    "axis": "Axis",
+    "axisX": "Horizontal",
+    "axisY": "Vertical",
+    "speed": "Speed",
+    "motionOff": "Stop motion",
+    "audioStop": "Stop music",
+    "limit": "Up to 10 actions per trigger",
+    "cellsOptional": "Spawn cells (optional)",
+    "triggersMax": "Max 30 triggers",
+    "alreadyRevealed": "Already revealed",
+    "serverChanged": "The plan changed on the server",
+    "reload": "Reload",
+    "backgroundFromLibrary": "Or from the map library",
+    "pickMap": "Pick a map",
+    "unsaved": "Unsaved changes",
+    "revert": "Revert",
+    "saving": "Saving...",
+    "allOf": "All matching",
+    "invalid": "Fix the highlighted fields",
+    "background": "Map background"
+  },
+  "eventType": {
+    "roundStart": "Round start",
+    "roundEnd": "Round end",
+    "turnStart": "Turn start",
+    "hpCrossBelow": "HP drops below",
+    "down": "Goes down",
+    "dead": "Dies",
+    "aliveAtMost": "At most left alive"
+  },
+  "conditionType": {
+    "roundAtLeast": "Round at least",
+    "hpBelow": "HP below",
+    "hpAbove": "HP above",
+    "alive": "Is alive"
+  },
+  "actionType": {
+    "revealReserve": "Reveal from reserve",
+    "background": "Map background",
+    "motion": "Background motion",
+    "weather": "Weather",
+    "terrain": "Terrain",
+    "audio": "Music",
+    "message": "Message"
+  }
+}

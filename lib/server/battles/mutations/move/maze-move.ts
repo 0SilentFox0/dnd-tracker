@@ -21,6 +21,7 @@ import {
     rejectAction,
 } from '@/lib/utils/battle/store';
 import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 export interface MazeMoveBody {
@@ -105,6 +106,7 @@ export function mazeMove(
         rng: ctx.rng,
         map: map ?? base,
         rules: ctx.meta.rules,
+        hold: planHolds(ctx.meta.plan),
     });
 
     return {

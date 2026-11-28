@@ -250,6 +250,8 @@ describe('T11 battle adapters', () => {
             'map-weather',
             'maze',
             'maze-mark',
+            'plan-update',
+            'plan-resolve',
         ];
 
         for (const name of names)

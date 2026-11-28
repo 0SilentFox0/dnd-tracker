@@ -23,6 +23,7 @@ import {
 } from '@/lib/utils/battle/store';
 import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
 import { originalSide } from '@/lib/utils/battle/turn/original-side';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
 
@@ -70,6 +71,7 @@ function turnAfter(
         scene: ctx.scene,
         map,
         rules: ctx.meta.rules,
+        hold: planHolds(ctx.meta.plan),
         before,
     });
 

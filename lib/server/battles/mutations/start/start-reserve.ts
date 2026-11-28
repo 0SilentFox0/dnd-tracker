@@ -1,14 +1,7 @@
 import { toReserve } from '@/lib/utils/battle/participant/reserve';
 import type { BattleParticipant } from '@/types/battle';
 
-export function isReservedSlot(
-    entry: { quantity?: number; reserved?: number },
-    instanceIndex: number
-): boolean {
-    const quantity = entry.quantity ?? 1;
-
-    return instanceIndex >= quantity - Math.min(entry.reserved ?? 0, quantity);
-}
+export { isReservedSlot } from '@/lib/utils/battle/participant/reserve';
 
 export function partitionReserve(
     slots: { reserved: boolean }[],

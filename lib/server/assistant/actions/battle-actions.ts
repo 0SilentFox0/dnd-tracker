@@ -26,6 +26,8 @@ export const BATTLE_COMMANDS = [
     'move',
     'next-turn',
     'participants.patch',
+    'plan-resolve',
+    'plan-update',
     'refresh-sources',
     'reset',
     'reveal-participant',

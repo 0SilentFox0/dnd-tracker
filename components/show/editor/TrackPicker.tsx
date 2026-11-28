@@ -44,7 +44,7 @@ export function TrackPicker({
     value: string | undefined;
     onChange(trackId: string | undefined): void;
 }) {
-    const t = useTranslations('show');
+    const t = useTranslations('music.trackPicker');
 
     const tList = useTranslations('music.list');
 
@@ -63,8 +63,8 @@ export function TrackPicker({
     return (
         <div className="space-y-2">
             <Input
-                aria-label={t('trackPicker.search')}
-                placeholder={t('trackPicker.search')}
+                aria-label={t('search')}
+                placeholder={t('search')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
             />
@@ -73,7 +73,7 @@ export function TrackPicker({
                     selected={value === undefined}
                     onClick={() => onChange(undefined)}
                 >
-                    {t('trackPicker.none')}
+                    {t('none')}
                 </Row>
                 {groups.map((group) => (
                     <div key={group.name}>

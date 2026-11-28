@@ -51,6 +51,8 @@ export const BATTLE_NAMESPACES = [
     'battleActions',
 ] as const;
 
+export const BATTLE_PLAN_NAMESPACES = ['battlePlan'] as const;
+
 const SITE_NAMESPACES = [
     'errors',
     'auth',
@@ -74,13 +76,15 @@ type CoreNamespace =
     | (typeof OPS_NAMESPACES)[number]
     | (typeof SITE_NAMESPACES)[number]
     | (typeof CAMPAIGN_NAMESPACES)[number]
-    | (typeof BATTLE_NAMESPACES)[number];
+    | (typeof BATTLE_NAMESPACES)[number]
+    | (typeof BATTLE_PLAN_NAMESPACES)[number];
 
 export const CORE_NAMESPACES: readonly CoreNamespace[] = [
     ...new Set<CoreNamespace>([
         ...SITE_NAMESPACES,
         ...CAMPAIGN_NAMESPACES,
         ...BATTLE_NAMESPACES,
+        ...BATTLE_PLAN_NAMESPACES,
         ...DM_NAMESPACES,
         ...OPS_NAMESPACES,
     ]),

@@ -151,7 +151,13 @@ describe('AddParticipantDialog', () => {
             target: { value: 'h1' },
         });
         fireEvent.click(screen.getByRole('button', { name: 'Додати' }));
-        rerender(<AddParticipantDialog open isPending {...props} />);
+        rerender(
+            <AddParticipantDialog
+                open
+                status={{ isPending: true }}
+                {...props}
+            />
+        );
 
         expect(
             (
@@ -193,10 +199,26 @@ describe('AddParticipantDialog', () => {
             target: { value: 'h1' },
         });
         fireEvent.click(screen.getByRole('button', { name: 'Додати' }));
-        rerender(<AddParticipantDialog open isPending {...props} />);
-        rerender(<AddParticipantDialog open isError {...props} />);
-        rerender(<AddParticipantDialog open={false} isError {...props} />);
-        rerender(<AddParticipantDialog open isError {...props} />);
+        rerender(
+            <AddParticipantDialog
+                open
+                status={{ isPending: true }}
+                {...props}
+            />
+        );
+        rerender(
+            <AddParticipantDialog open status={{ isError: true }} {...props} />
+        );
+        rerender(
+            <AddParticipantDialog
+                open={false}
+                status={{ isError: true }}
+                {...props}
+            />
+        );
+        rerender(
+            <AddParticipantDialog open status={{ isError: true }} {...props} />
+        );
 
         expect(
             (screen.getAllByTestId('select')[2] as HTMLSelectElement).value

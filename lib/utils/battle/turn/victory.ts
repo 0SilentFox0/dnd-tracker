@@ -17,7 +17,11 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { BattleParticipant } from '@/types/battle';
 import { BattleAction } from '@/types/battle-actions';
+import type { BattlePlan } from '@/types/battle-plan';
 import type { LogLine } from '@/types/text';
+
+export const planHolds = (plan: BattlePlan | null | undefined) =>
+    (plan?.state.pending.length ?? 0) > 0;
 
 export interface VictoryCheckResult {
     isVictory: boolean;
@@ -30,7 +34,8 @@ export interface VictoryCheckResult {
 export function checkVictoryConditions(
     initiativeOrder: BattleParticipant[],
     reserve: BattleParticipant[],
-    rules: Ruleset
+    rules: Ruleset,
+    opts: { hold?: boolean } = {}
 ): VictoryCheckResult {
     const holdsOn = ruleSystemOf(rules).combat.holdsOn;
 
@@ -71,6 +76,16 @@ export function checkVictoryConditions(
             };
         }
 
+        if (opts.hold) {
+            return {
+                isVictory: false,
+                isDefeat: false,
+                result: null,
+                awaiting: 'victory',
+                message: textRef('battleLog.victory.planPending'),
+            };
+        }
+
         return {
             isVictory: true,
             isDefeat: false,
@@ -101,6 +116,16 @@ export function checkVictoryConditions(
                 result: null,
                 awaiting: 'defeat',
                 message: textRef('battleLog.victory.reserveAllies'),
+            };
+        }
+
+        if (opts.hold) {
+            return {
+                isVictory: false,
+                isDefeat: false,
+                result: null,
+                awaiting: 'defeat',
+                message: textRef('battleLog.victory.planPending'),
             };
         }
 

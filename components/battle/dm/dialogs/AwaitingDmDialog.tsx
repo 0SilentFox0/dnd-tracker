@@ -6,11 +6,13 @@ import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useBattleScene } from '@/lib/hooks/battle';
+import { reopenPlanItems } from '@/lib/hooks/battles';
 
 export function AwaitingDmDialog() {
     const t = useTranslations('battleDm');
 
-    const { awaiting, roster, actions, viewer, dialogs } = useBattleScene();
+    const { awaiting, roster, actions, viewer, dialogs, battle } =
+        useBattleScene();
 
     if (!viewer.isDM || !awaiting || !dialogs.awaitingDm.open) return null;
 
@@ -21,6 +23,10 @@ export function AwaitingDmDialog() {
 
     const busy = actions.reveal.isPending || actions.complete.isPending;
 
+    const planOnly = waiting.length === 0 && battle.planHold;
+
+    const victory = awaiting === 'victory';
+
     return (
         <ResponsiveDialog
             open
@@ -28,14 +34,18 @@ export function AwaitingDmDialog() {
             size="sm"
             hud
             title={
-                awaiting === 'victory'
-                    ? t('awaiting.titleVictory')
-                    : t('awaiting.titleDefeat')
+                planOnly
+                    ? t('awaiting.titlePlan')
+                    : victory
+                      ? t('awaiting.titleVictory')
+                      : t('awaiting.titleDefeat')
             }
             description={
-                awaiting === 'victory'
-                    ? t('awaiting.descriptionVictory')
-                    : t('awaiting.descriptionDefeat')
+                planOnly
+                    ? t('awaiting.planHold')
+                    : victory
+                      ? t('awaiting.descriptionVictory')
+                      : t('awaiting.descriptionDefeat')
             }
             footer={
                 <>
@@ -48,18 +58,31 @@ export function AwaitingDmDialog() {
                     >
                         {t('completeBattle')}
                     </Button>
-                    <Button
-                        disabled={busy}
-                        onClick={() =>
-                            actions.reveal.mutate({
-                                participantIds: waiting.map(
-                                    (p) => p.basicInfo.id
-                                ),
-                            })
-                        }
-                    >
-                        {t('awaiting.revealAll')}
-                    </Button>
+                    {battle.planHold && (
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                reopenPlanItems(battle.id);
+                                dialogs.awaitingDm.setOpen(false);
+                            }}
+                        >
+                            {t('awaiting.resolvePlan')}
+                        </Button>
+                    )}
+                    {waiting.length > 0 && (
+                        <Button
+                            disabled={busy}
+                            onClick={() =>
+                                actions.reveal.mutate({
+                                    participantIds: waiting.map(
+                                        (p) => p.basicInfo.id
+                                    ),
+                                })
+                            }
+                        >
+                            {t('awaiting.revealAll')}
+                        </Button>
+                    )}
                 </>
             }
         >
@@ -68,6 +91,9 @@ export function AwaitingDmDialog() {
                     <li key={p.basicInfo.id}>{p.basicInfo.name}</li>
                 ))}
             </ul>
+            {battle.planHold && !planOnly && (
+                <p className="text-sm text-hud-muted">{t('awaiting.planHold')}</p>
+            )}
         </ResponsiveDialog>
     );
 }

@@ -21,11 +21,13 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattlePlan } from '@/types/battle-plan';
 
 export function withVictory(
     scene: BattleSceneState,
     result: MutationResult,
-    rules: Ruleset
+    rules: Ruleset,
+    hold = false
 ): MutationResult {
     const status = result.scene?.status ?? scene.status;
 
@@ -34,7 +36,8 @@ export function withVictory(
     const victory = checkVictoryConditions(
         result.participants,
         reserveOf(result.pending),
-        rules
+        rules,
+        { hold }
     );
 
     if (!victory.result) return result;
@@ -60,6 +63,27 @@ export function withVictory(
             ...result.events,
             battleActionToEvent({ ...battleAction, round }),
         ],
+    };
+}
+
+/** A finished battle drops unresolved plan items. */
+export function withPlanSettled(
+    plan: BattlePlan | null | undefined,
+    result: MutationResult
+): MutationResult {
+    if (
+        result.scene?.status !== BattleStatus.COMPLETED ||
+        !plan ||
+        plan.state.pending.length === 0
+    )
+        return result;
+
+    return {
+        ...result,
+        scene: {
+            ...result.scene,
+            plan: { ...plan, state: { ...plan.state, pending: [] } },
+        },
     };
 }
 

@@ -384,6 +384,8 @@
   "battleNoFreeSlot": "Немає вільного слота для цього заклинання",
   "battleNoLiveEnemies": "Немає живих ворожих юнітів",
   "battleNoMap": "У цьому бою немає карти",
+  "battlePlanInvalidRef": "Посилання плану веде на учасника, якого немає в бою",
+  "battlePlanItemNotFound": "Пункт плану не знайдено або його вже розв'язано",
   "battleNoParticipants": "Немає учасників для бою",
   "battleNoSuchAura": "У учасника немає такої аури",
   "battleNoSuchLegendary": "У учасника немає такої легендарної дії",

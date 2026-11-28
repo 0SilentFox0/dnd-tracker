@@ -43,6 +43,8 @@ const EXPECTED_PATHS: Record<
     rollback: 'rollback',
     addParticipant: 'add-participant',
     reveal: 'reveal-participant',
+    planUpdate: 'plan',
+    planResolve: 'plan-resolve',
     conditions: 'conditions',
     systemCondition: 'system/system-condition',
     initiativeReorder: 'initiative-reorder',
@@ -118,7 +120,14 @@ describe('battleOps', () => {
             .filter(([, o]) => 'retryOnConflict' in o)
             .map(([k]) => k);
 
-        expect(retrying).toEqual(['mapTerrain', 'mapWalls', 'mapEdgeRemove', 'mapFog', 'mapMotion', 'mapWeather']);
+        expect(retrying).toEqual([
+            'mapTerrain',
+            'mapWalls',
+            'mapEdgeRemove',
+            'mapFog',
+            'mapMotion',
+            'mapWeather',
+        ]);
     });
 
     it('only attack and castSpell map the response to hpChanges', () => {

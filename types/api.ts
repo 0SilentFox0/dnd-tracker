@@ -65,6 +65,7 @@ import type {
     BattlePreparationParticipant,
 } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
+import type { BattlePlan } from '@/types/battle-plan';
 
 export interface BattleScene {
     id: string;
@@ -103,6 +104,9 @@ export interface BattleScene {
     mapState?: BattleMapState;
     audio?: BattleAudioState | null;
     knowledge?: BattleKnowledge;
+    /** DM only: never in the public scene */
+    plan?: BattlePlan | null;
+    planHold?: boolean;
 }
 
 export type BattleParticipantPatch = { id: string } & {
@@ -133,6 +137,7 @@ export interface ClientBattleDelta {
         mapState?: MapStateDelta;
         mapRef?: BattleMapRef;
         maze?: Partial<Omit<MazeConfig, 'walls'>>;
+        planHold?: boolean;
     } & Partial<Record<Exclude<MapModeKey, 'maze'>, unknown>>;
     upserted: BattleParticipant[];
     patched?: BattleParticipantPatch[];
@@ -143,6 +148,10 @@ export interface ClientBattleDelta {
     log: BattleAction[];
     cancelledFrom?: number;
     knowledge?: BattleKnowledge;
+    /** DM audience only: stripped from the public delta */
+    plan?: BattlePlan | null;
+    /** DM audience only: fired/pending without triggers, when only the state changed */
+    planState?: BattlePlan['state'];
     redacted?: true;
 }
 

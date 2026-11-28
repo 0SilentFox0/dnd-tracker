@@ -23,7 +23,13 @@ afterEach(cleanup);
 
 const dialogs = {
     log: { open: false, setOpen: vi.fn(), show: vi.fn() },
-    addParticipant: { open: false, setOpen: vi.fn(), show: vi.fn() },
+    addParticipant: {
+        open: false,
+        setOpen: vi.fn(),
+        show: vi.fn(),
+        defaultReserved: false,
+        showReserved: vi.fn(),
+    },
     hp: { target: null, show: vi.fn(), close: vi.fn() },
 };
 

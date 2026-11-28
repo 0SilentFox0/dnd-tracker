@@ -89,13 +89,20 @@ function loaded(over: Partial<LoadedWithMember> = {}): LoadedWithMember {
 }
 
 async function callRoute(route: RouteCase, body: string) {
-    const { POST } = (await import(
+    const handlers = (await import(
         /* @vite-ignore */ route.file.replace(/\.ts$/, '')
-    )) as {
-        POST: (req: Request, ctx: typeof params) => Promise<Response>;
-    };
+    )) as Record<
+        string,
+        (req: Request, ctx: typeof params) => Promise<Response>
+    >;
 
-    return POST(new Request('http://x/api', { method: 'POST', body }), params);
+    const method = (['POST', 'PUT', 'PATCH'] as const).find(
+        (m) => typeof handlers[m] === 'function'
+    );
+
+    if (!method) throw new Error(`no mutation handler in ${route.file}`);
+
+    return handlers[method](new Request('http://x/api', { method, body }), params);
 }
 
 const hasSchemaRejectingEmptyBody = async (route: RouteCase) => {

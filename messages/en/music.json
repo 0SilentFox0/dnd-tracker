@@ -110,5 +110,9 @@
   "demo": {
     "title": "Music",
     "subtitle": "Read-only soundtrack for the adventure"
+  },
+  "trackPicker": {
+    "search": "Search tracks",
+    "none": "No track"
   }
 }

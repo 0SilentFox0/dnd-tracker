@@ -431,6 +431,7 @@ model BattleScene {
   systemState        Json?               @map("system_state")
   map                Json?
   audio              Json?
+  plan               Json?
   rules              Json?
   mapId              String?             @map("map_id")
   mapVersion         Int?                @map("map_version")

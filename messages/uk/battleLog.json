@@ -187,7 +187,8 @@
     "lost": "💀 Поразка! Всі союзники переможені!",
     "completeWon": "🎉 Бій завершено! Перемога союзників!",
     "completeLost": "💀 Бій завершено! Поразка союзників!",
-    "withXp": "{text} · ⭐ Досвід: {share} кожному"
+    "withXp": "{text} · ⭐ Досвід: {share} кожному",
+    "planPending": "У плані бою є дії, що чекають на рішення ДМ"
   },
   "death": {
     "wake": "🎲 {name}: кидок смерті 20 — приходить до тями з 1 HP",
@@ -266,7 +267,17 @@
     "doorOpened": "ДМ відчинив двері",
     "doorClosed": "ДМ зачинив двері",
     "doorLocked": "ДМ замкнув двері",
-    "doorUnlocked": "ДМ відімкнув двері"
+    "doorUnlocked": "ДМ відімкнув двері",
+    "planFired": "План: {label}",
+    "planPending": "План: {label} — чекає на рішення ДМ",
+    "planSkipped": "План: дію пропущено — {reason}",
+    "planMessage": "{text}",
+    "planUnbound": "План: {label} — учасника більше немає, дію пропущено",
+    "planApplied": "План: застосовано — {label}",
+    "planDeclined": "План: пропущено — {label}",
+    "planSkipNoMap": "на полі немає карти",
+    "planSkipTerrain": "усі клітинки недоступні",
+    "planSkipMissing": "не знайдено в резерві: {count}"
   },
   "aura": {
     "inZone": "{ability}: у зоні — {who}",

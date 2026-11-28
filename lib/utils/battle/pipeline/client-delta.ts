@@ -16,6 +16,7 @@ import {
     FULL_PARTICIPANT,
 } from '@/lib/utils/battle/store';
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
+import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -25,6 +26,7 @@ import type {
     BattleMapRef,
     BattleMapState,
 } from '@/types/battle-grid';
+import type { BattlePlan } from '@/types/battle-plan';
 
 const ids = (list: BattleParticipant[]) => list.map((p) => p.basicInfo.id);
 
@@ -81,6 +83,23 @@ function mapChange(
     };
 }
 
+const jsonSame = (a: unknown, b: unknown) =>
+    JSON.stringify(a) === JSON.stringify(b);
+
+function planDeltaOf(
+    before: BattlePlan | null | undefined,
+    plan: BattlePlan | null | undefined
+): Pick<ClientBattleDelta, 'plan' | 'planState'> {
+    if (plan === undefined || plan === before) return {};
+
+    if (plan && before && jsonSame(plan.triggers, before.triggers))
+        return jsonSame(plan.state, before.state)
+            ? {}
+            : { planState: plan.state };
+
+    return { plan };
+}
+
 export function buildClientDelta(args: {
     before: {
         scene: BattleSceneState;
@@ -99,6 +118,7 @@ export function buildClientDelta(args: {
     map?: BattleMapConfig | null;
     mapState?: BattleMapState | null;
     mapRef?: BattleMapRef;
+    plan?: BattlePlan | null;
 }): ClientBattleDelta {
     const {
         before,
@@ -109,6 +129,7 @@ export function buildClientDelta(args: {
         cancelledFrom,
         knowledge,
         map,
+        plan,
     } = args;
 
     const mapState =
@@ -206,6 +227,10 @@ export function buildClientDelta(args: {
                 )),
             ...(stateDelta && { mapState: stateDelta }),
             ...(args.mapRef && { mapRef: args.mapRef }),
+            ...(plan !== undefined &&
+                planHolds(plan) !== planHolds(before.meta.plan) && {
+                    planHold: planHolds(plan),
+                }),
         },
         upserted,
         ...(patched.length > 0 && { patched }),
@@ -218,6 +243,7 @@ export function buildClientDelta(args: {
             setup: before.meta.setup,
         }),
         log,
+        ...planDeltaOf(before.meta.plan, plan),
         ...(cancelledFrom !== undefined && { cancelledFrom }),
         ...(knowledge && { knowledge }),
     };

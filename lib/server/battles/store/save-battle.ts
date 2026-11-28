@@ -332,6 +332,7 @@ async function updateScene(tx: Prisma.TransactionClient, s: SaveScope) {
                 ),
             }),
             ...(patch.mapRef && { mapVersion: patch.mapRef.version }),
+            ...(patch.plan !== undefined && { plan: jsonOrNull(patch.plan) }),
             ...(patch.rules !== undefined && {
                 rules: patch.rules as Prisma.InputJsonValue,
             }),
@@ -431,7 +432,8 @@ async function writeHistory(
                                 mapState: before.meta.mapState,
                                 mapRef: before.meta.mapRef,
                                 mapStateChanged: patch.mapState !== undefined,
-                            }
+                            },
+                            before.meta.plan?.state
                         )
                     ),
                 },

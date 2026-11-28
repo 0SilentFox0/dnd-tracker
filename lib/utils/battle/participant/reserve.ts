@@ -7,6 +7,15 @@ import type {
 export const isReserved = (p: BattleParticipant): boolean =>
     p.battleData.reserved === true;
 
+export function isReservedSlot(
+    entry: { quantity?: number; reserved?: number },
+    instanceIndex: number
+): boolean {
+    const quantity = entry.quantity ?? 1;
+
+    return instanceIndex >= quantity - Math.min(entry.reserved ?? 0, quantity);
+}
+
 export const reserveOf = (pending: BattleParticipant[]): BattleParticipant[] =>
     pending.filter(isReserved);
 

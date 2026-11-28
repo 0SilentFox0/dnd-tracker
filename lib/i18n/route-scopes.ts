@@ -1,5 +1,5 @@
 import type { Namespace } from './config';
-import { BATTLE_NAMESPACES } from './core-namespaces';
+import { BATTLE_NAMESPACES, BATTLE_PLAN_NAMESPACES } from './core-namespaces';
 import {
     logScope,
     rulesFormScope,
@@ -78,6 +78,7 @@ export const PACKS = {
     ],
     mapStamps: ['mapStamps'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
+    battlePlan: [...BATTLE_PLAN_NAMESPACES],
     ai: ['ai'],
     units: ['units'],
     reference: ['reference'],
@@ -137,7 +138,13 @@ export const ROUTE_SCOPES = {
     '[id]/character/draft': ['characterSheet', 'contentLibrary'],
     '[id]/character/new': ['characterSheet', 'contentLibrary'],
     '[id]/character/edit': ['characterSheet', 'contentLibrary'],
-    '[id]/battles': ['battle', 'abilityDisplay', 'characterSheet', 'rules'],
+    '[id]/battles': [
+        'battle',
+        'battlePlan',
+        'abilityDisplay',
+        'characterSheet',
+        'rules',
+    ],
     '[id]/journal': ['story'],
     '[id]/world': ['story'],
     '[id]/show': ['story'],
@@ -177,7 +184,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/units': ['units', ...CONTENT_LIST],
     '[id]/dm/units/new': ['units', ...EDITOR],
     '[id]/dm/units/[unitId]': ['units', ...EDITOR],
-    '[id]/dm/battles': ['battle', 'abilityDisplay'],
+    '[id]/dm/battles': ['battle', 'battlePlan', 'abilityDisplay'],
     '[id]/dm/maps': ['story'],
     '[id]/dm/maps/[mapId]': ['story', 'battle', 'abilityDisplay', 'mapStamps'],
     '[id]/dm/scenario': [...STORY_DASHBOARD, 'ai'],

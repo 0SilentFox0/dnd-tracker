@@ -1,4 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { applyMotion } from '@/lib/utils/battle/map-ops/scene-ops';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -15,12 +16,10 @@ export function mapMotionMutation(
     if (!map)
         throw new BattleRuleError('action_rejected', API_ERRORS.BATTLE_NO_MAP);
 
-    const { motion: _previous, ...rest } = map;
-
     return {
         participants: ctx.participants,
         pending: ctx.pending,
         events: [],
-        scene: { map: body.motion ? { ...rest, motion: body.motion } : rest },
+        scene: { map: applyMotion(map, body.motion) },
     };
 }
