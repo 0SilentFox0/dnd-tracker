@@ -21,7 +21,6 @@ import {
     useDmToolsUsage,
     usePhoneDmDrawer,
 } from '@/lib/hooks/battle';
-import { useEscape } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
 
@@ -41,7 +40,6 @@ function DmToolsBlocks({
     dialogs,
     onOpen,
     onComplete,
-    phone,
     previewHost,
 }: DmToolsDrawerProps) {
     const { mode } = useDmToolsMode();
@@ -96,7 +94,7 @@ function DmToolsBlocks({
                 open={layout.blocks.sound}
                 onToggle={() => layout.toggleBlock('sound')}
             >
-                <SoundBlock phone={!!phone} />
+                <SoundBlock />
             </DmBlock>
         </div>
     );
@@ -119,8 +117,6 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
     const setOpen = phone ? phoneDrawer.setOpen : layout.setDrawerOpen;
 
-    useEscape(open, () => setOpen(false));
-
     if (!viewer.isDM || viewer.readOnly) return null;
 
     if (phone)
@@ -140,6 +136,12 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
             data-slot="dm-tools-drawer"
             aria-label={t('title')}
             inert={!open}
+            onKeyDown={(e) => {
+                if (e.key !== 'Escape' || e.defaultPrevented) return;
+
+                e.stopPropagation();
+                setOpen(false);
+            }}
             className={cn(
                 HUD_GLASS,
                 'absolute top-14 right-3 z-40 flex max-h-[calc(100%-4.5rem)] w-[340px] max-w-[calc(100%-1.5rem)] flex-col',

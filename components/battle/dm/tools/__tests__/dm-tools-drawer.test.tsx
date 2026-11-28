@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import {
-    act,
     cleanup,
     fireEvent,
     render,
@@ -12,9 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/components/hud/fonts', () => ({
     hudFontClassName: '',
     HUD_SURFACE: 'hud-surface',
-}));
-vi.mock('@/components/audio/AudioDock', () => ({
-    AudioDock: () => <div data-testid="audio-dock" />,
 }));
 vi.mock('@/components/soundboard/SoundboardPanel', () => ({
     SoundboardPanel: () => <div data-testid="soundboard" />,
@@ -115,22 +111,15 @@ describe('DmToolsDrawer', () => {
         ).toBe(false);
     });
 
-    it('Esc closes the drawer unless the event was already handled', () => {
+    it('Esc closes the drawer only when it comes from inside it', () => {
         setup();
 
-        const handled = new KeyboardEvent('keydown', {
-            key: 'Escape',
-            cancelable: true,
-        });
-
-        handled.preventDefault();
-        act(() => {
-            document.dispatchEvent(handled);
-        });
+        fireEvent.keyDown(document, { key: 'Escape' });
+        fireEvent.keyDown(window, { key: 'Escape' });
 
         expect(panel().hasAttribute('inert')).toBe(false);
 
-        fireEvent.keyDown(document, { key: 'Escape' });
+        fireEvent.keyDown(panel(), { key: 'Escape' });
 
         expect(panel().hasAttribute('inert')).toBe(true);
     });

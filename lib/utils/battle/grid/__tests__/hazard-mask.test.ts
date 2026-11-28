@@ -4,7 +4,10 @@ import { hazardChannelOf, hazardMaskCells } from '../hazard-mask';
 
 import type { TerrainCell } from '@/types/battle-grid';
 
-const hazard = (type?: string, extra: Partial<TerrainCell> = {}): TerrainCell => ({
+const hazard = (
+    type?: string,
+    extra: Partial<TerrainCell> = {}
+): TerrainCell => ({
     kind: 'hazard',
     ...(type ? { damage: { dice: '1d6', type } } : {}),
     ...extra,
@@ -59,9 +62,22 @@ describe('hazardMaskCells', () => {
         expect(cells).toEqual([]);
     });
 
-    it('includes timed hazards even inside a zone', () => {
+    it('skips non-damaging timed spell zones', () => {
         const { cells } = hazardMaskCells({
             '0:0': { kind: 'hazard', zoneId: 'z', untilRound: 3 },
+        });
+
+        expect(cells).toEqual([]);
+    });
+
+    it('includes damaging zone cells', () => {
+        const { cells } = hazardMaskCells({
+            '0:0': {
+                kind: 'hazard',
+                zoneId: 'z',
+                untilRound: 3,
+                damage: { dice: '1d6', type: 'fire' },
+            },
         });
 
         expect(cells).toHaveLength(1);

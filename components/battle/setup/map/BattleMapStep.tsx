@@ -62,6 +62,7 @@ function MapCanvas({ editor }: { editor: BattleMapEditor }) {
             showBlocked: true,
             edges: editor.edgeEditing,
             doorLocks: true,
+            dmView: true,
         }),
         [cellTool, editor.edgeEditing]
     );

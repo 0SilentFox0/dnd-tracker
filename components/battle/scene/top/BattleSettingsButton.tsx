@@ -49,13 +49,10 @@ export function BattleSettingsButton({
 
     const {
         battle,
-        viewer: { isDM, readOnly },
         roster: { allies, enemies, reserve },
     } = useBattleScene();
 
     const { enabled, motionAllowed, setEnabled } = useFxEnabled();
-
-    const dmActive = isDM && !readOnly;
 
     const hasMap = !!battle.map;
 
@@ -141,26 +138,20 @@ export function BattleSettingsButton({
                     </section>
                 )}
                 <section className="flex items-center gap-2">
-                    {!dmActive && (
-                        <HudIconButton
-                            size="md"
-                            disabled={!motionAllowed}
-                            title={
-                                motionAllowed ? undefined : t('fxDisabledHint')
-                            }
-                            onClick={() => setEnabled(!enabled)}
-                            aria-label={enabled ? t('fxOn') : t('fxOff')}
-                            aria-pressed={enabled}
-                            className={cn(
-                                'hover:bg-white/10',
-                                enabled
-                                    ? 'text-hud-accent-fg'
-                                    : 'text-hud-muted'
-                            )}
-                        >
-                            <Sparkles className="size-5" />
-                        </HudIconButton>
-                    )}
+                    <HudIconButton
+                        size="md"
+                        disabled={!motionAllowed}
+                        title={motionAllowed ? undefined : t('fxDisabledHint')}
+                        onClick={() => setEnabled(!enabled)}
+                        aria-label={enabled ? t('fxOn') : t('fxOff')}
+                        aria-pressed={enabled}
+                        className={cn(
+                            'hover:bg-white/10',
+                            enabled ? 'text-hud-accent-fg' : 'text-hud-muted'
+                        )}
+                    >
+                        <Sparkles className="size-5" />
+                    </HudIconButton>
                     <BattlePlayerViewToggle className="size-10" />
                 </section>
                 {onOpenReserve && hasMap && reserve.length > 0 && (

@@ -65,13 +65,7 @@ export function hazardMaskCells(
     const genericTypes: string[] = [];
 
     for (const [key, cell] of Object.entries(terrain)) {
-        if (
-            !(
-                isDamagingCell(cell) ||
-                (cell.kind === 'hazard' && cell.untilRound !== undefined)
-            )
-        )
-            continue;
+        if (!isDamagingCell(cell)) continue;
 
         const type = cell.damage?.type;
 

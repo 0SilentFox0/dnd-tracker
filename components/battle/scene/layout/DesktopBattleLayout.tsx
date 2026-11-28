@@ -20,6 +20,7 @@ import {
     SceneSlotsContext,
 } from './SceneSlots';
 
+import { AudioDock } from '@/components/audio/AudioDock';
 import { SideDot } from '@/components/battle/hud';
 import { BattleLog } from '@/components/battle/log/BattleLog';
 import { TokenBubble } from '@/components/battle/map/bubble/TokenBubble';
@@ -252,6 +253,9 @@ export function DesktopBattleLayout({
                                     ref={setResultSlot}
                                     className="pointer-events-auto empty:hidden"
                                 />
+                                <div className="pointer-events-auto flex justify-end empty:hidden">
+                                    <AudioDock placement="corner" />
+                                </div>
                                 <HudBlock
                                     block="dock"
                                     edge="bottom"

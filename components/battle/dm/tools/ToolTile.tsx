@@ -93,7 +93,7 @@ export function ToolTile({
                     )}
                 </TooltipTrigger>
                 <TooltipContent>
-                    {hint}
+                    {compact ? `${name} — ${hint}` : hint}
                     {hotkey && (
                         <kbd className="ml-2 rounded-sm border border-white/25 px-1.5 text-xs">
                             {hotkey}

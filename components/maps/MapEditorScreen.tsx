@@ -250,6 +250,7 @@ function EditorContent({
             showBlocked: true,
             edges: panel === 'edges' ? edgeEditing : artEdges,
             doorLocks: true,
+            dmView: true,
             art: artPreview,
         }),
         [cellPainting, panel, edgeEditing, artEdges, artPreview]

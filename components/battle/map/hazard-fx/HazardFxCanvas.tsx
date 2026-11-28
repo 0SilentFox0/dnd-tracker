@@ -61,6 +61,8 @@ export function HazardFxCanvas({
 
     const rendererRef = useRef<HazardRenderer | null>(null);
 
+    const t0Ref = useRef<number | null>(null);
+
     const [generation, setGeneration] = useState(0);
 
     const mask = useMemo(() => hazardMaskCells(map.terrain), [map.terrain]);
@@ -147,7 +149,10 @@ export function HazardFxCanvas({
 
         if (!renderer) return;
 
-        const grid: [number, number] = [dims.width / MASK_PX_PER_CELL, dims.height / MASK_PX_PER_CELL];
+        const grid: [number, number] = [
+            dims.width / MASK_PX_PER_CELL,
+            dims.height / MASK_PX_PER_CELL,
+        ];
 
         const opts = { dm: isDM, grid };
 
@@ -159,13 +164,26 @@ export function HazardFxCanvas({
 
         if (hidden || !visible) return;
 
-        const t0 = performance.now();
+        const t0 = (t0Ref.current ??= performance.now());
 
         return subscribe(
-            (now) => renderer.frame(STATIC_T + (now - t0) / 1000, opts),
+            (now) =>
+                rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, opts),
             { fps: phone ? 30 : undefined }
         );
-    }, [canvas, generation, enabled, hidden, visible, isDM, dims, phone, mask, pxW, pxH]);
+    }, [
+        canvas,
+        generation,
+        enabled,
+        hidden,
+        visible,
+        isDM,
+        dims,
+        phone,
+        mask,
+        pxW,
+        pxH,
+    ]);
 
     if (!hasCells) return null;
 

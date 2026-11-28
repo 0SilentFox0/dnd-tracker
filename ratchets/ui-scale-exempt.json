@@ -11,7 +11,6 @@
     "components/battle/dev/FxLab.tsx": 1,
     "components/battle/dm/tools/BattleBlock.tsx": 2,
     "components/battle/dm/tools/ToolTile.tsx": 1,
-    "components/battle/map/hazard-fx/HazardTags.tsx": 2,
     "components/battle/setup/map/MapQuickStart.tsx": 1,
     "components/battle/turn/ActionGrid.tsx": 1,
     "components/battle/turn/dock/ActionDock.tsx": 2,

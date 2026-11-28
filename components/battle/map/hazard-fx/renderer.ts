@@ -40,13 +40,25 @@ export function createHazardRenderer(
 
     const program = gl.createProgram();
 
-    if (!vs || !fs || !program) return null;
+    const abort = () => {
+        if (vs) gl.deleteShader(vs);
+
+        if (fs) gl.deleteShader(fs);
+
+        if (program) gl.deleteProgram(program);
+
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+
+        return null;
+    };
+
+    if (!vs || !fs || !program) return abort();
 
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
 
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return abort();
 
     gl.useProgram(program);
 
@@ -117,7 +129,7 @@ export function createHazardRenderer(
         },
 
         frame(tSec, { dm, grid }) {
-            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
             gl.clearColor(0, 0, 0, 0);
             gl.clear(gl.COLOR_BUFFER_BIT);
             gl.uniform2f(u.uGrid, grid[0], grid[1]);
@@ -139,6 +151,7 @@ export function createHazardRenderer(
             gl.deleteProgram(program);
             gl.deleteShader(vs);
             gl.deleteShader(fs);
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
         },
     };
 }

@@ -29,8 +29,7 @@ interface Region {
 const signature = (c: TerrainCell) =>
     `${c.label ?? ''}|${c.damage?.dice ?? c.damage?.amount ?? ''}|${c.damage?.type ?? ''}|${c.untilRound ?? ''}`;
 
-const shown = (c: TerrainCell) =>
-    c.kind === 'hazard' && (isDamagingCell(c) || c.untilRound !== undefined);
+const shown = isDamagingCell;
 
 export function hazardRegions(map: BattleMapConfig): Region[] {
     const terrain = map.terrain ?? {};
@@ -133,7 +132,7 @@ export function HazardTags({ map, round, cellPx }: HazardTagsProps) {
                     <span
                         key={anchor}
                         data-hazard-tag={anchor}
-                        className="pointer-events-none absolute z-[1] whitespace-nowrap rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-amber-200"
+                        className="pointer-events-none absolute z-[1] rounded-sm bg-black/70 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-200"
                         style={{ left: r.x * k, top: r.y * k }}
                     >
                         {text}

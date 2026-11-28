@@ -12,12 +12,7 @@ import {
     RicochetIcon,
     SpellBookIcon,
 } from './game';
-import {
-    RailDmIcon,
-    RailLogIcon,
-    RailReserveIcon,
-    RailToolsIcon,
-} from './rail';
+import { RailDmIcon, RailLogIcon, RailReserveIcon } from './rail';
 
 export const actionIcon = {
     actions: CrossedSwordsIcon,
@@ -34,7 +29,6 @@ export const actionIcon = {
     railLog: RailLogIcon,
     railDm: RailDmIcon,
     railReserve: RailReserveIcon,
-    railTools: RailToolsIcon,
     nextTurn: FastForwardIcon,
 } as const;
 

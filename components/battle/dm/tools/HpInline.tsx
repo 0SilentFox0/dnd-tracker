@@ -19,7 +19,15 @@ export function HpInline({ participant, pending, onApply }: HpInlineProps) {
 
     const { currentHp, maxHp } = participant.combatStats;
 
-    const [value, setValue] = useState(currentHp);
+    const seed = `${participant.basicInfo.id}:${currentHp}`;
+
+    const [state, setState] = useState({ seed, value: currentHp });
+
+    if (state.seed !== seed) setState({ seed, value: currentHp });
+
+    const { value } = state;
+
+    const setValue = (n: number) => setState({ seed, value: n });
 
     const clamp = (n: number) => Math.max(0, Math.min(maxHp, n));
 
