@@ -17,6 +17,7 @@ import {
     unitTraits,
 } from './units';
 
+import '@/lib/utils/rules/systems/registry';
 import {
     CAREER_TIER_COUNT,
     careerTierKey,

@@ -923,7 +923,9 @@ describe('validatePack: wfrp spells', () => {
         [
             'a granted trait on an ally',
             support(
-                grant([{ kind: 'wfrpPassion', passion: 'hatred' }]),
+                grant([
+                    { kind: 'wfrpPassion', passion: 'hatred', group: 'orcs' },
+                ]),
                 { kind: 'ally', range: 18 }
             ),
         ],

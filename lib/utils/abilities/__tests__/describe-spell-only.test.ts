@@ -180,12 +180,12 @@ const CASES: [SpellEffect, string][] = [
             duration,
             ability: {
                 id: 'g',
-                name: 'Хвороба',
+                name: 'Sickness',
                 trigger: { event: 'effectExpired' },
-                effects: [{ kind: 'note', text: 'Летаргія' }],
+                effects: [{ kind: 'note', text: 'Lethargy' }],
             },
         },
-        'надає «Хвороба» цілям на 1 хв (Ефект закінчується): Летаргія',
+        'надає «Sickness» цілям на 1 хв (Ефект закінчується): Lethargy',
     ],
 ];
 

@@ -5,7 +5,7 @@ import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effect
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { flowSegments, joinSegments } from '@/lib/utils/abilities/segments';
-import { summarizeAbility } from '@/lib/utils/abilities/summary';
+import { summarizeAbility } from '@/lib/utils/abilities/summarize-ability';
 import { durationRef } from '@/lib/utils/duration/format';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -17,7 +17,12 @@ const uniqueLines = (lines: LogLine[]): LogLine[] =>
     );
 
 function withOwnerValues(x: Effect, owner?: BattleParticipant): Effect {
-    if (!owner || !('flat' in x) || typeof x.flat !== 'object' || !('formula' in x.flat))
+    if (
+        !owner ||
+        !('flat' in x) ||
+        typeof x.flat !== 'object' ||
+        !('formula' in x.flat)
+    )
         return x;
 
     try {

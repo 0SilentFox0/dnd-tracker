@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { PackHooks } from '../types';
 import { wfrpDataOf } from './common';
 
+import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { jsonContent } from '@/lib/utils/common/json';
 import { nameKey } from '@/lib/utils/content/import';

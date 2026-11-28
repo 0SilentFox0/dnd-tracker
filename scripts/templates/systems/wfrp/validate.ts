@@ -11,6 +11,7 @@ import { powerKindOf, unlistedPowerIssues } from './spell-damage';
 import { FORBIDDEN_CONDITIONS, spellIssues, unitSpellIssues } from './spells';
 import { unitIssues } from './units';
 
+import '@/lib/utils/rules/systems/registry';
 import {
     CAREER_TIER_COUNT,
     careerTierKey,

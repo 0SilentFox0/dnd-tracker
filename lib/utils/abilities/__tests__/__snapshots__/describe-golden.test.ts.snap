@@ -198,20 +198,21 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "limits-legendary-3": "Основна дія (кнопка) · легендарна дія (3) · x",
   "trigger-0-passive": "Пасивно (завжди) · x",
   "trigger-1-battleStart": "Початок бою · x",
-  "trigger-10-spellCast": "Заклинання · x",
-  "trigger-11-moraleCheck": "Перевірка моралі · x",
-  "trigger-12-bonusAction": "Бонусна дія (кнопка) · x",
-  "trigger-13-action": "Основна дія (кнопка) · x",
-  "trigger-14-attack": "Атака · x",
-  "trigger-15-hit": "Влучання · іншого союзника · x",
-  "trigger-16-hit": "Влучання · x",
-  "trigger-17-kill": "Смерть · x",
+  "trigger-10-effectExpired": "Ефект закінчується · x",
+  "trigger-11-spellCast": "Заклинання · x",
+  "trigger-12-moraleCheck": "Перевірка моралі · x",
+  "trigger-13-bonusAction": "Бонусна дія (кнопка) · x",
+  "trigger-14-action": "Основна дія (кнопка) · x",
+  "trigger-15-attack": "Атака · x",
+  "trigger-16-hit": "Влучання · іншого союзника · x",
+  "trigger-17-hit": "Влучання · x",
   "trigger-18-kill": "Смерть · x",
-  "trigger-19-spellCast": "Заклинання · закляття: 3 · школа fire · рівні 1, 3 · x",
+  "trigger-19-kill": "Смерть · x",
   "trigger-2-roundStart": "Початок раунду · x",
-  "trigger-20-spellCast": "Заклинання · x",
-  "trigger-21-moraleCheck": "Перевірка моралі · x",
+  "trigger-20-spellCast": "Заклинання · закляття: 3 · школа fire · рівні 1, 3 · x",
+  "trigger-21-spellCast": "Заклинання · x",
   "trigger-22-moraleCheck": "Перевірка моралі · x",
+  "trigger-23-moraleCheck": "Перевірка моралі · x",
   "trigger-3-roundEnd": "Кінець раунду · x",
   "trigger-4-turnStart": "Початок мого ходу · x",
   "trigger-5-turnEnd": "Кінець мого ходу · x",
@@ -886,52 +887,52 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-10-spellCast",
+    "trigger-10-effectExpired",
+    [
+      "Ефект закінчується",
+    ],
+  ],
+  [
+    "trigger-11-spellCast",
     [
       "Заклинання",
     ],
   ],
   [
-    "trigger-11-moraleCheck",
+    "trigger-12-moraleCheck",
     [
       "Перевірка моралі",
     ],
   ],
   [
-    "trigger-12-bonusAction",
+    "trigger-13-bonusAction",
     [
       "Бонусна дія (кнопка)",
     ],
   ],
   [
-    "trigger-13-action",
+    "trigger-14-action",
     [
       "Основна дія (кнопка)",
     ],
   ],
   [
-    "trigger-14-attack",
+    "trigger-15-attack",
     [
       "Атака",
-    ],
-  ],
-  [
-    "trigger-15-hit",
-    [
-      "Влучання",
-      "іншого союзника",
     ],
   ],
   [
     "trigger-16-hit",
     [
       "Влучання",
+      "іншого союзника",
     ],
   ],
   [
-    "trigger-17-kill",
+    "trigger-17-hit",
     [
-      "Смерть",
+      "Влучання",
     ],
   ],
   [
@@ -941,7 +942,13 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-19-spellCast",
+    "trigger-19-kill",
+    [
+      "Смерть",
+    ],
+  ],
+  [
+    "trigger-20-spellCast",
     [
       "Заклинання",
       "закляття: 3",
@@ -950,19 +957,19 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-20-spellCast",
+    "trigger-21-spellCast",
     [
       "Заклинання",
     ],
   ],
   [
-    "trigger-21-moraleCheck",
+    "trigger-22-moraleCheck",
     [
       "Перевірка моралі",
     ],
   ],
   [
-    "trigger-22-moraleCheck",
+    "trigger-23-moraleCheck",
     [
       "Перевірка моралі",
     ],
