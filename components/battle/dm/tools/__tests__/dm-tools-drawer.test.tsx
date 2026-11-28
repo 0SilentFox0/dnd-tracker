@@ -124,6 +124,19 @@ describe('DmToolsDrawer', () => {
         expect(panel().hasAttribute('inert')).toBe(true);
     });
 
+    it('Esc inside the drawer still reaches window listeners (spell aim cancel)', () => {
+        setup();
+
+        const onWindowEsc = vi.fn();
+
+        window.addEventListener('keydown', onWindowEsc);
+
+        fireEvent.keyDown(panel(), { key: 'Escape' });
+
+        window.removeEventListener('keydown', onWindowEsc);
+        expect(onWindowEsc).toHaveBeenCalledTimes(1);
+    });
+
     it('simple mode hides reorder, buff and reset; advanced shows them', () => {
         setup();
         setMode('simple');

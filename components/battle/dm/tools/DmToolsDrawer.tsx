@@ -139,7 +139,6 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
             onKeyDown={(e) => {
                 if (e.key !== 'Escape' || e.defaultPrevented) return;
 
-                e.stopPropagation();
                 setOpen(false);
             }}
             className={cn(
