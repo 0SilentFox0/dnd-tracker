@@ -18,7 +18,7 @@ export async function ActiveQuests({
     ]);
 
     return (
-        <HudPanel className="space-y-3">
+        <HudPanel className="space-y-3" data-tour="dashboard.quests">
             <h2 className="hud-sc text-sm tracking-widest text-hud-ink">
                 {t('activeTitle')}{' '}
                 <span className="text-hud-muted">({count})</span>

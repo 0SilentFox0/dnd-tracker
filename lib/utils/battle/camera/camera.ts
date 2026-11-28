@@ -19,6 +19,8 @@ export interface Frame {
     focusZoom?: number;
     /** per-side part of `avail` cropped off-screen (cover fit); pan can reach it */
     inset?: Size;
+    /** horizontal gap the pan keeps between the content edge and the visible edge */
+    pad?: number;
 }
 
 export const CAMERA_MAX_CELL_PX = 3 * MIN_TAP_CELL_PX;
@@ -62,11 +64,12 @@ function clampAxis(
     offset: number,
     avail: number,
     span: number,
-    inset = 0
+    inset = 0,
+    pad = 0
 ): number {
-    return span <= avail - 2 * inset
+    return span + 2 * pad <= avail - 2 * inset
         ? (avail - span) / 2
-        : clamp(offset, avail - inset - span, inset);
+        : clamp(offset, avail - inset - span - pad, inset + pad);
 }
 
 export function clampCamera(cam: Camera, frame: Frame): Camera {
@@ -78,7 +81,8 @@ export function clampCamera(cam: Camera, frame: Frame): Camera {
             cam.x,
             frame.avail.width,
             frame.content.width * zoom,
-            frame.inset?.width
+            frame.inset?.width,
+            frame.pad
         ),
         y: clampAxis(
             cam.y,

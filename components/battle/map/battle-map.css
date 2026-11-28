@@ -275,22 +275,41 @@
 @media (prefers-reduced-motion: reduce) { [data-dimmed] { transition: none; } }
 
 @keyframes map-token-active {
-  0%, 100% { transform: scale(1); opacity: 0.95; }
-  50% { transform: scale(1.14); opacity: 0.45; }
+  0%, 100% { box-shadow: 0 0 0 1.5px #000, 0 0 6px 1px var(--hud-accent, #f2c14e); }
+  50% { box-shadow: 0 0 0 1.5px #000, 0 0 16px 5px var(--hud-accent, #f2c14e); }
+}
+
+@keyframes map-token-ground {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+  50% { opacity: 0.9; transform: translateX(-50%) scale(1.08); }
 }
 
 .map-token-active {
   position: absolute;
-  inset: -5px;
+  inset: -6px;
   border-radius: 9999px;
   pointer-events: none;
-  border: 3px solid var(--hud-accent, #f2c14e);
-  box-shadow: 0 0 10px var(--hud-accent, #f2c14e), 0 0 0 1px #000;
+  z-index: 1;
+  border: 4px solid var(--hud-accent, #f2c14e);
+  box-shadow: 0 0 0 1.5px #000, 0 0 10px 3px var(--hud-accent, #f2c14e);
   animation: map-token-active 1.4s ease-in-out infinite;
 }
 
+.map-token-ground {
+  position: absolute;
+  left: 50%;
+  bottom: -18%;
+  width: 130%;
+  height: 42%;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hud-accent, #f2c14e) 85%, transparent), transparent);
+  animation: map-token-ground 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .map-token-active { animation: none; }
+  .map-token-active, .map-token-ground { animation: none; }
 }
 
 .map-token-z {
@@ -316,3 +335,8 @@
 .map-wall { stroke: var(--map-wall-edge, #17120f); stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .map-wall-light { fill: rgba(255, 255, 255, 0.34); stroke: rgba(255,255,255,.18); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .map-bars { fill: none; stroke: var(--map-bars, #9aa3ad); stroke-width: 3px; stroke-dasharray: 10 8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+.map-bleed {
+  filter: blur(10px) brightness(0.55) saturate(1.1);
+  transform: scale(1.08);
+}

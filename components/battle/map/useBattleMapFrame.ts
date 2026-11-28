@@ -19,6 +19,8 @@ import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
 
 const FIT_ZOOM_BOUNDS = { min: 1, max: 3 };
 
+export const MAP_EDGE_PAD = 16;
+
 export function useBattleMapFrame(
     map: BattleMapConfig,
     avail: { width: number; height: number },
@@ -35,9 +37,17 @@ export function useBattleMapFrame(
         [phone, grid, map, cols, rows]
     );
 
+    const inner = useMemo(
+        () => ({
+            width: Math.max(0, avail.width - 2 * MAP_EDGE_PAD),
+            height: avail.height,
+        }),
+        [avail.width, avail.height]
+    );
+
     const fit = useMemo(
         () =>
-            fitMapView(avail, win, {
+            fitMapView(inner, win, {
                 rotatable: phone,
                 alwaysRotate: phone,
                 bothWays: !phone,
@@ -48,7 +58,7 @@ export function useBattleMapFrame(
                 grid,
                 cover: phone ? undefined : Infinity,
             }),
-        [avail, win, phone, grid]
+        [inner, win, phone, grid]
     );
 
     const cameraMode = needsCamera(fit);
@@ -56,7 +66,7 @@ export function useBattleMapFrame(
     const fitAll = useMemo(
         () =>
             cameraMode
-                ? fitMapView(avail, win, {
+                ? fitMapView(inner, win, {
                       rotatable: phone,
                       alwaysRotate: phone,
                       bothWays: false,
@@ -67,14 +77,22 @@ export function useBattleMapFrame(
                       cover: phone ? undefined : Infinity,
                   })
                 : fit,
-        [cameraMode, avail, win, fit, phone, grid]
+        [cameraMode, inner, win, fit, phone, grid]
     );
 
     const renderedFit = cameraMode ? fitAll : fit;
 
-    const scrollsX = phone && fit.width > avail.width + 0.5;
+    const scrollsX = phone && fit.width > inner.width + 0.5;
 
-    const scrollsY = phone && fit.height > avail.height + 0.5;
+    const scrollsY = phone && fit.height > inner.height + 0.5;
+
+    const box = useMemo(
+        () =>
+            cameraMode
+                ? avail
+                : { width: fit.width + 2 * MAP_EDGE_PAD, height: fit.height },
+        [cameraMode, avail, fit.width, fit.height]
+    );
 
     const scrolls = scrollsX || scrollsY;
 
@@ -92,15 +110,16 @@ export function useBattleMapFrame(
 
         if (!cameraMode)
             return {
-                avail: { width: fit.width, height: fit.height },
+                avail: box,
                 content: { width: fit.width, height: fit.height },
                 bounds: FIT_ZOOM_BOUNDS,
                 inset: phone
                     ? undefined
                     : {
-                          width: Math.max(0, (fit.width - avail.width) / 2),
+                          width: Math.max(0, (box.width - avail.width) / 2),
                           height: Math.max(0, (fit.height - avail.height) / 2),
                       },
+                pad: MAP_EDGE_PAD,
             };
 
         const focusPx = focusCellPx(avail);
@@ -110,11 +129,13 @@ export function useBattleMapFrame(
             content: { width: fitAll.width, height: fitAll.height },
             bounds: cameraBounds(fitCell, focusPx),
             focusZoom: Math.max(1, focusPx / fitCell),
+            pad: MAP_EDGE_PAD,
         };
     }, [
         cameraMode,
         phone,
         avail,
+        box,
         fit.width,
         fit.height,
         fitAll.width,
@@ -133,5 +154,6 @@ export function useBattleMapFrame(
         scrolls,
         pxPerUnit,
         frame,
+        box,
     };
 }

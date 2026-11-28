@@ -90,7 +90,7 @@ describe('BattleMap', () => {
 
         const outer = clip.parentElement as HTMLElement;
 
-        const layer = clip.firstElementChild as HTMLElement;
+        const layer = clip.querySelector('[data-map-content]') as HTMLElement;
 
         expect(outer.className).not.toContain('overflow-auto');
         expect(clip.style.width).toBe('375px');
@@ -300,8 +300,9 @@ describe('BattleMap', () => {
 
         const clip = container.querySelector('[data-fx-clip]') as HTMLElement;
 
+        // 16px inner pad per side: the grid covers 968px, the clip keeps the full width
         expect(parseFloat(clip.style.width)).toBeCloseTo(1000);
-        expect(parseFloat(clip.style.height)).toBeCloseTo(1500);
+        expect(parseFloat(clip.style.height)).toBeCloseTo(968 * 1.5);
     });
 
     it('дрібні клітинки — вмикається камера без нативного прокручування', () => {
@@ -912,15 +913,15 @@ describe('BattleMap — поворот у портреті', () => {
         );
 
         expect(clip(container).style.width).toBe('300px');
-        expect(clip(container).style.height).toBe('600px');
+        expect(clip(container).style.height).toBe('536px');
 
         const layer = container.querySelector(
             '[data-map-rotated]'
         ) as HTMLElement;
 
-        expect(layer.style.width).toBe('600px');
-        expect(layer.style.height).toBe('300px');
-        expect(layer.style.transform).toBe('translateX(300px) rotate(90deg)');
+        expect(layer.style.width).toBe('536px');
+        expect(layer.style.height).toBe('268px');
+        expect(layer.style.transform).toBe('translateX(268px) rotate(90deg)');
         expect(
             container.querySelector('[data-map-tokens]')?.className
         ).toContain('*:-rotate-90');
@@ -999,16 +1000,16 @@ describe('BattleMap — поворот у портреті', () => {
 
         expect(clip(container).style.width).toBe('600px');
         expect(parseFloat(clip(container).style.height)).toBeCloseTo(
-            (3 * 600) / 7,
+            (3 * 568) / 7,
             3
         );
 
         const cropped = container.querySelector('[data-fx-clip] svg')
             ?.parentElement as HTMLElement;
 
-        expect(parseFloat(cropped.style.left)).toBeCloseTo(-600 / 7, 3);
-        expect(parseFloat(cropped.style.top)).toBeCloseTo(-600 / 7, 3);
-        expect(parseFloat(cropped.style.width)).toBeCloseTo((8 * 600) / 7, 3);
+        expect(parseFloat(cropped.style.left)).toBeCloseTo(-568 / 7, 3);
+        expect(parseFloat(cropped.style.top)).toBeCloseTo(-568 / 7, 3);
+        expect(parseFloat(cropped.style.width)).toBeCloseTo((8 * 568) / 7, 3);
     });
 });
 
@@ -1114,7 +1115,7 @@ describe('BattleMap — телефон: прокрутка, дотик, коле
         expect(parseFloat(cropped.style.left)).toBe(0);
         expect(parseFloat(cropped.style.top)).toBe(0);
         expect(parseFloat(cropped.style.width)).toBeCloseTo(
-            parseFloat(clip(container).style.width),
+            parseFloat(clip(container).style.width) - 32,
             3
         );
         expect(outer(container).className).not.toContain('overflow-auto');
