@@ -122,7 +122,6 @@
     "speed": "Speed",
     "motionOff": "Stop motion",
     "audioStop": "Stop music",
-    "weatherClear": "Clear weather",
     "limit": "Up to 10 actions per trigger",
     "cellsOptional": "Spawn cells (optional)",
     "cellsMax": "Max 30 triggers",
@@ -130,10 +129,8 @@
     "revert": "Revert",
     "saving": "Saving...",
     "allOf": "All matching",
-    "pickDone": "Done",
     "invalid": "Fix the highlighted fields",
-    "background": "Map background",
-    "noTracks": "Choose a track"
+    "background": "Map background"
   },
   "eventType": {
     "roundStart": "Round start",
