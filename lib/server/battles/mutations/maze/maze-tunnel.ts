@@ -23,6 +23,7 @@ import {
 } from '@/lib/utils/battle/store';
 import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
 import { originalSide } from '@/lib/utils/battle/turn/original-side';
+import { reanchorTurnIndex } from '@/lib/utils/battle/turn/reanchor-turn-index';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
@@ -50,14 +51,14 @@ function turnAfter(
     const current = currentOf(ctx);
 
     const kept = current
-        ? remaining.findIndex((p) => p.basicInfo.id === current.basicInfo.id)
-        : -1;
+        ? reanchorTurnIndex(ctx.participants, remaining, ctx.scene.turnIndex)
+        : null;
 
-    if (kept >= 0 || remaining.length === 0)
+    if (kept !== null || remaining.length === 0)
         return {
             participants: remaining,
             pending,
-            scene: { turnIndex: Math.max(0, kept) },
+            scene: { turnIndex: kept ?? 0 },
             events: [],
         };
 

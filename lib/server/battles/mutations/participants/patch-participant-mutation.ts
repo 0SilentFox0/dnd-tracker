@@ -23,6 +23,7 @@ import {
     systemEvent,
 } from '@/lib/utils/battle/store';
 import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
+import { reanchorTurnIndex } from '@/lib/utils/battle/turn/reanchor-turn-index';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -132,10 +133,14 @@ function takeOutOfOrder(
         textRef(eventKey, { name: removed.basicInfo.name })
     );
 
-    const current = ctx.scene.turnIndex;
+    const kept = reanchorTurnIndex(
+        ctx.participants,
+        participants,
+        ctx.scene.turnIndex
+    );
 
     // the turn was on the deleted one: the next gets a full turn start (from the queue end: a new round)
-    if (removedIndex === current && participants.length > 0) {
+    if (kept === null) {
         const advanced = advanceAfterRemoval({
             participants,
             pending: ctx.pending,
@@ -157,20 +162,10 @@ function takeOutOfOrder(
         };
     }
 
-    let turnIndex = current;
-
-    if (participants.length === 0) {
-        turnIndex = 0;
-    } else if (removedIndex < current) {
-        turnIndex = current - 1;
-    }
-
-    turnIndex = Math.min(turnIndex, Math.max(0, participants.length - 1));
-
     return {
         participants,
         pending: ctx.pending,
-        scene: { turnIndex },
+        scene: { turnIndex: kept },
         events: [removalEvent],
     };
 }
