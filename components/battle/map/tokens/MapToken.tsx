@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo } from 'react';
+import { type CSSProperties, memo, useMemo } from 'react';
 
 import { PORTRAIT_DROP, PORTRAIT_SHARE } from '../constants';
 import { type MapPlacement, routeFrames, tokenBoxStyle } from './token-box';
@@ -25,6 +25,7 @@ export interface MapTokenProps {
     impact?: FxImpact | null;
     effects?: readonly ActiveEffect[];
     dormant?: boolean;
+    index?: number;
     onClick?: (id: string) => void;
     onHover?: (id: string | null) => void;
 }
@@ -38,6 +39,7 @@ function MapTokenImpl({
     impact = null,
     effects = NO_EFFECTS,
     dormant,
+    index,
     onClick,
     onHover,
 }: MapTokenProps) {
@@ -72,11 +74,13 @@ function MapTokenImpl({
             ref={glideRef}
             data-dormant={dormant || undefined}
             data-dimmed={placement.dimmed || undefined}
+            data-token=""
             className="pointer-events-none absolute"
             style={{
                 ...tokenBoxStyle(box, mapSize),
+                '--i': index,
                 zIndex: isDown(participant) ? 1 : active ? 3 : 2,
-            }}
+            } as CSSProperties}
         >
             {/* eslint-disable-next-line raw-controls/no-raw-control -- shakeRef/FX anchor needs the bare element */}
             <button

@@ -1,4 +1,5 @@
 export { useFxBusy } from './fx-busy';
+export { holdFxQueue } from './fx-hold';
 export { fireFxImpact, onFxImpact } from './fx-impact';
 export * from './modes';
 export { isSystemActionPending } from './system-action';
@@ -36,6 +37,7 @@ export {
     useBattleSceneValue,
 } from './useBattleScene';
 export { useBattleSpellLibrary } from './useBattleSpellLibrary';
+export { useBattleStartIntro } from './useBattleStartIntro';
 export { useBattleTitle } from './useBattleTitle';
 export { type BattleViewMode, useBattleViewMode } from './useBattleViewMode';
 export {

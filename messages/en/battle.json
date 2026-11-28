@@ -431,6 +431,12 @@
       "turn": "Turn: {name}"
     }
   },
+  "intro": {
+    "title": "The battle begins",
+    "sides": "{allies, plural, one {# hero} other {# heroes}} vs {enemies, plural, one {# foe} other {# foes}}",
+    "banner": "Round {round} · Turn: {name}",
+    "skip": "Skip intro"
+  },
   "dock": {
     "actions": "Act",
     "action": "Action",

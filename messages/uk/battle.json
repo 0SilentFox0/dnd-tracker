@@ -431,6 +431,12 @@
       "turn": "Хід: {name}"
     }
   },
+  "intro": {
+    "title": "Бій починається",
+    "sides": "{allies, plural, one {# герой} few {# герої} many {# героїв} other {# героїв}} проти {enemies, plural, one {# ворога} other {# ворогів}}",
+    "banner": "Раунд {round} · Хід: {name}",
+    "skip": "Пропустити заставку"
+  },
   "dock": {
     "actions": "Дія",
     "action": "Дія",
