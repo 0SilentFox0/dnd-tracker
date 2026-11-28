@@ -503,6 +503,7 @@ export async function runGuardedBattleOperationCore<TBody>(
         map: result.scene?.map,
         mapState: result.scene?.mapState,
         mapRef: result.scene?.mapRef,
+        plan: result.scene?.plan,
     });
 
     const fog: DeltaFog = {
@@ -534,6 +535,11 @@ export async function runGuardedBattleOperationCore<TBody>(
             rules: loaded.meta.rules,
             pending: result.pending,
             wasAwaiting: awaiting !== null,
+            hold: planHolds(
+                result.scene?.plan !== undefined
+                    ? result.scene.plan
+                    : loaded.meta.plan
+            ),
             delta: clientDelta,
             fog,
         })

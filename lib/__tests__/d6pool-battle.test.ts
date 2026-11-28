@@ -257,3 +257,41 @@ describe('spell attack of a base without a spell attack roll', () => {
         expect(hpOf(out.allParticipantsUpdated, 't')).toBeLessThan(20);
     });
 });
+
+describe('battle plan triggers on a d6pool base', () => {
+    it('hpCrossBelow and down fire without any 5e field', async () => {
+        const { detectEvents, eventMatches } = await import(
+            '@/lib/utils/battle/plan/events'
+        );
+
+        const hero = placed('a', { side: ParticipantSide.ALLY, hp: 20 });
+
+        const hurt = {
+            ...hero,
+            combatStats: { ...hero.combatStats, currentHp: 0, status: 'dead' as const },
+        };
+
+        const frame = (participants: typeof hero[]) => ({
+            participants,
+            round: 1,
+            turnIndex: 0,
+        });
+
+        const before = frame([hero]);
+
+        const after = frame([hurt]);
+
+        const events = detectEvents(before, after);
+
+        expect(
+            eventMatches(
+                { type: 'hpCrossBelow', who: 'any', percent: 50 },
+                events,
+                after
+            )
+        ).toBe(true);
+        expect(eventMatches({ type: 'down', who: 'any' }, events, after)).toBe(
+            true
+        );
+    });
+});

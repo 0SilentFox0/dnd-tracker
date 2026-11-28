@@ -6,12 +6,17 @@ import {
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
+import {
+    battleChannelName,
+    battleDmChannelName,
+} from '@/lib/pusher/channels';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     type MutationResult,
     runGuardedBattleOperationCore,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import {
     type BattlePlan,
@@ -141,10 +146,12 @@ describe('plan in the battle pipeline', () => {
     it('ask trigger keeps the battle active, holds the victory and blocks further actions', async () => {
         const store = setup(planOf(trigger({ mode: 'ask' })));
 
-        await run(store, withPending(killGob as never));
+        const out = await run(store, withPending(killGob as never));
 
         expect(store.state.scene.status).toBe(BattleStatus.ACTIVE);
         expect(store.state.meta.plan?.state.pending).toHaveLength(1);
+        expect(out.delta?.plan?.state.pending).toHaveLength(1);
+        expect(out.delta?.scene.planHold).toBe(true);
 
         await expect(
             run(
@@ -260,5 +267,63 @@ describe('plan in the battle pipeline', () => {
         await Promise.resolve();
 
         spy.mockRestore();
+    });
+
+    it('a trigger fired by a player mutation never reaches the player or the public channel', async () => {
+        const store = setup(
+            planOf(
+                trigger({ mode: 'ask' }),
+                trigger({
+                    id: 't2',
+                    label: 'Whisper',
+                    actions: [
+                        {
+                            type: 'message',
+                            text: 'SECRET-DM-TEXT',
+                            audience: 'dm',
+                        },
+                    ],
+                })
+            )
+        );
+
+        store.state.isDM = false;
+
+        const out = await runGuardedBattleOperationCore(
+            'player',
+            undefined,
+            store.state.scene.version,
+            {
+                params: PARAMS,
+                access: 'member',
+                mutate: withPending(killGob as never),
+            } as never,
+            store.deps
+        );
+
+        expect(out.delta).not.toHaveProperty('plan');
+        expect(out.delta?.log.some((e) => e.dmOnly)).toBe(false);
+        expect(JSON.stringify(out.delta)).not.toContain('SECRET-DM-TEXT');
+
+        const publicMessage = store.published.find(
+            (m) => m.channel === battleChannelName('b1')
+        );
+
+        const dmMessage = store.published.find(
+            (m) => m.channel === battleDmChannelName('b1')
+        );
+
+        const publicPayload = publicMessage?.payload as ClientBattleDelta;
+
+        const dmPayload = dmMessage?.payload as ClientBattleDelta;
+
+        expect(publicPayload).not.toHaveProperty('plan');
+        expect(publicPayload.log.some((e) => e.dmOnly)).toBe(false);
+        expect(JSON.stringify(publicPayload)).not.toContain('SECRET-DM-TEXT');
+        expect(publicPayload.scene.planHold).toBe(true);
+
+        expect(dmPayload.plan?.state.pending).toHaveLength(1);
+        expect(dmPayload.log.some((e) => e.dmOnly)).toBe(true);
+        expect(JSON.stringify(dmPayload)).toContain('SECRET-DM-TEXT');
     });
 });

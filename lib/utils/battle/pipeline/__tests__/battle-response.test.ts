@@ -10,6 +10,7 @@ import {
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
+import type { BattlePlan } from '@/types/battle-plan';
 
 const scene: BattleSceneState = {
     id: 'b1',
@@ -1062,5 +1063,133 @@ describe('counter window projection', () => {
         });
 
         expect(dm.delta.scene.pendingChoice).toEqual(counter);
+    });
+});
+
+describe('battle plan visibility', () => {
+    const plan: BattlePlan = {
+    triggers: [],
+    state: {
+        fired: {},
+        pending: [{ id: 'p1', triggerId: 't1', firedAt: { round: 1, seq: 1 } }],
+    },
+};
+
+    const planMeta = { ...meta, plan };
+
+    const emptyLog = { mode: 'full' as const, entries: [] };
+
+    it('the DM response carries the plan, the player one does not', () => {
+        const dm = toBattleResponse({ meta: planMeta }, scene, [hero], [], emptyLog, {
+            isDM: true,
+        });
+
+        const player = toBattleResponse(
+            { meta: planMeta },
+            scene,
+            [hero],
+            [],
+            emptyLog,
+            { isDM: false, userId: 'u-player' }
+        );
+
+        expect(dm.plan).toBe(plan);
+        expect(player).not.toHaveProperty('plan');
+    });
+
+    it('planHold goes to everyone while an item is pending', () => {
+        const player = toBattleResponse(
+            { meta: planMeta },
+            scene,
+            [hero],
+            [],
+            emptyLog,
+            { isDM: false, userId: 'u-player' }
+        );
+
+        expect(player.planHold).toBe(true);
+        expect(
+            toBattleResponse({ meta }, scene, [hero], [], emptyLog, {
+                isDM: false,
+            })
+        ).not.toHaveProperty('planHold');
+    });
+
+    const delta: ClientBattleDelta = {
+        battleId: 'b1',
+        version: 4,
+        scene: {
+            status: 'active',
+            round: 1,
+            turnIndex: 0,
+            pendingChoice: null,
+            planHold: true,
+        },
+        upserted: [],
+        removed: [],
+        log: [],
+        plan,
+    };
+
+    it('the public delta drops the plan, keeps planHold and sends a DM twin', () => {
+        const out = redactDeltaForPlayers(delta, [hero], DEFAULT_RULES);
+
+        expect(out.changed).toBe(true);
+        expect(out.delta).not.toHaveProperty('plan');
+        expect(out.delta.scene.planHold).toBe(true);
+
+        const messages = buildPusherMessages({
+            before: scene,
+            after: { ...scene, version: 4 },
+            participants: [hero],
+            rules: DEFAULT_RULES,
+            delta,
+        });
+
+        const byChannel = Object.fromEntries(
+            messages.map((m) => [m.channel, m.payload as ClientBattleDelta])
+        );
+
+        expect(byChannel['private-battle-b1']).not.toHaveProperty('plan');
+        expect(byChannel['private-battle-dm-b1'].plan).toBe(plan);
+    });
+
+    it('a pending plan item keeps the turn from starting after the last enemy fell', () => {
+        const fallen = {
+            ...goblin,
+            combatStats: {
+                ...goblin.combatStats,
+                currentHp: 0,
+                status: CombatStatus.DEAD,
+            },
+        };
+
+        const args = {
+            before: { ...scene, turnIndex: 1 },
+            after: scene,
+            rules: DEFAULT_RULES,
+            participants: [hero, fallen],
+            delta: {
+                battleId: 'b1',
+                version: 4,
+                scene: {
+                    status: 'active' as const,
+                    round: 1,
+                    turnIndex: 0,
+                    pendingChoice: null,
+                },
+                upserted: [],
+                removed: [],
+                log: [],
+            },
+        };
+
+        expect(buildPusherMessages(args).map((m) => m.event)).toContain(
+            'turn-started'
+        );
+
+        expect(
+            buildPusherMessages({ ...args, hold: true }).map((m) => m.event)
+        ).not.toContain('turn-started');
     });
 });

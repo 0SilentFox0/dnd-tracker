@@ -144,6 +144,8 @@ export function applyBattleDelta(
         currentRound: scene.round,
         currentTurnIndex: scene.turnIndex,
         pendingChoice: scene.pendingChoice,
+        ...(delta.plan !== undefined && { plan: delta.plan }),
+        ...(scene.planHold !== undefined && { planHold: scene.planHold }),
         system:
             scene.system === null ? undefined : (scene.system ?? cached.system),
         ...(map !== cached.map && { map }),

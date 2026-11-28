@@ -1027,3 +1027,28 @@ describe('deltaTouchesOwned', () => {
         ).toBe(false);
     });
 });
+
+describe('redactLogForPlayers: dmOnly', () => {
+    const row = (actionIndex: number, dmOnly?: true) =>
+        ({
+            actionIndex,
+            targets: [],
+            actionDetails: {},
+            log: [{ message: 'x' }],
+            ...(dmOnly && { dmOnly }),
+        }) as unknown as BattleAction;
+
+    it('drops dmOnly rows and keeps ordinary DM events', () => {
+        const out = redactLogForPlayers(
+            [row(1), row(2, true), row(3)],
+            ctxOf()
+        );
+
+        expect(out.entries.map((e) => e.actionIndex)).toEqual([1, 3]);
+        expect(out.changed).toBe(true);
+    });
+
+    it('does not report a change when nothing is dmOnly', () => {
+        expect(redactLogForPlayers([row(1)], ctxOf()).changed).toBe(false);
+    });
+});

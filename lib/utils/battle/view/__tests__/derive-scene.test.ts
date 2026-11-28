@@ -248,3 +248,35 @@ describe('deriveScene: playerView', () => {
         expect(out.roster.reserve).toHaveLength(1);
     });
 });
+
+describe('deriveScene: planHold', () => {
+    const fallen = (() => {
+        const e = p('gob', 'dm', ParticipantSide.ENEMY);
+
+        return {
+            ...e,
+            combatStats: {
+                ...e.combatStats,
+                currentHp: 0,
+                status: 'dead' as const,
+            },
+        };
+    })();
+
+    const held = (planHold?: boolean) =>
+        ({
+            initiativeOrder: [p('h1', 'u1'), fallen],
+            currentTurnIndex: 0,
+            currentRound: 1,
+            status: 'active',
+            isDM: false,
+            pendingSummons: [],
+            rules: DEFAULT_RULES,
+            ...(planHold !== undefined && { planHold }),
+        }) as unknown as BattleScene;
+
+    it('a plan hold turns the last enemy death into awaiting victory', () => {
+        expect(deriveScene(held(true), 'u1', null).awaiting).toBe('victory');
+        expect(deriveScene(held(), 'u1', null).awaiting).toBeNull();
+    });
+});

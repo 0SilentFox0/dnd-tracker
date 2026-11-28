@@ -11,6 +11,7 @@ import {
     sceneOf,
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattlePlan } from '@/types/battle-plan';
 
 const p = (
     id: string,
@@ -599,5 +600,57 @@ describe('buildClientDelta: шар стану карти', () => {
         });
 
         expect(s).not.toHaveProperty('walls');
+    });
+});
+
+describe('buildClientDelta: plan', () => {
+    const empty: BattlePlan = {
+        triggers: [],
+        state: { fired: {}, pending: [] },
+    };
+
+    const holding: BattlePlan = {
+        triggers: [],
+        state: {
+            fired: {},
+            pending: [{ id: 'p1', triggerId: 't', firedAt: { round: 1, seq: 1 } }],
+        },
+    };
+
+    const build = (before: BattlePlan | undefined, plan?: BattlePlan) => {
+        const a = p('a');
+
+        return buildClientDelta({
+            before: {
+                scene,
+                meta: { ...meta, plan: before },
+                participants: [a],
+                pending: [],
+            },
+            after: { ...scene, version: 8 },
+            participants: [a],
+            pending: [],
+            stored: [],
+            fullIds: [],
+            log: [],
+            plan,
+        });
+    };
+
+    it('carries a changed plan and flips planHold only when the hold changes', () => {
+        const d = build(empty, holding);
+
+        expect(d.plan).toBe(holding);
+        expect(d.scene.planHold).toBe(true);
+        expect(build(holding, { ...holding }).scene).not.toHaveProperty(
+            'planHold'
+        );
+        expect(build(holding, empty).scene.planHold).toBe(false);
+    });
+
+    it('omits plan and planHold when it did not change', () => {
+        expect(build(empty)).not.toHaveProperty('plan');
+        expect(build(empty, empty)).not.toHaveProperty('plan');
+        expect(build(empty).scene).not.toHaveProperty('planHold');
     });
 });
