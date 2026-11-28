@@ -163,6 +163,16 @@
           "spellRoll": 100
         },
         "damageType": "acid"
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": {
+          "spellRoll": 50
+        },
+        "damageType": "acid",
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": [
@@ -1881,7 +1891,12 @@
     "upcastTargets": 1,
     "targeting": {
       "kind": "enemy",
-      "range": 30
+      "range": 30,
+      "filter": {
+        "creatureTypes": [
+          "beast"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -2900,7 +2915,7 @@
       {
         "kind": "modifyStat",
         "stat": "armor",
-        "flat": 3,
+        "atLeast": 17,
         "duration": {
           "rounds": 600
         }
@@ -3229,8 +3244,63 @@
       }
     ],
     "targeting": {
-      "kind": "enemy",
-      "range": 90
+      "kind": "template",
+      "shape": "cube",
+      "size": 20,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 90,
+      "zone": {
+        "rounds": 10,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "strength"
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "bludgeoning"
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 10
+              },
+              "escapeDc": true
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "strength"
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "bludgeoning"
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 10
+              },
+              "escapeDc": true
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -3244,6 +3314,14 @@
           "spellRoll": 100
         },
         "damageType": "bludgeoning"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "restrained",
+        "duration": {
+          "rounds": 10
+        },
+        "escapeDc": true
       }
     ],
     "lists": [
@@ -3271,8 +3349,49 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "enemy",
-      "range": 90
+      "kind": "template",
+      "shape": "line",
+      "size": 100,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 90,
+      "zone": {
+        "rounds": 100,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "force"
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "force"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -3429,14 +3548,29 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 10
-        },
-        "saveEnds": {
-          "ability": "constitution"
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "applyCondition",
+            "condition": "blinded",
+            "duration": {
+              "rounds": 10
+            },
+            "saveEnds": {
+              "ability": "constitution"
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "deafened",
+            "duration": {
+              "rounds": 10
+            },
+            "saveEnds": {
+              "ability": "constitution"
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -4158,7 +4292,12 @@
     "upcastTargets": 1,
     "targeting": {
       "kind": "enemy",
-      "range": 30
+      "range": 30,
+      "filter": {
+        "creatureTypes": [
+          "humanoid"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -5302,24 +5441,50 @@
     "ingredients": [],
     "upcastDice": 1,
     "targeting": {
-      "kind": "template",
-      "shape": "emanation",
-      "size": 10,
-      "side": "enemy",
-      "maxTargets": 20
+      "kind": "self"
     },
     "resolution": {
-      "kind": "save",
-      "ability": "wisdom",
-      "onSuccess": "half"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "anchoredZone",
+        "radiusFeet": 10,
+        "side": "enemies",
+        "excludeBearer": true,
+        "onEnter": {
+          "save": {
+            "ability": "wisdom"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "force"
+            }
+          ]
         },
-        "damageType": "force"
+        "onTurnStart": {
+          "save": {
+            "ability": "wisdom"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "force"
+            }
+          ]
+        },
+        "duration": {
+          "rounds": 100
+        }
       }
     ],
     "lists": [
@@ -7057,7 +7222,12 @@
     "ingredients": [],
     "targeting": {
       "kind": "enemy",
-      "range": 60
+      "range": 60,
+      "filter": {
+        "creatureTypes": [
+          "beast"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -7066,13 +7236,9 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "charmed",
+        "kind": "charm",
         "duration": {
           "rounds": 10
-        },
-        "saveEnds": {
-          "ability": "wisdom"
         }
       }
     ],
@@ -7112,13 +7278,9 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "charmed",
+        "kind": "charm",
         "duration": {
           "rounds": 600
-        },
-        "saveEnds": {
-          "ability": "wisdom"
         }
       }
     ],
@@ -7150,7 +7312,12 @@
     "ingredients": [],
     "targeting": {
       "kind": "enemy",
-      "range": 60
+      "range": 60,
+      "filter": {
+        "creatureTypes": [
+          "humanoid"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -7159,13 +7326,9 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "charmed",
+        "kind": "charm",
         "duration": {
           "rounds": 10
-        },
-        "saveEnds": {
-          "ability": "wisdom"
         }
       }
     ],
@@ -7869,8 +8032,7 @@
     "casting": {
       "text": "action"
     },
-    "dice": 12,
-    "dieSides": 6,
+    "dice": 0,
     "concentration": true,
     "ritual": false,
     "componentFlags": {
@@ -7893,7 +8055,42 @@
       "side": "all",
       "maxTargets": 20,
       "exact": true,
-      "range": 500
+      "range": 500,
+      "zone": {
+        "rounds": 10,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "prone",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "prone",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -7902,11 +8099,11 @@
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "bludgeoning"
+        "kind": "applyCondition",
+        "condition": "prone",
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": [
@@ -8062,12 +8259,72 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "checkAdvantage",
-        "skills": "all",
-        "duration": {
-          "rounds": 600
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "checkAdvantage",
+            "skills": [
+              "athletics"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkAdvantage",
+            "skills": [
+              "acrobatics",
+              "sleightOfHand",
+              "stealth"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkAdvantage",
+            "skills": [
+              "arcana",
+              "history",
+              "investigation",
+              "nature",
+              "religion"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkAdvantage",
+            "skills": [
+              "animalHandling",
+              "insight",
+              "medicine",
+              "perception",
+              "survival"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkAdvantage",
+            "skills": [
+              "deception",
+              "intimidation",
+              "performance",
+              "persuasion"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -8209,7 +8466,14 @@
       "size": 20,
       "side": "all",
       "maxTargets": 20,
-      "range": 90
+      "range": 90,
+      "zone": {
+        "rounds": 10,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all"
+      }
     },
     "resolution": {
       "kind": "save",
@@ -8223,9 +8487,7 @@
         "duration": {
           "rounds": 10
         },
-        "saveEnds": {
-          "ability": "strength"
-        }
+        "escapeDc": true
       }
     ],
     "lists": [
@@ -8597,21 +8859,60 @@
       }
     ],
     "targeting": {
-      "kind": "enemy",
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 1,
+      "exact": true,
       "range": 30
     },
     "resolution": {
-      "kind": "save",
-      "ability": "dexterity",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "summonInline",
+        "name": "Faithful Hound",
+        "size": "medium",
+        "ac": 10,
+        "hp": null,
+        "count": 1,
+        "aura": {
+          "radiusFeet": 5,
+          "side": "enemies",
+          "onEnter": {
+            "save": {
+              "ability": "dexterity"
+            },
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": {
+                  "spellRoll": 100
+                },
+                "damageType": "force"
+              }
+            ]
+          },
+          "onTurnStart": {
+            "save": {
+              "ability": "dexterity"
+            },
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": {
+                  "spellRoll": 100
+                },
+                "damageType": "force"
+              }
+            ]
+          }
         },
-        "damageType": "force"
+        "duration": {
+          "rounds": 4800
+        }
       }
     ],
     "lists": [
@@ -9319,6 +9620,13 @@
           "spellRoll": 100
         },
         "damageType": "fire"
+      },
+      {
+        "kind": "dealDamage",
+        "amount": {
+          "spellRoll": 100
+        },
+        "damageType": "radiant"
       }
     ],
     "lists": [
@@ -10859,8 +11167,47 @@
       }
     ],
     "targeting": {
-      "kind": "enemy",
-      "range": 60
+      "kind": "template",
+      "shape": "cube",
+      "size": 10,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 60,
+      "zone": {
+        "rounds": 10,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "prone",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "prone",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -10872,7 +11219,7 @@
         "kind": "applyCondition",
         "condition": "prone",
         "duration": {
-          "rounds": 10
+          "rounds": 1
         }
       }
     ],
@@ -11290,7 +11637,24 @@
       "shape": "line",
       "size": 60,
       "side": "all",
-      "maxTargets": 20
+      "maxTargets": 20,
+      "range": 60,
+      "zone": {
+        "rounds": 10,
+        "side": "all",
+        "onTurnStart": {
+          "save": {
+            "ability": "strength"
+          },
+          "effects": [
+            {
+              "kind": "push",
+              "feet": 15,
+              "from": "caster"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -11541,6 +11905,14 @@
         "kind": "modifyStat",
         "stat": "actionsPerTurn",
         "flat": 1,
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "percent": 100,
         "duration": {
           "rounds": 10
         }
@@ -11957,16 +12329,88 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "checkDisadvantage",
-        "skills": "all",
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "athletics"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "acrobatics",
+              "sleightOfHand",
+              "stealth"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "arcana",
+              "history",
+              "investigation",
+              "nature",
+              "religion"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "animalHandling",
+              "insight",
+              "medicine",
+              "perception",
+              "survival"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "deception",
+              "intimidation",
+              "performance",
+              "persuasion"
+            ],
+            "duration": {
+              "rounds": 600
+            }
+          }
+        ]
+      },
+      {
+        "kind": "mark",
+        "markId": "hex",
         "duration": {
           "rounds": 600
         }
       },
       {
-        "kind": "mark",
-        "markId": "hex",
+        "kind": "damageBonus",
+        "filter": {
+          "kind": "all"
+        },
+        "flat": 3,
+        "perMark": "hex",
+        "target": "self",
         "duration": {
           "rounds": 600
         }
@@ -12124,7 +12568,12 @@
     "upcastTargets": 1,
     "targeting": {
       "kind": "enemy",
-      "range": 60
+      "range": 60,
+      "filter": {
+        "creatureTypes": [
+          "humanoid"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -12271,6 +12720,18 @@
       {
         "kind": "mark",
         "markId": "hunters-mark",
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "damageBonus",
+        "filter": {
+          "kind": "physical"
+        },
+        "flat": 3,
+        "perMark": "hunters-mark",
+        "target": "self",
         "duration": {
           "rounds": 600
         }
@@ -12493,7 +12954,14 @@
       "side": "all",
       "maxTargets": 20,
       "exact": true,
-      "range": 300
+      "range": 300,
+      "zone": {
+        "rounds": 2,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all"
+      }
     },
     "resolution": {
       "kind": "save",
@@ -12507,6 +12975,11 @@
           "spellRoll": 100
         },
         "damageType": "bludgeoning"
+      },
+      {
+        "kind": "dealDamage",
+        "amount": "4d6",
+        "damageType": "cold"
       }
     ],
     "lists": [
@@ -14594,7 +15067,9 @@
     "upcastDice": 1,
     "addAbilityMod": true,
     "targeting": {
-      "kind": "ally",
+      "kind": "area",
+      "side": "ally",
+      "maxTargets": 6,
       "range": 60
     },
     "resolution": {
@@ -14640,7 +15115,9 @@
       }
     ],
     "targeting": {
-      "kind": "enemy",
+      "kind": "area",
+      "side": "enemy",
+      "maxTargets": 12,
       "range": 60
     },
     "resolution": {
@@ -14650,8 +15127,7 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "charmed",
+        "kind": "charm",
         "duration": {
           "rounds": 14400
         }
@@ -14880,6 +15356,13 @@
           "spellRoll": 100
         },
         "damageType": "fire"
+      },
+      {
+        "kind": "dealDamage",
+        "amount": {
+          "spellRoll": 100
+        },
+        "damageType": "bludgeoning"
       }
     ],
     "lists": [
@@ -15286,7 +15769,41 @@
       "side": "all",
       "maxTargets": 20,
       "exact": true,
-      "range": 120
+      "range": 120,
+      "zone": {
+        "rounds": 10,
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "constitution"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "radiant"
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "constitution"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "radiant"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -16733,13 +17250,54 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "resistance",
-        "damageType": "fire",
-        "percent": 50,
-        "duration": {
-          "rounds": 600
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "acid",
+            "percent": 50,
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "cold",
+            "percent": 50,
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "fire",
+            "percent": 50,
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "lightning",
+            "percent": 50,
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "flag",
+            "flag": "resistance",
+            "damageType": "thunder",
+            "percent": 50,
+            "duration": {
+              "rounds": 600
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -17126,7 +17684,9 @@
       "range": 60
     },
     "resolution": {
-      "kind": "attack"
+      "kind": "save",
+      "ability": "constitution",
+      "onSuccess": "none"
     },
     "spellEffects": [
       {
@@ -19004,22 +19564,48 @@
       "side": "all",
       "maxTargets": 20,
       "exact": true,
-      "range": 150
-    },
-    "resolution": {
-      "kind": "save",
-      "ability": "dexterity",
-      "onSuccess": "none"
-    },
-    "spellEffects": [
-      {
-        "kind": "applyCondition",
-        "condition": "prone",
-        "duration": {
-          "rounds": 10
+      "range": 150,
+      "zone": {
+        "rounds": 10,
+        "terrain": [
+          "obscured",
+          "difficult"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "prone",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "prone",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
         }
       }
-    ],
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [],
     "lists": [
       "Druid",
       "Sorcerer",
@@ -19898,22 +20484,47 @@
       "side": "all",
       "maxTargets": 20,
       "exact": true,
-      "range": 90
-    },
-    "resolution": {
-      "kind": "save",
-      "ability": "constitution",
-      "onSuccess": "none"
-    },
-    "spellEffects": [
-      {
-        "kind": "applyCondition",
-        "condition": "poisoned",
-        "duration": {
-          "rounds": 10
+      "range": 90,
+      "zone": {
+        "rounds": 10,
+        "terrain": [
+          "obscured"
+        ],
+        "side": "all",
+        "onTurnStart": {
+          "save": {
+            "ability": "constitution"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "poisoned",
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "skip_action",
+              "duration": {
+                "rounds": 1
+              }
+            },
+            {
+              "kind": "applyCondition",
+              "condition": "no_bonus_action",
+              "duration": {
+                "rounds": 1
+              }
+            }
+          ]
         }
       }
-    ],
+    },
+    "resolution": {
+      "kind": "auto"
+    },
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -21593,7 +22204,7 @@
     "resolution": {
       "kind": "save",
       "ability": "dexterity",
-      "onSuccess": "none"
+      "onSuccess": "half"
     },
     "spellEffects": [
       {
@@ -21602,6 +22213,14 @@
           "spellRoll": 100
         },
         "damageType": "acid"
+      },
+      {
+        "kind": "dot",
+        "damagePerRound": "5d4",
+        "damageType": "acid",
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": [
@@ -21847,7 +22466,11 @@
     ],
     "upcastDice": 2,
     "targeting": {
-      "kind": "enemy",
+      "kind": "template",
+      "shape": "line",
+      "size": 100,
+      "side": "all",
+      "maxTargets": 20,
       "range": 120
     },
     "resolution": {
@@ -21862,6 +22485,13 @@
           "spellRoll": 100
         },
         "damageType": "cold"
+      },
+      {
+        "kind": "createTerrain",
+        "terrain": "wall",
+        "shape": "cell",
+        "cells": 20,
+        "rounds": 100
       }
     ],
     "lists": [
@@ -21949,8 +22579,50 @@
     ],
     "upcastDice": 1,
     "targeting": {
-      "kind": "enemy",
-      "range": 120
+      "kind": "template",
+      "shape": "line",
+      "size": 60,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 120,
+      "zone": {
+        "rounds": 100,
+        "terrain": [
+          "difficult",
+          "blocksSight"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "slashing"
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "slashing"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -21963,7 +22635,7 @@
         "amount": {
           "spellRoll": 100
         },
-        "damageType": "slashing"
+        "damageType": "piercing"
       }
     ],
     "lists": [
@@ -22212,7 +22884,44 @@
       "size": 20,
       "side": "all",
       "maxTargets": 20,
-      "range": 60
+      "range": 60,
+      "zone": {
+        "rounds": 600,
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all",
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 600
+              },
+              "escapeDc": true
+            }
+          ]
+        },
+        "onTurnStart": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 600
+              },
+              "escapeDc": true
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -22224,11 +22933,9 @@
         "kind": "applyCondition",
         "condition": "restrained",
         "duration": {
-          "rounds": 10
+          "rounds": 600
         },
-        "saveEnds": {
-          "ability": "strength"
-        }
+        "escapeDc": true
       }
     ],
     "lists": [

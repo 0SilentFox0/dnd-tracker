@@ -149,7 +149,7 @@
         ]
       },
       "srd-2024_barkskin": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_beacon-of-hope": {
@@ -170,7 +170,7 @@
         ]
       },
       "srd-2024_black-tentacles": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_blade-barrier": {
@@ -193,7 +193,7 @@
         ]
       },
       "srd-2024_blindnessdeafness": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_blink": {
@@ -347,7 +347,7 @@
         ]
       },
       "srd-2024_conjure-woodland-beings": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_contact-other-plane": {
@@ -581,7 +581,6 @@
       "srd-2024_earthquake": {
         "verdict": "PARTIAL",
         "keys": [
-          "TERRAIN_WEATHER_CONTROL",
           "CONCENTRATION_INTERACTION"
         ]
       },
@@ -596,7 +595,7 @@
         ]
       },
       "srd-2024_enhance-ability": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_enlargereduce": {
@@ -611,7 +610,7 @@
         "keys": []
       },
       "srd-2024_entangle": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_enthrall": {
@@ -650,10 +649,8 @@
         "keys": []
       },
       "srd-2024_faithful-hound": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PLACED_TRAP_TRIGGER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_false-life": {
         "verdict": "FULL",
@@ -725,10 +722,8 @@
         "keys": []
       },
       "srd-2024_flame-strike": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MULTI_DAMAGE_UPCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_flaming-sphere": {
         "verdict": "FULL",
@@ -836,7 +831,7 @@
         ]
       },
       "srd-2024_grease": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_greater-invisibility": {
@@ -934,10 +929,8 @@
         "keys": []
       },
       "srd-2024_hex": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_hideous-laughter": {
         "verdict": "PARTIAL",
@@ -960,10 +953,8 @@
         ]
       },
       "srd-2024_hunters-mark": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_hypnotic-pattern": {
         "verdict": "FULL",
@@ -974,10 +965,8 @@
         "keys": []
       },
       "srd-2024_ice-storm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MULTI_DAMAGE_UPCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_identify": {
         "verdict": "NONE",
@@ -1156,7 +1145,7 @@
         ]
       },
       "srd-2024_mass-healing-word": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_mass-suggestion": {
@@ -1389,10 +1378,8 @@
         ]
       },
       "srd-2024_protection-from-energy": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHOICE_AT_CAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_protection-from-evil-and-good": {
         "verdict": "PARTIAL",
@@ -1662,7 +1649,7 @@
         ]
       },
       "srd-2024_stinking-cloud": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_stone-shape": {
@@ -1819,7 +1806,7 @@
         ]
       },
       "srd-2024_vitriolic-sphere": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_wall-of-fire": {
@@ -1833,7 +1820,7 @@
       "srd-2024_wall-of-ice": {
         "verdict": "PARTIAL",
         "keys": [
-          "WALL_OBSTACLE"
+          "WALL_OBJECT_HP"
         ]
       },
       "srd-2024_wall-of-stone": {
@@ -1843,10 +1830,8 @@
         ]
       },
       "srd-2024_wall-of-thorns": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WALL_OBSTACLE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_warding-bond": {
         "verdict": "PARTIAL",

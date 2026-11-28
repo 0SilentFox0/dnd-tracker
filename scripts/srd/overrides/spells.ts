@@ -2,6 +2,7 @@ import type { SpellRow } from '../lib/types';
 import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
+import type { DndSkill } from '@/lib/constants/skills';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
     InlineCast,
@@ -116,6 +117,13 @@ const sphere = (
     zone,
 });
 
+const restrain: NonRandomEffect = {
+    kind: 'applyCondition',
+    condition: 'restrained',
+    duration: rounds(SPELL_DURATION),
+    escapeDc: true,
+};
+
 const noCasting: ZoneTrigger = {
     effects: [
         {
@@ -133,6 +141,61 @@ const areaSave = (
     save: { ability },
     saveHalf: true,
     effects: [{ kind: 'dealDamage', amount: { spellRoll: 100 }, damageType }],
+});
+
+const CHECK_SKILLS: Record<string, DndSkill[]> = {
+    strength: ['athletics'],
+    dexterity: ['acrobatics', 'sleightOfHand', 'stealth'],
+    intelligence: ['arcana', 'history', 'investigation', 'nature', 'religion'],
+    wisdom: ['animalHandling', 'insight', 'medicine', 'perception', 'survival'],
+    charisma: ['deception', 'intimidation', 'performance', 'persuasion'],
+};
+
+const abilityChecks = (
+    flag: 'checkAdvantage' | 'checkDisadvantage'
+): SpellEffect => ({
+    kind: 'chooseOne',
+    options: Object.values(CHECK_SKILLS).map(
+        (skills): NonRandomEffect => ({
+            kind: 'flag',
+            flag,
+            skills,
+            duration: rounds(SPELL_DURATION),
+        })
+    ),
+});
+
+const cube = (
+    size: number,
+    range: number,
+    zone: SpellZone
+): SpellTargeting => ({
+    kind: 'template',
+    shape: 'cube',
+    size,
+    side: 'all',
+    maxTargets: 20,
+    range,
+    zone,
+});
+
+const wall = (
+    size: number,
+    range: number,
+    zone: SpellZone
+): SpellTargeting => ({
+    kind: 'template',
+    shape: 'line',
+    size,
+    side: 'all',
+    maxTargets: 20,
+    range,
+    zone,
+});
+
+const saveRestrained = (ability: 'strength' | 'dexterity'): ZoneTrigger => ({
+    save: { ability },
+    effects: [restrain],
 });
 
 const repeatDamage = (
@@ -173,6 +236,27 @@ const vampiricHeal: NonRandomEffect = {
 };
 
 // sides/targets of popular spells and timed buffs (flat approximations of 1d4 bonuses), checked by hand against SRD 5.2
+const timed = (condition: string): NonRandomEffect => ({
+    kind: 'applyCondition',
+    condition,
+    duration: rounds(1),
+});
+
+const pronePerSave: ZoneTrigger = {
+    save: { ability: 'dexterity' },
+    effects: [timed('prone')],
+};
+
+const strengthGrab: ZoneTrigger = {
+    save: { ability: 'strength' },
+    effects: [strike('bludgeoning'), restrain],
+};
+
+const houndBite: ZoneTrigger = {
+    save: { ability: 'dexterity' },
+    effects: [strike('force')],
+};
+
 const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_bless': {
         ...NO_DAMAGE,
@@ -257,6 +341,12 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 kind: 'modifyStat',
                 stat: 'actionsPerTurn',
                 flat: 1,
+                duration: rounds(10),
+            },
+            {
+                kind: 'modifyStat',
+                stat: 'speed',
+                percent: 100,
                 duration: rounds(10),
             },
             {
@@ -345,34 +435,25 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_web': {
         ...NO_DAMAGE,
+        targeting: cube(20, 60, {
+            rounds: SPELL_DURATION,
+            terrain: ['difficult'],
+            side: 'all',
+            onEnter: saveRestrained('dexterity'),
+            onTurnStart: saveRestrained('dexterity'),
+        }),
         resolution: { kind: 'save', ability: 'dexterity', onSuccess: 'none' },
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'restrained',
-                duration: rounds(10),
-                saveEnds: { ability: 'strength' },
-            },
-        ],
+        spellEffects: [restrain],
     },
     'srd-2024_entangle': {
-        targeting: {
-            kind: 'template',
-            shape: 'cube',
-            size: 20,
-            side: 'enemy',
-            maxTargets: 20,
-            range: 90,
-        },
+        ...NO_DAMAGE,
+        targeting: cube(20, 90, {
+            rounds: SPELL_DURATION,
+            terrain: ['difficult'],
+            side: 'all',
+        }),
         resolution: { kind: 'save', ability: 'strength', onSuccess: 'none' },
-        spellEffects: [
-            {
-                kind: 'applyCondition',
-                condition: 'restrained',
-                duration: rounds(10),
-                saveEnds: { ability: 'strength' },
-            },
-        ],
+        spellEffects: [restrain],
     },
     'srd-2024_longstrider': {
         targeting: { kind: 'ally', range: 5 },
@@ -517,18 +598,22 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     // the caster's own psychic damage is the real price of the spell
     'srd-2024_contact-other-plane': { targeting: { kind: 'self' } },
+    // the extra 1d6 is its average, paid by the caster against the marked target
     'srd-2024_hex': {
         ...NO_DAMAGE,
         targeting: { kind: 'enemy', range: 90 },
         resolution: { kind: 'auto' },
         spellEffects: [
+            abilityChecks('checkDisadvantage'),
+            { kind: 'mark', markId: 'hex', duration: rounds(SPELL_DURATION) },
             {
-                kind: 'flag',
-                flag: 'checkDisadvantage',
-                skills: 'all',
+                kind: 'damageBonus',
+                filter: { kind: 'all' },
+                flat: 3,
+                perMark: 'hex',
+                target: 'self',
                 duration: rounds(SPELL_DURATION),
             },
-            { kind: 'mark', markId: 'hex', duration: rounds(SPELL_DURATION) },
         ],
     },
     'srd-2024_hunters-mark': {
@@ -541,6 +626,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 markId: 'hunters-mark',
                 duration: rounds(SPELL_DURATION),
             },
+            {
+                kind: 'damageBonus',
+                filter: { kind: 'physical' },
+                flat: 3,
+                perMark: 'hunters-mark',
+                target: 'self',
+                duration: rounds(SPELL_DURATION),
+            },
         ],
     },
     'srd-2024_barkskin': {
@@ -548,7 +641,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'modifyStat',
                 stat: 'armor',
-                flat: 3,
+                atLeast: 17,
                 duration: rounds(SPELL_DURATION),
             },
         ],
@@ -562,14 +655,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_protection-from-poison': { spellEffects: [resist('poison')] },
     'srd-2024_enhance-ability': {
-        spellEffects: [
-            {
-                kind: 'flag',
-                flag: 'checkAdvantage',
-                skills: 'all',
-                duration: rounds(SPELL_DURATION),
-            },
-        ],
+        spellEffects: [abilityChecks('checkAdvantage')],
     },
     'srd-2024_magic-weapon': {
         spellEffects: [
@@ -725,7 +811,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         spellEffects: [{ kind: 'cleanse', includeConditions: true }],
     },
     'srd-2024_ray-of-enfeeblement': {
-        resolution: { kind: 'attack' },
+        resolution: {
+            kind: 'save',
+            ability: 'constitution',
+            onSuccess: 'none',
+        },
         spellEffects: [
             {
                 kind: 'damageBonus',
@@ -760,10 +850,15 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         },
         spellEffects: [
             {
-                kind: 'applyCondition',
-                condition: 'blinded',
-                duration: rounds(10),
-                saveEnds: { ability: 'constitution' },
+                kind: 'chooseOne',
+                options: ['blinded', 'deafened'].map(
+                    (condition): NonRandomEffect => ({
+                        kind: 'applyCondition',
+                        condition,
+                        duration: rounds(10),
+                        saveEnds: { ability: 'constitution' },
+                    })
+                ),
             },
         ],
         upcastTargets: 1,
@@ -779,8 +874,16 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
-    // one damage type is chosen at cast time; fire is the approximation
-    'srd-2024_protection-from-energy': { spellEffects: [resist('fire')] },
+    'srd-2024_protection-from-energy': {
+        spellEffects: [
+            {
+                kind: 'chooseOne',
+                options: ['acid', 'cold', 'fire', 'lightning', 'thunder'].map(
+                    (type) => resist(type)
+                ),
+            },
+        ],
+    },
     'srd-2024_pass-without-trace': {
         targeting: { kind: 'area', side: 'ally', maxTargets: 20, range: 30 },
         resolution: { kind: 'auto' },
@@ -1019,13 +1122,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_gust-of-wind': {
         ...NO_DAMAGE,
-        targeting: {
-            kind: 'template',
-            shape: 'line',
-            size: 60,
-            side: 'enemy',
-            maxTargets: 20,
-        },
+        targeting: wall(60, 60, {
+            rounds: SPELL_DURATION,
+            side: 'all',
+            onTurnStart: {
+                save: { ability: 'strength' },
+                effects: [{ kind: 'push', feet: 15, from: 'caster' }],
+            },
+        }),
         resolution: { kind: 'save', ability: 'strength', onSuccess: 'none' },
         spellEffects: [{ kind: 'push', feet: 15, from: 'caster' }],
     },
@@ -1113,7 +1217,10 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 dice: 0,
                 moveSummonFeet: 30,
                 effects: [
-                    { kind: 'note', text: 'The sphere rolls across the ground.' },
+                    {
+                        kind: 'note',
+                        text: 'The sphere rolls across the ground.',
+                    },
                 ],
             }),
         ],
@@ -1297,6 +1404,252 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 onTurnStart: noCasting,
                 endsWhenStartOutside: true,
                 duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+
+    // persistent areas: the cast resolves once, then the zone re-triggers on entry and at the start of a turn
+    'srd-2024_moonbeam': {
+        targeting: sphere(5, 120, {
+            rounds: SPELL_DURATION,
+            side: 'all',
+            onEnter: areaSave('constitution', 'radiant'),
+            onTurnStart: areaSave('constitution', 'radiant'),
+        }),
+    },
+    'srd-2024_stinking-cloud': {
+        ...NO_DAMAGE,
+        targeting: sphere(20, 90, {
+            rounds: SPELL_DURATION,
+            terrain: ['obscured'],
+            side: 'all',
+            onTurnStart: {
+                save: { ability: 'constitution' },
+                effects: [
+                    timed('poisoned'),
+                    timed('skip_action'),
+                    timed('no_bonus_action'),
+                ],
+            },
+        }),
+        resolution: { kind: 'auto' },
+    },
+    'srd-2024_sleet-storm': {
+        ...NO_DAMAGE,
+        resolution: { kind: 'auto' },
+        targeting: sphere(20, 150, {
+            rounds: SPELL_DURATION,
+            terrain: ['obscured', 'difficult'],
+            side: 'all',
+            onEnter: pronePerSave,
+            onTurnStart: pronePerSave,
+        }),
+    },
+    'srd-2024_grease': {
+        ...NO_DAMAGE,
+        targeting: cube(10, 60, {
+            rounds: SPELL_DURATION,
+            terrain: ['difficult'],
+            side: 'all',
+            onEnter: pronePerSave,
+            onTurnStart: pronePerSave,
+        }),
+        spellEffects: [timed('prone')],
+    },
+    'srd-2024_black-tentacles': {
+        targeting: cube(20, 90, {
+            rounds: SPELL_DURATION,
+            terrain: ['difficult'],
+            side: 'all',
+            onEnter: strengthGrab,
+            onTurnStart: strengthGrab,
+        }),
+        spellEffects: [strike('bludgeoning'), restrain],
+    },
+    'srd-2024_blade-barrier': {
+        targeting: wall(100, 90, {
+            rounds: SPELL_DURATION,
+            terrain: ['difficult'],
+            side: 'all',
+            onEnter: areaSave('dexterity', 'force'),
+            onTurnStart: areaSave('dexterity', 'force'),
+        }),
+    },
+    'srd-2024_wall-of-thorns': {
+        targeting: wall(60, 120, {
+            rounds: SPELL_DURATION,
+            terrain: ['difficult', 'blocksSight'],
+            side: 'all',
+            onEnter: areaSave('dexterity', 'slashing'),
+            onTurnStart: areaSave('dexterity', 'slashing'),
+        }),
+        spellEffects: [strike('piercing')],
+    },
+    // the wall is an obstacle on the map; its hit points and the frigid air left behind are not modelled
+    'srd-2024_wall-of-ice': {
+        targeting: {
+            kind: 'template',
+            shape: 'line',
+            size: 100,
+            side: 'all',
+            maxTargets: 20,
+            range: 120,
+        },
+        spellEffects: [
+            strike('cold'),
+            {
+                kind: 'createTerrain',
+                terrain: 'wall',
+                shape: 'cell',
+                cells: 20,
+                rounds: SPELL_DURATION,
+            },
+        ],
+    },
+    'srd-2024_earthquake': {
+        ...NO_DAMAGE,
+        targeting: sphere(100, 500, {
+            rounds: SPELL_DURATION,
+            terrain: ['difficult'],
+            side: 'all',
+            onEnter: pronePerSave,
+            onTurnStart: pronePerSave,
+        }),
+        spellEffects: [timed('prone')],
+    },
+    'srd-2024_ice-storm': {
+        targeting: sphere(20, 300, {
+            rounds: 2,
+            terrain: ['difficult'],
+            side: 'all',
+        }),
+        spellEffects: [
+            strike('bludgeoning'),
+            { kind: 'dealDamage', amount: '4d6', damageType: 'cold' },
+        ],
+    },
+    'srd-2024_conjure-woodland-beings': {
+        targeting: { kind: 'self' },
+        resolution: { kind: 'auto' },
+        spellEffects: [
+            {
+                kind: 'anchoredZone',
+                radiusFeet: 10,
+                side: 'enemies',
+                excludeBearer: true,
+                onEnter: areaSave('wisdom', 'force'),
+                onTurnStart: areaSave('wisdom', 'force'),
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+    // the hound bites an enemy within 5 ft at the start of each turn; password and barking stay narrative
+    'srd-2024_faithful-hound': {
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 5,
+            side: 'all',
+            maxTargets: 1,
+            exact: true,
+            range: 30,
+        },
+        resolution: { kind: 'auto' },
+        spellEffects: [
+            {
+                kind: 'summonInline',
+                name: 'Faithful Hound',
+                size: 'medium',
+                ac: 10,
+                hp: null,
+                count: 1,
+                aura: {
+                    radiusFeet: 5,
+                    side: 'enemies',
+                    onEnter: houndBite,
+                    onTurnStart: houndBite,
+                },
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
+    },
+
+    // multi-target and charm
+    'srd-2024_mass-healing-word': {
+        targeting: { kind: 'area', side: 'ally', maxTargets: 6, range: 60 },
+    },
+    'srd-2024_mass-suggestion': {
+        targeting: { kind: 'area', side: 'enemy', maxTargets: 12, range: 60 },
+        spellEffects: [{ kind: 'charm', duration: rounds(14400) }],
+    },
+    'srd-2024_dominate-person': {
+        targeting: {
+            kind: 'enemy',
+            range: 60,
+            filter: { creatureTypes: ['humanoid'] },
+        },
+        spellEffects: [{ kind: 'charm', duration: rounds(SPELL_DURATION) }],
+    },
+    'srd-2024_dominate-beast': {
+        targeting: {
+            kind: 'enemy',
+            range: 60,
+            filter: { creatureTypes: ['beast'] },
+        },
+        spellEffects: [{ kind: 'charm', duration: rounds(SPELL_DURATION) }],
+    },
+    'srd-2024_dominate-monster': {
+        spellEffects: [{ kind: 'charm', duration: rounds(SPELL_DURATION) }],
+    },
+    'srd-2024_animal-friendship': {
+        targeting: {
+            kind: 'enemy',
+            range: 30,
+            filter: { creatureTypes: ['beast'] },
+        },
+    },
+    'srd-2024_charm-person': {
+        targeting: {
+            kind: 'enemy',
+            range: 30,
+            filter: { creatureTypes: ['humanoid'] },
+        },
+    },
+    'srd-2024_hold-person': {
+        targeting: {
+            kind: 'enemy',
+            range: 60,
+            filter: { creatureTypes: ['humanoid'] },
+        },
+    },
+
+    // second damage components and delayed damage
+    'srd-2024_flame-strike': {
+        spellEffects: [strike('fire'), strike('radiant')],
+    },
+    'srd-2024_meteor-swarm': {
+        spellEffects: [strike('fire'), strike('bludgeoning')],
+    },
+    'srd-2024_vitriolic-sphere': {
+        resolution: { kind: 'save', ability: 'dexterity', onSuccess: 'half' },
+        spellEffects: [
+            strike('acid'),
+            {
+                kind: 'dot',
+                damagePerRound: '5d4',
+                damageType: 'acid',
+                duration: rounds(1),
+            },
+        ],
+    },
+    'srd-2024_acid-arrow': {
+        spellEffects: [
+            strike('acid'),
+            {
+                kind: 'dot',
+                damagePerRound: { spellRoll: 50 },
+                damageType: 'acid',
+                duration: rounds(1),
             },
         ],
     },
