@@ -1,2 +1,3 @@
 export { useBattlePlan } from './useBattlePlan';
-export { type PlanDraft, usePlanDraft } from './usePlanDraft';
+export { newPlanEvent, type PlanDraft, usePlanDraft } from './usePlanDraft';
+export { type PlanRoster, type PlanRosterEntry, usePlanRoster } from './usePlanRoster';

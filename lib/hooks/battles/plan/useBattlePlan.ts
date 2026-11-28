@@ -1,7 +1,9 @@
 import { useResolvePlanItem, useUpdateBattlePlan } from '../useBattles';
 import { useBattle } from '../useBattles';
 
+import { ApiError } from '@/lib/api/client';
 import type { PlanUpdateBody } from '@/lib/schemas/battle-plan';
+import { planIssuePaths } from '@/lib/utils/battle/plan/issues';
 import type { PendingPlanItem, PlanTrigger } from '@/types/battle-plan';
 
 export function useBattlePlan(campaignId: string, battleId: string) {
@@ -26,6 +28,10 @@ export function useBattlePlan(campaignId: string, battleId: string) {
                 }),
             isPending: save.isPending,
             error: save.error,
+            issues:
+                save.error instanceof ApiError
+                    ? planIssuePaths(save.error.body)
+                    : [],
         },
         resolve: { mutate: resolve.mutate, isPending: resolve.isPending },
     };

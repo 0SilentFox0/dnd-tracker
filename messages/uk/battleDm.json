@@ -21,7 +21,8 @@
     "participants": "Учасники бою",
     "nobody": "Нікого на полі",
     "rollInitiative": "Кинути ініціативу",
-    "reorderInitiative": "Порядок ініціативи"
+    "reorderInitiative": "Порядок ініціативи",
+    "plan": "План бою"
   },
   "refresh": {
     "title": "Оновити з бібліотеки?",

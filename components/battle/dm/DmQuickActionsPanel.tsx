@@ -6,6 +6,7 @@ import {
     ChevronLeft,
     ChevronsDown,
     ChevronsUp,
+    ClipboardList,
     Dices,
     ListOrdered,
     type LucideIcon,
@@ -22,8 +23,10 @@ import { DmBattleLog } from './DmBattleLog';
 import { DmParticipantRow } from './DmParticipantRow';
 import { LegendaryActionDialog } from './LegendaryActionDialog';
 
+import { BattlePlanEditor } from '@/components/battle/plan/BattlePlanEditor';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HUD_SURFACE, HudButton, HudIconButton } from '@/components/hud';
+import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     type BattlePageDialogs,
@@ -31,6 +34,7 @@ import {
     useBattleScene,
     useDmParticipantActions,
 } from '@/lib/hooks/battle';
+import { useBattlePlan } from '@/lib/hooks/battles';
 import { cn } from '@/lib/utils';
 import { isLiveScalable } from '@/lib/utils/battle/balance/live-scale';
 import type { BattleParticipant } from '@/types/battle';
@@ -45,6 +49,7 @@ interface QuickActionProps {
     tone?: string;
     title?: string;
     disabled?: boolean;
+    badge?: number;
 }
 
 function QuickAction({
@@ -55,6 +60,7 @@ function QuickAction({
     tone = 'text-hud-ink',
     title,
     disabled,
+    badge,
 }: QuickActionProps) {
     return (
         <HudButton
@@ -69,6 +75,11 @@ function QuickAction({
         >
             <Icon className={cn('size-4 shrink-0', tone)} />
             {label}
+            {!!badge && (
+                <span className="ml-auto rounded-sm bg-hud-accent px-1.5 text-xs font-bold text-hud-accent-ink">
+                    {badge}
+                </span>
+            )}
         </HudButton>
     );
 }
@@ -113,6 +124,10 @@ export function DmQuickActionsPanel({
     const { hpTerm } = useBattleRules();
 
     const [ownOpen, setOwnOpen] = useState(false);
+
+    const [planOpen, setPlanOpen] = useState(false);
+
+    const { pending: planPending } = useBattlePlan(battle.campaignId, battle.id);
 
     const open = panel ? panel.open : ownOpen;
 
@@ -322,6 +337,15 @@ export function DmQuickActionsPanel({
                         )}
                     </div>
 
+                    <PanelSection title={t('panel.plan')}>
+                        <QuickAction
+                            icon={ClipboardList}
+                            label={t('panel.plan')}
+                            badge={planPending.length}
+                            onClick={() => setPlanOpen(true)}
+                        />
+                    </PanelSection>
+
                     <PanelSection
                         title={t('panel.participants')}
                         data-tour="battle.dm-participants"
@@ -376,6 +400,23 @@ export function DmQuickActionsPanel({
                     isPending={conditions.isPending}
                 />
             )}
+            <ResponsiveDialog
+                open={planOpen}
+                onOpenChange={setPlanOpen}
+                hud
+                size="lg"
+                title={t('panel.plan')}
+            >
+                <BattlePlanEditor
+                    campaignId={battle.campaignId}
+                    battleId={battle.id}
+                    addToReserve={() => {
+                        setPlanOpen(false);
+                        dialogs.addParticipant.show();
+                        closePanel();
+                    }}
+                />
+            </ResponsiveDialog>
             <InitiativeOrderDialog
                 participants={initiative.orderTarget}
                 onClose={initiative.closeOrder}

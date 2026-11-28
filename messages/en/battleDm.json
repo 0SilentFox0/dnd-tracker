@@ -21,7 +21,8 @@
     "participants": "Participants",
     "nobody": "Nobody on the field",
     "rollInitiative": "Roll initiative",
-    "reorderInitiative": "Initiative order"
+    "reorderInitiative": "Initiative order",
+    "plan": "Battle plan"
   },
   "refresh": {
     "title": "Refresh from the library?",

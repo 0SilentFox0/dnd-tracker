@@ -1,10 +1,11 @@
 'use client';
 
-import type { FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Lock } from 'lucide-react';
 
+import { BattlePlanEditor } from '../../plan/BattlePlanEditor';
 import type { BalanceView } from '../balance/BalanceMeter';
 import { BattleMapStep } from '../map/BattleMapStep';
 import { AutopickCard } from '../participants/AutopickCard';
@@ -176,6 +177,12 @@ function BattleSetupLayout({
 
     const tActions = useTranslations('common.actions');
 
+    const tPlan = useTranslations('battlePlan');
+
+    const [tab, setTab] = useState<BattleFormTabId>(
+        BATTLE_FORM_TAB.participants
+    );
+
     const isEdit = !!battleId;
 
     if (setup.loading) return <SetupLoading isEdit={isEdit} />;
@@ -220,6 +227,19 @@ function BattleSetupLayout({
                         library={libraryMap}
                     />
                 </div>
+            ),
+        },
+        {
+            id: BATTLE_FORM_TAB.plan,
+            label: t('tabs.plan'),
+            content: battleId ? (
+                <BattlePlanEditor
+                    campaignId={campaignId}
+                    battleId={battleId}
+                    addToReserve={() => setTab(BATTLE_FORM_TAB.participants)}
+                />
+            ) : (
+                <p className="text-sm text-hud-muted">{tPlan('saveFirst')}</p>
             ),
         },
     ];
@@ -309,7 +329,13 @@ function BattleSetupLayout({
                 locked={locked}
             />
             {locked && <LockedBanner />}
-            <HudForm id={formId} onSubmit={onSubmit} tabs={tabs} />
+            <HudForm
+                id={formId}
+                onSubmit={onSubmit}
+                tabs={tabs}
+                tab={tab}
+                onTabChange={setTab}
+            />
         </HudFormPage>
     );
 }

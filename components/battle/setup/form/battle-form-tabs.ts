@@ -1,6 +1,7 @@
 export const BATTLE_FORM_TAB = {
     participants: 'participants',
     map: 'map',
+    plan: 'plan',
 } as const;
 
 export type BattleFormTabId =

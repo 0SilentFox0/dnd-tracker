@@ -4,6 +4,7 @@ export {
     type PlanCtx,
     type PlanSideEffects,
 } from './actions';
+export { slotRef } from './bind';
 export { conditionsHold } from './conditions';
 export { describeTrigger } from './describe';
 export { evaluatePlan } from './evaluate';
@@ -13,3 +14,4 @@ export {
     eventMatches,
     type PlanFrame,
 } from './events';
+export { planIssuePaths } from './issues';

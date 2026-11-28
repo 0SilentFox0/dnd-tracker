@@ -14,6 +14,10 @@ const WHEN_DEFAULTS: {
     aliveAtMost: { type: 'aliveAtMost', side: 'enemy', count: 1 },
 };
 
+export const newPlanEvent = (kind: PlanEvent['type']): PlanEvent => ({
+    ...WHEN_DEFAULTS[kind],
+});
+
 export function newPlanTrigger(kind: PlanEvent['type']): PlanTrigger {
     return {
         id: crypto.randomUUID(),
@@ -21,7 +25,7 @@ export function newPlanTrigger(kind: PlanEvent['type']): PlanTrigger {
         mode: 'ask',
         repeat: false,
         enabled: true,
-        when: { ...WHEN_DEFAULTS[kind] },
+        when: newPlanEvent(kind),
         conditions: [],
         actions: [{ type: 'message', text: '', audience: 'dm' }],
     };

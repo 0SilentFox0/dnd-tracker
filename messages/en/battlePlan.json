@@ -62,7 +62,9 @@
   "cells": {
     "pick": "Pick cells on the map",
     "clear": "Clear cells",
-    "count": "{count, plural, one {# cell} other {# cells}}"
+    "count": "{count, plural, one {# cell} other {# cells}}",
+    "hint": "Click cells to toggle them. Selected cells are dashed.",
+    "done": "Done"
   },
   "addToReserve": "Add to reserve",
   "pending": {
@@ -104,7 +106,34 @@
     "track": "Track",
     "participants": "Participants",
     "mode": "Mode",
-    "none": "None"
+    "none": "None",
+    "edit": "Edit",
+    "specific": "Specific participant",
+    "eventGroup": {
+      "round": "Round",
+      "turn": "Turn",
+      "health": "Health",
+      "exit": "Leaving the fight"
+    },
+    "noReserve": "No participants in reserve yet.",
+    "axis": "Axis",
+    "axisX": "Horizontal",
+    "axisY": "Vertical",
+    "speed": "Speed",
+    "motionOff": "Stop motion",
+    "audioStop": "Stop music",
+    "weatherClear": "Clear weather",
+    "limit": "Up to 10 actions per trigger",
+    "cellsOptional": "Spawn cells (optional)",
+    "cellsMax": "Max 30 triggers",
+    "unsaved": "Unsaved changes",
+    "revert": "Revert",
+    "saving": "Saving...",
+    "allOf": "All matching",
+    "pickDone": "Done",
+    "invalid": "Fix the highlighted fields",
+    "background": "Map background",
+    "noTracks": "Choose a track"
   },
   "eventType": {
     "roundStart": "Round start",
