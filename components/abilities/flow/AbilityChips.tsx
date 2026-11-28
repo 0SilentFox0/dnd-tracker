@@ -19,7 +19,7 @@ interface AbilityChipsProps {
     selectedId: string | null;
     invalidIds: Set<string>;
     onSelect: (id: string) => void;
-    onAdd: () => void;
+    onAdd?: () => void;
 }
 
 export function AbilityChips({
@@ -65,15 +65,17 @@ export function AbilityChips({
                     </HudButton>
                 );
             })}
-            <Button
-                size="sm"
-                type="button"
-                variant="ghost"
-                onClick={onAdd}
-                className="shrink-0 rounded-full px-3 text-sm text-hud-ink shadow-[inset_0_0_0_1px_var(--color-hud-line)] hover:bg-transparent hover:text-hud-ink"
-            >
-                {t('add')}
-            </Button>
+            {onAdd && (
+                <Button
+                    size="sm"
+                    type="button"
+                    variant="ghost"
+                    onClick={onAdd}
+                    className="shrink-0 rounded-full px-3 text-sm text-hud-ink shadow-[inset_0_0_0_1px_var(--color-hud-line)] hover:bg-transparent hover:text-hud-ink"
+                >
+                    {t('add')}
+                </Button>
+            )}
         </div>
     );
 }

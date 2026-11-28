@@ -73,6 +73,59 @@ describe('grantAbility schema', () => {
         ).toBe(false);
     });
 
+    it.each(['speed', 'initiative'])(
+        'rejects a passive modifyStat on timed baked stat %s',
+        (stat) => {
+            expect(
+                SpellEffectSchema.safeParse({
+                    ...deathWard,
+                    ability: {
+                        id: 'fast',
+                        name: 'Fast',
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'modifyStat',
+                                stat,
+                                flat: 10,
+                                target: 'self',
+                            },
+                        ],
+                    },
+                }).success
+            ).toBe(false);
+        }
+    );
+
+    it('rejects a baked stat hidden inside chooseOne', () => {
+        expect(
+            SpellEffectSchema.safeParse({
+                ...deathWard,
+                ability: {
+                    id: 'pick',
+                    name: 'Pick',
+                    trigger: { event: 'passive' },
+                    effects: [
+                        {
+                            kind: 'chooseOne',
+                            options: [
+                                { kind: 'modifyStat', stat: 'speed', flat: 5 },
+                                { kind: 'heal', amount: 1 },
+                            ],
+                        },
+                    ],
+                },
+            }).success
+        ).toBe(false);
+    });
+
+    it('rejects useCasterDc when the granted ability has no save', () => {
+        expect(
+            SpellEffectSchema.safeParse({ ...deathWard, useCasterDc: true })
+                .success
+        ).toBe(false);
+    });
+
     it('rejects a nested grantAbility inside the granted ability', () => {
         expect(
             SpellEffectSchema.safeParse({

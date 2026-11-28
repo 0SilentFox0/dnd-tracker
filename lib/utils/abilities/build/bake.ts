@@ -2,7 +2,6 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
 import { auraKey } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/effect-strength';
-import { resolvedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { isBakedStat, statFlag } from '@/lib/utils/abilities/schema/kinds';
@@ -85,7 +84,10 @@ function bakeOne(
         }
         default: {
             if (statFlag(e.stat, 'capped')) {
-                const stats = cs as unknown as Record<string, number | undefined>;
+                const stats = cs as unknown as Record<
+                    string,
+                    number | undefined
+                >;
 
                 const cap = stats[`${e.stat}Cap`] ?? CAPPED_STAT_DEFAULT_CAP;
 
@@ -138,7 +140,7 @@ const bakesNow = (a: ResolvedAbility, p: BattleParticipant) =>
 function bakedEffects(
     p: BattleParticipant
 ): { ability: ResolvedAbility; effect: ModifyStat; target: string }[] {
-    return resolvedAbilitiesOf(p)
+    return (p.battleData.resolvedAbilities ?? [])
         .filter((a) => bakesNow(a, p))
         .flatMap((ability) =>
             ability.effects
@@ -230,7 +232,7 @@ export function bakedStatSources(
     value: number;
     sourceType: ResolvedAbility['source']['type'];
 }[] {
-    return resolvedAbilitiesOf(p)
+    return (p.battleData.resolvedAbilities ?? [])
         .filter((a) => bakesNow(a, p))
         .flatMap((a) =>
             a.effects

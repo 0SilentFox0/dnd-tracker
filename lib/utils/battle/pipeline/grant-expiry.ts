@@ -25,7 +25,20 @@ export function endedGrants(
         const alive = new Set(now.battleData.activeEffects.map((e) => e.id));
 
         return p.battleData.activeEffects
-            .filter((e) => e.granted && !alive.has(e.id))
+            .filter(
+                (e) =>
+                    e.granted &&
+                    !alive.has(e.id) &&
+                    !now.battleData.activeEffects.some(
+                        (o) =>
+                            o.granted &&
+                            o.granted.abilities.some((a) =>
+                                e.granted?.abilities.some(
+                                    (b) => b.key === a.key
+                                )
+                            )
+                    )
+            )
             .map((effect) => ({ holderId, effect }));
     });
 }
@@ -68,5 +81,7 @@ export function withGrantExpiry(
             events.push(systemEvent(ctx.round, lineText(run.messages, '; ')));
     }
 
-    return ps === result.participants ? result : { ...result, participants: ps, events };
+    return events.length === result.events.length && ps === result.participants
+        ? result
+        : { ...result, participants: ps, events };
 }

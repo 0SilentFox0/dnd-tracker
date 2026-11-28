@@ -86,6 +86,34 @@ describe('endedGrants', () => {
     });
 });
 
+describe('endedGrants with two casters', () => {
+    it('skips an ended grant while another live effect carries the same ability', () => {
+        const a = holder([hasteEnd]);
+
+        const second = makeEffect('fx2', {
+            granted: { abilities: [hasteEnd], casterId: 'd' },
+        });
+
+        const before = {
+            ...a,
+            battleData: {
+                ...a.battleData,
+                activeEffects: [...a.battleData.activeEffects, second],
+            },
+        };
+
+        const after = {
+            ...before,
+            battleData: {
+                ...before.battleData,
+                activeEffects: [second],
+            },
+        };
+
+        expect(endedGrants([before], [after])).toEqual([]);
+    });
+});
+
 describe('withGrantExpiry', () => {
     it('fires effectExpired abilities when the effect expires naturally', () => {
         const before = [holder([hasteEnd])];

@@ -10,6 +10,7 @@ export interface AbilityEditorContextValue {
     errorsByPath: Record<string, AbilityError[]>;
     classColumns?: readonly ClassColumn[];
     itemCharges?: boolean;
+    grantContext?: boolean;
     performChoices?: {
         attacks: readonly { name: string }[];
         spells: readonly { id: string; name: string }[];

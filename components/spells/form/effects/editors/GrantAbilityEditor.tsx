@@ -35,6 +35,7 @@ export function GrantAbilityEditor({
             {field('consumeOnUse', 'toggle')}
             <div className="col-span-6">
                 <AbilityListEditor
+                    single
                     campaignId={campaignId}
                     value={[effect.ability]}
                     onChange={(list) =>

@@ -72,6 +72,7 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
                 id: 'granted',
                 name: 'Granted',
                 trigger: { event: 'turnEnd' },
+                save: { ability: 'wisdom', dc: 12 },
                 effects: [{ kind: 'note', text: 'Extra' }],
             },
         },

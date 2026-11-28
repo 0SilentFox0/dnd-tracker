@@ -199,6 +199,54 @@ describe('granted abilities fire through runAbilities', () => {
         expect(r.participants[0].battleData.activeEffects).toHaveLength(0);
     });
 
+    it('only the first survive ability fires when both could', () => {
+        const heal = (key: string) =>
+            grantOf(
+                {
+                    trigger: { event: 'lethalDamage' },
+                    effects: [{ kind: 'heal', amount: 1, revive: true }],
+                },
+                key
+            );
+
+        const first = heal('own:relentless');
+
+        const ward = heal('grant:ward');
+
+        const base = makeParticipant({ id: 'v', hp: 5 });
+
+        const victim = {
+            ...base,
+            battleData: {
+                ...base.battleData,
+                resolvedAbilities: [first],
+                activeEffects: [
+                    makeEffect('ward', {
+                        granted: {
+                            abilities: [ward],
+                            casterId: 'c',
+                            consumeOnUse: true,
+                        },
+                    }),
+                ],
+            },
+            combatStats: {
+                ...base.combatStats,
+                currentHp: -3,
+                status: 'dead' as const,
+            },
+        };
+
+        const r = resolveDowned(
+            [victim],
+            { victimId: 'v', actorId: null },
+            ctx
+        );
+
+        expect(r.survived).toBe(true);
+        expect(r.participants[0].battleData.activeEffects).toHaveLength(1);
+    });
+
     it('Blink: a 50% turn-end ability fires on a low roll and not on a high one', () => {
         const blink = grantOf({
             trigger: { event: 'turnEnd' },

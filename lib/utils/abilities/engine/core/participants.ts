@@ -99,6 +99,8 @@ export const isAttackable = (p: BattleParticipant): boolean =>
     !isObject(p);
 
 export function grantedAbilitiesOf(p: BattleParticipant): ResolvedAbility[] {
+    if (!p.battleData.activeEffects.some((e) => e.granted)) return [];
+
     const byKey = new Map<string, ResolvedAbility>();
 
     for (const e of p.battleData.activeEffects) {

@@ -9,12 +9,8 @@ import {
     isBakedStat,
     NonRandomEffectSchema,
     RandomOfSchema,
-    TIMED_STATS,
 } from '@/lib/utils/abilities/schema/effects';
-import {
-    DICE_RE,
-    SAVE_SOURCE_TAGS,
-} from '@/lib/utils/abilities/schema/kinds';
+import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 
 export const SPELL_COSTS = [
     'action',
@@ -115,11 +111,7 @@ export const SpellTargetFilterSchema = z.object({
         .max(10)
         .optional(),
     /** Rule-system target tags, any of which must hold (e.g. a creature trait) */
-    tags: z
-        .array(z.string().trim().min(1).max(40))
-        .min(1)
-        .max(5)
-        .optional(),
+    tags: z.array(z.string().trim().min(1).max(40)).min(1).max(5).optional(),
     maxCr: z.number().min(0).max(30).optional(),
     maxCrPerLevel: z.number().min(0).max(5).optional(),
     movement: z.literal('fly').optional(),
@@ -292,13 +284,23 @@ const GrantAbilitySchema = z
         consumeOnUse: z.literal(true).optional(),
     })
     .superRefine((g, ctx) => {
+        if (g.useCasterDc && !g.ability.save) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['useCasterDc'],
+                message: 'spellEditor.validation.grantCasterDcNoSave',
+            });
+        }
+
         if (g.ability.trigger.event !== 'passive') return;
 
         g.ability.effects.forEach((e, i) => {
+            const nested = 'options' in e ? e.options : [e];
+
             if (
-                e.kind === 'modifyStat' &&
-                isBakedStat(e.stat) &&
-                !(TIMED_STATS as readonly string[]).includes(e.stat)
+                nested.some(
+                    (n) => n.kind === 'modifyStat' && isBakedStat(n.stat)
+                )
             ) {
                 ctx.addIssue({
                     code: 'custom',

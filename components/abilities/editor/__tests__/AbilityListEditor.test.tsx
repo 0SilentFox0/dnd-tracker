@@ -38,6 +38,7 @@ vi.mock('@/lib/api/abilities', () => ({
 }));
 
 function Harness({
+    single = false,
     initial = [] as Ability[],
     issues = [] as { severity: 'loss' | 'behavior'; message: string }[],
     onValid = vi.fn(),
@@ -48,6 +49,7 @@ function Harness({
         <QueryClientProvider client={new QueryClient()}>
             <AbilityListEditor
                 campaignId="c1"
+                single={single}
                 value={value}
                 onChange={setValue}
                 issues={issues}
@@ -74,6 +76,29 @@ Object.assign(Element.prototype, {
 
 describe('AbilityListEditor', () => {
     afterEach(cleanup);
+
+    it('single hides add and delete controls', () => {
+        render(
+            <Harness
+                single
+                initial={[
+                    {
+                        id: 'a1',
+                        name: 'Ward',
+                        trigger: { event: 'lethalDamage' },
+                        effects: [{ kind: 'heal', amount: 1 }],
+                    },
+                ]}
+            />
+        );
+
+        expect(
+            screen.queryByRole('button', { name: 'abilities.chips.add' })
+        ).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: /abilities\.panel\.delete/ })
+        ).toBeNull();
+    });
 
     it('додати з шаблону → рядок з описом', () => {
         render(<Harness />);

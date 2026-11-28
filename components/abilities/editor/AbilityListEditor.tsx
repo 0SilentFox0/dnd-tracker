@@ -23,6 +23,7 @@ interface AbilityListEditorProps {
         attacks: readonly { name: string }[];
         spells: readonly { id: string; name: string }[];
     };
+    single?: boolean;
     campaignId: string;
     value: Ability[];
     onChange: (next: Ability[]) => void;
@@ -40,6 +41,7 @@ export function AbilityListEditor({
     itemCharges,
     performChoices,
     withIcon,
+    single,
 }: AbilityListEditorProps) {
     const t = useTranslations('abilities.editor');
 
@@ -112,6 +114,7 @@ export function AbilityListEditor({
                 classColumns,
                 itemCharges,
                 performChoices,
+                grantContext: single,
             }}
         >
             <HudSection
@@ -141,7 +144,7 @@ export function AbilityListEditor({
                     selectedId={current?.id ?? null}
                     invalidIds={invalidIds}
                     onSelect={setSelectedId}
-                    onAdd={() => setPickerOpen(true)}
+                    onAdd={single ? undefined : () => setPickerOpen(true)}
                 />
                 {current ? (
                     <AbilityPanel
@@ -156,7 +159,7 @@ export function AbilityListEditor({
                                         i === index ? next : a
                                     )
                                 ),
-                            onRemove: remove,
+                            onRemove: single ? undefined : remove,
                         }}
                     />
                 ) : (

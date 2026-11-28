@@ -121,10 +121,17 @@ function runOwnerAbilities(
 
     let ps = state.ps;
 
+    const start = findParticipant(ps, ownerId);
+
+    const wasDown = event.type === 'lethalDamage' && !!start && !inPlay(start);
+
     for (const ability of abilities) {
         const owner = findParticipant(ps, ownerId);
 
         if (!owner || !canAct(owner, event)) break;
+
+        // first survive ability wins: later ones must not fire once the owner is back up
+        if (wasDown && inPlay(owner)) break;
 
         if (
             (event.type === 'bonusAction' || event.type === 'action') &&
@@ -183,10 +190,7 @@ function runOwnerAbilities(
 
         if (effects.length === 0 && ability.effects.length > 0) continue;
 
-        if (
-            perTarget &&
-            !effects.some(({ targetIds }) => targetIds.length > 0)
-        )
+        if (perTarget && !effects.some(({ targetIds }) => targetIds.length > 0))
             continue;
 
         if (!withinLimits(owner, ability, ctx.round)) continue;
@@ -227,11 +231,7 @@ function runOwnerAbilities(
             messages.push(...saved.messages);
         }
 
-        for (const {
-            effectIndex,
-            effect,
-            targetIds: filteredIds,
-        } of effects) {
+        for (const { effectIndex, effect, targetIds: filteredIds } of effects) {
             const resolvedIds = perTarget
                 ? filteredIds
                 : resolveTargetIds(
@@ -283,10 +283,7 @@ function runOwnerAbilities(
     state.ps = ps;
 }
 
-function finishRun(
-    state: RunState,
-    ctx: AbilityRunContext
-): AbilityRunResult {
+function finishRun(state: RunState, ctx: AbilityRunContext): AbilityRunResult {
     let ps = state.ps;
 
     const { messages, summons } = state;

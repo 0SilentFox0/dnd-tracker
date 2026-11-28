@@ -1,5 +1,5 @@
 {
-    "components/abilities/editor/AbilityListEditor.tsx#AbilityListEditor": 9,
+    "components/abilities/editor/AbilityListEditor.tsx#AbilityListEditor": 10,
     "components/abilities/editor/NestedEffectsEditor.tsx#NestedEffectsEditor": 9,
     "components/battle/dm/tools/ToolTile.tsx#ToolTile": 11,
     "components/battle/map/tokens/MapToken.tsx#MapToken": 11,

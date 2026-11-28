@@ -419,6 +419,16 @@ export async function runGuardedBattleOperationCore<TBody>(
             ? withPlan.scene.map
             : loaded.meta.map;
 
+    const expired = isDryRun
+        ? withPlan
+        : withGrantExpiry(loaded.participants, withPlan, {
+              round: withPlan.scene?.round ?? loaded.scene.round,
+              rules: loaded.meta.rules,
+              rng: rngOf(ctx),
+              map: mutatedMap,
+              skip: !!mutated.history,
+          });
+
     const unswept = withPlacement(
         mutatedMap,
         {
@@ -426,7 +436,7 @@ export async function runGuardedBattleOperationCore<TBody>(
             round: loaded.scene.round,
             participants: loaded.participants,
         },
-        withPlan,
+        expired,
         !isDryRun,
         loaded.meta.rules
     );
@@ -443,19 +453,9 @@ export async function runGuardedBattleOperationCore<TBody>(
         ? { ...unswept, scene: { ...unswept.scene, map: swept } }
         : unswept;
 
-    const expired = isDryRun
-        ? placed
-        : withGrantExpiry(loaded.participants, placed, {
-              round: placed.scene?.round ?? loaded.scene.round,
-              rules: loaded.meta.rules,
-              rng: rngOf(ctx),
-              map,
-              skip: !!mutated.history,
-          });
-
     const victorious = withVictory(
         loaded.scene,
-        isDryRun ? expired : withModeAfterMutation(map, loaded.scene, expired),
+        isDryRun ? placed : withModeAfterMutation(map, loaded.scene, placed),
         loaded.meta.rules,
         planHolds(currentPlan)
     );
@@ -509,10 +509,9 @@ export async function runGuardedBattleOperationCore<TBody>(
 
     if (afterSave) {
         const task = () =>
-            afterSave()
-                .catch((error) =>
-                    console.error('[battle] after-save hook failed', error)
-                );
+            afterSave().catch((error) =>
+                console.error('[battle] after-save hook failed', error)
+            );
 
         if (deps.afterResponse) deps.afterResponse(task);
         else void task();
