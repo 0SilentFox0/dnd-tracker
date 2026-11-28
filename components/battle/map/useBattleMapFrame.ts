@@ -136,6 +136,7 @@ export function useBattleMapFrame(
             bounds: cameraBounds(fitCell, focusPx),
             focusZoom: Math.max(1, focusPx / fitCell),
             pad: MAP_EDGE_PAD,
+            snapPx: focusPx,
         };
     }, [
         cameraMode,

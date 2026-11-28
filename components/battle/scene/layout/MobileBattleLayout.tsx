@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
@@ -38,6 +38,7 @@ import {
     useSceneDrawers,
     useTrackReorder,
 } from '@/lib/hooks/battle';
+import { useCssVarWidth } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { myTurnKey } from '@/lib/utils/battle/view';
 
@@ -98,6 +99,10 @@ export function MobileBattleLayout({
 
     const dmActive = isDM && !readOnly;
 
+    const topButtonsRef = useRef<HTMLDivElement>(null);
+
+    useCssVarWidth(topButtonsRef, '--hud-top-w');
+
     const turnKey =
         hero && isMyTurn ? myTurnKey(hero, battle.currentRound) : null;
 
@@ -138,8 +143,8 @@ export function MobileBattleLayout({
                                     className={cn(
                                         'absolute bottom-0 left-0 items-start',
                                         dmActive
-                                            ? 'top-[5.25rem]'
-                                            : 'top-[6rem]'
+                                            ? 'top-[5.75rem]'
+                                            : 'top-[2.5rem]'
                                     )}
                                 >
                                     <div className="flex min-h-0 items-start">
@@ -165,7 +170,10 @@ export function MobileBattleLayout({
                                     collapseOn={turnKey}
                                 />
                             )}
-                            <div className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5">
+                            <div
+                                ref={topButtonsRef}
+                                className="pointer-events-none absolute top-1 right-2 z-30 flex gap-1.5"
+                            >
                                 <DmReopenButton phone />
                                 <BattleSettingsButton
                                     tabs={{ value: tab, set: setTab }}

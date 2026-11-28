@@ -12,6 +12,7 @@ import {
     focusZoomOf,
     type Frame,
     inComfort,
+    snapCamera,
 } from '@/lib/utils/battle/camera';
 
 type Flight = ReturnType<typeof useCameraFlight>;
@@ -104,7 +105,8 @@ export function useCameraFollow({
                     cameraRef.current.zoom,
             };
 
-            const resized = clampCamera(
+            const resized = snapCamera(
+                clampCamera(
                 {
                     zoom: cameraRef.current.zoom,
                     x: frame.avail.width / 2 - point.x * cameraRef.current.zoom,
@@ -112,6 +114,8 @@ export function useCameraFollow({
                         frame.avail.height / 2 -
                         point.y * cameraRef.current.zoom,
                 },
+                frame
+                ),
                 frame
             );
 
