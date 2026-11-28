@@ -88,7 +88,7 @@ describe('placeAtCells', () => {
         ps.find((p) => p.basicInfo.id === id)?.battleData.position;
 
     it('puts a creature on a free cell', () => {
-        const out = placeAtCells(map, [placed('a')], ['3:4'], ['3:4']);
+        const out = placeAtCells(map, [placed('a')], ['a'], ['3:4']);
 
         expect(posOf(out, 'a')).toEqual({ x: 3, y: 4 });
     });

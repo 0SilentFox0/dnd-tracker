@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CombatStatus } from '@/lib/constants/battle';
 import {
     applyBackground,
     applyMotion,
@@ -21,7 +22,8 @@ const at = (x: number, y: number) =>
     ({
         id: 'p1',
         isActive: true,
-        battleData: { position: { x, y }, status: 'ALIVE' },
+        combatStats: { status: CombatStatus.ACTIVE },
+        battleData: { position: { x, y } },
     }) as unknown as BattleParticipant;
 
 describe('weather and motion', () => {
