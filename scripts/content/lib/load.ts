@@ -3,12 +3,11 @@ import * as path from 'node:path';
 
 import type { CoverageRow, CoverageSet, Verdict } from './classify';
 
-export type VerdictEntry = {
-    verdict: Verdict;
-    keys: string[];
-    set: CoverageSet;
-};
-export type VerdictFile = Record<string, Record<string, VerdictEntry>>;
+export type VerdictEntry = { verdict: Verdict; keys: string[] };
+export type SetVerdicts = Partial<
+    Record<CoverageSet, Record<string, VerdictEntry>>
+>;
+export type VerdictFile = Record<string, SetVerdicts>;
 
 type Raw = Record<string, unknown>;
 

@@ -205,7 +205,7 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                         whose: 'self',
                         spellLevels: [1, 2, 3, 4],
                     },
-                    chance: 25,
+                    limits: { chance: 25 },
                     effects: [
                         { kind: 'restoreSpellSlot', count: 1, target: 'self' },
                     ],

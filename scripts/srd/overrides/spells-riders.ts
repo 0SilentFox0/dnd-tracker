@@ -18,7 +18,7 @@ const cond = (
     condition: string,
     n: number,
     saveEnds?: 'wisdom' | 'constitution'
-): NonRandomEffect => ({
+): Extract<NonRandomEffect, { kind: 'applyCondition' }> => ({
     kind: 'applyCondition',
     condition,
     duration: rounds(n),
