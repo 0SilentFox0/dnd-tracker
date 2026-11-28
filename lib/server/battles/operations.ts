@@ -395,7 +395,9 @@ const OPERATIONS: Record<string, Loader> = {
     }),
     'plan-resolve': operation({
         access: DM,
+        requireStatus: BattleStatus.ACTIVE,
         allowWhileAwaitingDm: true,
+        rateLimitScope: 'plan',
         load: async () => {
             const { planResolveMutation } = await import(
                 '@/lib/server/battles/mutations/plan/plan-resolve-mutation'
