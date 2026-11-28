@@ -79,14 +79,18 @@ export default async function CampaignDetailPage({
 
     const rules = parseRules(campaign.rules);
 
-    const [dm, player, onboarding] = await Promise.all([
-        isDM && !isTemplate ? readDmDashboard(id).catch(() => null) : null,
+    const showDmBlocks = (isDM || isDemo) && !isTemplate;
+
+    const [dmRead, player, onboarding] = await Promise.all([
+        showDmBlocks ? readDmDashboard(id).catch(() => null) : null,
         isPlayer ? readPlayerDashboard(id, user.id).catch(() => null) : null,
         // onboarding must not break the campaign page
         hasMembership
             ? readCampaignOnboarding(id, user.id, isDM).catch(() => null)
             : null,
     ]);
+
+    const dm = dmRead && isDemo ? { ...dmRead, sourceUpdate: null } : dmRead;
 
     const hiddenKeys = dashboardHiddenKeys({
         isDM,
@@ -239,22 +243,22 @@ export default async function CampaignDetailPage({
                 </HudPanel>
             )}
 
+            {isDemo && (
+                <HudPanel className="border-hud-line" data-tour="dashboard.notice">
+                    <p className="text-sm text-hud-bone">{t('page.demoNotice')}</p>
+                </HudPanel>
+            )}
+
             <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
                 <div
                     className={`min-w-0 [&>*]:h-full ${isTemplate ? 'lg:col-span-12' : 'lg:col-span-8'}`}
                 >
-                    {isDemo && (
-                        <HudPanel
-                            className="h-full border-hud-line"
-                            data-tour="dashboard.notice"
-                        >
-                            <p className="text-sm text-hud-bone">
-                                {t('page.demoNotice')}
-                            </p>
-                        </HudPanel>
-                    )}
-                    {isDM && !isTemplate && dm && (
-                        <DmPartyCard campaignId={id} party={dm.party} />
+                    {showDmBlocks && dm && (
+                        <DmPartyCard
+                            campaignId={id}
+                            party={dm.party}
+                            canCreate={!isDemo}
+                        />
                     )}
                     {player && (
                         <SystemGate system={rules.system}>
@@ -263,23 +267,35 @@ export default async function CampaignDetailPage({
                     )}
                 </div>
 
-                {isDM && !isTemplate && dm && (
+                {showDmBlocks && dm && (
                     <aside className="min-w-0 lg:col-span-4">
                         <div className="flex h-full flex-col gap-4 [&>*:first-child]:flex-1">
                             <ActiveQuests campaignId={id} isDM={isDM} />
                             <DmPrepPanel campaignId={id} data={dm} />
-                            <CampaignRecentSession
-                                campaignId={id}
-                                session={dm.latestSession}
-                            />
+                            {!isDemo && (
+                                <CampaignRecentSession
+                                    campaignId={id}
+                                    session={dm.latestSession}
+                                />
+                            )}
                         </div>
                     </aside>
                 )}
 
                 {isDemo && (
-                    <div className="min-w-0 lg:col-span-4">
-                        <DemoTourMenu />
-                    </div>
+                    <>
+                        {dm && (
+                            <div className="min-w-0 lg:col-span-8 [&>*]:h-full">
+                                <CampaignWorldPreview
+                                    campaignId={id}
+                                    worldMap={dm.worldMap}
+                                />
+                            </div>
+                        )}
+                        <div className="min-w-0 lg:col-span-4">
+                            <DemoTourMenu />
+                        </div>
+                    </>
                 )}
 
                 {isDM && !isTemplate && dm && (

@@ -60,6 +60,8 @@ function MapTokenImpl({
 
     if (isFallen(participant)) return null;
 
+    const active = !!current && !isDown(participant);
+
     const portraitPx = Math.max(
         12,
         Math.round(box.size * pxPerUnit * PORTRAIT_SHARE)
@@ -73,7 +75,7 @@ function MapTokenImpl({
             className="pointer-events-none absolute"
             style={{
                 ...tokenBoxStyle(box, mapSize),
-                zIndex: isDown(participant) ? 1 : 2,
+                zIndex: isDown(participant) ? 1 : active ? 3 : 2,
             }}
         >
             {/* eslint-disable-next-line raw-controls/no-raw-control -- shakeRef/FX anchor needs the bare element */}
@@ -101,12 +103,19 @@ function MapTokenImpl({
                     height: `${PORTRAIT_SHARE * 100}%`,
                 }}
             >
-                {current && !isDown(participant) && (
-                    <span
-                        aria-hidden
-                        data-map-token-active
-                        className="map-token-active"
-                    />
+                {active && (
+                    <>
+                        <span
+                            aria-hidden
+                            data-map-token-ground
+                            className="map-token-ground"
+                        />
+                        <span
+                            aria-hidden
+                            data-map-token-active
+                            className="map-token-active"
+                        />
+                    </>
                 )}
                 <HitFrame change={change} />
                 <span

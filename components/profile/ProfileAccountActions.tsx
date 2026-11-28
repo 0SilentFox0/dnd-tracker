@@ -18,6 +18,7 @@ export function ProfileAccountActions() {
                     <Button
                         type="button"
                         variant="ghost"
+                        className="h-auto p-0"
                         onClick={actions.switchAccount}
                     >
                         {t('switchAccount')}
@@ -29,7 +30,7 @@ export function ProfileAccountActions() {
                 <Button
                     type="button"
                     variant="ghost"
-                    className="self-start"
+                    className="h-auto self-start p-0"
                     onClick={actions.signOut}
                 >
                     {t('signOut')}

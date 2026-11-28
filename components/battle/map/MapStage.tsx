@@ -136,9 +136,7 @@ function MapStageImpl({
             ? placed.find((x) => x.p.basicInfo.id === movingId)
             : undefined;
 
-        return mover
-            ? new Set(cellsOf(mover.p, grid).map(cellKey))
-            : undefined;
+        return mover ? new Set(cellsOf(mover.p, grid).map(cellKey)) : undefined;
     }, [movingId, placed, grid]);
 
     const cellActions = useMemo<GridCellActions>(
@@ -173,22 +171,24 @@ function MapStageImpl({
                 height: size.height * pxPerUnit,
             }}
         >
-            {art && <ArtCanvas map={map} art={art} cellPx={cellPx} />}
-            {!art && showsBackground(map, showDefaultBackground) && (
-                <MapBackground
-                    map={map}
-                    cellPx={cellPx}
-                    phone={phone}
-                    rotated={rotated}
-                />
-            )}
-            {tiles && (
-                <TileCanvas
-                    tiles={tiles}
-                    viewport={gridWindow}
-                    cellPx={cellPx}
-                />
-            )}
+            <div data-map-bleed-source className="contents">
+                {art && <ArtCanvas map={map} art={art} cellPx={cellPx} />}
+                {!art && showsBackground(map, showDefaultBackground) && (
+                    <MapBackground
+                        map={map}
+                        cellPx={cellPx}
+                        phone={phone}
+                        rotated={rotated}
+                    />
+                )}
+                {tiles && (
+                    <TileCanvas
+                        tiles={tiles}
+                        viewport={gridWindow}
+                        cellPx={cellPx}
+                    />
+                )}
+            </div>
             <svg
                 ref={svgRef}
                 className="absolute inset-0 h-full w-full"

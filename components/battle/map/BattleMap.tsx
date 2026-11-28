@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { MapCameraControls } from './camera/MapCameraControls';
 import { MapMinimap } from './camera/MapMinimap';
 import { useBattleMapCamera } from './camera/useBattleMapCamera';
+import { MapBleed } from './layers/MapBleed';
 import { MapTransformLayers } from './layers/MapTransformLayers';
 import { ATTACK_CURSOR } from './tokens/attack-cursors';
 import { WeatherLayer } from './weather/WeatherLayer';
@@ -112,7 +113,6 @@ export function BattleMap({
 
     const {
         win,
-        fit,
         fitAll,
         renderedFit,
         cameraMode,
@@ -121,6 +121,7 @@ export function BattleMap({
         scrolls,
         pxPerUnit,
         frame,
+        box,
     } = useBattleMapFrame(map, avail, phone, grid);
 
     const containerRef = useRef<HTMLDivElement>(null);
@@ -303,14 +304,18 @@ export function BattleMap({
                         'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
                 )}
                 style={{
-                    width: cameraMode ? avail.width : fit.width,
-                    height: cameraMode ? avail.height : fit.height,
+                    width: box.width,
+                    height: box.height,
                     ...(trajectory && {
                         '--attack-cursor': ATTACK_CURSOR[trajectory.kind],
                     }),
                 }}
                 {...bind}
             >
+                <MapBleed
+                    sourceRef={containerRef}
+                    rotated={renderedFit.rotated}
+                />
                 <MapTransformLayers
                     cameraMode={cameraMode}
                     fitAll={fitAll}

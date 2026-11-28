@@ -9,7 +9,7 @@
   "tours": {
     "dashboard": {
       "title": "Dashboard",
-      "description": "Campaign sections, search and the tour panel."
+      "description": "Party, quests, prep, the world map and the tour panel."
     },
     "scenario": {
       "title": "Scenario",
@@ -42,33 +42,41 @@
         "title": "Campaign",
         "description": "Name, description and your role. In the demo you see the campaign as a DM, but the data is protected from changes."
       },
+      "summary": {
+        "title": "Campaign settings",
+        "description": "Maximum level, player edit rights, DM crit choice and other settings."
+      },
       "notice": {
         "title": "What the demo allows",
         "description": "Every section is open for browsing. Battles can be started and reset; the rest of the content is read-only."
       },
-      "search": {
-        "title": "Find a section",
-        "description": "Start typing a section name. Enter opens the first match."
+      "party": {
+        "title": "Party",
+        "description": "The campaign heroes: level, class, race, AC and speed. A hero card opens the character sheet."
       },
-      "group-game": {
-        "title": "Game",
-        "description": "Scenario, scene graph, battles, slide show, music and the world map — everything you need during a session."
+      "quests": {
+        "title": "Active quests",
+        "description": "The journal: main and side quests with objectives. Quests hidden from players are visible to the DM only."
       },
-      "group-heroes": {
-        "title": "Heroes",
-        "description": "Player characters: sheets, levels, gear and drafts."
+      "dm-prep": {
+        "title": "Session prep",
+        "description": "Scenario scenes and battles ready to run, in one list."
       },
-      "group-libraries": {
-        "title": "Libraries",
-        "description": "Campaign references: units, spells, artifacts, races, classes, rules. Each tile opens its own list."
+      "world-map": {
+        "title": "World map",
+        "description": "A preview of the world map. Click it to open the full map with markers, zones and the party trail."
       },
       "tours": {
         "title": "Demo tours",
         "description": "Tours start here. Finished ones get a check mark, and any tour can be replayed."
       },
-      "summary": {
-        "title": "Campaign settings",
-        "description": "Maximum level, player edit rights, DM crit choice and other settings."
+      "sections": {
+        "title": "Game sections",
+        "description": "Scenario, battles, show, music, scene graph and heroes: each tile opens its own screen."
+      },
+      "group-libraries": {
+        "title": "Libraries",
+        "description": "Campaign references: units, spells, artifacts, races, classes, rules. Each tile opens its own list."
       }
     },
     "scenario": {

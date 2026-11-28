@@ -1,26 +1,38 @@
-import type { RichDoc, RichNode, ScenarioContent } from '@/types/scenario';
+import type {
+    MentionType,
+    RichDoc,
+    RichNode,
+    ScenarioContent,
+} from '@/types/scenario';
 
-const doc = (...content: RichNode[]): RichDoc => ({
+export const doc = (...content: RichNode[]): RichDoc => ({
     type: 'doc',
     content: content.length ? content : [{ type: 'paragraph' }],
 });
 
-const p = (...content: RichNode[]): RichNode => ({
+export const p = (...content: RichNode[]): RichNode => ({
     type: 'paragraph',
     content,
 });
 
-const text = (
+export const text = (
     value: string,
     ...marks: { type: 'bold' | 'italic' | 'secret' }[]
 ): RichNode => ({ type: 'text', text: value, ...(marks.length && { marks }) });
 
-const mention = (id: string, label: string): RichNode => ({
+export const mentionOf = (
+    type: MentionType,
+    id: string,
+    label: string
+): RichNode => ({
     type: 'mention',
-    attrs: { type: 'acquaintance', id, label },
+    attrs: { type, id, label },
 });
 
-const callout = (kind: string, title: string, body: string): RichNode => ({
+const mention = (id: string, label: string): RichNode =>
+    mentionOf('acquaintance', id, label);
+
+export const callout = (kind: string, title: string, body: string): RichNode => ({
     type: 'callout',
     attrs: { kind, title },
     content: [p(text(body))],
@@ -28,7 +40,13 @@ const callout = (kind: string, title: string, body: string): RichNode => ({
 
 export const DEMO_IDS = {
     campaign: 'example-demo-5e',
-    pages: { scene: 'demo-bell-scene', notes: 'demo-gm-notes' },
+    pages: {
+        scene: 'demo-bell-scene',
+        notes: 'demo-gm-notes',
+        road: 'demo-road-scene',
+        epilogue: 'demo-epilogue-scene',
+        handouts: 'demo-handouts',
+    },
     sections: {
         village: 'demo-village',
         puzzle: 'demo-puzzle',
@@ -48,14 +66,41 @@ export const DEMO_IDS = {
         maze: 'demo-row-maze',
     },
     battles: { grove: 'demo-battle-grove', maze: 'demo-battle-maze' },
-    tracks: { ambience: 'demo-track-ambience' },
+    tracks: {
+        ambience: 'demo-track-ambience',
+        campfire: 'demo-track-campfire',
+        choir: 'demo-track-choir',
+        whisper: 'demo-track-whisper',
+        battle: 'demo-track-battle',
+    },
     deck: 'demo-deck-listening-grove',
+    deckRoad: 'demo-deck-alderwake-road',
     acquaintances: {
         mara: 'demo-npc-mara',
         ivo: 'demo-npc-ivo',
         tamsin: 'demo-npc-tamsin',
     },
-    characters: { scout: 'demo-character-scout' },
+    characters: {
+        scout: 'demo-character-scout',
+        fighter: 'demo-character-fighter',
+        cleric: 'demo-character-cleric',
+        rogue: 'demo-character-rogue',
+    },
+    quests: {
+        bell: 'demo-quest-bell',
+        creek: 'demo-quest-creek',
+        warden: 'demo-quest-warden',
+    },
+    artifacts: {
+        pin: 'demo-artifact-pin',
+        hammer: 'demo-artifact-hammer',
+        leaf: 'demo-artifact-leaf',
+        ring: 'demo-artifact-ring',
+        lantern: 'demo-artifact-lantern',
+    },
+    artifactSet: 'demo-set-three-notes',
+    layers: { paths: 'demo-layer-paths' },
+    session: 'demo-session-road',
     maps: {
         world: 'demo-world-root',
         alderwake: 'demo-map-alderwake',
@@ -67,6 +112,10 @@ export const DEMO_IDS = {
         grove: 'demo-marker-grove',
         zoneNorth: 'demo-zone-north',
         zoneSouth: 'demo-zone-south',
+        zoneRidge: 'demo-zone-ridge',
+        zoneMarsh: 'demo-zone-marsh',
+        crossing: 'demo-marker-crossing',
+        tower: 'demo-marker-tower',
         vault: 'demo-marker-vault',
     },
 } as const;
@@ -76,7 +125,7 @@ export const DEMO_CAMPAIGN = {
     description:
         'A read-only 5e adventure. Try the scenes, world map, music and two temporary encounters.',
     credits:
-        'Adventure hook inspired by Divine Golem Expedition (https://www.worldanvil.com/w/one-shot-adventures-kefkejaco/a/divine-golem-expedition-article); original adventure text. Maps: global map sourced from https://vttrpgmanager.com/wp-content/uploads/2026/08/20240703_MAP-social-media-SMALL-dnd-village-map-2.jpg; Alderwake map sourced from https://i.pinimg.com/736x/7b/b9/06/7bb9061c0431c447c7f8f848f695a4ae.jpg; Listening Grove map sourced from https://i.redd.it/yb590r6t8ff81.jpg; Root Vault map sourced from https://www.worldanvil.com/uploads/maps/29c3383c7d2742232edc4ed0863ed57a.jpg; battle map sourced from https://i.redd.it/xe89fenv5orf1.jpeg. Music: Enchanted Forest by Celestial Aeon Project (https://www.youtube.com/watch?v=uHD_AnjCRtc); all rights reserved, linked stream only; source https://mattipaalanen.bandcamp.com/track/enchanted-forest.',
+        'Adventure hook inspired by Divine Golem Expedition (https://www.worldanvil.com/w/one-shot-adventures-kefkejaco/a/divine-golem-expedition-article); original adventure text. Maps: global map sourced from https://vttrpgmanager.com/wp-content/uploads/2026/08/20240703_MAP-social-media-SMALL-dnd-village-map-2.jpg; Alderwake map sourced from https://i.pinimg.com/736x/7b/b9/06/7bb9061c0431c447c7f8f848f695a4ae.jpg; Listening Grove map sourced from https://i.redd.it/yb590r6t8ff81.jpg; Root Vault map sourced from https://www.worldanvil.com/uploads/maps/29c3383c7d2742232edc4ed0863ed57a.jpg; battle map sourced from https://i.redd.it/xe89fenv5orf1.jpeg. Music: Enchanted Forest by Celestial Aeon Project (https://www.youtube.com/watch?v=uHD_AnjCRtc); all rights reserved, linked stream only; source https://mattipaalanen.bandcamp.com/track/enchanted-forest. Additional ambience, choir, whisper and battle tracks are linked YouTube streams only (Campfire in the Forest, Choir of the Grove, Whispers in the Roots, Epic Evil 2); all rights belong to their owners.',
 } as const;
 
 export const DEMO_SCENE_CONTENT: ScenarioContent = {

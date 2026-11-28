@@ -203,3 +203,46 @@ describe('clampCamera with inset (cover fit)', () => {
         expect(clampCamera({ zoom: 1, x: -500, y: 0 }, cover).x).toBe(-100);
     });
 });
+
+describe('clampCamera with horizontal pad', () => {
+    const base = {
+        avail: { width: 1000, height: 600 },
+        bounds: { min: 1, max: 3 },
+        pad: 16,
+    };
+
+    it('centres content that fits inside the padded width', () => {
+        const frame: Frame = {
+            ...base,
+            content: { width: 968, height: 600 },
+        };
+
+        expect(clampCamera({ zoom: 1, x: -300, y: 0 }, frame).x).toBe(16);
+    });
+
+    it('keeps a pad gap at both edges when zoomed in', () => {
+        const frame: Frame = {
+            ...base,
+            content: { width: 968, height: 600 },
+        };
+
+        expect(clampCamera({ zoom: 2, x: 500, y: 0 }, frame).x).toBe(16);
+        expect(clampCamera({ zoom: 2, x: -5000, y: 0 }, frame).x).toBe(
+            1000 - 1936 - 16
+        );
+    });
+
+    it('adds the pad on top of the cover inset', () => {
+        const frame: Frame = {
+            ...base,
+            content: { width: 1200, height: 600 },
+            avail: { width: 1232, height: 600 },
+            inset: { width: 100, height: 0 },
+        };
+
+        expect(clampCamera({ zoom: 1, x: 500, y: 0 }, frame).x).toBe(116);
+        expect(clampCamera({ zoom: 1, x: -500, y: 0 }, frame).x).toBe(
+            1232 - 100 - 1200 - 16
+        );
+    });
+});

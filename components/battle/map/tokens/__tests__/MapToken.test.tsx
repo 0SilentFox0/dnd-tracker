@@ -158,3 +158,48 @@ describe('MapToken status auras', () => {
         expect(screen.queryByTestId('aura')).toBeNull();
     });
 });
+
+describe('MapToken current turn', () => {
+    const placement = {
+        grid: 'square' as const,
+        box: { cx: 50, cy: 50, size: 100 },
+        mapSize: { width: 1000, height: 1000 },
+        pxPerUnit: 0.5,
+    };
+
+    const outer = (container: HTMLElement) =>
+        container.firstElementChild as HTMLElement;
+
+    it('the active token gets the ring, ground glow and is raised above neighbours', () => {
+        const { container } = render(
+            <MapToken participant={p(30)} placement={placement} current />
+        );
+
+        expect(
+            container.querySelector('[data-map-token-active]')
+        ).not.toBeNull();
+        expect(
+            container.querySelector('[data-map-token-ground]')
+        ).not.toBeNull();
+        expect(outer(container).style.zIndex).toBe('3');
+    });
+
+    it('a downed current participant gets no highlight', () => {
+        const base = p(0);
+
+        const downed = {
+            ...base,
+            combatStats: {
+                ...base.combatStats,
+                status: 'unconscious' as const,
+            },
+        };
+
+        const { container } = render(
+            <MapToken participant={downed} placement={placement} current />
+        );
+
+        expect(container.querySelector('[data-map-token-active]')).toBeNull();
+        expect(container.querySelector('[data-map-token-ground]')).toBeNull();
+    });
+});
