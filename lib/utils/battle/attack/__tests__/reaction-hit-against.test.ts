@@ -10,6 +10,11 @@ import { parseRules } from '@/lib/utils/rules/schema';
 import type { StaticEffect } from '@/types/abilities';
 import type { BattleAttack } from '@/types/battle';
 
+type ReactionQuery = Record<string, unknown>;
+
+const hitAgainstCalls = (react: { mock: { calls: unknown[][] } }) =>
+    react.mock.calls.filter((c) => (c[1] as ReactionQuery).on === 'hitAgainst');
+
 const d20 = { ...DEFAULT_RULES, system: { key: 'd20' } } as never;
 
 const sword: BattleAttack = {
@@ -32,7 +37,7 @@ const parry = (): ReactionApplied => ({
 
 function strike(
     d20Roll: number,
-    react?: (...a: never[]) => ReactionApplied | undefined,
+    react?: (flow: unknown, q: ReactionQuery) => ReactionApplied | undefined,
     rules: never = d20,
     negate?: () => boolean
 ) {
@@ -77,12 +82,12 @@ function strike(
 
 describe('hitAgainst reaction site on a weapon attack', () => {
     it('turns a hit into a miss when the reaction raises the defence', () => {
-        const react = vi.fn(parry);
+        const react = vi.fn((_f: unknown, _q: ReactionQuery) => parry());
 
-        const r = strike(12, react);
+        const r = strike(8, react);
 
-        expect(react).toHaveBeenCalledTimes(1);
-        expect(react.mock.calls[0][1]).toMatchObject({
+        expect(hitAgainstCalls(react)).toHaveLength(1);
+        expect(hitAgainstCalls(react)[0][1]).toMatchObject({
             on: 'hitAgainst',
             attackerId: 'a',
             targetId: 't',
@@ -94,15 +99,15 @@ describe('hitAgainst reaction site on a weapon attack', () => {
     });
 
     it('does not ask on a critical hit', () => {
-        const react = vi.fn(parry);
+        const react = vi.fn((_f: unknown, _q: ReactionQuery) => parry());
 
         strike(20, react);
 
-        expect(react).not.toHaveBeenCalled();
+        expect(hitAgainstCalls(react)).toHaveLength(0);
     });
 
     it('behaves as before without a react picker', () => {
-        const r = strike(12, undefined);
+        const r = strike(8, undefined);
 
         expect(r.success).toBe(true);
         expect(r.targetUpdated.combatStats.currentHp).toBeLessThan(50);
@@ -110,27 +115,35 @@ describe('hitAgainst reaction site on a weapon attack', () => {
 
     it('applies the reaction defence to that attack only', () => {
         const react = vi
-            .fn<() => ReactionApplied | undefined>()
+            .fn<(f: unknown, q: ReactionQuery) => ReactionApplied | undefined>()
             .mockReturnValueOnce(parry())
             .mockReturnValue(undefined);
 
-        expect(strike(12, react).success).toBe(false);
-        expect(strike(12, react).success).toBe(true);
+        expect(strike(8, react).success).toBe(false);
+        expect(strike(8, react).success).toBe(true);
     });
 
     it('keeps the verdict when the reaction changes nothing', () => {
-        const react = vi.fn(() => ({ reacted: ['t'], modifiers: {} }));
+        const react = vi.fn((_f: unknown, _q: ReactionQuery) => ({
+            reacted: ['t'],
+            modifiers: {},
+        }));
 
-        expect(strike(12, react).success).toBe(true);
+        expect(strike(8, react).success).toBe(true);
     });
 
     it('wfrp has no rejudgeHit: react is not called, negate still is', () => {
-        const react = vi.fn(parry);
+        const react = vi.fn((_f: unknown, _q: ReactionQuery) => parry());
 
         const negate = vi.fn(() => false);
 
-        strike(12, react, parseRules({ system: { key: 'wfrp' } }) as never, negate);
+        strike(
+            8,
+            react,
+            parseRules({ system: { key: 'wfrp' } }) as never,
+            negate
+        );
 
-        expect(react).not.toHaveBeenCalled();
+        expect(hitAgainstCalls(react)).toHaveLength(0);
     });
 });

@@ -100,11 +100,14 @@ export const deps = {
     loadPool: async () => ({ units: [], races: [] }),
 };
 
-export const attackNamed = (id: string, type: string = AttackType.MELEE) => ({
+export const attackNamed = (
+    id: string,
+    type: AttackType = AttackType.MELEE
+) => ({
     id,
     name: id,
     type,
-    attackBonus: 5,
+    attackBonus: 1,
     damageDice: '1d8',
     damageType: 'slashing',
 });
@@ -129,6 +132,7 @@ export function actor(
 
 export const foe = (over: Partial<BattleParticipant> = {}) =>
     actor('foe', ParticipantSide.ENEMY, {
+        combatStats: { ...base.combatStats, armorClass: 15, maxTargets: 2 },
         battleData: {
             ...base.battleData,
             attacks: [

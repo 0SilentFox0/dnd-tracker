@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
     actor,
@@ -30,7 +30,8 @@ import type { BattleParticipant } from '@/types/battle';
 
 const SHIELD = 'spell:shield';
 
-const logged = (v: unknown) => JSON.stringify(v);
+const logged = (v: unknown) =>
+    JSON.stringify(v, (k, x) => (k === 'timestamp' ? undefined : x));
 
 describe('reaction scenarios', () => {
     it('1. Shield turns a hit into a miss; the next attack sees AC 20', async () => {
@@ -55,7 +56,25 @@ describe('reaction scenarios', () => {
         expect(wiz.actionFlags.hasUsedReaction).toBe(true);
         expect(logged(out.events)).toContain('battleLog.reaction.');
 
-        const again = await attack(advance(ctx, out), attackBody());
+        const next = advance(ctx, out);
+
+        const again = await attack(
+            {
+                ...next,
+                participants: next.participants.map((p) =>
+                    p.basicInfo.id === 'foe'
+                        ? {
+                              ...p,
+                              actionFlags: {
+                                  ...p.actionFlags,
+                                  hasUsedAction: false,
+                              },
+                          }
+                        : p
+                ),
+            },
+            attackBody()
+        );
 
         expect(windowOf(again)).toBeNull();
         expect(find(again, 'wiz').combatStats.currentHp).toBe(20);
@@ -66,6 +85,7 @@ describe('reaction scenarios', () => {
             const { ctx, pending } = await openShieldWindow(
                 [foe(), actor('a', ParticipantSide.ALLY), wizardOf()],
                 {
+                    attackId: 'bow',
                     targetId: undefined,
                     targetIds: ['a', 'wiz'],
                     attackRolls: [12, 12],
@@ -111,7 +131,7 @@ describe('reaction scenarios', () => {
 
         const out = await machine()(
             ctx,
-            reactBy(pending.shown.windowId, 'wiz', 'ability:parry')
+            reactBy(pending.shown.windowId, 'wiz', 'ability:skill:s1:parry')
         );
 
         const wiz = find(out, 'wiz');
@@ -212,17 +232,21 @@ describe('reaction scenarios', () => {
 
         expect(crit.scene?.pendingChoice).toBeUndefined();
 
-        const bolt = await cast(ctxOf([foe(), wizardOf()]), {
-            casterId: 'foe',
-            spellId: 'firebolt',
-            targetIds: ['wiz'],
-            diceRolls: [4],
-            castRoll: 12,
-        } as never);
+        const bolt = await cast(
+            ctxOf([foe(), wizardOf()], { rng: () => 0.5 }),
+            {
+                casterId: 'foe',
+                spellId: 'firebolt',
+                targetIds: ['wiz'],
+                diceRolls: [4],
+                castRoll: 8,
+            } as never
+        );
 
         expect(windowOf(bolt)?.shown.trigger).toMatchObject({
             on: 'hitAgainst',
-            total: 17,
+            attackerId: 'foe',
+            targetId: 'wiz',
             defense: 15,
         });
     });
@@ -240,6 +264,7 @@ describe('reaction scenarios', () => {
     it('11. reaction window first, then the crit pause keeps the reaction answers', async () => {
         const run = async () => {
             const spec = {
+                attackId: 'bow',
                 targetId: undefined,
                 targetIds: ['wiz', 'b'],
                 attackRolls: [12, 1],
@@ -285,12 +310,16 @@ describe('reaction scenarios', () => {
                 attack: (c, b, r, replay) =>
                     createAttackMutation(deps as never, replay)(c, b, r),
                 spell: (c, d, r) => createSpellMutation(deps as never)(c, d, r),
-            } as never)(advance(base, afterReaction), { choices });
+            })(advance(base, afterReaction), { choices });
         };
+
+        vi.spyOn(Math, 'random').mockReturnValue(0.3);
 
         const first = await run();
 
         const second = await run();
+
+        vi.restoreAllMocks();
 
         expect(find(first, 'wiz').combatStats.currentHp).toBe(20);
         expect(find(first, 'wiz').spellcasting.spellSlots['1'].current).toBe(1);

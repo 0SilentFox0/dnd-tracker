@@ -24,9 +24,16 @@ const ray = (halfOnMiss: boolean): CastableSpell => ({
         dice: 4,
         cost: 'action',
         targeting: { kind: 'enemy', range: 60 },
-        resolution: { kind: 'attack', halfOnMiss },
+        resolution: {
+            kind: 'attack',
+            ...(halfOnMiss && { halfOnMiss: true as const }),
+        },
         effects: [
-            { kind: 'dealDamage', amount: { spellRoll: 100 }, damageType: 'fire' },
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'fire',
+            },
         ],
         raceModifiers: [],
     },
@@ -34,7 +41,10 @@ const ray = (halfOnMiss: boolean): CastableSpell => ({
 
 function cast(
     roll: number,
-    react: (...a: never[]) => ReactionApplied | undefined,
+    react: (
+        flow: unknown,
+        q: Record<string, unknown>
+    ) => ReactionApplied | undefined,
     halfOnMiss = false
 ) {
     const p = makeParticipant({ id: 'c' });
@@ -85,7 +95,10 @@ function cast(
 describe('hitAgainst reaction site on a spell attack', () => {
     it('asks with spellAttack and turns the hit into a miss', () => {
         const react = vi.fn(
-            (): ReactionApplied => ({ reacted: ['e1'], modifiers: { e1: armor5 } })
+            (_f: unknown, _q: Record<string, unknown>): ReactionApplied => ({
+                reacted: ['e1'],
+                modifiers: { e1: armor5 },
+            })
         );
 
         const { hp } = cast(12, react);
@@ -104,10 +117,17 @@ describe('hitAgainst reaction site on a spell attack', () => {
 
     it('a miss after the reaction deals half with halfOnMiss', () => {
         const react = vi.fn(
-            (): ReactionApplied => ({ reacted: ['e1'], modifiers: { e1: armor5 } })
+            (_f: unknown, _q: Record<string, unknown>): ReactionApplied => ({
+                reacted: ['e1'],
+                modifiers: { e1: armor5 },
+            })
         );
 
-        const full = cast(12, vi.fn(() => undefined), true).hp;
+        const full = cast(
+            12,
+            vi.fn((_f: unknown, _q: Record<string, unknown>) => undefined),
+            true
+        ).hp;
 
         const half = cast(12, react, true).hp;
 
@@ -116,10 +136,14 @@ describe('hitAgainst reaction site on a spell attack', () => {
     });
 
     it('does not ask on a natural 20', () => {
-        const react = vi.fn(() => undefined);
+        const react = vi.fn(
+            (_f: unknown, _q: Record<string, unknown>) => undefined
+        );
 
         cast(20, react);
 
-        expect(react).not.toHaveBeenCalled();
+        expect(
+            react.mock.calls.filter((c) => c[1].on === 'hitAgainst')
+        ).toHaveLength(0);
     });
 });

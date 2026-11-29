@@ -37,7 +37,11 @@ const dmAlly = () =>
 const prot = () =>
     withAbility(
         actor('prot', ParticipantSide.ALLY, {
-            basicInfo: { ...wizardOf().basicInfo, id: 'prot', controlledBy: 'user-2' },
+            basicInfo: {
+                ...wizardOf().basicInfo,
+                id: 'prot',
+                controlledBy: 'user-2',
+            },
         }),
         reactionAbility('prot', { on: 'hitAgainst', whose: 'ally' }, [
             { kind: 'modifyStat', stat: 'armor', flat: 2 },
@@ -58,9 +62,9 @@ describe('reaction window operation', () => {
         const next = windowOf(out);
 
         expect(next).not.toBeNull();
-        expect(next?.shown.offers.find((o) => o.reactorId === 'wiz')?.answer).toBe(
-            'pass'
-        );
+        expect(
+            next?.shown.offers.find((o) => o.reactorId === 'wiz')?.answer
+        ).toBe('pass');
         expect(out.scene?.pendingChoice).toBeDefined();
     });
 
@@ -78,16 +82,15 @@ describe('reaction window operation', () => {
     it('the DM may pass for a player', async () => {
         const { ctx, pending } = await openShieldWindow();
 
-        const out = await machine()(
-            ctx,
-            passBy(pending.shown.windowId, 'wiz')
-        );
+        const out = await machine()(ctx, passBy(pending.shown.windowId, 'wiz'));
 
         expect(out.scene?.pendingChoice).toBeNull();
     });
 
     it('a player cannot answer a DM-controlled offer', async () => {
-        const { ctx, pending } = await openShieldWindow([foe(), dmAlly()]);
+        const { ctx, pending } = await openShieldWindow([foe(), dmAlly()], {
+            targetId: 'dmwiz',
+        });
 
         await expect(
             machine()(
@@ -114,10 +117,7 @@ describe('reaction window operation', () => {
         const optionId = pending.shown.offers[0].options[0].id;
 
         await expect(
-            machine()(
-                ctx,
-                reactBy(pending.shown.windowId, 'wiz', optionId, 9)
-            )
+            machine()(ctx, reactBy(pending.shown.windowId, 'wiz', optionId, 9))
         ).rejects.toBeInstanceOf(BattleRuleError);
     });
 
@@ -143,7 +143,9 @@ describe('reaction window operation', () => {
         );
 
         expect(out.scene?.pendingChoice).toBeNull();
-        expect(JSON.stringify(out.events)).toContain('battleLog.reaction.expired');
+        expect(JSON.stringify(out.events)).toContain(
+            'battleLog.reaction.expired'
+        );
         expect(
             out.participants.find((p) => p.basicInfo.id === 'wiz')?.combatStats
                 .currentHp
@@ -153,7 +155,10 @@ describe('reaction window operation', () => {
     it('closeAll: a player is refused, the DM replays', async () => {
         const { ctx, pending } = await openShieldWindow();
 
-        const body = { action: 'closeAll', windowId: pending.shown.windowId } as const;
+        const body = {
+            action: 'closeAll',
+            windowId: pending.shown.windowId,
+        } as const;
 
         await expect(machine()(player(ctx), body)).rejects.toBeInstanceOf(
             BattleAccessError

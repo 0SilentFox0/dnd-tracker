@@ -4,11 +4,15 @@ import { reactionOffers, type ReactionOffersArgs } from '../offers';
 import type { ReactionTriggerInfo } from '../types';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { parseRules } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -179,7 +183,7 @@ describe('reactionOffers: spells', () => {
             ['spell:shield'],
         ]);
 
-        const far = mk('foe', ParticipantSide.ENEMY, 13);
+        const far = mk('foe', ParticipantSide.ENEMY, 14);
 
         expect(run([far, wiz], { info, spells })).toEqual([]);
     });
@@ -197,16 +201,16 @@ describe('reactionOffers: gating', () => {
 
         const down = wiz();
 
-        down.combatStats = { ...down.combatStats, status: 'unconscious' } as never;
+        down.combatStats = {
+            ...down.combatStats,
+            status: 'unconscious',
+        } as never;
 
         expect(run([enemy, down])).toEqual([]);
     });
 
     it('a wall between the reactor and the attacker blocks the offer', () => {
-        const walled = mazeMap(
-            { exit: { x: 29, y: 9 }, walls: ['0:5:e'] },
-            30
-        );
+        const walled = mazeMap({ exit: { x: 29, y: 9 }, walls: ['0:5:e'] }, 30);
 
         expect(run([enemy, wiz()], { map: walled })).toEqual([]);
     });
@@ -214,7 +218,7 @@ describe('reactionOffers: gating', () => {
     it('rules without rejudgeHit offer nothing on a hit', () => {
         expect(
             run([enemy, wiz()], {
-                rules: { ...DEFAULT_RULES, system: { key: 'homm' } } as Ruleset,
+                rules: parseRules({ system: { key: 'wfrp' } }) as Ruleset,
             })
         ).toEqual([]);
     });
@@ -230,7 +234,9 @@ describe('reactionOffers: gating', () => {
             [
                 'shield',
                 spellOf('shield', {
-                    casting: { reactionOn: { on: 'hitAgainst', whose: 'ally' } },
+                    casting: {
+                        reactionOn: { on: 'hitAgainst', whose: 'ally' },
+                    },
                     targeting: { kind: 'ally', range: 60 },
                 }),
             ],

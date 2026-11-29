@@ -19,7 +19,7 @@ function run(opts: { depth?: number; actorId: string | null; amount: number }) {
         combatStats: { ...before.combatStats, currentHp: 30 - opts.amount },
     };
 
-    const react = vi.fn(() => undefined);
+    const react = vi.fn((_f: unknown, _q: unknown) => undefined);
 
     const flow: ActionFlow = {
         ps: [after],
@@ -30,7 +30,9 @@ function run(opts: { depth?: number; actorId: string | null; amount: number }) {
             rng: () => 0.5,
             rules: { ...DEFAULT_RULES, system: { key: 'd20' } } as never,
             depth: opts.depth,
-            crit: Object.assign(() => undefined, { react }) as unknown as CritPicker,
+            crit: Object.assign(() => undefined, {
+                react,
+            }) as unknown as CritPicker,
         },
     };
 
@@ -61,7 +63,9 @@ describe('damageTaken reaction site', () => {
     });
 
     it('does not ask in a nested run', () => {
-        expect(run({ depth: 1, actorId: 'foe', amount: 7 }).react).not.toHaveBeenCalled();
+        expect(
+            run({ depth: 1, actorId: 'foe', amount: 7 }).react
+        ).not.toHaveBeenCalled();
     });
 
     it('does not ask without an actor', () => {

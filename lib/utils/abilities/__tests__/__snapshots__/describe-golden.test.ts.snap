@@ -211,18 +211,19 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "trigger-18-bonusAction": "Бонусна дія (кнопка) · x",
   "trigger-19-action": "Основна дія (кнопка) · x",
   "trigger-2-roundStart": "Початок раунду · x",
-  "trigger-20-attack": "Атака · x",
-  "trigger-21-hit": "Влучання · іншого союзника · x",
-  "trigger-22-hit": "Влучання · x",
-  "trigger-23-kill": "Смерть · x",
+  "trigger-20-reaction": "Реакція · x",
+  "trigger-21-attack": "Атака · x",
+  "trigger-22-hit": "Влучання · іншого союзника · x",
+  "trigger-23-hit": "Влучання · x",
   "trigger-24-kill": "Смерть · x",
-  "trigger-25-spellCast": "Заклинання · закляття: 3 · школа fire · рівні 1, 3 · x",
-  "trigger-26-spellCast": "Заклинання · x",
-  "trigger-27-moraleCheck": "Перевірка моралі · x",
+  "trigger-25-kill": "Смерть · x",
+  "trigger-26-spellCast": "Заклинання · закляття: 3 · школа fire · рівні 1, 3 · x",
+  "trigger-27-spellCast": "Заклинання · x",
   "trigger-28-moraleCheck": "Перевірка моралі · x",
-  "trigger-29-hit": "Влучання · x",
+  "trigger-29-moraleCheck": "Перевірка моралі · x",
   "trigger-3-roundEnd": "Кінець раунду · x",
-  "trigger-30-damageTaken": "Отримана шкода · типи шкоди: fire, cold · шкода ≥ 5 · x",
+  "trigger-30-hit": "Влучання · x",
+  "trigger-31-damageTaken": "Отримана шкода · типи шкоди: fire, cold · шкода ≥ 5 · x",
   "trigger-4-turnStart": "Початок мого ходу · x",
   "trigger-5-turnEnd": "Кінець мого ходу · x",
   "trigger-6-attack": "Атака · x",
@@ -964,28 +965,28 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-20-attack",
+    "trigger-20-reaction",
     [
-      "Атака",
+      "Реакція",
     ],
   ],
   [
-    "trigger-21-hit",
+    "trigger-21-attack",
     [
-      "Влучання",
-      "іншого союзника",
+      "Атака",
     ],
   ],
   [
     "trigger-22-hit",
     [
       "Влучання",
+      "іншого союзника",
     ],
   ],
   [
-    "trigger-23-kill",
+    "trigger-23-hit",
     [
-      "Смерть",
+      "Влучання",
     ],
   ],
   [
@@ -995,7 +996,13 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-25-spellCast",
+    "trigger-25-kill",
+    [
+      "Смерть",
+    ],
+  ],
+  [
+    "trigger-26-spellCast",
     [
       "Заклинання",
       "закляття: 3",
@@ -1004,15 +1011,9 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-26-spellCast",
+    "trigger-27-spellCast",
     [
       "Заклинання",
-    ],
-  ],
-  [
-    "trigger-27-moraleCheck",
-    [
-      "Перевірка моралі",
     ],
   ],
   [
@@ -1022,13 +1023,19 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-29-hit",
+    "trigger-29-moraleCheck",
+    [
+      "Перевірка моралі",
+    ],
+  ],
+  [
+    "trigger-30-hit",
     [
       "Влучання",
     ],
   ],
   [
-    "trigger-30-damageTaken",
+    "trigger-31-damageTaken",
     [
       "Отримана шкода",
       "типи шкоди: fire, cold",
