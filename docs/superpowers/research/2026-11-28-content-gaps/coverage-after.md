@@ -238,7 +238,7 @@ Before = after Part 1 (code of Part 2 present, data unchanged); after = Part 2 d
 | template / set | total | FULL before | FULL after | PARTIAL before | PARTIAL after | NONE before | NONE after |
 |---|---|---|---|---|---|---|---|
 | srd-5.2 / spells | 340 | 82 | 87 | 151 | 146 | 107 | 107 |
-| srd-5.2 / monsterActions | 159 | 79 | 80 | 80 | 79 | 0 | 0 |
+| srd-5.2 / monsterActions | 159 | 79 | 79 | 80 | 80 | 0 | 0 |
 | srd-5.2 / feats | 21 | 6 | 6 | 8 | 8 | 7 | 7 |
 | grim-d100 / spells | 252 | 46 | 46 | 42 | 42 | 164 | 164 |
 | grim-d100 / talents | 246 | 29 | 29 | 3 | 3 | 214 | 214 |
@@ -247,6 +247,8 @@ Before = after Part 1 (code of Part 2 present, data unchanged); after = Part 2 d
 
 Changed SRD rows:
 
-- FULL: Hideous Laughter, Acid Arrow, Invisibility, Warding Bond, Fire Shield, Aboleth Dominate Mind (monster action).
-- Still PARTIAL: Dominate Person/Beast/Monster (repeat save on damage now expressed; CHARM_NO_MECHANICS remains), Mislead (ILLUSION_INFO), Sanctuary (attacker Wisdom save, ATTACK_REDIRECT_SAVE), Hex and Hunter's Mark (DICE_BONUS_ROLL, flat average).
+- FULL: Hideous Laughter, Acid Arrow, Invisibility, Warding Bond, Fire Shield (thorns is the flat 2d8 average).
+- Still PARTIAL: Aboleth Dominate Mind (repeat save also at end of turn via saveEnds; SRD: only on damage), Dominate Person/Beast/Monster (repeat save on damage now expressed; CHARM_NO_MECHANICS remains), Mislead (ILLUSION_INFO), Sanctuary (attacker Wisdom save, ATTACK_REDIRECT_SAVE), Hex and Hunter's Mark (DICE_BONUS_ROLL, flat average).
 - Grim and HOMM: no row is closed by the new events (remaining keys are miscast/test/scaling/sense gaps), so no data changed.
+
+Part 2 final-review fixes: Invisibility, Mislead and Sanctuary now end after the attack or cast roll (phase after), so the breaking attack keeps advantage; the numbers above are final.

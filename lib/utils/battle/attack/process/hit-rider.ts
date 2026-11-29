@@ -9,6 +9,7 @@ import { critDoublesDice, doubledDice } from '@/lib/utils/battle/attack/crit-dic
 import {
     type ActionFlow,
     applyFlowDamage,
+    fireNested,
     getP,
     put,
     settleDowned,
@@ -138,6 +139,8 @@ function riderSave(
 
         flow.ps = r.participants;
         flow.messages.push(...r.messages);
+
+        for (const ev of r.events ?? []) fireNested(flow, ev);
     });
 }
 

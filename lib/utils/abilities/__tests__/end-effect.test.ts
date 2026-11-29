@@ -12,6 +12,7 @@ import type { EffectMatch } from '@/lib/utils/abilities/schema';
 import { processAttack } from '@/lib/utils/battle/attack/process';
 import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
@@ -26,7 +27,7 @@ const ward = (id: string, by: string): ActiveEffect =>
 
 const endGrant = (match: EffectMatch) =>
     resolved({
-        trigger: { event: 'attack', phase: 'before', role: 'attacker' },
+        trigger: { event: 'attack', phase: 'after', role: 'attacker' },
         effects: [{ kind: 'endEffect', target: 'self', match }],
     });
 
@@ -59,7 +60,7 @@ function holder(
 
 const attackBefore: AbilityEvent = {
     type: 'attack',
-    phase: 'before',
+    phase: 'after',
     actorId: 'h',
     targetId: 't',
     attackKind: AttackType.MELEE,
@@ -107,9 +108,9 @@ describe("endEffect match 'grant'", () => {
             casterId: 'c',
             effectId: 'carrier',
         });
-        expect(p.battleData.activeEffects[0].granted?.abilities[0]).not.toHaveProperty(
-            'grantedBy'
-        );
+        expect(
+            p.battleData.activeEffects[0].granted?.abilities[0]
+        ).not.toHaveProperty('grantedBy');
     });
 });
 
@@ -131,9 +132,9 @@ describe('endEffect match by mark / condition', () => {
             makeEffect('k'),
         ]);
 
-        expect(ids(runAbilities([p], attackBefore, ctx).participants[0])).toEqual([
-            'k',
-        ]);
+        expect(
+            ids(runAbilities([p], attackBefore, ctx).participants[0])
+        ).toEqual(['k']);
     });
 
     it('{condition} removes effects carrying the condition', () => {
@@ -142,9 +143,9 @@ describe('endEffect match by mark / condition', () => {
             makeEffect('k'),
         ]);
 
-        expect(ids(runAbilities([p], attackBefore, ctx).participants[0])).toEqual([
-            'k',
-        ]);
+        expect(
+            ids(runAbilities([p], attackBefore, ctx).participants[0])
+        ).toEqual(['k']);
     });
 });
 
@@ -159,7 +160,12 @@ describe('matchingEffects', () => {
 describe('spell grant carrier and its states share the stamp', () => {
     it('applyCondition of the same cast carries the carrier abilityName', () => {
         const spellAbility = resolved(
-            { id: 'sp', name: 'Sanctuary', trigger: { event: 'spellCast' }, effects: [] } as never,
+            {
+                id: 'sp',
+                name: 'Sanctuary',
+                trigger: { event: 'spellCast' },
+                effects: [],
+            } as never,
             { type: 'effect', id: 'sp1', name: 'Sanctuary' }
         );
 
@@ -205,7 +211,12 @@ describe('spell grant carrier and its states share the stamp', () => {
                 target: 'eventTarget',
             },
             targetIds: ['h'],
-            event: { type: 'spellCast', phase: 'after', actorId: 'c', targetIds: ['h'] } as AbilityEvent,
+            event: {
+                type: 'spellCast',
+                phase: 'after',
+                actorId: 'c',
+                targetIds: ['h'],
+            } as AbilityEvent,
             ctx,
         });
 
@@ -263,5 +274,85 @@ describe('Sanctuary through a real attack', () => {
         });
 
         expect(ids(r.attackerUpdated)).toEqual(['other']);
+    });
+});
+
+describe('Invisibility ends after the roll', () => {
+    it('the breaking attack keeps advantage and the condition is gone afterwards', () => {
+        const base = makeParticipant({ id: 'h' });
+
+        const target = makeParticipant({
+            id: 't',
+            side: ParticipantSide.ENEMY,
+            hp: 50,
+            maxHp: 50,
+        });
+
+        const sword = {
+            id: 'sw',
+            name: 'Sword',
+            type: AttackType.MELEE,
+            attackBonus: 5,
+            damageDice: '1d6',
+            damageType: 'slashing',
+        };
+
+        const inv = applyCondition5e([base, target], 'h', {
+            key: 'invisible',
+            rounds: 5,
+            source: {
+                participantId: 'c',
+                name: 'Invisibility',
+                abilityName: 'Invisibility',
+            },
+            sourceName: 'Invisibility',
+            timedKey: 'invisible',
+            round: 1,
+            rules: DEFAULT_RULES,
+        }).participants[0];
+
+        const carrier = makeEffect('carrier', {
+            source: {
+                participantId: 'c',
+                name: 'c',
+                abilityName: 'Invisibility',
+            },
+            granted: { abilities: [endGrant('grant')], casterId: 'c' },
+        });
+
+        const attacker = {
+            ...inv,
+            battleData: {
+                ...inv.battleData,
+                attacks: [sword],
+                activeEffects: [...inv.battleData.activeEffects, carrier],
+            },
+        };
+
+        expect(
+            attacker.battleData.activeEffects.filter(
+                (e) => e.source?.abilityName === 'Invisibility'
+            ).length
+        ).toBeGreaterThan(1);
+
+        const r = processAttack({
+            rules: DEFAULT_RULES,
+            attacker,
+            target,
+            attack: sword,
+            d20Roll: 15,
+            damageRolls: [4],
+            allParticipants: [attacker, target],
+            currentRound: 1,
+            battleId: 'b1',
+            rng: seq(0),
+        });
+
+        expect(JSON.stringify(r.battleAction)).toContain('advantage');
+        expect(
+            r.attackerUpdated.battleData.activeEffects.some(
+                (e) => e.source?.abilityName === 'Invisibility'
+            )
+        ).toBe(false);
     });
 });

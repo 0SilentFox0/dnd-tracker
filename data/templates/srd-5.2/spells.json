@@ -14286,7 +14286,7 @@
           "name": "Ends on attack",
           "trigger": {
             "event": "attack",
-            "phase": "before",
+            "phase": "after",
             "role": "attacker"
           },
           "effects": [
@@ -14309,7 +14309,7 @@
           "name": "Ends on cast",
           "trigger": {
             "event": "spellCast",
-            "phase": "before",
+            "phase": "after",
             "role": "caster"
           },
           "effects": [
@@ -16565,7 +16565,7 @@
           "name": "Ends on attack",
           "trigger": {
             "event": "attack",
-            "phase": "before",
+            "phase": "after",
             "role": "attacker"
           },
           "effects": [
@@ -16588,7 +16588,7 @@
           "name": "Ends on cast",
           "trigger": {
             "event": "spellCast",
-            "phase": "before",
+            "phase": "after",
             "role": "caster"
           },
           "effects": [
@@ -19574,7 +19574,7 @@
           "name": "Ends on attack",
           "trigger": {
             "event": "attack",
-            "phase": "before",
+            "phase": "after",
             "role": "attacker"
           },
           "effects": [
@@ -19597,7 +19597,7 @@
           "name": "Ends on cast",
           "trigger": {
             "event": "spellCast",
-            "phase": "before",
+            "phase": "after",
             "role": "caster"
           },
           "effects": [

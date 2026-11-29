@@ -2200,8 +2200,9 @@
         ]
       },
       "srd-2024_aboleth_dominate-mind": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [],
+        "note": "repeat save also at end of turn (saveEnds); SRD: only on damage"
       },
       "srd-2024_succubus_draining-kiss": {
         "verdict": "PARTIAL",

@@ -122,6 +122,8 @@ function runEffect(
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
     state.summons.push(...(r.summons ?? []));
+
+    for (const ev of r.events ?? []) fireNested(flow, ev);
 }
 
 function absorbSpellDamage(

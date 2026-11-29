@@ -41,13 +41,13 @@ export const endsOnOwnAction = (
     endsOn(
         'ends-on-attack',
         'Ends on attack',
-        { event: 'attack', phase: 'before', role: 'attacker' },
+        { event: 'attack', phase: 'after', role: 'attacker' },
         n
     ),
     endsOn(
         'ends-on-cast',
         'Ends on cast',
-        { event: 'spellCast', phase: 'before', role: 'caster' },
+        { event: 'spellCast', phase: 'after', role: 'caster' },
         n
     ),
     ...(whenDealing
