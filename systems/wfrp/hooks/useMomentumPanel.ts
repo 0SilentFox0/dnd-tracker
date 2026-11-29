@@ -178,9 +178,6 @@ export function useMomentumPanel(
             .filter((p) => p.basicInfo.side !== side && isActive(p))
             .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
 
-    const send: typeof actions.system.mutate = (op) =>
-        actions.system.mutate(op);
-
     return {
         holds,
         blocker: secondAttackBlocker(hero, battle.rules),
@@ -215,6 +212,6 @@ export function useMomentumPanel(
             charge: canCharge ? foesList() : [],
             aim: canAim ? foesList() : [],
         },
-        act: momentumActions(send, participantId),
+        act: momentumActions(actions.system.mutate, participantId),
     };
 }

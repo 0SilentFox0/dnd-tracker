@@ -1,8 +1,12 @@
 import { z } from 'zod';
 
 import { withWfrpState } from '../../rules/state';
-import { applyChanges, reject, requireCanon } from './own-turn';
-import { requireOwnTurnActor } from './preamble';
+import {
+    applyChanges,
+    reject,
+    requireCanon,
+    requireOwnTurnActor,
+} from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType } from '@/lib/constants/battle';

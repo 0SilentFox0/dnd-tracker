@@ -22,8 +22,12 @@ import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isBiggerThan, sizeOpposedStrength } from '../../rules/traits/size';
-import { applyChanges, reject, requireCanon } from './own-turn';
-import { requireOwnTurnActor } from './preamble';
+import {
+    applyChanges,
+    reject,
+    requireCanon,
+    requireOwnTurnActor,
+} from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';

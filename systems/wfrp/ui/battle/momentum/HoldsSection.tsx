@@ -14,6 +14,7 @@ interface Props {
     onToggleLeadership(): void;
     onLeadershipDone(): void;
     source: { value: RollSourceMode; set(mode: RollSourceMode): void };
+    ally: { value: string; set(id: string): void };
 }
 
 export function HoldsSection({
@@ -22,6 +23,7 @@ export function HoldsSection({
     onToggleLeadership,
     onLeadershipDone,
     source,
+    ally,
 }: Props) {
     const t = useTranslations('battleWfrp.ui.momentum');
 
@@ -44,6 +46,7 @@ export function HoldsSection({
                 onToggle={onToggleLeadership}
                 onDone={onLeadershipDone}
                 source={source}
+                ally={ally}
             />
         </>
     );

@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { PanelButton } from './PanelButton';
@@ -15,6 +14,7 @@ interface Props {
     onToggle(): void;
     onDone(): void;
     source: { value: RollSourceMode; set(mode: RollSourceMode): void };
+    ally: { value: string; set(id: string): void };
 }
 
 export function LeadershipSection({
@@ -23,10 +23,11 @@ export function LeadershipSection({
     onToggle,
     onDone,
     source,
+    ally: allyState,
 }: Props) {
     const t = useTranslations('battleWfrp.ui.momentum');
 
-    const [ally, setAlly] = useState('');
+    const { value: ally, set: setAlly } = allyState;
 
     return (
         <>

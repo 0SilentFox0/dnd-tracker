@@ -2,8 +2,7 @@ import { z } from 'zod';
 
 import { DEFENSIVE_SKILLS } from '../../rules/combat/defensive';
 import { withWfrpState } from '../../rules/state';
-import { applyChanges, requireCanon } from './own-turn';
-import { requireOwnTurnActor } from './preamble';
+import { applyChanges, requireCanon, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';

@@ -34,11 +34,15 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
 
     const [sourceMode, setSourceMode] = useState<RollSourceMode>('server');
 
+    const [allyId, setAllyId] = useState('');
+
     if (!panel) return null;
 
     const { can, act, targets } = panel;
 
     const source = { value: sourceMode, set: setSourceMode };
+
+    const ally = { value: allyId, set: setAllyId };
 
     const section = (key: Section) => ({
         open: isOpen(key),
@@ -140,6 +144,7 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                     onToggleLeadership={toggle('leadership')}
                     onLeadershipDone={() => close('leadership')}
                     source={source}
+                    ally={ally}
                 />
             )}
         </div>

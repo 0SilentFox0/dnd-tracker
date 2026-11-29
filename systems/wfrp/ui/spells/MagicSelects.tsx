@@ -15,6 +15,8 @@ const IGNORE_KEYS = ['ap', 'tbAp'] as const;
 
 type Magic = typeof DEFAULT_SPELL_MAGIC;
 
+type IgnoreKey = (typeof IGNORE_KEYS)[number];
+
 export function MagicSelects({
     magic,
     set,
@@ -104,9 +106,7 @@ export function MagicSelects({
                     value={magic.ignore ?? ''}
                     onValueChange={(v) =>
                         set({
-                            ignore: v
-                                ? (v as (typeof IGNORE_KEYS)[number])
-                                : undefined,
+                            ignore: (v || undefined) as IgnoreKey | undefined,
                         })
                     }
                     placeholder={te('ignore')}

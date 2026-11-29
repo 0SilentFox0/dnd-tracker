@@ -5,8 +5,12 @@ import { withMomentum } from '../../rules/combat/momentum';
 import { applyWfrpConditionTo } from '../../rules/conditions/apply';
 import { editionOf } from '../../rules/edition';
 import { wfrpState, withWfrpState } from '../../rules/state';
-import { applyChanges, reject, requireCanon } from './own-turn';
-import { requireOwnTurnActor } from './preamble';
+import {
+    applyChanges,
+    reject,
+    requireCanon,
+    requireOwnTurnActor,
+} from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';

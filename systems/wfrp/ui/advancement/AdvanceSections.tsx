@@ -2,7 +2,6 @@
 
 import { useTranslations } from 'next-intl';
 
-import { skillLabel } from '../skill-label';
 import { AdvanceRow, TILE_GRID } from './AdvanceRow';
 import { NewSkillPicker } from './NewSkillPicker';
 
@@ -19,6 +18,7 @@ import {
     type readCharacteristics,
 } from '@/systems/wfrp/rules/characteristics/keys';
 import { skillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
+import { skillLabel } from '@/systems/wfrp/ui/skill-label';
 
 type Price = ReturnType<typeof careerPrice> | { cost: null; outOfCareer: null };
 

@@ -2,18 +2,20 @@
 
 import type { ComponentProps } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
+
+const PANEL_BUTTON =
+    'h-10 w-full border border-white/25 px-2 text-left text-sm text-[var(--bone)] disabled:opacity-50';
 
 export function PanelButton({
     className,
     ...props
-}: Omit<ComponentProps<typeof Button>, 'variant' | 'size'>) {
+}: ComponentProps<typeof HudButton>) {
     return (
-        <Button
+        <HudButton
             type="button"
-            variant="outline"
-            className={cn('w-full justify-start px-2 text-sm', className)}
+            className={cn(PANEL_BUTTON, className)}
             {...props}
         />
     );

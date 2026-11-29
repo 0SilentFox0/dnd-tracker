@@ -3,12 +3,16 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { GrantFields, useGrantForm } from './GrantFields';
+import { GrantFields } from './GrantFields';
 import { GrantSummaryView } from './GrantSummaryView';
 
 import { UndoableResultDialog } from '@/components/common/dialogs/UndoableResultDialog';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { useGrantCorruption, useUndoCorruption } from '@/systems/wfrp/hooks';
+import {
+    useGrantCorruption,
+    useGrantForm,
+    useUndoCorruption,
+} from '@/systems/wfrp/hooks';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 
 export function GrantCorruptionDialog({
