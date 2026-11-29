@@ -38,6 +38,7 @@ import {
 } from '@/lib/utils/battle/crit-choice/catalog';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
+import { reactToHit } from '@/lib/utils/battle/reaction/hit-against';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { spellAttackType } from '@/lib/utils/battle/spell/attack-type';
 import type {
@@ -143,7 +144,7 @@ function resolveSpellAttack(
         rolls,
         crit: natural,
         fumble,
-        hit,
+        hit: rolledHit,
     } = attackRoll({
         mode,
         rng: state.rng,
@@ -157,7 +158,7 @@ function resolveSpellAttack(
     const total = roll + bonus;
 
     const adjacentCrit =
-        hit &&
+        rolledHit &&
         !natural &&
         autoCritsAdjacent({
             participants: flow.ps,
@@ -169,7 +170,7 @@ function resolveSpellAttack(
         });
 
     const immune =
-        hit &&
+        rolledHit &&
         (natural || adjacentCrit) &&
         cancelCritIfImmune(
             { isCritical: true },
@@ -180,11 +181,29 @@ function resolveSpellAttack(
 
     const crit = !immune && (natural || adjacentCrit);
 
+    const reacted =
+        rolledHit && !crit
+            ? reactToHit(flow, {
+                  attackerId: caster.basicInfo.id,
+                  targetId: id,
+                  attackKind: attackKindOf(pseudoAttack.type),
+                  spellAttack: true,
+                  total,
+                  defense: ac,
+                  fumble,
+                  targetExtra: state.actionModifiers[id],
+              })
+            : null;
+
+    const hit = reacted ? reacted.isHit : rolledHit;
+
+    const finalAc = reacted ? reacted.defense : ac;
+
     state.attacks.push({
         participantId: id,
         roll,
         total,
-        ac,
+        ac: finalAc,
         hit,
         crit: hit && crit,
     });
@@ -204,7 +223,7 @@ function resolveSpellAttack(
         roll,
         bonus,
         total,
-        ac,
+        ac: finalAc,
         note,
     });
 
