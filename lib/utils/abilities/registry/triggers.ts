@@ -403,6 +403,41 @@ export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
                       sameSide(findParticipant(ps, e.actorId), o);
         },
     },
+    reaction: {
+        event: 'reaction',
+        group: 'incoming',
+        fields: [
+            {
+                name: 'on',
+                input: 'select',
+                options: [{ value: 'hitAgainst' }, { value: 'damageTaken' }],
+            },
+            {
+                name: 'whose',
+                input: 'select',
+                optional: true,
+                options: [{ value: 'self' }, { value: 'ally' }],
+            },
+            ATTACK_KIND,
+            { name: 'rangeFt', input: 'number', optional: true },
+        ],
+        matches: (t, e, o) =>
+            e.type === 'reaction' &&
+            e.on === t.on &&
+            e.reactorId === id(o) &&
+            (!t.attackKind || t.attackKind === e.attackKind) &&
+            ((t.whose ?? 'self') === 'self'
+                ? e.targetId === id(o)
+                : e.targetId !== id(o)),
+        describe: (t) => [
+            ...(t.whose === 'ally'
+                ? [seg('summary.triggers.reactionAlly')]
+                : []),
+            ...(t.rangeFt
+                ? [seg('summary.triggers.rangeFt', { n: t.rangeFt })]
+                : []),
+        ],
+    },
     action: {
         event: 'action',
         group: 'myTurn',

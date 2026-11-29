@@ -136,6 +136,15 @@ export type AbilityEvent =
           roll?: number;
           damage?: number;
       }
+    | {
+          type: 'reaction';
+          on: 'hitAgainst' | 'damageTaken';
+          reactorId: string;
+          actorId: string;
+          targetId: string;
+          attackKind?: AttackType;
+          damage?: number;
+      }
     | { type: 'moraleCheck'; actorId: string; result: 'success' | 'fail' }
     | {
           type: 'bonusAction';

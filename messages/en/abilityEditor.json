@@ -101,7 +101,9 @@
     "damageKinds": "Damage types",
     "minAmount": "Minimum damage",
     "ability": "Ability",
-    "match": "Which effect"
+    "match": "Which effect",
+    "on": "Trigger",
+    "rangeFt": "Range, feet"
   },
   "flags": {
     "sense": {

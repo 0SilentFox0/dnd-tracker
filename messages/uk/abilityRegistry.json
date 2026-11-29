@@ -379,6 +379,20 @@
     "bonusAction": {
       "label": "Бонусна дія (кнопка)",
       "hint": "Кнопка бонусної дії, яку гравець натискає сам. Приклад: ривок."
+    },
+    "reaction": {
+      "label": "Реакція",
+      "options": {
+        "on": {
+          "hitAgainst": "по мені/союзнику влучили",
+          "damageTaken": "я отримую шкоду"
+        },
+        "whose": {
+          "self": "по мені",
+          "ally": "по союзнику"
+        }
+      },
+      "hint": "Спрацьовує як реакція на подію: влучання по вас чи союзнику, або отримана шкода. Приклад: Щит, Парирування."
     }
   },
   "conditionTypes": {
@@ -838,7 +852,9 @@
       "school": "школа {school}",
       "spellLevels": "рівні {levels}",
       "damageKinds": "типи шкоди: {kinds}",
-      "minAmount": "шкода ≥ {n}"
+      "minAmount": "шкода ≥ {n}",
+      "reactionAlly": "за союзника",
+      "rangeFt": "відстань ≤ {n} фт"
     },
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",

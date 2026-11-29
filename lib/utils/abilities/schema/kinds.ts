@@ -47,6 +47,8 @@ export const PASSIVE_TARGETS: ReadonlySet<string> = new Set([
 
 export const ATTACK_KINDS = [AttackType.MELEE, AttackType.RANGED] as const;
 
+export const REACTION_ON = ['hitAgainst', 'damageTaken'] as const;
+
 export const DAMAGE_KINDS = [
     AttackType.MELEE,
     AttackType.RANGED,
@@ -163,7 +165,10 @@ export function isStaticEffect(e: Effect): e is StaticEffect {
 
 export const statFlag = (
     stat: string,
-    flag: Exclude<keyof VocabEntry<'abilityStats'>, 'id' | 'defaultValue' | 'sheetKey'>
+    flag: Exclude<
+        keyof VocabEntry<'abilityStats'>,
+        'id' | 'defaultValue' | 'sheetKey'
+    >
 ): boolean => moduleVocab('abilityStats').some((e) => e.id === stat && e[flag]);
 
 export function isBakedStat(stat: StatKey): boolean {
@@ -172,7 +177,8 @@ export function isBakedStat(stat: StatKey): boolean {
 
 export function isActionScopedTrigger(t: Trigger): boolean {
     return (
-        (t.event === 'attack' || t.event === 'spellCast') &&
-        t.phase === 'before'
+        ((t.event === 'attack' || t.event === 'spellCast') &&
+            t.phase === 'before') ||
+        (t.event === 'reaction' && t.on === 'hitAgainst')
     );
 }

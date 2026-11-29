@@ -10,6 +10,7 @@ import {
     NonRandomEffectSchema,
     RandomOfSchema,
 } from '@/lib/utils/abilities/schema/effects';
+import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 
 export const SPELL_COSTS = [
@@ -56,11 +57,20 @@ export const SpellMagicSchema = z.object({
 
 export type SpellMagic = z.infer<typeof SpellMagicSchema>;
 
+export const SpellReactionOnSchema = z.object({
+    on: z.enum(REACTION_ON),
+    whose: z.enum(['self', 'ally']).optional(),
+    attackKind: z.enum(['melee', 'ranged']).optional(),
+});
+
+export type SpellReactionOn = z.infer<typeof SpellReactionOnSchema>;
+
 export const SpellCastingTimeSchema = z.object({
     magic: SpellMagicSchema.optional(),
     rounds: z.number().int().min(2).max(144000).optional(),
     text: z.string().trim().min(1).max(500).optional(),
     trigger: z.string().trim().min(1).max(1000).optional(),
+    reactionOn: SpellReactionOnSchema.optional(),
 });
 
 export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;

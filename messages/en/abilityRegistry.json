@@ -379,6 +379,20 @@
     "bonusAction": {
       "label": "Bonus action (button)",
       "hint": "A bonus-action button the player presses. Example: a dash."
+    },
+    "reaction": {
+      "label": "Reaction",
+      "options": {
+        "on": {
+          "hitAgainst": "a hit lands on me/an ally",
+          "damageTaken": "I take damage"
+        },
+        "whose": {
+          "self": "on me",
+          "ally": "on an ally"
+        }
+      },
+      "hint": "Fires as a reaction to an event: a hit against you or an ally, or damage taken. Example: Shield, Parry."
     }
   },
   "conditionTypes": {
@@ -838,7 +852,9 @@
       "school": "school {school}",
       "spellLevels": "levels {levels}",
       "damageKinds": "damage types: {kinds}",
-      "minAmount": "damage ≥ {n}"
+      "minAmount": "damage ≥ {n}",
+      "reactionAlly": "for an ally",
+      "rangeFt": "range ≤ {n} ft"
     },
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",

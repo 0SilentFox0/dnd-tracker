@@ -34,7 +34,20 @@
     "descriptionPlaceholder": "In plain words, with numbers",
     "appearance": "What it looks like",
     "appearancePlaceholder": "Atmospheric description, 2–4 sentences",
-    "icon": "Image link"
+    "icon": "Image link",
+    "reactionOn": {
+      "label": "Reaction trigger event",
+      "none": "No event",
+      "hitAgainst": "Hit against",
+      "damageTaken": "Damage taken",
+      "whose": "Whose attack",
+      "self": "On me",
+      "ally": "On an ally",
+      "attackKind": "Attack kind",
+      "any": "Any",
+      "melee": "Melee",
+      "ranged": "Ranged"
+    }
   },
   "power": {
     "baseDice": "Base dice N",
