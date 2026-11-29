@@ -28,7 +28,9 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
 
     const panel = useMomentumPanel(hero);
 
-    const [openSection, setOpenSection] = useState<Section | null>(null);
+    const [openSections, setOpenSections] = useState<ReadonlySet<Section>>(
+        new Set()
+    );
 
     const [sourceMode, setSourceMode] = useState<RollSourceMode>('server');
 
@@ -38,24 +40,35 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
 
     const source = { value: sourceMode, set: setSourceMode };
 
-    const close = () => setOpenSection(null);
+    const isOpen = (key: Section) => openSections.has(key);
 
-    const toggle = (section: Section) => () =>
-        setOpenSection((cur) => (cur === section ? null : section));
+    const close = (key: Section) =>
+        setOpenSections((cur) => {
+            const next = new Set(cur);
+            next.delete(key);
+            return next;
+        });
+
+    const toggle = (key: Section) => () =>
+        setOpenSections((cur) => {
+            const next = new Set(cur);
+            if (!next.delete(key)) next.add(key);
+            return next;
+        });
 
     const section = (key: Section) => ({
-        open: openSection === key,
+        open: isOpen(key),
         disabled: panel.isPending,
         onToggle: toggle(key),
     });
 
-    const pick = (fn: () => void) => () => {
-        close();
+    const pick = (key: Section, fn: () => void) => () => {
+        close(key);
         fn();
     };
 
     const disengage = (roll?: number) => {
-        close();
+        close('disengage');
         act.disengage(roll);
     };
 
@@ -66,14 +79,14 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                 <>
                     <PanelButton
                         disabled={panel.isPending}
-                        aria-expanded={openSection === 'disengage'}
+                        aria-expanded={isOpen('disengage')}
                         onClick={() =>
                             panel.holds ? disengage() : toggle('disengage')()
                         }
                     >
                         {t(panel.holds ? 'disengageFree' : 'disengage')}
                     </PanelButton>
-                    {openSection === 'disengage' && !panel.holds && (
+                    {isOpen('disengage') && !panel.holds && (
                         <RollSource source={source} onRoll={disengage} />
                     )}
                 </>
@@ -88,7 +101,7 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                     <RollSource
                         source={source}
                         onRoll={(roll) => {
-                            close();
+                            close('sprint');
                             act.sprint(roll);
                         }}
                     />
@@ -101,7 +114,7 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                     choices={targets.charge.map((f) => ({
                         key: f.id,
                         label: f.name,
-                        onPick: pick(() => act.charge(f.id)),
+                        onPick: pick('charge', () => act.charge(f.id)),
                     }))}
                 />
             )}
@@ -112,7 +125,7 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                     choices={targets.aim.map((f) => ({
                         key: f.id,
                         label: f.name,
-                        onPick: pick(() => act.aim(f.id)),
+                        onPick: pick('aim', () => act.aim(f.id)),
                     }))}
                 />
             )}
@@ -123,7 +136,7 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                     choices={DEFENSIVE_SKILLS.map((skill) => ({
                         key: skill,
                         label: t(`defensiveSkill.${skill}`),
-                        onPick: pick(() => act.defend(skill)),
+                        onPick: pick('defend', () => act.defend(skill)),
                     }))}
                 />
             )}
@@ -139,7 +152,7 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                     choices={GRAPPLE_CHOICES.map((choice) => ({
                         key: choice,
                         label: t(`grappleChoice.${choice}`),
-                        onPick: pick(() => act.grapple(choice)),
+                        onPick: pick('grapple', () => act.grapple(choice)),
                     }))}
                 />
             )}
@@ -158,9 +171,9 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                     )}
                     <LeadershipSection
                         panel={panel}
-                        open={openSection === 'leadership'}
+                        open={isOpen('leadership')}
                         onToggle={toggle('leadership')}
-                        onDone={close}
+                        onDone={() => close('leadership')}
                         source={source}
                     />
                 </>
