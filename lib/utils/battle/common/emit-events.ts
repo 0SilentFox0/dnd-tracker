@@ -13,6 +13,8 @@ export {
     damageTakenEvent,
     healedEvent,
     hpPool,
+    movedEvent,
+    saveResolvedEvent,
 } from '@/lib/utils/abilities/engine/core/event-builders';
 
 /** Runs abilities for the event only at depth 0; the nested run gets depth + 1 and returns its unsettled `downed`. */

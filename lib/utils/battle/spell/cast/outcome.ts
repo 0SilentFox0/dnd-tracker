@@ -24,8 +24,14 @@ import {
     critFlavorIndex,
     critNameRef,
 } from '@/lib/utils/battle/attack/critical';
-import { fire, getP, put } from '@/lib/utils/battle/common/action-flow';
+import {
+    fire,
+    fireNested,
+    getP,
+    put,
+} from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import {
     type CritKind,
     randomCritEffect,
@@ -532,6 +538,16 @@ export function resolveOutcome(
         );
 
         if (resisted.message) flow.messages.push(resisted.message);
+
+        fireNested(
+            flow,
+            saveResolvedEvent({
+                actorId: state.caster.basicInfo.id,
+                targetId: id,
+                ability: saveAbility,
+                success,
+            })
+        );
 
         const crit =
             natural && (natural === 'success' || !success)

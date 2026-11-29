@@ -14,6 +14,10 @@ import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { moveWithReactions } from '@/lib/utils/battle/actions/dispatch';
 import {
+    emitAndSettle,
+    movedEvent,
+} from '@/lib/utils/battle/common/emit-events';
+import {
     canStand,
     cellKey,
     checkReturnToStart,
@@ -102,6 +106,7 @@ function placeMove(
         hazard: null,
         messages: released.messages,
         events: [],
+        from: mover.battleData.position,
     });
 }
 
@@ -163,7 +168,8 @@ function walkMove(
             }
         );
 
-        const landed = findParticipant(ended.participants, moved.basicInfo.id) ?? moved;
+        const landed =
+            findParticipant(ended.participants, moved.basicInfo.id) ?? moved;
 
         const hazard = isActive(landed)
             ? hazardOnMove(map, participants, mover, data.to, cost, rules)
@@ -175,6 +181,7 @@ function walkMove(
             hazard,
             messages: ended.messages,
             events: [],
+            from: mover.battleData.position,
             trail: { from: mover.battleData.position, path },
         });
     }
@@ -218,6 +225,7 @@ function walkMove(
         messages: out.messages,
         events: out.events,
         sceneState: out.sceneState,
+        from: mover.battleData.position,
         trail: {
             from: mover.battleData.position,
             path: stopAt >= 0 ? full.slice(0, stopAt + 1) : full,
@@ -263,6 +271,8 @@ interface MoveOutcome {
     sceneState?: SystemSlot;
     /** Path walked freely from `from`; only then do spell zones trigger. */
     trail?: { from: GridPoint | undefined; path: GridPoint[] };
+    /** Position before the move; a changed position fires `moved` */
+    from: GridPoint | undefined;
 }
 
 function finishMove(
@@ -275,6 +285,7 @@ function finishMove(
         events: attackEvents,
         sceneState,
         trail,
+        from,
     }: MoveOutcome
 ): MutationResult {
     const patch = sceneStatePatch(ctx.scene.sceneState, sceneState);
@@ -304,12 +315,52 @@ function finishMove(
             ? resolveHazardHit(ctx, participants, moved, hazard, hit)
             : null;
 
-    const resolved = {
+    let resolved = {
         participants: hazardHitResult?.participants ?? participants,
         events: [...events, ...(hazardHitResult?.events ?? [])],
     };
 
-    const after = findParticipant(resolved.participants, moved.basicInfo.id);
+    let after = findParticipant(resolved.participants, moved.basicInfo.id);
+
+    if (
+        after &&
+        isActive(after) &&
+        after.battleData.position &&
+        (!from || cellKey(from) !== cellKey(after.battleData.position))
+    ) {
+        const fired = emitAndSettle(
+            resolved.participants,
+            movedEvent({
+                actorId: after.basicInfo.id,
+                targetId: after.basicInfo.id,
+                forced: false,
+            }),
+            {
+                round: ctx.scene.round,
+                rng: rngOf(ctx),
+                map: ctx.meta.map,
+                rules: ctx.meta.rules,
+            }
+        );
+
+        if (fired) {
+            resolved = {
+                participants: fired.participants,
+                events: [
+                    ...resolved.events,
+                    ...(fired.messages.length
+                        ? [
+                              systemEvent(
+                                  ctx.scene.round,
+                                  lineText(fired.messages, '; ')
+                              ),
+                          ]
+                        : []),
+                ],
+            };
+            after = findParticipant(resolved.participants, moved.basicInfo.id);
+        }
+    }
 
     const map = ctx.meta.map;
 

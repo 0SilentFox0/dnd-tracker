@@ -4,6 +4,10 @@ import { rollSave } from './roll-save';
 import { textRef } from '@/lib/i18n/text-ref';
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import type {
+    SaveEndsEntry,
+    SaveEndsResult,
+} from '@/lib/utils/battle/saves/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -13,8 +17,10 @@ export function rollSaveEnds(
     participants: BattleParticipant[],
     rules: Ruleset,
     rng: () => number
-): { participant: BattleParticipant; messages: LogLine[] } {
+): SaveEndsResult {
     const messages: LogLine[] = [];
+
+    const results: SaveEndsEntry[] = [];
 
     const freed = new Set<string>();
 
@@ -56,13 +62,21 @@ export function rollSaveEnds(
 
         if (message) messages.push(message);
 
+        results.push({
+            effectId: e.id,
+            ability,
+            success: result.success,
+            ...(e.source && { sourceId: e.source.participantId }),
+        });
+
         if (result.success) freed.add(e.id);
     }
 
-    if (!freed.size) return { participant: current, messages };
+    if (!freed.size) return { participant: current, messages, results };
 
     return {
         participant: removeEffects(current, (e) => freed.has(e.id)).participant,
         messages,
+        results,
     };
 }

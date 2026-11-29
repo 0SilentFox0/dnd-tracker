@@ -11,6 +11,7 @@ import {
 } from '@/lib/utils/battle/conditions/query';
 import { setExtraActionPool } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import type { SaveEndsEntry } from '@/lib/utils/battle/saves/types';
 import { decreaseEffectDurations } from '@/lib/utils/battle/turn/effects';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -29,7 +30,12 @@ export function finishTurnEffects(
     source: BattleParticipant,
     saves?: SaveEndsContext,
     hookEnv: SaveEndsContext | undefined = saves
-): { participant: BattleParticipant; expired: LogLine[]; messages: LogLine[] } {
+): {
+    participant: BattleParticipant;
+    expired: LogLine[];
+    messages: LogLine[];
+    saveResults: SaveEndsEntry[];
+} {
     const rolled = saves
         ? savesOf(saves.rules).rollEnds(
               source,
@@ -37,7 +43,7 @@ export function finishTurnEffects(
               saves.rules,
               saves.rng
           )
-        : { participant: source, messages: [] };
+        : { participant: source, messages: [], results: undefined };
 
     let p = rolled.participant;
 
@@ -84,6 +90,7 @@ export function finishTurnEffects(
         participant: charmReturn ? restoreCharm(restored) : restored,
         expired: expiredEffects,
         messages: rolled.messages,
+        saveResults: rolled.results ?? [],
     };
 }
 

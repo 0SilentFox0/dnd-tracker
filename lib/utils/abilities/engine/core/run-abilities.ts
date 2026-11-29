@@ -129,6 +129,20 @@ function runOwnerAbilities(
 
     let ps = state.ps;
 
+    const fireFollowUps = (followUps: readonly AbilityEvent[]): void => {
+        if ((ctx.depth ?? 0) !== 0) return;
+
+        for (const followUp of followUps) {
+            const nested = runAbilities(ps, followUp, { ...ctx, depth: 1 });
+
+            ps = nested.participants;
+            messages.push(...nested.messages);
+            summons.push(...nested.summons);
+            downed.push(...(nested.downed ?? []));
+            mergeModifiers(actionModifiers, nested.actionModifiers);
+        }
+    };
+
     const start = findParticipant(ps, ownerId);
 
     const wasDown = event.type === 'lethalDamage' && !!start && !inPlay(start);
@@ -237,6 +251,7 @@ function runOwnerAbilities(
             failed = saved.failed;
             ps = saved.participants;
             messages.push(...saved.messages);
+            fireFollowUps(saved.events);
         }
 
         for (const { effectIndex, effect, targetIds: filteredIds } of effects) {
@@ -283,19 +298,7 @@ function runOwnerAbilities(
             downed.push(...(r.downed ?? []));
             summons.push(...(r.summons ?? []));
 
-            if ((ctx.depth ?? 0) === 0)
-                for (const followUp of r.events ?? []) {
-                    const nested = runAbilities(ps, followUp, {
-                        ...ctx,
-                        depth: 1,
-                    });
-
-                    ps = nested.participants;
-                    messages.push(...nested.messages);
-                    summons.push(...nested.summons);
-                    downed.push(...(nested.downed ?? []));
-                    mergeModifiers(actionModifiers, nested.actionModifiers);
-                }
+            fireFollowUps(r.events ?? []);
         }
 
         if (ability.source.type === 'effect')

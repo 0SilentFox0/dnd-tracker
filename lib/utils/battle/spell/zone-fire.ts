@@ -7,6 +7,10 @@ import {
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
+import {
+    emitAndSettle,
+    saveResolvedEvent,
+} from '@/lib/utils/battle/common/emit-events';
 import type { ConcentrationTag } from '@/lib/utils/battle/concentration';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
@@ -143,6 +147,22 @@ export function fireTrigger(
                 success: String(res.success),
             })
         );
+
+        const settled = emitAndSettle(
+            next,
+            saveResolvedEvent({
+                actorId: src.casterId,
+                targetId,
+                ability: trigger.save.ability,
+                success: res.success,
+            }),
+            ctx
+        );
+
+        if (settled) {
+            next = settled.participants;
+            messages.push(...settled.messages);
+        }
 
         if (res.success && !trigger.saveHalf)
             return { participants: next, messages, failed: false };

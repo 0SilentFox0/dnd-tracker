@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -33,5 +34,33 @@ export function healedEvent(a: {
         actorId: a.actorId,
         targetId: a.targetId,
         amount: a.amount,
+    };
+}
+
+export function saveResolvedEvent(a: {
+    actorId: string | null;
+    targetId: string;
+    ability: AbilityKey;
+    success: boolean;
+}): AbilityEvent {
+    return {
+        type: 'saveResolved',
+        actorId: a.actorId,
+        targetId: a.targetId,
+        ability: a.ability,
+        success: a.success,
+    };
+}
+
+export function movedEvent(a: {
+    actorId: string | null;
+    targetId: string;
+    forced: boolean;
+}): AbilityEvent {
+    return {
+        type: 'moved',
+        actorId: a.actorId,
+        targetId: a.targetId,
+        forced: a.forced,
     };
 }

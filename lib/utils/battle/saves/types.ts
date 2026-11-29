@@ -69,6 +69,20 @@ export interface CheckRollResult {
     mode: D20Mode;
 }
 
+export interface SaveEndsEntry {
+    effectId: string;
+    ability: AbilityKey;
+    success: boolean;
+    sourceId?: string;
+}
+
+export interface SaveEndsResult {
+    participant: BattleParticipant;
+    messages: LogLine[];
+    /** One entry per rolled end-of-turn save; systems without such saves omit it */
+    results?: SaveEndsEntry[];
+}
+
 /** Saving throws the engine asks of a system: zones, effects, spells, maneuvers */
 export interface RuleSystemSaves {
     roll(input: SaveRollInput): SaveRollResult;
@@ -98,7 +112,7 @@ export interface RuleSystemSaves {
         participants: BattleParticipant[],
         rules: Ruleset,
         rng: () => number
-    ): { participant: BattleParticipant; messages: LogLine[] };
+    ): SaveEndsResult;
 }
 
 /** Armour/weapon lists a participant is trained in, built from classes and granted flags */
