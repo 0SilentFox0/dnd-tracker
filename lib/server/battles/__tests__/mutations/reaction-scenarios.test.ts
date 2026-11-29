@@ -328,4 +328,81 @@ describe('reaction scenarios', () => {
         expect(logged(second.participants)).toBe(logged(first.participants));
         expect(AttackType.MELEE).toBe('melee');
     });
+
+    describe('12. two attacks on the same Shield wizard', () => {
+        const refreshed = (ctx: ReturnType<typeof ctxOf>) => ({
+            ...ctx,
+            participants: ctx.participants.map((p) =>
+                p.basicInfo.id === 'foe'
+                    ? {
+                          ...p,
+                          actionFlags: { ...p.actionFlags, hasUsedAction: false },
+                      }
+                    : p
+            ),
+        });
+
+        const run = async (firstHits: boolean, shield: boolean) => {
+            const base = ctxOf([foe(), wizardOf()]);
+
+            let first = await attack(
+                base,
+                attackBody({ d20Roll: firstHits ? 12 : 2 })
+            );
+
+            let ctx = advance(base, first);
+
+            if (firstHits) {
+                const w = windowOf(first);
+
+                if (!w) throw new Error('no window on first hit');
+
+                first = await machine()(
+                    asPlayer(ctx),
+                    passBy(w.shown.windowId, 'wiz')
+                );
+                ctx = advance(ctx, first);
+            } else {
+                expect(windowOf(first)).toBeNull();
+            }
+
+            const second = await attack(
+                refreshed(ctx),
+                attackBody({ d20Roll: 12 })
+            );
+
+            const w2 = windowOf(second);
+
+            if (!w2) throw new Error('no window on second hit');
+
+            const done = await machine()(
+                asPlayer(advance(refreshed(ctx), second)),
+                shield
+                    ? reactBy(w2.shown.windowId, 'wiz', SHIELD, 1)
+                    : passBy(w2.shown.windowId, 'wiz')
+            );
+
+            return { first, done };
+        };
+
+        it.each([
+            ['first attack misses', false],
+            ['first attack hit and was passed', true],
+        ])('%s: only the attack after Shield sees +5', async (_n, hits) => {
+            const a = await run(hits, true);
+
+            const b = await run(hits, false);
+
+            const afterFirst = find(a.first, 'wiz').combatStats.currentHp;
+
+            expect(logged(a.first.participants)).toBe(
+                logged(b.first.participants)
+            );
+            expect(afterFirst).toBe(hits ? find(b.first, 'wiz').combatStats.currentHp : 20);
+            expect(find(a.done, 'wiz').combatStats.currentHp).toBe(afterFirst);
+            expect(find(b.done, 'wiz').combatStats.currentHp).toBeLessThan(
+                afterFirst
+            );
+        });
+    });
 });
