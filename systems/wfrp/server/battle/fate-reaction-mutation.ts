@@ -64,6 +64,7 @@ export function createFateReactionMutation(deps: FateReactionDeps) {
                 choices: {},
                 riderChoices: {},
                 negateChoices: body.answers,
+                reactionChoices: hidden.reactionChoices,
             },
             { serverRolls: hidden.serverRolls }
         );

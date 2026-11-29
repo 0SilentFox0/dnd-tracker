@@ -297,6 +297,14 @@
     "expired": "No one answered in time — the spell goes off",
     "castFailed": "The spell could not be completed after the pause"
   },
+  "reaction": {
+    "cast": "🛡 {reactor} reacts: “{spell}”",
+    "ability": "🛡 {reactor} reacts: “{ability}”",
+    "turnedMiss": "{target}: reaction — {attacker}'s attack misses ({total} vs {defense})",
+    "passed": "{name} lets it pass",
+    "expired": "No one answered in time — the action goes on",
+    "replayFailed": "The action could not be completed after the reaction pause"
+  },
   "spell": {
     "castCancelled": "{name}: casting cancelled",
     "ingredientsSpent": "🧪 {name}: ingredients spent — {list}",

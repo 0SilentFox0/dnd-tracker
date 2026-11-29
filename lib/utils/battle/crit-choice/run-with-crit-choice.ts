@@ -6,6 +6,9 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { createReactionGate } from '@/lib/utils/battle/reaction/gate';
+import { openReactionWindow } from '@/lib/utils/battle/reaction/pending';
+import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
@@ -18,6 +21,8 @@ interface RunWithCritChoiceOptions {
     resume?: CritResume;
     /** replays a stored request with its original seed (no crit resume) */
     seed?: number;
+    /** absent = reactions disabled */
+    reactions?: { spells: ReadonlyMap<string, CastableSpell> };
     run(env: {
         rng: Rng;
         crit: CritPicker;
@@ -49,7 +54,19 @@ export async function runWithCritChoice(
         },
     });
 
-    const ran = await opts.run({ rng, crit: gate.pick });
+    const reaction = opts.reactions
+        ? createReactionGate({
+              spells: opts.reactions.spells,
+              choices: opts.resume?.reactionChoices,
+              dmUserId: ctx.meta.dmUserId ?? (ctx.isDM ? ctx.userId : null),
+          })
+        : undefined;
+
+    const crit = reaction
+        ? Object.assign(gate.pick, { react: reaction.react })
+        : gate.pick;
+
+    const ran = await opts.run({ rng, crit });
 
     const result = gate.spent.length
         ? {
@@ -61,13 +78,45 @@ export async function runWithCritChoice(
           }
         : ran;
 
-    if (opts.resume)
+    const critAnswered = !!opts.resume && opts.resume.critAnswered !== false;
+
+    const reactionChoices = opts.resume?.reactionChoices;
+
+    const held = reaction?.held();
+
+    if (held)
+        return openReactionWindow(ctx, {
+            actorId: opts.actorId,
+            trigger: held.info,
+            offers: held.offers,
+            hidden: {
+                action: opts.action,
+                request: opts.request,
+                seed,
+                ...(opts.serverRolls && { serverRolls: true }),
+                key: held.key,
+                reactionChoices: reactionChoices ?? {},
+                ...(critAnswered &&
+                    opts.resume && {
+                        critResume: {
+                            choices: opts.resume.choices,
+                            riderChoices: opts.resume.riderChoices,
+                            negateChoices: opts.resume.negateChoices,
+                        },
+                    }),
+            },
+            now: Date.now(),
+        });
+
+    if (critAnswered)
         return { ...result, scene: { ...result.scene, pendingChoice: null } };
 
     const critPause = opts.enabled && gate.triggers.length > 0;
 
     if (!critPause && gate.offers.length === 0 && gate.negations.length === 0)
-        return result;
+        return opts.resume
+            ? { ...result, scene: { ...result.scene, pendingChoice: null } }
+            : result;
 
     return {
         participants: ctx.participants,
@@ -90,6 +139,7 @@ export async function runWithCritChoice(
                     ...(opts.serverRolls && { serverRolls: true }),
                     userId: ctx.userId,
                     isDM: ctx.isDM,
+                    ...(reactionChoices && { reactionChoices }),
                 },
             },
         },
