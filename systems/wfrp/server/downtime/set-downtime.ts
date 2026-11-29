@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
 import type {
     Ailment,
     DowntimeState,
+    Endeavour,
 } from '@/systems/wfrp/rules/downtime/types';
 import type { DowntimeSetInput } from '@/systems/wfrp/server/downtime-schemas';
 
