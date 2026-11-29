@@ -13,6 +13,8 @@ import {
 } from './control';
 import { applyCopySpellBuffs } from './copy-buffs';
 import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
+import { matchParams } from './effect-match';
+import { applyEndEffect, applyRepeatSave } from './end-effects';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
     applyDealDamage,
@@ -392,6 +394,22 @@ const BASE_EFFECT_REGISTRY: {
         describe: () => [seg('summary.effects.removeMark')],
         apply: applyRemoveMark,
     },
+    repeatSave: {
+        kind: 'repeatSave',
+        static: false,
+        fields: [{ name: 'match', input: 'match' }, TARGET_FIELD],
+        describe: (e) => [
+            seg('summary.effects.repeatSave', matchParams(e.match)),
+        ],
+        apply: applyRepeatSave,
+    },
+    endEffect: {
+        kind: 'endEffect',
+        static: false,
+        fields: [{ name: 'match', input: 'match' }, TARGET_FIELD],
+        describe: (e) => [seg('summary.effects.endEffect', matchParams(e.match))],
+        apply: applyEndEffect,
+    },
     copySpellBuffs: {
         kind: 'copySpellBuffs',
         static: false,
@@ -503,7 +521,7 @@ const BASE_EFFECT_REGISTRY: {
                           i.ownerId,
                           i.event,
                           i.participants,
-                          i.ctx
+                          { ...i.ctx, ability: i.ability }
                       )
                     : i.targetIds;
 

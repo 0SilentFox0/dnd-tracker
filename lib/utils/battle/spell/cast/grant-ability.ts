@@ -21,6 +21,7 @@ interface GrantAbilityInput {
     ability: ResolvedAbility;
     saveDc: number | undefined;
     round: number;
+    optionIndex?: number;
 }
 
 const withCasterDc = (a: Ability, dc: number | undefined): Ability =>
@@ -34,18 +35,19 @@ export function applyGrantAbilities({
     ability,
     saveDc,
     round,
+    optionIndex,
 }: GrantAbilityInput): void {
-    for (const { effect, index } of grantAbilitiesOf(effects)) {
+    for (const { effect, slot } of grantAbilitiesOf(effects, optionIndex)) {
         const holders = effect.target === 'self' ? [casterId] : targetIds;
 
-        const timedKey = `${ability.key}#${index}@${casterId}`;
+        const timedKey = `${ability.key}#${slot}@${casterId}`;
 
         const granted: ResolvedAbility = {
             ...withCasterDc(
                 effect.ability,
                 effect.useCasterDc ? saveDc : undefined
             ),
-            key: `grant:${ability.key}#${index}:${effect.ability.id}`,
+            key: `grant:${ability.key}#${slot}:${effect.ability.id}`,
             source: {
                 type: 'effect',
                 id: timedKey,

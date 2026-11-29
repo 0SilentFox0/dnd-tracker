@@ -13,6 +13,7 @@ import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
 import {
     applyFlowDamage,
+    fireNested,
     getP,
     put,
     settleDowned,
@@ -96,7 +97,8 @@ function graze({ flow, attackerId, targetId, attack }: MasteryStrikeCtx) {
         resisted.finalDamage,
         undefined,
         undefined,
-        attack.damageType
+        attack.damageType,
+        attackerId
     );
     flow.messages.push(
         textRef('battleD20.mastery.grazeHit', {
@@ -131,6 +133,8 @@ function push({ flow, attackerId, targetId }: MasteryStrikeCtx) {
 
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
+
+    for (const ev of r.events ?? []) fireNested(flow, ev);
 }
 
 function timedOnTarget(

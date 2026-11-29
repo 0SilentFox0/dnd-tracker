@@ -24,8 +24,14 @@ import {
     critFlavorIndex,
     critNameRef,
 } from '@/lib/utils/battle/attack/critical';
-import { getP, put } from '@/lib/utils/battle/common/action-flow';
+import {
+    fire,
+    fireNested,
+    getP,
+    put,
+} from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import {
     type CritKind,
     randomCritEffect,
@@ -291,13 +297,27 @@ function resolveSpellAttack(
         );
     }
 
-    if (!hit) return SKIPPED;
+    if (!hit) {
+        fire(flow, {
+            type: 'miss',
+            actorId: caster.basicInfo.id,
+            targetId: id,
+            attackKind: attackKindOf(pseudoAttack.type),
+            spellId: spell.id,
+        });
+
+        return spell.definition.resolution.kind === 'attack' &&
+            spell.definition.resolution.halfOnMiss
+            ? { ...UNAFFECTED, raceMultiplier, halfMiss: true }
+            : SKIPPED;
+    }
 
     return {
         skip: false,
         factor: 1,
         raceMultiplier: raceMultiplier * (type === 'double_damage' ? 2 : 1),
         ...(critExtra > 0 && { critExtra }),
+        attack: { kind: attackKindOf(pseudoAttack.type), crit },
     };
 }
 
@@ -518,6 +538,16 @@ export function resolveOutcome(
         );
 
         if (resisted.message) flow.messages.push(resisted.message);
+
+        fireNested(
+            flow,
+            saveResolvedEvent({
+                actorId: state.caster.basicInfo.id,
+                targetId: id,
+                ability: saveAbility,
+                success,
+            })
+        );
 
         const crit =
             natural && (natural === 'success' || !success)

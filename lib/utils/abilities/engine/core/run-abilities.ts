@@ -110,6 +110,14 @@ const newState = (ps: BattleParticipant[]): RunState => ({
     summons: [],
 });
 
+function mergeModifiers(
+    into: Record<string, StaticEffect[]>,
+    from: Record<string, StaticEffect[]>
+): void {
+    for (const [id, list] of Object.entries(from))
+        (into[id] ??= []).push(...list);
+}
+
 function runOwnerAbilities(
     state: RunState,
     ownerId: string,
@@ -120,6 +128,20 @@ function runOwnerAbilities(
     const { messages, actionModifiers, fired, downed, summons } = state;
 
     let ps = state.ps;
+
+    const fireFollowUps = (followUps: readonly AbilityEvent[]): void => {
+        if ((ctx.depth ?? 0) !== 0) return;
+
+        for (const followUp of followUps) {
+            const nested = runAbilities(ps, followUp, { ...ctx, depth: 1 });
+
+            ps = nested.participants;
+            messages.push(...nested.messages);
+            summons.push(...nested.summons);
+            downed.push(...(nested.downed ?? []));
+            mergeModifiers(actionModifiers, nested.actionModifiers);
+        }
+    };
 
     const start = findParticipant(ps, ownerId);
 
@@ -173,7 +195,7 @@ function runOwnerAbilities(
                     ownerId,
                     event,
                     ps,
-                    ctx
+                    { ...ctx, ability }
                 ).filter(
                     (id) =>
                         !perTarget ||
@@ -229,6 +251,7 @@ function runOwnerAbilities(
             failed = saved.failed;
             ps = saved.participants;
             messages.push(...saved.messages);
+            fireFollowUps(saved.events);
         }
 
         for (const { effectIndex, effect, targetIds: filteredIds } of effects) {
@@ -239,7 +262,7 @@ function runOwnerAbilities(
                       ownerId,
                       event,
                       ps,
-                      ctx
+                      { ...ctx, ability }
                   );
 
             const targetIds = failed
@@ -274,6 +297,8 @@ function runOwnerAbilities(
 
             downed.push(...(r.downed ?? []));
             summons.push(...(r.summons ?? []));
+
+            fireFollowUps(r.events ?? []);
         }
 
         if (ability.source.type === 'effect')
@@ -304,6 +329,8 @@ function finishRun(state: RunState, ctx: AbilityRunContext): AbilityRunResult {
         actionModifiers: state.actionModifiers,
         fired: state.fired,
         summons,
+        ...((ctx.depth ?? 0) > 0 &&
+            state.downed.length > 0 && { downed: state.downed }),
     };
 }
 

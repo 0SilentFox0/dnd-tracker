@@ -45,6 +45,13 @@ export function handleMiss(
         battleId,
     } = params;
 
+    fire(flow, {
+        type: 'miss',
+        actorId: attackerId,
+        targetId,
+        attackKind: attackKindOf(attack.type),
+    });
+
     const target = getP(flow, targetId);
 
     const guaranteedDamage = applyBalanceDamageMultiplier(
@@ -77,7 +84,8 @@ export function handleMiss(
             actualGuaranteedDamage,
             undefined,
             undefined,
-            attack.damageType
+            attack.damageType,
+            attackerId
         );
         settleDowned(flow, targetId, attackerId);
     }

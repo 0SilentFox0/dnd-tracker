@@ -70,6 +70,12 @@
     "removeMark": {
       "label": "Remove mark"
     },
+    "repeatSave": {
+      "label": "Repeat the end-save"
+    },
+    "endEffect": {
+      "label": "End effect"
+    },
     "copySpellBuffs": {
       "label": "Copy ally's spell buffs"
     },
@@ -265,9 +271,70 @@
       "options": {
         "whose": {
           "ally": "another ally's"
+        },
+        "source": {
+          "weapon": "weapon",
+          "spell": "spell",
+          "any": "any"
         }
       },
       "hint": "Fires when an attack hits. Example: extra damage on hit."
+    },
+    "miss": {
+      "label": "Miss",
+      "options": {
+        "role": {
+          "attacker": "I miss",
+          "target": "I am missed"
+        },
+        "source": {
+          "weapon": "weapon",
+          "spell": "spell",
+          "any": "any"
+        }
+      },
+      "hint": "Fires when an attack misses. Example: a bonus after you miss."
+    },
+    "damageTaken": {
+      "label": "Damage taken",
+      "options": {
+        "role": {
+          "target": "I take damage",
+          "source": "I deal damage"
+        }
+      },
+      "hint": "Fires when damage is dealt. Example: a reaction to taking fire damage."
+    },
+    "healed": {
+      "label": "Healed",
+      "options": {
+        "role": {
+          "target": "I am healed",
+          "healer": "I heal"
+        }
+      },
+      "hint": "Fires when healing is applied. Example: a bonus when you are healed."
+    },
+    "saveResolved": {
+      "label": "Saving throw",
+      "options": {
+        "role": {
+          "saver": "I save",
+          "caster": "my effect is saved against"
+        }
+      },
+      "hint": "Fires after a saving throw is resolved. Example: a bonus when an enemy fails your spell's save."
+    },
+    "moved": {
+      "label": "Movement",
+      "options": {
+        "cause": {
+          "voluntary": "voluntary",
+          "forced": "forced",
+          "any": "any"
+        }
+      },
+      "hint": "Fires when a participant is moved, by itself or by force. Example: an attack of opportunity."
     },
     "kill": {
       "label": "Death",
@@ -587,6 +654,14 @@
     "shield": {
       "with": "with shield",
       "without": "without shield"
+    },
+    "ability": {
+      "strength": "Strength",
+      "dexterity": "Dexterity",
+      "constitution": "Constitution",
+      "intelligence": "Intelligence",
+      "wisdom": "Wisdom",
+      "charisma": "Charisma"
     }
   },
   "damageFilters": {
@@ -600,6 +675,7 @@
     "self": "me",
     "eventTarget": "event target",
     "eventActor": "event actor",
+    "grantSource": "the caster of the grant",
     "otherEnemy": "another enemy (not the target)",
     "allAllies": "all allies",
     "allEnemies": "all enemies",
@@ -680,6 +756,8 @@
       "changeMorale": "morale {delta}",
       "mark": "mark × {rounds}",
       "removeMark": "removes the mark",
+      "repeatSave": "repeats the end-save of {kind, select, grant {this granted ability's states} condition {condition “{value}”} other {mark “{value}”}}",
+      "endEffect": "ends {kind, select, grant {this granted ability and its states} condition {condition “{value}”} other {mark “{value}”}}",
       "copySpellBuffs": "copies spell buffs cast on an ally",
       "guard": "guard: {percent}% of attack damage × {rounds}",
       "cleanse": "{includeConditions, select, yes {removes debuffs and conditions} other {removes debuffs}}",
@@ -758,7 +836,9 @@
       "otherAlly": "another ally",
       "spellCount": "spells: {n}",
       "school": "school {school}",
-      "spellLevels": "levels {levels}"
+      "spellLevels": "levels {levels}",
+      "damageKinds": "damage types: {kinds}",
+      "minAmount": "damage ≥ {n}"
     },
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",

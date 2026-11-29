@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import type { OwnerKind } from '@/lib/utils/abilities/read';
 import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
@@ -38,6 +39,8 @@ export type DerivedAbility = Ability & { label?: LogLine; details?: LogLine };
 export type ResolvedAbility = DerivedAbility & {
     key: string;
     source: AbilitySource;
+    /** Set at read time for abilities granted by a carrier effect; never persisted */
+    grantedBy?: { casterId: string; effectId: string };
 };
 
 /** 5e legendary/lair action link; schema validation is server-side. */
@@ -83,6 +86,40 @@ export type AbilityEvent =
           crit?: boolean;
           damageType?: string;
           attackTraits?: string[];
+          spellId?: string;
+      }
+    | {
+          type: 'miss';
+          actorId: string;
+          targetId: string;
+          attackKind: AttackType;
+          spellId?: string;
+      }
+    | {
+          type: 'damageTaken';
+          actorId: string | null;
+          targetId: string;
+          amount: number;
+          damageType?: string;
+      }
+    | {
+          type: 'healed';
+          actorId: string | null;
+          targetId: string;
+          amount: number;
+      }
+    | {
+          type: 'saveResolved';
+          actorId: string | null;
+          targetId: string;
+          ability: AbilityKey;
+          success: boolean;
+      }
+    | {
+          type: 'moved';
+          actorId: string | null;
+          targetId: string;
+          forced: boolean;
       }
     | { type: 'kill'; actorId: string | null; targetId: string }
     | { type: 'lethalDamage'; actorId: string | null; targetId: string }

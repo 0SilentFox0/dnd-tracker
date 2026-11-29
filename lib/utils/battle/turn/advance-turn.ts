@@ -12,6 +12,10 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { tickReload } from '@/lib/utils/battle/ammo';
+import {
+    emitAndSettle,
+    saveResolvedEvent,
+} from '@/lib/utils/battle/common/emit-events';
 import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import {
@@ -147,6 +151,33 @@ function advanceFrom(
         );
 
         order = replaceParticipant(order, tickReload(finished.participant));
+
+        const saveCtx = {
+            round: scene.round,
+            rng: rng ?? Math.random,
+            map,
+            rules,
+        };
+
+        for (const r of finished.saveResults) {
+            const fired = emitAndSettle(
+                order,
+                saveResolvedEvent({
+                    actorId: r.sourceId ?? null,
+                    targetId: ending.basicInfo.id,
+                    ability: r.ability,
+                    success: r.success,
+                }),
+                saveCtx
+            );
+
+            if (!fired) continue;
+
+            order = fired.participants;
+
+            if (fired.messages.length > 0)
+                actions.push(turnEndAction(ending, scene, fired.messages));
+        }
 
         if (finished.messages.length > 0)
             actions.push(turnEndAction(ending, scene, finished.messages));

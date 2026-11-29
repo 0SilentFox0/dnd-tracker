@@ -1,6 +1,7 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { textRef } from '@/lib/i18n/text-ref';
+import { movedEvent } from '@/lib/utils/abilities/engine/core/event-builders';
 import {
     findParticipant,
     isActive,
@@ -12,6 +13,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { hazardHit, hazardUnder } from '@/lib/utils/battle/grid/hazard';
 import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { pushAway } from '@/lib/utils/battle/grid/push';
+import type { AbilityEvent } from '@/types/abilities';
 import type { LogLine } from '@/types/text';
 
 type PushEffect = Extract<Effect, { kind: 'push' }>;
@@ -46,6 +48,8 @@ export function applyPush(
     const messages: LogLine[] = [];
 
     const downed: EffectApplyResult['downed'] = [];
+
+    const events: AbilityEvent[] = [];
 
     for (const id of input.targetIds) {
         const target = findParticipant(ps, id);
@@ -89,6 +93,14 @@ export function applyPush(
             })
         );
 
+        events.push(
+            movedEvent({
+                actorId: input.ownerId,
+                targetId: id,
+                forced: true,
+            })
+        );
+
         const cell = hazardUnder(map, moved, undefined, {
             participants: ps,
             rules: ctx.rules,
@@ -106,5 +118,5 @@ export function applyPush(
             downed.push({ victimId: id, actorId: input.ownerId });
     }
 
-    return { participants: ps, messages, downed };
+    return { participants: ps, messages, downed, events };
 }

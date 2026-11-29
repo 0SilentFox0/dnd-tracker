@@ -176,7 +176,10 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         onSuccess: z.enum(['half', 'none']),
         tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
     }),
-    z.object({ kind: z.literal('attack') }),
+    z.object({
+        kind: z.literal('attack'),
+        halfOnMiss: z.literal(true).optional(),
+    }),
 ]);
 
 export const RaceModifierSchema = z.object({
@@ -194,11 +197,6 @@ export const SpellDieSidesSchema = z.union([
     z.literal(12),
     z.literal(20),
 ]);
-
-const ChooseOneSchema = z.object({
-    kind: z.literal('chooseOne'),
-    options: z.array(NonRandomEffectSchema).min(2).max(7),
-});
 
 const InputDiceSchema = z.object({
     kind: z.literal('inputDice'),
@@ -403,6 +401,14 @@ const PhantomSchema = z.object({ kind: z.literal('phantom') });
 
 const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
 
+const ChooseOneSchema = z.object({
+    kind: z.literal('chooseOne'),
+    options: z
+        .array(z.union([NonRandomEffectSchema, GrantAbilitySchema]))
+        .min(2)
+        .max(7),
+});
+
 const SPELL_ONLY_EFFECTS = [
     ChooseOneSchema,
     InputDiceSchema,
@@ -453,6 +459,11 @@ export type CreateTerrainEffect = z.infer<typeof CreateTerrainSchema>;
 export type HitRiderEffect = z.infer<typeof HitRiderSchema>;
 
 export type GrantAbilityEffect = z.infer<typeof GrantAbilitySchema>;
+
+export type ChooseOneOption = Extract<
+    SpellEffect,
+    { kind: 'chooseOne' }
+>['options'][number];
 
 export type InlineCast = z.infer<typeof InlineCastSchema>;
 

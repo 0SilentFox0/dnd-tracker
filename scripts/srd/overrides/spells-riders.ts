@@ -216,6 +216,23 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 percent: 50,
                 duration: rounds(SPELL_DURATION),
             },
+            {
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(SPELL_DURATION),
+                ability: {
+                    id: 'warding-bond-link',
+                    name: 'Warding Bond',
+                    trigger: { event: 'damageTaken', role: 'target' },
+                    effects: [
+                        {
+                            kind: 'dealDamage',
+                            target: 'grantSource',
+                            amount: { percentOf: 'eventDamage', value: 100 },
+                        },
+                    ],
+                },
+            },
         ],
     },
     'srd-2024_mind-blank': {

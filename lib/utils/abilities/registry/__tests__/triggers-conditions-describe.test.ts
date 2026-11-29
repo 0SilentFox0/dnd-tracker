@@ -25,6 +25,11 @@ const TRIGGERS: Trigger[] = [
     { event: 'kill', role: 'killer' },
     { event: 'lethalDamage' },
     { event: 'effectExpired' },
+    { event: 'miss', role: 'attacker' },
+    { event: 'damageTaken', role: 'target', damageKinds: ['fire'], minAmount: 3 },
+    { event: 'healed', role: 'target' },
+    { event: 'saveResolved', result: 'fail', role: 'saver', ability: 'wisdom' },
+    { event: 'moved', cause: 'forced' },
     {
         event: 'spellCast',
         phase: 'after',

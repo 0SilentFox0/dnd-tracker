@@ -1,4 +1,5 @@
 import type { SpellRow } from '../lib/types';
+import { repeatSaveOnDamage } from './grants';
 
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
@@ -134,6 +135,12 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         spellEffects: [
             cond('poisoned', 10, { saveEnds: 'constitution' }),
             cond('paralyzed', 10, { saveEnds: 'constitution' }),
+        ],
+    },
+    'srd-2024_aboleth_dominate-mind': {
+        spellEffects: [
+            cond('charmed', 99, { saveEnds: 'wisdom' }),
+            repeatSaveOnDamage(99),
         ],
     },
     'srd-2024_harpy_luring-song': {

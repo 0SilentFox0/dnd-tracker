@@ -9,9 +9,12 @@ import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
     applyFlowDamage,
+    fire,
+    fireNested,
     getP,
     put,
 } from '@/lib/utils/battle/common/action-flow';
+import { healedEvent } from '@/lib/utils/battle/common/emit-events';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { bothOnMap, cellsOf, footprintDistance } from '@/lib/utils/battle/grid';
@@ -119,6 +122,8 @@ function runEffect(
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
     state.summons.push(...(r.summons ?? []));
+
+    for (const ev of r.events ?? []) fireNested(flow, ev);
 }
 
 function absorbSpellDamage(
@@ -154,6 +159,14 @@ function absorbSpellDamage(
                 target: target.basicInfo.name,
                 healed,
                 spell: spell.name,
+            })
+        );
+        fireNested(
+            flow,
+            healedEvent({
+                actorId: target.basicInfo.id,
+                targetId: id,
+                amount: healed,
             })
         );
     }
@@ -312,13 +325,18 @@ function dealSpellDamage(
 
     put(flow, applyRawDamage(target, resisted.finalDamage));
     state.dealt += resisted.finalDamage;
+    state.dealtTo = {
+        ...state.dealtTo,
+        [id]: (state.dealtTo?.[id] ?? 0) + resisted.finalDamage,
+    };
     applyFlowDamage(
         flow,
         target,
         resisted.finalDamage,
         undefined,
         undefined,
-        effect.damageType ?? 'magic'
+        effect.damageType ?? 'magic',
+        casterIdOf(state)
     );
     applySoakAfterHit(state, id, soak);
     absorbSpellDamage(state, id, resisted.finalDamage);
@@ -412,6 +430,32 @@ const baseFor = (state: SpellCastState, e: Effect, id: string) => {
     return isDamageEffect(e) ? state.power.damage : state.power.heal;
 };
 
+export function fireSpellHit(
+    state: SpellCastState,
+    id: string,
+    damage: number
+): void {
+    const attack = state.outcomes.get(id)?.attack;
+
+    if (!attack) return;
+
+    const firstDamage = state.spell.definition.effects.find(
+        (e): e is Extract<Effect, { kind: 'dealDamage' }> =>
+            e.kind === 'dealDamage'
+    );
+
+    fire(state.flow, {
+        type: 'hit',
+        actorId: casterIdOf(state),
+        targetId: id,
+        attackKind: attack.kind,
+        spellId: state.spell.id,
+        damage,
+        crit: attack.crit,
+        damageType: firstDamage?.damageType ?? 'magic',
+    });
+}
+
 export function applyTo(
     state: SpellCastState,
     effect: Effect,
@@ -441,12 +485,14 @@ export function applyTo(
 
     if (outcome.skip || (outcome.factor < 1 && !usesRoll(effect))) return;
 
+    if (outcome.halfMiss && effect.kind !== 'dealDamage') return;
+
     const base =
         baseFor(state, effect, id) +
         (isDamageEffect(effect) ? (outcome.critExtra ?? 0) : 0);
 
     const roll = Math.floor(
-        base *
+        (outcome.halfMiss ? Math.floor(base / 2) : base) *
             outcome.factor *
             (isDamageEffect(effect) ? outcome.raceMultiplier : 1)
     );

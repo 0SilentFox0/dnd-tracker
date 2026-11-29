@@ -2,9 +2,13 @@ import { z } from 'zod';
 
 import { ATTACK_KINDS } from './kinds';
 
+import { ABILITY_KEYS } from '@/lib/constants/abilities';
+
 export { isActionScopedTrigger } from './kinds';
 
 const attackRole = z.enum(['attacker', 'target']);
+
+const hitSource = z.enum(['weapon', 'spell', 'any']);
 
 const phase = z.enum(['before', 'after']);
 
@@ -26,6 +30,33 @@ export const TriggerSchema = z.discriminatedUnion('event', [
         role: attackRole,
         whose: z.enum(['self', 'ally']).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
+        source: hitSource.optional(),
+    }),
+    z.object({
+        event: z.literal('miss'),
+        role: attackRole,
+        attackKind: z.enum(ATTACK_KINDS).optional(),
+        source: hitSource.optional(),
+    }),
+    z.object({
+        event: z.literal('damageTaken'),
+        role: z.enum(['target', 'source']),
+        damageKinds: z.array(z.string().min(1)).min(1).optional(),
+        minAmount: z.number().int().min(1).optional(),
+    }),
+    z.object({
+        event: z.literal('healed'),
+        role: z.enum(['target', 'healer']),
+    }),
+    z.object({
+        event: z.literal('saveResolved'),
+        result: z.enum(['success', 'fail', 'any']),
+        role: z.enum(['saver', 'caster']),
+        ability: z.enum(ABILITY_KEYS).optional(),
+    }),
+    z.object({
+        event: z.literal('moved'),
+        cause: z.enum(['voluntary', 'forced', 'any']),
     }),
     z.object({
         event: z.literal('kill'),

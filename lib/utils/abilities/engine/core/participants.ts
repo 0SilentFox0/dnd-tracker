@@ -106,7 +106,11 @@ export function grantedAbilitiesOf(p: BattleParticipant): ResolvedAbility[] {
     for (const e of p.battleData.activeEffects) {
         if (!e.granted || (!e.permanent && e.duration <= 0)) continue;
 
-        for (const a of e.granted.abilities) byKey.set(a.key, a);
+        for (const a of e.granted.abilities)
+            byKey.set(a.key, {
+                ...a,
+                grantedBy: { casterId: e.granted.casterId, effectId: e.id },
+            });
     }
 
     return [...byKey.values()];

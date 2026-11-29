@@ -59,6 +59,8 @@ export interface AbilityRunResult {
     actionModifiers: Record<string, StaticEffect[]>;
     fired: string[];
     summons: SummonRequest[];
+    /** Unsettled kills of a nested run (depth > 0); the depth-0 caller resolves them. */
+    downed?: Downed[];
 }
 
 export interface Downed {

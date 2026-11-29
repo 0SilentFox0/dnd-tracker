@@ -1,0 +1,2 @@
+# Task 6 report
+chooseOne options accept grantAbility (union, schema moved after GrantAbilitySchema, no lazy). grantAbilitiesOf(effects, optionIndex) yields slot "idx" or "idx.opt"; timedKey uses slot, so same option recast replaces, another option coexists. flatEffects/expandChosen filter grantAbility options out of the Effect engine. Editor: ChooseOneOptionCard (grantAbility via GrantAbilityEditor). describe unchanged (generic). Grim/coverage scripts unaffected. Tests written, not run. eslint clean, cycles 0 SCC, tsc rc=0.

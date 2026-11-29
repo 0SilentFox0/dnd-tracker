@@ -2,10 +2,8 @@
   "srd-5.2": {
     "spells": {
       "srd-2024_acid-arrow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ATTACK_HALF_ON_MISS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_acid-splash": {
         "verdict": "FULL",
@@ -554,21 +552,18 @@
       "srd-2024_dominate-beast": {
         "verdict": "PARTIAL",
         "keys": [
-          "REPEAT_SAVE_ON_DAMAGE",
           "CHARM_NO_MECHANICS"
         ]
       },
       "srd-2024_dominate-monster": {
         "verdict": "PARTIAL",
         "keys": [
-          "REPEAT_SAVE_ON_DAMAGE",
           "CHARM_NO_MECHANICS"
         ]
       },
       "srd-2024_dominate-person": {
         "verdict": "PARTIAL",
         "keys": [
-          "REPEAT_SAVE_ON_DAMAGE",
           "CHARM_NO_MECHANICS"
         ]
       },
@@ -720,7 +715,7 @@
         "keys": []
       },
       "srd-2024_fire-shield": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_fire-storm": {
@@ -952,10 +947,8 @@
         ]
       },
       "srd-2024_hideous-laughter": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REPEAT_SAVE_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_hold-monster": {
         "verdict": "FULL",
@@ -1028,10 +1021,8 @@
         ]
       },
       "srd-2024_invisibility": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENDS_ON_OWN_ACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_irresistible-dance": {
         "verdict": "PARTIAL",
@@ -1240,8 +1231,7 @@
       "srd-2024_mislead": {
         "verdict": "PARTIAL",
         "keys": [
-          "ILLUSION_INFO",
-          "CONDITION_ENDS_ON_OWN_ACTION"
+          "ILLUSION_INFO"
         ]
       },
       "srd-2024_misty-step": {
@@ -1496,8 +1486,7 @@
       "srd-2024_sanctuary": {
         "verdict": "PARTIAL",
         "keys": [
-          "ATTACK_REDIRECT_SAVE",
-          "CONDITION_ENDS_ON_OWN_ACTION"
+          "ATTACK_REDIRECT_SAVE"
         ]
       },
       "srd-2024_scorching-ray": {
@@ -1866,10 +1855,8 @@
         ]
       },
       "srd-2024_warding-bond": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DAMAGE_LINK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_water-breathing": {
         "verdict": "NONE",
@@ -2214,9 +2201,8 @@
       },
       "srd-2024_aboleth_dominate-mind": {
         "verdict": "PARTIAL",
-        "keys": [
-          "REPEAT_SAVE_ON_DAMAGE"
-        ]
+        "keys": [],
+        "note": "repeat save also at end of turn (saveEnds); SRD: only on damage"
       },
       "srd-2024_succubus_draining-kiss": {
         "verdict": "PARTIAL",

@@ -22,6 +22,7 @@ export const ABILITY_TARGETS = [
     'self',
     'eventTarget',
     'eventActor',
+    'grantSource',
     'otherEnemy',
     'allAllies',
     'allEnemies',

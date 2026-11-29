@@ -53,6 +53,8 @@ const BASE_EFFECTS: Record<
     changeMorale: { kind: 'changeMorale', delta: -1 },
     mark: { kind: 'mark', markId: 'prey', duration },
     copySpellBuffs: { kind: 'copySpellBuffs' },
+    repeatSave: { kind: 'repeatSave', target: 'self', match: 'grant' },
+    endEffect: { kind: 'endEffect', target: 'self', match: { markId: 'prey' } },
     guard: { kind: 'guard', percent: 50, duration },
     summon: { kind: 'summon', group: 'Haven', tier: 2, count: 2 },
     raiseDead: { kind: 'raiseDead', hpPercent: 30 },
@@ -318,6 +320,11 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     kill: { event: 'kill', role: 'killer' },
     lethalDamage: { event: 'lethalDamage' },
     effectExpired: { event: 'effectExpired' },
+    miss: { event: 'miss', role: 'attacker' },
+    damageTaken: { event: 'damageTaken', role: 'target' },
+    healed: { event: 'healed', role: 'target' },
+    saveResolved: { event: 'saveResolved', result: 'fail', role: 'saver' },
+    moved: { event: 'moved', cause: 'any' },
     spellCast: { event: 'spellCast', phase: 'after', role: 'caster' },
     moraleCheck: { event: 'moraleCheck', result: 'fail', whose: 'self' },
     bonusAction: { event: 'bonusAction' },
@@ -342,6 +349,13 @@ const TRIGGER_VARIANTS: Trigger[] = [
     { event: 'spellCast', phase: 'after', role: 'target', whose: 'self' },
     { event: 'moraleCheck', result: 'success', whose: 'ally' },
     { event: 'moraleCheck', result: 'any', whose: 'self' },
+    { event: 'hit', role: 'attacker', source: 'spell' },
+    {
+        event: 'damageTaken',
+        role: 'source',
+        damageKinds: ['fire', 'cold'],
+        minAmount: 5,
+    },
 ];
 
 const NOTE: Effect = { kind: 'note', text: 'x' };

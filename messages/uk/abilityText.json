@@ -35,7 +35,8 @@
     "help": "🤝 {ability}: {target} має перевагу на наступну атаку",
     "regenSuppressed": "🚫 {label}: {target} не регенерує цього ходу",
     "hotTemp": "🛡 {ability}: +{amount} тимч. HP/раунд → {target} ({rounds})",
-    "maxHpBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних HP"
+    "maxHpBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних HP",
+    "effectEnded": "✨ {ability}: ефект знято з {target}"
   },
   "derived": {
     "multiattack": "Мультиатака ×{count}",

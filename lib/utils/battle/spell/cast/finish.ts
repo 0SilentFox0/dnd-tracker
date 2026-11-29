@@ -93,11 +93,7 @@ export function spendCastCost(
         };
     }
 
-    caster = spendCastEconomy(
-        caster,
-        state.spell.definition.cost,
-        cost
-    );
+    caster = spendCastEconomy(caster, state.spell.definition.cost, cost);
 
     put(state.flow, caster);
 }
@@ -237,13 +233,13 @@ export function finishSpellAction(
                   by: cancelledBy,
               })
             : fizzled
-        ? textRef('battleActions.spell.fizzled', params)
-        : parts.length > 0
-          ? textRef('battleActions.spell.castCaption', {
-                ...params,
-                caption: joinLines(parts, ', '),
-            })
-          : textRef('battleActions.spell.cast', params);
+              ? textRef('battleActions.spell.fizzled', params)
+              : parts.length > 0
+                ? textRef('battleActions.spell.castCaption', {
+                      ...params,
+                      caption: joinLines(parts, ', '),
+                  })
+                : textRef('battleActions.spell.cast', params);
 
     const action = actionOf(
         getP(flow, casterId),

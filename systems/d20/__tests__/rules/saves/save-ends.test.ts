@@ -67,6 +67,7 @@ describe('rollSaveEnds', () => {
         expect(rollSaveEnds(p, [p], DEFAULT_RULES, rng)).toEqual({
             participant: p,
             messages: [],
+            results: [],
         });
     });
 });

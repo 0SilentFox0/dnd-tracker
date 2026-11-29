@@ -91,6 +91,8 @@
 
 ## Частина 2 — Нові події-тригери
 
+Стан: виконано 2026-11-29, див. STATUS.
+
 **Рішення (розширення `TriggerSchema` + місця, де рушій їх стріляє):**
 - `miss { role: attacker|target, attackKind? }` — поряд із `hit` у пайплайні атаки.
 - `damageTaken { role: target|source, damageKinds?, minAmount? }` — одразу після `applyDamageConsequences`.
