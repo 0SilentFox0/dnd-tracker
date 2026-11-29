@@ -1,0 +1,96 @@
+import type {
+    CastTestCtx,
+    CastTestResult,
+} from '@/lib/utils/rules/systems/types';
+import {
+    critBonusOf,
+    miscastOf,
+    overcastOf,
+} from '@/systems/wfrp/rules/magic/cast-test/outcome';
+import {
+    casterUpdateOf,
+    castLines,
+} from '@/systems/wfrp/rules/magic/cast-test/report';
+import { rollCast } from '@/systems/wfrp/rules/magic/cast-test/roll';
+import { castSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
+import { canonOvercastDamage } from '@/systems/wfrp/rules/magic/cast-test/targets';
+import { overcastExtension } from '@/systems/wfrp/rules/magic/overcast';
+import { prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
+import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
+
+export {
+    castTargetOf,
+    isPrayerKind,
+    prayTargetOf,
+    wfrpDeclaredExtension,
+} from '@/systems/wfrp/rules/magic/cast-test/targets';
+
+export function wfrpCastTest(ctx: CastTestCtx): CastTestResult {
+    const { magic } = ctx;
+
+    const s = castSetup(ctx);
+
+    const r = rollCast(ctx, s);
+
+    const { test, fortune, success, fumbled, critical } = r;
+
+    const miscast = miscastOf(ctx, s, r);
+
+    const critBonus = critBonusOf(s, r);
+
+    const over = overcastOf(ctx, s, r, critBonus);
+
+    const outcome = success
+        ? critical
+            ? 'critical'
+            : 'success'
+        : fumbled
+          ? 'fumble'
+          : 'failure';
+
+    const casterUpdate = casterUpdateOf(ctx, s, r, critBonus);
+
+    return {
+        success,
+        margin: test.sl,
+        overcastSteps: over.steps,
+        ...(s.canon && {
+            overcastDamage: canonOvercastDamage(
+                s.prayer,
+                magic,
+                test.sl,
+                over.steps
+            ),
+        }),
+        ...(over.spread && { extension: overcastExtension(over.spread) }),
+        miscast,
+        details: ACTION_SLOT.write({
+            cast: {
+                roll: test.roll,
+                target: test.target,
+                sl: test.sl,
+                cn: s.cn,
+                channelled: s.channelled,
+                armourSl: s.armour,
+                doubles: test.doubles,
+                outcome,
+                overcastSteps: over.steps,
+                miscast,
+                ...(critBonus && { critBonus }),
+                ...(s.canon &&
+                    s.prayer &&
+                    over.steps > 0 && {
+                        prayerOvercast: prayerOvercast(
+                            magic.kind,
+                            over.steps,
+                            s.fortuneInput?.blessing
+                        ),
+                    }),
+                ...(s.canon && { stepAvert: true as const }),
+                ...(fortune && { fortune }),
+            },
+        }),
+        lines: castLines(ctx, s, r, over),
+        ...(casterUpdate && { casterUpdate }),
+    };
+}
