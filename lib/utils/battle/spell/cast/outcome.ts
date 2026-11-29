@@ -137,7 +137,11 @@ function resolveSpellAttack(
             attackKind: attackKindOf(pseudoAttack.type),
         }).flat;
 
-    const ac = getEffectiveArmorClass(target, flow.ps);
+    const ac = getEffectiveArmorClass(
+        target,
+        flow.ps,
+        state.actionModifiers[id]
+    );
 
     const {
         roll,

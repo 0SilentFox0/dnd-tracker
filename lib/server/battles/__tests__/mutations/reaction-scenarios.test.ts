@@ -24,6 +24,7 @@ import {
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import { reactionAbility } from '@/lib/utils/battle/reaction/__tests__/helpers';
 import { createCritChoiceMutation } from '@/systems/d20/server/battle/crit-choice-mutation';
@@ -404,5 +405,38 @@ describe('reaction scenarios', () => {
                 afterFirst
             );
         });
+    });
+
+    it('13. a spell attack that misses the modified AC opens no window', async () => {
+        const guarded = withAbility(
+            wizardOf(),
+            resolved({
+                id: 'guard',
+                trigger: {
+                    event: 'spellCast',
+                    phase: 'before',
+                    role: 'target',
+                },
+                effects: [
+                    {
+                        kind: 'modifyStat',
+                        stat: 'armor',
+                        flat: 2,
+                        target: 'self',
+                    },
+                ],
+            } as never)
+        );
+
+        const out = await cast(ctxOf([foe(), guarded], { rng: () => 0.5 }), {
+            casterId: 'foe',
+            spellId: 'firebolt',
+            targetIds: ['wiz'],
+            diceRolls: [4],
+            castRoll: 8,
+        } as never);
+
+        expect(windowOf(out)).toBeNull();
+        expect(find(out, 'wiz').combatStats.currentHp).toBe(20);
     });
 });
