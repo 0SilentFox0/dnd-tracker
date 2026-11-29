@@ -26,6 +26,7 @@ import {
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
+import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { EffectMarker } from '@/lib/constants/battle';
@@ -36,7 +37,6 @@ import {
     type LabeledEffectInput,
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
@@ -46,7 +46,6 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 
 export const disengageSchema = z
@@ -79,22 +78,9 @@ export function disengageMutation(
 ): MutationResult {
     const edition = editionOf(ctx.meta.rules);
 
-    if (edition.momentumModel !== 'participant')
-        throw new BattleRuleError(
-            'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
-        );
+    assertParticipantMomentum(ctx);
 
-    const actor = requireActor(ctx, body.participantId, {
-        missing: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
-        forbidden: API_ERRORS.FORBIDDEN,
-        inactive: { code: 'action_rejected', message: API_ERRORS.ACTION_USED },
-    });
-
-    if (currentOf(ctx)?.basicInfo.id !== actor.basicInfo.id)
-        throw reject(API_ERRORS.ACTION_USED);
-
-    assertCanAct(ctx, actor.basicInfo.id);
+    const actor = requireOwnTurnActor(ctx, body.participantId);
 
     const map = ctx.meta.map;
 

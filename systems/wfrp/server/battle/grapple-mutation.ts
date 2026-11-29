@@ -3,19 +3,27 @@ import { z } from 'zod';
 import { value } from '../../rules/characteristics/derive';
 import { MIN_DAMAGE } from '../../rules/combat/constants';
 import { hitLocation } from '../../rules/combat/location';
-import { participantChars, participantStats } from '../../rules/combat/participant';
+import {
+    participantChars,
+    participantStats,
+} from '../../rules/combat/participant';
 import {
     applyWfrpConditionTo,
     reduceWfrpCondition,
 } from '../../rules/conditions/apply';
 import { conditionLevel } from '../../rules/conditions/levels';
-import { selfModes, selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
+import {
+    selfModes,
+    selfSlMod,
+    selfTestMod,
+} from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isBiggerThan, sizeOpposedStrength } from '../../rules/traits/size';
-import { actorOnTurn, applyChanges, reject, requireCanon } from './own-turn';
+import { applyChanges, reject, requireCanon } from './own-turn';
+import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -65,7 +73,8 @@ function strengthContest(
 
         return resolvePercentileTest({
             target:
-                value(participantChars(p), 's') + selfTestMod(p, 'test', edition),
+                value(participantChars(p), 's') +
+                selfTestMod(p, 'test', edition),
             slModifier: selfSlMod(p, edition) + modes.slMod,
             slModel: edition.slModel,
             mode: modes.mode,
@@ -109,7 +118,7 @@ export function grappleMutation(
 
     const edition = editionOf(ctx.meta.rules);
 
-    const actor = actorOnTurn(ctx, body.participantId);
+    const actor = requireOwnTurnActor(ctx, body.participantId);
 
     const held = wfrpState(actor).grapple;
 
@@ -122,7 +131,9 @@ export function grappleMutation(
             ctx,
             actor,
             [released(actor)],
-            textRef('battleWfrp.log.grappleLost', { name: actor.basicInfo.name })
+            textRef('battleWfrp.log.grappleLost', {
+                name: actor.basicInfo.name,
+            })
         );
 
     if (actor.actionFlags.hasUsedAction)
@@ -150,7 +161,12 @@ export function grappleMutation(
     };
 
     if (!contest.won)
-        return applyChanges(ctx, actor, [used], textRef('battleWfrp.log.grappleFailed', params));
+        return applyChanges(
+            ctx,
+            actor,
+            [used],
+            textRef('battleWfrp.log.grappleFailed', params)
+        );
 
     if (body.choice === 'free') {
         const loosened = reduceWfrpCondition(
@@ -178,7 +194,12 @@ export function grappleMutation(
             sourceName: actor.basicInfo.name,
         }).participant;
 
-        return applyChanges(ctx, actor, [used, tightened], textRef('battleWfrp.log.grappleEntangle', params));
+        return applyChanges(
+            ctx,
+            actor,
+            [used, tightened],
+            textRef('battleWfrp.log.grappleEntangle', params)
+        );
     }
 
     const amount = Math.max(

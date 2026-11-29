@@ -5,7 +5,8 @@ import { withMomentum } from '../../rules/combat/momentum';
 import { applyWfrpConditionTo } from '../../rules/conditions/apply';
 import { editionOf } from '../../rules/edition';
 import { wfrpState, withWfrpState } from '../../rules/state';
-import { actorOnTurn, applyChanges, reject, requireCanon } from './own-turn';
+import { applyChanges, reject, requireCanon } from './own-turn';
+import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -14,7 +15,9 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 
-export const fleeSchema = z.object({ participantId: z.string().min(1) }).strict();
+export const fleeSchema = z
+    .object({ participantId: z.string().min(1) })
+    .strict();
 
 export type FleeBody = z.infer<typeof fleeSchema>;
 
@@ -29,11 +32,16 @@ export function fleeMutation(
 
     const edition = editionOf(rules);
 
-    const actor = actorOnTurn(ctx, body.participantId);
+    const actor = requireOwnTurnActor(ctx, body.participantId);
 
     if (wfrpState(actor).moveMode) throw reject(API_ERRORS.MOVE_MODE_CHOSEN);
 
-    const foes = engagedFoes(actor, ctx.participants, map, engagementJournal(rules));
+    const foes = engagedFoes(
+        actor,
+        ctx.participants,
+        map,
+        engagementJournal(rules)
+    );
 
     if (foes.length === 0) throw reject(API_ERRORS.DISENGAGE_NOT_ENGAGED);
 

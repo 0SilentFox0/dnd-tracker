@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 import { DEFENSIVE_SKILLS } from '../../rules/combat/defensive';
 import { withWfrpState } from '../../rules/state';
-import { actorOnTurn, applyChanges, requireCanon } from './own-turn';
+import { applyChanges, requireCanon } from './own-turn';
+import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -36,7 +37,7 @@ export function defensiveMutation(
 ): MutationResult {
     requireCanon(ctx);
 
-    const actor = actorOnTurn(ctx, body.participantId);
+    const actor = requireOwnTurnActor(ctx, body.participantId);
 
     if (actor.actionFlags.hasUsedAction)
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);

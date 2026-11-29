@@ -24,11 +24,11 @@ import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
 import { DIFFICULTY_SL } from '../../rules/percentile/difficulty';
 import { wfrpState, withWfrpState } from '../../rules/state';
+import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
@@ -41,7 +41,6 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -95,22 +94,9 @@ export function movementMutation(
 
     const edition = editionOf(rules);
 
-    if (edition.momentumModel !== 'participant')
-        throw new BattleRuleError(
-            'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
-        );
+    assertParticipantMomentum(ctx);
 
-    const actor = requireActor(ctx, body.participantId, {
-        missing: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
-        forbidden: API_ERRORS.FORBIDDEN,
-        inactive: { code: 'action_rejected', message: API_ERRORS.ACTION_USED },
-    });
-
-    if (currentOf(ctx)?.basicInfo.id !== actor.basicInfo.id)
-        throw reject(API_ERRORS.ACTION_USED);
-
-    assertCanAct(ctx, actor.basicInfo.id);
+    const actor = requireOwnTurnActor(ctx, body.participantId);
 
     if (wfrpState(actor).moveMode) throw reject(API_ERRORS.MOVE_MODE_CHOSEN);
 

@@ -17,11 +17,11 @@ import { conditionLevel } from '../../rules/conditions/levels';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile/resolve';
+import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import type {
@@ -30,7 +30,6 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 
 const base = { participantId: z.string().min(1) };
@@ -68,26 +67,16 @@ export function momentumMutation(
 ): MutationResult {
     const edition = editionOf(ctx.meta.rules);
 
-    if (edition.momentumModel !== 'participant')
-        throw reject(API_ERRORS.MOMENTUM_UNSUPPORTED, 'invalid_target');
+    assertParticipantMomentum(ctx);
 
-    const actor = requireActor(ctx, body.participantId, {
-        missing: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
-        forbidden: API_ERRORS.FORBIDDEN,
-        inactive: {
-            code: 'action_rejected',
-            message: API_ERRORS.MOMENTUM_NONE,
-        },
-    });
-
-    if (currentOf(ctx)?.basicInfo.id !== actor.basicInfo.id)
-        throw reject(API_ERRORS.MOMENTUM_NONE);
-
-    assertCanAct(ctx, actor.basicInfo.id);
+    const actor = requireOwnTurnActor(
+        ctx,
+        body.participantId,
+        API_ERRORS.MOMENTUM_NONE
+    );
 
     const freeSecond =
-        body.mode === 'secondAttack' &&
-        dualWielderFree(actor, ctx.meta.rules);
+        body.mode === 'secondAttack' && dualWielderFree(actor, ctx.meta.rules);
 
     if (!hasMomentum(actor) && !freeSecond)
         throw reject(API_ERRORS.MOMENTUM_NONE);
