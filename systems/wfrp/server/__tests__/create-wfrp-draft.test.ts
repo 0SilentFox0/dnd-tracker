@@ -95,9 +95,8 @@ beforeEach(() => {
     vi.mocked(planDraft).mockReturnValue(okPlan as never);
     tx.character.count.mockResolvedValue(0);
     tx.character.create.mockResolvedValue({ id: 'new1' });
-    db.$transaction.mockImplementation(async (fn: never) =>
-        (fn as (t: typeof tx) => unknown)(tx)
-    );
+    db.$transaction.mockImplementation((async (fn: (t: typeof tx) => unknown) =>
+        fn(tx)) as never);
 });
 
 describe('createWfrpDraft', () => {

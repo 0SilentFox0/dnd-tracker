@@ -1,115 +1,27 @@
-import { applyWfrpCondition } from '../conditions/apply';
-import { conditionLevel } from '../conditions/levels';
-import { editionOf } from '../edition';
-import { wfrpState, withWfrpState } from '../state';
-import type { PassionKind } from '../trait-kinds';
-import { isSwarm } from './creature';
-import { isAfraid } from './fear';
-import { isFrenzied, nearestFoes } from './frenzy';
-import { selfTest, willTarget } from './psych-test';
-import { psychologyOf, traitEffects } from './read';
-
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import {
-    inPlay,
-    resolvedAbilitiesOf,
-} from '@/lib/utils/abilities/engine/core/participants';
+import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import { applyWfrpCondition } from '@/systems/wfrp/rules/conditions/apply';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { editionOf } from '@/systems/wfrp/rules/edition';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { isFrenzied, nearestFoes } from '@/systems/wfrp/rules/traits/frenzy';
+import { isPsychImmune } from '@/systems/wfrp/rules/traits/passions/effects';
+import {
+    compelTargets,
+    groupLabel,
+    inGroup,
+    norm,
+    passionsOf,
+} from '@/systems/wfrp/rules/traits/passions/table';
+import { selfTest, willTarget } from '@/systems/wfrp/rules/traits/psych-test';
+import { psychologyOf } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
-
-export const HATRED_SL_BONUS = 1;
-
-interface Passion {
-    passion: PassionKind;
-    group?: string;
-}
-
-export const passionsOf = (p: BattleParticipant): Passion[] =>
-    traitEffects(resolvedAbilitiesOf(p)).flatMap((e) =>
-        e.kind === 'wfrpPassion'
-            ? [{ passion: e.passion, ...(e.group && { group: e.group }) }]
-            : []
-    );
-
-const canonical = (word: string): string =>
-    word
-        .replace(/ves$/, 'f')
-        .replace(/ies$/, 'y')
-        .replace(/(ch|sh|x|z)es$/, '$1')
-        .replace(/([^s])s$/, '$1');
-
-const wordsOf = (s: string): string[] =>
-    s
-        .toLowerCase()
-        .split(/[^\p{L}\p{N}]+/u)
-        .filter(Boolean)
-        .map(canonical);
-
-const norm = (s: string) => wordsOf(s).join(' ');
-
-const GROUP_EXACT = '=';
-
-/** Group key matching exactly the normalised race or creature type (`=Goblin`); plain strings keep the legacy whole-word match */
-export const groupKey = (label: string): string =>
-    `${GROUP_EXACT}${wordsOf(label).join(' ')}`;
-
-export const groupLabel = (group: string): string =>
-    group.startsWith(GROUP_EXACT) ? group.slice(1) : group;
-
-/** A group names a race or creature type, singular or plural (never the display name): `=key` is an exact match, a plain name matches whole words */
-export function inGroup(p: BattleParticipant, group: string): boolean {
-    const exact = group.startsWith(GROUP_EXACT);
-
-    const g = wordsOf(exact ? group.slice(1) : group);
-
-    return (
-        g.length > 0 &&
-        [p.abilities.race, p.abilities.creatureType].some((x) => {
-            const w = x ? wordsOf(x) : [];
-
-            return exact
-                ? w.length === g.length && g.every((gw, j) => w[j] === gw)
-                : w.some((_, i) => g.every((gw, j) => w[i + j] === gw));
-        })
-    );
-}
-
-const groupsOf = (p: BattleParticipant, kind: PassionKind): string[] =>
-    passionsOf(p).flatMap((x) =>
-        x.passion === kind && x.group ? [x.group] : []
-    );
-
-/** Hatred: +1 SL on melee and ranged tests against the group (p184) */
-export const hatesTarget = (
-    attacker: BattleParticipant,
-    target: BattleParticipant
-): boolean => groupsOf(attacker, 'hatred').some((g) => inGroup(target, g));
-
-/** `rules` lets the canon trait model apply: a Swarm ignores psychology (p357) */
-export function isPsychImmune(
-    ps: BattleParticipant[],
-    id: string,
-    rules?: Ruleset
-): boolean {
-    if (
-        findFlags(ps, id, 'conditionImmunity').some(
-            (f) =>
-                f.conditions === 'all' ||
-                (f.conditions as string[]).includes('fear')
-        )
-    )
-        return true;
-
-    const p = ps.find((o) => o.basicInfo.id === id);
-
-    return !!p && editionOf(rules).traitModel === 'canon' && isSwarm(p);
-}
 
 const extendedOf = (rules?: Ruleset) =>
     editionOf(rules).psychologyModel === 'extended';
@@ -316,7 +228,11 @@ export function wfrpPassionsJoin(
     for (const tester of ps) {
         const id = tester.basicInfo.id;
 
-        if (!inPlay(tester) || isFrenzied(tester) || isPsychImmune(ps, id, ctx.rules))
+        if (
+            !inPlay(tester) ||
+            isFrenzied(tester) ||
+            isPsychImmune(ps, id, ctx.rules)
+        )
             continue;
 
         for (const { passion, group } of passionsOf(tester)) {
@@ -372,17 +288,17 @@ export function wfrpPassionsJoin(
                               [key]: 1,
                           },
                           ...(!passed && {
-                                  compelled: {
-                                      ...wfrpState(p).compelled,
-                                      [key]: {
-                                          group,
-                                          round: ctx.round,
-                                          ...(passion === 'animosity' && {
-                                              kind: 'animosity' as const,
-                                          }),
-                                      },
+                              compelled: {
+                                  ...wfrpState(p).compelled,
+                                  [key]: {
+                                      group,
+                                      round: ctx.round,
+                                      ...(passion === 'animosity' && {
+                                          kind: 'animosity' as const,
+                                      }),
                                   },
-                              }),
+                              },
+                          }),
                       })
                     : p
             );
@@ -391,21 +307,6 @@ export function wfrpPassionsJoin(
 
     return { ...result, participants, testerIds };
 }
-
-/** Hated group members still on the field */
-export const compelTargets = (
-    ps: BattleParticipant[],
-    actor: BattleParticipant,
-    group: string,
-    map?: BattleMapConfig | null
-): BattleParticipant[] =>
-    ps.filter(
-        (o) =>
-            o !== actor &&
-            inPlay(o) &&
-            isHostile(map, actor, o) &&
-            inGroup(o, group)
-    );
 
 /** Round start: a fighter still in the grip of Hatred may restrain itself with a new test at the end of each round after the first, i.e. from the start of the round after next (p184) */
 export function wfrpPassionsRoundStart(
@@ -481,82 +382,3 @@ export function wfrpPassionsRoundStart(
 
     return { participants, messages };
 }
-
-const isAnimosity = (e: { kind?: string }) => e.kind === 'animosity';
-
-/** Unresolved Animosity (p183): a Fear or Terror felt, a Frenzy, or an empty field outweighs it */
-export function animosityDue(
-    ps: BattleParticipant[],
-    p: BattleParticipant,
-    map?: BattleMapConfig | null
-): { key: string; group: string }[] {
-    if (!inPlay(p) || isFrenzied(p) || isAfraid(p)) return [];
-
-    return Object.entries(wfrpState(p).compelled ?? {}).flatMap(([key, e]) =>
-        isAnimosity(e) && compelTargets(ps, p, e.group, map).length > 0
-            ? [{ key, group: e.group }]
-            : []
-    );
-}
-
-const without = (
-    p: BattleParticipant,
-    drop: (key: string, e: { group: string; kind?: string }) => boolean
-): BattleParticipant => {
-    const left = Object.fromEntries(
-        Object.entries(wfrpState(p).compelled ?? {}).filter(
-            ([k, e]) => !drop(k, e)
-        )
-    );
-
-    return withWfrpState(p, {
-        compelled: Object.keys(left).length ? left : undefined,
-    });
-};
-
-/** Insulting, provoking or attacking the disliked group spends the urge: the fighter stands them for a while (p183) */
-export const ventAnimosity = (
-    p: BattleParticipant,
-    group?: string
-): BattleParticipant =>
-    without(p, (_, e) => isAnimosity(e) && (!group || e.group === group));
-
-/** A strike at a member of the disliked group vents the Animosity */
-export function ventOnAttack(
-    ps: BattleParticipant[],
-    attackerId: string,
-    defender: BattleParticipant
-): BattleParticipant[] {
-    const attacker = ps.find((p) => p.basicInfo.id === attackerId);
-
-    if (!attacker) return ps;
-
-    const hit = Object.values(wfrpState(attacker).compelled ?? {}).filter(
-        (e) => isAnimosity(e) && inGroup(defender, e.group)
-    );
-
-    return hit.length
-        ? ps.map((p) =>
-              p === attacker
-                  ? without(
-                        p,
-                        (_, e) =>
-                            isAnimosity(e) &&
-                            hit.some((h) => h.group === e.group)
-                    )
-                  : p
-          )
-        : ps;
-}
-
-/** GM override: drops a failed Hatred or Animosity test without the urge being acted on */
-export const releasePassion = (
-    p: BattleParticipant,
-    key: string
-): BattleParticipant => without(p, (k) => k === key);
-
-/** Fellowship tests against the disliked group are at Disadvantage (p183) */
-export const animosityToward = (
-    actor: BattleParticipant,
-    target: BattleParticipant
-): boolean => groupsOf(actor, 'animosity').some((g) => inGroup(target, g));
