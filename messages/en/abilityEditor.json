@@ -95,7 +95,12 @@
     },
     "linkedToCondition": "Ends with this spell's condition",
     "escapeDc": "\"Escape\" against the spell DC (for grapples)",
-    "onlyIfAffected": "Only if at least one spell target is affected (for self)"
+    "onlyIfAffected": "Only if at least one spell target is affected (for self)",
+    "source": "Source",
+    "cause": "Cause",
+    "damageKinds": "Damage types",
+    "minAmount": "Minimum damage",
+    "ability": "Ability"
   },
   "flags": {
     "sense": {

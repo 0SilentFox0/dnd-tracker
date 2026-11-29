@@ -1,5 +1,6 @@
 import type { FieldMeta } from './fields';
 
+import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import {
     findParticipant,
@@ -59,6 +60,29 @@ const ATTACK_ROLE: FieldMeta = {
     name: 'role',
     input: 'select',
     options: [{ value: 'attacker' }, { value: 'target' }],
+};
+
+const SOURCE: FieldMeta = {
+    name: 'source',
+    input: 'select',
+    optional: true,
+    options: [{ value: 'weapon' }, { value: 'spell' }, { value: 'any' }],
+};
+
+const RESULT: FieldMeta = {
+    name: 'result',
+    input: 'select',
+    options: [{ value: 'success' }, { value: 'fail' }, { value: 'any' }],
+};
+
+const sourceMatches = (
+    source: 'weapon' | 'spell' | 'any' | undefined,
+    fallback: 'weapon' | 'any',
+    spellId: string | undefined
+) => {
+    const s = source ?? fallback;
+
+    return s === 'any' || (s === 'spell') === !!spellId;
 };
 
 const id = (p: BattleParticipant) => p.basicInfo.id;
@@ -127,11 +151,13 @@ export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
                 options: [{ value: 'self' }, { value: 'ally' }],
             },
             ATTACK_KIND,
+            SOURCE,
         ],
         matches: (t, e, o, ps) => {
             if (
                 e.type !== 'hit' ||
-                (t.attackKind && t.attackKind !== e.attackKind)
+                (t.attackKind && t.attackKind !== e.attackKind) ||
+                !sourceMatches(t.source, 'weapon', e.spellId)
             )
                 return false;
 
@@ -150,6 +176,103 @@ export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
         },
         describe: (t) =>
             t.whose === 'ally' ? [seg('summary.triggers.otherAlly')] : [],
+    },
+    miss: {
+        event: 'miss',
+        group: 'outgoing',
+        fields: [ATTACK_ROLE, ATTACK_KIND, SOURCE],
+        matches: (t, e, o) =>
+            e.type === 'miss' &&
+            (!t.attackKind || t.attackKind === e.attackKind) &&
+            sourceMatches(t.source, 'any', e.spellId) &&
+            (t.role === 'attacker' ? e.actorId : e.targetId) === id(o),
+    },
+    damageTaken: {
+        event: 'damageTaken',
+        group: 'incoming',
+        fields: [
+            {
+                name: 'role',
+                input: 'select',
+                options: [{ value: 'target' }, { value: 'source' }],
+            },
+            { name: 'damageKinds', input: 'strings', optional: true },
+            { name: 'minAmount', input: 'number', optional: true },
+        ],
+        matches: (t, e, o) =>
+            e.type === 'damageTaken' &&
+            e.amount >= (t.minAmount ?? 1) &&
+            (!t.damageKinds ||
+                (!!e.damageType && t.damageKinds.includes(e.damageType))) &&
+            (t.role === 'target' ? e.targetId : e.actorId) === id(o),
+        describe: (t) => [
+            ...(t.damageKinds
+                ? [
+                      seg('summary.triggers.damageKinds', {
+                          kinds: t.damageKinds.join(', '),
+                      }),
+                  ]
+                : []),
+            ...(t.minAmount
+                ? [seg('summary.triggers.minAmount', { n: t.minAmount })]
+                : []),
+        ],
+    },
+    healed: {
+        event: 'healed',
+        group: 'incoming',
+        fields: [
+            {
+                name: 'role',
+                input: 'select',
+                options: [{ value: 'target' }, { value: 'healer' }],
+            },
+        ],
+        matches: (t, e, o) =>
+            e.type === 'healed' &&
+            (t.role === 'target' ? e.targetId : e.actorId) === id(o),
+    },
+    saveResolved: {
+        event: 'saveResolved',
+        group: 'incoming',
+        fields: [
+            RESULT,
+            {
+                name: 'role',
+                input: 'select',
+                options: [{ value: 'saver' }, { value: 'caster' }],
+            },
+            {
+                name: 'ability',
+                input: 'select',
+                optional: true,
+                options: ABILITY_KEYS.map((value) => ({ value })),
+            },
+        ],
+        matches: (t, e, o) =>
+            e.type === 'saveResolved' &&
+            (t.result === 'any' || (t.result === 'success') === e.success) &&
+            (!t.ability || t.ability === e.ability) &&
+            (t.role === 'saver' ? e.targetId : e.actorId) === id(o),
+    },
+    moved: {
+        event: 'moved',
+        group: 'myTurn',
+        fields: [
+            {
+                name: 'cause',
+                input: 'select',
+                options: [
+                    { value: 'voluntary' },
+                    { value: 'forced' },
+                    { value: 'any' },
+                ],
+            },
+        ],
+        matches: (t, e, o) =>
+            e.type === 'moved' &&
+            e.targetId === id(o) &&
+            (t.cause === 'any' || (t.cause === 'forced') === e.forced),
     },
     kill: {
         event: 'kill',

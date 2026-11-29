@@ -318,6 +318,11 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     kill: { event: 'kill', role: 'killer' },
     lethalDamage: { event: 'lethalDamage' },
     effectExpired: { event: 'effectExpired' },
+    miss: { event: 'miss', role: 'attacker' },
+    damageTaken: { event: 'damageTaken', role: 'target' },
+    healed: { event: 'healed', role: 'target' },
+    saveResolved: { event: 'saveResolved', result: 'fail', role: 'saver' },
+    moved: { event: 'moved', cause: 'any' },
     spellCast: { event: 'spellCast', phase: 'after', role: 'caster' },
     moraleCheck: { event: 'moraleCheck', result: 'fail', whose: 'self' },
     bonusAction: { event: 'bonusAction' },
@@ -342,6 +347,13 @@ const TRIGGER_VARIANTS: Trigger[] = [
     { event: 'spellCast', phase: 'after', role: 'target', whose: 'self' },
     { event: 'moraleCheck', result: 'success', whose: 'ally' },
     { event: 'moraleCheck', result: 'any', whose: 'self' },
+    { event: 'hit', role: 'attacker', source: 'spell' },
+    {
+        event: 'damageTaken',
+        role: 'source',
+        damageKinds: ['fire', 'cold'],
+        minAmount: 5,
+    },
 ];
 
 const NOTE: Effect = { kind: 'note', text: 'x' };
