@@ -10,9 +10,11 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import {
     applyFlowDamage,
     fire,
+    fireNested,
     getP,
     put,
 } from '@/lib/utils/battle/common/action-flow';
+import { healedEvent } from '@/lib/utils/battle/common/emit-events';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { bothOnMap, cellsOf, footprintDistance } from '@/lib/utils/battle/grid';
@@ -155,6 +157,14 @@ function absorbSpellDamage(
                 target: target.basicInfo.name,
                 healed,
                 spell: spell.name,
+            })
+        );
+        fireNested(
+            flow,
+            healedEvent({
+                actorId: target.basicInfo.id,
+                targetId: id,
+                amount: healed,
             })
         );
     }
@@ -323,7 +333,8 @@ function dealSpellDamage(
         resisted.finalDamage,
         undefined,
         undefined,
-        effect.damageType ?? 'magic'
+        effect.damageType ?? 'magic',
+        casterIdOf(state)
     );
     applySoakAfterHit(state, id, soak);
     absorbSpellDamage(state, id, resisted.finalDamage);

@@ -23,6 +23,11 @@ import {
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { dropHelpFrom } from '@/lib/utils/battle/actions/effects';
+import {
+    damageTakenEvent,
+    emitAndSettle,
+    healedEvent,
+} from '@/lib/utils/battle/common/emit-events';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { clearGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
@@ -47,6 +52,7 @@ import { zoneTurnStart } from '@/lib/utils/battle/spell/zone-triggers';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -131,6 +137,7 @@ interface StartOfTurnDamage {
     systemDowned: boolean;
     systemSkip: boolean;
     systemPending: boolean;
+    events: AbilityEvent[];
 }
 
 function applyStartOfTurnDamage(
@@ -160,6 +167,8 @@ function applyStartOfTurnDamage(
     let systemSkip = false;
 
     let systemPending = false;
+
+    const events: (AbilityEvent | null)[] = [];
 
     if (updatedParticipant.battleData.pendingHits?.length) {
         const hits = resolvePendingHits(
@@ -209,6 +218,18 @@ function applyStartOfTurnDamage(
                   })
                 : null;
 
+        events.push(
+            damageTakenEvent({
+                actorId:
+                    beforeDot.battleData.activeEffects.find((e) => e.dotDamage)
+                        ?.source?.participantId ?? null,
+                targetId: beforeDot.basicInfo.id,
+                amount: dotDamage,
+                damageType: beforeDot.battleData.activeEffects.find(
+                    (e) => e.dotDamage
+                )?.dotDamage?.damageType,
+            })
+        );
         updatedParticipant = dotRules?.participant ?? hurt;
         others = dotRules?.participants ?? others;
         killedByRules =
@@ -269,6 +290,14 @@ function applyStartOfTurnDamage(
                 label: hazardLabel(hazard.label),
                 damageType: hazard.damage?.type ?? '',
             };
+            events.push(
+                damageTakenEvent({
+                    actorId: hazard.damage?.casterId ?? null,
+                    targetId: updatedParticipant.basicInfo.id,
+                    amount: hit.damage,
+                    damageType: hazard.damage?.type,
+                })
+            );
             updatedParticipant = hit.participant;
             others = hit.participants;
             killedByRules =
@@ -298,6 +327,18 @@ function applyStartOfTurnDamage(
         }
 
         const hotResult = applyHOTEffects(updatedParticipant);
+
+        events.push(
+            healedEvent({
+                actorId:
+                    updatedParticipant.battleData.activeEffects.find(
+                        (e) => e.hotHeal && !e.hotHeal.temp
+                    )?.source?.participantId ?? null,
+                targetId: updatedParticipant.basicInfo.id,
+                amount:
+                    hotResult.newHp - updatedParticipant.combatStats.currentHp,
+            })
+        );
 
         updatedParticipant = {
             ...updatedParticipant,
@@ -335,6 +376,7 @@ function applyStartOfTurnDamage(
         systemDowned,
         systemSkip,
         systemPending,
+        events: events.filter((e): e is AbilityEvent => !!e),
     };
 }
 
@@ -421,8 +463,7 @@ export function processStartOfTurn(
     if (
         updatedParticipant.combatStats.currentHp <= 0 &&
         updatedParticipant.combatStats.status !== CombatStatus.DEAD &&
-        (updatedParticipant.combatStats.currentHp < 0 ||
-            autoUnconscious(rules))
+        (updatedParticipant.combatStats.currentHp < 0 || autoUnconscious(rules))
     ) {
         updatedParticipant = {
             ...updatedParticipant,
@@ -491,6 +532,17 @@ export function processStartOfTurn(
             })
         );
 
+    if (!statusChanged && isActive(updatedParticipant)) {
+        for (const event of damage.events) {
+            const r = emitAndSettle(participants, event, ctx);
+
+            if (!r) continue;
+
+            participants = r.participants;
+            abilityMessages.push(...r.messages);
+        }
+    }
+
     if (statusChanged) {
         const r = resolveDowned(
             participants,
@@ -516,7 +568,8 @@ export function processStartOfTurn(
     participants = updateParticipant(participants, id, clearGuardedDamage);
 
     const finalParticipant =
-        findParticipant(participants, id) ?? clearGuardedDamage(updatedParticipant);
+        findParticipant(participants, id) ??
+        clearGuardedDamage(updatedParticipant);
 
     const unableToUseAnyAttackOrSpell =
         isActive(finalParticipant) &&

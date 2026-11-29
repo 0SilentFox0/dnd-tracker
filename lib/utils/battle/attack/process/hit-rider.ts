@@ -185,7 +185,8 @@ function riderDamage(
         resisted.finalDamage,
         crit,
         undefined,
-        state.damageType
+        state.damageType,
+        attackerId
     );
     flow.messages.push(
         `💥 ${rider.name}: ${target.basicInfo.name} −${resisted.finalDamage} HP`

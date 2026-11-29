@@ -5,6 +5,11 @@ import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import {
+    damageTakenEvent,
+    healedEvent,
+    hpPool,
+} from '@/lib/utils/abilities/engine/core/event-builders';
+import {
     eventDamage,
     eventSpellRoll,
 } from '@/lib/utils/abilities/engine/core/events';
@@ -33,6 +38,7 @@ import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { forgoDice } from '@/lib/utils/common/dice';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -51,7 +57,9 @@ export function applyDealDamage(
 
     const messages: LogLine[] = [];
 
-    const downed: EffectApplyResult['downed'] = [];
+    const downed: NonNullable<EffectApplyResult['downed']> = [];
+
+    const events: AbilityEvent[] = [];
 
     for (const [index, id] of input.targetIds.entries()) {
         const t = findParticipant(ps, id);
@@ -150,9 +158,18 @@ export function applyDealDamage(
 
         if (!isActive(updated))
             downed.push({ victimId: id, actorId: input.ownerId });
+
+        const ev = damageTakenEvent({
+                actorId: input.ownerId,
+                targetId: id,
+                amount: hpPool(t) - hpPool(updated),
+                damageType,
+            });
+
+        if (ev) events.push(ev);
     }
 
-    return { participants: ps, messages, downed };
+    return { participants: ps, messages, downed, events };
 }
 
 export function applyHeal(
@@ -167,6 +184,8 @@ export function applyHeal(
     if (!owner) return { participants: ps, messages: [] };
 
     const messages: LogLine[] = [];
+
+    const events: AbilityEvent[] = [];
 
     const label =
         owner && !input.targetIds.every((id) => id === owner.basicInfo.id)
@@ -234,9 +253,17 @@ export function applyHeal(
                       hp,
                   })
         );
+
+        const ev = healedEvent({
+                actorId: input.ownerId,
+                targetId: id,
+                amount: hp - before,
+            });
+
+        if (ev) events.push(ev);
     }
 
-    return { participants: ps, messages };
+    return { participants: ps, messages, events };
 }
 
 const linkedConditionId = (

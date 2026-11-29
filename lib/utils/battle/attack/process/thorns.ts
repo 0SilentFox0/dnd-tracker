@@ -51,7 +51,8 @@ export function applyThorns(
             resisted.finalDamage,
             false,
             undefined,
-            f.damageType
+            f.damageType,
+            a.targetId
         );
         flow.messages.push(
             textRef('battleLog.attack.thorns', {

@@ -29,4 +29,6 @@ export interface EffectApplyResult {
     actionModifiers?: { participantId: string; effect: StaticEffect }[];
     downed?: Downed[];
     summons?: SummonRequest[];
+    /** Follow-up events; the depth-0 run fires them after the effect (never from nested runs). */
+    events?: AbilityEvent[];
 }

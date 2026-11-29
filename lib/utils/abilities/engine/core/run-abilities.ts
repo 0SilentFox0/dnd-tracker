@@ -110,6 +110,14 @@ const newState = (ps: BattleParticipant[]): RunState => ({
     summons: [],
 });
 
+function mergeModifiers(
+    into: Record<string, StaticEffect[]>,
+    from: Record<string, StaticEffect[]>
+): void {
+    for (const [id, list] of Object.entries(from))
+        (into[id] ??= []).push(...list);
+}
+
 function runOwnerAbilities(
     state: RunState,
     ownerId: string,
@@ -274,6 +282,20 @@ function runOwnerAbilities(
 
             downed.push(...(r.downed ?? []));
             summons.push(...(r.summons ?? []));
+
+            if ((ctx.depth ?? 0) === 0)
+                for (const followUp of r.events ?? []) {
+                    const nested = runAbilities(ps, followUp, {
+                        ...ctx,
+                        depth: 1,
+                    });
+
+                    ps = nested.participants;
+                    messages.push(...nested.messages);
+                    summons.push(...nested.summons);
+                    downed.push(...(nested.downed ?? []));
+                    mergeModifiers(actionModifiers, nested.actionModifiers);
+                }
         }
 
         if (ability.source.type === 'effect')
@@ -304,6 +326,8 @@ function finishRun(state: RunState, ctx: AbilityRunContext): AbilityRunResult {
         actionModifiers: state.actionModifiers,
         fired: state.fired,
         summons,
+        ...((ctx.depth ?? 0) > 0 &&
+            state.downed.length > 0 && { downed: state.downed }),
     };
 }
 

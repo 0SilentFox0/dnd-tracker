@@ -12,6 +12,11 @@ import type {
     AbilityRunResult,
     SummonRequest,
 } from '@/lib/utils/abilities/engine/core/types';
+import {
+    damageTakenEvent,
+    emitAndSettle,
+    hpPool,
+} from '@/lib/utils/battle/common/emit-events';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { AbilityEvent } from '@/types/abilities';
@@ -49,19 +54,33 @@ export function fire(flow: ActionFlow, event: AbilityEvent): AbilityRunResult {
     return r;
 }
 
+/** Fires an event only at depth 0; the nested run gets depth + 1 and its kills are settled. */
+export function fireNested(flow: ActionFlow, event: AbilityEvent | null): void {
+    const r = emitAndSettle(flow.ps, event, flow.ctx);
+
+    if (!r) return;
+
+    flow.ps = r.participants;
+    flow.messages.push(...r.messages);
+    flow.summons.push(...r.summons);
+}
+
 export function applyFlowDamage(
     flow: ActionFlow,
     before: BattleParticipant,
     amount: number,
     crit?: boolean,
     location?: string,
-    damageType?: string
+    damageType?: string,
+    actorId: string | null = null
 ): void {
     if (amount <= 0) return;
 
+    const after = getP(flow, before.basicInfo.id);
+
     const r = applyDamageConsequences({
         before,
-        after: getP(flow, before.basicInfo.id),
+        after,
         amount,
         damageType,
         crit,
@@ -75,6 +94,16 @@ export function applyFlowDamage(
 
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
+
+    fireNested(
+        flow,
+        damageTakenEvent({
+            actorId,
+            targetId: before.basicInfo.id,
+            amount: hpPool(before) - hpPool(after),
+            damageType,
+        })
+    );
 }
 
 export function settleDowned(

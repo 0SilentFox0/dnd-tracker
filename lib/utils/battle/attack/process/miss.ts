@@ -84,7 +84,8 @@ export function handleMiss(
             actualGuaranteedDamage,
             undefined,
             undefined,
-            attack.damageType
+            attack.damageType,
+            attackerId
         );
         settleDowned(flow, targetId, attackerId);
     }

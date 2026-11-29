@@ -111,7 +111,8 @@ export function resolveHit(p: ResolveHitParams): {
         guarded.targetDamage,
         p.attackRoll.isCritical,
         p.attackRoll.location,
-        attack.damageType
+        attack.damageType,
+        attackerId
     );
 
     if (guarded.guardianId) {
@@ -128,7 +129,8 @@ export function resolveHit(p: ResolveHitParams): {
             guarded.guardianDamage,
             p.attackRoll.isCritical,
             p.attackRoll.location,
-            attack.damageType
+            attack.damageType,
+            attackerId
         );
 
         if (hitDamage.afterHit && guarded.guardianDamage > 0) {
