@@ -382,8 +382,5 @@
   },
   {
     "file": "systems/wfrp/ui/CharacteristicsEditor.tsx"
-  },
-  {
-    "file": "systems/wfrp/ui/rules/TableEffectFields.tsx"
   }
 ]

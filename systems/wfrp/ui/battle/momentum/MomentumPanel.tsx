@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ChoiceSection } from './ChoiceSection';
-import { LeadershipSection } from './LeadershipSection';
+import { DisengageSection } from './DisengageSection';
+import { HoldsSection } from './HoldsSection';
 import { PanelButton } from './PanelButton';
 import { RollSource, type RollSourceMode } from './RollSource';
+import { useOpenSections } from './useOpenSections';
 
 import type { HeroPanelProps } from '@/components/systems/types';
 import { useMomentumPanel } from '@/systems/wfrp/hooks/useMomentumPanel';
@@ -28,9 +30,7 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
 
     const panel = useMomentumPanel(hero);
 
-    const [openSections, setOpenSections] = useState<ReadonlySet<Section>>(
-        new Set()
-    );
+    const { isOpen, close, toggle } = useOpenSections<Section>();
 
     const [sourceMode, setSourceMode] = useState<RollSourceMode>('server');
 
@@ -39,22 +39,6 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
     const { can, act, targets } = panel;
 
     const source = { value: sourceMode, set: setSourceMode };
-
-    const isOpen = (key: Section) => openSections.has(key);
-
-    const close = (key: Section) =>
-        setOpenSections((cur) => {
-            const next = new Set(cur);
-            next.delete(key);
-            return next;
-        });
-
-    const toggle = (key: Section) => () =>
-        setOpenSections((cur) => {
-            const next = new Set(cur);
-            if (!next.delete(key)) next.add(key);
-            return next;
-        });
 
     const section = (key: Section) => ({
         open: isOpen(key),
@@ -76,20 +60,13 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
         <div className="mt-2 space-y-1.5">
             <div className="text-xs text-hud-soft uppercase">{t('title')}</div>
             {can.disengage && (
-                <>
-                    <PanelButton
-                        disabled={panel.isPending}
-                        aria-expanded={isOpen('disengage')}
-                        onClick={() =>
-                            panel.holds ? disengage() : toggle('disengage')()
-                        }
-                    >
-                        {t(panel.holds ? 'disengageFree' : 'disengage')}
-                    </PanelButton>
-                    {isOpen('disengage') && !panel.holds && (
-                        <RollSource source={source} onRoll={disengage} />
-                    )}
-                </>
+                <DisengageSection
+                    panel={panel}
+                    open={isOpen('disengage')}
+                    onToggle={toggle('disengage')}
+                    onRoll={disengage}
+                    source={source}
+                />
             )}
             {can.run && (
                 <PanelButton disabled={panel.isPending} onClick={act.run}>
@@ -157,26 +134,13 @@ export function MomentumPanel({ hero }: HeroPanelProps) {
                 />
             )}
             {panel.holds && (
-                <>
-                    <PanelButton
-                        disabled={panel.isPending || panel.blocker !== null}
-                        onClick={act.secondAttack}
-                    >
-                        {t('secondAttack')}
-                    </PanelButton>
-                    {panel.blocker && (
-                        <div className="text-xs text-hud-soft">
-                            {t(`reason.${panel.blocker}`)}
-                        </div>
-                    )}
-                    <LeadershipSection
-                        panel={panel}
-                        open={isOpen('leadership')}
-                        onToggle={toggle('leadership')}
-                        onDone={() => close('leadership')}
-                        source={source}
-                    />
-                </>
+                <HoldsSection
+                    panel={panel}
+                    leadershipOpen={isOpen('leadership')}
+                    onToggleLeadership={toggle('leadership')}
+                    onLeadershipDone={() => close('leadership')}
+                    source={source}
+                />
             )}
         </div>
     );

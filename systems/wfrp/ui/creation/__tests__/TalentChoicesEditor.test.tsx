@@ -61,9 +61,7 @@ describe('TalentChoicesEditor', () => {
             />
         );
 
-        fireEvent.click(
-            screen.getByRole('button', { name: /Alpha/ })
-        );
+        fireEvent.click(screen.getByRole('button', { name: /Alpha/ }));
         expect(onChange).toHaveBeenLastCalledWith([['b']]);
 
         fireEvent.click(screen.getByRole('button', { name: 'Прибрати групу' }));

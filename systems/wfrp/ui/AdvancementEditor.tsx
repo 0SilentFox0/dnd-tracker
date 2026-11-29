@@ -1,13 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
 
 import { wfrpBinding } from './characteristics-binding';
+import { TalentRankRow } from './TalentRankRow';
 
 import { HudSection } from '@/components/hud/form';
 import type { AdvancementEditorProps } from '@/components/systems/types';
-import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { useFeats } from '@/lib/hooks/feats';
@@ -84,47 +83,22 @@ export function AdvancementEditor({
             </HudSection>
             <HudSection title={t('talents')}>
                 <ul className="space-y-1">
-                    {talents.map(([id, rank]) => {
-                        const name = featOf(id)?.name ?? id;
-
-                        return (
-                            <li
-                                key={id}
-                                className="flex items-center gap-2 text-sm"
-                            >
-                                <span className="min-w-0 flex-1 truncate">
-                                    {name}
-                                </span>
-                                <BoundedNumberInput
-                                    aria-label={`${name}: ${t('rank')}`}
-                                    className="min-h-11 w-20"
-                                    min={1}
-                                    max={20}
-                                    value={rank}
-                                    onCommit={(v) => setTalent(id, v)}
-                                />
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="min-w-11"
-                                    aria-label={t('remove', { name })}
-                                    onClick={() =>
-                                        set(
-                                            'talents',
-                                            Object.fromEntries(
-                                                talents.filter(
-                                                    ([k]) => k !== id
-                                                )
-                                            )
-                                        )
-                                    }
-                                >
-                                    <X className="size-4" />
-                                </Button>
-                            </li>
-                        );
-                    })}
+                    {talents.map(([id, rank]) => (
+                        <TalentRankRow
+                            key={id}
+                            name={featOf(id)?.name ?? id}
+                            rank={rank}
+                            onRank={(v) => setTalent(id, v)}
+                            onRemove={() =>
+                                set(
+                                    'talents',
+                                    Object.fromEntries(
+                                        talents.filter(([k]) => k !== id)
+                                    )
+                                )
+                            }
+                        />
+                    ))}
                 </ul>
                 <SelectField
                     aria-label={t('addTalent')}

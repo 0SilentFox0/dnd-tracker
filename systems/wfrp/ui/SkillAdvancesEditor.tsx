@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
 
-import { skillLabel, skillName, specName } from './skill-label';
+import { skillName, specName } from './skill-label';
+import { SkillAdvanceRow } from './SkillAdvanceRow';
 
-import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
@@ -14,11 +13,15 @@ import type { SectionBinding } from '@/lib/utils/characters/form/bindings';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 import {
-    parseSkillAdvanceKey,
     SKILL_CATALOG,
     skillAdvanceKey,
     skillDef,
 } from '@/systems/wfrp/rules/skills/catalog';
+
+const isSpecValid = (def: ReturnType<typeof skillDef>, spec: string) =>
+    def?.spec === 'none' ||
+    (def?.spec === 'fixed' && !!def.specs?.includes(spec)) ||
+    (def?.spec === 'open' && SPEC_RE.test(spec));
 
 export function SkillAdvancesEditor({
     binding: { data, set },
@@ -48,31 +51,23 @@ export function SkillAdvancesEditor({
 
     const specValue = spec.trim().toLowerCase();
 
-    const specOk =
-        def?.spec === 'none' ||
-        (def?.spec === 'fixed' && !!def.specs?.includes(specValue)) ||
-        (def?.spec === 'open' && SPEC_RE.test(specValue));
-
     const entries = Object.entries(data.skillAdvances);
 
+    const setAdvances = (key: string, value: number) =>
+        set('skillAdvances', { ...data.skillAdvances, [key]: value });
+
     const add = () => {
-        if (!def || !specOk) return;
+        if (!def || !isSpecValid(def, specValue)) return;
 
         const key = skillAdvanceKey(
             def.key,
             def.spec === 'none' ? undefined : specValue
         );
 
-        set('skillAdvances', {
-            ...data.skillAdvances,
-            [key]: data.skillAdvances[key] ?? 1,
-        });
+        setAdvances(key, data.skillAdvances[key] ?? 1);
         setSkill('');
         setSpec('');
     };
-
-    const setAdvances = (key: string, value: number) =>
-        set('skillAdvances', { ...data.skillAdvances, [key]: value });
 
     const remove = (key: string) =>
         set(
@@ -124,7 +119,7 @@ export function SkillAdvancesEditor({
                 <Button
                     type="button"
                     variant="outline"
-                    disabled={!def || !specOk}
+                    disabled={!def || !isSpecValid(def, specValue)}
                     onClick={add}
                 >
                     {t('addSkill')}
@@ -134,42 +129,15 @@ export function SkillAdvancesEditor({
                 <p className="text-xs text-hud-muted">{t('noSkillAdvances')}</p>
             )}
             <ul className="space-y-1">
-                {entries.map(([key, value]) => {
-                    const { key: skillKey, spec: skillSpec } =
-                        parseSkillAdvanceKey(key);
-
-                    const label = skillDef(skillKey)
-                        ? skillLabel(tg, skillKey, skillSpec)
-                        : key;
-
-                    return (
-                        <li
-                            key={key}
-                            className="flex items-center gap-2 text-sm"
-                        >
-                            <span className="min-w-0 flex-1 truncate">
-                                {label}
-                            </span>
-                            <BoundedNumberInput
-                                aria-label={`${label}: ${t('advances')}`}
-                                className="w-20"
-                                min={0}
-                                max={100}
-                                value={value}
-                                onCommit={(v) => setAdvances(key, v)}
-                            />
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                aria-label={t('removeSkill', { name: label })}
-                                onClick={() => remove(key)}
-                            >
-                                <X className="size-4" />
-                            </Button>
-                        </li>
-                    );
-                })}
+                {entries.map(([key, value]) => (
+                    <SkillAdvanceRow
+                        key={key}
+                        advanceKey={key}
+                        value={value}
+                        onChange={(v) => setAdvances(key, v)}
+                        onRemove={() => remove(key)}
+                    />
+                ))}
             </ul>
         </div>
     );

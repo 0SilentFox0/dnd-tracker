@@ -51,12 +51,88 @@ function Chip({
     );
 }
 
+function TierLists({ tier, feats, onChange }: Omit<Props, 'index'>) {
+    const t = useTranslations('wfrpCareers.form');
+
+    const tg = useTranslations('gameTerms');
+
+    const featName = (id: string) => feats.find((f) => f.id === id)?.name ?? id;
+
+    return (
+        <div className="ds-list-grid">
+            <div className="space-y-2">
+                <p className="text-xs text-hud-muted">{t('skills')}</p>
+                <ul className="flex flex-wrap gap-1">
+                    {tier.skills.map((key) => {
+                        const { key: skill, spec } = parseSkillAdvanceKey(key);
+
+                        const label = skillLabel(tg, skill, spec);
+
+                        return (
+                            <Chip
+                                key={key}
+                                label={label}
+                                removeLabel={t('remove', { name: label })}
+                                onRemove={() =>
+                                    onChange({
+                                        skills: tier.skills.filter(
+                                            (k) => k !== key
+                                        ),
+                                    })
+                                }
+                            />
+                        );
+                    })}
+                </ul>
+                <CareerSkillPicker
+                    onAdd={(key) =>
+                        !tier.skills.includes(key) &&
+                        onChange({ skills: [...tier.skills, key] })
+                    }
+                />
+            </div>
+            <div className="space-y-2">
+                <p className="text-xs text-hud-muted">{t('talents')}</p>
+                <ul className="flex flex-wrap gap-1">
+                    {tier.talents.map((id) => (
+                        <Chip
+                            key={id}
+                            label={featName(id)}
+                            removeLabel={t('remove', {
+                                name: featName(id),
+                            })}
+                            onRemove={() =>
+                                onChange({
+                                    talents: tier.talents.filter(
+                                        (k) => k !== id
+                                    ),
+                                })
+                            }
+                        />
+                    ))}
+                </ul>
+                <SelectField
+                    aria-label={t('talent')}
+                    value=""
+                    onValueChange={(id) =>
+                        !tier.talents.includes(id) &&
+                        onChange({ talents: [...tier.talents, id] })
+                    }
+                    options={feats
+                        .filter((f) => !tier.talents.includes(f.id))
+                        .map((f) => ({ value: f.id, label: f.name }))}
+                    placeholder={t('talent')}
+                    triggerClassName="min-h-11 w-full"
+                />
+            </div>
+        </div>
+    );
+}
+
 export function CareerTierFields({ index, tier, feats, onChange }: Props) {
     const t = useTranslations('wfrpCareers.form');
 
     const tc = useTranslations('gameTerms.characteristics');
-
-    const tg = useTranslations('gameTerms');
 
     const toggle = (key: CharacteristicKey) =>
         onChange({
@@ -64,8 +140,6 @@ export function CareerTierFields({ index, tier, feats, onChange }: Props) {
                 ? tier.characteristics.filter((k) => k !== key)
                 : [...tier.characteristics, key],
         });
-
-    const featName = (id: string) => feats.find((f) => f.id === id)?.name ?? id;
 
     return (
         <div className="space-y-4">
@@ -118,74 +192,7 @@ export function CareerTierFields({ index, tier, feats, onChange }: Props) {
                     ))}
                 </div>
             </div>
-            <div className="ds-list-grid">
-                <div className="space-y-2">
-                    <p className="text-xs text-hud-muted">{t('skills')}</p>
-                    <ul className="flex flex-wrap gap-1">
-                        {tier.skills.map((key) => {
-                            const { key: skill, spec } =
-                                parseSkillAdvanceKey(key);
-
-                            const label = skillLabel(tg, skill, spec);
-
-                            return (
-                                <Chip
-                                    key={key}
-                                    label={label}
-                                    removeLabel={t('remove', { name: label })}
-                                    onRemove={() =>
-                                        onChange({
-                                            skills: tier.skills.filter(
-                                                (k) => k !== key
-                                            ),
-                                        })
-                                    }
-                                />
-                            );
-                        })}
-                    </ul>
-                    <CareerSkillPicker
-                        onAdd={(key) =>
-                            !tier.skills.includes(key) &&
-                            onChange({ skills: [...tier.skills, key] })
-                        }
-                    />
-                </div>
-                <div className="space-y-2">
-                    <p className="text-xs text-hud-muted">{t('talents')}</p>
-                    <ul className="flex flex-wrap gap-1">
-                        {tier.talents.map((id) => (
-                            <Chip
-                                key={id}
-                                label={featName(id)}
-                                removeLabel={t('remove', {
-                                    name: featName(id),
-                                })}
-                                onRemove={() =>
-                                    onChange({
-                                        talents: tier.talents.filter(
-                                            (k) => k !== id
-                                        ),
-                                    })
-                                }
-                            />
-                        ))}
-                    </ul>
-                    <SelectField
-                        aria-label={t('talent')}
-                        value=""
-                        onValueChange={(id) =>
-                            !tier.talents.includes(id) &&
-                            onChange({ talents: [...tier.talents, id] })
-                        }
-                        options={feats
-                            .filter((f) => !tier.talents.includes(f.id))
-                            .map((f) => ({ value: f.id, label: f.name }))}
-                        placeholder={t('talent')}
-                        triggerClassName="min-h-11 w-full"
-                    />
-                </div>
-            </div>
+            <TierLists tier={tier} feats={feats} onChange={onChange} />
             <FormField
                 label={t('trappings')}
                 htmlFor={`career-tier-${index}-trappings`}
