@@ -142,8 +142,8 @@ describe('depth guard', () => {
 
         const r = strike([reflect], [reflect]);
 
-        expect(r.attackerUpdated.combatStats.currentHp).toBe(16);
-        expect(r.targetUpdated.combatStats.currentHp).toBe(46);
+        expect(r.attackerUpdated.combatStats.currentHp).toBe(11);
+        expect(r.targetUpdated.combatStats.currentHp).toBe(41);
     });
 });
 

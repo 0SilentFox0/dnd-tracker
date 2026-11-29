@@ -3,17 +3,16 @@ import { describe, expect, it, vi } from 'vitest';
 import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
 
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import * as access from '@/lib/utils/battle/saves/access';
 import { noSaves } from '@/lib/utils/battle/saves/none';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 
-vi.mock('@/lib/utils/battle/saves/access', () => ({
-    savesOf: () => noSaves,
-    proficiencyOf: () => ({ fromClasses: () => undefined, withGranted: (p: unknown) => p, bonus: () => 0 }),
-}));
 
 describe('repeatSave in a system without rollEffectEnds', () => {
     it('is a no-op without errors', () => {
+        vi.spyOn(access, 'savesOf').mockReturnValue(noSaves);
+
         const a = resolved({
             trigger: { event: 'bonusAction' },
             effects: [

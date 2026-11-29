@@ -215,7 +215,7 @@ describe('rollEnds results', () => {
             ...base,
             battleData: {
                 ...base.battleData,
-                resolvedAbilities: [watcher('success', 'saver', 4)],
+                resolvedAbilities: [watcher('success', 'saver', 2)],
             },
         };
 
@@ -243,6 +243,6 @@ describe('rollEnds results', () => {
             rng: seq(0.5),
         });
 
-        expect(byId(out.participants, 't').combatStats.morale).toBe(4);
+        expect(byId(out.participants, 't').combatStats.morale).toBe(2);
     });
 });

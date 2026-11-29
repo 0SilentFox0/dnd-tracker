@@ -199,6 +199,16 @@ export function newTrigger(event: TriggerEvent): Trigger {
             return { event, phase: 'before', role: 'attacker' };
         case 'hit':
             return { event, role: 'attacker' };
+        case 'miss':
+            return { event, role: 'attacker' };
+        case 'damageTaken':
+            return { event, role: 'target' };
+        case 'healed':
+            return { event, role: 'target' };
+        case 'saveResolved':
+            return { event, result: 'any', role: 'saver' };
+        case 'moved':
+            return { event, cause: 'any' };
         case 'kill':
             return { event, role: 'killer' };
         case 'spellCast':

@@ -438,8 +438,5 @@
   "door": {
     "opened": "🚪 {name} відчиняє двері",
     "closed": "🚪 {name} зачиняє двері"
-  },
-  "abilityFx": {
-    "effectEnded": "✨ {ability}: ефект знято з {target}"
   }
 }

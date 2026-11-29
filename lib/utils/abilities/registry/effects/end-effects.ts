@@ -33,7 +33,7 @@ export function applyEndEffect(
             return removeEffects(p, (e) => ids.has(e.id)).participant;
         },
         (names) =>
-            textRef('battleLog.abilityFx.effectEnded', {
+            textRef('abilityText.log.effectEnded', {
                 ability: ability.name,
                 target: names,
             })

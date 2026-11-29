@@ -35,7 +35,8 @@
     "help": "🤝 {ability}: {target} has advantage on the next attack",
     "regenSuppressed": "🚫 {label}: {target} does not regenerate this turn",
     "hotTemp": "🛡 {ability}: +{amount} temp. HP/round → {target} ({rounds})",
-    "maxHpBoost": "✚ {ability}: {target} gains +{amount} maximum and current HP"
+    "maxHpBoost": "✚ {ability}: {target} gains +{amount} maximum and current HP",
+    "effectEnded": "✨ {ability}: effect ended on {target}"
   },
   "derived": {
     "multiattack": "Multiattack ×{count}",
