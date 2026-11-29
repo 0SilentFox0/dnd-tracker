@@ -97,12 +97,14 @@ Ratchet: `clamp-inline-exempt.json` 130 → 129 файлів; `system-surface-ex
 - [x] **Q2.2 downtime** (§3 п.14, `server/downtime-handler.ts` 629 р.) → `server/downtime/{repo.ts (усі prisma + $transaction), plan-period.ts, undo-period.ts, handler.ts}`; юніт-тести на `undoPeriod` і `planPeriod`. (24c41eb22)
 - [x] **Q2.3 MomentumPanel** (308 р., 10 `useState`) → `useMomentumPanel` + секції.
 - [x] **Q2.4 Преамбули/дублі**: `requireOwnTurnActor` (×22), `assertParticipantMomentum` (×6), `inflictWounds` через канон `rules/combat/direct-damage.ts:35` (4 копії); `wfrpCastTest` (~295) і `planPeriod` (~246) на кроки. planPeriod — 219dd6324; преамбули 66b3ee59c, wfrpCastTest dde968a51; inflictWounds-копії залишено (див. хвости)
-- [ ] **Q2.5 Касти/дрібне**: 7 `as unknown as` у `rules/slots.ts:88-109` → типізовані геттери слотів; `server/index.ts` 406 → підфайли; тест `createWfrpDraft`; `RestBadges` спільний з d20 через core-kit, якщо форма однакова (інакше — хвіст).
+- [x] **Q2.5 Касти/дрібне**: 7 `as unknown as` у `rules/slots.ts:88-109` → типізовані геттери слотів; `server/index.ts` 406 → підфайли; тест `createWfrpDraft`; `RestBadges` спільний з d20 через core-kit, якщо форма однакова (інакше — хвіст). Частково: `slots.ts` — єдиний `shapeOf`, `read.ts`/`index.ts` без `unknown`, `recipes.ts:41` лишено (див. хвости); `server/index.ts` 406→75 (`routes.ts`, `battle-routes.ts`); `createWfrpDraft` на кроки + тест; `RestBadges` не спільний (хвіст).
 
 Приймання: жодного файлу wfrp >500, функції ≤120; тест/код LOC не нижче 1.21; live-run wfrp-бою (атака, каст, momentum) і downtime.
 
 ### Хвости Q2
 
+- Q2.5: `rules/traits/recipes.ts:41` `e as unknown as Effect` лишено — wfrp-ефекти не входять до ядрового `Effect`; потрібен спільний тип/реєстр ефектів. `slots.ts` `shapeOf` — один контрольований каст замість валідації (Zod змінив би поведінку).
+- Q2.5: `RestBadges` wfrp (fortune/fate з `SHEET_SLOT`) і d20 (exhaustion/inspiration з `sheet.rest`) мають різну форму даних, спільного kit-компонента немає.
 - Q2.4: `inflictWounds` не замінено в `server/battle/grapple-mutation.ts` (є location), `rules/combat/resolve-attack/steps/fumble.ts` (інший applyDamageConsequences без round) та `rules/magic/miscast.ts:109` (before з припаркованим channelledSl, без isActive) — семантика різна, не дубль.
 - Q2.4: `requireOwnTurnActor` не застосовано в `frenzy`, `passion`, `channel`, `dispel`, `fortune-condition` (інші повідомлення/порядок перевірок/anyTurn); `assertParticipantMomentum` лише в disengage/movement/momentum (решта `momentumModel` — не throw-преамбули).
 

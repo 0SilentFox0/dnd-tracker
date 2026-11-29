@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
+import type { z } from 'zod';
 
 import { wfrpDraftSchema } from './wfrp-draft-schema';
 
@@ -43,7 +45,8 @@ export async function createWfrpDraft(
 
     if (data instanceof NextResponse) return data;
 
-    if (data.owner && !access.isDM) return errorResponse(API_ERRORS.DM_ONLY, 403);
+    if (data.owner && !access.isDM)
+        return errorResponse(API_ERRORS.DM_ONLY, 403);
 
     const role =
         campaign.members.find((m) => m.userId === access.userId)?.role ?? '';
@@ -97,30 +100,7 @@ export async function createWfrpDraft(
 
     const edition = editionOf(campaign.rules);
 
-    const canon: CanonCtx | undefined =
-        edition.creationMode === 'canon5e'
-            ? {
-                  step: edition.advanceStep,
-                  tier1: Object.fromEntries(
-                      careers.flatMap((c) => {
-                          const tiers = toCareerData(c).tiers;
-
-                          return tiers[0]
-                              ? [
-                                    [
-                                        c.id,
-                                        {
-                                            ...tiers[0],
-                                            class: c.class,
-                                            nextTrappings: tiers[1]?.trappings,
-                                        },
-                                    ],
-                                ]
-                              : [];
-                      })
-                  ),
-              }
-            : undefined;
+    const canon = canonCtxOf(edition, careers);
 
     const plan = planDraft(
         {
@@ -148,12 +128,75 @@ export async function createWfrpDraft(
     if (!avatar.ok)
         return errorResponse(avatar.message, 400, undefined, avatar.params);
 
-    const result = await prisma.$transaction(async (tx) => {
-        if (!dmOwner) {
-            await lockPlayerDrafts(tx, campaignId, access.userId);
+    const result = await persistDraft({
+        data,
+        campaign,
+        userId: access.userId,
+        race,
+        plan,
+        avatar: avatar.avatar,
+        dmOwner,
+        reject,
+        ownDrafts,
+    });
 
-            const rejection = reject(
-                await tx.character.count({ where: ownDrafts })
+    return result instanceof NextResponse ? result : NextResponse.json(result);
+}
+
+type Careers = Awaited<ReturnType<typeof prisma.career.findMany>>;
+
+function canonCtxOf(
+    edition: ReturnType<typeof editionOf>,
+    careers: Careers
+): CanonCtx | undefined {
+    if (edition.creationMode !== 'canon5e') return undefined;
+
+    return {
+        step: edition.advanceStep,
+        tier1: Object.fromEntries(
+            careers.flatMap((c) => {
+                const tiers = toCareerData(c).tiers;
+
+                return tiers[0]
+                    ? [
+                          [
+                              c.id,
+                              {
+                                  ...tiers[0],
+                                  class: c.class,
+                                  nextTrappings: tiers[1]?.trappings,
+                              },
+                          ],
+                      ]
+                    : [];
+            })
+        ),
+    };
+}
+
+interface PersistArgs {
+    data: z.infer<typeof wfrpDraftSchema>;
+    campaign: Campaign;
+    userId: string;
+    race: { name: string };
+    plan: Extract<ReturnType<typeof planDraft>, { ok: true }>;
+    avatar: string | null | undefined;
+    dmOwner: { controlledBy: string } | null;
+    reject(existing: number): string | null;
+    ownDrafts: Prisma.CharacterWhereInput;
+}
+
+async function persistDraft(args: PersistArgs) {
+    const { data, campaign, userId, race, plan, avatar, dmOwner } = args;
+
+    const campaignId = campaign.id;
+
+    return prisma.$transaction(async (tx) => {
+        if (!dmOwner) {
+            await lockPlayerDrafts(tx, campaignId, userId);
+
+            const rejection = args.reject(
+                await tx.character.count({ where: args.ownDrafts })
             );
 
             if (rejection) return errorResponse(rejection, 400);
@@ -173,12 +216,12 @@ export async function createWfrpDraft(
                 status: dmOwner
                     ? CharacterStatus.ACTIVE
                     : CharacterStatus.PENDING,
-                controlledBy: dmOwner?.controlledBy ?? access.userId,
+                controlledBy: dmOwner?.controlledBy ?? userId,
                 level: 1,
                 characteristics: plan.characteristics as never,
                 experience: plan.experience,
                 initiative: heroInitiativeRange(campaign.rules).min,
-                avatar: avatar.avatar ?? undefined,
+                avatar: avatar ?? undefined,
             },
         });
 
@@ -199,6 +242,4 @@ export async function createWfrpDraft(
 
         return created;
     });
-
-    return result instanceof NextResponse ? result : NextResponse.json(result);
 }

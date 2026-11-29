@@ -15,6 +15,9 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import { defineSlot } from '@/lib/utils/rules/systems/slot';
 import type { ParticipantSide } from '@/types/battle';
 
+// Persisted slot payloads are written by this system; only the top-level shape is checked on read
+const shapeOf = <T>(raw: Record<string, unknown>): T => raw as unknown as T;
+
 export type WfrpHand = 'main' | 'off';
 
 type WeaponReach = NonNullable<WfrpWeaponStats['reach']>;
@@ -85,12 +88,12 @@ export const PARTICIPANT_SLOT = defineSlot<WfrpParticipantSlot>(
     'wfrp',
     (raw) =>
         isRecord(raw) && isRecord(raw.characteristics) && isRecord(raw.stats)
-            ? (raw as unknown as WfrpParticipantSlot)
+            ? shapeOf<WfrpParticipantSlot>(raw)
             : undefined
 );
 
 export const SHEET_SLOT = defineSlot<SheetWfrpBlock>('wfrp', (raw) =>
-    isRecord(raw) ? (raw as unknown as SheetWfrpBlock) : undefined
+    isRecord(raw) ? shapeOf<SheetWfrpBlock>(raw) : undefined
 );
 
 export interface WfrpActionSlot {
@@ -102,11 +105,11 @@ export const ACTION_SLOT = defineSlot<WfrpActionSlot>('wfrp', (raw) => {
     if (!isRecord(raw)) return undefined;
 
     const attack = isRecord(raw.attack)
-        ? (raw.attack as unknown as PercentileAttackDetails)
+        ? shapeOf<PercentileAttackDetails>(raw.attack)
         : undefined;
 
     const cast = isRecord(raw.cast)
-        ? (raw.cast as unknown as PercentileCastDetails)
+        ? shapeOf<PercentileCastDetails>(raw.cast)
         : undefined;
 
     return attack || cast
