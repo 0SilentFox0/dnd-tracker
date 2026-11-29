@@ -9303,5 +9303,21 @@
   "units/srd-2024_zombie/statblock.alignment": {"text":"нейтрально-злий","en":"neutral evil"},
   "units/srd-2024_zombie/statblock.languages": {"text":"Розуміє загальну та ще одну мову, але не говорить","en":"Understands Common plus one other language but can't speak"},
   "spells/srd-2024_death-ward/spellEffects[0].ability.name": {"text":"Захист від смерті","en":"Death Ward"},
-  "spells/srd-2024_haste/spellEffects[4].ability.name": {"text":"Млявість","en":"Lethargy"}
+  "spells/srd-2024_haste/spellEffects[4].ability.name": {"text":"Млявість","en":"Lethargy"},
+  "spells/srd-2024_aboleth_dominate-mind/spellEffects[1].ability.name": {"text":"Повторний рятівний кидок при шкоді","en":"Repeat save on damage"},
+  "spells/srd-2024_dominate-beast/spellEffects[1].ability.name": {"text":"Повторний рятівний кидок при шкоді","en":"Repeat save on damage"},
+  "spells/srd-2024_dominate-monster/spellEffects[1].ability.name": {"text":"Повторний рятівний кидок при шкоді","en":"Repeat save on damage"},
+  "spells/srd-2024_dominate-person/spellEffects[1].ability.name": {"text":"Повторний рятівний кидок при шкоді","en":"Repeat save on damage"},
+  "spells/srd-2024_fire-shield/spellEffects[0].options[0].ability.name": {"text":"Вогняний щит (теплий)","en":"Fire Shield (warm)"},
+  "spells/srd-2024_fire-shield/spellEffects[0].options[1].ability.name": {"text":"Вогняний щит (холодний)","en":"Fire Shield (chill)"},
+  "spells/srd-2024_hideous-laughter/spellEffects[2].ability.name": {"text":"Повторний рятівний кидок при шкоді","en":"Repeat save on damage"},
+  "spells/srd-2024_invisibility/spellEffects[1].ability.name": {"text":"Завершується при атаці","en":"Ends on attack"},
+  "spells/srd-2024_invisibility/spellEffects[2].ability.name": {"text":"Завершується при заклинанні","en":"Ends on cast"},
+  "spells/srd-2024_invisibility/spellEffects[3].ability.name": {"text":"Завершується при завданні шкоди","en":"Ends on dealing damage"},
+  "spells/srd-2024_mislead/spellEffects[3].ability.name": {"text":"Завершується при атаці","en":"Ends on attack"},
+  "spells/srd-2024_mislead/spellEffects[4].ability.name": {"text":"Завершується при заклинанні","en":"Ends on cast"},
+  "spells/srd-2024_mislead/spellEffects[5].ability.name": {"text":"Завершується при завданні шкоди","en":"Ends on dealing damage"},
+  "spells/srd-2024_sanctuary/spellEffects[2].ability.name": {"text":"Завершується при атаці","en":"Ends on attack"},
+  "spells/srd-2024_sanctuary/spellEffects[3].ability.name": {"text":"Завершується при заклинанні","en":"Ends on cast"},
+  "spells/srd-2024_warding-bond/spellEffects[3].ability.name": {"text":"Охоронний зв’язок","en":"Warding Bond"}
 }

@@ -117,6 +117,28 @@
         "saveEnds": {
           "ability": "wisdom"
         }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 99
+        },
+        "ability": {
+          "id": "repeat-save-on-damage",
+          "name": "Repeat save on damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "repeatSave",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
       }
     ],
     "lists": []
@@ -154,7 +176,8 @@
       "range": 90
     },
     "resolution": {
-      "kind": "attack"
+      "kind": "attack",
+      "halfOnMiss": true
     },
     "spellEffects": [
       {
@@ -7680,6 +7703,28 @@
         "saveEnds": {
           "ability": "wisdom"
         }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "repeat-save-on-damage",
+          "name": "Repeat save on damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "repeatSave",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -7725,6 +7770,28 @@
         },
         "saveEnds": {
           "ability": "wisdom"
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 600
+        },
+        "ability": {
+          "id": "repeat-save-on-damage",
+          "name": "Repeat save on damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "repeatSave",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -7777,6 +7844,28 @@
         },
         "saveEnds": {
           "ability": "wisdom"
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "repeat-save-on-damage",
+          "name": "Repeat save on damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "repeatSave",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -9880,21 +9969,65 @@
         "kind": "chooseOne",
         "options": [
           {
-            "kind": "flag",
-            "flag": "resistance",
-            "damageType": "cold",
-            "percent": 50,
+            "kind": "grantAbility",
+            "target": "self",
             "duration": {
               "rounds": 100
+            },
+            "ability": {
+              "id": "fire-shield-warm",
+              "name": "Fire Shield (warm)",
+              "trigger": {
+                "event": "passive"
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "flag": "resistance",
+                  "damageType": "cold",
+                  "percent": 50
+                },
+                {
+                  "kind": "flag",
+                  "flag": "thorns",
+                  "damage": 9,
+                  "damageType": "fire",
+                  "attackKinds": [
+                    "melee"
+                  ]
+                }
+              ]
             }
           },
           {
-            "kind": "flag",
-            "flag": "resistance",
-            "damageType": "fire",
-            "percent": 50,
+            "kind": "grantAbility",
+            "target": "self",
             "duration": {
               "rounds": 100
+            },
+            "ability": {
+              "id": "fire-shield-chill",
+              "name": "Fire Shield (chill)",
+              "trigger": {
+                "event": "passive"
+              },
+              "effects": [
+                {
+                  "kind": "flag",
+                  "flag": "resistance",
+                  "damageType": "fire",
+                  "percent": 50
+                },
+                {
+                  "kind": "flag",
+                  "flag": "thorns",
+                  "damage": 9,
+                  "damageType": "cold",
+                  "attackKinds": [
+                    "melee"
+                  ]
+                }
+              ]
             }
           }
         ]
@@ -13110,6 +13243,28 @@
         "saveEnds": {
           "ability": "wisdom"
         }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "repeat-save-on-damage",
+          "name": "Repeat save on damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "repeatSave",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -14118,6 +14273,74 @@
         "condition": "invisible",
         "duration": {
           "rounds": 600
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 600
+        },
+        "ability": {
+          "id": "ends-on-attack",
+          "name": "Ends on attack",
+          "trigger": {
+            "event": "attack",
+            "phase": "before",
+            "role": "attacker"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 600
+        },
+        "ability": {
+          "id": "ends-on-cast",
+          "name": "Ends on cast",
+          "trigger": {
+            "event": "spellCast",
+            "phase": "before",
+            "role": "caster"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 600
+        },
+        "ability": {
+          "id": "ends-on-damage",
+          "name": "Ends on dealing damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "source"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -16330,6 +16553,74 @@
       {
         "kind": "note",
         "text": "An illusory double stands where the caster was; the DM voices it."
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-attack",
+          "name": "Ends on attack",
+          "trigger": {
+            "event": "attack",
+            "phase": "before",
+            "role": "attacker"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-cast",
+          "name": "Ends on cast",
+          "trigger": {
+            "event": "spellCast",
+            "phase": "before",
+            "role": "caster"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-damage",
+          "name": "Ends on dealing damage",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "source"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
       }
     ],
     "lists": [
@@ -19270,6 +19561,52 @@
         "positive": true,
         "duration": {
           "rounds": 10
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-attack",
+          "name": "Ends on attack",
+          "trigger": {
+            "event": "attack",
+            "phase": "before",
+            "role": "attacker"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 10
+        },
+        "ability": {
+          "id": "ends-on-cast",
+          "name": "Ends on cast",
+          "trigger": {
+            "event": "spellCast",
+            "phase": "before",
+            "role": "caster"
+          },
+          "effects": [
+            {
+              "kind": "endEffect",
+              "target": "self",
+              "match": "grant"
+            }
+          ]
         }
       }
     ],
@@ -23746,6 +24083,31 @@
         "percent": 50,
         "duration": {
           "rounds": 600
+        }
+      },
+      {
+        "kind": "grantAbility",
+        "target": "targets",
+        "duration": {
+          "rounds": 600
+        },
+        "ability": {
+          "id": "warding-bond-link",
+          "name": "Warding Bond",
+          "trigger": {
+            "event": "damageTaken",
+            "role": "target"
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "target": "grantSource",
+              "amount": {
+                "percentOf": "eventDamage",
+                "value": 100
+              }
+            }
+          ]
         }
       }
     ],

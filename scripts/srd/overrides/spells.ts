@@ -1,11 +1,13 @@
 import type { SpellRow } from '../lib/types';
 import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
+import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
 import type { DndSkill } from '@/lib/constants/skills';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
+    ChooseOneOption,
     InlineCast,
     SpellEffect,
     SpellTargeting,
@@ -209,6 +211,36 @@ const repeatDamage = (
     cost,
     duration: rounds(MINUTE),
     cast,
+});
+
+const fireShield = (
+    shield: string,
+    resisted: string,
+    retaliation: string
+): ChooseOneOption => ({
+    kind: 'grantAbility',
+    target: 'self',
+    duration: rounds(SPELL_DURATION),
+    ability: {
+        id: `fire-shield-${shield}`,
+        name: `Fire Shield (${shield})`,
+        trigger: { event: 'passive' },
+        effects: [
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: resisted,
+                percent: 50,
+            },
+            {
+                kind: 'flag',
+                flag: 'thorns',
+                damage: 9,
+                damageType: retaliation,
+                attackKinds: ['melee'],
+            },
+        ],
+    },
 });
 
 const strike = (damageType: string): NonRandomEffect => ({
@@ -529,6 +561,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 condition: 'invisible',
                 duration: rounds(SPELL_DURATION),
             },
+            ...endsOnOwnAction(SPELL_DURATION, true),
         ],
         upcastTargets: 1,
     },
@@ -864,6 +897,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(10),
                 saveEnds: { ability: 'wisdom' },
             },
+            repeatSaveOnDamage(),
         ],
     },
     'srd-2024_blindnessdeafness': {
@@ -1087,13 +1121,18 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             { kind: 'hot', healPerRound: 1, duration: rounds(SPELL_DURATION) },
         ],
     },
-    // the retaliation 2d8 is not expressible; only the chosen resistance is mechanized
     'srd-2024_fire-shield': {
         ...NO_DAMAGE,
         targeting: { kind: 'self' },
         resolution: { kind: 'auto' },
         spellEffects: [
-            { kind: 'chooseOne', options: [resist('cold'), resist('fire')] },
+            {
+                kind: 'chooseOne',
+                options: [
+                    fireShield('warm', 'cold', 'fire'),
+                    fireShield('chill', 'fire', 'cold'),
+                ],
+            },
         ],
     },
     'srd-2024_aura-of-life': { spellEffects: [resist('necrotic')] },
@@ -1625,6 +1664,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(SPELL_DURATION),
                 saveEnds: { ability: 'wisdom' },
             },
+            repeatSaveOnDamage(),
         ],
     },
     'srd-2024_dominate-beast': {
@@ -1640,6 +1680,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(SPELL_DURATION),
                 saveEnds: { ability: 'wisdom' },
             },
+            repeatSaveOnDamage(),
         ],
     },
     'srd-2024_dominate-monster': {
@@ -1650,6 +1691,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(SPELL_DURATION),
                 saveEnds: { ability: 'wisdom' },
             },
+            repeatSaveOnDamage(),
         ],
     },
     'srd-2024_animal-friendship': {
@@ -1694,6 +1736,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_acid-arrow': {
+        resolution: { kind: 'attack', halfOnMiss: true },
         spellEffects: [
             strike('acid'),
             {

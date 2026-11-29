@@ -230,3 +230,23 @@
 ## units: top keys of non-FULL rows
 - auto:structured: 80
 ```
+
+# After Part 2 (new event triggers)
+
+Before = after Part 1 (code of Part 2 present, data unchanged); after = Part 2 data.
+
+| template / set | total | FULL before | FULL after | PARTIAL before | PARTIAL after | NONE before | NONE after |
+|---|---|---|---|---|---|---|---|
+| srd-5.2 / spells | 340 | 82 | 87 | 151 | 146 | 107 | 107 |
+| srd-5.2 / monsterActions | 159 | 79 | 80 | 80 | 79 | 0 | 0 |
+| srd-5.2 / feats | 21 | 6 | 6 | 8 | 8 | 7 | 7 |
+| grim-d100 / spells | 252 | 46 | 46 | 42 | 42 | 164 | 164 |
+| grim-d100 / talents | 246 | 29 | 29 | 3 | 3 | 214 | 214 |
+| heroes-homm / skills | 120 | 116 | 116 | 2 | 2 | 2 | 2 |
+| heroes-homm / spells | 54 | 53 | 53 | 0 | 0 | 1 | 1 |
+
+Changed SRD rows:
+
+- FULL: Hideous Laughter, Acid Arrow, Invisibility, Warding Bond, Fire Shield, Aboleth Dominate Mind (monster action).
+- Still PARTIAL: Dominate Person/Beast/Monster (repeat save on damage now expressed; CHARM_NO_MECHANICS remains), Mislead (ILLUSION_INFO), Sanctuary (attacker Wisdom save, ATTACK_REDIRECT_SAVE), Hex and Hunter's Mark (DICE_BONUS_ROLL, flat average).
+- Grim and HOMM: no row is closed by the new events (remaining keys are miscast/test/scaling/sense gaps), so no data changed.

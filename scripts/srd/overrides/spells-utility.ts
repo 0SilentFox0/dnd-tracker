@@ -1,5 +1,6 @@
 import type { SpellRow } from '../lib/types';
 import { MINUTE, rounds, SPELL_DURATION } from './durations';
+import { endsOnOwnAction } from './grants';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
@@ -738,6 +739,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(MINUTE),
                 },
                 marker('sanctuary', MINUTE),
+                ...endsOnOwnAction(MINUTE),
             ]),
             seeming: narrative(
                 'seeming',
@@ -1137,6 +1139,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 note(
                     'An illusory double stands where the caster was; the DM voices it.'
                 ),
+                ...endsOnOwnAction(MINUTE, true),
             ]),
             passwall: narrative(
                 'passwall',
