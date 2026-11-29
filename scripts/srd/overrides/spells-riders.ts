@@ -185,6 +185,12 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_shield': {
+        casting: {
+            text: 'reaction',
+            trigger:
+                'which you take when you are hit by an attack roll or targeted by the Magic Missile spell',
+            reactionOn: { on: 'hitAgainst' },
+        },
         spellEffects: [
             { kind: 'modifyStat', stat: 'armor', flat: 5, duration: rounds(1) },
             {
