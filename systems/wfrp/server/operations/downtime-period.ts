@@ -2,7 +2,7 @@ import {
     campaignGate,
     defineCharacterOperation,
 } from '@/lib/server/characters/operation-runner';
-import { passPeriod } from '@/systems/wfrp/server/downtime-handler';
+import { passPeriod } from '@/systems/wfrp/server/downtime';
 import { downtimePeriodSchema } from '@/systems/wfrp/server/downtime-schemas';
 
 export const downtimePeriodOperation = defineCharacterOperation({

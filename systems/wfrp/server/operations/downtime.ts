@@ -3,7 +3,7 @@ import {
     defineCharacterOperation,
     gateOptions,
 } from '@/lib/server/characters/operation-runner';
-import { setDowntime } from '@/systems/wfrp/server/downtime-handler';
+import { setDowntime } from '@/systems/wfrp/server/downtime';
 import { downtimeSetSchema } from '@/systems/wfrp/server/downtime-schemas';
 
 export const downtimeSetOperation = defineCharacterOperation({

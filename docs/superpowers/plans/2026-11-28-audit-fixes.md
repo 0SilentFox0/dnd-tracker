@@ -94,7 +94,7 @@ Ratchet: `clamp-inline-exempt.json` 130 → 129 файлів; `system-surface-ex
 ## Q2. wfrp (L) — `refactor/q2-wfrp`
 
 - [x] **Q2.1 resolveAttackCore** (§3 п.9, `systems/wfrp/rules/combat/resolve-attack.ts:807`, 629 р.; файл 1435) → `rules/combat/resolve-attack/` кроками (тест, перевага, локація, броня, рани, критичний, наслідки), кожен ≤120; оркестратор ≤80. Розбито за фазами ranged/melee + steps/ (wounds/броня тут не живуть), інтерфейс AttackSetup. (a00264de0)
-- [ ] **Q2.2 downtime** (§3 п.14, `server/downtime-handler.ts` 629 р.) → `server/downtime/{repo.ts (усі prisma + $transaction), plan-period.ts, undo-period.ts, handler.ts}`; юніт-тести на `undoPeriod` і `planPeriod`.
+- [x] **Q2.2 downtime** (§3 п.14, `server/downtime-handler.ts` 629 р.) → `server/downtime/{repo.ts (усі prisma + $transaction), plan-period.ts, undo-period.ts, handler.ts}`; юніт-тести на `undoPeriod` і `planPeriod`.
 - [ ] **Q2.3 MomentumPanel** (308 р., 10 `useState`) → `useMomentumPanel` + секції.
 - [ ] **Q2.4 Преамбули/дублі**: `requireOwnTurnActor` (×22), `assertParticipantMomentum` (×6), `inflictWounds` через канон `rules/combat/direct-damage.ts:35` (4 копії); `wfrpCastTest` (~295) і `planPeriod` (~246) на кроки. planPeriod — 219dd6324
 - [ ] **Q2.5 Касти/дрібне**: 7 `as unknown as` у `rules/slots.ts:88-109` → типізовані геттери слотів; `server/index.ts` 406 → підфайли; тест `createWfrpDraft`; `RestBadges` спільний з d20 через core-kit, якщо форма однакова (інакше — хвіст).
