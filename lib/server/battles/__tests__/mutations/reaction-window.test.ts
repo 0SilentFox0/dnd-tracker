@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     actor,
+    asPlayer,
     foe,
     machine,
     openShieldWindow,
@@ -105,7 +106,7 @@ describe('reaction window operation', () => {
 
         await expect(
             machine()(
-                ctx,
+                asPlayer(ctx),
                 reactBy(pending.shown.windowId, 'wiz', 'spell:nothing')
             )
         ).rejects.toMatchObject({ status: 409 });
@@ -117,7 +118,7 @@ describe('reaction window operation', () => {
         const optionId = pending.shown.offers[0].options[0].id;
 
         await expect(
-            machine()(ctx, reactBy(pending.shown.windowId, 'wiz', optionId, 9))
+            machine()(asPlayer(ctx), reactBy(pending.shown.windowId, 'wiz', optionId, 9))
         ).rejects.toBeInstanceOf(BattleRuleError);
     });
 

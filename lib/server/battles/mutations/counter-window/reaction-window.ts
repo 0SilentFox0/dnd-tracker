@@ -189,7 +189,7 @@ export function reactionWindow(
                 )
             );
     } else {
-        if (!ctx.isDM && (offer.dm || !controls)) throw forbidden();
+        if (offer.dm ? !ctx.isDM : !controls) throw forbidden();
 
         const option = offer.options.find((o) => o.id === body.optionId);
 

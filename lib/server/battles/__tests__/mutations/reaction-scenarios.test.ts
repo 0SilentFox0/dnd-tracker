@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
     actor,
     advance,
+    asPlayer,
     attack,
     attackBody,
     cast,
@@ -44,7 +45,7 @@ describe('reaction scenarios', () => {
         });
 
         const out = await machine()(
-            ctx,
+            asPlayer(ctx),
             reactBy(pending.shown.windowId, 'wiz', SHIELD, 1)
         );
 
@@ -94,7 +95,7 @@ describe('reaction scenarios', () => {
             );
 
             return machine()(
-                ctx,
+                asPlayer(ctx),
                 shield
                     ? reactBy(pending.shown.windowId, 'wiz', SHIELD, 1)
                     : passBy(pending.shown.windowId, 'wiz')
@@ -130,7 +131,7 @@ describe('reaction scenarios', () => {
         );
 
         const out = await machine()(
-            ctx,
+            asPlayer(ctx),
             reactBy(pending.shown.windowId, 'wiz', 'ability:skill:s1:parry')
         );
 
@@ -195,7 +196,7 @@ describe('reaction scenarios', () => {
         expect(windowOf(first)).not.toBeNull();
 
         const last = await machine()(
-            advance(ctx, first),
+            asPlayer(advance(ctx, first)),
             reactBy(pending.shown.windowId, 'wiz', SHIELD, 1)
         );
 
@@ -212,7 +213,7 @@ describe('reaction scenarios', () => {
         expect(pending.shown.trigger.damage).toBeGreaterThan(0);
 
         const out = await machine()(
-            ctx,
+            asPlayer(ctx),
             reactBy(pending.shown.windowId, 'wiz', 'spell:rebuke', 1)
         );
 
@@ -290,7 +291,7 @@ describe('reaction scenarios', () => {
             if (!reaction) throw new Error('no reaction window');
 
             const afterReaction = await machine()(
-                advance(base, opened),
+                asPlayer(advance(base, opened)),
                 reactBy(reaction.shown.windowId, 'wiz', SHIELD, 1)
             );
 

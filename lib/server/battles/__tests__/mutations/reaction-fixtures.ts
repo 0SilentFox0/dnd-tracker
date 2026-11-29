@@ -206,6 +206,11 @@ export const ctxOf = (
         ...over,
     }) as BattleMutationContext;
 
+export const asPlayer = (
+    ctx: BattleMutationContext,
+    userId = 'user-1'
+): BattleMutationContext => ({ ...ctx, userId, isDM: false });
+
 export const attackBody = (over: Record<string, unknown> = {}): AttackBody =>
     attackBodySchema.parse({
         attackerId: 'foe',

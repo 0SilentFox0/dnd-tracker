@@ -166,23 +166,22 @@ export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
                     (g) => g.spellId === spell.id && !g.inline
                 );
 
-                if (hasGrant) {
-                    const grant = usableGrant(p, spell, {
-                        round,
-                        participants,
-                        rules,
-                    });
+                const grant = hasGrant
+                    ? usableGrant(p, spell, {
+                          round,
+                          participants,
+                          rules,
+                      })
+                    : undefined;
 
-                    return grant
-                        ? [
-                              {
-                                  ...base,
-                                  ...(grant.key && { grantKey: grant.key }),
-                                  slotLevels: [],
-                              },
-                          ]
-                        : [];
-                }
+                if (grant)
+                    return [
+                        {
+                            ...base,
+                            ...(grant.key && { grantKey: grant.key }),
+                            slotLevels: [],
+                        },
+                    ];
 
                 if (!p.spellcasting.knownSpells.includes(spell.id)) return [];
 

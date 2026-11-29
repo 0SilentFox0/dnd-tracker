@@ -140,6 +140,23 @@ describe('reactionOffers: spells', () => {
         });
     });
 
+    it('a spent grant falls through to a slot offer', () => {
+        const wiz = caster(
+            'wiz',
+            1,
+            { '1': { max: 2, current: 2 } },
+            [{ spellId: 'shield', pool: 'unit-pool', key: 'g1' }]
+        );
+
+        const [offer] = run([enemy, wiz]);
+
+        expect(offer.options[0]).toMatchObject({
+            id: 'spell:shield',
+            slotLevels: [1],
+        });
+        expect(offer.options[0].grantKey).toBeUndefined();
+    });
+
     it('a known cantrip needs no slot', () => {
         const wiz = caster('wiz', 1, {});
 
