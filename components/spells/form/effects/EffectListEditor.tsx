@@ -6,7 +6,7 @@ import { allowedEffectKinds, newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, NonRandomEffect } from '@/lib/utils/abilities/schema';
 import { SPELL_EFFECT_TRIGGER } from '@/lib/utils/spells/editor/spell-only';
 
-const KINDS = allowedEffectKinds(SPELL_EFFECT_TRIGGER).filter(
+export const NESTED_KINDS = allowedEffectKinds(SPELL_EFFECT_TRIGGER).filter(
     (k) => k !== 'randomOf'
 );
 
@@ -40,7 +40,7 @@ export function EffectListEditor({
                     effect={effect as Effect}
                     trigger={SPELL_EFFECT_TRIGGER}
                     path={cardPath}
-                    kinds={KINDS}
+                    kinds={NESTED_KINDS}
                     actions={{
                         ...actions,
                         onChange: (next) =>

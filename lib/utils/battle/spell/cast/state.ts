@@ -15,6 +15,7 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     AnchoredZoneEffect,
     BurstEffect,
+    ChooseOneOption,
     GrantAbilityEffect,
     GrantCastEffect,
     GrantSpellEffect,
@@ -143,10 +144,17 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'interruptCast',
 ]);
 
+const isPlainOption = (
+    o: ChooseOneOption
+): o is Exclude<ChooseOneOption, { kind: 'grantAbility' }> =>
+    o.kind !== 'grantAbility';
+
 export const flatEffects = (effects: Array<Effect | SpellEffect>): Effect[] =>
     effects.flatMap((e) =>
-        e.kind === 'randomOf' || e.kind === 'chooseOne'
+        e.kind === 'randomOf'
             ? e.options
+            : e.kind === 'chooseOne'
+              ? e.options.filter(isPlainOption)
             : SPELL_ONLY_KINDS.has(e.kind)
               ? []
               : [e as Effect]
@@ -167,11 +175,23 @@ export const hitRidersOf = (
     );
 
 export const grantAbilitiesOf = (
-    effects: SpellEffect[]
-): Array<{ effect: GrantAbilityEffect; index: number }> =>
-    effects.flatMap((effect, index) =>
-        effect.kind === 'grantAbility' ? [{ effect, index }] : []
-    );
+    effects: SpellEffect[],
+    optionIndex = 0
+): Array<{ effect: GrantAbilityEffect; slot: string }> =>
+    effects.flatMap((effect, index) => {
+        if (effect.kind === 'grantAbility')
+            return [{ effect, slot: `${index}` }];
+
+        if (effect.kind !== 'chooseOne') return [];
+
+        const at = effect.options[optionIndex] ? optionIndex : 0;
+
+        const option = effect.options[at];
+
+        return option.kind === 'grantAbility'
+            ? [{ effect: option, slot: `${index}.${at}` }]
+            : [];
+    });
 
 export const anchoredZonesOf = (
     effects: SpellEffect[]
@@ -232,7 +252,7 @@ export const optionInRange = (
 export const expandChosen = (effects: SpellEffect[], index = 0): Effect[] =>
     effects.flatMap((e) =>
         e.kind === 'chooseOne'
-            ? [e.options[index] ?? e.options[0]]
+            ? [e.options[index] ?? e.options[0]].filter(isPlainOption)
             : SPELL_ONLY_KINDS.has(e.kind)
               ? []
               : [e as Effect]

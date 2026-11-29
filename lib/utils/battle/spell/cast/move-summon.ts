@@ -9,11 +9,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellDistance, cellLine } from '@/lib/utils/battle/grid/geometry';
 import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
-import {
-    fits,
-    isOnMap,
-    occupiedBy,
-} from '@/lib/utils/battle/grid/occupancy';
+import { fits, isOnMap, occupiedBy } from '@/lib/utils/battle/grid/occupancy';
 import { zoneMove } from '@/lib/utils/battle/spell/zone-triggers';
 import type { GridPoint } from '@/types/battle-grid';
 
@@ -44,7 +40,9 @@ export function moveSummon({
     );
 
     if (!summon) {
-        flow.messages.push(textRef('battleLog.spellFx.moveSummonNone', { caster }));
+        flow.messages.push(
+            textRef('battleLog.spellFx.moveSummonNone', { caster })
+        );
 
         return;
     }

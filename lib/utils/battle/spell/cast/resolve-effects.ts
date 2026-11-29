@@ -154,6 +154,7 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         ability: state.ability,
         saveDc: state.saveDc,
         round: params.currentRound,
+        optionIndex: params.optionIndex,
     });
 
     applyAnchoredZones({
