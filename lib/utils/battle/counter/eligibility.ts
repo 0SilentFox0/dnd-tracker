@@ -32,7 +32,7 @@ export interface CounterReactorsArgs {
 const hasComponents = (c: CounterReactorsArgs['castSpell']['components']) =>
     !c || c.v || c.s || c.m;
 
-function slotLevelsFor(p: BattleParticipant, level: number): number[] {
+export function slotLevelsFor(p: BattleParticipant, level: number): number[] {
     const slots = p.spellcasting?.spellSlots ?? {};
 
     const levels = slotRestoreOrder(slots).flatMap((key) => {
@@ -44,10 +44,14 @@ function slotLevelsFor(p: BattleParticipant, level: number): number[] {
     return [...new Set(levels)].sort((a, b) => a - b);
 }
 
-function usableGrant(
+export function usableGrant(
     p: BattleParticipant,
-    spell: InterruptSpell,
-    args: CounterReactorsArgs
+    spell: { id: string; level: number },
+    ctx: {
+        round: number;
+        participants: BattleParticipant[];
+        rules: Ruleset;
+    }
 ): SpellGrant | undefined {
     return (p.spellcasting.grants ?? []).find(
         (g) =>
@@ -56,7 +60,7 @@ function usableGrant(
             !g.legendaryOnly &&
             (g.castLevel === undefined || g.castLevel >= spell.level) &&
             (!g.pool || (poolLeft(p, g.pool) ?? -1) >= (g.cost ?? 1)) &&
-            isGrantLive(g, args.round, args.participants, args.rules)
+            isGrantLive(g, ctx.round, ctx.participants, ctx.rules)
     );
 }
 

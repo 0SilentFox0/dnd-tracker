@@ -4,9 +4,10 @@ import {
     allAnswered,
     counterPendingOf,
     redactCounterForPlayers,
-    redactPendingForPlayers,
 } from '../pending';
 import type { ShownCounter } from '../types';
+
+import { redactPendingForPlayers } from '@/lib/utils/battle/pipeline/public-pending';
 
 const shown: ShownCounter = {
     kind: 'counter',
