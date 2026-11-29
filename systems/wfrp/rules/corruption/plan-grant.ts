@@ -41,6 +41,78 @@ export type GrantInput = {
     exposure?: GrantSummary['exposure'];
 };
 
+function rollMutation({
+    c,
+    rules,
+    rng,
+    id,
+    at,
+    presets,
+    species,
+    canon,
+    prev,
+    total,
+    summary,
+}: Pick<GrantInput, 'rules' | 'rng' | 'id' | 'at'> & {
+    c: GrantInput['characteristics'];
+    presets: NonNullable<GrantInput['presets']>;
+    species: CorruptionSpecies;
+    canon: boolean;
+    prev: CorruptionState;
+    total: number;
+    summary: GrantSummary;
+}): { mutation: Mutation; finalPoints: number } {
+    let finalPoints = total;
+
+    const typeRoll = presets.type ?? rollDie(100, rng);
+
+    const bodyMax = canon ? CANON_BODY_MAX_ROLL[species] : PHYSICAL_MAX_ROLL;
+
+    const kind: MutationKind = typeRoll <= bodyMax ? 'physical' : 'mental';
+
+    const { row, roll } = rollSlot(
+        rules,
+        kind === 'physical' ? 'mutationPhysical' : 'mutationMental',
+        rng,
+        presets.row
+    );
+
+    const effects = row.effects.filter(isMutationEffect).map((e) => ({ ...e }));
+
+    const created: Mutation = {
+        id,
+        at,
+        kind,
+        roll,
+        text: rowText(row),
+        effects,
+    };
+
+    summary.mutation = {
+        kind,
+        typeRoll,
+        roll,
+        text: created.text,
+        effects,
+    };
+
+    if (canon) {
+        const lost = Math.min(total, bonus(c, 'wp'));
+
+        finalPoints = total - lost;
+
+        summary.pointsLost = lost;
+
+        const count = (k: MutationKind) =>
+            [...prev.mutations, created].filter((m) => m.kind === k).length;
+
+        if (count('physical') > bonus(c, 't')) summary.soulLost = 'physical';
+        else if (count('mental') > bonus(c, 'wp')) summary.soulLost = 'mental';
+    }
+
+    return { mutation: created, finalPoints };
+}
+
 export function planGrant({
     characteristics: c,
     rules,
@@ -100,61 +172,23 @@ export function planGrant({
         if (!passed && prev.mutations.length >= MUTATIONS_MAX)
             summary.capped = true;
         else if (!passed) {
-            const typeRoll = presets.type ?? rollDie(100, rng);
-
-            const bodyMax = canon
-                ? CANON_BODY_MAX_ROLL[species]
-                : PHYSICAL_MAX_ROLL;
-
-            const kind: MutationKind =
-                typeRoll <= bodyMax ? 'physical' : 'mental';
-
-            const { row, roll } = rollSlot(
+            const out = rollMutation({
+                c,
                 rules,
-                kind === 'physical' ? 'mutationPhysical' : 'mutationMental',
                 rng,
-                presets.row
-            );
-
-            const effects = row.effects
-                .filter(isMutationEffect)
-                .map((e) => ({ ...e }));
-
-            const created: Mutation = {
                 id,
                 at,
-                kind,
-                roll,
-                text: rowText(row),
-                effects,
-            };
+                presets,
+                species,
+                canon,
+                prev,
+                total,
+                summary,
+            });
 
-            mutation = created;
+            mutation = out.mutation;
 
-            summary.mutation = {
-                kind,
-                typeRoll,
-                roll,
-                text: created.text,
-                effects,
-            };
-
-            if (canon) {
-                const lost = Math.min(total, bonus(c, 'wp'));
-
-                finalPoints = total - lost;
-
-                summary.pointsLost = lost;
-
-                const count = (k: MutationKind) =>
-                    [...prev.mutations, created].filter((m) => m.kind === k)
-                        .length;
-
-                if (count('physical') > bonus(c, 't'))
-                    summary.soulLost = 'physical';
-                else if (count('mental') > bonus(c, 'wp'))
-                    summary.soulLost = 'mental';
-            }
+            finalPoints = out.finalPoints;
         }
     }
 

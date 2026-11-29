@@ -72,72 +72,63 @@ const disengagedEffect = (participantId: string): LabeledEffectInput => ({
     until: 'turnEnd',
 });
 
-export function disengageMutation(
+type Actor = BattleMutationContext['participants'][number];
+
+type At = { battleId: string; round: number };
+
+function freeDisengage(
     ctx: BattleMutationContext,
-    body: DisengageBody
+    actor: Actor,
+    at: At,
+    round: number
 ): MutationResult {
-    const edition = editionOf(ctx.meta.rules);
-
-    assertParticipantMomentum(ctx);
-
-    const actor = requireOwnTurnActor(ctx, body.participantId);
-
-    const map = ctx.meta.map;
-
-    const journal = engagementJournal(ctx.meta.rules);
-
-    const foes = engagedFoes(actor, ctx.participants, map, journal);
-
-    if (foes.length === 0) throw reject(API_ERRORS.DISENGAGE_NOT_ENGAGED);
-
-    if (isSurrounded(foes)) throw reject(API_ERRORS.DISENGAGE_SURROUNDED);
-
     const id = actor.basicInfo.id;
 
-    const round = ctx.scene.round;
+    const free = upsertLabeled(
+        loseMomentum(actor),
+        disengagedEffect(id),
+        round
+    );
 
-    const at = { battleId: ctx.scene.id, round };
+    return {
+        participants: ctx.participants.map((p) =>
+            p.basicInfo.id === id ? free : p
+        ),
+        pending: ctx.pending,
+        events: [
+            battleActionToEvent(
+                newBattleAction(
+                    actor,
+                    'ability',
+                    { ...at, targets: [free] },
+                    {
+                        actionDetails: {},
+                        ...logFields(
+                            textRef('battleWfrp.log.disengageMomentum', {
+                                name: actor.basicInfo.name,
+                            })
+                        ),
+                    }
+                )
+            ),
+        ],
+    };
+}
 
-    const replace = (
-        participants: typeof ctx.participants,
-        next: typeof actor
-    ) => participants.map((p) => (p.basicInfo.id === id ? next : p));
-
-    if (hasMomentum(actor)) {
-        const free = upsertLabeled(
-            loseMomentum(actor),
-            disengagedEffect(id),
-            round
-        );
-
-        return {
-            participants: replace(ctx.participants, free),
-            pending: ctx.pending,
-            events: [
-                battleActionToEvent(
-                    newBattleAction(
-                        actor,
-                        'ability',
-                        { ...at, targets: [free] },
-                        {
-                            actionDetails: {},
-                            ...logFields(
-                                textRef('battleWfrp.log.disengageMomentum', {
-                                    name: actor.basicInfo.name,
-                                })
-                            ),
-                        }
-                    )
-                ),
-            ],
-        };
+function rollDisengage(
+    ctx: BattleMutationContext,
+    actor: Actor,
+    foes: Actor[],
+    body: DisengageBody,
+    {
+        edition,
+        journal,
+    }: {
+        edition: ReturnType<typeof editionOf>;
+        journal: ReturnType<typeof engagementJournal>;
     }
-
-    if (actor.actionFlags.hasUsedAction)
-        throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
-
-    if (body.roll === undefined && !body.serverRoll)
-        throw reject(REJECT.rollsRequired);
+) {
+    const map = ctx.meta.map;
 
     const chars = participantChars(actor);
 
@@ -207,6 +198,48 @@ export function disengageMutation(
         edition.opposedModel === 'higherSl'
             ? own.sl >= foe.sl
             : succeeded && own.sl > foe.sl;
+
+    return { own, foe, escaped };
+}
+
+export function disengageMutation(
+    ctx: BattleMutationContext,
+    body: DisengageBody
+): MutationResult {
+    const edition = editionOf(ctx.meta.rules);
+
+    assertParticipantMomentum(ctx);
+
+    const actor = requireOwnTurnActor(ctx, body.participantId);
+
+    const map = ctx.meta.map;
+
+    const journal = engagementJournal(ctx.meta.rules);
+
+    const foes = engagedFoes(actor, ctx.participants, map, journal);
+
+    if (foes.length === 0) throw reject(API_ERRORS.DISENGAGE_NOT_ENGAGED);
+
+    if (isSurrounded(foes)) throw reject(API_ERRORS.DISENGAGE_SURROUNDED);
+
+    const id = actor.basicInfo.id;
+
+    const round = ctx.scene.round;
+
+    const at = { battleId: ctx.scene.id, round };
+
+    if (hasMomentum(actor)) return freeDisengage(ctx, actor, at, round);
+
+    if (actor.actionFlags.hasUsedAction)
+        throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+
+    if (body.roll === undefined && !body.serverRoll)
+        throw reject(REJECT.rollsRequired);
+
+    const { own, foe, escaped } = rollDisengage(ctx, actor, foes, body, {
+        edition,
+        journal,
+    });
 
     const used = applyMainActionUsed(actor);
 

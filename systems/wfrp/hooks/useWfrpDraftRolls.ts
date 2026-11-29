@@ -33,6 +33,9 @@ export interface WfrpDraftRollsOptions {
     talents: { rolled: string[]; set(ids: string[]): void };
 }
 
+const pickFrom = <T, F>(table: T[] | undefined, rng: Rng, fallback: F): T | F =>
+    table?.[Math.floor(rng() * table.length)] ?? fallback;
+
 export function useWfrpDraftRolls({
     rng,
     reveal,
@@ -44,24 +47,23 @@ export function useWfrpDraftRolls({
     stats,
     talents,
 }: WfrpDraftRollsOptions) {
-    const careerName = names.career;
+    const { career: careerName, feat: featName } = names;
 
-    const featName = names.feat;
+    const {
+        setRolls: setCareerRolls,
+        setId: setCareerId,
+        mode: careerMode,
+    } = career;
 
-    const setCareerRolls = career.setRolls;
-
-    const setCareerId = career.setId;
-
-    const setStatRolls = stats.setRolls;
-
-    const setArranged = stats.setArranged;
+    const { setRolls: setStatRolls, setArranged } = stats;
 
     const setRolledTalents = talents.set;
 
-    const careerMode = career.mode;
-
     const rollAll = useCallback(
-        () => (profile && enabled ? rollCreation(rng, profile, careerRollCount) : undefined),
+        () =>
+            profile && enabled
+                ? rollCreation(rng, profile, careerRollCount)
+                : undefined,
         [enabled, profile, rng, careerRollCount]
     );
 
@@ -82,13 +84,7 @@ export function useWfrpDraftRolls({
             rolled.careerRolls.map((r, i) => ({
                 key: `career${i}`,
                 pool: () =>
-                    careerName(
-                        (
-                            profile?.careerTable[
-                                Math.floor(rng() * profile.careerTable.length)
-                            ] ?? r
-                        ).careerId
-                    ),
+                    careerName(pickFrom(profile?.careerTable, rng, r).careerId),
                 final: careerName(r.careerId),
             }))
         );
@@ -135,11 +131,8 @@ export function useWfrpDraftRolls({
                 key: `talent${i}`,
                 pool: () =>
                     featName(
-                        (
-                            profile?.randomTalents[
-                                Math.floor(rng() * profile.randomTalents.length)
-                            ] ?? { featId: f }
-                        ).featId
+                        pickFrom(profile?.randomTalents, rng, { featId: f })
+                            .featId
                     ),
                 final: featName(f),
             }))

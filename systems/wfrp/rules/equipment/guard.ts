@@ -42,7 +42,13 @@ export function qualityList(v: unknown): QualityRef[] | null {
     for (const r of v) {
         if (
             !isRecord(r) ||
-            !onlyKeys(r, ['key', 'value', 'condition', 'location', 'strength']) ||
+            !onlyKeys(r, [
+                'key',
+                'value',
+                'condition',
+                'location',
+                'strength',
+            ]) ||
             typeof r.key !== 'string' ||
             !Object.hasOwn(QUALITY_REGISTRY, r.key)
         )
@@ -118,6 +124,147 @@ function penaltyList(raw: unknown): { skill: string; sl: number }[] | null {
 
 const common = (r: Rec) => num(r.weight, 0, 1000) && num(r.price, 0, 1_000_000);
 
+const readGear = (
+    raw: Rec,
+    qualities: QualityRef[],
+    weightPrice: { weight: number; price: number }
+): WfrpItemStats | null => {
+    if (!onlyKeys(raw, ['type', 'category', 'weight', 'price', 'qualities']))
+        return null;
+
+    if (raw.category === undefined)
+        return { type: 'gear', ...weightPrice, qualities };
+
+    return oneOf(raw.category, GEAR_CATEGORIES)
+        ? {
+              type: 'gear',
+              category: raw.category,
+              ...weightPrice,
+              qualities,
+          }
+        : null;
+};
+
+const readArmour = (
+    raw: Rec,
+    qualities: QualityRef[],
+    weightPrice: { weight: number; price: number }
+): WfrpItemStats | null => {
+    const loc = raw.locations;
+
+    if (
+        !onlyKeys(raw, [
+            'type',
+            'locations',
+            'kind',
+            'qualities',
+            'penalty',
+            'weight',
+            'price',
+        ]) ||
+        !oneOf(raw.kind, ARMOUR_KINDS) ||
+        !isRecord(loc) ||
+        !onlyKeys(loc, [...LOCATIONS]) ||
+        !LOCATIONS.every((l) => num(loc[l], 0, AP_MAX_PER_LAYER, true))
+    )
+        return null;
+
+    const penalty = penaltyList(raw.penalty);
+
+    if (!penalty) return null;
+
+    return {
+        type: 'armour',
+        locations: {
+            head: loc.head as number,
+            arm: loc.arm as number,
+            body: loc.body as number,
+            leg: loc.leg as number,
+        },
+        kind: raw.kind,
+        qualities,
+        ...(penalty.length > 0 && { penalty }),
+        ...weightPrice,
+    };
+};
+
+const readWeapon = (
+    raw: Rec,
+    qualities: QualityRef[],
+    weightPrice: { weight: number; price: number }
+): WfrpItemStats | null => {
+    const dmg = raw.damage;
+
+    const flaws = qualityList(raw.flaws);
+
+    if (
+        !onlyKeys(raw, [
+            'type',
+            'group',
+            'reach',
+            'range',
+            'rangeSb',
+            'damage',
+            'qualities',
+            'flaws',
+            'twoHanded',
+            'bladed',
+            'ammoCapacity',
+            'weight',
+            'price',
+        ]) ||
+        !flaws ||
+        !oneOf(raw.group, WEAPON_GROUPS)
+    )
+        return null;
+
+    if (
+        !isRecord(dmg) ||
+        !onlyKeys(dmg, ['addSb', 'flat']) ||
+        typeof dmg.addSb !== 'boolean' ||
+        !num(dmg.flat, -100, 100, true) ||
+        typeof raw.twoHanded !== 'boolean' ||
+        (raw.bladed !== undefined && typeof raw.bladed !== 'boolean')
+    )
+        return null;
+
+    if ((raw.reach === undefined) === (raw.range === undefined)) return null;
+
+    if (raw.reach !== undefined && !oneOf(raw.reach, WEAPON_REACHES))
+        return null;
+
+    if (raw.range !== undefined && !num(raw.range, 1, 100_000, true))
+        return null;
+
+    if (
+        raw.rangeSb !== undefined &&
+        (raw.range === undefined || !num(raw.rangeSb, 1, 10, true))
+    )
+        return null;
+
+    if (raw.ammoCapacity !== undefined && !num(raw.ammoCapacity, 1, 1000, true))
+        return null;
+
+    return {
+        type: 'weapon',
+        group: raw.group,
+        ...(raw.reach !== undefined && {
+            reach: raw.reach as (typeof WEAPON_REACHES)[number],
+        }),
+        ...(raw.range !== undefined && { range: raw.range as number }),
+        ...(raw.rangeSb !== undefined && { rangeSb: raw.rangeSb as number }),
+        damage: { addSb: dmg.addSb, flat: dmg.flat },
+        qualities,
+        flaws,
+        twoHanded: raw.twoHanded,
+        ...(raw.bladed === true && { bladed: true }),
+        ...(raw.ammoCapacity !== undefined && {
+            ammoCapacity: raw.ammoCapacity as number,
+        }),
+        ...weightPrice,
+    };
+};
+
 export function readStats(raw: unknown): WfrpItemStats | null {
     if (!isRecord(raw)) return null;
 
@@ -130,140 +277,11 @@ export function readStats(raw: unknown): WfrpItemStats | null {
         price: raw.price as number,
     };
 
-    if (raw.type === 'gear') {
-        if (
-            !onlyKeys(raw, ['type', 'category', 'weight', 'price', 'qualities'])
-        )
-            return null;
+    if (raw.type === 'gear') return readGear(raw, qualities, weightPrice);
 
-        if (raw.category === undefined)
-            return { type: 'gear', ...weightPrice, qualities };
+    if (raw.type === 'armour') return readArmour(raw, qualities, weightPrice);
 
-        return oneOf(raw.category, GEAR_CATEGORIES)
-            ? {
-                  type: 'gear',
-                  category: raw.category,
-                  ...weightPrice,
-                  qualities,
-              }
-            : null;
-    }
-
-    if (raw.type === 'armour') {
-        const loc = raw.locations;
-
-        if (
-            !onlyKeys(raw, [
-                'type',
-                'locations',
-                'kind',
-                'qualities',
-                'penalty',
-                'weight',
-                'price',
-            ]) ||
-            !oneOf(raw.kind, ARMOUR_KINDS) ||
-            !isRecord(loc) ||
-            !onlyKeys(loc, [...LOCATIONS]) ||
-            !LOCATIONS.every((l) => num(loc[l], 0, AP_MAX_PER_LAYER, true))
-        )
-            return null;
-
-        const penalty = penaltyList(raw.penalty);
-
-        if (!penalty) return null;
-
-        return {
-            type: 'armour',
-            locations: {
-                head: loc.head as number,
-                arm: loc.arm as number,
-                body: loc.body as number,
-                leg: loc.leg as number,
-            },
-            kind: raw.kind,
-            qualities,
-            ...(penalty.length > 0 && { penalty }),
-            ...weightPrice,
-        };
-    }
-
-    if (raw.type === 'weapon') {
-        const dmg = raw.damage;
-
-        const flaws = qualityList(raw.flaws);
-
-        if (
-            !onlyKeys(raw, [
-                'type',
-                'group',
-                'reach',
-                'range',
-                'rangeSb',
-                'damage',
-                'qualities',
-                'flaws',
-                'twoHanded',
-                'bladed',
-                'ammoCapacity',
-                'weight',
-                'price',
-            ]) ||
-            !flaws ||
-            !oneOf(raw.group, WEAPON_GROUPS)
-        )
-            return null;
-
-        if (
-            !isRecord(dmg) ||
-            !onlyKeys(dmg, ['addSb', 'flat']) ||
-            typeof dmg.addSb !== 'boolean' ||
-            !num(dmg.flat, -100, 100, true) ||
-            typeof raw.twoHanded !== 'boolean' ||
-            (raw.bladed !== undefined && typeof raw.bladed !== 'boolean')
-        )
-            return null;
-
-        if ((raw.reach === undefined) === (raw.range === undefined))
-            return null;
-
-        if (raw.reach !== undefined && !oneOf(raw.reach, WEAPON_REACHES))
-            return null;
-
-        if (raw.range !== undefined && !num(raw.range, 1, 100_000, true))
-            return null;
-
-        if (
-            raw.rangeSb !== undefined &&
-            (raw.range === undefined || !num(raw.rangeSb, 1, 10, true))
-        )
-            return null;
-
-        if (
-            raw.ammoCapacity !== undefined &&
-            !num(raw.ammoCapacity, 1, 1000, true)
-        )
-            return null;
-
-        return {
-            type: 'weapon',
-            group: raw.group,
-            ...(raw.reach !== undefined && {
-                reach: raw.reach as (typeof WEAPON_REACHES)[number],
-            }),
-            ...(raw.range !== undefined && { range: raw.range as number }),
-            ...(raw.rangeSb !== undefined && { rangeSb: raw.rangeSb as number }),
-            damage: { addSb: dmg.addSb, flat: dmg.flat },
-            qualities,
-            flaws,
-            twoHanded: raw.twoHanded,
-            ...(raw.bladed === true && { bladed: true }),
-            ...(raw.ammoCapacity !== undefined && {
-                ammoCapacity: raw.ammoCapacity as number,
-            }),
-            ...weightPrice,
-        };
-    }
+    if (raw.type === 'weapon') return readWeapon(raw, qualities, weightPrice);
 
     return null;
 }

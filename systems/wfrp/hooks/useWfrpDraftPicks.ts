@@ -12,6 +12,34 @@ import type {
     CreationRolls,
 } from '@/systems/wfrp/rules/creation';
 
+function statsPicks(
+    mode: StatsMode,
+    {
+        points,
+        statRolls,
+        arranged,
+    }: Record<'points' | 'statRolls' | 'arranged', number[]>
+): CreationPicks['stats'] {
+    if (mode === 'free') return { mode: 'free', points };
+
+    return mode === 'rearranged'
+        ? { mode: 'rearranged', rolls: statRolls, arranged }
+        : { mode: 'rolled', rolls: statRolls };
+}
+
+function careerIdForMode(
+    mode: CareerMode,
+    prev: string | undefined,
+    rolls: CreationRolls['careerRolls']
+) {
+    if (mode === 'rolled') return rolls[0]?.careerId;
+
+    if (mode === 'choice')
+        return rolls.some((r) => r.careerId === prev) ? prev : undefined;
+
+    return prev;
+}
+
 export function useWfrpDraftPicks({ canon = false } = {}) {
     const [speciesId, setSpeciesId] = useState<string>();
 
@@ -40,12 +68,7 @@ export function useWfrpDraftPicks({ canon = false } = {}) {
     const picks = useMemo<CreationPicks>(
         () => ({
             career: { mode: careerMode, careerId: careerId ?? '' },
-            stats:
-                statsMode === 'free'
-                    ? { mode: 'free', points }
-                    : statsMode === 'rearranged'
-                      ? { mode: 'rearranged', rolls: statRolls, arranged }
-                      : { mode: 'rolled', rolls: statRolls },
+            stats: statsPicks(statsMode, { points, statRolls, arranged }),
             talents: rolledTalents,
             ...(canon && { canon: canonPicks.picks }),
         }),
@@ -82,15 +105,7 @@ export function useWfrpDraftPicks({ canon = false } = {}) {
     const setCareerMode = useCallback(
         (mode: CareerMode) => {
             setCareerModeState(mode);
-            setCareerId((prev) =>
-                mode === 'rolled'
-                    ? careerRolls[0]?.careerId
-                    : mode === 'choice'
-                      ? careerRolls.some((r) => r.careerId === prev)
-                          ? prev
-                          : undefined
-                      : prev
-            );
+            setCareerId((prev) => careerIdForMode(mode, prev, careerRolls));
         },
         [careerRolls]
     );

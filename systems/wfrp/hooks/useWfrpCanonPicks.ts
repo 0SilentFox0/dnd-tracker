@@ -16,6 +16,42 @@ type CareerBound = {
 
 const EMPTY = { skills: {}, distribution: {} };
 
+function steppedSkills(
+    skills: Record<string, number>,
+    skill: string,
+    delta: number,
+    max: number
+) {
+    const own = skills[skill] ?? 0;
+
+    const others = Object.values(skills).reduce((a, b) => a + b, 0) - own;
+
+    const ceiling = Math.min(
+        max,
+        SKILL_PURCHASE_CAP,
+        CAREER_SKILL_PURCHASES - others
+    );
+
+    return { ...skills, [skill]: Math.max(0, Math.min(ceiling, own + delta)) };
+}
+
+function steppedBonus(
+    distribution: CareerBound['distribution'],
+    key: CharacteristicKey,
+    delta: number,
+    cap: number
+) {
+    const own = distribution[key] ?? 0;
+
+    const others =
+        Object.values(distribution).reduce((a, b) => a + (b ?? 0), 0) - own;
+
+    return {
+        ...distribution,
+        [key]: Math.max(0, Math.min(cap - others, own + delta)),
+    };
+}
+
 /** Canon5e creation picks; the career-bound ones reset when the career changes */
 export function useWfrpCanonPicks(careerId: string | undefined) {
     const [speciesRolled, setSpeciesRolled] = useState(false);
@@ -65,46 +101,17 @@ export function useWfrpCanonPicks(careerId: string | undefined) {
     /** Functional steps: rapid clicks fired before a re-render must all count */
     const stepSkill = useCallback(
         (skill: string, delta: number, max: number) =>
-            update(({ skills }) => {
-                const own = skills[skill] ?? 0;
-
-                const others =
-                    Object.values(skills).reduce((a, b) => a + b, 0) - own;
-
-                const ceiling = Math.min(
-                    max,
-                    SKILL_PURCHASE_CAP,
-                    CAREER_SKILL_PURCHASES - others
-                );
-
-                return {
-                    skills: {
-                        ...skills,
-                        [skill]: Math.max(0, Math.min(ceiling, own + delta)),
-                    },
-                };
-            }),
+            update(({ skills }) => ({
+                skills: steppedSkills(skills, skill, delta, max),
+            })),
         [update]
     );
 
     const stepBonus = useCallback(
         (key: CharacteristicKey, delta: number, cap: number) =>
-            update(({ distribution }) => {
-                const own = distribution[key] ?? 0;
-
-                const others =
-                    Object.values(distribution).reduce(
-                        (a, b) => a + (b ?? 0),
-                        0
-                    ) - own;
-
-                return {
-                    distribution: {
-                        ...distribution,
-                        [key]: Math.max(0, Math.min(cap - others, own + delta)),
-                    },
-                };
-            }),
+            update(({ distribution }) => ({
+                distribution: steppedBonus(distribution, key, delta, cap),
+            })),
         [update]
     );
 

@@ -61,61 +61,58 @@ const reject = (
     code: 'action_rejected' | 'invalid_target' = 'action_rejected'
 ) => new BattleRuleError(code, message);
 
-export function momentumMutation(
+type Actor = BattleMutationContext['participants'][number];
+
+type At = { battleId: string; round: number };
+
+function secondAttack(
     ctx: BattleMutationContext,
-    body: MomentumBody
+    actor: Actor,
+    freeSecond: boolean,
+    at: At
+): MutationResult {
+    const id = actor.basicInfo.id;
+
+    const blocker = secondAttackBlocker(actor, ctx.meta.rules);
+
+    if (blocker === 'used') throw reject(API_ERRORS.MOMENTUM_ATTACK_USED);
+
+    if (blocker) throw reject(API_ERRORS.SECOND_ATTACK_UNAVAILABLE);
+
+    const next = grantSecondAttack(actor, freeSecond);
+
+    const action = newBattleAction(
+        actor,
+        'ability',
+        { ...at, targets: [next] },
+        {
+            actionDetails: {},
+            ...logFields(
+                textRef('battleWfrp.log.momentumSecondAttack', {
+                    name: actor.basicInfo.name,
+                })
+            ),
+        }
+    );
+
+    return {
+        participants: ctx.participants.map((p) =>
+            p.basicInfo.id === id ? next : p
+        ),
+        pending: ctx.pending,
+        events: [battleActionToEvent(action)],
+    };
+}
+
+function leadership(
+    ctx: BattleMutationContext,
+    actor: Actor,
+    body: Extract<MomentumBody, { mode: 'leadership' }>,
+    at: At
 ): MutationResult {
     const edition = editionOf(ctx.meta.rules);
 
-    assertParticipantMomentum(ctx);
-
-    const actor = requireOwnTurnActor(
-        ctx,
-        body.participantId,
-        API_ERRORS.MOMENTUM_NONE
-    );
-
-    const freeSecond =
-        body.mode === 'secondAttack' && dualWielderFree(actor, ctx.meta.rules);
-
-    if (!hasMomentum(actor) && !freeSecond)
-        throw reject(API_ERRORS.MOMENTUM_NONE);
-
     const id = actor.basicInfo.id;
-
-    const at = { battleId: ctx.scene.id, round: ctx.scene.round };
-
-    if (body.mode === 'secondAttack') {
-        const blocker = secondAttackBlocker(actor, ctx.meta.rules);
-
-        if (blocker === 'used') throw reject(API_ERRORS.MOMENTUM_ATTACK_USED);
-
-        if (blocker) throw reject(API_ERRORS.SECOND_ATTACK_UNAVAILABLE);
-
-        const next = grantSecondAttack(actor, freeSecond);
-
-        const action = newBattleAction(
-            actor,
-            'ability',
-            { ...at, targets: [next] },
-            {
-                actionDetails: {},
-                ...logFields(
-                    textRef('battleWfrp.log.momentumSecondAttack', {
-                        name: actor.basicInfo.name,
-                    })
-                ),
-            }
-        );
-
-        return {
-            participants: ctx.participants.map((p) =>
-                p.basicInfo.id === id ? next : p
-            ),
-            pending: ctx.pending,
-            events: [battleActionToEvent(action)],
-        };
-    }
 
     const ally = ctx.participants.find((p) => p.basicInfo.id === body.allyId);
 
@@ -182,4 +179,30 @@ export function momentumMutation(
         pending: ctx.pending,
         events: [battleActionToEvent(action)],
     };
+}
+
+export function momentumMutation(
+    ctx: BattleMutationContext,
+    body: MomentumBody
+): MutationResult {
+    assertParticipantMomentum(ctx);
+
+    const actor = requireOwnTurnActor(
+        ctx,
+        body.participantId,
+        API_ERRORS.MOMENTUM_NONE
+    );
+
+    const freeSecond =
+        body.mode === 'secondAttack' && dualWielderFree(actor, ctx.meta.rules);
+
+    if (!hasMomentum(actor) && !freeSecond)
+        throw reject(API_ERRORS.MOMENTUM_NONE);
+
+    const at = { battleId: ctx.scene.id, round: ctx.scene.round };
+
+    if (body.mode === 'secondAttack')
+        return secondAttack(ctx, actor, freeSecond, at);
+
+    return leadership(ctx, actor, body, at);
 }

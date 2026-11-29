@@ -74,45 +74,117 @@ const critRank = (c: CritResult) =>
 
 const totalLabel = textRef('battleWfrp.damage.total');
 
-export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
+const wardResult = (
+    target: MitigateCtx['target'],
+    rng: MitigateCtx['rng']
+): MitigateResult | undefined => {
+    const ward = wardRoll(target, rng);
+
+    if (!ward?.saved) return undefined;
+
+    return {
+        amount: 0,
+        steps: [
+            {
+                key: 'ward',
+                value: 0,
+                label: textRef('battleWfrp.damage.steps.ward', {
+                    roll: ward.roll,
+                    ward: participantStats(target)?.ward ?? 0,
+                }),
+                side: 'target',
+            },
+        ],
+        totalLabel,
+    };
+};
+
+const rollMitigationCrit = (
+    ctx: MitigateCtx,
+    tb: number,
+    { twice }: { twice: boolean }
+): CritResult => {
+    const rollOnce = () =>
+        rollCrit(
+            asLocation(ctx.location),
+            ctx.rules,
+            ctx.rng,
+            undefined,
+            0,
+            sideOf(ctx.location),
+            tb
+        );
+
+    if (!twice) return rollOnce();
+
+    const [a, b] = [rollOnce(), rollOnce()];
+
+    return critRank(b) < critRank(a) ? b : a;
+};
+
+function mitigationAfterHit({
+    attacker,
+    edition,
+    location,
+    wear,
+    conditions,
+    fire,
+    crit,
+    total,
+}: {
+    attacker: MitigateCtx['attacker'];
+    edition: ReturnType<typeof editionOf>;
+    location: ReturnType<typeof asLocation>;
+    wear: number;
+    conditions: QualityInflict[];
+    fire: boolean;
+    crit: CritResult | undefined;
+    total: number;
+}): NonNullable<MitigateResult['afterHit']> {
+    return (p, round) => {
+        let participant = wear ? withArmourWear(p, location, wear) : p;
+
+        let message: LogLine | undefined = wear
+            ? textRef('battleWfrp.log.armourWorn', {
+                  target: p.basicInfo.name,
+                  amount: wear,
+              })
+            : undefined;
+
+        for (const { key, strength } of conditions) {
+            const applied = applyWfrpConditionTo(participant, {
+                key,
+                ...(strength !== undefined && { strength }),
+                round,
+                edition,
+                sourceName: attacker.basicInfo.name,
+            });
+
+            participant = applied.participant;
+
+            message = applied.messages[0] ?? message;
+        }
+
+        if (fire) participant = withFireWounds(participant, total);
+
+        if (crit) {
+            const applied = applyWfrpCrit(participant, crit, round, edition);
+
+            participant = applied.participant;
+
+            message = applied.message;
+        }
+
+        return { participant, message: message ?? '' };
+    };
+}
+
+function baseDamage(
+    ctx: MitigateCtx,
+    edition: ReturnType<typeof editionOf>,
+    location: ReturnType<typeof asLocation>
+) {
     const { attacker, target } = ctx;
-
-    const location = asLocation(ctx.location);
-
-    const edition = editionOf(ctx.rules);
-
-    const slain =
-        edition.gearModel === 'canon' &&
-        helplessKillsOf(ctx.rules) &&
-        isHelpless(target) &&
-        target.combatStats.currentHp > 0 &&
-        (attackKindOf(ctx.attack.type) === AttackType.MELEE ||
-            pointBlankBetween(attacker, target, ctx.rules, gridOf(ctx.map)));
-
-    if (ctx.amount <= 0 && !slain) return { amount: 0, steps: [], totalLabel };
-
-    if (edition.gearModel === 'canon' && isBrokenWeapon(attacker, ctx.attack))
-        return { amount: 0, steps: [], totalLabel };
-
-    const ward = wardRoll(target, ctx.rng);
-
-    if (ward?.saved) {
-        return {
-            amount: 0,
-            steps: [
-                {
-                    key: 'ward',
-                    value: 0,
-                    label: textRef('battleWfrp.damage.steps.ward', {
-                        roll: ward.roll,
-                        ward: participantStats(target)?.ward ?? 0,
-                    }),
-                    side: 'target',
-                },
-            ],
-            totalLabel,
-        };
-    }
 
     const ownSb = participantStats(attacker)?.sb ?? 0;
 
@@ -123,7 +195,7 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
 
     const breath = edition.traitModel === 'canon' ? slot?.breath : undefined;
 
-    if (breath === 'smoke') return { amount: 0, steps: [], totalLabel };
+    if (breath === 'smoke') return undefined;
 
     const gear = edition.gearModel;
 
@@ -213,21 +285,42 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
 
     if (base.total !== raw) steps.push(step('minimum', base.total - raw));
 
+    return { base, steps, refs, effect, breath, stats };
+}
+
+export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
+    const { attacker, target } = ctx;
+
+    const location = asLocation(ctx.location);
+
+    const edition = editionOf(ctx.rules);
+
+    const slain =
+        edition.gearModel === 'canon' &&
+        helplessKillsOf(ctx.rules) &&
+        isHelpless(target) &&
+        target.combatStats.currentHp > 0 &&
+        (attackKindOf(ctx.attack.type) === AttackType.MELEE ||
+            pointBlankBetween(attacker, target, ctx.rules, gridOf(ctx.map)));
+
+    if (ctx.amount <= 0 && !slain) return { amount: 0, steps: [], totalLabel };
+
+    if (edition.gearModel === 'canon' && isBrokenWeapon(attacker, ctx.attack))
+        return { amount: 0, steps: [], totalLabel };
+
+    const warded = wardResult(target, ctx.rng);
+
+    if (warded) return warded;
+
+    const computed = baseDamage(ctx, edition, location);
+
+    if (!computed) return { amount: 0, steps: [], totalLabel };
+
+    const { base, steps, refs, effect, breath, stats } = computed;
+
+    const gear = edition.gearModel;
+
     const counted = edition.woundModel === 'critical';
-
-    const rollOnce = () =>
-        rollCrit(
-            location,
-            ctx.rules,
-            ctx.rng,
-            undefined,
-            0,
-            sideOf(ctx.location),
-            stats?.tb ?? 0
-        );
-
-    const lower = (a: CritResult, b: CritResult) =>
-        critRank(b) < critRank(a) ? b : a;
 
     if (slain && base.total < target.combatStats.currentHp) {
         steps.push(
@@ -246,9 +339,9 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
         ctx.crit &&
         !impenetrable &&
         (counted || target.combatStats.currentHp > 0)
-            ? effect.minDamage === 0 && gear === 'canon'
-                ? lower(rollOnce(), rollOnce())
-                : rollOnce()
+            ? rollMitigationCrit(ctx, stats?.tb ?? 0, {
+                  twice: effect.minDamage === 0 && gear === 'canon',
+              })
             : undefined;
 
     if (crit?.bonusDamage) steps.push(step('crit', crit.bonusDamage));
@@ -284,51 +377,16 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
         amount: base.total + (crit?.bonusDamage ?? 0),
         steps,
         totalLabel,
-        afterHit: (p, round) => {
-            let participant = wear ? withArmourWear(p, location, wear) : p;
-
-            let message: LogLine | undefined = wear
-                ? textRef('battleWfrp.log.armourWorn', {
-                      target: p.basicInfo.name,
-                      amount: wear,
-                  })
-                : undefined;
-
-            for (const { key, strength } of conditions) {
-                const applied = applyWfrpConditionTo(participant, {
-                    key,
-                    ...(strength !== undefined && { strength }),
-                    round,
-                    edition,
-                    sourceName: attacker.basicInfo.name,
-                });
-
-                participant = applied.participant;
-
-                message = applied.messages[0] ?? message;
-            }
-
-            if (breath === 'fire' && hit)
-                participant = withFireWounds(
-                    participant,
-                    base.total + (crit?.bonusDamage ?? 0)
-                );
-
-            if (crit) {
-                const applied = applyWfrpCrit(
-                    participant,
-                    crit,
-                    round,
-                    edition
-                );
-
-                participant = applied.participant;
-
-                message = applied.message;
-            }
-
-            return { participant, message: message ?? '' };
-        },
+        afterHit: mitigationAfterHit({
+            attacker,
+            edition,
+            location,
+            wear,
+            conditions,
+            fire: breath === 'fire' && hit,
+            crit,
+            total: base.total + (crit?.bonusDamage ?? 0),
+        }),
     };
 }
 

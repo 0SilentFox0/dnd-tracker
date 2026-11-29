@@ -53,6 +53,182 @@ const stronger = (a: Threat, b: Threat | null) =>
         ? b.kind !== 'terror' || a.value > b.value
         : b.kind !== 'terror' && a.value > b.value);
 
+interface PsychRun {
+    ctx: Parameters<typeof wfrpPsychology>[1];
+    edition: EditionProfile;
+    extended: boolean;
+    fresh: Set<string> | null;
+    threats: Threat[];
+    st: {
+        participants: BattleParticipant[];
+        messages: LogLine[];
+        testerIds: string[];
+    };
+}
+
+function pickThreat(
+    tester: BattleParticipant,
+    {
+        ctx,
+        extended,
+        fresh,
+        threats,
+    }: Pick<PsychRun, 'ctx' | 'extended' | 'fresh' | 'threats'>
+) {
+    const isNew = !fresh || fresh.has(tester.basicInfo.id);
+
+    const eligible = threats.filter(
+        (t) =>
+            isHostile(ctx.map, t.source, tester) &&
+            !(extended && t.kind === 'fear' && hatesTarget(tester, t.source)) &&
+            (isNew || !!fresh?.has(t.source.basicInfo.id))
+    );
+
+    const top = eligible.reduce<Threat | null>(
+        (best, t) => (stronger(t, best) ? t : best),
+        null
+    );
+
+    const done = wfrpState(tester).psychologyTested ?? {};
+
+    if (!top) return undefined;
+
+    const pending = extended
+        ? eligible.filter(
+              (t) =>
+                  !hatesTarget(tester, t.source) &&
+                  !done[`fear:${t.source.basicInfo.id}`]
+          )
+        : [];
+
+    const rollTerror = top.kind === 'terror' && top.value > (done.terror ?? 0);
+
+    if (
+        extended
+            ? !rollTerror && pending.length === 0
+            : top.value <= (done[top.kind] ?? 0)
+    )
+        return undefined;
+
+    return { top, pending, rollTerror, done };
+}
+
+function testTester(
+    tester: BattleParticipant,
+    { ctx, edition, extended, fresh, threats, st }: PsychRun
+): void {
+    const pick = pickThreat(tester, { ctx, extended, fresh, threats });
+
+    if (!pick) return;
+
+    const { top, pending, rollTerror, done } = pick;
+
+    st.testerIds.push(tester.basicInfo.id);
+
+    const base = coolTarget(tester);
+
+    const run = (
+        kind: PsychologyKind
+    ): { passed: boolean; sl: number; roll: number } => {
+        const current = st.participants.find(
+            (p) => p.basicInfo.id === tester.basicInfo.id
+        );
+
+        const model = extended ? edition : EDITION_PROFILES.legacy;
+
+        const target = base + selfTestMod(current, 'test', model);
+
+        const t = resolvePercentileTest({
+            target,
+            rng: ctx.rng,
+            ...(extended && {
+                slModel: model.slModel,
+                slModifier: selfSlMod(current, model),
+            }),
+        });
+
+        const succeeded = isSuccess(t.outcome);
+
+        const passed = extended
+            ? succeeded
+            : succeeded && t.sl >= PSYCHOLOGY_PASS_SL(top.value);
+
+        st.messages.push(
+            textRef(
+                passed
+                    ? 'battleWfrp.log.psychologyPass'
+                    : 'battleWfrp.log.psychologyFail',
+                {
+                    name: tester.basicInfo.name,
+                    source: top.source.basicInfo.name,
+                    kind: dynamicTextRef(`battleWfrp.psychology.${kind}`),
+                    value: top.value,
+                    roll: t.roll,
+                    target,
+                    sl: t.sl,
+                }
+            )
+        );
+
+        return { passed, sl: t.sl, roll: t.roll };
+    };
+
+    const breakBy = (levels: number) => {
+        const r = applyWfrpCondition(st.participants, tester.basicInfo.id, {
+            key: 'broken',
+            levels,
+            round: ctx.round,
+            sourceName: top.source.basicInfo.name,
+            rules: ctx.rules,
+        });
+
+        st.participants = r.participants;
+        st.messages.push(...r.messages);
+    };
+
+    if (extended) {
+        if (rollTerror) {
+            const terror = run('terror');
+
+            if (!terror.passed)
+                breakBy(top.value + Math.max(0, -terror.sl - 1));
+        }
+
+        st.participants = fearRound(
+            st.participants,
+            tester.basicInfo.id,
+            { round: ctx.round, rng: ctx.rng, edition, messages: st.messages },
+            pending.map((t) => ({
+                id: t.source.basicInfo.id,
+                rating: t.value,
+            }))
+        );
+    } else if (top.kind === 'terror') {
+        const terror = run('terror');
+
+        if (!terror.passed) breakBy(1 + Math.max(0, -terror.sl));
+
+        if (!run('fear').passed) breakBy(1);
+    } else if (!run('fear').passed) breakBy(1);
+
+    const tested = {
+        ...done,
+        [top.kind]: Math.max(done[top.kind] ?? 0, top.value),
+        ...(top.kind === 'terror' && {
+            fear: Math.max(done.fear ?? 0, top.value),
+        }),
+        ...Object.fromEntries(
+            pending.map((t) => [`fear:${t.source.basicInfo.id}`, 1])
+        ),
+    };
+
+    st.participants = st.participants.map((p) =>
+        p.basicInfo.id === tester.basicInfo.id
+            ? withWfrpState(p, { psychologyTested: tested })
+            : p
+    );
+}
+
 export function wfrpPsychology(
     ps: BattleParticipant[],
     ctx: {
@@ -71,11 +247,11 @@ export function wfrpPsychology(
 
     const threats = ps.filter(inPlay).flatMap((p) => threatOf(p) ?? []);
 
-    let participants = ps;
-
-    const messages: LogLine[] = [];
-
-    const testerIds: string[] = [];
+    const st = {
+        participants: ps,
+        messages: [] as LogLine[],
+        testerIds: [] as string[],
+    };
 
     for (const tester of ps) {
         if (
@@ -86,153 +262,10 @@ export function wfrpPsychology(
         )
             continue;
 
-        const isNew = !fresh || fresh.has(tester.basicInfo.id);
-
-        const eligible = threats.filter(
-            (t) =>
-                isHostile(ctx.map, t.source, tester) &&
-                !(
-                    extended &&
-                    t.kind === 'fear' &&
-                    hatesTarget(tester, t.source)
-                ) &&
-                (isNew || !!fresh?.has(t.source.basicInfo.id))
-        );
-
-        const top = eligible.reduce<Threat | null>(
-            (best, t) => (stronger(t, best) ? t : best),
-            null
-        );
-
-        const done = wfrpState(tester).psychologyTested ?? {};
-
-        if (!top) continue;
-
-        const pending = extended
-            ? eligible.filter(
-                  (t) =>
-                      !hatesTarget(tester, t.source) &&
-                      !done[`fear:${t.source.basicInfo.id}`]
-              )
-            : [];
-
-        const rollTerror =
-            top.kind === 'terror' && top.value > (done.terror ?? 0);
-
-        if (
-            extended
-                ? !rollTerror && pending.length === 0
-                : top.value <= (done[top.kind] ?? 0)
-        )
-            continue;
-
-        testerIds.push(tester.basicInfo.id);
-
-        const base = coolTarget(tester);
-
-        const run = (
-            kind: PsychologyKind
-        ): { passed: boolean; sl: number; roll: number } => {
-            const current = participants.find(
-                (p) => p.basicInfo.id === tester.basicInfo.id
-            );
-
-            const model = extended ? edition : EDITION_PROFILES.legacy;
-
-            const target = base + selfTestMod(current, 'test', model);
-
-            const t = resolvePercentileTest({
-                target,
-                rng: ctx.rng,
-                ...(extended && {
-                    slModel: model.slModel,
-                    slModifier: selfSlMod(current, model),
-                }),
-            });
-
-            const succeeded = isSuccess(t.outcome);
-
-            const passed = extended
-                ? succeeded
-                : succeeded && t.sl >= PSYCHOLOGY_PASS_SL(top.value);
-
-            messages.push(
-                textRef(
-                    passed
-                        ? 'battleWfrp.log.psychologyPass'
-                        : 'battleWfrp.log.psychologyFail',
-                    {
-                        name: tester.basicInfo.name,
-                        source: top.source.basicInfo.name,
-                        kind: dynamicTextRef(`battleWfrp.psychology.${kind}`),
-                        value: top.value,
-                        roll: t.roll,
-                        target,
-                        sl: t.sl,
-                    }
-                )
-            );
-
-            return { passed, sl: t.sl, roll: t.roll };
-        };
-
-        const breakBy = (levels: number) => {
-            const r = applyWfrpCondition(participants, tester.basicInfo.id, {
-                key: 'broken',
-                levels,
-                round: ctx.round,
-                sourceName: top.source.basicInfo.name,
-                rules: ctx.rules,
-            });
-
-            participants = r.participants;
-            messages.push(...r.messages);
-        };
-
-        if (extended) {
-            if (rollTerror) {
-                const terror = run('terror');
-
-                if (!terror.passed)
-                    breakBy(top.value + Math.max(0, -terror.sl - 1));
-            }
-
-            participants = fearRound(
-                participants,
-                tester.basicInfo.id,
-                { round: ctx.round, rng: ctx.rng, edition, messages },
-                pending.map((t) => ({
-                    id: t.source.basicInfo.id,
-                    rating: t.value,
-                }))
-            );
-        } else if (top.kind === 'terror') {
-            const terror = run('terror');
-
-            if (!terror.passed) breakBy(1 + Math.max(0, -terror.sl));
-
-            if (!run('fear').passed) breakBy(1);
-        } else if (!run('fear').passed) breakBy(1);
-
-        const tested = {
-            ...done,
-            [top.kind]: Math.max(done[top.kind] ?? 0, top.value),
-            ...(top.kind === 'terror' && {
-                fear: Math.max(done.fear ?? 0, top.value),
-            }),
-            ...Object.fromEntries(
-                pending.map((t) => [`fear:${t.source.basicInfo.id}`, 1])
-            ),
-        };
-
-        participants = participants.map((p) =>
-            p.basicInfo.id === tester.basicInfo.id
-                ? withWfrpState(p, { psychologyTested: tested })
-                : p
-        );
+        testTester(tester, { ctx, edition, extended, fresh, threats, st });
     }
 
-    return { participants, messages, testerIds };
+    return st;
 }
 
 interface FearRoundCtx {

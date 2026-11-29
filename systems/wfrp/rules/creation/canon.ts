@@ -109,21 +109,12 @@ function distributionOf(
     return bonus;
 }
 
-export function planCanon(
+function checkSpecies(
     picks: CanonPicks,
-    ctx: CanonCtx,
-    input: {
-        profile: SpeciesProfile;
-        careerId: string;
-        careerMode: 'rolled' | 'choice' | 'free';
-        statsMode: 'rolled' | 'rearranged' | 'free';
-    },
-    errors: string[]
-): CanonPlan | null {
-    const { profile, careerId, statsMode } = input;
-
-    const purchases: Record<string, number> = {};
-
+    profile: SpeciesProfile,
+    errors: string[],
+    purchases: Record<string, number>
+) {
     const speciesSkills = picks.speciesSkills ?? [];
 
     const speciesPicks = profile.skillPicks;
@@ -150,18 +141,15 @@ export function planCanon(
     )
         errors.push('SPECIES_TALENTS');
 
-    const tier1 = ctx.tier1[careerId];
+    return { groups, speciesTalents };
+}
 
-    if (!tier1) {
-        errors.push('CAREER_UNKNOWN');
-
-        return null;
-    }
-
-    const bonus = distributionOf(picks, statsMode, tier1, errors);
-
-    const careerSkills = picks.careerSkills ?? {};
-
+function checkCareerSkills(
+    careerSkills: Record<string, number>,
+    tier1: CanonCtx['tier1'][string],
+    errors: string[],
+    purchases: Record<string, number>
+) {
     let spent = 0;
 
     for (const [skill, n] of Object.entries(careerSkills)) {
@@ -180,6 +168,41 @@ export function planCanon(
     }
 
     if (spent !== CAREER_SKILL_PURCHASES) errors.push('CAREER_SKILLS');
+}
+
+export function planCanon(
+    picks: CanonPicks,
+    ctx: CanonCtx,
+    input: {
+        profile: SpeciesProfile;
+        careerId: string;
+        careerMode: 'rolled' | 'choice' | 'free';
+        statsMode: 'rolled' | 'rearranged' | 'free';
+    },
+    errors: string[]
+): CanonPlan | null {
+    const { profile, careerId, statsMode } = input;
+
+    const purchases: Record<string, number> = {};
+
+    const { groups, speciesTalents } = checkSpecies(
+        picks,
+        profile,
+        errors,
+        purchases
+    );
+
+    const tier1 = ctx.tier1[careerId];
+
+    if (!tier1) {
+        errors.push('CAREER_UNKNOWN');
+
+        return null;
+    }
+
+    const bonus = distributionOf(picks, statsMode, tier1, errors);
+
+    checkCareerSkills(picks.careerSkills ?? {}, tier1, errors, purchases);
 
     if (Object.values(purchases).some((n) => n > SKILL_PURCHASE_CAP))
         errors.push('SKILL_CAP');

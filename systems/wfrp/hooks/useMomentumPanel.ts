@@ -65,6 +65,46 @@ export interface MomentumPanel {
     };
 }
 
+const serverRoll = (roll?: number) =>
+    roll === undefined ? { serverRoll: true as const } : { roll };
+
+function momentumActions(
+    send: ReturnType<typeof useBattleScene>['actions']['system']['mutate'],
+    participantId: string
+): MomentumPanel['act'] {
+    return {
+        disengage: (roll) =>
+            send(disengageOp({ participantId, ...serverRoll(roll) })),
+        run: () => send(movementOp({ kind: 'run', participantId })),
+        sprint: (roll) =>
+            send(
+                movementOp({
+                    kind: 'sprint',
+                    participantId,
+                    ...serverRoll(roll),
+                })
+            ),
+        charge: (targetId) =>
+            send(movementOp({ kind: 'charge', participantId, targetId })),
+        aim: (targetId) => send(aimOp({ participantId, targetId })),
+        defend: (skill) => send(defensiveOp({ participantId, skill })),
+        flee: () => send(fleeOp(participantId)),
+        grapple: (choice, roll) =>
+            send(grappleOp({ participantId, choice, ...serverRoll(roll) })),
+        secondAttack: () =>
+            send(momentumOp({ mode: 'secondAttack', participantId })),
+        leadership: (allyId, roll) =>
+            send(
+                momentumOp({
+                    mode: 'leadership',
+                    participantId,
+                    allyId,
+                    ...serverRoll(roll),
+                })
+            ),
+    };
+}
+
 /** Null unless it is the hero's turn in an edition that keeps Momentum per participant and something is available. */
 export function useMomentumPanel(
     hero: BattleParticipant
@@ -138,9 +178,6 @@ export function useMomentumPanel(
             .filter((p) => p.basicInfo.side !== side && isActive(p))
             .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
 
-    const serverRoll = (roll?: number) =>
-        roll === undefined ? { serverRoll: true as const } : { roll };
-
     const send: typeof actions.system.mutate = (op) =>
         actions.system.mutate(op);
 
@@ -178,36 +215,6 @@ export function useMomentumPanel(
             charge: canCharge ? foesList() : [],
             aim: canAim ? foesList() : [],
         },
-        act: {
-            disengage: (roll) =>
-                send(disengageOp({ participantId, ...serverRoll(roll) })),
-            run: () => send(movementOp({ kind: 'run', participantId })),
-            sprint: (roll) =>
-                send(
-                    movementOp({
-                        kind: 'sprint',
-                        participantId,
-                        ...serverRoll(roll),
-                    })
-                ),
-            charge: (targetId) =>
-                send(movementOp({ kind: 'charge', participantId, targetId })),
-            aim: (targetId) => send(aimOp({ participantId, targetId })),
-            defend: (skill) => send(defensiveOp({ participantId, skill })),
-            flee: () => send(fleeOp(participantId)),
-            grapple: (choice, roll) =>
-                send(grappleOp({ participantId, choice, ...serverRoll(roll) })),
-            secondAttack: () =>
-                send(momentumOp({ mode: 'secondAttack', participantId })),
-            leadership: (allyId, roll) =>
-                send(
-                    momentumOp({
-                        mode: 'leadership',
-                        participantId,
-                        allyId,
-                        ...serverRoll(roll),
-                    })
-                ),
-        },
+        act: momentumActions(send, participantId),
     };
 }

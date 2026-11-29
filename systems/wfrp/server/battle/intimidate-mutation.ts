@@ -52,24 +52,13 @@ export type IntimidateBody = z.infer<typeof intimidateSchema>;
 const reject = (message: string) =>
     new BattleRuleError('action_rejected', message);
 
-/** Intimidate in Combat (p169): an action, Intimidate against the target's Cool; a win makes the target fear the actor, rating 1 plus 1 per SL after the first. Hatred is immune to its hated foe (p184); Animosity puts Fellowship tests against its group at Disadvantage (p183). */
-export function intimidateMutation(
+type Actor = BattleMutationContext['participants'][number];
+
+function intimidateTarget(
     ctx: BattleMutationContext,
+    actor: Actor,
     body: IntimidateBody
-): MutationResult {
-    const edition = editionOf(ctx.meta.rules);
-
-    if (edition.psychologyModel !== 'extended')
-        throw new BattleRuleError(
-            'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
-        );
-
-    const actor = requireOwnTurnActor(ctx, body.participantId);
-
-    if (actor.actionFlags.hasUsedAction)
-        throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
-
+): Actor {
     const target = ctx.participants.find(
         (p) => p.basicInfo.id === body.targetId
     );
@@ -89,6 +78,17 @@ export function intimidateMutation(
 
     if (body.roll === undefined && !body.serverRoll)
         throw reject(REJECT.rollsRequired);
+
+    return target;
+}
+
+function rollIntimidate(
+    ctx: BattleMutationContext,
+    actor: Actor,
+    target: Actor,
+    body: IntimidateBody
+) {
+    const edition = editionOf(ctx.meta.rules);
 
     const skill = skillTarget(participantChars(actor), 'intimidate');
 
@@ -124,6 +124,31 @@ export function intimidateMutation(
         mode: 'normal',
         rng,
     });
+
+    return { skill, own, foe };
+}
+
+/** Intimidate in Combat (p169): an action, Intimidate against the target's Cool; a win makes the target fear the actor, rating 1 plus 1 per SL after the first. Hatred is immune to its hated foe (p184); Animosity puts Fellowship tests against its group at Disadvantage (p183). */
+export function intimidateMutation(
+    ctx: BattleMutationContext,
+    body: IntimidateBody
+): MutationResult {
+    const edition = editionOf(ctx.meta.rules);
+
+    if (edition.psychologyModel !== 'extended')
+        throw new BattleRuleError(
+            'invalid_target',
+            API_ERRORS.MOMENTUM_UNSUPPORTED
+        );
+
+    const actor = requireOwnTurnActor(ctx, body.participantId);
+
+    if (actor.actionFlags.hasUsedAction)
+        throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+
+    const target = intimidateTarget(ctx, actor, body);
+
+    const { skill, own, foe } = rollIntimidate(ctx, actor, target, body);
 
     const won =
         own.sl >= foe.sl &&

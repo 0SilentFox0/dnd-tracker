@@ -31,6 +31,80 @@ export const UNTIMED_CONDITIONS: ReadonlySet<WfrpConditionKey> = new Set([
 const labelKey = (key: WfrpConditionKey) =>
     `battleWfrp.conditions.${key}.label`;
 
+function withConditionEffect(
+    current: BattleParticipant,
+    p: BattleParticipant,
+    input: SystemConditionApply & { key: WfrpConditionKey },
+    {
+        effectKey,
+        levels,
+        rounds,
+        halvesMove,
+        markers,
+        stackable,
+    }: {
+        effectKey: string;
+        stackable: boolean;
+        levels: number;
+        rounds: number | undefined;
+        halvesMove: boolean;
+        markers: readonly string[];
+    }
+): BattleParticipant {
+    const { key } = input;
+
+    const upserted = upsertLabeled(
+        current,
+        {
+            timedKey: effectKey,
+            name: effectKey,
+            label: dynamicTextRef(labelKey(key)),
+            type: 'condition',
+            rounds: rounds ?? PERMANENT_ROUNDS,
+            permanent: !rounds,
+            stackable,
+            source: input.source,
+            ...(halvesMove &&
+                conditionLevel(p, key) === 0 && {
+                    abilityEffects: [
+                        { kind: 'modifyStat', stat: 'speed', percent: -50 },
+                    ],
+                }),
+            effects: [
+                { type: wfrpConditionMarker(key), value: levels },
+                ...markers.map((m) => ({
+                    type: m,
+                    value: m === EffectMarker.SKIP_ACTION ? 100 : 1,
+                })),
+            ],
+        },
+        input.round
+    );
+
+    const description = dynamicTextRef(
+        `battleWfrp.conditions.${key}.description`
+    );
+
+    return {
+        ...upserted,
+        battleData: {
+            ...upserted.battleData,
+            activeEffects: upserted.battleData.activeEffects.map((e) =>
+                e.abilityKey === effectKey
+                    ? {
+                          ...e,
+                          description,
+                          icon: `ui:${key}`,
+                          ...(input.concealed && {
+                              concealed: true as const,
+                          }),
+                      }
+                    : e
+            ),
+        },
+    };
+}
+
 export function applyWfrpConditionTo(
     p: BattleParticipant,
     input: SystemConditionApply & {
@@ -86,58 +160,15 @@ export function applyWfrpConditionTo(
             ),
         });
 
-    if (!def.leveled || conditionLevel(p, key) < def.leveled.max) {
-        next = upsertLabeled(
-            next,
-            {
-                timedKey: effectKey,
-                name: effectKey,
-                label: dynamicTextRef(labelKey(key)),
-                type: 'condition',
-                rounds: rounds ?? PERMANENT_ROUNDS,
-                permanent: !rounds,
-                stackable: !!def.leveled,
-                source: input.source,
-                ...(halvesMove &&
-                    conditionLevel(p, key) === 0 && {
-                        abilityEffects: [
-                            { kind: 'modifyStat', stat: 'speed', percent: -50 },
-                        ],
-                    }),
-                effects: [
-                    { type: wfrpConditionMarker(key), value: levels },
-                    ...markers.map((m) => ({
-                        type: m,
-                        value: m === EffectMarker.SKIP_ACTION ? 100 : 1,
-                    })),
-                ],
-            },
-            input.round
-        );
-
-        const description = dynamicTextRef(
-            `battleWfrp.conditions.${key}.description`
-        );
-
-        next = {
-            ...next,
-            battleData: {
-                ...next.battleData,
-                activeEffects: next.battleData.activeEffects.map((e) =>
-                    e.abilityKey === effectKey
-                        ? {
-                              ...e,
-                              description,
-                              icon: `ui:${key}`,
-                              ...(input.concealed && {
-                                  concealed: true as const,
-                              }),
-                          }
-                        : e
-                ),
-            },
-        };
-    }
+    if (!def.leveled || conditionLevel(p, key) < def.leveled.max)
+        next = withConditionEffect(next, p, input, {
+            effectKey,
+            levels,
+            rounds,
+            halvesMove,
+            markers,
+            stackable: !!def.leveled,
+        });
 
     if (key === 'unconscious' && next.combatStats.status !== CombatStatus.DEAD)
         next = {

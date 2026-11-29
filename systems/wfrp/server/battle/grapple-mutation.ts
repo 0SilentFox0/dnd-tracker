@@ -109,6 +109,68 @@ function strengthContest(
     return { won: higher, sl: net, rawRoll };
 }
 
+function grappleDamage(
+    ctx: BattleMutationContext,
+    {
+        actor,
+        foe,
+        used,
+        contest,
+        params,
+        rng,
+    }: {
+        actor: BattleParticipant;
+        foe: BattleParticipant;
+        used: BattleParticipant;
+        contest: ReturnType<typeof strengthContest>;
+        params: { name: string; target: string; sl: number };
+        rng: ReturnType<typeof rngOf>;
+    }
+): MutationResult {
+    const edition = editionOf(ctx.meta.rules);
+
+    const amount = Math.max(
+        MIN_DAMAGE,
+        (participantStats(actor)?.sb ?? 0) +
+            contest.sl -
+            (participantStats(foe)?.tb ?? 0)
+    );
+
+    const location = hitLocation(
+        contest.rawRoll,
+        edition.hitLocationModel === 'side'
+    );
+
+    const after = dropBreakOnDamage(
+        {
+            ...foe,
+            combatStats: {
+                ...foe.combatStats,
+                currentHp: Math.max(0, foe.combatStats.currentHp - amount),
+            },
+        },
+        amount
+    );
+
+    const hurt = applyDamageConsequences({
+        before: foe,
+        after,
+        amount,
+        location,
+        rules: ctx.meta.rules,
+        rng,
+        participants: replaceParticipant(ctx.participants, after),
+        round: ctx.scene.round,
+    });
+
+    return applyChanges(
+        ctx,
+        actor,
+        [used, hurt.participant],
+        textRef('battleWfrp.log.grappleDamage', { ...params, damage: amount })
+    );
+}
+
 /** The action of a grappler on its turn: Opposed Strength, then wound the foe, tighten the hold or break free (p167) */
 export function grappleMutation(
     ctx: BattleMutationContext,
@@ -202,44 +264,5 @@ export function grappleMutation(
         );
     }
 
-    const amount = Math.max(
-        MIN_DAMAGE,
-        (participantStats(actor)?.sb ?? 0) +
-            contest.sl -
-            (participantStats(foe)?.tb ?? 0)
-    );
-
-    const location = hitLocation(
-        contest.rawRoll,
-        edition.hitLocationModel === 'side'
-    );
-
-    const after = dropBreakOnDamage(
-        {
-            ...foe,
-            combatStats: {
-                ...foe.combatStats,
-                currentHp: Math.max(0, foe.combatStats.currentHp - amount),
-            },
-        },
-        amount
-    );
-
-    const hurt = applyDamageConsequences({
-        before: foe,
-        after,
-        amount,
-        location,
-        rules: ctx.meta.rules,
-        rng,
-        participants: replaceParticipant(ctx.participants, after),
-        round: ctx.scene.round,
-    });
-
-    return applyChanges(
-        ctx,
-        actor,
-        [used, hurt.participant],
-        textRef('battleWfrp.log.grappleDamage', { ...params, damage: amount })
-    );
+    return grappleDamage(ctx, { actor, foe, used, contest, params, rng });
 }
