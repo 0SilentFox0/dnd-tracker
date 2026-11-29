@@ -213,6 +213,8 @@ export function newTrigger(event: TriggerEvent): Trigger {
             return { event, role: 'killer' };
         case 'spellCast':
             return { event, phase: 'after', role: 'caster' };
+        case 'reaction':
+            return { event, on: 'hitAgainst' };
         case 'moraleCheck':
             return { event, result: 'success', whose: 'self' };
         default:
