@@ -14,6 +14,7 @@ import { BattlePlayerViewToggle } from './BattlePlayerViewToggle';
 import { BattleAudioProvider } from '@/components/battle/audio/BattleAudioProvider';
 import { CounterWindowBanner } from '@/components/battle/counter/CounterWindowBanner';
 import { CounterWindowDialog } from '@/components/battle/counter/CounterWindowDialog';
+import { ReactionWindowDialog } from '@/components/battle/counter/ReactionWindowDialog';
 import {
     useSystemBattleUi,
     useSystemFx,
@@ -256,6 +257,7 @@ export function BattleScreen() {
                         />
                     )}
                     <CounterWindowDialog />
+                    <ReactionWindowDialog />
                     {systemDialogs?.map((Dialog, i) => (
                         <Dialog key={i} />
                     ))}

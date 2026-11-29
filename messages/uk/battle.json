@@ -27,7 +27,23 @@
     "passForPlayer": "Пропустити за гравця",
     "closeAll": "Закрити вікно",
     "banner": "Хтось може відповісти реакцією… {seconds} с",
-    "bannerDm": "ДМ вирішує, чи відповісти реакцією… {seconds} с"
+    "bannerDm": "ДМ вирішує, чи відповісти реакцією… {seconds} с",
+    "bannerReaction": "Хтось може відповісти реакцією… {seconds} с",
+    "bannerReactionDm": "ДМ вирішує, чи відповісти реакцією… {seconds} с"
+  },
+  "reactionWindow": {
+    "title": "Реакція?",
+    "describeHit": "{attacker} влучає по {target}: {total} проти {defense}. Ви можете відповісти реакцією.",
+    "describeHitPlain": "{attacker} влучає по {target}. Ви можете відповісти реакцією.",
+    "describeDamage": "{attacker} завдає {damage} шкоди цілі {target}. Ви можете відповісти реакцією.",
+    "describeDamagePlain": "{attacker} завдає шкоди цілі {target}. Ви можете відповісти реакцією.",
+    "option": "Реакція",
+    "slot": "Комірка заклинань",
+    "slotLevel": "{level}-й рівень",
+    "react": "Реагувати",
+    "pass": "Без реакції",
+    "passForPlayer": "Пропустити за гравця",
+    "closeAll": "Закрити вікно"
   },
   "hud": {
     "wounds": "Рани",
