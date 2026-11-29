@@ -23,6 +23,7 @@ import {
     qualityFumbleFrom,
     qualityToHit,
 } from '@/systems/wfrp/rules/equipment/quality-effects';
+import type { PercentileAttackDetails } from '@/systems/wfrp/rules/percentile/details';
 import {
     applyFortune,
     forcedOf,
@@ -60,7 +61,9 @@ export interface AttackSetup {
     attackMods?: ReturnType<typeof collectAttackMods>;
     modsDetail: { mods?: { key: string; sl: number }[] };
     sizeHit: number;
-    locationOf: (hit?: boolean) => { location?: string };
+    locationOf: (
+        hit?: boolean
+    ) => Pick<Partial<PercentileAttackDetails>, 'location'>;
     fumbled: (roll: number) => boolean;
     dangerous: (roll: number, passed: boolean) => boolean;
 }
