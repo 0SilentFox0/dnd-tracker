@@ -240,6 +240,10 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - Ref предмета має формат `<base>[+<property>][~<parameter>]`; усі читачі використовують канонічний parser/resolver. Параметр і вибране заклинання входять в ідентичність витратного стека та проходять import/export/remap. `targetCreatureType` перевіряється окремо для кожної цілі; невідомий тип не підходить, герой типово humanoid.
 - SRD: 498 заклинань, 333 артефакти; підтримані предмети та явно непідтримана проза перелічені в `data/templates/srd-5.2/coverage-4f5b.json`. Випадкове відновлення/знищення предметів та право читати сувій визначає ДМ. Реакції й тривале накладання мають runtime-підтримку.
 
+## Події-тригери в пайплайнах (покриття здібностей Ч2)
+
+Де стріляють нові події здібностей (опис полів і правило глибини — [abilities.md](abilities.md#події-тригери-ч2-покриття-здібностей-частина-2)): атака — `miss` у `attack/process/miss.ts` і `critical-fail.ts`, `damageTaken` через `applyFlowDamage` (hit, hit-rider, thorns, guaranteed damage); заклинання — `miss`/`hit` (`source: spell`) у `spell/cast/outcome.ts`, `resolve-effects.ts`, `projectiles.ts`, `damageTaken`/`healed` у `dealSpellDamage`, `runEffect`, `absorbSpellDamage`, `saveResolved` у `outcome.ts` і `zone-fire.ts`; рух — `moved` у `finishMove` (move-mutation) і `push`; хід — `damageTaken`/`healed` для DoT/hazard/HoT у `turn-start.ts`, `saveResolved` для `saveEnds` у `advance-turn.ts`. Не стріляють: lifesteal, `hazardHit` із move/push, pending-hits, cast-test, round-start, `MODE_MOVES`/`returnToStart`.
+
 ## Counterspell window
 
 - **Потік:** каст ворожого заклинання з компонентами призупиняється, якщо хтось із ворогів може його перервати (`counterReactors` у `lib/utils/battle/counter/eligibility.ts`: інший бік, активний, без блокера реакції, у межах дальності й прямої видимості, знає заклинання з `interruptSpells` і має слот/гранти). Каст не застосовується: сцена отримує `pendingChoice` з `shown.kind: 'counter'` (`windowId`, `actorId`, `deadline`, `offers[]`), `hidden` тримає оригінальний запит, `seed`, `userId`/`isDM` і лічильник `attempts`.
