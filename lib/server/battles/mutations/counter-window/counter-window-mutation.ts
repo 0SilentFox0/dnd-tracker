@@ -15,12 +15,15 @@ import {
 } from './deps';
 
 import type { CounterWindowBody } from '@/lib/schemas/battles';
+import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { reactionWindow } from '@/lib/server/battles/mutations/counter-window/reaction-window';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { reactionPendingOf } from '@/lib/utils/battle/reaction/pending';
 
 export type { CounterWindowDeps } from './deps';
 
@@ -30,6 +33,9 @@ export function createCounterWindowMutation(deps: CounterWindowDeps = {}) {
             deps.spell ??
             ((options: SpellOptions) =>
                 createSpellMutation(undefined, options)),
+        attackRunner:
+            deps.attack ??
+            ((c, b, r, replay) => createAttackMutation(undefined, replay)(c, b, r)),
         now: deps.now ?? Date.now,
     };
 
@@ -37,6 +43,11 @@ export function createCounterWindowMutation(deps: CounterWindowDeps = {}) {
         ctx: BattleMutationContext,
         body: CounterWindowBody
     ): Promise<MutationResult> => {
+        const reaction = reactionPendingOf(ctx.scene.pendingChoice);
+
+        if (reaction && reaction.shown.windowId === body.windowId)
+            return reactionWindow(resolved, ctx, reaction, body);
+
         const pending = counterPendingOf(ctx.scene.pendingChoice);
 
         if (!pending || pending.shown.windowId !== body.windowId) throw stale();

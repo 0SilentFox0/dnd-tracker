@@ -1,5 +1,6 @@
 import {
     getCachedInterruptSpells,
+    getCachedSpells,
     getCachedSummonPool,
 } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -31,6 +32,7 @@ import type {
     CastPlan,
     SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/cast-types';
+import { loadReactionSpells } from '@/lib/server/battles/reactions/load-reaction-spells';
 import { requireActor } from '@/lib/utils/battle/common/control';
 import { assertMayCast } from '@/lib/utils/battle/common/spell-block';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
@@ -54,6 +56,8 @@ const defaultDeps: SpellMutationDeps = {
         (await getCachedInterruptSpells(campaignId)).filter((s) =>
             ids.includes(s.id)
         ),
+    loadSpells: async (campaignId, ids) =>
+        (await getCachedSpells(campaignId)).filter((s) => ids.includes(s.id)),
     loadPool: getCachedSummonPool,
 };
 
@@ -228,6 +232,21 @@ export function createSpellMutation(
             else if (reacted) return reacted;
         }
 
+        const { loadSpells } = deps;
+
+        const reactions =
+            !data.preview && options.critPause !== false
+                ? {
+                      spells: loadSpells
+                          ? await loadReactionSpells(
+                                order,
+                                ctx.meta.rules,
+                                (ids) => loadSpells(ctx.scene.campaignId, ids)
+                            )
+                          : new Map(),
+                  }
+                : undefined;
+
         return runWithCritChoice(
             options.rng ? { ...ctx, rng: options.rng } : ctx,
             {
@@ -240,6 +259,7 @@ export function createSpellMutation(
                     options.critPause !== false,
                 resume,
                 seed,
+                reactions,
                 run: (rolls) => executeCast(plan, rolls),
             }
         );

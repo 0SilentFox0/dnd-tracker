@@ -1,8 +1,14 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import type { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import type { CounterOffer } from '@/lib/utils/battle/counter/types';
-import { BattleOperationError } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
+import {
+    type BattleMutationContext,
+    BattleOperationError,
+    type MutationResult,
+} from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { slotKeyFor } from '@/lib/utils/battle/spell/slot';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 import type { BattleParticipant } from '@/types/battle';
@@ -11,13 +17,22 @@ export type SpellOptions = Parameters<typeof createSpellMutation>[1];
 
 export type SpellRunner = ReturnType<typeof createSpellMutation>;
 
+export type AttackRunner = (
+    ctx: BattleMutationContext,
+    body: AttackBody,
+    resume: CritResume,
+    replay: { serverRolls?: boolean }
+) => Promise<MutationResult>;
+
 export interface CounterWindowDeps {
     spell?: (options: SpellOptions) => SpellRunner;
+    attack?: AttackRunner;
     now?: () => number;
 }
 
 export interface ResolvedDeps {
     spellRunner: (options: SpellOptions) => SpellRunner;
+    attackRunner: AttackRunner;
     now: () => number;
 }
 
