@@ -132,17 +132,10 @@ describe('hitAgainst reaction site on a weapon attack', () => {
         expect(strike(8, react).success).toBe(true);
     });
 
-    it('wfrp has no rejudgeHit: react is not called, negate still is', () => {
+    it('wfrp has no rejudgeHit: react is not called', () => {
         const react = vi.fn((_f: unknown, _q: ReactionQuery) => parry());
 
-        const negate = vi.fn(() => false);
-
-        strike(
-            8,
-            react,
-            parseRules({ system: { key: 'wfrp' } }) as never,
-            negate
-        );
+        strike(8, react, parseRules({ system: { key: 'wfrp' } }) as never);
 
         expect(hitAgainstCalls(react)).toHaveLength(0);
     });
