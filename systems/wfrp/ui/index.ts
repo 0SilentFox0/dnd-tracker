@@ -89,7 +89,7 @@ const PsychologyPanel = dynamic(() =>
 );
 
 const MomentumPanel = dynamic(() =>
-    import('./battle/MomentumPanel').then((m) => m.MomentumPanel)
+    import('./battle/momentum/MomentumPanel').then((m) => m.MomentumPanel)
 );
 
 const SpellMagicFields = dynamic(() =>
