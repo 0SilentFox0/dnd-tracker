@@ -927,10 +927,8 @@
         ]
       },
       "srd-2024_hellish-rebuke": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REACTION_TRIGGER_WINDOW"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_heroes-feast": {
         "verdict": "FULL",
@@ -1547,10 +1545,8 @@
         "keys": []
       },
       "srd-2024_shield": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REACTION_RETROACTIVE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_shield-of-faith": {
         "verdict": "FULL",
