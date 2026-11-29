@@ -1,12 +1,12 @@
 import { eventActorId, eventTargetIds } from './events';
-import { findParticipant, isDormant, isTargetable } from './participants';
+import { findParticipant, isActive, isDormant, isTargetable } from './participants';
 
 import type { AbilityTarget } from '@/lib/utils/abilities/schema';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { nearestTo } from '@/lib/utils/battle/grid/nearest';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import { modeSees } from '@/lib/utils/battle/modes/engine';
-import type { AbilityEvent } from '@/types/abilities';
+import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -18,7 +18,13 @@ export function resolveTargetIds(
     ownerId: string,
     event: AbilityEvent,
     ps: BattleParticipant[],
-    { map }: { map?: BattleMapConfig | null } = {}
+    {
+        map,
+        ability,
+    }: {
+        map?: BattleMapConfig | null;
+        ability?: Pick<ResolvedAbility, 'grantedBy'>;
+    } = {}
 ): string[] {
     const owner = findParticipant(ps, ownerId);
 
@@ -40,6 +46,11 @@ export function resolveTargetIds(
             const actor = eventActorId(event);
 
             return actor ? [actor] : [];
+        }
+        case 'grantSource': {
+            const caster = findParticipant(ps, ability?.grantedBy?.casterId ?? '');
+
+            return caster && isActive(caster) ? [caster.basicInfo.id] : [];
         }
         case 'otherEnemy': {
             const taken = eventTargetIds(event);

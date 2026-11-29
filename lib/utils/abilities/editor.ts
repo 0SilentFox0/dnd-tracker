@@ -99,6 +99,8 @@ const BASE_DEFAULTS: {
     drainSpellSlot: { count: 1, target: 'eventTarget' },
     cleanse: {},
     removeMark: { markId: 'mark', target: 'self' },
+    repeatSave: { target: 'self', match: 'grant' },
+    endEffect: { target: 'self', match: 'grant' },
     copySpellBuffs: {},
     summon: { tier: 1 },
     raiseDead: { hpPercent: 50, target: 'eventTarget' },

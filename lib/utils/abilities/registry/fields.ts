@@ -14,7 +14,8 @@ export type FieldInput =
     | 'distanceDice'
     | 'spells'
     | 'unit'
-    | 'saveEnds';
+    | 'saveEnds'
+    | 'match';
 
 export interface FieldMeta {
     name: string;

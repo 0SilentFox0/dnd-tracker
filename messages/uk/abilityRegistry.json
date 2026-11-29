@@ -70,6 +70,12 @@
     "removeMark": {
       "label": "Зняти мітку"
     },
+    "repeatSave": {
+      "label": "Повторити рятунок від ефекту"
+    },
+    "endEffect": {
+      "label": "Закінчити ефект"
+    },
     "copySpellBuffs": {
       "label": "Копіювати бафи закляття союзника"
     },
@@ -669,6 +675,7 @@
     "self": "я",
     "eventTarget": "ціль події",
     "eventActor": "виконавець події",
+    "grantSource": "кастер надання",
     "otherEnemy": "інший ворог (не ціль)",
     "allAllies": "усі союзники",
     "allEnemies": "усі вороги",
@@ -749,6 +756,8 @@
       "changeMorale": "мораль {delta}",
       "mark": "мітка × {rounds}",
       "removeMark": "знімає мітку",
+      "repeatSave": "повторює рятунок від {kind, select, grant {станів цього наданого вміння} condition {стану «{value}»} other {мітки «{value}»}}",
+      "endEffect": "закінчує {kind, select, grant {це надане вміння та його стани} condition {стан «{value}»} other {мітку «{value}»}}",
       "copySpellBuffs": "копіює бафи закляття, накладені на союзника",
       "guard": "захист: {percent}% шкоди від атак × {rounds}",
       "cleanse": "{includeConditions, select, yes {зняття дебафів і станів} other {зняття дебафів}}",

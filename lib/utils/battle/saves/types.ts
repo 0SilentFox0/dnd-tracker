@@ -83,6 +83,13 @@ export interface SaveEndsResult {
     results?: SaveEndsEntry[];
 }
 
+export interface EffectEndsResult {
+    participant: BattleParticipant;
+    messages: LogLine[];
+    /** null: the effect has no end-save */
+    success: boolean | null;
+}
+
 /** Saving throws the engine asks of a system: zones, effects, spells, maneuvers */
 export interface RuleSystemSaves {
     roll(input: SaveRollInput): SaveRollResult;
@@ -113,6 +120,14 @@ export interface RuleSystemSaves {
         rules: Ruleset,
         rng: () => number
     ): SaveEndsResult;
+    /** One end-save of a single effect, outside the end-of-turn pass; absent: the system has none */
+    rollEffectEnds?(
+        p: BattleParticipant,
+        effectId: string,
+        participants: BattleParticipant[],
+        rules: Ruleset,
+        rng: () => number
+    ): EffectEndsResult;
 }
 
 /** Armour/weapon lists a participant is trained in, built from classes and granted flags */

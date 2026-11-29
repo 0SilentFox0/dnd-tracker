@@ -195,7 +195,7 @@ function runOwnerAbilities(
                     ownerId,
                     event,
                     ps,
-                    ctx
+                    { ...ctx, ability }
                 ).filter(
                     (id) =>
                         !perTarget ||
@@ -262,7 +262,7 @@ function runOwnerAbilities(
                       ownerId,
                       event,
                       ps,
-                      ctx
+                      { ...ctx, ability }
                   );
 
             const targetIds = failed

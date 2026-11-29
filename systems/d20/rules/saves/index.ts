@@ -5,7 +5,7 @@ import {
 import { evasionFactor, hasEvasion } from './evasion';
 import { resolveSave } from './legendary';
 import { bestSaveAbility, rollSave } from './roll-save';
-import { rollSaveEnds } from './save-ends';
+import { rollEffectEnds, rollSaveEnds } from './save-ends';
 
 import type {
     RuleSystemProficiency,
@@ -19,6 +19,7 @@ export const D20_SAVES: RuleSystemSaves = {
     bestAbility: bestSaveAbility,
     evasion: { has: hasEvasion, factor: evasionFactor },
     rollEnds: rollSaveEnds,
+    rollEffectEnds,
 };
 
 export const D20_PROFICIENCY: RuleSystemProficiency = {

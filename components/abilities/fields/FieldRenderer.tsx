@@ -4,6 +4,7 @@ import { AmountField } from './AmountField';
 import { DistanceDiceField } from './DistanceDiceField';
 import { DurationField } from './DurationField';
 import { FlatField } from './FlatField';
+import { MatchField } from './MatchField';
 import { MultiSelectField } from './MultiSelectField';
 import { NumberField } from './NumberField';
 import { NumberListField } from './NumberListField';
@@ -116,6 +117,8 @@ export function FieldRenderer({
                 return <SpellPickerField {...props} />;
             case 'saveEnds':
                 return <SaveEndsField {...props} />;
+            case 'match':
+                return <MatchField {...props} />;
             case 'unit':
                 return <UnitPickerField {...props} />;
             default:

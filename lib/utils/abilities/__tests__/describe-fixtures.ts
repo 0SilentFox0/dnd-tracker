@@ -53,6 +53,8 @@ const BASE_EFFECTS: Record<
     changeMorale: { kind: 'changeMorale', delta: -1 },
     mark: { kind: 'mark', markId: 'prey', duration },
     copySpellBuffs: { kind: 'copySpellBuffs' },
+    repeatSave: { kind: 'repeatSave', target: 'self', match: 'grant' },
+    endEffect: { kind: 'endEffect', target: 'self', match: { markId: 'prey' } },
     guard: { kind: 'guard', percent: 50, duration },
     summon: { kind: 'summon', group: 'Haven', tier: 2, count: 2 },
     raiseDead: { kind: 'raiseDead', hpPercent: 30 },

@@ -100,7 +100,8 @@
     "cause": "Cause",
     "damageKinds": "Damage types",
     "minAmount": "Minimum damage",
-    "ability": "Ability"
+    "ability": "Ability",
+    "match": "Which effect"
   },
   "flags": {
     "sense": {
@@ -507,5 +508,10 @@
     "incoming": "Attacks on me",
     "outgoing": "My actions",
     "other": "Other"
+  },
+  "matchModes": {
+    "grant": "This grant and its states",
+    "condition": "Condition",
+    "mark": "Mark"
   }
 }

@@ -465,6 +465,30 @@ const RemoveMarkSchema = z.object({
     ...target,
 });
 
+export const EffectMatchSchema = z.union([
+    z.literal('grant'),
+    z
+        .object({
+            condition: z.string().min(1).optional(),
+            markId: z.string().min(1).optional(),
+        })
+        .refine((m) => !!m.condition || !!m.markId),
+]);
+
+export type EffectMatch = z.infer<typeof EffectMatchSchema>;
+
+const RepeatSaveSchema = z.object({
+    kind: z.literal('repeatSave'),
+    target: AbilityTargetSchema,
+    match: EffectMatchSchema,
+});
+
+const EndEffectSchema = z.object({
+    kind: z.literal('endEffect'),
+    target: AbilityTargetSchema,
+    match: EffectMatchSchema,
+});
+
 const GuardSchema = z.object({
     kind: z.literal('guard'),
     percent: z.number().int().min(1).max(100),
@@ -556,6 +580,8 @@ export const BASE_EFFECTS = [
     ManeuverSchema,
     HelpSchema,
     PushSchema,
+    RepeatSaveSchema,
+    EndEffectSchema,
     ...MODULE_EFFECT_SCHEMAS,
 ] as const;
 

@@ -70,6 +70,12 @@
     "removeMark": {
       "label": "Remove mark"
     },
+    "repeatSave": {
+      "label": "Repeat the end-save"
+    },
+    "endEffect": {
+      "label": "End effect"
+    },
     "copySpellBuffs": {
       "label": "Copy ally's spell buffs"
     },
@@ -669,6 +675,7 @@
     "self": "me",
     "eventTarget": "event target",
     "eventActor": "event actor",
+    "grantSource": "the caster of the grant",
     "otherEnemy": "another enemy (not the target)",
     "allAllies": "all allies",
     "allEnemies": "all enemies",
@@ -749,6 +756,8 @@
       "changeMorale": "morale {delta}",
       "mark": "mark × {rounds}",
       "removeMark": "removes the mark",
+      "repeatSave": "repeats the end-save of {kind, select, grant {this granted ability's states} condition {condition “{value}”} other {mark “{value}”}}",
+      "endEffect": "ends {kind, select, grant {this granted ability and its states} condition {condition “{value}”} other {mark “{value}”}}",
       "copySpellBuffs": "copies spell buffs cast on an ally",
       "guard": "guard: {percent}% of attack damage × {rounds}",
       "cleanse": "{includeConditions, select, yes {removes debuffs and conditions} other {removes debuffs}}",

@@ -39,6 +39,8 @@ export type DerivedAbility = Ability & { label?: LogLine; details?: LogLine };
 export type ResolvedAbility = DerivedAbility & {
     key: string;
     source: AbilitySource;
+    /** Set at read time for abilities granted by a carrier effect; never persisted */
+    grantedBy?: { casterId: string; effectId: string };
 };
 
 /** 5e legendary/lair action link; schema validation is server-side. */
