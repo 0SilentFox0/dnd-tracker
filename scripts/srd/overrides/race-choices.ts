@@ -135,7 +135,7 @@ export const OPTION_ABILITIES: Record<
     ],
     'goliath:storm-giant': [
         {
-            id: 'storms-thunder',
+            id: 'storm-s-thunder',
             name: "Storm's Thunder",
             core: {
                 trigger: { event: 'reaction', on: 'damageTaken', rangeFt: 60 },

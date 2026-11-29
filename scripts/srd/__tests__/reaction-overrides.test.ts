@@ -109,6 +109,9 @@ describe('reaction data', () => {
             ?.abilities?.map((a) => a.name);
 
         expect(names).not.toContain('Parry (Reaction)');
+        expect(
+            ability('black-pudding', 'black-pudding-split')?.effects
+        ).toEqual([{ kind: 'note', text: 'Split (Reaction)' }]);
         expect(ability('black-pudding', 'black-pudding-split')?.name).toBe(
             'Split (Reaction)'
         );
@@ -140,7 +143,7 @@ describe('reaction data', () => {
         const found: unknown[] = [];
 
         JSON.parse(raw, (k, v) => {
-            if (v && typeof v === 'object' && v.id === 'storms-thunder')
+            if (v && typeof v === 'object' && v.id === 'storm-s-thunder')
                 found.push(v);
 
             return v;

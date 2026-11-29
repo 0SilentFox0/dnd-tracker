@@ -1297,7 +1297,7 @@
             "description": "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.",
             "abilities": [
               {
-                "id": "storms-thunder",
+                "id": "storm-s-thunder",
                 "name": "Storm's Thunder",
                 "description": "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.",
                 "trigger": {

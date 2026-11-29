@@ -192,6 +192,9 @@ export const UNIT_ABILITY_OVERRIDES: Record<
         },
     },
     'srd-2024_black-pudding': {
-        'black-pudding-split': { name: 'Split (Reaction)' },
+        'black-pudding-split': {
+            name: 'Split (Reaction)',
+            effects: [{ kind: 'note', text: 'Split (Reaction)' }],
+        },
     },
 };
