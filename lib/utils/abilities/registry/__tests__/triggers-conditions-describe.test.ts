@@ -24,6 +24,7 @@ const TRIGGERS: Trigger[] = [
     { event: 'hit', role: 'attacker', whose: 'ally' },
     { event: 'kill', role: 'killer' },
     { event: 'lethalDamage' },
+    { event: 'effectExpired' },
     {
         event: 'spellCast',
         phase: 'after',

@@ -1,3 +1,4 @@
+import '@/lib/utils/rules/systems/registry';
 import {
     IMPORT_SPECS,
     isImportKind,

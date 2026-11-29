@@ -2,16 +2,15 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import { DurationSchema } from '@/lib/utils/abilities/schema/common';
 import {
     BASE_EFFECTS,
+    isBakedStat,
     NonRandomEffectSchema,
     RandomOfSchema,
 } from '@/lib/utils/abilities/schema/effects';
-import {
-    DICE_RE,
-    SAVE_SOURCE_TAGS,
-} from '@/lib/utils/abilities/schema/kinds';
+import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 
 export const SPELL_COSTS = [
     'action',
@@ -112,11 +111,7 @@ export const SpellTargetFilterSchema = z.object({
         .max(10)
         .optional(),
     /** Rule-system target tags, any of which must hold (e.g. a creature trait) */
-    tags: z
-        .array(z.string().trim().min(1).max(40))
-        .min(1)
-        .max(5)
-        .optional(),
+    tags: z.array(z.string().trim().min(1).max(40)).min(1).max(5).optional(),
     maxCr: z.number().min(0).max(30).optional(),
     maxCrPerLevel: z.number().min(0).max(5).optional(),
     movement: z.literal('fly').optional(),
@@ -279,6 +274,43 @@ const HitRiderSchema = z.object({
     target: z.enum(['self', 'eventTarget']).optional(),
 });
 
+const GrantAbilitySchema = z
+    .object({
+        kind: z.literal('grantAbility'),
+        ability: AbilitySchema,
+        target: z.enum(['self', 'targets']),
+        duration: DurationSchema,
+        useCasterDc: z.literal(true).optional(),
+        consumeOnUse: z.literal(true).optional(),
+    })
+    .superRefine((g, ctx) => {
+        if (g.useCasterDc && !g.ability.save) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['useCasterDc'],
+                message: 'spellEditor.validation.grantCasterDcNoSave',
+            });
+        }
+
+        if (g.ability.trigger.event !== 'passive') return;
+
+        g.ability.effects.forEach((e, i) => {
+            const nested = 'options' in e ? e.options : [e];
+
+            if (
+                nested.some(
+                    (n) => n.kind === 'modifyStat' && isBakedStat(n.stat)
+                )
+            ) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: ['ability', 'effects', i],
+                    message: 'spellEditor.validation.grantBakedStat',
+                });
+            }
+        });
+    });
+
 const MoveSelfSchema = z.object({
     kind: z.literal('moveSelf'),
     to: z.literal('adjacentToTarget'),
@@ -376,6 +408,7 @@ const SPELL_ONLY_EFFECTS = [
     InputDiceSchema,
     GrantCastSchema,
     HitRiderSchema,
+    GrantAbilitySchema,
     MoveSelfSchema,
     TeleportSelfSchema,
     CreateTerrainSchema,
@@ -418,6 +451,8 @@ export type TransformEffect = z.infer<typeof TransformSchema>;
 export type CreateTerrainEffect = z.infer<typeof CreateTerrainSchema>;
 
 export type HitRiderEffect = z.infer<typeof HitRiderSchema>;
+
+export type GrantAbilityEffect = z.infer<typeof GrantAbilitySchema>;
 
 export type InlineCast = z.infer<typeof InlineCastSchema>;
 

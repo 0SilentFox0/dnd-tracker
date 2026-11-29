@@ -3,6 +3,7 @@ import { spellLevelRoman } from '@/lib/constants/spells';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     isAirborne,
+    resolvedAbilitiesOf,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 import {
@@ -132,8 +133,7 @@ export const slotLevelOpen = (
     slots: SlotView[],
     level: number | null
 ): boolean =>
-    level === null ||
-    (slots.find((s) => s.level === level)?.current ?? 0) > 0;
+    level === null || (slots.find((s) => s.level === level)?.current ?? 0) > 0;
 
 /** Offset from the portrait centre for slot `i` of `n`, evenly around a full circle starting at the top */
 export function slotRingOffset(
@@ -218,57 +218,55 @@ export function abilityCharges(
     round: number,
     triggers: readonly string[] = ['bonusAction', 'action']
 ): AbilityCharge[] {
-    return (p.battleData.resolvedAbilities ?? []).flatMap(
-        (a): AbilityCharge[] => {
-            if (!triggers.includes(a.trigger.event) || !a.limits) return [];
+    return resolvedAbilitiesOf(p).flatMap((a): AbilityCharge[] => {
+        if (!triggers.includes(a.trigger.event) || !a.limits) return [];
 
-            const per = a.limits.perBattle
-                ? 'battle'
-                : a.limits.perRest
-                  ? 'rest'
-                  : a.limits.perRound
-                    ? 'round'
-                    : a.limits.perTurn
-                      ? 'turn'
-                      : null;
+        const per = a.limits.perBattle
+            ? 'battle'
+            : a.limits.perRest
+              ? 'rest'
+              : a.limits.perRound
+                ? 'round'
+                : a.limits.perTurn
+                  ? 'turn'
+                  : null;
 
-            const cooldown = cooldownLeft(p, a, round);
+        const cooldown = cooldownLeft(p, a, round);
 
-            if (!per && !a.limits.cooldownRounds) return [];
+        if (!per && !a.limits.cooldownRounds) return [];
 
-            const base = {
-                key: a.key,
-                name: a.name,
-                icon: a.source.icon ?? undefined,
-                cooldownLeft: cooldown,
-            };
+        const base = {
+            key: a.key,
+            name: a.name,
+            icon: a.source.icon ?? undefined,
+            cooldownLeft: cooldown,
+        };
 
-            if (!per)
-                return [
-                    {
-                        ...base,
-                        left: cooldown > 0 ? 0 : 1,
-                        limit: null,
-                        per: null,
-                    },
-                ];
+        if (!per)
+            return [
+                {
+                    ...base,
+                    left: cooldown > 0 ? 0 : 1,
+                    limit: null,
+                    per: null,
+                },
+            ];
 
-            const limit = (
-                per === 'battle' || per === 'rest'
-                    ? battleLimit(a.limits)
-                    : per === 'round'
-                      ? a.limits.perRound
-                      : a.limits.perTurn
-            ) as number;
+        const limit = (
+            per === 'battle' || per === 'rest'
+                ? battleLimit(a.limits)
+                : per === 'round'
+                  ? a.limits.perRound
+                  : a.limits.perTurn
+        ) as number;
 
-            const used =
-                p.battleData.abilityUsage?.[a.key]?.[
-                    per === 'rest' ? 'battle' : per
-                ] ?? 0;
+        const used =
+            p.battleData.abilityUsage?.[a.key]?.[
+                per === 'rest' ? 'battle' : per
+            ] ?? 0;
 
-            return [{ ...base, left: Math.max(0, limit - used), limit, per }];
-        }
-    );
+        return [{ ...base, left: Math.max(0, limit - used), limit, per }];
+    });
 }
 
 const isManeuver = (a: ResolvedAbility) =>
@@ -325,7 +323,7 @@ export function abilityOptions(
 ): AbilityOption[] {
     const pools = poolViews(p);
 
-    return (p.battleData.resolvedAbilities ?? [])
+    return resolvedAbilitiesOf(p)
         .filter(
             (a) =>
                 a.trigger.event === trigger &&

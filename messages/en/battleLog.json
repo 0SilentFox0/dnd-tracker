@@ -388,6 +388,7 @@
   "spellFx": {
     "riderSave": "🎲 {target}: {rider} — {ability} save {total} vs DC {dc}: {success, select, true {success} other {failure}}",
     "riderMissSpent": "✨ {rider}: a charge was spent on the miss",
+    "abilityGranted": "✨ {holder}: {spell} — gains “{ability}”",
     "riderCharges": "✨ {holder}: {ability} — {charges} {charges, plural, one {charge} other {charges}} (+{dice} {type})",
     "anchoredEnds": "✨ {target}: “{spell}” ends (the turn started outside the aura)",
     "anchoredAura": "✨ {holder}: “{ability}” — {radius} ft aura",

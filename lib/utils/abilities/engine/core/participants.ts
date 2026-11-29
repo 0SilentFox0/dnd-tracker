@@ -98,8 +98,26 @@ export const isAttackable = (p: BattleParticipant): boolean =>
     !isEscaped(p) &&
     !isObject(p);
 
+export function grantedAbilitiesOf(p: BattleParticipant): ResolvedAbility[] {
+    if (!p.battleData.activeEffects.some((e) => e.granted)) return [];
+
+    const byKey = new Map<string, ResolvedAbility>();
+
+    for (const e of p.battleData.activeEffects) {
+        if (!e.granted || (!e.permanent && e.duration <= 0)) continue;
+
+        for (const a of e.granted.abilities) byKey.set(a.key, a);
+    }
+
+    return [...byKey.values()];
+}
+
 export function resolvedAbilitiesOf(p: BattleParticipant): ResolvedAbility[] {
-    return p.battleData.resolvedAbilities ?? [];
+    const own = p.battleData.resolvedAbilities ?? [];
+
+    const granted = grantedAbilitiesOf(p);
+
+    return granted.length ? [...own, ...granted] : own;
 }
 
 export function participantNames(

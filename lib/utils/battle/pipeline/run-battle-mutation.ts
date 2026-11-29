@@ -68,7 +68,13 @@ export async function runGuardedBattleOperationCore<TBody>(
         rng: rngOf(ctx),
     });
 
-    const result = settlePhase({ loaded, withPlan, isDryRun });
+    const result = settlePhase({
+        loaded,
+        withPlan,
+        isDryRun,
+        rng: rngOf(ctx),
+        skipGrantExpiry: !!mutated.history,
+    });
 
     if (isDryRun) {
         return {

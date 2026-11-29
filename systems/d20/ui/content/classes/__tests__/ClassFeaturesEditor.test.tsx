@@ -13,12 +13,12 @@ import type { ClassFeature } from '@/types/classes';
 vi.mock('@/components/abilities', () => ({
     AbilityListEditor: ({
         value,
-        withIcon,
+        display,
     }: {
         value: unknown[];
-        withIcon?: boolean;
+        display?: { withIcon?: boolean };
     }) => (
-        <div data-testid="ability-editor" data-with-icon={String(!!withIcon)}>
+        <div data-testid="ability-editor" data-with-icon={String(!!display?.withIcon)}>
             {value.length}
         </div>
     ),

@@ -317,6 +317,7 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     hit: { event: 'hit', role: 'attacker' },
     kill: { event: 'kill', role: 'killer' },
     lethalDamage: { event: 'lethalDamage' },
+    effectExpired: { event: 'effectExpired' },
     spellCast: { event: 'spellCast', phase: 'after', role: 'caster' },
     moraleCheck: { event: 'moraleCheck', result: 'fail', whose: 'self' },
     bonusAction: { event: 'bonusAction' },

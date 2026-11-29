@@ -1,9 +1,12 @@
 import type { MutationResult } from './types';
 
+import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+
 import {
     withModeAfterMutation,
     withModeAfterSettle,
 } from '@/lib/utils/battle/modes/server';
+import { withGrantExpiry } from '@/lib/utils/battle/pipeline/grant-expiry';
 import {
     withoutTimedTerrainOnEnd,
     withPlacement,
@@ -19,6 +22,8 @@ export function settlePhase(args: {
     loaded: LoadedBattle;
     withPlan: MutationResult;
     isDryRun: boolean;
+    rng: Rng;
+    skipGrantExpiry: boolean;
 }): MutationResult {
     const { loaded, withPlan, isDryRun } = args;
 
@@ -32,6 +37,16 @@ export function settlePhase(args: {
             ? withPlan.scene.map
             : loaded.meta.map;
 
+    const expired = isDryRun
+        ? withPlan
+        : withGrantExpiry(loaded.participants, withPlan, {
+              round: withPlan.scene?.round ?? loaded.scene.round,
+              rules: loaded.meta.rules,
+              rng: args.rng,
+              map: mutatedMap,
+              skip: args.skipGrantExpiry,
+          });
+
     const unswept = withPlacement(
         mutatedMap,
         {
@@ -39,7 +54,7 @@ export function settlePhase(args: {
             round: loaded.scene.round,
             participants: loaded.participants,
         },
-        withPlan,
+        expired,
         !isDryRun,
         loaded.meta.rules
     );

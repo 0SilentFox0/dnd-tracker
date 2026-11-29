@@ -11,6 +11,10 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: undefined }),
 }));
 
+vi.mock('@/components/abilities/editor/AbilityListEditor', () => ({
+    AbilityListEditor: () => null,
+}));
+
 vi.mock('@/lib/hooks/units', () => ({
     useUnits: vi.fn(() => ({
         data: [{ id: 'u1', name: 'Вовк' }],

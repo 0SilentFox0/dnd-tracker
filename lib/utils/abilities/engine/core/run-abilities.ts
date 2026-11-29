@@ -28,10 +28,29 @@ import { isEffectInSystem } from '@/lib/utils/abilities/registry/effects/ownersh
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
-import type { AbilityEvent } from '@/types/abilities';
+import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
+
+function consumeGrant(
+    ps: BattleParticipant[],
+    ownerId: string,
+    abilityKey: string
+): BattleParticipant[] {
+    return updateParticipant(
+        ps,
+        ownerId,
+        (p) =>
+            removeEffects(
+                p,
+                (e) =>
+                    !!e.granted?.consumeOnUse &&
+                    e.granted.abilities.some((a) => a.key === abilityKey)
+            ).participant
+    );
+}
 
 function applyUsageResets(
     ps: BattleParticipant[],
@@ -73,187 +92,204 @@ function perTargetEvent(
         : conditionEventForTarget(event, id);
 }
 
-export function runAbilities(
-    participants: BattleParticipant[],
+interface RunState {
+    ps: BattleParticipant[];
+    messages: LogLine[];
+    actionModifiers: Record<string, StaticEffect[]>;
+    fired: string[];
+    downed: Downed[];
+    summons: SummonRequest[];
+}
+
+const newState = (ps: BattleParticipant[]): RunState => ({
+    ps,
+    messages: [],
+    actionModifiers: {},
+    fired: [],
+    downed: [],
+    summons: [],
+});
+
+function runOwnerAbilities(
+    state: RunState,
+    ownerId: string,
+    abilities: readonly ResolvedAbility[],
     event: AbilityEvent,
     ctx: AbilityRunContext
-): AbilityRunResult {
-    let ps = applyUsageResets(participants, event);
+): void {
+    const { messages, actionModifiers, fired, downed, summons } = state;
 
-    const messages: LogLine[] = [];
+    let ps = state.ps;
 
-    const actionModifiers: Record<string, StaticEffect[]> = {};
+    const start = findParticipant(ps, ownerId);
 
-    const fired: string[] = [];
+    const wasDown = event.type === 'lethalDamage' && !!start && !inPlay(start);
 
-    const downed: Downed[] = [];
+    for (const ability of abilities) {
+        const owner = findParticipant(ps, ownerId);
 
-    const summons: SummonRequest[] = [];
+        if (!owner || !canAct(owner, event)) break;
 
-    for (const start of participants) {
-        const ownerId = start.basicInfo.id;
+        // first survive ability wins: later ones must not fire once the owner is back up
+        if (wasDown && inPlay(owner)) break;
 
-        for (const ability of resolvedAbilitiesOf(
-            findParticipant(ps, ownerId) ?? start
-        )) {
-            const owner = findParticipant(ps, ownerId);
+        if (
+            (event.type === 'bonusAction' || event.type === 'action') &&
+            ability.key !== event.abilityKey
+        )
+            continue;
 
-            if (!owner || !canAct(owner, event)) break;
+        if (!triggerMatches(ability.trigger, event, owner, ps)) continue;
 
-            if (
-                (event.type === 'bonusAction' || event.type === 'action') &&
-                ability.key !== event.abilityKey
-            )
-                continue;
+        const perTarget = hasCreatureTypeCondition(ability.condition);
 
-            if (!triggerMatches(ability.trigger, event, owner, ps)) continue;
+        if (
+            ability.condition &&
+            !perTarget &&
+            !evaluateCondition(ability.condition, {
+                owner,
+                event,
+                participants: ps,
+                sourceId: ability.source.id,
+                adjacent: adjacencyOf(ctx.map),
+            })
+        )
+            continue;
 
-            const perTarget = hasCreatureTypeCondition(ability.condition);
-
-            if (
-                ability.condition &&
-                !perTarget &&
-                !evaluateCondition(ability.condition, {
-                    owner,
-                    event,
-                    participants: ps,
-                    sourceId: ability.source.id,
-                    adjacent: adjacencyOf(ctx.map),
-                })
-            )
-                continue;
-
-            const effects = ability.effects
-                .map((effect, effectIndex) => ({ effect, effectIndex }))
-                .filter(({ effect }) =>
-                    isEffectInSystem(
-                        effect,
-                        ctx.rules.system,
-                        SYSTEM_EFFECT_OWNERSHIP
-                    )
-                )
-                .map(({ effect, effectIndex }) => ({
+        const effects = ability.effects
+            .map((effect, effectIndex) => ({ effect, effectIndex }))
+            .filter(({ effect }) =>
+                isEffectInSystem(
                     effect,
-                    effectIndex,
-                    targetIds: resolveTargetIds(
-                        'target' in effect ? effect.target : undefined,
-                        ownerId,
-                        event,
-                        ps,
-                        ctx
-                    ).filter(
-                        (id) =>
-                            !perTarget ||
-                            !ability.condition ||
-                            evaluateCondition(ability.condition, {
-                                owner,
-                                event: perTargetEvent(event, id, ownerId),
-                                participants: ps,
-                                sourceId: ability.source.id,
-                                adjacent: adjacencyOf(ctx.map),
-                            })
-                    ),
-                }));
-
-            if (effects.length === 0 && ability.effects.length > 0) continue;
-
-            if (
-                perTarget &&
-                !effects.some(({ targetIds }) => targetIds.length > 0)
+                    ctx.rules.system,
+                    SYSTEM_EFFECT_OWNERSHIP
+                )
             )
-                continue;
-
-            if (!withinLimits(owner, ability, ctx.round)) continue;
-
-            if (
-                ability.limits?.chance !== undefined &&
-                ctx.rng() * 100 >= ability.limits.chance
-            ) {
-                if ('actorId' in event && event.actorId === ownerId)
-                    messages.push(
-                        textRef('abilityText.log.chanceMissed', {
-                            ability: ability.name,
-                            chance: ability.limits.chance,
-                        })
-                    );
-
-                continue;
-            }
-
-            ps = updateParticipant(ps, ownerId, (p) =>
-                recordUse(p, ability.key, ctx.round, ability.limits?.pool)
-            );
-            fired.push(ability.key);
-
-            let failed: Set<string> | null = null;
-
-            if (ability.save) {
-                const saved = rollInitialSaves(
-                    ability,
+            .map(({ effect, effectIndex }) => ({
+                effect,
+                effectIndex,
+                targetIds: resolveTargetIds(
+                    'target' in effect ? effect.target : undefined,
                     ownerId,
-                    effects.flatMap(({ targetIds }) => targetIds),
+                    event,
                     ps,
                     ctx
-                );
+                ).filter(
+                    (id) =>
+                        !perTarget ||
+                        !ability.condition ||
+                        evaluateCondition(ability.condition, {
+                            owner,
+                            event: perTargetEvent(event, id, ownerId),
+                            participants: ps,
+                            sourceId: ability.source.id,
+                            adjacent: adjacencyOf(ctx.map),
+                        })
+                ),
+            }));
 
-                failed = saved.failed;
-                ps = saved.participants;
-                messages.push(...saved.messages);
-            }
+        if (effects.length === 0 && ability.effects.length > 0) continue;
 
-            for (const {
-                effectIndex,
-                effect,
-                targetIds: filteredIds,
-            } of effects) {
-                const resolvedIds = perTarget
-                    ? filteredIds
-                    : resolveTargetIds(
-                          'target' in effect ? effect.target : undefined,
-                          ownerId,
-                          event,
-                          ps,
-                          ctx
-                      );
+        if (perTarget && !effects.some(({ targetIds }) => targetIds.length > 0))
+            continue;
 
-                const targetIds = failed
-                    ? resolvedIds.filter((id) => id === ownerId || failed.has(id))
-                    : resolvedIds;
+        if (!withinLimits(owner, ability, ctx.round)) continue;
 
-                const r = applyEffect({
-                    participants: ps,
-                    ability,
-                    effectIndex,
-                    ownerId,
-                    effect,
-                    targetIds,
-                    event,
-                    ctx,
-                });
-
-                ps = r.participants;
+        if (
+            ability.limits?.chance !== undefined &&
+            ctx.rng() * 100 >= ability.limits.chance
+        ) {
+            if ('actorId' in event && event.actorId === ownerId)
                 messages.push(
-                    ...r.messages.map((m) =>
-                        ability.limits?.chance !== undefined
-                            ? textRef('abilityText.log.withChance', {
-                                  text: m,
-                                  chance: ability.limits.chance,
-                              })
-                            : m
-                    )
+                    textRef('abilityText.log.chanceMissed', {
+                        ability: ability.name,
+                        chance: ability.limits.chance,
+                    })
                 );
 
-                for (const m of r.actionModifiers ?? [])
-                    (actionModifiers[m.participantId] ??= []).push(m.effect);
-
-                downed.push(...(r.downed ?? []));
-                summons.push(...(r.summons ?? []));
-            }
+            continue;
         }
+
+        ps = updateParticipant(ps, ownerId, (p) =>
+            recordUse(p, ability.key, ctx.round, ability.limits?.pool)
+        );
+        fired.push(ability.key);
+
+        let failed: Set<string> | null = null;
+
+        if (ability.save) {
+            const saved = rollInitialSaves(
+                ability,
+                ownerId,
+                effects.flatMap(({ targetIds }) => targetIds),
+                ps,
+                ctx
+            );
+
+            failed = saved.failed;
+            ps = saved.participants;
+            messages.push(...saved.messages);
+        }
+
+        for (const { effectIndex, effect, targetIds: filteredIds } of effects) {
+            const resolvedIds = perTarget
+                ? filteredIds
+                : resolveTargetIds(
+                      'target' in effect ? effect.target : undefined,
+                      ownerId,
+                      event,
+                      ps,
+                      ctx
+                  );
+
+            const targetIds = failed
+                ? resolvedIds.filter((id) => id === ownerId || failed.has(id))
+                : resolvedIds;
+
+            const r = applyEffect({
+                participants: ps,
+                ability,
+                effectIndex,
+                ownerId,
+                effect,
+                targetIds,
+                event,
+                ctx,
+            });
+
+            ps = r.participants;
+            messages.push(
+                ...r.messages.map((m) =>
+                    ability.limits?.chance !== undefined
+                        ? textRef('abilityText.log.withChance', {
+                              text: m,
+                              chance: ability.limits.chance,
+                          })
+                        : m
+                )
+            );
+
+            for (const m of r.actionModifiers ?? [])
+                (actionModifiers[m.participantId] ??= []).push(m.effect);
+
+            downed.push(...(r.downed ?? []));
+            summons.push(...(r.summons ?? []));
+        }
+
+        if (ability.source.type === 'effect')
+            ps = consumeGrant(ps, ownerId, ability.key);
     }
 
+    state.ps = ps;
+}
+
+function finishRun(state: RunState, ctx: AbilityRunContext): AbilityRunResult {
+    let ps = state.ps;
+
+    const { messages, summons } = state;
+
     if ((ctx.depth ?? 0) === 0) {
-        for (const d of downed) {
+        for (const d of state.downed) {
             const r = resolveDowned(ps, d, { ...ctx, depth: 1 });
 
             ps = r.participants;
@@ -262,7 +298,50 @@ export function runAbilities(
         }
     }
 
-    return { participants: ps, messages, actionModifiers, fired, summons };
+    return {
+        participants: ps,
+        messages,
+        actionModifiers: state.actionModifiers,
+        fired: state.fired,
+        summons,
+    };
+}
+
+/** Runs an explicit ability list for one owner (abilities that are no longer on the participant). */
+export function runAbilityList(
+    participants: BattleParticipant[],
+    ownerId: string,
+    abilities: readonly ResolvedAbility[],
+    event: AbilityEvent,
+    ctx: AbilityRunContext
+): AbilityRunResult {
+    const state = newState(participants);
+
+    runOwnerAbilities(state, ownerId, abilities, event, ctx);
+
+    return finishRun(state, ctx);
+}
+
+export function runAbilities(
+    participants: BattleParticipant[],
+    event: AbilityEvent,
+    ctx: AbilityRunContext
+): AbilityRunResult {
+    const state = newState(applyUsageResets(participants, event));
+
+    for (const start of participants) {
+        const ownerId = start.basicInfo.id;
+
+        runOwnerAbilities(
+            state,
+            ownerId,
+            resolvedAbilitiesOf(findParticipant(state.ps, ownerId) ?? start),
+            event,
+            ctx
+        );
+    }
+
+    return finishRun(state, ctx);
 }
 
 export function resolveDowned(

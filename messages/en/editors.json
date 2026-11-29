@@ -5,6 +5,7 @@
       "inputDice": "Dice from input",
       "grantCast": "Temporary subcast",
       "hitRider": "Extra damage charges",
+      "grantAbility": "Grant an ability",
       "moveSelf": "Caster moves to the target",
       "teleportSelf": "Caster teleports to the aimed cell",
       "burst": "Burst around the target",
@@ -115,6 +116,12 @@
           "onEnter": "On enter trigger",
           "onTurnStart": "On turn start trigger"
         }
+      },
+      "grantAbility": {
+        "target": "Granted to",
+        "duration": "Duration (rounds)",
+        "useCasterDc": "Use the caster's spell save DC",
+        "consumeOnUse": "Spent after one use"
       }
     },
     "options": {
@@ -133,7 +140,8 @@
       },
       "target": {
         "self": "Self",
-        "eventTarget": "Event target"
+        "eventTarget": "Event target",
+        "targets": "Targets"
       },
       "cost": {
         "action": "Action",

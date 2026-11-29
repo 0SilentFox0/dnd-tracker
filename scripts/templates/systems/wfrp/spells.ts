@@ -9,6 +9,7 @@ import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
 } from '@/systems/wfrp/rules/magic/constants';
+import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 
 export const GRIM_SPELL_KINDS = [
     'petty',
@@ -143,7 +144,7 @@ export function spellMagicOf(row: Row): { cn: number; kind: string } | null {
 
 const SPELL_ROLL = { spellRoll: 100 };
 
-export type SupportEffect = 'sense' | 'speed' | 'charm';
+export type SupportEffect = 'sense' | 'speed' | 'charm' | 'grant';
 
 /** Non-damage effects the wfrp engine honours: sense flag and speed modifier (timed, on self or an ally), charm (on an enemy) */
 function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
@@ -157,7 +158,54 @@ function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
     )
         return 'speed';
 
+    if (e.kind === 'grantAbility') return 'grant';
+
     return e.kind === 'charm' ? 'charm' : null;
+}
+
+const GRANT_TRAIT_KINDS: readonly string[] = [
+    'wfrpArmour',
+    'wfrpWard',
+    'wfrpCreature',
+    'wfrpPassion',
+    'wfrpPsychology',
+    'note',
+    'applyCondition',
+];
+
+const GRANT_STATS: readonly string[] = [
+    'attackBonus',
+    'maxHp',
+    'initiative',
+    'speed',
+];
+
+function grantIssues(rec: Record<string, unknown>, issues: string[]) {
+    const ability = isRecord(rec.ability) ? rec.ability : null;
+
+    const nested = ability && Array.isArray(ability.effects) ? ability.effects : [];
+
+    if (!ability || nested.length === 0)
+        return void issues.push('grantAbility needs an ability with effects');
+
+    for (const n of nested) {
+        const e = isRecord(n) ? n : {};
+
+        const ok =
+            (e.kind === 'wfrpTalent' &&
+                (TALENT_KINDS as readonly unknown[]).includes(e.talent)) ||
+            (typeof e.kind === 'string' &&
+                GRANT_TRAIT_KINDS.includes(e.kind)) ||
+            (e.kind === 'flag' && e.flag === 'sense') ||
+            (e.kind === 'modifyStat' &&
+                typeof e.stat === 'string' &&
+                GRANT_STATS.includes(e.stat));
+
+        if (!ok)
+            issues.push(
+                `granted effect "${String(e.kind)}" is not honoured by the wfrp engine`
+            );
+    }
 }
 
 interface EffectKinds {
@@ -183,12 +231,14 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
             if (!isRecord(rec.duration))
                 issues.push(`${support} effect needs a duration`);
 
+            if (support === 'grant') grantIssues(rec, issues);
+
             continue;
         }
 
         if (k !== 'dealDamage' && k !== 'heal') {
             issues.push(
-                `effect "${String(k)}" is not allowed (dealDamage, heal, flag sense, modifyStat speed or charm only)`
+                `effect "${String(k)}" is not allowed (dealDamage, heal, flag sense, modifyStat speed, charm or grantAbility only)`
             );
 
             continue;
@@ -228,10 +278,15 @@ function targetingIssues(
         if (hasAttribute)
             issues.push('a support spell cannot carry an attribute');
 
+        const alliedArea =
+            effect.support === 'grant' &&
+            (kind === 'area' || kind === 'template') &&
+            side === 'ally';
+
         const fits =
             effect.support === 'charm'
                 ? kind === 'enemy'
-                : kind === 'self' || kind === 'ally';
+                : kind === 'self' || kind === 'ally' || alliedArea;
 
         if (!fits)
             issues.push(

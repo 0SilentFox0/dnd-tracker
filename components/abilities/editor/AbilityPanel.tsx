@@ -52,7 +52,7 @@ export function AbilityPanel({
 }: {
     ability: Ability;
     path: string;
-    actions: { onChange: (a: Ability) => void; onRemove: () => void };
+    actions: { onChange: (a: Ability) => void; onRemove?: () => void };
     withIcon?: boolean;
 }) {
     const t = useTranslations('abilities.panel');
@@ -170,16 +170,18 @@ export function AbilityPanel({
                         testId={`field-errors-${path}.name`}
                     />
                 </div>
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="mt-5 text-hud-danger"
-                    aria-label={t('delete', { name: ability.name })}
-                    onClick={actions.onRemove}
-                >
-                    <X className="h-4 w-4" />
-                </Button>
+                {actions.onRemove && (
+                    <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="mt-5 text-hud-danger"
+                        aria-label={t('delete', { name: ability.name })}
+                        onClick={actions.onRemove}
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
+                )}
             </div>
             {withIcon && (
                 <div className="space-y-1">

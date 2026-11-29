@@ -173,6 +173,20 @@ const CASES: [SpellEffect, string][] = [
         },
         'на вибір: лікування 5 / воскресіння 7',
     ],
+    [
+        {
+            kind: 'grantAbility',
+            target: 'targets',
+            duration,
+            ability: {
+                id: 'g',
+                name: 'Sickness',
+                trigger: { event: 'effectExpired' },
+                effects: [{ kind: 'note', text: 'Lethargy' }],
+            },
+        },
+        'надає «Sickness» цілям на 1 хв (Ефект закінчується): Lethargy',
+    ],
 ];
 
 describe('describeEffect for spell-only kinds', () => {

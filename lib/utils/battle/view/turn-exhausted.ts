@@ -1,5 +1,6 @@
 import { canCastBonusSpell } from './hero';
 
+import { resolvedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
 import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
@@ -21,9 +22,8 @@ export function turnExhausted(
     }: { canReturn?: boolean; coreActions?: boolean; gear?: boolean } = {}
 ): boolean {
     const bonusLeft =
-        (p.battleData.resolvedAbilities ?? []).some(
-            (a) => a.trigger.event === 'bonusAction'
-        ) && !p.actionFlags.hasUsedBonusAction;
+        resolvedAbilitiesOf(p).some((a) => a.trigger.event === 'bonusAction') &&
+        !p.actionFlags.hasUsedBonusAction;
 
     return (
         p.actionFlags.hasUsedAction &&

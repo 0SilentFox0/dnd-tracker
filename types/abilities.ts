@@ -18,7 +18,8 @@ export type CoreAbilitySourceType =
     | 'unit'
     | 'character'
     | 'class'
-    | 'feat';
+    | 'feat'
+    | 'effect';
 
 export interface AbilitySource {
     type: CoreAbilitySourceType | ModuleVocabId<'abilitySources'>;
@@ -85,6 +86,7 @@ export type AbilityEvent =
       }
     | { type: 'kill'; actorId: string | null; targetId: string }
     | { type: 'lethalDamage'; actorId: string | null; targetId: string }
+    | { type: 'effectExpired'; actorId: string; effectId: string }
     | {
           type: 'spellCast';
           phase: 'before' | 'after';

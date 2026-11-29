@@ -14,6 +14,7 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     AnchoredZoneEffect,
     BurstEffect,
+    GrantAbilityEffect,
     GrantCastEffect,
     GrantSpellEffect,
     HitRiderEffect,
@@ -124,6 +125,7 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'inputDice',
     'grantCast',
     'hitRider',
+    'grantAbility',
     'moveSelf',
     'teleportSelf',
     'createTerrain',
@@ -158,6 +160,13 @@ export const hitRidersOf = (
 ): Array<{ effect: HitRiderEffect; index: number }> =>
     effects.flatMap((effect, index) =>
         effect.kind === 'hitRider' ? [{ effect, index }] : []
+    );
+
+export const grantAbilitiesOf = (
+    effects: SpellEffect[]
+): Array<{ effect: GrantAbilityEffect; index: number }> =>
+    effects.flatMap((effect, index) =>
+        effect.kind === 'grantAbility' ? [{ effect, index }] : []
     );
 
 export const anchoredZonesOf = (

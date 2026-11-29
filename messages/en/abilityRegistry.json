@@ -280,6 +280,10 @@
       "label": "Lethal damage",
       "hint": "Fires when you take lethal damage. Example: stay at 1 HP."
     },
+    "effectExpired": {
+      "label": "Effect ends",
+      "hint": "Fires when the effect that granted this ability ends. Example: lethargy after Haste."
+    },
     "spellCast": {
       "label": "Spell",
       "fields": {
@@ -813,6 +817,11 @@
         "any": "any",
         "melee": "melee",
         "ranged": "ranged"
+      },
+      "grantAbility": "grants “{name}” {target} for {rounds} ({when}): {effects}",
+      "grantTarget": {
+        "self": "to the caster",
+        "targets": "to the targets"
       },
       "hitRider": "charges ×{charges}: +{dice} {type} on a {attack} attack{consumeOnMiss, select, yes { (and a miss)} other {}}{hasSave, select, yes {, {ability} save: {onFail}} other {}}",
       "side": {

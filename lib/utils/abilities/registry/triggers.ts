@@ -194,6 +194,13 @@ export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
         matches: (_t, e, o) =>
             e.type === 'lethalDamage' && e.targetId === id(o),
     },
+    effectExpired: {
+        event: 'effectExpired',
+        group: 'incoming',
+        fields: [],
+        matches: (_t, e, o) =>
+            e.type === 'effectExpired' && e.actorId === id(o),
+    },
     spellCast: {
         event: 'spellCast',
         group: 'outgoing',

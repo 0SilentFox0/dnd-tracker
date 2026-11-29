@@ -117,7 +117,19 @@ function slotRedactor(rules: Ruleset): SlotRedact {
 }
 
 const withoutConcealed = (effects: ActiveEffect[]) =>
-    effects.filter((e) => !e.concealed);
+    effects
+        .filter((e) => !e.concealed)
+        .map((e) =>
+            e.granted
+                ? {
+                      ...e,
+                      granted: {
+                          ...e.granted,
+                          abilities: redactAbilities(e.granted.abilities),
+                      },
+                  }
+                : e
+        );
 
 const SECRET_ATTACK_KEYS = [
     'versatileDice',

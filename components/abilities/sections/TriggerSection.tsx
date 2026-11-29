@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { AbilitySectionProps } from '../editor/AbilityPanel';
-import { useFieldErrors } from '../editor/editor-context';
+import { useAbilityEditor, useFieldErrors } from '../editor/editor-context';
 import { FieldErrors } from '../editor/FieldErrors';
 import { FieldRenderer } from '../fields/FieldRenderer';
 import { SectionShell } from './SectionShell';
@@ -35,12 +35,21 @@ export function TriggerSection({
 
     const te = useTranslator('abilityEditor');
 
+    const { grantContext } = useAbilityEditor();
+
     const groups = TRIGGER_GROUPS.map((group) => ({
         label: te(`triggerGroups.${group}`),
-        options: TRIGGERS_BY_GROUP[group].map((event) => ({
-            value: event,
-            label: tr(`triggers.${event}.label`),
-        })),
+        options: TRIGGERS_BY_GROUP[group]
+            .filter(
+                (event) =>
+                    event !== 'effectExpired' ||
+                    grantContext ||
+                    ability.trigger.event === 'effectExpired'
+            )
+            .map((event) => ({
+                value: event,
+                label: tr(`triggers.${event}.label`),
+            })),
     })).filter((g) => g.options.length);
 
     const fields = TRIGGER_REGISTRY[ability.trigger.event].fields;

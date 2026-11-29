@@ -18,7 +18,7 @@ import type { ClassColumn } from '@/types/classes';
 interface AbilityListEditorProps {
     classColumns?: readonly ClassColumn[];
     itemCharges?: boolean;
-    withIcon?: boolean;
+    display?: { withIcon?: boolean; single?: boolean };
     performChoices?: {
         attacks: readonly { name: string }[];
         spells: readonly { id: string; name: string }[];
@@ -39,8 +39,10 @@ export function AbilityListEditor({
     classColumns,
     itemCharges,
     performChoices,
-    withIcon,
+    display,
 }: AbilityListEditorProps) {
+    const { withIcon, single } = display ?? {};
+
     const t = useTranslations('abilities.editor');
 
     const text = useText();
@@ -112,6 +114,7 @@ export function AbilityListEditor({
                 classColumns,
                 itemCharges,
                 performChoices,
+                grantContext: single,
             }}
         >
             <HudSection
@@ -141,7 +144,7 @@ export function AbilityListEditor({
                     selectedId={current?.id ?? null}
                     invalidIds={invalidIds}
                     onSelect={setSelectedId}
-                    onAdd={() => setPickerOpen(true)}
+                    onAdd={single ? undefined : () => setPickerOpen(true)}
                 />
                 {current ? (
                     <AbilityPanel
@@ -156,7 +159,7 @@ export function AbilityListEditor({
                                         i === index ? next : a
                                     )
                                 ),
-                            onRemove: remove,
+                            onRemove: single ? undefined : remove,
                         }}
                     />
                 ) : (

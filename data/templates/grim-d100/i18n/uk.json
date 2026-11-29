@@ -3468,5 +3468,17 @@
   "units/hedge-caster/name": {"text":"Хащовий чарівник","en":"Hedge Caster"},
   "units/hedge-caster/abilities[#weapon].name": {"text":"Зброя +3","en":"Weapon +3"},
   "units/master-caster/name": {"text":"Майстер чар","en":"Master Caster"},
-  "units/master-caster/abilities[#weapon].name": {"text":"Зброя +4","en":"Weapon +4"}
+  "units/master-caster/abilities[#weapon].name": {"text":"Зброя +4","en":"Weapon +4"},
+  "spells/battle-fury/spellEffects[0].ability.name": {"text":"Бойова лють","en":"Battle Fury"},
+  "spells/dread-mantle/spellEffects[0].ability.name": {"text":"Мантія жаху","en":"Dread Mantle"},
+  "spells/dusk-shroud/spellEffects[0].ability.name": {"text":"Покров сутінків","en":"Dusk Shroud"},
+  "spells/mantle-ward/spellEffects[0].ability.name": {"text":"Захисна мантія","en":"Mantle Ward"},
+  "spells/menace-mantle/spellEffects[0].ability.name": {"text":"Грізна мантія","en":"Menace Mantle"},
+  "spells/pack-frenzy/spellEffects[0].ability.name": {"text":"Шал зграї","en":"Pack Frenzy"},
+  "spells/reaper-mien/spellEffects[0].ability.name": {"text":"Лик жниваря","en":"Reaper Mien"},
+  "spells/scale-mirage/spellEffects[0].ability.name": {"text":"Лускатий міраж","en":"Scale Mirage"},
+  "spells/shield-wall-glow/spellEffects[0].ability.name": {"text":"Сяйво щитового муру","en":"Shield Wall Glow"},
+  "spells/sky-lift/spellEffects[0].ability.name": {"text":"Підйом у небо","en":"Sky Lift"},
+  "spells/ward-shell/spellEffects[0].ability.name": {"text":"Захисна шкаралупа","en":"Ward Shell"},
+  "spells/winter-glare/spellEffects[0].ability.name": {"text":"Зимовий погляд","en":"Winter Glare"}
 }

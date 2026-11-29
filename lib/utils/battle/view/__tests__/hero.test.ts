@@ -6,6 +6,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import {
     abilityCharges,
+    abilityOptions,
     bonusTargetSide,
     canCastBonusSpell,
     lastAction,
@@ -90,6 +91,38 @@ describe('мій герой', () => {
                 cooldownLeft: 0,
             },
         ]);
+    });
+
+    it('abilityCharges and abilityOptions include granted actives', () => {
+        const p = createMockParticipant();
+
+        const granted = ability({
+            key: 'grant:x#0:g',
+            limits: { perBattle: 1 },
+        });
+
+        const holder = {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: [],
+                activeEffects: [
+                    {
+                        id: 'fx',
+                        name: 'X',
+                        duration: 3,
+                        granted: { abilities: [granted], casterId: 'c' },
+                    },
+                ],
+            },
+        } as unknown as typeof p;
+
+        expect(abilityCharges(holder, 1).map((c) => c.key)).toEqual([
+            'grant:x#0:g',
+        ]);
+        expect(
+            abilityOptions(holder, 'bonusAction', 1).map((o) => o.ability.key)
+        ).toEqual(['grant:x#0:g']);
     });
 
     it('abilityCharges — перезарядка без лічильника', () => {

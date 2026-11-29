@@ -101,6 +101,11 @@ export interface ActiveEffect {
     linkedTo?: string;
     concentrationOf?: { casterId: string; castId: string };
     hitRider?: HitRiderState;
+    granted?: {
+        abilities: ResolvedAbility[];
+        casterId: string;
+        consumeOnUse?: true;
+    };
     anchoredZone?: AnchoredZoneState;
     anchorOf?: string;
     concentration?: {

@@ -172,4 +172,42 @@ describe('collectCharacterAbilities', () => {
             percent: 30,
         });
     });
+
+    it('a granted aura never bakes into a joiner', () => {
+        const aura = resolved({
+            trigger: { event: 'passive' },
+            effects: [
+                {
+                    kind: 'modifyStat',
+                    stat: 'maxHp',
+                    flat: 3,
+                    target: 'allAllies',
+                },
+            ],
+        });
+
+        const source = makeParticipant({ id: 's' });
+
+        const granter = {
+            ...source,
+            battleData: {
+                ...source.battleData,
+                activeEffects: [
+                    {
+                        id: 'fx',
+                        name: 'Grant',
+                        duration: 5,
+                        granted: { abilities: [aura], casterId: 's' },
+                    },
+                ],
+            },
+        } as unknown as ReturnType<typeof makeParticipant>;
+
+        const out = applyBakedAuras(
+            [granter, makeParticipant({ id: 'n' })],
+            new Set(['n'])
+        );
+
+        expect(out.map((p) => p.combatStats.maxHp)).toEqual([20, 20]);
+    });
 });

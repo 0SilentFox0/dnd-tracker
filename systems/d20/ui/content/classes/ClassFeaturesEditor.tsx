@@ -160,7 +160,7 @@ export function ClassFeaturesEditor({
                                     reportLevel(String(feature.level), n)
                                 }
                                 classColumns={classColumns}
-                                withIcon
+                                display={{ withIcon: true }}
                             />
                             <div className="space-y-2">
                                 <p className="hud-sc text-xs text-hud-muted">

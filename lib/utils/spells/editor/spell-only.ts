@@ -61,6 +61,16 @@ const DEFAULTS: { [K in SpellOnlyKind]: Omit<SpellOnlyEffect<K>, 'kind'> } = {
         charges: 1,
         duration: { rounds: 10 },
     },
+    grantAbility: {
+        target: 'targets',
+        duration: { rounds: 10 },
+        ability: {
+            id: 'granted',
+            name: DEFAULT_TEXT,
+            trigger: { event: 'turnEnd' },
+            effects: [{ kind: 'note', text: DEFAULT_TEXT }],
+        },
+    },
     anchoredZone: {
         radiusFeet: 10,
         side: 'enemies',

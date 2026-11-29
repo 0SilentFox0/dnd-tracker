@@ -5,6 +5,7 @@ import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone'
 import type { SustainTag } from '@/lib/utils/battle/spell/cast/begin-sustain';
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
 import { applyTo } from '@/lib/utils/battle/spell/cast/effects';
+import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grant-cast';
 import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
 import { applyHitRiders } from '@/lib/utils/battle/spell/cast/hit-rider';
@@ -139,6 +140,16 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         saveDc: state.saveDc,
         round: params.currentRound,
         upcastSteps,
+    });
+
+    applyGrantAbilities({
+        flow,
+        effects,
+        casterId,
+        targetIds,
+        ability: state.ability,
+        saveDc: state.saveDc,
+        round: params.currentRound,
     });
 
     applyAnchoredZones({
