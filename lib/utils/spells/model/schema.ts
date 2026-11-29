@@ -176,7 +176,10 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         onSuccess: z.enum(['half', 'none']),
         tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
     }),
-    z.object({ kind: z.literal('attack') }),
+    z.object({
+        kind: z.literal('attack'),
+        halfOnMiss: z.literal(true).optional(),
+    }),
 ]);
 
 export const RaceModifierSchema = z.object({

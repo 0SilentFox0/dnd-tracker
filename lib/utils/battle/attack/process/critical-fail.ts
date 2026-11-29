@@ -51,6 +51,13 @@ export function handleCriticalFail(
         throw new Error('criticalEffect required for handleCriticalFail');
     }
 
+    fire(flow, {
+        type: 'miss',
+        actorId: attackerId,
+        targetId,
+        attackKind: attackKindOf(attack.type),
+    });
+
     const attacker = getP(flow, attackerId);
 
     put(

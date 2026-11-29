@@ -9,6 +9,7 @@ import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
     applyFlowDamage,
+    fire,
     getP,
     put,
 } from '@/lib/utils/battle/common/action-flow';
@@ -312,6 +313,10 @@ function dealSpellDamage(
 
     put(flow, applyRawDamage(target, resisted.finalDamage));
     state.dealt += resisted.finalDamage;
+    state.dealtTo = {
+        ...state.dealtTo,
+        [id]: (state.dealtTo?.[id] ?? 0) + resisted.finalDamage,
+    };
     applyFlowDamage(
         flow,
         target,
@@ -412,6 +417,32 @@ const baseFor = (state: SpellCastState, e: Effect, id: string) => {
     return isDamageEffect(e) ? state.power.damage : state.power.heal;
 };
 
+export function fireSpellHit(
+    state: SpellCastState,
+    id: string,
+    damage: number
+): void {
+    const attack = state.outcomes.get(id)?.attack;
+
+    if (!attack) return;
+
+    const firstDamage = state.spell.definition.effects.find(
+        (e): e is Extract<Effect, { kind: 'dealDamage' }> =>
+            e.kind === 'dealDamage'
+    );
+
+    fire(state.flow, {
+        type: 'hit',
+        actorId: casterIdOf(state),
+        targetId: id,
+        attackKind: attack.kind,
+        spellId: state.spell.id,
+        damage,
+        crit: attack.crit,
+        damageType: firstDamage?.damageType ?? 'magic',
+    });
+}
+
 export function applyTo(
     state: SpellCastState,
     effect: Effect,
@@ -441,12 +472,14 @@ export function applyTo(
 
     if (outcome.skip || (outcome.factor < 1 && !usesRoll(effect))) return;
 
+    if (outcome.halfMiss && effect.kind !== 'dealDamage') return;
+
     const base =
         baseFor(state, effect, id) +
         (isDamageEffect(effect) ? (outcome.critExtra ?? 0) : 0);
 
     const roll = Math.floor(
-        base *
+        (outcome.halfMiss ? Math.floor(base / 2) : base) *
             outcome.factor *
             (isDamageEffect(effect) ? outcome.raceMultiplier : 1)
     );

@@ -58,6 +58,22 @@ export function SpellResolutionFields({
                     options={options}
                 />
             </div>
+            {resolution.kind === 'attack' && (
+                <SwitchField
+                    id={id('attack-half-on-miss')}
+                    className="col-span-2"
+                    label={tp('halfOnMiss')}
+                    checked={!!resolution.halfOnMiss}
+                    onCheckedChange={(on) =>
+                        onChange({
+                            ...value,
+                            resolution: on
+                                ? { kind: 'attack', halfOnMiss: true }
+                                : { kind: 'attack' },
+                        })
+                    }
+                />
+            )}
             {resolution.kind === 'save' && (
                 <>
                     <div>

@@ -24,7 +24,7 @@ import {
     critFlavorIndex,
     critNameRef,
 } from '@/lib/utils/battle/attack/critical';
-import { getP, put } from '@/lib/utils/battle/common/action-flow';
+import { fire, getP, put } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import {
     type CritKind,
@@ -291,13 +291,27 @@ function resolveSpellAttack(
         );
     }
 
-    if (!hit) return SKIPPED;
+    if (!hit) {
+        fire(flow, {
+            type: 'miss',
+            actorId: caster.basicInfo.id,
+            targetId: id,
+            attackKind: attackKindOf(pseudoAttack.type),
+            spellId: spell.id,
+        });
+
+        return spell.definition.resolution.kind === 'attack' &&
+            spell.definition.resolution.halfOnMiss
+            ? { ...UNAFFECTED, raceMultiplier, halfMiss: true }
+            : SKIPPED;
+    }
 
     return {
         skip: false,
         factor: 1,
         raceMultiplier: raceMultiplier * (type === 'double_damage' ? 2 : 1),
         ...(critExtra > 0 && { critExtra }),
+        attack: { kind: attackKindOf(pseudoAttack.type), crit },
     };
 }
 

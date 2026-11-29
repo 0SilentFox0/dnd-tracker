@@ -1,4 +1,4 @@
-import { applyTo } from '@/lib/utils/battle/spell/cast/effects';
+import { applyTo, fireSpellHit } from '@/lib/utils/battle/spell/cast/effects';
 import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
 import {
     isPerTarget,
@@ -64,10 +64,14 @@ export function runProjectiles(
 
         state.outcomes.set(id, outcome);
 
+        const dealtBefore = state.dealtTo?.[id] ?? 0;
+
         spell.definition.effects.forEach((effect, effectIndex) => {
             if (isPerTarget(effect) && !readsEventDamage(effect))
                 applyTo(state, effect, effectIndex, id, index);
         });
+
+        fireSpellHit(state, id, (state.dealtTo?.[id] ?? 0) - dealtBefore);
 
         return outcome;
     });

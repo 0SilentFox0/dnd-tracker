@@ -45,6 +45,13 @@ export function handleMiss(
         battleId,
     } = params;
 
+    fire(flow, {
+        type: 'miss',
+        actorId: attackerId,
+        targetId,
+        attackKind: attackKindOf(attack.type),
+    });
+
     const target = getP(flow, targetId);
 
     const guaranteedDamage = applyBalanceDamageMultiplier(

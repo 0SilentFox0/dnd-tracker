@@ -57,6 +57,7 @@
     "check": "Check",
     "saveAbility": "Ability (DC = 8 + mastery + caster modifier)",
     "breathWeapon": "Breath weapon",
+    "halfOnMiss": "Half damage on a miss",
     "onSuccess": "On success",
     "fixedDice": "Fixed dice",
     "damageBonus": "Damage / healing bonus",

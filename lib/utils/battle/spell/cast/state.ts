@@ -1,3 +1,4 @@
+import type { AttackType } from '@/lib/constants/battle';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import type {
     Amount,
@@ -37,6 +38,8 @@ export interface Outcome {
     raceMultiplier: number;
     critExtra?: number;
     negateEffects?: boolean;
+    halfMiss?: boolean;
+    attack?: { kind: AttackType; crit: boolean };
 }
 
 export interface SpellCastState {
@@ -77,6 +80,7 @@ export interface SpellCastState {
     summons: SummonRequest[];
     transforms: TransformRequest[];
     dealt: number;
+    dealtTo?: Record<string, number>;
 }
 
 function amountOf(e: Effect): Amount | undefined {
