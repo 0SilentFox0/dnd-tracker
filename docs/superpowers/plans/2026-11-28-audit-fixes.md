@@ -208,7 +208,7 @@ Live-run 2026-12-01 (prodcopy, DM): PASS, 0 FAIL. Не перевірено: т�
 
 ## Q7. Словник систем із ядра (L) — спочатку spec (Opus), після Q2 і Q5
 
-Не виконувати за цим планом. Окрема сесія пише spec+план у `docs/superpowers/specs/`, бо є міграція даних і перенос моделей схеми:
+Spec: `docs/superpowers/specs/2026-12-01-q7-system-vocab.md`, план: `docs/superpowers/plans/2026-12-01-q7-system-vocab.md` (5 частин, рішення власника — типові, без DDL-міграцій). Вихідний перелік:
 - Fortune/Fate/Sin у `types/characters.ts:412-506`, `lib/schemas/out-of-combat.ts`, `roll-handler.ts` → нейтральні `pools`/слот системи; `resources/edit.ts:21-37` → хук `SystemServer`.
 - 49 кодів помилок wfrp (`api-errors.ts`) і log-типи (`character-log.ts:15-21`) → `meta.vocab` системи; сканер отримує `vocabTokens` бази.
 - `prisma/schema/systems/{wfrp,d20,skilltrees}.prisma` (Career, Background, Skill, MainSkill) + `prisma migrate diff` = порожній; `CONTENT_KINDS` з meta.
