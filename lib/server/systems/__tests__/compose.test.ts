@@ -159,7 +159,7 @@ describe('composeServer heroProgress', () => {
         heroPower.mockClear();
 
         const progress = {
-            levels: { fire: 2 },
+            levels: {},
             magicMainSkillIds: new Set(['a']),
         };
 
