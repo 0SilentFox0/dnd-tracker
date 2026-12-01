@@ -2,6 +2,7 @@ import { SKILLTREES_CONTENT } from './content/content-contribution';
 import { mainSkillsResource } from './content/main-skills';
 import { skillsResource } from './content/skills';
 import { skillTreeCharacterContext } from './participant/character-context';
+import { skillTreeHeroProgress } from './participant/hero-progress';
 import { resolveLearnedSpellsAndMastery } from './participant/learned-spells';
 import { prepareSkillTreeContext } from './participant/prepare-context';
 import { loadSkillEntries } from './participant/skill-entries';
@@ -15,12 +16,14 @@ import { defineAddon } from '@/lib/utils/rules/systems/compose';
 export const SKILLTREES_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     operations: SKILLTREES_OPERATIONS,
     levelResets: [resetProgress],
+    heroProgress: [skillTreeHeroProgress],
     content: SKILLTREES_CONTENT,
     contentKinds: {
         'main-skills': { resource: mainSkillsResource },
         skills: {
             resource: skillsResource,
-            count: (campaignId) => prisma.skill.count({ where: { campaignId } }),
+            count: (campaignId) =>
+                prisma.skill.count({ where: { campaignId } }),
         },
     },
     routes: {

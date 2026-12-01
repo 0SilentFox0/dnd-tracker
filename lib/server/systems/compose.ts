@@ -21,30 +21,54 @@ const baseOnly = (addon: Addon<SystemServer>): Addon<SystemServer> => ({
     },
 });
 
+const withHeroProgress = (server: SystemServer): SystemServer => {
+    const readers = server.heroProgress ?? [];
+
+    if (readers.length === 0) return server;
+
+    const { heroPower } = server.balance;
+
+    return {
+        ...server,
+        balance: {
+            ...server.balance,
+            heroPower: (input) =>
+                heroPower({
+                    ...input,
+                    progress: readers
+                        .map((read) => read(input))
+                        .find((p) => p !== undefined),
+                }),
+        },
+    };
+};
+
 export const composeServer = (
     base: SystemServer,
     addons: readonly Addon<SystemServer>[]
 ): SystemServer =>
-    composeParts(base, addons.map(baseOnly), {
-        dictionaries: [
-            'operations',
-            'battle',
-            'contentKinds',
-            'content.operations',
-            'content.abilityOwners',
-            'content.embeds',
-            'content.schemaTargets',
-            'content.mediaKinds',
-            'content.readActions',
-            'content.aliases',
-            'content.template.localize',
-            'content.template.afterSyncUpdate',
-            'content.template.usageSelect',
-            'content.template.usageRows',
-            'dmPages',
-            'routes.campaign',
-            'routes.character',
-            'ai.heroSelect',
-            'ai.toolNotes',
-        ],
-    });
+    withHeroProgress(
+        composeParts(base, addons.map(baseOnly), {
+            dictionaries: [
+                'operations',
+                'battle',
+                'contentKinds',
+                'content.operations',
+                'content.abilityOwners',
+                'content.embeds',
+                'content.schemaTargets',
+                'content.mediaKinds',
+                'content.readActions',
+                'content.aliases',
+                'content.template.localize',
+                'content.template.afterSyncUpdate',
+                'content.template.usageSelect',
+                'content.template.usageRows',
+                'dmPages',
+                'routes.campaign',
+                'routes.character',
+                'ai.heroSelect',
+                'ai.toolNotes',
+            ],
+        })
+    );

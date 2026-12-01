@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { systemLevelResetWriters } from '@/lib/server/systems/registry';
+import {
+    systemLevelResetWriters,
+    systemServerOf,
+} from '@/lib/server/systems/registry';
+import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -48,5 +52,27 @@ describe('skilltrees module composition', () => {
         expect(len(systemLevelResetWriters(withModule([MODULE])))).toBe(
             len(systemLevelResetWriters(withModule([]))) + 1
         );
+    });
+
+    it('feeds the skill-tree progress into d20 balance only with the module', () => {
+        const ctx = {
+            ext: {
+                skilltrees: {
+                    treeByRace: {},
+                    mainSkills: [{ id: 'm1', role: 'magic' }],
+                },
+            },
+        };
+
+        const power = (modules: string[]) =>
+            systemServerOf(withModule(modules)).balance.heroPower({
+                built: createMockParticipant(),
+                rules: withModule(modules),
+                character: { race: 'elf', row: { id: 'h1' } },
+                campaignContext: ctx as never,
+            });
+
+        expect(power([MODULE]).levels).toEqual({});
+        expect(power([MODULE]).stats).toEqual(power([]).stats);
     });
 });

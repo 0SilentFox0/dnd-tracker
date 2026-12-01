@@ -139,3 +139,43 @@ describe('composeServer', () => {
         expect(Object.keys(base.operations ?? {})).toEqual(['rest']);
     });
 });
+
+describe('composeServer heroProgress', () => {
+    const heroPower = vi.fn(() => ({ levels: {}, stats: {} }) as never);
+
+    const withBalance: SystemServer = {
+        ...base,
+        balance: { ...base.balance, heroPower },
+    };
+
+    const input = {
+        built: {} as never,
+        rules: {} as never,
+        character: { race: 'elf', row: {} },
+        campaignContext: undefined,
+    };
+
+    it('feeds the first defined module progress into the base heroPower', () => {
+        heroPower.mockClear();
+
+        const progress = {
+            levels: { fire: 2 },
+            magicMainSkillIds: new Set(['a']),
+        };
+
+        const out = composeServer(withBalance, [
+            { id: 'm1', build: () => ({ heroProgress: [() => undefined] }) },
+            { id: 'm2', build: () => ({ heroProgress: [() => progress] }) },
+        ]);
+
+        out.balance.heroPower(input);
+
+        expect(heroPower).toHaveBeenCalledWith({ ...input, progress });
+    });
+
+    it('without a progress module the base balance is left untouched', () => {
+        const out = composeServer(withBalance, []);
+
+        expect(out.balance.heroPower).toBe(heroPower);
+    });
+});

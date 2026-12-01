@@ -8,11 +8,6 @@ vi.mock('@/lib/utils/battle/balance', async (orig) => ({
     ...(await orig<object>()),
     getCharacterStats,
 }));
-vi.mock('@/lib/utils/skills/progression', () => ({
-    normalizeTree: vi.fn((row: unknown) => ({ tree: row })),
-    resolveLearned: vi.fn((_t: unknown, progress: unknown) => ({ progress })),
-    branchLevels: vi.fn(() => ({ fire: 3 })),
-}));
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -55,19 +50,12 @@ describe('D20_BALANCE', () => {
         });
     });
 
-    it('heroPower reads levels from the race skill tree and flags magic main skills', () => {
+    it('heroPower takes levels and magic ids from the reported progress', () => {
         const out = D20_BALANCE.heroPower(
             input({
-                campaignContext: {
-                    ext: {
-                        skilltrees: {
-                            treeByRace: { elf: { nodes: [] } },
-                            mainSkills: [
-                                { id: 'm1', role: 'magic' },
-                                { id: 'm2', role: 'martial' },
-                            ],
-                        },
-                    },
+                progress: {
+                    levels: { fire: 3 },
+                    magicMainSkillIds: new Set(['m1']),
                 },
             }) as never
         );
@@ -77,22 +65,5 @@ describe('D20_BALANCE', () => {
             branchLevels: { fire: 3 },
             magicMainSkillIds: new Set(['m1']),
         });
-    });
-
-    it('heroPower ignores a tree of another race', () => {
-        const out = D20_BALANCE.heroPower(
-            input({
-                campaignContext: {
-                    ext: {
-                        skilltrees: {
-                            treeByRace: { dwarf: { nodes: [] } },
-                            mainSkills: [],
-                        },
-                    },
-                },
-            }) as never
-        );
-
-        expect(out.levels).toEqual({});
     });
 });

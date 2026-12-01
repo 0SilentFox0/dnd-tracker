@@ -96,6 +96,17 @@ export interface SystemAi {
     unitView?(row: { characteristics?: unknown }): Record<string, unknown>;
 }
 
+/** Branch levels and magic main-skill ids a module reads for a hero's power; the base never knows where they come from */
+export interface HeroProgress {
+    levels: ReturnType<typeof branchLevels>;
+    magicMainSkillIds: Set<string>;
+}
+
+export type HeroProgressReader = (input: {
+    character: { race: string; row: unknown };
+    campaignContext: CampaignSpellContext | undefined;
+}) => HeroProgress | undefined;
+
 export interface SystemBalance {
     /** Hero numbers for the setup UI and the fair-scaling pass, from the participant built out of the character */
     heroPower(input: {
@@ -104,6 +115,8 @@ export interface SystemBalance {
         /** `row` is the character row; the module reads its own columns */
         character: { race: string; row: unknown };
         campaignContext: CampaignSpellContext | undefined;
+        /** First progress a module reported, composed in by `composeServer` */
+        progress?: HeroProgress;
     }): {
         levels: ReturnType<typeof branchLevels>;
         stats: ReturnType<typeof getCharacterStats>;
@@ -280,6 +293,8 @@ export type LevelResetWriter = (
 export interface SystemServer {
     schemas: SystemSchemas;
     levelResets?: readonly LevelResetWriter[];
+    /** Module readers of hero progress; `composeServer` feeds the first defined result to the base `balance.heroPower` */
+    heroProgress?: readonly HeroProgressReader[];
     contentKinds?: Record<string, ContentKindServer>;
     contentRefs?: readonly ContentRefSource[];
     /** Operations, ability owners, template hooks and assistant surface of the module's content */
