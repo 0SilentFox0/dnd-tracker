@@ -1,0 +1,262 @@
+import { joinLines, textRef } from '@/lib/i18n/text-ref';
+import {
+    findParticipant,
+    isActive,
+    replaceParticipant,
+} from '@/lib/utils/abilities/engine/core/participants';
+import { type TimedEffectInput } from '@/lib/utils/abilities/engine/effects/timed-effects';
+import {
+    helpAttackEffect,
+    upsertLabeled,
+} from '@/lib/utils/battle/actions/effects';
+import { reject } from '@/lib/utils/battle/actions/errors';
+import { actionReason } from '@/lib/utils/battle/actions/reasons';
+import type {
+    RunCoreActionInput,
+    RunCoreActionResult,
+} from '@/lib/utils/battle/actions/types';
+import { effectName } from '@/lib/utils/battle/common/terms';
+import { removeEffects } from '@/lib/utils/battle/conditions';
+import { baseMovement } from '@/lib/utils/battle/grid/path';
+import { standUpCost } from '@/systems/d20/rules/actions/availability';
+import {
+    disengageEffect,
+    dodgeEffect,
+    hiddenEffect,
+} from '@/systems/d20/rules/actions/effects';
+import {
+    runEscape,
+    runGrapple,
+    runShove,
+} from '@/systems/d20/rules/actions/grapple';
+import type { CoreActionKey } from '@/systems/d20/rules/actions/keys';
+import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';
+import {
+    passivePerception,
+    rollCheck,
+} from '@/systems/d20/rules/checks/roll-check';
+import type { BattleParticipant } from '@/types/battle';
+import type { LogLine } from '@/types/text';
+
+export interface ActionContext {
+    actor: BattleParticipant;
+    spent: BattleParticipant;
+    participants: BattleParticipant[];
+    map: RunCoreActionInput['map'];
+    round: number;
+    rules: RunCoreActionInput['rules'];
+    rng: () => number;
+    name: string;
+    actionName: LogLine;
+    done: (
+        icon: string,
+        next: BattleParticipant,
+        tail?: LogLine
+    ) => RunCoreActionResult;
+}
+
+type BodyOf<K extends CoreActionKey> = Extract<CoreActionBody, { action: K }>;
+
+type Handler<K extends CoreActionKey> = (
+    ctx: ActionContext,
+    body: BodyOf<K>
+) => RunCoreActionResult;
+
+const TIMED_ACTIONS = {
+    disengage: { icon: '🛡', effect: disengageEffect },
+    dodge: { icon: '🌀', effect: dodgeEffect },
+} as const satisfies Record<
+    string,
+    { icon: string; effect: (id: string) => TimedEffectInput }
+>;
+
+function timed(key: keyof typeof TIMED_ACTIONS): Handler<typeof key> {
+    return ({ actor, spent, round, done }) => {
+        const { icon, effect } = TIMED_ACTIONS[key];
+
+        return done(
+            icon,
+            upsertLabeled(spent, effect(actor.basicInfo.id), round)
+        );
+    };
+}
+
+function grappleInput(ctx: ActionContext) {
+    const { spent, participants, map, round, rules, rng } = ctx;
+
+    return {
+        actor: spent,
+        participants: replaceParticipant(participants, spent),
+        map,
+        round,
+        rules,
+        rng,
+    };
+}
+
+function asResult(r: {
+    participants: BattleParticipant[];
+    message: LogLine;
+}): RunCoreActionResult {
+    return { participants: r.participants, messages: [r.message] };
+}
+
+const dash: Handler<'dash'> = ({ spent, rules, done }) => {
+    const gained = baseMovement(spent, rules);
+
+    return done(
+        '🏃',
+        {
+            ...spent,
+            battleData: {
+                ...spent.battleData,
+                extraMovement: (spent.battleData.extraMovement ?? 0) + gained,
+            },
+        },
+        textRef('battleActions.core.dashTail', { gained })
+    );
+};
+
+const help: Handler<'help'> = (
+    { actor, spent, participants, round, name, actionName },
+    body
+) => {
+    const target =
+        findParticipant(participants, body.targetId) ??
+        reject(actionReason('targetMissing'));
+
+    const withSpent = replaceParticipant(participants, spent);
+
+    const helped = upsertLabeled(
+        findParticipant(withSpent, target.basicInfo.id) ?? target,
+        {
+            ...helpAttackEffect(actor.basicInfo.id),
+            source: { participantId: actor.basicInfo.id, name },
+        },
+        round
+    );
+
+    return {
+        participants: replaceParticipant(withSpent, helped),
+        messages: [
+            textRef('battleActions.core.help', {
+                name,
+                action: actionName,
+                target: target.basicInfo.name,
+            }),
+        ],
+    };
+};
+
+const freeAlly: Handler<'freeAlly'> = (
+    { spent, participants, name, actionName },
+    body
+) => {
+    const target =
+        findParticipant(participants, body.targetId) ??
+        reject(actionReason('targetMissing'));
+
+    const { participant, removed } = removeEffects(
+        target,
+        (e) => !!e.endsOn?.includes('allyHelp')
+    );
+
+    return {
+        participants: replaceParticipant(
+            replaceParticipant(participants, spent),
+            participant
+        ),
+        messages: [
+            textRef('battleActions.core.freeAlly', {
+                name,
+                action: actionName,
+                target: target.basicInfo.name,
+                effects: joinLines(removed.map(effectName), ', '),
+            }),
+        ],
+    };
+};
+
+const standUp: Handler<'standUp'> = ({ actor, rules, done }) => {
+    const { participant } = removeEffects(actor, (e) =>
+        e.effects.some((m) => m.type === 'prone')
+    );
+
+    return done('🧍', {
+        ...participant,
+        battleData: {
+            ...participant.battleData,
+            movementUsed:
+                (participant.battleData.movementUsed ?? 0) +
+                standUpCost(actor, rules),
+        },
+    });
+};
+
+const hide: Handler<'hide'> = ({
+    actor,
+    spent,
+    participants,
+    rules,
+    rng,
+    round,
+    done,
+}) => {
+    const check = rollCheck({
+        actor,
+        subject: { skill: 'stealth' },
+        participants,
+        rules,
+        rng,
+    });
+
+    const dc = Math.max(
+        0,
+        ...participants
+            .filter(
+                (p) => p.basicInfo.side !== actor.basicInfo.side && isActive(p)
+            )
+            .map((p) => passivePerception(p, participants, rules))
+    );
+
+    const params = { total: check.total, dc };
+
+    return check.total < dc
+        ? done('🫥', spent, textRef('battleActions.core.hideSpotted', params))
+        : done(
+              '🫥',
+              upsertLabeled(spent, hiddenEffect(actor.basicInfo.id), round),
+              textRef('battleActions.core.hideHidden', params)
+          );
+};
+
+const ready: Handler<'ready'> = ({ spent, round, done }) =>
+    done('⏳', {
+        ...spent,
+        battleData: {
+            ...spent.battleData,
+            readied: { kind: 'attack' as const, round },
+        },
+    });
+
+export const CORE_ACTION_HANDLERS: { [K in CoreActionKey]: Handler<K> } = {
+    dash,
+    disengage: timed('disengage'),
+    dodge: timed('dodge'),
+    help,
+    freeAlly,
+    standUp,
+    hide,
+    ready,
+    grapple: (ctx, body) =>
+        asResult(runGrapple({ ...grappleInput(ctx), targetId: body.targetId })),
+    shove: (ctx, body) =>
+        asResult(
+            runShove({
+                ...grappleInput(ctx),
+                targetId: body.targetId,
+                mode: body.mode,
+            })
+        ),
+    escape: (ctx) => asResult(runEscape(grappleInput(ctx))),
+};
