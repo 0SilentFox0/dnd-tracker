@@ -13,6 +13,8 @@ export interface TimedEffectInput {
     dotDamage?: ActiveEffect['dotDamage'];
     hotHeal?: ActiveEffect['hotHeal'];
     breakOnDamage?: boolean;
+    breakOnDamageFrom?: ActiveEffect['breakOnDamageFrom'];
+    endsOn?: ActiveEffect['endsOn'];
     charmOrigin?: ActiveEffect['charmOrigin'];
     countdownAtTurnStart?: boolean;
     until?: 'turnEnd' | 'nextTurnStart';
@@ -82,6 +84,11 @@ export function upsertTimedEffect(
         ...(input.dotDamage && { dotDamage: input.dotDamage }),
         ...(input.hotHeal && { hotHeal: input.hotHeal }),
         ...(input.breakOnDamage && { breakOnDamage: true }),
+        ...(input.breakOnDamage &&
+            input.breakOnDamageFrom && {
+                breakOnDamageFrom: input.breakOnDamageFrom,
+            }),
+        ...(input.endsOn && { endsOn: input.endsOn }),
         ...(input.charmOrigin && { charmOrigin: input.charmOrigin }),
         ...((input.countdownAtTurnStart || input.until === 'nextTurnStart') && {
             countdownAtTurnStart: true,

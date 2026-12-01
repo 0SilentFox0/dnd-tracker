@@ -25,6 +25,7 @@ import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
 import { SYSTEM_FLAG_SCHEMAS } from './system-flags';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { DND_SKILLS } from '@/lib/constants/skills';
 
 export {
@@ -421,16 +422,43 @@ const CharmSchema = z.object({
     ...target,
 });
 
+export const CONDITION_ENDS_ON = ['allyHelp'] as const;
+
+const SaveTallySchema = z.object({
+    successes: z.number().int().min(1).max(5),
+    failures: z.number().int().min(1).max(5),
+    onFail: z
+        .array(
+            z.object({
+                condition: z.union([AnyConditionSchema, CustomConditionKeySchema]),
+                rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS).optional(),
+            })
+        )
+        .max(2)
+        .optional(),
+});
+
+export type SaveTally = z.infer<typeof SaveTallySchema>;
+
 const ApplyConditionSchema = z.object({
     kind: z.literal('applyCondition'),
     condition: z.union([AnyConditionSchema, CustomConditionKeySchema]),
     duration: DurationSchema,
     levels: z.number().int().min(1).max(6).optional(),
-    saveEnds: z.object({ ability: AbilityKeySchema }).optional(),
+    saveEnds: z
+        .object({
+            ability: AbilityKeySchema,
+            tally: SaveTallySchema.optional(),
+        })
+        .optional(),
     percent: z.number().int().min(1).max(100).optional(),
     breakOnDamage: z.boolean().optional(),
+    breakOnDamageFrom: z.literal('sourceSide').optional(),
     onlyIfAffected: z.boolean().optional(),
-    escapeDc: z.literal(true).optional(),
+    escapeDc: z
+        .union([z.literal(true), z.number().int().min(5).max(30)])
+        .optional(),
+    endsOn: z.array(z.enum(CONDITION_ENDS_ON)).min(1).max(1).optional(),
     ...target,
 });
 

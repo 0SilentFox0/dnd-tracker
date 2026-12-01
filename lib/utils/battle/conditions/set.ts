@@ -1,4 +1,3 @@
-import type { AbilityKey } from '@/lib/constants/abilities';
 import type { RulesEdition } from '@/lib/constants/rules';
 import type {
     CustomConditionKey,
@@ -20,7 +19,7 @@ export interface ApplyConditionOptions {
     rounds: number;
     permanent?: boolean;
     levels?: number;
-    saveEnds?: { ability: AbilityKey; dc: number };
+    saveEnds?: ActiveEffect['saveEnds'];
     source: ActiveEffect['source'];
     sourceName: LogLine;
     timedKey: string;

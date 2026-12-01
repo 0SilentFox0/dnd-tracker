@@ -40,7 +40,7 @@ import { resetSystemState } from '@/lib/utils/battle/turn/turn-state';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { slotLevel, slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
@@ -63,6 +63,8 @@ function applyConditionToTargets(
 
     const saveDc = owner ? spellSaveDc(ctx.rules, owner) : 10;
 
+    const timedKey = `${ability.key}#${input.effectIndex}@${input.ownerId}`;
+
     for (const id of input.targetIds) {
         const result = ruleSystemOf(ctx.rules).conditionSet.apply(ps, id, {
             key,
@@ -70,11 +72,17 @@ function applyConditionToTargets(
             levels: effect.levels,
             saveEnds:
                 effect.saveEnds && saveDc !== undefined
-                    ? { ability: effect.saveEnds.ability, dc: saveDc }
+                    ? {
+                          ability: effect.saveEnds.ability,
+                          dc: saveDc,
+                          ...(effect.saveEnds.tally && {
+                              tally: effect.saveEnds.tally,
+                          }),
+                      }
                     : undefined,
             source,
             sourceName: ability.name,
-            timedKey: `${ability.key}#${input.effectIndex}@${input.ownerId}`,
+            timedKey,
             round: ctx.round,
             rules: ctx.rules,
             rng: ctx.rng,
@@ -83,27 +91,42 @@ function applyConditionToTargets(
         ps = result.participants;
         messages.push(...result.messages);
 
-        if (effect.escapeDc && owner && saveDc !== undefined && !result.blocked)
-            ps = updateParticipant(ps, id, (p) =>
-                withEscapeDc(
-                    p,
-                    `${ability.key}#${input.effectIndex}@${input.ownerId}`,
-                    saveDc
-                )
-            );
+        if (!result.blocked) {
+            const patch: Partial<ActiveEffect> = {
+                ...(effect.escapeDc !== undefined &&
+                    saveDc !== undefined && {
+                        escapeDc:
+                            effect.escapeDc === true ? saveDc : effect.escapeDc,
+                    }),
+                ...(effect.breakOnDamage && {
+                    breakOnDamage: true,
+                    ...(effect.breakOnDamageFrom && {
+                        breakOnDamageFrom: effect.breakOnDamageFrom,
+                    }),
+                }),
+                ...(effect.endsOn && { endsOn: effect.endsOn }),
+                ...(effect.saveEnds?.tally && { saveTally: undefined }),
+            };
+
+            if (Object.keys(patch).length)
+                ps = updateParticipant(ps, id, (p) =>
+                    withEffectPatch(p, timedKey, patch)
+                );
+        }
     }
 
     return { participants: ps, messages };
 }
 
-const withEscapeDc = (
+function withEffectPatch(
     p: BattleParticipant,
     timedKey: string,
-    escapeDc: number
-): BattleParticipant =>
-    withActiveEffects(p, (list) =>
-        list.map((e) => (e.abilityKey === timedKey ? { ...e, escapeDc } : e))
+    patch: Partial<ActiveEffect>
+): BattleParticipant {
+    return withActiveEffects(p, (list) =>
+        list.map((e) => (e.abilityKey === timedKey ? { ...e, ...patch } : e))
     );
+}
 
 export function applyCondition(
     input: EffectApplyInput<Of<'applyCondition'>>
@@ -143,6 +166,8 @@ export function applyCondition(
                         },
                     ],
                     breakOnDamage: effect.breakOnDamage,
+                    breakOnDamageFrom: effect.breakOnDamageFrom,
+                    endsOn: effect.endsOn,
                 },
                 ctx.round
             );
