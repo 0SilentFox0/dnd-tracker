@@ -6,6 +6,7 @@ import {
     type SpellFormData,
 } from '../spell-form-defaults';
 import { SpellFxFields } from './SpellFxFields';
+import { SpellLimitsFields } from './SpellLimitsFields';
 
 import { IconUrlField } from '@/components/common/fields/IconUrlField';
 import { Label } from '@/components/ui/label';
@@ -142,6 +143,10 @@ export function SpellFormBasicFields({
                     />
                 </>
             )}
+            <SpellLimitsFields
+                casting={formData.casting}
+                onChange={(casting) => setFormData({ ...formData, casting })}
+            />
             <div className="ds-span">
                 <Label htmlFor="groupId">{t('spellEditor.basic.school')}</Label>
                 <SelectField
