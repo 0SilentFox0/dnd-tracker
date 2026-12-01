@@ -95,7 +95,6 @@
     },
     "linkedToCondition": "Зникає разом зі станом цього заклинання",
     "escapeDc": "Втеча",
-    "escapeDcMode": "СК втечі",
     "escapeDcCaster": "СК заклинання кастера",
     "escapeDcFixed": "Фіксований СК",
     "breakOnDamageFrom": "Знімається шкодою від",

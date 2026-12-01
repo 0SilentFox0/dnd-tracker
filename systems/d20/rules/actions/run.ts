@@ -218,6 +218,7 @@ export function runCoreAction(
                 messages: [
                     textRef('battleActions.core.freeAlly', {
                         name,
+                        action: actionName,
                         target: target.basicInfo.name,
                         effects: joinLines(removed.map(effectName), ', '),
                     }),

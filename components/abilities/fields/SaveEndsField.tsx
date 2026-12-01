@@ -31,6 +31,8 @@ export function SaveEndsField({
 
     const te = useTranslations('abilityEditor.fields');
 
+    const tc = useTranslations('common.actions');
+
     const tr = useTranslator('abilityRegistry');
 
     const tally = value?.tally;
@@ -158,7 +160,7 @@ export function SaveEndsField({
                                 type="button"
                                 size="sm"
                                 variant="outline"
-                                aria-label="remove"
+                                aria-label={tc('remove')}
                                 onClick={() =>
                                     setOnFail(onFail.filter((_, j) => j !== i))
                                 }

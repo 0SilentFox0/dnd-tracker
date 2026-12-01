@@ -14088,17 +14088,6 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "unconscious",
-        "duration": {
-          "rounds": 600
-        },
-        "breakOnDamage": true,
-        "endsOn": [
-          "allyHelp"
-        ]
       }
     ],
     "lists": [],

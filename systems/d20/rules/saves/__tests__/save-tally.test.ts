@@ -85,6 +85,20 @@ describe('save tally', () => {
         expect(stone?.source?.participantId).toBe('src');
     });
 
+    it('onFail inherits concentrationOf from the failed effect', () => {
+        const held = restrained(tally(), { s: 0, f: 2 });
+
+        const tagged = { ...held, concentrationOf: { casterId: 'src', castId: 'c1' } };
+
+        const r = ends(carrier(tagged), LOSE);
+
+        const stone = effects(r.participant).find((e) =>
+            e.effects.some((x) => x.type === 'petrified')
+        );
+
+        expect(stone?.concentrationOf).toEqual({ casterId: 'src', castId: 'c1' });
+    });
+
     it('onFail with rounds is timed', () => {
         const t = tally({ onFail: [{ condition: 'petrified', rounds: 10 }] });
 

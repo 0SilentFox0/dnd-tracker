@@ -95,7 +95,6 @@
     },
     "linkedToCondition": "Ends with this spell's condition",
     "escapeDc": "Escape",
-    "escapeDcMode": "Escape DC",
     "escapeDcCaster": "Caster's spell DC",
     "escapeDcFixed": "Fixed DC",
     "breakOnDamageFrom": "Ends when damaged by",

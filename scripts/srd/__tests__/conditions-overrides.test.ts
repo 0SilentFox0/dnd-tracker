@@ -100,10 +100,10 @@ describe('part 7a condition data', () => {
         }
     });
 
-    it('nightmare is woken by an ally', () => {
+    it('nightmare deals damage only, no unconditional unconscious', () => {
         expect(
-            cond('srd-2024_incubus_nightmare-recharge-6', 'unconscious')?.endsOn
-        ).toEqual(['allyHelp']);
+            cond('srd-2024_incubus_nightmare-recharge-6', 'unconscious')
+        ).toBeUndefined();
     });
 
     it.each([

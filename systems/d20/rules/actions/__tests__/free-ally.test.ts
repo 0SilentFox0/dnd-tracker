@@ -61,6 +61,10 @@ describe('freeAlly', () => {
         ).toBe(true);
 
         expect(result.messages).toHaveLength(1);
+
+        expect(result.messages[0]).toMatchObject({
+            params: expect.objectContaining({ action: { message: "battleCommon.coreActions.freeAlly" } }),
+        });
     });
 
     it('rejects an enemy with the condition', () => {

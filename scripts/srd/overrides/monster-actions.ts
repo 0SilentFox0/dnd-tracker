@@ -241,15 +241,6 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_incubus_nightmare-recharge-6': {
         dice: 4,
         dieSides: 8,
-        spellEffects: [
-            strike('psychic'),
-            {
-                kind: 'applyCondition',
-                condition: 'unconscious',
-                duration: { rounds: 600 },
-                breakOnDamage: true,
-                endsOn: ['allyHelp'],
-            },
-        ],
+        spellEffects: [strike('psychic')],
     },
 };

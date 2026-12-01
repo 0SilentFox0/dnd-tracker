@@ -133,6 +133,12 @@ function settleTally(
 
     const messages: LogLine[] = [textRef('battleLog.saves.tallyFailed', counts)];
 
+    const before = new Set(
+        ps
+            .find((x) => x.basicInfo.id === current.basicInfo.id)
+            ?.battleData.activeEffects.map((x) => x.id) ?? []
+    );
+
     for (const { condition, rounds } of tally.onFail ?? []) {
         const applied = D20_CONDITION_SET.apply(ps, current.basicInfo.id, {
             key: condition,
@@ -149,6 +155,25 @@ function settleTally(
         ps = applied.participants;
         messages.push(...applied.messages);
     }
+
+    if (e.concentrationOf || e.linkedTo)
+        ps = ps.map((x) =>
+            x.basicInfo.id === current.basicInfo.id
+                ? withActiveEffects(x, (list) =>
+                      list.map((f) =>
+                          before.has(f.id)
+                              ? f
+                              : {
+                                    ...f,
+                                    ...(e.concentrationOf && {
+                                        concentrationOf: e.concentrationOf,
+                                    }),
+                                    ...(e.linkedTo && { linkedTo: e.linkedTo }),
+                                }
+                      )
+                  )
+                : x
+        );
 
     return {
         participant:
