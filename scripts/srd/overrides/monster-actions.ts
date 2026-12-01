@@ -23,22 +23,20 @@ const cond = (
     n = 99,
     more: {
         saveEnds?: 'strength' | 'wisdom' | 'constitution';
-        escape?: true;
+        escape?: true | number;
     } = {}
 ): SpellEffect => ({
     kind: 'applyCondition',
     condition,
     duration: { rounds: n },
     ...(more.saveEnds && { saveEnds: { ability: more.saveEnds } }),
-    ...(more.escape && { escapeDc: true as const }),
+    ...(more.escape && { escapeDc: more.escape }),
 });
 
 const grapple = cond('grappled', 99, { escape: true });
 
-const grappleDc = (dc: number): SpellEffect => ({
-    ...cond('grappled'),
-    escapeDc: dc,
-});
+const grappleDc = (dc: number): SpellEffect =>
+    cond('grappled', 99, { escape: dc });
 
 const restrain = cond('restrained', 1);
 
@@ -235,7 +233,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_erinyes_entangling-rope': {
         spellEffects: [
             strike('force'),
-            { ...cond('restrained'), escapeDc: 16 },
+            cond('restrained', 99, { escape: 16 }),
         ],
     },
     'srd-2024_vampire_bite-bat-or-vampire-form-only': bite('3d8'),

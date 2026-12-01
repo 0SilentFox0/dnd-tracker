@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { coreActionTargets, validateCoreAction } from '../availability';
 import { runCoreAction } from '../run';
@@ -10,6 +10,7 @@ import {
     makeEffect,
     makeParticipant,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import type { ServerStrike } from '@/lib/utils/battle/actions/types';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
@@ -40,6 +41,8 @@ const run = (participants: BattleParticipant[], targetId: string) =>
         round: 1,
         rules: DEFAULT_RULES,
         rng: () => 0.5,
+        strike: vi.fn<ServerStrike>(),
+        battleId: 'b',
     });
 
 describe('freeAlly', () => {

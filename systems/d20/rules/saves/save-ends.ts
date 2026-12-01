@@ -8,6 +8,15 @@ import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participan
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions/set';
+import type {
+    EffectEndsResult,
+    SaveEndsEntry,
+    SaveEndsResult,
+} from '@/lib/utils/battle/saves/types';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type { LogLine } from '@/types/text';
+
 interface Rolled {
     participant: BattleParticipant;
     messages: LogLine[];
