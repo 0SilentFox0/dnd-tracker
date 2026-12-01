@@ -50,7 +50,10 @@ describe('retaliation ext storage shape', () => {
     });
 
     it('moves a flat pre-ext field into its module ext', () => {
-        const prev = { key: 'd20', data: { deathSaves: { successes: 0, failures: 1, stable: false } } };
+        const prev = {
+            key: 'd20',
+            data: { deathSaves: { successes: 0, failures: 1, stable: false } },
+        };
 
         expect(retaliationStateData(of(prev), 1).system).toEqual({
             key: 'd20',
@@ -64,7 +67,10 @@ describe('retaliation ext storage shape', () => {
     });
 
     it('a d20 write of another module keeps ext.retaliation as stored', () => {
-        const prev = { key: 'd20', data: { ext: { retaliation: { used: 2 } } } };
+        const prev = {
+            key: 'd20',
+            data: { ext: { retaliation: { used: 2 } } },
+        };
 
         const next = withD20State(of(prev), { attackedWithLight: true });
 

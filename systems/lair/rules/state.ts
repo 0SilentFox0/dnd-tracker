@@ -1,5 +1,9 @@
 import { isRecord } from '@/lib/utils/common/is-record';
-import { D20_STATE, d20StateData } from '@/systems/d20/rules/public';
+import {
+    d20State,
+    d20StateData,
+    registerD20Ext,
+} from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 type BattleData = BattleParticipant['battleData'];
@@ -26,7 +30,21 @@ const parseLair = (raw: unknown): LairState | undefined =>
           }
         : undefined;
 
-export const LAIR_STATE = D20_STATE.extend<LairState>('lair', parseLair);
+declare module '@/systems/d20/rules/public' {
+    interface D20ParticipantState {
+        lair?: LairState;
+    }
+}
+
+registerD20Ext({
+    key: 'lair',
+    read: (ext) => {
+        const lair = parseLair(ext);
+
+        return lair ? { lair } : {};
+    },
+    write: (state) => state.lair,
+});
 
 // remove in Q7 when active-battles-report shows legacyLair = 0 on prod
 const legacyLair = (battleData: BattleData): Record<string, unknown> | null => {
@@ -36,7 +54,7 @@ const legacyLair = (battleData: BattleData): Record<string, unknown> | null => {
 };
 
 export const lairStateOf = (p: BattleParticipant): LairState | undefined =>
-    LAIR_STATE.read(p.battleData.system) ?? parseLair(legacyLair(p.battleData));
+    d20State(p).lair ?? parseLair(legacyLair(p.battleData));
 
 export const resistSpentOf = (p: BattleParticipant): number => {
     const own = p.battleData.legendary?.resistSpent;
@@ -49,17 +67,10 @@ export const resistSpentOf = (p: BattleParticipant): number => {
 };
 
 /** Battle data with the state in the d20 slot; the pre-ext `battleData.lair` snapshot form stays readable until Q7 removes the fallback */
-export function lairStateData(
+export const lairStateData = (
     p: BattleParticipant,
     lair: LairState
-): Partial<BattleData> {
-    const base = d20StateData(p, {});
-
-    return {
-        ...base,
-        system: LAIR_STATE.write(lair, base.system ?? p.battleData.system),
-    };
-}
+): Partial<BattleData> => d20StateData(p, { lair });
 
 const withoutLegacyLair = (battleData: BattleData): BattleData =>
     Object.fromEntries(
@@ -74,7 +85,7 @@ export function upgradeLairState(battleData: BattleData): BattleData {
 
     const owner = { battleData } as BattleParticipant;
 
-    const state = LAIR_STATE.read(battleData.system) ?? parseLair(legacy);
+    const state = d20State(owner).lair ?? parseLair(legacy);
 
     const spent = resistSpentOf(owner);
 

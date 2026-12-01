@@ -7,7 +7,6 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { parseRules } from '@/lib/utils/rules/schema';
 import { d20State, withD20State } from '@/systems/d20/rules/public';
 import {
-    RETALIATION_STATE,
     retaliationResetState,
     retaliationStateData,
     retaliationsUsedOf,
@@ -81,13 +80,16 @@ describe('retaliationStateData', () => {
         expect(next.battleData.system).toEqual(
             slotOf(2, { inspiration: { available: true } })
         );
-        expect(d20State(next)).toEqual({ inspiration: true });
+        expect(d20State(next)).toEqual({
+            inspiration: true,
+            retaliation: { used: 2 },
+        });
     });
 
     it('writes the count into a fresh slot', () => {
         const data = retaliationStateData(of(), 2);
 
-        expect(RETALIATION_STATE.read(data.system)).toEqual({ used: 2 });
+        expect(d20State({ ...of(), battleData: { ...of().battleData, ...data } }).retaliation).toEqual({ used: 2 });
     });
 });
 
@@ -129,6 +131,6 @@ describe('the module off', () => {
 
         const next = resetTurnState(p, { rules: DEFAULT_RULES });
 
-        expect(RETALIATION_STATE.read(next.system)).toEqual({ used: 0 });
+        expect(d20State({ ...of(), battleData: { ...of().battleData, system: next.system } }).retaliation).toEqual({ used: 0 });
     });
 });

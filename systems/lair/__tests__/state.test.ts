@@ -57,7 +57,7 @@ describe('lair state', () => {
 
         expect(lairStateOf(next)).toEqual(lairStateOf(p));
         expect(resistSpentOf(next)).toBe(1);
-        expect(d20State(next)).toEqual({});
+        expect(d20State(next)).toEqual({ lair: lairStateOf(p) });
     });
 
     it('upgrade leaves an already upgraded state alone', () => {

@@ -1,24 +1,18 @@
-import { each, immuneTo } from './each';
-import type { EffectApplyInput, EffectApplyResult } from './types';
-
 import { EffectMarker } from '@/lib/constants/battle';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import {
     findParticipant,
     updateParticipant,
     withActiveEffects,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
-import {
-    countMarks,
-    GUARD_KEY,
-    markKey,
-} from '@/lib/utils/abilities/engine/effects/marks';
+import { GUARD_KEY } from '@/lib/utils/abilities/engine/effects/marks';
 import {
     effectSource,
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
+import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
+import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
     isCustomConditionKey,
@@ -431,89 +425,6 @@ export function describeGrantAction(e: Of<'grantAction'>): Segment[] {
     ];
 }
 
-export function applyMark(
-    input: EffectApplyInput<Of<'mark'>>
-): EffectApplyResult {
-    const { ability, effect, ctx } = input;
-
-    const owner = findParticipant(input.participants, input.ownerId);
-
-    const counts: number[] = [];
-
-    const heldDie = ruleSystemOf(ctx.rules).combat.heldDie;
-
-    const die =
-        !heldDie || effect.amount === undefined || !owner
-            ? 0
-            : heldDie.sizeOf(
-                  effect.amount,
-                  typeof effect.amount === 'string'
-                      ? 0
-                      : resolveAmount(effect.amount, {
-                            owner,
-                            rng: ctx.rng,
-                            participants: input.participants,
-                            rules: ctx.rules,
-                        })
-              );
-
-    return each(
-        input,
-        (p) => {
-            const next = upsertTimedEffect(
-                p,
-                {
-                    timedKey: markKey(effect.markId),
-                    source: effectSource(owner, ability),
-                    name: ability.name,
-                    type: die > 0 || effect.positive ? 'buff' : 'debuff',
-                    rounds: effect.duration.rounds,
-                    stackable: die === 0,
-                    countdownAtTurnStart: true,
-                    ...(heldDie && die > 0 && {
-                        effects: [{ type: heldDie.effectType, value: die }],
-                    }),
-                },
-                ctx.round
-            );
-
-            counts.push(countMarks(next, effect.markId, input.ownerId));
-
-            return next;
-        },
-        (names) =>
-            textRef('abilityText.log.mark', {
-                ability: ability.name,
-                target: names,
-                hasCount: flag(counts.length === 1),
-                count: counts[0] ?? '',
-            })
-    );
-}
-
-export function applyRemoveMark(
-    input: EffectApplyInput<Of<'removeMark'>>
-): EffectApplyResult {
-    const { ability, effect } = input;
-
-    return each(
-        input,
-        (p) => {
-            const { participant, removed } = removeEffects(
-                p,
-                (e) => e.abilityKey === markKey(effect.markId)
-            );
-
-            return removed.length ? participant : null;
-        },
-        (names) =>
-            textRef('abilityText.log.removeMark', {
-                ability: ability.name,
-                target: names,
-            })
-    );
-}
-
 export function applyGuard(
     input: EffectApplyInput<Of<'guard'>>
 ): EffectApplyResult {
@@ -549,3 +460,5 @@ export function applyGuard(
             p.basicInfo.side !== owner?.basicInfo.side
     );
 }
+
+export { applyMark, applyRemoveMark } from './marks';

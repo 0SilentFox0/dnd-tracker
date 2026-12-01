@@ -73,7 +73,10 @@ describe('lair ext storage shape', () => {
     });
 
     it('reads what it wrote', () => {
-        const p = { ...of(), battleData: { ...of().battleData, ...lairStateData(of(), LAIR) } };
+        const p = {
+            ...of(),
+            battleData: { ...of().battleData, ...lairStateData(of(), LAIR) },
+        };
 
         expect(lairStateOf(p)).toEqual(LAIR);
     });

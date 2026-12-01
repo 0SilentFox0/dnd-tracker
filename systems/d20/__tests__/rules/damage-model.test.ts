@@ -39,7 +39,9 @@ describe('d20 damage model', () => {
 
     it('stamps the tag for 5e-family presets and nothing for wfrp', () => {
         for (const key of ['dnd5e', 'homm'])
-            expect(damageModelStamp(rulesOf(key))).toEqual({ damageModel: '5e' });
+            expect(damageModelStamp(rulesOf(key))).toEqual({
+                damageModel: '5e',
+            });
 
         for (const key of ['wfrp'])
             expect(damageModelStamp(rulesOf(key))).toEqual({});

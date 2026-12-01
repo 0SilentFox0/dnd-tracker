@@ -21,6 +21,53 @@ export interface SpentRider {
     effectId: string;
 }
 
+function riderPicker(opts: {
+    rng: Rng;
+    heldDie?: HeldDieRules;
+    riderChoices?: Record<string, boolean>;
+    offers: RiderOffer[];
+    spent: SpentRider[];
+}): RiderPicker {
+    const riderSeen = new Map<string, number>();
+
+    return (info) => {
+        const held = opts.heldDie?.held(info.holder);
+
+        if (
+            !held ||
+            info.total >= info.needed ||
+            info.total + held.die < info.needed
+        )
+            return undefined;
+
+        const holderId = info.holder.basicInfo.id;
+
+        const base = `rider:${holderId}:${info.kind}`;
+
+        const n = riderSeen.get(base) ?? 0;
+
+        riderSeen.set(base, n + 1);
+
+        const key = `${base}:${n}`;
+
+        const bonus = rollDie(held.die, opts.rng);
+
+        opts.offers.push({
+            key,
+            holderId,
+            kind: info.kind,
+            die: held.die,
+            total: info.total,
+        });
+
+        if (!opts.riderChoices?.[key]) return undefined;
+
+        opts.spent.push({ holderId, effectId: held.effectId });
+
+        return { bonus, die: held.die };
+    };
+}
+
 export function createCritGate(opts: {
     rng: Rng;
     heldDie?: HeldDieRules;
@@ -44,8 +91,6 @@ export function createCritGate(opts: {
     const negateSeen = new Map<string, number>();
 
     const spent: SpentRider[] = [];
-
-    const riderSeen = new Map<string, number>();
 
     const seen = new Map<string, number>();
 
@@ -78,42 +123,7 @@ export function createCritGate(opts: {
         );
     };
 
-    const rider: RiderPicker = (info) => {
-        const held = opts.heldDie?.held(info.holder);
-
-        if (
-            !held ||
-            info.total >= info.needed ||
-            info.total + held.die < info.needed
-        )
-            return undefined;
-
-        const holderId = info.holder.basicInfo.id;
-
-        const base = `rider:${holderId}:${info.kind}`;
-
-        const n = riderSeen.get(base) ?? 0;
-
-        riderSeen.set(base, n + 1);
-
-        const key = `${base}:${n}`;
-
-        const bonus = rollDie(held.die, opts.rng);
-
-        offers.push({
-            key,
-            holderId,
-            kind: info.kind,
-            die: held.die,
-            total: info.total,
-        });
-
-        if (!opts.riderChoices?.[key]) return undefined;
-
-        spent.push({ holderId, effectId: held.effectId });
-
-        return { bonus, die: held.die };
-    };
+    const rider = riderPicker({ ...opts, offers, spent });
 
     const negate: NegatePicker = (info) => {
         const holderId = info.holder.basicInfo.id;
