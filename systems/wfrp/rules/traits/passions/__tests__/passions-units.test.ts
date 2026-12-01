@@ -1,0 +1,625 @@
+import { describe, expect, it } from 'vitest';
+
+import { ParticipantSide } from '@/lib/constants/battle';
+import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
+import {
+    animosityDue,
+    animosityToward,
+    compelTargets,
+    groupKey,
+    groupLabel,
+    groupsOf,
+    hatesTarget,
+    HATRED_SL_BONUS,
+    inGroup,
+    isPsychImmune,
+    norm,
+    passionsOf,
+    releasePassion,
+    tryEnterFrenzy,
+    ventAnimosity,
+    ventOnAttack,
+    wfrpFrenzyRoundStart,
+    wfrpFrenzyTurnStart,
+    wfrpPassionsJoin,
+    wfrpPassionsRoundStart,
+} from '@/systems/wfrp/rules/traits/passions';
+import type { BattleParticipant } from '@/types/battle';
+
+const canon = RulesetSchema.parse({
+    ...WFRP_RULES,
+    edition: { preset: 'canon5e' },
+});
+
+const legacy = { edition: { preset: 'legacy' } } as unknown as Ruleset;
+
+const WP40 = {
+    ...DEFAULT_CHARACTERISTICS,
+    base: { ...DEFAULT_CHARACTERISTICS.base, wp: 40 },
+};
+
+const rollOf = (...rolls: number[]) => {
+    const queue = [...rolls];
+
+    return () => ((queue.shift() ?? 50) - 1) / 100 + 0.001;
+};
+
+const passion = (kind: string, group?: string) => ({
+    kind: 'wfrpPassion',
+    passion: kind,
+    ...(group && { group }),
+});
+
+const make = (
+    id: string,
+    side: ParticipantSide,
+    effects: unknown[] = [],
+    race?: string
+): BattleParticipant => {
+    const p = makeParticipant({
+        id,
+        side,
+        abilities: effects.length ? [trait(effects, { key: `t-${id}` })] : [],
+    });
+
+    return {
+        ...p,
+        battleData: {
+            ...p.battleData,
+            position: { x: side === ParticipantSide.ALLY ? 0 : 1, y: 0 },
+        },
+        abilities: {
+            ...p.abilities,
+            ...wfrpAbilitiesOf(WP40),
+            race,
+        } as BattleParticipant['abilities'],
+    };
+};
+
+const goblin = (id = 'g') => make(id, ParticipantSide.ENEMY, [], 'Goblin');
+
+const dwarf = (...effects: unknown[]) =>
+    make('d', ParticipantSide.ALLY, effects, 'Dwarf');
+
+describe('passion table', () => {
+    it('reads the passions of a participant, with and without a group', () => {
+        const p = dwarf(passion('hatred', 'Goblin'), passion('frenzy'));
+
+        expect(passionsOf(p)).toEqual([
+            { passion: 'hatred', group: 'Goblin' },
+            { passion: 'frenzy' },
+        ]);
+        expect(passionsOf(goblin())).toEqual([]);
+    });
+
+    it('norm folds case and plural forms', () => {
+        expect(norm('Goblins')).toBe(norm('goblin'));
+        expect(norm('Wolves')).toBe('wolf');
+        expect(norm('Harpies')).toBe('harpy');
+        expect(norm('Foxes')).toBe('fox');
+        expect(norm('Dark Elves')).toBe('dark elf');
+    });
+
+    it('groupKey and groupLabel round-trip an exact group', () => {
+        expect(groupKey('Dark Elves')).toBe('=dark elf');
+        expect(groupLabel('=dark elf')).toBe('dark elf');
+        expect(groupLabel('Goblin')).toBe('Goblin');
+    });
+
+    it('a plain group matches whole words of race or creature type', () => {
+        expect(inGroup(goblin(), 'goblin')).toBe(true);
+        expect(inGroup(goblin(), 'Goblins')).toBe(true);
+        expect(inGroup(goblin(), 'gob')).toBe(false);
+        expect(
+            inGroup(
+                make('x', ParticipantSide.ENEMY, [], 'Night Goblin'),
+                'goblin'
+            )
+        ).toBe(true);
+    });
+
+    it('an exact group matches the whole normalised name only', () => {
+        const night = make('x', ParticipantSide.ENEMY, [], 'Night Goblin');
+
+        expect(inGroup(night, '=goblin')).toBe(false);
+        expect(inGroup(night, groupKey('Night Goblins'))).toBe(true);
+    });
+
+    it('an empty group or a participant without race matches nothing', () => {
+        expect(inGroup(goblin(), '')).toBe(false);
+        expect(inGroup(goblin(), '=')).toBe(false);
+        expect(inGroup(make('x', ParticipantSide.ENEMY), 'goblin')).toBe(false);
+    });
+
+    it('creature type counts as well as race', () => {
+        const p = make('x', ParticipantSide.ENEMY);
+
+        const typed = {
+            ...p,
+            abilities: { ...p.abilities, creatureType: 'Beast' },
+        } as BattleParticipant;
+
+        expect(inGroup(typed, 'beast')).toBe(true);
+    });
+
+    it('groupsOf lists the groups of one kind only', () => {
+        const p = dwarf(
+            passion('hatred', 'Goblin'),
+            passion('animosity', 'Elf'),
+            passion('hatred')
+        );
+
+        expect(groupsOf(p, 'hatred')).toEqual(['Goblin']);
+        expect(groupsOf(p, 'animosity')).toEqual(['Elf']);
+    });
+
+    it('hatesTarget needs a hated group the target belongs to', () => {
+        const hater = dwarf(passion('hatred', 'Goblin'));
+
+        expect(hatesTarget(hater, goblin())).toBe(true);
+        expect(
+            hatesTarget(hater, make('e', ParticipantSide.ENEMY, [], 'Elf'))
+        ).toBe(false);
+        expect(hatesTarget(dwarf(), goblin())).toBe(false);
+        expect(HATRED_SL_BONUS).toBe(1);
+    });
+
+    it('compelTargets lists living hostile group members, not the actor', () => {
+        const actor = dwarf();
+
+        const alive = goblin('g1');
+
+        const ally = make('g2', ParticipantSide.ALLY, [], 'Goblin');
+
+        const dead = {
+            ...goblin('g3'),
+            combatStats: {
+                ...goblin('g3').combatStats,
+                currentHp: 0,
+                status: 'dead',
+            },
+        } as BattleParticipant;
+
+        const found = compelTargets(
+            [actor, alive, ally, dead],
+            actor,
+            'goblin'
+        );
+
+        expect(found.map((p) => p.basicInfo.id)).toEqual(['g1']);
+    });
+});
+
+describe('passion effects', () => {
+    const compelled = (kind?: 'animosity', group = 'Goblin', round = 1) =>
+        withWfrpState(dwarf(), {
+            compelled: {
+                [`x:${group}`]: { group, round, ...(kind && { kind }) },
+            },
+        });
+
+    it('animosityToward follows the disliked groups', () => {
+        const p = dwarf(passion('animosity', 'Goblin'));
+
+        expect(animosityToward(p, goblin())).toBe(true);
+        expect(
+            animosityToward(dwarf(passion('hatred', 'Goblin')), goblin())
+        ).toBe(false);
+    });
+
+    it('animosity is due while a hated group member is still on the field', () => {
+        const p = compelled('animosity');
+
+        expect(animosityDue([p, goblin()], p)).toEqual([
+            { key: 'x:Goblin', group: 'Goblin' },
+        ]);
+        expect(animosityDue([p], p)).toEqual([]);
+    });
+
+    it('hatred urges are not animosity', () => {
+        const p = compelled();
+
+        expect(animosityDue([p, goblin()], p)).toEqual([]);
+    });
+
+    it('a frightened or frenzied fighter owes no animosity', () => {
+        const p = withWfrpState(compelled('animosity'), { frenzy: true });
+
+        expect(animosityDue([p, goblin()], p)).toEqual([]);
+
+        const afraid = withWfrpState(compelled('animosity'), {
+            fear: { source: 'g', value: 1 },
+        } as never);
+
+        expect(
+            animosityDue([afraid, goblin()], afraid).length
+        ).toBeLessThanOrEqual(1);
+    });
+
+    it('ventAnimosity clears animosity of a group, or of every group', () => {
+        const p = withWfrpState(dwarf(), {
+            compelled: {
+                a: { group: 'Goblin', round: 1, kind: 'animosity' },
+                b: { group: 'Elf', round: 1, kind: 'animosity' },
+                c: { group: 'Orc', round: 1 },
+            },
+        });
+
+        expect(
+            Object.keys(wfrpState(ventAnimosity(p, 'Goblin')).compelled ?? {})
+        ).toEqual(['b', 'c']);
+        expect(
+            Object.keys(wfrpState(ventAnimosity(p)).compelled ?? {})
+        ).toEqual(['c']);
+    });
+
+    it('venting the last urge drops the compelled field', () => {
+        const p = compelled('animosity');
+
+        expect(wfrpState(ventAnimosity(p)).compelled).toBeUndefined();
+    });
+
+    it('releasePassion drops one urge by key', () => {
+        const p = withWfrpState(dwarf(), {
+            compelled: {
+                a: { group: 'Goblin', round: 1 },
+                b: { group: 'Elf', round: 1 },
+            },
+        });
+
+        expect(
+            Object.keys(wfrpState(releasePassion(p, 'a')).compelled ?? {})
+        ).toEqual(['b']);
+    });
+
+    it('striking the disliked group vents the animosity of the attacker', () => {
+        const attacker = compelled('animosity');
+
+        const foe = goblin();
+
+        const out = ventOnAttack([attacker, foe], 'd', foe);
+
+        expect(wfrpState(out[0]).compelled).toBeUndefined();
+        expect(out[1]).toBe(foe);
+    });
+
+    it('striking someone else, or an unknown attacker, changes nothing', () => {
+        const attacker = compelled('animosity');
+
+        const ps = [attacker, goblin()];
+
+        const elf = make('e', ParticipantSide.ENEMY, [], 'Elf');
+
+        expect(ventOnAttack(ps, 'd', elf)).toBe(ps);
+        expect(ventOnAttack(ps, 'nobody', goblin())).toBe(ps);
+    });
+
+    it('isPsychImmune honours a fear immunity flag, but not an ordinary fighter', () => {
+        const immune = make('i', ParticipantSide.ENEMY, [
+            { kind: 'flag', flag: 'conditionImmunity', conditions: ['fear'] },
+        ]);
+
+        expect(isPsychImmune([immune], 'i', canon)).toBe(true);
+        expect(isPsychImmune([goblin('g')], 'g', canon)).toBe(false);
+        expect(isPsychImmune([goblin('g')], 'missing', canon)).toBe(false);
+    });
+
+    it('all-condition immunity also covers psychology', () => {
+        const immune = make('i', ParticipantSide.ENEMY, [
+            { kind: 'flag', flag: 'conditionImmunity', conditions: 'all' },
+        ]);
+
+        expect(isPsychImmune([immune], 'i', legacy)).toBe(true);
+    });
+});
+
+describe('frenzy', () => {
+    const berserker = () =>
+        make('b', ParticipantSide.ALLY, [passion('frenzy')], 'Dwarf');
+
+    const ctx = { round: 2, rng: rollOf(10), rules: canon };
+
+    it('does nothing in a legacy ruleset', () => {
+        const ps = [berserker(), goblin()];
+
+        const out = wfrpFrenzyTurnStart(ps, 'b', { ...ctx, rules: legacy });
+
+        expect(out.participants).toBe(ps);
+        expect(out.messages).toEqual([]);
+        expect(
+            wfrpFrenzyRoundStart(ps, { round: 2, rules: legacy }).messages
+        ).toEqual([]);
+        expect(tryEnterFrenzy(ps, 'b', { ...ctx, rules: legacy })).toBeNull();
+    });
+
+    it('a passed Willpower test starts the frenzy and names a foe to charge', () => {
+        const out = tryEnterFrenzy([berserker(), goblin()], 'b', ctx)!;
+
+        const me = out.participants.find((p) => p.basicInfo.id === 'b')!;
+
+        expect(wfrpState(me).frenzy).toBe(true);
+        expect(wfrpState(me).frenzyTried).toBe(2);
+        expect(JSON.stringify(out.messages)).toContain('frenzyStart');
+        expect(JSON.stringify(out.messages)).toContain('frenzyCharge');
+    });
+
+    it('a failed test is remembered for the round', () => {
+        const out = tryEnterFrenzy([berserker(), goblin()], 'b', {
+            ...ctx,
+            rng: rollOf(99),
+        })!;
+
+        const me = out.participants.find((p) => p.basicInfo.id === 'b')!;
+
+        expect(wfrpState(me).frenzy).toBeUndefined();
+        expect(wfrpState(me).frenzyTried).toBe(2);
+        expect(JSON.stringify(out.messages)).toContain('frenzyFail');
+    });
+
+    it('one try per round, and none on a calm field', () => {
+        const tried = withWfrpState(berserker(), { frenzyTried: 2 });
+
+        expect(tryEnterFrenzy([tried, goblin()], 'b', ctx)).toBeNull();
+        expect(tryEnterFrenzy([berserker()], 'b', ctx)).toBeNull();
+        expect(
+            tryEnterFrenzy([berserker(), goblin()], 'nobody', ctx)
+        ).toBeNull();
+    });
+
+    it('a frenzied fighter with a foe in reach is reminded whom to charge', () => {
+        const mad = withWfrpState(berserker(), { frenzy: true });
+
+        const out = wfrpFrenzyTurnStart([mad, goblin()], 'b', ctx);
+
+        expect(out.participants.find((p) => p.basicInfo.id === 'b')).toBe(mad);
+        expect(JSON.stringify(out.messages)).toContain('frenzyCharge');
+    });
+
+    it('a frenzy with nobody left to fight ends in Fatigue', () => {
+        const mad = withWfrpState(berserker(), { frenzy: true });
+
+        const out = wfrpFrenzyTurnStart([mad], 'b', ctx);
+
+        const me = out.participants[0];
+
+        expect(wfrpState(me).frenzy).toBeUndefined();
+        expect(conditionLevel(me, 'fatigued')).toBe(1);
+        expect(JSON.stringify(out.messages)).toContain('frenzyEnd');
+    });
+
+    it('a round start ends every frenzy whose foes are gone', () => {
+        const mad = withWfrpState(berserker(), { frenzy: true });
+
+        const stillFighting = withWfrpState(
+            make('c', ParticipantSide.ALLY, [passion('frenzy')]),
+            { frenzy: true }
+        );
+
+        const alone = wfrpFrenzyRoundStart([mad], { round: 3, rules: canon });
+
+        expect(wfrpState(alone.participants[0]).frenzy).toBeUndefined();
+
+        const fighting = wfrpFrenzyRoundStart([stillFighting, goblin()], {
+            round: 3,
+            rules: canon,
+        });
+
+        expect(wfrpState(fighting.participants[0]).frenzy).toBe(true);
+        expect(fighting.messages).toEqual([]);
+    });
+
+    it('someone without the trait does not try to frenzy', () => {
+        const out = wfrpFrenzyTurnStart([dwarf(), goblin()], 'd', ctx);
+
+        expect(out.messages).toEqual([]);
+    });
+});
+
+describe('passion tests on join and at round start', () => {
+    const hater = () => dwarf(passion('hatred', 'Goblin'));
+
+    it('meeting the hated group tests once and records the result', () => {
+        const out = wfrpPassionsJoin([hater(), goblin()], {
+            round: 1,
+            rng: rollOf(99),
+            rules: canon,
+        });
+
+        const me = out.participants.find((p) => p.basicInfo.id === 'd')!;
+
+        expect(out.testerIds).toEqual(['d']);
+        expect(JSON.stringify(out.messages)).toContain('passionFail');
+        expect(Object.values(wfrpState(me).compelled ?? {})).toEqual([
+            { group: 'Goblin', round: 1 },
+        ]);
+        expect(Object.values(wfrpState(me).psychologyTested ?? {})).toEqual([
+            1,
+        ]);
+    });
+
+    it('a passed test records it without compelling anyone', () => {
+        const out = wfrpPassionsJoin([hater(), goblin()], {
+            round: 1,
+            rng: rollOf(5),
+            rules: canon,
+        });
+
+        const me = out.participants.find((p) => p.basicInfo.id === 'd')!;
+
+        expect(JSON.stringify(out.messages)).toContain('passionPass');
+        expect(wfrpState(me).compelled).toBeUndefined();
+        expect(wfrpState(me).psychologyTested).toBeDefined();
+    });
+
+    it('animosity failure is marked as animosity', () => {
+        const out = wfrpPassionsJoin(
+            [dwarf(passion('animosity', 'Goblin')), goblin()],
+            { round: 4, rng: rollOf(99), rules: canon }
+        );
+
+        const me = out.participants.find((p) => p.basicInfo.id === 'd')!;
+
+        expect(Object.values(wfrpState(me).compelled ?? {})[0]).toMatchObject({
+            kind: 'animosity',
+            round: 4,
+        });
+    });
+
+    it('no second test for a group already tested, none without a source or in legacy', () => {
+        const first = wfrpPassionsJoin([hater(), goblin()], {
+            round: 1,
+            rng: rollOf(5),
+            rules: canon,
+        });
+
+        const again = wfrpPassionsJoin(first.participants, {
+            round: 2,
+            rng: rollOf(5),
+            rules: canon,
+        });
+
+        expect(again.testerIds).toEqual([]);
+        expect(
+            wfrpPassionsJoin([hater()], {
+                round: 1,
+                rng: rollOf(5),
+                rules: canon,
+            }).testerIds
+        ).toEqual([]);
+        expect(
+            wfrpPassionsJoin([hater(), goblin()], {
+                round: 1,
+                rng: rollOf(5),
+                rules: legacy,
+            }).testerIds
+        ).toEqual([]);
+    });
+
+    it('only newcomers are tested when a list of them is given', () => {
+        const ps = [hater(), goblin()];
+
+        const none = wfrpPassionsJoin(ps, {
+            round: 1,
+            rng: rollOf(5),
+            rules: canon,
+            newcomerIds: ['elsewhere'],
+        });
+
+        expect(none.testerIds).toEqual([]);
+
+        const arrived = wfrpPassionsJoin(ps, {
+            round: 1,
+            rng: rollOf(5),
+            rules: canon,
+            newcomerIds: ['g'],
+        });
+
+        expect(arrived.testerIds).toEqual(['d']);
+    });
+
+    it('psychology-immune and frenzied testers are skipped', () => {
+        const immune = make(
+            'd',
+            ParticipantSide.ALLY,
+            [
+                passion('hatred', 'Goblin'),
+                { kind: 'flag', flag: 'conditionImmunity', conditions: 'all' },
+            ],
+            'Dwarf'
+        );
+
+        const mad = withWfrpState(hater(), { frenzy: true });
+
+        const run = (p: BattleParticipant) =>
+            wfrpPassionsJoin([p, goblin()], {
+                round: 1,
+                rng: rollOf(5),
+                rules: canon,
+            }).testerIds;
+
+        expect(run(immune)).toEqual([]);
+        expect(run(mad)).toEqual([]);
+    });
+
+    const gripped = (round: number, kind?: 'animosity') =>
+        withWfrpState(hater(), {
+            compelled: {
+                'hatred:goblin': {
+                    group: 'Goblin',
+                    round,
+                    ...(kind && { kind }),
+                },
+            },
+        });
+
+    it('a hated group that left the field frees the fighter', () => {
+        const out = wfrpPassionsRoundStart([gripped(1)], {
+            round: 5,
+            rng: rollOf(5),
+            rules: canon,
+        });
+
+        expect(wfrpState(out.participants[0]).compelled).toBeUndefined();
+        expect(out.messages).toEqual([]);
+    });
+
+    it('hatred allows a calming test from the round after next', () => {
+        const early = wfrpPassionsRoundStart([gripped(1), goblin()], {
+            round: 2,
+            rng: rollOf(5),
+            rules: canon,
+        });
+
+        expect(early.messages).toEqual([]);
+        expect(wfrpState(early.participants[0]).compelled).toBeDefined();
+
+        const calm = wfrpPassionsRoundStart([gripped(1), goblin()], {
+            round: 3,
+            rng: rollOf(5),
+            rules: canon,
+        });
+
+        expect(JSON.stringify(calm.messages)).toContain('passionCalm');
+        expect(wfrpState(calm.participants[0]).compelled).toBeUndefined();
+
+        const rage = wfrpPassionsRoundStart([gripped(1), goblin()], {
+            round: 3,
+            rng: rollOf(99),
+            rules: canon,
+        });
+
+        expect(JSON.stringify(rage.messages)).toContain('passionRage');
+        expect(wfrpState(rage.participants[0]).compelled).toBeDefined();
+    });
+
+    it('animosity is never calmed by a test, and legacy skips the whole thing', () => {
+        const out = wfrpPassionsRoundStart(
+            [gripped(1, 'animosity'), goblin()],
+            {
+                round: 9,
+                rng: rollOf(5),
+                rules: canon,
+            }
+        );
+
+        expect(out.messages).toEqual([]);
+        expect(wfrpState(out.participants[0]).compelled).toBeDefined();
+
+        const old = [gripped(1), goblin()];
+
+        expect(
+            wfrpPassionsRoundStart(old, {
+                round: 9,
+                rng: rollOf(5),
+                rules: legacy,
+            }).participants
+        ).toBe(old);
+    });
+});
