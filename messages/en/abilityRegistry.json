@@ -496,6 +496,12 @@
     "until": {
       "turnEnd": "yes"
     },
+    "breakOnDamageFrom": {
+      "sourceSide": "the source side"
+    },
+    "endsOn": {
+      "allyHelp": "an adjacent ally helps"
+    },
     "condition": {
       "no_bonus_action": "no bonus action",
       "no_reaction": "no reaction",
@@ -763,7 +769,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Statblock",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {, until damaged} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{hasEscape, select, yes {, escape vs spell DC} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}",
       "restoreSpellSlotLevels": "restores spell slots up to level {level} by level budget on a short rest",
       "restoreSpellSlot": "+{count} slot",
       "drainSpellSlot": "−{count} spell slot",

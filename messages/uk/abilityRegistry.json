@@ -496,6 +496,12 @@
     "until": {
       "turnEnd": "так"
     },
+    "breakOnDamageFrom": {
+      "sourceSide": "сторони джерела"
+    },
+    "endsOn": {
+      "allyHelp": "сусідній союзник допомагає"
+    },
     "condition": {
       "no_bonus_action": "без бонусної дії",
       "no_reaction": "без реакції",
@@ -763,7 +769,7 @@
       "note": "{text}",
       "noteDm": "✋ {text}",
       "noteStatblock": "Статблок",
-      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {, до шкоди} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{hasEscape, select, yes {, вирватися проти СК} other {}}",
+      "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}",
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
       "restoreSpellSlot": "+{count} слот",
       "drainSpellSlot": "−{count} слот заклинань",

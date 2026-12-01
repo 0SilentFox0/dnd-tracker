@@ -15,6 +15,7 @@ export type FieldInput =
     | 'spells'
     | 'unit'
     | 'saveEnds'
+    | 'escapeDc'
     | 'match';
 
 export interface FieldMeta {
