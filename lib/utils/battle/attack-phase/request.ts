@@ -217,9 +217,11 @@ export function validateAttackRequest(
               )
             : new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
-    const restricted = mainHand
-        ? restrictedActionBlock(attacker, 'attack1')
-        : null;
+    // Extra Attack swings belong to the already-spent action, not the restricted one.
+    const restricted =
+        mainHand && !hasPoolAttack(attacker)
+            ? restrictedActionBlock(attacker, 'attack1')
+            : null;
 
     if (restricted) throw ruleErrorOf('action_rejected', restricted);
 
