@@ -12,7 +12,7 @@ import type { CoreActionKey } from './keys';
 import type { CoreActionBody } from './schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, joinLines, textRef } from '@/lib/i18n/text-ref';
 import {
     findParticipant,
     isActive,
@@ -30,6 +30,7 @@ import {
     hasPoolAttack,
     spendFromPool,
 } from '@/lib/utils/battle/attack/attacks-left';
+import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions';
 import { baseMovement } from '@/lib/utils/battle/grid/path';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
@@ -194,6 +195,31 @@ export function runCoreAction(
                         name,
                         action: actionName,
                         target: target.basicInfo.name,
+                    }),
+                ],
+            };
+        }
+
+        case 'freeAlly': {
+            const target =
+                findParticipant(participants, body.targetId) ??
+                reject(actionReason('targetMissing'));
+
+            const { participant, removed } = removeEffects(
+                target,
+                (e) => !!e.endsOn?.includes('allyHelp')
+            );
+
+            return {
+                participants: replaceParticipant(
+                    replaceParticipant(participants, spent),
+                    participant
+                ),
+                messages: [
+                    textRef('battleActions.core.freeAlly', {
+                        name,
+                        target: target.basicInfo.name,
+                        effects: joinLines(removed.map(effectName), ', '),
                     }),
                 ],
             };

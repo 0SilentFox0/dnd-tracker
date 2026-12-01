@@ -3,6 +3,7 @@ export const CORE_ACTION_KEYS = [
     'disengage',
     'dodge',
     'help',
+    'freeAlly',
     'hide',
     'ready',
     'standUp',
