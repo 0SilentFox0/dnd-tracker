@@ -10,6 +10,7 @@ import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { processAttack } from '@/lib/utils/battle/attack';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
+import { meleeReachCells } from '@/lib/utils/battle/grid/attack-reach';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     isOnMap,
@@ -20,7 +21,7 @@ import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
 import { pickOne, rollDiceList, rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -44,6 +45,7 @@ interface BerserkTurnParams {
     rng: () => number;
     map?: BattleMapConfig | null;
     rules: Ruleset;
+    pick?: 'nearest' | 'randomInReach';
 }
 
 function note(
@@ -140,6 +142,23 @@ function nearestVictim(
     );
 }
 
+function inReach(
+    attacker: BattleParticipant,
+    attack: BattleAttack,
+    victims: BattleParticipant[],
+    params: BerserkTurnParams
+): BattleParticipant[] {
+    if (!params.map || !attacker.battleData.position) return victims;
+
+    const grid = gridOf(params.map);
+
+    const reach = meleeReachCells(attacker, attack, params.rules);
+
+    return victims.filter(
+        (p) => isOnMap(p) && participantDistance(attacker, p, grid) <= reach
+    );
+}
+
 export function runBerserkTurn(params: BerserkTurnParams): {
     participants: BattleParticipant[];
     actions: BattleAction[];
@@ -156,13 +175,26 @@ export function runBerserkTurn(params: BerserkTurnParams): {
     const attackDisabled = (kind: string) =>
         kind === AttackType.RANGED ? disabled.ranged : disabled.melee;
 
-    const cannotAct = berserker.actionFlags.hasUsedAction;
+    const forced = params.pick === 'randomInReach';
 
-    const victims = participants.filter(
+    const cannotAct = !forced && berserker.actionFlags.hasUsedAction;
+
+    const allVictims = participants.filter(
         (p) => p.basicInfo.id !== participantId && isTargetable(p)
     );
 
-    const attack = berserker.battleData.attacks.find((a) => a.hand !== 'off');
+    const mainHand = berserker.battleData.attacks.filter(
+        (a) => a.hand !== 'off'
+    );
+
+    const attack = forced
+        ? (mainHand.find((a) => a.type === AttackType.MELEE) ?? mainHand[0])
+        : mainHand[0];
+
+    const victims =
+        forced && attack?.type === AttackType.MELEE
+            ? inReach(berserker, attack, allVictims, params)
+            : allVictims;
 
     if (
         cannotAct ||
@@ -175,6 +207,21 @@ export function runBerserkTurn(params: BerserkTurnParams): {
                 ? 'battleLog.berserk.losesAction'
                 : 'battleLog.berserk.noTarget'
         );
+
+        if (forced)
+            return finishTurn(
+                participants,
+                [
+                    note(
+                        berserker,
+                        params,
+                        textRef('battleLog.forced.noTarget', {
+                            name: berserker.basicInfo.name,
+                        })
+                    ),
+                ],
+                params
+            );
 
         return finishTurn(
             participants,
@@ -192,7 +239,9 @@ export function runBerserkTurn(params: BerserkTurnParams): {
         );
     }
 
-    const target = nearestVictim(berserker, victims, params);
+    const target = forced
+        ? pickOne(victims, rng)
+        : nearestVictim(berserker, victims, params);
 
     const result = processAttack({
         attacker: berserker,
@@ -224,7 +273,7 @@ export function runBerserkTurn(params: BerserkTurnParams): {
             {
                 ...withPrefix(
                     result.battleAction,
-                    textRef('battleLog.berserk.prefix')
+                    textRef(forced ? 'battleLog.forced.prefix' : 'battleLog.berserk.prefix')
                 ),
                 actionIndex: params.actionIndex,
             },

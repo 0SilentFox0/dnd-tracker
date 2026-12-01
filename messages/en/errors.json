@@ -634,5 +634,7 @@
   "accountDeleteBlocked": "Your templates are used by other people's campaigns, so the account cannot be deleted yet",
   "accountEmailMismatch": "The email does not match your account",
   "adminSelfAction": "This action cannot be applied to your own account",
-  "adminAuthUnavailable": "The auth service is unavailable"
+  "adminAuthUnavailable": "The auth service is unavailable",
+  "battleForcedApproach": "Under compulsion you can only move toward the source",
+  "battleForcedFlee": "Under compulsion you can only move away from the source"
 }
