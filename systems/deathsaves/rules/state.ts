@@ -4,7 +4,7 @@ import {
     d20State,
     d20StateData,
     registerD20Ext,
-} from '@/systems/d20/rules/state';
+} from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface DeathSaves {
@@ -13,7 +13,7 @@ export interface DeathSaves {
     stable: boolean;
 }
 
-declare module '@/systems/d20/rules/state' {
+declare module '@/systems/d20/rules/public' {
     interface D20ParticipantState {
         deathSaves?: DeathSaves;
     }

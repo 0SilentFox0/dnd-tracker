@@ -1,5 +1,5 @@
 import type { TurnStateReset } from '@/lib/utils/rules/systems/types';
-import { D20_STATE, d20StateData } from '@/systems/d20/rules/state';
+import { D20_STATE, d20StateData } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface RetaliationState {

@@ -19,7 +19,7 @@ import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { beginConcentration } from '@/systems/d20/rules/concentration/sustain';
+import { beginConcentration } from '@/systems/d20/rules/public';
 import {
     deathSaveDamage,
     rollDeathSave,

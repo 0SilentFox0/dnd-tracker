@@ -1,6 +1,6 @@
 import './ext-codec';
 import type { PersistPart, StoredPart } from '@/lib/utils/rules/systems/types';
-import { d20State, withD20State } from '@/systems/d20/rules/state';
+import { d20State, withD20State } from '@/systems/d20/rules/public';
 
 /** Inspiration comes into the battle only as `true` */
 export const inspirationFromStored: StoredPart = (p, { stored, rules }) =>

@@ -1,7 +1,7 @@
 import './ext-codec';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { InspirationRules } from '@/lib/utils/rules/systems/types';
-import { d20State, withD20State } from '@/systems/d20/rules/state';
+import { d20State, withD20State } from '@/systems/d20/rules/public';
 
 export const INSPIRATION_RULES: InspirationRules = {
     label: textRef('inspirationLog.rollMode'),

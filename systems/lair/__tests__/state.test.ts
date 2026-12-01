@@ -6,7 +6,7 @@ import {
 } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { lairOf } from '@/lib/utils/battle/actions/access';
-import { d20State } from '@/systems/d20/rules/state';
+import { d20State } from '@/systems/d20/rules/public';
 import { LAIR_RULES } from '@/systems/lair/rules/lair';
 import {
     lairStateOf,

@@ -5,7 +5,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withD20State } from '@/systems/d20/rules/state';
+import { withD20State } from '@/systems/d20/rules/public';
 import { deathSaveOnSkip } from '@/systems/deathsaves/rules/on-skipped-turn';
 import { startDying } from '@/systems/deathsaves/rules/start';
 import { deathSavesOf } from '@/systems/deathsaves/rules/state';

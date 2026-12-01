@@ -1,5 +1,5 @@
 import { isRecord } from '@/lib/utils/common/is-record';
-import { D20_STATE, d20StateData } from '@/systems/d20/rules/state';
+import { D20_STATE, d20StateData } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 type BattleData = BattleParticipant['battleData'];
@@ -28,6 +28,7 @@ const parseLair = (raw: unknown): LairState | undefined =>
 
 export const LAIR_STATE = D20_STATE.extend<LairState>('lair', parseLair);
 
+// remove in Q7 when active-battles-report shows legacyLair = 0 on prod
 const legacyLair = (battleData: BattleData): Record<string, unknown> | null => {
     const raw = (battleData as unknown as Record<string, unknown>).lair;
 
@@ -47,7 +48,7 @@ export const resistSpentOf = (p: BattleParticipant): number => {
     return typeof legacy === 'number' ? legacy : 0;
 };
 
-/** Battle data with the state in the d20 slot; the pre-ext `battleData.lair` snapshot form stays readable as a permanent fallback */
+/** Battle data with the state in the d20 slot; the pre-ext `battleData.lair` snapshot form stays readable until Q7 removes the fallback */
 export function lairStateData(
     p: BattleParticipant,
     lair: LairState
@@ -87,6 +88,12 @@ export function upgradeLairState(battleData: BattleData): BattleData {
     };
 
     return state
-        ? { ...next, ...lairStateData({ battleData: next } as BattleParticipant, state) }
+        ? {
+              ...next,
+              ...lairStateData(
+                  { battleData: next } as BattleParticipant,
+                  state
+              ),
+          }
         : next;
 }

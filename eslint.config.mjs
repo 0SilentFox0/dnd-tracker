@@ -180,7 +180,18 @@ const SYSTEMS_DIR = new URL('./systems/', import.meta.url);
 
 const requiresOf = (id) => readRequires(SYSTEMS_DIR, id);
 
+const D20_PRESETS = ['d20', 'dnd5e', 'homm'];
+
 const SYSTEM_SELF_PATTERNS = (id) => [
+    ...(requiresOf(id).includes('d20') && !D20_PRESETS.includes(id)
+        ? [
+              {
+                  regex: '^@/systems/d20(?!/rules/public$)',
+                  message:
+                      'Аддон бере з d20 лише публічну поверхню: @/systems/d20/rules/public.',
+              },
+          ]
+        : []),
     ...(foreignSystemGroup(id, SYSTEM_IDS, requiresOf).length > 0
         ? [
               {

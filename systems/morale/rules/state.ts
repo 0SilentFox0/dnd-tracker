@@ -3,7 +3,7 @@ import type { PendingMoraleCheckPayload } from './threshold';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SceneStateReset } from '@/lib/utils/rules/systems/types';
-import { D20_SCENE } from '@/systems/d20/rules/scene-state';
+import { D20_SCENE } from '@/systems/d20/rules/public';
 
 interface MoraleSceneState {
     pending: PendingMoraleCheckPayload | null;

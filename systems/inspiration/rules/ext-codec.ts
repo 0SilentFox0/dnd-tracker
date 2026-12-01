@@ -1,7 +1,7 @@
 import { isRecord } from '@/lib/utils/common/is-record';
-import { registerD20Ext } from '@/systems/d20/rules/state';
+import { registerD20Ext } from '@/systems/d20/rules/public';
 
-declare module '@/systems/d20/rules/state' {
+declare module '@/systems/d20/rules/public' {
     interface D20ParticipantState {
         inspiration?: true;
         inspirationSpent?: true;

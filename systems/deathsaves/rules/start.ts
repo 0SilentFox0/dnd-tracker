@@ -8,7 +8,7 @@ import { CombatStatus } from '@/lib/constants/battle';
 import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
 import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions/set';
 import type { Ruleset } from '@/lib/utils/rules';
-import { D20_CONDITION_SET } from '@/systems/d20/rules/conditions';
+import { D20_CONDITION_SET } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 export function startDying(

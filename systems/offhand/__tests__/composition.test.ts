@@ -9,7 +9,7 @@ import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtu
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { resetSystemState } from '@/lib/utils/battle/turn/turn-state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { d20State, withD20State } from '@/systems/d20/rules/state';
+import { d20State, withD20State } from '@/systems/d20/rules/public';
 
 describe('offhand module composition', () => {
     it('the module adds the off-hand hook and the turn reset', () => {
