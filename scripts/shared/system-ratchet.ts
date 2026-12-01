@@ -243,9 +243,23 @@ export interface SurfaceExempt {
     messages: string[];
 }
 
-const SCHEMA_FILES = ['prisma/schema/core.prisma'];
-
 const MODULE_SCHEMA_DIR = 'prisma/schema/systems';
+
+const schemaFiles = (): string[] => {
+    const dir = path.join(ROOT, MODULE_SCHEMA_DIR);
+
+    const own = fs.existsSync(dir)
+        ? fs
+              .readdirSync(dir)
+              .filter((f) => f.endsWith('.prisma'))
+              .sort()
+              .map((f) => `${MODULE_SCHEMA_DIR}/${f}`)
+        : [];
+
+    return ['prisma/schema/core.prisma', ...own];
+};
+
+const SCHEMA_FILES = schemaFiles();
 
 const MESSAGE_LOCALES = ['uk', 'en'] as const;
 
@@ -327,18 +341,18 @@ export const countModuleSurface = (
     names: readonly string[]
 ): number => fragmentHits(stripComments(text), fragmentRe(names));
 
-/** Prisma models that belong to a module, keyed by the delegate name */
-export const MODULE_MODELS: Record<string, string> = {
-    skillTree: 'skilltrees',
-    skillTreeBase: 'skilltrees',
-    characterSkills: 'skilltrees',
-    mainSkill: 'skilltrees',
-    mainSkillBase: 'skilltrees',
-    skill: 'skilltrees',
-    skillBase: 'skilltrees',
-    artifactSet: 'artifactsets',
-    artifactSetBase: 'artifactsets',
-};
+/** Prisma models that belong to a system, keyed by the delegate name */
+export const MODULE_MODELS: Record<string, string> = Object.fromEntries(
+    (SYSTEM_META as readonly SystemMeta[]).flatMap((m) => [
+        ...(m.contentTables ?? []).flatMap((t) => [
+            [t.delegate, m.module],
+            [`${t.delegate}Base`, m.module],
+        ]),
+        ...(m.detachRefs ?? [])
+            .filter((r) => r.viaCharacter)
+            .map((r) => [r.model, m.module]),
+    ])
+);
 
 export const countModuleModelAccess = (
     text: string,
@@ -380,26 +394,26 @@ export const scanModuleSurface = (): Record<string, number> => {
     return out;
 };
 
-/** A string is schema text, an array is a list of files relative to the repo root */
-export const scanSchemaColumns = (
-    input: string | readonly string[] = SCHEMA_FILES,
-    names: readonly string[] = allModuleNames()
-): string[] => {
+const ownModuleNames = (file: string): Set<string> => {
+    if (!file.startsWith(`${MODULE_SCHEMA_DIR}/`)) return new Set();
+
+    const id = path.basename(file, '.prisma');
+
+    return new Set(
+        (SYSTEM_META as readonly SystemMeta[])
+            .filter((m) => m.module === id)
+            .flatMap(moduleNames)
+    );
+};
+
+const scanSchemaText = (text: string, names: readonly string[]): string[] => {
     const re = fragmentRe(names);
 
     const hits: string[] = [];
 
-    const lines = (
-        typeof input === 'string'
-            ? [input]
-            : input
-                  .filter((f) => fs.existsSync(path.join(ROOT, f)))
-                  .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8'))
-    ).flatMap((t) => [...t.split('\n'), '}']);
-
     let model = '';
 
-    for (const line of lines) {
+    for (const line of [...text.split('\n'), '}']) {
         if (line === '}') model = '';
 
         const open = /^model\s+(\w+)/.exec(line);
@@ -418,7 +432,27 @@ export const scanSchemaColumns = (
             hits.push(`${model}.${field[1]}`);
     }
 
-    return hits.sort();
+    return hits;
+};
+
+/** A string is schema text, an array is a list of files relative to the repo root; a system file may name its own module */
+export const scanSchemaColumns = (
+    input: string | readonly string[] = SCHEMA_FILES,
+    names: readonly string[] = allModuleNames()
+): string[] => {
+    if (typeof input === 'string') return scanSchemaText(input, names).sort();
+
+    return input
+        .filter((f) => fs.existsSync(path.join(ROOT, f)))
+        .flatMap((f) => {
+            const own = ownModuleNames(f);
+
+            return scanSchemaText(
+                fs.readFileSync(path.join(ROOT, f), 'utf8'),
+                names.filter((n) => !own.has(n))
+            );
+        })
+        .sort();
 };
 
 /** A module schema file may name only its own module (file name = module id) */
