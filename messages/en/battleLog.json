@@ -222,7 +222,10 @@
     "head": "🎲 {name}: {ability} saving throw {total} vs DC {dc}",
     "freed": "{head} — is freed from “{effect}”",
     "kept": "{head} — “{effect}” remains",
-    "legendaryResist": "👑 {name}: Legendary Resistance — a failure becomes a success ({left} left)"
+    "legendaryResist": "👑 {name}: Legendary Resistance — a failure becomes a success ({left} left)",
+    "tallyFreed": "{head} — freed from “{effect}” ({s}/{successes} successes)",
+    "tallyProgress": "{head} — “{effect}”: {s}/{successes} successes, {f}/{failures} failures",
+    "tallyFailed": "{head} — “{effect}” takes hold ({f}/{failures} failures)"
   },
   "summon": {
     "banish": "🚫 Banishment: {name} −{percent}% HP ({hp}/{max})",
@@ -446,5 +449,8 @@
   "door": {
     "opened": "🚪 {name} opens the door",
     "closed": "🚪 {name} closes the door"
+  },
+  "effects": {
+    "endedByDamage": "🔓 {name}: “{effect}” ends — damage from the source's side"
   }
 }

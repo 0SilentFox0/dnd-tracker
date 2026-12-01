@@ -222,7 +222,10 @@
     "head": "🎲 {name}: рятівний кидок {ability} {total} проти СК {dc}",
     "freed": "{head} — звільняється від стану «{effect}»",
     "kept": "{head} — стан «{effect}» лишається",
-    "legendaryResist": "👑 {name}: Легендарний опір — провал стає успіхом ({left} залишилось)"
+    "legendaryResist": "👑 {name}: Легендарний опір — провал стає успіхом ({left} залишилось)",
+    "tallyFreed": "{head} — звільнено від «{effect}» ({s}/{successes} успіхів)",
+    "tallyProgress": "{head} — «{effect}»: {s}/{successes} успіхів, {f}/{failures} провалів",
+    "tallyFailed": "{head} — «{effect}» закріплюється ({f}/{failures} провалів)"
   },
   "summon": {
     "banish": "🚫 Вигнання: {name} −{percent}% HP ({hp}/{max})",
@@ -446,5 +449,8 @@
   "door": {
     "opened": "🚪 {name} відчиняє двері",
     "closed": "🚪 {name} зачиняє двері"
+  },
+  "effects": {
+    "endedByDamage": "🔓 {name}: «{effect}» спадає — шкода від сторони джерела"
   }
 }
