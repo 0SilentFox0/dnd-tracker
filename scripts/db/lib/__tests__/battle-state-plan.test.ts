@@ -207,3 +207,25 @@ describe('legacy moraleCap', () => {
         expect(report.legacyMoraleCap).toBe(0);
     });
 });
+
+describe('legacy lair', () => {
+    it('counts rows whose state still carries battleData.lair', () => {
+        const legacy = stored(
+            'p4',
+            { battleData: {} },
+            { lair: { active: true } }
+        );
+
+        const [report] = buildReport([scene()], [legacy, plain()], []);
+
+        expect(report.legacyLair).toBe(1);
+        expect(formatReport(report).join('\n')).toContain('легасі lair 1');
+        expect(summarizeReports([report]).legacyLair).toBe(1);
+    });
+
+    it('is 0 without the field', () => {
+        const [report] = buildReport([scene()], [plain()], []);
+
+        expect(report.legacyLair).toBe(0);
+    });
+});

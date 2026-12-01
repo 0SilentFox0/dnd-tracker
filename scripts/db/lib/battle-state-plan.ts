@@ -156,6 +156,7 @@ export interface SceneReport {
     fields: Record<string, number>;
     hashMismatch: number;
     legacyMoraleCap: number;
+    legacyLair: number;
     history: { rows: number; withSlot: number };
     values: {
         id: string;
@@ -210,6 +211,7 @@ export function buildReport(
             fields: {},
             hashMismatch: 0,
             legacyMoraleCap: 0,
+            legacyLair: 0,
             history: {
                 rows: hist.length,
                 withSlot: hist.filter((h) => historyHasSlot(h.state)).length,
@@ -227,6 +229,9 @@ export function buildReport(
             if (hashMismatch(row)) report.hashMismatch++;
 
             if (hasLegacyMoraleCap(row.snapshotText)) report.legacyMoraleCap++;
+
+            if (isRecord(row.state) && isRecord(row.state.lair))
+                report.legacyLair++;
 
             for (const [name, value] of Object.entries(slot))
                 if (isMeaningful(value))
@@ -260,7 +265,7 @@ export function formatReport(r: SceneReport): string[] {
         `${scene.id} «${scene.name}» · ${scene.status} · кампанія «${scene.campaignName}» (${scene.campaignId})`,
         `  система ${r.system} · раунд ${scene.round}, хід ${scene.turnIndex} · version ${scene.version}`,
         `  учасники ${r.participants}${r.pending > 0 ? ` (+резерв ${r.pending})` : ''} · slot ${shapes.slot} · none ${shapes.none}`,
-        `  поля слота: ${fields || '—'} · hashMismatch ${r.hashMismatch} · легасі moraleCap ${r.legacyMoraleCap}`,
+        `  поля слота: ${fields || '—'} · hashMismatch ${r.hashMismatch} · легасі moraleCap ${r.legacyMoraleCap} · легасі lair ${r.legacyLair}`,
         `  battle_snapshots ${r.history.rows} (зі слотом ${r.history.withSlot})${pauses.length > 0 ? ` · паузи: ${pauses.join(', ')}` : ''}`,
     ];
 }
@@ -282,6 +287,7 @@ export function summarizeReports(reports: readonly SceneReport[]) {
         shapes,
         hashMismatch: reports.reduce((a, r) => a + r.hashMismatch, 0),
         legacyMoraleCap: reports.reduce((a, r) => a + r.legacyMoraleCap, 0),
+        legacyLair: reports.reduce((a, r) => a + r.legacyLair, 0),
     };
 }
 
