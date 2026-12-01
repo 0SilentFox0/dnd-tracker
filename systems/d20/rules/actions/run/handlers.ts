@@ -55,7 +55,13 @@ export interface ActionContext {
     ) => RunCoreActionResult;
 }
 
-type BodyOf<K extends CoreActionKey> = Extract<CoreActionBody, { action: K }>;
+type BodyOf<K extends CoreActionKey> = CoreActionBody extends infer B
+    ? B extends { action: infer A }
+        ? [K] extends [A]
+            ? B
+            : never
+        : never
+    : never;
 
 type Handler<K extends CoreActionKey> = (
     ctx: ActionContext,
@@ -70,7 +76,7 @@ const TIMED_ACTIONS = {
     { icon: string; effect: (id: string) => TimedEffectInput }
 >;
 
-function timed(key: keyof typeof TIMED_ACTIONS): Handler<typeof key> {
+function timed<K extends keyof typeof TIMED_ACTIONS>(key: K): Handler<K> {
     return ({ actor, spent, round, done }) => {
         const { icon, effect } = TIMED_ACTIONS[key];
 
