@@ -122,6 +122,10 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 - Q2.4: `requireOwnTurnActor` не застосовано в `frenzy`, `passion`, `channel`, `dispel`, `fortune-condition` (інші повідомлення/порядок перевірок/anyTurn); `assertParticipantMomentum` лише в disengage/movement/momentum (решта `momentumModel` — не throw-преамбули).
 - Q2.1: `resolveAttackCore` розбито за фазами ranged/melee (`setup.ts` → `ranged.ts`/`melee.ts`), а не за кроками плану: броня/рани/критичний уже живуть у `mitigate`/`damage`.
 - Q2.3: після ревʼю `MomentumPanel` відновлено незалежні відкриті секції (b7788f0ae). Фінальне ревʼю 0C/1I/7M виправлено в `fb7bd1b87`; simplify — `7ef6e38f5`.
+- Live-run 2026-12-01 (prodcopy, тестова кампанія «ТЕСТ Q2 Grim» з шаблону Grim d100, видалена): старт бою, мелі, ranged, ходи, простій (план/минув період/відкат), анкета й «Розвиток» — ок; Momentum — дві секції відкриті одночасно, «Цілитися» виконано (стан «Спринт» після дії не перевірено); каст не завершено (у тестових героїв нема заклинань, DM-закляття зупинилось на виборі цілі). Звіт `.superpowers/sdd/2026-11-28-audit-fixes/live-run.md` (локальний).
+- `/dm/battles/new` при прямому заході: «No definition for base module: d20» (3/3), «Спробувати ще раз» лікує. Смуга Q2 поза `systems/wfrp` змінила лише `ratchets/clamp-inline-exempt.json` — ймовірно, наявне на main; не лагодилось.
+- Панель Momentum лише в редакції «Канон 5e» (токен-бульбашка героя), `MyHeroPanel` поза тестами не змонтований — так само на main.
+- Відношення тест/код LOC 1.16 (поріг приймання 1.21): код зріс на накладні витрати розбиття (імпорти, типи контексту).
 
 ## Q3. World / мапи (L) — `refactor/q3-world`
 
