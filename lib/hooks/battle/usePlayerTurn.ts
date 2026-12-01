@@ -20,7 +20,11 @@ import {
     type TurnGateOutcome,
 } from '@/lib/utils/battle/flows';
 import { checkReturnToStart } from '@/lib/utils/battle/grid';
-import { canCastBonusSpell, turnExhausted } from '@/lib/utils/battle/view';
+import {
+    canCastBonusSpell,
+    turnExhausted,
+    turnRestrictionLines,
+} from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 
 type BonusSpell = Parameters<typeof canCastBonusSpell>[1][number];
@@ -183,8 +187,14 @@ export function usePlayerTurn(
         []
     );
 
+    const restrictions = turnRestrictionLines(
+        participant,
+        scene.battle.initiativeOrder
+    );
+
     return {
         phase: state.phase,
+        restrictions,
         gateResult,
         gate,
         status: {
