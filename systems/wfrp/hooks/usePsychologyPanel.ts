@@ -80,7 +80,9 @@ export function usePsychologyPanel(
     return {
         canFrenzy,
         frenzy: () =>
-            actions.system.mutate(frenzyOp({ participantId, serverRoll: true })),
+            actions.system.mutate(
+                frenzyOp({ participantId, serverRoll: true })
+            ),
         vent,
         release,
         intimidate,

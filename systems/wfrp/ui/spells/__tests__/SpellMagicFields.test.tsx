@@ -110,10 +110,14 @@ describe('SpellMagicFields', () => {
         );
 
         fireEvent.click(
-            screen.getByRole('checkbox', { name: 'wfrpMagic.ui.editor.missile' })
+            screen.getByRole('checkbox', {
+                name: 'wfrpMagic.ui.editor.missile',
+            })
         );
         fireEvent.click(
-            screen.getByRole('checkbox', { name: 'wfrpMagic.ui.editor.slBonus' })
+            screen.getByRole('checkbox', {
+                name: 'wfrpMagic.ui.editor.slBonus',
+            })
         );
 
         expect(last().casting?.magic).toMatchObject({
@@ -122,7 +126,9 @@ describe('SpellMagicFields', () => {
         });
 
         fireEvent.click(
-            screen.getByRole('checkbox', { name: 'wfrpMagic.ui.editor.missile' })
+            screen.getByRole('checkbox', {
+                name: 'wfrpMagic.ui.editor.missile',
+            })
         );
 
         expect(last().casting?.magic?.missile).toBeUndefined();

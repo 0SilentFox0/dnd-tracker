@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
 import { withWfrpState } from '../../rules/state';
-import { actorOnTurn, applyChanges, reject, requireCanon } from './own-turn';
+import {
+    applyChanges,
+    reject,
+    requireCanon,
+    requireOwnTurnActor,
+} from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType } from '@/lib/constants/battle';
@@ -32,7 +37,7 @@ export function aimMutation(
 ): MutationResult {
     requireCanon(ctx);
 
-    const actor = actorOnTurn(ctx, body.participantId);
+    const actor = requireOwnTurnActor(ctx, body.participantId);
 
     if (actor.actionFlags.hasUsedAction)
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);

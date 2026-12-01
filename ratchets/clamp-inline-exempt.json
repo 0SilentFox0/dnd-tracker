@@ -372,7 +372,7 @@
     "file": "systems/wfrp/rules/equipment/encumbrance.ts"
   },
   {
-    "file": "systems/wfrp/rules/magic/cast-test.ts"
+    "file": "systems/wfrp/rules/magic/cast-test/outcome.ts"
   },
   {
     "file": "systems/wfrp/rules/traits/regeneration.ts"
@@ -382,8 +382,5 @@
   },
   {
     "file": "systems/wfrp/ui/CharacteristicsEditor.tsx"
-  },
-  {
-    "file": "systems/wfrp/ui/rules/TableEffectFields.tsx"
   }
 ]

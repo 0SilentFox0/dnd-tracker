@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { CareerStep } from './CareerStep';
@@ -10,14 +9,12 @@ import { SpeciesStep } from './SpeciesStep';
 import { StatsStep } from './StatsStep';
 import { StoryStep } from './StoryStep';
 import { TalentsStep } from './TalentsStep';
+import { WizardActions } from './WizardActions';
 
 import { StepIndicator } from '@/components/common/shell/StepIndicator';
 import { HudButton } from '@/components/hud';
 import { HudFormPage } from '@/components/hud/form';
-import { ActionBar } from '@/components/ui/action-bar';
-import { Button } from '@/components/ui/button';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
-import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
 import { useWfrpDraftForm, type WfrpDraftStepId } from '@/systems/wfrp/hooks';
 
@@ -47,8 +44,6 @@ export function WfrpDraftForm({
 
     const te = useTranslations('wfrpCreation.errors');
 
-    const tc = useTranslations('common');
-
     const form = useWfrpDraftForm({
         campaignId,
         characterId,
@@ -56,9 +51,7 @@ export function WfrpDraftForm({
         dm,
     });
 
-    const { step, submit, reveal } = form;
-
-    const last = step.index === step.total - 1;
+    const { step, reveal } = form;
 
     const rolling = reveal.rolling;
 
@@ -73,10 +66,6 @@ export function WfrpDraftForm({
 
         return () => window.removeEventListener('keydown', onKey);
     }, [rolling, skip]);
-
-    const issueTexts = submit.issueCodes
-        .filter((code) => te.has(code as never))
-        .map((code) => te(code as never));
 
     const ids = characterId ? (['identity'] as const) : STEP_ORDER;
 
@@ -129,64 +118,12 @@ export function WfrpDraftForm({
                         {step.id === 'identity' && <IdentityStep form={form} />}
                     </div>
                 </div>
-                <ActionBar
-                    error={
-                        submit.error
-                            ? issueTexts.length
-                                ? issueTexts.join(' · ')
-                                : errorMessage(submit.error, t('failed'))
-                            : null
-                    }
-                    className="mt-4 sm:sticky sm:bottom-0 sm:border-t sm:bg-background/[.97] sm:pt-3"
-                >
-                    {characterId || step.index === 0 ? (
-                        <Button type="button" variant="outline" asChild>
-                            <Link
-                                href={
-                                    dm
-                                        ? `/campaigns/${campaignId}/dm/characters`
-                                        : `/campaigns/${campaignId}/character`
-                                }
-                            >
-                                {tc('actions.cancel')}
-                            </Link>
-                        </Button>
-                    ) : (
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={step.back}
-                            disabled={rolling}
-                        >
-                            {t('back')}
-                        </Button>
-                    )}
-                    {last ? (
-                        <Button
-                            type="button"
-                            onClick={submit.run}
-                            disabled={
-                                !submit.canRun || submit.isPending || rolling
-                            }
-                        >
-                            {submit.isPending
-                                ? t('submitting')
-                                : characterId
-                                  ? t('submitEdit')
-                                  : t('submit')}
-                        </Button>
-                    ) : (
-                        !step.hideNext && (
-                            <Button
-                                type="button"
-                                onClick={step.next}
-                                disabled={!step.canNext || rolling}
-                            >
-                                {t('next')}
-                            </Button>
-                        )
-                    )}
-                </ActionBar>
+                <WizardActions
+                    form={form}
+                    campaignId={campaignId}
+                    characterId={characterId}
+                    dm={dm}
+                />
             </div>
         </HudFormPage>
     );

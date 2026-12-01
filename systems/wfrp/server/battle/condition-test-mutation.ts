@@ -1,14 +1,11 @@
 import { z } from 'zod';
 
-import {
-    engagedFoes,
-    engagementJournal,
-} from '../../rules/combat/engagement';
+import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
 import { editionOf } from '../../rules/edition';
 import { wfrpState, withWfrpState } from '../../rules/state';
+import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import type {
@@ -17,7 +14,6 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
@@ -53,19 +49,11 @@ export function conditionTestMutation(
             API_ERRORS.CONDITION_UNSUPPORTED
         );
 
-    const actor = requireActor(ctx, body.participantId, {
-        missing: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
-        forbidden: API_ERRORS.FORBIDDEN,
-        inactive: {
-            code: 'action_rejected',
-            message: API_ERRORS.CONDITION_TEST_UNAVAILABLE,
-        },
-    });
-
-    if (currentOf(ctx)?.basicInfo.id !== actor.basicInfo.id)
-        throw unavailable();
-
-    assertCanAct(ctx, actor.basicInfo.id);
+    const actor = requireOwnTurnActor(
+        ctx,
+        body.participantId,
+        API_ERRORS.CONDITION_TEST_UNAVAILABLE
+    );
 
     const info = conditions.catalog.find((c) => c.key === body.condition);
 

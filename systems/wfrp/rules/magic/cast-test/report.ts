@@ -1,0 +1,113 @@
+import { textRef } from '@/lib/i18n/text-ref';
+import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
+import type { CastOvercast } from '@/systems/wfrp/rules/magic/cast-test/outcome';
+import type { CastRoll } from '@/systems/wfrp/rules/magic/cast-test/roll';
+import type { CastSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
+import type { CritBonus } from '@/systems/wfrp/rules/percentile/fortune';
+import { spentFor } from '@/systems/wfrp/rules/percentile/fortune';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
+import type { BattleParticipant } from '@/types/battle';
+import type { GridPoint } from '@/types/battle-grid';
+
+export function castLines(
+    ctx: CastTestCtx,
+    s: CastSetup,
+    r: CastRoll,
+    over: CastOvercast
+) {
+    const { caster, spell } = ctx;
+
+    const { test, fortune, success, critical } = r;
+
+    const params = {
+        name: caster.basicInfo.name,
+        spell: spell.name,
+        roll: test.roll,
+        target: test.target,
+        sl: test.sl,
+        cn: s.cn,
+    };
+
+    const lines = [
+        textRef(
+            critical && success
+                ? 'wfrpMagic.log.castCritical'
+                : success
+                  ? 'wfrpMagic.log.castSuccess'
+                  : 'wfrpMagic.log.castFail',
+            params
+        ),
+    ];
+
+    if (fortune)
+        lines.push(
+            textRef(
+                fortune.kind === 'reroll' && fortune.spent > 1
+                    ? 'battleWfrp.log.fortuneRerolls'
+                    : fortune.kind === 'reroll'
+                      ? 'battleWfrp.log.fortuneReroll'
+                      : fortune.kind === 'notFail'
+                        ? 'battleWfrp.log.fateNotFail'
+                        : s.reverse
+                          ? 'battleWfrp.log.fortuneAdvantage'
+                          : 'battleWfrp.log.fortuneSl',
+                {
+                    name: caster.basicInfo.name,
+                    first: fortune.firstRoll ?? 0,
+                    rolls: fortune.spent,
+                }
+            )
+        );
+
+    if (over.spread && over.declaredSl > over.budget)
+        lines.push(
+            textRef('wfrpMagic.log.overcastTrimmed', {
+                name: caster.basicInfo.name,
+                declared: over.declaredSl,
+                available: over.budget,
+            })
+        );
+
+    return lines;
+}
+
+export function casterUpdateOf(
+    ctx: CastTestCtx,
+    s: CastSetup,
+    r: CastRoll,
+    critBonus: CritBonus | undefined
+) {
+    const { canon, channelled } = s;
+
+    const { test, fortune, success } = r;
+
+    const spendFortune = Boolean(fortune);
+
+    const dropChannelled = channelled > 0;
+
+    const markCast = s.edition.momentumModel === 'participant';
+
+    const remember = canon && success;
+
+    return spendFortune || dropChannelled || markCast || remember || canon
+        ? (p: BattleParticipant, final?: { targets: readonly GridPoint[] }) => {
+              const landed = final?.targets ?? ctx.targets;
+
+              return withWfrpState(p, {
+                  ...(fortune && spentFor(p, fortune.kind, fortune.spent)),
+                  ...(dropChannelled && { channelledSl: undefined }),
+                  ...(canon && { aim: undefined }),
+                  ...(markCast && { lastHand: 'cast' as const }),
+                  ...(remember && {
+                      lastCast: {
+                          spell: ctx.spell.name,
+                          sl: test.sl,
+                          ...(ctx.at && { at: ctx.at }),
+                          ...(landed?.length && { targets: [...landed] }),
+                          ...(critBonus && { critBonus }),
+                      },
+                  }),
+              });
+          }
+        : undefined;
+}

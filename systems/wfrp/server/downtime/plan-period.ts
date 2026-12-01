@@ -1,0 +1,134 @@
+import { randomUUID } from 'node:crypto';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ContentError } from '@/lib/server/content/errors';
+import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
+import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
+import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import type { PeriodCareer } from '@/systems/wfrp/rules/downtime/career-duty';
+import type { PeriodHero } from '@/systems/wfrp/rules/downtime/plan-period';
+import { planPeriod } from '@/systems/wfrp/rules/downtime/plan-period';
+import { toCareerData } from '@/systems/wfrp/server/careers/row';
+import type { HeroRow, Locked, Tx } from '@/systems/wfrp/server/downtime/repo';
+import * as repo from '@/systems/wfrp/server/downtime/repo';
+import type { Income } from '@/systems/wfrp/server/downtime/types';
+import type { CharacterResources } from '@/types/characters';
+
+type Campaign = CampaignAccessResult['campaign'];
+
+type CareerRow = Awaited<ReturnType<typeof repo.loadCareerRows>>[number];
+
+type Hero = {
+    id: string;
+    resources: CharacterResources;
+    characteristics: ReturnType<typeof readCharacteristics>;
+};
+
+export type Planned = ReturnType<typeof planPeriod>;
+
+export function careerLookup(careers: CareerRow[]) {
+    const careerById = new Map(careers.map((row) => [row.id, row]));
+
+    return (c: Hero): { status?: string; career?: PeriodCareer } => {
+        const state = c.characteristics.career;
+
+        const row = state && careerById.get(state.careerId);
+
+        if (!state || !row) return {};
+
+        const { tiers } = toCareerData(row);
+
+        return {
+            status: tiers[state.tier - 1]?.status,
+            career: {
+                state,
+                statuses: tiers.map((t) => t.status),
+                earningSkill: tiers[0]?.earningSkill,
+            },
+        };
+    };
+}
+
+export function periodHeroes(
+    rows: HeroRow[],
+    locked: Locked,
+    campaign: Campaign,
+    careerOf: ReturnType<typeof careerLookup>
+): PeriodHero[] {
+    return rows.map((row) => {
+        const fresh = locked.get(row.id);
+
+        const hero: Hero = {
+            id: row.id,
+            resources: fresh?.resources ?? {},
+            characteristics: readCharacteristics(fresh ?? row),
+        };
+
+        return {
+            ...hero,
+            maxHp: characterBaseHp(row, {
+                rules: campaign.rules,
+                characteristics: hero.characteristics,
+            }).total,
+            ...careerOf(hero),
+        };
+    });
+}
+
+export async function gainPeriodIncomes(
+    tx: Tx,
+    campaignId: string,
+    planned: Planned
+): Promise<Income[]> {
+    const incomes: Income[] = [];
+
+    if (!planned.some((p) => p.coins)) return incomes;
+
+    await repo.lockArtifacts(tx, campaignId);
+
+    for (const p of planned) {
+        if (!p.coins) continue;
+
+        const result = applyStashAction(
+            await repo.loadStash(tx, p.id),
+            { action: 'gain', amount: p.coins.amount, coin: p.coins.coin },
+            { newItemId: randomUUID() }
+        );
+
+        if (!result.ok) throw new ContentError(API_ERRORS.MONEY_OVERFLOW, 409);
+
+        incomes.push({ id: p.id, state: result.state, log: result.log });
+    }
+
+    return incomes;
+}
+
+type PlanArgs = {
+    campaign: Campaign;
+    rows: HeroRow[];
+    ids: string[];
+    careerOf: ReturnType<typeof careerLookup>;
+    days: number;
+    periodId: string;
+};
+
+export async function planDowntimePeriod(
+    tx: Tx,
+    { campaign, rows, ids, careerOf, days, periodId }: PlanArgs
+) {
+    const locked = await repo.lockHeroes(tx, ids);
+
+    const planned = planPeriod({
+        heroes: periodHeroes(rows, locked, campaign, careerOf),
+        days,
+        rules: campaign.rules,
+        rng: Math.random,
+        periodId,
+        now: new Date().toISOString(),
+    });
+
+    const incomes = await gainPeriodIncomes(tx, campaign.id, planned);
+
+    return { planned, incomes };
+}

@@ -2,18 +2,19 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Briefcase, Edit, Plus, Trash2 } from 'lucide-react';
+import { Briefcase, Plus } from 'lucide-react';
 
 import { DmCardGrid, DmListBody } from '@/components/common/entity/DmListBody';
 import { EmptyState } from '@/components/common/states';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
-import { HudPage, HudPageHeader, HudPanel } from '@/components/hud/page';
+import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { useCareers, useDeleteCareer } from '@/systems/wfrp/hooks/careers';
 import type { CareerData } from '@/systems/wfrp/rules/careers/types';
 import { CareerEditPage } from '@/systems/wfrp/ui/careers/CareerEditPage';
+import { CareerCard } from '@/systems/wfrp/ui/dm/CareerCard';
 
 export function CareersPage({
     campaignId,
@@ -114,43 +115,13 @@ export function CareersPage({
             >
                 <DmCardGrid>
                     {careers.map((career) => (
-                        <HudPanel
+                        <CareerCard
                             key={career.id}
-                            className="flex flex-col gap-2"
-                        >
-                            <h3 className="hud-sc truncate text-lg text-hud-ink">
-                                {career.name}
-                            </h3>
-                            <p className="text-xs text-hud-muted">
-                                {career.tiers
-                                    .map((tier) => tier.name)
-                                    .join(' › ')}
-                            </p>
-                            {canEdit && (
-                                <div className="mt-auto flex gap-2">
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        className="flex-1"
-                                        onClick={() => open(career.id)}
-                                    >
-                                        <Edit className="mr-1 h-4 w-4" />
-                                        {tc('edit')}
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        className="min-w-11"
-                                        aria-label={tc('delete')}
-                                        onClick={() => void onDelete(career)}
-                                    >
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
-                                </div>
-                            )}
-                        </HudPanel>
+                            career={career}
+                            canEdit={canEdit}
+                            onOpen={() => open(career.id)}
+                            onDelete={() => void onDelete(career)}
+                        />
                     ))}
                 </DmCardGrid>
             </DmListBody>

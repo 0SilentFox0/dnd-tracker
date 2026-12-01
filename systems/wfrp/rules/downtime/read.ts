@@ -188,7 +188,7 @@ function readSnapshot(raw: unknown): PeriodSnapshot | undefined {
             ...raw.after,
             ...(afterTraining ? { training: afterTraining } : {}),
         },
-    } as unknown as PeriodSnapshot;
+    } as PeriodSnapshot;
 }
 
 export function readDowntime(raw: unknown): DowntimeState | undefined {

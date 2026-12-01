@@ -1,0 +1,264 @@
+import { AttackType } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/text-ref';
+import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import type {
+    ResolveAttackCtx,
+    ResolvedAttack,
+} from '@/lib/utils/rules/systems/types';
+import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
+import { OFFHAND_SL_PENALTY } from '@/systems/wfrp/rules/combat/constants';
+import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
+import { asLocation } from '@/systems/wfrp/rules/combat/location';
+import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
+import {
+    canonWeaponUse,
+    type WeaponUse,
+} from '@/systems/wfrp/rules/combat/weapon-use';
+import { editionOf, type EditionProfile } from '@/systems/wfrp/rules/edition';
+import {
+    qualityAttackSl,
+    qualityDangerousFumble,
+    qualityFumbleFrom,
+    qualityToHit,
+} from '@/systems/wfrp/rules/equipment/quality-effects';
+import type { PercentileAttackDetails } from '@/systems/wfrp/rules/percentile/details';
+import {
+    applyFortune,
+    forcedOf,
+    FORTUNE_INPUT,
+    spentFor,
+} from '@/systems/wfrp/rules/percentile/fortune';
+import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
+import {
+    hatesTarget,
+    HATRED_SL_BONUS,
+} from '@/systems/wfrp/rules/traits/passions';
+import { sizeHitMod } from '@/systems/wfrp/rules/traits/size';
+import { hasTalent } from '@/systems/wfrp/rules/traits/talents';
+
+type FortuneInput = ReturnType<typeof FORTUNE_INPUT.read>;
+
+export interface AttackSetup {
+    ctx: ResolveAttackCtx;
+    edition: EditionProfile;
+    gear: EditionProfile['gearModel'];
+    use?: WeaponUse;
+    refs: ReturnType<typeof refsOf>;
+    toHit: ReturnType<typeof qualityToHit>;
+    attackSl: ReturnType<typeof qualityAttackSl>;
+    fumbles: boolean;
+    fortuneInput: FortuneInput;
+    forced: ReturnType<typeof forcedOf>;
+    split: boolean;
+    canonMods: boolean;
+    calledLocation?: string;
+    slBonus: number;
+    fortuneAdvantage: number;
+    reverse: boolean;
+    attackMods?: ReturnType<typeof collectAttackMods>;
+    modsDetail: { mods?: { key: string; sl: number }[] };
+    sizeHit: number;
+    locationOf: (
+        hit?: boolean
+    ) => Pick<Partial<PercentileAttackDetails>, 'location'>;
+    fumbled: (roll: number) => boolean;
+    dangerous: (roll: number, passed: boolean) => boolean;
+}
+
+function locationRules(
+    edition: EditionProfile,
+    fortuneInput: FortuneInput,
+    forced: ReturnType<typeof forcedOf>,
+    split: boolean
+) {
+    const pickedLocation =
+        forced?.outcome === 'critical' ? fortuneInput?.location : undefined;
+
+    const chosenLocation =
+        pickedLocation && !split ? asLocation(pickedLocation) : pickedLocation;
+
+    const calledShot = fortuneInput?.mods?.calledShot;
+
+    const calledLocation =
+        calledShot && !split ? asLocation(calledShot) : calledShot;
+
+    const locationOf = (hit = false) => {
+        if (chosenLocation) return { location: chosenLocation };
+
+        return hit && edition.combatModsModel === 'canon' && calledLocation
+            ? { location: calledLocation }
+            : {};
+    };
+
+    return { calledLocation, locationOf };
+}
+
+function slBonusOf(
+    ctx: ResolveAttackCtx,
+    edition: EditionProfile,
+    fortuneEdge: boolean,
+    attackSl: AttackSetup['attackSl']
+) {
+    const { attacker, target, attack, participants } = ctx;
+
+    const talentSl = collectModifiers(
+        withSelf(participants, attacker),
+        attacker.basicInfo.id,
+        { stat: 'attackBonus', attackKind: attackKindOf(attack.type) }
+    ).flat;
+
+    const reverse = edition.advantageModel === 'reverse';
+
+    const offHandPenalty =
+        edition.momentumModel === 'participant' &&
+        ATTACK_SLOT.read(attack.system)?.hand === 'off' &&
+        !hasTalent(attacker, 'ambidextrous')
+            ? OFFHAND_SL_PENALTY
+            : 0;
+
+    const hatred =
+        edition.psychologyModel === 'extended' && hatesTarget(attacker, target)
+            ? HATRED_SL_BONUS
+            : 0;
+
+    return (
+        (fortuneEdge && !reverse ? 1 : 0) +
+        talentSl +
+        hatred -
+        offHandPenalty +
+        attackSl.penalty
+    );
+}
+
+export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
+    const { attacker, target, attack } = ctx;
+
+    const edition = editionOf(ctx.rules);
+
+    const gear = edition.gearModel;
+
+    const use = gear === 'canon' ? canonWeaponUse(attacker, attack) : undefined;
+
+    const refs = refsOf(attack, use);
+
+    const fumbleFrom = qualityFumbleFrom(refs, gear);
+
+    const attackSl = qualityAttackSl(refs, gear);
+
+    const fumbles = fumbleModelOf(edition, ctx.rules) !== 'none';
+
+    const fortuneInput = FORTUNE_INPUT.read(ctx.system);
+
+    const forced = forcedOf(fortuneInput);
+
+    const split = edition.hitLocationModel === 'side';
+
+    const { calledLocation, locationOf } = locationRules(
+        edition,
+        fortuneInput,
+        forced,
+        split
+    );
+
+    const reverse = edition.advantageModel === 'reverse';
+
+    const fortuneEdge = fortuneInput?.kind === 'sl';
+
+    const canonMods = edition.combatModsModel === 'canon';
+
+    const attackMods = canonMods
+        ? collectAttackMods({
+              ctx,
+              edition,
+              kind:
+                  attackKindOf(attack.type) === AttackType.RANGED
+                      ? 'ranged'
+                      : 'melee',
+              input: fortuneInput?.mods,
+          })
+        : undefined;
+
+    return {
+        ctx,
+        edition,
+        gear,
+        use,
+        refs,
+        toHit: qualityToHit(refs, gear),
+        attackSl,
+        fumbles,
+        fortuneInput,
+        forced,
+        split,
+        canonMods,
+        calledLocation,
+        slBonus: slBonusOf(ctx, edition, fortuneEdge, attackSl),
+        fortuneAdvantage: fortuneEdge && reverse ? 1 : 0,
+        reverse,
+        attackMods,
+        modsDetail: attackMods?.mods.length
+            ? { mods: attackMods.mods.map(({ key, sl }) => ({ key, sl })) }
+            : {},
+        sizeHit:
+            edition.sizeModel === 'legacy' ? sizeHitMod(attacker, target) : 0,
+        locationOf,
+        fumbled: (roll) =>
+            !forced && fumbleFrom !== undefined && roll >= fumbleFrom,
+        dangerous: (roll, passed) =>
+            fumbles && !passed && qualityDangerousFumble(refs, roll, gear),
+    };
+}
+
+export function markFortune(
+    s: AttackSetup,
+    r: ResolvedAttack,
+    fortune?: ReturnType<typeof applyFortune>['fortune']
+): ResolvedAttack {
+    if (!fortune) return r;
+
+    const shown =
+        fortune.kind === 'sl' && s.reverse
+            ? ({ ...fortune, kind: 'advantage' } as const)
+            : fortune;
+
+    const fortuneLine = textRef(
+        shown.kind === 'reroll' && fortune.spent > 1
+            ? 'battleWfrp.log.fortuneRerolls'
+            : shown.kind === 'reroll'
+              ? 'battleWfrp.log.fortuneReroll'
+              : shown.kind === 'advantage'
+                ? 'battleWfrp.log.fortuneAdvantage'
+                : shown.kind === 'notFail'
+                  ? 'battleWfrp.log.fateNotFail'
+                  : 'battleWfrp.log.fortuneSl',
+        {
+            name: s.ctx.attacker.basicInfo.name,
+            first: shown.firstRoll ?? 0,
+            rolls: fortune.spent,
+        }
+    );
+
+    const attack = ACTION_SLOT.read(r.attackRoll.system)?.attack;
+
+    return {
+        ...r,
+        lines: [...r.lines, fortuneLine],
+        attackerUpdate: (p) =>
+            withWfrpState(
+                r.attackerUpdate?.(p) ?? p,
+                spentFor(p, fortune.kind, fortune.spent)
+            ),
+        attackRoll: {
+            ...r.attackRoll,
+            ...(attack && {
+                system: ACTION_SLOT.write(
+                    { attack: { ...attack, fortune: shown } },
+                    r.attackRoll.system
+                ),
+            }),
+        },
+    };
+}

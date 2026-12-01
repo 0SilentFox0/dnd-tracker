@@ -81,6 +81,43 @@ function rebuild(
     return { out, points, refund: budget - spent };
 }
 
+function ledgerBlocker(
+    c: Characteristics
+): { status: MigrateStatus; reason?: string } | undefined {
+    if (c.ledger.length === 0) return { status: 'no-ledger' };
+
+    if (c.ledger.some((e) => e.kind !== 'talent' && (e.tick || e.discount)))
+        return {
+            status: 'manual',
+            reason: 'ledger has career ticks or training discounts',
+        };
+
+    if (c.ledger.some((e) => e.id.startsWith('w6-')))
+        return { status: 'unchanged', reason: 'already migrated' };
+
+    if (c.career && c.ledger.some((e) => e.kind !== 'talent' && !e.tick))
+        return {
+            status: 'manual',
+            reason: 'hero has a career and ledger entries that may be out-of-career',
+        };
+
+    return undefined;
+}
+
+function groupLedger(ledger: LedgerEntry[]) {
+    const groups = new Map<string, LedgerEntry[]>();
+
+    for (const e of ledger) {
+        if (e.kind === 'talent') continue;
+
+        const k = `${e.kind}:${e.key}`;
+
+        groups.set(k, [...(groups.get(k) ?? []), e]);
+    }
+
+    return groups;
+}
+
 export function migrateHero(
     experience: number,
     characteristics: Characteristics,
@@ -112,34 +149,11 @@ export function migrateHero(
         availableAfter: experience - spentOf(next),
     });
 
-    if (c.ledger.length === 0) return result('no-ledger', c);
+    const blocked = ledgerBlocker(c);
 
-    if (c.ledger.some((e) => e.kind !== 'talent' && (e.tick || e.discount)))
-        return result(
-            'manual',
-            c,
-            'ledger has career ticks or training discounts'
-        );
+    if (blocked) return result(blocked.status, c, blocked.reason);
 
-    if (c.ledger.some((e) => e.id.startsWith('w6-')))
-        return result('unchanged', c, 'already migrated');
-
-    if (c.career && c.ledger.some((e) => e.kind !== 'talent' && !e.tick))
-        return result(
-            'manual',
-            c,
-            'hero has a career and ledger entries that may be out-of-career'
-        );
-
-    const groups = new Map<string, LedgerEntry[]>();
-
-    for (const e of c.ledger) {
-        if (e.kind === 'talent') continue;
-
-        const k = `${e.kind}:${e.key}`;
-
-        groups.set(k, [...(groups.get(k) ?? []), e]);
-    }
+    const groups = groupLedger(c.ledger);
 
     const advances = { ...c.advances };
 

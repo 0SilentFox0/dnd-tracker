@@ -237,7 +237,9 @@ export function StatsCanonPanel({
                                     value={d.values[key] ?? 0}
                                     min={0}
                                     max={(d.values[key] ?? 0) + (d.cap - spent)}
-                                    onStep={(delta) => d.step(key, delta, d.cap)}
+                                    onStep={(delta) =>
+                                        d.step(key, delta, d.cap)
+                                    }
                                 />
                             </li>
                         ))}

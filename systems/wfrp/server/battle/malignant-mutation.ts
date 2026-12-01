@@ -34,7 +34,11 @@ export function malignantMutation(
         );
 
     if (!!wfrpState(target).malignant === body.on)
-        return { participants: ctx.participants, pending: ctx.pending, events: [] };
+        return {
+            participants: ctx.participants,
+            pending: ctx.pending,
+            events: [],
+        };
 
     const next = withWfrpState(target, {
         malignant: body.on ? true : undefined,

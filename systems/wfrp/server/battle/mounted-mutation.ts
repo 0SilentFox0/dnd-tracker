@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { participantStats } from '../../rules/combat/participant';
 import { wfrpState, withWfrpState } from '../../rules/state';
-import { requireCanon } from './own-turn';
+import { requireCanon } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CombatStatus } from '@/lib/constants/battle';

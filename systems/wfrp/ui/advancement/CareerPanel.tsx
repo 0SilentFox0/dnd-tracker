@@ -106,37 +106,16 @@ function CareerPicker({
     );
 }
 
-export function CareerPanel({ campaignId, characterId, state, isDM }: Props) {
-    const t = useTranslations('wfrpAdvancement.career');
-
+function useTickLabel(campaignId: string) {
     const tu = useTranslations('wfrpAdvancement.ui');
 
     const tc = useTranslations('gameTerms.characteristics');
 
     const tg = useTranslations('gameTerms');
 
-    const careers = useCareers(campaignId);
-
-    const rules = useCampaignRules(campaignId);
-
     const feats = useFeats(campaignId);
 
-    const ops = useCareerOps(campaignId, characterId);
-
-    const confirm = useConfirm();
-
-    const career = state
-        ? careers.data?.find((c) => c.id === state.careerId)
-        : undefined;
-
-    const canon = editionOf(rules.data).xpTables === 'canon5e';
-
-    const required =
-        state && state.tier < 4
-            ? rules.data?.advancement.career.ticksRequired[state.tier - 1]
-            : undefined;
-
-    const tickLabel = (tick: string) => {
+    return (tick: string) => {
         const [kind, ...rest] = tick.split(':');
 
         const key = rest.join(':');
@@ -153,6 +132,90 @@ export function CareerPanel({ campaignId, characterId, state, isDM }: Props) {
 
         return skillLabel(tg, skill, spec);
     };
+}
+
+function CareerSummary({
+    state,
+    career,
+    required,
+    canon,
+    tickLabel,
+}: {
+    state: NonNullable<Props['state']>;
+    career?: { name: string; tiers: { name: string }[] };
+    required?: number;
+    canon: boolean;
+    tickLabel(tick: string): string;
+}) {
+    const t = useTranslations('wfrpAdvancement.career');
+
+    return (
+        <>
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+                <b className="min-w-0 truncate text-hud-ink">
+                    {career?.name ?? '—'}
+                </b>
+                <span className="shrink-0 text-hud-muted tabular-nums">
+                    {t('tier', { tier: state.tier })}
+                </span>
+            </div>
+            {career?.tiers[state.tier - 1]?.name && (
+                <p className="text-xs text-hud-muted">
+                    {career.tiers[state.tier - 1].name}
+                </p>
+            )}
+            {required !== undefined && (
+                <p className="text-sm tabular-nums">
+                    {t('ticks', {
+                        have: state.ticks.length,
+                        need: required,
+                    })}
+                </p>
+            )}
+            {required !== undefined && canon && (
+                <p className="text-xs text-hud-muted">
+                    {t('advanceCost', { cost: CAREER_ADVANCE_XP })}
+                </p>
+            )}
+            {state.ticks.length > 0 && (
+                <ul className="flex flex-wrap gap-1 text-xs">
+                    {state.ticks.map((tick) => (
+                        <li
+                            key={tick}
+                            className="rounded-sm border border-hud-line px-1.5 py-0.5"
+                        >
+                            {tickLabel(tick)}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </>
+    );
+}
+
+export function CareerPanel({ campaignId, characterId, state, isDM }: Props) {
+    const t = useTranslations('wfrpAdvancement.career');
+
+    const careers = useCareers(campaignId);
+
+    const rules = useCampaignRules(campaignId);
+
+    const tickLabel = useTickLabel(campaignId);
+
+    const ops = useCareerOps(campaignId, characterId);
+
+    const confirm = useConfirm();
+
+    const career = state
+        ? careers.data?.find((c) => c.id === state.careerId)
+        : undefined;
+
+    const canon = editionOf(rules.data).xpTables === 'canon5e';
+
+    const required =
+        state && state.tier < 4
+            ? rules.data?.advancement.career.ticksRequired[state.tier - 1]
+            : undefined;
 
     const advance = async () => {
         if (!state) return;
@@ -200,44 +263,13 @@ export function CareerPanel({ campaignId, characterId, state, isDM }: Props) {
     return (
         <HudSection title={t('title')}>
             <div className="space-y-2">
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <b className="min-w-0 truncate text-hud-ink">
-                        {career?.name ?? '—'}
-                    </b>
-                    <span className="shrink-0 text-hud-muted tabular-nums">
-                        {t('tier', { tier: state.tier })}
-                    </span>
-                </div>
-                {career?.tiers[state.tier - 1]?.name && (
-                    <p className="text-xs text-hud-muted">
-                        {career.tiers[state.tier - 1].name}
-                    </p>
-                )}
-                {required !== undefined && (
-                    <p className="text-sm tabular-nums">
-                        {t('ticks', {
-                            have: state.ticks.length,
-                            need: required,
-                        })}
-                    </p>
-                )}
-                {required !== undefined && canon && (
-                    <p className="text-xs text-hud-muted">
-                        {t('advanceCost', { cost: CAREER_ADVANCE_XP })}
-                    </p>
-                )}
-                {state.ticks.length > 0 && (
-                    <ul className="flex flex-wrap gap-1 text-xs">
-                        {state.ticks.map((tick) => (
-                            <li
-                                key={tick}
-                                className="rounded-sm border border-hud-line px-1.5 py-0.5"
-                            >
-                                {tickLabel(tick)}
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                <CareerSummary
+                    state={state}
+                    career={career}
+                    required={required}
+                    canon={canon}
+                    tickLabel={tickLabel}
+                />
                 {isDM && state.tier < 4 && (
                     <Button
                         type="button"

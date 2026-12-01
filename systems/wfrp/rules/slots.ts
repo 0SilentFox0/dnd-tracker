@@ -15,6 +15,9 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import { defineSlot } from '@/lib/utils/rules/systems/slot';
 import type { ParticipantSide } from '@/types/battle';
 
+// Persisted slot payloads are written by this system; only the top-level shape is checked on read
+const shapeOf = <T>(raw: Record<string, unknown>): T => raw as unknown as T;
+
 export type WfrpHand = 'main' | 'off';
 
 type WeaponReach = NonNullable<WfrpWeaponStats['reach']>;
@@ -85,12 +88,12 @@ export const PARTICIPANT_SLOT = defineSlot<WfrpParticipantSlot>(
     'wfrp',
     (raw) =>
         isRecord(raw) && isRecord(raw.characteristics) && isRecord(raw.stats)
-            ? (raw as unknown as WfrpParticipantSlot)
+            ? shapeOf<WfrpParticipantSlot>(raw)
             : undefined
 );
 
 export const SHEET_SLOT = defineSlot<SheetWfrpBlock>('wfrp', (raw) =>
-    isRecord(raw) ? (raw as unknown as SheetWfrpBlock) : undefined
+    isRecord(raw) ? shapeOf<SheetWfrpBlock>(raw) : undefined
 );
 
 export interface WfrpActionSlot {
@@ -102,11 +105,11 @@ export const ACTION_SLOT = defineSlot<WfrpActionSlot>('wfrp', (raw) => {
     if (!isRecord(raw)) return undefined;
 
     const attack = isRecord(raw.attack)
-        ? (raw.attack as unknown as PercentileAttackDetails)
+        ? shapeOf<PercentileAttackDetails>(raw.attack)
         : undefined;
 
     const cast = isRecord(raw.cast)
-        ? (raw.cast as unknown as PercentileCastDetails)
+        ? shapeOf<PercentileCastDetails>(raw.cast)
         : undefined;
 
     return attack || cast
@@ -221,200 +224,225 @@ export interface FearEntry {
 const finite = (v: unknown): v is number =>
     typeof v === 'number' && Number.isFinite(v);
 
+const numberMap = (v: unknown): Record<string, number> | undefined =>
+    isRecord(v)
+        ? (Object.fromEntries(
+              Object.entries(v).filter(([, n]) => finite(n))
+          ) as Record<string, number>)
+        : undefined;
+
+const readFlags = (
+    raw: Record<string, unknown>
+): Partial<WfrpParticipantState> => {
+    return {
+        ...(finite(raw.fortune) && { fortune: raw.fortune }),
+        ...(finite(raw.fate) && { fate: raw.fate }),
+        ...(raw.momentum === true && { momentum: true as const }),
+        ...(raw.outOfFight === true && { outOfFight: true as const }),
+        ...(raw.momentumAttack === true && {
+            momentumAttack: true as const,
+        }),
+        ...((raw.lastHand === 'main' ||
+            raw.lastHand === 'off' ||
+            raw.lastHand === 'cast') && { lastHand: raw.lastHand }),
+        ...(raw.meleeHit === true && { meleeHit: true as const }),
+        ...(finite(raw.channelledSl) && { channelledSl: raw.channelledSl }),
+        ...(raw.channelledNow === true && {
+            channelledNow: true as const,
+        }),
+        ...(finite(raw.miscastSl) && { miscastSl: raw.miscastSl }),
+    };
+};
+
+const readCast = (
+    raw: Record<string, unknown>
+): Partial<WfrpParticipantState> => {
+    return {
+        ...(isRecord(raw.lastCast) &&
+            typeof raw.lastCast.spell === 'string' &&
+            finite(raw.lastCast.sl) && {
+                lastCast: {
+                    spell: raw.lastCast.spell,
+                    sl: raw.lastCast.sl,
+                    ...(isRecord(raw.lastCast.at) &&
+                        finite(raw.lastCast.at.x) &&
+                        finite(raw.lastCast.at.y) && {
+                            at: {
+                                x: raw.lastCast.at.x,
+                                y: raw.lastCast.at.y,
+                            },
+                        }),
+                    ...(Array.isArray(raw.lastCast.targets) && {
+                        targets: raw.lastCast.targets.flatMap((t: unknown) =>
+                            isRecord(t) && finite(t.x) && finite(t.y)
+                                ? [{ x: t.x, y: t.y }]
+                                : []
+                        ),
+                    }),
+                    ...((raw.lastCast.critBonus === 'criticalDamage' ||
+                        raw.lastCast.critBonus === 'totalPower' ||
+                        raw.lastCast.critBonus === 'unstoppableForce') && {
+                        critBonus: raw.lastCast.critBonus,
+                    }),
+                },
+            }),
+        ...(isRecord(raw.dispelProgress) &&
+            typeof raw.dispelProgress.targetId === 'string' &&
+            typeof raw.dispelProgress.castId === 'string' &&
+            finite(raw.dispelProgress.progress) && {
+                dispelProgress: {
+                    targetId: raw.dispelProgress.targetId,
+                    castId: raw.dispelProgress.castId,
+                    progress: raw.dispelProgress.progress,
+                },
+            }),
+        ...(finite(raw.dispelRound) && { dispelRound: raw.dispelRound }),
+    };
+};
+
+const readMovement = (
+    raw: Record<string, unknown>
+): Partial<WfrpParticipantState> => {
+    const engagedWith = numberMap(raw.engagedWith);
+
+    return {
+        ...(finite(raw.entangledStrength) && {
+            entangledStrength: raw.entangledStrength,
+        }),
+        ...((raw.moveMode === 'run' ||
+            raw.moveMode === 'sprint' ||
+            raw.moveMode === 'charge' ||
+            raw.moveMode === 'flee') && { moveMode: raw.moveMode }),
+        ...(isRecord(raw.aim) &&
+            typeof raw.aim.targetId === 'string' && {
+                aim: { targetId: raw.aim.targetId },
+            }),
+        ...(finite(raw.actLastRound) && { actLastRound: raw.actLastRound }),
+        ...(isRecord(raw.defensive) &&
+            typeof raw.defensive.skill === 'string' && {
+                defensive: { skill: raw.defensive.skill },
+            }),
+        ...(engagedWith && { engagedWith }),
+        ...(isRecord(raw.grapple) &&
+            typeof raw.grapple.with === 'string' &&
+            typeof raw.grapple.holder === 'boolean' && {
+                grapple: {
+                    with: raw.grapple.with,
+                    holder: raw.grapple.holder,
+                },
+            }),
+    };
+};
+
+const readOutcome = (
+    raw: Record<string, unknown>
+): Partial<WfrpParticipantState> => {
+    const weaponWear = numberMap(raw.weaponWear);
+
+    const tested = isRecord(raw.psychologyTested)
+        ? Object.fromEntries(
+              Object.entries(raw.psychologyTested).filter(([, v]) => finite(v))
+          )
+        : undefined;
+
+    const fear = isRecord(raw.fear)
+        ? Object.fromEntries(
+              Object.entries(raw.fear).flatMap(([id, e]) =>
+                  isRecord(e) &&
+                  finite(e.rating) &&
+                  finite(e.sl) &&
+                  finite(e.round)
+                      ? [
+                            [
+                                id,
+                                {
+                                    rating: e.rating,
+                                    sl: e.sl,
+                                    round: e.round,
+                                },
+                            ],
+                        ]
+                      : []
+              )
+          )
+        : undefined;
+
+    const compelled = isRecord(raw.compelled)
+        ? Object.fromEntries(
+              Object.entries(raw.compelled).flatMap(([k, e]) =>
+                  isRecord(e) && typeof e.group === 'string' && finite(e.round)
+                      ? [
+                            [
+                                k,
+                                {
+                                    group: e.group,
+                                    round: e.round,
+                                    ...(e.kind === 'animosity' && {
+                                        kind: 'animosity' as const,
+                                    }),
+                                },
+                            ],
+                        ]
+                      : []
+              )
+          )
+        : undefined;
+
+    return {
+        ...(finite(raw.fireWounds) && { fireWounds: raw.fireWounds }),
+        ...(isRecord(raw.breathRoll) &&
+            finite(raw.breathRoll.roll) &&
+            typeof raw.breathRoll.attackId === 'string' &&
+            Array.isArray(raw.breathRoll.seen) && {
+                breathRoll: {
+                    roll: raw.breathRoll.roll,
+                    attackId: raw.breathRoll.attackId,
+                    seen: raw.breathRoll.seen.filter(
+                        (id): id is string => typeof id === 'string'
+                    ),
+                },
+            }),
+        ...(weaponWear && { weaponWear }),
+        ...(raw.actLastNext === true && { actLastNext: true as const }),
+        ...(finite(raw.actLastSlot) && { actLastSlot: raw.actLastSlot }),
+        ...((raw.oopsPenalty === 'next' || raw.oopsPenalty === 'now') && {
+            oopsPenalty: raw.oopsPenalty,
+        }),
+        ...(isRecord(raw.mounted) &&
+            typeof raw.mounted.mountId === 'string' && {
+                mounted: {
+                    mountId: raw.mounted.mountId,
+                    ...(finite(raw.mounted.sb) && { sb: raw.mounted.sb }),
+                },
+            }),
+        ...(finite(raw.critWounds) && { critWounds: raw.critWounds }),
+        ...(finite(raw.dyingRounds) && { dyingRounds: raw.dyingRounds }),
+        ...(finite(raw.sin) && { sin: raw.sin }),
+        ...(raw.malignant === true && { malignant: true as const }),
+        ...(Array.isArray(raw.conditionTests) && {
+            conditionTests: raw.conditionTests.filter(
+                (k): k is string => typeof k === 'string'
+            ),
+        }),
+        ...(raw.frenzy === true && { frenzy: true as const }),
+        ...(finite(raw.frenzyTried) && { frenzyTried: raw.frenzyTried }),
+        ...(fear && Object.keys(fear).length > 0 && { fear }),
+        ...(compelled && Object.keys(compelled).length > 0 && { compelled }),
+        ...(tested && {
+            psychologyTested: tested as Record<string, number>,
+        }),
+    };
+};
+
 export const PARTICIPANT_STATE = defineSlot<WfrpParticipantState>(
     'wfrp',
-    (raw) => {
-        if (!isRecord(raw)) return undefined;
-
-        const tested = isRecord(raw.psychologyTested)
-            ? Object.fromEntries(
-                  Object.entries(raw.psychologyTested).filter(([, v]) =>
-                      finite(v)
-                  )
-              )
-            : undefined;
-
-        const fear = isRecord(raw.fear)
-            ? Object.fromEntries(
-                  Object.entries(raw.fear).flatMap(([id, e]) =>
-                      isRecord(e) &&
-                      finite(e.rating) &&
-                      finite(e.sl) &&
-                      finite(e.round)
-                          ? [
-                                [
-                                    id,
-                                    {
-                                        rating: e.rating,
-                                        sl: e.sl,
-                                        round: e.round,
-                                    },
-                                ],
-                            ]
-                          : []
-                  )
-              )
-            : undefined;
-
-        const numbers = (v: unknown): Record<string, number> | undefined =>
-            isRecord(v)
-                ? (Object.fromEntries(
-                      Object.entries(v).filter(([, n]) => finite(n))
-                  ) as Record<string, number>)
-                : undefined;
-
-        const engagedWith = numbers(raw.engagedWith);
-
-        const weaponWear = numbers(raw.weaponWear);
-
-        const compelled = isRecord(raw.compelled)
-            ? Object.fromEntries(
-                  Object.entries(raw.compelled).flatMap(([k, e]) =>
-                      isRecord(e) &&
-                      typeof e.group === 'string' &&
-                      finite(e.round)
-                          ? [
-                                [
-                                    k,
-                                    {
-                                        group: e.group,
-                                        round: e.round,
-                                        ...(e.kind === 'animosity' && {
-                                            kind: 'animosity' as const,
-                                        }),
-                                    },
-                                ],
-                            ]
-                          : []
-                  )
-              )
-            : undefined;
-
-        return {
-            ...(finite(raw.fortune) && { fortune: raw.fortune }),
-            ...(finite(raw.fate) && { fate: raw.fate }),
-            ...(raw.momentum === true && { momentum: true as const }),
-            ...(raw.outOfFight === true && { outOfFight: true as const }),
-            ...(raw.momentumAttack === true && {
-                momentumAttack: true as const,
-            }),
-            ...((raw.lastHand === 'main' ||
-                raw.lastHand === 'off' ||
-                raw.lastHand === 'cast') && { lastHand: raw.lastHand }),
-            ...(raw.meleeHit === true && { meleeHit: true as const }),
-            ...(finite(raw.channelledSl) && { channelledSl: raw.channelledSl }),
-            ...(raw.channelledNow === true && {
-                channelledNow: true as const,
-            }),
-            ...(finite(raw.miscastSl) && { miscastSl: raw.miscastSl }),
-            ...(isRecord(raw.lastCast) &&
-                typeof raw.lastCast.spell === 'string' &&
-                finite(raw.lastCast.sl) && {
-                    lastCast: {
-                        spell: raw.lastCast.spell,
-                        sl: raw.lastCast.sl,
-                        ...(isRecord(raw.lastCast.at) &&
-                            finite(raw.lastCast.at.x) &&
-                            finite(raw.lastCast.at.y) && {
-                                at: {
-                                    x: raw.lastCast.at.x,
-                                    y: raw.lastCast.at.y,
-                                },
-                            }),
-                        ...(Array.isArray(raw.lastCast.targets) && {
-                            targets: raw.lastCast.targets.flatMap(
-                                (t: unknown) =>
-                                    isRecord(t) && finite(t.x) && finite(t.y)
-                                        ? [{ x: t.x, y: t.y }]
-                                        : []
-                            ),
-                        }),
-                        ...((raw.lastCast.critBonus === 'criticalDamage' ||
-                            raw.lastCast.critBonus === 'totalPower' ||
-                            raw.lastCast.critBonus === 'unstoppableForce') && {
-                            critBonus: raw.lastCast.critBonus,
-                        }),
-                    },
-                }),
-            ...(isRecord(raw.dispelProgress) &&
-                typeof raw.dispelProgress.targetId === 'string' &&
-                typeof raw.dispelProgress.castId === 'string' &&
-                finite(raw.dispelProgress.progress) && {
-                    dispelProgress: {
-                        targetId: raw.dispelProgress.targetId,
-                        castId: raw.dispelProgress.castId,
-                        progress: raw.dispelProgress.progress,
-                    },
-                }),
-            ...(finite(raw.dispelRound) && { dispelRound: raw.dispelRound }),
-            ...(finite(raw.entangledStrength) && {
-                entangledStrength: raw.entangledStrength,
-            }),
-            ...((raw.moveMode === 'run' ||
-                raw.moveMode === 'sprint' ||
-                raw.moveMode === 'charge' ||
-                raw.moveMode === 'flee') && { moveMode: raw.moveMode }),
-            ...(isRecord(raw.aim) &&
-                typeof raw.aim.targetId === 'string' && {
-                    aim: { targetId: raw.aim.targetId },
-                }),
-            ...(finite(raw.actLastRound) && { actLastRound: raw.actLastRound }),
-            ...(isRecord(raw.defensive) &&
-                typeof raw.defensive.skill === 'string' && {
-                    defensive: { skill: raw.defensive.skill },
-                }),
-            ...(engagedWith && { engagedWith }),
-            ...(isRecord(raw.grapple) &&
-                typeof raw.grapple.with === 'string' &&
-                typeof raw.grapple.holder === 'boolean' && {
-                    grapple: {
-                        with: raw.grapple.with,
-                        holder: raw.grapple.holder,
-                    },
-                }),
-            ...(finite(raw.fireWounds) && { fireWounds: raw.fireWounds }),
-            ...(isRecord(raw.breathRoll) &&
-                finite(raw.breathRoll.roll) &&
-                typeof raw.breathRoll.attackId === 'string' &&
-                Array.isArray(raw.breathRoll.seen) && {
-                    breathRoll: {
-                        roll: raw.breathRoll.roll,
-                        attackId: raw.breathRoll.attackId,
-                        seen: raw.breathRoll.seen.filter(
-                            (id): id is string => typeof id === 'string'
-                        ),
-                    },
-                }),
-            ...(weaponWear && { weaponWear }),
-            ...(raw.actLastNext === true && { actLastNext: true as const }),
-            ...(finite(raw.actLastSlot) && { actLastSlot: raw.actLastSlot }),
-            ...((raw.oopsPenalty === 'next' || raw.oopsPenalty === 'now') && {
-                oopsPenalty: raw.oopsPenalty,
-            }),
-            ...(isRecord(raw.mounted) &&
-                typeof raw.mounted.mountId === 'string' && {
-                    mounted: {
-                        mountId: raw.mounted.mountId,
-                        ...(finite(raw.mounted.sb) && { sb: raw.mounted.sb }),
-                    },
-                }),
-            ...(finite(raw.critWounds) && { critWounds: raw.critWounds }),
-            ...(finite(raw.dyingRounds) && { dyingRounds: raw.dyingRounds }),
-            ...(finite(raw.sin) && { sin: raw.sin }),
-            ...(raw.malignant === true && { malignant: true as const }),
-            ...(Array.isArray(raw.conditionTests) && {
-                conditionTests: raw.conditionTests.filter(
-                    (k): k is string => typeof k === 'string'
-                ),
-            }),
-            ...(raw.frenzy === true && { frenzy: true as const }),
-            ...(finite(raw.frenzyTried) && { frenzyTried: raw.frenzyTried }),
-            ...(fear && Object.keys(fear).length > 0 && { fear }),
-            ...(compelled &&
-                Object.keys(compelled).length > 0 && { compelled }),
-            ...(tested && {
-                psychologyTested: tested as Record<string, number>,
-            }),
-        };
-    }
+    (raw) =>
+        isRecord(raw)
+            ? {
+                  ...readFlags(raw),
+                  ...readCast(raw),
+                  ...readMovement(raw),
+                  ...readOutcome(raw),
+              }
+            : undefined
 );

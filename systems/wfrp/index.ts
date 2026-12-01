@@ -90,8 +90,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     },
     characteristics: {
         persisted: true,
-        defaults: () =>
-            structuredClone(DEFAULT_CHARACTERISTICS) as unknown as SystemData,
+        defaults: () => structuredClone(DEFAULT_CHARACTERISTICS) as SystemData,
         isEmpty: isEmptyCharacteristics,
         sheetBlock: wfrpSheetBlock,
         reconcile: reconcileCharacteristics,

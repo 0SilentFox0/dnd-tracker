@@ -24,11 +24,11 @@ import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
 import { DIFFICULTY_SL } from '../../rules/percentile/difficulty';
 import { wfrpState, withWfrpState } from '../../rules/state';
+import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
@@ -41,7 +41,6 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -87,122 +86,120 @@ const withExtraFeet = (
     },
 });
 
-export function movementMutation(
+type Actor = BattleMutationContext['participants'][number];
+
+type MoveBody<K extends MovementBody['kind']> = Extract<
+    MovementBody,
+    { kind: K }
+>;
+
+const finishMove = (
     ctx: BattleMutationContext,
-    body: MovementBody
+    actor: Actor,
+    next: BattleParticipant,
+    line: ReturnType<typeof textRef>
+): MutationResult => ({
+    participants: ctx.participants.map((p) =>
+        p.basicInfo.id === next.basicInfo.id ? next : p
+    ),
+    pending: ctx.pending,
+    events: [
+        battleActionToEvent(
+            newBattleAction(
+                actor,
+                'ability',
+                {
+                    battleId: ctx.scene.id,
+                    round: ctx.scene.round,
+                    targets: [next],
+                },
+                { actionDetails: {}, ...logFields(line) }
+            )
+        ),
+    ],
+});
+
+function sprintMove(
+    ctx: BattleMutationContext,
+    actor: Actor,
+    body: MoveBody<'sprint'>
 ): MutationResult {
-    const { rules } = ctx.meta;
+    const edition = editionOf(ctx.meta.rules);
 
-    const edition = editionOf(rules);
+    const chars = participantChars(actor);
 
-    if (edition.momentumModel !== 'participant')
-        throw new BattleRuleError(
-            'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
-        );
+    const tier = asBurdenTier(participantStats(actor)?.burden);
 
-    const actor = requireActor(ctx, body.participantId, {
-        missing: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
-        forbidden: API_ERRORS.FORBIDDEN,
-        inactive: { code: 'action_rejected', message: API_ERRORS.ACTION_USED },
+    const finish = (
+        next: BattleParticipant,
+        line: ReturnType<typeof textRef>
+    ) => finishMove(ctx, actor, next, line);
+
+    if (actor.actionFlags.hasUsedAction)
+        throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+
+    if (body.roll === undefined && !body.serverRoll)
+        throw reject(REJECT.rollsRequired);
+
+    const skill = skillTarget(chars, 'athletics');
+
+    if (!skill) throw reject(API_ERRORS.MOVE_SKILL_MISSING);
+
+    const mode = resolveModeSources(selfModes(actor, 'test', edition));
+
+    const test = resolvePercentileTest({
+        target: skill.target + selfTestMod(actor, 'test', edition),
+        slModifier:
+            selfSlMod(actor, edition) +
+            movementSlMod(actor, edition) +
+            armourPenaltyFor(actor, 'athletics') +
+            mode.slMod +
+            DIFFICULTY_SL.average,
+        slModel: edition.slModel,
+        mode: mode.mode,
+        rng: rngOf(ctx),
+        presetRoll: body.serverRoll ? undefined : body.roll,
     });
 
-    if (currentOf(ctx)?.basicInfo.id !== actor.basicInfo.id)
-        throw reject(API_ERRORS.ACTION_USED);
+    const ok = test.outcome === 'success' || test.outcome === 'critical';
 
-    assertCanAct(ctx, actor.basicInfo.id);
+    const used = withWfrpState(applyMainActionUsed(actor), {
+        moveMode: 'sprint',
+    });
 
-    if (wfrpState(actor).moveMode) throw reject(API_ERRORS.MOVE_MODE_CHOSEN);
+    if (!ok)
+        return finish(
+            used,
+            textRef('battleWfrp.log.sprintFailed', {
+                name: actor.basicInfo.name,
+                sl: test.sl,
+            })
+        );
+
+    const yards = sprintYards(chars, test.sl, tier);
+
+    return finish(
+        withExtraFeet(used, yardsToFeet(yards)),
+        textRef('battleWfrp.log.sprintResult', {
+            name: actor.basicInfo.name,
+            sl: test.sl,
+            yards,
+        })
+    );
+}
+
+function chargeMove(
+    ctx: BattleMutationContext,
+    actor: Actor,
+    body: MoveBody<'charge'>
+): MutationResult {
+    const { rules } = ctx.meta;
 
     const chars = participantChars(actor);
 
     const tier = asBurdenTier(participantStats(actor)?.burden);
 
     const walkFeet = baseMovement(actor, rules);
-
-    const at = { battleId: ctx.scene.id, round: ctx.scene.round };
-
-    const finish = (
-        next: BattleParticipant,
-        line: ReturnType<typeof textRef>
-    ) => ({
-        participants: ctx.participants.map((p) =>
-            p.basicInfo.id === next.basicInfo.id ? next : p
-        ),
-        pending: ctx.pending,
-        events: [
-            battleActionToEvent(
-                newBattleAction(
-                    actor,
-                    'ability',
-                    { ...at, targets: [next] },
-                    { actionDetails: {}, ...logFields(line) }
-                )
-            ),
-        ],
-    });
-
-    if (body.kind === 'run')
-        return finish(
-            withWfrpState(withExtraFeet(actor, walkFeet), { moveMode: 'run' }),
-            textRef('battleWfrp.log.runDeclared', {
-                name: actor.basicInfo.name,
-            })
-        );
-
-    if (body.kind === 'sprint') {
-        if (actor.actionFlags.hasUsedAction)
-            throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
-
-        if (body.roll === undefined && !body.serverRoll)
-            throw reject(REJECT.rollsRequired);
-
-        const skill = skillTarget(chars, 'athletics');
-
-        if (!skill) throw reject(API_ERRORS.MOVE_SKILL_MISSING);
-
-        const mode = resolveModeSources(selfModes(actor, 'test', edition));
-
-        const test = resolvePercentileTest({
-            target: skill.target + selfTestMod(actor, 'test', edition),
-            slModifier:
-                selfSlMod(actor, edition) +
-                movementSlMod(actor, edition) +
-                armourPenaltyFor(actor, 'athletics') +
-                mode.slMod +
-                DIFFICULTY_SL.average,
-            slModel: edition.slModel,
-            mode: mode.mode,
-            rng: rngOf(ctx),
-            presetRoll: body.serverRoll ? undefined : body.roll,
-        });
-
-        const ok = test.outcome === 'success' || test.outcome === 'critical';
-
-        const used = withWfrpState(applyMainActionUsed(actor), {
-            moveMode: 'sprint',
-        });
-
-        if (!ok)
-            return finish(
-                used,
-                textRef('battleWfrp.log.sprintFailed', {
-                    name: actor.basicInfo.name,
-                    sl: test.sl,
-                })
-            );
-
-        const yards = sprintYards(chars, test.sl, tier);
-
-        return finish(
-            withExtraFeet(used, yardsToFeet(yards)),
-            textRef('battleWfrp.log.sprintResult', {
-                name: actor.basicInfo.name,
-                sl: test.sl,
-                yards,
-            })
-        );
-    }
 
     const target = ctx.participants.find(
         (p) => p.basicInfo.id === body.targetId
@@ -255,11 +252,39 @@ export function movementMutation(
 
     const name = actor.basicInfo.name;
 
-    return finish(
+    return finishMove(
+        ctx,
+        actor,
         charging,
         textRef('battleWfrp.log.chargeDeclared', {
             name,
             target: target.basicInfo.name,
         })
+    );
+}
+
+export function movementMutation(
+    ctx: BattleMutationContext,
+    body: MovementBody
+): MutationResult {
+    const { rules } = ctx.meta;
+
+    assertParticipantMomentum(ctx);
+
+    const actor = requireOwnTurnActor(ctx, body.participantId);
+
+    if (wfrpState(actor).moveMode) throw reject(API_ERRORS.MOVE_MODE_CHOSEN);
+
+    if (body.kind === 'sprint') return sprintMove(ctx, actor, body);
+
+    if (body.kind === 'charge') return chargeMove(ctx, actor, body);
+
+    return finishMove(
+        ctx,
+        actor,
+        withWfrpState(withExtraFeet(actor, baseMovement(actor, rules)), {
+            moveMode: 'run',
+        }),
+        textRef('battleWfrp.log.runDeclared', { name: actor.basicInfo.name })
     );
 }

@@ -19,6 +19,68 @@ import type {
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
+function applyMiscastWounds(
+    start: BattleParticipant[],
+    casterId: string,
+    wounds: number,
+    canonModel: boolean,
+    ctx: Parameters<typeof wfrpMiscast>[3]
+): SystemConditionResult {
+    let participants = start;
+
+    const messages: LogLine[] = [];
+
+    const found = findParticipant(participants, casterId);
+
+    const pool = canonModel ? found && wfrpState(found).channelledSl : 0;
+
+    // The pool is parked during the wound so it cannot trigger a second Cool test
+    const before =
+        pool && found
+            ? withWfrpState(found, { channelledSl: undefined })
+            : found;
+
+    if (wounds > 0 && before) {
+        const after = dropBreakOnDamage(
+            {
+                ...before,
+                combatStats: {
+                    ...before.combatStats,
+                    currentHp: Math.max(
+                        0,
+                        before.combatStats.currentHp - wounds
+                    ),
+                },
+            },
+            wounds
+        );
+
+        const r = ctx.applyDamage({
+            before,
+            after,
+            amount: wounds,
+            rules: ctx.rules,
+            rng: ctx.rng,
+            participants: replaceParticipant(participants, after),
+            round: ctx.round,
+        });
+
+        participants = r.participants;
+
+        messages.push(...r.messages);
+
+        const hurt = pool ? findParticipant(participants, casterId) : undefined;
+
+        if (hurt)
+            participants = replaceParticipant(
+                participants,
+                withWfrpState(hurt, { channelledSl: pool })
+            );
+    }
+
+    return { participants, messages };
+}
+
 export function wfrpMiscast(
     ps: BattleParticipant[],
     casterId: string,
@@ -97,51 +159,17 @@ export function wfrpMiscast(
         0
     );
 
-    const found = findParticipant(participants, casterId);
+    const woundOut = applyMiscastWounds(
+        participants,
+        casterId,
+        wounds,
+        canonModel,
+        ctx
+    );
 
-    const pool = canonModel ? (found && wfrpState(found).channelledSl) : 0;
+    participants = woundOut.participants;
 
-    // The pool is parked during the wound so it cannot trigger a second Cool test
-    const before =
-        pool && found ? withWfrpState(found, { channelledSl: undefined }) : found;
-
-    if (wounds > 0 && before) {
-        const after = dropBreakOnDamage(
-            {
-                ...before,
-                combatStats: {
-                    ...before.combatStats,
-                    currentHp: Math.max(
-                        0,
-                        before.combatStats.currentHp - wounds
-                    ),
-                },
-            },
-            wounds
-        );
-
-        const r = ctx.applyDamage({
-            before,
-            after,
-            amount: wounds,
-            rules: ctx.rules,
-            rng: ctx.rng,
-            participants: replaceParticipant(participants, after),
-            round: ctx.round,
-        });
-
-        participants = r.participants;
-
-        messages.push(...r.messages);
-
-        const hurt = pool ? findParticipant(participants, casterId) : undefined;
-
-        if (hurt)
-            participants = replaceParticipant(
-                participants,
-                withWfrpState(hurt, { channelledSl: pool })
-            );
-    }
+    messages.push(...woundOut.messages);
 
     if (canonWrath && sin > 0) {
         const current = findParticipant(participants, casterId);

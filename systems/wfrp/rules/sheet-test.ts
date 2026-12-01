@@ -71,6 +71,52 @@ export function acceptsWfrpSheetTest(
     );
 }
 
+function sheetTarget(
+    c: ReturnType<typeof readCharacteristics>,
+    body: WfrpTestBody,
+    t: SheetTestInput['t']
+): { label: string; target: number } {
+    if ('characteristic' in body)
+        return {
+            label: t(`gameTerms.characteristics.${body.characteristic}.label`),
+            target: value(c, body.characteristic as CharacteristicKey),
+        };
+
+    const skill = skillTarget(c, body.skill, body.spec);
+
+    if (!skill) throw new ContentError(API_ERRORS.ROLL_KIND_MISMATCH, 400);
+
+    if (!skill.trained) throw new ContentError(API_ERRORS.SKILL_UNTRAINED, 409);
+
+    const fixed = skillDef(body.skill)?.spec === 'fixed';
+
+    return {
+        label:
+            t(`gameTerms.wfrpSkills.${body.skill}`) +
+            (body.spec
+                ? ` (${fixed ? t(`gameTerms.wfrpSpecs.${body.skill}.${body.spec}`) : body.spec})`
+                : ''),
+        target: skill.target,
+    };
+}
+
+function fortuneInputOf(
+    body: WfrpTestBody,
+    fortuneLeft: number
+): FortuneInput | undefined {
+    const spend = body.fortune;
+
+    if (spend === 'advantage') return { kind: 'sl' };
+
+    if (!spend) return undefined;
+
+    return {
+        kind: spend,
+        rerolls: Math.min(body.rerolls ?? 1, fortuneLeft),
+        ...(spend === 'notFail' && body.critical && { critical: true }),
+    };
+}
+
 export function rollWfrpSheetTest({
     participant,
     body,
@@ -87,30 +133,7 @@ export function rollWfrpSheetTest({
 
     const difficulty = body.difficulty ?? 'challenging';
 
-    let label: string;
-
-    let target: number;
-
-    if ('characteristic' in body) {
-        label = t(`gameTerms.characteristics.${body.characteristic}.label`);
-        target = value(c, body.characteristic as CharacteristicKey);
-    } else {
-        const skill = skillTarget(c, body.skill, body.spec);
-
-        if (!skill) throw new ContentError(API_ERRORS.ROLL_KIND_MISMATCH, 400);
-
-        if (!skill.trained)
-            throw new ContentError(API_ERRORS.SKILL_UNTRAINED, 409);
-
-        const fixed = skillDef(body.skill)?.spec === 'fixed';
-
-        label =
-            t(`gameTerms.wfrpSkills.${body.skill}`) +
-            (body.spec
-                ? ` (${fixed ? t(`gameTerms.wfrpSpecs.${body.skill}.${body.spec}`) : body.spec})`
-                : '');
-        target = skill.target;
-    }
+    const { label, target } = sheetTarget(c, body, t);
 
     const edition = editionOf(rules);
 
@@ -140,17 +163,7 @@ export function rollWfrpSheetTest({
         ).disadvantage,
     });
 
-    const input: FortuneInput | undefined =
-        spend === 'advantage'
-            ? { kind: 'sl' }
-            : spend
-              ? {
-                    kind: spend,
-                    rerolls: Math.min(body.rerolls ?? 1, fortuneLeft),
-                    ...(spend === 'notFail' &&
-                        body.critical && { critical: true }),
-                }
-              : undefined;
+    const input = fortuneInputOf(body, fortuneLeft);
 
     const slModifier =
         DIFFICULTY_SL[difficulty] +
@@ -158,10 +171,10 @@ export function rollWfrpSheetTest({
         (edge && !reverse ? 1 : 0) +
         modeOf.slMod +
         ('skill' in body
-            ? (participant.abilities
-                  ? (participantStats(participant)?.testPenalty?.[body.skill] ??
-                    0)
-                  : 0)
+            ? participant.abilities
+                ? (participantStats(participant)?.testPenalty?.[body.skill] ??
+                  0)
+                : 0
             : 0);
 
     const { result: r, fortune } = applyFortune(

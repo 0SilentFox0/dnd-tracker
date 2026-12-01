@@ -27,6 +27,52 @@ const chip = (on: boolean) =>
         on ? 'bg-white/10 font-bold text-[var(--ink)]' : 'text-hud-soft'
     );
 
+type Translate = ReturnType<typeof useTranslations<'wfrpMagic.ui.cast'>>;
+
+type Choices = ReturnType<typeof castChoices>;
+
+function castOptionRows(t: Translate, choices: Choices, kind?: string) {
+    return [
+        {
+            label: t('critBonus'),
+            list: CRIT_BONUSES as readonly string[],
+            value: choices.critBonus ?? 'totalPower',
+            pick: (v: string) =>
+                choices.set({
+                    critBonus: v as CritBonus,
+                    blessing: choices.blessing,
+                }),
+            name: (v: string) => t(`critBonuses.${v as CritBonus}`),
+            show: kind !== 'petty',
+        },
+        {
+            label: t('blessing'),
+            list: BLESSINGS as readonly string[],
+            value: choices.blessing ?? 'rangeYards',
+            pick: (v: string) =>
+                choices.set({
+                    blessing: v as BlessingDimension,
+                    critBonus: choices.critBonus,
+                }),
+            name: (v: string) => t(`blessings.${v as BlessingDimension}`),
+            show: kind === 'blessing',
+        },
+    ];
+}
+
+function rolledLabel(
+    t: Translate,
+    state: CastTestProps['book']['state']
+): string | null {
+    if (state.castServer) return t('rolledAuto');
+
+    if (state.castRoll === undefined) return null;
+
+    return state.castSecond === undefined
+        ? t('rolled', { roll: state.castRoll })
+        : t('rolledReroll', { roll: state.castRoll, second: state.castSecond });
+}
+
 export function CastTestBody({
     book: { state, view, actions },
 }: CastTestProps) {
@@ -58,45 +104,9 @@ export function CastTestBody({
         kind !== 'blessing' &&
         kind !== 'miracle';
 
-    const options = !canon
-        ? []
-        : [
-              {
-                  label: t('critBonus'),
-                  list: CRIT_BONUSES as readonly string[],
-                  value: choices.critBonus ?? 'totalPower',
-                  pick: (v: string) =>
-                      choices.set({
-                          critBonus: v as CritBonus,
-                          blessing: choices.blessing,
-                      }),
-                  name: (v: string) => t(`critBonuses.${v as CritBonus}`),
-                  show: kind !== 'petty',
-              },
-              {
-                  label: t('blessing'),
-                  list: BLESSINGS as readonly string[],
-                  value: choices.blessing ?? 'rangeYards',
-                  pick: (v: string) =>
-                      choices.set({
-                          blessing: v as BlessingDimension,
-                          critBonus: choices.critBonus,
-                      }),
-                  name: (v: string) => t(`blessings.${v as BlessingDimension}`),
-                  show: kind === 'blessing',
-              },
-          ];
+    const options = canon ? castOptionRows(t, choices, kind) : [];
 
-    const rolled = state.castServer
-        ? t('rolledAuto')
-        : state.castRoll === undefined
-          ? null
-          : state.castSecond === undefined
-            ? t('rolled', { roll: state.castRoll })
-            : t('rolledReroll', {
-                  roll: state.castRoll,
-                  second: state.castSecond,
-              });
+    const rolled = rolledLabel(t, state);
 
     return (
         <div className="mt-2">

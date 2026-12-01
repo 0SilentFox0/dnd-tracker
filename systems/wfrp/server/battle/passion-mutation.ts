@@ -54,7 +54,10 @@ export function passionMutation(
         anyTurn: body.mode === 'release',
     });
 
-    if (body.mode === 'vent' && currentOf(ctx)?.basicInfo.id !== body.participantId)
+    if (
+        body.mode === 'vent' &&
+        currentOf(ctx)?.basicInfo.id !== body.participantId
+    )
         throw reject(API_ERRORS.ACTION_USED);
 
     const entries = Object.entries(wfrpState(actor).compelled ?? {}).filter(
@@ -72,7 +75,9 @@ export function passionMutation(
 
     const next = due.reduce(
         (p, { key, group }) =>
-            body.mode === 'vent' ? ventAnimosity(p, group) : releasePassion(p, key),
+            body.mode === 'vent'
+                ? ventAnimosity(p, group)
+                : releasePassion(p, key),
         actor
     );
 

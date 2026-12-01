@@ -48,7 +48,9 @@ export function PercentileResultLines({
                 <div className="text-hud-accent-fg">{t('momentum.spent')}</div>
             )}
             {p.momentumAdvantage && (
-                <div className="text-hud-accent-fg">{t('momentum.advantage')}</div>
+                <div className="text-hud-accent-fg">
+                    {t('momentum.advantage')}
+                </div>
             )}
             {hit && (p.opposed ?? !!p.defender) && (
                 <div className="text-hud-accent-fg">{t('momentum.gained')}</div>

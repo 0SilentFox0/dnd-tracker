@@ -3,19 +3,31 @@ import { z } from 'zod';
 import { value } from '../../rules/characteristics/derive';
 import { MIN_DAMAGE } from '../../rules/combat/constants';
 import { hitLocation } from '../../rules/combat/location';
-import { participantChars, participantStats } from '../../rules/combat/participant';
+import {
+    participantChars,
+    participantStats,
+} from '../../rules/combat/participant';
 import {
     applyWfrpConditionTo,
     reduceWfrpCondition,
 } from '../../rules/conditions/apply';
 import { conditionLevel } from '../../rules/conditions/levels';
-import { selfModes, selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
+import {
+    selfModes,
+    selfSlMod,
+    selfTestMod,
+} from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isBiggerThan, sizeOpposedStrength } from '../../rules/traits/size';
-import { actorOnTurn, applyChanges, reject, requireCanon } from './own-turn';
+import {
+    applyChanges,
+    reject,
+    requireCanon,
+    requireOwnTurnActor,
+} from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -65,7 +77,8 @@ function strengthContest(
 
         return resolvePercentileTest({
             target:
-                value(participantChars(p), 's') + selfTestMod(p, 'test', edition),
+                value(participantChars(p), 's') +
+                selfTestMod(p, 'test', edition),
             slModifier: selfSlMod(p, edition) + modes.slMod,
             slModel: edition.slModel,
             mode: modes.mode,
@@ -100,86 +113,25 @@ function strengthContest(
     return { won: higher, sl: net, rawRoll };
 }
 
-/** The action of a grappler on its turn: Opposed Strength, then wound the foe, tighten the hold or break free (p167) */
-export function grappleMutation(
+function grappleDamage(
     ctx: BattleMutationContext,
-    body: GrappleBody
-): MutationResult {
-    requireCanon(ctx);
-
-    const edition = editionOf(ctx.meta.rules);
-
-    const actor = actorOnTurn(ctx, body.participantId);
-
-    const held = wfrpState(actor).grapple;
-
-    if (!held) throw reject(API_ERRORS.ABILITY_TARGET_INVALID);
-
-    const foe = findParticipant(ctx.participants, held.with);
-
-    if (!foe || !isActive(foe))
-        return applyChanges(
-            ctx,
-            actor,
-            [released(actor)],
-            textRef('battleWfrp.log.grappleLost', { name: actor.basicInfo.name })
-        );
-
-    if (actor.actionFlags.hasUsedAction)
-        throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
-
-    if (body.roll === undefined && !body.serverRoll)
-        throw reject(REJECT.rollsRequired);
-
-    const rng = rngOf(ctx);
-
-    const contest = strengthContest(
+    {
         actor,
         foe,
-        edition,
+        used,
+        contest,
+        params,
         rng,
-        body.serverRoll ? undefined : body.roll
-    );
-
-    const used = applyMainActionUsed(actor);
-
-    const params = {
-        name: actor.basicInfo.name,
-        target: foe.basicInfo.name,
-        sl: contest.sl,
-    };
-
-    if (!contest.won)
-        return applyChanges(ctx, actor, [used], textRef('battleWfrp.log.grappleFailed', params));
-
-    if (body.choice === 'free') {
-        const loosened = reduceWfrpCondition(
-            used,
-            'entangled',
-            1 + Math.max(contest.sl - 1, 0)
-        ).participant;
-
-        const clear = conditionLevel(loosened, 'entangled') === 0;
-
-        return applyChanges(
-            ctx,
-            actor,
-            clear ? [released(loosened), released(foe)] : [loosened],
-            textRef('battleWfrp.log.grappleFree', params)
-        );
+    }: {
+        actor: BattleParticipant;
+        foe: BattleParticipant;
+        used: BattleParticipant;
+        contest: ReturnType<typeof strengthContest>;
+        params: { name: string; target: string; sl: number };
+        rng: ReturnType<typeof rngOf>;
     }
-
-    if (body.choice === 'entangle') {
-        const tightened = applyWfrpConditionTo(foe, {
-            key: 'entangled',
-            levels: 1 + Math.max(contest.sl - 1, 0),
-            round: ctx.scene.round,
-            edition,
-            sourceName: actor.basicInfo.name,
-        }).participant;
-
-        return applyChanges(ctx, actor, [used, tightened], textRef('battleWfrp.log.grappleEntangle', params));
-    }
+): MutationResult {
+    const edition = editionOf(ctx.meta.rules);
 
     const amount = Math.max(
         MIN_DAMAGE,
@@ -221,4 +173,100 @@ export function grappleMutation(
         [used, hurt.participant],
         textRef('battleWfrp.log.grappleDamage', { ...params, damage: amount })
     );
+}
+
+/** The action of a grappler on its turn: Opposed Strength, then wound the foe, tighten the hold or break free (p167) */
+export function grappleMutation(
+    ctx: BattleMutationContext,
+    body: GrappleBody
+): MutationResult {
+    requireCanon(ctx);
+
+    const edition = editionOf(ctx.meta.rules);
+
+    const actor = requireOwnTurnActor(ctx, body.participantId);
+
+    const held = wfrpState(actor).grapple;
+
+    if (!held) throw reject(API_ERRORS.ABILITY_TARGET_INVALID);
+
+    const foe = findParticipant(ctx.participants, held.with);
+
+    if (!foe || !isActive(foe))
+        return applyChanges(
+            ctx,
+            actor,
+            [released(actor)],
+            textRef('battleWfrp.log.grappleLost', {
+                name: actor.basicInfo.name,
+            })
+        );
+
+    if (actor.actionFlags.hasUsedAction)
+        throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+
+    if (body.roll === undefined && !body.serverRoll)
+        throw reject(REJECT.rollsRequired);
+
+    const rng = rngOf(ctx);
+
+    const contest = strengthContest(
+        actor,
+        foe,
+        edition,
+        rng,
+        body.serverRoll ? undefined : body.roll
+    );
+
+    const used = applyMainActionUsed(actor);
+
+    const params = {
+        name: actor.basicInfo.name,
+        target: foe.basicInfo.name,
+        sl: contest.sl,
+    };
+
+    if (!contest.won)
+        return applyChanges(
+            ctx,
+            actor,
+            [used],
+            textRef('battleWfrp.log.grappleFailed', params)
+        );
+
+    if (body.choice === 'free') {
+        const loosened = reduceWfrpCondition(
+            used,
+            'entangled',
+            1 + Math.max(contest.sl - 1, 0)
+        ).participant;
+
+        const clear = conditionLevel(loosened, 'entangled') === 0;
+
+        return applyChanges(
+            ctx,
+            actor,
+            clear ? [released(loosened), released(foe)] : [loosened],
+            textRef('battleWfrp.log.grappleFree', params)
+        );
+    }
+
+    if (body.choice === 'entangle') {
+        const tightened = applyWfrpConditionTo(foe, {
+            key: 'entangled',
+            levels: 1 + Math.max(contest.sl - 1, 0),
+            round: ctx.scene.round,
+            edition,
+            sourceName: actor.basicInfo.name,
+        }).participant;
+
+        return applyChanges(
+            ctx,
+            actor,
+            [used, tightened],
+            textRef('battleWfrp.log.grappleEntangle', params)
+        );
+    }
+
+    return grappleDamage(ctx, { actor, foe, used, contest, params, rng });
 }

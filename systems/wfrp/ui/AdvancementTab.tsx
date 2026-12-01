@@ -3,11 +3,12 @@
 import { useTranslations } from 'next-intl';
 
 import { AdvanceLedger } from './advancement/AdvanceLedger';
-import { AdvanceRow, TILE_GRID } from './advancement/AdvanceRow';
+import {
+    AdvanceCharacteristics,
+    AdvanceSkills,
+} from './advancement/AdvanceSections';
 import { CareerPanel } from './advancement/CareerPanel';
-import { NewSkillPicker } from './advancement/NewSkillPicker';
 import { TalentRows } from './advancement/TalentRows';
-import { skillLabel } from './skill-label';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { LoadingState } from '@/components/common/states';
@@ -18,28 +19,18 @@ import { useFeats } from '@/lib/hooks/feats';
 import { useAdvance } from '@/systems/wfrp/hooks';
 import { useCareers } from '@/systems/wfrp/hooks/careers';
 import {
-    advanceCost,
     advancementFor,
     availableXp,
     careerPrice,
 } from '@/systems/wfrp/rules/advancement';
-import { value } from '@/systems/wfrp/rules/characteristics';
-import {
-    CHARACTERISTIC_KEYS,
-    readCharacteristics,
-} from '@/systems/wfrp/rules/characteristics/keys';
+import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
-import { skillAdvanceKey } from '@/systems/wfrp/rules/skills/catalog';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 
 export function AdvancementTab() {
     const { campaignId, characterId, sheet } = useProfile();
 
     const t = useTranslations('wfrpAdvancement.ui');
-
-    const tc = useTranslations('gameTerms.characteristics');
-
-    const tg = useTranslations('gameTerms');
 
     const character = useCharacter(campaignId, characterId);
 
@@ -81,6 +72,16 @@ export function AdvancementTab() {
             ? { cost: null, outOfCareer: null }
             : careerPrice(ctx, advancement, kind, key, base);
 
+    const sections = {
+        c,
+        price,
+        available,
+        pending: advance.isPending,
+        buy: advance.buy,
+        advancement,
+        step,
+    };
+
     const skillRows = SHEET_SLOT.read(sheet.systemSlot)?.skills ?? [];
 
     return (
@@ -100,84 +101,8 @@ export function AdvancementTab() {
                     {advance.error}
                 </p>
             )}
-            <HudSection title={t('characteristics')}>
-                <ul className={TILE_GRID}>
-                    {CHARACTERISTIC_KEYS.map((key) => (
-                        <AdvanceRow
-                            key={key}
-                            label={tc(`${key}.label`)}
-                            value={value(c, key)}
-                            hint={t('advances', {
-                                count: Math.floor(c.advances[key] / step),
-                            })}
-                            price={price(
-                                'characteristic',
-                                key,
-                                advanceCost(
-                                    'characteristic',
-                                    c.advances[key],
-                                    advancement,
-                                    step
-                                )
-                            )}
-                            available={available}
-                            pending={advance.isPending}
-                            onBuy={() =>
-                                void advance.buy({
-                                    kind: 'characteristic',
-                                    key,
-                                })
-                            }
-                        />
-                    ))}
-                </ul>
-            </HudSection>
-            <HudSection title={t('skills')}>
-                <ul className={TILE_GRID}>
-                    {skillRows.map((s) => {
-                        const key = skillAdvanceKey(s.key, s.spec);
-
-                        const advances = c.skillAdvances[key] ?? 0;
-
-                        const priced = price(
-                            'skill',
-                            key,
-                            advanceCost('skill', advances, advancement, step)
-                        );
-
-                        return (
-                            <AdvanceRow
-                                key={key}
-                                label={skillLabel(tg, s.key, s.spec)}
-                                value={advances}
-                                price={priced}
-                                available={available}
-                                pending={advance.isPending}
-                                onBuy={() =>
-                                    void advance.buy({ kind: 'skill', key })
-                                }
-                            />
-                        );
-                    })}
-                </ul>
-                <NewSkillPicker
-                    cost={(key) =>
-                        price(
-                            'skill',
-                            key,
-                            advanceCost(
-                                'skill',
-                                c.skillAdvances[key] ?? 0,
-                                advancement,
-                                step
-                            )
-                        ).cost
-                    }
-                    available={available}
-                    pending={advance.isPending}
-                    onBuy={(key) => void advance.buy({ kind: 'skill', key })}
-                />
-            </HudSection>
+            <AdvanceCharacteristics ctx={sections} />
+            <AdvanceSkills ctx={sections} skillRows={skillRows} />
             <HudSection title={t('talents')}>
                 <TalentRows
                     feats={feats.data}

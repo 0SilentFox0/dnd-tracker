@@ -15,7 +15,7 @@ import {
     passPeriod,
     setDowntime,
     undoPeriod,
-} from '@/systems/wfrp/server/downtime-handler';
+} from '@/systems/wfrp/server/downtime';
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({

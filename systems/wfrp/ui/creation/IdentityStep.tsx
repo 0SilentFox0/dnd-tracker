@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { IdentityGoals } from './IdentityGoals';
 import type { WfrpDraftFormState } from './types';
 
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
@@ -14,7 +14,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
-import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrp/rules/creation/story';
 
 export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
     const t = useTranslations('wfrpCreation.identity');
@@ -25,22 +24,9 @@ export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
 
     const alignments = RULE_SYSTEM_REGISTRY.wfrp.identity.alignments;
 
-    const [goal, setGoal] = useState('');
-
     const ts = useTranslations('wfrpStory');
 
     const { values, set, quiz } = form.identity;
-
-    const goals = values.goals ?? [];
-
-    const addGoal = () => {
-        const text = goal.trim();
-
-        if (!text || goals.length >= WFRP_DRAFT_GOALS_MAX) return;
-
-        set({ goals: [...goals, { text, kind: 'personal' }] });
-        setGoal('');
-    };
 
     const { preview } = form;
 
@@ -141,56 +127,7 @@ export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
                 fallbackText={values.name}
                 maxSide={1200}
             />
-            <section className="space-y-2">
-                <h3 className="text-sm font-semibold">{t('goals')}</h3>
-                {goals.length > 0 && (
-                    <ul className="grid gap-2">
-                        {goals.map((g, i) => (
-                            <li
-                                key={`${i}-${g.text}`}
-                                className="flex min-h-11 items-center gap-2 rounded-lg border border-hud-line px-3 py-1 text-sm"
-                            >
-                                <span className="min-w-0 flex-1">{g.text}</span>
-                                <Button
-                                    type="button"
-                                    size="icon"
-                                    variant="ghost"
-                                    aria-label={t('removeGoal')}
-                                    onClick={() =>
-                                        set({
-                                            goals: goals.filter(
-                                                (_, j) => j !== i
-                                            ),
-                                        })
-                                    }
-                                >
-                                    ×
-                                </Button>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-                <div className="flex gap-2">
-                    <Input
-                        aria-label={t('goalPlaceholder')}
-                        className="min-h-11"
-                        maxLength={500}
-                        value={goal}
-                        placeholder={t('goalPlaceholder')}
-                        onChange={(e) => setGoal(e.target.value)}
-                    />
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={addGoal}
-                        disabled={
-                            !goal.trim() || goals.length >= WFRP_DRAFT_GOALS_MAX
-                        }
-                    >
-                        {t('addGoal')}
-                    </Button>
-                </div>
-            </section>
+            <IdentityGoals form={form} />
         </div>
     );
 }
