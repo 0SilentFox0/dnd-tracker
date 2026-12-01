@@ -35,6 +35,7 @@ import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { ConditionKey } from '@/lib/utils/battle/conditions/set';
 import { dieSizeOf, HELD_DIE_EFFECT } from '@/lib/utils/battle/d20-rider/held';
 import { grantExtraActions } from '@/lib/utils/battle/participant/helpers';
+import { grantRestricted } from '@/lib/utils/battle/participant/restricted-actions';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import { resetSystemState } from '@/lib/utils/battle/turn/turn-state';
 import { durationRef } from '@/lib/utils/duration/format';
@@ -222,7 +223,13 @@ export function applyGrantAction(
                       )
                     : p;
 
-            const extra = grantExtraActions(bound, effect.extraActions ?? 0);
+            const extra = effect.only
+                ? grantRestricted(
+                      grantExtraActions(bound, effect.extraActions ?? 0),
+                      effect.extraActions ?? 0,
+                      effect.only
+                  )
+                : grantExtraActions(bound, effect.extraActions ?? 0);
 
             const granted = effect.refreshReaction
                 ? resetSystemState(extra, 'reaction', ctx.rules)
@@ -413,7 +420,17 @@ export function applyCleanse(
 export function describeGrantAction(e: Of<'grantAction'>): Segment[] {
     const parts = [
         e.extraActions
-            ? seg('summary.effects.grantExtra', { n: e.extraActions })
+            ? e.only
+                ? seg('summary.effects.grantExtraOnly', {
+                      n: e.extraActions,
+                      list: {
+                          join: ', ',
+                          items: e.only.map((k) =>
+                              seg(`options.restrictedAction.${k}`)
+                          ),
+                      },
+                  })
+                : seg('summary.effects.grantExtra', { n: e.extraActions })
             : null,
         e.itemAttacks
             ? seg('summary.effects.grantItemAttacks', { n: e.itemAttacks })

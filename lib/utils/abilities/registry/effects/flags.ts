@@ -19,6 +19,7 @@ import { AttackType } from '@/lib/constants/battle';
 import { MONSTER_SENSE_KEYS } from '@/lib/constants/monster';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type { FlagEffect, FlagKey } from '@/lib/utils/abilities/schema';
+import { CUNNING_ACTION_KEYS } from '@/lib/utils/abilities/schema/kinds';
 import type { SystemFlagKey } from '@/lib/utils/abilities/schema/system-flags';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 
@@ -380,7 +381,25 @@ const BASE_FLAG_REGISTRY: {
     critImmunity: plain('critImmunity'),
     passesWalls: plain('passesWalls'),
     noSpellcasting: plain('noSpellcasting'),
-    cunningAction: plain('cunningAction'),
+    cunningAction: {
+        fields: [
+            {
+                name: 'actions',
+                input: 'multiselect',
+                optional: true,
+                options: CUNNING_ACTION_KEYS.map((value) => ({ value })),
+            },
+        ],
+        defaults: {},
+        describe: (e) => [
+            flagSeg(
+                'cunningAction',
+                e.actions
+                    ? listParams('cunningActionKey', e.actions)
+                    : { hasList: 'no' }
+            ),
+        ],
+    },
     evasion: plain('evasion'),
     proneDefense: plain('proneDefense'),
     conditionImmunity: {

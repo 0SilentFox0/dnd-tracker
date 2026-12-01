@@ -117,7 +117,9 @@
     "on": "Trigger",
     "rangeFt": "Range, feet",
     "action": "Action",
-    "weights": "Option weights"
+    "weights": "Option weights",
+    "only": "Only",
+    "actions": "Only these actions"
   },
   "flags": {
     "sense": {

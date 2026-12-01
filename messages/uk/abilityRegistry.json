@@ -708,6 +708,18 @@
       "wander": "Блукати у випадковому напрямку",
       "attackRandom": "Атакувати випадкову ціль поруч",
       "normal": "Діяти як звичайно"
+    },
+    "restrictedAction": {
+      "attack1": "одна атака",
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися",
+      "utilize": "Використання"
+    },
+    "cunningActionKey": {
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися"
     }
   },
   "damageFilters": {
@@ -822,7 +834,8 @@
       "wfrpRegenerate": "Регенерація",
       "forcedAction": "примус на початку ходу: {action}",
       "randomOfWeighted": "випадок на {sides}: {items}",
-      "randomOfItem": "{range} — {effect}"
+      "randomOfItem": "{range} — {effect}",
+      "grantExtraOnly": "+{n} дія (лише: {list})"
     },
     "flags": {
       "sense": "{sense} {range} фт",
@@ -870,7 +883,7 @@
       "noSpellcasting": "не може творити закляття",
       "passesWalls": "проходить крізь стіни та ґрати на мапі",
       "ignoreDifficultTerrain": "ігнорує додаткову вартість руху по важкій місцевості",
-      "cunningAction": "Ривок, Відхід і Сховатися бонусною дією",
+      "cunningAction": "{hasList, select, yes {{list}} other {Ривок, Відхід і Сховатися}} бонусною дією",
       "evasion": "рятівний кидок Спритності з половиною шкоди: успіх — 0, провал — половина",
       "proneDefense": "ближні атаки по цілі з перевагою, дальні — з недоліком",
       "conditionImmunity": "{all, select, yes {імунітет до контролю} other {імунітет: {list}}}",

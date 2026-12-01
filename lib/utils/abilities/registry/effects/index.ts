@@ -80,6 +80,7 @@ import {
     FORCED_ACTIONS,
     isMechanicalConditionKey,
     MANEUVERS,
+    RESTRICTED_ACTION_KINDS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
@@ -367,6 +368,13 @@ const BASE_EFFECT_REGISTRY: {
         static: false,
         fields: [
             { name: 'extraActions', input: 'number', optional: true },
+            {
+                name: 'only',
+                input: 'multiselect',
+                optional: true,
+                options: RESTRICTED_ACTION_KINDS.map((value) => ({ value })),
+                visibleWhen: (v) => !!v.extraActions,
+            },
             { name: 'itemAttacks', input: 'number', optional: true },
             { name: 'free', input: 'toggle', optional: true },
             { name: 'refreshAction', input: 'toggle', optional: true },

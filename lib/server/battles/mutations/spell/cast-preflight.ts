@@ -14,6 +14,7 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
+import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type {
     BattleMutationContext,
@@ -251,6 +252,13 @@ function assertActionAvailable(
             isBonus ? API_ERRORS.BONUS_ACTION_USED : API_ERRORS.ACTION_USED
         );
     }
+
+    const restricted =
+        !free && !noAction && definition.cost === 'action'
+            ? restrictedActionBlock(caster, 'spell')
+            : null;
+
+    if (restricted) throw ruleErrorOf('action_rejected', restricted);
 }
 
 export function beginLongCast(

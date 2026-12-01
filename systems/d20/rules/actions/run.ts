@@ -33,7 +33,11 @@ import {
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions';
 import { baseMovement } from '@/lib/utils/battle/grid/path';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
+import {
+    applyBonusActionUsed,
+    applyMainActionUsed,
+} from '@/lib/utils/battle/participant/helpers';
+import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -83,17 +87,20 @@ export function runCoreAction(
     if (cost === 'bonusAction' && actor.actionFlags.hasUsedBonusAction)
         throw ruleErrorOf('action_used', actionReason('bonusUsed'));
 
+    const restricted =
+        cost === 'action' ? restrictedActionBlock(
+                  actor,
+                  isAttackAction(body.action) ? 'attack1' : body.action
+              )
+            : null;
+
+    if (restricted) throw ruleErrorOf('action_rejected', restricted);
+
     const spent =
         cost === 'action'
             ? spendAction(actor, participants, body.action)
             : cost === 'bonusAction'
-              ? {
-                    ...actor,
-                    actionFlags: {
-                        ...actor.actionFlags,
-                        hasUsedBonusAction: true,
-                    },
-                }
+              ? applyBonusActionUsed(actor)
               : actor;
 
     const invalid = validateCoreAction(
