@@ -35,6 +35,11 @@ const cond = (
 
 const grapple = cond('grappled', 99, { escape: true });
 
+const grappleDc = (dc: number): SpellEffect => ({
+    ...cond('grappled'),
+    escapeDc: dc,
+});
+
 const restrain = cond('restrained', 1);
 
 const dot = (
@@ -168,12 +173,12 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         ],
     },
     'srd-2024_invisible-stalker_vortex': {
-        spellEffects: [strike('thunder'), grapple, dot('2d6', 'thunder')],
+        spellEffects: [strike('thunder'), grappleDc(13), dot('2d6', 'thunder')],
     },
     'srd-2024_water-elemental_whelm': {
         spellEffects: [
             strike('bludgeoning'),
-            grapple,
+            grappleDc(14),
             restrain,
             dot('2d8', 'bludgeoning'),
         ],
@@ -214,22 +219,39 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
             dot('6d6', 'thunder'),
         ],
     },
-    'srd-2024_bugbear-stalker_quick-grapple': { spellEffects: [grapple] },
-    'srd-2024_behir_constrict': constrict(grapple, restrain),
-    'srd-2024_couatl_constrict': constrict(grapple, restrain),
-    'srd-2024_marilith_constrict': constrict(grapple, restrain),
+    'srd-2024_bugbear-stalker_quick-grapple': {
+        spellEffects: [grappleDc(13)],
+    },
+    'srd-2024_behir_constrict': constrict(grappleDc(16), restrain),
+    'srd-2024_couatl_constrict': constrict(grappleDc(13), restrain),
+    'srd-2024_marilith_constrict': constrict(grappleDc(14), restrain),
     'srd-2024_salamander_constrict': constrict(
         extra('2d6', 'fire'),
-        grapple,
+        grappleDc(14),
         restrain
     ),
-    'srd-2024_constrictor-snake_constrict': constrict(grapple),
-    'srd-2024_giant-constrictor-snake_constrict': constrict(grapple),
+    'srd-2024_constrictor-snake_constrict': constrict(grappleDc(12)),
+    'srd-2024_giant-constrictor-snake_constrict': constrict(grappleDc(14)),
+    'srd-2024_erinyes_entangling-rope': {
+        spellEffects: [
+            strike('force'),
+            { ...cond('restrained'), escapeDc: 16 },
+        ],
+    },
     'srd-2024_vampire_bite-bat-or-vampire-form-only': bite('3d8'),
     'srd-2024_vampire-spawn_bite': bite('3d6'),
     'srd-2024_incubus_nightmare-recharge-6': {
         dice: 4,
         dieSides: 8,
-        spellEffects: [strike('psychic')],
+        spellEffects: [
+            strike('psychic'),
+            {
+                kind: 'applyCondition',
+                condition: 'unconscious',
+                duration: { rounds: 600 },
+                breakOnDamage: true,
+                endsOn: ['allyHelp'],
+            },
+        ],
     },
 };

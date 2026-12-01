@@ -611,7 +611,7 @@ export function convertUnits(data: Open5eData): UnitRow[] {
                                 ),
                                 ...(/can't take this action again until the start of its next turn/i.test(
                                     f.desc
-                                ) && { perRound: 1 }),
+                                ) && { perTurn: 1 }),
                             },
                             ...(perform && { perform }),
                             effects: [{ kind: 'note', text: f.name }],
