@@ -344,13 +344,14 @@
       "dash": "Adds as much movement to this turn as your speed gives.",
       "disengage": "Your movement provokes no opportunity attacks for the rest of the turn.",
       "dodge": "Until the start of your next turn, attacks against you have disadvantage and you have advantage on DEX saving throws.",
+      "freeAlly": "An adjacent ally is freed from a condition that ends when someone helps (e.g. unconscious).",
       "help": "An adjacent ally gains advantage on their next attack.",
       "hide": "A Stealth check against the enemies' passive Perception.",
       "ready": "An attack as a reaction before the start of your next turn.",
       "standUp": "Spends half your movement and removes the prone condition.",
       "grapple": "A contest (2014) or saving throw (2024): the target becomes grappled.",
       "shove": "A contest (2014) or saving throw (2024): knock the target prone or push it 5 ft.",
-      "escape": "A contest against the grappler (2024: against the DC): removes the grappled condition."
+      "escape": "A contest against the grappler (or against a fixed DC): removes the grappled or restrained condition (web, constrict)."
     }
   },
   "actions": {

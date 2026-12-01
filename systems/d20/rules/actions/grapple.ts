@@ -30,7 +30,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { checkBonus, rollCheck } from '@/systems/d20/rules/checks/roll-check';
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';
 import { rollSave } from '@/systems/d20/rules/saves/roll-save';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
@@ -381,37 +381,48 @@ export function runShove(
     };
 }
 
+export function escapableEffect(
+    actor: BattleParticipant
+): ActiveEffect | undefined {
+    const conditions = actor.battleData.activeEffects.filter(
+        (e) => e.type === 'condition'
+    );
+
+    return (
+        conditions.find((e) => e.effects[0]?.type === 'grappled') ??
+        conditions.find(
+            (e) => e.effects[0]?.type === 'restrained' && e.escapeDc !== undefined
+        )
+    );
+}
+
+const abilityPrefix = (key: string | undefined) => key?.split('#')[0];
+
 export function runEscape(
     input: Omit<GrappleActionInput, 'targetId'>
 ): GrappleActionResult {
     const { actor, participants, rules } = input;
 
-    const grapplerId = conditionSourceIds(actor, 'grappled')[0];
+    const target = escapableEffect(actor);
 
     const name = actor.basicInfo.name;
 
-    const grappler = grapplerId
-        ? findParticipant(participants, grapplerId)
-        : undefined;
+    const grappled = target?.effects[0]?.type === 'grappled';
 
-    const spellDc = actor.battleData.activeEffects.find(
-        (e) =>
-            e.escapeDc &&
-            e.type === 'condition' &&
-            e.effects[0]?.type === 'grappled' &&
-            (!grapplerId || e.source?.participantId === grapplerId)
-    )?.escapeDc;
+    const sourceId = target?.source?.participantId;
+
+    const grappler = sourceId ? findParticipant(participants, sourceId) : undefined;
 
     const check =
-        spellDc !== undefined
+        target?.escapeDc !== undefined
             ? escapeAgainstDc({
                   escaper: actor,
-                  dc: spellDc,
+                  dc: target.escapeDc,
                   participants,
                   rules,
                   rng: input.rng,
               })
-            : grappler
+            : grappler && grappled
               ? escapeContest({
                     escaper: actor,
                     grappler,
@@ -432,13 +443,25 @@ export function runEscape(
             }),
         };
 
-    const { participant } = removeEffects(
-        actor,
-        (e) =>
-            e.type === 'condition' &&
-            e.effects[0]?.type === 'grappled' &&
-            (!grapplerId || e.source?.participantId === grapplerId)
-    );
+    const prefix = abilityPrefix(target?.abilityKey);
+
+    const { participant } = removeEffects(actor, (e) => {
+        if (e === target || e.id === target?.id) return true;
+
+        if (e.type !== 'condition') return false;
+
+        const sameSource = !sourceId || e.source?.participantId === sourceId;
+
+        if (grappled && e.effects[0]?.type === 'grappled' && sameSource)
+            return true;
+
+        return (
+            e.effects[0]?.type === 'restrained' &&
+            !!prefix &&
+            e.source?.participantId === sourceId &&
+            abilityPrefix(e.abilityKey) === prefix
+        );
+    });
 
     return {
         participants: replaceParticipant(participants, participant),

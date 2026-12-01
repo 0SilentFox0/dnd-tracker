@@ -16,7 +16,8 @@
     "notProne": "You are not prone",
     "standSpeedZero": "Cannot stand up: speed is 0",
     "standNoMovement": "Not enough movement",
-    "notGrappled": "You are not grappled",
+    "notGrappled": "Nothing holds you",
+    "noBoundAlly": "This ally needs no help",
     "noAdjacentAlly": "No adjacent ally",
     "noAdjacentEnemy": "No adjacent enemy",
     "reactionUsed": "Reaction already used",
@@ -37,6 +38,7 @@
   "core": {
     "done": "{icon} {name}: {action}{tail}",
     "dashTail": " (+{gained} cells of movement)",
+    "freeAlly": "🔓 {name}: {action} — {target} is freed from: {effects}",
     "help": "🤝 {name}: {action} — the next attack against {target} has advantage until {name}'s next turn",
     "hideSpotted": " — 🎲 Stealth {total} vs passive Perception {dc}, spotted",
     "hideHidden": " — 🎲 Stealth {total} vs passive Perception {dc}, hidden"
