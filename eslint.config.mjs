@@ -118,6 +118,7 @@ const SYSTEM_IDS = readdirSync(new URL('./systems', import.meta.url), {
 
 const SYSTEM_ROOTS = [
     'lib/utils/rules/systems/meta.ts',
+    'lib/constants/content-kinds.ts',
     'lib/utils/rules/systems/registry.ts',
     'lib/utils/rules/systems/sections.ts',
     'lib/utils/rules/systems/rules-presets.ts',

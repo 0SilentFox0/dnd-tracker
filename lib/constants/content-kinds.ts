@@ -1,4 +1,5 @@
 export const CONTENT_KINDS = [
+    // <systems:generated>
     'units',
     'races',
     'classes',
@@ -12,6 +13,7 @@ export const CONTENT_KINDS = [
     'artifacts',
     'artifact-sets',
     'tracks',
+    // </systems:generated>
 ] as const;
 
 export type ContentKind = (typeof CONTENT_KINDS)[number];

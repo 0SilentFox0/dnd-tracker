@@ -3,9 +3,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as prettier from 'prettier';
 
+import { CORE_CONTENT_KINDS } from '@/lib/constants/content-kinds';
 import { CORE_NAMESPACES } from '@/lib/i18n/core-namespaces';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
-import type { SystemI18n } from '@/lib/utils/rules/systems/meta';
+import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 const OPEN = '// <systems:generated>';
 
@@ -16,10 +17,7 @@ const upper = (id: string) => id.toUpperCase().replace(/[^A-Z0-9]/g, '_');
 interface BlockSpec {
     packs?: boolean;
     /** Emits whole-block lines from the ids (instead of per-id `line`) */
-    lines?: (
-        ids: string[],
-        ctx: { root: string; namespaces: string[] }
-    ) => string[];
+    lines?: (ids: string[], ctx: IndexCtx) => string[];
     /** The layer file must export this name for the id to get a line */
     name?: (id: string) => string;
     layer: (id: string) => string;
@@ -28,6 +26,12 @@ interface BlockSpec {
         exists: (file: string) => boolean,
         exported: (file: string, name: string) => boolean
     ) => string;
+}
+
+interface IndexCtx {
+    root: string;
+    namespaces: string[];
+    contentKinds: string[];
 }
 
 export interface RootSpec {
@@ -60,6 +64,56 @@ const i18nBlock = (
     entry: (ns: string) => string
 ): string[] => namespaces.map(entry);
 
+const BLOCK_RE_ONE = new RegExp(`${OPEN}\\n[\\s\\S]*?${CLOSE}`);
+
+async function loadMeta(root: string, id: string): Promise<SystemMeta> {
+    const file = path.join(root, metaLayer(id));
+
+    if (/^\s*import\s+(?!type\b)/m.test(fs.readFileSync(file, 'utf8')))
+        throw new Error(
+            `systems/${id}/meta.ts: only \`import type\` is allowed`
+        );
+
+    const mod = (await import(
+        `${pathToFileURL(file).href}?stamp=${Math.trunc(fs.statSync(file).mtimeMs)}`
+    )) as Record<string, SystemMeta | undefined>;
+
+    const meta = mod[`${upper(id)}_META`];
+
+    if (!meta)
+        throw new Error(
+            `systems/${id}/meta.ts: missing export ${upper(id)}_META`
+        );
+
+    return meta;
+}
+
+export async function contentKindsIn(
+    root: string,
+    ids: string[]
+): Promise<string[]> {
+    const kinds = new Set<string>(CORE_CONTENT_KINDS);
+
+    for (const id of ids)
+        for (const kind of (await loadMeta(root, id)).contentKinds ?? [])
+            kinds.add(kind);
+
+    const file = path.join(root, 'lib/constants/content-kinds.ts');
+
+    // Kinds already in the generated block keep their place; new ones follow
+    const kept = fs.existsSync(file)
+        ? [
+              ...(
+                  BLOCK_RE_ONE.exec(fs.readFileSync(file, 'utf8'))?.[0] ?? ''
+              ).matchAll(/'([\w-]+)',/g),
+          ]
+              .map((m) => m[1])
+              .filter((k) => kinds.has(k))
+        : [];
+
+    return [...kept, ...[...kinds].filter((k) => !kept.includes(k))];
+}
+
 export async function namespacesIn(
     root: string,
     ids: string[]
@@ -67,23 +121,7 @@ export async function namespacesIn(
     const found = new Set<string>();
 
     for (const id of ids) {
-        const file = path.join(root, metaLayer(id));
-
-        if (/^\s*import\s+(?!type\b)/m.test(fs.readFileSync(file, 'utf8')))
-            throw new Error(
-                `systems/${id}/meta.ts: only \`import type\` is allowed`
-            );
-
-        const mod = (await import(
-            `${pathToFileURL(file).href}?stamp=${Math.trunc(fs.statSync(file).mtimeMs)}`
-        )) as Record<string, { i18n?: SystemI18n } | undefined>;
-
-        const meta = mod[`${upper(id)}_META`];
-
-        if (!meta)
-            throw new Error(
-                `systems/${id}/meta.ts: missing export ${upper(id)}_META`
-            );
+        const meta = await loadMeta(root, id);
 
         for (const ns of i18nNamespaces(meta.i18n ?? {})) {
             if ((CORE_NAMESPACES as readonly string[]).includes(ns))
@@ -110,6 +148,16 @@ export const ROOT_SPECS: readonly RootSpec[] = [
                         (ns) =>
                             `${ns}: typeof import("./messages/uk/${ns}.json");`
                     ),
+            },
+        ],
+    },
+    {
+        file: 'lib/constants/content-kinds.ts',
+        blocks: [
+            {
+                layer: metaLayer,
+                lines: (_ids, { contentKinds }) =>
+                    contentKinds.map((k) => `'${k}',`),
             },
         ],
     },
@@ -442,7 +490,7 @@ const render = (
     text: string,
     ids: string[],
     packs: string[],
-    ctx: { root: string; namespaces: string[] }
+    ctx: IndexCtx
 ): string => {
     const { root } = ctx;
 
@@ -520,6 +568,8 @@ export const syncSystemsIndex = async (
 
     const namespaces = await namespacesIn(root, ids);
 
+    const contentKinds = await contentKindsIn(root, ids);
+
     const result: IndexResult = { stale: [], written: [] };
 
     for (const spec of ROOT_SPECS) {
@@ -531,7 +581,7 @@ export const syncSystemsIndex = async (
 
         const after = await formatted(
             file,
-            render(spec, before, ids, packs, { root, namespaces })
+            render(spec, before, ids, packs, { root, namespaces, contentKinds })
         );
 
         if (before === after) continue;

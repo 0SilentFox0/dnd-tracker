@@ -6,18 +6,19 @@ import {
     type SystemMeta,
 } from '@/lib/utils/rules/systems/meta';
 
-export const CORE_TABLES_BEFORE_MODULES = [
-    'spellGroups',
-    'races',
-    'classes',
-    'feats',
-    'careers',
-    'backgrounds',
-    'units',
-    'spells',
-] as const;
+/** Core tables with their place in bundle order; module tables slot in between by their own `order` */
+export const CORE_TABLE_ORDER = {
+    spellGroups: 0,
+    races: 1,
+    classes: 2,
+    feats: 3,
+    units: 6,
+    spells: 7,
+    artifacts: 100,
+    tracks: 101,
+} as const;
 
-export const CORE_TABLES_AFTER_MODULES = ['artifacts', 'tracks'] as const;
+type CoreTableKey = keyof typeof CORE_TABLE_ORDER;
 
 type ModuleTableKey = Extract<
     (typeof SYSTEM_META)[number],
@@ -30,9 +31,7 @@ export type ModuleDelegate = Extract<
 >['contentTables'][number]['delegate'];
 
 export type SyncTableScope =
-    | (typeof CORE_TABLES_BEFORE_MODULES)[number]
-    | (typeof CORE_TABLES_AFTER_MODULES)[number]
-    | ModuleTableKey;
+    CoreTableKey | ModuleTableKey;
 
 const metas = SYSTEM_META as readonly SystemMeta[];
 
@@ -50,10 +49,11 @@ export const MODULE_COLUMN_REFS: readonly ColumnRefMeta[] = metas.flatMap(
 );
 
 export const SYNC_TABLE_SCOPES: readonly SyncTableScope[] = [
-    ...CORE_TABLES_BEFORE_MODULES,
-    ...MODULE_CONTENT_TABLES.map((t) => t.key as SyncTableScope),
-    ...CORE_TABLES_AFTER_MODULES,
-];
+    ...Object.entries(CORE_TABLE_ORDER).map(([key, order]) => ({ key, order })),
+    ...MODULE_CONTENT_TABLES,
+]
+    .sort((a, b) => a.order - b.order)
+    .map((t) => t.key as SyncTableScope);
 
 /** Content kind slug → table key for the kinds whose slug differs from their table */
 export const MODULE_TABLE_KEY_OF_KIND: Readonly<Record<string, string>> =

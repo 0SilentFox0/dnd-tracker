@@ -37,7 +37,6 @@
     "lib/constants/api-errors.ts": 40,
     "lib/constants/campaign-dashboard.ts": 2,
     "lib/constants/campaigns.ts": 2,
-    "lib/constants/content-kinds.ts": 1,
     "lib/constants/critical-effects.ts": 2,
     "lib/constants/dpr-by-main-skill.ts": 1,
     "lib/constants/hero-scaling.ts": 3,
@@ -204,9 +203,7 @@
     "types/units.ts": 1
   },
   "schema": [
-    "BattleParticipant.morale",
-    "MainSkill.isEnableInSkillTree",
-    "MainSkillBase.isEnableInSkillTree"
+    "BattleParticipant.morale"
   ],
   "messages": [
     "en:abilities.copy.kinds.artifactSet",

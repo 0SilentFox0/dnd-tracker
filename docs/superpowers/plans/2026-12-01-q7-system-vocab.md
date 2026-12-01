@@ -41,7 +41,7 @@
 
 ## Частина 1. Моделі контенту й перелік видів (spec §3.1, M6, `D20_PRESETS`)
 
-### Task 1.1: Перенос моделей між файлами схеми
+### Task 1.1: Перенос моделей між файлами схеми (671a101a3)
 
 **Files:**
 - Modify: `prisma/schema/core.prisma` (вирізати `Skill` :683, `Background` :804, `Career` :829, `MainSkill` :899, `SkillBase` :1655, `BackgroundBase` :1764, `MainSkillBase` :1787, `CareerBase` :1808 — номери на `0d11ec5d2`)
@@ -61,7 +61,7 @@
 - [x] **Step 4:** Тест `schema-move-q7.test.ts`: парсить усі `prisma/schema/**/*.prisma`, перевіряє, що кожна з 8 моделей визначена рівно один раз, у файлі власника (`Career*` → `systems/wfrp.prisma`, `Background*` → `systems/d20.prisma`, `Skill*`/`MainSkill*` → `systems/skilltrees.prisma`), і що жодна модель не визначена двічі.
 - [x] **Step 5:** `pnpm exec tsc --noEmit` — без помилок (типи клієнта ті самі). Коміт `refactor(q7): move wfrp/d20/skilltrees content models to system schema files`.
 
-### Task 1.2: `contentTables` у meta d20/wfrp, похідні переліки
+### Task 1.2: `contentTables` у meta d20/wfrp, похідні переліки (ba21f655d)
 
 **Files:**
 - Modify: `systems/d20/meta.ts` (+`contentTables.backgrounds`), `systems/wfrp/meta.ts` (+`contentTables.careers`)
@@ -73,7 +73,7 @@
 **Interfaces:**
 - Produces: `ContentTableMeta` для `backgrounds` (`{ key:'backgrounds', model:'Background', delegate:'background', kind:'backgrounds', order, detach? }`) і `careers` (аналогічно). Значення `order`/`detach` підбираються так, щоб повний порядок (`CORE_BEFORE` + модульні за `order` + `CORE_AFTER`) збігся з порядком на `main`.
 
-- [ ] **Step 1: Failing test** — пін порядку:
+- [x] **Step 1: Failing test** — пін порядку:
 
 ```ts
 // content-order-pin.test.ts
@@ -87,9 +87,9 @@ it('CONTENT_KINDS is unchanged', () => {
 ```
 
 `MAIN_ORDER` виписати, виконавши функцію повного порядку на `main` ДО правок (знайти, хто збирає `CORE_TABLES_BEFORE_MODULES` + `MODULE_CONTENT_TABLES` + `CORE_TABLES_AFTER_MODULES` — grep цих імен).
-- [ ] **Step 2:** Правки meta/переліків; `pnpm systems:index`; тест зелений.
-- [ ] **Step 3:** Пін bundle: експорт SRD- і Grim-шаблону до/після (наявний тест/скрипт хешу шаблонів — grep `templateHash|bundleHash` у `lib/server/templates/__tests__`); якщо такого тесту немає — додати тест, що `CORE_MODELS` + модульні таблиці дають той самий список `[table, model, delegate]` у тому самому порядку, що до правок.
-- [ ] **Step 4:** `pnpm test:related lib/constants/content-kinds.ts lib/utils/rules/systems/content-tables.ts lib/server/templates/bundle.ts`. Коміт.
+- [x] **Step 2:** Правки meta/переліків; `pnpm systems:index`; тест зелений.
+- [x] **Step 3:** Пін bundle: експорт SRD- і Grim-шаблону до/після (наявний тест/скрипт хешу шаблонів — grep `templateHash|bundleHash` у `lib/server/templates/__tests__`); якщо такого тесту немає — додати тест, що `CORE_MODELS` + модульні таблиці дають той самий список `[table, model, delegate]` у тому самому порядку, що до правок.
+- [x] **Step 4:** `pnpm test:related lib/constants/content-kinds.ts lib/utils/rules/systems/content-tables.ts lib/server/templates/bundle.ts`. Коміт.
 
 ### Task 1.3: Сканер бачить файли систем; `MODULE_MODELS` з meta; читачі з хуком
 
