@@ -55,11 +55,11 @@
 - `@@map`, індекси, `@@unique` переносяться байт-у-байт.
 - Імена файлів = id системи (`d20`, `wfrp`, `skilltrees`): правило surface «файл називає лише свій модуль».
 
-- [ ] **Step 1:** Перед правкою зберегти еталон: `pnpm exec prisma migrate diff --from-empty --to-schema-datamodel prisma/schema --script > <scratchpad>/q7-before.sql` (scratchpad сесії, не репо і не `/tmp`).
-- [ ] **Step 2:** Перенести моделі; `pnpm exec tsx scripts/db/gen-base-models.ts`; `pnpm exec prisma format`; `pnpm exec prisma generate`.
-- [ ] **Step 3:** `pnpm exec prisma migrate diff --from-empty --to-schema-datamodel prisma/schema --script > <scratchpad>/q7-after.sql`; `diff <(sort before) <(sort after)` — порожньо (порядок операторів може змінитись, тому порівняння відсортованих рядків + рівність кількості рядків).
-- [ ] **Step 4:** Тест `schema-move-q7.test.ts`: парсить усі `prisma/schema/**/*.prisma`, перевіряє, що кожна з 8 моделей визначена рівно один раз, у файлі власника (`Career*` → `systems/wfrp.prisma`, `Background*` → `systems/d20.prisma`, `Skill*`/`MainSkill*` → `systems/skilltrees.prisma`), і що жодна модель не визначена двічі.
-- [ ] **Step 5:** `pnpm exec tsc --noEmit` — без помилок (типи клієнта ті самі). Коміт `refactor(q7): move wfrp/d20/skilltrees content models to system schema files`.
+- [x] **Step 1:** Перед правкою зберегти еталон: `pnpm exec prisma migrate diff --from-empty --to-schema-datamodel prisma/schema --script > <scratchpad>/q7-before.sql` (scratchpad сесії, не репо і не `/tmp`).
+- [x] **Step 2:** Перенести моделі; `pnpm exec tsx scripts/db/gen-base-models.ts`; `pnpm exec prisma format`; `pnpm exec prisma generate`.
+- [x] **Step 3:** `pnpm exec prisma migrate diff --from-empty --to-schema-datamodel prisma/schema --script > <scratchpad>/q7-after.sql`; `diff <(sort before) <(sort after)` — порожньо (порядок операторів може змінитись, тому порівняння відсортованих рядків + рівність кількості рядків).
+- [x] **Step 4:** Тест `schema-move-q7.test.ts`: парсить усі `prisma/schema/**/*.prisma`, перевіряє, що кожна з 8 моделей визначена рівно один раз, у файлі власника (`Career*` → `systems/wfrp.prisma`, `Background*` → `systems/d20.prisma`, `Skill*`/`MainSkill*` → `systems/skilltrees.prisma`), і що жодна модель не визначена двічі.
+- [x] **Step 5:** `pnpm exec tsc --noEmit` — без помилок (типи клієнта ті самі). Коміт `refactor(q7): move wfrp/d20/skilltrees content models to system schema files`.
 
 ### Task 1.2: `contentTables` у meta d20/wfrp, похідні переліки
 
