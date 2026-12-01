@@ -79,4 +79,34 @@ describe('GrantAbilityEditor', () => {
             duration: { rounds: 5 },
         });
     });
+
+    it('reports saveEnds and clears it again; the result stays schema-valid', () => {
+        const onChange = vi.fn();
+
+        const { container } = render(
+            <AbilityEditorProvider
+                value={{ campaignId: 'c1', errorsByPath: {} }}
+            >
+                <GrantAbilityEditor
+                    effect={effect}
+                    path="effects.0"
+                    onChange={onChange}
+                />
+            </AbilityEditorProvider>
+        );
+
+        const select = container.querySelector('[id="effects.0.saveEnds"]');
+
+        fireEvent.change(select as Element, { target: { value: 'wisdom' } });
+
+        const next = onChange.mock.calls.at(-1)?.[0];
+
+        expect(next).toEqual({ ...effect, saveEnds: { ability: 'wisdom' } });
+        expect(
+            SpellEffectSchema.safeParse({
+                ...next,
+                markers: ['no_reaction'],
+            }).success
+        ).toBe(true);
+    });
 });

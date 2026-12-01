@@ -66,9 +66,22 @@ export function applyGrantAbilities({
                 {
                     timedKey,
                     name: ability.name,
-                    type: 'buff',
+                    type: effect.saveEnds || effect.markers ? 'debuff' : 'buff',
                     rounds: effect.duration.rounds,
                     stackable: false,
+                    ...(effect.saveEnds &&
+                        saveDc !== undefined && {
+                            saveEnds: {
+                                ability: effect.saveEnds.ability,
+                                dc: saveDc,
+                            },
+                        }),
+                    ...(effect.markers && {
+                        effects: effect.markers.map((type) => ({
+                            type,
+                            value: 100,
+                        })),
+                    }),
                     source: effectSource(
                         findParticipant(flow.ps, casterId),
                         ability
