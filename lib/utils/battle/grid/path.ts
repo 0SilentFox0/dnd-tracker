@@ -356,29 +356,68 @@ export function moveBudget(
     return remainingMovement(p, rules);
 }
 
-export function frightenedBlocksMove(
+export type MoveBlock = 'frightened' | 'forcedApproach' | 'forcedFlee';
+
+export function directionalMoveBlock(
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],
     mover: BattleParticipant,
     to: GridPoint
-): boolean {
-    if (!map) return false;
-
-    const sources = conditionSourceIds(mover, 'frightened', participants);
-
-    if (!sources.length) return false;
+): MoveBlock | null {
+    if (!map) return null;
 
     const grid = gridOf(map);
 
     const destination = footprint(to, footprintSizeOf(mover, grid), grid);
 
-    return participants.some(
-        (p) =>
-            sources.includes(p.basicInfo.id) &&
-            isActive(p) &&
-            isOnMap(p) &&
-            seesFrightSource(map, mover, p) &&
-            footprintDistance(destination, cellsOf(p, grid), grid) <
-                footprintDistance(cellsOf(mover, grid), cellsOf(p, grid), grid)
-    );
+    const sources = conditionSourceIds(mover, 'frightened', participants);
+
+    if (
+        sources.length &&
+        participants.some(
+            (p) =>
+                sources.includes(p.basicInfo.id) &&
+                isActive(p) &&
+                isOnMap(p) &&
+                seesFrightSource(map, mover, p) &&
+                footprintDistance(destination, cellsOf(p, grid), grid) <
+                    footprintDistance(
+                        cellsOf(mover, grid),
+                        cellsOf(p, grid),
+                        grid
+                    )
+        )
+    )
+        return 'frightened';
+
+    const forced = mover.battleData.forcedAction;
+
+    if (
+        !forced?.sourceId ||
+        (forced.action !== 'approach' && forced.action !== 'flee')
+    )
+        return null;
+
+    const source = participants.find((p) => p.basicInfo.id === forced.sourceId);
+
+    if (!source || !isActive(source) || !isOnMap(source)) return null;
+
+    const sourceCells = cellsOf(source, grid);
+
+    const after = footprintDistance(destination, sourceCells, grid);
+
+    const before = footprintDistance(cellsOf(mover, grid), sourceCells, grid);
+
+    if (forced.action === 'approach' && after > before) return 'forcedApproach';
+
+    if (forced.action === 'flee' && after < before) return 'forcedFlee';
+
+    return null;
 }
+
+export const frightenedBlocksMove = (
+    map: BattleMapConfig | null | undefined,
+    participants: BattleParticipant[],
+    mover: BattleParticipant,
+    to: GridPoint
+): boolean => directionalMoveBlock(map, participants, mover, to) === 'frightened';

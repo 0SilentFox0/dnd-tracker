@@ -7,16 +7,20 @@ import {
     FlatSchema,
     FormulaSchema,
 } from './common';
+import { ConditionSchema } from './conditions';
 import { flagBase } from './flag-base';
 import {
     ATTACK_KINDS,
     CONDITION_ENDS_ON,
     CONDITION_KEY_RE,
+    CUNNING_ACTION_KEYS,
     CUSTOM_CONDITION_KEY_RE,
     type CustomConditionKey,
     DAMAGE_FILTER_KINDS,
     DICE_RE,
+    FORCED_ACTIONS,
     MANEUVERS,
+    RESTRICTED_ACTION_KINDS,
     SAVE_SOURCE_TAGS,
     STAT_KEYS,
     type StatKey,
@@ -75,6 +79,7 @@ const ModifyStatSchema = z
         percent: FlatSchema.optional(),
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
+        saveAbility: z.enum(ABILITY_KEYS).optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
         until: z.literal('turnEnd').optional(),
         ...timed,
@@ -269,6 +274,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
         ...flagBase,
         flag: z.literal('saveDisadvantage'),
         abilities: AbilitiesOrAll,
+        vsTags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
     }),
     z.object({
         ...flagBase,
@@ -289,7 +295,11 @@ const FlagSchema = z.discriminatedUnion('flag', [
     z.object({ ...flagBase, flag: z.literal('proneDefense') }),
     z.object({ ...flagBase, flag: z.literal('twoWeaponFighting') }),
     z.object({ ...flagBase, flag: z.literal('evasion') }),
-    z.object({ ...flagBase, flag: z.literal('cunningAction') }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('cunningAction'),
+        actions: z.array(z.enum(CUNNING_ACTION_KEYS)).min(1).optional(),
+    }),
     z.object({ ...flagBase, flag: z.literal('critImmunity') }),
     z.object({ ...flagBase, flag: z.literal('passesWalls') }),
     z.object({ ...flagBase, flag: z.literal('ignoreDifficultTerrain') }),
@@ -321,6 +331,7 @@ const GrantActionSchema = z
     .object({
         kind: z.literal('grantAction'),
         extraActions: z.number().int().min(1).optional(),
+        only: z.array(z.enum(RESTRICTED_ACTION_KINDS)).min(1).optional(),
         itemAttacks: z.number().int().min(1).max(4).optional(),
         free: z.literal(true).optional(),
         refreshAction: z.boolean().optional(),
@@ -338,7 +349,11 @@ const GrantActionSchema = z
         {
             message: 'abilities.validation.emptyAction',
         }
-    );
+    )
+    .refine((e) => !e.only || !!e.extraActions, {
+        path: ['only'],
+        message: 'abilities.validation.onlyNeedsExtraActions',
+    });
 
 const delayField = z
     .number({
@@ -516,6 +531,18 @@ const EndEffectSchema = z.object({
     match: EffectMatchSchema,
 });
 
+const ForcedActionSchema = z.object({
+    kind: z.literal('forcedAction'),
+    action: z.enum(FORCED_ACTIONS),
+    ...target,
+});
+
+const BreakConcentrationSchema = z.object({
+    kind: z.literal('breakConcentration'),
+    save: z.object({ ability: AbilityKeySchema }).optional(),
+    ...target,
+});
+
 const GuardSchema = z.object({
     kind: z.literal('guard'),
     percent: z.number().int().min(1).max(100),
@@ -609,6 +636,8 @@ export const BASE_EFFECTS = [
     PushSchema,
     RepeatSaveSchema,
     EndEffectSchema,
+    ForcedActionSchema,
+    BreakConcentrationSchema,
     ...MODULE_EFFECT_SCHEMAS,
 ] as const;
 
@@ -622,14 +651,29 @@ export const NonRandomEffectSchema = z.discriminatedUnion('kind', [
     ...BASE_EFFECTS,
 ]);
 
-export const RandomOfSchema = z.object({
-    kind: z.literal('randomOf'),
-    options: z.array(NonRandomEffectSchema).min(2),
+export const RandomOfSchema = z
+    .object({
+        kind: z.literal('randomOf'),
+        options: z.array(NonRandomEffectSchema).min(2),
+        weights: z.array(z.number().int().min(1).max(20)).optional(),
+    })
+    .refine((e) => !e.weights || e.weights.length === e.options.length, {
+        path: ['weights'],
+        message: 'abilities.validation.weightsLength',
+    });
+
+export const WhenSchema = z.object({
+    kind: z.literal('when'),
+    if: ConditionSchema,
+    then: z.array(NonRandomEffectSchema).min(1).max(4),
+    else: z.array(NonRandomEffectSchema).max(4).optional(),
+    ...target,
 });
 
 export const BaseEffectSchema = z.discriminatedUnion('kind', [
     ...BASE_EFFECTS,
     RandomOfSchema,
+    WhenSchema,
 ]);
 
 // system kinds exist at runtime only: the static Effect type stays the spell-compatible base union (see AnyEffect)
@@ -637,6 +681,7 @@ export const EffectSchema = z.discriminatedUnion('kind', [
     ...BASE_EFFECTS,
     ...(SYSTEM_EFFECT_SCHEMAS as unknown as typeof BASE_EFFECTS),
     RandomOfSchema,
+    WhenSchema,
 ]) as unknown as typeof BaseEffectSchema;
 
 export type Effect = z.infer<typeof BaseEffectSchema>;

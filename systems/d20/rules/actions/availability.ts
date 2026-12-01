@@ -9,6 +9,7 @@ import {
     isAttackable,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import type { CunningActionKey } from '@/lib/utils/abilities/schema/kinds';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import type {
     CoreActionAvailability,
@@ -20,6 +21,7 @@ import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { bothOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { baseMovement, remainingMovement } from '@/lib/utils/battle/grid/path';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -42,7 +44,7 @@ export function coreActionCost(
             withSelf(participants, actor),
             actor.basicInfo.id,
             'cunningAction'
-        ).length > 0
+        ).some((f) => !f.actions || f.actions.includes(key as CunningActionKey))
         ? 'bonusAction'
         : cost;
 }
@@ -170,6 +172,12 @@ export function coreActionAvailability(
         !(isAttackAction(key) && hasPoolAttack(actor))
     )
         return { ok: false, reason: actionReason('actionUsed') };
+
+    const restricted =
+        cost === 'action' ? restrictedActionBlock(actor, isAttackAction(key) ? 'attack1' : key)
+            : null;
+
+    if (restricted) return { ok: false, reason: restricted };
 
     const reason = validateCoreAction(key, actor, participants, map, rules);
 

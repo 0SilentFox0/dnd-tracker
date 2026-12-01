@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { EffectMarker } from '@/lib/constants/battle';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import { DurationSchema } from '@/lib/utils/abilities/schema/common';
@@ -9,9 +10,12 @@ import {
     isBakedStat,
     NonRandomEffectSchema,
     RandomOfSchema,
+    StaticEffectSchema,
+    WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
+import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 
 export const SPELL_COSTS = [
     'action',
@@ -301,6 +305,21 @@ const GrantAbilitySchema = z
         duration: DurationSchema,
         useCasterDc: z.literal(true).optional(),
         consumeOnUse: z.literal(true).optional(),
+        saveEnds: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
+        markers: z
+            .array(
+                z.enum([
+                    EffectMarker.NO_BONUS_ACTION,
+                    EffectMarker.NO_REACTION,
+                    EffectMarker.SKIP_ACTION,
+                    EffectMarker.ACTION_OR_BONUS,
+                    EffectMarker.ONE_ATTACK,
+                ])
+            )
+            .min(1)
+            .max(5)
+            .optional(),
+        modifiers: z.array(StaticEffectSchema).min(1).max(6).optional(),
     })
     .superRefine((g, ctx) => {
         if (g.useCasterDc && !g.ability.save) {
@@ -314,7 +333,7 @@ const GrantAbilitySchema = z
         if (g.ability.trigger.event !== 'passive') return;
 
         g.ability.effects.forEach((e, i) => {
-            const nested = 'options' in e ? e.options : [e];
+            const nested = nestedEffects(e) ?? [e];
 
             if (
                 nested.some(
@@ -456,6 +475,7 @@ export const SPELL_ONLY_EFFECT_KINDS = SPELL_ONLY_EFFECTS.map(
 export const SpellEffectSchema = z.discriminatedUnion('kind', [
     ...BASE_EFFECTS,
     RandomOfSchema,
+    WhenSchema,
     ...SPELL_ONLY_EFFECTS,
 ]);
 

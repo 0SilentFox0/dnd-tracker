@@ -69,6 +69,17 @@ const BASE_EFFECTS: Record<
         ],
     },
     removeMark: { kind: 'removeMark', markId: 'prey' },
+    when: {
+        kind: 'when',
+        if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
+        then: [{ kind: 'heal', amount: 3 }],
+    },
+    forcedAction: { kind: 'forcedAction', action: 'flee' },
+    stabilize: { kind: 'stabilize', target: 'eventTarget' },
+    breakConcentration: {
+        kind: 'breakConcentration',
+        save: { ability: 'constitution' },
+    },
 };
 
 const FLAG_OVERRIDES: Partial<Record<FlagKey, Record<string, unknown>>> = {
@@ -304,7 +315,9 @@ const effectAbility = (e: Effect, i: number): Ability => ({
     trigger:
         isStatic(e) || e.kind === 'restoreSpellSlotLevels' || e.kind === 'note'
             ? { event: 'passive' }
-            : { event: 'action' },
+            : e.kind === 'forcedAction'
+              ? { event: 'turnStart' }
+              : { event: 'action' },
     effects: [e],
 });
 
@@ -371,6 +384,7 @@ const triggerAbility = (trigger: Trigger, i: number): Ability => ({
 const CONDITION_BASES: Record<Condition['type'], Condition> = {
     hpBelow: { type: 'hpBelow', who: 'self', percent: 50 },
     hpAbove: { type: 'hpAbove', who: 'eventTarget', percent: 80 },
+    hpAtMost: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
     attackKind: { type: 'attackKind', kind: 'magic' },
     targetHasCondition: { type: 'targetHasCondition', condition: 'stunned' },
     targetCreatureType: {

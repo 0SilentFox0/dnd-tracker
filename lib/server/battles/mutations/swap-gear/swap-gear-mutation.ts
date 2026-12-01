@@ -16,6 +16,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
 import { logFields } from '@/lib/utils/battle/log/lines';
+import { applyBonusActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
 import type {
     BattleMutationContext,
@@ -87,17 +88,13 @@ export function createSwapGearMutation(
             (live) => {
                 const next = refreshFromSource(live, fresh);
 
-                return {
+                return applyBonusActionUsed({
                     ...next,
                     combatStats: {
                         ...next.combatStats,
                         armorClass: fresh.combatStats.armorClass,
                     },
-                    actionFlags: {
-                        ...next.actionFlags,
-                        hasUsedBonusAction: true,
-                    },
-                };
+                });
             }
         );
 

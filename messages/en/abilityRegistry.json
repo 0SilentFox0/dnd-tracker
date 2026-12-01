@@ -100,6 +100,9 @@
     "maneuver": {
       "label": "Maneuver"
     },
+    "when": {
+      "label": "If / else"
+    },
     "randomOf": {
       "label": "Random one of several"
     },
@@ -235,6 +238,15 @@
     },
     "wfrpRegenerate": {
       "label": "WFRP: Regenerate"
+    },
+    "forcedAction": {
+      "label": "Forced action"
+    },
+    "breakConcentration": {
+      "label": "Break concentration"
+    },
+    "stabilize": {
+      "label": "Stabilize"
     }
   },
   "triggers": {
@@ -408,6 +420,12 @@
         "percent": "%"
       }
     },
+    "hpAtMost": {
+      "label": "HP ≤ (absolute)",
+      "fields": {
+        "amount": "HP"
+      }
+    },
     "attackKind": {
       "label": "Attack type"
     },
@@ -505,6 +523,8 @@
     "condition": {
       "no_bonus_action": "no bonus action",
       "no_reaction": "no reaction",
+      "action_or_bonus": "action or bonus action, not both",
+      "one_attack": "one attack per action",
       "disable_melee_attacks": "no melee attacks",
       "disable_ranged_attacks": "no ranged attacks",
       "disable_spell_casting": "no spellcasting",
@@ -558,7 +578,8 @@
       "normal": "normal"
     },
     "vsTags": {
-      "breath": "breath weapon"
+      "breath": "breath weapon",
+      "concentration": "concentration checks"
     },
     "attackKinds": {
       "melee": "melee",
@@ -609,6 +630,8 @@
       "charm": "charm (Puppeteer)",
       "no_bonus_action": "no bonus action",
       "no_reaction": "no reaction",
+      "action_or_bonus": "action or bonus action, not both",
+      "one_attack": "one attack per action",
       "disable_melee_attacks": "no melee attacks",
       "disable_ranged_attacks": "no ranged attacks",
       "disable_spell_casting": "no spellcasting",
@@ -682,6 +705,48 @@
       "intelligence": "Intelligence",
       "wisdom": "Wisdom",
       "charisma": "Charisma"
+    },
+    "action": {
+      "approach": "Approach the source",
+      "flee": "Flee from the source",
+      "drop": "Drop item and skip turn",
+      "prone": "Fall prone and skip turn",
+      "halt": "Stand still (no actions)",
+      "wander": "Wander in a random direction",
+      "attackRandom": "Attack a random nearby target",
+      "normal": "Act normally"
+    },
+    "restrictedAction": {
+      "attack1": "one attack",
+      "dash": "Dash",
+      "disengage": "Disengage",
+      "hide": "Hide",
+      "utilize": "Utilize"
+    },
+    "cunningActionKey": {
+      "dash": "Dash",
+      "disengage": "Disengage",
+      "hide": "Hide"
+    },
+    "saveAbility": {
+      "strength": "Strength",
+      "dexterity": "Dexterity",
+      "constitution": "Constitution",
+      "intelligence": "Intelligence",
+      "wisdom": "Wisdom",
+      "charisma": "Charisma"
+    },
+    "only": {
+      "attack1": "One attack",
+      "dash": "Dash",
+      "disengage": "Disengage",
+      "hide": "Hide",
+      "utilize": "Utilize"
+    },
+    "actions": {
+      "dash": "Dash",
+      "disengage": "Disengage",
+      "hide": "Hide"
     }
   },
   "damageFilters": {
@@ -782,6 +847,7 @@
       "guard": "guard: {percent}% of attack damage × {rounds}",
       "cleanse": "{includeConditions, select, yes {removes debuffs and conditions} other {removes debuffs}}",
       "randomOf": "one of: {options}",
+      "when": "if {if}: {then}{hasElse, select, yes {; otherwise: {else}} other {}}",
       "help": "advantage for an ally on their next attack",
       "push": "push {feet} ft away from the caster",
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
@@ -792,7 +858,13 @@
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, magical} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
-      "wfrpRegenerate": "Regenerate"
+      "wfrpRegenerate": "Regenerate",
+      "forcedAction": "forced at turn start: {action}",
+      "randomOfWeighted": "random d{sides}: {items}",
+      "randomOfItem": "{range}: {effect}",
+      "grantExtraOnly": "+{n} action (only: {list})",
+      "breakConcentration": "breaks concentration{hasSave, select, yes { (save {ability})} other {}}",
+      "stabilize": "stabilizes a dying creature"
     },
     "flags": {
       "sense": "{sense} {range} ft",
@@ -826,7 +898,7 @@
       "fireWave": "a hit scorches enemies behind the target (cone {size} ft): {percent}% fire damage",
       "banishSummons": "creatures summoned by the enemy lose {percent}% HP",
       "saveAdvantage": "advantage on saving throws{hasList, select, yes { ({list})} other {}}{vsSpells, select, yes { against spells} other {}}{hasTags, select, yes { against: {tags}} other {}}{hasTypes, select, yes { from creatures: {types}} other {}}",
-      "saveDisadvantage": "disadvantage on saving throws{hasList, select, yes { ({list})} other {}}",
+      "saveDisadvantage": "disadvantage on saving throws{hasList, select, yes { ({list})} other {}}{hasTags, select, yes { against: {tags}} other {}}",
       "autoFailSave": "automatically fails saving throws{hasList, select, yes { ({list})} other {}}",
       "saveProficiency": "proficiency in saving throws{hasList, select, yes { ({list})} other {}}",
       "checkAdvantage": "advantage on checks{hasList, select, yes { ({list})} other {}}",
@@ -840,7 +912,7 @@
       "noSpellcasting": "cannot cast spells",
       "passesWalls": "passes through map walls and bars",
       "ignoreDifficultTerrain": "ignores the extra movement cost of difficult terrain",
-      "cunningAction": "Dash, Disengage and Hide as a bonus action",
+      "cunningAction": "{hasList, select, yes {{list}} other {Dash, Disengage and Hide}} as a bonus action",
       "evasion": "Dexterity saving throw with half damage: success — 0, failure — half",
       "proneDefense": "melee attacks against the target have advantage, ranged — disadvantage",
       "conditionImmunity": "{all, select, yes {immunity to control} other {immunity: {list}}}",
@@ -865,6 +937,7 @@
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",
       "hpAbove": "HP ≥ {percent}% ({who})",
+      "hpAtMost": "{who}: HP ≤ {amount}",
       "attackKind": "attack type: {kind}",
       "attackKinds": {
         "melee": "melee",

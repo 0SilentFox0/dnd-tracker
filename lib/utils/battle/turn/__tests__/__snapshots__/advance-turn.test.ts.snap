@@ -321,6 +321,7 @@ exports[`детермінований контракт turn loop > зберіг�
           "boundAttacks": undefined,
           "equippedArtifacts": [],
           "extraMovement": undefined,
+          "forcedAction": undefined,
           "hazardHitRound": 2,
           "pools": {
             "breath": {
@@ -360,6 +361,7 @@ exports[`детермінований контракт turn loop > зберіг�
               },
             },
           ],
+          "restrictedActions": undefined,
           "returnedThisTurn": undefined,
           "turnStartPosition": {
             "x": 1,

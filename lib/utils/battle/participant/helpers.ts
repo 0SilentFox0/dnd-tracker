@@ -1,9 +1,11 @@
+import { EffectMarker } from '@/lib/constants/battle';
 import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { BattleParticipant } from '@/types/battle';
 
 export function getEffectiveArmorClass(
@@ -20,9 +22,27 @@ export function getEffectiveArmorClass(
     );
 }
 
-export function applyMainActionUsed(
-    participant: BattleParticipant
-): BattleParticipant {
+function withRestrictedLeft(p: BattleParticipant): BattleParticipant {
+    const r = p.battleData.restrictedActions;
+
+    if (!r) return p;
+
+    const available =
+        (p.actionFlags.hasUsedAction ? 0 : 1) +
+        (p.battleData.pendingExtraActions ?? 0);
+
+    return r.left <= available
+        ? p
+        : {
+              ...p,
+              battleData: {
+                  ...p.battleData,
+                  restrictedActions: { ...r, left: available },
+              },
+          };
+}
+
+function spendMainAction(participant: BattleParticipant): BattleParticipant {
     const pending = participant.battleData.pendingExtraActions ?? 0;
 
     if (pending > 0) {
@@ -40,6 +60,37 @@ export function applyMainActionUsed(
         ...participant,
         actionFlags: { ...participant.actionFlags, hasUsedAction: true },
     };
+}
+
+export function applyMainActionUsed(
+    participant: BattleParticipant
+): BattleParticipant {
+    const spent = withRestrictedLeft(spendMainAction(participant));
+
+    return hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
+        ? {
+              ...spent,
+              battleData: { ...spent.battleData, pendingExtraActions: 0 },
+              actionFlags: { ...spent.actionFlags, hasUsedBonusAction: true },
+          }
+        : spent;
+}
+
+export function applyBonusActionUsed(
+    participant: BattleParticipant
+): BattleParticipant {
+    const spent = {
+        ...participant,
+        actionFlags: { ...participant.actionFlags, hasUsedBonusAction: true },
+    };
+
+    return hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
+        ? {
+              ...spent,
+              battleData: { ...spent.battleData, pendingExtraActions: 0 },
+              actionFlags: { ...spent.actionFlags, hasUsedAction: true },
+          }
+        : spent;
 }
 
 export function grantExtraActions(

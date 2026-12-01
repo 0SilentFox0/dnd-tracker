@@ -83,7 +83,8 @@ function modeFrom(
             .filter(
                 (e) =>
                     e.flag?.flag === 'saveDisadvantage' &&
-                    covers(e.flag.abilities, ability)
+                    covers(e.flag.abilities, ability) &&
+                    matchesSource(e.flag, source)
             )
             .map((e) => e.label),
         ...(armorBlocked && armorPenaltyAffects(ability)
@@ -222,7 +223,10 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
 
     const bonus =
         proficiencyBonus(target, ability, entries, rules) +
-        collectModifiers(ps, target.basicInfo.id, { stat: 'savingThrow' }).flat;
+        collectModifiers(ps, target.basicInfo.id, {
+            stat: 'savingThrow',
+            saveAbility: ability,
+        }).flat;
 
     const base = roll + mod + bonus;
 

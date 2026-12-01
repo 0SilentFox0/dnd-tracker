@@ -196,6 +196,13 @@ export const modifyStatFields: readonly FieldMeta[] = [
         visibleWhen: (e) => e.stat === 'attackBonus',
     },
     {
+        name: 'saveAbility',
+        input: 'select',
+        optional: true,
+        options: ABILITY_KEYS.map((value) => ({ value })),
+        visibleWhen: (e) => e.stat === 'savingThrow',
+    },
+    {
         name: 'spellLevels',
         input: 'numberList',
         visibleWhen: (e) => e.stat === 'spellSlots',

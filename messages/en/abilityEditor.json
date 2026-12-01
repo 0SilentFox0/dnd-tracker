@@ -5,6 +5,7 @@
     "percent": "% (number / formula)",
     "atLeast": "At least (ability, armor, speed)",
     "attackKind": "Attack type",
+    "saveAbility": "Save ability",
     "spellLevels": "Slot levels",
     "target": "Target",
     "duration": "Duration (rounds)",
@@ -47,6 +48,9 @@
     "positive": "Beneficial marker",
     "maneuver": "Maneuver",
     "percentOfAttack": "% of attack damage",
+    "if": "Condition",
+    "then": "Then",
+    "else": "Otherwise",
     "options": "Options",
     "sense": "Sense",
     "range": "Range, feet",
@@ -112,7 +116,13 @@
     "ability": "Ability",
     "match": "Which effect",
     "on": "Trigger",
-    "rangeFt": "Range, feet"
+    "rangeFt": "Range, feet",
+    "action": "Action",
+    "weights": "Option weights",
+    "only": "Only",
+    "actions": "Only these actions",
+    "saveAbilityNone": "No save (breaks)",
+    "save": "Save to keep concentration"
   },
   "flags": {
     "sense": {

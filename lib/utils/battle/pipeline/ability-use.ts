@@ -21,12 +21,17 @@ import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant';
+import {
+    applyBonusActionUsed,
+    applyMainActionUsed,
+} from '@/lib/utils/battle/participant';
+import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
+import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import {
     applyAbilitySummons,
@@ -74,10 +79,7 @@ const spend: Record<
     (p: BattleParticipant) => BattleParticipant
 > = {
     action: applyMainActionUsed,
-    bonusAction: (p) => ({
-        ...p,
-        actionFlags: { ...p.actionFlags, hasUsedBonusAction: true },
-    }),
+    bonusAction: applyBonusActionUsed,
 };
 
 export const abilityRunContext = (
@@ -135,6 +137,13 @@ export async function runAbilityUse(
 
     if (!free && usage.used(participant))
         throw new BattleRuleError(usage.error.code, usage.error.message);
+
+    const restricted =
+        !free && trigger === 'action'
+            ? restrictedActionBlock(participant, 'ability')
+            : null;
+
+    if (restricted) throw ruleErrorOf('action_rejected', restricted);
 
     if (!poolAffordable(participant, ability))
         throw new BattleRuleError(

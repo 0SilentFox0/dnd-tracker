@@ -18,6 +18,7 @@ import {
     requireActor,
 } from '@/lib/utils/battle/common/control';
 import { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
+import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import {
     BattleAccessError,
     BattleRuleError,
@@ -201,8 +202,10 @@ export function validateAttackRequest(
 
     const attack = findAttack(attacker, data.attackId, data.offHand);
 
+    const mainHand = !data.offHand;
+
     if (
-        !data.offHand &&
+        mainHand &&
         attacker.actionFlags.hasUsedAction &&
         !hasPoolAttack(attacker) &&
         !(attack && canAttackWithBound(attacker, attack))
@@ -213,6 +216,14 @@ export function validateAttackRequest(
                   API_ERRORS.BOUND_ATTACK_WEAPON
               )
             : new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+
+    // Extra Attack swings belong to the already-spent action, not the restricted one.
+    const restricted =
+        mainHand && !hasPoolAttack(attacker)
+            ? restrictedActionBlock(attacker, 'attack1')
+            : null;
+
+    if (restricted) throw ruleErrorOf('action_rejected', restricted);
 
     if (!attack)
         throw new BattleRuleError(

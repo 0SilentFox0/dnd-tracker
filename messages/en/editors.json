@@ -121,7 +121,9 @@
         "target": "Granted to",
         "duration": "Duration (rounds)",
         "useCasterDc": "Use the caster's spell save DC",
-        "consumeOnUse": "Spent after one use"
+        "consumeOnUse": "Spent after one use",
+        "saveEnds": "Ends on a saving throw",
+        "markers": "Restrictions while granted"
       }
     },
     "options": {
@@ -173,6 +175,11 @@
           "allies": "Allies",
           "all": "Everyone"
         }
+      },
+      "markers": {
+        "no_bonus_action": "No bonus action",
+        "no_reaction": "No reaction",
+        "skip_action": "Lost action"
       }
     },
     "hints": {

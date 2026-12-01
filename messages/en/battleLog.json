@@ -449,5 +449,9 @@
   "door": {
     "opened": "🚪 {name} opens the door",
     "closed": "🚪 {name} closes the door"
+  },
+  "forced": {
+    "prefix": "🗣️ Compelled: ",
+    "noTarget": "🗣️ Compelled: {name} reaches no one and loses the turn"
   }
 }

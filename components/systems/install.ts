@@ -46,6 +46,10 @@ export const LOADERS: Record<string, Loader> = {
             import('@/systems/deathsaves/ui').then(
                 (m) => m.DEATHSAVES_MODULE_UI
             ),
+        ability: () =>
+            import('@/systems/deathsaves/rules/ability-install').then(
+                (m) => m.DEATHSAVES_ABILITY_MODULE
+            ),
     },
     heroscaling: {
         rules: () =>

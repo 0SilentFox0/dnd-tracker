@@ -60,7 +60,9 @@ describe('editor helpers', () => {
         expect(allowedEffectKinds({ event: 'turnStart' })).toEqual(
             KINDS.filter((k) => k !== 'summon' && k !== 'maneuver')
         );
-        expect(allowedEffectKinds({ event: 'action' })).toEqual(KINDS);
+        expect(allowedEffectKinds({ event: 'action' })).toEqual(
+            KINDS.filter((k) => k !== 'forcedAction')
+        );
     });
 
     it('changeEffectKind зберігає сумісну ціль', () => {
@@ -219,5 +221,16 @@ describe('editor helpers', () => {
                 undefined
             )
         ).toEqual({ kind: 'dealDamage', delayIfBeyond: { perRoundFeet: 10 } });
+    });
+});
+
+describe('newEffect when', () => {
+    it('the default passes the effect schema', async () => {
+        const { EffectSchema } = await import('@/lib/utils/abilities/schema');
+
+        expect(
+            EffectSchema.safeParse(newEffect('when', { event: 'action' }))
+                .success
+        ).toBe(true);
     });
 });

@@ -135,8 +135,10 @@ exports[`removal зберігає death-save event, participants, turn/round і 
           "dying": undefined,
           "equippedArtifacts": [],
           "extraMovement": undefined,
+          "forcedAction": undefined,
           "readied": undefined,
           "resolvedAbilities": [],
+          "restrictedActions": undefined,
           "returnedThisTurn": undefined,
           "system": {
             "data": {},

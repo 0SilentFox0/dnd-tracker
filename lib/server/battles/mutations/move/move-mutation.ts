@@ -21,10 +21,11 @@ import {
     canStand,
     cellKey,
     checkReturnToStart,
-    frightenedBlocksMove,
+    directionalMoveBlock,
     hazardHit,
     hazardLabel,
     hazardOnMove,
+    type MoveBlock,
     moveBudget,
     pathFrom,
     placeParticipants,
@@ -65,6 +66,12 @@ type ModeMove = (
     data: MoveBody,
     map: BattleMapConfig
 ) => MutationResult;
+
+const MOVE_BLOCK_ERRORS: Record<MoveBlock, string> = {
+    frightened: API_ERRORS.BATTLE_FRIGHTENED_NO_APPROACH,
+    forcedApproach: API_ERRORS.BATTLE_FORCED_APPROACH,
+    forcedFlee: API_ERRORS.BATTLE_FORCED_FLEE,
+};
 
 const MODE_MOVES: Partial<Record<MapModeKey, ModeMove>> = { maze: mazeMove };
 
@@ -138,11 +145,10 @@ function walkMove(
             API_ERRORS.BATTLE_UNREACHABLE
         );
 
-    if (frightenedBlocksMove(map, participants, mover, data.to))
-        throw new BattleRuleError(
-            'action_rejected',
-            API_ERRORS.BATTLE_FRIGHTENED_NO_APPROACH
-        );
+    const block = directionalMoveBlock(map, participants, mover, data.to);
+
+    if (block)
+        throw new BattleRuleError('action_rejected', MOVE_BLOCK_ERRORS[block]);
 
     if (!actions.enabled(rules)) {
         const moved = at(

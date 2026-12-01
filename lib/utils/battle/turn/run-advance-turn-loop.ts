@@ -470,12 +470,20 @@ export function runAdvanceTurnLoop(
 
         const berserkBonus = berserkBonusOf(nextParticipant);
 
-        if (berserkBonus !== undefined && isActive(turnResult.participant)) {
+        const forcedAttack =
+            turnResult.participant.battleData.forcedAction?.action ===
+            'attackRandom';
+
+        if (
+            (berserkBonus !== undefined || forcedAttack) &&
+            isActive(turnResult.participant)
+        ) {
             const berserk = runBerserkTurn({
                 participants: st.order,
                 participantId: turnResult.participant.basicInfo.id,
                 restrictedBy: nextParticipant,
-                bonusPercent: berserkBonus,
+                bonusPercent: forcedAttack ? 0 : (berserkBonus ?? 0),
+                ...(forcedAttack && { pick: 'randomInReach' as const }),
                 round: st.round,
                 battleId,
                 actionIndex: currentBattleLogLength + st.log.length,

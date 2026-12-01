@@ -39,6 +39,7 @@ import {
     damageDiceSlots,
 } from '@/lib/utils/battle/damage/attack-parts';
 import { attackDiceRolls } from '@/lib/utils/battle/dice-record';
+import { applyBonusActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { reactToHit } from '@/lib/utils/battle/reaction/hit-against';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
@@ -257,10 +258,7 @@ function spendAttackAction(run: AttackRun): void {
         : null;
 
     const spent = off?.bonus
-        ? {
-              ...attacker,
-              actionFlags: { ...attacker.actionFlags, hasUsedBonusAction: true },
-          }
+        ? applyBonusActionUsed(attacker)
         : spendAttack(attacker, flow.ps, params.attack, flow.ctx.rules);
 
     put(flow, off?.free ?? spent);

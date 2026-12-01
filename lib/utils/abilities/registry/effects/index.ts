@@ -1,3 +1,4 @@
+import { describeCondition } from '../conditions';
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 import {
     conditionKeysAll,
@@ -5,6 +6,10 @@ import {
     limitsSegments,
 } from '../labels';
 import { describeTrigger } from '../triggers';
+import {
+    applyBreakConcentration,
+    describeBreakConcentration,
+} from './concentration';
 import {
     applyBerserk,
     applyCharm,
@@ -16,6 +21,11 @@ import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { matchParams } from './effect-match';
 import { applyEndEffect, applyRepeatSave } from './end-effects';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
+import {
+    applyForcedAction,
+    describeForcedAction,
+    pickWeighted,
+} from './forced';
 import {
     applyDealDamage,
     applyDot,
@@ -61,7 +71,9 @@ import {
 } from './summon';
 import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from './system-rows';
 import type { EffectApplyInput, EffectApplyResult } from './types';
+import { applyWhen } from './when';
 
+import { textRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
@@ -73,8 +85,10 @@ import type {
 } from '@/lib/utils/abilities/schema';
 import {
     CONDITION_ENDS_ON,
+    FORCED_ACTIONS,
     isMechanicalConditionKey,
     MANEUVERS,
+    RESTRICTED_ACTION_KINDS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
@@ -87,7 +101,6 @@ import {
     segmentsLine,
 } from '@/lib/utils/abilities/segments';
 import { STATBLOCK_NOTE } from '@/lib/utils/abilities/statblock-note';
-import { pickOne } from '@/lib/utils/common/dice';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
 export type { EffectApplyInput, EffectApplyResult };
@@ -363,6 +376,13 @@ const BASE_EFFECT_REGISTRY: {
         static: false,
         fields: [
             { name: 'extraActions', input: 'number', optional: true },
+            {
+                name: 'only',
+                input: 'multiselect',
+                optional: true,
+                options: RESTRICTED_ACTION_KINDS.map((value) => ({ value })),
+                visibleWhen: (v) => !!v.extraActions,
+            },
             { name: 'itemAttacks', input: 'number', optional: true },
             { name: 'free', input: 'toggle', optional: true },
             { name: 'refreshAction', input: 'toggle', optional: true },
@@ -442,7 +462,9 @@ const BASE_EFFECT_REGISTRY: {
         kind: 'endEffect',
         static: false,
         fields: [{ name: 'match', input: 'match' }, TARGET_FIELD],
-        describe: (e) => [seg('summary.effects.endEffect', matchParams(e.match))],
+        describe: (e) => [
+            seg('summary.effects.endEffect', matchParams(e.match)),
+        ],
         apply: applyEndEffect,
     },
     copySpellBuffs: {
@@ -534,20 +556,80 @@ const BASE_EFFECT_REGISTRY: {
         describe: describePush,
         apply: applyPush,
     },
-    randomOf: {
-        kind: 'randomOf',
+    when: {
+        kind: 'when',
         static: false,
-        fields: [{ name: 'options', input: 'effects' }],
+        fields: [
+            { name: 'if', input: 'condition' },
+            { name: 'then', input: 'effects' },
+            { name: 'else', input: 'effects', optional: true },
+            TARGET_FIELD,
+        ],
         describe: (e) => [
-            seg('summary.effects.randomOf', {
-                options: {
-                    join: ' / ',
-                    items: e.options.flatMap(describeEffect),
+            seg('summary.effects.when', {
+                if: describeCondition(e.if),
+                then: { join: ', ', items: e.then.flatMap(describeEffect) },
+                hasElse: e.else?.length ? 'yes' : 'no',
+                else: {
+                    join: ', ',
+                    items: (e.else ?? []).flatMap(describeEffect),
                 },
             }),
         ],
+        apply: (i) => applyWhen(i, applyEffect),
+    },
+    randomOf: {
+        kind: 'randomOf',
+        static: false,
+        fields: [
+            { name: 'options', input: 'effects' },
+            { name: 'weights', input: 'numberList', optional: true },
+        ],
+        describe: (e) => {
+            const options = e.options.map(describeEffect);
+
+            if (!e.weights)
+                return [
+                    seg('summary.effects.randomOf', {
+                        options: {
+                            join: ' / ',
+                            items: options.flat(),
+                        },
+                    }),
+                ];
+
+            let from = 1;
+
+            const weights = e.weights;
+
+            const items = options.map((segments, idx) => {
+                const to = from + weights[idx] - 1;
+
+                const range = from === to ? `${from}` : `${from}–${to}`;
+
+                from = to + 1;
+
+                return seg('summary.effects.randomOfItem', {
+                    range,
+                    effect: { join: ', ', items: segments },
+                });
+            });
+
+            return [
+                seg('summary.effects.randomOfWeighted', {
+                    sides: from - 1,
+                    items: { join: '; ', items },
+                }),
+            ];
+        },
         apply: (i) => {
-            const option = pickOne(i.effect.options, i.ctx.rng);
+            const picked = pickWeighted(
+                i.effect.options,
+                i.effect.weights,
+                i.ctx.rng
+            );
+
+            const option = picked.option;
 
             const targetIds =
                 'target' in option && option.target
@@ -560,8 +642,48 @@ const BASE_EFFECT_REGISTRY: {
                       )
                     : i.targetIds;
 
-            return applyEffect({ ...i, effect: option, targetIds });
+            const r = applyEffect({ ...i, effect: option, targetIds });
+
+            const { roll, sides } = picked;
+
+            return roll === undefined || sides === undefined
+                ? r
+                : {
+                      ...r,
+                      messages: [
+                          textRef('abilityText.log.randomOfRoll', {
+                              ability: i.ability.name,
+                              roll,
+                              sides,
+                          }),
+                          ...r.messages,
+                      ],
+                  };
         },
+    },
+    forcedAction: {
+        kind: 'forcedAction',
+        static: false,
+        fields: [
+            {
+                name: 'action',
+                input: 'select',
+                options: FORCED_ACTIONS.map((value) => ({ value })),
+            },
+            TARGET_FIELD,
+        ],
+        describe: describeForcedAction,
+        apply: (i) => applyForcedAction(i, applyEffect),
+    },
+    breakConcentration: {
+        kind: 'breakConcentration',
+        static: false,
+        fields: [
+            { name: 'save', input: 'saveAbility', optional: true },
+            TARGET_FIELD,
+        ],
+        describe: describeBreakConcentration,
+        apply: applyBreakConcentration,
     },
 };
 

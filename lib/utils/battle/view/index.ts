@@ -25,5 +25,6 @@ export * from './strike-steps';
 export * from './summary';
 export * from './system-conditions';
 export * from './turn-exhausted';
+export * from './turn-restrictions';
 export * from './visibility';
 export * from './volley-results';

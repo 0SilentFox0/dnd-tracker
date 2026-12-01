@@ -1,7 +1,10 @@
+import { EffectMarker } from '@/lib/constants/battle';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
+import { restrictedOnly } from '@/lib/utils/battle/participant/restricted-actions';
+import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export function attacksPerAction(
@@ -28,10 +31,12 @@ export function attacksPerAction(
         }
     }
 
-    return Math.max(
-        0,
-        Math.floor(other + Math.max(0, ...perClass.values()))
-    );
+    return hasEffectMarker(p, EffectMarker.ONE_ATTACK)
+        ? 0
+        : Math.max(
+              0,
+              Math.floor(other + Math.max(0, ...perClass.values()))
+          );
 }
 
 export const hasPoolAttack = (p: BattleParticipant): boolean =>
@@ -128,6 +133,9 @@ export function spendFromPool(
     p: BattleParticipant,
     participants: BattleParticipant[]
 ): BattleParticipant {
+    if (!hasPoolAttack(p) && restrictedOnly(p))
+        return withAttacksLeft(applyMainActionUsed(p), 0);
+
     return hasPoolAttack(p)
         ? {
               ...p,

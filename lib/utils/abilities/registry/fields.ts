@@ -16,7 +16,9 @@ export type FieldInput =
     | 'unit'
     | 'saveEnds'
     | 'escapeDc'
-    | 'match';
+    | 'match'
+    | 'condition'
+    | 'saveAbility';
 
 export interface FieldMeta {
     name: string;

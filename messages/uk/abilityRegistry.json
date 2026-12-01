@@ -100,6 +100,9 @@
     "maneuver": {
       "label": "Маневр"
     },
+    "when": {
+      "label": "Якщо / інакше"
+    },
     "randomOf": {
       "label": "Випадковий з варіантів"
     },
@@ -235,6 +238,15 @@
     },
     "wfrpRegenerate": {
       "label": "WFRP: Регенерація"
+    },
+    "forcedAction": {
+      "label": "Примусова дія"
+    },
+    "breakConcentration": {
+      "label": "Зламати концентрацію"
+    },
+    "stabilize": {
+      "label": "Стабілізувати"
     }
   },
   "triggers": {
@@ -408,6 +420,12 @@
         "percent": "%"
       }
     },
+    "hpAtMost": {
+      "label": "HP ≤ (абсолютне)",
+      "fields": {
+        "amount": "HP"
+      }
+    },
     "attackKind": {
       "label": "Тип атаки"
     },
@@ -505,6 +523,8 @@
     "condition": {
       "no_bonus_action": "без бонусної дії",
       "no_reaction": "без реакції",
+      "action_or_bonus": "дія або бонусна дія, не обидві",
+      "one_attack": "одна атака за дію",
       "disable_melee_attacks": "без ближніх атак",
       "disable_ranged_attacks": "без дальніх атак",
       "disable_spell_casting": "без заклинань",
@@ -558,7 +578,8 @@
       "normal": "звичайний"
     },
     "vsTags": {
-      "breath": "подих"
+      "breath": "подих",
+      "concentration": "перевірок концентрації"
     },
     "attackKinds": {
       "melee": "ближня",
@@ -609,6 +630,8 @@
       "charm": "чарування (Ляльковод)",
       "no_bonus_action": "без бонусної дії",
       "no_reaction": "без реакції",
+      "action_or_bonus": "дія або бонусна дія, не обидві",
+      "one_attack": "одна атака за дію",
       "disable_melee_attacks": "без ближніх атак",
       "disable_ranged_attacks": "без дальніх атак",
       "disable_spell_casting": "без заклинань",
@@ -682,6 +705,48 @@
       "intelligence": "Інтелект",
       "wisdom": "Мудрість",
       "charisma": "Харизма"
+    },
+    "action": {
+      "approach": "Підійти до джерела",
+      "flee": "Тікати від джерела",
+      "drop": "Кинути предмет і пропустити хід",
+      "prone": "Впасти ницьма і пропустити хід",
+      "halt": "Стояти на місці (без дій)",
+      "wander": "Блукати у випадковому напрямку",
+      "attackRandom": "Атакувати випадкову ціль поруч",
+      "normal": "Діяти як звичайно"
+    },
+    "restrictedAction": {
+      "attack1": "одна атака",
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися",
+      "utilize": "Використання"
+    },
+    "cunningActionKey": {
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися"
+    },
+    "saveAbility": {
+      "strength": "Сила",
+      "dexterity": "Спритність",
+      "constitution": "Статура",
+      "intelligence": "Інтелект",
+      "wisdom": "Мудрість",
+      "charisma": "Харизма"
+    },
+    "only": {
+      "attack1": "Одна атака",
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися",
+      "utilize": "Використання предмета"
+    },
+    "actions": {
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися"
     }
   },
   "damageFilters": {
@@ -782,6 +847,7 @@
       "guard": "захист: {percent}% шкоди від атак × {rounds}",
       "cleanse": "{includeConditions, select, yes {зняття дебафів і станів} other {зняття дебафів}}",
       "randomOf": "одне з: {options}",
+      "when": "якщо {if}: {then}{hasElse, select, yes {; інакше: {else}} other {}}",
       "help": "перевага союзнику на наступну атаку",
       "push": "відштовхнути на {feet} фт від кастера",
       "wfrpArmour": "Броня {head}/{arm}/{body}/{leg}",
@@ -792,7 +858,13 @@
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, магічна} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
-      "wfrpRegenerate": "Регенерація"
+      "wfrpRegenerate": "Регенерація",
+      "forcedAction": "примус на початку ходу: {action}",
+      "randomOfWeighted": "випадок на {sides}: {items}",
+      "randomOfItem": "{range} — {effect}",
+      "grantExtraOnly": "+{n} дія (лише: {list})",
+      "breakConcentration": "ламає концентрацію{hasSave, select, yes { (сейв {ability})} other {}}",
+      "stabilize": "стабілізує конаючу істоту"
     },
     "flags": {
       "sense": "{sense} {range} фт",
@@ -826,7 +898,7 @@
       "fireWave": "влучання обпікає ворогів позаду цілі (конус {size} фт): {percent}% шкоди вогнем",
       "banishSummons": "прикликані ворогом істоти втрачають {percent}% HP",
       "saveAdvantage": "перевага на рятівні кидки{hasList, select, yes { ({list})} other {}}{vsSpells, select, yes { проти заклинань} other {}}{hasTags, select, yes { проти: {tags}} other {}}{hasTypes, select, yes { від істот: {types}} other {}}",
-      "saveDisadvantage": "недолік на рятівні кидки{hasList, select, yes { ({list})} other {}}",
+      "saveDisadvantage": "недолік на рятівні кидки{hasList, select, yes { ({list})} other {}}{hasTags, select, yes { проти: {tags}} other {}}",
       "autoFailSave": "автопровал рятівних кидків{hasList, select, yes { ({list})} other {}}",
       "saveProficiency": "майстерність в рятівних кидках{hasList, select, yes { ({list})} other {}}",
       "checkAdvantage": "перевага на перевірки{hasList, select, yes { ({list})} other {}}",
@@ -840,7 +912,7 @@
       "noSpellcasting": "не може творити закляття",
       "passesWalls": "проходить крізь стіни та ґрати на мапі",
       "ignoreDifficultTerrain": "ігнорує додаткову вартість руху по важкій місцевості",
-      "cunningAction": "Ривок, Відхід і Сховатися бонусною дією",
+      "cunningAction": "{hasList, select, yes {{list}} other {Ривок, Відхід і Сховатися}} бонусною дією",
       "evasion": "рятівний кидок Спритності з половиною шкоди: успіх — 0, провал — половина",
       "proneDefense": "ближні атаки по цілі з перевагою, дальні — з недоліком",
       "conditionImmunity": "{all, select, yes {імунітет до контролю} other {імунітет: {list}}}",
@@ -865,6 +937,7 @@
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",
       "hpAbove": "HP ≥ {percent}% ({who})",
+      "hpAtMost": "{who}: HP ≤ {amount}",
       "attackKind": "тип атаки: {kind}",
       "attackKinds": {
         "melee": "ближня",

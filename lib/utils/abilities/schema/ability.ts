@@ -11,6 +11,7 @@ import {
     TIMED_STATS,
 } from './effects';
 import { isAreaTarget, PASSIVE_TARGETS, statFlag } from './kinds';
+import { nestedEffects } from './nested-effects';
 import { AbilityParamsSchema } from './params';
 import { isStaticCondition } from './static-condition';
 import { isActionScopedTrigger, type Trigger, TriggerSchema } from './triggers';
@@ -142,6 +143,9 @@ function triggeredEffectIssues(
         });
     }
 
+    if (effect.kind === 'forcedAction' && trigger.event !== 'turnStart')
+        issues.push({ message: 'abilities.validation.forcedActionTurnStart' });
+
     if (
         effect.kind === 'maneuver' &&
         trigger.event !== 'bonusAction' &&
@@ -175,10 +179,8 @@ function triggeredEffectIssues(
         issues.push({ message: 'abilities.validation.durationRequired' });
     }
 
-    if (effect.kind === 'randomOf') {
-        for (const option of effect.options)
-            issues.push(...effectIssues(option, trigger, hasCondition));
-    }
+    for (const option of nestedEffects(effect) ?? [])
+        issues.push(...effectIssues(option, trigger, hasCondition));
 
     return issues;
 }

@@ -271,10 +271,8 @@
         "keys": []
       },
       "srd-2024_command": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_BEHAVIOR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_commune": {
         "verdict": "NONE",
@@ -306,10 +304,8 @@
         "keys": []
       },
       "srd-2024_confusion": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_BEHAVIOR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_conjure-animals": {
         "verdict": "PARTIAL",
@@ -537,7 +533,6 @@
       "srd-2024_divine-word": {
         "verdict": "PARTIAL",
         "keys": [
-          "HP_THRESHOLD_TABLE",
           "TRAVEL_PLANAR"
         ]
       },
@@ -576,10 +571,8 @@
         ]
       },
       "srd-2024_earthquake": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONCENTRATION_INTERACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_eldritch-blast": {
         "verdict": "FULL",
@@ -627,10 +620,8 @@
         ]
       },
       "srd-2024_expeditious-retreat": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "RESTRICTED_EXTRA_ACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_eyebite": {
         "verdict": "PARTIAL",
@@ -892,10 +883,8 @@
         ]
       },
       "srd-2024_haste": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "RESTRICTED_EXTRA_ACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_heal": {
         "verdict": "PARTIAL",
@@ -1320,10 +1309,8 @@
         "keys": []
       },
       "srd-2024_power-word-stun": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "EFFECT_BRANCH_BY_TARGET_STATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_prayer-of-healing": {
         "verdict": "PARTIAL",
@@ -1580,15 +1567,12 @@
         ]
       },
       "srd-2024_sleet-storm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONCENTRATION_BREAK"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_slow": {
         "verdict": "PARTIAL",
         "keys": [
-          "ACTION_OR_BONUS_ONLY",
           "SAVE_MOD_BY_CREATURE_TYPE"
         ]
       },
@@ -1599,10 +1583,8 @@
         ]
       },
       "srd-2024_spare-the-dying": {
-        "verdict": "NONE",
-        "keys": [
-          "DEATH_STATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_speak-with-animals": {
         "verdict": "NONE",
@@ -2033,16 +2015,12 @@
         ]
       },
       "srd-2024_adult-black-dragon_cloud-of-insects": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONCENTRATION_INTERACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-black-dragon_cloud-of-insects": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CONCENTRATION_INTERACTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-silver-dragon_cold-breath": {
         "verdict": "FULL",
@@ -2410,10 +2388,8 @@
         "keys": []
       },
       "srd-2024_incubus_nightmare-recharge-6": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "EFFECT_BRANCH_BY_TARGET_STATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_adult-green-dragon_noxious-miasma": {
         "verdict": "FULL",

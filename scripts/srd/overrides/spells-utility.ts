@@ -318,12 +318,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 resist('poison'),
             ]),
-            'spare-the-dying': narrative(
-                'spare-the-dying',
-                'The dying creature is stabilized and stops making death saving throws.',
-                undefined,
-                touch()
-            ),
+            'spare-the-dying': effects(touch(15), [{ kind: 'stabilize' }]),
             'mass-heal': effects({ kind: 'allAllies' }, [
                 { kind: 'heal', amount: 700 },
                 { kind: 'cleanse', includeConditions: true },
@@ -770,25 +765,6 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     },
                 },
             ]),
-            confusion: hostileSave(
-                {
-                    kind: 'template',
-                    shape: 'circle',
-                    size: 10,
-                    side: 'enemy',
-                    maxTargets: 20,
-                    range: 90,
-                },
-                'wisdom',
-                [
-                    {
-                        kind: 'berserk',
-                        damageBonusPercent: 0,
-                        duration: rounds(MINUTE),
-                    },
-                ]
-            ),
-
             // control and terrain
             forcecage: effects(
                 {

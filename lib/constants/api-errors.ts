@@ -429,6 +429,8 @@ export const API_ERRORS = {
     BATTLE_CHANGED_PREVIEW_AGAIN: 'errors.battleChangedPreviewAgain',
     BATTLE_CORE_ACTIONS_DISABLED: 'errors.battleCoreActionsDisabled',
     BATTLE_FRIGHTENED_NO_APPROACH: 'errors.battleFrightenedNoApproach',
+    BATTLE_FORCED_APPROACH: 'errors.battleForcedApproach',
+    BATTLE_FORCED_FLEE: 'errors.battleForcedFlee',
     BATTLE_ID_REQUIRED: 'errors.battleIdRequired',
     BATTLE_LAIR_DM_ONLY: 'errors.battleLairDmOnly',
     BATTLE_LEGENDARY_ATTACK_NOT_FOUND: 'errors.battleLegendaryAttackNotFound',

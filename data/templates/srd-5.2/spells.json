@@ -314,6 +314,19 @@
           "spellRoll": 100
         },
         "damageType": "poison"
+      },
+      {
+        "kind": "flag",
+        "flag": "saveDisadvantage",
+        "abilities": [
+          "constitution"
+        ],
+        "vsTags": [
+          "concentration"
+        ],
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -1263,6 +1276,19 @@
           "spellRoll": 100
         },
         "damageType": "poison"
+      },
+      {
+        "kind": "flag",
+        "flag": "saveDisadvantage",
+        "abilities": [
+          "constitution"
+        ],
+        "vsTags": [
+          "concentration"
+        ],
+        "duration": {
+          "rounds": 1
+        }
       }
     ],
     "lists": []
@@ -5150,17 +5176,108 @@
         "kind": "chooseOne",
         "options": [
           {
-            "kind": "applyCondition",
-            "condition": "prone",
+            "kind": "grantAbility",
+            "target": "targets",
             "duration": {
               "rounds": 1
+            },
+            "ability": {
+              "id": "command-approach",
+              "name": "Command: Approach",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "approach",
+                  "target": "self"
+                }
+              ]
             }
           },
           {
-            "kind": "applyCondition",
-            "condition": "skip_action",
+            "kind": "grantAbility",
+            "target": "targets",
             "duration": {
               "rounds": 1
+            },
+            "ability": {
+              "id": "command-drop",
+              "name": "Command: Drop",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "drop",
+                  "target": "self"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 1
+            },
+            "ability": {
+              "id": "command-flee",
+              "name": "Command: Flee",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "flee",
+                  "target": "self"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 1
+            },
+            "ability": {
+              "id": "command-prone",
+              "name": "Command: Grovel",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "prone",
+                  "target": "self"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "grantAbility",
+            "target": "targets",
+            "duration": {
+              "rounds": 1
+            },
+            "ability": {
+              "id": "command-halt",
+              "name": "Command: Halt",
+              "trigger": {
+                "event": "turnStart"
+              },
+              "effects": [
+                {
+                  "kind": "forcedAction",
+                  "action": "halt",
+                  "target": "self"
+                }
+              ]
             }
           }
         ]
@@ -5436,8 +5553,8 @@
       "size": 10,
       "side": "all",
       "maxTargets": 20,
-      "range": 90,
-      "exact": true
+      "exact": true,
+      "range": 90
     },
     "resolution": {
       "kind": "save",
@@ -5446,24 +5563,57 @@
     },
     "spellEffects": [
       {
-        "kind": "berserk",
-        "damageBonusPercent": 0,
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 10
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "no_bonus_action",
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "no_reaction",
-        "duration": {
-          "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "wisdom"
+        },
+        "markers": [
+          "no_bonus_action",
+          "no_reaction"
+        ],
+        "ability": {
+          "id": "confusion-behavior",
+          "name": "Confusion",
+          "trigger": {
+            "event": "turnStart"
+          },
+          "effects": [
+            {
+              "kind": "randomOf",
+              "weights": [
+                1,
+                5,
+                2,
+                2
+              ],
+              "options": [
+                {
+                  "kind": "forcedAction",
+                  "action": "wander",
+                  "target": "self"
+                },
+                {
+                  "kind": "forcedAction",
+                  "action": "halt",
+                  "target": "self"
+                },
+                {
+                  "kind": "forcedAction",
+                  "action": "attackRandom",
+                  "target": "self"
+                },
+                {
+                  "kind": "forcedAction",
+                  "action": "normal",
+                  "target": "self"
+                }
+              ]
+            }
+          ]
         }
       }
     ],
@@ -7621,17 +7771,131 @@
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": 0,
-        "damageType": "radiant",
-        "killIfHpAtMost": 20
+        "kind": "when",
+        "if": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hpAtMost",
+              "who": "eventTarget",
+              "amount": 30
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hpAtMost",
+                "who": "eventTarget",
+                "amount": 20
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "blinded",
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "deafened",
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "stunned",
+            "duration": {
+              "rounds": 600
+            }
+          }
+        ]
       },
       {
-        "kind": "applyCondition",
-        "condition": "deafened",
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "when",
+        "if": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hpAtMost",
+              "who": "eventTarget",
+              "amount": 40
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hpAtMost",
+                "who": "eventTarget",
+                "amount": 30
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "blinded",
+            "duration": {
+              "rounds": 100
+            }
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "deafened",
+            "duration": {
+              "rounds": 100
+            }
+          }
+        ]
+      },
+      {
+        "kind": "when",
+        "if": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "hpAtMost",
+              "who": "eventTarget",
+              "amount": 50
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "hpAtMost",
+                "who": "eventTarget",
+                "amount": 40
+              }
+            }
+          ]
+        },
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "deafened",
+            "duration": {
+              "rounds": 10
+            }
+          }
+        ]
+      },
+      {
+        "kind": "when",
+        "if": {
+          "type": "hpAtMost",
+          "who": "eventTarget",
+          "amount": 20
+        },
+        "then": [
+          {
+            "kind": "dealDamage",
+            "amount": 0,
+            "damageType": "radiant",
+            "killIfHpAtMost": 20
+          }
+        ]
       }
     ],
     "lists": [
@@ -8635,6 +8899,9 @@
               "duration": {
                 "rounds": 1
               }
+            },
+            {
+              "kind": "breakConcentration"
             }
           ]
         },
@@ -8649,6 +8916,9 @@
               "duration": {
                 "rounds": 1
               }
+            },
+            {
+              "kind": "breakConcentration"
             }
           ]
         }
@@ -8657,7 +8927,7 @@
     "resolution": {
       "kind": "save",
       "ability": "dexterity",
-      "onSuccess": "half"
+      "onSuccess": "none"
     },
     "spellEffects": [
       {
@@ -8666,6 +8936,9 @@
         "duration": {
           "rounds": 1
         }
+      },
+      {
+        "kind": "breakConcentration"
       }
     ],
     "lists": [
@@ -9274,9 +9547,19 @@
     },
     "spellEffects": [
       {
-        "kind": "modifyStat",
-        "stat": "speed",
-        "flat": 30,
+        "kind": "grantAction",
+        "extraActions": 1,
+        "only": [
+          "dash"
+        ],
+        "target": "self"
+      },
+      {
+        "kind": "flag",
+        "flag": "cunningAction",
+        "actions": [
+          "dash"
+        ],
         "duration": {
           "rounds": 100
         }
@@ -12676,11 +12959,31 @@
         }
       },
       {
-        "kind": "modifyStat",
-        "stat": "actionsPerTurn",
-        "flat": 1,
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 10
+        },
+        "ability": {
+          "id": "haste-action",
+          "name": "Haste",
+          "trigger": {
+            "event": "turnStart"
+          },
+          "effects": [
+            {
+              "kind": "grantAction",
+              "extraActions": 1,
+              "only": [
+                "attack1",
+                "dash",
+                "disengage",
+                "hide",
+                "utilize"
+              ],
+              "target": "self"
+            }
+          ]
         }
       },
       {
@@ -14083,11 +14386,34 @@
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
+        "kind": "when",
+        "if": {
+          "type": "hpAtMost",
+          "who": "eventTarget",
+          "amount": 20
         },
-        "damageType": "psychic"
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "unconscious",
+            "duration": {
+              "rounds": 600
+            },
+            "breakOnDamage": true,
+            "endsOn": [
+              "allyHelp"
+            ]
+          }
+        ],
+        "else": [
+          {
+            "kind": "dealDamage",
+            "amount": {
+              "spellRoll": 100
+            },
+            "damageType": "psychic"
+          }
+        ]
       }
     ],
     "lists": [],
@@ -17875,20 +18201,38 @@
       "range": 60
     },
     "resolution": {
-      "kind": "save",
-      "ability": "constitution",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "stunned",
-        "duration": {
-          "rounds": 99
+        "kind": "when",
+        "if": {
+          "type": "hpAtMost",
+          "who": "eventTarget",
+          "amount": 150
         },
-        "saveEnds": {
-          "ability": "constitution"
-        }
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "stunned",
+            "duration": {
+              "rounds": 99
+            },
+            "saveEnds": {
+              "ability": "constitution"
+            }
+          }
+        ],
+        "else": [
+          {
+            "kind": "modifyStat",
+            "stat": "speed",
+            "percent": -100,
+            "duration": {
+              "rounds": 1
+            }
+          }
+        ]
       }
     ],
     "lists": [
@@ -20861,6 +21205,9 @@
               "duration": {
                 "rounds": 1
               }
+            },
+            {
+              "kind": "breakConcentration"
             }
           ]
         },
@@ -20875,6 +21222,9 @@
               "duration": {
                 "rounds": 1
               }
+            },
+            {
+              "kind": "breakConcentration"
             }
           ]
         }
@@ -20931,29 +21281,49 @@
     },
     "spellEffects": [
       {
-        "kind": "modifyStat",
-        "stat": "speed",
-        "percent": -50,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "modifyStat",
-        "stat": "armor",
-        "flat": -2,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "no_reaction",
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 10
         },
         "saveEnds": {
           "ability": "wisdom"
+        },
+        "markers": [
+          "no_reaction",
+          "action_or_bonus",
+          "one_attack"
+        ],
+        "modifiers": [
+          {
+            "kind": "modifyStat",
+            "stat": "speed",
+            "percent": -50
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": -2
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "savingThrow",
+            "saveAbility": "dexterity",
+            "flat": -2
+          }
+        ],
+        "ability": {
+          "id": "slow-effect",
+          "name": "Slow",
+          "trigger": {
+            "event": "passive"
+          },
+          "effects": [
+            {
+              "kind": "note",
+              "text": "Slowed: one action or bonus action, one attack, no reactions."
+            }
+          ]
         }
       }
     ],
@@ -21135,15 +21505,14 @@
     "ingredients": [],
     "targeting": {
       "kind": "ally",
-      "range": 5
+      "range": 15
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The dying creature is stabilized and stops making death saving throws."
+        "kind": "stabilize"
       }
     ],
     "lists": [

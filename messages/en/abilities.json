@@ -63,6 +63,10 @@
     "delete": "Delete effect",
     "options": "Options (one is picked at random)",
     "addOption": "+ option",
+    "branchThen": "Then",
+    "branchElse": "Otherwise",
+    "addThen": "+ then effect",
+    "addElse": "+ otherwise effect",
     "defaultNote": "Description"
   },
   "effects": {
@@ -173,6 +177,8 @@
     "distanceMustGrow": "Distance limits must increase",
     "needFlatOrPercent": "flat or percent is required",
     "emptyAction": "Empty action",
+    "onlyNeedsExtraActions": "Restricted actions need extra actions",
+    "weightsLength": "There must be one weight per option",
     "needUnitOrGroup": "unitId or group and tier is required",
     "classRefOutside": "A class table reference is allowed only in class abilities",
     "columnMissing": "There is no column “{key}” in the class table",
@@ -181,7 +187,8 @@
     "spellNotFound": "The spell was not found in the library",
     "diceFormat": "A dice formula like 1d6 or 2d8+1 is required",
     "traitRangeOnlyBreathRanged": "Range (rangeFt) is only valid for the Breath and Ranged trait attacks",
-    "traitPassionGroup": "Hatred and Animosity need a target group; Frenzy takes none"
+    "traitPassionGroup": "Hatred and Animosity need a target group; Frenzy takes none",
+    "forcedActionTurnStart": "Forced action works only with the turn start trigger"
   },
   "read": {
     "partialInvalid": "Some of the stored abilities have invalid data — fix or remove them before saving",

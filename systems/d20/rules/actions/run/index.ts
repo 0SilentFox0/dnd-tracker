@@ -14,7 +14,11 @@ import {
     hasPoolAttack,
     spendFromPool,
 } from '@/lib/utils/battle/attack/attacks-left';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
+import {
+    applyBonusActionUsed,
+    applyMainActionUsed,
+} from '@/lib/utils/battle/participant/helpers';
+import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import {
     coreActionCost,
@@ -58,14 +62,23 @@ function spendForCost(
     if (cost === 'bonusAction' && actor.actionFlags.hasUsedBonusAction)
         throw ruleErrorOf('action_used', actionReason('bonusUsed'));
 
-    if (cost === 'action') return spendAction(actor, participants, key);
+    if (cost === 'action') {
+        const attack = isAttackAction(key);
+
+        // Extra Attack swings belong to the already-spent action, not the restricted one.
+        const restricted =
+            attack && hasPoolAttack(actor)
+                ? null
+                : restrictedActionBlock(actor, attack ? 'attack1' : key);
+
+        if (restricted) throw ruleErrorOf('action_rejected', restricted);
+
+        return spendAction(actor, participants, key);
+    }
 
     if (cost !== 'bonusAction') return actor;
 
-    return {
-        ...actor,
-        actionFlags: { ...actor.actionFlags, hasUsedBonusAction: true },
-    };
+    return applyBonusActionUsed(actor);
 }
 
 export function runCoreAction(

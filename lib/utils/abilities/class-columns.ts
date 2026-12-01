@@ -34,6 +34,14 @@ function effectRefs(e: Effect, path: Path): ColumnRef[] {
             effectRefs(o, [...path, 'options', i])
         );
 
+    if (e.kind === 'when')
+        return [
+            ...e.then.flatMap((o, i) => effectRefs(o, [...path, 'then', i])),
+            ...(e.else ?? []).flatMap((o, i) =>
+                effectRefs(o, [...path, 'else', i])
+            ),
+        ];
+
     const record = e as Record<string, unknown>;
 
     return [...FLAT_KEYS, ...AMOUNT_KEYS].flatMap((k) => {
@@ -147,6 +155,15 @@ function scaleEffect(e: Effect, ctx: ScaleContext): Effect {
         return {
             ...e,
             options: e.options.map((o) => scaleEffect(o, ctx) as typeof o),
+        };
+
+    if (e.kind === 'when')
+        return {
+            ...e,
+            then: e.then.map((o) => scaleEffect(o, ctx) as typeof o),
+            ...(e.else && {
+                else: e.else.map((o) => scaleEffect(o, ctx) as typeof o),
+            }),
         };
 
     const out: Record<string, unknown> = { ...e };

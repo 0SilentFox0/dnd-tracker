@@ -498,5 +498,28 @@
       "tools": "Tools"
     },
     "hotkey": "H hides or shows the whole interface"
+  },
+  "turn": {
+    "forced": {
+      "approach": "Compelled: must move toward {hasSource, select, yes {{source}} other {the source}} and cannot act",
+      "flee": "Compelled: must flee from {hasSource, select, yes {{source}} other {the source}} and cannot act",
+      "drop": "Compelled: drops what it holds and loses the turn",
+      "prone": "Compelled: falls prone and loses the turn",
+      "halt": "Compelled: cannot move or act this turn",
+      "wander": "Compelled: moves {direction} and cannot act",
+      "attackRandom": "Compelled: attacks a random creature"
+    },
+    "actionOrBonus": "Slowed: an action or a bonus action, not both",
+    "oneAttack": "Slowed: only one attack with the Attack action",
+    "direction": {
+      "n": "north",
+      "ne": "north-east",
+      "e": "east",
+      "se": "south-east",
+      "s": "south",
+      "sw": "south-west",
+      "w": "west",
+      "nw": "north-west"
+    }
   }
 }

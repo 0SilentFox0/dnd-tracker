@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { ActionDock } from './dock/ActionDock';
 import { ActionGrid } from './ActionGrid';
 import { TurnCountdown } from './TurnCountdown';
+import { TurnRestrictionNotice } from './TurnRestrictionNotice';
 
 import { modeUiOf } from '@/components/battle/modes';
 import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
@@ -290,6 +291,10 @@ export function MyTurnControls({
         <systemUi.turnStart.Panel hero={hero} gate={turn.gate} />
     );
 
+    const restrictions = turn.phase !== 'gate' && (
+        <TurnRestrictionNotice lines={turn.restrictions} />
+    );
+
     const zonePicker = turn.phase === 'acting' && zone && (
         <div className="pt-3">
             <AuraZonePicker step={zone} />
@@ -315,6 +320,7 @@ export function MyTurnControls({
     const full = (
         <>
             {gatePanel}
+            {restrictions}
             {zonePicker}
             {(turn.phase === 'acting' || turn.phase === 'countdown') && grid}
             {modeControls}
@@ -351,6 +357,7 @@ export function MyTurnControls({
                   }}
               >
                   {gatePanel}
+                  {restrictions}
                   {zonePicker}
                   {modeControls}
                   {countdown}

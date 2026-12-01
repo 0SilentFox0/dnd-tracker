@@ -36,7 +36,7 @@ import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export type ModifierQuery =
-    | { stat: StatKey; attackKind?: AttackKind }
+    | { stat: StatKey; attackKind?: AttackKind; saveAbility?: AbilityKey }
     | {
           damage: {
               kind: DamageKind;
@@ -78,6 +78,7 @@ function matchesQuery(effect: StaticEffect, query: ModifierQuery): boolean {
         return (
             effect.kind === 'modifyStat' &&
             effect.stat === query.stat &&
+            (!effect.saveAbility || effect.saveAbility === query.saveAbility) &&
             (!effect.attackKind ||
                 !query.attackKind ||
                 effect.attackKind === query.attackKind)

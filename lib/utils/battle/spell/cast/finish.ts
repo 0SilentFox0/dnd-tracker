@@ -13,7 +13,10 @@ import {
 } from '@/lib/utils/battle/common/action-flow';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { lineText } from '@/lib/utils/battle/log/lines';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant';
+import {
+    applyBonusActionUsed,
+    applyMainActionUsed,
+} from '@/lib/utils/battle/participant';
 import { diffAppliedEffects } from '@/lib/utils/battle/spell/applied-effects';
 import {
     actionOf,
@@ -40,10 +43,7 @@ export function spendCastEconomy(
     return spellCost === 'reaction'
         ? { ...p, actionFlags: { ...p.actionFlags, hasUsedReaction: true } }
         : spellCost === 'bonusAction'
-          ? {
-                ...p,
-                actionFlags: { ...p.actionFlags, hasUsedBonusAction: true },
-            }
+          ? applyBonusActionUsed(p)
           : applyMainActionUsed(p);
 }
 

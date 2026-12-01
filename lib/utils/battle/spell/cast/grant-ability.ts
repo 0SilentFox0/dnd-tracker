@@ -7,9 +7,13 @@ import {
     effectSource,
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
-import type { Ability } from '@/lib/utils/abilities/schema';
+import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
-import { grantAbilitiesOf } from '@/lib/utils/battle/spell/cast/state';
+import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    grantAbilitiesOf,
+    type Outcome,
+} from '@/lib/utils/battle/spell/cast/state';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 
@@ -18,6 +22,7 @@ interface GrantAbilityInput {
     effects: SpellEffect[];
     casterId: string;
     targetIds: string[];
+    outcomes?: ReadonlyMap<string, Outcome>;
     ability: ResolvedAbility;
     saveDc: number | undefined;
     round: number;
@@ -32,13 +37,21 @@ export function applyGrantAbilities({
     effects,
     casterId,
     targetIds,
+    outcomes,
     ability,
     saveDc,
     round,
     optionIndex,
 }: GrantAbilityInput): void {
     for (const { effect, slot } of grantAbilitiesOf(effects, optionIndex)) {
-        const holders = effect.target === 'self' ? [casterId] : targetIds;
+        const holders =
+            effect.target === 'self'
+                ? [casterId]
+                : targetIds.filter((id) => {
+                      const o = outcomes?.get(id);
+
+                      return !o || (!o.skip && !o.negateEffects);
+                  });
 
         const timedKey = `${ability.key}#${slot}@${casterId}`;
 
@@ -61,14 +74,43 @@ export function applyGrantAbilities({
 
             if (!holder) continue;
 
+            const hostile =
+                id !== casterId &&
+                isHostile(
+                    flow.ctx.map,
+                    findParticipant(flow.ps, casterId) ?? holder,
+                    holder
+                );
+
             const next = upsertTimedEffect(
                 holder,
                 {
                     timedKey,
                     name: ability.name,
-                    type: 'buff',
+                    type:
+                        effect.saveEnds || effect.markers || hostile
+                            ? 'debuff'
+                            : 'buff',
                     rounds: effect.duration.rounds,
                     stackable: false,
+                    ...(effect.saveEnds &&
+                        saveDc !== undefined && {
+                            saveEnds: {
+                                ability: effect.saveEnds.ability,
+                                dc: saveDc,
+                            },
+                        }),
+                    ...(effect.modifiers && {
+                        abilityEffects: effect.modifiers.map(
+                            ({ duration: _d, target: _t, ...rest }) => rest
+                        ) as StaticEffect[],
+                    }),
+                    ...(effect.markers && {
+                        effects: effect.markers.map((type) => ({
+                            type,
+                            value: 100,
+                        })),
+                    }),
                     source: effectSource(
                         findParticipant(flow.ps, casterId),
                         ability

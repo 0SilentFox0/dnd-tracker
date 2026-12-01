@@ -193,5 +193,8 @@
     "escaped": "{name} вибрався з лабіринту",
     "spotted": "{hero} помітив {target}",
     "tunnelTooShort": "Тунель від центру до краю не вміщує {heroes} героїв"
+  },
+  "restricted": {
+    "only": "Додаткова дія лише: {attack1, select, yes {атака } other {}}{dash, select, yes {Ривок } other {}}{disengage, select, yes {Відхід } other {}}{hide, select, yes {Сховатися } other {}}{utilize, select, yes {Використання } other {}}"
   }
 }
