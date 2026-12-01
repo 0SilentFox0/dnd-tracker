@@ -149,11 +149,18 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 
 ## Q5. d20 + модулі (M–L) — `refactor/q5-d20`
 
-- [ ] **Q5.1 Публічна поверхня d20** (§3 п.6): `systems/d20/rules/public.ts`; ESLint-правило «аддон → d20 лише через `public`» з baseline (14–15 імпортів → 0).
-- [ ] **Q5.2 balance без чужого ext** (§3 п.5, `systems/d20/server/balance.ts:14-19`): skilltrees віддає `powerParts` через контракт модуля; d20 не дублює форму.
+- [x] **Q5.1 Публічна поверхня d20** (e75100191; 0 порушень, без baseline; `declare module` перенацілено на public — перевірено tsc; тести аддонів теж на public) (§3 п.6): `systems/d20/rules/public.ts`; ESLint-правило «аддон → d20 лише через `public`» з baseline (14–15 імпортів → 0).
+- [x] **Q5.2 balance без чужого ext** (5b302783d; `SystemServer.heroProgress` + `composeServer` подає `progress` у `balance.heroPower`) (§3 п.5, `systems/d20/server/balance.ts:14-19`): skilltrees віддає `powerParts` через контракт модуля; d20 не дублює форму.
 - [ ] **Q5.3** `lib/utils/battle/{d20-rider,weapon-mastery}` → `systems/d20/rules/` (ядро викликає через слот); `damageModel === '5e'` (3 місця §3 п.7) → предикат/hook системи; один механізм стану модуля (`registerD20Ext` vs `D20_STATE.extend` — обрати перший, мігрувати другий).
 - [ ] **Q5.4 God-форми**: `BackgroundForm` (238), `ClassBasicsTab`, `useSkillTreeEditor` (267), `runCoreAction` (218); `SpellGroupAccordion`↔`SkillGroupAccordion` → `components/common/GroupAccordion`; `ConditionsSection.tsx:23` без хардкоду `artifactSets`.
-- [ ] **Q5.5** `systems/unitstacks` — рішення власника: видалити порожню оболонку або лишити з TODO-контрактом (питання в кінці); legacy-fallback `systems/lair/rules/state.ts:31-47`, `split-participant.ts:161` — додати умову видалення (лічильник на проді = 0 → видалити в Q7).
+- [x] **Q5.5** (1b4967d61; unitstacks лишено з TODO-контрактом, лічильник `legacyLair` у active-battles-report) `systems/unitstacks` — рішення власника: видалити порожню оболонку або лишити з TODO-контрактом (питання в кінці); legacy-fallback `systems/lair/rules/state.ts:31-47`, `split-participant.ts:161` — додати умову видалення (лічильник на проді = 0 → видалити в Q7).
+
+### Хвости Q5
+
+- [ ] **Q7:** видалити `legacyLair` fallback (`systems/lair/rules/state.ts`) коли `active-battles-report` показує `легасі lair 0` на проді.
+- [ ] **Q7:** видалити legacy moraleCap у `lib/utils/battle/store/split-participant.ts:161` коли `легасі moraleCap 0` на проді.
+- [ ] **Q7:** перенести гейт стеків із ядра в `systems/unitstacks` (TODO-контракт у `index.ts`).
+- Тести `systems/wfrp/__tests__/**` імпортують `@/systems/d20/**` (ESLint ігнорує тести) — розв'язати у Q7 разом із фікстурами.
 
 Приймання: `pnpm exec tsx scripts/shared/system-ratchet.ts` surface знижується; `system-contract` і `d6pool` тести зелені; live-run d20-бою з модулями (offhand, opportunity, morale, skilltrees).
 
