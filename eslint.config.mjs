@@ -180,6 +180,7 @@ const SYSTEMS_DIR = new URL('./systems/', import.meta.url);
 
 const requiresOf = (id) => readRequires(SYSTEMS_DIR, id);
 
+// Presets compose d20 directly and may use its internals; keep in sync with new presets
 const D20_PRESETS = ['d20', 'dnd5e', 'homm'];
 
 const SYSTEM_SELF_PATTERNS = (id) => [

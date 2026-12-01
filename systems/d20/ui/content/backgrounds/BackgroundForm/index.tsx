@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 
 import { BackgroundBasicsTab } from './BackgroundBasicsTab';
-import { useBackgroundFormView } from './useBackgroundFormView';
 
 import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
 import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
@@ -11,6 +10,7 @@ import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useBackgroundForm } from '@/lib/hooks/backgrounds';
+import { useBackgroundFormView } from '@/systems/d20/hooks/backgrounds/useBackgroundFormView';
 import { BackgroundCard } from '@/systems/d20/ui/content/backgrounds/BackgroundCard';
 import type { BackgroundData } from '@/types/backgrounds';
 

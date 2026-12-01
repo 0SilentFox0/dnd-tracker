@@ -10,6 +10,7 @@ import '@/lib/utils/rules/systems/registry';
 import type { RawDb } from '@/scripts/db/lib/battle-state-db';
 import {
     buildReport,
+    formatLegacy,
     formatReport,
     isIdle,
     parseReportArgs,
@@ -66,7 +67,7 @@ async function main() {
         const { shapes } = summary;
 
         console.log(
-            `підсумок: активних сцен ${summary.activeScenes} · на паузі ${summary.pausedScenes} · кампаній ${summary.campaigns} · учасників slot ${shapes.slot} · none ${shapes.none} · hashMismatch ${summary.hashMismatch} · легасі moraleCap ${summary.legacyMoraleCap} · легасі lair ${summary.legacyLair}`
+            `підсумок: активних сцен ${summary.activeScenes} · на паузі ${summary.pausedScenes} · кампаній ${summary.campaigns} · учасників slot ${shapes.slot} · none ${shapes.none} · hashMismatch ${summary.hashMismatch} · легасі moraleCap ${summary.legacyMoraleCap} · легасі battleData ${formatLegacy(summary.legacyBattleData)}`
         );
     } finally {
         await prisma.$disconnect();

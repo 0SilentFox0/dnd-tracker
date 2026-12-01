@@ -1,8 +1,19 @@
 import { isUngroupedKey } from '@/lib/constants/ungrouped';
-import type { useSpellGroupActions } from '@/lib/hooks/spells';
+
+export interface GroupRenameActions {
+    handlers: {
+        openRenameDialog: () => void;
+        confirmRemoveAll: () => Promise<unknown> | unknown;
+        handleRenameGroup: () => void;
+        closeRenameDialog: () => void;
+    };
+    dialogs: { rename: { open: boolean; setOpen: (open: boolean) => void } };
+    state: { newGroupName: string; setNewGroupName: (v: string) => void };
+    pending: { isRenaming: boolean };
+}
 
 export function groupRenameParts(
-    actions: ReturnType<typeof useSpellGroupActions>,
+    actions: GroupRenameActions,
     {
         groupId,
         groupKey,

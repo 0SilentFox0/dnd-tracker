@@ -2,8 +2,7 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useBackgroundFormView } from '../useBackgroundFormView';
-
+import { useBackgroundFormView } from '@/systems/d20/hooks/backgrounds/useBackgroundFormView';
 import type { BackgroundFormData } from '@/types/backgrounds';
 
 const feats = vi.hoisted(() => ({ list: undefined as unknown }));

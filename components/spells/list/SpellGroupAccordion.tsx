@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Edit, X } from 'lucide-react';
 
+import { groupRenameParts } from '@/components/common/entity/group-rename';
 import { GroupAccordion } from '@/components/common/entity/GroupAccordion';
 import { GroupAccordionItem } from '@/components/common/entity/GroupAccordionItem';
 import {
@@ -12,7 +13,6 @@ import {
 import { Accordion } from '@/components/ui/accordion';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useSpellGroupActions } from '@/lib/hooks/spells';
-import { groupRenameParts } from '@/lib/utils/spells/group-rename';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
 import type { Spell, SpellGroup } from '@/types/spells';

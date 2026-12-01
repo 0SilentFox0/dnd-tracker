@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import {
     buildReport,
+    formatLegacy,
     formatReport,
     isIdle,
     parseReportArgs,
@@ -208,24 +209,46 @@ describe('legacy moraleCap', () => {
     });
 });
 
-describe('legacy lair', () => {
-    it('counts rows whose state still carries battleData.lair', () => {
+describe('legacy battleData keys', () => {
+    it('counts record keys of snapshot.battleData that have no ext slot value', () => {
         const legacy = stored(
             'p4',
-            { battleData: {} },
-            { lair: { active: true } }
+            { battleData: { lair: { active: true } } },
+            { activeEffects: [] }
         );
 
         const [report] = buildReport([scene()], [legacy, plain()], []);
 
-        expect(report.legacyLair).toBe(1);
-        expect(formatReport(report).join('\n')).toContain('легасі lair 1');
-        expect(summarizeReports([report]).legacyLair).toBe(1);
+        expect(report.legacyBattleData).toEqual({ lair: 1 });
+        expect(formatReport(report).join('\n')).toContain(
+            'легасі battleData lair 1'
+        );
+        expect(summarizeReports([report]).legacyBattleData).toEqual({
+            lair: 1,
+        });
     });
 
-    it('is 0 without the field', () => {
+    it('ignores a key already moved to ext', () => {
+        const moved = stored(
+            'p5',
+            { battleData: { lair: { active: true } } },
+            {
+                system: {
+                    key: 'sys',
+                    data: { ext: { lair: { active: true } } },
+                },
+            }
+        );
+
+        const [report] = buildReport([scene()], [moved], []);
+
+        expect(report.legacyBattleData).toEqual({});
+    });
+
+    it('is empty without the field', () => {
         const [report] = buildReport([scene()], [plain()], []);
 
-        expect(report.legacyLair).toBe(0);
+        expect(report.legacyBattleData).toEqual({});
+        expect(formatLegacy(report.legacyBattleData)).toBe('—');
     });
 });

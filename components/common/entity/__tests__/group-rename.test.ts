@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 
+import { groupRenameParts } from '@/components/common/entity/group-rename';
 import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
-import { groupRenameParts } from '@/lib/utils/spells/group-rename';
 
 const actions = {
     handlers: {
@@ -16,7 +16,11 @@ const actions = {
 } as unknown as Parameters<typeof groupRenameParts>[0];
 
 it('builds the menu only for an editable real group', () => {
-    const real = groupRenameParts(actions, { groupId: 'g', groupKey: 'A', canEdit: true });
+    const real = groupRenameParts(actions, {
+        groupId: 'g',
+        groupKey: 'A',
+        canEdit: true,
+    });
 
     expect(real.menu?.onRename).toBe(actions.handlers.openRenameDialog);
 
@@ -29,7 +33,10 @@ it('builds the menu only for an editable real group', () => {
 });
 
 it('maps dialog and rename state', () => {
-    const { renameDialog } = groupRenameParts(actions, { groupKey: 'A', canEdit: true });
+    const { renameDialog } = groupRenameParts(actions, {
+        groupKey: 'A',
+        canEdit: true,
+    });
 
     expect(renameDialog.dialog.open).toBe(true);
     expect(renameDialog.rename.value).toBe('x');

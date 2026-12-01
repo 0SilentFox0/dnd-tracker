@@ -1,14 +1,12 @@
 import type { Amount } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import type { HeldDieRules } from '@/lib/utils/rules/systems/types-combat';
+import type {
+    HeldDie,
+    HeldDieRules,
+} from '@/lib/utils/rules/systems/types-combat';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 export const HELD_DIE_EFFECT = 'd20Rider';
-
-export interface HeldRider {
-    effectId: string;
-    die: number;
-}
 
 const DIE_RE = /d\s*(\d+)/i;
 
@@ -26,7 +24,7 @@ export function dieSizeOf(amount: Amount, resolved: number): number {
 const dieOf = (e: ActiveEffect): number =>
     e.effects.find((x) => x.type === HELD_DIE_EFFECT)?.value ?? 0;
 
-export function heldRider(p: BattleParticipant): HeldRider | null {
+export function heldRider(p: BattleParticipant): HeldDie | null {
     const best = p.battleData.activeEffects
         .filter((e) => dieOf(e) > 0)
         .sort((a, b) => dieOf(b) - dieOf(a))[0];

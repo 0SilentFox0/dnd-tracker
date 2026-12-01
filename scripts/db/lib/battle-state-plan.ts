@@ -156,7 +156,7 @@ export interface SceneReport {
     fields: Record<string, number>;
     hashMismatch: number;
     legacyMoraleCap: number;
-    legacyLair: number;
+    legacyBattleData: Record<string, number>;
     history: { rows: number; withSlot: number };
     values: {
         id: string;
@@ -192,6 +192,40 @@ const hasLegacyMoraleCap = (snapshotText: string): boolean => {
     }
 };
 
+const legacyBattleDataKeys = (
+    snapshotText: string,
+    slot: Record<string, unknown>
+): string[] => {
+    try {
+        const snap: unknown = JSON.parse(snapshotText);
+
+        if (!isRecord(snap) || !isRecord(snap.battleData)) return [];
+
+        return Object.entries(snap.battleData)
+            .filter(([k, v]) => isRecord(v) && !(`ext.${k}` in slot))
+            .map(([k]) => k);
+    } catch {
+        return [];
+    }
+};
+
+export const formatLegacy = (counts: Record<string, number>): string =>
+    Object.entries(counts)
+        .map(([k, n]) => `${k} ${n}`)
+        .join(', ') || '—';
+
+const mergeLegacy = (
+    reports: readonly SceneReport[]
+): Record<string, number> => {
+    const total: Record<string, number> = {};
+
+    for (const r of reports)
+        for (const [k, n] of Object.entries(r.legacyBattleData))
+            total[k] = (total[k] ?? 0) + n;
+
+    return total;
+};
+
 export function buildReport(
     scenes: readonly SceneRow[],
     participants: readonly StoredRow[],
@@ -211,7 +245,7 @@ export function buildReport(
             fields: {},
             hashMismatch: 0,
             legacyMoraleCap: 0,
-            legacyLair: 0,
+            legacyBattleData: {},
             history: {
                 rows: hist.length,
                 withSlot: hist.filter((h) => historyHasSlot(h.state)).length,
@@ -230,8 +264,9 @@ export function buildReport(
 
             if (hasLegacyMoraleCap(row.snapshotText)) report.legacyMoraleCap++;
 
-            if (isRecord(row.state) && isRecord(row.state.lair))
-                report.legacyLair++;
+            for (const key of legacyBattleDataKeys(row.snapshotText, slot))
+                report.legacyBattleData[key] =
+                    (report.legacyBattleData[key] ?? 0) + 1;
 
             for (const [name, value] of Object.entries(slot))
                 if (isMeaningful(value))
@@ -265,7 +300,7 @@ export function formatReport(r: SceneReport): string[] {
         `${scene.id} «${scene.name}» · ${scene.status} · кампанія «${scene.campaignName}» (${scene.campaignId})`,
         `  система ${r.system} · раунд ${scene.round}, хід ${scene.turnIndex} · version ${scene.version}`,
         `  учасники ${r.participants}${r.pending > 0 ? ` (+резерв ${r.pending})` : ''} · slot ${shapes.slot} · none ${shapes.none}`,
-        `  поля слота: ${fields || '—'} · hashMismatch ${r.hashMismatch} · легасі moraleCap ${r.legacyMoraleCap} · легасі lair ${r.legacyLair}`,
+        `  поля слота: ${fields || '—'} · hashMismatch ${r.hashMismatch} · легасі moraleCap ${r.legacyMoraleCap} · легасі battleData ${formatLegacy(r.legacyBattleData)}`,
         `  battle_snapshots ${r.history.rows} (зі слотом ${r.history.withSlot})${pauses.length > 0 ? ` · паузи: ${pauses.join(', ')}` : ''}`,
     ];
 }
@@ -287,7 +322,7 @@ export function summarizeReports(reports: readonly SceneReport[]) {
         shapes,
         hashMismatch: reports.reduce((a, r) => a + r.hashMismatch, 0),
         legacyMoraleCap: reports.reduce((a, r) => a + r.legacyMoraleCap, 0),
-        legacyLair: reports.reduce((a, r) => a + r.legacyLair, 0),
+        legacyBattleData: mergeLegacy(reports),
     };
 }
 
