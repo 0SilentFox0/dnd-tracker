@@ -20,6 +20,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
+import { spellLimitBlock } from '@/lib/utils/battle/spell/limits';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -138,7 +139,13 @@ export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
                     spell.definition.cost !== 'reaction' ||
                     on?.on !== info.on ||
                     !whoseOk(p, on.whose) ||
-                    !kindOk(on.attackKind)
+                    !kindOk(on.attackKind) ||
+                    spellLimitBlock(
+                        p,
+                        spell.id,
+                        spell.definition.casting?.limits,
+                        round
+                    )
                 )
                     return [];
 

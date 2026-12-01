@@ -49,6 +49,15 @@
       "ranged": "Ranged"
     }
   },
+  "limits": {
+    "title": "Usage limits",
+    "perTurn": "Per turn",
+    "perRound": "Per round",
+    "perBattle": "Per battle",
+    "cooldownRounds": "Cooldown, rounds",
+    "recharge": "Recharge",
+    "rechargeNone": "—"
+  },
   "power": {
     "baseDice": "Base dice N",
     "baseDiceHint": "Hero: N + ⌊level / 3⌋ dice, die size from the school mastery (d6 / d8 / d10). Unit: N + ⌊level / 2⌋ dice, die size from the level (1–4 d6, 5–9 d8, 10+ d10). 0 means no dice.",

@@ -13,6 +13,10 @@ import {
 import { currentOf } from '@/lib/utils/battle/common/control';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { isGrantLive } from '@/lib/utils/battle/spell/inline-grant';
+import {
+    spellLimitBlock,
+    spellLimitError,
+} from '@/lib/utils/battle/spell/limits';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { BattleParticipant } from '@/types/battle';
@@ -187,6 +191,17 @@ export function resolveSpellSource(
             'action_rejected',
             API_ERRORS.BATTLE_SOURCE_LEVEL_TOO_LOW
         );
+
+    if (!free) {
+        const block = spellLimitBlock(
+            caster,
+            data.spellId,
+            spell.definition.casting?.limits,
+            ctx.scene.round
+        );
+
+        if (block) throw spellLimitError(block);
+    }
 
     return { legendaryAbility, free, grant };
 }

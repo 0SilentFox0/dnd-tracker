@@ -65,12 +65,23 @@ export const SpellReactionOnSchema = z.object({
 
 export type SpellReactionOn = z.infer<typeof SpellReactionOnSchema>;
 
+export const SpellLimitsSchema = z.object({
+    perTurn: z.number().int().min(1).max(10).optional(),
+    perRound: z.number().int().min(1).max(10).optional(),
+    perBattle: z.number().int().min(1).max(20).optional(),
+    cooldownRounds: z.number().int().min(1).max(10).optional(),
+    recharge: z.union([z.literal(4), z.literal(5), z.literal(6)]).optional(),
+});
+
+export type SpellLimits = z.infer<typeof SpellLimitsSchema>;
+
 export const SpellCastingTimeSchema = z.object({
     magic: SpellMagicSchema.optional(),
     rounds: z.number().int().min(2).max(144000).optional(),
     text: z.string().trim().min(1).max(500).optional(),
     trigger: z.string().trim().min(1).max(1000).optional(),
     reactionOn: SpellReactionOnSchema.optional(),
+    limits: SpellLimitsSchema.optional(),
 });
 
 export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;

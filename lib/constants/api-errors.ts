@@ -133,6 +133,8 @@ export const API_ERRORS = {
     LAIR_USED: 'validation.lairUsed',
     LAIR_REPEAT: 'validation.lairRepeat',
     SPELL_USES_EMPTY: 'errors.spellUsesEmpty',
+    SPELL_RECHARGING: 'errors.spellRecharging',
+    SPELL_UNTIL_NEXT_TURN: 'errors.spellUntilNextTurn',
     SPELL_LEGENDARY_ONLY: 'errors.spellLegendaryOnly',
     GRANT_NO_SLOT: 'errors.grantNoSlot',
     ACTION_USED: 'errors.actionUsed',

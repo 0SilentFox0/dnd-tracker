@@ -26,6 +26,7 @@ import {
     spendIngredients,
     spentSummary,
 } from '@/lib/utils/battle/spell/ingredients';
+import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import {
     spellTerrainEffects,
@@ -295,6 +296,20 @@ async function finalizeCast(
         result.battleAction = withPrefix(
             result.battleAction,
             `${legendaryAbility.limits?.lair ? '🏰' : '👑'} ${legendaryAbility.name} — `
+        );
+
+    if (!plan.source.free)
+        summoned.order = updateParticipant(
+            summoned.order,
+            caster.basicInfo.id,
+            (p) =>
+                recordSpellUse(
+                    p,
+                    spell.id,
+                    spell.definition.casting?.limits,
+                    ctx.scene.round,
+                    spell.name
+                )
         );
 
     const { ingredients } = plan;

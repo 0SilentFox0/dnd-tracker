@@ -31,6 +31,10 @@ import {
     spellSourceModel,
     spellWidening,
 } from '@/lib/utils/battle/flows';
+import {
+    spellLimitBlock,
+    spellLimitLine,
+} from '@/lib/utils/battle/spell/limits';
 import { slotLevels } from '@/lib/utils/battle/view';
 import {
     groupSpellsByLevel,
@@ -291,6 +295,19 @@ export function useSpellBook(
                       state.targetIds.includes(t.basicInfo.id)
                   )
                 : [],
+        limitBlock: (s: BookSpell) => {
+            const block =
+                caster && !free
+                    ? spellLimitBlock(
+                          caster,
+                          s.id,
+                          s.casting?.limits,
+                          scene.battle.currentRound
+                      )
+                    : null;
+
+            return block ? spellLimitLine(block) : null;
+        },
         costUsed: (s: BookSpell) =>
             costBlocked({
                 caster,

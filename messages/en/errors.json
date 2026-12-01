@@ -111,6 +111,8 @@
   "slotEmpty": "No charges left in this slot",
   "slotMissing": "No such slot",
   "spellUsesEmpty": "No uses of this spell left",
+  "spellRecharging": "Recharging (Recharge {min}–6)",
+  "spellUntilNextTurn": "Available again from the start of your next turn",
   "spellLegendaryOnly": "This spell is only available as a legendary or lair action",
   "grantNoSlot": "This spell needs no slot",
   "actionUsed": "This turn's action has already been used",
