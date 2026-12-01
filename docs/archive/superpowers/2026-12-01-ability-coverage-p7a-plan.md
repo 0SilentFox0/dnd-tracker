@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript strict, Zod, Vitest, next-intl, TanStack Query.
 
-**Spec:** `docs/superpowers/specs/2026-12-01-ability-coverage-p7a-conditions.md` — прочитати перед задачею (розділи «Рішення 7a», «Тест-кейси», «Дані»). Епік: `docs/superpowers/plans/2026-11-28-ability-coverage-epic.md` («Глобальні обмеження», «Що перевикористовуємо», «Фокус рев'ю»).
+**Spec:** `docs/archive/superpowers/2026-12-01-ability-coverage-p7a-conditions.md` — прочитати перед задачею (розділи «Рішення 7a», «Тест-кейси», «Дані»). Епік: `docs/superpowers/plans/2026-11-28-ability-coverage-epic.md` («Глобальні обмеження», «Що перевикористовуємо», «Фокус рев'ю»).
 
 ## Відхилення від spec (звірено з кодом)
 

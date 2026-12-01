@@ -168,7 +168,7 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 
 ## Стани й контроль (Ч7a покриття здібностей)
 
-Спека — `docs/superpowers/specs/2026-12-01-ability-coverage-p7a-conditions.md`; бойова частина — [battle.md](battle.md#стани-й-контроль-ч7a-покриття-здібностей).
+Спека — `docs/archive/superpowers/2026-12-01-ability-coverage-p7a-conditions.md`; бойова частина — [battle.md](battle.md#стани-й-контроль-ч7a-покриття-здібностей).
 - **`breakOnDamage: true | 'sourceSide'`.** `true` = будь-яка шкода знімає стан; `'sourceSide'` — лише шкода від джерела стану або його союзника (Charm Person/Monster, Animal Friendship, 600/600/14400). Знімання — `applyEventEnds` (`engine/core/event-ends.ts`, викликається з `run-abilities.ts`) через `removeEffects`.
 - **`saveEnds.tally { successes, failures, onFail }`** (1–5 / 1–5): `ActiveEffect.saveTally { s, f }` рахує результати кінцевих сейвів; поріг успіхів знімає ефект, поріг провалів знімає й застосовує `onFail` до носія від імені джерела (`systems/d20/rules/saves/save-ends.ts`). Без tally один успіх знімає ефект, як раніше. `onFail` успадковує `concentrationOf` вихідного ефекту. Дані: Flesh to Stone (restrained → petrified), Contagion (poisoned; сейви з перешкодою за обраною характеристикою не моделюються).
 - **`escapeDc: true | number`.** Число — фіксований DC зі стат-блока (`grappleDc(N)` у `scripts/srd/overrides/`: Constrict behir 16, couatl 13, marilith/salamander/giant snake 14, snake 12, bugbear stalker/vortex 13, whelm 14); `true` — DC кастера. Втеча (`actions/grapple.ts`) працює для `grappled` і `restrained`; зняття grapple знімає й пов'язаний restrained.

@@ -266,7 +266,7 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 
 ## Стани й контроль (Ч7a покриття здібностей)
 
-Спека — `docs/superpowers/specs/2026-12-01-ability-coverage-p7a-conditions.md`; поля й дані — [abilities.md](abilities.md#стани-й-контроль-ч7a-покриття-здібностей).
+Спека — `docs/archive/superpowers/2026-12-01-ability-coverage-p7a-conditions.md`; поля й дані — [abilities.md](abilities.md#стани-й-контроль-ч7a-покриття-здібностей).
 - **Знімання за подіями:** шкода по носію з `breakOnDamage` проходить через `applyEventEnds`; `'sourceSide'` порівнює `sourceSide` нападника (джерело ефекту або його союзник) із `ActiveEffect.source`. Кінець від власної дії носія — через `grantAbility` + `endEffect` (Ч2), не через `endsOn`.
 - **Кінець ходу:** `saveEnds` з tally оновлює `saveTally` і лог показує прогрес «2/3»; повний кінець — `removeEffects`, потім `onFail` від імені джерела.
 - **Втеча:** `escapeDc` на `grappled`/`restrained`; дія `grapple` у d20 перевіряє DC з ефекту (число або DC кастера). Допомога союзника — окрема дія `freeAlly` (ціль — союзник під станом з `allyHelp`, поруч; `availability.ts` ховає недоречні цілі).
