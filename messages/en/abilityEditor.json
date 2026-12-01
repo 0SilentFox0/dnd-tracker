@@ -5,6 +5,7 @@
     "percent": "% (number / formula)",
     "atLeast": "At least (ability, armor, speed)",
     "attackKind": "Attack type",
+    "saveAbility": "Save ability",
     "spellLevels": "Slot levels",
     "target": "Target",
     "duration": "Duration (rounds)",

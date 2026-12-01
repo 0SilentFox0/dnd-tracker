@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ParticipantSide } from '@/lib/constants/battle';
+import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { ForcedActionKind } from '@/lib/utils/abilities/schema/kinds';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
@@ -109,6 +109,37 @@ describe('forced turns', () => {
         });
 
         expect(r.scene.turnIndex).toBe(0);
+        expect(hp(r.participants, 'a')).toBe(200);
+        expect(r.actions.map((x) => eventTextOf(x)).join(' ')).toContain('b');
+    });
+
+    it('attackRandom with a ranged-only attacker logs noTarget and does not attack', () => {
+        const a = placed('a', { side: ParticipantSide.ALLY, at: { x: 0, y: 0 } });
+
+        const b = placed('b', {
+            at: { x: 5, y: 5 },
+            abilities: [compel('attackRandom')],
+            attacks: [
+                {
+                    id: 'bow',
+                    name: 'Bow',
+                    type: AttackType.RANGED,
+                    attackBonus: 8,
+                    damageDice: '2d6+6',
+                    damageType: 'piercing',
+                },
+            ],
+        });
+
+        const r = advanceTurn({
+            rules: DEFAULT_RULES,
+            participants: [a, b],
+            pending: [],
+            scene,
+            map: testMap(),
+            rng: seq(0.5),
+        });
+
         expect(hp(r.participants, 'a')).toBe(200);
         expect(r.actions.map((x) => eventTextOf(x)).join(' ')).toContain('b');
     });

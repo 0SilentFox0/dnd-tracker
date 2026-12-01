@@ -318,7 +318,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 resist('poison'),
             ]),
-            'spare-the-dying': effects(touch(), [{ kind: 'stabilize' }]),
+            'spare-the-dying': effects(touch(15), [{ kind: 'stabilize' }]),
             'mass-heal': effects({ kind: 'allAllies' }, [
                 { kind: 'heal', amount: 700 },
                 { kind: 'cleanse', includeConditions: true },

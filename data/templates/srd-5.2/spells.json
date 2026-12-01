@@ -5557,7 +5557,9 @@
       "range": 90
     },
     "resolution": {
-      "kind": "auto"
+      "kind": "save",
+      "ability": "wisdom",
+      "onSuccess": "none"
     },
     "spellEffects": [
       {
@@ -8897,6 +8899,9 @@
               "duration": {
                 "rounds": 1
               }
+            },
+            {
+              "kind": "breakConcentration"
             }
           ]
         },
@@ -8911,6 +8916,9 @@
               "duration": {
                 "rounds": 1
               }
+            },
+            {
+              "kind": "breakConcentration"
             }
           ]
         }
@@ -8919,7 +8927,7 @@
     "resolution": {
       "kind": "save",
       "ability": "dexterity",
-      "onSuccess": "half"
+      "onSuccess": "none"
     },
     "spellEffects": [
       {
@@ -8930,10 +8938,7 @@
         }
       },
       {
-        "kind": "breakConcentration",
-        "save": {
-          "ability": "constitution"
-        }
+        "kind": "breakConcentration"
       }
     ],
     "lists": [
@@ -9541,6 +9546,14 @@
       "kind": "auto"
     },
     "spellEffects": [
+      {
+        "kind": "grantAction",
+        "extraActions": 1,
+        "only": [
+          "dash"
+        ],
+        "target": "self"
+      },
       {
         "kind": "flag",
         "flag": "cunningAction",
@@ -18188,9 +18201,7 @@
       "range": 60
     },
     "resolution": {
-      "kind": "save",
-      "ability": "constitution",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
@@ -21270,43 +21281,49 @@
     },
     "spellEffects": [
       {
-        "kind": "modifyStat",
-        "stat": "speed",
-        "percent": -50,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "modifyStat",
-        "stat": "armor",
-        "flat": -2,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "no_reaction",
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 10
         },
         "saveEnds": {
           "ability": "wisdom"
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "action_or_bonus",
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "one_attack",
-        "duration": {
-          "rounds": 10
+        },
+        "markers": [
+          "no_reaction",
+          "action_or_bonus",
+          "one_attack"
+        ],
+        "modifiers": [
+          {
+            "kind": "modifyStat",
+            "stat": "speed",
+            "percent": -50
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "armor",
+            "flat": -2
+          },
+          {
+            "kind": "modifyStat",
+            "stat": "savingThrow",
+            "saveAbility": "dexterity",
+            "flat": -2
+          }
+        ],
+        "ability": {
+          "id": "slow-effect",
+          "name": "Slow",
+          "trigger": {
+            "event": "passive"
+          },
+          "effects": [
+            {
+              "kind": "note",
+              "text": "Slowed: one action or bonus action, one attack, no reactions."
+            }
+          ]
         }
       }
     ],
@@ -21488,7 +21505,7 @@
     "ingredients": [],
     "targeting": {
       "kind": "ally",
-      "range": 5
+      "range": 15
     },
     "resolution": {
       "kind": "auto"

@@ -151,6 +151,7 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         effects,
         casterId,
         targetIds,
+        outcomes: state.outcomes,
         ability: state.ability,
         saveDc: state.saveDc,
         round: params.currentRound,

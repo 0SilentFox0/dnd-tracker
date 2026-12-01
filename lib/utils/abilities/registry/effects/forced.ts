@@ -16,16 +16,7 @@ import type { Direction8 } from '@/types/battle-grid';
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 
-const DIRECTIONS_8: readonly Direction8[] = [
-    'n',
-    'ne',
-    'e',
-    'se',
-    's',
-    'sw',
-    'w',
-    'nw',
-];
+const CARDINALS: readonly Direction8[] = ['n', 'e', 's', 'w'];
 
 export const FORCED_SKIPS_TURN: ReadonlySet<ForcedActionKind> = new Set([
     'halt',
@@ -88,7 +79,7 @@ export function applyForcedAction(
         const sourceId = sourceFor(id);
 
         const direction =
-            action === 'wander' ? pickOne(DIRECTIONS_8, ctx.rng) : undefined;
+            action === 'wander' ? pickOne(CARDINALS, ctx.rng) : undefined;
 
         if (action !== 'normal') {
             ps = updateParticipant(ps, id, (p) => ({

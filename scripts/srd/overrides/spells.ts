@@ -769,6 +769,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_expeditious-retreat': {
         targeting: { kind: 'self' },
         spellEffects: [
+            { kind: 'grantAction', extraActions: 1, only: ['dash'], target: 'self' },
             {
                 kind: 'flag',
                 flag: 'cunningAction',
@@ -1602,17 +1603,15 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_earthquake': {
         ...NO_DAMAGE,
+        resolution: { kind: 'save', ability: 'dexterity', onSuccess: 'none' },
         targeting: sphere(100, 500, {
             rounds: SPELL_DURATION,
             terrain: ['difficult'],
             side: 'all',
-            onEnter: pronePerSave,
-            onTurnStart: pronePerSave,
+            onEnter: sleetStormTrigger,
+            onTurnStart: sleetStormTrigger,
         }),
-        spellEffects: [
-            timed('prone'),
-            { kind: 'breakConcentration', save: { ability: 'constitution' } },
-        ],
+        spellEffects: [timed('prone'), { kind: 'breakConcentration' }],
     },
     'srd-2024_ice-storm': {
         targeting: sphere(20, 300, {

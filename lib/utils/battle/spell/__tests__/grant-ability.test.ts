@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     grantedAbilitiesOf,
@@ -154,5 +155,55 @@ describe('grantAbility cast', () => {
         expect(
             byId(ps, 't').battleData.activeEffects[0].granted?.consumeOnUse
         ).toBe(true);
+    });
+
+    describe('save-gated grant on an enemy', () => {
+        const foe = (): BattleParticipant =>
+            at(
+                makeParticipant({ id: 'f', side: ParticipantSide.ENEMY }),
+                2
+            );
+
+        const run = (roll: number) => {
+            const c = caster();
+
+            const base = spellOf([grant()], 'ally');
+
+            return castSpell({
+                rules: DEFAULT_RULES,
+                caster: c,
+                spell: {
+                    ...base,
+                    definition: {
+                        ...base.definition,
+                        targeting: { kind: 'enemy' },
+                        resolution: {
+                            kind: 'save',
+                            ability: 'wisdom',
+                            onSuccess: 'none',
+                        },
+                    },
+                } as CastableSpell,
+                targetIds: ['f'],
+                allParticipants: [c, foe()],
+                currentRound: 1,
+                battleId: 'b',
+                diceRolls: [],
+                saveRolls: [{ participantId: 'f', roll }],
+                rng: () => 0.5,
+                map,
+            }).allParticipantsUpdated as BattleParticipant[];
+        };
+
+        it('a target that saves gets no grant', () => {
+            expect(grantedAbilitiesOf(byId(run(20), 'f'))).toEqual([]);
+        });
+
+        it('a target that fails gets a debuff carrier', () => {
+            const f = byId(run(1), 'f');
+
+            expect(grantedAbilitiesOf(f)).toHaveLength(1);
+            expect(f.battleData.activeEffects[0].type).toBe('debuff');
+        });
     });
 });

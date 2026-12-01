@@ -13,7 +13,9 @@ interface Effect {
 interface SpellRow {
     slug: string;
     spellEffects?: Effect[];
+    resolution?: { kind: string; ability?: string; onSuccess?: string };
     targeting?: {
+        range?: number;
         onEnter?: { effects: Effect[] };
         onTurnStart?: { effects: Effect[] };
         zone?: { onEnter?: { effects: Effect[] } };
@@ -28,12 +30,16 @@ const effectsOf = (slug: string): Effect[] =>
     spells.find((s) => s.slug === slug || s.slug === `srd-2024_${slug}`)
         ?.spellEffects ?? [];
 
+const spellRow = (slug: string) =>
+    spells.find((s) => s.slug === `srd-2024_${slug}`);
+
 const json = (v: unknown) => JSON.stringify(v);
 
 const zoneEffects = (slug: string): Effect[] => {
     const t = spells.find((s) => s.slug === `srd-2024_${slug}`)?.targeting as
         | { zone?: Record<string, { effects: Effect[] }>; [k: string]: unknown }
         | undefined;
+
     const holder = (t?.zone ?? t) as Record<string, { effects?: Effect[] }>;
 
     return [holder?.onEnter, holder?.onTurnStart].flatMap(
@@ -63,6 +69,7 @@ describe('part 7b condition data', () => {
 
     it('Command is a choice of five forced actions', () => {
         const [choice] = effectsOf('command');
+
         const options = choice.options as Effect[];
 
         expect(choice.kind).toBe('chooseOne');
@@ -75,6 +82,7 @@ describe('part 7b condition data', () => {
 
     it('Confusion rolls weighted behavior and has no berserk', () => {
         const effects = effectsOf('confusion');
+
         const grant = effects[0] as Effect & {
             saveEnds: { ability: string };
             markers: string[];
@@ -84,6 +92,11 @@ describe('part 7b condition data', () => {
         expect(json(effects)).toContain('"weights":[1,5,2,2]');
         expect(grant.saveEnds.ability).toBe('wisdom');
         expect(grant.markers).toEqual(['no_bonus_action', 'no_reaction']);
+        expect(spellRow('confusion')?.resolution).toEqual({
+            kind: 'save',
+            ability: 'wisdom',
+            onSuccess: 'none',
+        });
     });
 
     it('Haste grants a restricted action instead of actionsPerTurn', () => {
@@ -95,16 +108,35 @@ describe('part 7b condition data', () => {
         expect(s).toContain('"lethargy"');
     });
 
-    it('Slow restricts actions', () => {
-        const s = json(effectsOf('slow'));
+    it('Slow is one saveEnds carrier with markers, speed, AC and a Dex-only save penalty', () => {
+        const effects = effectsOf('slow');
 
-        expect(s).toContain('"action_or_bonus"');
-        expect(s).toContain('"one_attack"');
+        const grant = effects[0] as Effect & {
+            saveEnds: { ability: string };
+            markers: string[];
+        };
+
+        expect(effects).toHaveLength(1);
+        expect(grant.kind).toBe('grantAbility');
+        expect(grant.saveEnds.ability).toBe('wisdom');
+        expect(grant.markers).toEqual([
+            'no_reaction',
+            'action_or_bonus',
+            'one_attack',
+        ]);
+        expect(json(grant.modifiers)).toContain('"stat":"speed"');
+        expect(json(grant.modifiers)).toContain('"stat":"armor"');
+        expect(json(grant.modifiers)).toContain(
+            '"stat":"savingThrow","saveAbility":"dexterity","flat":-2'
+        );
     });
 
     it('Expeditious Retreat is a Dash cunning action', () => {
         expect(json(effectsOf('expeditious-retreat'))).toContain(
             '"flag":"cunningAction","actions":["dash"]'
+        );
+        expect(json(effectsOf('expeditious-retreat'))).toContain(
+            '"kind":"grantAction","extraActions":1,"only":["dash"]'
         );
     });
 
@@ -115,12 +147,13 @@ describe('part 7b condition data', () => {
         expect(json(zoneEffects('grease'))).not.toContain('breakConcentration');
     });
 
-    it('Earthquake concentration save is Constitution', () => {
+    it('Earthquake breaks concentration with no extra save, in the zone too', () => {
         const e = effectsOf('earthquake').find(
             (x) => x.kind === 'breakConcentration'
-        ) as { save: { ability: string } };
+        ) as Effect;
 
-        expect(e.save.ability).toBe('constitution');
+        expect(e.save).toBeUndefined();
+        expect(json(zoneEffects('earthquake'))).toContain('breakConcentration');
     });
 
     it('Cloud of Insects imposes concentration disadvantage', () => {
@@ -137,6 +170,14 @@ describe('part 7b condition data', () => {
         expect(effectsOf('spare-the-dying').map((e) => e.kind)).toEqual([
             'stabilize',
         ]);
+    });
+
+    it('Spare the Dying reaches 15 feet', () => {
+        expect(spellRow('spare-the-dying')?.targeting?.range).toBe(15);
+    });
+
+    it('Power Word Stun has no initial save', () => {
+        expect(spellRow('power-word-stun')?.resolution?.kind).toBe('auto');
     });
 
     it('Power Word Stun gates on 150 HP', () => {

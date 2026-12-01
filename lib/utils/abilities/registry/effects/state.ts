@@ -204,6 +204,8 @@ export function applyGrantAction(
     return each(
         input,
         (p) => {
+            if (p.battleData.forcedAction) return null;
+
             if (
                 effect.itemAttacks &&
                 !ability.source.id &&

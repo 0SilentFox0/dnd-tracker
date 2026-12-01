@@ -8,9 +8,10 @@ import { DurationSchema } from '@/lib/utils/abilities/schema/common';
 import {
     BASE_EFFECTS,
     isBakedStat,
-    NonRandomEffectSchema,
     nestedEffects,
+    NonRandomEffectSchema,
     RandomOfSchema,
+    StaticEffectSchema,
     WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
@@ -311,11 +312,14 @@ const GrantAbilitySchema = z
                     EffectMarker.NO_BONUS_ACTION,
                     EffectMarker.NO_REACTION,
                     EffectMarker.SKIP_ACTION,
+                    EffectMarker.ACTION_OR_BONUS,
+                    EffectMarker.ONE_ATTACK,
                 ])
             )
             .min(1)
-            .max(3)
+            .max(5)
             .optional(),
+        modifiers: z.array(StaticEffectSchema).min(1).max(6).optional(),
     })
     .superRefine((g, ctx) => {
         if (g.useCasterDc && !g.ability.save) {

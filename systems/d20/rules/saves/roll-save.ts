@@ -223,7 +223,10 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
 
     const bonus =
         proficiencyBonus(target, ability, entries, rules) +
-        collectModifiers(ps, target.basicInfo.id, { stat: 'savingThrow' }).flat;
+        collectModifiers(ps, target.basicInfo.id, {
+            stat: 'savingThrow',
+            saveAbility: ability,
+        }).flat;
 
     const base = roll + mod + bonus;
 

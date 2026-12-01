@@ -79,6 +79,7 @@ const ModifyStatSchema = z
         percent: FlatSchema.optional(),
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
+        saveAbility: z.enum(ABILITY_KEYS).optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
         until: z.literal('turnEnd').optional(),
         ...timed,

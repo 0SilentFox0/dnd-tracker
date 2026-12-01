@@ -188,11 +188,11 @@ export function runBerserkTurn(params: BerserkTurnParams): {
     );
 
     const attack = forced
-        ? (mainHand.find((a) => a.type === AttackType.MELEE) ?? mainHand[0])
+        ? mainHand.find((a) => a.type === AttackType.MELEE)
         : mainHand[0];
 
     const victims =
-        forced && attack?.type === AttackType.MELEE
+        forced && attack
             ? inReach(berserker, attack, allVictims, params)
             : allVictims;
 

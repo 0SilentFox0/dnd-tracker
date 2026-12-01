@@ -312,20 +312,33 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_slow': {
         spellEffects: [
             {
-                kind: 'modifyStat',
-                stat: 'speed',
-                percent: -50,
+                kind: 'grantAbility',
+                target: 'targets',
                 duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom' },
+                markers: ['no_reaction', 'action_or_bonus', 'one_attack'],
+                modifiers: [
+                    { kind: 'modifyStat', stat: 'speed', percent: -50 },
+                    { kind: 'modifyStat', stat: 'armor', flat: -2 },
+                    {
+                        kind: 'modifyStat',
+                        stat: 'savingThrow',
+                        saveAbility: 'dexterity',
+                        flat: -2,
+                    },
+                ],
+                ability: {
+                    id: 'slow-effect',
+                    name: 'Slow',
+                    trigger: { event: 'passive' },
+                    effects: [
+                        {
+                            kind: 'note',
+                            text: 'Slowed: one action or bonus action, one attack, no reactions.',
+                        },
+                    ],
+                },
             },
-            {
-                kind: 'modifyStat',
-                stat: 'armor',
-                flat: -2,
-                duration: rounds(SPELL_DURATION),
-            },
-            cond('no_reaction', SPELL_DURATION, 'wisdom'),
-            cond('action_or_bonus', SPELL_DURATION),
-            cond('one_attack', SPELL_DURATION),
         ],
     },
     'srd-2024_vicious-mockery': {
@@ -493,6 +506,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_power-word-stun': {
+        resolution: { kind: 'auto' },
         spellEffects: [
             {
                 kind: 'when',
@@ -550,6 +564,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_confusion': {
+        resolution: { kind: 'save', ability: 'wisdom', onSuccess: 'none' },
         spellEffects: [
             {
                 kind: 'grantAbility',

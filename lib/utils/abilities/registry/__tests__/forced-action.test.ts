@@ -107,7 +107,9 @@ describe('forcedAction', () => {
 
         const b = tOf(force('wander', { rng: 0 }));
 
-        expect(a.battleData.forcedAction?.direction).toBeDefined();
+        expect(['n', 'e', 's', 'w']).toContain(
+            a.battleData.forcedAction?.direction
+        );
         expect(a.battleData.forcedAction?.direction).toBe(
             b.battleData.forcedAction?.direction
         );
@@ -139,5 +141,37 @@ describe('forcedAction', () => {
 
         expect(data.forcedAction).toBeUndefined();
         expect(data.restrictedActions).toBeUndefined();
+    });
+
+    it('a later grantAction refresh does not undo a forced turn', () => {
+        const t = tOf(force('flee'));
+
+        const effect: Effect = {
+            kind: 'grantAction',
+            target: 'self',
+            refreshAction: true,
+            refreshBonusAction: true,
+            extraActions: 1,
+        } as Effect;
+
+        const r = applyEffect({
+            participants: [makeParticipant({ id: 'o' }), t],
+            ability: resolved({
+                trigger: { event: 'turnStart' },
+                effects: [effect],
+            }),
+            effectIndex: 0,
+            ownerId: 't',
+            effect,
+            targetIds: ['t'],
+            event: { type: 'turnStart', actorId: 't' },
+            ctx: { round: 1, rng: seq(0.5), rules: DEFAULT_RULES },
+        });
+
+        const after = r.participants[1];
+
+        expect(after.actionFlags.hasUsedAction).toBe(true);
+        expect(after.actionFlags.hasUsedBonusAction).toBe(true);
+        expect(after.battleData.pendingExtraActions).toBe(0);
     });
 });
