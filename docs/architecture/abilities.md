@@ -180,3 +180,17 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **Легендарні дії:** конвертер пише `limits.perTurn: 1` (було `perRound: 1`): RAW «не повторюється до початку власного наступного ходу».
 - **Межі.** `breakOnDamageFrom` знімається лише для подій `damageTaken` глибини 0 (відкладені влучання, `resisted-ability-damage`, вкладена шкода події не шлють); у WFRP `sourceSide` і `allyHelp` інертні (шкода йде через `dropBreakOnDamage` без подій). Побічна зміна: `breakOnDamage` на стандартних станах `conditionSet` тепер працює (раніше мовчки губився; 11 SRD-рядків).
 - **Не зроблено:** `objectDestroyed` (потрібні об'єкти на мапі), `IMMUNITY_AFTER_SAVE`, `CONDITION_END_BY_LOS`.
+
+## Стани й контроль (Ч7b покриття здібностей)
+
+Спека — `docs/superpowers/specs/2026-12-01-ability-coverage-p7b-conditions.md`; бойова частина — [battle.md](battle.md#стани-й-контроль-ч7b-покриття-здібностей).
+- **`forcedAction`** (`registry/effects/forced.ts`): core-ефект лише на `turnStart` носія, видається через носій `grantAbility` (Ч1). За хід діє один результат (перший виграє); пише стан ходу `battleData.forcedAction` і лог. Види: `halt`, `drop`, `prone` (хід пропускається), `flee`/`approach` (рух в інший бік — 422), `attackRandom` (лише ближня атака по цілях у досяжності). Наступний `grantAction` примус не скасовує.
+- **`randomOf.weights`:** зважений вибір; без `weights` рівномірний, як раніше (Confusion — d10-таблиця).
+- **`when { if, then, else, target? }` + умова `hpAtMost`:** єдиний контейнер умови на кожну ціль (Nightmare, Power Word Stun, Divine Word). Ч4 має перевикористати його, а не вводити `if` на окремому ефекті.
+- **`grantAction.only` / `restrictedActions`:** обмежується останні N дій ходу (Haste); поточні свінги пулу Extra Attack винятки. `cunningAction.actions` — підмножина `dash`/`disengage`/`hide`; без поля діють усі три.
+- **Slow:** маркери `action_or_bonus` (одна з двох) і `one_attack`; витрата bonus-дії — через `applyBonusActionUsed`.
+- **Носій `grantAbility`:** `saveEnds` (один сейв знімає все надане), `markers`, `modifiers`; ворожий носій (ціль — ворог) стає дебафом; дар може залежати від сейву цілі. Вкладені ефекти розбирає `schema/nested-effects.ts` без zod, щоб чанк гравця не тягнув схем.
+- **`modifyStat.saveAbility`:** змінювач сейвів лише для вибраної характеристики (Slow: −2 на Dex-сейви).
+- **`breakConcentration`:** ефект ламає концентрацію цілі (Sleet Storm, Earthquake). Тег сейву `concentration` (`d20/rules/concentration/check.ts`) дає перешкоду на сейв концентрації (Cloud of Insects).
+- **`stabilize`:** module-effect модуля `deathsaves` (Spare the Dying).
+- **Межі:** шлях додаткового ходу не запускає `turnStart` (M12).

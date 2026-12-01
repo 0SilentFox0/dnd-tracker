@@ -273,6 +273,15 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - **Переляк:** джерело має бути видиме (`seesFrightSource`); невидиме/затемнене джерело перешкоди й заборони руху не дає. Особливі відчуття не враховуються.
 - **Ліміти заклинань:** серверний шлюз у касті (422 `spellOnCooldown`), потім `recordUse`; recharge — на `turnStart` власника спільною функцією з `rechargePools`. Легендарні дії мають `perTurn: 1`.
 
+## Стани й контроль (Ч7b покриття здібностей)
+
+Спека — `docs/superpowers/specs/2026-12-01-ability-coverage-p7b-conditions.md`; поля й дані — [abilities.md](abilities.md#стани-й-контроль-ч7b-покриття-здібностей).
+- **Примус на ході:** `turnStart` носія пише `battleData.forcedAction` (`ParticipantState` + `split-participant.ts` + `participant-patch.ts`). Цикл ходу (`run-advance-turn-loop.ts`, `turn-start.ts`) для `halt`/`drop`/`prone` пропускає хід без клієнта (кінець ходу, `saveEnds`, `effectExpired` відпрацьовують), для `attackRandom` запускає узагальнений `runBerserkTurn` із вибором цілі (`berserk.ts`). Дії під примусом блокують наявні перевірки прапорців.
+- **Напрям руху:** `flee`/`approach` перевіряє `directionalMoveBlock` поряд із frightened (`grid/path.ts`, `move-mutation.ts`), 422.
+- **Економіка дій:** `applyBonusActionUsed` — єдина точка витрати bonus-дії (поряд з `applyMainActionUsed`); читає маркери Slow. Чистий гейт `restrictedActionBlock` (`participant/restricted-actions.ts`) викликається в атаці, касті (`cast-preflight.ts`), здібності (`ability-use.ts`), core-діях d20 і `swap-gear`; 422 на сервері. Свінги пулу Extra Attack не обмежуються.
+- **UI:** `TurnRestrictionNotice` (`view/turn-restrictions.ts`) показує примус, обмежену дію й Slow.
+- **Концентрація:** `breakConcentration` іде через `sustain.drop` системи; сейв концентрації несе тег `concentration`.
+
 ## 5e: покриття заклинань (P1–P6)
 
 Епопея «рушій заклинань до 100 % native» (спек `2026-10-28-spell-engine-coverage-spec.md`, план `…-plan.md`); P1–P6 готові (Obojima: 50/50 native; P6 — криті атак заклинанням, редактор спел-only ефектів, видалення власних станів). Імпортер розпізнає шаблони тексту 5etools generic-но (`lib/server/compendium-import/adapters/spell-patterns/`, кожне правило — з позитивним і негативним тестом); розпізнавачі йдуть **до** каскаду блокерів `deriveSpell`.

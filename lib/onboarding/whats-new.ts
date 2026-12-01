@@ -6,6 +6,11 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-02-forced-actions',
+        date: '2026-12-02',
+        audience: 'all',
+    },
+    {
         id: '2026-12-01-conditions-control',
         date: '2026-12-01',
         audience: 'all',
