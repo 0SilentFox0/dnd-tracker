@@ -7,6 +7,10 @@ import {
 } from '../labels';
 import { describeTrigger } from '../triggers';
 import {
+    applyBreakConcentration,
+    describeBreakConcentration,
+} from './concentration';
+import {
     applyBerserk,
     applyCharm,
     describeBerserk,
@@ -662,6 +666,13 @@ const BASE_EFFECT_REGISTRY: {
         ],
         describe: describeForcedAction,
         apply: (i) => applyForcedAction(i, applyEffect),
+    },
+    breakConcentration: {
+        kind: 'breakConcentration',
+        static: false,
+        fields: [{ name: 'save', input: 'saveAbility', optional: true }, TARGET_FIELD],
+        describe: describeBreakConcentration,
+        apply: applyBreakConcentration,
     },
 };
 

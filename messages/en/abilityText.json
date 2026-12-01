@@ -41,7 +41,8 @@
     "forcedAction": "🗣️ {ability}: {target} — {action}{hasSource, select, yes { (from {source})} other {}}",
     "forcedActionIgnored": "{ability}: the compulsion only works at the start of the target's turn",
     "forcedActionAlready": "{target} is already compelled this turn",
-    "randomOfRoll": "🎲 {ability}: rolled {roll}/{sides}"
+    "randomOfRoll": "🎲 {ability}: rolled {roll}/{sides}",
+    "stabilize": "💚 {ability}: {target} is stabilized"
   },
   "derived": {
     "multiattack": "Multiattack ×{count}",

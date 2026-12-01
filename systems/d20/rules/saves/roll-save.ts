@@ -83,7 +83,8 @@ function modeFrom(
             .filter(
                 (e) =>
                     e.flag?.flag === 'saveDisadvantage' &&
-                    covers(e.flag.abilities, ability)
+                    covers(e.flag.abilities, ability) &&
+                    matchesSource(e.flag, source)
             )
             .map((e) => e.label),
         ...(armorBlocked && armorPenaltyAffects(ability)

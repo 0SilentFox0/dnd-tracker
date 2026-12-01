@@ -41,7 +41,8 @@
     "forcedAction": "🗣️ {ability}: {target} — {action}{hasSource, select, yes { (від {source})} other {}}",
     "forcedActionIgnored": "{ability}: примус діє лише на початку ходу цілі",
     "forcedActionAlready": "{target} уже під примусом цього ходу",
-    "randomOfRoll": "🎲 {ability}: кидок {roll}/{sides}"
+    "randomOfRoll": "🎲 {ability}: кидок {roll}/{sides}",
+    "stabilize": "💚 {ability}: {target} стабілізовано"
   },
   "derived": {
     "multiattack": "Мультиатака ×{count}",

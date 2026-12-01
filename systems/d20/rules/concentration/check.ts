@@ -56,6 +56,7 @@ export function concentrationCheck(input: {
         rules,
         rng,
         rider,
+        source: { tags: ['concentration'] },
     });
 
     const {

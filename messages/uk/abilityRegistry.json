@@ -241,6 +241,12 @@
     },
     "forcedAction": {
       "label": "Примусова дія"
+    },
+    "breakConcentration": {
+      "label": "Зламати концентрацію"
+    },
+    "stabilize": {
+      "label": "Стабілізувати"
     }
   },
   "triggers": {
@@ -572,7 +578,8 @@
       "normal": "звичайний"
     },
     "vsTags": {
-      "breath": "подих"
+      "breath": "подих",
+      "concentration": "перевірок концентрації"
     },
     "attackKinds": {
       "melee": "ближня",
@@ -835,7 +842,9 @@
       "forcedAction": "примус на початку ходу: {action}",
       "randomOfWeighted": "випадок на {sides}: {items}",
       "randomOfItem": "{range} — {effect}",
-      "grantExtraOnly": "+{n} дія (лише: {list})"
+      "grantExtraOnly": "+{n} дія (лише: {list})",
+      "breakConcentration": "ламає концентрацію{hasSave, select, yes { (сейв {ability})} other {}}",
+      "stabilize": "стабілізує конаючу істоту"
     },
     "flags": {
       "sense": "{sense} {range} фт",
@@ -869,7 +878,7 @@
       "fireWave": "влучання обпікає ворогів позаду цілі (конус {size} фт): {percent}% шкоди вогнем",
       "banishSummons": "прикликані ворогом істоти втрачають {percent}% HP",
       "saveAdvantage": "перевага на рятівні кидки{hasList, select, yes { ({list})} other {}}{vsSpells, select, yes { проти заклинань} other {}}{hasTags, select, yes { проти: {tags}} other {}}{hasTypes, select, yes { від істот: {types}} other {}}",
-      "saveDisadvantage": "недолік на рятівні кидки{hasList, select, yes { ({list})} other {}}",
+      "saveDisadvantage": "недолік на рятівні кидки{hasList, select, yes { ({list})} other {}}{hasTags, select, yes { проти: {tags}} other {}}",
       "autoFailSave": "автопровал рятівних кидків{hasList, select, yes { ({list})} other {}}",
       "saveProficiency": "майстерність в рятівних кидках{hasList, select, yes { ({list})} other {}}",
       "checkAdvantage": "перевага на перевірки{hasList, select, yes { ({list})} other {}}",

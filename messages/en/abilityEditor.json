@@ -119,7 +119,9 @@
     "action": "Action",
     "weights": "Option weights",
     "only": "Only",
-    "actions": "Only these actions"
+    "actions": "Only these actions",
+    "saveAbilityNone": "No save (breaks)",
+    "save": "Save to keep concentration"
   },
   "flags": {
     "sense": {

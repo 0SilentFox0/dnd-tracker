@@ -9,6 +9,7 @@ import { MatchField } from './MatchField';
 import { MultiSelectField } from './MultiSelectField';
 import { NumberField } from './NumberField';
 import { NumberListField } from './NumberListField';
+import { SaveAbilityField } from './SaveAbilityField';
 import { SaveEndsField } from './SaveEndsField';
 import { SelectInput } from './SelectInput';
 import { SpellPickerField } from './SpellPickerField';
@@ -120,6 +121,8 @@ export function FieldRenderer({
                 return <SaveEndsField {...props} />;
             case 'escapeDc':
                 return <EscapeDcField {...props} />;
+            case 'saveAbility':
+                return <SaveAbilityField {...props} />;
             case 'match':
                 return <MatchField {...props} />;
             case 'unit':

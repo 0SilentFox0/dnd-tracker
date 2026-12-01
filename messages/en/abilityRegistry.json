@@ -241,6 +241,12 @@
     },
     "forcedAction": {
       "label": "Forced action"
+    },
+    "breakConcentration": {
+      "label": "Break concentration"
+    },
+    "stabilize": {
+      "label": "Stabilize"
     }
   },
   "triggers": {
@@ -572,7 +578,8 @@
       "normal": "normal"
     },
     "vsTags": {
-      "breath": "breath weapon"
+      "breath": "breath weapon",
+      "concentration": "concentration checks"
     },
     "attackKinds": {
       "melee": "melee",
@@ -835,7 +842,9 @@
       "forcedAction": "forced at turn start: {action}",
       "randomOfWeighted": "random d{sides}: {items}",
       "randomOfItem": "{range}: {effect}",
-      "grantExtraOnly": "+{n} action (only: {list})"
+      "grantExtraOnly": "+{n} action (only: {list})",
+      "breakConcentration": "breaks concentration{hasSave, select, yes { (save {ability})} other {}}",
+      "stabilize": "stabilizes a dying creature"
     },
     "flags": {
       "sense": "{sense} {range} ft",
@@ -869,7 +878,7 @@
       "fireWave": "a hit scorches enemies behind the target (cone {size} ft): {percent}% fire damage",
       "banishSummons": "creatures summoned by the enemy lose {percent}% HP",
       "saveAdvantage": "advantage on saving throws{hasList, select, yes { ({list})} other {}}{vsSpells, select, yes { against spells} other {}}{hasTags, select, yes { against: {tags}} other {}}{hasTypes, select, yes { from creatures: {types}} other {}}",
-      "saveDisadvantage": "disadvantage on saving throws{hasList, select, yes { ({list})} other {}}",
+      "saveDisadvantage": "disadvantage on saving throws{hasList, select, yes { ({list})} other {}}{hasTags, select, yes { against: {tags}} other {}}",
       "autoFailSave": "automatically fails saving throws{hasList, select, yes { ({list})} other {}}",
       "saveProficiency": "proficiency in saving throws{hasList, select, yes { ({list})} other {}}",
       "checkAdvantage": "advantage on checks{hasList, select, yes { ({list})} other {}}",

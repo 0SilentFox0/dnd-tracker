@@ -11,6 +11,7 @@ import { ARTIFACTSETS_MODULE } from '@/systems/artifactsets';
 import { D20_MODULE } from '@/systems/d20';
 import { D20_ABILITY_MODULE } from '@/systems/d20/rules/ability-install';
 import { DEATHSAVES_MODULE } from '@/systems/deathsaves';
+import { DEATHSAVES_ABILITY_MODULE } from '@/systems/deathsaves/rules/ability-install';
 import { HEROSCALING_MODULE } from '@/systems/heroscaling';
 import { INSPIRATION_MODULE } from '@/systems/inspiration';
 import { LAIR_MODULE } from '@/systems/lair';
@@ -47,6 +48,7 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
 export const ABILITY_MODULES: Record<string, AbilityModule> = {
     // <systems:generated>
     d20: D20_ABILITY_MODULE,
+    deathsaves: DEATHSAVES_ABILITY_MODULE,
     morale: MORALE_ABILITY_MODULE,
     retaliation: RETALIATION_ABILITY_MODULE,
     wfrp: WFRP_ABILITY_MODULE,

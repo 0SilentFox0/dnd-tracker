@@ -11,6 +11,11 @@ import { grantedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participan
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+import {
+    beginConcentration,
+    dropConcentration,
+    tagConcentration,
+} from '@/systems/d20/rules/concentration/sustain';
 import { rollSaveEnds } from '@/systems/d20/rules/saves/save-ends';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -102,5 +107,52 @@ describe('grantAbility carrier with saveEnds and markers', () => {
         expect(effect.type).toBe('buff');
         expect(effect.saveEnds).toBeUndefined();
         expect(effect.effects).toEqual([]);
+    });
+
+    it('dropping the caster concentration removes the carrier and its ability', () => {
+        const flow = {
+            ps: [makeParticipant({ id: 'c' }), makeParticipant({ id: 'h' })],
+            messages: [],
+            summons: [],
+            ctx: { round: 1, rng: seq(0), rules: DEFAULT_RULES },
+        };
+
+        const begun = beginConcentration(flow.ps, 'c', 'c:sp@1#0', 'Spell', 3);
+
+        flow.ps = begun.participants;
+
+        const before = flow.ps;
+
+        applyGrantAbilities({
+            flow,
+            effects: [
+                {
+                    kind: 'grantAbility',
+                    ability: granted,
+                    target: 'targets',
+                    duration: { rounds: 3 },
+                    ...SAVE,
+                },
+            ] as unknown as SpellEffect[],
+            casterId: 'c',
+            targetIds: ['h'],
+            ability: spell,
+            saveDc: 14,
+            round: 1,
+        });
+
+        const tagged = tagConcentration(
+            before,
+            flow.ps,
+            { casterId: 'c', castId: 'c:sp@1#0' },
+            spell.key
+        );
+
+        const out = dropConcentration(tagged, 'c', '').participants.find(
+            (p) => p.basicInfo.id === 'h'
+        ) as BattleParticipant;
+
+        expect(out.battleData.activeEffects).toEqual([]);
+        expect(grantedAbilitiesOf(out)).toEqual([]);
     });
 });
