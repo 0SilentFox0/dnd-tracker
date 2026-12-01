@@ -13,15 +13,14 @@ const meta = { name: 'escapeDc', input: 'escapeDc' as const, label: 'Escape' };
 
 const mount = (value: true | number | undefined, onChange = vi.fn()) =>
     renderWithIntl(
-        <EscapeDcField id="f" value={value} onChange={onChange} meta={meta} />,
-        { locale: 'en', namespaces: ['common', 'abilityEditor'] }
+        <EscapeDcField id="f" value={value} onChange={onChange} meta={meta} />
     ).then(() => onChange);
 
 describe('EscapeDcField', () => {
     it('caster mode emits true', async () => {
         const onChange = await mount(undefined);
 
-        await pickOption(screen.getByRole('combobox'), "Caster's spell DC");
+        await pickOption(screen.getByRole('combobox'), 'abilityEditor.fields.escapeDcCaster');
 
         expect(onChange).toHaveBeenCalledWith(true);
     });
@@ -29,7 +28,7 @@ describe('EscapeDcField', () => {
     it('fixed mode emits a number and edits it', async () => {
         const onChange = await mount(undefined);
 
-        await pickOption(screen.getByRole('combobox'), 'Fixed DC');
+        await pickOption(screen.getByRole('combobox'), 'abilityEditor.fields.escapeDcFixed');
 
         expect(onChange).toHaveBeenCalledWith(12);
 

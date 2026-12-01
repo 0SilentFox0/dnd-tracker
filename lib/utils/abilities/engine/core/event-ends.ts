@@ -52,7 +52,7 @@ export function applyEventEnds(
     return {
         participants: replaceParticipant(ps, participant),
         messages: removed.map((e) =>
-            textRef('battleLog.effects.endedByDamage', {
+            textRef('abilityText.log.endedByDamage', {
                 name: carrier.basicInfo.name,
                 effect: effectName(e),
             })

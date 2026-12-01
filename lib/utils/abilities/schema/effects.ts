@@ -10,6 +10,7 @@ import {
 import { flagBase } from './flag-base';
 import {
     ATTACK_KINDS,
+    CONDITION_ENDS_ON,
     CONDITION_KEY_RE,
     CUSTOM_CONDITION_KEY_RE,
     type CustomConditionKey,
@@ -421,8 +422,6 @@ const CharmSchema = z.object({
     affectsHeroes: z.boolean().optional(),
     ...target,
 });
-
-export const CONDITION_ENDS_ON = ['allyHelp'] as const;
 
 const SaveTallySchema = z.object({
     successes: z.number().int().min(1).max(5),

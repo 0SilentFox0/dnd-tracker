@@ -13,10 +13,8 @@ import {
 import { currentOf } from '@/lib/utils/battle/common/control';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { isGrantLive } from '@/lib/utils/battle/spell/inline-grant';
-import {
-    spellLimitBlock,
-    spellLimitError,
-} from '@/lib/utils/battle/spell/limits';
+import { spellLimitError } from '@/lib/utils/battle/spell/limit-error';
+import { spellLimitBlock } from '@/lib/utils/battle/spell/limits';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { BattleParticipant } from '@/types/battle';

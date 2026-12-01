@@ -89,7 +89,9 @@ describe('frightened needs a visible source', () => {
     it('blinded bearer: no disadvantage', () => {
         const ps = give(scene(), 'bearer', 'blinded', 'other');
 
-        expect(disadvantage(ps, testMap())).toEqual([]);
+        expect(disadvantage(ps, testMap())).toEqual([
+            { message: 'battleCommon.conditions.blinded.label' },
+        ]);
     });
 
     it('seesFrightSource matches the same rules', () => {

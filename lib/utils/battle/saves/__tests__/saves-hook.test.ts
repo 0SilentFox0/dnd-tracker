@@ -138,7 +138,8 @@ describe('saves go through combat.saves, not through the d20 rules', () => {
             p,
             [p],
             DEFAULT_RULES,
-            expect.any(Function)
+            expect.any(Function),
+            undefined
         );
     });
 });

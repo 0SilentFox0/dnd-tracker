@@ -449,8 +449,5 @@
   "door": {
     "opened": "🚪 {name} відчиняє двері",
     "closed": "🚪 {name} зачиняє двері"
-  },
-  "effects": {
-    "endedByDamage": "🔓 {name}: «{effect}» спадає — шкода від сторони джерела"
   }
 }

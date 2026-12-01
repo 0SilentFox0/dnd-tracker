@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { spellLimitError } from '../limit-error';
 import {
     recordSpellUse,
     spellLimitBlock,
-    spellLimitError,
     spellLimitLine,
     spellUsageKey,
 } from '../limits';

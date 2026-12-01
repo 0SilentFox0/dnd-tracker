@@ -65,14 +65,14 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import type { Translator } from '@/lib/i18n/translator';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
-import {
-    type Ability,
-    type AnyEffect,
-    CONDITION_ENDS_ON,
-    type Effect,
-    type EffectKind,
+import type {
+    Ability,
+    AnyEffect,
+    Effect,
+    EffectKind,
 } from '@/lib/utils/abilities/schema';
 import {
+    CONDITION_ENDS_ON,
     isMechanicalConditionKey,
     MANEUVERS,
 } from '@/lib/utils/abilities/schema/kinds';

@@ -449,8 +449,5 @@
   "door": {
     "opened": "🚪 {name} opens the door",
     "closed": "🚪 {name} closes the door"
-  },
-  "effects": {
-    "endedByDamage": "🔓 {name}: “{effect}” ends — damage from the source's side"
   }
 }

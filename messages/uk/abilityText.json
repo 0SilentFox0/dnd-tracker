@@ -1,6 +1,7 @@
 {
   "thisAction": "Ця дія",
   "log": {
+    "endedByDamage": "🔓 {name}: «{effect}» спадає — шкода від сторони джерела",
     "damage": "💥 {ability}: {target} −{amount} HP",
     "heal": "💚 {label}: {target} +{amount} HP",
     "revive": "✝️ {label}: {target} повертається з {hp} HP",

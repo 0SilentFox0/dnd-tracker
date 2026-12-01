@@ -93,7 +93,7 @@ describe('monster 4f-5a conversion', () => {
             dragon?.abilities.find((a) => a.name === 'Commanding Presence')
         ).toMatchObject({
             perform: { spellId: 'Command' },
-            limits: { legendaryCost: 1, perRound: 1 },
+            limits: { legendaryCost: 1, perTurn: 1 },
         });
         expect(
             dragon?.abilities.find((a) => a.name === 'Fiery Rays')
