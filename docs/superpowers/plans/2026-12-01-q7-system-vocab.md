@@ -61,7 +61,7 @@
 - [x] **Step 4:** Тест `schema-move-q7.test.ts`: парсить усі `prisma/schema/**/*.prisma`, перевіряє, що кожна з 8 моделей визначена рівно один раз, у файлі власника (`Career*` → `systems/wfrp.prisma`, `Background*` → `systems/d20.prisma`, `Skill*`/`MainSkill*` → `systems/skilltrees.prisma`), і що жодна модель не визначена двічі.
 - [x] **Step 5:** `pnpm exec tsc --noEmit` — без помилок (типи клієнта ті самі). Коміт `refactor(q7): move wfrp/d20/skilltrees content models to system schema files`.
 
-### Task 1.2: `contentTables` у meta d20/wfrp, похідні переліки (ba21f655d)
+### Task 1.2: `contentTables` у meta d20/wfrp, похідні переліки (427636beb)
 
 **Files:**
 - Modify: `systems/d20/meta.ts` (+`contentTables.backgrounds`), `systems/wfrp/meta.ts` (+`contentTables.careers`)
