@@ -65,7 +65,14 @@ export function applyRepeatSave(
 
             if (!current || !e.saveEnds) continue;
 
-            const r = rollEffectEnds(current, e.id, ps, ctx.rules, ctx.rng);
+            const r = rollEffectEnds(
+                current,
+                e.id,
+                ps,
+                ctx.rules,
+                ctx.rng,
+                ctx.round
+            );
 
             if (r.success === null) continue;
 
