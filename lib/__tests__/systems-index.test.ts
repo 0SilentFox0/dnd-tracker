@@ -124,7 +124,9 @@ describe('systems index', () => {
         await syncSystemsIndex(root);
 
         const perId = (file: string) =>
-            file !== 'global.d.ts' && file !== 'lib/constants/content-kinds.ts';
+            file !== 'global.d.ts' &&
+            file !== 'lib/constants/content-kinds.ts' &&
+            !ROOT_SPECS.find((s) => s.file === file)?.derived;
 
         for (const spec of ROOT_SPECS.filter((s) => perId(s.file))) {
             const text = fs.readFileSync(path.join(root, spec.file), 'utf8');

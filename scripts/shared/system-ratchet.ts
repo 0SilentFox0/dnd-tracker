@@ -28,7 +28,9 @@ export const SCAN_DIRS = [
     'scripts',
 ] as const;
 
-export const SYSTEM_ROOTS = ROOT_SPECS.map((spec) => spec.file);
+export const SYSTEM_ROOTS = ROOT_SPECS.filter((spec) => !spec.derived).map(
+    (spec) => spec.file
+);
 
 const SKIP_DIRS = new Set(['node_modules', '.next', '__tests__', 'grim-icons']);
 
@@ -137,7 +139,8 @@ export const isLiteralAllowed = (
     if (
         SYSTEM_ROOTS.includes(file) ||
         file === 'lib/utils/templates/registry.ts' ||
-        file === 'scripts/shared/system-ratchet.ts'
+        file === 'scripts/shared/system-ratchet.ts' ||
+        file === 'scripts/shared/systems-index.ts'
     )
         return true;
 

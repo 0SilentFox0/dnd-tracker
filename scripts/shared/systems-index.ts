@@ -5,6 +5,7 @@ import * as prettier from 'prettier';
 
 import { CORE_CONTENT_KINDS } from '@/lib/constants/content-kinds';
 import { CORE_NAMESPACES } from '@/lib/i18n/core-namespaces';
+import { allSections } from '@/lib/utils/rules/section-registry';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 
@@ -32,10 +33,14 @@ interface IndexCtx {
     root: string;
     namespaces: string[];
     contentKinds: string[];
+    mechanics: string[];
+    d20Presets: string[];
 }
 
 export interface RootSpec {
     file: string;
+    /** Not a system root: only a list inside the file is generated, the file keeps its layer rules */
+    derived?: true;
     blocks: BlockSpec[];
 }
 
@@ -114,6 +119,27 @@ export async function contentKindsIn(
     return [...kept, ...[...kinds].filter((k) => !kept.includes(k))];
 }
 
+export async function d20PresetsIn(
+    root: string,
+    ids: string[]
+): Promise<string[]> {
+    const presets: string[] = [];
+
+    for (const id of ids) {
+        const meta = await loadMeta(root, id);
+
+        if (meta.kind === 'preset' && meta.preset?.base === 'd20')
+            presets.push(id);
+    }
+
+    return ['d20', ...presets];
+}
+
+export const mechanicSections = (): string[] =>
+    Object.entries(allSections())
+        .filter(([, section]) => section.mechanic)
+        .map(([name]) => name);
+
 export async function namespacesIn(
     root: string,
     ids: string[]
@@ -158,6 +184,28 @@ export const ROOT_SPECS: readonly RootSpec[] = [
                 layer: metaLayer,
                 lines: (_ids, { contentKinds }) =>
                     contentKinds.map((k) => `'${k}',`),
+            },
+        ],
+    },
+    {
+        file: 'lib/utils/rules/registry.ts',
+        derived: true,
+        blocks: [
+            {
+                layer: metaLayer,
+                lines: (_ids, { mechanics }) =>
+                    mechanics.map((m) => `${m}: true,`),
+            },
+        ],
+    },
+    {
+        file: 'eslint.config.mjs',
+        derived: true,
+        blocks: [
+            {
+                layer: metaLayer,
+                lines: (_ids, { d20Presets }) =>
+                    d20Presets.map((p) => `'${p}',`),
             },
         ],
     },
@@ -570,6 +618,10 @@ export const syncSystemsIndex = async (
 
     const contentKinds = await contentKindsIn(root, ids);
 
+    const d20Presets = await d20PresetsIn(root, ids);
+
+    const mechanics = mechanicSections();
+
     const result: IndexResult = { stale: [], written: [] };
 
     for (const spec of ROOT_SPECS) {
@@ -581,7 +633,13 @@ export const syncSystemsIndex = async (
 
         const after = await formatted(
             file,
-            render(spec, before, ids, packs, { root, namespaces, contentKinds })
+            render(spec, before, ids, packs, {
+                root,
+                namespaces,
+                contentKinds,
+                mechanics,
+                d20Presets,
+            })
         );
 
         if (before === after) continue;
