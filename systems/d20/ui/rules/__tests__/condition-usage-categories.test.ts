@@ -1,0 +1,39 @@
+import { expect, it } from 'vitest';
+
+import { usageCategories } from '@/systems/d20/ui/rules/condition-usage-categories';
+import type { ConditionUsage } from '@/types/campaigns';
+
+const usage = {
+    battles: [],
+    spells: [],
+    units: [],
+    skills: [],
+    artifacts: [],
+    artifactSets: [],
+    races: [],
+    feats: [],
+    statusEffects: [],
+} as ConditionUsage;
+
+it('keeps the legacy category order with artifact sets derived from module meta', () => {
+    expect(usageCategories(usage).map((c) => [c.key, c.label, c.path])).toEqual([
+        ['spells', 'usageSpells', 'spells'],
+        ['units', 'usageUnits', 'units'],
+        ['skills', 'usageSkills', 'skills'],
+        ['artifacts', 'usageArtifacts', 'artifacts'],
+        ['artifactSets', 'usageArtifactSets', 'artifact-sets'],
+        ['races', 'usageRaces', 'races'],
+        ['feats', 'usageFeats', 'feats'],
+        ['statusEffects', 'usageStatusEffects', null],
+    ]);
+});
+
+it('skips module tables the usage payload does not report', () => {
+    const { artifactSets: _omit, ...rest } = usage;
+
+    expect(
+        usageCategories(rest as unknown as ConditionUsage).some(
+            (c) => c.key === 'artifactSets'
+        )
+    ).toBe(false);
+});

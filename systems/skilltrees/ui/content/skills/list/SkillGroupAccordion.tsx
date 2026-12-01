@@ -1,9 +1,9 @@
 'use client';
 
-import { RenameGroupDialog } from '@/components/common/dialogs/RenameGroupDialog';
+import { GroupAccordion } from '@/components/common/entity/GroupAccordion';
 import type { SkillCardActions } from '@/components/skills/list/SkillCard';
-import { isUngroupedKey } from '@/lib/constants/ungrouped';
 import { useSpellGroupActions } from '@/lib/hooks/spells';
+import { groupRenameParts } from '@/lib/utils/spells/group-rename';
 import { SkillGroupAccordionItem } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordionItem';
 import type { Skill } from '@/types/skills';
 import type { SpellGroup } from '@/types/spells';
@@ -29,50 +29,29 @@ export function SkillGroupAccordion({
 }: SkillGroupAccordionProps) {
     const groupId = spellGroups.find((g) => g.name === groupName)?.id;
 
-    const isUngrouped = isUngroupedKey(groupName);
+    const actions = useSpellGroupActions({ campaignId, groupName, groupId });
 
-    const actions = useSpellGroupActions({
-        campaignId,
-        groupName,
+    const { menu, renameDialog } = groupRenameParts(actions, {
         groupId,
+        groupKey: groupName,
+        canEdit,
     });
 
     return (
-        <>
+        <GroupAccordion
+            groupName={groupName}
+            canEdit={canEdit}
+            renameDialog={renameDialog}
+        >
             <SkillGroupAccordionItem
                 groupName={groupName}
                 accent={mainSkillColor || undefined}
-                groupMenu={
-                    canEdit && !isUngrouped && groupId
-                        ? {
-                              onRename: actions.handlers.openRenameDialog,
-                              onRemoveAll: () =>
-                                  void actions.handlers.confirmRemoveAll(),
-                          }
-                        : undefined
-                }
+                groupMenu={menu}
                 actions={skillActions}
                 skills={skills}
                 campaignId={campaignId}
                 canEdit={canEdit}
             />
-
-            {canEdit && (
-                <RenameGroupDialog
-                    groupName={groupName}
-                    dialog={{
-                        open: actions.dialogs.rename.open,
-                        onOpenChange: actions.dialogs.rename.setOpen,
-                    }}
-                    rename={{
-                        value: actions.state.newGroupName,
-                        onChange: actions.state.setNewGroupName,
-                        onConfirm: actions.handlers.handleRenameGroup,
-                        onCancel: actions.handlers.closeRenameDialog,
-                        isPending: actions.pending.isRenaming,
-                    }}
-                />
-            )}
-        </>
+        </GroupAccordion>
     );
 }

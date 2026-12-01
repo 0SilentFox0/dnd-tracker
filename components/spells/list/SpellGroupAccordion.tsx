@@ -3,15 +3,16 @@
 import { useTranslations } from 'next-intl';
 import { Edit, X } from 'lucide-react';
 
-import { RenameGroupDialog } from '@/components/common/dialogs/RenameGroupDialog';
+import { GroupAccordion } from '@/components/common/entity/GroupAccordion';
 import { GroupAccordionItem } from '@/components/common/entity/GroupAccordionItem';
 import {
     type SpellGroupItemActions,
     SpellLevelAccordion,
 } from '@/components/spells/list/SpellLevelAccordion';
 import { Accordion } from '@/components/ui/accordion';
-import { groupDisplayName, isUngroupedKey } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useSpellGroupActions } from '@/lib/hooks/spells';
+import { groupRenameParts } from '@/lib/utils/spells/group-rename';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
 import type { Spell, SpellGroup } from '@/types/spells';
@@ -43,8 +44,6 @@ export function SpellGroupAccordion({
 
     const groupId = group?.id;
 
-    const isUngrouped = isUngroupedKey(groupName);
-
     const displayName = groupDisplayName(groupName, tc('spellGroup'));
 
     const totalSpells = calculateTotalSpellsInGroup(levels);
@@ -57,24 +56,31 @@ export function SpellGroupAccordion({
         groupId,
     });
 
-    const menuActions =
-        canEdit && !isUngrouped && groupId
-            ? [
-                  {
-                      label: t('groupActions.rename'),
-                      icon: Edit,
-                      onSelect: actions.handlers.openRenameDialog,
-                  },
-                  {
-                      label: t('groupActions.removeAll'),
-                      icon: X,
-                      onSelect: () => void actions.handlers.confirmRemoveAll(),
-                  },
-              ]
-            : undefined;
+    const { menu, renameDialog } = groupRenameParts(actions, {
+        groupId,
+        groupKey: groupName,
+        canEdit,
+    });
+
+    const menuActions = menu && [
+        {
+            label: t('groupActions.rename'),
+            icon: Edit,
+            onSelect: menu.onRename,
+        },
+        {
+            label: t('groupActions.removeAll'),
+            icon: X,
+            onSelect: menu.onRemoveAll,
+        },
+    ];
 
     return (
-        <>
+        <GroupAccordion
+            groupName={groupName}
+            canEdit={canEdit}
+            renameDialog={renameDialog}
+        >
             <GroupAccordionItem
                 value={groupName}
                 header={{
@@ -106,23 +112,6 @@ export function SpellGroupAccordion({
                     })}
                 </Accordion>
             </GroupAccordionItem>
-
-            {canEdit && (
-                <RenameGroupDialog
-                    groupName={groupName}
-                    dialog={{
-                        open: actions.dialogs.rename.open,
-                        onOpenChange: actions.dialogs.rename.setOpen,
-                    }}
-                    rename={{
-                        value: actions.state.newGroupName,
-                        onChange: actions.state.setNewGroupName,
-                        onConfirm: actions.handlers.handleRenameGroup,
-                        onCancel: actions.handlers.closeRenameDialog,
-                        isPending: actions.pending.isRenaming,
-                    }}
-                />
-            )}
-        </>
+        </GroupAccordion>
     );
 }
