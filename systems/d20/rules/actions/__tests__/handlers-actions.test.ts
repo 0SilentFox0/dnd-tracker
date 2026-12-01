@@ -6,7 +6,7 @@ import type { BattleParticipant } from '@/types/battle';
 const mocks = vi.hoisted(() => ({
     baseMovement: vi.fn(() => 6),
     standUpCost: vi.fn(() => 3),
-    rollCheck: vi.fn(() => ({ total: 10 })),
+    rollCheck: vi.fn((_input?: unknown) => ({ total: 10 })),
     passivePerception: vi.fn(() => 12),
     runGrapple: vi.fn(),
     runShove: vi.fn(),
