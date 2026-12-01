@@ -2005,7 +2005,9 @@
         "condition": "charmed",
         "duration": {
           "rounds": 14400
-        }
+        },
+        "breakOnDamage": true,
+        "breakOnDamageFrom": "sourceSide"
       }
     ],
     "lists": [
@@ -3207,7 +3209,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 16
       },
       {
         "kind": "applyCondition",
@@ -4089,7 +4091,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 13
       }
     ],
     "lists": []
@@ -4500,7 +4502,9 @@
         "condition": "charmed",
         "duration": {
           "rounds": 600
-        }
+        },
+        "breakOnDamage": true,
+        "breakOnDamageFrom": "sourceSide"
       }
     ],
     "lists": [
@@ -4551,7 +4555,9 @@
         "condition": "charmed",
         "duration": {
           "rounds": 600
-        }
+        },
+        "breakOnDamage": true,
+        "breakOnDamageFrom": "sourceSide"
       }
     ],
     "lists": [
@@ -5944,7 +5950,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 12
       }
     ],
     "lists": []
@@ -6035,6 +6041,25 @@
           "spellRoll": 100
         },
         "damageType": "necrotic"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "poisoned",
+        "duration": {
+          "rounds": 14400
+        },
+        "saveEnds": {
+          "ability": "constitution",
+          "tally": {
+            "successes": 3,
+            "failures": 3,
+            "onFail": [
+              {
+                "condition": "poisoned"
+              }
+            ]
+          }
+        }
       }
     ],
     "lists": [
@@ -6308,7 +6333,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 13
       },
       {
         "kind": "applyCondition",
@@ -9132,7 +9157,8 @@
         "condition": "restrained",
         "duration": {
           "rounds": 99
-        }
+        },
+        "escapeDc": 16
       }
     ],
     "lists": []
@@ -10437,6 +10463,18 @@
         "condition": "restrained",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "constitution",
+          "tally": {
+            "successes": 3,
+            "failures": 3,
+            "onFail": [
+              {
+                "condition": "petrified"
+              }
+            ]
+          }
         }
       }
     ],
@@ -11382,7 +11420,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 14
       }
     ],
     "lists": []
@@ -14389,7 +14427,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 13
       },
       {
         "kind": "dot",
@@ -15849,7 +15887,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 14
       },
       {
         "kind": "applyCondition",
@@ -19505,7 +19543,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 14
       },
       {
         "kind": "applyCondition",
@@ -24215,7 +24253,7 @@
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
+        "escapeDc": 14
       },
       {
         "kind": "applyCondition",

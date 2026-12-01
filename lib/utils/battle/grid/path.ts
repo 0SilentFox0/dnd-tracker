@@ -27,6 +27,7 @@ import { expandSegments, searchSquare } from './path-square';
 import { EffectMarker } from '@/lib/constants/battle';
 import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -376,6 +377,7 @@ export function frightenedBlocksMove(
             sources.includes(p.basicInfo.id) &&
             isActive(p) &&
             isOnMap(p) &&
+            seesFrightSource(map, mover, p) &&
             footprintDistance(destination, cellsOf(p, grid), grid) <
                 footprintDistance(cellsOf(mover, grid), cellsOf(p, grid), grid)
     );

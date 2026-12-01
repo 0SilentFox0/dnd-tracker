@@ -8,6 +8,7 @@ import {
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { effectName } from '@/lib/utils/battle/common/terms';
+import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { isAdjacentAttack } from '@/lib/utils/battle/grid/adjacent-attack';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
@@ -182,7 +183,8 @@ export function rollModeReasonsOf(
                     (p) =>
                         isActive(p) &&
                         (e.source
-                            ? p.basicInfo.id === e.source.participantId
+                            ? p.basicInfo.id === e.source.participantId &&
+                              seesFrightSource(opts.map, attacker, p)
                             : p.basicInfo.side !== attacker.basicInfo.side)
                 )
         )

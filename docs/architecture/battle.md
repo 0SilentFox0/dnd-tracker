@@ -264,6 +264,15 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - **Редакція для гравців:** офери ДМ-реакторів відфільтровано (`dmDeciding`), числа тригера прибираються, коли лишились тільки офери ДМ (`redactReactionForPlayers`, `pipeline/public-pending.ts`).
 - **Вимкнено:** у preview і в під-касті (немає `reactions`). UI: `ReactionWindowDialog`, банер у `CounterWindowBanner`, `useReactionWindow` (`lib/hooks/battle`).
 
+## Стани й контроль (Ч7a покриття здібностей)
+
+Спека — `docs/archive/superpowers/2026-12-01-ability-coverage-p7a-conditions.md`; поля й дані — [abilities.md](abilities.md#стани-й-контроль-ч7a-покриття-здібностей).
+- **Знімання за подіями:** шкода по носію з `breakOnDamage` проходить через `applyEventEnds`; `'sourceSide'` порівнює `sourceSide` нападника (джерело ефекту або його союзник) із `ActiveEffect.source`. Кінець від власної дії носія — через `grantAbility` + `endEffect` (Ч2), не через `endsOn`.
+- **Кінець ходу:** `saveEnds` з tally оновлює `saveTally` і лог показує прогрес «2/3»; повний кінець — `removeEffects`, потім `onFail` від імені джерела.
+- **Втеча:** `escapeDc` на `grappled`/`restrained`; дія `grapple` у d20 перевіряє DC з ефекту (число або DC кастера). Допомога союзника — окрема дія `freeAlly` (ціль — союзник під станом з `allyHelp`, поруч; `availability.ts` ховає недоречні цілі).
+- **Переляк:** джерело має бути видиме (`seesFrightSource`); невидиме/затемнене джерело перешкоди й заборони руху не дає. Особливі відчуття не враховуються.
+- **Ліміти заклинань:** серверний шлюз у касті (422 `spellOnCooldown`), потім `recordUse`; recharge — на `turnStart` власника спільною функцією з `rechargePools`. Легендарні дії мають `perTurn: 1`.
+
 ## 5e: покриття заклинань (P1–P6)
 
 Епопея «рушій заклинань до 100 % native» (спек `2026-10-28-spell-engine-coverage-spec.md`, план `…-plan.md`); P1–P6 готові (Obojima: 50/50 native; P6 — криті атак заклинанням, редактор спел-only ефектів, видалення власних станів). Імпортер розпізнає шаблони тексту 5etools generic-но (`lib/server/compendium-import/adapters/spell-patterns/`, кожне правило — з позитивним і негативним тестом); розпізнавачі йдуть **до** каскаду блокерів `deriveSpell`.

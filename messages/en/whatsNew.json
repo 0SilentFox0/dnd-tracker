@@ -1,4 +1,8 @@
 {
+  "2026-12-01-conditions-control": {
+    "title": "Conditions and control",
+    "body": "Charm ends when the caster or an ally hurts the target; a frightened creature fears only a source it can see; Flesh to Stone and Contagion count saving-throw successes and failures; you can break free of restraints (DC from the text), and an ally can wake or free you with an action. Spells now have limits: once per turn, recharge 5-6, cooldown in rounds."
+  },
   "2026-11-29-reaction-window": {
     "title": "Reaction prompts",
     "body": "When an enemy hits you or your ally, a window offers your reaction: Shield, Parry, Hellish Rebuke and similar. Pick a spell slot or pass; the hit is re-judged right away. The DM answers for monsters."

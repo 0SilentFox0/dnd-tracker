@@ -1,3 +1,4 @@
+import { applyEventEnds } from './event-ends';
 import { rollInitialSaves } from './initial-save';
 import {
     findParticipant,
@@ -354,7 +355,11 @@ export function runAbilities(
     event: AbilityEvent,
     ctx: AbilityRunContext
 ): AbilityRunResult {
-    const state = newState(applyUsageResets(participants, event));
+    const ended = applyEventEnds(applyUsageResets(participants, event), event);
+
+    const state = newState(ended.participants);
+
+    state.messages.push(...ended.messages);
 
     for (const start of participants) {
         const ownerId = start.basicInfo.id;

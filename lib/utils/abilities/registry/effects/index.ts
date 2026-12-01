@@ -72,6 +72,7 @@ import type {
     EffectKind,
 } from '@/lib/utils/abilities/schema';
 import {
+    CONDITION_ENDS_ON,
     isMechanicalConditionKey,
     MANEUVERS,
 } from '@/lib/utils/abilities/schema/kinds';
@@ -294,10 +295,24 @@ const BASE_EFFECT_REGISTRY: {
             },
             { name: 'breakOnDamage', input: 'toggle', optional: true },
             {
-                name: 'escapeDc',
-                input: 'toggle',
+                name: 'breakOnDamageFrom',
+                input: 'select',
                 optional: true,
-                visibleWhen: (v) => v.condition === 'grappled',
+                options: [{ value: 'sourceSide' }],
+                visibleWhen: (v) => v.breakOnDamage === true,
+            },
+            {
+                name: 'escapeDc',
+                input: 'escapeDc',
+                optional: true,
+                visibleWhen: (v) =>
+                    v.condition === 'grappled' || v.condition === 'restrained',
+            },
+            {
+                name: 'endsOn',
+                input: 'multiselect',
+                optional: true,
+                options: CONDITION_ENDS_ON.map((value) => ({ value })),
             },
             { name: 'onlyIfAffected', input: 'toggle', optional: true },
             TARGET_FIELD,
@@ -314,11 +329,31 @@ const BASE_EFFECT_REGISTRY: {
                 ...(e.levels && { levels: e.levels }),
                 rounds: durationOf(e.duration),
                 breakOnDamage: e.breakOnDamage ? 'yes' : 'no',
+                breakFrom: e.breakOnDamageFrom ?? 'any',
                 hasSave: e.saveEnds ? 'yes' : 'no',
-                hasEscape: e.escapeDc ? 'yes' : 'no',
+                escape:
+                    e.escapeDc === undefined
+                        ? 'none'
+                        : e.escapeDc === true
+                          ? 'caster'
+                          : 'fixed',
+                ...(typeof e.escapeDc === 'number' && { escapeDc: e.escapeDc }),
                 ...(e.saveEnds && {
                     ability: seg(`options.abilities.${e.saveEnds.ability}`),
                 }),
+                hasTally: e.saveEnds?.tally ? 'yes' : 'no',
+                ...(e.saveEnds?.tally && {
+                    successes: e.saveEnds.tally.successes,
+                    failures: e.saveEnds.tally.failures,
+                    hasOnFail: e.saveEnds.tally.onFail?.length ? 'yes' : 'no',
+                    onFail: {
+                        join: ', ',
+                        items: (e.saveEnds.tally.onFail ?? []).map((f) =>
+                            conditionKeySegment(f.condition)
+                        ),
+                    },
+                }),
+                allyHelp: e.endsOn?.includes('allyHelp') ? 'yes' : 'no',
             }),
         ],
         apply: applyCondition,

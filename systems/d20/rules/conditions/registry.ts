@@ -42,6 +42,7 @@ export const CONDITION_5E_REGISTRY = {
         markers: [],
         flags: () => [],
     },
+    // no engine check needs hearing yet
     deafened: { markers: [], flags: () => [] },
     frightened: {
         markers: [],

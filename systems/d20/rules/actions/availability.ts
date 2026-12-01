@@ -1,3 +1,4 @@
+import { escapableEffect } from './grapple';
 import type { CoreActionKey } from './keys';
 import { CORE_ACTION_REGISTRY } from './registry';
 import { tooBigToHold } from './size-limit';
@@ -60,7 +61,10 @@ export function canStandUp(p: BattleParticipant, rules: Ruleset): boolean {
     );
 }
 
-export function coreActionTargets(
+export const boundByAllyHelp = (p: BattleParticipant) =>
+    p.battleData.activeEffects.some((e) => e.endsOn?.includes('allyHelp'));
+
+function reachableTargets(
     key: CoreActionKey,
     actor: BattleParticipant,
     participants: BattleParticipant[],
@@ -84,6 +88,17 @@ export function coreActionTargets(
     );
 }
 
+export function coreActionTargets(
+    key: CoreActionKey,
+    actor: BattleParticipant,
+    participants: BattleParticipant[],
+    map: BattleMapConfig | null | undefined
+): BattleParticipant[] {
+    const targets = reachableTargets(key, actor, participants, map);
+
+    return key === 'freeAlly' ? targets.filter(boundByAllyHelp) : targets;
+}
+
 export function validateCoreAction(
     key: CoreActionKey,
     actor: BattleParticipant,
@@ -103,21 +118,29 @@ export function validateCoreAction(
         if (!canStandUp(actor, rules)) return actionReason('standNoMovement');
     }
 
-    if (key === 'escape' && !hasCondition(actor, 'grappled'))
+    if (key === 'escape' && !escapableEffect(actor))
         return actionReason('notGrappled');
 
     if (target === 'none') return null;
 
-    const targets = coreActionTargets(key, actor, participants, map);
+    const targets = reachableTargets(key, actor, participants, map);
 
     if (
         targetId === undefined
-            ? !targets.length
+            ? !(key === 'freeAlly'
+                  ? targets.some(boundByAllyHelp)
+                  : targets.length)
             : !targets.some((t) => t.basicInfo.id === targetId)
     )
         return actionReason(
             target === 'allyAdjacent' ? 'noAdjacentAlly' : 'noAdjacentEnemy'
         );
+
+    if (key === 'freeAlly' && targetId !== undefined) {
+        const ally = targets.find((p) => p.basicInfo.id === targetId);
+
+        if (ally && !boundByAllyHelp(ally)) return actionReason('noBoundAlly');
+    }
 
     if (isAttackAction(key) && targetId !== undefined) {
         const held = targets.find((t) => t.basicInfo.id === targetId);

@@ -1708,6 +1708,15 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 30,
             filter: { creatureTypes: ['beast'] },
         },
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(14400),
+                breakOnDamage: true,
+                breakOnDamageFrom: 'sourceSide',
+            },
+        ],
     },
     'srd-2024_charm-person': {
         targeting: {
@@ -1715,6 +1724,26 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             range: 30,
             filter: { creatureTypes: ['humanoid'] },
         },
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(HOUR),
+                breakOnDamage: true,
+                breakOnDamageFrom: 'sourceSide',
+            },
+        ],
+    },
+    'srd-2024_charm-monster': {
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'charmed',
+                duration: rounds(HOUR),
+                breakOnDamage: true,
+                breakOnDamageFrom: 'sourceSide',
+            },
+        ],
     },
     'srd-2024_hold-person': {
         targeting: {
@@ -1725,6 +1754,41 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
 
     // second damage components and delayed damage
+    'srd-2024_flesh-to-stone': {
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'restrained',
+                duration: rounds(SPELL_DURATION),
+                saveEnds: {
+                    ability: 'constitution',
+                    tally: {
+                        successes: 3,
+                        failures: 3,
+                        onFail: [{ condition: 'petrified' }],
+                    },
+                },
+            },
+        ],
+    },
+    'srd-2024_contagion': {
+        spellEffects: [
+            strike('necrotic'),
+            {
+                kind: 'applyCondition',
+                condition: 'poisoned',
+                duration: rounds(SPELL_DURATION),
+                saveEnds: {
+                    ability: 'constitution',
+                    tally: {
+                        successes: 3,
+                        failures: 3,
+                        onFail: [{ condition: 'poisoned' }],
+                    },
+                },
+            },
+        ],
+    },
     'srd-2024_flame-strike': {
         spellEffects: [strike('fire'), strike('radiant')],
     },

@@ -155,7 +155,7 @@ describe('CoreActionsDialog', () => {
 
         expect(row('Підвестися').disabled).toBe(false);
         expect(row('Вирватися').disabled).toBe(true);
-        expect(screen.getByText('Ви не схоплені')).toBeTruthy();
+        expect(screen.getByText('Вас ніщо не тримає')).toBeTruthy();
     });
 
     it('схоплений може вирватися', () => {

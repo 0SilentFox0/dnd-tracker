@@ -269,7 +269,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -291,7 +291,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -454,7 +454,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -476,7 +476,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -682,7 +682,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1055,7 +1055,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1077,7 +1077,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1271,7 +1271,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1508,7 +1508,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1664,7 +1664,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1686,7 +1686,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1855,7 +1855,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -1877,7 +1877,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -2056,7 +2056,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -2099,7 +2099,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -2454,7 +2454,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -2476,7 +2476,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -2643,7 +2643,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -2665,7 +2665,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -2872,7 +2872,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -3254,7 +3254,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -3276,7 +3276,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -3474,7 +3474,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -3715,7 +3715,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -3875,7 +3875,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -3897,7 +3897,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -4071,7 +4071,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -4093,7 +4093,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -4280,7 +4280,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -4323,7 +4323,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -20406,7 +20406,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -20861,7 +20861,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -20883,7 +20883,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -22864,7 +22864,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -22907,7 +22907,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -28768,7 +28768,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -29186,7 +29186,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -29434,7 +29434,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",
@@ -31758,7 +31758,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "effects": [
           {
@@ -32616,7 +32616,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "effects": [
           {
@@ -32843,7 +32843,7 @@
         },
         "limits": {
           "legendaryCost": 1,
-          "perRound": 1
+          "perTurn": 1
         },
         "perform": {
           "kind": "spell",

@@ -53,6 +53,8 @@ export function SpellBook({ book }: { book: Book }) {
 
     const widening = selected && view.wideningOf(selected);
 
+    const limitLine = selected ? view.limitBlock(selected) : null;
+
     const pending =
         view.pendingCast?.spellId === selected?.id
             ? view.pendingCast
@@ -117,7 +119,8 @@ export function SpellBook({ book }: { book: Book }) {
                             (view.noSlot(selected) ||
                                 (!view.slot.options.length &&
                                     view.slotLeft(selected.level) === 0))) ||
-                        view.costUsed(selected)
+                        view.costUsed(selected) ||
+                        !!limitLine
                     }
                     onClick={
                         preparing
@@ -133,6 +136,11 @@ export function SpellBook({ book }: { book: Book }) {
                             : tw('startCasting')
                         : tw(`targets.${targetsKey(state.pick?.targetMode)}`)}
                 </HudButton>
+                {limitLine && (
+                    <p className="text-xs text-muted-foreground">
+                        {text(limitLine)}
+                    </p>
+                )}
                 {selected.executionMode !== 'manual' &&
                     pending &&
                     view.canFastForward &&

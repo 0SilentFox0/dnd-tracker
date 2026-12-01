@@ -7,6 +7,7 @@ export const CORE_ACTION_REGISTRY: Record<CoreActionKey, CoreActionDef> = {
     disengage: { cost: 'action', target: 'none' },
     dodge: { cost: 'action', target: 'none' },
     help: { cost: 'action', target: 'enemyAdjacent' },
+    freeAlly: { cost: 'action', target: 'allyAdjacent' },
     hide: { cost: 'action', target: 'none' },
     ready: { cost: 'action', target: 'none' },
     standUp: { cost: 'movement', target: 'none' },

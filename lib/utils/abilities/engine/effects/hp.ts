@@ -15,7 +15,7 @@ export function dropBreakOnDamage(
 ): BattleParticipant {
     if (damage <= 0) return p;
 
-    return removeEffects(p, (e) => !!e.breakOnDamage).participant;
+    return removeEffects(p, (e) => e.breakOnDamage === true && !e.breakOnDamageFrom).participant;
 }
 
 /** `onRevived`: `combat.onRevived` of the rule system, applied when the heal lifts the participant above 0 HP */

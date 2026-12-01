@@ -16,7 +16,7 @@ export const coreActionSchema = z.discriminatedUnion('action', [
         participantId: id,
     }),
     z.object({
-        action: z.enum(['help', 'grapple']),
+        action: z.enum(['help', 'grapple', 'freeAlly']),
         participantId: id,
         targetId: id,
     }),

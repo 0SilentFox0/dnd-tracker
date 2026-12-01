@@ -22,6 +22,7 @@ import {
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
 import { slotKeyFor } from '@/lib/utils/battle/spell/slot';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { rollDiceList } from '@/lib/utils/common/dice';
@@ -209,7 +210,17 @@ function runSpellOption(
 
     if (!result.success) return false;
 
-    flow.ps = result.allParticipantsUpdated;
+    flow.ps = result.allParticipantsUpdated.map((p) =>
+        p.basicInfo.id === reactor.basicInfo.id
+            ? recordSpellUse(
+                  p,
+                  spell.id,
+                  def.casting?.limits,
+                  flow.ctx.round,
+                  spell.name
+              )
+            : p
+    );
     flow.summons.push(...result.summons);
     flow.messages.push(
         textRef('battleLog.reaction.cast', {

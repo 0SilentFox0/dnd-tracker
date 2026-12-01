@@ -1,6 +1,7 @@
 {
   "thisAction": "This action",
   "log": {
+    "endedByDamage": "🔓 {name}: “{effect}” ends — damage from the source's side",
     "damage": "💥 {ability}: {target} −{amount} HP",
     "heal": "💚 {label}: {target} +{amount} HP",
     "revive": "✝️ {label}: {target} returns with {hp} HP",

@@ -2,6 +2,8 @@ import type { Limits } from '@/lib/utils/abilities/schema';
 import type { AbilityUsageCounter, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
+type LimitedUse = Pick<ResolvedAbility, 'key' | 'limits'>;
+
 const EMPTY: AbilityUsageCounter = { battle: 0, round: 0, turn: 0 };
 
 function usageOf(p: BattleParticipant, key: string): AbilityUsageCounter {
@@ -10,7 +12,7 @@ function usageOf(p: BattleParticipant, key: string): AbilityUsageCounter {
 
 export function cooldownLeft(
     p: BattleParticipant,
-    ability: ResolvedAbility,
+    ability: LimitedUse,
     round: number
 ): number {
     const cooldown = ability.limits?.cooldownRounds;
@@ -47,7 +49,7 @@ export function poolLeft(p: BattleParticipant, key: string): number | null {
 
 export function poolAffordable(
     p: BattleParticipant,
-    ability: ResolvedAbility
+    ability: LimitedUse
 ): boolean {
     const pool = ability.limits?.pool;
 
@@ -60,7 +62,7 @@ export function poolAffordable(
 
 export function withinCountLimits(
     p: BattleParticipant,
-    ability: ResolvedAbility
+    ability: LimitedUse
 ): boolean {
     const l = ability.limits;
 
@@ -80,7 +82,7 @@ export function withinCountLimits(
 
 export function withinLimits(
     p: BattleParticipant,
-    ability: ResolvedAbility,
+    ability: LimitedUse,
     round: number
 ): boolean {
     return (

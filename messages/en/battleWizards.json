@@ -160,6 +160,12 @@
       "continueCasting": "Continue casting",
       "fastForward": "DM: count the remaining time and finish",
       "cancelCasting": "Interrupt casting",
+      "limit": {
+        "recharge": "Recharge {min}–6",
+        "untilTurn": "Available again from the start of your turn",
+        "exhausted": "Uses exhausted",
+        "cooldown": "Recharging: {rounds} more rd."
+      },
       "targets": {
         "next": "Next",
         "template": "Aim on the map",

@@ -41,7 +41,8 @@ export function finishTurnEffects(
               source,
               saves.participants,
               saves.rules,
-              saves.rng
+              saves.rng,
+              saves.round
           )
         : { participant: source, messages: [], results: undefined };
 

@@ -16,7 +16,10 @@ import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
 import type { RulesEdition } from '@/lib/constants/rules';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import type {
+    NonRandomEffect,
+    SaveTally,
+} from '@/lib/utils/abilities/schema';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
@@ -78,6 +81,7 @@ export interface ActiveEffect {
     fxElement?: string;
     fxAura?: FxAuraKind;
     breakOnDamage?: boolean;
+    breakOnDamageFrom?: 'sourceSide';
     consumeOn?: 'ownAttack' | 'ownHit' | 'attackAgainst';
     expireAtTurnEnd?: boolean;
     countdownAtTurnStart?: boolean;
@@ -96,7 +100,9 @@ export interface ActiveEffect {
     };
     permanent?: boolean;
     zone?: { ownerId: string; key: string };
-    saveEnds?: { ability: AbilityKey; dc: number };
+    saveEnds?: { ability: AbilityKey; dc: number; tally?: SaveTally };
+    saveTally?: { s: number; f: number };
+    endsOn?: 'allyHelp'[];
     escapeDc?: number;
     linkedTo?: string;
     concentrationOf?: { casterId: string; castId: string };

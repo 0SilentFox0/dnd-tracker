@@ -91,7 +91,7 @@ export type CoreActionBody =
           participantId: string;
       }
     | {
-          action: 'help' | 'grapple' | 'readiedAttack';
+          action: 'help' | 'grapple' | 'freeAlly' | 'readiedAttack';
           participantId: string;
           targetId: string;
       }
