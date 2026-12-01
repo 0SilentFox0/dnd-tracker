@@ -221,3 +221,13 @@ describe('editor helpers', () => {
         ).toEqual({ kind: 'dealDamage', delayIfBeyond: { perRoundFeet: 10 } });
     });
 });
+
+describe('newEffect when', () => {
+    it('the default passes the effect schema', async () => {
+        const { EffectSchema } = await import('@/lib/utils/abilities/schema');
+
+        expect(
+            EffectSchema.safeParse(newEffect('when', { event: 'action' })).success
+        ).toBe(true);
+    });
+});

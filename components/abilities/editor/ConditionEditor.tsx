@@ -24,6 +24,8 @@ function defaultFor(type: Condition['type']): Condition {
         case 'hpBelow':
         case 'hpAbove':
             return { type, who: 'self', percent: 50 };
+        case 'hpAtMost':
+            return { type, who: 'eventTarget', amount: 20 };
         case 'attackKind':
             return { type, kind: AttackType.MELEE };
         case 'targetHasCondition':

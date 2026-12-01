@@ -1,6 +1,7 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import {
     applyRawDamage,
     applyRawHeal,
@@ -464,6 +465,19 @@ export function applyTo(
     index: number
 ): void {
     state.touchedIds.add(id);
+
+    if (effect.kind === 'when') {
+        const branch = whenBranch(effect, {
+            owner: getP(state.flow, casterIdOf(state)),
+            targetId: id,
+            participants: state.flow.ps,
+            event: null,
+        });
+
+        for (const b of branch) applyTo(state, b, effectIndex, id, index);
+
+        return;
+    }
 
     if (NO_TARGET_KINDS.has(effect.kind))
         return runEffect(

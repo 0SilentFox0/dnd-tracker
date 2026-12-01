@@ -7,9 +7,12 @@ import { useAbilityEditor, useErrorsUnder } from '../editor/editor-context';
 import { FieldErrors } from '../editor/FieldErrors';
 import { NestedEffectsEditor } from '../editor/NestedEffectsEditor';
 import { FlagEditor } from '../effect-renderers/FlagEditor';
+import { ConditionField } from '../fields/ConditionField';
 import { FieldRenderer } from '../fields/FieldRenderer';
 
+import { localizeField } from '@/components/abilities/fields/registry-labels';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
@@ -127,6 +130,13 @@ export function EffectCard({
                 path={path}
                 onChange={actions.onChange}
             />
+        ) : effect.kind === 'when' ? (
+            <WhenEditor
+                effect={effect}
+                trigger={trigger}
+                path={path}
+                onChange={actions.onChange}
+            />
         ) : effect.kind === 'randomOf' ? (
             <RandomOfEditor
                 effect={effect}
@@ -215,7 +225,7 @@ function RandomOfEditor({
 
     const kinds = useAbilityComposition(useAbilityEditor().campaignId)
         .kinds(trigger)
-        .filter((k) => k !== 'randomOf');
+        .filter((k) => k !== 'randomOf' && k !== 'when');
 
     return (
         <NestedEffectsEditor
@@ -243,5 +253,98 @@ function RandomOfEditor({
                 />
             )}
         />
+    );
+}
+
+type When = Extract<Effect, { kind: 'when' }>;
+
+type WhenBranch = When['then'];
+
+function WhenEditor({
+    effect,
+    trigger,
+    path,
+    onChange,
+}: {
+    effect: When;
+    trigger: Trigger;
+    path: string;
+    onChange: (e: Effect) => void;
+}) {
+    const t = useTranslations('abilities.effect');
+
+    const kinds = useAbilityComposition(useAbilityEditor().campaignId)
+        .kinds(trigger)
+        .filter((k) => k !== 'randomOf' && k !== 'when');
+
+    const tr = useTranslator('abilityRegistry');
+
+    const te = useTranslator('abilityEditor');
+
+    const [ifField, , , targetMeta] = EFFECT_REGISTRY.when.fields;
+
+    const ifMeta = localizeField(tr, te, 'effects.when', ifField);
+
+    const ifLabel = ifMeta.label;
+
+    const branch = (key: 'then' | 'else', min: number) => (
+        <NestedEffectsEditor
+            effects={effect[key] ?? []}
+            path={`${path}.${key}`}
+            limits={{ min, max: 4 }}
+            labels={{
+                heading: t(key === 'then' ? 'branchThen' : 'branchElse'),
+                add: t(key === 'then' ? 'addThen' : 'addElse'),
+            }}
+            create={() => newEffect('heal', trigger) as WhenBranch[number]}
+            onChange={(next) =>
+                onChange({
+                    ...effect,
+                    [key]: next.length || key === 'then' ? next : undefined,
+                })
+            }
+            renderCard={({ effect: child, path: childPath, actions }) => (
+                <EffectCard
+                    effect={child}
+                    trigger={trigger}
+                    path={childPath}
+                    kinds={kinds}
+                    actions={{
+                        ...actions,
+                        onChange: (next) =>
+                            actions.onChange(next as WhenBranch[number]),
+                    }}
+                />
+            )}
+        />
+    );
+
+    return (
+        <>
+            <div className="col-span-6 space-y-1">
+                <Label className="text-xs text-muted-foreground">
+                    {ifLabel}
+                </Label>
+                <ConditionField
+                    id={`${path}.if`}
+                    value={effect.if}
+                    meta={ifMeta}
+                    onChange={(v) =>
+                        onChange({ ...effect, if: v ?? effect.if })
+                    }
+                />
+            </div>
+            {branch('then', 1)}
+            {branch('else', 0)}
+            <FieldRenderer
+                meta={targetMeta}
+                owner="effects.when"
+                path={`${path}.target`}
+                value={effect.target}
+                onChange={(v) =>
+                    onChange({ ...effect, target: v as When['target'] })
+                }
+            />
+        </>
     );
 }

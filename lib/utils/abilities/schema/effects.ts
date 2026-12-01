@@ -666,6 +666,7 @@ export const WhenSchema = z.object({
     if: ConditionSchema,
     then: z.array(NonRandomEffectSchema).min(1).max(4),
     else: z.array(NonRandomEffectSchema).max(4).optional(),
+    ...target,
 });
 
 export const BaseEffectSchema = z.discriminatedUnion('kind', [

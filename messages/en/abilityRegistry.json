@@ -100,6 +100,9 @@
     "maneuver": {
       "label": "Maneuver"
     },
+    "when": {
+      "label": "If / else"
+    },
     "randomOf": {
       "label": "Random one of several"
     },
@@ -408,6 +411,12 @@
         "percent": "%"
       }
     },
+    "hpAtMost": {
+      "label": "HP ≤ (absolute)",
+      "fields": {
+        "amount": "HP"
+      }
+    },
     "attackKind": {
       "label": "Attack type"
     },
@@ -505,6 +514,8 @@
     "condition": {
       "no_bonus_action": "no bonus action",
       "no_reaction": "no reaction",
+      "action_or_bonus": "action or bonus action, not both",
+      "one_attack": "one attack per action",
       "disable_melee_attacks": "no melee attacks",
       "disable_ranged_attacks": "no ranged attacks",
       "disable_spell_casting": "no spellcasting",
@@ -609,6 +620,8 @@
       "charm": "charm (Puppeteer)",
       "no_bonus_action": "no bonus action",
       "no_reaction": "no reaction",
+      "action_or_bonus": "action or bonus action, not both",
+      "one_attack": "one attack per action",
       "disable_melee_attacks": "no melee attacks",
       "disable_ranged_attacks": "no ranged attacks",
       "disable_spell_casting": "no spellcasting",
@@ -782,6 +795,7 @@
       "guard": "guard: {percent}% of attack damage × {rounds}",
       "cleanse": "{includeConditions, select, yes {removes debuffs and conditions} other {removes debuffs}}",
       "randomOf": "one of: {options}",
+      "when": "if {if}: {then}{hasElse, select, yes {; otherwise: {else}} other {}}",
       "help": "advantage for an ally on their next attack",
       "push": "push {feet} ft away from the caster",
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
@@ -865,6 +879,7 @@
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",
       "hpAbove": "HP ≥ {percent}% ({who})",
+      "hpAtMost": "{who}: HP ≤ {amount}",
       "attackKind": "attack type: {kind}",
       "attackKinds": {
         "melee": "melee",

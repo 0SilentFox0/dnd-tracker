@@ -55,6 +55,7 @@ export const CONDITION_REGISTRY: Record<
 > = {
     hpBelow: { fields: [WHO, { name: 'percent', input: 'number' }] },
     hpAbove: { fields: [WHO, { name: 'percent', input: 'number' }] },
+    hpAtMost: { fields: [WHO, { name: 'amount', input: 'number' }] },
     attackKind: {
         fields: [
             {
@@ -135,6 +136,13 @@ export function describeCondition(c: Condition): Segment[] {
                 seg(`summary.conditions.${c.type}`, {
                     who: who(c.who),
                     percent: c.percent,
+                }),
+            ];
+        case 'hpAtMost':
+            return [
+                seg('summary.conditions.hpAtMost', {
+                    who: who(c.who),
+                    amount: c.amount,
                 }),
             ];
         case 'attackKind':
@@ -296,6 +304,10 @@ export function evaluateCondition(
             return subjects(c.who, ctx).some((p) => hpPercent(p) <= c.percent);
         case 'hpAbove':
             return subjects(c.who, ctx).some((p) => hpPercent(p) >= c.percent);
+        case 'hpAtMost':
+            return subjects(c.who, ctx).some(
+                (p) => p.combatStats.currentHp <= c.amount
+            );
         case 'attackKind':
             return eventAttackKind(ctx.event) === c.kind;
         case 'targetHasCondition':

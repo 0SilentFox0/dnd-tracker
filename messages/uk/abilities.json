@@ -63,6 +63,10 @@
     "delete": "Видалити ефект",
     "options": "Варіанти (обирається один випадково)",
     "addOption": "+ варіант",
+    "branchThen": "Тоді",
+    "branchElse": "Інакше",
+    "addThen": "+ ефект «тоді»",
+    "addElse": "+ ефект «інакше»",
     "defaultNote": "Опис"
   },
   "effects": {
@@ -173,6 +177,8 @@
     "distanceMustGrow": "Межі відстані мають зростати",
     "needFlatOrPercent": "Потрібен flat або percent",
     "emptyAction": "Порожня дія",
+    "onlyNeedsExtraActions": "Обмежені дії потребують додаткових дій",
+    "weightsLength": "Вага потрібна для кожного варіанта",
     "needUnitOrGroup": "Потрібен unitId або group і tier",
     "classRefOutside": "Посилання на таблицю класу — лише у вміннях класу",
     "columnMissing": "Немає колонки «{key}» у таблиці класу",

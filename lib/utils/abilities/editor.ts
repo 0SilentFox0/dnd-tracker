@@ -112,6 +112,7 @@ const BASE_DEFAULTS: {
     when: {
         if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
         then: [{ kind: 'heal', amount: '1d4' }],
+        target: 'eventTarget',
     },
     randomOf: {
         options: [
@@ -190,8 +191,7 @@ export function changeEffectKind(
         'target' in old &&
         old.target !== undefined &&
         kind !== 'note' &&
-        kind !== 'randomOf' &&
-        kind !== 'when'
+        kind !== 'randomOf'
     )
         next.target = old.target;
 

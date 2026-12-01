@@ -1,3 +1,4 @@
+import { describeCondition } from '../conditions';
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 import {
     conditionKeysAll,
@@ -61,6 +62,7 @@ import {
 } from './summon';
 import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from './system-rows';
 import type { EffectApplyInput, EffectApplyResult } from './types';
+import { applyWhen } from './when';
 
 import type { Translator } from '@/lib/i18n/translator';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
@@ -533,6 +535,28 @@ const BASE_EFFECT_REGISTRY: {
         ],
         describe: describePush,
         apply: applyPush,
+    },
+    when: {
+        kind: 'when',
+        static: false,
+        fields: [
+            { name: 'if', input: 'condition' },
+            { name: 'then', input: 'effects' },
+            { name: 'else', input: 'effects', optional: true },
+            TARGET_FIELD,
+        ],
+        describe: (e) => [
+            seg('summary.effects.when', {
+                if: describeCondition(e.if),
+                then: { join: ', ', items: e.then.flatMap(describeEffect) },
+                hasElse: e.else?.length ? 'yes' : 'no',
+                else: {
+                    join: ', ',
+                    items: (e.else ?? []).flatMap(describeEffect),
+                },
+            }),
+        ],
+        apply: (i) => applyWhen(i, applyEffect),
     },
     randomOf: {
         kind: 'randomOf',

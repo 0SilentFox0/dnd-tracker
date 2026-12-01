@@ -63,6 +63,10 @@
     "delete": "Delete effect",
     "options": "Options (one is picked at random)",
     "addOption": "+ option",
+    "branchThen": "Then",
+    "branchElse": "Otherwise",
+    "addThen": "+ then effect",
+    "addElse": "+ otherwise effect",
     "defaultNote": "Description"
   },
   "effects": {
@@ -173,6 +177,8 @@
     "distanceMustGrow": "Distance limits must increase",
     "needFlatOrPercent": "flat or percent is required",
     "emptyAction": "Empty action",
+    "onlyNeedsExtraActions": "Restricted actions need extra actions",
+    "weightsLength": "There must be one weight per option",
     "needUnitOrGroup": "unitId or group and tier is required",
     "classRefOutside": "A class table reference is allowed only in class abilities",
     "columnMissing": "There is no column “{key}” in the class table",

@@ -100,6 +100,9 @@
     "maneuver": {
       "label": "Маневр"
     },
+    "when": {
+      "label": "Якщо / інакше"
+    },
     "randomOf": {
       "label": "Випадковий з варіантів"
     },
@@ -408,6 +411,12 @@
         "percent": "%"
       }
     },
+    "hpAtMost": {
+      "label": "HP ≤ (абсолютне)",
+      "fields": {
+        "amount": "HP"
+      }
+    },
     "attackKind": {
       "label": "Тип атаки"
     },
@@ -505,6 +514,8 @@
     "condition": {
       "no_bonus_action": "без бонусної дії",
       "no_reaction": "без реакції",
+      "action_or_bonus": "дія або бонусна дія, не обидві",
+      "one_attack": "одна атака за дію",
       "disable_melee_attacks": "без ближніх атак",
       "disable_ranged_attacks": "без дальніх атак",
       "disable_spell_casting": "без заклинань",
@@ -609,6 +620,8 @@
       "charm": "чарування (Ляльковод)",
       "no_bonus_action": "без бонусної дії",
       "no_reaction": "без реакції",
+      "action_or_bonus": "дія або бонусна дія, не обидві",
+      "one_attack": "одна атака за дію",
       "disable_melee_attacks": "без ближніх атак",
       "disable_ranged_attacks": "без дальніх атак",
       "disable_spell_casting": "без заклинань",
@@ -782,6 +795,7 @@
       "guard": "захист: {percent}% шкоди від атак × {rounds}",
       "cleanse": "{includeConditions, select, yes {зняття дебафів і станів} other {зняття дебафів}}",
       "randomOf": "одне з: {options}",
+      "when": "якщо {if}: {then}{hasElse, select, yes {; інакше: {else}} other {}}",
       "help": "перевага союзнику на наступну атаку",
       "push": "відштовхнути на {feet} фт від кастера",
       "wfrpArmour": "Броня {head}/{arm}/{body}/{leg}",
@@ -865,6 +879,7 @@
     "conditions": {
       "hpBelow": "HP ≤ {percent}% ({who})",
       "hpAbove": "HP ≥ {percent}% ({who})",
+      "hpAtMost": "{who}: HP ≤ {amount}",
       "attackKind": "тип атаки: {kind}",
       "attackKinds": {
         "melee": "ближня",
