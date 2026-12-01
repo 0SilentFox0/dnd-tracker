@@ -5,7 +5,8 @@ import { useCreateMainSkill } from '@/lib/hooks/skills';
 import type { RawTree } from '@/lib/utils/skills/progression';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
-import type { MainSkill, Skill } from '@/types/skills';
+import type { MainSkill } from '@/types/main-skills';
+import type { Skill } from '@/types/skills';
 
 interface Args {
     campaignId: string;

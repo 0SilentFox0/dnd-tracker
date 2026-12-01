@@ -1,8 +1,9 @@
-import type { normalizeTree, RawTree } from '@/lib/utils/skills/progression';
+import type { normalizeTree, RawTree, validateTree } from '@/lib/utils/skills/progression';
 import { RACIAL_BRANCH_ID } from '@/lib/utils/skills/progression';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
-import type { MainSkill, Skill } from '@/types/skills';
+import type { MainSkill } from '@/types/main-skills';
+import type { Skill } from '@/types/skills';
 
 export interface BranchSource {
     id: string;
@@ -48,7 +49,7 @@ export function isDraftDirty(args: {
 export function buildEditorView(args: {
     raw: RawTree | null;
     tree: ReturnType<typeof normalizeTree> | null;
-    errors: unknown[];
+    errors: ReturnType<typeof validateTree>;
     skills: Skill[];
     mainSkills: MainSkill[];
 }) {
