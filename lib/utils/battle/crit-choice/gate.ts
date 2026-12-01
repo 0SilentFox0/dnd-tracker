@@ -12,9 +12,9 @@ import type {
     RiderPicker,
 } from './types';
 
-import { heldRider } from '@/lib/utils/battle/d20-rider/held';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { HeldDieRules } from '@/lib/utils/rules/systems/types-combat';
 
 export interface SpentRider {
     holderId: string;
@@ -23,6 +23,7 @@ export interface SpentRider {
 
 export function createCritGate(opts: {
     rng: Rng;
+    heldDie?: HeldDieRules;
     choices?: Record<string, number>;
     disabled?: DisabledCrits;
     riderChoices?: Record<string, boolean>;
@@ -78,7 +79,7 @@ export function createCritGate(opts: {
     };
 
     const rider: RiderPicker = (info) => {
-        const held = heldRider(info.holder);
+        const held = opts.heldDie?.held(info.holder);
 
         if (
             !held ||

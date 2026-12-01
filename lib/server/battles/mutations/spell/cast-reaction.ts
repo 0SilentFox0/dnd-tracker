@@ -44,6 +44,7 @@ export async function openCastReactionIfAny(
 
     const gate = createCritGate({
         rng,
+        heldDie: ruleSystemOf(ctx.meta.rules).combat.heldDie,
         disabled: {
             success: criticals.disabledSuccess,
             fail: criticals.disabledFail,

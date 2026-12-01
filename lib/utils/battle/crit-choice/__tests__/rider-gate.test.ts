@@ -10,7 +10,7 @@ import {
     makeParticipant,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { HELD_DIE_EFFECT } from '@/lib/utils/battle/d20-rider/held';
+import { D20_HELD_DIE, HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import type { BattleParticipant } from '@/types/battle';
 
 const holder = (die = 6): BattleParticipant => {
@@ -37,7 +37,7 @@ const info = (over: Partial<Parameters<RiderPicker>[0]> = {}) => ({
 
 describe('rider gate', () => {
     it('offers a die that could flip the test and keeps it unspent without a choice', () => {
-        const gate = createCritGate({ rng: seq(0.5) });
+        const gate = createCritGate({ rng: seq(0.5), heldDie: D20_HELD_DIE });
 
         expect(gate.pick.rider?.(info())).toBeUndefined();
         expect(gate.offers).toEqual([
@@ -47,7 +47,7 @@ describe('rider gate', () => {
     });
 
     it('makes no offer when the test passed or the die cannot reach it', () => {
-        const gate = createCritGate({ rng: seq(0.5, 0.5) });
+        const gate = createCritGate({ rng: seq(0.5, 0.5), heldDie: D20_HELD_DIE });
 
         expect(gate.pick.rider?.(info({ total: 15 }))).toBeUndefined();
         expect(gate.pick.rider?.(info({ needed: 19 }))).toBeUndefined();
@@ -55,7 +55,7 @@ describe('rider gate', () => {
     });
 
     it('makes no offer without a held die', () => {
-        const gate = createCritGate({ rng: seq(0.5) });
+        const gate = createCritGate({ rng: seq(0.5), heldDie: D20_HELD_DIE });
 
         expect(
             gate.pick.rider?.(info({ holder: makeParticipant({ id: 'h' }) }))
@@ -66,6 +66,7 @@ describe('rider gate', () => {
     it('spends the die on a chosen offer and rolls it from the seeded rng', () => {
         const gate = createCritGate({
             rng: seq(0.5),
+            heldDie: D20_HELD_DIE,
             riderChoices: { 'rider:h:attack:0': true },
         });
 
@@ -76,7 +77,7 @@ describe('rider gate', () => {
     it('a declined offer consumes the same rng value', () => {
         const rng = seq(0.5, 0.9);
 
-        const gate = createCritGate({ rng });
+        const gate = createCritGate({ rng, heldDie: D20_HELD_DIE });
 
         gate.pick.rider?.(info());
         expect(rng()).toBe(0.9);

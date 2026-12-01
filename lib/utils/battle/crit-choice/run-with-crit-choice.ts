@@ -1,7 +1,6 @@
 import { createCritGate } from './gate';
 import type { CritPicker, CritResume } from './types';
 
-import { consumeRider } from '@/lib/utils/battle/d20-rider/held';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -11,6 +10,7 @@ import { openReactionWindow } from '@/lib/utils/battle/reaction/pending';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 interface RunWithCritChoiceOptions {
     action: 'attack' | 'spell';
@@ -43,8 +43,11 @@ export async function runWithCritChoice(
 
     const { criticals } = ctx.meta.rules;
 
+    const { heldDie } = ruleSystemOf(ctx.meta.rules).combat;
+
     const gate = createCritGate({
         rng,
+        heldDie,
         choices: opts.resume?.choices,
         riderChoices: opts.resume?.riderChoices,
         negateChoices: opts.resume?.negateChoices,
@@ -68,11 +71,11 @@ export async function runWithCritChoice(
 
     const ran = await opts.run({ rng, crit });
 
-    const result = gate.spent.length
+    const result = heldDie && gate.spent.length
         ? {
               ...ran,
               participants: gate.spent.reduce(
-                  (ps, s) => consumeRider(ps, s.holderId, s.effectId),
+                  (ps, s) => heldDie.consume(ps, s.holderId, s.effectId),
                   ran.participants
               ),
           }

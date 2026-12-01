@@ -22,11 +22,11 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { sizeOf } from '@/lib/utils/battle/grid/occupancy';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
-import { activeMastery } from '@/lib/utils/battle/weapon-mastery/mastery';
+import { activeMastery } from '@/systems/d20/rules/attack/weapon-mastery/mastery';
 import {
     markUsedThisTurn,
     usedThisTurn,
-} from '@/lib/utils/battle/weapon-mastery/once';
+} from '@/systems/d20/rules/attack/weapon-mastery/once';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
     MasteryHooks,

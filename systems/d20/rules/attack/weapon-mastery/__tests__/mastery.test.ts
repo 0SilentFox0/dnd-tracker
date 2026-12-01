@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    activeMastery,
-    attackIsKind,
-    trainedKinds,
-    weaponMasteryOf,
-} from '../mastery';
-import { markUsedThisTurn, usedThisTurn } from '../once';
-
 import { AttackType } from '@/lib/constants/battle';
 import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    activeMastery,
+    attackIsKind,
+    trainedKinds,
+    weaponMasteryOf,
+} from '@/systems/d20/rules/attack/weapon-mastery/mastery';
+import { markUsedThisTurn, usedThisTurn } from '@/systems/d20/rules/attack/weapon-mastery/once';
 import type { BattleAttack } from '@/types/battle';
 
 const weapon = (name: string, properties?: string): BattleAttack => ({

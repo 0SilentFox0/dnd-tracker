@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
-import { HELD_DIE_EFFECT } from '@/lib/utils/battle/d20-rider/held';
+import { HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { concentrationCheck } from '@/systems/d20/rules/concentration/check';

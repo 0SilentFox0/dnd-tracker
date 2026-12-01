@@ -15,7 +15,7 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { uniqueCastId } from '@/lib/utils/battle/concentration';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
-import { HELD_DIE_EFFECT } from '@/lib/utils/battle/d20-rider/held';
+import { HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { hazardHit, hazardUnder } from '@/lib/utils/battle/grid';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';

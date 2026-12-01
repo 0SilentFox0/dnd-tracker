@@ -10,7 +10,7 @@ import type { RuleSystemTurn } from './types-turn';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { RollMode } from '@/lib/utils/battle/attack/bonus-math';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
@@ -299,6 +299,26 @@ export interface HitRidersPlan {
     ): boolean;
 }
 
+export interface HeldDie {
+    effectId: string;
+    die: number;
+}
+
+export interface HeldDieRules {
+    /** `ActiveEffect.effects[].type` that carries the die size as its value */
+    effectType: string;
+    /** Die size of a granted amount: a number, a "D6"/"1d8" string, or a resolved formula result */
+    sizeOf(amount: Amount, resolved: number): number;
+    /** The biggest die the participant holds */
+    held(p: BattleParticipant): HeldDie | null;
+    /** Removes the spent die's effect from its holder */
+    consume(
+        ps: BattleParticipant[],
+        holderId: string,
+        effectId: string
+    ): BattleParticipant[];
+}
+
 export interface MasteryStrikeCtx {
     flow: ActionFlow;
     attackerId: string;
@@ -371,6 +391,8 @@ export interface RuleSystemCombat {
     reach?: ReachRules;
     /** Extra dice and flat damage of an attack, base first, then modules */
     damageParts?: readonly DamagePart[];
+    /** A die a participant holds and may add to a failed test; absent means none */
+    heldDie?: HeldDieRules;
     /** A spendable boost to one attack roll; absent means none */
     rerollToken?: InspirationRules;
     /** Who judges an attack: the client rolls and the server checks vs AC, or the server resolves the whole test */

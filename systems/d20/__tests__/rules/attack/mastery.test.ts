@@ -8,7 +8,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { consumeAttackEffects, effectKey } from '@/lib/utils/battle/attack/consume-effects';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
-import { markUsedThisTurn } from '@/lib/utils/battle/weapon-mastery/once';
+import { markUsedThisTurn } from '@/systems/d20/rules/attack/weapon-mastery/once';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { D20_MASTERIES, nickFree } from '@/systems/d20/rules/attack/mastery';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

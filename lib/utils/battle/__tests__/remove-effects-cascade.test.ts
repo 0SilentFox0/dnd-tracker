@@ -4,7 +4,7 @@ import { CombatStatus } from '@/lib/constants/battle';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { coreTimedKey, dropHelpFrom } from '@/lib/utils/battle/actions/effects';
-import { consumeRider } from '@/lib/utils/battle/d20-rider/held';
+import { consumeRider } from '@/systems/d20/rules/rider/held';
 import { clearFallenEffects } from '@/lib/utils/battle/participant/fallen';
 import {
     clearDeathSaves,

@@ -5,7 +5,7 @@ import { runAttackPhase } from '../run-attack-phase';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { markUsedThisTurn } from '@/lib/utils/battle/weapon-mastery/once';
+import { markUsedThisTurn } from '@/systems/d20/rules/attack/weapon-mastery/once';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

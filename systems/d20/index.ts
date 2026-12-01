@@ -29,6 +29,7 @@ import { d20OnZeroHp } from './rules/zero-hp';
 
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { d20ZoneAttack } from '@/systems/d20/rules/magic/spell-roll';
+import { D20_HELD_DIE } from '@/systems/d20/rules/rider/held';
 import type { SheetRollSubject } from '@/types/characters';
 
 export const D20_MODULE: RuleSystemDefinition = {
@@ -71,6 +72,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         autoXp: (rules) => rules.encounters.autoXp,
         attackAbility: d20AttackAbility,
         reach: D20_REACH,
+        heldDie: D20_HELD_DIE,
         attack: D20_ATTACK_HOOKS,
         zoneAttack: d20ZoneAttack,
         dice: 20,

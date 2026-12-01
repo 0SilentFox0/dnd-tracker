@@ -1,5 +1,6 @@
 import type { Amount } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import type { HeldDieRules } from '@/lib/utils/rules/systems/types-combat';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 export const HELD_DIE_EFFECT = 'd20Rider';
@@ -44,3 +45,10 @@ export function consumeRider(
             : p
     );
 }
+
+export const D20_HELD_DIE: HeldDieRules = {
+    effectType: HELD_DIE_EFFECT,
+    sizeOf: dieSizeOf,
+    held: heldRider,
+    consume: consumeRider,
+};

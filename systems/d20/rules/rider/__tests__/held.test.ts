@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { consumeRider, dieSizeOf, HELD_DIE_EFFECT, heldRider } from '../held';
-
 import {
     makeEffect,
     makeParticipant,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { consumeRider, dieSizeOf, HELD_DIE_EFFECT, heldRider } from '@/systems/d20/rules/rider/held';
 import type { BattleParticipant } from '@/types/battle';
 
 const holding = (...dice: number[]): BattleParticipant => {
@@ -55,5 +54,16 @@ describe('consumeRider', () => {
 
         expect(h.battleData.activeEffects.map((e) => e.id)).toEqual(['e1']);
         expect(o).toBe(other);
+    });
+});
+
+describe('D20_HELD_DIE', () => {
+    it('exposes the held-die rules the core gate consumes', async () => {
+        const { D20_HELD_DIE } = await import('@/systems/d20/rules/rider/held');
+
+        expect(D20_HELD_DIE.effectType).toBe(HELD_DIE_EFFECT);
+        expect(D20_HELD_DIE.sizeOf('1d8', 0)).toBe(8);
+        expect(D20_HELD_DIE.held).toBe(heldRider);
+        expect(D20_HELD_DIE.consume).toBe(consumeRider);
     });
 });
