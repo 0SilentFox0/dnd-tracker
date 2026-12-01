@@ -7,7 +7,6 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
-import { HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { concentrationCheck } from '@/systems/d20/rules/concentration/check';
@@ -16,6 +15,7 @@ import {
     dropBarredConcentration,
     hasConcentration,
 } from '@/systems/d20/rules/concentration/sustain';
+import { D20_HELD_DIE, HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import type { BattleParticipant } from '@/types/battle';
 
 const rules = (rageBreaks?: boolean): Ruleset => ({
@@ -85,7 +85,10 @@ describe('concentration save and the held die', () => {
             }),
         ]);
 
-        const gate = createCritGate({ rng: seq(0.1, 0.1, 0.1) });
+        const gate = createCritGate({
+            rng: seq(0.1, 0.1, 0.1),
+            heldDie: D20_HELD_DIE,
+        });
 
         concentrationCheck({
             caster: holder,

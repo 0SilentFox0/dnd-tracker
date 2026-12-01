@@ -64,6 +64,8 @@ export type SlotScope = 'abilities' | 'battle';
 export type SlotRedactor = (slot: SystemSlot, scope: SlotScope) => SystemSlot;
 
 export interface RuleSystemParticipant {
+    /** Written to `abilities.damageModel` of class-mode heroes and statblock monsters; absent means no tag */
+    damageModel?: string;
     redactSlot?: readonly SlotRedactor[];
     upgradeState?: readonly StateUpgrade[];
     fromCharacter?: readonly ParticipantPart<CharacterPartRow>[];

@@ -15,7 +15,6 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { uniqueCastId } from '@/lib/utils/battle/concentration';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { createCritGate } from '@/lib/utils/battle/crit-choice/gate';
-import { HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { hazardHit, hazardUnder } from '@/lib/utils/battle/grid';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
@@ -31,6 +30,7 @@ import {
     isZoneConcentrationLive,
 } from '@/systems/d20/rules/concentration/sustain';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
+import { D20_HELD_DIE, HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import { DEATH_SAVES_TIMED_KEY } from '@/systems/deathsaves/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -460,6 +460,7 @@ describe('перевірка концентрації', () => {
 
         const gate = createCritGate({
             rng: seq(0.99),
+            heldDie: D20_HELD_DIE,
             riderChoices: { 'rider:c:save:0': true },
         });
 

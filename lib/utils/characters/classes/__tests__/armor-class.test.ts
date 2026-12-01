@@ -20,7 +20,6 @@ import {
     applyClassArmor,
     armorPenalties,
     classArmorBase,
-    isClassModeHero,
 } from '@/lib/utils/characters/classes/armor-class';
 import type { BattleParticipant, EquippedArtifact } from '@/types/battle';
 
@@ -278,17 +277,6 @@ describe('armorPenalties / applyClassArmor', () => {
         );
 
         expect(getEffectiveArmorClass(p)).toBe(14);
-    });
-
-    it('class-mode marker: a 5e character, not a 5e monster', () => {
-        expect(isClassModeHero(hero())).toBe(true);
-        expect(isClassModeHero(createMockParticipant())).toBe(false);
-        expect(
-            isClassModeHero({
-                ...hero(),
-                basicInfo: { ...hero().basicInfo, sourceType: 'unit' },
-            })
-        ).toBe(false);
     });
 });
 

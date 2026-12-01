@@ -1,4 +1,3 @@
-import { ParticipantSourceType } from '@/lib/constants/battle';
 import { joinLines, textRef } from '@/lib/i18n/text-ref';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { armorDexCap } from '@/lib/utils/artifacts/armor-row';
@@ -12,10 +11,6 @@ import type { SheetLine } from '@/types/characters';
 export const ARMOR_STRENGTH_SPEED_PENALTY = 10;
 
 const PENALTY_ID = 'armor-penalties';
-
-export const isClassModeHero = (p: BattleParticipant): boolean =>
-    p.basicInfo.sourceType === ParticipantSourceType.CHARACTER &&
-    p.abilities.damageModel === '5e';
 
 export function classArmorBase(p: BattleParticipant): {
     base: number;

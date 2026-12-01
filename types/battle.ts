@@ -186,7 +186,8 @@ export interface BattleParticipantAbilities {
     system?: SystemSlot;
     creatureType?: string;
     cr?: number;
-    damageModel?: '5e';
+    /** Tag the rule system stamps on class-mode heroes and statblock monsters */
+    damageModel?: string;
     level: number;
     initiative: number;
     baseInitiative: number;

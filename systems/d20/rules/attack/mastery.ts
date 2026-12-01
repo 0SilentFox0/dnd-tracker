@@ -22,16 +22,16 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { sizeOf } from '@/lib/utils/battle/grid/occupancy';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
-import { activeMastery } from '@/systems/d20/rules/attack/weapon-mastery/mastery';
-import {
-    markUsedThisTurn,
-    usedThisTurn,
-} from '@/systems/d20/rules/attack/weapon-mastery/once';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
     MasteryHooks,
     MasteryStrikeCtx,
 } from '@/lib/utils/rules/systems/types';
+import { activeMastery } from '@/systems/d20/rules/attack/weapon-mastery/mastery';
+import {
+    markUsedThisTurn,
+    usedThisTurn,
+} from '@/systems/d20/rules/attack/weapon-mastery/once';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';

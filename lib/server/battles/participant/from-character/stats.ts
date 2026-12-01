@@ -13,6 +13,7 @@ import {
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { DND_SKILLS } from '@/lib/constants/skills';
+import { damageModelStamp } from '@/lib/utils/battle/participant/damage-model';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { classSaves } from '@/lib/utils/characters/classes';
@@ -126,7 +127,7 @@ function participantAbilities(a: {
                 ? race.passiveAbility.creatureType.trim().toLowerCase()
                 : 'humanoid',
         raceId: (race as { id?: string } | null)?.id,
-        ...(resolvedClasses && { damageModel: '5e' as const }),
+        ...(resolvedClasses && damageModelStamp(rules)),
         ...systemSlotOf(
             ruleSystemOf(rules).combat.participantFields?.(
                 character,

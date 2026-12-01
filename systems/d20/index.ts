@@ -28,6 +28,7 @@ import { D20_TURN } from './rules/turn';
 import { d20OnZeroHp } from './rules/zero-hp';
 
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
 import { d20ZoneAttack } from '@/systems/d20/rules/magic/spell-roll';
 import { D20_HELD_DIE } from '@/systems/d20/rules/rider/held';
 import type { SheetRollSubject } from '@/types/characters';
@@ -94,6 +95,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         hitModel: d20HitModel,
     },
     participant: {
+        damageModel: D20_DAMAGE_MODEL,
         fromUnit: [d20UnitSpellDc],
         upgradeState: [upgradeD20State],
     },

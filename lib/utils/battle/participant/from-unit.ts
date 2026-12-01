@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import type { UnitFromPrisma } from '../types/participant';
+import { damageModelStamp } from './damage-model';
 import { runParticipantParts } from './parts';
 
 import {
@@ -253,7 +254,7 @@ function unitAbilities(
         proficiencyBonus: unit.proficiencyBonus,
         race: race?.name ?? '',
         raceId: race?.id,
-        ...(monster && { damageModel: '5e' as const }),
+        ...(monster && damageModelStamp(rules)),
         ...systemSlotOf(
             traits
                 ? traits.fields

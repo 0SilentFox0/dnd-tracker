@@ -13,6 +13,7 @@ import {
     d20AbortedRoll,
     resolveD20Attack,
 } from '@/systems/d20/rules/attack/resolve';
+import { D20_HELD_DIE } from '@/systems/d20/rules/rider/held';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const SWORD: BattleAttack = {
@@ -224,6 +225,7 @@ describe('resolveD20Attack held d20 die', () => {
     const gate = (spend: boolean) =>
         createCritGate({
             rng: () => 0.5,
+            heldDie: D20_HELD_DIE,
             riderChoices: spend ? { 'rider:a:attack:0': true } : {},
         });
 
