@@ -46,7 +46,7 @@ registerD20Ext({
     write: (state) => state.lair,
 });
 
-// remove in Q7 when active-battles-report lists no `lair` under "легасі battleData" on prod
+// remove in Q7 when active-battles-report lists no `lair` under legacy battleData on prod
 const legacyLair = (battleData: BattleData): Record<string, unknown> | null => {
     const raw = (battleData as unknown as Record<string, unknown>).lair;
 
