@@ -155,10 +155,32 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 - [x] **Q5.4 God-форми** (0b2b0a9d6 runCoreAction, b24df3593 useSkillTreeEditor, 700a6fa52 BackgroundForm, 8bde04754 ClassBasicsTab + GroupAccordion + ConditionsSection; `GroupAccordion` лежить у `components/common/entity/` поруч із `GroupAccordionItem`, пропси меню/діалогу збирає чиста `lib/utils/spells/group-rename.ts`; категорії ConditionsSection виводяться з `MODULE_CONTENT_TABLES` за ключами usage — поведінка data-driven збережена, показ лишився залежним від наявності даних, не від композиції): `BackgroundForm` (238), `ClassBasicsTab`, `useSkillTreeEditor` (267), `runCoreAction` (218); `SpellGroupAccordion`↔`SkillGroupAccordion` → `components/common/GroupAccordion`; `ConditionsSection.tsx:23` без хардкоду `artifactSets`.
 - [x] **Q5.5** (c4e6f5cd0; unitstacks лишено з TODO-контрактом, лічильник `legacyBattleData` у active-battles-report) `systems/unitstacks` — рішення власника: видалити порожню оболонку або лишити з TODO-контрактом (питання в кінці); legacy-fallback `systems/lair/rules/state.ts:31-47`, `split-participant.ts:161` — додати умову видалення (лічильник на проді = 0 → видалити в Q7).
 
+### Заміри Q5
+
+Функції >120 у зоні (`systems/d20`, `skilltrees`, `artifactsets`, `opportunity`): 25 → 20 (+ `grapple.ts` 569 рядків, файл >500). Розбито: `runCoreAction` 218 → 61, `useSkillTreeEditor` 267 → 115, `BackgroundForm` 238 → 105, `ClassBasicsTab` 227 → 67, `ConditionsSection` 164 → 55; `GroupAccordion` спільний у `components/common/entity/`.
+
+LOC зони src/тести: 25005/35378 = 1.415 → 25633/37736 = 1.472 (розбиття додало імпорти/сигнатури, перекрито юніт-тестами розбитих модулів).
+
+Ratchet: system-surface код 202/949 без змін (тимчасовий ріст +10 у `scripts/db` від лічильника `legacyLair` знято в фікс-хвилі нейтральним `legacyBattleData`), schema 3, messages 158; імпорти аддон → d20 повз `rules/public`: 15 → 0; жоден ratchet не виріс.
+
+Ворота (після rebase на main `a0f524cb8`): tsc 0, cycles 0, lint чистий, повний прогін 24541 тест зелений (+ виправлено cyrillic-коментар `c08d77204`). Фінальне ревʼю Opus 0C/2I/9M виправлено (`aebc79414`), simplify `c8f853e18`.
+
+Live-run 2026-12-01 (prodcopy, DM): PASS, 0 FAIL. Не перевірено: тайл off-hand, тригер opportunity, діалог usage умов (нема кастомних умов). Тестова wfrp-кампанія створена й видалена. Звіт `.superpowers/sdd/2026-11-28-audit-fixes/live-run.md` (локальний).
+
+### Рішення Q5
+
+- R1: без ревʼю по задачах, одне фінальне Opus-ревʼю на весь diff.
+- R2: Q5.3 лишає `registerD20Ext` і мігрує `D20_STATE.extend`-користувачів лише за незмінного збереженого JSON; мораль не мігрована (стан сцени).
+- R3: `systems/unitstacks` лишено з TODO-контрактом (типова відповідь на питання власнику 1).
+- R4: Q5.4 охоплює лише названі форми; решта функцій >120 — хвости.
+- R5: виконавці E1 = Q5.1+Q5.2+Q5.5, E2 = Q5.3, E3 = Q5.4, послідовно.
+- R6: ріст surface +10 через лічильник `legacyLair` спершу прийнято, потім замінено фіксом I2 (нейтральний лічильник, surface назад 202/949).
+- R7: правки тестів Q2 не конфлікт — база уже містить Q2.
+
 ### Хвости Q5
 
 - Q5.4: `usageCategories` показує artifactSets за наявністю даних у usage (як і раніше), не за `contentKinds` композиції; суворе гейтування композицією змінило б показ при застарілих даних.
-- Q5.4: `systems/d20/rules/actions/grapple.ts` 569 рядків (>500), інші функції >120 у d20/skilltrees UI лишені як хвости (EditorTable 199, ProgressionPanel 198, ClassFeaturesEditor 189, ClassForm 176, ClassProgressionMap 174, SkillTreeEditor 171, StatsTab 134 тощо).
+- Q5.4: `systems/d20/rules/actions/grapple.ts` 569 рядків (>500). Решта функцій >120 у зоні (20): EditorTable 199, ProgressionPanel 198, ClassFeaturesEditor 189, ArtifactSetForm 187, ClassForm 176, ClassProgressionMap 174, SkillTreeEditor 171, SkillsList 154, CritChoiceForm 152, resolveOpportunityAttacks 147, SubclassesEditor 139, CharacterCombatParams 139, applyCondition5e 138, ClassColumnsEditor 135, SkillCreateForm 135, StatsTab 134, useSkillTreeTransfer 131, resolveD20Attack 126, OfferList 126, SlotPicker 125.
 
 - Q5.3: `registerD20Ext` без перевірки колізії ключів (повторна реєстрація тим самим ключем мовчки перезаписує; throw ламає повторний імпорт модулів у тестах) і дубль `flag` у `systems/{offhand,inspiration}/rules/ext-codec.ts` лишилися; спільний `flag` потребує розширення `public.ts`.
 - Q5.3: `d20State(p)` тепер містить `lair`/`retaliation` і ключі вимкнених модулів (як уже було з offhand/inspiration/deathsaves); невалідний `ext.lair`/`ext.retaliation` відкидається при наступному d20-записі (раніше зберігався як є).
