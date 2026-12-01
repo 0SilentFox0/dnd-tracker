@@ -20,9 +20,9 @@ import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import { D20_REACH } from '@/systems/d20/rules/public';
 import {
     canReact,
+    D20_REACH,
     pickMeleeAttack,
 } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';

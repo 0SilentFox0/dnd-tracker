@@ -6,9 +6,12 @@ import type {
     OffHandRules,
     TurnStateReset,
 } from '@/lib/utils/rules/systems/types';
-import { nickFree } from '@/systems/d20/rules/public';
-import { isFiveE } from '@/systems/d20/rules/public';
-import { d20State, withD20State } from '@/systems/d20/rules/public';
+import {
+    d20State,
+    isFiveE,
+    nickFree,
+    withD20State,
+} from '@/systems/d20/rules/public';
 
 export const OFF_HAND_RULES: OffHandRules = {
     allowed: isFiveE,

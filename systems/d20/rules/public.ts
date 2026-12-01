@@ -9,10 +9,7 @@ export {
     pickMeleeAttack,
 } from '@/systems/d20/rules/reactions/reaction';
 export { D20_SCENE } from '@/systems/d20/rules/scene-state';
-export type {
-    D20ExtCodec,
-    D20ParticipantState,
-} from '@/systems/d20/rules/state';
+export type { D20ParticipantState } from '@/systems/d20/rules/state';
 export {
     d20State,
     d20StateData,

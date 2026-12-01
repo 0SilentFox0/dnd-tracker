@@ -167,6 +167,7 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 - Q5 final review M6: `eslint.config.mjs` тримає список d20-пресетів літералом (`D20_PRESETS`); новий пресет треба додати вручну.
 - [ ] **Q7:** `HeroProgress` (`lib/server/systems/types.ts:99-108`) містить лексику skill-tree (`levels`, `magicMainSkillIds`) — замінити непрозорим «power parts» у `getCharacterStats`.
 - [ ] **Q7:** видалити `legacyLair` fallback (`systems/lair/rules/state.ts`) коли `active-battles-report` не показує `lair` у `легасі battleData` на проді.
+- [ ] **Q7:** `resistSpentOf` (`systems/lair`) досі читає `battleData.lair.resistSpent`, коли `ext.lair` існує, а `legendary.resistSpent` не заданий; лічильник `легасі battleData` такі рядки не враховує — перевірити перед видаленням fallback.
 - [ ] **Q7:** видалити legacy moraleCap у `lib/utils/battle/store/split-participant.ts:161` коли `легасі moraleCap 0` на проді.
 - [ ] **Q7:** перенести гейт стеків із ядра в `systems/unitstacks` (TODO-контракт у `index.ts`).
 - Тести `systems/wfrp/__tests__/**` імпортують `@/systems/d20/**` (ESLint ігнорує тести) — розв'язати у Q7 разом із фікстурами.
