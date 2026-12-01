@@ -101,6 +101,18 @@ Ratchet: `clamp-inline-exempt.json` 130 → 129 файлів; `system-surface-ex
 
 Приймання: жодного файлу wfrp >500, функції ≤120; тест/код LOC не нижче 1.21; live-run wfrp-бою (атака, каст, momentum) і downtime.
 
+### Заміри Q2
+
+Файли (рядки, до `42603ea92` → після): `rules/combat/resolve-attack.ts` 1435 → `resolve-attack/` (найбільший `melee.ts` 365, `ranged.ts` 312, `core.ts` 17); `server/downtime-handler.ts` 629 → `server/downtime/` (`handler.ts` ≤80 у `setDowntime`); `rules/traits/passions.ts` 562 → `passions/` (найбільший `tick.ts` 384); `rules/downtime/plan-period.ts` 458 → `plan-period/`; `rules/magic/cast-test.ts` 409 → `cast-test/`; `server/index.ts` 406 → 75 (+ `routes.ts` 29, `battle-routes.ts` 317); `hooks/useWfrpDraftForm.ts` 406 → 115; `ui/battle/MomentumPanel.tsx` 308 → `momentum/MomentumPanel.tsx` 152 (+ `useMomentumPanel.ts` 217 файл). Не-тестових файлів wfrp >300 рядків: 17 → 12 (жодного >500; було 3).
+
+Функції: `resolveAttackCore` 629 → 7 (оркестратор; найбільша `meleeOnce` 81, `buildAttackSetup` 78); `wfrpCastTest` 295 → 69; `planPeriod` 246 → 14 (+ `plan-hero`/`duty`/`endeavours`/`finish`); `setDowntime` 103 → 80; `MomentumPanel` 287 → 125; `useMomentumPanel` (10 `useState` у панелі) → 109; `createWfrpDraft` на кроки, тіло 113; `useWfrpDraftForm` файл 406 → 115. `as unknown as` у `systems/wfrp` (без тестів): 7 → 2.
+
+LOC wfrp: src 39520 → 42217, тести 48340 → 48844; відношення тест/код 1.22 → 1.16 (приймання «не нижче 1.21» не виконано: код зріс на розбитті, +2697 рядків — імпорти/типи/сигнатури нових файлів; тести +504).
+
+Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`system-surface-exempt` 363 у 3, `props-budget` 64 у 6, `ui-scale` 82 у 68, `system-literals` 7 у 3).
+
+Ворота: tsc, cycles, lint, 23890 тестів зелені; live-run: див. нижче.
+
 ### Хвости Q2
 
 - Q2.5: усі залишкові функції >120 розбито (270190e50, aef00983b): `hooks/{useWfrpDraftForm,useMomentumPanel,useWfrpCanonPicks,useWfrpDraftPicks,useWfrpDraftRolls}` (+`useWfrpDraftModel`, `useWfrpDraftCatalog`, `useWfrpIdentityDraft`, `draft-form-view`), `rules/{combat/mitigate,slots,equipment/guard,conditions/apply,sheet-test,magic/miscast,corruption/plan-grant,creation/canon,advancement/migrate-w6,traits/psychology}`, `server/battle/{disengage,movement,intimidate,grapple,momentum}-mutation`, `ui/{AdvancementTab,AdvancementEditor,SkillAdvancesEditor,SystemConditionsDialog,downtime/DowntimeTab,downtime/EndeavourPicker,creation/{IdentityStep,StatsStep,WfrpDraftForm,SpeciesProfileEditor},spells/SpellMagicFields,rules/TableEffectFields,equipment/{QualityListEditor,WeaponFields},careers/CareerTierFields,advancement/CareerPanel,dm/CareersPage,battle/CastTestBody,battle/momentum/MomentumPanel,corruption/GrantCorruptionDialog}`; жодна функція wfrp >120, файлів >500 немає.
@@ -108,6 +120,8 @@ Ratchet: `clamp-inline-exempt.json` 130 → 129 файлів; `system-surface-ex
 - Q2.5: `RestBadges` wfrp (fortune/fate з `SHEET_SLOT`) і d20 (exhaustion/inspiration з `sheet.rest`) мають різну форму даних, спільного kit-компонента немає.
 - Q2.4: `inflictWounds` не замінено в `server/battle/grapple-mutation.ts` (є location), `rules/combat/resolve-attack/steps/fumble.ts` (інший applyDamageConsequences без round) та `rules/magic/miscast.ts:109` (before з припаркованим channelledSl, без isActive) — семантика різна, не дубль.
 - Q2.4: `requireOwnTurnActor` не застосовано в `frenzy`, `passion`, `channel`, `dispel`, `fortune-condition` (інші повідомлення/порядок перевірок/anyTurn); `assertParticipantMomentum` лише в disengage/movement/momentum (решта `momentumModel` — не throw-преамбули).
+- Q2.1: `resolveAttackCore` розбито за фазами ranged/melee (`setup.ts` → `ranged.ts`/`melee.ts`), а не за кроками плану: броня/рани/критичний уже живуть у `mitigate`/`damage`.
+- Q2.3: після ревʼю `MomentumPanel` відновлено незалежні відкриті секції (b7788f0ae). Фінальне ревʼю 0C/1I/7M виправлено в `fb7bd1b87`; simplify — `7ef6e38f5`.
 
 ## Q3. World / мапи (L) — `refactor/q3-world`
 
