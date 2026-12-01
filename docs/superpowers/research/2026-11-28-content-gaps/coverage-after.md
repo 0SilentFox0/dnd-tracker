@@ -403,3 +403,23 @@ Changed SRD rows:
 - Units: Parry (bandit captain, erinyes, gladiator, knight, marilith, warrior veteran, noble) and pirate captain Riposte are structured reactions (`hitAgainst`, melee, +N AC); Storm Giant's Thunder (Storm Giant option, id `storm-s-thunder` kept) is `damageTaken`, 1d8 thunder.
 - Still PARTIAL: Shield Guardian Protection (duration until the guardian's next turn is not modelled), Mummy Lord Whirlwind of Sand (teleport/blind are manual). Black Pudding Split: name and note fix only.
 - Grim and HOMM: no row is closed by reactions, data unchanged.
+
+## Before → after (Part 7a)
+
+| template / set | total | FULL before | FULL after | PARTIAL before | PARTIAL after | NONE before | NONE after |
+|---|---|---|---|---|---|---|---|
+| srd-5.2 / spells | 340 | 89 | 95 | 144 | 138 | 107 | 107 |
+| srd-5.2 / monsterActions | 159 | 79 | 79 | 80 | 80 | 0 | 0 |
+| srd-5.2 / feats | 21 | 6 | 6 | 8 | 8 | 7 | 7 |
+| srd-5.2 / units (auto) | 331 | 0 | 0 | 0 | 0 | 165 (noteOnly) | 165 (noteOnly) |
+| grim-d100 / spells | 252 | 46 | 46 | 42 | 42 | 164 | 164 |
+| grim-d100 / talents | 246 | 29 | 29 | 3 | 3 | 214 | 214 |
+| heroes-homm / skills | 120 | 116 | 116 | 2 | 2 | 2 | 2 |
+| heroes-homm / spells | 54 | 53 | 53 | 0 | 0 | 1 | 1 |
+
+Changed SRD rows:
+
+- FULL (spells): Charm Person, Charm Monster, Animal Friendship (`breakOnDamage` + `breakOnDamageFrom` sourceSide), Flesh to Stone (`saveEnds.tally` 3/3, `onFail` petrified), Entangle, Black Tentacles (escape from restrained via `escapeDc`).
+- PARTIAL, key closed or narrowed: Ensnaring Strike (ESCAPE_RESTRAINED closed; SAVE_MOD_BY_CREATURE_TYPE, SUMMON_SCALING remain); Contagion (tally works, key replaced with SAVE_ADVANTAGE_VS_CONDITION: the chosen-ability save disadvantage and lingering effect are not modelled); constrict x5/whelm/quick-grapple/vortex (fixed `escapeDc` and escape from restrained closed, TARGET_SIZE_FILTER / TARGET_FILTER_STATE / VERBAL_CASTING_BLOCK / ENGULF_SWALLOW remain); Incubus Nightmare (allyHelp end closed; EFFECT_BRANCH_BY_TARGET_STATE remains, 20-HP branch needs an absolute-HP gate, part 7b).
+- Legendary actions: `perRound:1` -> `perTurn:1` in data (ACTION_COOLDOWN of those rows is closed in the engine); dragon recharge/limited-use rows keep ACTION_COOLDOWN until they are reviewed individually.
+- Units (auto): noteOnly 165 unchanged; Grim and HOMM data unchanged.

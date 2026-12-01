@@ -30,10 +30,8 @@
         ]
       },
       "srd-2024_animal-friendship": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_animal-messenger": {
         "verdict": "NONE",
@@ -171,10 +169,8 @@
         ]
       },
       "srd-2024_black-tentacles": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ESCAPE_RESTRAINED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_blade-barrier": {
         "verdict": "PARTIAL",
@@ -229,16 +225,12 @@
         "keys": []
       },
       "srd-2024_charm-monster": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_charm-person": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHARM_NO_MECHANICS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_chill-touch": {
         "verdict": "PARTIAL",
@@ -366,7 +358,7 @@
       "srd-2024_contagion": {
         "verdict": "PARTIAL",
         "keys": [
-          "REPEAT_SAVE_COUNTER"
+          "SAVE_ADVANTAGE_VS_CONDITION"
         ]
       },
       "srd-2024_contingency": {
@@ -614,15 +606,12 @@
         "verdict": "PARTIAL",
         "keys": [
           "SAVE_MOD_BY_CREATURE_TYPE",
-          "SUMMON_SCALING",
-          "ESCAPE_RESTRAINED"
+          "SUMMON_SCALING"
         ]
       },
       "srd-2024_entangle": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ESCAPE_RESTRAINED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_enthrall": {
         "verdict": "PARTIAL",
@@ -743,10 +732,8 @@
         "keys": []
       },
       "srd-2024_flesh-to-stone": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "REPEAT_SAVE_COUNTER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_floating-disk": {
         "verdict": "PARTIAL",
@@ -2119,47 +2106,37 @@
       "srd-2024_behir_constrict": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM",
-          "ESCAPE_RESTRAINED"
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_constrictor-snake_constrict": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM"
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_couatl_constrict": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM",
-          "ESCAPE_RESTRAINED"
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_giant-constrictor-snake_constrict": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM"
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_marilith_constrict": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM",
-          "ESCAPE_RESTRAINED"
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_salamander_constrict": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_SIZE_FILTER",
-          "ESCAPE_DC_CUSTOM",
-          "ESCAPE_RESTRAINED"
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_aboleth_consume-memories": {
@@ -2450,8 +2427,7 @@
       "srd-2024_incubus_nightmare-recharge-6": {
         "verdict": "PARTIAL",
         "keys": [
-          "EFFECT_BRANCH_BY_TARGET_STATE",
-          "CONDITION_ENDS_ON_ALLY_ACTION"
+          "EFFECT_BRANCH_BY_TARGET_STATE"
         ]
       },
       "srd-2024_adult-green-dragon_noxious-miasma": {
@@ -2511,8 +2487,7 @@
       "srd-2024_bugbear-stalker_quick-grapple": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_FILTER_STATE",
-          "ESCAPE_DC_CUSTOM"
+          "TARGET_FILTER_STATE"
         ]
       },
       "srd-2024_solar_radiant-teleport": {
@@ -2712,8 +2687,7 @@
       "srd-2024_invisible-stalker_vortex": {
         "verdict": "PARTIAL",
         "keys": [
-          "VERBAL_CASTING_BLOCK",
-          "ESCAPE_DC_CUSTOM"
+          "VERBAL_CASTING_BLOCK"
         ]
       },
       "srd-2024_giant-spider_web": {
@@ -2745,9 +2719,7 @@
         "verdict": "PARTIAL",
         "keys": [
           "ENGULF_SWALLOW",
-          "ESCAPE_DC_CUSTOM",
-          "TARGET_SIZE_FILTER",
-          "ESCAPE_RESTRAINED"
+          "TARGET_SIZE_FILTER"
         ]
       },
       "srd-2024_air-elemental_whirlwind": {
