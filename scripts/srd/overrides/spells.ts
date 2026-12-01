@@ -280,6 +280,11 @@ const pronePerSave: ZoneTrigger = {
     effects: [timed('prone')],
 };
 
+const sleetStormTrigger: ZoneTrigger = {
+    save: { ability: 'dexterity' },
+    effects: [timed('prone'), { kind: 'breakConcentration' }],
+};
+
 const strengthGrab: ZoneTrigger = {
     save: { ability: 'strength' },
     effects: [strike('bludgeoning'), restrain],
@@ -379,10 +384,28 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(10),
             },
             {
-                kind: 'modifyStat',
-                stat: 'actionsPerTurn',
-                flat: 1,
+                kind: 'grantAbility',
+                target: 'targets',
                 duration: rounds(10),
+                ability: {
+                    id: 'haste-action',
+                    name: 'Haste',
+                    trigger: { event: 'turnStart' },
+                    effects: [
+                        {
+                            kind: 'grantAction',
+                            extraActions: 1,
+                            only: [
+                                'attack1',
+                                'dash',
+                                'disengage',
+                                'hide',
+                                'utilize',
+                            ],
+                            target: 'self',
+                        },
+                    ],
+                },
             },
             {
                 kind: 'modifyStat',
@@ -747,9 +770,9 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         targeting: { kind: 'self' },
         spellEffects: [
             {
-                kind: 'modifyStat',
-                stat: 'speed',
-                flat: 30,
+                kind: 'flag',
+                flag: 'cunningAction',
+                actions: ['dash'],
                 duration: rounds(SPELL_DURATION),
             },
         ],
@@ -1512,8 +1535,8 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: SPELL_DURATION,
             terrain: ['obscured', 'difficult'],
             side: 'all',
-            onEnter: pronePerSave,
-            onTurnStart: pronePerSave,
+            onEnter: sleetStormTrigger,
+            onTurnStart: sleetStormTrigger,
         }),
     },
     'srd-2024_grease': {
@@ -1586,7 +1609,10 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             onEnter: pronePerSave,
             onTurnStart: pronePerSave,
         }),
-        spellEffects: [timed('prone')],
+        spellEffects: [
+            timed('prone'),
+            { kind: 'breakConcentration', save: { ability: 'constitution' } },
+        ],
     },
     'srd-2024_ice-storm': {
         targeting: sphere(20, 300, {

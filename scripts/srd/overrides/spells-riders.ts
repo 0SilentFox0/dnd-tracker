@@ -1,8 +1,9 @@
-import { MINUTE, rounds, SPELL_DURATION } from './durations';
+import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
 import type { SpellOverride } from './spells';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
+    ChooseOneOption,
     InlineCast,
     SpellEffect,
     ZoneTrigger,
@@ -23,6 +24,56 @@ const cond = (
     condition,
     duration: rounds(n),
     ...(saveEnds && { saveEnds: { ability: saveEnds } }),
+});
+
+const forced = (
+    action:
+        | 'wander'
+        | 'halt'
+        | 'attackRandom'
+        | 'normal'
+        | 'approach'
+        | 'drop'
+        | 'flee'
+        | 'prone'
+): NonRandomEffect => ({ kind: 'forcedAction', action, target: 'self' });
+
+const commandOption = (
+    action: 'approach' | 'drop' | 'flee' | 'prone' | 'halt',
+    label: string
+): ChooseOneOption => ({
+    kind: 'grantAbility',
+    target: 'targets',
+    duration: rounds(1),
+    ability: {
+        id: `command-${action}`,
+        name: `Command: ${label}`,
+        trigger: { event: 'turnStart' },
+        effects: [forced(action)],
+    },
+});
+
+const divineTier = (
+    atMost: number,
+    notAtMost: number,
+    then: NonRandomEffect[]
+): SpellEffect => ({
+    kind: 'when',
+    if: {
+        type: 'all',
+        conditions: [
+            { type: 'hpAtMost', who: 'eventTarget', amount: atMost },
+            {
+                type: 'not',
+                condition: {
+                    type: 'hpAtMost',
+                    who: 'eventTarget',
+                    amount: notAtMost,
+                },
+            },
+        ],
+    },
+    then,
 });
 
 const flat = (): SpellOverride => ({
@@ -273,6 +324,8 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 duration: rounds(SPELL_DURATION),
             },
             cond('no_reaction', SPELL_DURATION, 'wisdom'),
+            cond('action_or_bonus', SPELL_DURATION),
+            cond('one_attack', SPELL_DURATION),
         ],
     },
     'srd-2024_vicious-mockery': {
@@ -440,36 +493,88 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
     'srd-2024_power-word-stun': {
-        spellEffects: [cond('stunned', 99, 'constitution')],
+        spellEffects: [
+            {
+                kind: 'when',
+                if: { type: 'hpAtMost', who: 'eventTarget', amount: 150 },
+                then: [cond('stunned', 99, 'constitution')],
+                else: [
+                    {
+                        kind: 'modifyStat',
+                        stat: 'speed',
+                        percent: -100,
+                        duration: rounds(1),
+                    },
+                ],
+            },
+        ],
     },
     'srd-2024_divine-word': {
         spellEffects: [
+            divineTier(30, 20, [
+                cond('blinded', HOUR),
+                cond('deafened', HOUR),
+                cond('stunned', HOUR),
+            ]),
+            divineTier(40, 30, [
+                cond('blinded', TEN_MINUTES),
+                cond('deafened', TEN_MINUTES),
+            ]),
+            divineTier(50, 40, [cond('deafened', MINUTE)]),
             {
-                kind: 'dealDamage',
-                amount: 0,
-                damageType: 'radiant',
-                killIfHpAtMost: 20,
+                kind: 'when',
+                if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
+                then: [
+                    {
+                        kind: 'dealDamage',
+                        amount: 0,
+                        damageType: 'radiant',
+                        killIfHpAtMost: 20,
+                    },
+                ],
             },
-            cond('deafened', MINUTE),
         ],
     },
     'srd-2024_command': {
         spellEffects: [
             {
                 kind: 'chooseOne',
-                options: [cond('prone', 1), cond('skip_action', 1)],
+                options: [
+                    commandOption('approach', 'Approach'),
+                    commandOption('drop', 'Drop'),
+                    commandOption('flee', 'Flee'),
+                    commandOption('prone', 'Grovel'),
+                    commandOption('halt', 'Halt'),
+                ],
             },
         ],
     },
     'srd-2024_confusion': {
         spellEffects: [
             {
-                kind: 'berserk',
-                damageBonusPercent: 0,
+                kind: 'grantAbility',
+                target: 'targets',
                 duration: rounds(SPELL_DURATION),
+                saveEnds: { ability: 'wisdom' },
+                markers: ['no_bonus_action', 'no_reaction'],
+                ability: {
+                    id: 'confusion-behavior',
+                    name: 'Confusion',
+                    trigger: { event: 'turnStart' },
+                    effects: [
+                        {
+                            kind: 'randomOf',
+                            weights: [1, 5, 2, 2],
+                            options: [
+                                forced('wander'),
+                                forced('halt'),
+                                forced('attackRandom'),
+                                forced('normal'),
+                            ],
+                        },
+                    ],
+                },
             },
-            cond('no_bonus_action', SPELL_DURATION),
-            cond('no_reaction', SPELL_DURATION),
         ],
     },
     'srd-2024_calm-emotions': {

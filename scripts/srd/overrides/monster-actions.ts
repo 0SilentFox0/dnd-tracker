@@ -12,6 +12,19 @@ const strike = (damageType: string): SpellEffect => ({
     damageType,
 });
 
+const cloudOfInsects = (): Override => ({
+    spellEffects: [
+        strike('poison'),
+        {
+            kind: 'flag',
+            flag: 'saveDisadvantage',
+            abilities: ['constitution'],
+            vsTags: ['concentration'],
+            duration: { rounds: 1 },
+        },
+    ],
+});
+
 const extra = (amount: string, damageType: string): SpellEffect => ({
     kind: 'dealDamage',
     amount,
@@ -231,16 +244,30 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_constrictor-snake_constrict': constrict(grappleDc(12)),
     'srd-2024_giant-constrictor-snake_constrict': constrict(grappleDc(14)),
     'srd-2024_erinyes_entangling-rope': {
-        spellEffects: [
-            strike('force'),
-            cond('restrained', 99, { escape: 16 }),
-        ],
+        spellEffects: [strike('force'), cond('restrained', 99, { escape: 16 })],
     },
     'srd-2024_vampire_bite-bat-or-vampire-form-only': bite('3d8'),
     'srd-2024_vampire-spawn_bite': bite('3d6'),
     'srd-2024_incubus_nightmare-recharge-6': {
         dice: 4,
         dieSides: 8,
-        spellEffects: [strike('psychic')],
+        spellEffects: [
+            {
+                kind: 'when',
+                if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
+                then: [
+                    {
+                        kind: 'applyCondition',
+                        condition: 'unconscious',
+                        duration: { rounds: 600 },
+                        breakOnDamage: true,
+                        endsOn: ['allyHelp'],
+                    },
+                ],
+                else: [strike('psychic')],
+            },
+        ],
     },
+    'srd-2024_adult-black-dragon_cloud-of-insects': cloudOfInsects(),
+    'srd-2024_ancient-black-dragon_cloud-of-insects': cloudOfInsects(),
 };
