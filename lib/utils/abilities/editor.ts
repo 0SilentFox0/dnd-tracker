@@ -47,9 +47,14 @@ onAbilityInstall(() => {
 export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
     if (trigger.event === 'passive') return STATIC_KINDS;
 
+    const kinds =
+        trigger.event === 'turnStart'
+            ? ALL_KINDS
+            : ALL_KINDS.filter((k) => k !== 'forcedAction');
+
     return trigger.event === 'bonusAction' || trigger.event === 'action'
-        ? ALL_KINDS
-        : ALL_KINDS.filter((k) => k !== 'summon' && k !== 'maneuver');
+        ? kinds
+        : kinds.filter((k) => k !== 'summon' && k !== 'maneuver');
 }
 
 type WithoutKind<T> = T extends unknown ? Omit<T, 'kind'> : never;
@@ -114,6 +119,8 @@ const BASE_DEFAULTS: {
         then: [{ kind: 'heal', amount: '1d4' }],
         target: 'eventTarget',
     },
+    forcedAction: { action: 'flee' },
+    breakConcentration: {},
     randomOf: {
         options: [
             { kind: 'heal', amount: '1d4' },

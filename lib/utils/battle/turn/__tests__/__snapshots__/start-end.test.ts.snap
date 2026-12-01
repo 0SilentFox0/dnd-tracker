@@ -196,6 +196,7 @@ exports[`детермінований контракт початку ходу >
         "boundAttacks": undefined,
         "equippedArtifacts": [],
         "extraMovement": undefined,
+        "forcedAction": undefined,
         "hazardHitRound": 2,
         "pools": {
           "breath": {
@@ -241,6 +242,7 @@ exports[`детермінований контракт початку ходу >
             },
           },
         ],
+        "restrictedActions": undefined,
         "returnedThisTurn": undefined,
         "turnStartPosition": {
           "x": 1,
@@ -377,6 +379,7 @@ exports[`детермінований контракт початку ходу >
           "boundAttacks": undefined,
           "equippedArtifacts": [],
           "extraMovement": undefined,
+          "forcedAction": undefined,
           "hazardHitRound": 2,
           "pools": {
             "breath": {
@@ -422,6 +425,7 @@ exports[`детермінований контракт початку ходу >
               },
             },
           ],
+          "restrictedActions": undefined,
           "returnedThisTurn": undefined,
           "turnStartPosition": {
             "x": 1,

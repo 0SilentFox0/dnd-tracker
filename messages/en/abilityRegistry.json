@@ -727,6 +727,26 @@
       "dash": "Dash",
       "disengage": "Disengage",
       "hide": "Hide"
+    },
+    "saveAbility": {
+      "strength": "Strength",
+      "dexterity": "Dexterity",
+      "constitution": "Constitution",
+      "intelligence": "Intelligence",
+      "wisdom": "Wisdom",
+      "charisma": "Charisma"
+    },
+    "only": {
+      "attack1": "One attack",
+      "dash": "Dash",
+      "disengage": "Disengage",
+      "hide": "Hide",
+      "utilize": "Utilize"
+    },
+    "actions": {
+      "dash": "Dash",
+      "disengage": "Disengage",
+      "hide": "Hide"
     }
   },
   "damageFilters": {

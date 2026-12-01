@@ -638,14 +638,16 @@ const BASE_EFFECT_REGISTRY: {
 
             const r = applyEffect({ ...i, effect: option, targetIds });
 
-            return picked.roll === undefined
+            const roll = picked.roll;
+
+            return roll === undefined
                 ? r
                 : {
                       ...r,
                       messages: [
                           textRef('abilityText.log.randomOfRoll', {
                               ability: i.ability.name,
-                              roll: picked.roll,
+                              roll,
                               sides: picked.sides,
                           }),
                           ...r.messages,

@@ -45,6 +45,7 @@ describe('turnRestrictionLines', () => {
         const p = {
             ...withData(base(), {
                 restrictedActions: { only: ['dash'], left: 1 },
+                pendingExtraActions: 1,
             }),
             actionFlags: { ...base().actionFlags, hasUsedAction: true },
         };

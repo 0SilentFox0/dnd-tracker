@@ -211,8 +211,7 @@
       "castCancelled": "casting cancelled",
       "castSkipped": "the casting action was skipped",
       "effectsEnded": "the spell effects ended",
-      "barred": "spellcasting is barred",
-      "broken": "{ability} breaks it"
+      "barred": "spellcasting is barred"
     },
     "effect": "Concentration: {spell}",
     "check": "🎲 {name}: concentration — CON saving throw {total} vs DC {dc}",

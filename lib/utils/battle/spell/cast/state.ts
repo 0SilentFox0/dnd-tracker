@@ -3,9 +3,9 @@ import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import {
     type Amount,
     type Effect,
-    nestedEffects,
     type StaticEffect,
 } from '@/lib/utils/abilities/schema';
+import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { logFields } from '@/lib/utils/battle/log/lines';

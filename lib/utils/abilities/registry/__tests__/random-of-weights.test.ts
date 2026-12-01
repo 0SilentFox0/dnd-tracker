@@ -8,10 +8,10 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { pickWeighted } from '@/lib/utils/abilities/registry/effects/forced';
-import type { Effect } from '@/lib/utils/abilities/schema';
+import type { Effect, NonRandomEffect } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
-const flat = (n: number): Effect => ({
+const flat = (n: number): NonRandomEffect => ({
     kind: 'modifyStat',
     stat: 'armor',
     flat: n,

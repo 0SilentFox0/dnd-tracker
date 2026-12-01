@@ -727,6 +727,26 @@
       "dash": "Ривок",
       "disengage": "Відхід",
       "hide": "Сховатися"
+    },
+    "saveAbility": {
+      "strength": "Сила",
+      "dexterity": "Спритність",
+      "constitution": "Статура",
+      "intelligence": "Інтелект",
+      "wisdom": "Мудрість",
+      "charisma": "Харизма"
+    },
+    "only": {
+      "attack1": "Одна атака",
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися",
+      "utilize": "Використання предмета"
+    },
+    "actions": {
+      "dash": "Ривок",
+      "disengage": "Відхід",
+      "hide": "Сховатися"
     }
   },
   "damageFilters": {

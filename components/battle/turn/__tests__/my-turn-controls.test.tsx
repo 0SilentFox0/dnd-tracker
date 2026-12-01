@@ -113,6 +113,7 @@ vi.mock('@/lib/hooks/battle', () => ({
     useAttackWizard: () => ({ actions: { open: vi.fn() } }),
     usePlayerTurn: () => ({
         phase: turnState.phase,
+        restrictions: [],
         gate: { resolve: vi.fn(), skipTurn: vi.fn() },
         status: {
             actionUsed: false,

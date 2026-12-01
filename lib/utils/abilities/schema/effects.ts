@@ -692,21 +692,6 @@ export type NonRandomEffect = z.infer<typeof NonRandomEffectSchema>;
 
 export type EffectKind = AnyEffect['kind'];
 
-export function nestedEffects(e: {
-    kind: string;
-}): NonRandomEffect[] | null {
-    if (e.kind === 'randomOf')
-        return (e as Extract<Effect, { kind: 'randomOf' }>).options;
-
-    if (e.kind === 'when') {
-        const w = e as Extract<Effect, { kind: 'when' }>;
-
-        return [...w.then, ...(w.else ?? [])];
-    }
-
-    return null;
-}
-
 export type StaticEffect = Extract<
     Effect,
     { kind: 'modifyStat' | 'damageBonus' | 'flag' }

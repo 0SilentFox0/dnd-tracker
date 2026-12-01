@@ -13,6 +13,7 @@ import type {
     Limits,
     Trigger,
 } from '../schema';
+import type { ModuleEffectKind } from '../schema/module-effects';
 import type { SystemEffect } from '../schema/system-effects';
 
 import type { Locale } from '@/lib/i18n/config';
@@ -23,7 +24,10 @@ import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 const duration = { rounds: 2 };
 
 const BASE_EFFECTS: Record<
-    Exclude<EffectKind, 'help' | 'push' | SystemEffect['kind']>,
+    Exclude<
+        EffectKind,
+        'help' | 'push' | SystemEffect['kind'] | ModuleEffectKind
+    >,
     Effect
 > = {
     modifyStat: { kind: 'modifyStat', stat: 'armor', flat: 2 },
@@ -69,6 +73,16 @@ const BASE_EFFECTS: Record<
         ],
     },
     removeMark: { kind: 'removeMark', markId: 'prey' },
+    when: {
+        kind: 'when',
+        if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
+        then: [{ kind: 'heal', amount: 3 }],
+    },
+    forcedAction: { kind: 'forcedAction', action: 'flee' },
+    breakConcentration: {
+        kind: 'breakConcentration',
+        save: { ability: 'constitution' },
+    },
 };
 
 const FLAG_OVERRIDES: Partial<Record<FlagKey, Record<string, unknown>>> = {
@@ -294,6 +308,7 @@ export const EFFECT_FIXTURES: Effect[] = [
     ...VARIANT_EFFECTS,
     ...MERGED_EFFECTS,
     ...(TRAIT_FIXTURES as unknown as Effect[]),
+    { kind: 'stabilize', target: 'eventTarget' } as Effect,
 ];
 
 const isStatic = (e: Effect) => EFFECT_REGISTRY[e.kind].static;
@@ -304,7 +319,9 @@ const effectAbility = (e: Effect, i: number): Ability => ({
     trigger:
         isStatic(e) || e.kind === 'restoreSpellSlotLevels' || e.kind === 'note'
             ? { event: 'passive' }
-            : { event: 'action' },
+            : e.kind === 'forcedAction'
+              ? { event: 'turnStart' }
+              : { event: 'action' },
     effects: [e],
 });
 
@@ -371,6 +388,7 @@ const triggerAbility = (trigger: Trigger, i: number): Ability => ({
 const CONDITION_BASES: Record<Condition['type'], Condition> = {
     hpBelow: { type: 'hpBelow', who: 'self', percent: 50 },
     hpAbove: { type: 'hpAbove', who: 'eventTarget', percent: 80 },
+    hpAtMost: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
     attackKind: { type: 'attackKind', kind: 'magic' },
     targetHasCondition: { type: 'targetHasCondition', condition: 'stunned' },
     targetCreatureType: {

@@ -9,7 +9,7 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
-import { ruleSystemOf } from '@/lib/utils/rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { LogLine } from '@/types/text';
 
 type BreakConcentration = Extract<Effect, { kind: 'breakConcentration' }>;
@@ -83,7 +83,7 @@ export function applyBreakConcentration(
         const dropped = sustain.drop(
             ps,
             id,
-            textRef('battleLog.concentration.reasons.broken', {
+            textRef('abilityText.log.concentrationBroken', {
                 ability: ability.name,
             })
         );

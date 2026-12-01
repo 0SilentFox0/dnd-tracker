@@ -83,7 +83,8 @@ describe('part 7b condition data', () => {
     it('Confusion rolls weighted behavior and has no berserk', () => {
         const effects = effectsOf('confusion');
 
-        const grant = effects[0] as Effect & {
+        const grant = effects[0] as unknown as {
+            kind: string;
             saveEnds: { ability: string };
             markers: string[];
         };

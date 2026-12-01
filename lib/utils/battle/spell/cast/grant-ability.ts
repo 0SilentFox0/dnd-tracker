@@ -9,6 +9,7 @@ import {
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
+import { isHostile } from '@/lib/utils/battle/modes/engine';
 import {
     grantAbilitiesOf,
     type Outcome,

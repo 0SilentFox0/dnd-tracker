@@ -202,8 +202,10 @@ export function validateAttackRequest(
 
     const attack = findAttack(attacker, data.attackId, data.offHand);
 
+    const mainHand = !data.offHand;
+
     if (
-        !data.offHand &&
+        mainHand &&
         attacker.actionFlags.hasUsedAction &&
         !hasPoolAttack(attacker) &&
         !(attack && canAttackWithBound(attacker, attack))
@@ -215,10 +217,9 @@ export function validateAttackRequest(
               )
             : new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
-    const restricted =
-        data.offHand || hasPoolAttack(attacker)
-            ? null
-            : restrictedActionBlock(attacker, 'attack1');
+    const restricted = mainHand
+        ? restrictedActionBlock(attacker, 'attack1')
+        : null;
 
     if (restricted) throw ruleErrorOf('action_rejected', restricted);
 

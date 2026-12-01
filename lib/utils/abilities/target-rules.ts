@@ -1,7 +1,8 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { conditionRequiresDeadTarget } from '@/lib/utils/abilities/registry/conditions';
-import { type Effect, nestedEffects } from '@/lib/utils/abilities/schema';
+import type { Effect } from '@/lib/utils/abilities/schema';
+import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 

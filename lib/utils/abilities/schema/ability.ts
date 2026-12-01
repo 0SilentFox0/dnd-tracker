@@ -8,10 +8,10 @@ import {
     EffectSchema,
     isBakedStat,
     isStaticEffect,
-    nestedEffects,
     TIMED_STATS,
 } from './effects';
 import { isAreaTarget, PASSIVE_TARGETS, statFlag } from './kinds';
+import { nestedEffects } from './nested-effects';
 import { AbilityParamsSchema } from './params';
 import { isStaticCondition } from './static-condition';
 import { isActionScopedTrigger, type Trigger, TriggerSchema } from './triggers';

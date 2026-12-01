@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CombatStatus } from '@/lib/constants/battle';
 import {
     makeParticipant,
     resolved,
@@ -8,10 +9,7 @@ import {
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import {
-    deathSavesOf,
-    withDeathSaves,
-} from '@/systems/deathsaves/rules/state';
+import { deathSavesOf, withDeathSaves } from '@/systems/deathsaves/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const effect = { kind: 'stabilize', target: 'eventTarget' } as Effect;
@@ -19,7 +17,7 @@ const effect = { kind: 'stabilize', target: 'eventTarget' } as Effect;
 const run = (target: BattleParticipant) =>
     applyEffect({
         participants: [makeParticipant({ id: 'o' }), target],
-        ability: resolved({ trigger: { event: 'cast' }, effects: [effect] }),
+        ability: resolved({ trigger: { event: 'action' }, effects: [effect] }),
         effectIndex: 0,
         ownerId: 'o',
         effect,
@@ -30,11 +28,19 @@ const run = (target: BattleParticipant) =>
 
 describe('stabilize', () => {
     it('a dying creature becomes stable with fresh counters', () => {
-        const dying = withDeathSaves(makeParticipant({ id: 't', hp: 0 }), {
-            successes: 1,
-            failures: 2,
-            stable: false,
-        });
+        const base = makeParticipant({ id: 't', hp: 0 });
+
+        const dying = withDeathSaves(
+            {
+                ...base,
+                combatStats: {
+                    ...base.combatStats,
+                    status: CombatStatus.UNCONSCIOUS,
+                },
+                battleData: { ...base.battleData, dying: true },
+            },
+            { successes: 1, failures: 2, stable: false }
+        );
 
         expect(deathSavesOf(run(dying))).toEqual({
             successes: 0,

@@ -37,11 +37,13 @@ describe('hasCondition == hasEffectMarker', () => {
 
     it('EffectMarker дає ті самі рядки, що й раніше', () => {
         expect(Object.values(EffectMarker).sort()).toEqual([
+            'action_or_bonus',
             'disengaged',
             'hidden',
             'immobilized',
             'no_bonus_action',
             'no_reaction',
+            'one_attack',
             'skip_action',
         ]);
         expect(

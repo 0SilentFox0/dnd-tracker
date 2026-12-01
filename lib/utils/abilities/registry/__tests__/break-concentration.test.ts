@@ -84,7 +84,7 @@ describe('breakConcentration', () => {
 
         expect(effectsOf(r.participants, 'c')).toHaveLength(0);
         expect(effectsOf(r.participants, 'v')).toHaveLength(0);
-        expect(r.messages.map(textOf).join(' ')).toContain('Hold');
+        expect(r.messages.map((m) => textOf(m)).join(' ')).toContain('Hold');
     });
 
     it('is a no-op on a target that holds nothing', () => {

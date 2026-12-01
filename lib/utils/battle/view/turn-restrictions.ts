@@ -1,5 +1,5 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { BattleParticipant } from '@/types/battle';
@@ -19,11 +19,11 @@ export function turnRestrictionLines(
         )?.basicInfo.name;
 
         lines.push(
-            textRef(`battle.turn.forced.${forced.action}`, {
+            dynamicTextRef(`battle.turn.forced.${forced.action}`, {
                 hasSource: source ? 'yes' : 'no',
                 source: source ?? '',
                 direction: forced.direction
-                    ? textRef(`battle.turn.direction.${forced.direction}`)
+                    ? dynamicTextRef(`battle.turn.direction.${forced.direction}`)
                     : '',
             })
         );
