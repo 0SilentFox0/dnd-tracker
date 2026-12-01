@@ -13,7 +13,6 @@ import type {
     Limits,
     Trigger,
 } from '../schema';
-import type { ModuleEffectKind } from '../schema/module-effects';
 import type { SystemEffect } from '../schema/system-effects';
 
 import type { Locale } from '@/lib/i18n/config';
@@ -24,10 +23,7 @@ import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 const duration = { rounds: 2 };
 
 const BASE_EFFECTS: Record<
-    Exclude<
-        EffectKind,
-        'help' | 'push' | SystemEffect['kind'] | ModuleEffectKind
-    >,
+    Exclude<EffectKind, 'help' | 'push' | SystemEffect['kind']>,
     Effect
 > = {
     modifyStat: { kind: 'modifyStat', stat: 'armor', flat: 2 },
@@ -79,6 +75,7 @@ const BASE_EFFECTS: Record<
         then: [{ kind: 'heal', amount: 3 }],
     },
     forcedAction: { kind: 'forcedAction', action: 'flee' },
+    stabilize: { kind: 'stabilize', target: 'eventTarget' },
     breakConcentration: {
         kind: 'breakConcentration',
         save: { ability: 'constitution' },
@@ -308,7 +305,6 @@ export const EFFECT_FIXTURES: Effect[] = [
     ...VARIANT_EFFECTS,
     ...MERGED_EFFECTS,
     ...(TRAIT_FIXTURES as unknown as Effect[]),
-    { kind: 'stabilize', target: 'eventTarget' } as Effect,
 ];
 
 const isStatic = (e: Effect) => EFFECT_REGISTRY[e.kind].static;

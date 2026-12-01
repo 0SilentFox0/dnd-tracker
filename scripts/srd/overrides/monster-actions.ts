@@ -1,12 +1,13 @@
 import type { SpellRow } from '../lib/types';
 import { repeatSaveOnDamage } from './grants';
 
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
 type Override = Pick<SpellRow, 'spellEffects'> &
     Partial<Pick<SpellRow, 'dice' | 'dieSides'>>;
 
-const strike = (damageType: string): SpellEffect => ({
+const strike = (damageType: string): NonRandomEffect => ({
     kind: 'dealDamage',
     amount: { spellRoll: 100 },
     damageType,

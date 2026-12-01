@@ -8,7 +8,6 @@ import { DurationSchema } from '@/lib/utils/abilities/schema/common';
 import {
     BASE_EFFECTS,
     isBakedStat,
-    nestedEffects,
     NonRandomEffectSchema,
     RandomOfSchema,
     StaticEffectSchema,
@@ -16,6 +15,7 @@ import {
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
+import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 
 export const SPELL_COSTS = [
     'action',

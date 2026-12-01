@@ -21,7 +21,11 @@ import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { matchParams } from './effect-match';
 import { applyEndEffect, applyRepeatSave } from './end-effects';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
-import { applyForcedAction, describeForcedAction, pickWeighted } from './forced';
+import {
+    applyForcedAction,
+    describeForcedAction,
+    pickWeighted,
+} from './forced';
 import {
     applyDealDamage,
     applyDot,
@@ -458,7 +462,9 @@ const BASE_EFFECT_REGISTRY: {
         kind: 'endEffect',
         static: false,
         fields: [{ name: 'match', input: 'match' }, TARGET_FIELD],
-        describe: (e) => [seg('summary.effects.endEffect', matchParams(e.match))],
+        describe: (e) => [
+            seg('summary.effects.endEffect', matchParams(e.match)),
+        ],
         apply: applyEndEffect,
     },
     copySpellBuffs: {
@@ -638,9 +644,9 @@ const BASE_EFFECT_REGISTRY: {
 
             const r = applyEffect({ ...i, effect: option, targetIds });
 
-            const roll = picked.roll;
+            const { roll, sides } = picked;
 
-            return roll === undefined
+            return roll === undefined || sides === undefined
                 ? r
                 : {
                       ...r,
@@ -648,7 +654,7 @@ const BASE_EFFECT_REGISTRY: {
                           textRef('abilityText.log.randomOfRoll', {
                               ability: i.ability.name,
                               roll,
-                              sides: picked.sides,
+                              sides,
                           }),
                           ...r.messages,
                       ],
@@ -672,7 +678,10 @@ const BASE_EFFECT_REGISTRY: {
     breakConcentration: {
         kind: 'breakConcentration',
         static: false,
-        fields: [{ name: 'save', input: 'saveAbility', optional: true }, TARGET_FIELD],
+        fields: [
+            { name: 'save', input: 'saveAbility', optional: true },
+            TARGET_FIELD,
+        ],
         describe: describeBreakConcentration,
         apply: applyBreakConcentration,
     },
