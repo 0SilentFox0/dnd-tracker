@@ -37,7 +37,11 @@
     "regenSuppressed": "🚫 {label}: {target} не регенерує цього ходу",
     "hotTemp": "🛡 {ability}: +{amount} тимч. HP/раунд → {target} ({rounds})",
     "maxHpBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних HP",
-    "effectEnded": "✨ {ability}: ефект знято з {target}"
+    "effectEnded": "✨ {ability}: ефект знято з {target}",
+    "forcedAction": "🗣️ {ability}: {target} — {action}{hasSource, select, yes { (від {source})} other {}}",
+    "forcedActionIgnored": "{ability}: примус діє лише на початку ходу цілі",
+    "forcedActionAlready": "{target} уже під примусом цього ходу",
+    "randomOfRoll": "🎲 {ability}: кидок {roll}/{sides}"
   },
   "derived": {
     "multiattack": "Мультиатака ×{count}",

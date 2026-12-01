@@ -17,6 +17,7 @@ import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { matchParams } from './effect-match';
 import { applyEndEffect, applyRepeatSave } from './end-effects';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
+import { applyForcedAction, describeForcedAction, pickWeighted } from './forced';
 import {
     applyDealDamage,
     applyDot,
@@ -64,6 +65,7 @@ import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from './system-rows';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 import { applyWhen } from './when';
 
+import { textRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
@@ -75,6 +77,7 @@ import type {
 } from '@/lib/utils/abilities/schema';
 import {
     CONDITION_ENDS_ON,
+    FORCED_ACTIONS,
     isMechanicalConditionKey,
     MANEUVERS,
 } from '@/lib/utils/abilities/schema/kinds';
@@ -89,7 +92,6 @@ import {
     segmentsLine,
 } from '@/lib/utils/abilities/segments';
 import { STATBLOCK_NOTE } from '@/lib/utils/abilities/statblock-note';
-import { pickOne } from '@/lib/utils/common/dice';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
 export type { EffectApplyInput, EffectApplyResult };
@@ -561,17 +563,55 @@ const BASE_EFFECT_REGISTRY: {
     randomOf: {
         kind: 'randomOf',
         static: false,
-        fields: [{ name: 'options', input: 'effects' }],
-        describe: (e) => [
-            seg('summary.effects.randomOf', {
-                options: {
-                    join: ' / ',
-                    items: e.options.flatMap(describeEffect),
-                },
-            }),
+        fields: [
+            { name: 'options', input: 'effects' },
+            { name: 'weights', input: 'numberList', optional: true },
         ],
+        describe: (e) => {
+            const options = e.options.map(describeEffect);
+
+            if (!e.weights)
+                return [
+                    seg('summary.effects.randomOf', {
+                        options: {
+                            join: ' / ',
+                            items: options.flat(),
+                        },
+                    }),
+                ];
+
+            let from = 1;
+
+            const weights = e.weights;
+
+            const items = options.map((segments, idx) => {
+                const to = from + weights[idx] - 1;
+
+                const range = from === to ? `${from}` : `${from}–${to}`;
+
+                from = to + 1;
+
+                return seg('summary.effects.randomOfItem', {
+                    range,
+                    effect: { join: ', ', items: segments },
+                });
+            });
+
+            return [
+                seg('summary.effects.randomOfWeighted', {
+                    sides: from - 1,
+                    items: { join: '; ', items },
+                }),
+            ];
+        },
         apply: (i) => {
-            const option = pickOne(i.effect.options, i.ctx.rng);
+            const picked = pickWeighted(
+                i.effect.options,
+                i.effect.weights,
+                i.ctx.rng
+            );
+
+            const option = picked.option;
 
             const targetIds =
                 'target' in option && option.target
@@ -584,8 +624,36 @@ const BASE_EFFECT_REGISTRY: {
                       )
                     : i.targetIds;
 
-            return applyEffect({ ...i, effect: option, targetIds });
+            const r = applyEffect({ ...i, effect: option, targetIds });
+
+            return picked.roll === undefined
+                ? r
+                : {
+                      ...r,
+                      messages: [
+                          textRef('abilityText.log.randomOfRoll', {
+                              ability: i.ability.name,
+                              roll: picked.roll,
+                              sides: picked.sides,
+                          }),
+                          ...r.messages,
+                      ],
+                  };
         },
+    },
+    forcedAction: {
+        kind: 'forcedAction',
+        static: false,
+        fields: [
+            {
+                name: 'action',
+                input: 'select',
+                options: FORCED_ACTIONS.map((value) => ({ value })),
+            },
+            TARGET_FIELD,
+        ],
+        describe: describeForcedAction,
+        apply: (i) => applyForcedAction(i, applyEffect),
     },
 };
 

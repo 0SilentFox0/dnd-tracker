@@ -24,6 +24,8 @@ export function resetTurnState(
             turnStartPosition: p.battleData.position,
             returnedThisTurn: undefined,
             extraMovement: undefined,
+            forcedAction: undefined,
+            restrictedActions: undefined,
             readied: undefined,
             attacksLeft: undefined,
             boundAttacks: undefined,

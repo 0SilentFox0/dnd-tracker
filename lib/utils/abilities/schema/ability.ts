@@ -143,6 +143,9 @@ function triggeredEffectIssues(
         });
     }
 
+    if (effect.kind === 'forcedAction' && trigger.event !== 'turnStart')
+        issues.push({ message: 'abilities.validation.forcedActionTurnStart' });
+
     if (
         effect.kind === 'maneuver' &&
         trigger.event !== 'bonusAction' &&

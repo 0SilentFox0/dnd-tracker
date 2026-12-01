@@ -238,6 +238,9 @@
     },
     "wfrpRegenerate": {
       "label": "WFRP: Регенерація"
+    },
+    "forcedAction": {
+      "label": "Примусова дія"
     }
   },
   "triggers": {
@@ -695,6 +698,16 @@
       "intelligence": "Інтелект",
       "wisdom": "Мудрість",
       "charisma": "Харизма"
+    },
+    "action": {
+      "approach": "Підійти до джерела",
+      "flee": "Тікати від джерела",
+      "drop": "Кинути предмет і пропустити хід",
+      "prone": "Впасти ницьма і пропустити хід",
+      "halt": "Стояти на місці (без дій)",
+      "wander": "Блукати у випадковому напрямку",
+      "attackRandom": "Атакувати випадкову ціль поруч",
+      "normal": "Діяти як звичайно"
     }
   },
   "damageFilters": {
@@ -806,7 +819,10 @@
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, магічна} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
-      "wfrpRegenerate": "Регенерація"
+      "wfrpRegenerate": "Регенерація",
+      "forcedAction": "примус на початку ходу: {action}",
+      "randomOfWeighted": "випадок на {sides}: {items}",
+      "randomOfItem": "{range} — {effect}"
     },
     "flags": {
       "sense": "{sense} {range} фт",

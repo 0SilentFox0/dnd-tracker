@@ -238,6 +238,9 @@
     },
     "wfrpRegenerate": {
       "label": "WFRP: Regenerate"
+    },
+    "forcedAction": {
+      "label": "Forced action"
     }
   },
   "triggers": {
@@ -695,6 +698,16 @@
       "intelligence": "Intelligence",
       "wisdom": "Wisdom",
       "charisma": "Charisma"
+    },
+    "action": {
+      "approach": "Approach the source",
+      "flee": "Flee from the source",
+      "drop": "Drop item and skip turn",
+      "prone": "Fall prone and skip turn",
+      "halt": "Stand still (no actions)",
+      "wander": "Wander in a random direction",
+      "attackRandom": "Attack a random nearby target",
+      "normal": "Act normally"
     }
   },
   "damageFilters": {
@@ -806,7 +819,10 @@
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, magical} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
-      "wfrpRegenerate": "Regenerate"
+      "wfrpRegenerate": "Regenerate",
+      "forcedAction": "forced at turn start: {action}",
+      "randomOfWeighted": "random d{sides}: {items}",
+      "randomOfItem": "{range}: {effect}"
     },
     "flags": {
       "sense": "{sense} {range} ft",

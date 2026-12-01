@@ -115,7 +115,9 @@
     "ability": "Ability",
     "match": "Which effect",
     "on": "Trigger",
-    "rangeFt": "Range, feet"
+    "rangeFt": "Range, feet",
+    "action": "Action",
+    "weights": "Option weights"
   },
   "flags": {
     "sense": {
