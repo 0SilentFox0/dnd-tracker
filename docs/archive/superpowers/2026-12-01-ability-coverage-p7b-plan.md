@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript strict, Zod 4, Vitest, next-intl.
 
-**Spec:** `docs/superpowers/specs/2026-12-01-ability-coverage-p7b-conditions.md` — прочитати перед задачею («Рішення 7b», «Тест-кейси», «Дані»). Епік: `docs/superpowers/plans/2026-11-28-ability-coverage-epic.md` («Глобальні обмеження», «Що перевикористовуємо», «Фокус рев'ю»). Формат/звички — Ч7a (`docs/archive/superpowers/2026-12-01-ability-coverage-p7a-plan.md`).
+**Spec:** `docs/archive/superpowers/2026-12-01-ability-coverage-p7b-conditions.md` — прочитати перед задачею («Рішення 7b», «Тест-кейси», «Дані»). Епік: `docs/superpowers/plans/2026-11-28-ability-coverage-epic.md` («Глобальні обмеження», «Що перевикористовуємо», «Фокус рев'ю»). Формат/звички — Ч7a (`docs/archive/superpowers/2026-12-01-ability-coverage-p7a-plan.md`).
 
 ## Global Constraints
 

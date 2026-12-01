@@ -183,7 +183,7 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 
 ## Стани й контроль (Ч7b покриття здібностей)
 
-Спека — `docs/superpowers/specs/2026-12-01-ability-coverage-p7b-conditions.md`; бойова частина — [battle.md](battle.md#стани-й-контроль-ч7b-покриття-здібностей).
+Спека — `docs/archive/superpowers/2026-12-01-ability-coverage-p7b-conditions.md`; бойова частина — [battle.md](battle.md#стани-й-контроль-ч7b-покриття-здібностей).
 - **`forcedAction`** (`registry/effects/forced.ts`): core-ефект лише на `turnStart` носія, видається через носій `grantAbility` (Ч1). За хід діє один результат (перший виграє); пише стан ходу `battleData.forcedAction` і лог. Види: `halt`, `drop`, `prone` (хід пропускається), `flee`/`approach` (рух в інший бік — 422), `attackRandom` (лише ближня атака по цілях у досяжності). Наступний `grantAction` примус не скасовує.
 - **`randomOf.weights`:** зважений вибір; без `weights` рівномірний, як раніше (Confusion — d10-таблиця).
 - **`when { if, then, else, target? }` + умова `hpAtMost`:** єдиний контейнер умови на кожну ціль (Nightmare, Power Word Stun, Divine Word). Ч4 має перевикористати його, а не вводити `if` на окремому ефекті.

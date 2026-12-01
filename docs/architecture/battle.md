@@ -275,7 +275,7 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 
 ## Стани й контроль (Ч7b покриття здібностей)
 
-Спека — `docs/superpowers/specs/2026-12-01-ability-coverage-p7b-conditions.md`; поля й дані — [abilities.md](abilities.md#стани-й-контроль-ч7b-покриття-здібностей).
+Спека — `docs/archive/superpowers/2026-12-01-ability-coverage-p7b-conditions.md`; поля й дані — [abilities.md](abilities.md#стани-й-контроль-ч7b-покриття-здібностей).
 - **Примус на ході:** `turnStart` носія пише `battleData.forcedAction` (`ParticipantState` + `split-participant.ts` + `participant-patch.ts`). Цикл ходу (`run-advance-turn-loop.ts`, `turn-start.ts`) для `halt`/`drop`/`prone` пропускає хід без клієнта (кінець ходу, `saveEnds`, `effectExpired` відпрацьовують), для `attackRandom` запускає узагальнений `runBerserkTurn` із вибором цілі (`berserk.ts`). Дії під примусом блокують наявні перевірки прапорців.
 - **Напрям руху:** `flee`/`approach` перевіряє `directionalMoveBlock` поряд із frightened (`grid/path.ts`, `move-mutation.ts`), 422.
 - **Економіка дій:** `applyBonusActionUsed` — єдина точка витрати bonus-дії (поряд з `applyMainActionUsed`); читає маркери Slow. Чистий гейт `restrictedActionBlock` (`participant/restricted-actions.ts`) викликається в атаці, касті (`cast-preflight.ts`), здібності (`ability-use.ts`), core-діях d20 і `swap-gear`; 422 на сервері. Свінги пулу Extra Attack не обмежуються.
