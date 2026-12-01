@@ -8,6 +8,7 @@ import {
     EffectSchema,
     isBakedStat,
     isStaticEffect,
+    nestedEffects,
     TIMED_STATS,
 } from './effects';
 import { isAreaTarget, PASSIVE_TARGETS, statFlag } from './kinds';
@@ -175,10 +176,8 @@ function triggeredEffectIssues(
         issues.push({ message: 'abilities.validation.durationRequired' });
     }
 
-    if (effect.kind === 'randomOf') {
-        for (const option of effect.options)
-            issues.push(...effectIssues(option, trigger, hasCondition));
-    }
+    for (const option of nestedEffects(effect) ?? [])
+        issues.push(...effectIssues(option, trigger, hasCondition));
 
     return issues;
 }

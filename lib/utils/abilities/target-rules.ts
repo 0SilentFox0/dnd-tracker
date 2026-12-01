@@ -1,7 +1,7 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { conditionRequiresDeadTarget } from '@/lib/utils/abilities/registry/conditions';
-import type { Effect } from '@/lib/utils/abilities/schema';
+import { type Effect, nestedEffects } from '@/lib/utils/abilities/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -12,7 +12,11 @@ export interface DeadTargetRules {
 }
 
 const flatten = (effects: Effect[]): Effect[] =>
-    effects.flatMap((e) => (e.kind === 'randomOf' ? flatten(e.options) : [e]));
+    effects.flatMap((e) => {
+        const nested = nestedEffects(e);
+
+        return nested ? flatten(nested) : [e];
+    });
 
 export function deadTargetRules(
     a: Pick<ResolvedAbility, 'condition' | 'effects'>

@@ -17,7 +17,9 @@ import type { RulesEdition } from '@/lib/constants/rules';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type {
+    ForcedActionKind,
     NonRandomEffect,
+    RestrictedActionKind,
     SaveTally,
 } from '@/lib/utils/abilities/schema';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
@@ -39,6 +41,17 @@ export type { CriticalEffect };
 export { AttackType, ParticipantSide };
 
 export { SkillLevel };
+
+export interface ForcedActionState {
+    action: ForcedActionKind;
+    sourceId?: string;
+    direction?: Direction8;
+}
+
+export interface RestrictedActionsState {
+    only: RestrictedActionKind[];
+    left: number;
+}
 
 export interface HitRiderState {
     attackKind: 'melee' | 'ranged' | 'any';
@@ -363,6 +376,8 @@ export interface BattleParticipantBattleData {
     equippedArtifacts: EquippedArtifact[];
     artifactSets?: SetProgress[];
     pendingExtraActions?: number;
+    forcedAction?: ForcedActionState;
+    restrictedActions?: RestrictedActionsState;
     attacksLeft?: number;
     /** Attacks usable only with the item `sourceId`; cleared at turn reset */
     boundAttacks?: { sourceId: string; left: number }[];

@@ -18,6 +18,8 @@ const CORE_PATCHABLE_FIELDS = {
         'activeEffects',
         'abilityUsage',
         'pendingExtraActions',
+        'forcedAction',
+        'restrictedActions',
         'position',
         'movementUsed',
         'turnStartPosition',

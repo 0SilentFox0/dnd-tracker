@@ -1,9 +1,10 @@
 import type { AttackType } from '@/lib/constants/battle';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
-import type {
-    Amount,
-    Effect,
-    StaticEffect,
+import {
+    type Amount,
+    type Effect,
+    nestedEffects,
+    type StaticEffect,
 } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
@@ -151,8 +152,8 @@ const isPlainOption = (
 
 export const flatEffects = (effects: Array<Effect | SpellEffect>): Effect[] =>
     effects.flatMap((e) =>
-        e.kind === 'randomOf'
-            ? e.options
+        e.kind === 'randomOf' || e.kind === 'when'
+            ? (nestedEffects(e) ?? [])
             : e.kind === 'chooseOne'
               ? e.options.filter(isPlainOption)
             : SPELL_ONLY_KINDS.has(e.kind)

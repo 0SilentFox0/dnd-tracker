@@ -16,6 +16,7 @@ export type WornArmorKind = (typeof WORN_ARMOR_KINDS)[number];
 export type Condition =
     | { type: 'hpBelow'; who: ConditionSubject; percent: number }
     | { type: 'hpAbove'; who: ConditionSubject; percent: number }
+    | { type: 'hpAtMost'; who: ConditionSubject; amount: number }
     | { type: 'attackKind'; kind: DamageKind }
     | { type: 'targetHasCondition'; condition: string }
     | { type: 'targetCreatureType'; types: string[] }
@@ -51,6 +52,11 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
     z.discriminatedUnion('type', [
         z.object({ type: z.literal('hpBelow'), who: subject, percent }),
         z.object({ type: z.literal('hpAbove'), who: subject, percent }),
+        z.object({
+            type: z.literal('hpAtMost'),
+            who: subject,
+            amount: z.number().int().min(1).max(10000),
+        }),
         z.object({ type: z.literal('attackKind'), kind: z.enum(DAMAGE_KINDS) }),
         z.object({
             type: z.literal('targetHasCondition'),

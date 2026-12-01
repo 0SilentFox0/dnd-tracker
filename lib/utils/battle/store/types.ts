@@ -10,7 +10,9 @@ import type {
     AirborneState,
     BattleParticipant,
     BattlePreparationParticipant,
+    ForcedActionState,
     IngredientStock,
+    RestrictedActionsState,
 } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -71,6 +73,8 @@ export interface ParticipantState {
     activeEffects: unknown[];
     abilityUsage?: Record<string, AbilityUsageCounter>;
     pendingExtraActions?: number;
+    forcedAction?: ForcedActionState;
+    restrictedActions?: RestrictedActionsState;
     position?: GridPoint;
     movementUsed?: number;
     turnStartPosition?: GridPoint;

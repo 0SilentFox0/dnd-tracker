@@ -12,7 +12,34 @@ import {
 
 export const DICE_RE = DICE_PATTERN;
 
-export const SAVE_SOURCE_TAGS = ['breath'] as const;
+export const SAVE_SOURCE_TAGS = ['breath', 'concentration'] as const;
+
+export const FORCED_ACTIONS = [
+    'approach',
+    'flee',
+    'drop',
+    'prone',
+    'halt',
+    'wander',
+    'attackRandom',
+    'normal',
+] as const;
+
+export type ForcedActionKind = (typeof FORCED_ACTIONS)[number];
+
+export const RESTRICTED_ACTION_KINDS = [
+    'attack1',
+    'dash',
+    'disengage',
+    'hide',
+    'utilize',
+] as const;
+
+export type RestrictedActionKind = (typeof RESTRICTED_ACTION_KINDS)[number];
+
+export const CUNNING_ACTION_KEYS = ['dash', 'disengage', 'hide'] as const;
+
+export type CunningActionKey = (typeof CUNNING_ACTION_KEYS)[number];
 
 export type SaveSourceTag = (typeof SAVE_SOURCE_TAGS)[number];
 
@@ -116,6 +143,8 @@ export const TIMED_STATS = [
 export const CONDITION_KEYS = [
     EffectMarker.NO_BONUS_ACTION,
     EffectMarker.NO_REACTION,
+    EffectMarker.ACTION_OR_BONUS,
+    EffectMarker.ONE_ATTACK,
     'disable_melee_attacks',
     'disable_ranged_attacks',
     'disable_spell_casting',

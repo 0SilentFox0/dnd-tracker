@@ -109,6 +109,10 @@ const BASE_DEFAULTS: {
     maneuver: { maneuver: 'fireBurst', percentOfAttack: 50 },
     help: { target: 'eventTarget' },
     push: { feet: 10, from: 'caster', target: 'eventTarget' },
+    when: {
+        if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
+        then: [{ kind: 'heal', amount: '1d4' }],
+    },
     randomOf: {
         options: [
             { kind: 'heal', amount: '1d4' },
@@ -186,7 +190,8 @@ export function changeEffectKind(
         'target' in old &&
         old.target !== undefined &&
         kind !== 'note' &&
-        kind !== 'randomOf'
+        kind !== 'randomOf' &&
+        kind !== 'when'
     )
         next.target = old.target;
 

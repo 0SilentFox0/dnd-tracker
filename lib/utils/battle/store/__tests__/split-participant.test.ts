@@ -358,3 +358,43 @@ describe('moraleCap upgrade on read', () => {
         expect(first.snapshot.combatStats).toMatchObject({ moraleCap: 2 });
     });
 });
+
+describe('turn-restriction state (part 7b)', () => {
+    const withState = (p: BattleParticipant): BattleParticipant => ({
+        ...p,
+        battleData: {
+            ...p.battleData,
+            forcedAction: { action: 'flee', sourceId: 'c' },
+            restrictedActions: { only: ['attack1', 'dash'], left: 1 },
+        },
+    });
+
+    it('survives split and join', () => {
+        const place = { orderIndex: 0, isPending: false };
+
+        const stored = splitParticipant(withState(createMockParticipant()), place);
+
+        expect(stored.state.forcedAction).toEqual({
+            action: 'flee',
+            sourceId: 'c',
+        });
+
+        const joined = joinParticipant(stored, 'b1');
+
+        expect(joined.battleData.forcedAction?.action).toBe('flee');
+        expect(joined.battleData.restrictedActions).toEqual({
+            only: ['attack1', 'dash'],
+            left: 1,
+        });
+    });
+
+    it('stores no keys when absent', () => {
+        const stored = splitParticipant(createMockParticipant(), {
+            orderIndex: 0,
+            isPending: false,
+        });
+
+        expect('forcedAction' in stored.state).toBe(false);
+        expect('restrictedActions' in stored.state).toBe(false);
+    });
+});
