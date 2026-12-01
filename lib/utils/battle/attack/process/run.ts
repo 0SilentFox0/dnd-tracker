@@ -39,6 +39,7 @@ import {
     damageDiceSlots,
 } from '@/lib/utils/battle/damage/attack-parts';
 import { attackDiceRolls } from '@/lib/utils/battle/dice-record';
+import { reactToHit } from '@/lib/utils/battle/reaction/hit-against';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
@@ -134,7 +135,27 @@ export function processAttack(
 
     const judged = judge(run, actionModifiers);
 
-    const { second, targetAC, isHit, attackRoll } = judged;
+    const { second, attackRoll } = judged;
+
+    let { targetAC, isHit } = judged;
+
+    if (isHit && !attackRoll.isCritical) {
+        const reacted = reactToHit(flow, {
+            attackerId,
+            targetId,
+            attackKind: attackKindOf(attack.type),
+            total: attackRoll.totalAttackValue,
+            defense: targetAC,
+            fumble: attackRoll.isCriticalFail,
+            attackerExtra: actionModifiers[attackerId],
+            targetExtra: actionModifiers[targetId],
+        });
+
+        if (reacted) {
+            isHit = reacted.isHit;
+            targetAC = reacted.defense;
+        }
+    }
 
     const dice: DiceState = {
         slots: damageDiceSlots(getP(flow, attackerId), attack, flow.ctx.rules),

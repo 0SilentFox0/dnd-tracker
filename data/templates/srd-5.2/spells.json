@@ -12902,8 +12902,11 @@
     "description": "Level 1 Evocation · Casting Time: Reaction · Range: 60 feet · Components: V, S · Duration: Instantaneous · Classes: Warlock\n\nThe creature that damaged you is momentarily surrounded by green flames. It makes a Dexterity saving throw, taking 2d10 Fire damage on a failed save or half as much damage on a successful one.\n\nUsing a Higher-Level Spell Slot. The damage increases by 1d10 for each spell slot level above 1.",
     "cost": "reaction",
     "casting": {
+      "text": "reaction",
       "trigger": "which you take in response to taking damage from a creature that you can see within 60 feet of yourself",
-      "text": "reaction"
+      "reactionOn": {
+        "on": "damageTaken"
+      }
     },
     "dice": 2,
     "dieSides": 10,
@@ -20243,8 +20246,11 @@
     "description": "Level 1 Abjuration · Casting Time: Reaction · Range: Self · Components: V, S · Duration: 1 round · Classes: Sorcerer, Wizard\n\nAn imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from Magic Missile.",
     "cost": "reaction",
     "casting": {
+      "text": "reaction",
       "trigger": "which you take when you are hit by an attack roll or targeted by the Magic Missile spell",
-      "text": "reaction"
+      "reactionOn": {
+        "on": "hitAgainst"
+      }
     },
     "dice": 0,
     "concentration": false,

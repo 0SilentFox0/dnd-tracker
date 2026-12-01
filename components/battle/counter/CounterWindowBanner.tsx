@@ -3,20 +3,35 @@
 import { useTranslations } from 'next-intl';
 
 import { WaitingNotice } from '@/components/hud';
-import { useCounterWindow } from '@/lib/hooks/battle';
+import { useCounterWindow, useReactionWindow } from '@/lib/hooks/battle';
 
 export function CounterWindowBanner() {
     const t = useTranslations('battle.counterWindow');
 
-    const { window, offers, secondsLeft } = useCounterWindow();
+    const counter = useCounterWindow();
 
-    if (!window || offers.length > 0) return null;
+    const reaction = useReactionWindow();
 
-    return (
-        <WaitingNotice>
-            {t(window.dmDeciding ? 'bannerDm' : 'banner', {
-                seconds: secondsLeft,
-            })}
-        </WaitingNotice>
-    );
+    if (counter.window && counter.offers.length === 0)
+        return (
+            <WaitingNotice>
+                {t(counter.window.dmDeciding ? 'bannerDm' : 'banner', {
+                    seconds: counter.secondsLeft,
+                })}
+            </WaitingNotice>
+        );
+
+    if (reaction.window && reaction.offers.length === 0)
+        return (
+            <WaitingNotice>
+                {t(
+                    reaction.window.dmDeciding
+                        ? 'bannerReactionDm'
+                        : 'bannerReaction',
+                    { seconds: reaction.secondsLeft }
+                )}
+            </WaitingNotice>
+        );
+
+    return null;
 }

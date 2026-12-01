@@ -1,5 +1,6 @@
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { asShownCounter } from '@/lib/utils/battle/counter/pending';
+import { asShownReaction } from '@/lib/utils/battle/reaction/pending';
 import type { PendingChoice } from '@/lib/utils/battle/store/types';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -36,7 +37,7 @@ export function reassignControlledBy(
     };
 }
 
-/** Counter offers of handed-over reactors become DM offers; a held cast of the user resumes as the DM. */
+/** Counter and reaction offers of handed-over reactors become DM offers; a held cast of the user resumes as the DM. */
 export function retargetPendingChoice(
     choice: PendingChoice | null,
     userId: string,
@@ -45,7 +46,7 @@ export function retargetPendingChoice(
 ): PendingChoice | null {
     if (!choice) return choice;
 
-    const shown = asShownCounter(choice.shown);
+    const shown = asShownCounter(choice.shown) ?? asShownReaction(choice.shown);
 
     const nextShown =
         shown && shown.offers.some((o) => reassignedIds.has(o.reactorId))

@@ -14,6 +14,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import type { SpellReactionOn } from '@/lib/utils/spells/model/schema';
 import type { IdName } from '@/types/common';
 import type { SpellCost } from '@/types/spells';
 
@@ -72,6 +73,13 @@ export function SpellFormBasicFields({
                         setFormData({
                             ...formData,
                             cost: value as SpellCost,
+                            ...(value !== 'reaction' &&
+                                formData.casting?.reactionOn && {
+                                    casting: {
+                                        ...formData.casting,
+                                        reactionOn: undefined,
+                                    },
+                                }),
                             ...(value === 'long' && {
                                 casting: {
                                     ...formData.casting,
@@ -107,21 +115,32 @@ export function SpellFormBasicFields({
                 />
             )}
             {formData.cost === 'reaction' && (
-                <LabeledInput
-                    containerClassName="ds-span"
-                    id="reaction-trigger"
-                    label={t('spellEditor.basic.reactionTrigger')}
-                    value={formData.casting?.trigger ?? ''}
-                    onChange={(e) =>
-                        setFormData({
-                            ...formData,
-                            casting: {
-                                ...formData.casting,
-                                trigger: e.target.value || undefined,
-                            },
-                        })
-                    }
-                />
+                <>
+                    <LabeledInput
+                        containerClassName="ds-span"
+                        id="reaction-trigger"
+                        label={t('spellEditor.basic.reactionTrigger')}
+                        value={formData.casting?.trigger ?? ''}
+                        onChange={(e) =>
+                            setFormData({
+                                ...formData,
+                                casting: {
+                                    ...formData.casting,
+                                    trigger: e.target.value || undefined,
+                                },
+                            })
+                        }
+                    />
+                    <ReactionOnFields
+                        value={formData.casting?.reactionOn}
+                        onChange={(reactionOn) =>
+                            setFormData({
+                                ...formData,
+                                casting: { ...formData.casting, reactionOn },
+                            })
+                        }
+                    />
+                </>
             )}
             <div className="ds-span">
                 <Label htmlFor="groupId">{t('spellEditor.basic.school')}</Label>
@@ -190,5 +209,101 @@ export function SpellFormBasicFields({
                 />
             </div>
         </div>
+    );
+}
+
+function ReactionOnFields({
+    value,
+    onChange,
+}: {
+    value: SpellReactionOn | undefined;
+    onChange: (value: SpellReactionOn | undefined) => void;
+}) {
+    const t = useTranslator();
+
+    const hit = value?.on === 'hitAgainst';
+
+    return (
+        <>
+            <div className="ds-span">
+                <Label htmlFor="reaction-on">
+                    {t('spellEditor.basic.reactionOn.label')}
+                </Label>
+                <SelectField
+                    id="reaction-on"
+                    value={value?.on ?? 'none'}
+                    onValueChange={(on) =>
+                        onChange(
+                            on === 'none'
+                                ? undefined
+                                : {
+                                      on: on as SpellReactionOn['on'],
+                                      ...(on === 'hitAgainst' && value
+                                          ? {
+                                                whose: value.whose,
+                                                attackKind: value.attackKind,
+                                            }
+                                          : {}),
+                                  }
+                        )
+                    }
+                    options={(
+                        ['none', 'hitAgainst', 'damageTaken'] as const
+                    ).map((k) => ({
+                        value: k,
+                        label: t(`spellEditor.basic.reactionOn.${k}`),
+                    }))}
+                />
+            </div>
+            {hit && (
+                <>
+                    <div>
+                        <Label htmlFor="reaction-whose">
+                            {t('spellEditor.basic.reactionOn.whose')}
+                        </Label>
+                        <SelectField
+                            id="reaction-whose"
+                            value={value.whose ?? 'self'}
+                            onValueChange={(whose) =>
+                                onChange({
+                                    ...value,
+                                    whose: whose as 'self' | 'ally',
+                                })
+                            }
+                            options={(['self', 'ally'] as const).map((k) => ({
+                                value: k,
+                                label: t(`spellEditor.basic.reactionOn.${k}`),
+                            }))}
+                        />
+                    </div>
+                    <div>
+                        <Label htmlFor="reaction-attack-kind">
+                            {t('spellEditor.basic.reactionOn.attackKind')}
+                        </Label>
+                        <SelectField
+                            id="reaction-attack-kind"
+                            value={value.attackKind ?? 'any'}
+                            onValueChange={(k) =>
+                                onChange({
+                                    ...value,
+                                    attackKind:
+                                        k === 'any'
+                                            ? undefined
+                                            : (k as 'melee' | 'ranged'),
+                                })
+                            }
+                            options={(['any', 'melee', 'ranged'] as const).map(
+                                (k) => ({
+                                    value: k,
+                                    label: t(
+                                        `spellEditor.basic.reactionOn.${k}`
+                                    ),
+                                })
+                            )}
+                        />
+                    </div>
+                </>
+            )}
+        </>
     );
 }

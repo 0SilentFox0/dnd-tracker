@@ -329,6 +329,7 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     moraleCheck: { event: 'moraleCheck', result: 'fail', whose: 'self' },
     bonusAction: { event: 'bonusAction' },
     action: { event: 'action' },
+    reaction: { event: 'reaction', on: 'hitAgainst' },
 };
 
 const TRIGGER_VARIANTS: Trigger[] = [

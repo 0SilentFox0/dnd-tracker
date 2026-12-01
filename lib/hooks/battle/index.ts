@@ -10,6 +10,11 @@ export {
     useCounterNudge,
     useCounterWindow,
 } from './use-counter-window';
+export {
+    type ReactionOfferView,
+    reactionOfferViews,
+    useReactionWindow,
+} from './use-reaction-window';
 export { useAbilityMapAim } from './useAbilityMapAim';
 export { useAbilityPicker } from './useAbilityPicker';
 export { useActionHotkeys } from './useActionHotkeys';
@@ -51,7 +56,11 @@ export {
     type DmParticipantActions,
     useDmParticipantActions,
 } from './useDmParticipantActions';
-export { type DmLayoutBlockId, type DmToolsLayout, useDmToolsLayout } from './useDmToolsLayout';
+export {
+    type DmLayoutBlockId,
+    type DmToolsLayout,
+    useDmToolsLayout,
+} from './useDmToolsLayout';
 export { useDmToolsMode } from './useDmToolsMode';
 export { useDmToolsUsage } from './useDmToolsUsage';
 export {

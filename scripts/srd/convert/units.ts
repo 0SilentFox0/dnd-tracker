@@ -9,7 +9,11 @@ import {
 } from '../lib/open5e';
 import { bySlug, clamp, titleCase } from '../lib/text';
 import type { UnitAttackRow, UnitRow } from '../lib/types';
-import { UNIT_DAMAGE_OVERRIDES, UNIT_OVERRIDES } from '../overrides/units';
+import {
+    UNIT_ABILITY_OVERRIDES,
+    UNIT_DAMAGE_OVERRIDES,
+    UNIT_OVERRIDES,
+} from '../overrides/units';
 import {
     actionGrant,
     saveAction,
@@ -407,7 +411,10 @@ export function convertUnits(data: Open5eData): UnitRow[] {
                 flagsAbility(
                     uniqueId(seen, 'damage-vulnerabilities'),
                     'Damage Vulnerabilities',
-                    merged(c.damage_vulnerabilities, damageOverride.vulnerabilities),
+                    merged(
+                        c.damage_vulnerabilities,
+                        damageOverride.vulnerabilities
+                    ),
                     (t) => ({
                         kind: 'flag',
                         flag: 'resistance',
@@ -641,7 +648,10 @@ export function convertUnits(data: Open5eData): UnitRow[] {
                     );
                 }),
                 attacks: unitAttacks,
-                abilities,
+                abilities: abilities.map((a) => ({
+                    ...a,
+                    ...UNIT_ABILITY_OVERRIDES[row.pk]?.[a.id],
+                })),
                 statblock: structuredStatblock(c, lairResistances),
                 ...(spellcasting.spells.length > 0 && { spellcasting }),
                 ...UNIT_OVERRIDES[row.pk],

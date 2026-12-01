@@ -1,6 +1,12 @@
 import type { CritKind, CritSource } from './catalog';
 
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
+import type {
+    ChosenReaction,
+    ReactionApplied,
+    ReactionTriggerInfo,
+} from '@/lib/utils/battle/reaction/types';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface CritTriggerInfo {
@@ -55,10 +61,17 @@ export interface NegateOffer {
     cost: string;
 }
 
+/** Opens or answers a reaction window at a trigger point; the answers arrive through the replay */
+export type ReactionPicker = (
+    flow: ActionFlow,
+    info: ReactionTriggerInfo
+) => ReactionApplied | undefined;
+
 export type CritPicker = {
     (info: CritTriggerInfo): CriticalEffect | undefined;
     rider?: RiderPicker;
     negate?: NegatePicker;
+    react?: ReactionPicker;
 };
 
 export interface PendingCritChoice {
@@ -75,6 +88,7 @@ export interface CritPendingHidden {
     serverRolls?: boolean;
     userId: string;
     isDM: boolean;
+    reactionChoices?: Record<string, ChosenReaction[]>;
 }
 
 export interface CritResume {
@@ -82,4 +96,7 @@ export interface CritResume {
     choices: Record<string, number>;
     riderChoices?: Record<string, boolean>;
     negateChoices?: Record<string, boolean>;
+    reactionChoices?: Record<string, ChosenReaction[]>;
+    /** false = replay after a reaction window with no crit answer yet */
+    critAnswered?: boolean;
 }

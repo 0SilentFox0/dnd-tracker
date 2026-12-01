@@ -16,6 +16,7 @@ export function eventTargetIds(e: AbilityEvent): string[] {
         case 'healed':
         case 'saveResolved':
         case 'moved':
+        case 'reaction':
             return [e.targetId];
         case 'spellCast':
             return e.targetIds;
@@ -33,6 +34,8 @@ export function eventAttackKind(e: AbilityEvent | null): DamageKind | null {
     if (e.type === 'attack' || e.type === 'hit' || e.type === 'miss')
         return e.attackKind;
 
+    if (e.type === 'reaction') return e.attackKind ?? null;
+
     return e.type === 'spellCast' ? 'magic' : null;
 }
 
@@ -42,6 +45,8 @@ export function eventSpellRoll(e: AbilityEvent): number | undefined {
 
 export function eventDamage(e: AbilityEvent): number | undefined {
     if (e.type === 'damageTaken' || e.type === 'healed') return e.amount;
+
+    if (e.type === 'reaction') return e.damage;
 
     return e.type === 'hit' || e.type === 'spellCast' ? e.damage : undefined;
 }

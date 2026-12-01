@@ -1,0 +1,220 @@
+import type {
+    ReactionOffer,
+    ReactionOption,
+    ReactionTriggerInfo,
+} from './types';
+
+import {
+    findParticipant,
+    isActive,
+    resolvedAbilitiesOf,
+} from '@/lib/utils/abilities/engine/core/participants';
+import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
+import { reactionsOf } from '@/lib/utils/battle/actions/access';
+import {
+    slotLevelsFor,
+    usableGrant,
+} from '@/lib/utils/battle/counter/eligibility';
+import { cellsOf, footprintDistance, isOnMap } from '@/lib/utils/battle/grid';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
+import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
+import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
+import type { Ruleset } from '@/lib/utils/rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
+
+export interface ReactionOffersArgs {
+    info: ReactionTriggerInfo;
+    participants: BattleParticipant[];
+    spells: ReadonlyMap<string, CastableSpell>;
+    rules: Ruleset;
+    map: BattleMapConfig | null | undefined;
+    round: number;
+    dmUserId: string | null;
+}
+
+const ADJACENT_FT = 5;
+
+/** Null = no map or someone off it, i.e. treated as within range */
+export function feetBetween(
+    a: BattleParticipant,
+    b: BattleParticipant,
+    map: BattleMapConfig | null | undefined,
+    rules: Ruleset
+): number | null {
+    if (!map || !isOnMap(a) || !isOnMap(b)) return null;
+
+    const grid = gridOf(map);
+
+    return (
+        footprintDistance(cellsOf(a, grid), cellsOf(b, grid), grid) *
+        cellFeetOf(rules)
+    );
+}
+
+const within = (feet: number | null, range: number | undefined): boolean =>
+    feet === null || range === undefined || feet <= range;
+
+export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
+    const { info, participants, spells, rules, map, round, dmUserId } = args;
+
+    if (info.on === 'hitAgainst' && !ruleSystemOf(rules).combat.rejudgeHit)
+        return [];
+
+    const attacker = findParticipant(participants, info.attackerId);
+
+    const target = findParticipant(participants, info.targetId);
+
+    if (!attacker || !target || !isActive(attacker)) return [];
+
+    const blocker = reactionsOf(rules).blocker;
+
+    const whoseOk = (
+        p: BattleParticipant,
+        whose: 'self' | 'ally' | undefined
+    ): boolean => {
+        const kind = whose ?? 'self';
+
+        if (kind === 'self') return p.basicInfo.id === target.basicInfo.id;
+
+        return (
+            info.on === 'hitAgainst' &&
+            p.basicInfo.id !== target.basicInfo.id &&
+            p.basicInfo.side === target.basicInfo.side
+        );
+    };
+
+    const kindOk = (attackKind: string | undefined) =>
+        info.on !== 'hitAgainst' || !attackKind || attackKind === info.attackKind;
+
+    const subjectFor = (whose: 'self' | 'ally' | undefined) =>
+        info.on === 'damageTaken' || (whose ?? 'self') === 'self'
+            ? attacker
+            : target;
+
+    const optionsFor = (p: BattleParticipant): ReactionOption[] => {
+        const abilityOptions = resolvedAbilitiesOf(p).flatMap(
+            (ability): ReactionOption[] => {
+                const t = ability.trigger;
+
+                if (
+                    t?.event !== 'reaction' ||
+                    t.on !== info.on ||
+                    !whoseOk(p, t.whose) ||
+                    !kindOk(t.attackKind) ||
+                    !withinLimits(p, ability, round)
+                )
+                    return [];
+
+                const reach =
+                    t.rangeFt ?? ((t.whose ?? 'self') === 'ally' ? ADJACENT_FT : undefined);
+
+                if (
+                    reach !== undefined &&
+                    !within(feetBetween(p, subjectFor(t.whose), map, rules), reach)
+                )
+                    return [];
+
+                return [
+                    {
+                        id: `ability:${ability.key}`,
+                        kind: 'ability',
+                        abilityKey: ability.key,
+                        slotLevels: [],
+                        label: ability.name,
+                    },
+                ];
+            }
+        );
+
+        const spellOptions = [...spells.values()].flatMap(
+            (spell): ReactionOption[] => {
+                const on = spell.definition.casting?.reactionOn;
+
+                if (
+                    spell.definition.cost !== 'reaction' ||
+                    on?.on !== info.on ||
+                    !whoseOk(p, on.whose) ||
+                    !kindOk(on.attackKind)
+                )
+                    return [];
+
+                const targeting = spell.definition.targeting;
+
+                const range =
+                    'range' in targeting
+                        ? (targeting.range as number | undefined)
+                        : undefined;
+
+                const castTarget =
+                    targeting.kind === 'self' ? p : subjectFor(on.whose);
+
+                if (!within(feetBetween(p, castTarget, map, rules), range))
+                    return [];
+
+                const base = {
+                    id: `spell:${spell.id}`,
+                    kind: 'spell' as const,
+                    spellId: spell.id,
+                    label: spell.name,
+                };
+
+                const hasGrant = (p.spellcasting.grants ?? []).some(
+                    (g) => g.spellId === spell.id && !g.inline
+                );
+
+                const grant = hasGrant
+                    ? usableGrant(p, spell, {
+                          round,
+                          participants,
+                          rules,
+                      })
+                    : undefined;
+
+                if (grant)
+                    return [
+                        {
+                            ...base,
+                            ...(grant.key && { grantKey: grant.key }),
+                            slotLevels: [],
+                        },
+                    ];
+
+                if (!p.spellcasting.knownSpells.includes(spell.id)) return [];
+
+                if (spell.level === 0) return [{ ...base, slotLevels: [] }];
+
+                const slotLevels = slotLevelsFor(p, spell.level);
+
+                return slotLevels.length > 0 ? [{ ...base, slotLevels }] : [];
+            }
+        );
+
+        return [...abilityOptions, ...spellOptions];
+    };
+
+    return participants.flatMap((p) => {
+        if (
+            !isActive(p) ||
+            p.basicInfo.id === attacker.basicInfo.id ||
+            blocker(p) !== null ||
+            (map && !wallsAllowSight(map, p, attacker))
+        )
+            return [];
+
+        const options = optionsFor(p);
+
+        return options.length > 0
+            ? [
+                  {
+                      reactorId: p.basicInfo.id,
+                      dm: controlledByDm(p, dmUserId),
+                      options,
+                  },
+              ]
+            : [];
+    });
+}

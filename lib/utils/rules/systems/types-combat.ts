@@ -397,6 +397,17 @@ export interface RuleSystemCombat {
     /** Absent means neither a bonus action nor a reaction */
     actionEconomy?: { bonusAction: boolean; reaction: boolean };
     resolveAttack(ctx: ResolveAttackCtx): ResolvedAttack;
+    /** Re-judges a hit after a reaction raised the defence; absent = hit-changing reactions are not offered */
+    rejudgeHit?(input: {
+        total: number;
+        critical: boolean;
+        fumble: boolean;
+        attackerId: string;
+        target: BattleParticipant;
+        participants: BattleParticipant[];
+        attackerExtra?: StaticEffect[];
+        targetExtra?: StaticEffect[];
+    }): { isHit: boolean; defenseValue: number };
     /** The roll recorded for an attack that never happened (the target or the attacker dropped out first) */
     abortedRoll(ctx: ResolveAttackCtx): AttackRollResult;
     /** Characteristic and base target an attack is rolled against, before situational modifiers (percentile systems only) */

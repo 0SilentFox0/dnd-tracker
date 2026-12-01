@@ -1,7 +1,6 @@
 import type { MutationResult } from './types';
 
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-
 import {
     withModeAfterMutation,
     withModeAfterSettle,

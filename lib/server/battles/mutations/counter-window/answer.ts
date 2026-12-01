@@ -26,7 +26,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
-const EXPIRE_SKEW_MS = 250;
+export const EXPIRE_SKEW_MS = 250;
 
 interface AnswerArgs {
     ctx: BattleMutationContext;

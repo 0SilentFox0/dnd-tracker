@@ -11,7 +11,7 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battles';
-import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import {
     createSpellMutation,
     type SpellMutationDeps,
@@ -551,11 +551,16 @@ describe('spell mutation', () => {
             combatStats: { ...goblin.combatStats, maxHp: 500, currentHp: 500 },
         };
 
+        const strikeMutation = createAttackMutation({
+            loadPool: async () => ({ units: [], races: [] }),
+            loadSpells: async () => [],
+        });
+
         const strike = (
             participants: BattleParticipant[],
             over: Partial<Parameters<typeof context>[0]> = {}
         ) =>
-            attackMutation(
+            strikeMutation(
                 context({ participants, ...over }),
                 attackBodySchema.parse({
                     attackerId: 'hero',

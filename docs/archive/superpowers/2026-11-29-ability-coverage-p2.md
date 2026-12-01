@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript strict, Zod, Vitest, next-intl.
 
-**Spec:** `docs/superpowers/specs/2026-11-29-ability-coverage-p2-events.md` — прочитати перед задачею.
+**Spec:** `docs/archive/superpowers/2026-11-29-ability-coverage-p2-events.md` — прочитати перед задачею.
 
 ## Global Constraints
 

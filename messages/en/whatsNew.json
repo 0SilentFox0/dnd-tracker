@@ -1,4 +1,8 @@
 {
+  "2026-11-29-reaction-window": {
+    "title": "Reaction prompts",
+    "body": "When an enemy hits you or your ally, a window offers your reaction: Shield, Parry, Hellish Rebuke and similar. Pick a spell slot or pass; the hit is re-judged right away. The DM answers for monsters."
+  },
   "2026-11-28-dm-battle-tools": {
     "title": "New DM battle panel",
     "body": "A floating DM panel with Battle, Party, Atmosphere and Sound blocks, a tool palette for the map, and a Simple/Advanced switch. Hazards now render as real fire, ice, poison and more with WebGL textures, and every battle opens with an animated start intro."

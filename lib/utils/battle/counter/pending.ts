@@ -92,9 +92,3 @@ export function redactCounterForPlayers(shown: ShownCounter): ShownCounter {
         }),
     };
 }
-
-export function redactPendingForPlayers(shown: unknown): unknown {
-    const counter = asShownCounter(shown);
-
-    return counter ? redactCounterForPlayers(counter) : shown;
-}

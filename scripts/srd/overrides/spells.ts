@@ -291,6 +291,14 @@ const houndBite: ZoneTrigger = {
 };
 
 const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
+    'srd-2024_hellish-rebuke': {
+        casting: {
+            text: 'reaction',
+            trigger:
+                'which you take in response to taking damage from a creature that you can see within 60 feet of yourself',
+            reactionOn: { on: 'damageTaken' },
+        },
+    },
     'srd-2024_bless': {
         ...NO_DAMAGE,
         targeting: { kind: 'area', side: 'ally', maxTargets: 3, range: 30 },

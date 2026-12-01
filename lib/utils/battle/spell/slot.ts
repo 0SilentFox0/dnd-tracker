@@ -1,6 +1,11 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { PACT_KEY, pactSlot, slotLevel } from '@/lib/utils/spells/slot-keys';
+import {
+    PACT_KEY,
+    pactSlot,
+    slotLevel,
+    slotRestoreOrder,
+} from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant } from '@/types/battle';
 
 export const spellNeedsSlot = (level: number): boolean => level > 0;
@@ -47,4 +52,17 @@ export function resolveChosenSlot(
     if (slot.current <= 0) return { ok: false, error: API_ERRORS.SLOT_EMPTY };
 
     return { ok: true, castLevel };
+}
+
+export function slotKeyFor(
+    reactor: BattleParticipant,
+    level: number
+): string | undefined {
+    const slots = reactor.spellcasting.spellSlots ?? {};
+
+    return slotRestoreOrder(slots).find(
+        (key) =>
+            slotLevel(slots, key) === level &&
+            resolveChosenSlot(reactor, level, key).ok
+    );
 }

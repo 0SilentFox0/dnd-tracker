@@ -7,6 +7,7 @@ import {
 } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { attackBodyInputSchema } from '@/lib/schemas/battles';
+import { loadReactionSpells } from '@/lib/server/battles/reactions/load-reaction-spells';
 import { parseSystemInput } from '@/lib/server/battles/system-input';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
@@ -191,6 +192,12 @@ export function createAttackMutation(
 
         const hitSpells = await loadHitSpells(ctx, data.attackerId, deps);
 
+        const spells = await loadReactionSpells(
+            participants,
+            ctx.meta.rules,
+            (ids) => deps.loadSpells(ctx.scene.campaignId, ids)
+        );
+
         return runWithCritChoice(ctx, {
             action: 'attack',
             actorId: data.attackerId,
@@ -198,6 +205,7 @@ export function createAttackMutation(
             enabled: ctx.meta.critChoiceByDm,
             serverRolls,
             resume,
+            reactions: { spells },
             run: async ({ rng, crit }) => {
                 const phase = runAttackPhase({
                     battle: {

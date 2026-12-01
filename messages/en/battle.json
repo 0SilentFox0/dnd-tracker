@@ -27,7 +27,23 @@
     "passForPlayer": "Pass for the player",
     "closeAll": "Close the window",
     "banner": "Someone may answer with a reaction… {seconds} s",
-    "bannerDm": "The DM is deciding on a reaction… {seconds} s"
+    "bannerDm": "The DM is deciding on a reaction… {seconds} s",
+    "bannerReaction": "Someone may answer with a reaction… {seconds} s",
+    "bannerReactionDm": "The DM is deciding on a reaction… {seconds} s"
+  },
+  "reactionWindow": {
+    "title": "React?",
+    "describeHit": "{attacker} hits {target}: {total} against {defense}. You can answer with your reaction.",
+    "describeHitPlain": "{attacker} hits {target}. You can answer with your reaction.",
+    "describeDamage": "{attacker} deals {damage} damage to {target}. You can answer with your reaction.",
+    "describeDamagePlain": "{attacker} damages {target}. You can answer with your reaction.",
+    "option": "Reaction",
+    "slot": "Spell slot",
+    "slotLevel": "Level {level}",
+    "react": "React",
+    "pass": "No reaction",
+    "passForPlayer": "Pass for the player",
+    "closeAll": "Close the window"
   },
   "hud": {
     "wounds": "Wounds",

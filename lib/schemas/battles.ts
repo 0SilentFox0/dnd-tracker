@@ -655,6 +655,13 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
         reactorId: z.string().min(1),
     }),
     z.object({
+        action: z.literal('reaction'),
+        windowId: counterWindowIdSchema,
+        reactorId: z.string().min(1),
+        optionId: z.string().min(1).max(200),
+        slotLevel: z.number().int().min(1).max(9).optional(),
+    }),
+    z.object({
         action: z.literal('pass'),
         windowId: counterWindowIdSchema,
         reactorId: z.string().min(1),

@@ -16,6 +16,7 @@ import type { BattleParticipant } from '@/types/battle';
 
 export interface SpellMutationDeps extends SummonDeps {
     loadSpell(spellId: string, campaignId: string): Promise<Spell | null>;
+    loadSpells?(campaignId: string, ids: string[]): Promise<Spell[]>;
     loadInterruptSpells?(
         campaignId: string,
         ids: string[]

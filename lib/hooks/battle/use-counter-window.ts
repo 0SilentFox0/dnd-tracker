@@ -17,6 +17,7 @@ import type {
     CounterOffer,
     ShownCounter,
 } from '@/lib/utils/battle/counter/types';
+import { asTimedWindow } from '@/lib/utils/battle/reaction/pending';
 
 const TICK_MS = 250;
 
@@ -57,11 +58,18 @@ const retryAfterOf = (error: unknown): number | null => {
     return typeof wait === 'number' ? wait : null;
 };
 
-/** One client sends `expire` after the deadline: the requester first, then the DM, then any member */
+/** Counter or reaction window: one client sends `expire` after the deadline: the requester first, then the DM, then any member */
 export function useCounterNudge() {
     const { campaignId, battleId } = useBattleScene();
 
-    const { shown, viewer, controls } = useCounterContext();
+    const { battle, viewer } = useBattleScene();
+
+    const shown = asTimedWindow(battle.pendingChoice);
+
+    const controls = (id: string) =>
+        !!viewer.userId &&
+        battle.initiativeOrder.find((p) => p.basicInfo.id === id)?.basicInfo
+            .controlledBy === viewer.userId;
 
     const { mutate } = useCounterWindowOp(campaignId, battleId, silent);
 

@@ -1301,12 +1301,24 @@
                 "name": "Storm's Thunder",
                 "description": "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.",
                 "trigger": {
-                  "event": "passive"
+                  "event": "reaction",
+                  "on": "damageTaken",
+                  "rangeFt": 60
+                },
+                "limits": {
+                  "perRest": {
+                    "rest": "long",
+                    "uses": {
+                      "formula": "prof"
+                    }
+                  }
                 },
                 "effects": [
                   {
-                    "kind": "note",
-                    "text": "Storm's Thunder"
+                    "kind": "dealDamage",
+                    "amount": "1d8",
+                    "damageType": "thunder",
+                    "target": "eventActor"
                   }
                 ]
               }

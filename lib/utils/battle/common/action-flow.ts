@@ -95,15 +95,30 @@ export function applyFlowDamage(
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
 
+    const dealt = hpPool(before) - hpPool(after);
+
     fireNested(
         flow,
         damageTakenEvent({
             actorId,
             targetId: before.basicInfo.id,
-            amount: hpPool(before) - hpPool(after),
+            amount: dealt,
             damageType,
         })
     );
+
+    if (
+        (flow.ctx.depth ?? 0) === 0 &&
+        actorId &&
+        actorId !== before.basicInfo.id &&
+        dealt > 0
+    )
+        flow.ctx.crit?.react?.(flow, {
+            on: 'damageTaken',
+            attackerId: actorId,
+            targetId: before.basicInfo.id,
+            damage: dealt,
+        });
 }
 
 export function settleDowned(

@@ -111,6 +111,7 @@ export function createCritChoiceMutation(deps: CritChoiceDeps) {
             seed: hidden.seed,
             choices,
             riderChoices: body.riders ?? {},
+            reactionChoices: hidden.reactionChoices,
         };
 
         const requester = { ...ctx, userId: hidden.userId, isDM: hidden.isDM };

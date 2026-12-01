@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript strict, Zod, Vitest, React 19, next-intl.
 
-**Spec:** `docs/superpowers/specs/2026-11-28-ability-coverage-p1-grant-ability.md` (read it first). Epic: `docs/superpowers/plans/2026-11-28-ability-coverage-epic.md`.
+**Spec:** `docs/archive/superpowers/2026-11-28-ability-coverage-p1-grant-ability.md` (read it first). Epic: `docs/superpowers/plans/2026-11-28-ability-coverage-epic.md`.
 
 ## Global Constraints
 

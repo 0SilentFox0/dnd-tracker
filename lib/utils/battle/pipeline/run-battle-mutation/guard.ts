@@ -14,6 +14,7 @@ import { controls, currentOf } from '@/lib/utils/battle/common/control';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import { modeBlockedText } from '@/lib/utils/battle/modes/server';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { reactionPendingOf } from '@/lib/utils/battle/reaction/pending';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import {
     BattleAccessError,
@@ -187,7 +188,8 @@ export function guardBattleContext<TBody>(
     ) {
         throw new BattleRuleError(
             'crit_pending',
-            counterPendingOf(loaded.scene.pendingChoice)
+            counterPendingOf(loaded.scene.pendingChoice) ||
+                reactionPendingOf(loaded.scene.pendingChoice)
                 ? API_ERRORS.COUNTER_WINDOW_OPEN
                 : API_ERRORS.CRIT_PENDING
         );

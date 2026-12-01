@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ATTACK_KINDS } from './kinds';
+import { ATTACK_KINDS, REACTION_ON } from './kinds';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 
@@ -77,6 +77,13 @@ export const TriggerSchema = z.discriminatedUnion('event', [
         event: z.literal('moraleCheck'),
         result: z.enum(['success', 'fail', 'any']),
         whose: z.enum(['self', 'ally']),
+    }),
+    z.object({
+        event: z.literal('reaction'),
+        on: z.enum(REACTION_ON),
+        whose: z.enum(['self', 'ally']).optional(),
+        attackKind: z.enum(ATTACK_KINDS).optional(),
+        rangeFt: z.number().int().min(5).max(600).optional(),
     }),
     z.object({ event: z.literal('bonusAction') }),
     z.object({ event: z.literal('action') }),

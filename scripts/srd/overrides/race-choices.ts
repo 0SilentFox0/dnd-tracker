@@ -133,4 +133,24 @@ export const OPTION_ABILITIES: Record<
             },
         },
     ],
+    'goliath:storm-giant': [
+        {
+            id: 'storm-s-thunder',
+            name: "Storm's Thunder",
+            core: {
+                trigger: { event: 'reaction', on: 'damageTaken', rangeFt: 60 },
+                limits: {
+                    perRest: { rest: 'long', uses: { formula: 'prof' } },
+                },
+                effects: [
+                    {
+                        kind: 'dealDamage',
+                        amount: '1d8',
+                        damageType: 'thunder',
+                        target: 'eventActor',
+                    },
+                ],
+            },
+        },
+    ],
 };

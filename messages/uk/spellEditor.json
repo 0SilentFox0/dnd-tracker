@@ -34,7 +34,20 @@
     "descriptionPlaceholder": "Живою мовою, з числами",
     "appearance": "Як це виглядає",
     "appearancePlaceholder": "Атмосферний опис, 2–4 речення",
-    "icon": "Посилання на картинку"
+    "icon": "Посилання на картинку",
+    "reactionOn": {
+      "label": "Привід реакції",
+      "none": "Без приводу",
+      "hitAgainst": "Влучання",
+      "damageTaken": "Отримана шкода",
+      "whose": "Чия атака",
+      "self": "По мені",
+      "ally": "По союзнику",
+      "attackKind": "Вид атаки",
+      "any": "Будь-яка",
+      "melee": "Ближня",
+      "ranged": "Дальня"
+    }
   },
   "power": {
     "baseDice": "Базові кубики N",
