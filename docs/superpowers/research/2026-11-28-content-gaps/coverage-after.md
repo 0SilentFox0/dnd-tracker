@@ -238,7 +238,7 @@ Before = after Part 1 (code of Part 2 present, data unchanged); after = Part 2 d
 | template / set | total | FULL before | FULL after | PARTIAL before | PARTIAL after | NONE before | NONE after |
 |---|---|---|---|---|---|---|---|
 | srd-5.2 / spells | 340 | 82 | 87 | 151 | 146 | 107 | 107 |
-| srd-5.2 / monsterActions | 159 | 79 | 79 | 80 | 80 | 0 | 0 |
+| srd-5.2 / monsterActions | 159 | 79 | 90 | 80 | 69 | 0 | 0 |
 | srd-5.2 / feats | 21 | 6 | 6 | 8 | 8 | 7 | 7 |
 | grim-d100 / spells | 252 | 46 | 46 | 42 | 42 | 164 | 164 |
 | grim-d100 / talents | 246 | 29 | 29 | 3 | 3 | 214 | 214 |
@@ -421,5 +421,5 @@ Changed SRD rows:
 
 - FULL (spells): Charm Person, Charm Monster, Animal Friendship (`breakOnDamage` + `breakOnDamageFrom` sourceSide), Flesh to Stone (`saveEnds.tally` 3/3, `onFail` petrified), Entangle, Black Tentacles (escape from restrained via `escapeDc`).
 - PARTIAL, key closed or narrowed: Ensnaring Strike (ESCAPE_RESTRAINED closed; SAVE_MOD_BY_CREATURE_TYPE, SUMMON_SCALING remain); Contagion (tally works, key replaced with SAVE_ADVANTAGE_VS_CONDITION: the chosen-ability save disadvantage and lingering effect are not modelled); constrict x5/whelm/quick-grapple/vortex (fixed `escapeDc` and escape from restrained closed, TARGET_SIZE_FILTER / TARGET_FILTER_STATE / VERBAL_CASTING_BLOCK / ENGULF_SWALLOW remain); Incubus Nightmare (allyHelp end closed; EFFECT_BRANCH_BY_TARGET_STATE remains, 20-HP branch needs an absolute-HP gate, part 7b).
-- Legendary actions: `perRound:1` -> `perTurn:1` in data (ACTION_COOLDOWN of those rows is closed in the engine); dragon recharge/limited-use rows keep ACTION_COOLDOWN until they are reviewed individually.
+- Legendary actions: `perRound:1` -> `perTurn:1` in data for the 41 abilities with "can't take this action again until the start of its next turn"; ACTION_COOLDOWN removed from all 18 verdict rows (11 became FULL: Cold Gale x2, Freezing Burst x2, Noxious Miasma x2, Scorching Sands x2, Toxic Ink, Weight of Years x2; Banish, Cloud of Insects, Disrupt Life, Giggling Magic keep other keys).
 - Units (auto): noteOnly 165 unchanged; Grim and HOMM data unchanged.

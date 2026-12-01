@@ -1941,15 +1941,13 @@
       "srd-2024_adult-gold-dragon_banish": {
         "verdict": "PARTIAL",
         "keys": [
-          "TEMP_REMOVE_FROM_MAP",
-          "ACTION_COOLDOWN"
+          "TEMP_REMOVE_FROM_MAP"
         ]
       },
       "srd-2024_ancient-gold-dragon_banish": {
         "verdict": "PARTIAL",
         "keys": [
-          "TEMP_REMOVE_FROM_MAP",
-          "ACTION_COOLDOWN"
+          "TEMP_REMOVE_FROM_MAP"
         ]
       },
       "srd-2024_vampire-spawn_bite": {
@@ -2037,15 +2035,13 @@
       "srd-2024_adult-black-dragon_cloud-of-insects": {
         "verdict": "PARTIAL",
         "keys": [
-          "CONCENTRATION_INTERACTION",
-          "ACTION_COOLDOWN"
+          "CONCENTRATION_INTERACTION"
         ]
       },
       "srd-2024_ancient-black-dragon_cloud-of-insects": {
         "verdict": "PARTIAL",
         "keys": [
-          "CONCENTRATION_INTERACTION",
-          "ACTION_COOLDOWN"
+          "CONCENTRATION_INTERACTION"
         ]
       },
       "srd-2024_adult-silver-dragon_cold-breath": {
@@ -2085,16 +2081,12 @@
         "keys": []
       },
       "srd-2024_adult-silver-dragon_cold-gale": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-silver-dragon_cold-gale": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_chain-devil_conjure-infernal-chain": {
         "verdict": "PARTIAL",
@@ -2168,8 +2160,7 @@
       "srd-2024_lich_disrupt-life": {
         "verdict": "PARTIAL",
         "keys": [
-          "TARGET_FILTER_EXCLUDE",
-          "ACTION_COOLDOWN"
+          "TARGET_FILTER_EXCLUDE"
         ]
       },
       "srd-2024_aboleth_dominate-mind": {
@@ -2296,16 +2287,12 @@
         ]
       },
       "srd-2024_adult-white-dragon_freezing-burst": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-white-dragon_freezing-burst": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ice-mephit_frost-breath": {
         "verdict": "FULL",
@@ -2314,15 +2301,13 @@
       "srd-2024_adult-copper-dragon_giggling-magic": {
         "verdict": "PARTIAL",
         "keys": [
-          "DICE_BONUS_ROLL",
-          "ACTION_COOLDOWN"
+          "DICE_BONUS_ROLL"
         ]
       },
       "srd-2024_ancient-copper-dragon_giggling-magic": {
         "verdict": "PARTIAL",
         "keys": [
-          "DICE_BONUS_ROLL",
-          "ACTION_COOLDOWN"
+          "DICE_BONUS_ROLL"
         ]
       },
       "srd-2024_planetar_holy-burst": {
@@ -2431,16 +2416,12 @@
         ]
       },
       "srd-2024_adult-green-dragon_noxious-miasma": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-green-dragon_noxious-miasma": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_chuul_paralyzing-tentacles": {
         "verdict": "PARTIAL",
@@ -2527,16 +2508,12 @@
         "keys": []
       },
       "srd-2024_adult-brass-dragon_scorching-sands": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-brass-dragon_scorching-sands": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_gladiator_shield-bash": {
         "verdict": "PARTIAL",
@@ -2651,10 +2628,8 @@
         ]
       },
       "srd-2024_kraken_toxic-ink": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_elephant_trample": {
         "verdict": "PARTIAL",
@@ -2704,16 +2679,12 @@
         ]
       },
       "srd-2024_sphinx-of-lore_weight-of-years": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_sphinx-of-valor_weight-of-years": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ACTION_COOLDOWN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_water-elemental_whelm": {
         "verdict": "PARTIAL",
