@@ -98,10 +98,10 @@ it('CONTENT_KINDS is unchanged', () => {
 - Modify: `lib/server/campaigns/campaign-refs.ts:39-68` — читання `mainSkill`/`skill`/`career` через `SystemServer.contentRefs` власника (у wfrp — `systems/wfrp/server/content/refs.ts` вже є; skilltrees — `content-contribution.ts`); `FOREIGN_CAREER` кидає wfrp
 - Modify: `ratchets/system-surface-exempt.json` (через `--write --allow-growth`)
 
-- [ ] **Step 1:** Правка сканера; `pnpm exec tsx scripts/shared/system-ratchet.ts` (без `--write`) — записати в нотатки кількість нових влучань (очікувано ~25 код + скрипти).
-- [ ] **Step 2:** Перевести `campaign-refs.ts` на `contentRefs` (поведінка: ті самі коди помилок/статуси; наявні тести `campaign-refs` мають лишитись зеленими без зміни очікувань).
-- [ ] **Step 3:** `pnpm exec tsx scripts/shared/system-ratchet.ts --write --allow-growth "Q7: моделі wfrp/d20 стали видимими сканеру"`; рядок `Ratchet-growth:` — у тіло коміту.
-- [ ] **Step 4:** `pnpm test:related lib/server/campaigns/campaign-refs.ts lib/__tests__/system-surface.test.ts`. Коміт.
+- [x] **Step 1:** Правка сканера; `pnpm exec tsx scripts/shared/system-ratchet.ts` (без `--write`) — записати в нотатки кількість нових влучань (очікувано ~25 код + скрипти). (7f8b0e150)
+- [x] **Step 2:** Перевести `campaign-refs.ts` на `contentRefs` (поведінка: ті самі коди помилок/статуси; наявні тести `campaign-refs` мають лишитись зеленими без зміни очікувань). (7f8b0e150)
+- [x] **Step 3:** `pnpm exec tsx scripts/shared/system-ratchet.ts --write --allow-growth "Q7: моделі wfrp/d20 стали видимими сканеру"`; рядок `Ratchet-growth:` — у тіло коміту. (7f8b0e150)
+- [x] **Step 4:** `pnpm test:related lib/server/campaigns/campaign-refs.ts lib/__tests__/system-surface.test.ts`. Коміт. (7f8b0e150)
 
 ### Task 1.4: Згенеровані `MECHANIC_REGISTRY` і `D20_PRESETS`
 
@@ -111,7 +111,7 @@ it('CONTENT_KINDS is unchanged', () => {
 - Modify: `scripts/shared/systems-index.ts` (дві нові ROOT_SPEC)
 - Test: наявний тест рівності `MECHANIC_REGISTRY` (grep `MECHANIC_REGISTRY` у `__tests__`); новий `scripts/shared/__tests__/systems-index-presets.test.ts`: згенерований список = `['d20','dnd5e','homm']`
 
-- [ ] **Step 1:** Тест пресетів (очікування = поточний літерал). **Step 2:** генерація; `pnpm systems:index` двічі поспіль → другий прогін без diff. **Step 3:** `pnpm exec eslint systems/offhand systems/opportunity` без нових помилок. Коміт.
+- [x] **Step 1:** Тест пресетів (очікування = поточний літерал). **Step 2:** генерація; `pnpm systems:index` двічі поспіль → другий прогін без diff. **Step 3:** `pnpm exec eslint systems/offhand systems/opportunity` без нових помилок. Коміт. (56518fc09)
 
 **Кінець Ч1:** `pnpm exec tsc --noEmit`, `pnpm cycles`. Оновити STATUS-рядок Q7 «Ч1 зроблено <hash>». Дати промпт на Ч2 (див. кінець плану).
 
