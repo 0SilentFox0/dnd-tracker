@@ -189,7 +189,7 @@ describe('applyChanges', () => {
             ctx,
             hero,
             [hurt],
-            textRef('battleWfrp.log.test', {})
+            textRef('battleWfrp.log.aimed', {})
         );
 
         expect(out.participants[0]).toBe(hero);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { CareerSnapshot } from '@/systems/wfrp/rules/characteristics/keys';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import {
     type Characteristics,
@@ -98,8 +99,8 @@ const tend = (patientId: string): Endeavour => ({
     params: { patientId },
 });
 
-const career = (over = {}) => ({
-    state: { careerId: 'c1', tier: 1, ticks: 0, ...over },
+const career = (over: Partial<CareerSnapshot> = {}) => ({
+    state: { careerId: 'c1', tier: 1 as const, ticks: [] as string[], ...over },
     statuses: ['brass 2'],
     earningSkill: 'charm',
 });
@@ -242,13 +243,20 @@ describe('collectOutcomes', () => {
 
 describe('career duty', () => {
     it('markOf keeps standing loss only when present', () => {
-        expect(markOf({ careerId: 'c', tier: 2, ticks: 3 })).toEqual({
+        expect(
+            markOf({ careerId: 'c', tier: 2, ticks: ['t1', 't2', 't3'] })
+        ).toEqual({
             careerId: 'c',
             tier: 2,
-            ticks: 3,
+            ticks: ['t1', 't2', 't3'],
         });
         expect(
-            markOf({ careerId: 'c', tier: 2, ticks: 3, standingLoss: 1 })
+            markOf({
+                careerId: 'c',
+                tier: 2,
+                ticks: ['t1', 't2', 't3'],
+                standingLoss: 1,
+            })
         ).toMatchObject({
             standingLoss: 1,
         });
@@ -374,7 +382,14 @@ describe('snapshotAfter and finishHero', () => {
             { hp: 7 },
             [ailment],
             { kind: 'skill', key: 'cool', discount: 5 },
-            { career: { careerId: 'c', tier: 2, ticks: 1, standingLoss: 1 } }
+            {
+                career: {
+                    careerId: 'c',
+                    tier: 2,
+                    ticks: ['t1'],
+                    standingLoss: 1,
+                },
+            }
         );
 
         expect(after).toEqual({
@@ -404,8 +419,8 @@ describe('snapshotAfter and finishHero', () => {
                 h,
                 prev,
                 duty: {
-                    career: { careerId: 'c', tier: 1, ticks: 0 },
-                    coins: { coin: 'bp', amount: 1 },
+                    career: { careerId: 'c', tier: 1, ticks: [] },
+                    coins: { coin: 'cp', amount: 1 },
                 },
                 before: { ailments: [] },
             },
@@ -417,12 +432,12 @@ describe('snapshotAfter and finishHero', () => {
         const last = planned.characteristics.downtime.lastPeriod;
 
         expect(last).toMatchObject({ id: 'p1', days: 1, at: '2026-11-30' });
-        expect(last?.coins).toEqual({ coin: 'bp', amount: 1 });
-        expect(planned.coins).toEqual({ coin: 'bp', amount: 1 });
+        expect(last?.coins).toEqual({ coin: 'cp', amount: 1 });
+        expect(planned.coins).toEqual({ coin: 'cp', amount: 1 });
         expect(planned.characteristics.career).toEqual({
             careerId: 'c',
             tier: 1,
-            ticks: 0,
+            ticks: [],
         });
         expect(planned.resources).toEqual({ hp: 5 });
     });
@@ -461,7 +476,7 @@ describe('snapshotAfter and finishHero', () => {
             {
                 h,
                 prev: { ailments: [] },
-                duty: { coins: { coin: 'bp', amount: 9 } },
+                duty: { coins: { coin: 'cp', amount: 9 } },
                 before: { ailments: [] },
             },
             {},
