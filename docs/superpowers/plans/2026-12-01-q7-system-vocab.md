@@ -361,7 +361,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 ### Task 4.7: unitstacks
 
-- [x] **Step 1:** grep `scale-units`, `participant.count`, `stack` у `lib/utils/battle`, `lib/server/battles`; виписати місця гейта стеків (file:line).
+- [ ] **Step 1:** grep `scale-units`, `participant.count`, `stack` у `lib/utils/battle`, `lib/server/battles`; виписати місця гейта стеків (file:line).
 - [ ] **Step 2:** З'ясувати, чи гейт зараз діє в усіх кампаніях, чи лише там, де є модуль `unitstacks` (пресет `homm`). Якщо в усіх — перенесення в модуль змінило б поведінку кампаній без модуля → **не переносити**, записати в «Хвости Q7».
 - [ ] **Step 3:** Якщо гейт діє лише з модулем і це ≤3 місця — винести хуком `participant.fromUnit` або `turn.actGates` у `systems/unitstacks`; тест: кампанія з модулем і без — поведінка та сама, що до правки. Якщо місць >3 — TODO-контракт у `systems/unitstacks/index.ts` з переліком file:line, хвіст. Коміт.
 
