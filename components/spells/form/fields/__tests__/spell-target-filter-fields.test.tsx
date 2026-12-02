@@ -4,7 +4,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellTargetFilterFields } from '@/components/spells/form/fields/SpellTargetFilterFields';
-import { SpellTargetingFields } from '@/components/spells/form/fields/SpellTargetingFields';
+import {
+    SpellTargetingFields,
+    type TargetingValue,
+} from '@/components/spells/form/fields/SpellTargetingFields';
 import { getDefaultSpellFormData } from '@/components/spells/form/spell-form-defaults';
 import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
 
@@ -75,7 +78,7 @@ describe('SpellTargetFilterFields', () => {
 function Harness({ kind }: { kind: 'self' | 'allAllies' | 'enemy' }) {
     const base = getDefaultSpellFormData();
 
-    const [value, setValue] = useState({
+    const [value, setValue] = useState<TargetingValue>({
         targeting:
             kind === 'enemy' ? { kind: 'enemy' as const, range: 30 } : { kind },
         resolution: base.resolution,
