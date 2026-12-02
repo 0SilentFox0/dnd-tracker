@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
-import { allowedEffectKinds } from '@/lib/utils/abilities/editor';
+import { allowedEffectKinds, statsInComposition } from '@/lib/utils/abilities/editor';
 import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/amount';
 import { variableNamesOf } from '@/lib/utils/abilities/engine/core/variables';
 import { FLAG_KEYS } from '@/lib/utils/abilities/registry/effects/flags';
@@ -14,6 +14,9 @@ import type {
     FlagKey,
     Trigger,
 } from '@/lib/utils/abilities/schema';
+import {
+    STAT_KEYS,
+} from '@/lib/utils/abilities/schema/kinds';
 import {
     type Composition,
     composition,
@@ -36,6 +39,7 @@ export function useAbilityComposition(campaignId: string) {
             flags: FLAG_KEYS.filter((flag) =>
                 inside({ kind: 'flag', flag })
             ) as FlagKey[],
+            stats: c ? statsInComposition(c) : [...STAT_KEYS],
             variables: c ? variableNamesOf(c) : [...FORMULA_VARIABLES],
         };
     }, [system]);

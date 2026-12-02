@@ -22,6 +22,8 @@ import {
     IMPORT_SPECS,
     nameKey,
 } from '@/lib/utils/content/import';
+import { WfrpTestModSchema } from '@/systems/wfrp/rules/ability-effects';
+import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
@@ -49,7 +51,13 @@ const PROFILE_LISTS = [
     'careerTable',
 ] as const;
 
-const FEAT_STATS = ['attackBonus', 'maxHp', 'initiative', 'speed'];
+const FEAT_STATS: readonly string[] = [
+    'attackBonus',
+    'maxHp',
+    'initiative',
+    'speed',
+    ...Object.values(CHAR_STATS),
+];
 
 const FEAT_TRAIT_KINDS: readonly string[] = ['wfrpPassion', 'wfrpPsychology'];
 
@@ -246,6 +254,8 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                         )) ||
                     (typeof kind === 'string' &&
                         FEAT_TRAIT_KINDS.includes(kind)) ||
+                    (kind === 'wfrpTestMod' &&
+                        WfrpTestModSchema.safeParse(effect).success) ||
                     (kind === 'flag' && flag === 'sense')
                 )
                     continue;
@@ -256,7 +266,7 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                     !FEAT_STATS.includes(stat)
                 )
                     issues.push(
-                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a wfrpTalent/wfrpPassion/wfrpPsychology or a sense flag acts on a wfrp hero`
+                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod or a sense flag acts on a wfrp hero`
                     );
             }
         });

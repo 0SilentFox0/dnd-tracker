@@ -1,3 +1,4 @@
+import { withCharMods } from '../characteristics/char-stats';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
@@ -22,6 +23,11 @@ import {
     type FortuneInput,
 } from '../percentile/fortune';
 import { resolvePercentileTest } from '../percentile/resolve';
+import {
+    difficultyStepSl,
+    wfrpTestBonus,
+    type WfrpTestRef,
+} from '../percentile/test-bonus';
 import { skillDef } from '../skills/catalog';
 import { wfrpState } from '../state';
 import { wfrpExtraOf } from './extra';
@@ -61,6 +67,16 @@ export function acceptsWfrpSheetTest(
         SKILL_KEY_RE.test(body.skill) &&
         (body.spec === undefined || SPEC_RE.test(body.spec))
     );
+}
+
+function refOf(body: WfrpTestBody): WfrpTestRef {
+    if ('characteristic' in body) return { characteristic: body.characteristic };
+
+    return {
+        skill: body.skill,
+        ...(body.spec && { spec: body.spec }),
+        characteristic: skillDef(body.skill)?.characteristic ?? 'wp',
+    };
 }
 
 function sheetTarget(
@@ -124,7 +140,11 @@ export function rollWfrpSheetTest({
 
     const extra = wfrpExtraOf(rawExtra);
 
-    const c = readCharacteristics(character);
+    const id = participant?.basicInfo?.id;
+
+    const c = withCharMods(readCharacteristics(character), [participant], id);
+
+    const bonus = wfrpTestBonus([participant], id, refOf(body));
 
     const difficulty = body.difficulty ?? 'challenging';
 
@@ -149,13 +169,14 @@ export function rollWfrpSheetTest({
     const edge = spend === 'advantage';
 
     const modeOf = resolveModeSources({
-        advantage: edge && reverse ? 1 : 0,
-        disadvantage: selfModes(
-            participant,
-            'test',
-            edition,
-            'skill' in body ? body.skill : undefined
-        ).disadvantage,
+        advantage: (edge && reverse ? 1 : 0) + (bonus.modes.advantage ?? 0),
+        disadvantage:
+            (selfModes(
+                participant,
+                'test',
+                edition,
+                'skill' in body ? body.skill : undefined
+            ).disadvantage ?? 0) + (bonus.modes.disadvantage ?? 0),
     });
 
     const input = fortuneInputOf(extra, fortuneLeft);
@@ -165,6 +186,8 @@ export function rollWfrpSheetTest({
         selfSlMod(participant, edition) +
         (edge && !reverse ? 1 : 0) +
         modeOf.slMod +
+        bonus.sl +
+        difficultyStepSl(difficulty, bonus.difficultyStep) +
         ('skill' in body
             ? participant.abilities
                 ? (participantStats(participant)?.testPenalty?.[body.skill] ??

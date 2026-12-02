@@ -4,6 +4,7 @@ import { SYSTEM_FLAG_OWNERS } from './system-flag-rows';
 import { ownedBy, type SystemEffectRow } from './system-row';
 
 import { installedAbilityModules, onAbilityInstall } from '@/lib/utils/abilities/registry/install';
+import { PASSIVE_LIMIT_KINDS } from '@/lib/utils/abilities/schema/passive-limits';
 
 const rows: SystemEffectRow[] = [];
 
@@ -29,7 +30,13 @@ onAbilityInstall(() => {
         )
     );
 
-    for (const r of rows) SYSTEM_EFFECT_DEFAULTS[r.kind] = r.defaults;
+    PASSIVE_LIMIT_KINDS.clear();
+
+    for (const r of rows) {
+        SYSTEM_EFFECT_DEFAULTS[r.kind] = r.defaults;
+
+        if (r.row.passiveLimits) PASSIVE_LIMIT_KINDS.add(r.kind);
+    }
 
     for (const r of [...rows, ...MODULE_EFFECT_ROWS]) kinds[r.kind] = r.system;
 

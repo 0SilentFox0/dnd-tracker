@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import {
     BREATH_KINDS,
     CREATURE_TRAITS,
@@ -88,6 +89,22 @@ const WfrpRegenerateSchema = z.strictObject({
     kind: z.literal('wfrpRegenerate'),
 });
 
+export const WfrpTestModSchema = z
+    .strictObject({
+        kind: z.literal('wfrpTestMod'),
+        test: z.string().regex(SKILL_ADVANCE_KEY_RE),
+        sl: z.number().int().min(-6).max(6).optional(),
+        advantage: z.enum(['advantage', 'disadvantage']).optional(),
+        difficultyStep: z.number().int().min(-3).max(3).optional(),
+    })
+    .refine(
+        (e) =>
+            e.sl !== undefined ||
+            e.advantage !== undefined ||
+            e.difficultyStep !== undefined,
+        { message: 'abilities.validation.testModEmpty' }
+    );
+
 export const WFRP_EFFECT_SCHEMAS = [
     WfrpArmourSchema,
     WfrpWardSchema,
@@ -98,6 +115,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpTalentSchema,
     WfrpCreatureSchema,
     WfrpRegenerateSchema,
+    WfrpTestModSchema,
 ] as const;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

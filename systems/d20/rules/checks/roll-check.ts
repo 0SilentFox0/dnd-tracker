@@ -19,6 +19,7 @@ import type {
     D20Mode,
 } from '@/lib/utils/battle/saves/types';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
+import { applyD20RollMods, rollModsFor } from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 
 const covers = (
@@ -163,14 +164,42 @@ export function rollCheck(input: CheckRollInput): CheckRollResult {
         modifiers.flat + dice.total
     );
 
+    const raw = roll + mod + bonus;
+
+    const needed = input.needed;
+
+    const mods = rollModsFor({
+        participants: withSelf(participants, actor),
+        holderId: actor.basicInfo.id,
+        roll: 'check',
+        round: input.round,
+        map: input.map,
+        rules,
+    }).filter((m) => needed !== undefined || m.effect.mode === 'reroll');
+
+    const adjusted = mods.length
+        ? applyD20RollMods({
+              roll: 'check',
+              natural: roll,
+              total: raw,
+              needed: needed ?? Infinity,
+              locked: false,
+              holder: actor,
+              mods,
+              rng,
+          })
+        : null;
+
     return {
-        roll,
+        roll: adjusted?.natural ?? roll,
         rolls,
         mod,
         bonus,
-        total: roll + mod + bonus,
+        total: adjusted?.total ?? raw,
         mode,
         ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
+        ...(adjusted?.uses.length && { uses: adjusted.uses }),
+        ...(adjusted?.lines.length && { rollModLines: adjusted.lines }),
     };
 }
 

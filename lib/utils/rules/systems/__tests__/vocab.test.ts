@@ -18,7 +18,12 @@ const ROOT = path.resolve(__dirname, '../../../../..');
 
 const FROZEN: Record<VocabKind, string[]> = {
     abilitySources: ['artifactSet'],
-    abilityStats: ['morale'],
+    abilityStats: [
+        'morale',
+        ...['Ws', 'Bs', 'S', 'T', 'I', 'Ag', 'Dex', 'Int', 'Wp', 'Fel'].map(
+            (k) => `wfrp${k}`
+        ),
+    ],
     abilityLimitFlags: ['lair'],
     actionTypes: ['retaliation', 'opportunity', 'morale_skip'],
     legendaryKinds: ['lair'],

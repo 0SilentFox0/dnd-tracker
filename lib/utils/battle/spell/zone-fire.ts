@@ -6,6 +6,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
@@ -140,7 +141,13 @@ export function fireTrigger(
             rules: ctx.rules,
             rng: ctx.rng,
             vsSpell: true,
+            round: ctx.round,
+            map: ctx.map,
         });
+
+        next = applyRollUses(next, res.uses, ctx.round);
+
+        if (res.rollModLines) messages.push(...res.rollModLines);
 
         save = {
             success: res.success,

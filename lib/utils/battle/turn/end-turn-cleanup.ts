@@ -4,6 +4,7 @@ import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import {
     restoreMaxHp,
@@ -35,6 +36,7 @@ export function finishTurnEffects(
     expired: LogLine[];
     messages: LogLine[];
     saveResults: SaveEndsEntry[];
+    rollUses: RollModUse[];
 } {
     const rolled = saves
         ? savesOf(saves.rules).rollEnds(
@@ -44,7 +46,7 @@ export function finishTurnEffects(
               saves.rng,
               saves.round
           )
-        : { participant: source, messages: [], results: undefined };
+        : { participant: source, messages: [], results: undefined, uses: undefined };
 
     let p = rolled.participant;
 
@@ -92,6 +94,7 @@ export function finishTurnEffects(
         expired: expiredEffects,
         messages: rolled.messages,
         saveResults: rolled.results ?? [],
+        rollUses: rolled.uses ?? [],
     };
 }
 

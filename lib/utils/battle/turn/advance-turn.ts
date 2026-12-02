@@ -11,6 +11,7 @@ import {
     takesTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { tickReload } from '@/lib/utils/battle/ammo';
 import {
     emitAndSettle,
@@ -168,7 +169,11 @@ function advanceFrom(
             }
         );
 
-        order = replaceParticipant(order, tickReload(finished.participant));
+        order = applyRollUses(
+            replaceParticipant(order, tickReload(finished.participant)),
+            finished.rollUses,
+            scene.round
+        );
 
         const saveCtx = {
             round: scene.round,

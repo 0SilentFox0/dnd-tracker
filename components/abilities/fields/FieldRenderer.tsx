@@ -14,6 +14,7 @@ import { SaveEndsField } from './SaveEndsField';
 import { SelectInput } from './SelectInput';
 import { SpellPickerField } from './SpellPickerField';
 import { SpellSchoolField } from './SpellSchoolField';
+import { StatSelect } from './StatSelect';
 import { TextField } from './TextField';
 import { ToggleField } from './ToggleField';
 import { UnitPickerField } from './UnitPickerField';
@@ -82,6 +83,9 @@ export function FieldRenderer({
     }
 
     const input = (() => {
+        if (owner === 'effects.modifyStat' && meta.name === 'stat')
+            return <StatSelect {...props} />;
+
         switch (meta.input) {
             case 'number':
                 return <NumberField {...props} />;

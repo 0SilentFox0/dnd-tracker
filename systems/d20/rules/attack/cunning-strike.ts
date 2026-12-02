@@ -25,6 +25,7 @@ import type {
     HitRidersPlan,
     RuleSystemAttackHooks,
 } from '@/lib/utils/rules/systems/types';
+import { adjustDamageDice, adjustSpellAttack } from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';
 
@@ -274,4 +275,6 @@ export const D20_ATTACK_HOOKS: RuleSystemAttackHooks = {
     masteries: D20_MASTERIES,
     riderOptions: riderOffer,
     hitRiders,
+    adjustDamageDice,
+    adjustSpellAttack,
 };

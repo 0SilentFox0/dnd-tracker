@@ -145,7 +145,14 @@ export function unlistedPowerIssues(
 
 /** The dealDamage/heal kind of a row's first effect; a support effect has no listed power */
 export function powerKindOf(effects: readonly unknown[]): string | null {
-    const kind = isRecord(effects[0]) ? effects[0].kind : undefined;
+    for (const e of effects) {
+        if (!isRecord(e)) continue;
 
-    return kind === 'dealDamage' || kind === 'heal' ? kind : null;
+        const rider = isRecord(e.amount) && e.amount.percentOf !== undefined;
+
+        if ((e.kind === 'dealDamage' || e.kind === 'heal') && !rider)
+            return e.kind;
+    }
+
+    return null;
 }

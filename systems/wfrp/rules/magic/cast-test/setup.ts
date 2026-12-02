@@ -7,8 +7,13 @@ import {
     isPrayerKind,
     prayTargetOf,
 } from '@/systems/wfrp/rules/magic/cast-test/targets';
+import { CAST_SKILL, PRAY_SKILL } from '@/systems/wfrp/rules/magic/constants';
 import { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import {
+    WFRP_TEST_GROUPS,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/percentile/test-bonus';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 
 export function castSetup(ctx: CastTestCtx) {
@@ -41,14 +46,31 @@ export function castSetup(ctx: CastTestCtx) {
 
     const edge = fortuneInput?.kind === 'sl';
 
-    const modeOf = resolveModeSources({ advantage: edge && reverse ? 1 : 0 });
+    const bonus = wfrpTestBonus(
+        [caster],
+        caster.basicInfo.id,
+        prayer
+            ? { skill: PRAY_SKILL.key, characteristic: 'fel' }
+            : {
+                  skill: CAST_SKILL.key,
+                  spec: CAST_SKILL.spec,
+                  characteristic: 'int',
+                  groups: [WFRP_TEST_GROUPS.magick],
+              }
+    );
+
+    const modeOf = resolveModeSources({
+        advantage: (edge && reverse ? 1 : 0) + (bonus.modes.advantage ?? 0),
+        disadvantage: bonus.modes.disadvantage ?? 0,
+    });
 
     const slModifier =
         channelled -
         armour +
         selfSlMod(caster, edition) +
         (edge && !reverse ? 1 : 0) +
-        modeOf.slMod;
+        modeOf.slMod +
+        bonus.sl;
 
     return {
         prayer,

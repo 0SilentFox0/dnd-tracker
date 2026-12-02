@@ -21,6 +21,7 @@ import type {
     SaveSource,
 } from '@/lib/utils/battle/saves/types';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
+import { applyD20RollMods, rollModsFor } from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -264,17 +265,42 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
               })
             : undefined;
 
-    const total = base + (offered?.bonus ?? 0);
+    const raw = base + (offered?.bonus ?? 0);
+
+    const adjusted =
+        dc === undefined
+            ? null
+            : applyD20RollMods({
+                  roll: 'save',
+                  natural: roll,
+                  total: raw,
+                  needed: dc,
+                  locked: false,
+                  holder: target,
+                  mods: rollModsFor({
+                      participants: ps,
+                      holderId: target.basicInfo.id,
+                      roll: 'save',
+                      round: input.round,
+                      map: input.map,
+                      rules,
+                  }),
+                  rng,
+              });
+
+    const total = adjusted?.total ?? raw;
 
     return {
-        roll,
+        roll: adjusted?.natural ?? roll,
         rolls,
         mod,
         bonus,
         total,
+        ...(adjusted?.uses.length && { uses: adjusted.uses }),
+        ...(adjusted?.lines.length && { rollModLines: adjusted.lines }),
         ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
         ...(offered && { riderBonus: offered.bonus }),
-        success: dc !== undefined && total >= dc,
+        success: adjusted ? adjusted.success : false,
         mode,
         autoFail: false,
     };

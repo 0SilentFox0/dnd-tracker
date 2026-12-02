@@ -3,6 +3,12 @@ import { participantChars } from '../combat/participant';
 import { selfSlMod, selfTestMod } from '../conditions/test-mod';
 import type { EditionProfile } from '../edition';
 import { resolvePercentileTest } from '../percentile';
+import { resolveModeSources } from '../percentile/advantage';
+import {
+    COOL_REF,
+    wfrpTestBonus,
+    type WfrpTestRef,
+} from '../percentile/test-bonus';
 
 import type { Rng } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
@@ -25,15 +31,21 @@ export function selfTest(
     edition: EditionProfile,
     rng: Rng,
     base: number = coolTarget(p),
-    presetRoll?: number
+    presetRoll?: number,
+    ref: WfrpTestRef = COOL_REF
 ) {
     const target = base + selfTestMod(p, 'test', edition);
+
+    const bonus = wfrpTestBonus([p], p.basicInfo.id, ref);
+
+    const modeOf = resolveModeSources(bonus.modes);
 
     const t = resolvePercentileTest({
         target,
         rng,
         slModel: edition.slModel,
-        slModifier: selfSlMod(p, edition),
+        slModifier: selfSlMod(p, edition) + bonus.sl + modeOf.slMod,
+        mode: modeOf.mode,
         presetRoll,
     });
 
