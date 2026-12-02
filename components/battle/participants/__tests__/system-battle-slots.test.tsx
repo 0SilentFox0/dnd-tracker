@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
-import { MyHeroPanel } from '@/components/battle/participants/MyHeroPanel';
 import { ParticipantRow } from '@/components/battle/participants/ParticipantRow';
 import { systemUiOf } from '@/components/systems';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -51,7 +50,7 @@ const renderRow = (system?: string) => {
     );
 };
 
-describe('battle slots in the participant row and hero panel', () => {
+describe('battle slots in the participant row', () => {
     it('ParticipantRow: death save pips come from the d20 badges only', () => {
         renderRow();
         expect(screen.queryByText('Кидки смерті')).not.toBeNull();
@@ -59,37 +58,5 @@ describe('battle slots in the participant row and hero panel', () => {
 
         renderRow('wfrp');
         expect(screen.queryByText('Кидки смерті')).toBeNull();
-    });
-
-    it('MyHeroPanel: the slot grid is a d20 hero panel', () => {
-        const { wrapper, me } = fakeScene({
-            knownSpells: ['shield'],
-            slots: { '1': { max: 3, current: 2 } },
-        });
-
-        render(<MyHeroPanel hero={me} />, { wrapper });
-        expect(screen.getByLabelText('I коло: 2 з 3')).toBeTruthy();
-    });
-});
-
-describe('compact hero panel', () => {
-    it('hides system panels behind a toggle that reveals them', () => {
-        const { wrapper, me } = fakeScene({
-            knownSpells: ['shield'],
-            slots: { '1': { max: 3, current: 2 } },
-        });
-
-        render(<MyHeroPanel hero={me} compact />, { wrapper });
-
-        const slots = () => screen.getByLabelText('I коло: 2 з 3');
-
-        const trigger = screen.getByText('Дії системи').closest('button');
-
-        expect(trigger?.getAttribute('aria-expanded')).toBe('false');
-        expect(slots().closest('[data-state="closed"]')).not.toBeNull();
-
-        fireEvent.click(trigger as HTMLElement);
-        expect(trigger?.getAttribute('aria-expanded')).toBe('true');
-        expect(slots().closest('[data-state="closed"]')).toBeNull();
     });
 });

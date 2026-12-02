@@ -1,11 +1,11 @@
 'use client';
 
-import { MAP_MODE_UI } from './registry';
+import { modeUiOf } from './registry';
 
-const MARKS = Object.values(MAP_MODE_UI).flatMap((ui) =>
-    ui.ParticipantMark ? [ui.ParticipantMark] : []
-);
+import { useBattleSceneData } from '@/lib/hooks/battle';
 
 export function ParticipantModeMark({ className }: { className?: string }) {
-    return MARKS.map((Mark, i) => <Mark key={i} className={className} />);
+    const Mark = modeUiOf(useBattleSceneData().battle.map)?.ParticipantMark;
+
+    return Mark ? <Mark className={className} /> : null;
 }

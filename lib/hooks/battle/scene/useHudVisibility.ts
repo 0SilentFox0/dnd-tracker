@@ -50,6 +50,9 @@ export function toggleHudAll() {
     store.set({ ...state, all: !state.all });
 }
 
+/** Test isolation: the store is module-level and survives between tests in a shared worker. */
+export const resetHudVisibility = () => store.set(EMPTY);
+
 export const getHudVisibility = (): HudVisibility => store.get();
 
 const useHudState = () => useStorageValue(store, EMPTY);
