@@ -51,7 +51,7 @@ export const defaultPipelineDeps: PipelineDeps = {
         loadRecentEvents(prisma, battleId, limit),
     loadKnowledge: async (battleId) =>
         summarizeKnowledge(await loadKnowledgeEvents(prisma, battleId)),
-    planAudio: async (campaignId, battleId, cmd) => {
+    planAudio: (campaignId, battleId, cmd) => {
         afterContentCommit(() =>
             after(() =>
                 writeBattleAudioCommand(campaignId, battleId, cmd).catch(

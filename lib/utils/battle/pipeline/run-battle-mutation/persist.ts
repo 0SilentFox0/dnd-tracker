@@ -35,7 +35,7 @@ export async function persistPhase(args: {
     const delta = await deps.saveBattle(loaded, result, write);
 
     if (planAudio && deps.planAudio)
-        void deps.planAudio(campaignId, battleId, planAudio);
+        deps.planAudio(campaignId, battleId, planAudio);
 
     const { afterSave } = mutated;
 

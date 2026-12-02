@@ -370,7 +370,7 @@
   "battleFrightenedNoApproach": "Наляканий не може наблизитись до джерела страху",
   "battleIdRequired": "Потрібен battleId",
   "battleLairDmOnly": "Лігво перемикає лише ДМ",
-  "battleLairUnavailable": "У цій кампанії немає лігва",
+  "battleLairUnavailable": "У цього учасника немає лігва",
   "battleLegendaryAttackNotFound": "Атаку вміння не знайдено",
   "battleLegendaryCastNoSlot": "Легендарний каст не потребує вільного режиму чи слота",
   "battleLegendaryDmOnly": "Легендарні дії — лише для ДМ",

@@ -72,7 +72,7 @@ export interface PipelineDeps {
         campaignId: string,
         battleId: string,
         cmd: BattleAudioCommand
-    ): Promise<void>;
+    ): void;
     afterResponse?(task: () => Promise<void>): void;
     loadRecentEvents(battleId: string, limit: number): Promise<BattleAction[]>;
     loadKnowledge?(battleId: string): Promise<BattleKnowledge>;
