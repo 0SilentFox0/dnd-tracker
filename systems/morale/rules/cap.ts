@@ -4,6 +4,7 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     LegacyShape,
     ParticipantPart,
+    SlotRedactor,
 } from '@/lib/utils/rules/systems/types';
 import { D20_STATE, d20State, d20StateData } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
@@ -50,6 +51,21 @@ export const legacyCapShape: LegacyShape = {
         legacyMoraleCap(snapshot) !== undefined &&
         (slot === undefined ||
             (D20_STATE.read(slot) !== undefined && !hasMoraleExt(slot))),
+};
+
+/** The cap is public (only the morale value is hidden), so the client's `moraleCapOf` reads the real one */
+export const redactMoraleSlot: SlotRedactor = (slot, _scope, full) => {
+    const cap =
+        isRecord(full.data) && isRecord(full.data.ext)
+            ? full.data.ext.morale
+            : undefined;
+
+    return slot.key === D20_STATE.key &&
+        isRecord(slot.data) &&
+        isRecord(cap) &&
+        typeof cap.cap === 'number'
+        ? { ...slot, data: { ...slot.data, ext: { morale: { cap: cap.cap } } } }
+        : slot;
 };
 
 export const moraleCapOf = (p: BattleParticipant): number =>

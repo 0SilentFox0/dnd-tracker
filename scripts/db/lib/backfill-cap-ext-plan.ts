@@ -25,17 +25,22 @@ export function planCapExt(rows: readonly CapRow[]): {
     changes: CapChange[];
     unchanged: number;
 } {
-    const upgrade = legacyShapes().find((s) => s.upgrade)?.upgrade;
+    const upgrades = legacyShapes().flatMap((s) =>
+        s.upgrade ? [s.upgrade] : []
+    );
 
     const changes: CapChange[] = [];
 
     for (const row of rows) {
-        if (!upgrade || !isRecord(row.state)) continue;
+        if (!upgrades.length || !isRecord(row.state)) continue;
 
         const battleData =
             row.state as unknown as BattleParticipant['battleData'];
 
-        const next = upgrade(battleData, row.snapshot);
+        const next = upgrades.reduce(
+            (data, upgrade) => upgrade(data, row.snapshot),
+            battleData
+        );
 
         if (jsonEqual(next, battleData)) continue;
 

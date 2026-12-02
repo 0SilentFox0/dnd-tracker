@@ -112,7 +112,13 @@ function slotRedactor(rules: Ruleset): SlotRedact {
     return (slot, scope) => {
         const open = stripExt(slot);
 
-        return open && hooks.reduce((acc, hook) => hook(acc, scope), open);
+        return (
+            open &&
+            hooks.reduce(
+                (acc, hook) => hook(acc, scope, slot as SystemSlot),
+                open
+            )
+        );
     };
 }
 

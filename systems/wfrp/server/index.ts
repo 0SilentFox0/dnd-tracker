@@ -18,6 +18,7 @@ import { careerTierSchema } from '@/systems/wfrp/server/careers/schema';
 import { careersResource } from '@/systems/wfrp/server/content/careers';
 import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/content/refs';
 import { soulLostGuard } from '@/systems/wfrp/server/join-guard';
+import { WFRP_LEGACY_INPUT } from '@/systems/wfrp/server/legacy-input';
 import { WFRP_OPERATIONS } from '@/systems/wfrp/server/operations';
 import { WFRP_ROUTES } from '@/systems/wfrp/server/routes';
 
@@ -66,6 +67,7 @@ export const WFRP_MODULE_SERVER: SystemServer = {
             ),
     },
     operations: WFRP_OPERATIONS,
+    legacyInput: WFRP_LEGACY_INPUT,
     routes: WFRP_ROUTES,
     battle: WFRP_BATTLE_ROUTES,
     ai: WFRP_AI,

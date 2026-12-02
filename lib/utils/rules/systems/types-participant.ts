@@ -71,8 +71,12 @@ export interface LegacyShape {
 
 export type SlotScope = 'abilities' | 'battle';
 
-/** What a viewer without exact stats may see of a participant's own slot; `slot.ext` is already gone and slots of other keys pass through */
-export type SlotRedactor = (slot: SystemSlot, scope: SlotScope) => SystemSlot;
+/** What a viewer without exact stats may see of a participant's own slot; `slot` already lacks `ext` (`full` still has it) and slots of other keys pass through */
+export type SlotRedactor = (
+    slot: SystemSlot,
+    scope: SlotScope,
+    full: SystemSlot
+) => SystemSlot;
 
 export interface RuleSystemParticipant {
     /** Written to `abilities.damageModel` of class-mode heroes and statblock monsters; absent means no tag */

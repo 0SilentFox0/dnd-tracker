@@ -301,6 +301,11 @@ export interface SystemServer {
     participant?: SystemParticipantServer;
     balance: SystemBalance;
     operations?: Record<string, SystemOperation>;
+    /** Keys are core assistant operations: rewrites an input body from before fields moved into pools/extra, so stored proposals still apply */
+    legacyInput?: Record<
+        string,
+        (raw: Record<string, unknown>) => Record<string, unknown>
+    >;
     /** Battle operations the route layer resolves by name; the core settings (access, gates) stay with the route */
     battle?: Record<string, SystemBattleOperation>;
     /** Sections of `dm/system/<section>/...` that have sub-pages; a section without a resolver is a single list page */

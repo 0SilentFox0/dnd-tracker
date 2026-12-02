@@ -185,6 +185,13 @@ export const systemBattleOperationOf = (
     return battle && Object.hasOwn(battle, name) ? battle[name] : undefined;
 };
 
+export const systemLegacyInput = (
+    operation: string
+): ((raw: Record<string, unknown>) => Record<string, unknown>) | undefined =>
+    unionServers()
+        .map((s) => s.legacyInput?.[operation])
+        .find((fn) => fn !== undefined);
+
 export function mergeSystemOperations<T>(
     core: Record<string, T>,
     pick: (op: SystemOperation, key: string) => T

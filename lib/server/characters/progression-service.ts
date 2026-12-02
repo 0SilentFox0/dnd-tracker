@@ -29,7 +29,10 @@ import type { ActionResult } from '@/lib/server/assistant/types';
 import { stashActionSchema } from '@/lib/server/characters/core/stash-schema';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
-import { mergeSystemOperations } from '@/lib/server/systems/lookup';
+import {
+    mergeSystemOperations,
+    systemLegacyInput,
+} from '@/lib/server/systems/lookup';
 import type { SystemOperation } from '@/lib/server/systems/types';
 import type { Actor } from '@/lib/utils/api/actor';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
@@ -72,8 +75,27 @@ const CORE_INPUTS: Record<string, z.ZodType> = {
     'stash.free-artifacts': z.object({}),
 };
 
+const withLegacyInput = (operation: string, schema: z.ZodType): z.ZodType => {
+    const legacy = systemLegacyInput(operation);
+
+    return legacy
+        ? z.preprocess(
+              (raw) =>
+                  raw && typeof raw === 'object' && !Array.isArray(raw)
+                      ? legacy(raw as Record<string, unknown>)
+                      : raw,
+              schema
+          )
+        : schema;
+};
+
 export const PROGRESSION_INPUTS = mergeSystemOperations(
-    CORE_INPUTS,
+    Object.fromEntries(
+        Object.entries(CORE_INPUTS).map(([key, schema]) => [
+            key,
+            withLegacyInput(key, schema),
+        ])
+    ),
     ({ input }) => input
 );
 

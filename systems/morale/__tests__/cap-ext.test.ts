@@ -5,6 +5,7 @@ import {
     joinParticipant,
     splitParticipant,
 } from '@/lib/utils/battle/store/split-participant';
+import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20State, withD20State } from '@/systems/d20/rules/public';
 import {
@@ -22,16 +23,15 @@ const build = (rules: typeof DEFAULT_RULES) =>
 const withLegacy = (section: 'abilities' | 'combatStats', cap: number) => {
     const stored = splitParticipant(createMockParticipant(), place);
 
-    return {
-        ...stored,
-        snapshot: {
-            ...stored.snapshot,
-            [section]: {
-                ...(stored.snapshot[section] as object),
-                moraleCap: cap,
-            },
+    const snapshot = {
+        ...stored.snapshot,
+        [section]: {
+            ...(stored.snapshot[section] as object),
+            moraleCap: cap,
         },
     };
+
+    return { ...stored, snapshot, snapshotHash: hashJson(snapshot) };
 };
 
 const legacyIn = (
@@ -107,10 +107,7 @@ describe('active battle started before the deploy (legacy snapshot shapes)', () 
             const again = splitParticipant(joined, place);
 
             expect(again.snapshot).toEqual(legacy.snapshot);
-            expect(again.snapshotHash).toBe(
-                splitParticipant(joinParticipant(legacy, 'b1'), place)
-                    .snapshotHash
-            );
+            expect(again.snapshotHash).toBe(legacy.snapshotHash);
             expect(moraleCapOf(joinParticipant(again, 'b1'))).toBe(1);
         }
     );

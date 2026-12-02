@@ -17,10 +17,7 @@ import { useCampaignSystem } from '@/lib/hooks/systems';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { DieSides } from '@/types/battle-actions';
-import type {
-    SheetRollBody,
-    SheetRollResult,
-} from '@/types/characters';
+import type { SheetRollBody, SheetRollResult } from '@/types/characters';
 
 export type { SheetRollRequest };
 
@@ -34,7 +31,8 @@ function rollBody(
     useInspiration: boolean,
     extra: SystemData
 ): SheetRollBody {
-    if (subject.kind === 'test') return {
+    if (subject.kind === 'test')
+        return {
             ...subject,
             difficulty,
             ...(Object.keys(extra).length > 0 && { extra }),
