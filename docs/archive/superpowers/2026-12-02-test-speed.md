@@ -89,6 +89,6 @@ CPU ≈ 200 (`unit`) + 90 (`dom`) + ~1300 (`isolated` без реєстру) ≈
 
 Перевірки: `unit`+`dom` зелені з `--sequence.shuffle.files` (seeds 11, 29) і без; навмисна поломка (uk/en `common.save`, `errorResponse` 404→410, інверсія `prefersReducedMotion`) — **125 падінь у старій і 125 у новій, набори ідентичні**.
 
-CI: чернетка `docs/superpowers/plans/2026-12-02-ci-test-workflow.draft.yml` (→ `.github/workflows/test.yml` після згоди) (4 шарди `unit/dom/isolated` + `ratchets` + `tsc` з 8 ГБ heap), шард 1/4 локально = 842 файли за 43 с. Не закомічено до згоди.
+CI: чернетка `docs/superpowers/plans/2026-12-02-ci-test-workflow.draft.yml` (в ітерації 3 перенесено в `.github/workflows/test.yml`) (4 шарди `unit/dom/isolated` + `ratchets` + `tsc` з 8 ГБ heap), шард 1/4 локально = 842 файли за 43 с. Не закомічено до згоди.
 
 **Після мерджу з main a8464953a:** `isolated` на `threads` стабільно валив головний процес vitest (SIGSEGV/SIGABRT, 3/3 прогони; на forks той самий набір — 6974 passed). Тому `pool: 'threads'` прибрано, `isolated` лишився на forks; виграш від перенесення 195 файлів зберігся. Хвіст: повернути threads після оновлення Node (зараз 22.0.0) і знайти тригер.
