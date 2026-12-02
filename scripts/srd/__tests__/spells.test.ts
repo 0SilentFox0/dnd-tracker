@@ -203,13 +203,13 @@ describe('convertSpells', () => {
             {
                 kind: 'modifyStat',
                 stat: 'attackBonus',
-                flat: 2,
+                roll: '+1d4',
                 duration: { rounds: 10 },
             },
             {
                 kind: 'modifyStat',
                 stat: 'savingThrow',
-                flat: 2,
+                roll: '+1d4',
                 duration: { rounds: 10 },
             },
         ]);
