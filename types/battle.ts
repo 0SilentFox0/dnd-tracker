@@ -13,6 +13,7 @@ import {
 } from '@/lib/constants/battle';
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
+import type { CreatureSize } from '@/lib/constants/monster';
 import type { RulesEdition } from '@/lib/constants/rules';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
@@ -198,6 +199,7 @@ export interface BattleParticipantAbilities {
     /** Opaque rule-system data (the system's codec narrows it) */
     system?: SystemSlot;
     creatureType?: string;
+    size?: CreatureSize;
     cr?: number;
     /** Tag the rule system stamps on class-mode heroes and statblock monsters */
     damageModel?: string;

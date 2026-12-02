@@ -42,6 +42,7 @@ export interface Outcome {
     negateEffects?: boolean;
     halfMiss?: boolean;
     attack?: { kind: AttackType; crit: boolean };
+    save?: { success: boolean; margin: number };
 }
 
 export interface SpellCastState {

@@ -3,8 +3,13 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { EffectMarker } from '@/lib/constants/battle';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { MONSTER_SIZES } from '@/lib/constants/monster';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import { DurationSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    ConditionSchema,
+    sizeRangeValid,
+} from '@/lib/utils/abilities/schema/conditions';
 import {
     BASE_EFFECTS,
     isBakedStat,
@@ -107,13 +112,17 @@ export const ZONE_MAX_ROUNDS = MAX_DURATION_ROUNDS;
 
 export const ZoneTriggerSchema = z.object({
     save: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
-    effects: z.array(NonRandomEffectSchema).max(4),
+    effects: z
+        .array(z.discriminatedUnion('kind', [...BASE_EFFECTS, WhenSchema]))
+        .max(4),
     pull: z.literal('centre').optional(),
     attack: z.literal('spell').optional(),
     saveHalf: z.literal(true).optional(),
 });
 
 export type ZoneTrigger = z.infer<typeof ZoneTriggerSchema>;
+
+export type ZoneEffect = ZoneTrigger['effects'][number];
 
 export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 
@@ -140,7 +149,28 @@ export const SpellTargetFilterSchema = z.object({
     maxCr: z.number().min(0).max(30).optional(),
     maxCrPerLevel: z.number().min(0).max(5).optional(),
     movement: z.literal('fly').optional(),
+    sizes: z
+        .object({
+            min: z.enum(MONSTER_SIZES).optional(),
+            max: z.enum(MONSTER_SIZES).optional(),
+        })
+        .refine(sizeRangeValid, { message: 'abilities.validation.sizeRange' })
+        .optional(),
+    /** Conditions the target must carry, any of them; GRAPPLED_BY_CASTER is a special key */
+    conditions: z
+        .array(z.string().trim().min(1).max(40))
+        .min(1)
+        .max(6)
+        .optional(),
+    excludeCreatureTypes: z
+        .array(z.string().trim().min(1).max(40))
+        .min(1)
+        .max(10)
+        .optional(),
+    requiresLineOfSight: z.literal(true).optional(),
 });
+
+export const GRAPPLED_BY_CASTER = 'grappledByCaster';
 
 const filterField = SpellTargetFilterSchema.optional();
 
@@ -200,6 +230,30 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         orAbility: z.enum(ABILITY_KEYS).optional(),
         onSuccess: z.enum(['half', 'none']),
         tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
+        immunityAfterSave: z
+            .object({
+                rounds: z
+                    .number()
+                    .int()
+                    .min(1)
+                    .max(MAX_DURATION_ROUNDS)
+                    .optional(),
+                hours: z.number().int().min(1).max(24).optional(),
+            })
+            .refine((i) => i.rounds !== undefined || i.hours !== undefined, {
+                message: 'spellEditor.validation.immunityDuration',
+            })
+            .optional(),
+        saveModeIf: z
+            .array(
+                z.object({
+                    if: ConditionSchema,
+                    mode: z.enum(['advantage', 'disadvantage']),
+                })
+            )
+            .min(1)
+            .max(3)
+            .optional(),
     }),
     z.object({
         kind: z.literal('attack'),

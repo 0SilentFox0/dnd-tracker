@@ -12,6 +12,7 @@ export const MONSTER_SIZES = [
     'huge',
     'gargantuan',
 ] as const;
+export type CreatureSize = (typeof MONSTER_SIZES)[number];
 export const MONSTER_CREATURE_TYPES = [
     'aberration',
     'beast',

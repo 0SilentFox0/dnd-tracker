@@ -3,6 +3,7 @@ import type { ApplyDamageConsequences, MitigateResult } from './types';
 import type { SystemConditionResult } from './types-conditions';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { CreatureSize } from '@/lib/constants/monster';
 import type { AppMessageKey } from '@/lib/i18n/text-ref';
 import type { D20Mode } from '@/lib/utils/battle/saves/types';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -312,6 +313,8 @@ export interface RuleSystemMagic {
     }): { heal: number; damage: number; breakdown: DamageRow[] } | undefined;
     /** Whether the target carries a system-defined tag named by a spell's target filter */
     targetHasTag?(target: BattleParticipant, tag: string): boolean;
+    /** The target's size on the 5e scale when the system models size its own way; undefined = core fallback */
+    targetSize?(target: BattleParticipant): CreatureSize | undefined;
     /** Per-target soak of a spell's damage; undefined = the generic resistance path alone */
     soakSpellDamage?(ctx: {
         caster: BattleParticipant;

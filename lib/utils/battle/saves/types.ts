@@ -27,6 +27,7 @@ export interface SaveRollInput {
     vsSpell?: boolean;
     source?: SaveSource;
     advantage?: boolean;
+    disadvantage?: boolean;
     rider?: RiderPicker;
 }
 

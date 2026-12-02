@@ -139,6 +139,11 @@ const AbilitiesOrAll = z.union([
     z.array(AbilityKeySchema).min(1),
 ]);
 
+const creatureTypeList = z
+    .array(z.string().trim().min(1).max(40))
+    .min(1)
+    .max(10);
+
 const FlagSchema = z.discriminatedUnion('flag', [
     z.object({
         ...flagBase,
@@ -155,9 +160,21 @@ const FlagSchema = z.discriminatedUnion('flag', [
         consumeOn: z.literal('ownAttack').optional(),
         until: z.literal('turnEnd').optional(),
     }),
-    z.object({ ...flagBase, flag: z.literal('disadvantage') }),
-    z.object({ ...flagBase, flag: z.literal('disadvantageForAttackers') }),
-    z.object({ ...flagBase, flag: z.literal('advantageForAttackers') }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('disadvantage'),
+        consumeOn: z.literal('ownAttack').optional(),
+    }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('disadvantageForAttackers'),
+        vsCreatureTypes: creatureTypeList.optional(),
+    }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('advantageForAttackers'),
+        vsCreatureTypes: creatureTypeList.optional(),
+    }),
     z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
     z.object({
         ...flagBase,
@@ -444,8 +461,16 @@ const SaveTallySchema = z.object({
     onFail: z
         .array(
             z.object({
-                condition: z.union([AnyConditionSchema, CustomConditionKeySchema]),
-                rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS).optional(),
+                condition: z.union([
+                    AnyConditionSchema,
+                    CustomConditionKeySchema,
+                ]),
+                rounds: z
+                    .number()
+                    .int()
+                    .min(1)
+                    .max(MAX_DURATION_ROUNDS)
+                    .optional(),
             })
         )
         .max(2)
