@@ -68,6 +68,7 @@ export {
     type LabeledEffectInput,
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
+export { attackSourceOf } from '@/lib/utils/battle/attack/source';
 export {
     hitModelHeroStats,
     hitModelUnitStats,

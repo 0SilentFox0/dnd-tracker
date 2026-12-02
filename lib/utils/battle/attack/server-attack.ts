@@ -7,6 +7,7 @@ import { applyCriticalEffect, critFlavorOf } from './critical';
 
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import type { ServerLabelType } from '@/lib/utils/battle/action-types';
 import {
     type ActionFlow,
@@ -82,10 +83,13 @@ function judgeServer(
         sceneState: flow.sceneState,
         map: flow.ctx.map,
         crit: flow.ctx.crit,
+        round: input.currentRound,
         offTurn: { noun: labelsOf(input.label).noun },
     });
 
     if (r.scene) flow.sceneState = r.scene;
+
+    flow.ps = applyRollUses(flow.ps, r.uses, input.currentRound);
 
     flow.messages.push(...r.lines);
 

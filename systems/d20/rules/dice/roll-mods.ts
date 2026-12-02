@@ -1,4 +1,6 @@
 import {
+    attackKindOf,
+    attackSourceOf,
     collectModifiers,
     feetBetween,
     type RollModUse,
@@ -7,10 +9,15 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rollDiceList, rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
+import type {
+    DamageDiceAdjust,
+    DamageDiceCtx,
+    ResolveAttackCtx,
+    SpellAttackAdjustCtx,
+} from '@/lib/utils/rules/systems/types';
 import type { RollModifier } from '@/systems/d20/rules/ability-effects';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
@@ -321,4 +328,118 @@ export function applyD20RollMods(i: {
     }
 
     return { natural, total, success, forced, uses, lines };
+}
+
+const attackEvent = (
+    holderId: string,
+    targetId: string,
+    attack: BattleAttack
+): AbilityEvent => ({
+    type: 'attack',
+    phase: 'before',
+    actorId: holderId,
+    targetId,
+    attackKind: attackKindOf(attack.type),
+    ...attackSourceOf(attack),
+});
+
+export function adjustDamageDice(c: DamageDiceCtx): DamageDiceAdjust {
+    const mods = rollModsFor({
+        participants: c.participants,
+        holderId: c.attackerId,
+        roll: 'damage',
+        event: {
+            type: 'hit',
+            actorId: c.attackerId,
+            targetId: c.targetId,
+            attackKind: attackKindOf(c.attack.type),
+            ...attackSourceOf(c.attack),
+            damage: 0,
+            damageType: c.attack.damageType,
+            ...(c.attack.traits?.length && { attackTraits: c.attack.traits }),
+        },
+        round: c.round,
+        map: c.map,
+        rules: c.rules,
+    });
+
+    return applyDamageRollMods({
+        rolls: c.rolls,
+        slots: c.slots,
+        mods,
+        rng: c.rng,
+    });
+}
+
+export function adjustSpellAttack(c: SpellAttackAdjustCtx) {
+    const none = { hit: c.hit, total: c.total, uses: [], lines: [] };
+
+    const holder = c.participants.find((p) => p.basicInfo.id === c.casterId);
+
+    if (!holder || c.locked) return none;
+
+    const mods = rollModsFor({
+        participants: c.participants,
+        holderId: c.casterId,
+        roll: 'attack',
+        event: {
+            type: 'attack',
+            phase: 'before',
+            actorId: c.casterId,
+            targetId: c.targetId,
+            attackKind: c.attackKind,
+        },
+        round: c.round,
+        map: c.map,
+        rules: c.rules,
+    });
+
+    const r = applyD20RollMods({
+        roll: 'attack',
+        natural: c.natural,
+        total: c.total,
+        needed: c.ac,
+        locked: false,
+        holder,
+        mods,
+        rng: c.rng,
+    });
+
+    return { hit: r.success, total: r.total, uses: r.uses, lines: r.lines };
+}
+
+export function adjustAttackRoll(c: {
+    participants: BattleParticipant[];
+    holder: BattleParticipant;
+    targetId: string;
+    attack: BattleAttack;
+    natural: number;
+    total: number;
+    needed: number;
+    locked: boolean;
+    rng: Rng;
+    round?: number;
+    map?: BattleMapConfig | null;
+    rules: Ruleset;
+}) {
+    const mods = rollModsFor({
+        participants: c.participants,
+        holderId: c.holder.basicInfo.id,
+        roll: 'attack',
+        event: attackEvent(c.holder.basicInfo.id, c.targetId, c.attack),
+        round: c.round,
+        map: c.map,
+        rules: c.rules,
+    });
+
+    return applyD20RollMods({
+        roll: 'attack',
+        natural: c.natural,
+        total: c.total,
+        needed: c.needed,
+        locked: c.locked,
+        holder: c.holder,
+        mods,
+        rng: c.rng,
+    });
 }

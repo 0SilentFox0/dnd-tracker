@@ -10,6 +10,7 @@ import {
     replaceParticipant,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { narrowEventTarget } from '@/lib/utils/abilities/engine/core/when';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
@@ -161,7 +162,7 @@ function resolveSpellAttack(
         rolls,
         crit: natural,
         fumble,
-        hit: rolledHit,
+        hit: rolledHitBase,
     } = attackRoll({
         mode,
         rng: state.rng,
@@ -172,7 +173,32 @@ function resolveSpellAttack(
         fumbleOn: critRulesOf(flow.ctx.rules).fumbleOn,
     });
 
-    const total = roll + bonus;
+    const adjustedAttack = ruleSystemOf(
+        flow.ctx.rules
+    ).combat.attack?.adjustSpellAttack?.({
+        participants: flow.ps,
+        casterId: caster.basicInfo.id,
+        targetId: id,
+        natural: roll,
+        total: roll + bonus,
+        ac,
+        attackKind: attackKindOf(pseudoAttack.type),
+        hit: rolledHitBase,
+        locked: natural || fumble,
+        rng: state.rng,
+        round: flow.ctx.round,
+        map: flow.ctx.map,
+        rules: flow.ctx.rules,
+    });
+
+    if (adjustedAttack) {
+        flow.ps = applyRollUses(flow.ps, adjustedAttack.uses, flow.ctx.round);
+        flow.messages.push(...adjustedAttack.lines);
+    }
+
+    const rolledHit = adjustedAttack?.hit ?? rolledHitBase;
+
+    const total = adjustedAttack?.total ?? roll + bonus;
 
     const adjacentCrit =
         rolledHit &&

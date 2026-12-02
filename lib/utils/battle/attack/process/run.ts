@@ -10,6 +10,7 @@ import {
     isAttackable,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { actionEconomyOf } from '@/lib/utils/battle/actions/access';
 import {
     activeEffectIds,
@@ -337,6 +338,7 @@ function attackCtx(run: AttackRun, modifiers?: Modifiers): ResolveAttackCtx {
         modifiers,
         map: flow.ctx.map,
         crit: flow.ctx.crit,
+        round: flow.ctx.round,
     };
 }
 
@@ -352,6 +354,8 @@ function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
     );
 
     if (r.scene) flow.sceneState = r.scene;
+
+    flow.ps = applyRollUses(flow.ps, r.uses, flow.ctx.round);
 
     flow.messages.push(...r.lines);
 
@@ -471,6 +475,30 @@ function hitResult(run: AttackRun, stage: HitStage): ProcessAttackResult {
     const { attack, currentRound, battleId } = params;
 
     doubleCritDice(run, attackRoll, dice);
+
+    const adjusted = ruleSystemOf(flow.ctx.rules).combat.attack?.adjustDamageDice?.(
+        {
+            participants: flow.ps,
+            attackerId,
+            targetId,
+            attack,
+            rolls: dice.damageRolls,
+            slots: dice.slots,
+            rng: flow.ctx.rng,
+            round: currentRound,
+            map: flow.ctx.map,
+            rules: flow.ctx.rules,
+        }
+    );
+
+    if (adjusted) {
+        dice.damageRolls = adjusted.rolls;
+
+        if (adjusted.rerolled) dice.damageFrom = 0;
+
+        flow.messages.push(...adjusted.lines);
+        flow.ps = applyRollUses(flow.ps, adjusted.uses, currentRound);
+    }
 
     const { hitDamage, vampirismHeal } = resolveHit({
         flow,

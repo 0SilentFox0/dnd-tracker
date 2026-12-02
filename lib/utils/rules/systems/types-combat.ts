@@ -9,7 +9,9 @@ import type { ActionDetailsView } from './types-sheet';
 import type { RuleSystemTurn } from './types-turn';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { AttackType } from '@/lib/constants/battle';
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { RollMode } from '@/lib/utils/battle/attack/bonus-math';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
@@ -72,6 +74,8 @@ export interface ResolveAttackCtx {
     modifiers?: Record<string, StaticEffect[]>;
     map?: BattleMapConfig | null;
     crit?: CritPicker;
+    /** Current round; limited roll modifiers are skipped without it */
+    round?: number;
     /** Server-rolled strike outside the actor's turn (retaliation, opportunity, readied, legendary) */
     offTurn?: { noun: TextRef };
 }
@@ -90,6 +94,8 @@ export interface ResolvedAttack {
     attackerUpdate?: (p: BattleParticipant) => BattleParticipant;
     /** Applied to the up-to-date target before damage (a state the exchange itself changes) */
     targetUpdate?: (p: BattleParticipant) => BattleParticipant;
+    /** Limited roll modifiers spent by this judgement */
+    uses?: RollModUse[];
 }
 
 export interface MitigateStep {
@@ -338,6 +344,42 @@ export interface MasteryHooks {
     ): { spent: BattleParticipant } | null;
 }
 
+export interface DamageDiceCtx {
+    participants: BattleParticipant[];
+    attackerId: string;
+    targetId: string;
+    attack: BattleAttack;
+    rolls: number[];
+    slots: number[];
+    rng: Rng;
+    round: number;
+    map?: BattleMapConfig | null;
+    rules: Ruleset;
+}
+
+export interface DamageDiceAdjust {
+    rolls: number[];
+    rerolled: boolean;
+    uses: RollModUse[];
+    lines: LogLine[];
+}
+
+export interface SpellAttackAdjustCtx {
+    participants: BattleParticipant[];
+    casterId: string;
+    targetId: string;
+    natural: number;
+    total: number;
+    ac: number;
+    attackKind: AttackType;
+    hit: boolean;
+    locked: boolean;
+    rng: Rng;
+    round: number;
+    map?: BattleMapConfig | null;
+    rules: Ruleset;
+}
+
 export interface RuleSystemAttackHooks {
     masteries?: MasteryHooks;
     /** Optional riders bought at the hit (offer for the wizard); absent means none */
@@ -347,6 +389,15 @@ export interface RuleSystemAttackHooks {
     ): AttackRiderOffer | null;
     /** Cost and resolution of the riders a request chose; absent means the request's riders are ignored */
     hitRiders?(ctx: HitRidersCtx): HitRidersPlan;
+    /** Rerolls, floors or keeps the better of the weapon damage dice; absent means the dice stand */
+    adjustDamageDice?(ctx: DamageDiceCtx): DamageDiceAdjust;
+    /** Turns a spell attack roll into a hit (or a miss) after the roll; absent means the roll stands */
+    adjustSpellAttack?(ctx: SpellAttackAdjustCtx): {
+        hit: boolean;
+        total: number;
+        uses: RollModUse[];
+        lines: LogLine[];
+    };
 }
 
 export type ActionAssertCtx =
