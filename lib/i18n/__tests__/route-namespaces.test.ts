@@ -44,7 +44,8 @@ describe('routeGraph', () => {
             'app/(app)/campaigns/[id]/dm/battles/[battleId]/page.tsx'
         );
 
-        expect(g.chain.slice(0, 3)).toEqual([
+        expect(g.chain.slice(0, 4)).toEqual([
+            'app/(app)/layout.tsx',
             'app/(app)/campaigns/layout.tsx',
             'app/(app)/campaigns/[id]/layout.tsx',
             'app/(app)/campaigns/[id]/dm/layout.tsx',
