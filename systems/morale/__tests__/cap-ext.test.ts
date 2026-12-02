@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+
+import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import {
+    joinParticipant,
+    splitParticipant,
+} from '@/lib/utils/battle/store/split-participant';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { d20State, withD20State } from '@/systems/d20/rules/public';
+import {
+    moraleCapOf,
+    moraleCapPart,
+    upgradeMoraleState,
+} from '@/systems/morale/rules/cap';
+import type { BattleParticipant } from '@/types/battle';
+
+const place = { orderIndex: 0, isPending: false };
+
+const build = (rules: typeof DEFAULT_RULES) =>
+    moraleCapPart(createMockParticipant(), { row: {}, rules, refs: {} });
+
+const withLegacy = (section: 'abilities' | 'combatStats', cap: number) => {
+    const stored = splitParticipant(createMockParticipant(), place);
+
+    return {
+        ...stored,
+        snapshot: {
+            ...stored.snapshot,
+            [section]: {
+                ...(stored.snapshot[section] as object),
+                moraleCap: cap,
+            },
+        },
+    };
+};
+
+const legacyIn = (
+    p: BattleParticipant,
+    section: 'abilities' | 'combatStats',
+    cap: number
+): BattleParticipant =>
+    ({
+        ...p,
+        [section]: { ...p[section], moraleCap: cap },
+    }) as BattleParticipant;
+
+describe('moraleCapOf', () => {
+    it('module enabled: the cap from the rules, stored in ext.morale.cap', () => {
+        const p = build({
+            ...DEFAULT_RULES,
+            morale: { enabled: true, cap: 2 },
+        });
+
+        expect(moraleCapOf(p)).toBe(2);
+        expect(p.battleData.system).toEqual({
+            key: 'd20',
+            data: { ext: { morale: { cap: 2 } } },
+        });
+        expect('moraleCap' in p.combatStats).toBe(false);
+    });
+
+    it('morale disabled in the rules: 0', () =>
+        expect(
+            moraleCapOf(
+                build({ ...DEFAULT_RULES, morale: { enabled: false, cap: 2 } })
+            )
+        ).toBe(0));
+
+    it('legacy snapshot with combatStats.moraleCap and no ext', () => {
+        const p = createMockParticipant();
+
+        const legacy = legacyIn(p, 'combatStats', 1);
+
+        expect(moraleCapOf(legacy)).toBe(1);
+    });
+
+    it('legacy snapshot with abilities.moraleCap and no ext', () => {
+        const p = createMockParticipant();
+
+        expect(moraleCapOf(legacyIn(p, 'abilities', 1))).toBe(1);
+    });
+
+    it('nothing stored: 3; ext wins over legacy fields', () => {
+        const p = createMockParticipant();
+
+        expect(moraleCapOf(p)).toBe(3);
+        expect(
+            moraleCapOf(
+                withD20State(legacyIn(p, 'combatStats', 1), {
+                    morale: { cap: 2 },
+                })
+            )
+        ).toBe(2);
+    });
+});
+
+describe('active battle started before the deploy (legacy snapshot shapes)', () => {
+    it.each(['abilities', 'combatStats'] as const)(
+        '%s.moraleCap survives join and re-split with an unchanged snapshot',
+        (section) => {
+            const legacy = withLegacy(section, 1);
+
+            const joined = joinParticipant(legacy, 'b1');
+
+            expect(moraleCapOf(joined)).toBe(1);
+
+            const again = splitParticipant(joined, place);
+
+            expect(again.snapshot).toEqual(legacy.snapshot);
+            expect(again.snapshotHash).toBe(
+                splitParticipant(joinParticipant(legacy, 'b1'), place)
+                    .snapshotHash
+            );
+            expect(moraleCapOf(joinParticipant(again, 'b1'))).toBe(1);
+        }
+    );
+
+    it('the upgrade hook writes ext.morale.cap from the snapshot and leaves the snapshot alone', () => {
+        const legacy = withLegacy('combatStats', 1);
+
+        const joined = joinParticipant(legacy, 'b1');
+
+        const upgraded = upgradeMoraleState(joined.battleData, legacy.snapshot);
+
+        expect(d20State({ ...joined, battleData: upgraded }).morale).toEqual({
+            cap: 1,
+        });
+
+        const stored = splitParticipant(
+            { ...joined, battleData: upgraded },
+            place
+        );
+
+        expect(stored.state.system).toEqual({
+            key: 'd20',
+            data: { ext: { morale: { cap: 1 } } },
+        });
+        expect(stored.snapshot).toEqual(legacy.snapshot);
+        expect(moraleCapOf(joinParticipant(stored, 'b1'))).toBe(1);
+    });
+
+    it('upgrade is a no-op with ext present or without a legacy cap', () => {
+        const p = withD20State(createMockParticipant(), { morale: { cap: 2 } });
+
+        expect(
+            upgradeMoraleState(p.battleData, { combatStats: { moraleCap: 1 } })
+        ).toBe(p.battleData);
+
+        const bare = createMockParticipant();
+
+        expect(upgradeMoraleState(bare.battleData, { combatStats: {} })).toBe(
+            bare.battleData
+        );
+    });
+});

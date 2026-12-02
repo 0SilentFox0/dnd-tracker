@@ -279,7 +279,6 @@ function unitCombatStats(
         gridSize: unit.gridSize ?? 1,
         morale:
             readStoredColumn(rules, unit, STORED_COLUMN.morale, 'number') ?? 0,
-        moraleCap: 0,
         status: CombatStatus.ACTIVE,
         minTargets: unit.minTargets ?? 1,
         maxTargets: unit.maxTargets ?? 1,

@@ -1,8 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
-import {
-    clampMorale,
-    moraleCapOf,
-} from '@/lib/utils/abilities/build/morale-stat';
+import { clampMorale } from '@/lib/utils/abilities/build/morale-stat';
 import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
 import type { SystemEffectRowInput } from '@/lib/utils/abilities/registry/effects/system-row';
 import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
@@ -10,6 +7,7 @@ import { TARGET_FIELD } from '@/lib/utils/abilities/registry/fields';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg } from '@/lib/utils/abilities/segments';
 import { signed } from '@/lib/utils/common/format';
+import { moraleCapOf } from '@/systems/morale/rules/cap';
 
 type ChangeMorale = Extract<Effect, { kind: 'changeMorale' }>;
 

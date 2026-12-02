@@ -268,7 +268,6 @@ export interface BattleParticipantCombatStats {
     speed: number;
     gridSize?: number;
     morale: number;
-    moraleCap?: number;
     status: CombatStatusType;
     minTargets: number;
     maxTargets: number;

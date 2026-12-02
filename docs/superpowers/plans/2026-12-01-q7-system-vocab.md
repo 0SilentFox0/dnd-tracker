@@ -300,8 +300,8 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 **Рішення:** значення без змін: модуль увімкнено → `rules.morale.cap`; вимкнено → 0 (як писав ядровий писар); учасник без ext і без легасі → `3` (як `?? 3` зараз).
 
-- [ ] **Step 1: Failing tests:** `moraleCapOf` для (a) модуль увімкнено, cap 2 → 2; (b) модуль вимкнено → 0; (c) легасі-знімок `combatStats.moraleCap: 1`, без ext → 1; (d) легасі `abilities.moraleCap: 1` → 1; (e) нічого → 3. Плюс Review Focus 5: учасник із `battle_snapshots`-форми (c) після `splitParticipant`/`joinParticipant` round-trip дає 1 і пише `ext.morale.cap`.
-- [ ] **Step 2:** Реалізація. `grep -rn "moraleCap" lib types components app` → лише `scripts/db` (звіт/бекфіл). Коміт.
+- [x] **Step 1: Failing tests:** `moraleCapOf` для (a) модуль увімкнено, cap 2 → 2; (b) модуль вимкнено → 0; (c) легасі-знімок `combatStats.moraleCap: 1`, без ext → 1; (d) легасі `abilities.moraleCap: 1` → 1; (e) нічого → 3. Плюс Review Focus 5: учасник із `battle_snapshots`-форми (c) після `splitParticipant`/`joinParticipant` round-trip дає 1 і пише `ext.morale.cap`.
+- [x] **Step 2:** Реалізація. `grep -rn "moraleCap" lib types components app` → лише `scripts/db` (звіт/бекфіл). Коміт.
 
 ### Task 4.2: Лігво: `upgradeLairState`, `resistSpentOf`, лічильник
 
@@ -459,3 +459,8 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задачі 3.2+3.3: у `describe-log-pin.test.ts.snap` зник ключ `"textParams": undefined` для corruption без мутації (семантика та сама).
 - Задача 3.4: baseline `ratchets/system-vocab-exempt.json` — 434 влучання у 104 файлах (створено з `--allow-growth`). Топ: `lib/hooks/battle/usePusherBattleSync.ts` 40, `app/api/pusher/auth/channel-access.ts` 28, `lib/utils/battle/spell/cast/prepare-cast-test.ts` 25, `lib/constants/import-aliases/common.ts` 14, `components/battle/turn/MyTurnControls.tsx` 13, `lib/hooks/battle-maps/mapLibrarySync.ts` 13, `lib/pusher/channels.ts` 13. Значна частина — хибні для d20: `channel` у Pusher-коді (канали синхронізації), не слово wfrp; Ч4 це не прибере — токен варто звузити (напр. прибрати `channel`) або внести ці файли свідомо.
 - Задача 3.4 (рішення контролера): токен `channel` збігається з каналами Pusher (`usePusherBattleSync`, `channel-access`, `lib/pusher/channels`) — це не словник wfrp, Ч4 їх не прибере. Лишено за spec; власнику вирішити: прибрати `channel` з `vocabTokens` (baseline зменшиться) або прийняти ці файли.
+- Задача 4.1: легасі-читання `moraleCap` лишилось у `moraleCapOf` (читає `ext.morale.cap ?? snapshot.combatStats.moraleCap ?? snapshot.abilities.moraleCap ?? 3`), а не в `upgradeD20State`/`joinParticipant`: `upgradeState` ніде, крім бекфіл-скриптів, не викликається на шляху читання, а `joinParticipant` не має правил/композиції. Через це читання не пише `ext.morale.cap` на льоту (snapshot і `snapshotHash` не змінюються, відкат коду на бої до деплою безпечний). Хук `upgradeState` став двоаргументним (`legacy?: { combatStats, abilities }`), `upgradeMoraleState` живе в `systems/morale` (не в d20: d20 не називає morale) і потрібен бекфілу 4.3.
+- Задача 4.1: `joinParticipant` більше не прибирає `abilities.moraleCap` з `abilities` і не копіює його в `combatStats` — snapshot round-trip тепер ідентичний (хеш не змінюється на першому записі).
+- Задача 4.1: бої, розпочаті ПІСЛЯ цього деплою, не мають `moraleCap` у snapshot; відкат коду до попередньої версії дасть їм фолбек 3 (у `battle.md` додано).
+- Задача 4.1: `scripts/sim/battle-sweep.ts` читає стелю через `cappedStatCap` (будь-який `ext.<модуль>.cap`) замість імпорту `systems/morale` (ratchet `system-imports`/literals).
+- Задача 4.1 (не наше): `spell-mutation-wfrp.test.ts > Fortune needs a point` падає (`wfrpErrors.noFortune` ≠ `errors.noFortune`) — не пов'язано з moraleCap.

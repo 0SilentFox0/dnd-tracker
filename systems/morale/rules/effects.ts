@@ -1,7 +1,8 @@
-import { clampMorale, moraleCapOf } from '@/lib/utils/abilities/build/morale-stat';
+import { clampMorale } from '@/lib/utils/abilities/build/morale-stat';
 import { resolvedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
 import { liveActiveEffects } from '@/lib/utils/abilities/engine/effects/zone-effects';
 import type { FlagKey } from '@/lib/utils/abilities/schema';
+import { moraleCapOf } from '@/systems/morale/rules/cap';
 import type { BattleParticipant } from '@/types/battle';
 
 export function ownTimedMoraleFlat(

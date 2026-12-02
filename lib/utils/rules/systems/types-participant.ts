@@ -55,8 +55,15 @@ export type PersistPart = (
 
 /** Upgrade-on-read/backfill: rewrites a stored `battleData` from an older state shape to the current one */
 export type StateUpgrade = (
-    battleData: BattleParticipant['battleData']
+    battleData: BattleParticipant['battleData'],
+    legacy?: LegacySnapshotParts
 ) => BattleParticipant['battleData'];
+
+/** Stored snapshot sections an older state shape may still keep fields in */
+export interface LegacySnapshotParts {
+    combatStats?: unknown;
+    abilities?: unknown;
+}
 
 export type SlotScope = 'abilities' | 'battle';
 

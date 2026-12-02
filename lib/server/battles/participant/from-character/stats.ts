@@ -185,7 +185,6 @@ function combatStatsOf(
                 STORED_COLUMN.morale,
                 'number'
             ) ?? 0,
-        moraleCap: 0,
         status: computedMaxHp <= 0 ? CombatStatus.DEAD : CombatStatus.ACTIVE,
         minTargets: character.minTargets ?? 1,
         maxTargets: character.maxTargets ?? 1,

@@ -15,6 +15,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { d20State } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 const sword = {
@@ -143,16 +144,17 @@ describe.each(CASES)('module matrix: $name', ({ rules }) => {
 
         const hero = fighters()[0];
 
-        const cap = parts.reduce(
+        const built = parts.reduce(
             (p, part) =>
                 part(p, { row: { level: 1 }, rules, refs: {} } as Parameters<
                     typeof part
                 >[1]),
             hero
-        ).combatStats.moraleCap;
+        );
 
-        if (hasMorale(rules)) expect(cap).toBe(rules.morale.cap);
-        else expect(cap).toBe(hero.combatStats.moraleCap);
+        if (hasMorale(rules))
+            expect(d20State(built).morale?.cap).toBe(rules.morale.cap);
+        else expect(d20State(built).morale).toBeUndefined();
     });
 });
 

@@ -1,6 +1,6 @@
-import { moraleCapOf } from '@/lib/utils/abilities/build/morale-stat';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import { moraleCapOf } from '@/systems/morale/rules/cap';
 import {
     combineMorale,
     ownTimedMoraleFlat,
