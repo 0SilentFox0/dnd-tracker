@@ -8,6 +8,7 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { planExposureTest } from '@/systems/wfrp/rules/corruption/exposure';
 import { planGrant } from '@/systems/wfrp/rules/corruption/plan-grant';
 import {
@@ -92,7 +93,7 @@ describe.each([
         vi.mocked(ruleSystemOf).mockReturnValue({} as never);
 
         await expect(run()).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_UNSUPPORTED,
+            message: WFRP_ERRORS.CORRUPTION_UNSUPPORTED,
             status: 409,
         });
         expect(db.$transaction).not.toHaveBeenCalled();
@@ -110,16 +111,16 @@ describe.each([
     it('rejects inside an active battle and writes nothing', async () => {
         lockWith({});
         vi.mocked(assertNotInActiveBattle).mockRejectedValue(
-            new ContentError(API_ERRORS.CORRUPTION_IN_BATTLE, 409)
+            new ContentError(WFRP_ERRORS.CORRUPTION_IN_BATTLE, 409)
         );
 
         await expect(run()).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_IN_BATTLE,
+            message: WFRP_ERRORS.CORRUPTION_IN_BATTLE,
         });
         expect(assertNotInActiveBattle).toHaveBeenCalledWith(
             'camp',
             ['c1'],
-            API_ERRORS.CORRUPTION_IN_BATTLE
+            WFRP_ERRORS.CORRUPTION_IN_BATTLE
         );
         expect(db.character.update).not.toHaveBeenCalled();
         expect(writeCharacterLog).not.toHaveBeenCalled();
@@ -225,7 +226,7 @@ describe('undoCorruption', () => {
         await expect(
             undoCorruption(gate(), { grantId: 'g1' })
         ).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_STALE,
+            message: WFRP_ERRORS.CORRUPTION_STALE,
             status: 409,
         });
 
@@ -233,7 +234,7 @@ describe('undoCorruption', () => {
 
         await expect(
             undoCorruption(gate(), { grantId: 'other' })
-        ).rejects.toMatchObject({ message: API_ERRORS.CORRUPTION_STALE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.CORRUPTION_STALE });
         expect(db.character.update).not.toHaveBeenCalled();
     });
 
@@ -242,7 +243,7 @@ describe('undoCorruption', () => {
 
         await expect(
             undoCorruption(gate(), { grantId: 'g1' })
-        ).rejects.toMatchObject({ message: API_ERRORS.CORRUPTION_STALE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.CORRUPTION_STALE });
     });
 
     it('restores the previous points, keeps the rest of the sheet and logs the undo', async () => {
@@ -291,7 +292,7 @@ describe('grantCorruption exposure', () => {
         await expect(
             grantCorruption(gate(), { exposure, reason: 'r' })
         ).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_EXPOSURE_UNSUPPORTED,
+            message: WFRP_ERRORS.CORRUPTION_EXPOSURE_UNSUPPORTED,
             status: 409,
         });
         expect(db.$transaction).not.toHaveBeenCalled();

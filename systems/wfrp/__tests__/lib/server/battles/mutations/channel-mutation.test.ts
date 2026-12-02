@@ -6,6 +6,7 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -131,7 +132,7 @@ describe('channelMutation', () => {
 
         expect(() =>
             channelMutation(d20, { participantId: 'hero', roll: 20 })
-        ).toThrow(API_ERRORS.BATTLE_CHANNEL_UNSUPPORTED);
+        ).toThrow(WFRP_ERRORS.BATTLE_CHANNEL_UNSUPPORTED);
     });
 
     it('schema bounds the roll', () => {

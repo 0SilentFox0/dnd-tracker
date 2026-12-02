@@ -228,7 +228,7 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 
 - [x] **Step 1 (воротa):** тест `errors-translate.test.ts`: `translateErrorBody(await getTranslator('uk'), { error: 'wfrpErrors.noFortune' })` дає текст, а не ключ. Якщо `getTranslator` не вантажить ns систем — **стоп-гілка**: коди переносяться у `WFRP_ERRORS`, але значення лишаються `errors.*`, тексти не рухаються; записати в хвости, перейти до Step 3.
 - [x] **Step 2:** Перенос ключів у `wfrpErrors`; `WFRP_ERRORS.NO_FORTUNE = 'wfrpErrors.noFortune'` тощо. Тест: для кожного коду `WFRP_ERRORS` є ключ у обох локалях; повідомлення для 3 вибраних кодів (uk/en) = поточному тексту.
-- [ ] **Step 3:** Перевести 27 файлів; `grep -rn "CAREER_\|MOMENTUM_\|NO_FORTUNE\|NO_FATE\|CORRUPTION_\|ADVANCE_OUT_OF_CAREER" lib app components types` → 0. `pnpm test:related lib/constants/api-errors.ts`. Коміт.
+- [x] **Step 3:** Перевести 27 файлів; `grep -rn "CAREER_\|MOMENTUM_\|NO_FORTUNE\|NO_FATE\|CORRUPTION_\|ADVANCE_OUT_OF_CAREER" lib app components types` → 0. `pnpm test:related lib/constants/api-errors.ts`. Коміт.
 
 ### Task 3.2: Log-типи wfrp у `meta.vocab`
 
@@ -448,3 +448,9 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задача 2.3: `spends` винесено з результату `roll` у хук `sheetTest.spends(extra)` (разом з `staleError(pool)`): `assertNotInActiveBattle` іде ДО побудови учасника, тож ключі потрібні до кидка; інакше змінився б порядок помилок (бій проти NO_FORTUNE). Для wfrp `spends` = `['fortune','fate']`, коли є `extra.fortune`, — як і раніше порівнюються обидва пули (fortune першим).
 - Задача 2.3: некоректний `extra` (невідомий ключ, `fortune: 'gold'`, `rerolls` поза 1..9, не-boolean `critical`) тепер дає 400 `ROLL_KIND_MISMATCH`, а не Zod-помилку валідації (статус той самий, тіло відповіді інше). Схема приймає `extra` як `record<string, unknown>`.
 - Задача 2.3: `critical` для d20-damage досі йде через `extra.critical` у діалозі (клієнтська зав'язка `rollBody` перетворює на `crit`), у запит не потрапляє.
+- Задача 3.1: гейт Step 1 пройшов — серверний `getTranslator` вантажить усі `NAMESPACES` (core + `systemNamespaces()` з `meta.i18n`), стоп-гілка не потрібна. Для серверних ns додано `SystemI18n.server` (тексти лише для сервера, жоден маршрут не шле їх у браузер); `wfrpErrors` оголошено там. `errorParams`/`WFRP_ERROR_PARAMS` не створювались: жоден із 69 кодів не мав у `API_ERROR_PARAMS` записів (параметри йдуть із `params` на місці кидка).
+- Задача 3.1: у `WFRP_ERRORS` 69 кодів (65 лише wfrp + `NO_FORTUNE`, `NO_FATE`, `FOREIGN_CAREER` за рішенням власника + мертвий `DISPEL_USED`, якого ніхто не вживав). Реально в `systems/wfrp` ~62 файли вживали `API_ERRORS`, не 27.
+- Задача 3.1: `FOREIGN_CAREER` вживало ядро (`REF_KINDS.career` у `lib/server/campaigns/campaign-refs.ts`), але єдиний виклик з `career` — `systems/wfrp/server/race-profile.ts`. Тепер `assertCampaignRefs(campaignId, refs, extraKinds?)` приймає типи посилань від викликача; `career` і лічильник `prisma.career.count` живуть у wfrp, ядро слова `career` більше не вимовляє. Поведінка й порядок перевірок (career перед feat) ті самі.
+- Задача 3.1: `CONDITION_UNSUPPORTED` тепер `wfrpErrors.conditionUnsupported`: dnd5e-кампанія, що шле `condition-test`/`system-condition`, отримує той самий текст, але з іншим `errorKey` у відповіді (`wfrpErrors.*` замість `errors.*`).
+- Задача 3.1: `route-scope-allow.ts` отримав виняток `constants/errors.ts` (як для `api-errors.ts`): RollDialogBody тягне `WFRP_ERRORS` у клієнтський граф, тексти лишаються серверними. Тест `client-api-errors` сканує лише `API_ERRORS.*`, `WFRP_ERRORS.*` не перевіряє.
+- Задача 3.1: `ratchets/system-surface-exempt.json` — `campaign-refs.ts` 7 → 6 (`--write`, лише спад).

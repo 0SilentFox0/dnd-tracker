@@ -9,6 +9,7 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fateReactionSchema = z.object({
     answers: z.record(z.string().max(120), z.boolean()),
@@ -30,7 +31,7 @@ export function createFateReactionMutation(deps: FateReactionDeps) {
         if (!pending || negations.length === 0)
             throw new BattleRuleError(
                 'action_rejected',
-                API_ERRORS.FATE_REACTION_NONE
+                WFRP_ERRORS.FATE_REACTION_NONE
             );
 
         const controlsAll = negations.every(

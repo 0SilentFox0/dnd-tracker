@@ -8,6 +8,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { assertCanAct } from '@/lib/utils/battle/turn';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';
@@ -19,7 +20,7 @@ export function requireCanon(ctx: BattleMutationContext): void {
     if (editionOf(ctx.meta.rules).actionsModel !== 'canon')
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 }
 
@@ -78,6 +79,6 @@ export function assertParticipantMomentum(ctx: BattleMutationContext): void {
     if (editionOf(ctx.meta.rules).momentumModel !== 'participant')
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 }

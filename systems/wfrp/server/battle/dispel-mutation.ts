@@ -18,6 +18,7 @@ import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const dispelSchema = z
     .object({
@@ -43,7 +44,7 @@ export function dispelMutation(
     if (!isCanonDispel(rules))
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 
     const dispeller = requireActor(ctx, body.participantId, {
@@ -61,7 +62,7 @@ export function dispelMutation(
         );
 
     if (!isDispelRange(dispeller, dispelSpotsOf(target), ctx.meta.map, rules))
-        throw reject(API_ERRORS.DISPEL_OUT_OF_RANGE);
+        throw reject(WFRP_ERRORS.DISPEL_OUT_OF_RANGE);
 
     const id = dispeller.basicInfo.id;
 
@@ -74,7 +75,7 @@ export function dispelMutation(
 
     const held = ruleSystemOf(rules).magic.sustain.info(target);
 
-    if (!held?.cn) throw reject(API_ERRORS.DISPEL_NO_TARGET);
+    if (!held?.cn) throw reject(WFRP_ERRORS.DISPEL_NO_TARGET);
 
     const before = wfrpState(dispeller).dispelProgress;
 

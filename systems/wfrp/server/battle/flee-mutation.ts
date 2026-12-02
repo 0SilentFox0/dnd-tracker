@@ -12,12 +12,12 @@ import {
     requireOwnTurnActor,
 } from './preamble';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fleeSchema = z
     .object({ participantId: z.string().min(1) })
@@ -38,7 +38,7 @@ export function fleeMutation(
 
     const actor = requireOwnTurnActor(ctx, body.participantId);
 
-    if (wfrpState(actor).moveMode) throw reject(API_ERRORS.MOVE_MODE_CHOSEN);
+    if (wfrpState(actor).moveMode) throw reject(WFRP_ERRORS.MOVE_MODE_CHOSEN);
 
     const foes = engagedFoes(
         actor,
@@ -47,7 +47,7 @@ export function fleeMutation(
         engagementJournal(rules)
     );
 
-    if (foes.length === 0) throw reject(API_ERRORS.DISENGAGE_NOT_ENGAGED);
+    if (foes.length === 0) throw reject(WFRP_ERRORS.DISENGAGE_NOT_ENGAGED);
 
     const broken = applyWfrpConditionTo(
         withWfrpState(actor, { moveMode: 'flee', aim: undefined }),

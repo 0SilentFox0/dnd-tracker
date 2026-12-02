@@ -101,8 +101,8 @@ describe('module battle operations own their route settings', () => {
     });
 
     it.each([
-        ['condition-test', 'dnd5e', 'errors.conditionUnsupported'],
-        ['system-condition', 'dnd5e', 'errors.conditionUnsupported'],
+        ['condition-test', 'dnd5e', 'wfrpErrors.conditionUnsupported'],
+        ['system-condition', 'dnd5e', 'wfrpErrors.conditionUnsupported'],
         ['core-action', 'wfrp', 'errors.battleCoreActionsDisabled'],
     ])(
         '%s in a battle of %s answers its own refusal',

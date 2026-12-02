@@ -14,6 +14,7 @@ import type {
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { rngOf } from '@/lib/utils/common/rng';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const frenzySchema = z
     .object({
@@ -36,7 +37,7 @@ export function frenzyMutation(
     if (editionOf(ctx.meta.rules).psychologyModel !== 'extended')
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 
     const actor = requireActor(ctx, body.participantId, {
@@ -46,7 +47,7 @@ export function frenzyMutation(
     });
 
     if (currentOf(ctx)?.basicInfo.id !== actor.basicInfo.id)
-        throw reject(API_ERRORS.FRENZY_CANNOT_ENTER);
+        throw reject(WFRP_ERRORS.FRENZY_CANNOT_ENTER);
 
     if (body.roll === undefined && !body.serverRoll)
         throw reject(REJECT.rollsRequired);
@@ -59,7 +60,7 @@ export function frenzyMutation(
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
 
-    if (!result) throw reject(API_ERRORS.FRENZY_CANNOT_ENTER);
+    if (!result) throw reject(WFRP_ERRORS.FRENZY_CANNOT_ENTER);
 
     const next = result.participants.find(
         (p) => p.basicInfo.id === actor.basicInfo.id

@@ -7,6 +7,7 @@ import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { ContentError } from '@/lib/server/content/errors';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
     DowntimePeriodResult,
@@ -37,7 +38,7 @@ import type { Purse } from '@/types/inventory';
 
 function assertDowntimeSupported(access: CampaignAccessResult) {
     if (!ruleSystemOf(access.campaign.rules).downtime)
-        throw new ContentError(API_ERRORS.DOWNTIME_UNSUPPORTED, 409);
+        throw new ContentError(WFRP_ERRORS.DOWNTIME_UNSUPPORTED, 409);
 }
 
 const purseOf = (incomes: Income[], id: string): { purse?: Purse } => {
@@ -65,13 +66,13 @@ export async function setDowntime(
     await assertNotInActiveBattle(
         campaignId,
         [character.id],
-        API_ERRORS.DOWNTIME_IN_BATTLE
+        WFRP_ERRORS.DOWNTIME_IN_BATTLE
     );
 
     const canon = editionOf(access.campaign.rules).downtimeModel === 'canon5e';
 
     if (input.endeavours && !canon)
-        throw new ContentError(API_ERRORS.DOWNTIME_UNSUPPORTED, 409);
+        throw new ContentError(WFRP_ERRORS.DOWNTIME_UNSUPPORTED, 409);
 
     const list = endeavourList(input);
 
@@ -110,7 +111,7 @@ export async function setDowntime(
                 validateEndeavour(e, characteristics, earningSkill)
             )
         )
-            throw new ContentError(API_ERRORS.SKILL_UNTRAINED, 409);
+            throw new ContentError(WFRP_ERRORS.SKILL_UNTRAINED, 409);
 
         const prev: DowntimeState = characteristics.downtime ?? {
             ailments: [],
@@ -139,7 +140,7 @@ export async function passPeriod(
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
     if (input.days < 1 || input.days > MAX_DAYS)
-        throw new ContentError(API_ERRORS.DOWNTIME_DAYS_INVALID, 400);
+        throw new ContentError(WFRP_ERRORS.DOWNTIME_DAYS_INVALID, 400);
 
     const { ids, rows } = await repo.loadActiveHeroes(
         access,

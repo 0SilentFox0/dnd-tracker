@@ -1,9 +1,9 @@
 import { SHEET_FORTUNE_KINDS } from '../percentile/fortune';
 import type { WfrpSheetExtra } from './types';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 const KEYS = ['fortune', 'rerolls', 'critical'];
 
@@ -45,5 +45,5 @@ export function wfrpSheetSpends(extra: SystemData | undefined): string[] {
 }
 
 export function wfrpSheetStaleError(pool: string): string {
-    return pool === 'fate' ? API_ERRORS.NO_FATE : API_ERRORS.NO_FORTUNE;
+    return pool === 'fate' ? WFRP_ERRORS.NO_FATE : WFRP_ERRORS.NO_FORTUNE;
 }

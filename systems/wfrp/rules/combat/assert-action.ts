@@ -5,11 +5,11 @@ import { isFrenzied, nearestFoes } from '../traits/frenzy';
 import { compelTargets, groupLabel, inGroup } from '../traits/passions';
 import { canonWeaponUse } from './weapon-use';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types-combat';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 /** Frenzy allows only melee attacks (p184); a failed Hatred test forces attacks onto the hated group (p184) */
 export function assertWfrpAction(ctx: ActionAssertCtx): void {
@@ -17,10 +17,10 @@ export function assertWfrpAction(ctx: ActionAssertCtx): void {
 
     if (isFrenzied(actor)) {
         if (ctx.kind === 'cast')
-            throw ruleErrorOf('action_rejected', API_ERRORS.FRENZY_NO_CAST);
+            throw ruleErrorOf('action_rejected', WFRP_ERRORS.FRENZY_NO_CAST);
 
         if (attackKindOf(ctx.attack.type) !== AttackType.MELEE)
-            throw ruleErrorOf('action_rejected', API_ERRORS.FRENZY_MELEE_ONLY);
+            throw ruleErrorOf('action_rejected', WFRP_ERRORS.FRENZY_MELEE_ONLY);
 
         const nearest = nearestFoes(ctx.participants, actor, ctx.map);
 
@@ -30,7 +30,7 @@ export function assertWfrpAction(ctx: ActionAssertCtx): void {
                 nearest.some((n) => n.basicInfo.id === t.basicInfo.id)
             )
         )
-            throw ruleErrorOf('invalid_target', API_ERRORS.FRENZY_NEAREST_FOE);
+            throw ruleErrorOf('invalid_target', WFRP_ERRORS.FRENZY_NEAREST_FOE);
 
         return;
     }
@@ -44,7 +44,7 @@ export function assertWfrpAction(ctx: ActionAssertCtx): void {
         canonWeaponUse(actor, ctx.attack).forbidden
     )
         throw ruleErrorOf('action_rejected', {
-            message: API_ERRORS.RANGED_GROUP_FORBIDDEN,
+            message: WFRP_ERRORS.RANGED_GROUP_FORBIDDEN,
             params: { group: ATTACK_SLOT.read(ctx.attack.system)?.group ?? '' },
         });
 
@@ -57,7 +57,7 @@ export function assertWfrpAction(ctx: ActionAssertCtx): void {
             !ctx.targets.every((t) => inGroup(t, group))
         )
             throw ruleErrorOf('invalid_target', {
-                message: API_ERRORS.HATRED_COMPELLED,
+                message: WFRP_ERRORS.HATRED_COMPELLED,
                 params: { group: groupLabel(group) },
             });
     }

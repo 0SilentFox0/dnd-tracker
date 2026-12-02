@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { soulLostGuard } from '@/systems/wfrp/server/join-guard';
 
 describe('soulLostGuard', () => {
@@ -9,7 +9,7 @@ describe('soulLostGuard', () => {
             soulLostGuard({
                 characteristics: { corruption: { points: 3, soulLost: 'mental' } },
             })
-        ).toBe(API_ERRORS.BATTLE_CHARACTER_SOUL_LOST);
+        ).toBe(WFRP_ERRORS.BATTLE_CHARACTER_SOUL_LOST);
     });
 
     it('allows others', () => {

@@ -14,6 +14,7 @@ import {
     BattleRuleError,
 } from '@/lib/utils/battle/store/errors';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import {
     applyChanges,
@@ -63,7 +64,7 @@ describe('requireCanon', () => {
         expect(e).toBeInstanceOf(BattleRuleError);
         expect((e as BattleRuleError).code).toBe('invalid_target');
         expect((e as BattleRuleError).message).toBe(
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
     });
 });
@@ -81,7 +82,7 @@ describe('assertParticipantMomentum', () => {
         expect(e).toBeInstanceOf(BattleRuleError);
         expect((e as BattleRuleError).code).toBe('invalid_target');
         expect((e as BattleRuleError).message).toBe(
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
     });
 });

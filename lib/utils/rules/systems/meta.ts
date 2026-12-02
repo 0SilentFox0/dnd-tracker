@@ -50,6 +50,8 @@ export interface SystemI18n {
     rules?: readonly string[];
     /** Scopes with the module's stored battle-log texts: loaded for every installed module so old logs render with the module off */
     log?: readonly string[];
+    /** Namespaces only the server translates (API error texts); no route ships them to the browser */
+    server?: readonly string[];
     /** Stored log/reject keys from before the texts moved into `log` scopes, old key -> current key (a key ending in `.` is a prefix); the translator resolves them */
     legacyKeys?: Readonly<Record<string, string>>;
     pages?: Partial<Record<SystemPageScope, readonly string[]>>;

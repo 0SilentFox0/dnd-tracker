@@ -7,6 +7,7 @@ export const WFRP_META = {
     tokens: ['wfrp'],
     distance: { unit: 'yd', perCell: 2 },
     i18n: {
+        server: ['wfrpErrors'],
         packs: {
             battle: ['battleWfrp', 'wfrpMagic'],
             characterSheet: ['wfrpMagic', 'wfrpAdvancement', 'wfrpEquipment'],

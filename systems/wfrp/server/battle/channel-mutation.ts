@@ -21,6 +21,7 @@ import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const channelSchema = z.object({
     participantId: z.string().min(1),
@@ -39,7 +40,7 @@ export function channelMutation(
     if (!magic)
         throw new BattleRuleError(
             'action_rejected',
-            API_ERRORS.BATTLE_CHANNEL_UNSUPPORTED
+            WFRP_ERRORS.BATTLE_CHANNEL_UNSUPPORTED
         );
 
     const actor = requireActor(ctx, body.participantId, {

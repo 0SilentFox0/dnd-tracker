@@ -5,6 +5,7 @@ import { CharacterLogKind } from '@/lib/constants/character-log';
 import { makeT } from '@/lib/i18n/test/mock-t';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
@@ -197,7 +198,7 @@ describe('rollForSheet by rule system', () => {
             await rejects(
                 spend({ fortune: 'advantage' }),
                 409,
-                API_ERRORS.NO_FORTUNE
+                WFRP_ERRORS.NO_FORTUNE
             );
             expect(tx.character.update).not.toHaveBeenCalled();
         });
@@ -207,7 +208,7 @@ describe('rollForSheet by rule system', () => {
             await rejects(
                 spend({ fortune: 'notFail' }),
                 409,
-                API_ERRORS.NO_FATE
+                WFRP_ERRORS.NO_FATE
             );
         });
 

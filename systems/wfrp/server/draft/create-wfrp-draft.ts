@@ -18,6 +18,7 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     type CanonCtx,
     isUsableProfile,
@@ -96,7 +97,7 @@ export async function createWfrpDraft(
     const profile = parseProfile(race.profile);
 
     if (!isUsableProfile(profile))
-        return errorResponse(API_ERRORS.SPECIES_PROFILE_NOT_READY, 422);
+        return errorResponse(WFRP_ERRORS.SPECIES_PROFILE_NOT_READY, 422);
 
     const edition = editionOf(campaign.rules);
 
@@ -119,7 +120,7 @@ export async function createWfrpDraft(
     );
 
     if (!plan.ok)
-        return errorResponse(API_ERRORS.SYSTEM_DRAFT_INVALID, 400, plan.errors);
+        return errorResponse(WFRP_ERRORS.SYSTEM_DRAFT_INVALID, 400, plan.errors);
 
     const avatar = await resolveAvatarForPersistence(data.avatar, {
         campaignId,

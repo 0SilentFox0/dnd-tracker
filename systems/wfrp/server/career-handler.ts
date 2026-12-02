@@ -8,6 +8,7 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     availableXp,
     CAREER_ADVANCE_XP,
@@ -31,17 +32,17 @@ import type {
 export type CareerResult = { characteristics: Characteristics };
 
 const ADVANCE_ERRORS = {
-    NO_CAREER: API_ERRORS.CAREER_NO_CAREER,
-    MAX_TIER: API_ERRORS.CAREER_MAX_TIER,
-    TICKS_MISSING: API_ERRORS.CAREER_TICKS_MISSING,
-    INSUFFICIENT_XP: API_ERRORS.ADVANCE_INSUFFICIENT_XP,
+    NO_CAREER: WFRP_ERRORS.CAREER_NO_CAREER,
+    MAX_TIER: WFRP_ERRORS.CAREER_MAX_TIER,
+    TICKS_MISSING: WFRP_ERRORS.CAREER_TICKS_MISSING,
+    INSUFFICIENT_XP: WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP,
 } as const;
 
 function advancementOf({ access, character }: CharacterGate) {
     const advancement = ruleSystemOf(access.campaign.rules).advancement;
 
     if (!advancement)
-        throw new ContentError(API_ERRORS.ADVANCE_NOT_SUPPORTED, 409);
+        throw new ContentError(WFRP_ERRORS.ADVANCE_NOT_SUPPORTED, 409);
 
     if (character.status !== CharacterStatus.ACTIVE)
         throw new ContentError(API_ERRORS.XP_CHARACTERS_INVALID, 400);
@@ -70,7 +71,7 @@ export async function setCareer(
             select: { id: true, name: true, class: true },
         });
 
-        if (!career) throw new ContentError(API_ERRORS.CAREER_NOT_FOUND, 404);
+        if (!career) throw new ContentError(WFRP_ERRORS.CAREER_NOT_FOUND, 404);
 
         const current = readCharacteristics(locked);
 
@@ -93,13 +94,13 @@ export async function setCareer(
                 !profile.careerTable.some((r) => r.careerId === career.id)
             )
                 throw new ContentError(
-                    API_ERRORS.CAREER_NOT_IN_SPECIES_TABLE,
+                    WFRP_ERRORS.CAREER_NOT_IN_SPECIES_TABLE,
                     409
                 );
         }
 
         if (current.career?.careerId === career.id)
-            throw new ContentError(API_ERRORS.CAREER_SAME, 409);
+            throw new ContentError(WFRP_ERRORS.CAREER_SAME, 409);
 
         const previous =
             canon && input.force !== true && current.career
@@ -117,7 +118,7 @@ export async function setCareer(
             : 0;
 
         if (cost > 0 && availableXp(locked.experience, current) < cost)
-            throw new ContentError(API_ERRORS.ADVANCE_INSUFFICIENT_XP, 409);
+            throw new ContentError(WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP, 409);
 
         const next = advancement.planCareerSet(current, career.id, cost);
 
@@ -238,8 +239,8 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
         if (!plan.ok)
             throw new ContentError(
                 plan.error === 'STALE'
-                    ? API_ERRORS.ADVANCE_LEDGER_STALE
-                    : API_ERRORS.ADVANCE_LEDGER_EMPTY,
+                    ? WFRP_ERRORS.ADVANCE_LEDGER_STALE
+                    : WFRP_ERRORS.ADVANCE_LEDGER_EMPTY,
                 409
             );
 
@@ -266,10 +267,10 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
 }
 
 const TRAPPING_ERRORS = {
-    NO_CAREER: API_ERRORS.CAREER_NO_CAREER,
-    MAX_TIER: API_ERRORS.CAREER_MAX_TIER,
-    NOT_LISTED: API_ERRORS.CAREER_NOT_FOUND,
-    ALREADY: API_ERRORS.CAREER_SAME,
+    NO_CAREER: WFRP_ERRORS.CAREER_NO_CAREER,
+    MAX_TIER: WFRP_ERRORS.CAREER_MAX_TIER,
+    NOT_LISTED: WFRP_ERRORS.CAREER_NOT_FOUND,
+    ALREADY: WFRP_ERRORS.CAREER_SAME,
 } as const;
 
 export async function tickTrapping(

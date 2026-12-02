@@ -6,6 +6,7 @@ import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     availableXp,
     planPurchase,
@@ -99,7 +100,7 @@ describe('advancement guards', () => {
             vi.mocked(ruleSystemOf).mockReturnValue({} as never);
 
             await expect(run()).rejects.toMatchObject({
-                message: API_ERRORS.ADVANCE_NOT_SUPPORTED,
+                message: WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
                 status: 409,
             });
         }
@@ -126,12 +127,12 @@ describe('advancement guards', () => {
 
 describe('advanceCharacter', () => {
     it.each([
-        ['INSUFFICIENT_XP', API_ERRORS.ADVANCE_INSUFFICIENT_XP, 409],
-        ['AT_LIMIT', API_ERRORS.ADVANCE_AT_LIMIT, 409],
-        ['MAX_RANK', API_ERRORS.ADVANCE_MAX_RANK, 409],
-        ['UNKNOWN_KEY', API_ERRORS.ADVANCE_UNKNOWN, 400],
-        ['UNKNOWN_TALENT', API_ERRORS.ADVANCE_UNKNOWN, 400],
-        ['TALENT_NO_COST', API_ERRORS.ADVANCE_UNKNOWN, 400],
+        ['INSUFFICIENT_XP', WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP, 409],
+        ['AT_LIMIT', WFRP_ERRORS.ADVANCE_AT_LIMIT, 409],
+        ['MAX_RANK', WFRP_ERRORS.ADVANCE_MAX_RANK, 409],
+        ['UNKNOWN_KEY', WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
+        ['UNKNOWN_TALENT', WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
+        ['TALENT_NO_COST', WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
     ])('maps %s to %s / %i', async (error, message, status) => {
         lockWith({ experience: 100, characteristics: {} });
         vi.mocked(planPurchase).mockReturnValue({ ok: false, error } as never);
@@ -244,8 +245,8 @@ describe('advanceCharacter', () => {
 
 describe('undoAdvance', () => {
     it.each([
-        ['LEDGER_EMPTY', API_ERRORS.ADVANCE_LEDGER_EMPTY],
-        ['LEDGER_STALE', API_ERRORS.ADVANCE_LEDGER_STALE],
+        ['LEDGER_EMPTY', WFRP_ERRORS.ADVANCE_LEDGER_EMPTY],
+        ['LEDGER_STALE', WFRP_ERRORS.ADVANCE_LEDGER_STALE],
     ])('maps %s to 409', async (error, message) => {
         lockWith({ experience: 5, characteristics: {} });
         vi.mocked(planUndo).mockReturnValue({ ok: false, error } as never);

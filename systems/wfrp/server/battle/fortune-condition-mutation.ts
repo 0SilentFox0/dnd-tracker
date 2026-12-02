@@ -17,6 +17,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fortuneConditionSchema = z.object({
     participantId: z.string().min(1),
@@ -28,7 +29,7 @@ export type FortuneConditionBody = z.infer<typeof fortuneConditionSchema>;
 const unavailable = () =>
     new BattleRuleError(
         'action_rejected',
-        API_ERRORS.FORTUNE_CONDITION_UNAVAILABLE
+        WFRP_ERRORS.FORTUNE_CONDITION_UNAVAILABLE
     );
 
 // Fortune removes one condition (p133); any time, no action, owner or DM.

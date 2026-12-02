@@ -33,6 +33,7 @@ import type {
     SheetTestInput,
     SheetTestResult,
 } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { PoolValues, SheetRollBody } from '@/types/characters';
 
 type WfrpTestBody = {
@@ -77,7 +78,7 @@ function sheetTarget(
 
     if (!skill) throw new ContentError(API_ERRORS.ROLL_KIND_MISMATCH, 400);
 
-    if (!skill.trained) throw new ContentError(API_ERRORS.SKILL_UNTRAINED, 409);
+    if (!skill.trained) throw new ContentError(WFRP_ERRORS.SKILL_UNTRAINED, 409);
 
     const fixed = skillDef(body.skill)?.spec === 'fixed';
 
@@ -139,7 +140,7 @@ export function rollWfrpSheetTest({
 
     if (spend === 'notFail' ? fateLeft < 1 : spend && fortuneLeft < 1)
         throw new ContentError(
-            spend === 'notFail' ? API_ERRORS.NO_FATE : API_ERRORS.NO_FORTUNE,
+            spend === 'notFail' ? WFRP_ERRORS.NO_FATE : WFRP_ERRORS.NO_FORTUNE,
             409
         );
 

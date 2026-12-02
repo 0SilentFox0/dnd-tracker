@@ -2,11 +2,11 @@ import { FORTUNE_INPUT } from '../percentile/fortune';
 import { wfrpState } from '../state';
 import { fateLeftOf } from './fate';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SystemInputCtx } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export function assertWfrpInput(system: SystemSlot, ctx: SystemInputCtx): void {
     const input = FORTUNE_INPUT.read(system);
@@ -29,6 +29,6 @@ export function assertWfrpInput(system: SystemSlot, ctx: SystemInputCtx): void {
     if (!allowed || left < need)
         throw ruleErrorOf(
             'action_rejected',
-            isFate ? API_ERRORS.NO_FATE : API_ERRORS.NO_FORTUNE
+            isFate ? WFRP_ERRORS.NO_FATE : WFRP_ERRORS.NO_FORTUNE
         );
 }

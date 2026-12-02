@@ -16,6 +16,7 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
@@ -64,7 +65,7 @@ export async function loadActiveHeroes(
     await assertNotInActiveBattle(
         campaignId,
         ids,
-        API_ERRORS.DOWNTIME_IN_BATTLE
+        WFRP_ERRORS.DOWNTIME_IN_BATTLE
     );
 
     return { ids, rows };

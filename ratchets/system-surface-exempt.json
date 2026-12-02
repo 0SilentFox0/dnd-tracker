@@ -77,7 +77,7 @@
     "lib/server/battles/store/load-battle.ts": 1,
     "lib/server/battles/store/persist-resources.ts": 4,
     "lib/server/battles/store/save-battle.ts": 1,
-    "lib/server/campaigns/campaign-refs.ts": 7,
+    "lib/server/campaigns/campaign-refs.ts": 6,
     "lib/server/campaigns/condition-usage.ts": 3,
     "lib/server/campaigns/dashboard.ts": 2,
     "lib/server/characters/choices/load-refs.ts": 1,

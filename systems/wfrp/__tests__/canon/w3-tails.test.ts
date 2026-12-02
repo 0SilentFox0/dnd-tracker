@@ -81,7 +81,7 @@ const attempt = (participants: BattleParticipant[]) =>
 describe('canon: Broken rally (p186)', () => {
     bookExample(186, 'no rally test while Engaged', () => {
         expect(() => attempt([heroAt(1), foeAt(2)])).toThrow(
-            'errors.conditionTestEngaged'
+            'wfrpErrors.conditionTestEngaged'
         );
     });
 

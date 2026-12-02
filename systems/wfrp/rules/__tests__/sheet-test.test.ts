@@ -13,6 +13,7 @@ import { ContentError } from '@/lib/utils/api/content-error';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SheetTestInput } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 
@@ -130,7 +131,7 @@ describe('rollWfrpSheetTest', () => {
         fails(
             { kind: 'test', skill: 'channelling' },
             409,
-            API_ERRORS.SKILL_UNTRAINED
+            WFRP_ERRORS.SKILL_UNTRAINED
         );
     });
 
@@ -274,7 +275,7 @@ describe('rollWfrpSheetTest: Fortune and Fate', () => {
         } catch (error) {
             expect(error).toMatchObject({
                 status: 409,
-                message: API_ERRORS.NO_FORTUNE,
+                message: WFRP_ERRORS.NO_FORTUNE,
             });
         }
     });

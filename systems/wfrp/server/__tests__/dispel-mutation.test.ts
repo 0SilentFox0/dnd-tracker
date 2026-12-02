@@ -68,7 +68,7 @@ describe('Dispel action', () => {
     it('a persistent attempt needs a held spell with a CN', () => {
         expect(() =>
             dispelMutation(ctxOf([hero(), foe()]), { ...body, roll: 10 })
-        ).toThrow('errors.dispelNoTarget');
+        ).toThrow('wfrpErrors.dispelNoTarget');
     });
 
     it('is unavailable outside canon5e', () => {

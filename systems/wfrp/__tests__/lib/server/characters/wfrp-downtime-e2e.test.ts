@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+
 type Row = {
     id: string;
     campaignId: string;
@@ -370,7 +372,7 @@ describe('downtime.set', () => {
                 },
             })
         ).rejects.toMatchObject({
-            message: API_ERRORS.SKILL_UNTRAINED,
+            message: WFRP_ERRORS.SKILL_UNTRAINED,
             status: 409,
         });
         await expect(
@@ -384,7 +386,7 @@ describe('downtime.set', () => {
         await expect(
             setDowntime(dm(DEFAULT_RULES as never), 'h2', { endeavour: charm })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_UNSUPPORTED,
+            message: WFRP_ERRORS.DOWNTIME_UNSUPPORTED,
             status: 409,
         });
 
@@ -393,7 +395,7 @@ describe('downtime.set', () => {
         await expect(
             setDowntime(dm(), 'h2', { endeavour: charm })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_IN_BATTLE,
+            message: WFRP_ERRORS.DOWNTIME_IN_BATTLE,
             status: 409,
         });
         expect(h.character.update).not.toHaveBeenCalled();
@@ -479,7 +481,7 @@ describe('downtime.period', () => {
             await expect(
                 period({ days, characterIds: ['h1'] })
             ).rejects.toMatchObject({
-                message: API_ERRORS.DOWNTIME_DAYS_INVALID,
+                message: WFRP_ERRORS.DOWNTIME_DAYS_INVALID,
                 status: 400,
             });
 
@@ -493,7 +495,7 @@ describe('downtime.period', () => {
         await expect(
             period({ days: -1, characterIds: ['h1'] })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_DAYS_INVALID,
+            message: WFRP_ERRORS.DOWNTIME_DAYS_INVALID,
             status: 400,
         });
         expect(h.character.update).not.toHaveBeenCalled();
@@ -560,7 +562,7 @@ describe('downtime.period', () => {
         await expect(
             period({ days: 7, characterIds: ['h1', 'h2'] })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_IN_BATTLE,
+            message: WFRP_ERRORS.DOWNTIME_IN_BATTLE,
             status: 409,
         });
         noWrites();
@@ -753,7 +755,7 @@ describe('downtime.period.undo', () => {
         await expect(
             undo({ periodId, characterIds: ['h1', 'h2'] })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_STALE,
+            message: WFRP_ERRORS.DOWNTIME_STALE,
             status: 409,
         });
     });
@@ -767,7 +769,7 @@ describe('downtime.period.undo', () => {
 
         await expect(
             undo({ periodId, characterIds: ['h1', 'h2'] })
-        ).rejects.toMatchObject({ message: API_ERRORS.DOWNTIME_STALE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.DOWNTIME_STALE });
         expect(JSON.stringify([stored('h1'), stored('h2')])).toBe(snapshot);
         noWrites();
     });
@@ -779,7 +781,7 @@ describe('downtime.period.undo', () => {
 
         await expect(
             undo({ periodId: first.periodId, characterIds: ['h1'] })
-        ).rejects.toMatchObject({ message: API_ERRORS.DOWNTIME_STALE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.DOWNTIME_STALE });
 
         inv('h1').silver = chars('h1').downtime?.lastPeriod?.coins?.amount ?? 0;
 
@@ -791,7 +793,7 @@ describe('downtime.period.undo', () => {
 
         await expect(
             undo({ periodId: first.periodId, characterIds: ['h1'] })
-        ).rejects.toMatchObject({ message: API_ERRORS.DOWNTIME_STALE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.DOWNTIME_STALE });
     });
 
     it('still works after the DM saved the sheet through PATCH', async () => {
@@ -864,7 +866,7 @@ describe('downtime training discount end to end', () => {
         await expect(
             undo({ periodId, characterIds: ['h1'] })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_STALE,
+            message: WFRP_ERRORS.DOWNTIME_STALE,
             status: 409,
         });
 
@@ -885,19 +887,19 @@ describe('downtime training discount end to end', () => {
         await expect(
             setDowntime(dm(rules), 'h1', { endeavour: charm })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_UNSUPPORTED,
+            message: WFRP_ERRORS.DOWNTIME_UNSUPPORTED,
             status: 409,
         });
         await expect(
             period({ days: 1, characterIds: ['h1'] }, dm(rules))
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_UNSUPPORTED,
+            message: WFRP_ERRORS.DOWNTIME_UNSUPPORTED,
             status: 409,
         });
         await expect(
             undo({ periodId: 'p', characterIds: ['h1'] }, dm(rules))
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_UNSUPPORTED,
+            message: WFRP_ERRORS.DOWNTIME_UNSUPPORTED,
             status: 409,
         });
     });

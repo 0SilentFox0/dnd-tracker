@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+
 const h = vi.hoisted(() => {
     const state = {
         row: null as {
@@ -32,7 +34,6 @@ vi.mock('@/lib/cache/reference-data', () => ({
     getCachedCareers: vi.fn(async () => []),
 }));
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Actor } from '@/lib/utils/api/actor';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -178,7 +179,7 @@ describe('wfrp careers end to end', () => {
         expect(stored().career?.ticks).toEqual(['characteristic:ws']);
 
         await expect(advanceCareer(gateOf(), {})).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_TICKS_MISSING,
+            message: WFRP_ERRORS.CAREER_TICKS_MISSING,
             status: 409,
             issues: { needed: 10, have: 1 },
         });
@@ -234,7 +235,7 @@ describe('wfrp careers end to end', () => {
                     key: 'ws',
                 })
             ).rejects.toMatchObject({
-                message: API_ERRORS.ADVANCE_NOT_SUPPORTED,
+                message: WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
                 status: 409,
             });
         }

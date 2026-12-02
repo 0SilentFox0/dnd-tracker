@@ -2,16 +2,26 @@ import 'server-only';
 import { invalidateReference, ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
+import {
+    assertCampaignRefs,
+    type RefKindSpec,
+} from '@/lib/server/campaigns/campaign-refs';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { jsonContentInput } from '@/lib/utils/common/json';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
 import {
     parseSpeciesProfile,
     profileRefIds,
 } from '@/systems/wfrp/server/profile-refs';
+
+const CAREER_REF: RefKindSpec = {
+    count: (campaignId, ids) =>
+        prisma.career.count({ where: { campaignId, id: { in: ids } } }),
+    message: WFRP_ERRORS.FOREIGN_CAREER,
+};
 
 export type RaceProfileItem = { raceId: string; profile: SpeciesProfile };
 
@@ -45,10 +55,11 @@ export async function saveRaceProfile(
 
     const refs = profileRefIds(profile);
 
-    await assertCampaignRefs(campaignId, {
-        career: refs.careers,
-        feat: refs.feats,
-    });
+    await assertCampaignRefs(
+        campaignId,
+        { career: refs.careers, feat: refs.feats },
+        { career: CAREER_REF }
+    );
 
     await withCampaignContentWrite(campaignId, async () => {
         await prisma.race.update({

@@ -20,6 +20,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { BattleAccessError } from '@/lib/utils/battle/store/errors';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const passionSchema = z
     .object({
@@ -42,7 +43,7 @@ export function passionMutation(
     if (editionOf(ctx.meta.rules).psychologyModel !== 'extended')
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 
     if (body.mode === 'release' && !ctx.isDM)
@@ -71,7 +72,7 @@ export function passionMutation(
             ? animosityDue(ctx.participants, actor, ctx.meta.map)
             : entries.map(([key, e]) => ({ key, group: e.group }));
 
-    if (due.length === 0) throw reject(API_ERRORS.PASSION_NOTHING_TO_VENT);
+    if (due.length === 0) throw reject(WFRP_ERRORS.PASSION_NOTHING_TO_VENT);
 
     const next = due.reduce(
         (p, { key, group }) =>

@@ -11,6 +11,7 @@ import type {
 import { BattleRuleError, dmEvent } from '@/lib/utils/battle/store';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 const WFRP_CONDITION_MAX_ROUNDS = 99;
 
@@ -49,7 +50,7 @@ export function systemConditionMutation(
     )
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.CONDITION_UNSUPPORTED
+            WFRP_ERRORS.CONDITION_UNSUPPORTED
         );
 
     const target = findParticipant(ctx.participants, body.participantId);
