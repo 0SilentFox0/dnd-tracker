@@ -2,7 +2,9 @@ import { vi } from 'vitest';
 
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 
-export function withSceneDefaults(value: BattleSceneValue): BattleSceneValue {
+export function withSceneDefaults(
+    value: Partial<BattleSceneValue>
+): BattleSceneValue {
     return {
         actions: {},
         intents: {},
