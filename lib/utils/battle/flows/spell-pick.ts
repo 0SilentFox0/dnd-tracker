@@ -326,7 +326,8 @@ export function spellAimTargets(
             p,
             pick.filter,
             { spellLevel: pick.level, castLevel: pick.castLevel },
-            scene.rules
+            scene.rules,
+            { caster: scene.caster, map: scene.map }
         )
     );
 }

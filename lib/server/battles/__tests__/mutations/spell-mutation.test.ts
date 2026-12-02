@@ -1250,3 +1250,113 @@ describe('spell mutation', () => {
         });
     });
 });
+
+describe('spell target filter (size and grapple)', () => {
+    const swallow = {
+        ...spellRow,
+        targeting: {
+            kind: 'enemy',
+            filter: {
+                sizes: { max: 'medium' },
+                conditions: ['grappledByCaster'],
+            },
+        },
+    } as unknown as Spell;
+
+    const grappled = (
+        p: BattleParticipant,
+        sourceId: string,
+        size: 'medium' | 'large'
+    ): BattleParticipant => ({
+        ...p,
+        abilities: { ...p.abilities, size },
+        battleData: {
+            ...p.battleData,
+            activeEffects: [
+                {
+                    id: 'g',
+                    name: 'grappled',
+                    type: 'debuff',
+                    duration: 5,
+                    appliedAt: { round: 1, timestamp: new Date(0) },
+                    source: { participantId: sourceId },
+                    effects: [{ type: 'grappled', value: 1 }],
+                } as never,
+            ],
+        },
+    });
+
+    it('an ungrappled target is rejected and state is untouched', async () => {
+        await expect(
+            mutation(swallow)(
+                context({ participants: [caster, goblin] }),
+                body() as never
+            )
+        ).rejects.toMatchObject({ code: 'invalid_target' });
+    });
+
+    it('a Medium target grappled by the caster passes', async () => {
+        const out = await mutation(swallow)(
+            context({
+                participants: [caster, grappled(goblin, 'hero', 'medium')],
+            }),
+            body() as never
+        );
+
+        expect(hpOf(out, 'gob')).toBeLessThan(goblin.combatStats.currentHp);
+    });
+
+    it('a Large grappled target is rejected', async () => {
+        await expect(
+            mutation(swallow)(
+                context({
+                    participants: [caster, grappled(goblin, 'hero', 'large')],
+                }),
+                body() as never
+            )
+        ).rejects.toMatchObject({ code: 'invalid_target' });
+    });
+
+    it('a template silently drops targets that fail the filter', async () => {
+        const map: BattleMapConfig = {
+            cols: 20,
+            rows: 20,
+            background: null,
+            opacity: 0.3,
+        };
+
+        const at = (p: BattleParticipant, x: number, y: number) => ({
+            ...p,
+            battleData: { ...p.battleData, position: { x, y } },
+        });
+
+        const row = {
+            ...spellRow,
+            targeting: {
+                kind: 'template',
+                shape: 'circle',
+                size: 20,
+                side: 'enemy',
+                maxTargets: 5,
+                filter: { sizes: { max: 'medium' } },
+            },
+        } as unknown as Spell;
+
+        const big = {
+            ...at(gob2, 6, 3),
+            abilities: { ...gob2.abilities, size: 'large' as const },
+        };
+
+        const base = context({
+            participants: [at(caster, 2, 2), at(goblin, 5, 2), big],
+        });
+
+        const out = await mutation(row)(
+            { ...base, meta: { ...base.meta, map } },
+            body({ targetIds: [], targetCell: { x: 5, y: 2 } }) as never
+        );
+
+        expect(hpOf(out, 'gob')).toBeLessThan(goblin.combatStats.currentHp);
+        expect(hpOf(out, 'gob2')).toBe(gob2.combatStats.currentHp);
+    });
+});

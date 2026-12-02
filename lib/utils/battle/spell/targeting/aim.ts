@@ -54,7 +54,10 @@ export function resolveTemplate(
     const passing = (targets: BattleParticipant[]) =>
         targets
             .filter((p) =>
-                matchesTargetFilter(p, targeting.filter, level, rules)
+                matchesTargetFilter(p, targeting.filter, level, rules, {
+                    caster,
+                    map,
+                })
             )
             .map((p) => p.basicInfo.id);
 

@@ -1,5 +1,6 @@
 import type { SpellRecognizer } from './index';
 
+import type { CreatureSize } from '@/lib/constants/monster';
 import {
     durationRounds,
     spellRange,
@@ -25,16 +26,34 @@ const crOf = (s: string): number => {
 const SINGLE_HUMANOID =
     /\b(?:a|one) humanoid(?: that)? you can see within range\b/i;
 
+const SIZE_OR_SMALLER = /\b(Tiny|Small|Medium|Large|Huge) or smaller\b/i;
+
+const NOT_UNDEAD_CONSTRUCT =
+    /\b(?:that is|that's) not an? (Undead|Construct)\b/i;
+
 export function targetFilterFromText(
     text: string,
     higher: string
 ): SpellTargetFilter | null {
     const beast = BEAST_CR.exec(text);
 
-    if (!beast)
-        return SINGLE_HUMANOID.test(text)
-            ? { creatureTypes: ['humanoid'] }
-            : null;
+    if (!beast) {
+        const size = SIZE_OR_SMALLER.exec(text)?.[1];
+
+        const excluded = NOT_UNDEAD_CONSTRUCT.exec(text)?.[1];
+
+        const extra: SpellTargetFilter = {
+            ...(size && { sizes: { max: size.toLowerCase() as CreatureSize } }),
+            ...(excluded && {
+                excludeCreatureTypes: [excluded.toLowerCase()],
+            }),
+        };
+
+        if (SINGLE_HUMANOID.test(text))
+            return { creatureTypes: ['humanoid'], ...extra };
+
+        return Object.keys(extra).length ? extra : null;
+    }
 
     const perLevel = numberWord(CR_PER_LEVEL.exec(higher)?.[1] ?? '') ?? 0;
 

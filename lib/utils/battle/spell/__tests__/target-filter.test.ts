@@ -261,3 +261,133 @@ describe('abilities.cr in the snapshot', () => {
         expect(refreshFromSource(plain, monster).abilities.cr).toBe(0.5);
     });
 });
+
+describe('matchesTargetFilter: size, state, exclusion, sight', () => {
+    const lvl = { spellLevel: 1 };
+
+    const sized = (id: string, size: 'medium' | 'large') => {
+        const p = makeParticipant({ id, side: ParticipantSide.ENEMY });
+
+        return { ...p, abilities: { ...p.abilities, size } };
+    };
+
+    const caster = makeParticipant({ id: 'c' });
+
+    const grappledBy = (
+        p: ReturnType<typeof sized>,
+        sourceId: string
+    ): ReturnType<typeof sized> => ({
+        ...p,
+        battleData: {
+            ...p.battleData,
+            activeEffects: [
+                makeEffect('g', {
+                    source: { participantId: sourceId },
+                    effects: [{ type: 'grappled', value: 1 }],
+                } as never),
+            ],
+        },
+    });
+
+    it('sizes.max', () => {
+        const f = { sizes: { max: 'medium' as const } };
+
+        expect(matchesTargetFilter(sized('m', 'medium'), f, lvl)).toBe(true);
+        expect(matchesTargetFilter(sized('l', 'large'), f, lvl)).toBe(false);
+    });
+
+    it('grappledByCaster needs the caster as source', () => {
+        const f = { conditions: ['grappledByCaster'] };
+
+        const t = sized('m', 'medium');
+
+        expect(
+            matchesTargetFilter(grappledBy(t, 'c'), f, lvl, undefined, {
+                caster,
+            })
+        ).toBe(true);
+        expect(
+            matchesTargetFilter(grappledBy(t, 'other'), f, lvl, undefined, {
+                caster,
+            })
+        ).toBe(false);
+        expect(matchesTargetFilter(grappledBy(t, 'c'), f, lvl)).toBe(false);
+    });
+
+    it('conditions by marker key', () => {
+        const t = sized('m', 'medium');
+
+        const prone = {
+            ...t,
+            battleData: {
+                ...t.battleData,
+                activeEffects: [
+                    makeEffect('p', { effects: [{ type: 'prone', value: 1 }] }),
+                ],
+            },
+        };
+
+        expect(
+            matchesTargetFilter(prone, { conditions: ['prone'] }, lvl)
+        ).toBe(true);
+        expect(matchesTargetFilter(t, { conditions: ['prone'] }, lvl)).toBe(
+            false
+        );
+    });
+
+    it('excludeCreatureTypes', () => {
+        const f = { excludeCreatureTypes: ['undead'] };
+
+        expect(
+            matchesTargetFilter(foe('z', { creatureType: 'Undead' }), f, lvl)
+        ).toBe(false);
+        expect(
+            matchesTargetFilter(foe('b', { creatureType: 'beast' }), f, lvl)
+        ).toBe(true);
+        expect(matchesTargetFilter(foe('n', {}), f, lvl)).toBe(true);
+    });
+
+    it('requiresLineOfSight', () => {
+        const a = {
+            ...caster,
+            battleData: { ...caster.battleData, position: { x: 2, y: 2 } },
+        };
+
+        const t = {
+            ...sized('m', 'medium'),
+            battleData: {
+                ...sized('m', 'medium').battleData,
+                position: { x: 5, y: 2 },
+            },
+        };
+
+        const map = {
+            cols: 10,
+            rows: 10,
+            background: null,
+            opacity: 0.3,
+            sightBlocked: ['3:2', '4:2'],
+        } as never;
+
+        const f = { requiresLineOfSight: true as const };
+
+        expect(
+            matchesTargetFilter(t, f, lvl, undefined, { caster: a, map })
+        ).toBe(false);
+        expect(
+            matchesTargetFilter(t, f, lvl, undefined, { caster: a, map: null })
+        ).toBe(true);
+    });
+
+    it('an old filter behaves as before', () => {
+        expect(
+            matchesTargetFilter(
+                foe('b', { creatureType: 'beast' }),
+                { creatureTypes: ['beast'] },
+                lvl,
+                undefined,
+                { caster }
+            )
+        ).toBe(true);
+    });
+});

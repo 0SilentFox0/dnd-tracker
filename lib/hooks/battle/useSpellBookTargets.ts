@@ -58,7 +58,8 @@ export function useSpellBookTargets(
                 spellLevel: flow.pick?.level ?? 0,
                 castLevel: flow.pick?.castLevel,
             },
-            scene.battle.rules
+            scene.battle.rules,
+            { caster: caster ?? undefined, map }
         );
 
     const inRange = (t: BattleParticipant) =>
