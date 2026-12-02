@@ -244,6 +244,38 @@ const regenerate = {
     defaults: {},
 } as const;
 
+const testMod = {
+    kind: 'wfrpTestMod',
+    row: {
+        kind: 'wfrpTestMod',
+        static: true,
+        pickable: true,
+        fields: [
+            { name: 'test', input: 'text' },
+            { ...num('sl', true) },
+            {
+                name: 'advantage',
+                input: 'select',
+                optional: true,
+                options: options(['advantage', 'disadvantage']),
+            },
+            num('difficultyStep', true),
+        ],
+        describe: (e: Of<'wfrpTestMod'>): Segment[] => [
+            seg('summary.effects.wfrpTestMod', {
+                test: e.test,
+                hasSl: e.sl ? 'yes' : 'no',
+                sl: e.sl ?? 0,
+                mode: e.advantage ?? 'none',
+                hasStep: e.difficultyStep ? 'yes' : 'no',
+                step: e.difficultyStep ?? 0,
+            }),
+        ],
+        apply,
+    },
+    defaults: { test: 'cool', sl: 1 },
+} as const;
+
 export const WFRP_EFFECT_ROWS = [
     armour,
     ward,
@@ -254,4 +286,5 @@ export const WFRP_EFFECT_ROWS = [
     talent,
     creature,
     regenerate,
+    testMod,
 ] as const satisfies readonly SystemEffectRowInput[];

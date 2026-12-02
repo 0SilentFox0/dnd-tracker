@@ -196,6 +196,7 @@
     "diceFormat": "A dice formula like 1d6 or 2d8+1 is required",
     "traitRangeOnlyBreathRanged": "Range (rangeFt) is only valid for the Breath and Ranged trait attacks",
     "traitPassionGroup": "Hatred and Animosity need a target group; Frenzy takes none",
+    "testModEmpty": "Set at least one of SL, advantage or difficulty steps",
     "forcedActionTurnStart": "Forced action works only with the turn start trigger",
     "sizeRange": "Set at least one size bound; min must not exceed max"
   },

@@ -236,6 +236,21 @@
         }
       }
     },
+    "wfrpTestMod": {
+      "label": "WFRP: Test modifier",
+      "fields": {
+        "test": "Test key (e.g. lore, lore:law, wp, magick)",
+        "sl": "SL",
+        "advantage": "Mode",
+        "difficultyStep": "Difficulty steps (+ easier)"
+      },
+      "options": {
+        "advantage": {
+          "advantage": "Advantage",
+          "disadvantage": "Disadvantage"
+        }
+      }
+    },
     "wfrpRegenerate": {
       "label": "WFRP: Regenerate"
     },
@@ -946,6 +961,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Regenerate",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}",
       "forcedAction": "forced at turn start: {action}",
       "randomOfWeighted": "random d{sides}: {items}",
       "randomOfItem": "{range}: {effect}",

@@ -270,6 +270,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpCreature', trait: 'swarm', rating: 2 },
     { kind: 'wfrpRegenerate' },
     { kind: 'rollModifier', roll: 'damage', mode: 'floor', min: 3 },
+    { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
 ] as const satisfies readonly SystemEffect[];
 
 const MERGED_EFFECTS: Effect[] = [

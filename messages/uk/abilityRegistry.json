@@ -236,6 +236,21 @@
         }
       }
     },
+    "wfrpTestMod": {
+      "label": "WFRP: Модифікатор тесту",
+      "fields": {
+        "test": "Ключ тесту (напр. lore, lore:law, wp, magick)",
+        "sl": "SL",
+        "advantage": "Режим",
+        "difficultyStep": "Кроки складності (+ легше)"
+      },
+      "options": {
+        "advantage": {
+          "advantage": "Перевага",
+          "disadvantage": "Недолік"
+        }
+      }
+    },
     "wfrpRegenerate": {
       "label": "WFRP: Регенерація"
     },
@@ -946,6 +961,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Регенерація",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}",
       "forcedAction": "примус на початку ходу: {action}",
       "randomOfWeighted": "випадок на {sides}: {items}",
       "randomOfItem": "{range} — {effect}",

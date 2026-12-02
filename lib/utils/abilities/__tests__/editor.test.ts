@@ -58,6 +58,7 @@ describe('editor helpers', () => {
             'flag',
             'note',
             'rollModifier',
+            'wfrpTestMod',
         ]);
         expect(allowedEffectKinds({ event: 'turnStart' })).toEqual(
             KINDS.filter((k) => k !== 'summon' && k !== 'maneuver')

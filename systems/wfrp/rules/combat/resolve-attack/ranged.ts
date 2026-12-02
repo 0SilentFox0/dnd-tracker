@@ -45,6 +45,11 @@ import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
+import {
+    DODGE_REF,
+    mergeModes,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { BREATH_DEFAULT_BS } from '@/systems/wfrp/rules/traits/constants';
 import { isSuccess } from '@/systems/wfrp/rules/traits/psych-test';
@@ -142,6 +147,12 @@ function rangedOpposed(
 
     const { edition, canonMods, attackMods, attackSl } = s;
 
+    const dodgeBonus = wfrpTestBonus(
+        s.ctx.participants,
+        target.basicInfo.id,
+        DODGE_REF
+    );
+
     const o = resolveOpposed({
         attackerTarget: shot.target,
         defenderTargets: opposition,
@@ -150,8 +161,13 @@ function rangedOpposed(
         attackerSlOnFail: attackSl.onFail,
         defenderSlMod: selfSlMod(target, edition),
         ...(canonMods && {
-            defenderSlByKind: defensiveSl(target),
-            defenderModes: { dodge: mountedDodgeModes(target) },
+            defenderSlByKind: {
+                ...defensiveSl(target),
+                dodge: defensiveSl(target).dodge + dodgeBonus.sl,
+            },
+            defenderModes: {
+                dodge: mergeModes(mountedDodgeModes(target), dodgeBonus.modes),
+            },
         }),
         attackerModes: {
             advantage: s.fortuneAdvantage + (attackMods?.advantage ?? 0),
