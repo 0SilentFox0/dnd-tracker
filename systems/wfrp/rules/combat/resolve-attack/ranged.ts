@@ -1,5 +1,5 @@
-import { textRef } from '@/lib/i18n/text-ref';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
+import { textRef } from '@/lib/utils/battle/kit';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import {
     skillTarget,

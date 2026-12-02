@@ -3,12 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
-import type { CharacterGate } from '@/lib/server/characters/access';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
-import { lockCharacters } from '@/lib/server/characters/lock';
-import { writeCharacterLog } from '@/lib/server/characters/log';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    type CharacterGate,
+    ContentError,
+    lockCharacters,
+    prisma,
+    writeCharacterLog,
+} from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {

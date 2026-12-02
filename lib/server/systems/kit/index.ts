@@ -1,7 +1,6 @@
 // Core kit for systems: frequently imported server helpers.
 export {
     getCachedBackgrounds,
-    getCachedCareers,
     getCachedClasses,
     getCachedMainSkills,
 } from '@/lib/cache/reference-data';

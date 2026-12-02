@@ -1,12 +1,5 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    isActive,
-} from '@/lib/utils/abilities/engine/core/participants';
 import type { ServerStrike } from '@/lib/utils/battle/actions/types';
-import { type ActionFlow, put } from '@/lib/utils/battle/common/action-flow';
-import { conditionSourceIds } from '@/lib/utils/battle/conditions';
 import {
     cellsConnected,
     cellsOf,
@@ -16,8 +9,16 @@ import {
     gridOf,
     isOnMap,
 } from '@/lib/utils/battle/grid';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
-import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import {
+    type ActionFlow,
+    conditionSourceIds,
+    findParticipant,
+    hasEffectMarker,
+    isActive,
+    isHostile,
+    put,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import {

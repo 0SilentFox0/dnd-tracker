@@ -1,6 +1,5 @@
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { hasCondition } from '@/lib/utils/battle/conditions/query';
+import { findFlags, withSelf } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 export function hasEvasion(

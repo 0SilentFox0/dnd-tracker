@@ -1,11 +1,11 @@
 import { spendHitDieFor } from './handlers/hit-die-handler';
 
 import { hitDieSchema } from '@/lib/schemas/out-of-combat';
-import { requireCharacterAccess } from '@/lib/server/characters/access';
 import {
     defineCharacterOperation,
     gateOptions,
-} from '@/lib/server/characters/operation-runner';
+    requireCharacterAccess,
+} from '@/lib/server/systems/kit';
 
 export const hitDiceOperation = defineCharacterOperation({
     name: 'hit-dice',

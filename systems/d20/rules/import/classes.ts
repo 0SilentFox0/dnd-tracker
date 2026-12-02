@@ -5,7 +5,7 @@ import {
     jsonField,
     nameField,
     textField,
-} from '@/lib/utils/content/import/fields/common';
+} from '@/lib/utils/battle/kit';
 export const CLASSES_IMPORT = defineSpec({
     kind: 'classes',
     fields: [

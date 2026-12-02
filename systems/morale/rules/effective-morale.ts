@@ -1,5 +1,4 @@
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import { findFlags, withSelf } from '@/lib/utils/battle/kit';
 import { moraleCapOf } from '@/systems/morale/rules/cap';
 import {
     combineMorale,

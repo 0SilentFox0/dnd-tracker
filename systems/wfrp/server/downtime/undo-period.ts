@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { ContentError } from '@/lib/server/content/errors';
+import { ContentError } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';

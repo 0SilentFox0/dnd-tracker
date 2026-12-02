@@ -9,7 +9,7 @@ import { loadSkillEntries } from './participant/skill-entries';
 import { SKILLTREES_OPERATIONS } from './operations';
 import { resetProgress } from './progress-store';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import type { SystemServer } from '@/lib/server/systems/types';
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
 

@@ -1,6 +1,6 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf } from '@/lib/utils/battle/kit';
 import type { DamagePart } from '@/lib/utils/rules/systems/types';
 import { isFiveE } from '@/systems/d20/rules/public';
 

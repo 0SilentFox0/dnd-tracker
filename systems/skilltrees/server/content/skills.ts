@@ -1,9 +1,7 @@
 import type { Skill as SkillRow } from '@prisma/client';
 
 import 'server-only';
-import { ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { listSkillsQuerySchema } from '@/lib/schemas';
 import {
     type CreateSkillInput,
@@ -11,16 +9,18 @@ import {
     type UpdateSkillInput,
     updateSkillSchema,
 } from '@/lib/schemas';
-import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
-import { defineResource } from '@/lib/server/content/define-resource';
-import { parseInput } from '@/lib/server/content/errors';
-import {
-    assertCampaignEffects,
-    storedEffectOwners,
-} from '@/lib/server/content/traits-guard';
 import { buildSkillUpdateData } from '@/lib/server/skills/build-skill-update-data';
 import { formatSkillResponse } from '@/lib/server/skills/format-skill-response';
 import { readSkillsList } from '@/lib/server/skills/read-skills-list';
+import {
+    assertCampaignEffects,
+    assertCampaignRefs,
+    defineResource,
+    parseInput,
+    prisma,
+    ReferenceKind,
+    storedEffectOwners,
+} from '@/lib/server/systems/kit';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
 
 const withRefs = { spell: true, spellGroup: true, grantedSpell: true } as const;

@@ -1,12 +1,12 @@
 import { retaliationRules } from './access';
 import { retaliationStateData, retaliationUsed } from './state';
 
-import { findFlagsMany } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
+    findFlagsMany,
     findParticipant,
     replaceParticipant,
     withSelf,
-} from '@/lib/utils/abilities/engine/core/participants';
+} from '@/lib/utils/battle/kit';
 import type { AfterAttackHook } from '@/lib/utils/rules/systems/types';
 
 /** The target answers the volley's first strike once per reaction (extra and unlimited retaliations lift the limit) */

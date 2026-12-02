@@ -2,19 +2,19 @@ import { type GameClass as ClassRow, Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import 'server-only';
-import { getCachedClasses } from '@/lib/cache/reference-data';
-import { ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { createClassSchema, updateClassSchema } from '@/lib/schemas';
+import { classNameTaken } from '@/lib/server/classes/class-name';
 import {
     addedIds,
+    assertCampaignEffects,
     assertCampaignRefs,
-} from '@/lib/server/campaigns/campaign-refs';
-import { classNameTaken } from '@/lib/server/classes/class-name';
-import { defineResource } from '@/lib/server/content/define-resource';
-import { ContentError } from '@/lib/server/content/errors';
-import { assertCampaignEffects } from '@/lib/server/content/traits-guard';
+    ContentError,
+    defineResource,
+    getCachedClasses,
+    prisma,
+    ReferenceKind,
+} from '@/lib/server/systems/kit';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { choiceColumnIssues } from '@/lib/utils/characters/choices/columns';
 import { choiceSpellIds } from '@/lib/utils/characters/choices/read';

@@ -6,8 +6,8 @@ import {
 } from './state';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
 import { isDying } from '@/lib/utils/battle/death-saves';
+import { textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';

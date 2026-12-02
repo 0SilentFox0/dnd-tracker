@@ -4,13 +4,13 @@ import {
     RANGED_DEFAULT_RANGE_FT,
 } from './constants';
 
-import type { Effect } from '@/lib/utils/abilities/schema';
-import type { Trigger } from '@/lib/utils/abilities/schema';
-import type {
-    ParamDef,
-    Recipe,
-    RecipeValues,
-} from '@/lib/utils/abilities/templates/types';
+import {
+    type Effect,
+    type ParamDef,
+    type Recipe,
+    type RecipeValues,
+    type Trigger,
+} from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import {
     BREATH_KINDS,
@@ -70,10 +70,7 @@ const note = (id: string): Recipe => ({
     }),
 });
 
-const creature = (
-    id: string,
-    kind: (typeof CREATURE_TRAITS)[number]
-): Recipe =>
+const creature = (id: string, kind: (typeof CREATURE_TRAITS)[number]): Recipe =>
     passive(id, [], () => [trait({ kind: 'wfrpCreature', trait: kind })]);
 
 const groupOf = (name: string): string =>

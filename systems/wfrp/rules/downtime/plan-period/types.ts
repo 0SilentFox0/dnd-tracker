@@ -1,5 +1,5 @@
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     CareerState,
     Characteristics,

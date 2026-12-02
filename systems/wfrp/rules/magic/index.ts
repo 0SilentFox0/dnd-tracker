@@ -17,7 +17,7 @@ import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';

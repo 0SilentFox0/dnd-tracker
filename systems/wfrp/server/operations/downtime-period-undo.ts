@@ -1,7 +1,7 @@
 import {
     campaignGate,
     defineCharacterOperation,
-} from '@/lib/server/characters/operation-runner';
+} from '@/lib/server/systems/kit';
 import { undoPeriod } from '@/systems/wfrp/server/downtime';
 import { downtimePeriodUndoSchema } from '@/systems/wfrp/server/downtime-schemas';
 

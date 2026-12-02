@@ -1,4 +1,4 @@
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 
 export function d20CombineResistance(
     percents: readonly number[],

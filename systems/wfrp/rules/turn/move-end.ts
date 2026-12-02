@@ -10,11 +10,13 @@ import { frenzyMoveAllowed, isFrenzied } from '../traits/frenzy';
 import { isBiggerThan } from '../traits/size';
 
 import { EffectMarker } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
-import { BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    BattleRuleError,
+    hasEffectMarker,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type {
     MoveEndCtx,
     TurnHookResult,
@@ -54,9 +56,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
         before && !(edition.traitModel === 'canon' && isSwarm(mover))
             ? engagedFoes(before, participants, map, journal)
             : []
-    ).filter(
-        (f) => edition.sizeModel !== 'canon' || !isBiggerThan(mover, f)
-    );
+    ).filter((f) => edition.sizeModel !== 'canon' || !isBiggerThan(mover, f));
 
     if (
         foes.length > 0 &&

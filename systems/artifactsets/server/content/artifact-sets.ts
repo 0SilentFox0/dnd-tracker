@@ -6,12 +6,12 @@ import { createArtifactSetSchema, patchArtifactSetSchema } from './schema';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { persistIcon } from '@/lib/server/artifacts/persist-icon';
-import { defineResource } from '@/lib/server/content/define-resource';
-import { ContentError } from '@/lib/server/content/errors';
 import {
     assertCampaignEffects,
+    ContentError,
+    defineResource,
     storedEffectOwners,
-} from '@/lib/server/content/traits-guard';
+} from '@/lib/server/systems/kit';
 import { withAbilityIssues } from '@/lib/utils/abilities/read';
 import {
     buildArtifactSetPatchInput,

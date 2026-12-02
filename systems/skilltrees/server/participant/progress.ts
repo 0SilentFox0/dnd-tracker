@@ -1,7 +1,7 @@
 import { readProgress } from '../progress-store';
 import { skillTreeContext } from './context';
 
-import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
+import { type CampaignSpellContext } from '@/lib/utils/battle/kit';
 
 type Holder = { id: string };
 

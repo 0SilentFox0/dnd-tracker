@@ -1,7 +1,6 @@
 import { clampMorale } from '@/lib/utils/abilities/build/morale-stat';
-import { resolvedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
 import { liveActiveEffects } from '@/lib/utils/abilities/engine/effects/zone-effects';
-import type { FlagKey } from '@/lib/utils/abilities/schema';
+import { type FlagKey,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import { moraleCapOf } from '@/systems/morale/rules/cap';
 import type { BattleParticipant } from '@/types/battle';
 

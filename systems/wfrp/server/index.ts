@@ -1,8 +1,5 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import {
-    hitModelHeroStats,
-    hitModelUnitStats,
-} from '@/lib/utils/battle/balance';
+import { hitModelHeroStats, hitModelUnitStats } from '@/lib/utils/battle/kit';
 import {
     CharacteristicsSchema,
     UnitCharacteristicsSchema,

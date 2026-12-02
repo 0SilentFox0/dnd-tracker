@@ -1,7 +1,7 @@
 import { heroArchetype } from '@/lib/constants/hero-archetypes';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CharacterHpInput } from '@/lib/utils/rules/systems/types';
 import type { TextRef } from '@/types/choices';
 

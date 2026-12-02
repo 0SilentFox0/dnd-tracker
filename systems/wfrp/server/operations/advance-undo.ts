@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-import { requireCharacterAccess } from '@/lib/server/characters/access';
 import {
     defineCharacterOperation,
     gateOptions,
-} from '@/lib/server/characters/operation-runner';
+    requireCharacterAccess,
+} from '@/lib/server/systems/kit';
 import { undoAdvance } from '@/systems/wfrp/server/advance-handler';
 
 export const advanceUndoOperation = defineCharacterOperation({

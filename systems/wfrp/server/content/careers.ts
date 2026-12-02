@@ -3,11 +3,13 @@ import type { z } from 'zod';
 
 import 'server-only';
 import { getCachedCareers } from '@/lib/cache/reference-data';
-import { ReferenceKind } from '@/lib/cache/tags';
-import { prisma } from '@/lib/db';
-import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
-import { defineResource } from '@/lib/server/content/define-resource';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    assertCampaignRefs,
+    ContentError,
+    defineResource,
+    prisma,
+    ReferenceKind,
+} from '@/lib/server/systems/kit';
 import { toInputJson } from '@/lib/utils/common/json';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { CareerTierDef } from '@/systems/wfrp/rules/careers/types';

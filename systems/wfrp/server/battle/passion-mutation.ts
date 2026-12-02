@@ -10,15 +10,18 @@ import {
 } from '../../rules/traits/passions';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { logFields } from '@/lib/utils/battle/log/lines';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    currentOf,
+    dynamicTextRef,
+    logFields,
+    type MutationResult,
+    requireActor,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { BattleAccessError } from '@/lib/utils/battle/store/errors';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 

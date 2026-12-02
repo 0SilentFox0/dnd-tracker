@@ -5,7 +5,7 @@ import { applyWfrpCondition } from './apply';
 import type { WfrpConditionKey } from './catalog';
 import { conditionLevel } from './levels';
 
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { findParticipant } from '@/lib/utils/battle/kit';
 import type {
     SystemConditionApply,
     SystemConditionResult,

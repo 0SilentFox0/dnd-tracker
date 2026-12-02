@@ -1,11 +1,6 @@
 import { D20_REACH } from '../attack/ability';
 import { pickMeleeAttack, reactionBlocker } from './reaction';
 
-import {
-    findParticipant,
-    isAttackable,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { reject } from '@/lib/utils/battle/actions/errors';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import type {
@@ -14,10 +9,15 @@ import type {
 } from '@/lib/utils/battle/actions/types';
 import { assertAttackAllowed } from '@/lib/utils/battle/attack/assert-allowed';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
-import { type ActionFlow } from '@/lib/utils/battle/common/action-flow';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackReachError } from '@/lib/utils/battle/grid/reach-check';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    type ActionFlow,
+    attackKindOf,
+    findParticipant,
+    isAttackable,
+    isHostile,
+    replaceParticipant,
+} from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 export function readiedAttack(

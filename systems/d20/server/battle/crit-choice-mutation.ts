@@ -1,20 +1,18 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
 import type { CritChoiceBody } from '@/lib/schemas';
 import type { SpellRequestData } from '@/lib/schemas/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import type { BattleOperationDeps } from '@/lib/server/systems/types';
 import { enabledCritEffects } from '@/lib/utils/battle/crit-choice/catalog';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
     BattleAccessError,
+    type BattleMutationContext,
     BattleRuleError,
     dmEvent,
-} from '@/lib/utils/battle/store';
+    type MutationResult,
+    textRef,
+} from '@/lib/utils/battle/kit';
 
 export type CritChoiceDeps = Pick<BattleOperationDeps, 'attack' | 'spell'>;
 

@@ -9,15 +9,18 @@ import {
 } from '../service/skill-tree-service';
 
 import 'server-only';
-import { invalidateReference, ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { getTranslator } from '@/lib/i18n/translator';
 import { saveSkillTreeSchema } from '@/lib/schemas/skills';
 import { jsonContent } from '@/lib/server/assistant/actions/content-snapshot';
-import { ContentError } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import type { SystemContentServer } from '@/lib/server/systems/content-types';
+import {
+    ContentError,
+    invalidateReference,
+    prisma,
+    ReferenceKind,
+} from '@/lib/server/systems/kit';
 import {
     abilitiesJson,
     OwnerKind,

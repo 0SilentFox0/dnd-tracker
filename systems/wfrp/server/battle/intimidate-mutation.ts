@@ -24,18 +24,19 @@ import { coolTarget } from '../../rules/traits/psych-test';
 import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { logFields } from '@/lib/utils/battle/log/lines';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    inPlay,
+    isHostile,
+    logFields,
+    type MutationResult,
+    REJECT,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
-import { REJECT } from '@/lib/utils/battle/store/reject';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 

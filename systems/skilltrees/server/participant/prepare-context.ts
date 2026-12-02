@@ -1,7 +1,7 @@
 import { overlayProgress } from '../progress-store';
 import { skillTreeContext } from './context';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import type { ContextPreparer } from '@/lib/server/systems/types';
 import { referencedSkillIds } from '@/lib/utils/battle/participant/extract-skills';
 import { normalizeTree } from '@/lib/utils/skills/progression';

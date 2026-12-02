@@ -2,9 +2,11 @@ import { applyWfrpConditionTo } from '../conditions/apply';
 import { isWfrpConditionKey } from '../conditions/catalog';
 import { editionOf } from '../edition';
 
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import {
+    dynamicTextRef,
+    replaceParticipant,
+    type Ruleset,
+} from '@/lib/utils/battle/kit';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';

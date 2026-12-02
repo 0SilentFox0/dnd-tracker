@@ -1,10 +1,10 @@
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import {
     getAbilityModifier,
     getSpellAttackBonus,
     getSpellSaveDC,
 } from '@/lib/utils/common/calculations';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SpellcastingInput } from '@/lib/utils/rules/systems/types';
 import { proficiencyForLevel } from '@/systems/d20/rules/proficiency/level';
 import type { AbilityKey } from '@/types/characters';

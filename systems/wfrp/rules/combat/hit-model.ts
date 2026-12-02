@@ -20,8 +20,8 @@ import { LOCATION_WEIGHTS } from './location';
 import { participantChars, participantStats } from './participant';
 import { momentumWinChance, winChance, winChanceFor } from './win-chance';
 
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import { diceAverage } from '@/lib/utils/common/dice';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { RuleSystemHitModel } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 

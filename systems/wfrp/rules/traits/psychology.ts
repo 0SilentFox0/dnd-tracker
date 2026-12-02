@@ -10,11 +10,14 @@ import { hatesTarget, isPsychImmune } from './passions';
 import { coolTarget, isSuccess, selfTest } from './psych-test';
 import { psychologyOf } from './read';
 
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    dynamicTextRef,
+    inPlay,
+    isHostile,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { PsychologyKind } from '@/systems/wfrp/rules/trait-kinds';
 import type { BattleParticipant } from '@/types/battle';

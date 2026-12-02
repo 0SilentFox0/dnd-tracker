@@ -1,6 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf,dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';

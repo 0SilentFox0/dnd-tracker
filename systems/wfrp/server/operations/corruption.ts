@@ -1,8 +1,8 @@
-import { requireCharacterAccess } from '@/lib/server/characters/access';
 import {
     defineCharacterOperation,
     gateOptions,
-} from '@/lib/server/characters/operation-runner';
+    requireCharacterAccess,
+} from '@/lib/server/systems/kit';
 import { grantCorruption } from '@/systems/wfrp/server/corruption-handler';
 import { corruptionGrantSchema } from '@/systems/wfrp/server/corruption-schemas';
 

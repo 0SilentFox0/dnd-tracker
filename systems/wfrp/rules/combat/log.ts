@@ -1,6 +1,6 @@
 import type { PercentileAttackDetails } from '../percentile/details';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import type { LogLine } from '@/types/text';
 
 export function percentileLines(

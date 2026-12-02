@@ -1,7 +1,9 @@
-import { textRef } from '@/lib/i18n/text-ref';
-import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import {
+    applyDamageConsequences,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,

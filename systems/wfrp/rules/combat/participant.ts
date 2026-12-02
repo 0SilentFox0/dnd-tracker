@@ -12,7 +12,7 @@ import { PARTICIPANT_SLOT } from '../slots';
 import type { HitLocation } from './constants';
 import { LOCATIONS } from './constants';
 
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BurdenLoad } from '@/lib/utils/rules/systems/types';
 import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
@@ -120,7 +120,9 @@ export function wfrpAbilitiesOf(
                     },
                 }),
                 ...(gear?.shield && { shield: gear.shield }),
-                ...(gear?.testPenalty && { testPenalty: { ...gear.testPenalty } }),
+                ...(gear?.testPenalty && {
+                    testPenalty: { ...gear.testPenalty },
+                }),
             },
         }),
     };
@@ -138,10 +140,8 @@ export const participantStats = (
     PARTICIPANT_SLOT.read(p.abilities.system)?.stats;
 
 /** SL lost on tests of the skill from worn armour (p306), 0 or negative */
-export const armourPenaltyFor = (
-    p: BattleParticipant,
-    skill: string
-): number => participantStats(p)?.testPenalty?.[skill] ?? 0;
+export const armourPenaltyFor = (p: BattleParticipant, skill: string): number =>
+    participantStats(p)?.testPenalty?.[skill] ?? 0;
 
 export const apAt = (
     stats: WfrpParticipantStats | undefined,

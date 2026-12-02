@@ -3,10 +3,10 @@ import type { Prisma } from '@prisma/client';
 import { readProgressTable } from '../progress-store';
 import { skillTreeContext } from './context';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import type { CharacterContextLoader } from '@/lib/server/systems/types';
+import { type CharacterFromPrisma } from '@/lib/utils/battle/kit';
 import { referencedSkillIds } from '@/lib/utils/battle/participant/extract-skills';
-import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { normalizeTree, resolveLearned } from '@/lib/utils/skills/progression';
 
 type Tree = Prisma.SkillTreeGetPayload<object>;

@@ -6,14 +6,15 @@ import { requireCanon } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { lineText } from '@/lib/utils/battle/log/lines';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { BattleRuleError, dmEvent } from '@/lib/utils/battle/store';
+import {
+    type BattleMutationContext,
+    BattleRuleError,
+    dmEvent,
+    findParticipant,
+    lineText,
+    type MutationResult,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 export const mountedSchema = z

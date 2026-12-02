@@ -10,16 +10,16 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    attackKindOf,
+    type BattleMutationContext,
+    BattleRuleError,
+    isActive,
+    isHostile,
+    type MutationResult,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { BattleRuleError } from '@/lib/utils/battle/store';
 
 export const aimSchema = z
     .object({

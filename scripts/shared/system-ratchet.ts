@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { enforceNoGrowth } from './ratchet-growth';
+import { countCoreImports } from './system-core-imports';
 import { ROOT_SPECS } from './systems-index';
 
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
@@ -21,6 +22,8 @@ export const IMPORTS_FILE = 'ratchets/system-imports-exempt.json';
 export const LITERALS_FILE = 'ratchets/system-literals-exempt.json';
 
 export const VOCAB_FILE = 'ratchets/system-vocab-exempt.json';
+
+export const CORE_IMPORTS_FILE = 'ratchets/system-core-imports-exempt.json';
 
 export const SCAN_DIRS = [
     'lib',
@@ -646,6 +649,9 @@ export const readImportsExempt = (): ImportEntry[] =>
 export const readLiteralsExempt = (): Record<string, number> =>
     JSON.parse(fs.readFileSync(path.join(ROOT, LITERALS_FILE), 'utf8'));
 
+export const readCoreImportsExempt = (): Record<string, number> =>
+    JSON.parse(fs.readFileSync(path.join(ROOT, CORE_IMPORTS_FILE), 'utf8'));
+
 const sortedObject = (o: Record<string, number>) =>
     Object.fromEntries(
         Object.entries(o).sort(([a], [b]) => a.localeCompare(b))
@@ -655,7 +661,8 @@ const flatSnapshots = (
     imports: string[],
     surface: SurfaceExempt,
     literals: Record<string, number>,
-    vocab: Record<string, number> = {}
+    vocab: Record<string, number> = {},
+    coreImports: Record<string, number> = {}
 ): Record<string, number> => ({
     ...Object.fromEntries(imports.map((f) => [`imports:${f}`, 1])),
     ...Object.fromEntries(
@@ -673,6 +680,9 @@ const flatSnapshots = (
     ...Object.fromEntries(
         Object.entries(vocab).map(([f, n]) => [`vocab:${f}`, n])
     ),
+    ...Object.fromEntries(
+        Object.entries(coreImports).map(([f, n]) => [`core-imports:${f}`, n])
+    ),
 });
 
 const existingSnapshots = (): Record<string, number> => {
@@ -684,7 +694,8 @@ const existingSnapshots = (): Record<string, number> => {
             ? readSurfaceExempt()
             : { code: {}, schema: [], messages: [] },
         exists(LITERALS_FILE) ? readLiteralsExempt() : {},
-        exists(VOCAB_FILE) ? readVocabExempt() : {}
+        exists(VOCAB_FILE) ? readVocabExempt() : {},
+        exists(CORE_IMPORTS_FILE) ? readCoreImportsExempt() : {}
     );
 };
 
@@ -708,13 +719,16 @@ export const writeSnapshots = (argv: string[] = process.argv): void => {
 
     const vocab = sortedObject(scanVocab());
 
+    const coreImports = sortedObject(countCoreImports());
+
     enforceNoGrowth(
         'ratchets/system-*.json',
         flatSnapshots(
             imports.map((e) => e.file),
             surface,
             literals,
-            vocab
+            vocab,
+            coreImports
         ),
         existingSnapshots(),
         argv
@@ -736,6 +750,10 @@ export const writeSnapshots = (argv: string[] = process.argv): void => {
     fs.writeFileSync(
         path.join(ROOT, VOCAB_FILE),
         `${JSON.stringify(vocab, null, 2)}\n`
+    );
+    fs.writeFileSync(
+        path.join(ROOT, CORE_IMPORTS_FILE),
+        `${JSON.stringify(coreImports, null, 2)}\n`
     );
 };
 

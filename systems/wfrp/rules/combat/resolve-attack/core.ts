@@ -1,5 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf } from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,

@@ -14,8 +14,7 @@ import {
 } from './constants';
 import { sizeStep, traitEntries } from './read';
 
-import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { type ExtractedAttack, type Ruleset } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';

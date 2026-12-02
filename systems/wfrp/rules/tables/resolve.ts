@@ -1,9 +1,8 @@
 import { DEFAULT_TABLES, type ResolvedRow } from './defaults';
 import { rollTable } from './roll-table';
 
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { TableSlot } from '@/systems/wfrp/rules/tables/schema';
 import type { LogLine } from '@/types/text';
 

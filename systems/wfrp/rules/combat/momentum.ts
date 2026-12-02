@@ -7,7 +7,7 @@ import { wfrpAttackBlocked } from './disarm';
 
 import { AttackType } from '@/lib/constants/battle';
 import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import type {
     BattleAttack,
     BattleParticipant,
@@ -68,7 +68,10 @@ export function spendMomentum(p: BattleParticipant): BattleParticipant | null {
 }
 
 /** Dual Wielder: the second weapon's attack costs no Momentum (p119) */
-export const dualWielderFree = (p: BattleParticipant, rules: Ruleset): boolean =>
+export const dualWielderFree = (
+    p: BattleParticipant,
+    rules: Ruleset
+): boolean =>
     editionOf(rules).actionsModel === 'canon' && hasTalent(p, 'dualWielder');
 
 export type SecondAttackBlocker =

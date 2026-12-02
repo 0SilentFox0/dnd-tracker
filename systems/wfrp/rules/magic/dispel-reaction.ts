@@ -3,11 +3,7 @@ import { wfrpState, withWfrpState } from '../state';
 import { canDispel, isCanonDispel, wfrpDispel } from './dispel';
 import { dispelSpotsOfCast, isDispelRange } from './dispel-range';
 
-import {
-    findParticipant,
-    isActive,
-} from '@/lib/utils/abilities/engine/core/participants';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { findParticipant, isActive, isHostile } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     CastReactionArgs,

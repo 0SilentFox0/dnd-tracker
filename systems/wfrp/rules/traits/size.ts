@@ -6,7 +6,7 @@ import { isSwarm } from './creature';
 import { type CanonSize, canonSizeOf, canonSizeStep, sizeStep } from './read';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

@@ -1,9 +1,4 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { reject } from '@/lib/utils/battle/actions/errors';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import type {
@@ -14,6 +9,12 @@ import {
     hasPoolAttack,
     spendFromPool,
 } from '@/lib/utils/battle/attack/attacks-left';
+import {
+    dynamicTextRef,
+    findParticipant,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import {
     applyBonusActionUsed,
     applyMainActionUsed,
@@ -41,10 +42,7 @@ function spendAction(
 ): BattleParticipant {
     const attack = isAttackAction(key);
 
-    if (
-        !(attack && hasPoolAttack(actor)) &&
-        actor.actionFlags.hasUsedAction
-    )
+    if (!(attack && hasPoolAttack(actor)) && actor.actionFlags.hasUsedAction)
         throw ruleErrorOf('action_used', actionReason('actionUsed'));
 
     return attack

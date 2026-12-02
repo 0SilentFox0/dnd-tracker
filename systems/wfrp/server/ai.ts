@@ -1,5 +1,5 @@
 import 'server-only';
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import type { SystemAi } from '@/lib/server/systems/types';
 import {
     value as characteristicValue,

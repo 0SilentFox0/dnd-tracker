@@ -4,11 +4,12 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import type { BattleOperationDeps } from '@/lib/server/systems/types';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    BattleAccessError,
+    type BattleMutationContext,
+    BattleRuleError,
+    type MutationResult,
+} from '@/lib/utils/battle/kit';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fateReactionSchema = z.object({

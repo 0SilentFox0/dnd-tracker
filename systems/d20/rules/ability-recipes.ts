@@ -11,7 +11,7 @@ import {
     range,
     rounds,
 } from '@/lib/utils/abilities/templates/kit';
-import type { Recipe } from '@/lib/utils/abilities/templates/types';
+import { type Recipe } from '@/lib/utils/battle/kit';
 
 export const D20_ABILITY_RECIPES: readonly Recipe[] = [
     {

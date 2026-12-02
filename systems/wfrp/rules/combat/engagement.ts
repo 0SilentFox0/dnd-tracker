@@ -3,9 +3,8 @@ import { wfrpState, withWfrpState } from '../state';
 import { outnumberWeight } from '../traits/size';
 import { SURROUNDED_FOES } from './constants';
 
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { isActive, isHostile } from '@/lib/utils/battle/kit';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';

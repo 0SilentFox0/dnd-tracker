@@ -1,17 +1,17 @@
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import {
-    findParticipant,
-    replaceParticipant,
-    withActiveEffects,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { ConcentrationTag } from '@/lib/utils/battle/concentration';
 import {
     hasCondition,
     removeEffects,
 } from '@/lib/utils/battle/conditions/query';
+import {
+    findFlags,
+    findParticipant,
+    replaceParticipant,
+    textRef,
+    withActiveEffects,
+} from '@/lib/utils/battle/kit';
 import type { Ruleset } from '@/lib/utils/rules';
 import type {
     RuleSystemSustain,

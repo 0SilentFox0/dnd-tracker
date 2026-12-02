@@ -1,12 +1,12 @@
 import { skillTreeContext } from './context';
 import { loadCharacterProgress } from './progress';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import type { LearnedSpellsLoader } from '@/lib/server/systems/types';
-import type {
-    CampaignSpellContext,
-    CharacterFromPrisma,
-} from '@/lib/utils/battle/types/participant';
+import {
+    type CampaignSpellContext,
+    type CharacterFromPrisma,
+} from '@/lib/utils/battle/kit';
 import { logger } from '@/lib/utils/common/logger';
 import {
     type BranchLevel,

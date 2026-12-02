@@ -1,4 +1,4 @@
-import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { RulesetSchema } from '@/lib/utils/battle/kit';
 import type { RulesPreset } from '@/lib/utils/rules/systems/rules-presets';
 import {
     CANON_ADVANCE_MAX,

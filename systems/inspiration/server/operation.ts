@@ -2,13 +2,13 @@ import { z } from 'zod';
 
 import { setInspiration } from './set-inspiration';
 
-import { requireCharacterRow } from '@/lib/server/characters/access';
-import { characterIdSchema } from '@/lib/server/characters/character-id-schema';
 import {
+    asSystemOperation,
+    characterIdSchema,
     defineCharacterOperation,
     gateOptions,
-} from '@/lib/server/characters/operation-runner';
-import { asSystemOperation } from '@/lib/server/systems/operation-helpers';
+    requireCharacterRow,
+} from '@/lib/server/systems/kit';
 import type { SystemOperation } from '@/lib/server/systems/types';
 
 export const inspirationSchema = z.object({ value: z.boolean() });

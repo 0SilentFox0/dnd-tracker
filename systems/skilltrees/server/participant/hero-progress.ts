@@ -1,7 +1,7 @@
 import { skillTreeContext } from './context';
 
 import type { HeroProgressReader } from '@/lib/server/systems/types';
-import { magicMainSkillIds } from '@/lib/utils/battle/balance';
+import { magicMainSkillIds } from '@/lib/utils/battle/kit';
 import {
     branchLevels,
     normalizeTree,

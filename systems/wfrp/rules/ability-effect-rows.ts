@@ -1,6 +1,9 @@
-import type { SystemEffectRowInput } from '@/lib/utils/abilities/registry/effects/system-row';
-import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
-import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import {
+    type FieldMeta,
+    seg,
+    type Segment,
+    type SystemEffectRowInput,
+} from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import {
     BREATH_KINDS,

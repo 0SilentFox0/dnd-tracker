@@ -1,8 +1,4 @@
-import {
-    flagSeg,
-    plain,
-} from '@/lib/utils/abilities/registry/effects/flag-kit';
-import type { SystemFlagRows } from '@/lib/utils/abilities/registry/effects/system-flag-row';
+import { flagSeg, plain, type SystemFlagRows } from '@/lib/utils/battle/kit';
 
 export const RETALIATION_FLAG_ROWS: SystemFlagRows<
     'noRetaliation' | 'unlimitedRetaliation' | 'extraRetaliations'

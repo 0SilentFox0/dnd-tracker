@@ -12,11 +12,11 @@ import {
     requireOwnTurnActor,
 } from './preamble';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import {
+    type BattleMutationContext,
+    type MutationResult,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fleeSchema = z

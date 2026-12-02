@@ -1,21 +1,8 @@
 import { D20_CONDITION_SET } from '../conditions';
 import { tooBigToHold } from './size-limit';
 
-import { joinLines, textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    isActive,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
-import { coreTimedKey } from '@/lib/utils/battle/actions/effects';
 import { reject } from '@/lib/utils/battle/actions/errors';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import {
-    conditionSourceIds,
-    hasCondition,
-    PERMANENT_ROUNDS,
-    removeEffects,
-} from '@/lib/utils/battle/conditions';
 import {
     GRAPPLE_KEY_PREFIX,
     grappledBy,
@@ -25,6 +12,18 @@ import {
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { pushAway } from '@/lib/utils/battle/grid/push';
+import {
+    conditionSourceIds,
+    coreTimedKey,
+    findParticipant,
+    hasCondition,
+    isActive,
+    joinLines,
+    PERMANENT_ROUNDS,
+    removeEffects,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { getSpellSaveDC } from '@/lib/utils/common/calculations';
 import type { Ruleset } from '@/lib/utils/rules';
 import { checkBonus, rollCheck } from '@/systems/d20/rules/checks/roll-check';
@@ -391,7 +390,8 @@ export function escapableEffect(
     return (
         conditions.find((e) => e.effects[0]?.type === 'grappled') ??
         conditions.find(
-            (e) => e.effects[0]?.type === 'restrained' && e.escapeDc !== undefined
+            (e) =>
+                e.effects[0]?.type === 'restrained' && e.escapeDc !== undefined
         )
     );
 }
@@ -411,7 +411,9 @@ export function runEscape(
 
     const sourceId = target?.source?.participantId;
 
-    const grappler = sourceId ? findParticipant(participants, sourceId) : undefined;
+    const grappler = sourceId
+        ? findParticipant(participants, sourceId)
+        : undefined;
 
     const check =
         target?.escapeDc !== undefined

@@ -1,11 +1,12 @@
 import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
     findParticipant,
+    lineText,
+    logFields,
+    textRef,
     updateParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { lineText, logFields } from '@/lib/utils/battle/log/lines';
+} from '@/lib/utils/battle/kit';
 import type { Ruleset } from '@/lib/utils/rules';
 import type {
     RunAbilities,

@@ -5,8 +5,7 @@ import { wfrpState } from '../state';
 import { sidedMarker } from './location';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { attackKindOf, type Ruleset } from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const BOW_GROUP = 'bow';

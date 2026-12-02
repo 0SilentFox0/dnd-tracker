@@ -4,7 +4,7 @@ import {
     jsonField,
     nameField,
     textField,
-} from '@/lib/utils/content/import/fields/common';
+} from '@/lib/utils/battle/kit';
 
 export const ARTIFACT_SETS_IMPORT = defineSpec({
     kind: 'artifact-sets',

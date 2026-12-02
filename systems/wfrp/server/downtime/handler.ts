@@ -2,9 +2,11 @@ import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import type { CharacterGate } from '@/lib/server/characters/access';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    assertNotInActiveBattle,
+    type CharacterGate,
+    ContentError,
+} from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';

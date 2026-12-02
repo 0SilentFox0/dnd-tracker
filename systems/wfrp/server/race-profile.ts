@@ -1,14 +1,15 @@
 import 'server-only';
-import { invalidateReference, ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
-import {
-    assertCampaignRefs,
-    type RefKindSpec,
-} from '@/lib/server/campaigns/campaign-refs';
-import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
+import {
+    assertCampaignRefs,
+    ContentError,
+    invalidateReference,
+    prisma,
+    ReferenceKind,
+    type RefKindSpec,
+} from '@/lib/server/systems/kit';
 import { jsonContentInput } from '@/lib/utils/common/json';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';

@@ -3,10 +3,7 @@ import { applyBurden, asBurdenTier, tierAfterSpend } from '../equipment/burden';
 import { burdenedMove } from '../equipment/encumbrance';
 import { PARTICIPANT_SLOT } from '../slots';
 
-import {
-    findParticipant,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
+import { findParticipant, replaceParticipant } from '@/lib/utils/battle/kit';
 import { consumableSpend } from '@/lib/utils/items/consumables';
 import type { TurnHook, TurnStartCtx } from '@/lib/utils/rules/systems/types';
 

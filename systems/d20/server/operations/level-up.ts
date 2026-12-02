@@ -10,9 +10,6 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
-import { prisma } from '@/lib/db';
-import { requireCharacterRecord } from '@/lib/server/characters/access';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { loadChoiceRefs } from '@/lib/server/characters/choices/load-refs';
 import {
     characterClassMode,
@@ -20,15 +17,18 @@ import {
 } from '@/lib/server/characters/choices/resolve-choices';
 import { characteristicsPatch } from '@/lib/server/characters/core/characteristics-patch';
 import { loadRaceProgression } from '@/lib/server/characters/core/load-race-progression';
-import { lockCharacters } from '@/lib/server/characters/lock';
-import { writeCharacterLog } from '@/lib/server/characters/log';
+import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import {
+    assertNotInActiveBattle,
+    ContentError,
     defineCharacterOperation,
     dmCharacterGate,
+    lockCharacters,
     orThrow,
-} from '@/lib/server/characters/operation-runner';
-import { ContentError } from '@/lib/server/content/errors';
-import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
+    prisma,
+    requireCharacterRecord,
+    writeCharacterLog,
+} from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import {
     choicesStateOf,

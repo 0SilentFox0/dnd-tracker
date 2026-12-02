@@ -13,14 +13,17 @@ import { canonWeaponUse } from './weapon-use';
 import { attackWearKey, wearWeapon } from './weapon-wear';
 
 import { EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
 import { emptyAmmo } from '@/lib/utils/battle/ammo';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    dynamicTextRef,
+    isActive,
+    isHostile,
+    type Ruleset,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';

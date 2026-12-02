@@ -1,7 +1,6 @@
 import { AVERAGE_SIZE } from './constants';
 
-import { resolvedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
-import type { AnyEffect } from '@/lib/utils/abilities/schema';
+import { type AnyEffect,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import {
     isWfrpEffectKind,

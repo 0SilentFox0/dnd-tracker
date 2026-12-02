@@ -10,9 +10,9 @@ import {
     applyClasses,
     type ClassesApplied,
 } from '@/lib/server/characters/apply-classes';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/server/systems/kit';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import { multiclassBlockedBy } from '@/lib/utils/characters/classes/multiclass';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import { nextClassEntries } from '@/systems/d20/rules/level-up/class-level-up';
 
 export const LevelUpBodySchema = z.object({

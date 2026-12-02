@@ -21,9 +21,8 @@ import { sbRangeFt } from './range-band';
 import { ArtifactSlot } from '@/lib/constants/artifacts';
 import { AttackType } from '@/lib/constants/battle';
 import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
+import { type ExtractedAttack, type Ruleset } from '@/lib/utils/battle/kit';
 import type { EquippedArtifactRow } from '@/lib/utils/battle/participant/extract-artifacts';
-import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const valueOf = (list: { key: string; value?: number }[], key: string) =>
     list.find((q) => q.key === key)?.value;

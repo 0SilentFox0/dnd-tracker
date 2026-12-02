@@ -3,13 +3,13 @@ import type { Prisma } from '@prisma/client';
 import { skillTreeContext } from './context';
 import { loadCharacterProgress } from './progress';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import type { SkillEntriesLoader } from '@/lib/server/systems/types';
+import {
+    type CampaignSpellContext,
+    type CharacterFromPrisma,
+} from '@/lib/utils/battle/kit';
 import type { SkillRowEntry } from '@/lib/utils/battle/participant/extract-skills';
-import type {
-    CampaignSpellContext,
-    CharacterFromPrisma,
-} from '@/lib/utils/battle/types/participant';
 import {
     normalizeTree,
     RACIAL_BRANCH_ID,

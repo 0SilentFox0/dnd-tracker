@@ -30,21 +30,19 @@ import {
 } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import {
+    applyDamageConsequences,
+    type BattleMutationContext,
+    BattleRuleError,
     findParticipant,
     isActive,
+    type MutationResult,
+    REJECT,
     replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { BattleRuleError } from '@/lib/utils/battle/store';
-import { REJECT } from '@/lib/utils/battle/store/reject';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 

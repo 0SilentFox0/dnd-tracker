@@ -1,6 +1,6 @@
 import { concentrationCheck } from './check';
 
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { findParticipant } from '@/lib/utils/battle/kit';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
 import {
     concentrationBroken,

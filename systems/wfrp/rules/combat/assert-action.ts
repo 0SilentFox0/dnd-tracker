@@ -6,7 +6,7 @@ import { compelTargets, groupLabel, inGroup } from '../traits/passions';
 import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf } from '@/lib/utils/battle/kit';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types-combat';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';

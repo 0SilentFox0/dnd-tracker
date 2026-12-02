@@ -2,24 +2,22 @@ import { disengageEffect } from '../actions/effects';
 import { D20_MASTERIES } from './mastery';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    isActive,
-    resolvedAbilitiesOf,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
-import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
-import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
 import {
     type ActionFlow,
+    findParticipant,
     getP,
+    isActive,
     put,
-} from '@/lib/utils/battle/common/action-flow';
+    REJECT,
+    resolvedAbilitiesOf,
+    type Ruleset,
+    type StrikeRiderEffect,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
-import { REJECT } from '@/lib/utils/battle/store/reject';
 import { diceCount } from '@/lib/utils/common/dice';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
     AttackRiderOffer,

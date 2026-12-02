@@ -7,15 +7,17 @@ import { spentFortune } from '../../rules/percentile/fortune';
 import { wfrpState, withWfrpState } from '../../rules/state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { logFields } from '@/lib/utils/battle/log/lines';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    dynamicTextRef,
+    logFields,
+    type MutationResult,
+    requireActor,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 

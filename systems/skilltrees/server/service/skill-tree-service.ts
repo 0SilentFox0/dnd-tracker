@@ -3,10 +3,9 @@ import type { Prisma, SkillTree } from '@prisma/client';
 import { moveSkillTreeProgress } from './progress-move';
 
 import 'server-only';
-import { prisma } from '@/lib/db';
 import { assertCan } from '@/lib/server/content/access';
-import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
+import { ContentError,prisma } from '@/lib/server/systems/kit';
 import type { Actor } from '@/lib/utils/api/actor';
 import { NEED } from '@/lib/utils/api/need';
 import { readTreeJson, validateTree } from '@/lib/utils/skills/progression';

@@ -4,15 +4,17 @@ import { editionOf } from '../../rules/edition';
 import { tryEnterFrenzy } from '../../rules/traits/passions';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { logFields } from '@/lib/utils/battle/log/lines';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
-import { REJECT } from '@/lib/utils/battle/store/reject';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    currentOf,
+    logFields,
+    type MutationResult,
+    REJECT,
+    requireActor,
+} from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 

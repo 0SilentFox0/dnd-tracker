@@ -1,7 +1,7 @@
 import { editionOf } from '../edition';
 import { animosityDue } from '../traits/passions';
 
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { findParticipant } from '@/lib/utils/battle/kit';
 import { modeBlockedText } from '@/lib/utils/battle/modes/server';
 import type { ActGate } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';

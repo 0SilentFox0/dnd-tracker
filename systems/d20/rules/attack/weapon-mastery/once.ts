@@ -1,4 +1,4 @@
-import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
+import { upsertLabeled } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 const keyOf = (mastery: string) => `mastery:${mastery}-used`;
