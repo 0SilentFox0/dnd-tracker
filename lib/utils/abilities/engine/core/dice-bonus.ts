@@ -2,6 +2,7 @@ import type { DiceBonus } from './collect-modifiers';
 
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { LogLine } from '@/types/text';
 
 export interface BonusDieRoll {
     label: LogLine;
