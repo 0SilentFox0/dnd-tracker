@@ -314,7 +314,6 @@
     "ingredientsSpent": "🧪 {name}: ingredients spent — {list}",
     "serverSaves": "🎲 saving throws rolled by the server: {names}",
     "saveImmunity": "🛡️ {target}: immune to {spell} from this caster",
-    "saveImmunity": "🛡️ {target}: immune to {spell} from this caster",
     "saveCrit": "🎯 {target}: {effect} — {flavor}"
   },
   "ability": {

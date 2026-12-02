@@ -314,7 +314,6 @@
     "ingredientsSpent": "🧪 {name}: витрачено інгредієнти — {list}",
     "serverSaves": "🎲 рятівні кидки кинув сервер: {names}",
     "saveImmunity": "🛡️ {target}: імунітет до {spell} від цього заклинача",
-    "saveImmunity": "🛡️ {target}: імунітет до {spell} від цього заклинача",
     "saveCrit": "🎯 {target}: {effect} — {flavor}"
   },
   "ability": {
