@@ -1,0 +1,80 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import type { EditorPage } from './types';
+
+import { QueryState } from '@/components/common/states';
+import { WorldMapView } from '@/components/world/map/WorldMapView';
+import {
+    WorldJourneyHud,
+    WorldMapLegend,
+} from '@/components/world/nav/WorldJourneyHud';
+import { applyLayerStyle } from '@/lib/utils/world/marker-style';
+import { viewToMapProps } from '@/lib/utils/world/view-props';
+
+export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
+    const t = useTranslations('world');
+
+    const { editor, isDesktop } = page;
+
+    const { eyes } = editor.tools;
+
+    const { fullscreen } = editor.view;
+
+    const fsSlot = { full: fullscreen.full, toggle: fullscreen.toggle };
+
+    return (
+        <QueryState query={eyes.view}>
+            {(v) => {
+                const p = viewToMapProps(v);
+
+                return (
+                    <>
+                        <WorldJourneyHud
+                            places={{
+                                markers: applyLayerStyle(
+                                    v.markers,
+                                    eyes.layers.items
+                                ),
+                                maps: v.maps,
+                                hidden: eyes.layers.hidden,
+                            }}
+                            actions={{
+                                pickMarker: editor.actions.focusMarker,
+                                openMap: editor.actions.openMap,
+                                openTree: () => {
+                                    fullscreen.exit();
+                                    editor.dialogs.tree.set(true);
+                                },
+                            }}
+                        />
+                        <WorldMapLegend fog={v.fog} />
+                        <WorldMapView
+                            key={`${v.map.id}:${eyes.asHeroId}`}
+                            detail={p.detail}
+                            heroes={p.heroes}
+                            fog={p.fog}
+                            focus={editor.view.focus}
+                            layers={eyes.layers}
+                            compact={!isDesktop}
+                            className="rounded-none border-0"
+                            slots={{
+                                mode: 'own',
+                                fullscreen: fsSlot,
+                                hint: (
+                                    <p
+                                        role="status"
+                                        className="pointer-events-none rounded-lg border border-hud-line bg-black/80 px-3 py-1.5 text-xs text-hud-ink"
+                                    >
+                                        {t('eyes.player')}
+                                    </p>
+                                ),
+                            }}
+                        />
+                    </>
+                );
+            }}
+        </QueryState>
+    );
+}

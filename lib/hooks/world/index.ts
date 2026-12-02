@@ -1,3 +1,8 @@
+export {
+    useWorldDialogs,
+    useWorldEditorData,
+    useWorldSelection,
+} from './editor-page';
 export { worldKeys } from './keys';
 export type { WorldEditorCtx } from './types';
 export { useCommittedName } from './useCommittedName';

@@ -128,7 +128,7 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 
 ## Q3. World / мапи (L) — `refactor/q3-world`
 
-- [ ] **Q3.1 Світ DM** (§3 п.10): `app/campaigns/[id]/dm/world/page-client.tsx` (959) → layout-компоненти в `components/world/editor/` (≤250 кожен); `useWorldEditorPage` (483) → `useWorldSelection`, `useWorldDialogs`, `useWorldEditorData`; прибрати setState під час рендера (`:70-90`) — похідний стан або ефект з ключем.
+- [x] **Q3.1 Світ DM** (виконано: page-client 959→89 рядків, 11 компонентів у components/world/editor/page/; useWorldEditorPage → композер 141 рядок + editor-page/ (useWorldSelection, useWorldDialogs, useWorldEditorData, …); setState під час рендера замінено похідним станом + ефектом) (§3 п.10): `app/campaigns/[id]/dm/world/page-client.tsx` (959) → layout-компоненти в `components/world/editor/` (≤250 кожен); `useWorldEditorPage` (483) → `useWorldSelection`, `useWorldDialogs`, `useWorldEditorData`; прибрати setState під час рендера (`:70-90`) — похідний стан або ефект з ключем.
 - [ ] **Q3.2 WorldMapView** (`components/world/map/WorldMapView.tsx:194`, 607) → `useWorldMapGeometry`, `useWorldMapGestures` + підкомпоненти; повернути запис у `props-budget-exempt` (12→14 назад ≤12).
 - [ ] **Q3.3 Один fog-конвеєр** (§3 п.18): `lib/hooks/common/useFogCanvas.ts` (або `lib/utils/canvas/fog/` — врахувати новий untracked `hero-fog.ts` з іншої сесії, якщо вже в `main`) для `WorldFog.tsx` і `battle/map/fog/FogSurface.tsx`; один DPR-кап (параметр).
 - [ ] **Q3.4 Один undo-стек**: `lib/hooks/common/useUndoStack.ts` для `useMapArtEditor` (`:110-284`) і `useTileEditor` (`:64-132`); `useMapArtEditor` (581) → підхуки (tools, selection, persistence).
