@@ -50,7 +50,6 @@ export {
     type StrikeRiderEffect,
     type Trigger,
 } from '@/lib/utils/abilities/schema';
-export { flagBase } from '@/lib/utils/abilities/schema/flag-base';
 export { seg, type Segment } from '@/lib/utils/abilities/segments';
 export type {
     ParamDef,
@@ -64,7 +63,6 @@ export {
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
 export {
-    getCharacterStats,
     hitModelHeroStats,
     hitModelUnitStats,
     magicMainSkillIds,
@@ -128,9 +126,4 @@ export {
     textField,
 } from '@/lib/utils/content/import/fields/common';
 export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
-export {
-    itemsFromShape,
-    RulesMergeError,
-    type RulesSection,
-    type SectionsContribution,
-} from '@/lib/utils/rules/sections';
+export type { SectionsContribution } from '@/lib/utils/rules/sections';

@@ -1,4 +1,5 @@
 import type { SystemServer } from '@/lib/server/systems/types';
+import { isRecord } from '@/lib/utils/common/is-record';
 
 type Body = Record<string, unknown>;
 
@@ -26,7 +27,7 @@ const moveInto = (
         ...rest,
         [target]: {
             ...moved,
-            ...(existing && typeof existing === 'object' ? existing : {}),
+            ...(isRecord(existing) ? existing : {}),
         },
     };
 };
