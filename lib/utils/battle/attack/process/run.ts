@@ -5,6 +5,7 @@ import { spendRidersOnMiss } from './hit-rider';
 import { handleMiss } from './miss';
 
 import { textRef } from '@/lib/i18n/text-ref';
+import { diceBonusLine } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import {
     isActive,
     isAttackable,
@@ -353,6 +354,14 @@ function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
     if (r.scene) flow.sceneState = r.scene;
 
     flow.messages.push(...r.lines);
+
+    if (r.attackRoll.bonusDice?.length)
+        flow.messages.push(
+            diceBonusLine(
+                getP(flow, attackerId).basicInfo.name,
+                r.attackRoll.bonusDice
+            )
+        );
 
     if (r.attackerUpdate) put(flow, r.attackerUpdate(getP(flow, attackerId)));
 

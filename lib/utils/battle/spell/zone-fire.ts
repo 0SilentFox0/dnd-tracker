@@ -1,13 +1,15 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { diceBonusLine } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import {
     findParticipant,
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import {
     emitAndSettle,
     saveResolvedEvent,
@@ -18,7 +20,6 @@ import { savesOf } from '@/lib/utils/battle/saves/access';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
@@ -145,6 +146,9 @@ export function fireTrigger(
             success: res.success,
             margin: src.dc === undefined ? 0 : res.total - src.dc,
         };
+
+        if (res.bonusDice?.length)
+            messages.push(diceBonusLine(target.basicInfo.name, res.bonusDice));
 
         messages.push(
             textRef('battleLog.spellFx.zoneSave', {

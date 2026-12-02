@@ -54,8 +54,15 @@ const timed = { ...target, duration: DurationSchema.optional() };
 
 const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 
-const hasValue = (e: { flat?: unknown; percent?: unknown }) =>
-    e.flat !== undefined || e.percent !== undefined;
+export const DiceBonusSchema = z.string().regex(/^[+-]?\d+d\d+$/);
+
+export const ROLL_STATS = ['attackBonus', 'savingThrow'] as const;
+
+const hasValue = (e: {
+    flat?: unknown;
+    percent?: unknown;
+    roll?: unknown;
+}) => e.flat !== undefined || e.percent !== undefined || e.roll !== undefined;
 
 function atLeastAllowed(e: {
     stat: StatKey;
@@ -80,6 +87,7 @@ const ModifyStatSchema = z
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
         saveAbility: z.enum(ABILITY_KEYS).optional(),
+        roll: DiceBonusSchema.optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
         until: z.literal('turnEnd').optional(),
         ...timed,
@@ -96,7 +104,13 @@ const ModifyStatSchema = z
     .refine((e) => e.atLeast === undefined || atLeastAllowed(e), {
         message: 'abilities.validation.atLeastScope',
         path: ['atLeast'],
-    });
+    })
+    .refine(
+        (e) =>
+            e.roll === undefined ||
+            (ROLL_STATS as readonly string[]).includes(e.stat),
+        { message: 'abilities.validation.rollStat', path: ['roll'] }
+    );
 
 const SpellRollFlatSchema = z.object({
     spellRoll: z
@@ -117,6 +131,7 @@ const DamageBonusSchema = z
         }),
         flat: z.union([FlatSchema, SpellRollFlatSchema]).optional(),
         percent: FlatSchema.optional(),
+        roll: DiceBonusSchema.optional(),
         perMark: z.string().min(1).optional(),
         ...timed,
     })

@@ -1,5 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { DndSkill } from '@/lib/constants/skills';
+import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -41,6 +42,7 @@ export interface SaveRollResult {
     mode: SaveRollMode;
     autoFail: boolean;
     riderBonus?: number;
+    bonusDice?: BonusDieRoll[];
 }
 
 export interface SaveResolution<T> {

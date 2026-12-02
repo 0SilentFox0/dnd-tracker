@@ -144,6 +144,7 @@ export function computeHitDamage(
             ),
             actionModifiers: params.actionModifiers,
             statKey: attackAbilityFor(updatedAttacker, attack, params.rules),
+            rng: params.rng,
         }
     );
 

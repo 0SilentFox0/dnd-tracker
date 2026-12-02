@@ -134,6 +134,7 @@
     "doubled": "🎲 critical: damage dice doubled{server}",
     "doubledServer": " (server: {rolls})"
   },
+  "diceBonus": "🎲 {who}: bonus dice {list}",
   "rollMode": {
     "armorPenalty": "Armor without proficiency",
     "farRange": "Long range",

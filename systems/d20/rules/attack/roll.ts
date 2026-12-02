@@ -3,10 +3,12 @@ import { D20_REACH, d20AttackAbility } from './ability';
 
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import { getRandomCriticalEffect } from '@/lib/constants/critical-effects';
+import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     attackBonusOf,
+    attackDiceOf,
     type AttackMathSystem,
     forcedRollMode,
     type RollMode,
@@ -58,6 +60,11 @@ export function calculateAttackRoll(
         opts.extra
     );
 
+    const dice = rollDiceBonuses(
+        attackDiceOf(attacker, attack, participants, opts.extra),
+        opts.rng
+    );
+
     const forced = forcedRollMode(
         rollModeReasonsOf(D20_MATH, attacker, attack, participants, opts)
     );
@@ -105,7 +112,7 @@ export function calculateAttackRoll(
         finalRoll = Math.min(d20Roll, value);
     }
 
-    const totalAttackValue = finalRoll + attackBonus;
+    const totalAttackValue = finalRoll + attackBonus + dice.total;
 
     const isCriticalFail = c.fumbleOn > 0 && finalRoll <= c.fumbleOn;
 
@@ -144,6 +151,7 @@ export function calculateAttackRoll(
         criticalEffect,
         advantageUsed,
         chosenD20: finalRoll,
+        ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
         ...(secondRoll && { secondRoll }),
     };
 }

@@ -871,6 +871,7 @@
       "statAtLeast": "{stat} не менше {n}",
       "stat": "{stat}{hasLevels, select, yes { (рівні {levels})} other {}} {value}",
       "damageBonus": "шкода ({filter}{hasSchool, select, yes {, школа} other {}}) {value}{hasMark, select, yes { за мітку «{mark}»} other {}}",
+      "rollBonus": "{dice}",
       "grantAction": "{parts}",
       "grantExtra": "+{n} дія",
       "grantItemAttacks": "+{n} атака цією зброєю",

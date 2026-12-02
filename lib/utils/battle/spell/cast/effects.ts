@@ -423,6 +423,7 @@ function distanceDamage(
         damageBonus:
             (state.spell.definition.damageBonus ?? 0) + state.overcastDamage ||
             undefined,
+        rng: state.rng,
     }).damage;
 }
 

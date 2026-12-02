@@ -871,6 +871,7 @@
       "statAtLeast": "{stat} at least {n}",
       "stat": "{stat}{hasLevels, select, yes { (levels {levels})} other {}} {value}",
       "damageBonus": "damage ({filter}{hasSchool, select, yes {, school} other {}}) {value}{hasMark, select, yes { per mark «{mark}»} other {}}",
+      "rollBonus": "{dice}",
       "grantAction": "{parts}",
       "grantExtra": "+{n} action",
       "grantItemAttacks": "+{n} attack with this weapon",

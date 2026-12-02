@@ -21,6 +21,7 @@ import { abilityNature } from '@/lib/utils/abilities/engine/effects/effect-natur
 import { applySpellTimedEffect } from '@/lib/utils/abilities/engine/effects/opposing-spells';
 import { effectSource } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect, Flat, StaticEffect } from '@/lib/utils/abilities/schema';
+import { ROLL_STATS } from '@/lib/utils/abilities/schema/effects';
 import {
     DAMAGE_FILTER_KINDS,
     STAT_KEYS,
@@ -209,6 +210,12 @@ export const modifyStatFields: readonly FieldMeta[] = [
         input: 'numberList',
         visibleWhen: (e) => e.stat === 'spellSlots',
     },
+    {
+        name: 'roll',
+        input: 'text',
+        optional: true,
+        visibleWhen: (e) => (ROLL_STATS as readonly string[]).includes(String(e.stat)),
+    },
     TARGET_FIELD,
     DURATION_FIELD,
     {
@@ -227,6 +234,7 @@ export const damageBonusFields: readonly FieldMeta[] = [
     },
     { name: 'filter.school', input: 'text', optional: true },
     ...VALUE_FIELDS,
+    { name: 'roll', input: 'text', optional: true },
     { name: 'perMark', input: 'text', optional: true },
     TARGET_FIELD,
     DURATION_FIELD,
@@ -235,10 +243,16 @@ export const damageBonusFields: readonly FieldMeta[] = [
 function valueSegment(e: {
     flat?: Flat | { spellRoll: number };
     percent?: Flat;
+    roll?: string;
 }): Segment {
     const items = [
         e.flat !== undefined ? flatSegment(e.flat) : null,
         e.percent !== undefined ? percentSegment(e.percent) : null,
+        e.roll !== undefined
+            ? seg('summary.effects.rollBonus', {
+                  dice: e.roll.startsWith('-') ? e.roll : `+${e.roll.replace(/^\+/, '')}`,
+              })
+            : null,
     ].filter((x): x is Segment => !!x);
 
     return seg('summary.text', { value: { join: ' ', items } });

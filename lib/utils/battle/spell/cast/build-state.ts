@@ -56,6 +56,7 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
             damageBonus: (def.damageBonus ?? 0) + overcastDamage || undefined,
             spell: source,
             overcastDamage,
+            rng: input.rng,
         }),
         saveDc:
             params.grant?.dc ??

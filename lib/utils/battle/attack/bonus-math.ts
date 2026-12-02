@@ -1,5 +1,8 @@
 import { textRef } from '@/lib/i18n/text-ref';
-import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import {
+    collectModifiers,
+    type DiceBonus,
+} from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
     isActive,
@@ -86,6 +89,19 @@ export function attackBonusOf(
         ).flat
     );
 }
+
+export const attackDiceOf = (
+    attacker: BattleParticipant,
+    attack: BattleAttack,
+    participants: BattleParticipant[] = [attacker],
+    extra?: StaticEffect[]
+): DiceBonus[] =>
+    collectModifiers(
+        withSelf(participants, attacker),
+        attacker.basicInfo.id,
+        { stat: 'attackBonus', attackKind: attackKindOf(attack.type) },
+        extra
+    ).rolls;
 
 const OBSCURED_ATTACKER_LABEL = textRef('battleLog.rollMode.obscuredAttacker');
 

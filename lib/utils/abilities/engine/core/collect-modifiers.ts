@@ -54,6 +54,8 @@ export interface ModifierEntry {
     flat: number;
     percent: number;
     atLeast?: number;
+    roll?: string;
+    times?: number;
     flag?: FlagEffect;
     icon?: string | null;
     source?: LogLine;
@@ -65,12 +67,19 @@ type EntryMeta = Pick<
     'label' | 'sourceType' | 'icon' | 'source' | 'condition'
 >;
 
+export interface DiceBonus {
+    dice: string;
+    times: number;
+    label: LogLine;
+}
+
 export interface ModifierResult {
     flat: number;
     percent: number;
     atLeast?: number;
     flags: FlagEffect[];
     entries: ModifierEntry[];
+    rolls: DiceBonus[];
 }
 
 function matchesQuery(effect: StaticEffect, query: ModifierQuery): boolean {
@@ -158,6 +167,7 @@ export function collectModifiers(
         percent: 0,
         flags: [],
         entries: [],
+        rolls: [],
     };
 
     const subject = findParticipant(participants, participantId);
@@ -172,6 +182,13 @@ export function collectModifiers(
 
         if (entry.atLeast !== undefined)
             result.atLeast = Math.max(result.atLeast ?? 0, entry.atLeast);
+
+        if (entry.roll)
+            result.rolls.push({
+                dice: entry.roll,
+                times: entry.times ?? 1,
+                label: entry.label,
+            });
 
         result.entries.push(entry);
     };
@@ -218,6 +235,10 @@ export function collectModifiers(
             percent,
             ...(effect.kind === 'modifyStat' &&
                 effect.atLeast !== undefined && { atLeast: effect.atLeast }),
+            ...(effect.roll !== undefined && {
+                roll: effect.roll,
+                times: multiplier,
+            }),
         };
     };
 

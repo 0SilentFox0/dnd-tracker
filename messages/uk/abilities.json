@@ -154,6 +154,7 @@
     "iconLink": "Іконка має бути посиланням, а не data: URL",
     "passiveTarget": "Ціль пасивки: self, allAllies, allEnemies, nearbyAllies або nearbyEnemies",
     "bakedStatArea": "{stat} не діє через зону аури",
+    "rollStat": "roll працює лише для бонусу атаки та кидка порятунку",
     "bakedStatCondition": "{stat} застосовується при побудові учасника — умова неможлива",
     "areaOnlyPassive": "Зона (поруч) — лише для пасивних",
     "statPassiveOnly": "{stat} змінюється лише пасивкою",

@@ -134,6 +134,7 @@
     "doubled": "🎲 крит: кубики шкоди подвоєно{server}",
     "doubledServer": " (сервер: {rolls})"
   },
+  "diceBonus": "🎲 {who}: кубики бонусу {list}",
   "rollMode": {
     "armorPenalty": "Броня без володіння",
     "farRange": "Далека дистанція",

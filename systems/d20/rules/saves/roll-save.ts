@@ -4,6 +4,7 @@ import {
     collectModifiers,
     type ModifierResult,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
@@ -238,12 +239,17 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
 
     const { roll, rolls } = rollD20WithMode(mode, rng, presetRoll);
 
+    const modifiers = collectModifiers(ps, target.basicInfo.id, {
+        stat: 'savingThrow',
+        saveAbility: ability,
+    });
+
+    const dice = rollDiceBonuses(modifiers.rolls, rng);
+
     const bonus =
         proficiencyBonus(target, ability, entries, rules) +
-        collectModifiers(ps, target.basicInfo.id, {
-            stat: 'savingThrow',
-            saveAbility: ability,
-        }).flat;
+        modifiers.flat +
+        dice.total;
 
     const base = roll + mod + bonus;
 
@@ -265,6 +271,7 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
         mod,
         bonus,
         total,
+        ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
         ...(offered && { riderBonus: offered.bonus }),
         success: dc !== undefined && total >= dc,
         mode,

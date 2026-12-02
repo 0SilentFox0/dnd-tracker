@@ -5,6 +5,10 @@ import type {
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
+    diceBonusLine,
+    rollDiceBonuses,
+} from '@/lib/utils/abilities/engine/core/dice-bonus';
+import {
     findParticipant,
     replaceParticipant,
     withSelf,
@@ -128,6 +132,13 @@ function resolveSpellAttack(
 
     const mods = withSelf(flow.ps, caster);
 
+    const modifiers = collectModifiers(mods, caster.basicInfo.id, {
+        stat: 'attackBonus',
+        attackKind: attackKindOf(pseudoAttack.type),
+    });
+
+    const dice = rollDiceBonuses(modifiers.rolls, state.rng);
+
     const bonus =
         (state.attackBonus ??
             spellAttackBonus(
@@ -135,10 +146,11 @@ function resolveSpellAttack(
                 flow.ctx.rules,
                 spell.definition.addAbilityMod === true
             )) +
-        collectModifiers(mods, caster.basicInfo.id, {
-            stat: 'attackBonus',
-            attackKind: attackKindOf(pseudoAttack.type),
-        }).flat;
+        modifiers.flat +
+        dice.total;
+
+    if (dice.rolls.length > 0)
+        flow.messages.push(diceBonusLine(caster.basicInfo.name, dice.rolls));
 
     const ac = getEffectiveArmorClass(
         target,
@@ -567,6 +579,11 @@ export function resolveOutcome(
                 : '';
 
         const outcome = success ? (factor > 0 ? 'half' : 'success') : 'fail';
+
+        if (r.bonusDice?.length)
+            flow.messages.push(
+                diceBonusLine(target.basicInfo.name, r.bonusDice)
+            );
 
         flow.messages.push(
             r.autoFail

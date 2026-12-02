@@ -154,6 +154,7 @@
     "iconLink": "Icon must be a link, not a data: URL",
     "passiveTarget": "Passive target: self, allAllies, allEnemies, nearbyAllies or nearbyEnemies",
     "bakedStatArea": "{stat} does not work through an aura area",
+    "rollStat": "roll is only for attack bonus and saving throw",
     "bakedStatCondition": "{stat} is applied when the participant is built — a condition is impossible",
     "areaOnlyPassive": "Area (nearby) is for passives only",
     "statPassiveOnly": "{stat} can be changed only by a passive",
