@@ -359,7 +359,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 - [x] Тести → правка → коміт.
 
-### Task 4.7: unitstacks
+### Task 4.7: unitstacks (1f54b01fc)
 
 - [x] **Step 1:** grep `scale-units`, `participant.count`, `stack` у `lib/utils/battle`, `lib/server/battles`; виписати місця гейта стеків (file:line).
 - [x] **Step 2:** З'ясувати, чи гейт зараз діє в усіх кампаніях, чи лише там, де є модуль `unitstacks` (пресет `homm`). Якщо в усіх — перенесення в модуль змінило б поведінку кампаній без модуля → **не переносити**, записати в «Хвости Q7».
