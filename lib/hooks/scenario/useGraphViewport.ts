@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { DRAG_THRESHOLD } from '@/lib/hooks/common';
+import { wheelDeltaPx } from '@/lib/utils/common/viewport-math';
 import type {
     PositionedGraph,
     PositionedNode,
@@ -116,12 +117,7 @@ export function useGraphViewport(
         const onWheel = (e: WheelEvent) => {
             e.preventDefault();
             zoomAt(
-                Math.exp(
-                    Math.max(
-                        -120,
-                        Math.min(120, e.deltaY * (e.deltaMode === 1 ? 16 : 1))
-                    ) * WHEEL_K
-                ),
+                Math.exp(wheelDeltaPx(e) * WHEEL_K),
                 e.clientX,
                 e.clientY
             );

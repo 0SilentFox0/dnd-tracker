@@ -180,9 +180,6 @@
     "file": "lib/hooks/compendium-import/useCompendiumWizardView.ts"
   },
   {
-    "file": "lib/hooks/scenario/useGraphViewport.ts"
-  },
-  {
     "file": "lib/server/compendium-import/adapters/item-effects.ts"
   },
   {

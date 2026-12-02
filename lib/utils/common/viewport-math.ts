@@ -30,6 +30,32 @@ export function clampOffset(
     return lower > crop ? (lower + crop) / 2 : clamp(o, lower, crop);
 }
 
+// Same model as `clampOffset` with a crop, expressed as avail/span/inset/pad (equal up to float rounding).
+export function clampAxisOffset(
+    offset: number,
+    avail: number,
+    span: number,
+    inset = 0,
+    pad = 0
+): number {
+    return span + 2 * pad <= avail - 2 * inset
+        ? (avail - span) / 2
+        : clamp(offset, avail - inset - span - pad, inset + pad);
+}
+
+const WHEEL_LINE_PX = 16;
+
+const WHEEL_MAX_PX = 120;
+
+// Line-mode wheels (Firefox) report lines, not pixels; the cap keeps one notch from over-zooming.
+export function wheelDeltaPx(e: { deltaY: number; deltaMode: number }) {
+    return clamp(
+        e.deltaY * (e.deltaMode === 1 ? WHEEL_LINE_PX : 1),
+        -WHEEL_MAX_PX,
+        WHEEL_MAX_PX
+    );
+}
+
 export function zoomAt(
     v: Viewport,
     zoom: number,

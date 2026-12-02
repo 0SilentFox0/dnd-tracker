@@ -1,5 +1,6 @@
 import { type MapView, MIN_TAP_CELL_PX } from '@/lib/utils/battle/grid/layout';
 import { clamp } from '@/lib/utils/common/clamp';
+import { clampAxisOffset } from '@/lib/utils/common/viewport-math';
 
 export interface Size {
     width: number;
@@ -62,31 +63,19 @@ export function needsCamera(view: MapView): boolean {
     return view.grow > 1;
 }
 
-function clampAxis(
-    offset: number,
-    avail: number,
-    span: number,
-    inset = 0,
-    pad = 0
-): number {
-    return span + 2 * pad <= avail - 2 * inset
-        ? (avail - span) / 2
-        : clamp(offset, avail - inset - span - pad, inset + pad);
-}
-
 export function clampCamera(cam: Camera, frame: Frame): Camera {
     const zoom = clamp(cam.zoom, frame.bounds.min, frame.bounds.max);
 
     return {
         zoom,
-        x: clampAxis(
+        x: clampAxisOffset(
             cam.x,
             frame.avail.width,
             frame.content.width * zoom,
             frame.inset?.width,
             frame.pad
         ),
-        y: clampAxis(
+        y: clampAxisOffset(
             cam.y,
             frame.avail.height,
             frame.content.height * zoom,
