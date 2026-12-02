@@ -481,3 +481,12 @@ Left open, with the reason:
 - Guidance: `checkBonus` has no skill, so the +1d4 applies to all ability checks (the chosen skill is not modelled). Enlarge/Reduce: only the Enlarge `+1d4` damage branch is data; Reduce's `-1d4` branch is not.
 - Vampire bites reduce max HP by all damage dealt (piercing plus necrotic), not only the necrotic part.
 - Resistance, Hex, Bless etc. roll their dice only on d20 rolls (attack, save, check, weapon and spell damage); the WFRP pipeline does not roll them.
+
+## Part 6a/6b (rolls and tests)
+
+| template | set | FULL / PARTIAL / NONE before | after |
+|---|---|---|---|
+| srd-5.2 | feats | 6 / 8 / 7 | 10 / 8 / 3 |
+| grim-d100 | spells | 46 / 42 / 164 | 48 / 55 / 149 |
+| grim-d100 | talents | 29 / 3 / 214 | 51 / 41 / 154 |
+

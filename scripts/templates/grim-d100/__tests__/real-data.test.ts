@@ -9,6 +9,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { nameKey } from '@/lib/utils/content/import';
 import { mergeRules } from '@/lib/utils/rules/schema';
 import { isSlug } from '@/lib/utils/templates/slug';
+import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stats';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
 import { planDraft } from '@/systems/wfrp/rules/creation/plan';
 import { rollCreation } from '@/systems/wfrp/rules/creation/roll';
@@ -18,7 +19,13 @@ const pack = readPack('grim-d100');
 
 const data = wfrpDataOf(pack);
 
-const MECHANICAL_STATS = ['attackBonus', 'maxHp', 'initiative', 'speed'];
+const MECHANICAL_STATS = [
+    'attackBonus',
+    'maxHp',
+    'initiative',
+    'speed',
+    ...Object.values(CHAR_STATS),
+];
 
 const abilitiesOf = (feat: Record<string, unknown>) =>
     (feat.abilities ?? []) as Array<{
@@ -143,7 +150,7 @@ describe('grim-d100 catalog', () => {
         expect(data.raceProfiles).toHaveLength(data.races.length);
     });
 
-    it('feat abilities are passive wfrpTalent/wfrpPassion/wfrpPsychology, a sense flag or modifyStat on stats that act on a wfrp hero', () => {
+    it('feat abilities are passive wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod, a sense flag or modifyStat on stats that act on a wfrp hero', () => {
         for (const feat of data.feats)
             for (const ability of abilitiesOf(feat)) {
                 expect(ability.trigger.event).toBe('passive');
@@ -154,6 +161,7 @@ describe('grim-d100 catalog', () => {
                             'wfrpTalent',
                             'wfrpPassion',
                             'wfrpPsychology',
+                            'wfrpTestMod',
                         ].includes(effect.kind)
                     )
                         continue;

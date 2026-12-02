@@ -34,7 +34,9 @@ describe('SRD feats as roll modifiers', () => {
 
         for (const a of abilities) {
             expect(AbilitySchema.safeParse(a).success).toBe(true);
-            expect(a.effects.some((e) => e.kind === 'rollModifier')).toBe(true);
+            expect(
+                a.effects.some((e) => (e.kind as string) === 'rollModifier')
+            ).toBe(true);
         }
     });
 

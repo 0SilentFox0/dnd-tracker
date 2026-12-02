@@ -27,6 +27,10 @@ const MI_LISTS = ['Cleric', 'Druid', 'Wizard'];
 // no SRD background grants these, but the feat text allows them
 export const EXTRA_MAGIC_INITIATE_LISTS = ['Druid'];
 
+// system effects are outside the core effect union; AbilitySchema validates them at build
+const rollMod = (e: object): AbilityCore['effects'][number] =>
+    rollMod({ ...e }) as unknown as AbilityCore['effects'][number];
+
 const boon: FeatMechanics = { abilities: [], choices: [asi(1, 30)] };
 
 export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
@@ -175,12 +179,11 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     trigger: { event: 'passive' },
                     limits: { perTurn: 1 },
                     effects: [
-                        {
-                            kind: 'rollModifier',
+                        rollMod({
                             roll: 'attack',
                             mode: 'missToHit',
                             maxMiss: 20,
-                        },
+                        }),
                     ],
                 },
             },
@@ -197,22 +200,20 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     trigger: { event: 'passive' },
                     limits: { perBattle: 1 },
                     effects: [
-                        {
-                            kind: 'rollModifier',
+                        rollMod({
                             roll: 'd20',
                             mode: 'addDice',
                             dice: '2d4',
                             rangeFeet: 60,
                             target: 'allAllies',
-                        },
-                        {
-                            kind: 'rollModifier',
+                        }),
+                        rollMod({
                             roll: 'd20',
                             mode: 'addDice',
                             dice: '2d4',
                             rangeFeet: 60,
                             target: 'allEnemies',
-                        },
+                        }),
                     ],
                 },
             },
@@ -236,12 +237,11 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                         ],
                     },
                     effects: [
-                        {
-                            kind: 'rollModifier',
+                        rollMod({
                             roll: 'damage',
                             mode: 'floor',
                             min: 3,
-                        },
+                        }),
                     ],
                 },
             },
@@ -260,11 +260,10 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     },
                     limits: { perTurn: 1 },
                     effects: [
-                        {
-                            kind: 'rollModifier',
+                        rollMod({
                             roll: 'damage',
                             mode: 'keepHigher',
-                        },
+                        }),
                     ],
                 },
             },

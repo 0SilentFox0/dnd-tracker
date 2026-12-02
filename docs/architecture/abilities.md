@@ -219,3 +219,13 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **`deathSaveAdvantage`:** прапорець модуля `deathsaves` (`systems/deathsaves/rules/ability-flags.ts`), не ядра — `isEffectInSystem` ховає його в d100.
 - **`casting.exploding`** (вибухові кубики шкоди заклинання): у JSON `casting`, `max` — число `0..10` або формула.
 - **Межі:** WFRP-пайплайн не кидає бонусні кубики; без `rng` (превʼю, баланс, AI) — середнє.
+
+## Кидки й тести (Ч6a/6b покриття здібностей)
+
+Спека — `docs/superpowers/specs/2026-12-02-ability-coverage-p6-rolls-tests.md`; бойова частина — [battle.md](battle.md#точки-кидка-й-модифікатори-ч6a6b-покриття-здібностей).
+- **Запит `systemKind`** (`collectModifiers`): повертає записи системних ефектів певного `kind` (`ModifierEntry.effect/ownerId/ability`), з `event` для умови здібності; ауру без дедуплікації (кожен власник окремо).
+- **`PASSIVE_LIMIT_KINDS`** (`schema/passive-limits.ts`): види, яким пасив дозволяє `limits`; наповнюється при встановленні систем (`system-rows.ts`, рядок `passiveLimits: true`). Суміш лімітованих і нелімітованих ефектів у пасиві — `passiveLimitsKinds`.
+- **`rollModifier`** (d20, `systems/d20/rules/ability-effects.ts`): `roll` = `attack|save|check|damage|d20` (d20 = save+check), `mode` = `reroll|keepHigher|floor|missToHit|addDice`, поля режиму обовʼязкові/заборонені (`rollModFields`), `rangeFeet`/`target` для ефектів на кидки інших. Порядок застосування: floor/keepHigher/reroll → addDice → missToHit; ліміт (`perTurn`/`perBattle`) витрачається лише коли модифікатор змінив результат. У пасиві `rollModifier` — плоска форма (`condition`, `limits`, `effects`).
+- **`wfrpTestMod`** (`systems/wfrp/rules/ability-effects.ts`): `test` (`skill` або `skill:spec`, `SKILL_ADVANCE_KEY_RE`), `sl?`, `advantage?`, `difficultyStep?`; читається `wfrpTestBonus` (`percentile/test-bonus.ts`) у тестах листа, магії, психології й захисті. Ліміти на ньому не фіксуються.
+- **Стати `wfrp*`** (`CHAR_STATS`, `dynamic`): `modifyStat wfrpWs…wfrpFel` читає `withCharMods`; фільтр статів у редакторі показує їх лише композиції з wfrp.
+- **Дані Grim:** таланти SK → `wfrpTestMod` (вердикт `SK_SITUATIONAL` — ситуативне уточнення, `NARR` — додатковий наративний бік), CM → `modifyStat` на `wfrp*` (`CM_DERIVED` — Wounds/Move/Initiative поза боєм), Boon-и → `modifyStat` на 6 раундів (`OVERCAST` — «+2 SL: …» не моделюється), Soul Draw/Vital Siphon → райдери `maxHpBoost`/`heal` від `eventDamage`.

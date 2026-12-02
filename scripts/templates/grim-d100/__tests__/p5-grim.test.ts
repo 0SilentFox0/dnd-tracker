@@ -32,6 +32,12 @@ const durationOf = (slug: string) =>
     row(slug).spellEffects?.map((e) => e.duration);
 
 const FORMULA_ROWS = [
+    'quicksilver-mind',
+    'bark-hide',
+    'feral-surge',
+    'stalker-pelt',
+    'owl-counsel',
+    'light-fingers-boon',
     'mantle-ward',
     'sky-lift',
     'menace-mantle',

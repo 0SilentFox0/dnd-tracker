@@ -499,3 +499,12 @@ Spell reducer/payload facade — `flows/spell-flow.ts`; types/costs/selection �
 - **Cleave** = 6 дуг; push/fire-wave — `hexAwayStep` (cube-округлення, tie-break за найбільшою компонентою; `Math.sign` давав би неіснуючий напрям).
 - **5e на hex:** рух і дистанції = кроки hex × `cellFeet`, без правила 5-10-5 для діагоналі.
 - **Рендер:** `gridMetrics` у `layout.ts` (`mapSize`, `cellAtScreenPoint`, `cellPolygon`, `tokenBox`, `fitMapBox`); заливка області — один `<path>` (`region-path.ts`), контур = ребра, що зустрілись раз (ключ `(cell,dir)` ↔ `(neighbor,opp(dir))`); `data-grid` на якорях FX; маска туману — hex-комірки (≥2 px/клітинку, зсув непарних колонок).
+
+## Точки кидка й модифікатори (Ч6a/6b покриття здібностей)
+
+Дані й схеми — [abilities.md](abilities.md#кидки-й-тести-ч6a6b-покриття-здібностей).
+- **Точки кидка d20:** влучання (`attack`), кубики шкоди зброї (`damage`), рятівні кидки й перевірки (`save`/`check`) беруть `rollModsFor` (`systems/d20/rules/dice/roll-mods.ts`) і застосовують `applyD20RollMods`/`applyDamageRollMods`.
+- **`adjustDamageDice` / `adjustSpellAttack`:** хуки правил системи (`ResolveAttackCtx`) — кидок кубиків шкоди зброї й заклинальної атаки проходять через модифікатори; позаочерговий кидок зброї теж.
+- **`RollModUse` / `applyRollUses`:** застосований лімітований модифікатор повертає `uses`, їх записує `applyRollUses` у `usage` власника здібності; без змін результату витрати немає.
+- **Сейв-викликачі без лімітованих модифікаторів:** hit-rider, fire-burst, mastery, cunning-strike, grapple (немає `round`) — `rollModsFor` без `round` пропускає лімітовані; `save-ends` фіксує ліміт лише для повернутого учасника.
+- **WFRP:** `castSetup`/`channel`/`selfTest` читають `wfrpTestMod` лише на собі (без аур); `difficultyStep` — лише в тестах листа.
