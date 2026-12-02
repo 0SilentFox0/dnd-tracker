@@ -101,7 +101,19 @@
       "all": "Everyone in the area"
     },
     "advancedShow": "Advanced settings",
-    "advancedHide": "Hide advanced settings"
+    "advancedHide": "Hide advanced settings",
+    "saveImmunity": "Immunity after a successful save",
+    "immunityUnits": {
+      "rounds": "Rounds",
+      "hours": "Hours"
+    },
+    "saveModeIf": "Save mode condition",
+    "saveModeAdd": "+ conditional save mode",
+    "saveModeRemove": "Remove",
+    "saveModes": {
+      "advantage": "Advantage",
+      "disadvantage": "Disadvantage"
+    }
   },
   "effects": {
     "title": "Effects",
@@ -172,5 +184,29 @@
   },
   "appearance": {
     "saveFailed": "Could not save the appearance description"
+  },
+  "filter": {
+    "title": "Target filter",
+    "creatureTypes": "Creature types",
+    "excludeCreatureTypes": "Excluded creature types",
+    "tags": "Tags",
+    "maxCr": "Max CR",
+    "maxCrPerLevel": "Max CR per level",
+    "size": {
+      "min": "Min size",
+      "max": "Max size"
+    },
+    "sizes": {
+      "tiny": "Tiny",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Huge",
+      "gargantuan": "Gargantuan"
+    },
+    "conditions": "Target must have a condition (any)",
+    "grappledByCaster": "Grappled by the caster",
+    "movementFly": "Flying targets only",
+    "requiresLineOfSight": "Requires line of sight"
   }
 }

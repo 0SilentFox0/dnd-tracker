@@ -101,7 +101,19 @@
       "all": "Усі в зоні"
     },
     "advancedShow": "Розширені налаштування",
-    "advancedHide": "Сховати розширені налаштування"
+    "advancedHide": "Сховати розширені налаштування",
+    "saveImmunity": "Імунітет після успішного рятунку",
+    "immunityUnits": {
+      "rounds": "Раунди",
+      "hours": "Години"
+    },
+    "saveModeIf": "Умова режиму рятунку",
+    "saveModeAdd": "+ умовний режим рятунку",
+    "saveModeRemove": "Прибрати",
+    "saveModes": {
+      "advantage": "Перевага",
+      "disadvantage": "Перешкода"
+    }
   },
   "effects": {
     "title": "Ефекти",
@@ -172,5 +184,29 @@
   },
   "appearance": {
     "saveFailed": "Не вдалося зберегти опис вигляду"
+  },
+  "filter": {
+    "title": "Фільтр цілей",
+    "creatureTypes": "Типи істот",
+    "excludeCreatureTypes": "Виключені типи істот",
+    "tags": "Теги",
+    "maxCr": "Макс. CR",
+    "maxCrPerLevel": "Макс. CR на рівень",
+    "size": {
+      "min": "Мін. розмір",
+      "max": "Макс. розмір"
+    },
+    "sizes": {
+      "tiny": "Крихітний",
+      "small": "Малий",
+      "medium": "Середній",
+      "large": "Великий",
+      "huge": "Величезний",
+      "gargantuan": "Гігантський"
+    },
+    "conditions": "Ціль має стан (будь-який)",
+    "grappledByCaster": "Схоплена кастером",
+    "movementFly": "Лише літаючі цілі",
+    "requiresLineOfSight": "Потрібна пряма видимість"
   }
 }

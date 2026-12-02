@@ -12,6 +12,7 @@ import {
 import { RANGED_KINDS, targetingOf } from '../targeting-of';
 import { SpellRangeInput } from './SpellRangeInput';
 import { SpellResolutionFields } from './SpellResolutionFields';
+import { SpellTargetFilterFields } from './SpellTargetFilterFields';
 
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
@@ -285,6 +286,25 @@ export function SpellTargetingFields({
                         />
                     </div>
                 )}
+            {(targeting.kind === 'ally' ||
+                targeting.kind === 'enemy' ||
+                targeting.kind === 'area' ||
+                targeting.kind === 'template') && (
+                <SpellTargetFilterFields
+                    idPrefix={id('filter')}
+                    value={targeting.filter}
+                    onChange={(filter) => {
+                        const { filter: _f, ...rest } = targeting;
+
+                        onChange({
+                            ...value,
+                            targeting: (filter
+                                ? { ...rest, filter }
+                                : rest) as SpellTargeting,
+                        });
+                    }}
+                />
+            )}
             {children}
             <SpellResolutionFields
                 value={value}
