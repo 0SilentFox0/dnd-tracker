@@ -23,7 +23,7 @@ import {
     nameKey,
 } from '@/lib/utils/content/import';
 import { WfrpTestModSchema } from '@/systems/wfrp/rules/ability-effects';
-import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stats';
+import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import type { TableRow } from '@/systems/wfrp/rules/tables/schema';

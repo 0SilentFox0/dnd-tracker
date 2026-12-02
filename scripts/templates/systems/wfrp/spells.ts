@@ -6,7 +6,7 @@ import { isRecord } from '@/lib/utils/common/is-record';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { WfrpTestModSchema } from '@/systems/wfrp/rules/ability-effects';
-import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stats';
+import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,

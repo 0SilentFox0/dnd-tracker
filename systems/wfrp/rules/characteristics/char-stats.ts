@@ -1,25 +1,12 @@
+import { CHAR_STATS } from './char-stat-keys';
 import { value } from './derive';
 import {
     CHARACTERISTIC_KEYS,
-    type CharacteristicKey,
     type Characteristics,
 } from './keys';
 
 import { statWithModifiers } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
-
-export const CHAR_STATS = {
-    ws: 'wfrpWs',
-    bs: 'wfrpBs',
-    s: 'wfrpS',
-    t: 'wfrpT',
-    i: 'wfrpI',
-    ag: 'wfrpAg',
-    dex: 'wfrpDex',
-    int: 'wfrpInt',
-    wp: 'wfrpWp',
-    fel: 'wfrpFel',
-} as const satisfies Record<CharacteristicKey, string>;
 
 /** Folds timed and talent `modifyStat` deltas into the base values; unchanged input is returned as is */
 export function withCharMods(

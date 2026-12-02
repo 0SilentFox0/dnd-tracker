@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import {
     createBackgroundSchema,
     updateBackgroundSchema,
 } from '@/lib/schemas/backgrounds';
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
-import '@/lib/test/install-systems';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));

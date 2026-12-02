@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
-
 import { describe, expect, it } from 'vitest';
 
 import { WFRP_ROW_KINDS, type WfrpData } from '../../systems/wfrp/common';

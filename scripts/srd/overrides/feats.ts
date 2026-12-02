@@ -29,7 +29,7 @@ export const EXTRA_MAGIC_INITIATE_LISTS = ['Druid'];
 
 // system effects are outside the core effect union; AbilitySchema validates them at build
 const rollMod = (e: object): AbilityCore['effects'][number] =>
-    rollMod({ ...e }) as unknown as AbilityCore['effects'][number];
+    ({ kind: 'rollModifier', ...e }) as unknown as AbilityCore['effects'][number];
 
 const boon: FeatMechanics = { abilities: [], choices: [asi(1, 30)] };
 

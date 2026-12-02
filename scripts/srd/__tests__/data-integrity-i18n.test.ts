@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 import '@/lib/test/install-systems';
+import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
