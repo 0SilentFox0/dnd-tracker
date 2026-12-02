@@ -219,6 +219,7 @@
     "broke": "{head} — втрачає концентрацію на «{spell}»"
   },
   "saves": {
+    "spellMode": "Ефект заклинання",
     "head": "🎲 {name}: рятівний кидок {ability} {total} проти СК {dc}",
     "freed": "{head} — звільняється від стану «{effect}»",
     "kept": "{head} — стан «{effect}» лишається",
@@ -312,6 +313,7 @@
     "castCancelled": "{name}: накладання скасовано",
     "ingredientsSpent": "🧪 {name}: витрачено інгредієнти — {list}",
     "serverSaves": "🎲 рятівні кидки кинув сервер: {names}",
+    "saveImmunity": "🛡️ {target}: імунітет до {spell} від цього заклинача",
     "saveCrit": "🎯 {target}: {effect} — {flavor}"
   },
   "ability": {

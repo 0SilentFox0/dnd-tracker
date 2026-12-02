@@ -1,4 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
+import { textRef } from '@/lib/i18n/text-ref';
 import {
     collectModifiers,
     type ModifierResult,
@@ -21,6 +22,8 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
+
+const SPELL_MODE_LABEL: LogLine = textRef('battleLog.saves.spellMode');
 
 const covers = (
     abilities: readonly AbilityKey[] | 'all',
@@ -199,11 +202,25 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
         source
     );
 
-    const mode: SaveRollMode = input.advantage
-        ? sm.reasons.disadvantage.length > 0
-            ? 'normal'
-            : 'advantage'
-        : sm.mode;
+    const reasons = {
+        advantage: input.advantage
+            ? uniqueLines([...sm.reasons.advantage, SPELL_MODE_LABEL])
+            : sm.reasons.advantage,
+        disadvantage: input.disadvantage
+            ? uniqueLines([...sm.reasons.disadvantage, SPELL_MODE_LABEL])
+            : sm.reasons.disadvantage,
+    };
+
+    const hasAdv = reasons.advantage.length > 0;
+
+    const hasDis = reasons.disadvantage.length > 0;
+
+    const mode: SaveRollMode =
+        hasAdv && !hasDis
+            ? 'advantage'
+            : hasDis && !hasAdv
+              ? 'disadvantage'
+              : 'normal';
 
     const { autoFail } = sm;
 

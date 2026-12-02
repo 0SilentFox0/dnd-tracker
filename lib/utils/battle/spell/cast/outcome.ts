@@ -9,6 +9,8 @@ import {
     replaceParticipant,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { narrowEventTarget } from '@/lib/utils/abilities/engine/core/when';
+import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
 import {
     forcedRollMode,
@@ -473,10 +475,26 @@ export function resolveOutcome(
 
         const dc = state.saveDc;
 
+        const modeIf = (def.resolution.saveModeIf ?? []).filter((e) =>
+            evaluateCondition(e.if, {
+                owner: state.caster,
+                participants: flow.ps,
+                event: narrowEventTarget(null, state.caster.basicInfo.id, id),
+                rules: flow.ctx.rules,
+                map: flow.ctx.map,
+            })
+        );
+
         const r = saves.roll({
             target,
             ability: saveAbility,
             dc,
+            ...(modeIf.some((e) => e.mode === 'advantage') && {
+                advantage: true,
+            }),
+            ...(modeIf.some((e) => e.mode === 'disadvantage') && {
+                disadvantage: true,
+            }),
             participants: flow.ps,
             rules: flow.ctx.rules,
             rng: state.rng,
@@ -511,6 +529,13 @@ export function resolveOutcome(
             flow.ps = replaceParticipant(flow.ps, resisted.participant);
 
         const success = resisted.result.success;
+
+        const margin = r.autoFail ? -99 : dc === undefined ? 0 : total - dc;
+
+        const saveInfo = {
+            success,
+            margin: success ? Math.max(0, margin) : Math.min(-1, margin),
+        };
 
         state.saves.push({
             participantId: id,
@@ -579,9 +604,10 @@ export function resolveOutcome(
 
         if (crit?.type === 'negate_damage') factor = 0;
 
-        if (factor === 0) return SKIPPED;
+        if (factor === 0) return { ...SKIPPED, save: saveInfo };
 
         return {
+            save: saveInfo,
             skip: false,
             factor,
             raceMultiplier:

@@ -6,6 +6,7 @@ import {
     applyRawDamage,
     applyRawHeal,
 } from '@/lib/utils/abilities/engine/effects/hp';
+import { conditionReadsSave } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
@@ -31,6 +32,7 @@ import {
 import {
     isDamageEffect,
     NO_TARGET_KINDS,
+    type Outcome,
     type SpellCastState,
     usesRoll,
 } from '@/lib/utils/battle/spell/cast/state';
@@ -464,17 +466,45 @@ export function applyTo(
     id: string,
     index: number
 ): void {
+    applyWithOutcome(state, effect, effectIndex, id, index, undefined);
+}
+
+function applyWithOutcome(
+    state: SpellCastState,
+    effect: Effect,
+    effectIndex: number,
+    id: string,
+    index: number,
+    forced: Outcome | undefined
+): void {
     state.touchedIds.add(id);
 
     if (effect.kind === 'when') {
+        const known = outcomeFor(state, id);
+
         const branch = whenBranch(effect, {
             owner: getP(state.flow, casterIdOf(state)),
             targetId: id,
             participants: state.flow.ps,
             event: null,
+            ctx: {
+                rules: state.flow.ctx.rules,
+                map: state.flow.ctx.map,
+                save: known.save,
+            },
         });
 
-        for (const b of branch) applyTo(state, b, effectIndex, id, index);
+        const ungated =
+            conditionReadsSave(effect.if) && known.save
+                ? {
+                      skip: false,
+                      factor: 1,
+                      raceMultiplier: known.raceMultiplier,
+                  }
+                : undefined;
+
+        for (const b of branch)
+            applyWithOutcome(state, b, effectIndex, id, index, ungated);
 
         return;
     }
@@ -488,7 +518,7 @@ export function applyTo(
             baseFor(state, effect, id)
         );
 
-    const outcome = outcomeFor(state, id);
+    const outcome = forced ?? outcomeFor(state, id);
 
     if (
         outcome.negateEffects &&

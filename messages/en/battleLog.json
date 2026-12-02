@@ -219,6 +219,7 @@
     "broke": "{head} — loses concentration on “{spell}”"
   },
   "saves": {
+    "spellMode": "Spell effect",
     "head": "🎲 {name}: {ability} saving throw {total} vs DC {dc}",
     "freed": "{head} — is freed from “{effect}”",
     "kept": "{head} — “{effect}” remains",
@@ -312,6 +313,7 @@
     "castCancelled": "{name}: casting cancelled",
     "ingredientsSpent": "🧪 {name}: ingredients spent — {list}",
     "serverSaves": "🎲 saving throws rolled by the server: {names}",
+    "saveImmunity": "🛡️ {target}: immune to {spell} from this caster",
     "saveCrit": "🎯 {target}: {effect} — {flavor}"
   },
   "ability": {
