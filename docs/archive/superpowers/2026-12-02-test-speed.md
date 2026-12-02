@@ -89,4 +89,4 @@ CPU ≈ 200 (`unit`) + 90 (`dom`) + ~1300 (`isolated` без реєстру) ≈
 
 Перевірки: `unit`+`dom` зелені з `--sequence.shuffle.files` (seeds 11, 29) і без; навмисна поломка (uk/en `common.save`, `errorResponse` 404→410, інверсія `prefersReducedMotion`) — **125 падінь у старій і 125 у новій, набори ідентичні**.
 
-CI: чернетка `.github/workflows/test.yml` (4 шарди `unit/dom/isolated` + `ratchets` + `tsc` з 8 ГБ heap), шард 1/4 локально = 842 файли за 43 с. Не закомічено до згоди.
+CI: чернетка `docs/superpowers/plans/2026-12-02-ci-test-workflow.draft.yml` (→ `.github/workflows/test.yml` після згоди) (4 шарди `unit/dom/isolated` + `ratchets` + `tsc` з 8 ГБ heap), шард 1/4 локально = 842 файли за 43 с. Не закомічено до згоди.
