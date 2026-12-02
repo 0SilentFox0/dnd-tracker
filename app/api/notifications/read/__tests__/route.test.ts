@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     playerNotification: { updateMany: vi.fn() },
-}));
+};
 
-const requireAuth = vi.hoisted(() => vi.fn());
+const requireAuth = vi.fn();
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireAuth }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/utils/api/api-auth', () => ({ requireAuth }));
 
 import { POST } from '../route';
 

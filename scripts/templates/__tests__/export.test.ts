@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { bundleToPack, leakedIds, modulesMismatch } from '../lib/export';
+import { mapJsonRefs, slugsToIds } from '../lib/json-refs';
 import type { PackRow } from '../lib/pack';
 import { treeFromPack } from '../systems/homm/skill-trees';
 
@@ -325,8 +326,6 @@ describe('skill tree rows', () => {
 
 describe('JSON row references', () => {
     it('exports slugs inside JSON columns and flags unknown slugs in the validator input', async () => {
-        const { mapJsonRefs, slugsToIds } = await import('../lib/json-refs');
-
         const value = {
             effects: [{ kind: 'summon', unitId: 'u1', spellIds: ['s1', 's2'] }],
         };

@@ -7,6 +7,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
@@ -229,10 +230,6 @@ describe('charm', () => {
     });
 
     it('зачарований юніт, що помер, повертається на свій бік', async () => {
-        const { resolveDowned } = await import(
-            '@/lib/utils/abilities/engine/core/run-abilities'
-        );
-
         const ogre = unitOf('ogre', ParticipantSide.ENEMY);
 
         const charmed = cast(charm, ogre).participants[1];

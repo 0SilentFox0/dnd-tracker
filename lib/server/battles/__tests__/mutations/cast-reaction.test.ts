@@ -10,6 +10,7 @@ import { createCounterWindowMutation } from '@/lib/server/battles/mutations/coun
 import { executeCast } from '@/lib/server/battles/mutations/spell/cast-execute';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
+import { redactCounterForPlayers } from '@/lib/utils/battle/counter/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { mulberry32 } from '@/lib/utils/common/rng';
@@ -23,7 +24,8 @@ import type { BattleParticipant } from '@/types/battle';
 let fake: RuleSystemCastReaction | undefined;
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => {
-    const real = await importOriginal<typeof import('@/lib/utils/rules/systems')>();
+    const real =
+        await importOriginal<typeof import('@/lib/utils/rules/systems')>();
 
     return {
         ...real,
@@ -46,9 +48,10 @@ vi.mock('@/lib/utils/rules/systems', async (importOriginal) => {
 vi.mock(
     '@/lib/server/battles/mutations/spell/cast-execute',
     async (importOriginal) => {
-        const real = await importOriginal<
-            typeof import('@/lib/server/battles/mutations/spell/cast-execute')
-        >();
+        const real =
+            await importOriginal<
+                typeof import('@/lib/server/battles/mutations/spell/cast-execute')
+            >();
 
         return { ...real, executeCast: vi.fn(real.executeCast) };
     }
@@ -161,8 +164,9 @@ const reactionOf = (
         data: {
             key: 'wfrp',
             data: {
-                probeHp: resolved.find((p: BattleParticipant) => p.basicInfo.id === 'gob')
-                    ?.combatStats.currentHp,
+                probeHp: resolved.find(
+                    (p: BattleParticipant) => p.basicInfo.id === 'gob'
+                )?.combatStats.currentHp,
             },
         },
     })),
@@ -238,7 +242,10 @@ describe('cast reaction window', () => {
     });
 
     it('mayReact false: no probe', async () => {
-        fake = { ...reactionOf(), mayReact: spy.mayReact.mockReturnValue(false) };
+        fake = {
+            ...reactionOf(),
+            mayReact: spy.mayReact.mockReturnValue(false),
+        };
 
         const out = await cast(base([hero, goblin, foe2]));
 
@@ -275,7 +282,9 @@ describe('cast reaction window', () => {
         expect(typeof pending.hidden.seed).toBe('number');
         expect(pending.hidden.request.castRoll).toBe(30);
         expect(JSON.stringify(pending.shown)).not.toContain('probeHp');
-        expect(spy.open.mock.calls[0][0].participants).toEqual(ctx.participants);
+        expect(spy.open.mock.calls[0][0].participants).toEqual(
+            ctx.participants
+        );
     });
 
     it('open returning null runs the cast with the probe seed', async () => {
@@ -335,8 +344,8 @@ describe('cast reaction window', () => {
         expect(out.response).toMatchObject({ countered: true });
         expect(hp(out, 'gob')).toBe(goblin.combatStats.currentHp);
         expect(
-            out.participants.find((p) => p.basicInfo.id === 'hero')
-                ?.actionFlags.hasUsedAction
+            out.participants.find((p) => p.basicInfo.id === 'hero')?.actionFlags
+                .hasUsedAction
         ).toBe(true);
         expect(logged(out)).toContain('battleActions.spell.cancelled');
         expect(logged(out)).toContain('dispel line');
@@ -395,9 +404,9 @@ describe('cast reaction window', () => {
             windowId: pending.shown.windowId,
         } as CounterWindowBody;
 
-        await expect(machine()(ctx, body)).rejects.toMatchObject(
-            { params: { retryAfterMs: expect.any(Number) } }
-        );
+        await expect(machine()(ctx, body)).rejects.toMatchObject({
+            params: { retryAfterMs: expect.any(Number) },
+        });
 
         const late = await machine({
             now: () => Date.now() + 11_000,
@@ -410,9 +419,9 @@ describe('cast reaction window', () => {
             windowId: pending.shown.windowId,
         } as CounterWindowBody;
 
-        await expect(
-            machine()(ctx, closeAll)
-        ).rejects.toMatchObject({ status: 403 });
+        await expect(machine()(ctx, closeAll)).rejects.toMatchObject({
+            status: 403,
+        });
 
         const dm = await machine()(asDm(ctx), closeAll);
 
@@ -478,10 +487,6 @@ describe('cast reaction window', () => {
         fake = reactionOf();
 
         const { pending } = await openWindow();
-
-        const { redactCounterForPlayers } = await import(
-            '@/lib/utils/battle/counter/pending'
-        );
 
         const out = redactCounterForPlayers(pending.shown);
 

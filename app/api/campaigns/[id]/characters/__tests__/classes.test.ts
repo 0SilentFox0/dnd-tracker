@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
+import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
@@ -67,10 +69,6 @@ const campaign = (classesEnabled: boolean) => ({
 });
 
 const patch = async (body: object) => {
-    const { patchCharacter } = await import(
-        '@/app/api/campaigns/[id]/characters/[characterId]/patch-character'
-    );
-
     return patchCharacter(
         new Request('http://x', {
             method: 'PATCH',
@@ -261,10 +259,6 @@ describe('PATCH character classes', () => {
     });
 
     it("class у тілі необов'язковий, якщо є непорожні classes", async () => {
-        const { updateCharacterSchema } = await import(
-            '@/lib/server/characters/core/update-character-schema'
-        );
-
         expect(
             updateCharacterSchema.safeParse({
                 class: '',

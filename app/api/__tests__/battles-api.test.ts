@@ -3,11 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRequest, getResponseJson, getResponseStatus } from './helpers';
 
+import { PATCH } from '@/app/api/campaigns/[id]/battles/[battleId]/route';
+import * as battlesRoute from '@/app/api/campaigns/[id]/battles/route';
 import { prisma } from '@/lib/db';
 import { currentContentWrite } from '@/lib/server/content/write-context';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireAuth: vi.fn(),
     requireDM: vi.fn(),
@@ -50,7 +51,7 @@ describe('GET /api/campaigns/[id]/battles', () => {
             NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         );
 
-        const { GET } = await import('@/app/api/campaigns/[id]/battles/route');
+        const { GET } = battlesRoute;
 
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles'
@@ -99,7 +100,7 @@ describe('GET /api/campaigns/[id]/battles', () => {
             mockBattles as never
         );
 
-        const { GET } = await import('@/app/api/campaigns/[id]/battles/route');
+        const { GET } = battlesRoute;
 
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles'
@@ -147,7 +148,7 @@ describe('GET /api/campaigns/[id]/battles', () => {
             },
         ] as never);
 
-        const { GET } = await import('@/app/api/campaigns/[id]/battles/route');
+        const { GET } = battlesRoute;
 
         const response = await GET(
             createRequest('http://localhost/api/campaigns/c1/battles'),
@@ -172,7 +173,7 @@ describe('POST /api/campaigns/[id]/battles', () => {
             NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         );
 
-        const { POST } = await import('@/app/api/campaigns/[id]/battles/route');
+        const { POST } = battlesRoute;
 
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles',
@@ -213,7 +214,7 @@ describe('POST /api/campaigns/[id]/battles', () => {
             },
         });
 
-        const { POST } = await import('@/app/api/campaigns/[id]/battles/route');
+        const { POST } = battlesRoute;
 
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles',
@@ -266,7 +267,7 @@ describe('POST /api/campaigns/[id]/battles', () => {
             created as never
         );
 
-        const { POST } = await import('@/app/api/campaigns/[id]/battles/route');
+        const { POST } = battlesRoute;
 
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles',
@@ -308,7 +309,7 @@ describe('POST /api/campaigns/[id]/battles — map background', () => {
     async function post(background: string | null) {
         vi.mocked(apiAuth.requireDM).mockResolvedValue(dm as never);
 
-        const { POST } = await import('@/app/api/campaigns/[id]/battles/route');
+        const { POST } = battlesRoute;
 
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles',
@@ -410,10 +411,6 @@ describe('PATCH /api/campaigns/[id]/battles/[battleId] — map', () => {
         } as never);
         vi.mocked(prisma.battleScene.update).mockResolvedValue({} as never);
 
-        const { PATCH } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/route'
-        );
-
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles/b1',
             {
@@ -477,10 +474,6 @@ describe('PATCH /api/campaigns/[id]/battles/[battleId] — map', () => {
             },
         } as never);
         vi.mocked(prisma.battleScene.update).mockResolvedValue({} as never);
-
-        const { PATCH } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/route'
-        );
 
         await PATCH(
             createRequest('http://localhost/api/campaigns/c1/battles/b1', {

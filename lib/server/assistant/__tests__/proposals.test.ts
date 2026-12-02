@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { applyProposal } from '@/lib/server/assistant/proposals';
+import { applyAiOps } from '@/lib/utils/scenario/ai-ops';
 
 const tx = vi.hoisted(() => ({
     $queryRaw: vi.fn(async () => [{ id: 'camp' }]),
@@ -47,16 +49,10 @@ describe('applyProposal', () => {
     });
 
     const run = async (applied: unknown) => {
-        const { applyAiOps } = await import('@/lib/utils/scenario/ai-ops');
-
         vi.mocked(applyAiOps).mockReturnValue({
             ok: true,
             content: applied,
         } as never);
-
-        const { applyProposal } = await import(
-            '@/lib/server/assistant/proposals'
-        );
 
         return applyProposal('camp', 'dm', 'pr');
     };

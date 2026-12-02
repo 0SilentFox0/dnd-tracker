@@ -14,8 +14,9 @@ import type {
     ActionPreview,
     AssistantCaller,
 } from '@/lib/server/assistant/types';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-const dbMocks = vi.hoisted(() => ({
+const dbMocks = {
     assistantIntent: {
         upsert: vi.fn<
             (args: Prisma.AssistantIntentUpsertArgs) => Promise<unknown>
@@ -39,9 +40,9 @@ const dbMocks = vi.hoisted(() => ({
                 ) => Promise<unknown>
             >(),
     },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: dbMocks }));
+fakeModule('@/lib/db', () => ({ prisma: dbMocks }));
 
 const caller: AssistantCaller = {
     actor: {

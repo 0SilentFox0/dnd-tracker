@@ -4,6 +4,7 @@ import * as path from 'path';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 
+import { grimPromptRows } from '../../assets/grim-icons/prompts';
 import {
     bucketOf,
     ICON_SIZE_BY_KIND,
@@ -11,6 +12,7 @@ import {
     uploadIcons,
 } from '../lib/icons-upload';
 import { readPack } from '../lib/pack';
+import { WFRP_ROW_KINDS, wfrpDataOf } from '../systems/wfrp/common';
 
 const fixtures = path.join(__dirname, 'fixtures');
 
@@ -56,14 +58,6 @@ describe('icon upload planning', () => {
 
     it('grim-d100: the planned files are the ones the prompt generator names, with the career and feat buckets', async () => {
         const grim = readPack('grim-d100');
-
-        const { grimPromptRows } = await import(
-            '../../assets/grim-icons/prompts'
-        );
-
-        const { WFRP_ROW_KINDS, wfrpDataOf } = await import(
-            '../systems/wfrp/common'
-        );
 
         const readSubject = (name: string) =>
             JSON.parse(

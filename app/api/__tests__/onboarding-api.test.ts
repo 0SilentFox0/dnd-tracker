@@ -3,13 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
 import { WHATS_NEW } from '@/lib/onboarding/whats-new';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireAuth: vi.fn(),
     requireCampaignAccess: vi.fn(),
 }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         $queryRaw: vi.fn(),
         userOnboardingFlag: {

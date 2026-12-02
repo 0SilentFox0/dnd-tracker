@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
 import { cleanupAssistantData } from '@/lib/server/assistant/cleanup';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         assistantIntent: {
             updateMany: vi.fn().mockResolvedValue({ count: 2 }),

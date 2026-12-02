@@ -1,13 +1,19 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DELETE, PATCH } from '@/app/api/campaigns/[id]/tracks/[trackId]/route';
+import { PUT } from '@/app/api/campaigns/[id]/tracks/order/route';
+import * as tracksRoute from '@/app/api/campaigns/[id]/tracks/route';
+import { POST as ticket } from '@/app/api/campaigns/[id]/tracks/upload-url/route';
 import * as apiTokens from '@/lib/ai/api-tokens';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { tracksResource } from '@/lib/server/content/resources/tracks';
+import { createContent } from '@/lib/server/content/service';
+import { currentContentWrite } from '@/lib/server/content/write-context';
 import * as storage from '@/lib/supabase/battle-music-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import * as oembed from '@/lib/utils/audio/youtube-oembed';
-
 vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     ...(await orig<typeof apiTokens>()),
     verifyApiToken: vi.fn(),
@@ -81,10 +87,6 @@ const req = (method: string, body?: unknown) =>
 const params = (extra: Record<string, string> = {}) =>
     ({ params: Promise.resolve({ id: 'camp1', ...extra }) }) as never;
 
-async function tracksRoute() {
-    return import('@/app/api/campaigns/[id]/tracks/route');
-}
-
 describe('tracks API', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -110,7 +112,7 @@ describe('tracks API', () => {
             NextResponse.json({ error: 'forbidden' }, { status: 403 }) as never
         );
 
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         expect(
             (
@@ -135,7 +137,7 @@ describe('tracks API', () => {
             locale: 'uk' as const,
         });
 
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         const viaToken = (body: unknown) =>
             new Request('http://x', {
@@ -169,7 +171,7 @@ describe('tracks API', () => {
     });
 
     it('файл: перевірений шлях кампанії → 201, url зі Storage, sortOrder у кінець', async () => {
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         const res = await POST(
             req('POST', {
@@ -201,7 +203,7 @@ describe('tracks API', () => {
     });
 
     it('файл: шлях іншої кампанії або неперевірений обʼєкт — 400 без запису', async () => {
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         expect(
             (
@@ -237,7 +239,7 @@ describe('tracks API', () => {
             row() as never
         );
 
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         const res = await POST(
             req('POST', { kind: 'file', path: PATH, title: 'x' }),
@@ -256,7 +258,7 @@ describe('tracks API', () => {
     });
 
     it('YouTube: id з посилання, назва ДМ або oEmbed, інакше «YouTube <id>»', async () => {
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         await POST(
             req('POST', {
@@ -305,11 +307,7 @@ describe('tracks API', () => {
     it('ліміт 200: і квиток, і створення відмовляють', async () => {
         vi.mocked(prisma.campaignTrack.count).mockResolvedValue(200);
 
-        const { POST } = await tracksRoute();
-
-        const { POST: ticket } = await import(
-            '@/app/api/campaigns/[id]/tracks/upload-url/route'
-        );
+        const { POST } = tracksRoute;
 
         const created = await POST(
             req('POST', {
@@ -349,10 +347,6 @@ describe('tracks API', () => {
             },
         });
 
-        const { POST: ticket } = await import(
-            '@/app/api/campaigns/[id]/tracks/upload-url/route'
-        );
-
         expect(
             (
                 await ticket(
@@ -388,10 +382,6 @@ describe('tracks API', () => {
     });
 
     it('DELETE: трек іншої кампанії — 404; свій файл — запис і обʼєкт Storage', async () => {
-        const { DELETE } = await import(
-            '@/app/api/campaigns/[id]/tracks/[trackId]/route'
-        );
-
         vi.mocked(prisma.campaignTrack.findFirst).mockResolvedValueOnce(
             null as never
         );
@@ -418,10 +408,6 @@ describe('tracks API', () => {
     });
 
     it('DELETE файлу: шлях іншої кампанії у URL — не видаляє обʼєкт Storage', async () => {
-        const { DELETE } = await import(
-            '@/app/api/campaigns/[id]/tracks/[trackId]/route'
-        );
-
         vi.mocked(prisma.campaignTrack.findFirst).mockResolvedValueOnce(
             row({ url: 'https://s/battle-music/other-camp.mp3' }) as never
         );
@@ -439,10 +425,6 @@ describe('tracks API', () => {
     });
 
     it('DELETE файлу: null у trackObjectPath — не видаляє обʼєкт Storage', async () => {
-        const { DELETE } = await import(
-            '@/app/api/campaigns/[id]/tracks/[trackId]/route'
-        );
-
         vi.mocked(prisma.campaignTrack.findFirst).mockResolvedValueOnce(
             row() as never
         );
@@ -458,10 +440,6 @@ describe('tracks API', () => {
     });
 
     it('PATCH перейменовує', async () => {
-        const { PATCH } = await import(
-            '@/app/api/campaigns/[id]/tracks/[trackId]/route'
-        );
-
         vi.mocked(prisma.campaignTrack.findFirst).mockResolvedValueOnce(
             row() as never
         );
@@ -482,10 +460,6 @@ describe('tracks API', () => {
     });
 
     it('PATCH змінює посилання YouTube й тривалість; для файлу посилання заборонене; порожній запит — 400', async () => {
-        const { PATCH } = await import(
-            '@/app/api/campaigns/[id]/tracks/[trackId]/route'
-        );
-
         vi.mocked(prisma.campaignTrack.findFirst).mockResolvedValue(
             row({
                 kind: 'youtube',
@@ -542,10 +516,6 @@ describe('tracks API', () => {
     });
 
     it('PUT order: лише повний набір треків кампанії', async () => {
-        const { PUT } = await import(
-            '@/app/api/campaigns/[id]/tracks/order/route'
-        );
-
         vi.mocked(prisma.campaignTrack.findMany).mockResolvedValue([
             row({ id: 'a' }),
             row({ id: 'b' }),
@@ -575,10 +545,6 @@ describe('tracks API', () => {
 });
 
 it('network title lookup runs before the content lock', async () => {
-    const { currentContentWrite } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     vi.mocked(apiAuth.requireDM).mockResolvedValue(dm);
     vi.mocked(prisma.campaignTrack.count).mockResolvedValue(0);
     vi.mocked(prisma.$transaction).mockImplementation((async (
@@ -592,12 +558,6 @@ it('network title lookup runs before the content lock', async () => {
         expect(currentContentWrite()).toBeUndefined();
         throw new Error('STOP_BEFORE_DB');
     });
-
-    const { createContent } = await import('@/lib/server/content/service');
-
-    const { tracksResource } = await import(
-        '@/lib/server/content/resources/tracks'
-    );
 
     await expect(
         createContent(

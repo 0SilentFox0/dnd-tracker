@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { rotateApiToken } from '../api-tokens';
+
+import { fakeModule } from '@/lib/test/fake-modules';
 
 type Row = {
     id: string;
@@ -17,9 +19,9 @@ type Row = {
     createdAt: Date;
 };
 
-const store = vi.hoisted(() => ({ rows: [] as unknown[] }));
+const store = { rows: [] as unknown[] };
 
-vi.mock('@/lib/db', () => {
+fakeModule('@/lib/db', () => {
     const rows = () => store.rows as Row[];
 
     const matches = (row: Row, where: Partial<Row>) =>

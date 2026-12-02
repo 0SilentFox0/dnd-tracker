@@ -50,8 +50,6 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
     removeWorldMapFiles: vi.fn(),
 }));
 vi.mock('@/lib/utils/api/as-dm', async () => {
-    const { handleApiError } = await import('@/lib/utils/api/error-handler');
-
     return {
         withDM: async (
             _c: string,
@@ -64,6 +62,7 @@ vi.mock('@/lib/utils/api/as-dm', async () => {
 import { updateWorldMapHandler } from '../map-handlers';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { handleApiError } from '@/lib/utils/api/error-handler';
 
 const req = (body: unknown) =>
     new Request('http://localhost/x', {
@@ -160,9 +159,7 @@ describe('updateWorldMapHandler re-parenting', () => {
         const res = await call();
 
         expect(res.status).toBe(409);
-        expect((await res.json()).error).toBe(
-            API_ERRORS.WORLD_ROOT_IMMOVABLE
-        );
+        expect((await res.json()).error).toBe(API_ERRORS.WORLD_ROOT_IMMOVABLE);
     });
 
     it('rejects a marker of another campaign', async () => {

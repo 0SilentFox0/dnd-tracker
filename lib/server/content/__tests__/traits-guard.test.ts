@@ -13,6 +13,7 @@ import {
     assertEffectsInComposition,
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
+import { dropForeignConditions } from '@/lib/server/content/traits-guard';
 import { ownershipOf } from '@/lib/utils/abilities/registry/effects/ownership';
 import type { Actor } from '@/lib/utils/api/actor';
 
@@ -277,10 +278,6 @@ describe('dropForeignConditions', () => {
     ];
 
     it('drops 5e conditions in wfrp without failing the import', async () => {
-        const { dropForeignConditions } = await import(
-            '@/lib/server/content/traits-guard'
-        );
-
         const out = dropForeignConditions({ key: 'wfrp' }, mixed);
 
         expect(out.dropped).toBe(2);
@@ -294,10 +291,6 @@ describe('dropForeignConditions', () => {
     });
 
     it('leaves dnd5e unchanged', async () => {
-        const { dropForeignConditions } = await import(
-            '@/lib/server/content/traits-guard'
-        );
-
         expect(dropForeignConditions({ key: 'dnd5e' }, mixed)).toEqual({
             abilities: mixed,
             dropped: 0,

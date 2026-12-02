@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { adaptCompendium } from '../adapt';
 import { buildDependencyClosure } from '../dependencies';
 import { canonicalKey } from '../identity';
+import { buildImportPlan } from '../plan';
 
 describe('explicit template dependency closure', () => {
     const refKey = canonicalKey('class', 'Mage', 'Core', 'classic');
@@ -103,10 +105,6 @@ describe('explicit template dependency closure', () => {
 });
 
 it('creates a bootstrapped parent before merging its imported nested option', async () => {
-    const { adaptCompendium } = await import('../adapt');
-
-    const { buildImportPlan } = await import('../plan');
-
     const refKey = canonicalKey('race', 'People', 'Absent', 'one');
 
     const closure = buildDependencyClosure(

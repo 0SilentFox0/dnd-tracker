@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as battlesRoute from '@/app/api/campaigns/[id]/battles/route';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
-
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),
     requireDM: vi.fn(),
 }));
-vi.mock('@/lib/db', () => ({ prisma: { battleScene: { findMany: vi.fn() } } }));
+fakeModule('@/lib/db', () => ({
+    prisma: { battleScene: { findMany: vi.fn() } },
+}));
 
 const get = async (query: string) => {
-    const { GET } = await import('@/app/api/campaigns/[id]/battles/route');
+    const { GET } = battlesRoute;
 
     return GET(new Request(`http://x/api/campaigns/c1/battles${query}`), {
         params: Promise.resolve({ id: 'c1' }),

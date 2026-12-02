@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const queryRaw = vi.hoisted(() => vi.fn());
+import { fakeModule } from '@/lib/test/fake-modules';
 
-const executeRaw = vi.hoisted(() => vi.fn());
+const queryRaw = vi.fn();
 
-vi.mock('@/lib/db', () => ({
+const executeRaw = vi.fn();
+
+fakeModule('@/lib/db', () => ({
     prisma: { $queryRaw: queryRaw, $executeRaw: executeRaw },
 }));
 

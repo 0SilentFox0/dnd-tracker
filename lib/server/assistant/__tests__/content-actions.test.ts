@@ -8,13 +8,17 @@ vi.mock('@/lib/server/content/kind-active', () => ({
 
 import { executorDatabase } from './fixtures/executor-db';
 
+import { ASSISTANT_ROUTE_COVERAGE } from '@/lib/server/assistant/__tests__/helpers/coverage';
 import { createContentActions } from '@/lib/server/assistant/actions/content';
 import { dispatchContentAlias } from '@/lib/server/assistant/actions/content-aliases';
+import { CONTENT_ACTION_COVERAGE } from '@/lib/server/assistant/actions/content-coverage';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import { createAssistantExecutor } from '@/lib/server/assistant/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
+import { moduleContentOperations } from '@/lib/server/content/module-operations';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
+import { systemContentKinds } from '@/lib/server/systems/lookup';
 
 const caller: AssistantCaller = {
     actor: {
@@ -415,22 +419,6 @@ it('a target removed after preview marks the intent stale', async () => {
 });
 
 it('every Task5 route method resolves to a real content action', async () => {
-    const { CONTENT_ACTION_COVERAGE } = await import(
-        '@/lib/server/assistant/actions/content-coverage'
-    );
-
-    const { ASSISTANT_ROUTE_COVERAGE } = await import(
-        '@/lib/server/assistant/__tests__/helpers/coverage'
-    );
-
-    const { systemContentKinds } = await import(
-        '@/lib/server/systems/lookup'
-    );
-
-    const { moduleContentOperations } = await import(
-        '@/lib/server/content/module-operations'
-    );
-
     const catalog = createActionCatalog(createContentActions());
 
     const DISPATCHER = 'campaigns/[id]/[kind]/[[...rest]]';

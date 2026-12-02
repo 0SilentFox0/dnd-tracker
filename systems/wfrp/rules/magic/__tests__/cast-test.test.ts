@@ -4,8 +4,10 @@ import { applyWfrpConditionTo } from '../../conditions/apply';
 import { FORTUNE_INPUT } from '../../percentile/fortune';
 import { ACTION_SLOT } from '../../slots';
 import { withWfrpState } from '../../state';
+import { channelBadge } from '../badge';
 import { wfrpCastTest } from '../cast-test';
 import { MAX_OVERCAST_STEPS } from '../constants';
+import { WFRP_TESTED_MAGIC } from '../index';
 import { caster } from './fixtures';
 
 import { textRef } from '@/lib/i18n/text-ref';
@@ -230,8 +232,6 @@ describe('wfrpCastTest', () => {
 
 describe('castPreview and badge', () => {
     it('shows both targets, banked SL and armour', async () => {
-        const { WFRP_TESTED_MAGIC } = await import('../index');
-
         expect(
             WFRP_TESTED_MAGIC.castPreview(caster({ channelledSl: 2 }))
         ).toEqual({
@@ -243,8 +243,6 @@ describe('castPreview and badge', () => {
     });
 
     it('badge only while SL is banked', async () => {
-        const { channelBadge } = await import('../badge');
-
         expect(channelBadge(caster())).toBeNull();
         expect(channelBadge(caster({ channelledSl: 3 }))).toMatchObject({
             permanent: true,
@@ -339,8 +337,6 @@ describe('prayers', () => {
     });
 
     it('preview of a prayer ignores channelling and armour', async () => {
-        const { WFRP_TESTED_MAGIC } = await import('../index');
-
         expect(
             WFRP_TESTED_MAGIC.castPreview(
                 caster({

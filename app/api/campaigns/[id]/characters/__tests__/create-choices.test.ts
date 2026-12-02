@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createCharacter } from '../create-character';
+
 import { prisma } from '@/lib/db';
 import {
     refs,
@@ -73,8 +75,6 @@ const body = {
 };
 
 const post = async (extra: object) => {
-    const { createCharacter } = await import('../create-character');
-
     return createCharacter(
         new Request('http://x', {
             method: 'POST',

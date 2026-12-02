@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/db', () => ({ prisma: { $queryRaw: vi.fn() } }));
+import { fakeModule } from '@/lib/test/fake-modules';
+
+fakeModule('@/lib/db', () => ({ prisma: { $queryRaw: vi.fn() } }));
 
 import { findCustomConditionUsage } from '../condition-usage';
 

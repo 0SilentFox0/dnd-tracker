@@ -1,17 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeModule } from '@/lib/test/fake-modules';
 import { buildTreeJson } from '@/lib/utils/skills/progression';
 import { resolveCharacterSkillEntries } from '@/systems/skilltrees/server/participant/skill-entries';
 
-const db = vi.hoisted(() => ({
+const db = {
     skillTree: { findFirst: vi.fn() },
     skill: { findMany: vi.fn() },
     mainSkill: { findMany: vi.fn() },
     skillTreeProgress: { findMany: vi.fn() },
     character: { findMany: vi.fn() },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 const TREE = {
     id: 'row-tree',

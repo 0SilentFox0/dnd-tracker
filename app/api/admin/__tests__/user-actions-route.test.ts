@@ -34,8 +34,6 @@ vi.mock('@/lib/server/account/delete-account', () => ({
     removeAuthUserById: m.deleteAuthUser,
 }));
 vi.mock('@/lib/utils/api/translate-error', async () => {
-    const { NextResponse: R } = await import('next/server');
-
     return {
         apiErrorJson: (
             { error, ...rest }: Record<string, unknown>,
@@ -43,6 +41,8 @@ vi.mock('@/lib/utils/api/translate-error', async () => {
         ) => R.json({ error, ...rest }, init),
     };
 });
+
+import { NextResponse as R } from 'next/server';
 
 import { POST as ban } from '@/app/api/admin/users/[id]/ban/route';
 import { DELETE } from '@/app/api/admin/users/[id]/route';

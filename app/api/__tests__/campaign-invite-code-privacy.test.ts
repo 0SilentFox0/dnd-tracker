@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GET } from '@/app/api/campaigns/[id]/route';
 import { CampaignRole, CampaignStatus } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 
@@ -57,8 +58,6 @@ const honoringOmit = async (args: Args) => {
 
 const get = async (userId: string) => {
     session.userId = userId;
-
-    const { GET } = await import('@/app/api/campaigns/[id]/route');
 
     return GET(new Request('http://x'), {
         params: Promise.resolve({ id: 'c1' }),

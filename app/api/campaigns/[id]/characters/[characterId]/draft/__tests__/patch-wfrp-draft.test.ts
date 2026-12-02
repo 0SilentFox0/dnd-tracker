@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { updateDraft } from '../update-draft';
+
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -28,8 +30,6 @@ const stored = {
 };
 
 const patch = async (data: object) => {
-    const { updateDraft } = await import('../update-draft');
-
     return updateDraft(
         new Request('http://x', {
             method: 'PATCH',

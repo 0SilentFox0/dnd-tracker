@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as mod from '@/app/api/campaigns/[id]/spells/route';
 import { getCachedSpells } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -15,8 +16,6 @@ vi.mock('@/lib/cache/reference-data', () => ({ getCachedSpells: vi.fn() }));
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn() }));
 
 const get = async (query: string) => {
-    const mod = await import('@/app/api/campaigns/[id]/spells/route');
-
     return mod.GET(new Request(`http://x/api/campaigns/camp/spells${query}`), {
         params: Promise.resolve({ id: 'camp' }),
     }) as Promise<NextResponse>;

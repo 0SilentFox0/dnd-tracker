@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createCharacter } from '@/app/api/campaigns/[id]/characters/create-character';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -41,10 +42,6 @@ const create = async (system: object) => {
         isDM: true,
         campaign: { id: 'camp', rules: parseRules({ system }) },
     } as never);
-
-    const { createCharacter } = await import(
-        '@/app/api/campaigns/[id]/characters/create-character'
-    );
 
     const body = {
         name: 'Ліра',

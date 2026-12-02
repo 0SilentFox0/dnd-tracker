@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as mod from '@/app/api/campaigns/[id]/characters/[characterId]/route';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -19,10 +20,14 @@ vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
     ),
 }));
 vi.mock('@/lib/server/characters/lock', () => ({
-    lockCharacters: vi.fn(async (_tx: unknown, ids: string[]) =>
-        new Map(
-            ids.map((id) => [id, { id, resources: {}, experience: 0, characteristics: null }])
-        )
+    lockCharacters: vi.fn(
+        async (_tx: unknown, ids: string[]) =>
+            new Map(
+                ids.map((id) => [
+                    id,
+                    { id, resources: {}, experience: 0, characteristics: null },
+                ])
+            )
     ),
 }));
 vi.mock('@/lib/db', () => ({
@@ -59,10 +64,6 @@ const CHARACTER = {
 };
 
 const patch = async (body: unknown) => {
-    const mod = await import(
-        '@/app/api/campaigns/[id]/characters/[characterId]/route'
-    );
-
     return mod.PATCH(
         new Request('http://x', {
             method: 'PATCH',
@@ -75,9 +76,9 @@ const patch = async (body: unknown) => {
 describe('PATCH of the whole DM edit form', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(prisma.$transaction).mockImplementation(
-            ((fn: (tx: unknown) => unknown) => fn(prisma)) as never
-        );
+        vi.mocked(prisma.$transaction).mockImplementation(((
+            fn: (tx: unknown) => unknown
+        ) => fn(prisma)) as never);
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'dm',
             isDM: true,

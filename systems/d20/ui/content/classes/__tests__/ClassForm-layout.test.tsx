@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -6,8 +7,6 @@ import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtur
 import { ClassForm } from '@/systems/d20/ui/content/classes/ClassForm';
 
 vi.mock('@/lib/hooks/classes', async () => {
-    const { useState } = await import('react');
-
     return {
         useClassForm: (_c: string, _id: string, initial: unknown) => {
             const [data, set] = useState(initial);
@@ -66,7 +65,9 @@ describe('ClassForm layout', () => {
     it('renders one submit button outside the form bound by form id', () => {
         render(<ClassForm campaignId="c" gameClass={makeClass({ id: 'f' })} />);
 
-        const save = screen.getByRole('button', { name: 'common.actions.save' });
+        const save = screen.getByRole('button', {
+            name: 'common.actions.save',
+        });
 
         expect(save).toHaveAttribute('form', 'class-form');
         expect(form().contains(save)).toBe(false);

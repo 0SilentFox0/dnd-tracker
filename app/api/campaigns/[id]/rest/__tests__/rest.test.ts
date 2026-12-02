@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { POST } from '../route';
+
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -52,8 +54,6 @@ const asDM = (persist = true) =>
     } as never);
 
 const post = async (body: object) => {
-    const { POST } = await import('../route');
-
     return POST(
         new Request('http://x', { method: 'POST', body: JSON.stringify(body) }),
         { params: Promise.resolve({ id: 'camp' }) }

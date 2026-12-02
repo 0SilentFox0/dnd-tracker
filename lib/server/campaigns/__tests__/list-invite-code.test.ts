@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({ campaign: { findMany: vi.fn() } }));
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+const db = { campaign: { findMany: vi.fn() } };
+
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { listUserCampaigns } from '../read-campaign';
 

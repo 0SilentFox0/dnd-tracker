@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-const db = vi.hoisted(() => ({
+const db = {
     race: { findMany: vi.fn(async () => []) },
     campaign: { findUnique: vi.fn() },
     skillTree: { findMany: vi.fn(async () => []) },
@@ -12,9 +13,9 @@ const db = vi.hoisted(() => ({
     skill: { findMany: vi.fn(async () => []) },
     artifact: { findMany: vi.fn(async () => []) },
     artifactSet: { findMany: vi.fn(async () => []) },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
 

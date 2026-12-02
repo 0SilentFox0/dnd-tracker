@@ -24,6 +24,7 @@ import { BattleConflictError } from '@/lib/utils/battle/store/errors';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import type { BattleDb } from '@/lib/utils/battle/store/types';
 import type { LoadedBattle } from '@/lib/utils/battle/store/types';
+import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
 
@@ -98,10 +99,6 @@ describe('loadBattle: карта бібліотеки', () => {
         const cells = new Uint16Array(256);
 
         cells[3 * 16 + 2] = 5;
-
-        const { encodeTileChunk } = await import(
-            '@/lib/utils/battle/tiles/rle'
-        );
 
         mocks.getPinnedTiles.mockResolvedValue({
             objects: { '0:0': encodeTileChunk(cells) },

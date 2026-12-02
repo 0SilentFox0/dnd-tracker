@@ -9,6 +9,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
+import { previewSourceSelection } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
 import { buildDiff } from '@/lib/server/templates/sync/diff';
@@ -762,10 +763,6 @@ it('guards ASI changes behind a used background origin and selected feat choices
 
 describe('read-only sync selection', () => {
     it('includes transitive dependencies and automatic credits before any write', async () => {
-        const { previewSourceSelection } = await import(
-            '@/lib/server/templates/sync/apply'
-        );
-
         const R2 = id('q'),
             U2 = id('w');
 
@@ -801,10 +798,6 @@ describe('read-only sync selection', () => {
 });
 
 it('sync preview includes the actual before for rules and settings', async () => {
-    const { previewSourceSelection } = await import(
-        '@/lib/server/templates/sync/apply'
-    );
-
     f.patchCampaign(SRC, {
         maxLevel: 10,
         rules: { system: { key: 'homm' }, morale: { enabled: false } },

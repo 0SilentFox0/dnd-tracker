@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { generateAvatarImage, generateSlideImage } from '../images';
 
+import { AiKeyUnreadableError, loadApiKey } from '@/lib/ai/credentials';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ensureBucket } from '@/lib/supabase/buckets';
 
 const upload = vi.fn();
 
@@ -225,10 +227,6 @@ describe('generateSlideImage', () => {
     });
 
     it('ключ не розшифровується → 400 AI_KEY_UNREADABLE, генерації немає', async () => {
-        const { AiKeyUnreadableError, loadApiKey } = await import(
-            '@/lib/ai/credentials'
-        );
-
         vi.mocked(loadApiKey).mockRejectedValueOnce(new AiKeyUnreadableError());
         generateImageModel.model = modelReturning([]);
 
@@ -291,8 +289,6 @@ describe('generateAvatarImage', () => {
         expect(meta.format).toBe('webp');
         expect(Math.max(meta.width ?? 0, meta.height ?? 0)).toBe(512);
         expect(url).toContain(path);
-
-        const { ensureBucket } = await import('@/lib/supabase/buckets');
 
         expect(vi.mocked(ensureBucket).mock.calls[0][1]).toBe('avatars');
     });

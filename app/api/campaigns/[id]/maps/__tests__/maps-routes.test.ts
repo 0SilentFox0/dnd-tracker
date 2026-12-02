@@ -30,6 +30,8 @@ import { POST as clone } from '../[mapId]/clone/route';
 import { DELETE, GET, PUT } from '../[mapId]/route';
 import { GET as list, POST } from '../route';
 
+import { ContentError } from '@/lib/server/content/errors';
+
 const ctx = { params: Promise.resolve({ id: 'c1', mapId: 'm1' }) };
 
 const full = {
@@ -108,8 +110,6 @@ describe('maps routes', () => {
     });
 
     it('POST at the library quota is 409 with the limit param', async () => {
-        const { ContentError } = await import('@/lib/server/content/errors');
-
         svc.createMap.mockRejectedValueOnce(
             new ContentError('errors.battleMapLimit', 409, undefined, {
                 max: 100,
@@ -188,8 +188,6 @@ describe('maps routes', () => {
     });
 
     it('PUT passes expectedVersion through and maps a conflict to 409', async () => {
-        const { ContentError } = await import('@/lib/server/content/errors');
-
         svc.saveMap.mockRejectedValueOnce(
             new ContentError('errors.battleMapConflict', 409)
         );

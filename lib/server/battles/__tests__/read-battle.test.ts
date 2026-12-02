@@ -4,6 +4,7 @@ import {
     readBattleEvents,
     readBattleScene,
 } from '@/lib/server/battles/read-battle';
+import { ContentError } from '@/lib/server/content/errors';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { readScenePreview } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -222,8 +223,6 @@ describe('readBattleScene', () => {
     });
 
     it('maps a lock failure to its status', async () => {
-        const { ContentError } = await import('@/lib/server/content/errors');
-
         const withWrite = (async () => {
             throw new ContentError('campaign_not_found', 404);
         }) as PipelineDeps['withWrite'];

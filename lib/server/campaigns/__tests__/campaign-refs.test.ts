@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     spell: { count: vi.fn() },
     spellGroup: { count: vi.fn() },
     mainSkill: { count: vi.fn() },
     skill: { count: vi.fn() },
     artifactSet: { count: vi.fn() },
     race: { count: vi.fn() },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {

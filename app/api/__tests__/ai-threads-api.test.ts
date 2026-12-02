@@ -6,10 +6,11 @@ import * as preloadedModule2 from '@/app/api/campaigns/[id]/ai/threads/[threadId
 import * as preloadedModule1 from '@/app/api/campaigns/[id]/ai/threads/[threadId]/route';
 import * as preloadedModule0 from '@/app/api/campaigns/[id]/ai/threads/route';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
+fakeModule('@/lib/db', () => ({
     prisma: {
         aiThread: {
             findMany: vi.fn(async () => []),

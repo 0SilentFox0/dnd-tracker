@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET, PUT } from '@/app/api/locale/route';
 import { getSessionUserId } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/auth', () => ({ getSessionUserId: vi.fn() }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/auth', () => ({ getSessionUserId: vi.fn() }));
+fakeModule('@/lib/db', () => ({
     prisma: { user: { findUnique: vi.fn(), updateMany: vi.fn() } },
 }));
 

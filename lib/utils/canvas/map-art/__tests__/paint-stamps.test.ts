@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ArtAssets, ArtCtx } from '../assets';
+import { artTextureUrls } from '../assets';
 import { paintScene } from '../paint-scene';
 import { orderedStamps } from '../paint-stamps';
 
@@ -145,7 +146,9 @@ describe('paintStamps', () => {
         const bed = { asset: 'bed', x: 1.5 * UNIT, y: 4.3 * UNIT };
 
         expect(draws(paint([stamp(bed)], { clip }))).toHaveLength(0);
-        expect(draws(paint([stamp({ ...bed, rot: 90 })], { clip }))).toHaveLength(1);
+        expect(
+            draws(paint([stamp({ ...bed, rot: 90 })], { clip }))
+        ).toHaveLength(1);
     });
 
     it('flips with scale(-1, 1)', () => {
@@ -187,15 +190,18 @@ describe('paintStamps', () => {
 
 describe('artTextureUrls', () => {
     it('includes files of used stamps only', async () => {
-        const { artTextureUrls } = await import('../assets');
-
         const scene = emptyScene();
 
-        scene.stamps = [stamp({ asset: 'altar' }), stamp({ id: 'x', asset: 'nope' })];
+        scene.stamps = [
+            stamp({ asset: 'altar' }),
+            stamp({ id: 'x', asset: 'nope' }),
+        ];
 
         const urls = artTextureUrls(scene);
 
         expect(urls).toContain('/assets/battle-tiles/objects/tiles_altar.png');
-        expect(urls).not.toContain('/assets/battle-tiles/objects/tiles_bed.png');
+        expect(urls).not.toContain(
+            '/assets/battle-tiles/objects/tiles_bed.png'
+        );
     });
 });

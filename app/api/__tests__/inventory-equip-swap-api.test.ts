@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as mod from '@/app/api/campaigns/[id]/characters/[characterId]/inventory/route';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
@@ -26,10 +27,6 @@ vi.mock('@/lib/db', () => ({
 const params = { params: Promise.resolve({ id: 'camp', characterId: 'a' }) };
 
 const patch = async (body: unknown) => {
-    const mod = await import(
-        '@/app/api/campaigns/[id]/characters/[characterId]/inventory/route'
-    );
-
     return mod.PATCH(
         new Request('http://x', {
             method: 'PATCH',

@@ -6,13 +6,16 @@ import CampaignsPage from '../page';
 
 import { TemplateTiles } from '@/components/campaigns/templates/TemplateTiles';
 import { CampaignStatus } from '@/lib/constants/campaigns';
+import { fakeModule } from '@/lib/test/fake-modules';
 
 const findMany = vi.fn();
 
 const findFirst = vi.fn();
 
-vi.mock('@/lib/auth', () => ({ getAuthUser: async () => ({ id: 'owner' }) }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/auth', () => ({
+    getAuthUser: async () => ({ id: 'owner' }),
+}));
+fakeModule('@/lib/db', () => ({
     prisma: {
         campaign: {
             findMany: (...args: unknown[]) => findMany(...args),

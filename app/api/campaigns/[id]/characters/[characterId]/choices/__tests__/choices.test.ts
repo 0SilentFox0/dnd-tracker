@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PUT } from '../route';
+
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
+import { loadChoiceRefs } from '@/lib/server/characters/choices/load-refs';
 import {
     refs,
     scores,
@@ -76,8 +79,6 @@ const gate = ({
 };
 
 const put = async (body: object) => {
-    const { PUT } = await import('../route');
-
     return PUT(
         new Request('http://x', { method: 'PUT', body: JSON.stringify(body) }),
         { params: Promise.resolve({ id: 'camp', characterId: 'ch' }) }
@@ -228,10 +229,6 @@ describe('PUT choices subclass', () => {
     beforeEach(async () => {
         vi.clearAllMocks();
 
-        const { loadChoiceRefs } = await import(
-            '@/lib/server/characters/choices/load-refs'
-        );
-
         vi.mocked(loadChoiceRefs).mockResolvedValue(withSub as never);
     });
 
@@ -331,10 +328,6 @@ describe('PUT choices subclass', () => {
 });
 
 it('loads choice references through the same transaction as the locked character', async () => {
-    const { loadChoiceRefs } = await import(
-        '@/lib/server/characters/choices/load-refs'
-    );
-
     vi.clearAllMocks();
     gate();
     expect((await put({ raceChoices: {} })).status).toBe(200);

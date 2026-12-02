@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const upsert = vi.hoisted(() => vi.fn());
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({
+const upsert = vi.fn();
+
+fakeModule('@/lib/db', () => ({
     prisma: { opsAlertState: { upsert } },
 }));
 

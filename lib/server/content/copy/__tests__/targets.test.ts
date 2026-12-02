@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeModule } from '@/lib/test/fake-modules';
+
 const findMany = vi.fn();
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { campaignMember: { findMany: (a: unknown) => findMany(a) } },
 }));
 

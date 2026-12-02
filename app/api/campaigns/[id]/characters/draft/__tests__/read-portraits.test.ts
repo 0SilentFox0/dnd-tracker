@@ -4,12 +4,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readDraftPortraits } from '../portraits/read-portraits';
 
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { unit: { findMany: vi.fn() }, race: { findMany: vi.fn() } },
 }));
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
+fakeModule('@/lib/utils/api/api-auth', () => ({
+    requireCampaignAccess: vi.fn(),
+}));
 
 describe('readDraftPortraits', () => {
     beforeEach(() => {

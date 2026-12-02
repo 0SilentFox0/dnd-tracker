@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({
-    character: { findUnique: vi.fn() },
-}));
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({ prisma: h }));
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireAuth: vi.fn() }));
+const h = {
+    character: { findUnique: vi.fn() },
+};
+
+fakeModule('@/lib/db', () => ({ prisma: h }));
+fakeModule('@/lib/utils/api/api-auth', () => ({ requireAuth: vi.fn() }));
 
 import { getOperation } from '../get';
 

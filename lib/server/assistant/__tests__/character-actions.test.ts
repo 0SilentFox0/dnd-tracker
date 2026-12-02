@@ -1,9 +1,16 @@
+import { NextResponse } from 'next/server';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
 import { confirmationFor } from '@/lib/server/assistant/policy';
 import { runCharacterOperation } from '@/lib/server/characters/action-service';
+import { characterState } from '@/lib/server/characters/action-service';
+import { createCharacter } from '@/lib/server/characters/operations/create';
+import { currentContentWrite } from '@/lib/server/content/write-context';
+import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import { requireDM } from '@/lib/utils/api/api-auth';
+import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const h = vi.hoisted(() => ({
@@ -275,18 +282,6 @@ it('assistantAvatarDoesNotPerformExternalStorageWork', async () => {
     ).rejects.toMatchObject({ status: 422 });
 });
 it('httpAvatarPreparationRunsBeforeWriteGuard', async () => {
-    const { createCharacter } = await import(
-        '@/lib/server/characters/operations/create'
-    );
-
-    const { resolveAvatarForPersistence } = await import(
-        '@/lib/supabase/avatar-storage'
-    );
-
-    const { currentContentWrite } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     vi.mocked(resolveAvatarForPersistence).mockImplementation(async (value) => {
         if (value === 'https://outside.invalid/portrait.png')
             expect(currentContentWrite()).toBeUndefined();
@@ -317,14 +312,6 @@ it('httpAvatarPreparationRunsBeforeWriteGuard', async () => {
     expect(response.status).toBe(200);
 });
 it('characterCorePreviewTracksContentChanges', async () => {
-    const { characterState } = await import(
-        '@/lib/server/characters/action-service'
-    );
-
-    const { requestDigest } = await import(
-        '@/lib/utils/battle/store/stable-json'
-    );
-
     const before = requestDigest(
         await characterState(actor, { characterId: 'hero' })
     );
@@ -338,16 +325,8 @@ it('characterCorePreviewTracksContentChanges', async () => {
 });
 
 it('httpDmGuardRunsBeforeDatabaseWriteLock', async () => {
-    const { NextResponse } = await import('next/server');
-
-    const { requireDM } = await import('@/lib/utils/api/api-auth');
-
     vi.mocked(requireDM).mockResolvedValue(
         NextResponse.json({ error: 'forbidden' }, { status: 403 })
-    );
-
-    const { createCharacter } = await import(
-        '@/lib/server/characters/operations/create'
     );
 
     const response = await createCharacter(
