@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneChrome } from '@/lib/hooks/battle/scene/useBattleScene';
 import { isActionResult } from '@/lib/utils/battle/view';
 
 export const ACTION_RESULT_MS = 4_000;
@@ -10,7 +10,7 @@ export const ACTION_RESULT_MS = 4_000;
 export function useActionResult() {
     const {
         result: { fx, show },
-    } = useBattleScene();
+    } = useBattleSceneChrome();
 
     const action = isActionResult(fx) ? fx : null;
 

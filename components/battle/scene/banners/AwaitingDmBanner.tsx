@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Hourglass } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
-import { useBattleScene, useBattleSceneData } from '@/lib/hooks/battle';
+import { useBattleSceneChrome, useBattleSceneData } from '@/lib/hooks/battle';
 
 const BOX =
     'mx-4 mt-2 flex min-h-10 items-center justify-center gap-3 border-y border-hud-line bg-hud-panel-2 px-3 py-1.5 text-center';
@@ -17,7 +17,7 @@ export const AwaitingDmBanner = memo(function AwaitingDmBanner() {
         viewer: { isDM },
     } = useBattleSceneData();
 
-    const { dialogs } = useBattleScene();
+    const { dialogs } = useBattleSceneChrome();
 
     if (!isDM) {
         return (

@@ -6,10 +6,11 @@ import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialo
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     BattleSceneActionsContext,
+    BattleSceneChromeContext,
     BattleSceneContext,
     BattleSceneDataContext,
 } from '@/lib/hooks/battle';
-import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import type { BattleSceneChrome, BattleSceneValue } from '@/lib/hooks/battle/types';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -54,9 +55,13 @@ function renderDialog(over: Partial<BattleSceneValue> = {}) {
             <BattleSceneActionsContext.Provider
                 value={{ actions: value.actions, anyPending: false }}
             >
-                <BattleSceneContext.Provider value={value}>
-                    <AwaitingDmDialog />
-                </BattleSceneContext.Provider>
+                <BattleSceneChromeContext.Provider
+                    value={value as unknown as BattleSceneChrome}
+                >
+                    <BattleSceneContext.Provider value={value}>
+                        <AwaitingDmDialog />
+                    </BattleSceneContext.Provider>
+                </BattleSceneChromeContext.Provider>
             </BattleSceneActionsContext.Provider>
         </BattleSceneDataContext.Provider>
     );

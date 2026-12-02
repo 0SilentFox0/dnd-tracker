@@ -124,6 +124,7 @@ export {
 export { useBattleRules } from './scene/useBattleRules';
 export {
     BattleSceneActionsContext,
+    BattleSceneChromeContext,
     BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,

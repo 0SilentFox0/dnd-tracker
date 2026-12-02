@@ -3,12 +3,12 @@
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneChrome } from '@/lib/hooks/battle';
 
 export function BattleLogLoadEarlier() {
     const t = useTranslations('battle.log');
 
-    const { logHistory } = useBattleScene();
+    const { logHistory } = useBattleSceneChrome();
 
     if (!logHistory.canLoadEarlier) return null;
 

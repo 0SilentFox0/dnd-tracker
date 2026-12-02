@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
 import type {
     BattleSceneChrome,
@@ -12,7 +12,7 @@ function useStableDialogs({
 }: BattleSceneDialogs): BattleSceneDialogs {
     const latest = useRef({ awaitingDm, resultScreen });
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         latest.current = { awaitingDm, resultScreen };
     });
 

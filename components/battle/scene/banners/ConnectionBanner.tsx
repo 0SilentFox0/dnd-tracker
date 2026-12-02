@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneChrome } from '@/lib/hooks/battle';
 
 export function ConnectionBanner() {
     const t = useTranslations('battle.scene');
 
-    const { connection } = useBattleScene();
+    const { connection } = useBattleSceneChrome();
 
     if (connection !== 'disconnected' && connection !== 'unavailable')
         return null;

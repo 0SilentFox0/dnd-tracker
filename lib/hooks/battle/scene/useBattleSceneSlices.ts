@@ -15,6 +15,7 @@ export interface BattleSceneActionsSlice {
     anyPending: boolean;
 }
 
+// deps rely on the fixed useMutation result key set; any field change replaces the whole actions slice
 // useMutation returns a fresh result object each render; keep the previous actions while every field of every mutation is unchanged
 function useStableActions(actions: BattleSceneActions) {
     const fields = Object.values(actions).flatMap((m) => Object.values(m));

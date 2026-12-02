@@ -8,7 +8,7 @@ import { LogTimeline } from './LogTimeline';
 import { BattleLogLoadEarlier } from '@/components/battle/log/BattleLogLoadEarlier';
 import {
     useBattleRules,
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
 } from '@/lib/hooks/battle';
 import {
@@ -20,7 +20,7 @@ import {
 export function BattleLog() {
     const { battle, viewer } = useBattleSceneData();
 
-    const { log } = useBattleScene();
+    const { log } = useBattleSceneChrome();
 
     const { hpLabel } = useBattleRules();
 

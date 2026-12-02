@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
-    useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
 } from '@/lib/hooks/battle';
 import { reopenPlanItems } from '@/lib/hooks/battles';
@@ -19,7 +19,7 @@ export function AwaitingDmDialog() {
 
     const { actions } = useBattleSceneActions();
 
-    const { dialogs } = useBattleScene();
+    const { dialogs } = useBattleSceneChrome();
 
     if (!viewer.isDM || !awaiting || !dialogs.awaitingDm.open) return null;
 

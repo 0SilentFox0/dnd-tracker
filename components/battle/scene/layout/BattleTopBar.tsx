@@ -7,8 +7,8 @@ import { HUD_GLASS, HudButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
-    useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
     useTurnTimer,
 } from '@/lib/hooks/battle';
@@ -27,7 +27,7 @@ export function RoundBadge({ className }: { className?: string }) {
 
     const { actions } = useBattleSceneActions();
 
-    const { connection } = useBattleScene();
+    const { connection } = useBattleSceneChrome();
 
     const canAdvance = isDM && !readOnly && status === BattleStatus.ACTIVE;
 

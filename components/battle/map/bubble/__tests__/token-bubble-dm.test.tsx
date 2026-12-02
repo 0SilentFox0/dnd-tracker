@@ -17,7 +17,7 @@ import { TokenBubble } from '../TokenBubble';
 import '@/components/systems/registry';
 import { usePublishDmRow } from '@/components/battle/dm/tools/dm-row-store';
 import {
-    BattleSceneContext,
+    BattleSceneContexts,
     useDmParticipantActions,
 } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
@@ -42,11 +42,9 @@ function setup(isDM: boolean, mapBusy = false) {
 
     const Wrapper = ({ children }: { children: ReactNode }) => (
         <base.wrapper>
-            <BattleSceneContext.Provider
-                value={{ ...base.value, selectedId: 'gob' }}
-            >
+            <BattleSceneContexts value={{ ...base.value, selectedId: 'gob' }}>
                 {children}
-            </BattleSceneContext.Provider>
+            </BattleSceneContexts>
         </base.wrapper>
     );
 

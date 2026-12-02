@@ -157,30 +157,45 @@ export function useMazeMaskValue(): MazeMaskValue {
         [view, log, map]
     );
 
-    const maskedData = useMemo(() => maskMazeScene(data, view), [data, view]);
+    const disguiseOf = view?.disguiseOf;
 
-    const maskedValue = useMemo(() => {
-        if (maskedData === data) return value;
+    const disguiseNames = view?.disguiseNames;
 
-        const masked = {
-            ...value,
-            battle: maskedData.battle,
-            turn: maskedData.turn,
-            roster: maskedData.roster,
-        };
+    const { readBattle } = data;
 
-        const disguiseOf = view?.disguiseOf;
+    const maskedRead = useMemo(
+        () =>
+            disguiseOf
+                ? () => {
+                      const b = readBattle();
 
-        if (!disguiseOf) return masked;
+                      return b && maskBattleBy(b, disguiseOf, disguiseNames);
+                  }
+                : readBattle,
+        [readBattle, disguiseOf, disguiseNames]
+    );
 
-        const readBattle = () => {
-            const b = value.readBattle();
+    const maskedData = useMemo(() => {
+        const masked = maskMazeScene(data, view);
 
-            return b && maskBattleBy(b, disguiseOf, view?.disguiseNames);
-        };
+        return maskedRead === readBattle
+            ? masked
+            : { ...masked, readBattle: maskedRead };
+    }, [data, view, maskedRead, readBattle]);
 
-        return { ...masked, readBattle };
-    }, [maskedData, data, value, view]);
+    const maskedValue = useMemo(
+        () =>
+            maskedData === data
+                ? value
+                : {
+                      ...value,
+                      battle: maskedData.battle,
+                      turn: maskedData.turn,
+                      roster: maskedData.roster,
+                      readBattle: maskedData.readBattle,
+                  },
+        [maskedData, data, value]
+    );
 
     return { state, modeView, data: maskedData, value: maskedValue };
 }
