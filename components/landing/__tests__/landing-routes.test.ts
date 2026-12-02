@@ -35,8 +35,8 @@ describe('landing routes', () => {
                 .filter((d) => d.isFile() && /\.tsx?$/.test(d.name))
                 .map((d) => join(d.parentPath, d.name))
                 .filter((f) => !f.includes('__tests__')),
-            join(root, '../../app/page.tsx'),
-            join(root, '../../app/uk/page.tsx'),
+            join(root, '../../app/(en)/page.tsx'),
+            join(root, '../../app/(app)/uk/page.tsx'),
         ];
 
         for (const f of files)

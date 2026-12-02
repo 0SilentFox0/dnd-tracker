@@ -15,7 +15,7 @@ export const UI_SCALE_COUNTERS = [
 
 export type UiScaleCounter = (typeof UI_SCALE_COUNTERS)[number];
 
-const SKIP_FILES = new Set(['app/campaigns/[id]/dm/print/print.css']);
+const SKIP_FILES = new Set(['app/(app)/campaigns/[id]/dm/print/print.css']);
 
 const ON_SCALE_FONT_PX = new Set(['12', '14', '16', '18', '22', '28', '40']);
 

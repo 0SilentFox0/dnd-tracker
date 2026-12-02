@@ -321,7 +321,7 @@ export function campaignPages(): string[] {
         }
     };
 
-    walk('app/campaigns');
+    walk('app/(app)/campaigns');
 
     return pages.sort();
 }
@@ -490,7 +490,7 @@ export function routeGraph(page: string): RouteGraph {
         files: new Set(graph.keys()),
         uses: collectUses(clientFiles),
         declaredRoutes,
-        usesBase: chain.includes('app/campaigns/layout.tsx'),
+        usesBase: chain.includes('app/(app)/campaigns/layout.tsx'),
     };
 }
 

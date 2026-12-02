@@ -7,7 +7,7 @@
 | Шлях | Де | Що несе | Редакція зараз |
 |---|---|---|---|
 | GET сцени | `readBattleScene` (`lib/server/battles/read-battle.ts`) -> `toBattleResponse` (`lib/utils/battle/pipeline/battle-response.ts`) | `initiativeOrder`, `pendingSummons`, `setup`, `battleLog` | усе для не-DM (L8b): учасники, журнал, `redacted: true` на сцені |
-| SSR першого HTML | `app/campaigns/[id]/battles/[battleId]/page.tsx` через `PrefetchedQuery` (та сама відповідь `readBattleScene`) | те саме, потрапляє в HTML | як GET |
+| SSR першого HTML | `app/(app)/campaigns/[id]/battles/[battleId]/page.tsx` через `PrefetchedQuery` (та сама відповідь `readBattleScene`) | те саме, потрапляє в HTML | як GET |
 | Відповідь мутації | `runBattleMutation` (`pipeline/run-battle-mutation.ts` + `run-battle-mutation/`): `ClientBattleDelta` | `upserted`/`patched`/`pending`/`setup` | `log` і учасники для не-DM; preview заклинання проходить `sanitizeLogEntry` |
 | Pusher `private-battle-<id>` | `buildPusherMessages` | та сама дельта, що й гравцю; `redacted: true`, якщо щось змінено | `log` і учасники |
 | Pusher `private-battle-dm-<id>` | `buildPusherMessages` (лише коли `changed`) | повна дельта для ДМ | не потрібна |

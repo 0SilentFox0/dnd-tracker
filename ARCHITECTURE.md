@@ -61,7 +61,7 @@
 
 У складних route (наприклад attack, next-turn, start) логіка часто винесена в окремі файли: `route.ts` тільки валідує, викликає хелпери/хендлери.
 
-### 1.3 `app/campaigns/[id]/` — сторінки кампанії
+### 1.3 `app/(app)/campaigns/[id]/` — сторінки кампанії
 
 - **`character/`** — перегляд/редагування персонажа гравця (character-view-enhanced, edit).
 - **`battles/[battleId]/`** — сторінка активного бою (черга, учасники, атаки, заклинання).
@@ -303,7 +303,7 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 
 ## 8. Типові потоки даних
 
-1. **Відкриття бою:** серверна сторінка `app/campaigns/[id]/battles/[battleId]/page.tsx` (userId) → `page-client.tsx` (`BattlePageClient`) → `useBattleSceneValue` + `BattleSceneProvider` → `BattleScreen`; мутації через `useBattleAction`, оновлення — дельтами (відповідь і Pusher `battle-delta`).
+1. **Відкриття бою:** серверна сторінка `app/(app)/campaigns/[id]/battles/[battleId]/page.tsx` (userId) → `page-client.tsx` (`BattlePageClient`) → `useBattleSceneValue` + `BattleSceneProvider` → `BattleScreen`; мутації через `useBattleAction`, оновлення — дельтами (відповідь і Pusher `battle-delta`).
 2. **Атака:** «Атака» → `AttackWizard` + `useAttackWizard` (редʼюсер `flows/attack-flow`: зброя → ціль → кидок → шкода → підсумок) → API `attack` → `lib/utils/battle/attack*` та **`damage/`** на сервері (кроки шкоди пишуться в `actionDetails.damageSteps`) → дельта в кеш → `ResultOverlay`.
 3. **Форма скіла:** сторінка DM → **`useSkillForm`** → **`SkillCreateForm`** / **`SkillEditForm`** → **`buildSkillFormPayload`** → API **PATCH/POST** skills.
 4. **Прокачка:** гравець — **`ProgressionPanel`** → **`useCharacterProgression`** (GET `…/progression`) і **`useProgressionActions`** (`learn` тощо, патч кешу без рефетчу); DM — **`SkillTreeEditor`** → **`useSkillTreeEditor`** → PATCH `skill-trees`.
@@ -320,4 +320,4 @@ React-провайдери: **`query-provider.tsx`** (TanStack Query), можл�
 - **`docs/superpowers/`** — активні специфікації й плани; виконані лежать у `docs/archive/superpowers/`.
 - **`scripts/seed/README-MOCK-DATA.md`** — робота з mock-боями та даними.
 
-Якщо додаєте новий домен (наприклад, новий тип контенту кампанії), логічно додати відповідні гілки в **`app/api/campaigns/[id]/`**, **`app/campaigns/[id]/dm/`**, модуль в **`lib/api/`**, хуки в **`lib/hooks/`**, типи в **`types/`** та компоненти в **`components/`**.
+Якщо додаєте новий домен (наприклад, новий тип контенту кампанії), логічно додати відповідні гілки в **`app/api/campaigns/[id]/`**, **`app/(app)/campaigns/[id]/dm/`**, модуль в **`lib/api/`**, хуки в **`lib/hooks/`**, типи в **`types/`** та компоненти в **`components/`**.

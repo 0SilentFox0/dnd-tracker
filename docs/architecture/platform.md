@@ -8,7 +8,7 @@
 
 ## Unknown URLs
 
-`app/[...missing]/page.tsx` calls `notFound()` so a 404 renders per request; otherwise unmatched URLs got the build-time prerendered `_not-found` whose header lacked the real pathname/session, causing a hydration mismatch (React #418). `app/not-found.tsx` keeps its `useHydrated` gate; cost is one function call per unknown URL.
+`app/(app)/[...missing]/page.tsx` calls `notFound()` so a 404 renders per request; otherwise unmatched URLs got the build-time prerendered `_not-found` whose header lacked the real pathname/session, causing a hydration mismatch (React #418). `app/(app)/not-found.tsx` keeps its `useHydrated` gate; cost is one function call per unknown URL.
 
 ## Fonts
 
@@ -24,7 +24,7 @@ Server pages call the GET handler's own function (`readBattleScene`, `readCharac
 
 ## Account pages: session in the first HTML
 
-`/profile`, `/settings/*`, `/library/sounds` layouts are server components: `getAccountSeed()` (`lib/auth.ts`, `getClaims`, no round trip) builds `{ user: SessionUser, hasPassword }` from the verified claims and passes it to `AccountSeedProvider` (`lib/hooks/auth/useSessionUser.tsx`). `useSessionUser` and the account UI (sidebar avatar/name, password tab) initialise from `useAccountSeed()`, so the first HTML is complete and there is no pop-in; `onAuthStateChange` still refreshes it on the client. A new account layout mirrors `app/profile/layout.tsx`. `/help` stays static (no seed). Profile summary data is prefetched the same way via `PrefetchedQuery` (`lib/server/profile/summary.ts`, types in `types/profile.ts`).
+`/profile`, `/settings/*`, `/library/sounds` layouts are server components: `getAccountSeed()` (`lib/auth.ts`, `getClaims`, no round trip) builds `{ user: SessionUser, hasPassword }` from the verified claims and passes it to `AccountSeedProvider` (`lib/hooks/auth/useSessionUser.tsx`). `useSessionUser` and the account UI (sidebar avatar/name, password tab) initialise from `useAccountSeed()`, so the first HTML is complete and there is no pop-in; `onAuthStateChange` still refreshes it on the client. A new account layout mirrors `app/(app)/profile/layout.tsx`. `/help` stays static (no seed). Profile summary data is prefetched the same way via `PrefetchedQuery` (`lib/server/profile/summary.ts`, types in `types/profile.ts`).
 
 ## Egress
 
@@ -46,7 +46,7 @@ Template icons shared between campaigns are immutable. New seeder uploads go to 
 
 Upload goes through the signed-ticket flow into the public bucket `user-avatars` (not `avatars`, which holds campaign character images): `POST` ticket route (`ensureBucket` creates the bucket lazily on the first upload, so no prod setup) -> the browser crops to a 256x256 WebP, or JPEG when the browser (Safari/iOS) cannot encode WebP (`cropSquareToBlob`; the ticket route takes the real `contentType`, is rate-limited per user) and `uploadToSignedUrl` -> commit route accepts only a URL under `user-avatars/<own userId>/` (400 otherwise) and writes `custom_avatar_url` with the admin client; a second upload deletes the previous object, remove clears the metadata and the object. `useAvatar` (`lib/hooks/auth`) guards against double clicks and refreshes the session so the header updates at once.
 
-`/profile` (`app/profile`) is the account hub: `AvatarEditor` plus the list from the `PROFILE_MENU` registry (`components/layout/profile-menu.ts`), the same registry feeds the header dropdown, so a new entry is one row. Unauthenticated requests redirect to `/sign-in?next=/profile`.
+`/profile` (`app/(app)/profile`) is the account hub: `AvatarEditor` plus the list from the `PROFILE_MENU` registry (`components/layout/profile-menu.ts`), the same registry feeds the header dropdown, so a new entry is one row. Unauthenticated requests redirect to `/sign-in?next=/profile`.
 
 ## Account deletion
 

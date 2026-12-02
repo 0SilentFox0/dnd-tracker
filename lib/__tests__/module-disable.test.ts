@@ -9,9 +9,9 @@ import {
 import { ROOT } from '@/scripts/shared/system-ratchet';
 
 const OWNED_PAGES = [
-    'app/campaigns/[id]/dm/skills',
-    'app/campaigns/[id]/dm/main-skills',
-    'app/campaigns/[id]/dm/print/skills',
+    'app/(app)/campaigns/[id]/dm/skills',
+    'app/(app)/campaigns/[id]/dm/main-skills',
+    'app/(app)/campaigns/[id]/dm/print/skills',
 ] as const;
 
 const walk = (rel: string): string[] =>

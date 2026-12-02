@@ -3,7 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import NotFound from '@/app/not-found';
+import NotFound from '@/app/(app)/not-found';
 
 const back = vi.fn();
 

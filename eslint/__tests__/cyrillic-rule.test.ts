@@ -89,8 +89,8 @@ describe('cyrillic ratchet', () => {
         ).toHaveLength(0);
     });
 
-    it('covers app/page.tsx and the locale switcher', async () => {
-        expect(await cyrillicErrors('app/page.tsx', literal)).toHaveLength(1);
+    it('covers app/(en)/page.tsx and the locale switcher', async () => {
+        expect(await cyrillicErrors('app/(en)/page.tsx', literal)).toHaveLength(1);
         expect(
             await cyrillicErrors(
                 'components/common/LocaleSwitcher.tsx',

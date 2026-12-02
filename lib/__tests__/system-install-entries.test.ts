@@ -11,9 +11,9 @@ import {
 
 // reach lookup only through client-safe reads (undefined/false before install); no root on static pages
 const STATIC_SAFE = [
-    'app/dev/battle-map/page.tsx',
-    'app/dev/fx-lab/page.tsx',
-    'app/dev/fx-spells/page.tsx',
+    'app/(app)/dev/battle-map/page.tsx',
+    'app/(app)/dev/fx-lab/page.tsx',
+    'app/(app)/dev/fx-spells/page.tsx',
 ];
 
 const PAIR = {

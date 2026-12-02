@@ -54,7 +54,7 @@ describe('typography', () => {
         for (const file of [
             'app/fonts.css',
             'app/globals.css',
-            'app/layout.tsx',
+            'components/layout/root-document.tsx',
             'components/hud/fonts.ts',
             'components/landing/landing.css',
             'components/world/world-atlas.css',

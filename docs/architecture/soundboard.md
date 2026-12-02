@@ -39,7 +39,7 @@ DM-панель швидких звуків: один дотик відтвор�
 
 ## Панель і пресет
 
-`SoundboardPanel`: вибір пресету зверху, сітка 3×3, гарячі клавіші 1–9, режим «Замінити слот» (`SoundSlotDialog`, посилання в бібліотеку `/library/sounds`). Останній вибраний пресет кампанії — `localStorage` `soundboard.preset.<campaignId>` (`useActivePreset`), без серверного стану. Сторінка бібліотеки (`app/library/sounds`) — плитки звуків і редактор пресетів.
+`SoundboardPanel`: вибір пресету зверху, сітка 3×3, гарячі клавіші 1–9, режим «Замінити слот» (`SoundSlotDialog`, посилання в бібліотеку `/library/sounds`). Останній вибраний пресет кампанії — `localStorage` `soundboard.preset.<campaignId>` (`useActivePreset`), без серверного стану. Сторінка бібліотеки (`app/(app)/library/sounds`) — плитки звуків і редактор пресетів.
 
 ## Ефемерність і ліміти
 

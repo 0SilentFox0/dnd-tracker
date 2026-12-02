@@ -48,11 +48,11 @@ const RULES_FORM = new Set<string>(rulesFormScope());
 /** Pages whose scope is the campaign base only; each needs a reason. */
 const ROUTE_SCOPE_BASE_ONLY: { page: string; reason: string }[] = [
     {
-        page: 'app/campaigns/[id]/dm/page.tsx',
+        page: 'app/(app)/campaigns/[id]/dm/page.tsx',
         reason: 'redirects to the dashboard, renders nothing',
     },
     {
-        page: 'app/campaigns/[id]/dm/npc-heroes/page.tsx',
+        page: 'app/(app)/campaigns/[id]/dm/npc-heroes/page.tsx',
         reason: 'redirects to the characters list, renders nothing',
     },
 ];
@@ -388,8 +388,8 @@ describe('campaign route scopes', () => {
         const files = [
             ...reach(
                 [
-                    'app/campaigns/[id]/layout.tsx',
-                    'app/campaigns/[id]/campaign-game-shell.tsx',
+                    'app/(app)/campaigns/[id]/layout.tsx',
+                    'app/(app)/campaigns/[id]/campaign-game-shell.tsx',
                     'components/layout/GameShell.tsx',
                 ],
                 true

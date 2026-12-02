@@ -32,7 +32,7 @@ pnpm hooks:install                   # pre-push hook (cycles + ratchet tests + t
 
 ### Layering (request flow)
 
-1. **`app/campaigns/[id]/...`** — pages. Server component (`page.tsx`) fetches/forwards data, then renders a `*-client.tsx` (or `page-client.tsx`) marked `"use client"` for interactive UI. DM-only pages live under `app/campaigns/[id]/dm/`.
+1. **`app/(app)/campaigns/[id]/...`** — pages. Server component (`page.tsx`) fetches/forwards data, then renders a `*-client.tsx` (or `page-client.tsx`) marked `"use client"` for interactive UI. DM-only pages live under `app/(app)/campaigns/[id]/dm/`.
 2. **`app/api/campaigns/[id]/...`** — route handlers. `route.ts` stays thin: Zod validation, session check, then delegate to a sibling handler/helper file (e.g. `attack-handler.ts`, `build-character-update-data.ts`). Shared helpers in `lib/utils/api`: `parseBody(schema, req)` (400 on malformed JSON or a Zod error), `loadOwned(query, campaignId)` (404/403 for entities of another campaign), `requireCampaignAccess`/`requireDM` (`isDM` on the result), `errorResponse` — every error is `{ error: string, issues? }` with the Ukrainian texts from `lib/constants/api-errors.ts`.
 3. **`lib/api/<domain>.ts`** — thin client wrappers (`get`/`create`/`update`/`delete`). Components and `app/**` never import `@/lib/api/*` or call `fetch` (ESLint-enforced): loading, mutations and non-trivial logic live in hooks; a component calls a hook and renders.
 4. **`lib/hooks/<domain>/`** — TanStack Query hooks and form/state hooks per domain. Each domain folder has an `index.ts` barrel; import from the folder, not deep paths. Query keys are factories in the domain's `keys.ts` (`spellKeys.list(campaignId)`, kebab-case names) — never inline arrays.

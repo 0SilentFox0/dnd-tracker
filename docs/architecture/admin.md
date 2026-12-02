@@ -44,7 +44,7 @@ Ban state and last sign-in come from `auth.users` (`readAuthMeta`, `lib/server/a
 
 ## Extending
 
-- New tab: page under `app/admin/<tab>/` calling `assertAdmin()` (`lib/server/admin/page-guard.ts`; layout and page render in parallel, so the page must guard itself), a tab entry in the layout, `admin.json` keys in both locales.
+- New tab: page under `app/(app)/admin/<tab>/` calling `assertAdmin()` (`lib/server/admin/page-guard.ts`; layout and page render in parallel, so the page must guard itself), a tab entry in the layout, `admin.json` keys in both locales.
 - New metric or table: SQL helper in `lib/server/admin/`, thin route with `requirePlatformAdmin`, type in `types/admin.ts`, hook with an `adminKeys` factory. Keep IPs out of logs and non-admin responses.
 - New action: extend `runUserAction` plus the `admin_actions.action` values and a `ConfirmDialog` in `components/admin/`.
 

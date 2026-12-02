@@ -21,7 +21,7 @@ const restrictedGlobals = (rule: unknown[] | undefined) =>
 describe('ESLint guards', () => {
     it.each([
         'components/foo/Bar.tsx',
-        'app/campaigns/[id]/page.tsx',
+        'app/(app)/campaigns/[id]/page.tsx',
         'lib/hooks/battle/useX.ts',
     ])(
         'raw dialog, alert-dialog, vaul, confirm, alert forbidden in %s',

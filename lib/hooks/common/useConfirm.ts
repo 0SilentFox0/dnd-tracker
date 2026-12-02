@@ -7,7 +7,7 @@ export function useConfirm(): ConfirmFn {
 
     if (!confirm)
         throw new Error(
-            'useConfirm requires ConfirmProvider (mounted in app/layout.tsx)'
+            'useConfirm requires ConfirmProvider (mounted in components/layout/root-document.tsx)'
         );
 
     return confirm;
