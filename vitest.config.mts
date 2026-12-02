@@ -1,17 +1,34 @@
 import { defineConfig } from 'vitest/config';
 import path from 'path';
 
+import { classifyTests, TEST_EXCLUDE } from './vitest.projects';
+
+const tests = classifyTests(__dirname);
+
+// isolated files re-evaluate every module per file, so they import @/lib/test/install-systems only where needed
+const project = (
+    name: keyof typeof tests,
+    isolate: boolean
+) => ({
+    extends: true as const,
+    test: {
+        name,
+        include: tests[name],
+        isolate,
+        provide: { installSystems: name !== 'isolated' },
+    },
+});
+
 export default defineConfig({
     test: {
         environment: 'node',
         setupFiles: ['./vitest-setup.ts'],
-        // Integration tests are excluded from the default run: they need .env.local credentials (pnpm test:integration)
-        exclude: [
-            '**/node_modules/**',
-            '**/dist/**',
-            '**/.next/**',
-            '.claude/**',
-            '**/*.integration.test.ts',
+        exclude: TEST_EXCLUDE,
+        projects: [
+            project('unit', false),
+            project('dom', false),
+            project('isolated', true),
+            project('ratchets', true),
         ],
         coverage: {
             provider: 'v8',

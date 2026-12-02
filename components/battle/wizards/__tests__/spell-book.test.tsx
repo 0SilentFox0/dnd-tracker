@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+
 import { useEffect } from 'react';
 import {
     act,
@@ -9,6 +10,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import {
     listOptions,
     pickOption,

@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
+
 import type { ReactElement } from 'react';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture, withSheet } from './sheet-fixture';
+
+import '@/lib/test/install-systems';
 
 const mutateOk = vi.fn(async () => true);
 

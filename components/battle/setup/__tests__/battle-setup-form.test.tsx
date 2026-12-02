@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -10,6 +11,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { battleQueryKey } from '@/lib/hooks/battles';
 

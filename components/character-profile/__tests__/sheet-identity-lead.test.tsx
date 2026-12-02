@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
+
 import type { ReactElement } from 'react';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture, withSheet } from './sheet-fixture';
+
+import '@/lib/test/install-systems';
 
 vi.unmock('next-intl');
 vi.mock('@/components/hud/fonts', () => ({

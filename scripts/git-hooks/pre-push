@@ -7,19 +7,8 @@ cd "$(git rev-parse --show-toplevel)"
 echo "pre-push: import cycles"
 pnpm -s cycles
 
-echo "pre-push: ratchet tests (system surface/literals/imports, clamp, props, ui-scale, cyrillic, raw controls, ui layers)"
-pnpm -s exec vitest run \
-    lib/__tests__/system-surface.test.ts \
-    lib/__tests__/system-literals.test.ts \
-    lib/__tests__/system-imports.test.ts \
-    lib/__tests__/system-owned-namespaces.test.ts \
-    lib/__tests__/clamp-inline-baseline.test.ts \
-    lib/__tests__/props-budget.test.ts \
-    lib/__tests__/ui-scale.test.ts \
-    lib/__tests__/cyrillic-comments.test.ts \
-    lib/__tests__/raw-controls-baseline.test.ts \
-    lib/__tests__/ui-layers.test.ts \
-    lib/__tests__/route-auth-ratchet.test.ts
+echo "pre-push: ratchet tests (vitest project ratchets, see vitest.projects.ts)"
+pnpm -s test:ratchets
 
 echo "pre-push: tsc --noEmit"
 pnpm -s exec tsc --noEmit

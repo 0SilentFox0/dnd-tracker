@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from './sheet-fixture';
 
+import '@/lib/test/install-systems';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { parseRules } from '@/lib/utils/rules/schema';
 

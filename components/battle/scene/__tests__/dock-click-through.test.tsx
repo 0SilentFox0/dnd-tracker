@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
+
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapCameraControls } from '../../map/camera/MapCameraControls';
 import { ActionDock } from '../../turn/dock/ActionDock';
 
+import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render as renderUk } from '@/lib/i18n/test/render-uk';
 

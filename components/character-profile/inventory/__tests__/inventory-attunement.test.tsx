@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from '../../__tests__/sheet-fixture';
 
+import '@/lib/test/install-systems';
 import { InventoryTab } from '@/components/character-profile/inventory/InventoryTab';
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';

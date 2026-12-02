@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+
 import { type ReactNode, useContext } from 'react';
 import { act, cleanup, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MazeViewerSwitch } from '../MazeViewerSwitch';
 import { MazeViewProvider } from '../MazeViewProvider';
 
+import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { ParticipantSide } from '@/lib/constants/battle';

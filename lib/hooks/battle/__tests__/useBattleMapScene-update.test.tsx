@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
+
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useBattleMapScene } from '../useBattleMapScene';
 import { fakeScene } from './fake-scene';
+
+import '@/lib/test/install-systems';
 
 const library = vi.hoisted(() => ({ version: 2 }));
 

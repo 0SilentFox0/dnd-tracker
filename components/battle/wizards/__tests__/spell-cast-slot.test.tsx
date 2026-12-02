@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
+
 import { useEffect } from 'react';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { listOptions } from '@/components/ui/__tests__/radix-select';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 

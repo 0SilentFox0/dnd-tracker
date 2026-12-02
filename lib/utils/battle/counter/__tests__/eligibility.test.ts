@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { counterReactors, type CounterReactorsArgs } from '../eligibility';
 
+import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { noReactions } from '@/lib/utils/battle/actions/none';

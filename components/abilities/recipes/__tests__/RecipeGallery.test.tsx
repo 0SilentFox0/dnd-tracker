@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
 import { RecipeGallery } from '@/components/abilities/recipes/RecipeGallery';
 import { RECIPES } from '@/lib/utils/abilities/templates';

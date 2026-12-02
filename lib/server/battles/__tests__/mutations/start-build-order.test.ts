@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
+
 const mocks = vi.hoisted(() => ({
     fromCharacter: vi.fn(),
     fromUnit: vi.fn(),

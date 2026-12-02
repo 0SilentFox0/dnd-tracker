@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { DmCharacterCard } from '@/components/characters/list/DmCharacterCard';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';

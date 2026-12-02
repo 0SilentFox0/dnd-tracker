@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+
 import {
     cleanup,
     fireEvent,
@@ -9,6 +10,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture, withSheet } from './sheet-fixture';
+
+import '@/lib/test/install-systems';
 
 const h = vi.hoisted(() => ({
     replace: vi.fn(),

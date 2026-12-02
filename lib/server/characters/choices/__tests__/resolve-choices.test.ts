@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
+
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/characters/choices/load-refs', () => ({
     loadChoiceRefs: vi.fn(),

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
+
 const db = vi.hoisted(() => ({
     spell: { create: vi.fn(), update: vi.fn() },
     campaign: { findUnique: vi.fn() },

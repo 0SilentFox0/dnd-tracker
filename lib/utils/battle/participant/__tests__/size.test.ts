@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
+
 vi.mock('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 import { ParticipantSide } from '@/lib/constants/battle';
