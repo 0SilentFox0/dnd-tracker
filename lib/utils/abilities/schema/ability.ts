@@ -34,9 +34,7 @@ const limitFlagSchemas = Object.fromEntries(
 >;
 
 const isLimitFlagSet = (limits: object | undefined) =>
-    LIMIT_FLAGS.some(
-        (f) => (limits as Record<string, unknown> | undefined)?.[f.id]
-    );
+    LIMIT_FLAGS.some((f) => (limits as Record<string, unknown> | undefined)?.[f.id]);
 
 export const LimitsSchema = z.object({
     perBattle: z.number().int().min(1).optional(),
@@ -75,48 +73,48 @@ function passiveEffectIssues(
 ): EffectIssue[] {
     const issues: EffectIssue[] = [];
 
-    if (
-        effect.kind !== 'note' &&
-        effect.kind !== 'restoreSpellSlotLevels' &&
-        !isSystemEffectKind(effect.kind) &&
-        !isStaticEffect(effect)
-    ) {
-        issues.push({ message: 'abilities.validation.passiveEffectKinds' });
-    }
+        if (
+            effect.kind !== 'note' &&
+            effect.kind !== 'restoreSpellSlotLevels' &&
+            !isSystemEffectKind(effect.kind) &&
+            !isStaticEffect(effect)
+        ) {
+            issues.push({ message: 'abilities.validation.passiveEffectKinds' });
+        }
 
-    if ('duration' in effect && effect.duration)
-        issues.push({ message: 'abilities.validation.passiveNoDuration' });
+        if ('duration' in effect && effect.duration)
+            issues.push({ message: 'abilities.validation.passiveNoDuration' });
 
-    if (
-        'target' in effect &&
-        effect.target &&
-        !PASSIVE_TARGETS.has(effect.target)
-    ) {
-        issues.push({ message: 'abilities.validation.passiveTarget' });
-    }
+        if (
+            'target' in effect &&
+            effect.target &&
+            !PASSIVE_TARGETS.has(effect.target)
+        ) {
+            issues.push({ message: 'abilities.validation.passiveTarget' });
+        }
 
-    if (
-        effect.kind === 'modifyStat' &&
-        isBakedStat(effect.stat) &&
-        !statFlag(effect.stat, 'areaOk') &&
-        isAreaTarget(effect.target)
-    ) {
-        issues.push({
-            message: 'abilities.validation.bakedStatArea',
-            params: { stat: effect.stat },
-        });
-    }
+        if (
+            effect.kind === 'modifyStat' &&
+            isBakedStat(effect.stat) &&
+            !statFlag(effect.stat, 'areaOk') &&
+            isAreaTarget(effect.target)
+        ) {
+            issues.push({
+                message: 'abilities.validation.bakedStatArea',
+                params: { stat: effect.stat },
+            });
+        }
 
-    if (
-        effect.kind === 'modifyStat' &&
-        isBakedStat(effect.stat) &&
-        hasCondition
-    ) {
-        issues.push({
-            message: 'abilities.validation.bakedStatCondition',
-            params: { stat: effect.stat },
-        });
-    }
+        if (
+            effect.kind === 'modifyStat' &&
+            isBakedStat(effect.stat) &&
+            hasCondition
+        ) {
+            issues.push({
+                message: 'abilities.validation.bakedStatCondition',
+                params: { stat: effect.stat },
+            });
+        }
 
     return issues;
 }
@@ -170,9 +168,7 @@ function triggeredEffectIssues(
         statFlag(effect.stat, 'needsDuration') &&
         !effect.duration
     ) {
-        issues.push({
-            message: `abilities.validation.${effect.stat}NeedsDuration`,
-        });
+        issues.push({ message: `abilities.validation.${effect.stat}NeedsDuration` });
     }
 
     if (
