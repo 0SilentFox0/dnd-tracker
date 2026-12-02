@@ -13,7 +13,9 @@ import {
 } from '@/lib/utils/battle/store/split-participant';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { lairStateOf } from '@/systems/lair/rules/state';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const homm = (over: Partial<UnitFromPrisma> = {}) =>
     ({
@@ -101,6 +103,24 @@ it('builds passive senses only for CR monsters', async () => {
         collectModifiers([hommUnit], hommUnit.basicInfo.id, { flag: 'sense' })
             .flags
     ).toEqual([]);
+});
+
+it('stamps cr from the d20 unit part and leaves a wfrp campaign unit without it', async () => {
+    const unit = homm({ ...HOMM_DEFAULTS, cr: 5 });
+
+    const d20 = await build(unit);
+
+    const wfrp = await createBattleParticipantFromUnit(
+        unit,
+        'b1',
+        ParticipantSide.ENEMY,
+        1,
+        {},
+        parseRules(WFRP_RULES)
+    );
+
+    expect(d20.abilities.cr).toBe(5);
+    expect(wfrp.abilities).not.toHaveProperty('cr');
 });
 
 describe('createBattleParticipantFromUnit: HOMM без змін', () => {

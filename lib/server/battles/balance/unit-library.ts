@@ -110,7 +110,8 @@ export async function loadUnitLibraryStats(
             u,
             spellsById,
             built && unitResistances(built),
-            saveDcBaseOf(rules)
+            saveDcBaseOf(rules),
+            system.participant?.unitStatblock?.(u) ?? false
         );
 
         const stats = built ? balance.unitStats(base, built) : base;

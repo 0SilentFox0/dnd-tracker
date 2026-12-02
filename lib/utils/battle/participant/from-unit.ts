@@ -31,7 +31,6 @@ import {
 } from '@/lib/utils/rules/systems/stored-columns';
 import {
     bestMentalAbility,
-    isMonster5e,
     monsterSenseAbilities,
     multiattackAbilities,
     readSaveProficiencies,
@@ -46,12 +45,17 @@ import type {
 } from '@/types/battle';
 import type { Unit } from '@/types/units';
 
-function monsterSpellcasting(unit: UnitFromPrisma): {
+function isStatblockUnit(rules: Ruleset, unit: UnitFromPrisma): boolean {
+    return ruleSystemOf(rules).participant?.unitStatblock?.(unit) ?? false;
+}
+
+function monsterSpellcasting(
+    unit: UnitFromPrisma,
+    monster: boolean
+): {
     spellcasting: BattleParticipantSpellcasting;
     pools: Record<string, AbilityPool>;
 } {
-    const monster = isMonster5e(unit);
-
     const config = monster
         ? fromJson<NonNullable<Unit['spellcasting']>>(
               unit.spellcasting ?? { spells: [] }
@@ -261,7 +265,6 @@ function unitAbilities(
                 : ruleSystemOf(rules).combat.participantFields?.(unit, undefined, rules)
         ),
         ...(statblock.creatureType && { creatureType: statblock.creatureType }),
-        ...(monster && unit.cr != null && { cr: unit.cr }),
         ...(saveProficiencies.length > 0 && { saveProficiencies }),
     };
 }
@@ -328,13 +331,13 @@ export async function createBattleParticipantFromUnit(
 
     const race: UnitRace = racesById?.[unit.raceId ?? ''] ?? null;
 
-    const monster = isMonster5e(unit);
+    const monster = isStatblockUnit(rules, unit);
 
     const xp = unitXp(unit);
 
     const statblock = monster ? ((unit.statblock ?? {}) as UnitStatblock) : {};
 
-    const { spellcasting, pools } = monsterSpellcasting(unit);
+    const { spellcasting, pools } = monsterSpellcasting(unit, monster);
 
     const resolvedAbilities = [
         ...collectUnitAbilities(unit, race),

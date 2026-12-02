@@ -81,6 +81,8 @@ export interface RuleSystemParticipant {
     upgradeState?: readonly StateUpgrade[];
     legacyShapes?: readonly LegacyShape[];
     fromCharacter?: readonly ParticipantPart<CharacterPartRow>[];
+    /** True for a unit row carrying this base's statblock; absent means no unit has one */
+    unitStatblock?: (unit: UnitPartRow) => boolean;
     fromUnit?: readonly ParticipantPart<UnitPartRow>[];
     fromStored?: readonly StoredPart[];
     persist?: readonly PersistPart[];

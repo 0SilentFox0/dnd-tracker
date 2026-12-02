@@ -3,7 +3,8 @@ import type {
     ParticipantPart,
     UnitPartRow,
 } from '@/lib/utils/rules/systems/types';
-import { isMonster5e, monsterSaveDc } from '@/lib/utils/units/monster';
+import { monsterSaveDc } from '@/lib/utils/units/monster';
+import { isStatblockUnit } from '@/systems/d20/rules/participant/unit-statblock';
 import type { Unit } from '@/types/units';
 
 export const d20UnitSpellDc: ParticipantPart<UnitPartRow> = (
@@ -16,7 +17,7 @@ export const d20UnitSpellDc: ParticipantPart<UnitPartRow> = (
         NonNullable<Unit['spellcasting']>
     >;
 
-    const spellSaveDC = isMonster5e(row)
+    const spellSaveDC = isStatblockUnit(row)
         ? (config.dc ??
           (config.ability
               ? saveDcBase +

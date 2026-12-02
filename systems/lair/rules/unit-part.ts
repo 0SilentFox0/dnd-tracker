@@ -4,11 +4,11 @@ import type {
     ParticipantPart,
     UnitPartRow,
 } from '@/lib/utils/rules/systems/types';
-import { isMonster5e } from '@/lib/utils/units/monster';
+import { isStatblockUnit } from '@/systems/d20/rules/public';
 
 /** A monster starts outside its lair with the legendary resistances it has now as the baseline */
 export const lairUnitPart: ParticipantPart<UnitPartRow> = (p, { row }) =>
-    isMonster5e(row)
+    isStatblockUnit(row)
         ? {
               ...p,
               battleData: {

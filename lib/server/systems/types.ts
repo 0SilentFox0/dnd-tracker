@@ -96,11 +96,8 @@ export interface SystemAi {
     unitView?(row: { characteristics?: unknown }): Record<string, unknown>;
 }
 
-/** Branch levels and magic main-skill ids a module reads for a hero's power; the base never knows where they come from */
-export interface HeroProgress {
-    levels: ReturnType<typeof branchLevels>;
-    magicMainSkillIds: Set<string>;
-}
+/** What a module reads about a hero's progress for its balance; a base adds its fields through module augmentation */
+export interface HeroProgress {}
 
 export type HeroProgressReader = (input: {
     character: { race: string; row: unknown };
