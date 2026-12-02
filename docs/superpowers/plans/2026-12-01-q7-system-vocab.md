@@ -333,7 +333,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 - [ ] Тест рендеру `DockHp` і `ParticipantDetails` на d20/wfrp — текст = поточний → правка → `grep -rn hpTerm` → 0 → коміт.
 
-### Task 4.5: Шов магії
+### Task 4.5: Шов магії (0b387b1ab)
 
 **Files:**
 - Modify: `lib/utils/rules/systems/types-magic.ts:268` (`RuleSystemMagicResource` + `slotKeyFor(caster: BattleParticipant, level: number): string | undefined`, `hasAvailable(caster: BattleParticipant): boolean`)
@@ -361,7 +361,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 ### Task 4.7: unitstacks
 
-- [ ] **Step 1:** grep `scale-units`, `participant.count`, `stack` у `lib/utils/battle`, `lib/server/battles`; виписати місця гейта стеків (file:line).
+- [x] **Step 1:** grep `scale-units`, `participant.count`, `stack` у `lib/utils/battle`, `lib/server/battles`; виписати місця гейта стеків (file:line).
 - [ ] **Step 2:** З'ясувати, чи гейт зараз діє в усіх кампаніях, чи лише там, де є модуль `unitstacks` (пресет `homm`). Якщо в усіх — перенесення в модуль змінило б поведінку кампаній без модуля → **не переносити**, записати в «Хвости Q7».
 - [ ] **Step 3:** Якщо гейт діє лише з модулем і це ≤3 місця — винести хуком `participant.fromUnit` або `turn.actGates` у `systems/unitstacks`; тест: кампанія з модулем і без — поведінка та сама, що до правки. Якщо місць >3 — TODO-контракт у `systems/unitstacks/index.ts` з переліком file:line, хвіст. Коміт.
 
@@ -470,3 +470,5 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задача 4.3: lib-файл плану названо `scripts/db/lib/backfill-cap-ext-plan.ts` (не `backfill-morale-cap-ext-plan.ts`), бо шлях імпорту з `morale` додає surface-хіт, а ratchet не дозволяє зростання; сам скрипт `scripts/db/backfill-morale-cap-ext.ts` і тест `backfill-morale-cap-ext-plan.test.ts` — за брифом. План бере перший запис `legacyShapes` з кроком `upgrade` (без імен модулів). Список хуків — `scripts/db/lib/legacy-shapes.ts` (fallback-пресет + усі прийнятні аддони).
 - Задача 4.3: `upgradeLegacyCap` не чіпає чужий слот (`system.key !== d20`): у знімках wfrp лежить `combatStats.moraleCap: 0` від ядрового писаря, і без цієї перевірки бекфіл перезаписав би слот wfrp слотом d20. `D20_STATE` додано до `systems/d20/rules/public.ts`.
 - Задача 4.3: бекфіл читає лише `battle_participants` боїв зі статусом `active` (як `loadScenes({status:'active'})`; призупинені — теж `active` з відкладеним рішенням). Прод-запуск не виконувався.
+- Задача 4.5: `slBonus` / `overcast` лишаються збереженими ключами схеми заклинання (`SpellMagicSchema`); у `lib/utils/battle/spell` `slBonus` читається через `degreeBonusOf` у schema.ts. `CastTestResult.overcastSteps/overcastDamage` і вхід `computeSpellPower.overcastDamage` не перейменовано (типи ядра, поза списком файлів). `CastState.extensionDamage` не серіалізується, тож кодек не потрібен.
+- Задача 4.5: `ingredients: 'avertMiscast'` → `'avert'` (конфіг правил, не зберігається); `percentile` → `testRoll` за брифом, хоча значення — об'єкт `RuleSystemTestedMagic` (можна перейменувати на `tested`).
