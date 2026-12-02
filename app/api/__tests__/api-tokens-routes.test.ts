@@ -4,10 +4,11 @@ import * as tokenRotate from '@/app/api/campaigns/[id]/api-tokens/[tokenId]/rota
 import * as tokenOne from '@/app/api/campaigns/[id]/api-tokens/[tokenId]/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('@/lib/db', () => {
+fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
+fakeModule('@/lib/db', () => {
     const prisma: Record<string, unknown> = {
         apiToken: {
             updateMany: vi.fn(),

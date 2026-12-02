@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
+fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';

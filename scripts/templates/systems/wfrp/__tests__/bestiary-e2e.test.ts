@@ -18,6 +18,7 @@ import {
 
 import '@/lib/server/systems/registry';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
+import { fakeModule } from '@/lib/test/fake-modules';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { runJoinTriggers } from '@/lib/utils/battle/turn/join-triggers';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -29,7 +30,7 @@ import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 
-vi.mock('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
+fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 const E2E_UNITS = [
     'Oathbound Revenant',

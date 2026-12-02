@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as preloadedModule0 from '@/app/api/campaigns/[id]/ai/settings/route';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
+fakeModule('@/lib/db', () => ({
     prisma: {
         $transaction: async (callback: (tx: object) => unknown) =>
             callback({ $queryRaw: async () => [{ id: 'c1' }] }),

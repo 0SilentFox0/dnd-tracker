@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/db', () => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+fakeModule('@/lib/db', () => ({
     prisma: {
         artifact: { findMany: vi.fn() },
         artifactSet: { findMany: vi.fn() },

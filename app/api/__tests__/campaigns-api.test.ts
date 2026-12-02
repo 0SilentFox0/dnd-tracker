@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRequest, getResponseJson, getResponseStatus } from './helpers';
 
+import { GET, PATCH } from '@/app/api/campaigns/[id]/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { fakeModule } from '@/lib/test/fake-modules';
@@ -39,8 +40,6 @@ describe('GET /api/campaigns/[id]', () => {
             NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         );
 
-        const { GET } = await import('@/app/api/campaigns/[id]/route');
-
         const request = createRequest('http://localhost/api/campaigns/c1');
 
         const response = await GET(request, {
@@ -60,8 +59,6 @@ describe('GET /api/campaigns/[id]', () => {
         } as never);
         vi.mocked(prisma.campaign.findUnique).mockResolvedValue(null);
 
-        const { GET } = await import('@/app/api/campaigns/[id]/route');
-
         const request = createRequest('http://localhost/api/campaigns/c1');
 
         const response = await GET(request, {
@@ -79,8 +76,6 @@ describe('GET /api/campaigns/[id]', () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
             NextResponse.json({ error: API_ERRORS.FORBIDDEN }, { status: 403 })
         );
-
-        const { GET } = await import('@/app/api/campaigns/[id]/route');
 
         const request = createRequest('http://localhost/api/campaigns/c1');
 
@@ -143,8 +138,6 @@ describe('GET /api/campaigns/[id]', () => {
             campaign as never
         );
 
-        const { GET } = await import('@/app/api/campaigns/[id]/route');
-
         const request = createRequest('http://localhost/api/campaigns/c1');
 
         const response = await GET(request, {
@@ -170,8 +163,6 @@ describe('PATCH /api/campaigns/[id]', () => {
         vi.mocked(apiAuth.requireDM).mockResolvedValue(
             NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         );
-
-        const { PATCH } = await import('@/app/api/campaigns/[id]/route');
 
         const request = createRequest('http://localhost/api/campaigns/c1', {
             method: 'PATCH',
@@ -242,8 +233,6 @@ describe('PATCH /api/campaigns/[id]', () => {
 
         vi.mocked(prisma.campaign.update).mockResolvedValue(updated as never);
 
-        const { PATCH } = await import('@/app/api/campaigns/[id]/route');
-
         const request = createRequest('http://localhost/api/campaigns/c1', {
             method: 'PATCH',
             body: JSON.stringify({ name: 'Updated Name' }),
@@ -279,8 +268,6 @@ describe('PATCH /api/campaigns/[id]', () => {
             critChoiceByDm: true,
             members: [],
         } as never);
-
-        const { PATCH } = await import('@/app/api/campaigns/[id]/route');
 
         const response = await PATCH(
             createRequest('http://localhost/api/campaigns/c1', {
@@ -318,8 +305,6 @@ describe('PATCH /api/campaigns/[id]', () => {
             members: [],
         } as never);
 
-        const { PATCH } = await import('@/app/api/campaigns/[id]/route');
-
         const response = await PATCH(
             createRequest('http://localhost/api/campaigns/c1', {
                 method: 'PATCH',
@@ -354,8 +339,6 @@ describe('PATCH /api/campaigns/[id]', () => {
             mapLibraryEnabled: true,
             members: [],
         } as never);
-
-        const { PATCH } = await import('@/app/api/campaigns/[id]/route');
 
         const response = await PATCH(
             createRequest('http://localhost/api/campaigns/c1', {

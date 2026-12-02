@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const findMany = vi.hoisted(() => vi.fn());
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({ prisma: { campaign: { findMany } } }));
+const findMany = vi.fn();
+
+fakeModule('@/lib/db', () => ({ prisma: { campaign: { findMany } } }));
 
 import {
     AccountDeleteBlockedError,

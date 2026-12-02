@@ -1,13 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const prismaMock = vi.hoisted(() => ({
+import {
+    createThread,
+    listThreads,
+    resolveDefaultModel,
+} from '@/lib/ai/threads';
+import { AI_MODELS, defaultModelFor } from '@/lib/constants/ai';
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const prismaMock = {
     aiThread: { findMany: vi.fn(), create: vi.fn() },
     aiMessage: { findMany: vi.fn() },
     assistantRun: { findMany: vi.fn(async () => []) },
     aiCredential: { findUnique: vi.fn() },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: prismaMock }));
+fakeModule('@/lib/db', () => ({ prisma: prismaMock }));
 
 const row = (id: string) => ({
     id,
@@ -23,8 +31,6 @@ describe('threads', () => {
     beforeEach(() => vi.clearAllMocks());
 
     it('listThreads рахує токени всіх тредів одним запитом', async () => {
-        const { listThreads } = await import('@/lib/ai/threads');
-
         prismaMock.aiThread.findMany.mockResolvedValue([
             row('a'),
             row('b'),
@@ -53,8 +59,6 @@ describe('threads', () => {
     });
 
     it('a crashed run without an assistant message is unknown usage, not a free request', async () => {
-        const { listThreads } = await import('@/lib/ai/threads');
-
         prismaMock.aiThread.findMany.mockResolvedValue([row('a')]);
         prismaMock.aiMessage.findMany.mockResolvedValue([]);
         prismaMock.assistantRun.findMany.mockResolvedValueOnce([
@@ -78,8 +82,6 @@ describe('threads', () => {
     });
 
     it('a completed run is not counted again beside its saved assistant message', async () => {
-        const { listThreads } = await import('@/lib/ai/threads');
-
         prismaMock.aiThread.findMany.mockResolvedValue([row('a')]);
         prismaMock.aiMessage.findMany.mockResolvedValue([
             {
@@ -104,11 +106,7 @@ describe('threads', () => {
     });
 
     it('createThread без model бере defaultModel ключа', async () => {
-        const { createThread } = await import('@/lib/ai/threads');
-
         prismaMock.aiThread.create.mockResolvedValue(row('x'));
-
-        const { AI_MODELS } = await import('@/lib/constants/ai');
 
         const known = AI_MODELS.anthropic[AI_MODELS.anthropic.length - 1].id;
 
@@ -126,10 +124,6 @@ describe('threads', () => {
     });
 
     it('resolveDefaultModel: невідома модель ключа → дефолт режиму', async () => {
-        const { resolveDefaultModel } = await import('@/lib/ai/threads');
-
-        const { defaultModelFor } = await import('@/lib/constants/ai');
-
         prismaMock.aiCredential.findUnique.mockResolvedValue({
             defaultModel: 'nope',
         });

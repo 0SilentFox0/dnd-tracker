@@ -1,54 +1,53 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-const calls = vi.hoisted(() => ({
+const calls = {
     byKey: {} as Record<string, number>,
     args: {} as Record<string, unknown>,
+};
+
+const CHARACTERS = ['c1', 'c2', 'c3'].map((id) => ({
+    id,
+    campaignId: 'camp',
+    type: 'player',
+    controlledBy: 'u',
+    name: id,
+    level: 4,
+    class: 'Fighter',
+    race: 'Ельф',
+    strength: 14,
+    dexterity: 12,
+    constitution: 10,
+    intelligence: 10,
+    wisdom: 10,
+    charisma: 10,
+    armorClass: 14,
+    initiative: 1,
+    speed: 30,
+    maxHp: 30,
+    currentHp: 30,
+    spellSlots: {},
+    knownSpells: [],
+    skillTreeProgress: {},
+    personalSkillId: null,
+    immunities: [],
+    morale: 0,
+    maxTargets: 1,
+    minTargets: 1,
+    hpMultiplier: null,
+    meleeMultiplier: null,
+    rangedMultiplier: null,
+    primaryAbility: null,
+    inventory: {
+        id: `inv-${id}`,
+        characterId: id,
+        equipped: { mainHand: 'w1' },
+    },
 }));
 
-const CHARACTERS = vi.hoisted(() =>
-    ['c1', 'c2', 'c3'].map((id) => ({
-        id,
-        campaignId: 'camp',
-        type: 'player',
-        controlledBy: 'u',
-        name: id,
-        level: 4,
-        class: 'Fighter',
-        race: 'Ельф',
-        strength: 14,
-        dexterity: 12,
-        constitution: 10,
-        intelligence: 10,
-        wisdom: 10,
-        charisma: 10,
-        armorClass: 14,
-        initiative: 1,
-        speed: 30,
-        maxHp: 30,
-        currentHp: 30,
-        spellSlots: {},
-        knownSpells: [],
-        skillTreeProgress: {},
-        personalSkillId: null,
-        immunities: [],
-        morale: 0,
-        maxTargets: 1,
-        minTargets: 1,
-        hpMultiplier: null,
-        meleeMultiplier: null,
-        rangedMultiplier: null,
-        primaryAbility: null,
-        inventory: {
-            id: `inv-${id}`,
-            characterId: id,
-            equipped: { mainHand: 'w1' },
-        },
-    }))
-);
-
-vi.mock('@/lib/db', () => {
+fakeModule('@/lib/db', () => {
     const model = (name: string) =>
         new Proxy(
             {},

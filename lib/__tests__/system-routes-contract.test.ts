@@ -1,6 +1,8 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+import { fakeModule } from '@/lib/test/fake-modules';
+
+fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 import type { SystemServer } from '@/lib/server/systems/types';
 

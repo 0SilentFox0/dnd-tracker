@@ -3,10 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
 import { requireCharacterAccess } from '@/lib/server/characters/access';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/db', () => ({ prisma: { character: { findUnique: vi.fn() } } }));
+fakeModule('@/lib/utils/api/api-auth', () => ({
+    requireCampaignAccess: vi.fn(),
+}));
+fakeModule('@/lib/db', () => ({
+    prisma: { character: { findUnique: vi.fn() } },
+}));
 
 const as = (userId: string, isDM: boolean) =>
     vi

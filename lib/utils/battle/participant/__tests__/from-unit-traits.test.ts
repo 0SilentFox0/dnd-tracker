@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { fakeModule } from '@/lib/test/fake-modules';
 
 const findFirst = vi.fn();
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { race: { findFirst: (...a: unknown[]) => findFirst(...a) } },
 }));
 

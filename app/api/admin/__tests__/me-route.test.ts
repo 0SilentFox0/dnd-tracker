@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const getAuthUserOptional = vi.hoisted(() => vi.fn());
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/auth', () => ({ getAuthUserOptional }));
+const getAuthUserOptional = vi.fn();
+
+fakeModule('@/lib/auth', () => ({ getAuthUserOptional }));
 
 import { GET } from '@/app/api/admin/me/route';
 

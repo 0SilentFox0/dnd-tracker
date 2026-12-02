@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
 import { syncUserLocale } from '@/lib/server/users/locale';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { user: { findUnique: vi.fn(), updateMany: vi.fn() } },
 }));
 

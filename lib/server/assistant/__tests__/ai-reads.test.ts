@@ -1,6 +1,8 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+import { fakeModule } from '@/lib/test/fake-modules';
+
+fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 import { AI_TOOLS } from '@/lib/ai/tools';
 import { assistantCatalog } from '@/lib/server/assistant/catalog';

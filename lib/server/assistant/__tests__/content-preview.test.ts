@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { contentPreviewState } from '@/lib/server/assistant/actions/content-preview';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-const db = vi.hoisted(() => {
+const db = (() => {
     const delegate = () => ({
         findMany: vi.fn(async (_args?: unknown) => [] as Array<{ id: string }>),
     });
@@ -27,9 +28,9 @@ const db = vi.hoisted(() => {
         characterInventory: delegate(),
         characterSkills: delegate(),
     };
-});
+})();
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 const actor = { campaignId: 'camp' } as never;
 

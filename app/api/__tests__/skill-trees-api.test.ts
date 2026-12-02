@@ -5,15 +5,16 @@ import { dispatchedRoute } from './dispatched-route';
 import { getResponseJson } from './helpers';
 
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { buildTreeJson } from '@/lib/utils/skills/progression';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),
 }));
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         skillTree: {
             findMany: vi.fn(),
@@ -178,20 +179,18 @@ describe('PATCH skill tree', () => {
             { id: 'a' },
             { id: 'b' },
         ] as never);
-        vi.mocked(prisma.skillTreeProgress.findUnique).mockImplementation((async ({
-            where,
-        }: {
-            where: { characterId: string };
-        }) => ({
-            progress:
-                where.characterId === 'a'
-                    ? {
-                          'mock-Ельф-camp': { unlockedSkills: ['o1'] },
-                          other: { unlockedSkills: ['x'] },
-                      }
-                    : { row: { unlockedSkills: ['o1'] } },
-            version: 1,
-        })) as never);
+        vi.mocked(prisma.skillTreeProgress.findUnique).mockImplementation(
+            (async ({ where }: { where: { characterId: string } }) => ({
+                progress:
+                    where.characterId === 'a'
+                        ? {
+                              'mock-Ельф-camp': { unlockedSkills: ['o1'] },
+                              other: { unlockedSkills: ['x'] },
+                          }
+                        : { row: { unlockedSkills: ['o1'] } },
+                version: 1,
+            })) as never
+        );
 
         await patch('row', RAW);
 
@@ -199,7 +198,9 @@ describe('PATCH skill tree', () => {
             vi.mocked(prisma.character.findMany).mock.calls[0][0]
         ).toMatchObject({ where: { campaignId: 'camp', race: 'Ельф' } });
         expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-        expect(vi.mocked(prisma.skillTreeProgress.updateMany).mock.calls).toEqual([
+        expect(
+            vi.mocked(prisma.skillTreeProgress.updateMany).mock.calls
+        ).toEqual([
             [
                 {
                     where: { characterId: 'a', version: 1 },

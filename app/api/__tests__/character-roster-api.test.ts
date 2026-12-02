@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as mod from '@/app/api/campaigns/[id]/characters/roster/route';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
+    requireCampaignAccess: vi.fn(),
+}));
+fakeModule('@/lib/db', () => ({
     prisma: {
         character: { findMany: vi.fn() },
         artifact: { findMany: vi.fn() },
@@ -13,10 +17,6 @@ vi.mock('@/lib/db', () => ({
 }));
 
 const get = async () => {
-    const mod = await import(
-        '@/app/api/campaigns/[id]/characters/roster/route'
-    );
-
     return mod.GET(new Request('http://x'), {
         params: Promise.resolve({ id: 'camp' }),
     }) as Promise<NextResponse>;

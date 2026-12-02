@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     unitFindMany: vi.fn(),
     spellFindMany: vi.fn(),
     raceFindMany: vi.fn(async () => []),
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         unit: { findMany: db.unitFindMany },
         spell: { findMany: db.spellFindMany },

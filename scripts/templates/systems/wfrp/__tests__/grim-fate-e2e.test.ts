@@ -16,13 +16,14 @@ import '@/lib/server/systems/registry';
 import { CombatStatus } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { isOutOfFight } from '@/systems/wfrp/rules/combat/critical';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
+fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 async function setup(heroHp?: number) {
     const [hero] = heroes();

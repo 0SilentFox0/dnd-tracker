@@ -1,10 +1,14 @@
+import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DETACHED_TABLES,RELATION_TABLES } from '../list-templates';
+
 import { listTemplates } from '@/lib/server/templates/list-templates';
+import { fakeModule } from '@/lib/test/fake-modules';
 
 const findMany = vi.fn();
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: new Proxy(
         { campaign: { findMany: (...args: unknown[]) => findMany(...args) } },
         {
@@ -132,10 +136,6 @@ describe('listTemplates', () => {
 
 describe('template card counts', () => {
     it('selects _count only for relations that exist on Campaign', async () => {
-        const { Prisma } = await import('@prisma/client');
-
-        const { RELATION_TABLES } = await import('../list-templates');
-
         const relations = new Set(
             Prisma.dmmf.datamodel.models
                 .find((m) => m.name === 'Campaign')
@@ -150,10 +150,6 @@ describe('template card counts', () => {
     });
 
     it('every detached bundle table has a model with campaignId to count by', async () => {
-        const { Prisma } = await import('@prisma/client');
-
-        const { DETACHED_TABLES } = await import('../list-templates');
-
         for (const t of DETACHED_TABLES) {
             const model = Prisma.dmmf.datamodel.models.find(
                 (m) => m.name === t.model

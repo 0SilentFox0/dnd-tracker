@@ -2,10 +2,13 @@ import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
+    requireCampaignAccess: vi.fn(),
+}));
+fakeModule('@/lib/db', () => ({
     prisma: {
         $queryRaw: vi.fn(async () => [{ id: 'camp' }]),
         $transaction: vi.fn(async (fn) =>

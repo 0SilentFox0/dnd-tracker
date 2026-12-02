@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     skillTree: { findMany: vi.fn() },
     skill: { findMany: vi.fn() },
     mainSkill: { findMany: vi.fn() },
     skillTreeProgress: { findMany: vi.fn() },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { buildTreeJson } from '@/lib/utils/skills/progression';
 import { skillTreeContext } from '@/systems/skilltrees/server/participant/context';
@@ -103,10 +105,7 @@ describe('prepareSkillTreeContext', () => {
         const ctx = context();
 
         await prepareSkillTreeContext('c1', ctx, {
-            characters: [
-                hero('Ельф', { id: 'a' }),
-                hero('Ельф', { id: 'b' }),
-            ],
+            characters: [hero('Ельф', { id: 'a' }), hero('Ельф', { id: 'b' })],
         });
 
         expect(skillTreeContext.read(ctx as never)?.progress).toEqual({

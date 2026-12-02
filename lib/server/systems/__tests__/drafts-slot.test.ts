@@ -1,10 +1,11 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
+import { fakeModule } from '@/lib/test/fake-modules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 let systemServerOf: typeof import('@/lib/server/systems/registry').systemServerOf;
 

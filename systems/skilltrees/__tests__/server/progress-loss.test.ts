@@ -1,13 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeModule } from '@/lib/test/fake-modules';
+
 type Row = { level: number; race: string };
 
-const world = vi.hoisted(() => ({
+const world = {
     characters: new Map<string, Row & { id: string }>(),
     table: new Map<string, { progress: unknown; version: number }>(),
-}));
+};
 
-const db = vi.hoisted(() => {
+const db = (() => {
     const mock = {
         character: {
             findMany: vi.fn(
@@ -131,9 +133,9 @@ const db = vi.hoisted(() => {
     };
 
     return mock;
-});
+})();
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import {
     readProgress,

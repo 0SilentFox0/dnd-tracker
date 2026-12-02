@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const h = {
     character: { delete: vi.fn(), deleteMany: vi.fn() },
     characterInventory: { delete: vi.fn(), deleteMany: vi.fn() },
     campaign: { delete: vi.fn(), deleteMany: vi.fn() },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: h }));
+fakeModule('@/lib/db', () => ({ prisma: h }));
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';

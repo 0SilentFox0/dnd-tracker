@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { z } from 'zod';
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+
+import { fakeModule } from '@/lib/test/fake-modules';
+fakeModule('@/lib/db', () => ({ prisma: {} }));
 import { registerMcpTools } from '@/lib/ai/tools';
 import { defineTool } from '@/lib/ai/tools/define';
 it('toolErrorNotSuccess', async () => {
