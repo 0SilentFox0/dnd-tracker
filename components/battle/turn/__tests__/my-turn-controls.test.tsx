@@ -73,17 +73,26 @@ vi.mock('@/components/battle/modes', () => ({ modeUiOf: () => undefined }));
 vi.mock('@/lib/utils/battle/attack/off-hand', () => ({
     canOffHandAttack: () => true,
 }));
-vi.mock('@/lib/utils/battle/view', () => ({
+vi.mock('@/lib/utils/battle/view', async (orig) => ({
+    ...(await orig<object>()),
     usableAbilities: () => [],
     reactionAvailable: () => true,
 }));
-vi.mock('@/lib/hooks/battle', () => ({
+vi.mock('@/lib/hooks/battle/turn/useActionHotkeys', () => ({
     useActionHotkeys: (args: { enabled: boolean }) => {
         hotkeys.enabled = args.enabled;
     },
+}));
+vi.mock('@/lib/hooks/battle/scene/useBattleRules', () => ({
     useBattleRules: () => rules.current,
+}));
+vi.mock('@/lib/hooks/battle/turn/useAutoEndTurnSetting', () => ({
     useAutoEndTurnSetting: () => ({ autoEnd: true, setAutoEnd: vi.fn() }),
+}));
+vi.mock('@/lib/hooks/battle/attack/useQuickAttack', () => ({
     useQuickAttack: () => ({ open: false, begin: vi.fn() }),
+}));
+vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
     useBattleScene: () => ({
         anyPending: false,
         roster: { hero: null },
@@ -107,10 +116,18 @@ vi.mock('@/lib/hooks/battle', () => ({
             setAttackReady: vi.fn(),
         },
     }),
+}));
+vi.mock('@/lib/hooks/battle/spells/useSpellBook', () => ({
     useBonusSpells: () => ({}),
-    useAuraZones: () => null,
     useSpellBook: () => ({ actions: { open: vi.fn() } }),
+}));
+vi.mock('@/lib/hooks/battle/scene/useAuraZones', () => ({
+    useAuraZones: () => null,
+}));
+vi.mock('@/lib/hooks/battle/attack/useAttackWizard', () => ({
     useAttackWizard: () => ({ actions: { open: vi.fn() } }),
+}));
+vi.mock('@/lib/hooks/battle/turn/usePlayerTurn', () => ({
     usePlayerTurn: () => ({
         phase: turnState.phase,
         restrictions: [],

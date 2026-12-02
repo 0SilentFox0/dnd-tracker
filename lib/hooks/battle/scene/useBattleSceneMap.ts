@@ -70,8 +70,7 @@ export function useBattleSceneMap(
         setHeldEdges(mapEdges.data);
 
     const edges =
-        mapEdges.data ??
-        (mapRef && mapEdges.isPending ? heldEdges : undefined);
+        mapEdges.data ?? (mapRef && mapEdges.isPending ? heldEdges : undefined);
 
     const tileChunks = useMemo(
         () => decodeTileLayers(mapTiles.data?.chunks),
@@ -94,8 +93,7 @@ export function useBattleSceneMap(
     }, [mapTiles.data, rawBattle, tileChunks]);
 
     const isMapPending =
-        !!mapRef &&
-        (!edges || (mapTiles.isPending && !mapTiles.isError));
+        !!mapRef && (!edges || (mapTiles.isPending && !mapTiles.isError));
 
     const mapError = isMapPending ? mapEdges.error : null;
 
@@ -134,7 +132,7 @@ export function useBattleSceneMap(
         retry,
         tiles:
             mapTiles.data && hasTileChunks(tileChunks)
-            ? { chunks: tileChunks, version: mapTiles.data.version }
-            : null,
+                ? { chunks: tileChunks, version: mapTiles.data.version }
+                : null,
     };
 }

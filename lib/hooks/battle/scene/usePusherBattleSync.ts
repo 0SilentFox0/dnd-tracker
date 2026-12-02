@@ -136,8 +136,14 @@ export function usePusherBattleSync(
             (isDM ||
                 (currentUserId &&
                     cached &&
-                    (alwaysSeesEnemyStats(cached.initiativeOrder, currentUserId) ||
-                        controlsNonAlly(cached.initiativeOrder, currentUserId) ||
+                    (alwaysSeesEnemyStats(
+                        cached.initiativeOrder,
+                        currentUserId
+                    ) ||
+                        controlsNonAlly(
+                            cached.initiativeOrder,
+                            currentUserId
+                        ) ||
                         ('upserted' in signal &&
                             deltaTouchesOwned(
                                 signal,

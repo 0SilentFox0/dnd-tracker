@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Square, Trash2 } from 'lucide-react';
+import { Square } from 'lucide-react';
 
+import { deleteBattleAction } from './battle-card-actions';
 import { BattleMapThumb } from './BattleMapThumb';
 import { SidesStrip } from './SidesStrip';
 
@@ -104,14 +105,11 @@ export function ActiveBattleBanner({
                                                       void onReset(),
                                               },
                                           ]),
-                                    {
-                                        label: t('delete'),
-                                        icon: Trash2,
-                                        destructive: true,
-                                        disabled: isDeleting,
-                                        onSelect: () => void onDelete(),
-                                        separatorBefore: !wide,
-                                    },
+                                    deleteBattleAction(
+                                        t('delete'),
+                                        { isDeleting, onDelete },
+                                        !wide
+                                    ),
                                 ]}
                             />
                         </>

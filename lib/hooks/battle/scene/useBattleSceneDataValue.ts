@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 
-import type { BattleSceneData, BattleSceneValue } from '@/lib/hooks/battle/types';
+import type {
+    BattleSceneData,
+    BattleSceneValue,
+} from '@/lib/hooks/battle/types';
 
 export function useBattleSceneDataValue(
     value: BattleSceneValue

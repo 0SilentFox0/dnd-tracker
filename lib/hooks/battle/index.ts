@@ -19,7 +19,10 @@ export {
     useReadiedAttack,
 } from './attack/useCoreActions';
 export { useGearSwap } from './attack/useGearSwap';
-export { type LegendaryChoice, useLegendaryAction } from './attack/useLegendaryAction';
+export {
+    type LegendaryChoice,
+    useLegendaryAction,
+} from './attack/useLegendaryAction';
 export { type QuickAttackModel, useQuickAttack } from './attack/useQuickAttack';
 export { useFollowTurnSetting } from './camera/useFollowTurnSetting';
 export { useGridWindow } from './camera/useGridWindow';
@@ -39,6 +42,7 @@ export {
 } from './camera/useTokenAnchor';
 export { type GlideFrame, useTokenGlide } from './camera/useTokenGlide';
 export { useAddParticipantForm } from './dm/useAddParticipantForm';
+export { AUTO_SOURCE, useConditionsForm } from './dm/useConditionsForm';
 export { useDmCaster } from './dm/useDmCaster';
 export {
     type DmParticipantActions,
@@ -77,8 +81,15 @@ export {
     useMapBackgroundTool,
 } from './map-tools/useMapBackgroundTool';
 export { type MapDoorsTool, useMapDoors } from './map-tools/useMapDoors';
-export { type FogBrush, type MapFogTool, useMapFogTool } from './map-tools/useMapFogTool';
-export { type MapMotionTool, useMapMotionTool } from './map-tools/useMapMotionTool';
+export {
+    type FogBrush,
+    type MapFogTool,
+    useMapFogTool,
+} from './map-tools/useMapFogTool';
+export {
+    type MapMotionTool,
+    useMapMotionTool,
+} from './map-tools/useMapMotionTool';
 export {
     type MapTerrainTool,
     MAX_BARRIER_ROUNDS,
@@ -86,17 +97,29 @@ export {
     type TerrainBrush,
     useMapTerrainTool,
 } from './map-tools/useMapTerrainTool';
-export { type MapUpdateTool, useMapUpdateTool } from './map-tools/useMapUpdateTool';
-export { type MapWeatherTool, useMapWeatherTool } from './map-tools/useMapWeatherTool';
+export {
+    type MapUpdateTool,
+    useMapUpdateTool,
+} from './map-tools/useMapUpdateTool';
+export {
+    type MapWeatherTool,
+    useMapWeatherTool,
+} from './map-tools/useMapWeatherTool';
 export { useStrokePaint } from './map-tools/useStrokePaint';
 export * from './modes';
 export { type AuraZoneStep, useAuraZones } from './scene/useAuraZones';
-export { type BattleMapScene, useBattleMapScene } from './scene/useBattleMapScene';
+export {
+    type BattleMapScene,
+    useBattleMapScene,
+} from './scene/useBattleMapScene';
 export {
     type BattlePageDialogs,
     useBattlePageDialogs,
 } from './scene/useBattlePageDialogs';
-export { RESYNC_AFTER_HIDDEN_MS, useBattleResync } from './scene/useBattleResync';
+export {
+    RESYNC_AFTER_HIDDEN_MS,
+    useBattleResync,
+} from './scene/useBattleResync';
 export { useBattleRules } from './scene/useBattleRules';
 export {
     BattleSceneContext,
@@ -108,7 +131,11 @@ export {
 } from './scene/useBattleScene';
 export { useBattleStartIntro } from './scene/useBattleStartIntro';
 export { useBattleTitle } from './scene/useBattleTitle';
-export { type BattleViewMode, useBattleViewMode } from './scene/useBattleViewMode';
+export {
+    type BattleViewMode,
+    useBattleViewMode,
+} from './scene/useBattleViewMode';
+export { useDesktopHud } from './scene/useDesktopHud';
 export {
     type HudBlockKey,
     toggleHudAll,
@@ -130,6 +157,7 @@ export {
     useParticipantFace,
     useParticipantFacesValue,
 } from './scene/useParticipantFace';
+export { useSceneChrome } from './scene/useSceneChrome';
 export { type SceneDrawerKey, useSceneDrawers } from './scene/useSceneDrawers';
 export { useBattleSpellLibrary } from './spells/useBattleSpellLibrary';
 export type { IngredientLine } from './spells/useIngredientPlan';
@@ -147,6 +175,7 @@ export { useAutoEndTurnSetting } from './turn/useAutoEndTurnSetting';
 export { type HpChange, useDamageShake, useHpChange } from './turn/useHpChange';
 export { useInitiativeDrag } from './turn/useInitiativeDrag';
 export { useInitiativeOrder, useTrackReorder } from './turn/useInitiativeOrder';
+export { useMyTurn } from './turn/useMyTurn';
 export { usePlayerTurn } from './turn/usePlayerTurn';
 export { useScrollToCurrent } from './turn/useScrollToCurrent';
 export { useTurnCountdown, useTurnTimer } from './turn/useTurnTimer';

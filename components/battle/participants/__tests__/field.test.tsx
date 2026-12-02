@@ -349,7 +349,7 @@ describe('поле бою', () => {
                             acText: '15',
                             wounds: false,
                             current: false,
-                            masked: false,
+                            marked: false,
                         }}
                         onSelect={onSelect}
                     />
@@ -402,7 +402,7 @@ describe('поле бою', () => {
                             acText: '15',
                             wounds: false,
                             current: false,
-                            masked: false,
+                            marked: false,
                         }}
                         onSelect={vi.fn()}
                     />

@@ -39,6 +39,7 @@ export {
     type CatalogTab,
     useBattleSetupView,
 } from './setup/useBattleSetupView';
+export { useCalibrationView } from './setup/useCalibrationView';
 export {
     type GridCalibrationController,
     useGridCalibration,

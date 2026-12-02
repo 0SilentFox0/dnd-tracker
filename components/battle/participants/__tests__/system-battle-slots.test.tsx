@@ -22,7 +22,7 @@ const view = {
     acText: null,
     wounds: false,
     current: false,
-    masked: false,
+    marked: false,
 };
 
 const renderRow = (system?: string) => {

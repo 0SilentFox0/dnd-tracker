@@ -44,8 +44,11 @@ export function useBattleStartIntro() {
     const { status } = battle;
 
     useLayoutEffect(() => {
-        const { battle: b, userEnabled: fxEnabled, motionAllowed: m } =
-            latest.current;
+        const {
+            battle: b,
+            userEnabled: fxEnabled,
+            motionAllowed: m,
+        } = latest.current;
 
         const key = introKey(b.id);
 

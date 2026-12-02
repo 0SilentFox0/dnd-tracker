@@ -11,7 +11,10 @@ import { useTranslations } from 'next-intl';
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { type DialogState, useAwaitingDmDialog } from '@/lib/hooks/battle/dm/useAwaitingDmDialog';
+import {
+    type DialogState,
+    useAwaitingDmDialog,
+} from '@/lib/hooks/battle/dm/useAwaitingDmDialog';
 import { useBattleActions } from '@/lib/hooks/battle/dm/useBattleActions';
 import { useBattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
 import { useBattleSceneMap } from '@/lib/hooks/battle/scene/useBattleSceneMap';
@@ -80,9 +83,8 @@ export function useBattleSceneValue(
 
     const clearAttackIntent = useCallback(() => setAttackIntent(null), []);
 
-    const [spellBookIntent, setSpellBookIntent] = useState<SpellBookIntent | null>(
-        null
-    );
+    const [spellBookIntent, setSpellBookIntent] =
+        useState<SpellBookIntent | null>(null);
 
     const clearSpellBookIntent = useCallback(
         () => setSpellBookIntent(null),

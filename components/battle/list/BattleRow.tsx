@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { RotateCcw, Trash2 } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
+import { deleteBattleAction } from './battle-card-actions';
 import { BattleMapThumb } from './BattleMapThumb';
 
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
@@ -90,14 +91,11 @@ export function BattleRow({
                                 disabled: isResetting,
                                 onSelect: () => void onReset(),
                             },
-                            {
-                                label: t('delete'),
-                                icon: Trash2,
-                                destructive: true,
-                                disabled: isDeleting,
-                                onSelect: () => void onDelete(),
-                                separatorBefore: true,
-                            },
+                            deleteBattleAction(
+                                t('delete'),
+                                { isDeleting, onDelete },
+                                true
+                            ),
                         ]}
                     />
                 )}
