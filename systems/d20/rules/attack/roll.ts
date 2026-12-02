@@ -12,10 +12,9 @@ import {
 } from '@/lib/utils/battle/attack/bonus-math';
 import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
-import { type StaticEffect,withSelf } from '@/lib/utils/battle/kit';
+import { type Ruleset, type StaticEffect, withSelf } from '@/lib/utils/battle/kit';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
-import { type Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

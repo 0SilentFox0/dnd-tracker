@@ -7,9 +7,8 @@ import type { CritBonus } from '../percentile/fortune';
 import { castTargetOf } from './cast-test';
 import { CAST_SKILL, DISPEL_PERSISTENT_SL_OWN } from './constants';
 
-import { type AppMessageKey, textRef } from '@/lib/utils/battle/kit';
+import { type AppMessageKey, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

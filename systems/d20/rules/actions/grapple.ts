@@ -12,20 +12,8 @@ import {
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { pushAway } from '@/lib/utils/battle/grid/push';
-import {
-    conditionSourceIds,
-    coreTimedKey,
-    findParticipant,
-    hasCondition,
-    isActive,
-    joinLines,
-    PERMANENT_ROUNDS,
-    removeEffects,
-    replaceParticipant,
-    textRef,
-} from '@/lib/utils/battle/kit';
+import { conditionSourceIds, coreTimedKey, findParticipant, hasCondition, isActive, joinLines, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { getSpellSaveDC } from '@/lib/utils/common/calculations';
-import type { Ruleset } from '@/lib/utils/rules';
 import { checkBonus, rollCheck } from '@/systems/d20/rules/checks/roll-check';
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';
 import { rollSave } from '@/systems/d20/rules/saves/roll-save';

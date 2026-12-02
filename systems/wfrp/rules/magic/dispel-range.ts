@@ -3,7 +3,7 @@ import { dispelRangeYards } from './dispel';
 
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
-import type { Ruleset } from '@/lib/utils/rules';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 

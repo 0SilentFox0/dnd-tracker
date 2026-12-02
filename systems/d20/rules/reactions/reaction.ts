@@ -3,12 +3,7 @@ import { D20_REACH } from '../attack/ability';
 import { AttackType, EffectMarker } from '@/lib/constants/battle';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
-import { hasCondition } from '@/lib/utils/battle/conditions/query';
-import {
-    attackKindOf,
-    hasEffectMarker,
-    isActive,
-} from '@/lib/utils/battle/kit';
+import { attackKindOf, hasCondition, hasEffectMarker, isActive } from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

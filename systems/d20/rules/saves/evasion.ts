@@ -1,5 +1,4 @@
-import { hasCondition } from '@/lib/utils/battle/conditions/query';
-import { findFlags, withSelf } from '@/lib/utils/battle/kit';
+import { findFlags, hasCondition, withSelf } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 export function hasEvasion(

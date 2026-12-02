@@ -1,4 +1,4 @@
-import type { Ruleset } from '@/lib/utils/rules';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';

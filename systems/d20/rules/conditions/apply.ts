@@ -9,27 +9,7 @@ import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
 import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
 import { isCustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
-import {
-    exhaustionLevel,
-    hasCondition,
-    removeEffects,
-    syncExhaustion,
-} from '@/lib/utils/battle/conditions/query';
-import type {
-    ApplyConditionOptions,
-    ApplyConditionResult,
-    ConditionKey,
-} from '@/lib/utils/battle/conditions/set';
-import {
-    dynamicTextRef,
-    findFlags,
-    findParticipant,
-    hasEffectMarker,
-    textRef,
-    updateParticipant,
-    upsertLabeled,
-    withActiveEffects,
-} from '@/lib/utils/battle/kit';
+import { type ApplyConditionOptions, type ApplyConditionResult, type ConditionKey, dynamicTextRef, exhaustionLevel, findFlags, findParticipant, hasCondition, hasEffectMarker, removeEffects, syncExhaustion, textRef, updateParticipant, upsertLabeled, withActiveEffects } from '@/lib/utils/battle/kit';
 import { durationRef } from '@/lib/utils/duration/format';
 import {
     concentrationBroken,

@@ -3,14 +3,7 @@ import { resolveSave } from './legendary';
 import { rollSave } from './roll-save';
 
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
-import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions/set';
-import {
-    replaceParticipant,
-    type Ruleset,
-    textRef,
-    withActiveEffects,
-} from '@/lib/utils/battle/kit';
+import { PERMANENT_ROUNDS, removeEffects, replaceParticipant, type Ruleset, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
 import type {
     EffectEndsResult,
     SaveEndsEntry,

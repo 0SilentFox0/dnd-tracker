@@ -4,8 +4,7 @@ import { outnumberWeight } from '../traits/size';
 import { SURROUNDED_FOES } from './constants';
 
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { isActive, isHostile } from '@/lib/utils/battle/kit';
-import type { Ruleset } from '@/lib/utils/rules';
+import { isActive, isHostile,type Ruleset } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

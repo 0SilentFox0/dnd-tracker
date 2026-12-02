@@ -9,17 +9,7 @@ import {
     gridOf,
     isOnMap,
 } from '@/lib/utils/battle/grid';
-import {
-    type ActionFlow,
-    conditionSourceIds,
-    findParticipant,
-    hasEffectMarker,
-    isActive,
-    isHostile,
-    put,
-    textRef,
-} from '@/lib/utils/battle/kit';
-import type { Ruleset } from '@/lib/utils/rules';
+import { type ActionFlow, conditionSourceIds, findParticipant, hasEffectMarker, isActive, isHostile, put, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import {
     canReact,

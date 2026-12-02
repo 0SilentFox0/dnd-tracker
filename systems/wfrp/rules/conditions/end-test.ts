@@ -8,9 +8,8 @@ import { isWfrpConditionKey, WFRP_CONDITION_REGISTRY } from './catalog';
 import { conditionLevel } from './levels';
 import { selfSlMod, selfTestMod } from './test-mod';
 
-import { dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
+import { dynamicTextRef, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 

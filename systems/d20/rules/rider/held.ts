@@ -1,5 +1,4 @@
-import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import { type Amount } from '@/lib/utils/battle/kit';
+import { type Amount,removeEffects } from '@/lib/utils/battle/kit';
 import type {
     HeldDie,
     HeldDieRules,

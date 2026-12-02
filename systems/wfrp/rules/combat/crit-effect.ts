@@ -8,8 +8,7 @@ import { sidedMarker, spotOf } from './location';
 import { participantChars } from './participant';
 import { resolveRounds } from './rounds-formula';
 
-import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions/set';
-import { textRef, upsertLabeled } from '@/lib/utils/battle/kit';
+import { PERMANENT_ROUNDS, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine, TextRef } from '@/types/text';
 

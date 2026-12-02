@@ -2,8 +2,6 @@ import { dropBrokenConcentration } from './concentration/damaged';
 import { D20_CONDITION_SET } from './conditions';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions/set';
 import {
     clearGuardedDamage,
     isRegenDowned,
@@ -11,13 +9,7 @@ import {
     regenKeepsAlive,
     regenSuppressed,
 } from '@/lib/utils/battle/damage/regen-guard';
-import {
-    type DamageConsequencesResult,
-    findParticipant,
-    replaceParticipant,
-    textRef,
-    upsertLabeled,
-} from '@/lib/utils/battle/kit';
+import { type DamageConsequencesResult, findParticipant, PERMANENT_ROUNDS, removeEffects, replaceParticipant, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
 import type {
     TurnHook,
     TurnSubjectCtx,

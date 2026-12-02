@@ -10,18 +10,10 @@ import type {
     CoreActionDef,
 } from '@/lib/utils/battle/actions/types';
 import { hasPoolAttack } from '@/lib/utils/battle/attack/attacks-left';
-import { hasCondition } from '@/lib/utils/battle/conditions/query';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { bothOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { baseMovement, remainingMovement } from '@/lib/utils/battle/grid/path';
-import {
-    findFlags,
-    isActive,
-    isAttackable,
-    isHostile,
-    type Ruleset,
-    withSelf,
-} from '@/lib/utils/battle/kit';
+import { findFlags, hasCondition, isActive, isAttackable, isHostile, type Ruleset, withSelf } from '@/lib/utils/battle/kit';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
