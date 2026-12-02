@@ -123,9 +123,6 @@
     "file": "components/units/form/UnitStatblockFields.tsx"
   },
   {
-    "file": "components/world/map/WorldFog.tsx"
-  },
-  {
     "file": "components/world/map/ZoneVertexHandles.tsx"
   },
   {

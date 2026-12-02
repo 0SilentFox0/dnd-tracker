@@ -4,19 +4,23 @@ import { useEffect, useMemo, useRef } from 'react';
 
 import {
     type FogQuality,
+    useCloudMotion,
+    useFogCanvas,
     useFogCompact,
     useFogQuality,
     usePaletteVersion,
 } from '@/lib/hooks/common';
 import { mapPixelSize } from '@/lib/utils/battle/grid/layout';
 import {
-    acquireCloudMotion,
-    type CloudMotion,
-} from '@/lib/utils/canvas/fog/cloud-motion';
-import {
     cloudTexture,
     type FogPalette,
 } from '@/lib/utils/canvas/fog/cloud-texture';
+import {
+    fadeProgress,
+    FOG_FADE_MS,
+    fogDprScale,
+    resizeCanvas,
+} from '@/lib/utils/canvas/fog/fog-canvas';
 import { cellsToMask, diffAdded } from '@/lib/utils/canvas/fog/fog-mask';
 import { readFogPalette } from '@/lib/utils/canvas/fog/fog-palette';
 import {
@@ -24,10 +28,7 @@ import {
     type FeatheredMask,
     featherMask,
 } from '@/lib/utils/canvas/fog/mask-canvas';
-import { subscribe } from '@/lib/utils/canvas/ticker';
 import type { GridKind } from '@/types/battle-grid';
-
-const REVEAL_MS = 400;
 
 const MAX_DPR = 1.5;
 
@@ -119,20 +120,7 @@ export function FogSurface({
 
     const areaH = hex ? full.height : area.rows * cellPx;
 
-    const motionRef = useRef<CloudMotion | null>(null);
-
-    useEffect(() => {
-        if (quality !== 'live') return;
-
-        const acquired = acquireCloudMotion();
-
-        motionRef.current = acquired;
-
-        return () => {
-            motionRef.current = null;
-            acquired?.release();
-        };
-    }, [quality]);
+    const motionRef = useCloudMotion(quality === 'live');
 
     const visibleRef = useRef(visible);
 
@@ -140,162 +128,140 @@ export function FogSurface({
         visibleRef.current = visible;
     });
 
-    useEffect(() => {
-        const canvas = canvasRef.current;
+    useFogCanvas(
+        canvasRef,
+        ({ canvas, ctx }) => {
+            const feathered = featherMask(mask);
 
-        const ctx = canvas?.getContext('2d');
+            if (!feathered || area.cols <= 0 || area.rows <= 0) return null;
 
-        const feathered = featherMask(mask);
+            const cssW = areaW;
 
-        if (!canvas || !ctx || !feathered || area.cols <= 0 || area.rows <= 0)
-            return;
+            const cssH = areaH;
 
-        const cssW = areaW;
+            const mapW = full.width;
 
-        const cssH = areaH;
+            const mapH = full.height;
 
-        const mapW = full.width;
+            const scale = fogDprScale(MAX_DPR) * (compact ? 0.5 : 1);
 
-        const mapH = full.height;
+            const width = Math.max(1, Math.round(cssW * scale));
 
-        const scale =
-            Math.min(window.devicePixelRatio || 1, MAX_DPR) *
-            (compact ? 0.5 : 1);
+            const height = Math.max(1, Math.round(cssH * scale));
 
-        const width = Math.max(1, Math.round(cssW * scale));
+            resizeCanvas(canvas, width, height);
 
-        const height = Math.max(1, Math.round(cssH * scale));
+            const palette: FogPalette = readFogPalette(canvas);
 
-        if (canvas.width !== width) canvas.width = width;
+            const motion = quality === 'live' ? motionRef.current : null;
 
-        if (canvas.height !== height) canvas.height = height;
+            const prev = previous.current;
 
-        const palette: FogPalette = readFogPalette(canvas);
+            const nextVisible = visibleRef.current ?? NO_CELLS;
 
-        const motion = quality === 'live' ? motionRef.current : null;
+            const animate =
+                quality === 'live' &&
+                !!prev &&
+                prev.key !== mask.key &&
+                prev.feathered.canvas.width === feathered.canvas.width &&
+                prev.feathered.canvas.height === feathered.canvas.height &&
+                diffAdded(prev.visible, nextVisible).length > 0;
 
-        const prev = previous.current;
+            previous.current = {
+                key: mask.key,
+                visible: nextVisible,
+                feathered,
+            };
 
-        const nextVisible = visibleRef.current ?? NO_CELLS;
+            const blend = animate ? document.createElement('canvas') : null;
 
-        const animate =
-            quality === 'live' &&
-            !!prev &&
-            prev.key !== mask.key &&
-            prev.feathered.canvas.width === feathered.canvas.width &&
-            prev.feathered.canvas.height === feathered.canvas.height &&
-            diffAdded(prev.visible, nextVisible).length > 0;
+            const paint = (seconds: number, progress: number) => {
+                let active = feathered;
 
-        previous.current = {
-            key: mask.key,
-            visible: nextVisible,
-            feathered,
-        };
+                if (blend && prev && progress < 1) {
+                    crossfadeMasks(blend, prev.feathered, feathered, progress);
+                    active = { ...feathered, canvas: blend };
+                }
 
-        const blend = animate ? document.createElement('canvas') : null;
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1;
+                ctx.clearRect(0, 0, width, height);
+                ctx.setTransform(
+                    width / cssW,
+                    0,
+                    0,
+                    height / cssH,
+                    (-area.x * cellPx * width) / cssW,
+                    (-area.y * cellPx * height) / cssH
+                );
 
-        const paint = (seconds: number, progress: number) => {
-            let active = feathered;
+                if (quality === 'flat') {
+                    ctx.fillStyle = palette.flat;
+                    ctx.fillRect(0, 0, mapW, mapH);
+                } else {
+                    const cloud = motion?.render(seconds, palette)
+                        ? motion.canvas
+                        : cloudTexture(palette);
 
-            if (blend && prev && progress < 1) {
-                crossfadeMasks(blend, prev.feathered, feathered, progress);
-                active = { ...feathered, canvas: blend };
+                    if (cloud) drawCover(ctx, cloud, mapW, mapH);
+                }
+
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.drawImage(
+                    active.canvas,
+                    active.gutter,
+                    active.gutter,
+                    mask.width,
+                    mask.height,
+                    0,
+                    0,
+                    mapW,
+                    mapH
+                );
+                ctx.globalCompositeOperation = 'source-over';
+            };
+
+            paint(0, animate ? 0 : 1);
+
+            if (!(quality === 'live' && motion)) {
+                if (animate) paint(0, 1);
+
+                return null;
             }
 
-            ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.globalAlpha = 1;
-            ctx.clearRect(0, 0, width, height);
-            ctx.setTransform(
-                width / cssW,
-                0,
-                0,
-                height / cssH,
-                (-area.x * cellPx * width) / cssW,
-                (-area.y * cellPx * height) / cssH
-            );
-
-            if (quality === 'flat') {
-                ctx.fillStyle = palette.flat;
-                ctx.fillRect(0, 0, mapW, mapH);
-            } else {
-                const cloud = motion?.render(seconds, palette)
-                    ? motion.canvas
-                    : cloudTexture(palette);
-
-                if (cloud) drawCover(ctx, cloud, mapW, mapH);
-            }
-
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.drawImage(
-                active.canvas,
-                active.gutter,
-                active.gutter,
-                mask.width,
-                mask.height,
-                0,
-                0,
-                mapW,
-                mapH
-            );
-            ctx.globalCompositeOperation = 'source-over';
-        };
-
-        paint(0, animate ? 0 : 1);
-
-        let unsubscribe: (() => void) | null = null;
-
-        let onScreen = true;
-
-        if (quality === 'live' && motion) {
             const started = performance.now();
 
-            unsubscribe = subscribe(
-                (now) => {
-                    if (!onScreen) return;
-
+            return {
+                animate: true,
+                paint: (now) => {
                     const progress = animate
-                        ? Math.min(1, (now - started) / REVEAL_MS)
+                        ? fadeProgress(now, started, FOG_FADE_MS)
                         : 1;
 
                     paint(now / 1000, progress);
                 },
-                { fps: 30 }
-            );
-        } else if (animate) paint(0, 1);
-
-        const observer =
-            typeof IntersectionObserver === 'undefined'
-                ? null
-                : new IntersectionObserver((entries) => {
-                      onScreen =
-                          entries[entries.length - 1]?.isIntersecting ?? true;
-                  });
-
-        observer?.observe(canvas);
-
-        return () => {
-            unsubscribe?.();
-            observer?.disconnect();
-        };
-    }, [
-        mask,
-        quality,
-        compact,
-        paletteVersion,
-        cols,
-        rows,
-        cellPx,
-        kind,
-        full.width,
-        full.height,
-        areaW,
-        areaH,
-        area.x,
-        area.y,
-        area.cols,
-        area.rows,
-    ]);
+            };
+        },
+        [
+            mask,
+            quality,
+            compact,
+            paletteVersion,
+            cols,
+            rows,
+            cellPx,
+            kind,
+            full.width,
+            full.height,
+            areaW,
+            areaH,
+            area.x,
+            area.y,
+            area.cols,
+            area.rows,
+        ]
+    );
 
     return (
         <canvas
