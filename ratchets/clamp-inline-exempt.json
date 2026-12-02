@@ -144,9 +144,6 @@
     "file": "lib/hooks/ai/useAiPanelWidth.ts"
   },
   {
-    "file": "lib/hooks/battle-maps/useMapArtEditor.ts"
-  },
-  {
     "file": "lib/hooks/battle-maps/useTileEditor.ts"
   },
   {
