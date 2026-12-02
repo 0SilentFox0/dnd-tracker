@@ -4,7 +4,7 @@ import type { Rng } from './types';
 import type { Amount } from '@/lib/utils/abilities/schema';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
-import { rollDice } from '@/lib/utils/common/dice';
+import { expandDice, rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -58,7 +58,10 @@ export function resolveAmount(
         return Math.max(
             0,
             Math.floor(
-                evaluateFormula(amount.formula, formulaContext(input.owner))
+                evaluateFormula(
+                    expandDice(amount.formula, input.rng),
+                    formulaContext(input.owner)
+                )
             )
         );
 
