@@ -482,6 +482,31 @@
     },
     "any": {
       "label": "Any condition"
+    },
+    "targetSize": {
+      "label": "Target size",
+      "fields": {
+        "min": "Min size",
+        "max": "Max size"
+      }
+    },
+    "targetHasTag": {
+      "label": "Target has tag",
+      "fields": {
+        "tags": "Tags"
+      }
+    },
+    "saveResult": {
+      "label": "Save result",
+      "fields": {
+        "byAtLeast": "By at least"
+      }
+    },
+    "onTerrain": {
+      "label": "Standing on terrain",
+      "fields": {
+        "kind": "Terrain"
+      }
     }
   },
   "stats": {
@@ -686,7 +711,11 @@
     "kind": {
       "melee": "melee",
       "ranged": "ranged",
-      "magic": "magic"
+      "magic": "magic",
+      "wall": "wall",
+      "barrier": "barrier",
+      "hazard": "hazard",
+      "difficult": "difficult terrain"
     },
     "categories": {
       "none": "no armor",
@@ -747,6 +776,22 @@
       "dash": "Dash",
       "disengage": "Disengage",
       "hide": "Hide"
+    },
+    "min": {
+      "tiny": "Tiny",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Huge",
+      "gargantuan": "Gargantuan"
+    },
+    "max": {
+      "tiny": "Tiny",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Huge",
+      "gargantuan": "Gargantuan"
     }
   },
   "damageFilters": {
@@ -978,6 +1023,24 @@
         "eventActor": "event actor",
         "anyAlly": "any ally",
         "anyEnemy": "any enemy"
+      },
+      "targetSize": "{who}: size {bounds, select, both {{min} to {max}} min {{min} or larger} other {{max} or smaller}}",
+      "targetHasTag": "{who} has tag: {tags}",
+      "saveResult": "save {result, select, fail {failed{byAtLeast, select, 0 {} other { by {byAtLeast} or more}}} other {succeeded{byAtLeast, select, 0 {} other { by {byAtLeast} or more}}}}",
+      "onTerrain": "{who} stands on {kind}",
+      "sizes": {
+        "tiny": "Tiny",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "huge": "Huge",
+        "gargantuan": "Gargantuan"
+      },
+      "terrainKinds": {
+        "wall": "a wall",
+        "barrier": "a barrier",
+        "hazard": "hazardous terrain",
+        "difficult": "difficult terrain"
       }
     },
     "spellOnly": {

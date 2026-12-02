@@ -1,4 +1,5 @@
 import {
+    type ConditionContext,
     conditionEventForTarget,
     evaluateCondition,
 } from '@/lib/utils/abilities/registry/conditions';
@@ -23,11 +24,13 @@ export function whenBranch(
         targetId: string;
         participants: BattleParticipant[];
         event: AbilityEvent | null;
+        ctx?: Pick<ConditionContext, 'rules' | 'map' | 'save'>;
     }
 ): NonRandomEffect[] {
     const holds = evaluateCondition(effect.if, {
         owner: i.owner,
         participants: i.participants,
+        ...i.ctx,
         event: narrowEventTarget(i.event, i.owner.basicInfo.id, i.targetId),
     });
 

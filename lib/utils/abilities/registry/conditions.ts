@@ -2,6 +2,7 @@ import type { FieldMeta } from './fields';
 import { conditionKeysAll, conditionKeySegment } from './labels';
 
 import { AttackType } from '@/lib/constants/battle';
+import { MONSTER_SIZES } from '@/lib/constants/monster';
 import {
     eventActorId,
     eventAttackKind,
@@ -15,18 +16,27 @@ import {
     countMarks,
     markKey,
 } from '@/lib/utils/abilities/engine/effects/marks';
-import type {
-    AnyConditionKey,
-    Condition,
-    ConditionSubject,
+import {
+    type AnyConditionKey,
+    type Condition,
+    type ConditionSubject,
+    TERRAIN_CONDITION_KINDS,
 } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
-import { isAdjacent } from '@/lib/utils/battle/grid/occupancy';
+import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { cellsOf, isAdjacent } from '@/lib/utils/battle/grid/occupancy';
+import {
+    participantSize,
+    sizeWithin,
+} from '@/lib/utils/battle/participant/size';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { hpRatio } from '@/lib/utils/battle/view/health';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export interface ConditionContext {
     owner: BattleParticipant;
@@ -35,6 +45,10 @@ export interface ConditionContext {
     sourceId?: string;
     /** Inject `adjacencyOf(map)`: grid/edges imports the ability engine, so conditions cannot import it back. */
     adjacent?: (a: BattleParticipant, b: BattleParticipant) => boolean;
+    rules?: Pick<Ruleset, 'system'>;
+    map?: BattleMapConfig | null;
+    /** Save of the current target in this cast or zone tick; absent outside a save */
+    save?: { success: boolean; margin: number };
 }
 
 const WHO: FieldMeta = {
@@ -48,6 +62,8 @@ const WHO: FieldMeta = {
         { value: 'anyEnemy' },
     ],
 };
+
+const SIZE_OPTIONS = MONSTER_SIZES.map((value) => ({ value }));
 
 export const CONDITION_REGISTRY: Record<
     Condition['type'],
@@ -73,6 +89,34 @@ export const CONDITION_REGISTRY: Record<
     targetCreatureType: { fields: [{ name: 'types', input: 'strings' }] },
     targetRace: { fields: [{ name: 'races', input: 'strings' }] },
     weaponTrait: { fields: [{ name: 'traits', input: 'strings' }] },
+    targetSize: {
+        fields: [
+            WHO,
+            { name: 'min', input: 'select', optional: true, options: SIZE_OPTIONS },
+            { name: 'max', input: 'select', optional: true, options: SIZE_OPTIONS },
+        ],
+    },
+    targetHasTag: { fields: [WHO, { name: 'tags', input: 'strings' }] },
+    saveResult: {
+        fields: [
+            {
+                name: 'result',
+                input: 'select',
+                options: [{ value: 'fail' }, { value: 'success' }],
+            },
+            { name: 'byAtLeast', input: 'number', optional: true },
+        ],
+    },
+    onTerrain: {
+        fields: [
+            WHO,
+            {
+                name: 'kind',
+                input: 'select',
+                options: TERRAIN_CONDITION_KINDS.map((value) => ({ value })),
+            },
+        ],
+    },
     targetDead: { fields: [] },
     actorIsEnemy: { fields: [] },
     hasMark: {
@@ -177,6 +221,36 @@ export function describeCondition(c: Condition): Segment[] {
             return [
                 seg('summary.conditions.targetRace', {
                     races: listParam(c.races),
+                }),
+            ];
+        case 'targetSize':
+            return [
+                seg('summary.conditions.targetSize', {
+                    who: who(c.who),
+                    min: c.min ? seg(`summary.conditions.sizes.${c.min}`) : '',
+                    max: c.max ? seg(`summary.conditions.sizes.${c.max}`) : '',
+                    bounds: c.min && c.max ? 'both' : c.min ? 'min' : 'max',
+                }),
+            ];
+        case 'targetHasTag':
+            return [
+                seg('summary.conditions.targetHasTag', {
+                    who: who(c.who),
+                    tags: listParam(c.tags),
+                }),
+            ];
+        case 'saveResult':
+            return [
+                seg('summary.conditions.saveResult', {
+                    result: c.result,
+                    byAtLeast: c.byAtLeast ?? 0,
+                }),
+            ];
+        case 'onTerrain':
+            return [
+                seg('summary.conditions.onTerrain', {
+                    who: who(c.who),
+                    kind: seg(`summary.conditions.terrainKinds.${c.kind}`),
                 }),
             ];
         case 'hasMark':
@@ -332,6 +406,41 @@ export function evaluateCondition(
                         p.abilities.race.trim().toLowerCase()
                 )
             );
+        case 'targetSize':
+            return subjects(c.who, ctx).some((p) =>
+                sizeWithin(participantSize(p, ctx.rules), c)
+            );
+        case 'targetHasTag': {
+            const has = ctx.rules && ruleSystemOf(ctx.rules).magic.targetHasTag;
+
+            return (
+                !!has &&
+                subjects(c.who, ctx).some((p) => c.tags.some((t) => has(p, t)))
+            );
+        }
+        case 'saveResult': {
+            const s = ctx.save;
+
+            if (!s) return false;
+
+            if (c.result === 'fail')
+                return !s.success && -s.margin >= (c.byAtLeast ?? 1);
+
+            return s.success && s.margin >= (c.byAtLeast ?? 0);
+        }
+        case 'onTerrain': {
+            const terrain = ctx.map?.terrain;
+
+            if (!terrain) return false;
+
+            const grid = gridOf(ctx.map);
+
+            return subjects(c.who, ctx).some((p) =>
+                cellsOf(p, grid).some(
+                    (cell) => terrain[cellKey(cell)]?.kind === c.kind
+                )
+            );
+        }
         case 'weaponTrait':
             return hitTraitsOf(ctx.event).some((t) => c.traits.includes(t));
         case 'targetDead':
@@ -375,6 +484,20 @@ export function evaluateCondition(
             return c.conditions.every((x) => evaluateCondition(x, ctx));
         case 'any':
             return c.conditions.some((x) => evaluateCondition(x, ctx));
+    }
+}
+
+export function conditionReadsSave(c: Condition): boolean {
+    switch (c.type) {
+        case 'saveResult':
+            return true;
+        case 'not':
+            return conditionReadsSave(c.condition);
+        case 'all':
+        case 'any':
+            return c.conditions.some(conditionReadsSave);
+        default:
+            return false;
     }
 }
 

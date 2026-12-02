@@ -482,6 +482,31 @@
     },
     "any": {
       "label": "Будь-яка умова"
+    },
+    "targetSize": {
+      "label": "Розмір цілі",
+      "fields": {
+        "min": "Мін. розмір",
+        "max": "Макс. розмір"
+      }
+    },
+    "targetHasTag": {
+      "label": "Ціль має тег",
+      "fields": {
+        "tags": "Теги"
+      }
+    },
+    "saveResult": {
+      "label": "Результат рятунку",
+      "fields": {
+        "byAtLeast": "Щонайменше на"
+      }
+    },
+    "onTerrain": {
+      "label": "Стоїть на місцевості",
+      "fields": {
+        "kind": "Місцевість"
+      }
     }
   },
   "stats": {
@@ -686,7 +711,11 @@
     "kind": {
       "melee": "ближня",
       "ranged": "дальня",
-      "magic": "магія"
+      "magic": "магія",
+      "wall": "стіна",
+      "barrier": "бар'єр",
+      "hazard": "небезпека",
+      "difficult": "складна місцевість"
     },
     "categories": {
       "none": "без броні",
@@ -747,6 +776,22 @@
       "dash": "Ривок",
       "disengage": "Відхід",
       "hide": "Сховатися"
+    },
+    "min": {
+      "tiny": "Крихітний",
+      "small": "Малий",
+      "medium": "Середній",
+      "large": "Великий",
+      "huge": "Величезний",
+      "gargantuan": "Гігантський"
+    },
+    "max": {
+      "tiny": "Крихітний",
+      "small": "Малий",
+      "medium": "Середній",
+      "large": "Великий",
+      "huge": "Величезний",
+      "gargantuan": "Гігантський"
     }
   },
   "damageFilters": {
@@ -978,6 +1023,24 @@
         "eventActor": "виконавець події",
         "anyAlly": "будь-який союзник",
         "anyEnemy": "будь-який ворог"
+      },
+      "targetSize": "{who}: розмір {bounds, select, both {від {min} до {max}} min {{min} або більший} other {{max} або менший}}",
+      "targetHasTag": "{who} має тег: {tags}",
+      "saveResult": "рятунок {result, select, fail {провалено{byAtLeast, select, 0 {} other { щонайменше на {byAtLeast}}}} other {успішний{byAtLeast, select, 0 {} other { щонайменше на {byAtLeast}}}}}",
+      "onTerrain": "{who} стоїть на: {kind}",
+      "sizes": {
+        "tiny": "Крихітний",
+        "small": "Малий",
+        "medium": "Середній",
+        "large": "Великий",
+        "huge": "Величезний",
+        "gargantuan": "Гігантський"
+      },
+      "terrainKinds": {
+        "wall": "стіна",
+        "barrier": "бар'єр",
+        "hazard": "небезпечна місцевість",
+        "difficult": "складна місцевість"
       }
     },
     "spellOnly": {
