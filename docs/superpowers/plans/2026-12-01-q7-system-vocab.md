@@ -286,7 +286,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 Перед стартом: `git log main --oneline | grep -i "q4"` — якщо Q4 не змерджена, виконати лише задачі 4.1–4.3 і 4.5–4.7 (4a), а 4.4 (`hpTerm`, `components/battle/**`) — після Q4 (4b).
 
-### Task 4.1: `moraleCap` → `ext.morale.cap`
+### Task 4.1: `moraleCap` → `ext.morale.cap` (bd863a8eb)
 
 **Files:**
 - Modify: `types/battle.ts:257-258` (прибрати `moraleCap`)
@@ -303,7 +303,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - [x] **Step 1: Failing tests:** `moraleCapOf` для (a) модуль увімкнено, cap 2 → 2; (b) модуль вимкнено → 0; (c) легасі-знімок `combatStats.moraleCap: 1`, без ext → 1; (d) легасі `abilities.moraleCap: 1` → 1; (e) нічого → 3. Плюс Review Focus 5: учасник із `battle_snapshots`-форми (c) після `splitParticipant`/`joinParticipant` round-trip дає 1 і пише `ext.morale.cap`.
 - [x] **Step 2:** Реалізація. `grep -rn "moraleCap" lib types components app` → лише `scripts/db` (звіт/бекфіл). Коміт.
 
-### Task 4.2: Лігво: `upgradeLairState`, `resistSpentOf`, лічильник
+### Task 4.2: Лігво: `upgradeLairState`, `resistSpentOf`, лічильник (6e0a68ef1)
 
 **Files:**
 - Modify: `systems/lair/rules/state.ts:44-62, 81` (зареєструвати `upgradeLairState` у ланцюгу `upgradeState`; `resistSpentOf` = `legendary.resistSpent ?? ext.lair.resistSpent ?? legacyLair.resistSpent ?? 0`, якщо в `ext.lair` поле є — перевірити кодек)
@@ -314,7 +314,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - [x] **Step 1:** Тести: легасі `battleData.lair` без ext → `lairStateOf` = той самий стан; `resistSpentOf` для 4 комбінацій; лічильник `legacyResistSpent` на фікстурі.
 - [x] **Step 2:** grep читачів `lairStateOf`/`resistSpentOf` поза активним боєм (результат бою, журнал) — записати в нотатки; якщо є — fallback не видаляти навіть при нулях. Коміт.
 
-### Task 4.3: Бекфіл `moraleCap`
+### Task 4.3: Бекфіл `moraleCap` (a58b01654)
 
 **Files:**
 - Create: `scripts/db/backfill-morale-cap-ext.ts`, `scripts/db/lib/backfill-morale-cap-ext-plan.ts` (зразок — `backfill-d20-ext-state.ts` + `-plan.ts`: dry-run типово, `--apply`, друк лічильників до/після, лише `state`)
