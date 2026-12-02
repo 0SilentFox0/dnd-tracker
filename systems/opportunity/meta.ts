@@ -16,7 +16,7 @@ export const OPPORTUNITY_META = {
                 label: {
                     title: 'battleLog.offTurn.titles.opportunity',
                     noun: 'battleLog.offTurn.nouns.opportunity',
-                    result: 'retaliationLog.result',
+                    result: 'battleLog.offTurn.counterResult',
                 },
             },
         ],

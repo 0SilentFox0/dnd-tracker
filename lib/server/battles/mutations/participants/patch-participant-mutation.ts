@@ -45,6 +45,12 @@ export function patchParticipantMutation(
         if (!actor)
             throw new BattleAccessError(404, API_ERRORS.MEMBER_NOT_FOUND);
 
+        if (!lairOf(ctx.meta.rules).present(actor))
+            throw new BattleRuleError(
+                'action_rejected',
+                API_ERRORS.BATTLE_LAIR_UNAVAILABLE
+            );
+
         const updated = lairOf(ctx.meta.rules).toggle(actor, data.lairActive);
 
         return {

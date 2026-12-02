@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { counterOutcome } from '@/lib/utils/battle/view';
+import { COUNTER_RESULT_FALLBACK_KEY } from '@/lib/utils/battle/view/counter-outcome';
+import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
 import type { BattleAction } from '@/types/battle-actions';
 
 const ret = (actionIndex: number, change: number) =>
@@ -37,5 +39,16 @@ describe('counterOutcome', () => {
             resultKey: 'retaliationLog.result',
         });
         expect(counterOutcome([ret(4, 3)], new Set([4]))).toBeUndefined();
+    });
+
+    it('counter without label.result falls back to the core key and opportunity uses it', () => {
+        const e = ret(1, 2);
+
+        expect(counterOutcome([{ ...e, actionType: 'opportunity' }], new Set())).toMatchObject({
+            resultKey: COUNTER_RESULT_FALLBACK_KEY,
+        });
+        expect(OPPORTUNITY_META.vocab.actionTypes[0].label.result).toBe(
+            COUNTER_RESULT_FALLBACK_KEY
+        );
     });
 });

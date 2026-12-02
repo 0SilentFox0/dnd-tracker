@@ -186,4 +186,12 @@ describe('DM lair toggles', () => {
             )
         ).toThrow();
     });
+
+    it('rejects the toggle when the participant has no lair, without a log event', () => {
+        const plain = participant('dragon', { side: ParticipantSide.ENEMY });
+
+        expect(() =>
+            patchParticipantMutation(dm(plain), 'dragon', { lairActive: true })
+        ).toThrow(API_ERRORS.BATTLE_LAIR_UNAVAILABLE);
+    });
 });

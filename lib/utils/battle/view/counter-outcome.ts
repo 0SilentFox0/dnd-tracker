@@ -4,6 +4,8 @@ import { isCounterAction } from '@/lib/utils/battle/action-types';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type { BattleAction } from '@/types/battle-actions';
 
+export const COUNTER_RESULT_FALLBACK_KEY = 'battleLog.offTurn.counterResult';
+
 export interface CounterOutcome {
     name: string;
     damage: number;
@@ -25,11 +27,9 @@ export function counterOutcome(
 
     const damage = damageTaken(e, targetId);
 
-    const resultKey = moduleVocab('actionTypes').find(
-        (t) => t.id === e.actionType
-    )?.label?.result;
+    const resultKey =
+        moduleVocab('actionTypes').find((t) => t.id === e.actionType)?.label
+            ?.result ?? COUNTER_RESULT_FALLBACK_KEY;
 
-    return resultKey
-        ? { name: e.actorName, damage, resultKey }
-        : undefined;
+    return { name: e.actorName, damage, resultKey };
 }

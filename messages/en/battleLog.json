@@ -106,6 +106,7 @@
     "thorns": "🧊 {target} retaliates: {attacker} takes {damage} {type} damage"
   },
   "offTurn": {
+    "counterResult": "Target's reply: {name} {outcome}",
     "hitPercentile": "{title}: {attacker} → {target}: d100 {roll}, {damage} damage{plainCrit}{crit}",
     "missPercentile": "{title}: {attacker} → {target}: d100 {roll}, miss{crit}",
     "hit": "{title}: {attacker} → {target}: d20 {checkRoll}, {damage} damage{plainCrit}{crit}",
