@@ -4,5 +4,5 @@
     "components/battle/dm/tools/ToolTile.tsx#ToolTile": 11,
     "components/battle/map/tokens/MapToken.tsx#MapToken": 11,
     "components/hud/form/HudForm.tsx#HudForm": 10,
-    "components/world/map/WorldMapView.tsx#WorldMapView": 14
+    "components/world/map/WorldMapView.tsx#WorldMapView": 12
 }

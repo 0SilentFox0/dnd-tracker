@@ -53,7 +53,7 @@ export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
                         <WorldMapView
                             key={`${v.map.id}:${eyes.asHeroId}`}
                             detail={p.detail}
-                            heroes={p.heroes}
+                            units={{ heroes: p.heroes }}
                             fog={p.fog}
                             focus={editor.view.focus}
                             layers={eyes.layers}

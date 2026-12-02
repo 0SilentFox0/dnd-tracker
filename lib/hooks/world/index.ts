@@ -4,6 +4,13 @@ export {
     useWorldSelection,
 } from './editor-page';
 export { worldKeys } from './keys';
+export {
+    type HintPointer,
+    useWorldMapGeometry,
+    useWorldMapGestures,
+    useWorldMapMarkers,
+    type WorldMapGeometry,
+} from './map-view';
 export type { WorldEditorCtx } from './types';
 export { useCommittedName } from './useCommittedName';
 export { type HeroDragHandlers, useHeroDrag } from './useHeroDrag';

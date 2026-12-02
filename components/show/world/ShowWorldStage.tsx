@@ -69,7 +69,7 @@ export function ShowWorldStage({
                 <WorldMapView
                     key={shown.detail.map.id}
                     detail={shown.detail}
-                    heroes={shown.heroes}
+                    units={{ heroes: shown.heroes }}
                     fog={shown.fog}
                     focus={current ? scene.focus : undefined}
                     selectedId={current ? scene.selectedId : undefined}

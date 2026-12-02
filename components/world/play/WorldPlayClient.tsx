@@ -269,7 +269,7 @@ export function WorldPlayClient({
                                         <WorldMapView
                                             key={view.map.id}
                                             detail={props.detail}
-                                            heroes={props.heroes}
+                                            units={{ heroes: props.heroes }}
                                             trails={{
                                                 trails: trail.trails,
                                                 sessions: trail.sessions,

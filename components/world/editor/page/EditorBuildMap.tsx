@@ -52,22 +52,6 @@ export function EditorBuildMap({
                           }
                         : undefined,
             }}
-            heroes={d.heroes}
-            dragHeroes={
-                tool === 'move'
-                    ? {
-                          selected: heroSelection.selected,
-                          onDrop: (ids, to) =>
-                              !travel.isPending &&
-                              void travel.mutateOk({
-                                  mapId: d.map.id,
-                                  characterIds: ids,
-                                  to,
-                                  rest: 'none',
-                              }),
-                      }
-                    : undefined
-            }
             trails={{
                 trails: trail.trails,
                 sessions: trail.sessions,
@@ -75,7 +59,24 @@ export function EditorBuildMap({
                 selectedEntryId: trail.selected?.entryId,
                 onSelect: trail.select,
             }}
-            enemies={d.enemies}
+            units={{
+                heroes: d.heroes,
+                enemies: d.enemies,
+                dragHeroes:
+                    tool === 'move'
+                        ? {
+                              selected: heroSelection.selected,
+                              onDrop: (ids, to) =>
+                                  !travel.isPending &&
+                                  void travel.mutateOk({
+                                      mapId: d.map.id,
+                                      characterIds: ids,
+                                      to,
+                                      rest: 'none',
+                                  }),
+                          }
+                        : undefined,
+            }}
             selectedId={enemy.selected?.id ?? selected.id}
             edit={{ tool, draft: drawing.draft, snap }}
             compact={!isDesktop}

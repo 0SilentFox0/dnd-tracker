@@ -647,7 +647,7 @@ describe('WorldMapView', () => {
             <WorldMapView
                 detail={detail([marker({ id: 'p', name: 'Town' })])}
                 fog={{ shapes: [], radius: 0.05 }}
-                heroes={[hero]}
+                units={{ heroes: [hero] }}
             />
         );
 

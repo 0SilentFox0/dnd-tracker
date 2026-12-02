@@ -153,10 +153,12 @@ describe('WorldMapView layers', () => {
             <WorldMapView
                 detail={detail}
                 fog={{ shapes, radius: 0.05 }}
-                heroes={[
-                    hero({ id: 'a', name: 'A', x: 0.2 }),
-                    hero({ id: 'b', name: 'B', x: 0.8 }),
-                ]}
+                units={{
+                    heroes: [
+                        hero({ id: 'a', name: 'A', x: 0.2 }),
+                        hero({ id: 'b', name: 'B', x: 0.8 }),
+                    ],
+                }}
                 handlers={{ onHeroClick }}
             />
         );

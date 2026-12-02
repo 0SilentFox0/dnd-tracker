@@ -105,7 +105,7 @@ function TravelBody({
                         <WorldMapView
                             key={d.map.id}
                             detail={d}
-                            heroes={d.heroes}
+                            units={{ heroes: d.heroes }}
                             edit={{ tool: 'move' }}
                             compact={!isDesktop}
                             handlers={{
