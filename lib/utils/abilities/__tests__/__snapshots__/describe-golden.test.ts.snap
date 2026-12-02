@@ -98,6 +98,7 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-156-wfrpTalent": "Пасивно (завжди) · Двозбройний",
   "effect-157-wfrpCreature": "Пасивно (завжди) · Рій (2)",
   "effect-158-wfrpRegenerate": "Пасивно (завжди) · Регенерація",
+  "effect-159-rollModifier": "Пасивно (завжди) · Кидок шкоди: кожна кістка щонайменше 3",
   "effect-16-changeMorale": "Основна дія (кнопка) · мораль -1",
   "effect-17-mark": "Основна дія (кнопка) · мітка × 2 раунди",
   "effect-18-copySpellBuffs": "Основна дія (кнопка) · копіює бафи закляття, накладені на союзника",
@@ -883,6 +884,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpRegenerate",
     "Регенерація",
+  ],
+  [
+    "rollModifier",
+    "Кидок шкоди: кожна кістка щонайменше 3",
   ],
 ]
 `;
