@@ -20,6 +20,8 @@ export const IMPORTS_FILE = 'ratchets/system-imports-exempt.json';
 
 export const LITERALS_FILE = 'ratchets/system-literals-exempt.json';
 
+export const VOCAB_FILE = 'ratchets/system-vocab-exempt.json';
+
 export const SCAN_DIRS = [
     'lib',
     'app',
@@ -339,6 +341,56 @@ const stripComments = (text: string): string =>
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/(^|[^:"'`\\])\/\/.*$/gm, '$1');
 
+// Split camelCase before matching so 'fateMax' yields 'fate max'; the word bounds then reject 'fatal'.
+const vocabWords = (code: string) =>
+    code.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+
+export function countVocab(src: string, tokens: readonly string[]): number {
+    const text = vocabWords(stripComments(src));
+
+    return tokens.reduce(
+        (n, t) =>
+            n +
+            (text.match(new RegExp(`(?<![a-z])${t}s?(?![a-z])`, 'g'))
+                ?.length ?? 0),
+        0
+    );
+}
+
+export const vocabTokens = (): string[] => [
+    ...new Set(
+        (SYSTEM_META as readonly SystemMeta[]).flatMap(
+            (m) => m.vocabTokens ?? []
+        )
+    ),
+];
+
+export const scanVocab = (): Record<string, number> => {
+    const tokens = vocabTokens();
+
+    const literals = literalTokens();
+
+    const out: Record<string, number> = {};
+
+    if (tokens.length === 0) return out;
+
+    for (const file of sourceFiles()) {
+        if (isLiteralAllowed(file, literals)) continue;
+
+        const count = countVocab(
+            fs.readFileSync(path.join(ROOT, file), 'utf8'),
+            tokens
+        );
+
+        if (count > 0) out[file] = count;
+    }
+
+    return out;
+};
+
+export const readVocabExempt = (): Record<string, number> =>
+    JSON.parse(fs.readFileSync(path.join(ROOT, VOCAB_FILE), 'utf8'));
+
 export const countModuleSurface = (
     text: string,
     names: readonly string[]
@@ -602,7 +654,8 @@ const sortedObject = (o: Record<string, number>) =>
 const flatSnapshots = (
     imports: string[],
     surface: SurfaceExempt,
-    literals: Record<string, number>
+    literals: Record<string, number>,
+    vocab: Record<string, number> = {}
 ): Record<string, number> => ({
     ...Object.fromEntries(imports.map((f) => [`imports:${f}`, 1])),
     ...Object.fromEntries(
@@ -617,6 +670,9 @@ const flatSnapshots = (
     ...Object.fromEntries(
         Object.entries(literals).map(([f, n]) => [`literals:${f}`, n])
     ),
+    ...Object.fromEntries(
+        Object.entries(vocab).map(([f, n]) => [`vocab:${f}`, n])
+    ),
 });
 
 const existingSnapshots = (): Record<string, number> => {
@@ -627,7 +683,8 @@ const existingSnapshots = (): Record<string, number> => {
         exists(SURFACE_FILE)
             ? readSurfaceExempt()
             : { code: {}, schema: [], messages: [] },
-        exists(LITERALS_FILE) ? readLiteralsExempt() : {}
+        exists(LITERALS_FILE) ? readLiteralsExempt() : {},
+        exists(VOCAB_FILE) ? readVocabExempt() : {}
     );
 };
 
@@ -649,12 +706,15 @@ export const writeSnapshots = (argv: string[] = process.argv): void => {
 
     const literals = sortedObject(scanLiterals());
 
+    const vocab = sortedObject(scanVocab());
+
     enforceNoGrowth(
         'ratchets/system-*.json',
         flatSnapshots(
             imports.map((e) => e.file),
             surface,
-            literals
+            literals,
+            vocab
         ),
         existingSnapshots(),
         argv
@@ -673,6 +733,10 @@ export const writeSnapshots = (argv: string[] = process.argv): void => {
         path.join(ROOT, LITERALS_FILE),
         `${JSON.stringify(literals, null, 2)}\n`
     );
+    fs.writeFileSync(
+        path.join(ROOT, VOCAB_FILE),
+        `${JSON.stringify(vocab, null, 2)}\n`
+    );
 };
 
 if (require.main === module && process.argv.includes('--write')) {
@@ -680,7 +744,9 @@ if (require.main === module && process.argv.includes('--write')) {
 
     const lit = readLiteralsExempt();
 
+    const voc = readVocabExempt();
+
     console.info(
-        `imports: ${readImportsExempt().length} files; literals: ${Object.keys(lit).length} files / ${Object.values(lit).reduce((a, b) => a + b, 0)} hits`
+        `imports: ${readImportsExempt().length} files; literals: ${Object.keys(lit).length} files / ${Object.values(lit).reduce((a, b) => a + b, 0)} hits; vocab: ${Object.keys(voc).length} files / ${Object.values(voc).reduce((a, b) => a + b, 0)} hits`
     );
 }

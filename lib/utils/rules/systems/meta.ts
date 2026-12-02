@@ -162,6 +162,8 @@ export interface SystemMeta {
     /** Cell scale of a base; read by `cellFeetOf` without touching the registry */
     distance?: { unit: 'ft' | 'yd'; perCell: number };
     tokens?: readonly string[];
+    /** Rule words the core must not use; counted as whole words after camelCase split (ratchet system-vocab) */
+    vocabTokens?: readonly string[];
     i18n: SystemI18n;
     whatsNew?: readonly WhatsNewEntry[];
     dmSections?: readonly string[];

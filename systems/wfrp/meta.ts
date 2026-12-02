@@ -5,6 +5,17 @@ export const WFRP_META = {
     kind: 'base',
     keys: ['wfrp'],
     tokens: ['wfrp'],
+    vocabTokens: [
+        'fortune',
+        'fate',
+        'corruption',
+        'career',
+        'momentum',
+        'miscast',
+        'channel',
+        'overcast',
+        'percentile',
+    ],
     distance: { unit: 'yd', perCell: 2 },
     vocab: {
         characterLogTypes: [

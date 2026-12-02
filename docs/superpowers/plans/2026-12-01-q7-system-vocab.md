@@ -274,9 +274,9 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 `_` і цифри — не літери, тож `fortune_kind` матчиться без окремої обробки. Скан іде в тих самих `SCAN_DIRS`/`isLiteralAllowed`, що й літерали; `messages/**` не сканується (тексти рахує surface).
 
-- [ ] **Step 1:** Юніт-тести матчера: `fateMax`→1, `fortune_kind`→1, `fatal`→0, `careers`→1, `// fortune` (коментар)→0, `'channel'` у рядку→1.
-- [ ] **Step 2:** Скан + `--write` (новий файл, ріст із нуля — `ratchet-growth` для нового файла: перевірити, що він дозволяє створення; якщо ні — `--allow-growth "Q7: новий baseline system-vocab"`).
-- [ ] **Step 3:** Записати в нотатки число влучань (очікування: залишки в `components/battle`, `lib/utils/battle/spell/cast`, які прибирає Ч4). Коміт.
+- [x] **Step 1:** Юніт-тести матчера: `fateMax`→1, `fortune_kind`→1, `fatal`→0, `careers`→1, `// fortune` (коментар)→0, `'channel'` у рядку→1.
+- [x] **Step 2:** Скан + `--write` (новий файл, ріст із нуля — `ratchet-growth` для нового файла: перевірити, що він дозволяє створення; якщо ні — `--allow-growth "Q7: новий baseline system-vocab"`).
+- [x] **Step 3:** Записати в нотатки число влучань (очікування: залишки в `components/battle`, `lib/utils/battle/spell/cast`, які прибирає Ч4). Коміт.
 
 **Кінець Ч3:** `tsc`, `cycles`; STATUS; промпт на Ч4.
 
@@ -457,3 +457,4 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задачі 3.2+3.3: `describeCharacterLog(entry, rules)` тепер вимагає правила; невідомий ядру вид (напр. wfrp-рядок у d20-кампанії) дає `rest.log.system`. Увесь `test` (не лише percentile-частина) іде в хук, бо в ядрі в нього не було d20-гілки. `advance` з `undo` — теж wfrp-хук (для d20 `undo` більше не має окремого тексту).
 - Задачі 3.2+3.3: `CharacterLogTab` не рендерить рядок, доки не завантажились правила кампанії (`useCampaignRules`); зазвичай вони вже в кеші.
 - Задачі 3.2+3.3: у `describe-log-pin.test.ts.snap` зник ключ `"textParams": undefined` для corruption без мутації (семантика та сама).
+- Задача 3.4: baseline `ratchets/system-vocab-exempt.json` — 434 влучання у 104 файлах (створено з `--allow-growth`). Топ: `lib/hooks/battle/usePusherBattleSync.ts` 40, `app/api/pusher/auth/channel-access.ts` 28, `lib/utils/battle/spell/cast/prepare-cast-test.ts` 25, `lib/constants/import-aliases/common.ts` 14, `components/battle/turn/MyTurnControls.tsx` 13, `lib/hooks/battle-maps/mapLibrarySync.ts` 13, `lib/pusher/channels.ts` 13. Значна частина — хибні для d20: `channel` у Pusher-коді (канали синхронізації), не слово wfrp; Ч4 це не прибере — токен варто звузити (напр. прибрати `channel`) або внести ці файли свідомо.
