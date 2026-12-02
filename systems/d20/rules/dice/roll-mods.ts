@@ -132,6 +132,29 @@ function claim(m: RollModEntry, spent: Set<string>): boolean {
     return true;
 }
 
+function trackerOf(mods: RollModEntry[]) {
+    const uses: RollModUse[] = [];
+
+    const lines: LogLine[] = [];
+
+    const spent = new Set<string>();
+
+    return {
+        uses,
+        lines,
+        spent,
+        record: (m: RollModEntry) => {
+            const u = spendOf(m);
+
+            if (u) uses.push(u);
+        },
+        ofMode: (mode: RollModifier['mode']) =>
+            mods.filter((m) => m.effect.mode === mode),
+    };
+}
+
+const sumOf = (r: number[]) => r.reduce((a, b) => a + b, 0);
+
 export function applyDamageRollMods(i: {
     rolls: number[];
     slots: number[];
@@ -142,22 +165,7 @@ export function applyDamageRollMods(i: {
 
     let rerolled = false;
 
-    const uses: RollModUse[] = [];
-
-    const lines: LogLine[] = [];
-
-    const spent = new Set<string>();
-
-    const sum = (r: number[]) => r.reduce((a, b) => a + b, 0);
-
-    const record = (m: RollModEntry) => {
-        const u = spendOf(m);
-
-        if (u) uses.push(u);
-    };
-
-    const ofMode = (mode: RollModifier['mode']) =>
-        i.mods.filter((m) => m.effect.mode === mode);
+    const { uses, lines, spent, record, ofMode } = trackerOf(i.mods);
 
     for (const m of ofMode('reroll')) {
         const below = m.effect.below ?? 0;
@@ -181,11 +189,10 @@ export function applyDamageRollMods(i: {
             i.slots[idx] ? rollDie(i.slots[idx], i.rng) : 0
         );
 
-        rerolled = true;
-
-        if (sum(second) > sum(rolls)) {
-            lines.push(lineOf('keepHigher', m, sum(rolls), sum(second)));
+        if (sumOf(second) > sumOf(rolls)) {
+            lines.push(lineOf('keepHigher', m, sumOf(rolls), sumOf(second)));
             rolls = second;
+            rerolled = true;
             record(m);
         }
     }
@@ -233,20 +240,7 @@ export function applyD20RollMods(i: {
 
     let forced = false;
 
-    const uses: RollModUse[] = [];
-
-    const lines: LogLine[] = [];
-
-    const spent = new Set<string>();
-
-    const record = (m: RollModEntry) => {
-        const u = spendOf(m);
-
-        if (u) uses.push(u);
-    };
-
-    const ofMode = (mode: RollModifier['mode']) =>
-        i.mods.filter((m) => m.effect.mode === mode);
+    const { uses, lines, spent, record, ofMode } = trackerOf(i.mods);
 
     if (i.roll !== 'attack') {
         for (const m of ofMode('reroll')) {
@@ -296,7 +290,7 @@ export function applyD20RollMods(i: {
         if (total + maxOf(dice) < i.needed || spent.has(m.ability?.key ?? ''))
             continue;
 
-        const bonus = rollDiceList(dice, i.rng).reduce((a, b) => a + b, 0);
+        const bonus = sumOf(rollDiceList(dice, i.rng));
 
         if (total + bonus < i.needed) continue;
 
@@ -316,7 +310,7 @@ export function applyD20RollMods(i: {
         if (total - maxOf(dice) >= i.needed || spent.has(m.ability?.key ?? ''))
             continue;
 
-        const penalty = rollDiceList(dice, i.rng).reduce((a, b) => a + b, 0);
+        const penalty = sumOf(rollDiceList(dice, i.rng));
 
         if (total - penalty >= i.needed) continue;
 

@@ -351,6 +351,9 @@ export function collectModifiers(
                 for (const effect of ability.effects) {
                     if (!isSystemQuery && !isStaticEffect(effect)) continue;
 
+                    if (isSystemQuery && effect.kind !== query.systemKind)
+                        continue;
+
                     if (
                         !appliesTo(
                             (effect as { target?: StaticEffect['target'] })

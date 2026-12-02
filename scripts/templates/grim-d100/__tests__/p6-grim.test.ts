@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { WFRP_ROW_KINDS, type WfrpData } from '../../systems/wfrp/common';
-import { wfrpIssues } from '../../systems/wfrp/validate';
+import { WFRP_ROW_KINDS, type WfrpData } from '@/scripts/templates/systems/wfrp/common';
+import { wfrpIssues } from '@/scripts/templates/systems/wfrp/validate';
 
 const read = (name: string) =>
     JSON.parse(
