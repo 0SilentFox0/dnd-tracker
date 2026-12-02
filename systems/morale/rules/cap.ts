@@ -1,6 +1,7 @@
 import './participant-ext';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type {
+    LegacyShape,
     ParticipantPart,
     StateUpgrade,
 } from '@/lib/utils/rules/systems/types';
@@ -14,12 +15,24 @@ const numberAt = (section: unknown): number | undefined =>
         ? section.moraleCap
         : undefined;
 
-/** Pre-ext snapshots carry the cap in `combatStats` or (older) `abilities`; remove once active-battles-report shows legacyMoraleCap = 0 on prod */
+/** Pre-ext snapshots carry the cap in `combatStats` or (older) `abilities`; remove once active-battles-report shows the moraleCap legacy shape = 0 on prod */
 export const legacyMoraleCap = (parts: {
     combatStats?: unknown;
     abilities?: unknown;
 }): number | undefined =>
     numberAt(parts.combatStats) ?? numberAt(parts.abilities);
+
+export const legacyCapShape: LegacyShape = {
+    id: 'moraleCap',
+    present: ({ snapshot, slot }) =>
+        isRecord(snapshot) &&
+        legacyMoraleCap(snapshot) !== undefined &&
+        !(
+            isRecord(slot?.data) &&
+            isRecord(slot.data.ext) &&
+            'morale' in slot.data.ext
+        ),
+};
 
 export const moraleCapOf = (p: BattleParticipant): number =>
     d20State(p).morale?.cap ?? legacyMoraleCap(p) ?? DEFAULT_CAP;

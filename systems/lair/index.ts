@@ -1,5 +1,6 @@
 import { LAIR_RULES } from './rules/lair';
 import { lairRoundStart } from './rules/round-start';
+import { legacyResistSpentShape, upgradeLairState } from './rules/state';
 import { lairUnitPart } from './rules/unit-part';
 
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
@@ -10,5 +11,9 @@ export const LAIR_MODULE = defineAddon<RuleSystemDefinition>(() => ({
         sceneActions: LAIR_RULES,
         turn: { onRoundStart: [lairRoundStart] },
     },
-    participant: { fromUnit: [lairUnitPart] },
+    participant: {
+        fromUnit: [lairUnitPart],
+        upgradeState: [upgradeLairState],
+        legacyShapes: [legacyResistSpentShape],
+    },
 }));

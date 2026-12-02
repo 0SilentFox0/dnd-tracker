@@ -1,4 +1,5 @@
 import { isRecord } from '@/lib/utils/common/is-record';
+import type { LegacyShape } from '@/lib/utils/rules/systems/types';
 import {
     d20State,
     d20StateData,
@@ -46,7 +47,7 @@ registerD20Ext({
     write: (state) => state.lair,
 });
 
-// remove in Q7 when active-battles-report lists no `lair` under legacy battleData on prod
+// legacy read stays while the snapshot keeps `battleData.lair` (save never rewrites an unchanged snapshot); drop only if active-battles-report shows legacyBattleData lair = 0 and legacyResistSpent = 0 on prod
 const legacyLair = (battleData: BattleData): Record<string, unknown> | null => {
     const raw = (battleData as unknown as Record<string, unknown>).lair;
 
@@ -66,7 +67,7 @@ export const resistSpentOf = (p: BattleParticipant): number => {
     return typeof legacy === 'number' ? legacy : 0;
 };
 
-/** Battle data with the state in the d20 slot; the pre-ext `battleData.lair` snapshot form stays readable until Q7 removes the fallback */
+/** Battle data with the state in the d20 slot; the pre-ext `battleData.lair` snapshot form stays readable through the fallback above */
 export const lairStateData = (
     p: BattleParticipant,
     lair: LairState
@@ -76,6 +77,23 @@ const withoutLegacyLair = (battleData: BattleData): BattleData =>
     Object.fromEntries(
         Object.entries(battleData).filter(([k]) => k !== 'lair')
     ) as BattleData;
+
+export const legacyResistSpentShape: LegacyShape = {
+    id: 'resistSpent',
+    present: ({ snapshot }) => {
+        const data = isRecord(snapshot) ? snapshot.battleData : undefined;
+
+        if (!isRecord(data)) return false;
+
+        const { lair, legendary } = data;
+
+        return (
+            isRecord(lair) &&
+            typeof lair.resistSpent === 'number' &&
+            !(isRecord(legendary) && legendary.resistSpent !== undefined)
+        );
+    },
+};
 
 /** Moves the pre-ext `battleData.lair` into `ext.lair`; its spent resistances go to `legendary.resistSpent` */
 export function upgradeLairState(battleData: BattleData): BattleData {

@@ -311,8 +311,8 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Modify: `docs/architecture/battle.md:441`
 - Test: `systems/lair/__tests__/state-legacy.test.ts`, `scripts/db/__tests__/battle-state-plan*.test.ts`
 
-- [ ] **Step 1:** Тести: легасі `battleData.lair` без ext → `lairStateOf` = той самий стан; `resistSpentOf` для 4 комбінацій; лічильник `legacyResistSpent` на фікстурі.
-- [ ] **Step 2:** grep читачів `lairStateOf`/`resistSpentOf` поза активним боєм (результат бою, журнал) — записати в нотатки; якщо є — fallback не видаляти навіть при нулях. Коміт.
+- [x] **Step 1:** Тести: легасі `battleData.lair` без ext → `lairStateOf` = той самий стан; `resistSpentOf` для 4 комбінацій; лічильник `legacyResistSpent` на фікстурі.
+- [x] **Step 2:** grep читачів `lairStateOf`/`resistSpentOf` поза активним боєм (результат бою, журнал) — записати в нотатки; якщо є — fallback не видаляти навіть при нулях. Коміт.
 
 ### Task 4.3: Бекфіл `moraleCap`
 
@@ -464,3 +464,6 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задача 4.1: бої, розпочаті ПІСЛЯ цього деплою, не мають `moraleCap` у snapshot; відкат коду до попередньої версії дасть їм фолбек 3 (у `battle.md` додано).
 - Задача 4.1: `scripts/sim/battle-sweep.ts` читає стелю через `cappedStatCap` (будь-який `ext.<модуль>.cap`) замість імпорту `systems/morale` (ratchet `system-imports`/literals).
 - Задача 4.1 (не наше): `spell-mutation-wfrp.test.ts > Fortune needs a point` падає (`wfrpErrors.noFortune` ≠ `errors.noFortune`) — не пов'язано з moraleCap.
+- Задача 4.2: `ext.lair` не містить `resistSpent` (кодек `LairState`: active/usedRound/lastKey/baseResistances), тож `resistSpentOf` = `legendary.resistSpent ?? battleData.lair.resistSpent ?? 0` без змін; `lairStateOf` і `resistSpentOf` читають легасі `battleData.lair` зі snapshot (там воно й лежить; `state` його не містить, тому `upgradeLairState` у бекфілі `state` — no-op, але зареєстрований у `participant.upgradeState` за брифом).
+- Задача 4.2: читачі `lairStateOf`/`resistSpentOf` — лише `systems/lair/rules/{lair,round-start}.ts` (через `lairOf`: хід, касти, `patch-participant`, `resolve-source`, `view/hero`, HUD). Завершені бої, результат і журнал лігво не читають; fallback лишається в `systems/lair` (snapshot не переписується).
+- Задача 4.2: ratchet `system-surface-exempt` не дозволяє зростання, а нові лічильники називали б `moraleCap`/`lair` у `scripts/db/lib/battle-state-plan.ts`. Тому лічильники легасі-форм винесено в модулі: новий хук `participant.legacyShapes` (`{ id, present({ snapshot, slot }) }`), морально `moraleCap` (`systems/morale/rules/cap.ts`) і `resistSpent` (`systems/lair/rules/state.ts`); звіт друкує їх за `id` (`легасі форми moraleCap N, resistSpent N`, нулі показані). Поле `SceneReport.legacyMoraleCap` замінено на `legacyShapes: Record<string, number>` (ratchet surface: `battle-state-plan.ts` 14→4, `active-battles-report.ts` 2→0). `legacyMoraleCap` рахує `snapshot.combatStats|abilities.moraleCap` без `ext.morale` у `state` і важкі знімки (`changedSnapshots`/`removed`) у `battle_snapshots` вибраних боїв; бекфіл `state` їх не обнулить (history не переписується), тож для видалення fallback потрібні завершені/очищені бої.

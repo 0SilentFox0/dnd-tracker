@@ -1,4 +1,4 @@
-import { moraleCapPart, upgradeMoraleState } from './rules/cap';
+import { legacyCapShape, moraleCapPart, upgradeMoraleState } from './rules/cap';
 import { resetPendingMorale } from './rules/state';
 import { applyPendingMorale } from './rules/turn/apply-pending';
 import { moraleGate } from './rules/turn/gate';
@@ -26,5 +26,6 @@ export const MORALE_MODULE = defineAddon<RuleSystemDefinition>(() => ({
         fromCharacter: [moraleCapPart],
         fromUnit: [moraleCapPart],
         upgradeState: [upgradeMoraleState],
+        legacyShapes: [legacyCapShape],
     },
 }));

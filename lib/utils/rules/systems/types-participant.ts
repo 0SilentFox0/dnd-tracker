@@ -65,6 +65,12 @@ export interface LegacySnapshotParts {
     abilities?: unknown;
 }
 
+/** A pre-ext stored shape a module still reads as a fallback; active-battles-report counts it until the fallback can go */
+export interface LegacyShape {
+    id: string;
+    present(row: { snapshot: unknown; slot: SystemSlot | undefined }): boolean;
+}
+
 export type SlotScope = 'abilities' | 'battle';
 
 /** What a viewer without exact stats may see of a participant's own slot; `slot.ext` is already gone and slots of other keys pass through */
@@ -75,6 +81,7 @@ export interface RuleSystemParticipant {
     damageModel?: string;
     redactSlot?: readonly SlotRedactor[];
     upgradeState?: readonly StateUpgrade[];
+    legacyShapes?: readonly LegacyShape[];
     fromCharacter?: readonly ParticipantPart<CharacterPartRow>[];
     fromUnit?: readonly ParticipantPart<UnitPartRow>[];
     fromStored?: readonly StoredPart[];
