@@ -108,9 +108,6 @@
     "file": "components/spells/form/fields/SpellFormPowerFields.tsx"
   },
   {
-    "file": "components/spells/form/fields/SpellRangeInput.tsx"
-  },
-  {
     "file": "components/spells/form/forms/SpellFormEffects.tsx"
   },
   {

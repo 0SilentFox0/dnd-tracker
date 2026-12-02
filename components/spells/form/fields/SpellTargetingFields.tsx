@@ -130,8 +130,10 @@ export function SpellTargetingFields({
                         </Label>
                         <NumberOrFormulaInput
                             id={id('template-size')}
-                            min={TARGETING_BOUNDS.size[0]}
-                            max={TARGETING_BOUNDS.size[1]}
+                            bounds={{
+                                min: TARGETING_BOUNDS.size[0],
+                                max: TARGETING_BOUNDS.size[1],
+                            }}
                             value={targeting.size}
                             variables={variables}
                             onChange={(v) =>
@@ -235,8 +237,10 @@ export function SpellTargetingFields({
                         </Label>
                         <NumberOrFormulaInput
                             id={id('targeting-max')}
-                            min={TARGETING_BOUNDS.maxTargets[0]}
-                            max={TARGETING_BOUNDS.maxTargets[1]}
+                            bounds={{
+                                min: TARGETING_BOUNDS.maxTargets[0],
+                                max: TARGETING_BOUNDS.maxTargets[1],
+                            }}
                             value={targeting.maxTargets}
                             variables={variables}
                             onChange={(v) =>
@@ -277,10 +281,12 @@ export function SpellTargetingFields({
                         <Label htmlFor="spell-range">{tp('range')}</Label>
                         <NumberOrFormulaInput
                             id={id('spell-range')}
+                            bounds={{
+                                min: TARGETING_BOUNDS.range[0],
+                                max: TARGETING_BOUNDS.range[1],
+                                step: 5,
+                            }}
                             optional
-                            step={5}
-                            min={TARGETING_BOUNDS.range[0]}
-                            max={TARGETING_BOUNDS.range[1]}
                             placeholder={tp('rangePlaceholder')}
                             value={
                                 (

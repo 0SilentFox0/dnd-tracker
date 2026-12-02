@@ -12,11 +12,9 @@ type Value = number | { formula: string };
 interface NumberOrFormulaInputProps {
     id: string;
     value: Value | undefined;
-    min: number;
-    max: number;
+    bounds: { min: number; max: number; step?: number };
     onChange: (value: Value | undefined) => void;
     variables: string[];
-    step?: number;
     optional?: boolean;
     placeholder?: string;
 }
@@ -24,14 +22,14 @@ interface NumberOrFormulaInputProps {
 export function NumberOrFormulaInput({
     id,
     value,
-    min,
-    max,
+    bounds,
     onChange,
     variables,
-    step,
     optional = false,
     placeholder,
 }: NumberOrFormulaInputProps) {
+    const { min, max, step } = bounds;
+
     const t = useTranslator();
 
     const [draft, setDraft] = useState<string | null>(null);

@@ -83,7 +83,9 @@ export function SpellFormPowerFields({
                     <Checkbox
                         id="exploding-on"
                         checked={!!formData.casting?.exploding}
-                        onCheckedChange={(on) => setExploding(on === true ? {} : undefined)}
+                        onCheckedChange={(on) =>
+                            setExploding(on === true ? {} : undefined)
+                        }
                     />
                     {tp('exploding')}
                 </label>
@@ -92,11 +94,12 @@ export function SpellFormPowerFields({
                 </p>
                 {formData.casting?.exploding && (
                     <div className="mt-2">
-                        <Label htmlFor="exploding-max">{tp('explodingMax')}</Label>
+                        <Label htmlFor="exploding-max">
+                            {tp('explodingMax')}
+                        </Label>
                         <NumberOrFormulaInput
                             id="exploding-max"
-                            min={0}
-                            max={10}
+                            bounds={{ min: 0, max: 10 }}
                             optional
                             value={formData.casting.exploding.max}
                             variables={variables}
@@ -149,8 +152,10 @@ export function SpellFormPowerFields({
                                     </Label>
                                     <NumberOrFormulaInput
                                         id="zone-rounds"
-                                        min={TARGETING_BOUNDS.zoneRounds[0]}
-                                        max={TARGETING_BOUNDS.zoneRounds[1]}
+                                        bounds={{
+                                            min: TARGETING_BOUNDS.zoneRounds[0],
+                                            max: TARGETING_BOUNDS.zoneRounds[1],
+                                        }}
                                         value={zone.rounds}
                                         variables={variables}
                                         onChange={(v) =>
@@ -210,9 +215,7 @@ export function SpellFormPowerFields({
                             aria-controls="spell-power-advanced"
                             onClick={() => setAdvanced((v) => !v)}
                         >
-                            {advanced
-                                ? tp('advancedHide')
-                                : tp('advancedShow')}
+                            {advanced ? tp('advancedHide') : tp('advancedShow')}
                         </Button>
                     </div>
                 )}
