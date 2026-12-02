@@ -132,7 +132,7 @@ export async function patchCore(gate: Gate, parsed: Parsed) {
 
     const { access, character } = gate;
 
-    const { userId, campaign, isDM } = access;
+    const { userId, campaign } = access;
 
     const campaignId = character.campaignId;
 
