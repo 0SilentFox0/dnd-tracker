@@ -4,6 +4,7 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
@@ -17,6 +18,7 @@ import { savesOf } from '@/lib/utils/battle/saves/access';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
@@ -126,6 +128,8 @@ export function fireTrigger(
 
     let halved = false;
 
+    let save: { success: boolean; margin: number } | undefined;
+
     if (trigger.save) {
         const res = savesOf(ctx.rules).roll({
             target: findParticipant(next, targetId) ?? target,
@@ -136,6 +140,11 @@ export function fireTrigger(
             rng: ctx.rng,
             vsSpell: true,
         });
+
+        save = {
+            success: res.success,
+            margin: src.dc === undefined ? 0 : res.total - src.dc,
+        };
 
         messages.push(
             textRef('battleLog.spellFx.zoneSave', {
@@ -221,7 +230,7 @@ export function fireTrigger(
     const known =
         findParticipant(next, targetId)?.battleData.activeEffects ?? [];
 
-    trigger.effects.forEach((effect, i) => {
+    const applyOne = (effect: NonRandomEffect, i: number) => {
         const r = applyEffect({
             participants: next,
             ability: zoneAbility(src),
@@ -260,6 +269,20 @@ export function fireTrigger(
             next = settled.participants;
             messages.push(...settled.messages);
         }
+    };
+
+    trigger.effects.forEach((effect, i) => {
+        if (effect.kind !== 'when') return applyOne(effect, i);
+
+        const current = findParticipant(next, src.casterId) ?? owner;
+
+        whenBranch(effect, {
+            owner: current,
+            targetId,
+            participants: next,
+            event,
+            ctx: { rules: ctx.rules, map: ctx.map, save },
+        }).forEach((branch) => applyOne(branch, i));
     });
 
     if (src.anchorId) next = bindToAnchor(next, targetId, known, src);

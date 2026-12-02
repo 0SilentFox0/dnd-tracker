@@ -138,6 +138,7 @@ export function ZoneTriggerEditor({
                     <EffectListEditor
                         effects={value.effects as NonRandomEffect[]}
                         path={`${path}.effects`}
+                        allowWhen
                         limits={{ min: 0, max: 4 }}
                         labels={{
                             heading: t('spellEffects.zone.effects'),
