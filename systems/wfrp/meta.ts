@@ -19,6 +19,18 @@ export const WFRP_META = {
     ],
     distance: { unit: 'yd', perCell: 2 },
     vocab: {
+        abilityStats: [
+            { id: 'wfrpWs', timed: true, dynamic: true },
+            { id: 'wfrpBs', timed: true, dynamic: true },
+            { id: 'wfrpS', timed: true, dynamic: true },
+            { id: 'wfrpT', timed: true, dynamic: true },
+            { id: 'wfrpI', timed: true, dynamic: true },
+            { id: 'wfrpAg', timed: true, dynamic: true },
+            { id: 'wfrpDex', timed: true, dynamic: true },
+            { id: 'wfrpInt', timed: true, dynamic: true },
+            { id: 'wfrpWp', timed: true, dynamic: true },
+            { id: 'wfrpFel', timed: true, dynamic: true },
+        ],
         characterLogTypes: [
             { id: 'career_set' },
             { id: 'career_advance' },

@@ -1,3 +1,4 @@
+import { withCharMods } from '../characteristics/char-stats';
 import { bonus, moveOf, value } from '../characteristics/derive';
 import {
     type Characteristics,
@@ -198,11 +199,18 @@ export function withArmourWear(
     };
 }
 
-export const participantChars = (p: BattleParticipant): Characteristics =>
-    readCharacteristics({
-        characteristics: PARTICIPANT_SLOT.read(p.abilities.system)
-            ?.characteristics,
-    });
+export const participantChars = (
+    p: BattleParticipant,
+    ps: BattleParticipant[] = [p]
+): Characteristics =>
+    withCharMods(
+        readCharacteristics({
+            characteristics: PARTICIPANT_SLOT.read(p.abilities.system)
+                ?.characteristics,
+        }),
+        ps,
+        p.basicInfo?.id
+    );
 
 export function wfrpBaseStats(
     row: { characteristics?: unknown },

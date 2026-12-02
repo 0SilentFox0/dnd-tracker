@@ -1,3 +1,4 @@
+import { withCharMods } from '../characteristics/char-stats';
 import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
@@ -124,7 +125,11 @@ export function rollWfrpSheetTest({
 
     const extra = wfrpExtraOf(rawExtra);
 
-    const c = readCharacteristics(character);
+    const c = withCharMods(
+        readCharacteristics(character),
+        [participant],
+        participant.basicInfo.id
+    );
 
     const difficulty = body.difficulty ?? 'challenging';
 

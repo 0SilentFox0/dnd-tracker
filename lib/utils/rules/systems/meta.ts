@@ -108,6 +108,7 @@ export interface VocabShapes {
         needsDuration?: true;
         areaOk?: true;
         fearBlock?: true;
+        dynamic?: true;
     };
     abilityLimitFlags: {
         id: string;

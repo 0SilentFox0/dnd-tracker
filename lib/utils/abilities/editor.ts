@@ -3,6 +3,7 @@ import { issueParams } from '@/lib/i18n/translate-issue';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import { MODULE_EFFECT_DEFAULTS } from '@/lib/utils/abilities/registry/effects/module-effect-rows';
+import { activeIds } from '@/lib/utils/abilities/registry/effects/ownership';
 import {
     isSystemEffectKind,
     SYSTEM_EFFECT_DEFAULTS,
@@ -21,10 +22,16 @@ import {
     type Trigger,
     type TriggerEvent,
 } from '@/lib/utils/abilities/schema';
-import { PASSIVE_TARGETS } from '@/lib/utils/abilities/schema/kinds';
+import {
+    PASSIVE_TARGETS,
+    STAT_KEYS,
+    type StatKey,
+} from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import { ITEM_CHARGES_KEY } from '@/lib/utils/items/pools';
+import type { Composition } from '@/lib/utils/rules/systems/catalog';
+import { vocabOwner } from '@/lib/utils/rules/systems/vocab';
 import type { ClassColumn } from '@/types/classes';
 
 export type AbilityError = string | { message: string; params?: ErrorParams };
@@ -72,6 +79,17 @@ export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
     return trigger.event === 'bonusAction' || trigger.event === 'action'
         ? kinds
         : kinds.filter((k) => k !== 'summon' && k !== 'maneuver');
+}
+
+/** Stats of core plus those of modules active in the composition */
+export function statsInComposition(c: Composition): StatKey[] {
+    const active = activeIds(c);
+
+    return STAT_KEYS.filter((k) => {
+        const owner = vocabOwner('abilityStats', k);
+
+        return owner === undefined || active.has(owner);
+    });
 }
 
 type WithoutKind<T> = T extends unknown ? Omit<T, 'kind'> : never;
