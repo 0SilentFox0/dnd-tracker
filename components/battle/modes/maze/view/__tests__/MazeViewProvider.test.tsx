@@ -50,12 +50,37 @@ const entry = (actorId: string, targets: string[] = []): BattleAction =>
         isCancelled: false,
     }) as unknown as BattleAction;
 
-function mazeScene({ isDM = false, maze = true, playerView = false } = {}) {
+function mazeScene({
+    isDM = false,
+    maze = true,
+    playerView = false,
+    illusion = false,
+} = {}) {
     const s = fakeScene({
         isDM,
         playerView,
         isMyTurn: false,
-        map: maze ? mazeMap({ exit: { x: 7, y: 0 } }, 8, 6) : testMap(8, 6),
+        map: maze
+            ? mazeMap(
+                  {
+                      exit: { x: 7, y: 0 },
+                      ...(illusion && {
+                          illusionSwap: {
+                              pairs: [
+                                  {
+                                      a: 'me',
+                                      b: 'ally',
+                                      aSees: { name: 'Vampire', avatar: 'v.png' },
+                                      bSees: { name: 'Knight', avatar: 'k.png' },
+                                  },
+                              ],
+                          },
+                      }),
+                  },
+                  8,
+                  6
+              )
+            : testMap(8, 6),
     });
 
     s.me.basicInfo.controlledBy = 'u';
@@ -248,6 +273,31 @@ describe('маска лабіринту для гравця під MazeViewProvi
             );
             expect(ids(outer?.data?.roster.enemies)).toEqual(['gob']);
         }
+    });
+});
+
+describe('readBattle під MazeViewProvider з ілюзією', () => {
+    it('віддає замасковану битву, як і battle', () => {
+        const { Wrapper } = mazeScene({ illusion: true });
+
+        const { result } = renderHook(
+            () => ({
+                data: useBattleSceneData(),
+                value: useContext(BattleSceneContext),
+            }),
+            { wrapper: Wrapper }
+        );
+
+        const { data, value } = result.current;
+
+        expect(data.viewer.isDM).toBe(false);
+
+        const names = (b: typeof data.battle | null | undefined) =>
+            b?.initiativeOrder?.map((p) => p.basicInfo.name);
+
+        expect(names(data.readBattle())).toEqual(names(data.battle));
+        expect(names(value?.readBattle())).toEqual(names(data.battle));
+        expect(names(data.battle)).toContain('Vampire');
     });
 });
 
