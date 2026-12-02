@@ -230,16 +230,16 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 - [x] **Step 2:** Перенос ключів у `wfrpErrors`; `WFRP_ERRORS.NO_FORTUNE = 'wfrpErrors.noFortune'` тощо. Тест: для кожного коду `WFRP_ERRORS` є ключ у обох локалях; повідомлення для 3 вибраних кодів (uk/en) = поточному тексту.
 - [x] **Step 3:** Перевести 27 файлів; `grep -rn "CAREER_\|MOMENTUM_\|NO_FORTUNE\|NO_FATE\|CORRUPTION_\|ADVANCE_OUT_OF_CAREER" lib app components types` → 0. `pnpm test:related lib/constants/api-errors.ts`. Коміт.
 
-### Task 3.2: Log-типи wfrp у `meta.vocab`
+### Task 3.2: Log-типи wfrp у `meta.vocab` (e91ed164c)
 
 **Files:**
 - Modify: `lib/constants/character-log.ts:3-21` (прибрати `CAREER_SET`, `CAREER_ADVANCE`, `DOWNTIME`, `CORRUPTION`)
 - Modify: `systems/wfrp/meta.ts` (`vocab.characterLogTypes: [{id:'career_set'},{id:'career_advance'},{id:'downtime'},{id:'corruption'}]` — `toggle` не ставити: це не перемикачі)
 - Modify: місця запису цих типів у `systems/wfrp/server/**` (тип `CharacterLogKindValue` уже приймає `ModuleVocabId<'characterLogTypes'>`)
 
-- [ ] **Step 1:** Правка; `tsc` ловить усі записи; тест `vocab.test` (наявний) + перевірка `vocabIds('characterLogTypes')` містить 4 id. Коміт (можна разом із 3.3).
+- [x] **Step 1:** Правка; `tsc` ловить усі записи; тест `vocab.test` (наявний) + перевірка `vocabIds('characterLogTypes')` містить 4 id. Коміт (можна разом із 3.3).
 
-### Task 3.3: `characterLog.describe` хук
+### Task 3.3: `characterLog.describe` хук (e91ed164c)
 
 **Files:**
 - Modify: `lib/utils/rules/systems/types.ts` (+`characterLog?: { describe: (kind: string, data: unknown) => LogLine | null }`, список — конкатенується; перший не-null виграє)
@@ -247,8 +247,8 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 - Modify: `components/character-profile/rest/CharacterLogTab.tsx:12-37` (передати правила кампанії — наявний хук правил, grep `useCampaignRules|useRules`)
 - Test: `lib/utils/characters/resources/__tests__/describe-log*.test.ts` — пін на фікстурах
 
-- [ ] **Step 1: Failing pin** — для фікстур `[test(percentile), advance(undo), career_set, career_advance, downtime, corruption, short_rest, inspiration]` зняти `describeCharacterLog(e)` з `main` → очікування; після правки `describeCharacterLog(e, WFRP_RULES)` дає те саме; для d20-фікстур — `D20_RULES`.
-- [ ] **Step 2:** Перенос; тест зелений. Коміт.
+- [x] **Step 1: Failing pin** — для фікстур `[test(percentile), advance(undo), career_set, career_advance, downtime, corruption, short_rest, inspiration]` зняти `describeCharacterLog(e)` з `main` → очікування; після правки `describeCharacterLog(e, WFRP_RULES)` дає те саме; для d20-фікстур — `D20_RULES`.
+- [x] **Step 2:** Перенос; тест зелений. Коміт.
 
 ### Task 3.4: `vocabTokens` і `system-vocab-exempt.json`
 
