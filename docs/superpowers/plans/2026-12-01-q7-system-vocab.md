@@ -119,7 +119,7 @@ it('CONTENT_KINDS is unchanged', () => {
 
 ## Частина 2. Ресурси й тест листа (spec §3.2)
 
-### Task 2.1: `ResourcePoolSpec` і пули wfrp
+### Task 2.1: `ResourcePoolSpec` і пули wfrp (7c1c0babb)
 
 **Files:**
 - Modify: `lib/utils/rules/systems/types.ts` (~122, `resources`): прибрати `limits`, додати `pools` і `tempHp`
@@ -157,15 +157,15 @@ export function restPools(stored: ResourcesStored, specs): PoolValues;          
 
 wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editableBy:'owner'`, `onReset:'max'`, `keepOnRest:true`), `fate` (`bound: 9`, `max: r => r.characteristics.fate`, `'owner'`, `'drop'`, `true`), `sin` (`bound: 10`, `max: () => 10`, `'dm'`, `'keep'`, `true`), `tempHp:false`. Межі `bound` — з поточного `resourcesEditSchema` (`out-of-combat.ts:103-105`); звірити. Звірити `editableBy` з поточною перевіркою прав у `resources-handler.ts` / `owner-edit.ts` — значення беруться звідти, не вигадуються.
 
-- [ ] **Step 1: Failing tests** (`pools.test.ts`), на фікстурі `WFRP_RULES`:
+- [x] **Step 1: Failing tests** (`pools.test.ts`), на фікстурі `WFRP_RULES`:
   - `clampPool(fortune, row{fortuneMax 3}, 7)` → 3; `-1` → 0;
   - `clampPool(sin, row, 11)` → 10;
   - `resetPools({fortune:0,fate:2,sin:4}, specs, row{fortuneMax 3})` → `{fortune:3, sin:4}` (fate зникає — дзеркало `edit.ts:22`);
   - `restPools(...)` зберігає всі три;
   - `poolsOf(D20_RULES)` → `[]`.
-- [ ] **Step 2:** Реалізація; `pnpm test:related lib/utils/characters/resources/pools.ts`. Коміт.
+- [x] **Step 2:** Реалізація; `pnpm test:related lib/utils/characters/resources/pools.ts`. Коміт.
 
-### Task 2.2: `editResources` і `PUT resources` на пулах
+### Task 2.2: `editResources` і `PUT resources` на пулах (04d8fbf56)
 
 **Files:**
 - Modify: `lib/utils/characters/resources/edit.ts:16-37`, `schema.ts:26-28`, `rest.ts:62-64`, `owner-edit.ts`
@@ -186,9 +186,9 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 - Невідомий ключ у `body.pools` → `422 RESOURCE_POOL_UNKNOWN` (новий код, тексти uk/en: «Невідомий ресурс» / «Unknown resource»).
 - Пул з `editableBy:'dm'` від не-DM → той самий код/статус, що зараз для `sin` (звірити в `owner-edit.ts`).
 
-- [ ] **Step 1:** Перевести наявні тести на нову сигнатуру (очікування ті самі) — червоні.
-- [ ] **Step 2:** Додати тести: `fortune: 10` → 400, `sin: 11` → 400 (як зараз); невідомий ключ → 422; власник пише `sin` → як зараз; d20-персонаж шле `pools` → 422; d20 `tempHp` пишеться, wfrp — ні.
-- [ ] **Step 3:** Реалізація; клієнт шле `{ pools: { fortune, fate, sin } }`. `pnpm test:related` на змінені файли. Коміт.
+- [x] **Step 1:** Перевести наявні тести на нову сигнатуру (очікування ті самі) — червоні.
+- [x] **Step 2:** Додати тести: `fortune: 10` → 400, `sin: 11` → 400 (як зараз); невідомий ключ → 422; власник пише `sin` → як зараз; d20-персонаж шле `pools` → 422; d20 `tempHp` пишеться, wfrp — ні.
+- [x] **Step 3:** Реалізація; клієнт шле `{ pools: { fortune, fate, sin } }`. `pnpm test:related` на змінені файли. Коміт.
 
 ### Task 2.3: Тест листа — `extra` слотом, результат `{ kind:'system' }`
 
@@ -206,9 +206,9 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 - `assertNotInActiveBattle` — коли `spends.length > 0`.
 - `NO_FORTUNE`/`NO_FATE` кидає `sheetTest.roll` wfrp (поки з `API_ERRORS`; у Ч3 — з `WFRP_ERRORS`).
 
-- [ ] **Step 1: Failing pin test** — `logData` для фікстури percentile-кидка = поточний об'єкт (зняти з `main` викликом старого `logData`); `result.kind === 'system'`, `result.data` = поточний percentile-результат.
-- [ ] **Step 2:** Тести Review Focus 3: Fortune витрачено між читанням і записом → та сама помилка/статус; Fortune у бою → `assertNotInActiveBattle` як зараз.
-- [ ] **Step 3:** Реалізація; `grep -rn "'percentile'" lib types components app` поза `fx/dice` (кубик — інше поняття) → 0. Коміт.
+- [x] **Step 1: Failing pin test** — `logData` для фікстури percentile-кидка = поточний об'єкт (зняти з `main` викликом старого `logData`); `result.kind === 'system'`, `result.data` = поточний percentile-результат.
+- [x] **Step 2:** Тести Review Focus 3: Fortune витрачено між читанням і записом → та сама помилка/статус; Fortune у бою → `assertNotInActiveBattle` як зараз.
+- [x] **Step 3:** Реалізація; `grep -rn "'percentile'" lib types components app` поза `fx/dice` (кубик — інше поняття) → 0. Коміт.
 
 **Кінець Ч2:** `tsc`, `cycles`; STATUS; промпт на Ч3.
 
@@ -226,8 +226,8 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 - Modify: `systems/wfrp/meta.ts` (`i18n`: +ns `wfrpErrors`), `messages/{uk,en}/wfrpErrors.json` (ключі з `errors.json`), `messages/{uk,en}/errors.json` (видалити перенесені)
 - Test: `lib/constants/__tests__/api-errors-coverage.test.ts` (розширити на `WFRP_ERRORS`), новий `systems/wfrp/__tests__/errors-translate.test.ts`
 
-- [ ] **Step 1 (воротa):** тест `errors-translate.test.ts`: `translateErrorBody(await getTranslator('uk'), { error: 'wfrpErrors.noFortune' })` дає текст, а не ключ. Якщо `getTranslator` не вантажить ns систем — **стоп-гілка**: коди переносяться у `WFRP_ERRORS`, але значення лишаються `errors.*`, тексти не рухаються; записати в хвости, перейти до Step 3.
-- [ ] **Step 2:** Перенос ключів у `wfrpErrors`; `WFRP_ERRORS.NO_FORTUNE = 'wfrpErrors.noFortune'` тощо. Тест: для кожного коду `WFRP_ERRORS` є ключ у обох локалях; повідомлення для 3 вибраних кодів (uk/en) = поточному тексту.
+- [x] **Step 1 (воротa):** тест `errors-translate.test.ts`: `translateErrorBody(await getTranslator('uk'), { error: 'wfrpErrors.noFortune' })` дає текст, а не ключ. Якщо `getTranslator` не вантажить ns систем — **стоп-гілка**: коди переносяться у `WFRP_ERRORS`, але значення лишаються `errors.*`, тексти не рухаються; записати в хвости, перейти до Step 3.
+- [x] **Step 2:** Перенос ключів у `wfrpErrors`; `WFRP_ERRORS.NO_FORTUNE = 'wfrpErrors.noFortune'` тощо. Тест: для кожного коду `WFRP_ERRORS` є ключ у обох локалях; повідомлення для 3 вибраних кодів (uk/en) = поточному тексту.
 - [ ] **Step 3:** Перевести 27 файлів; `grep -rn "CAREER_\|MOMENTUM_\|NO_FORTUNE\|NO_FATE\|CORRUPTION_\|ADVANCE_OUT_OF_CAREER" lib app components types` → 0. `pnpm test:related lib/constants/api-errors.ts`. Коміт.
 
 ### Task 3.2: Log-типи wfrp у `meta.vocab`
@@ -441,3 +441,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 ## Хвости Q7
 
 (заповнюють виконавці)
+- Задачі 2.1–2.2: `fortune`/`fate` отримали `editableBy: 'dm'`, а не `'owner'`, як у брифі: нинішній `ownerMayEdit` дозволяє власнику лише `hp/tempHp/slotsSpent`, тож усі три пули зараз DM-only (403). Якщо власнику треба дозволити Fortune/Fate — окреме рішення.
+- Задачі 2.1–2.2: `CharacterResources` отримала `[pool: string]: unknown`, а `ResourcesStored` лишається аліасом (формула `CharacterResources & Record<string, number>` дає `never` для `dead`/`charges`). Читання пулів — через `poolValue`.
+- Задачі 2.1–2.2: `readResources` без правил не знає ключів пулів, тому пропускає будь-який цілий ключ 0..99 (раніше невідомі ключі відкидались; `sin: 11` у збереженому JSON тепер читається). Межі пулів діють лише на запис. Валідація читання через `poolsSchema(specs)` потребує правил у `lockCharacters`/`readResources`.
+- Задачі 2.1–2.2: d20-персонаж, що шле `fortune/fate/sin` у `PUT resources`, раніше отримував 200 без змін, тепер `pools` з невідомим ключем → 422. `useSheetRoll` і `roll-handler` усе ще мають `fortune`/`fate` — це задача 2.3.
