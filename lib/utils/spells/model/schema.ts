@@ -426,9 +426,7 @@ export const AnchoredZoneSchema = z.object({
     onEnter: ZoneTriggerSchema.optional(),
     onTurnStart: ZoneTriggerSchema.optional(),
     endsWhenStartOutside: z.boolean().optional(),
-    duration: z.object({
-        rounds: z.number().int().min(1).max(ZONE_MAX_ROUNDS),
-    }),
+    duration: DurationSchema,
 });
 
 const BurstSchema = z.object({

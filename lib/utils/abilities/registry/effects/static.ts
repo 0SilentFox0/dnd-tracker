@@ -55,9 +55,9 @@ export function applyStatic(
         };
     }
 
-    const rounds = effect.duration.rounds;
-
     const owner = findParticipant(input.participants, input.ownerId);
+
+    const rounds = durationRounds(effect.duration, owner, ctx.rng);
 
     let ps = input.participants;
 

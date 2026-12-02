@@ -1,5 +1,6 @@
 import { dynamicTextRef, joinLines } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
+import type { Rounds } from '@/lib/utils/abilities/schema';
 import {
     DURATION_SEGMENT_KEY,
     durationArgs,
@@ -41,10 +42,12 @@ export const seg = (
     params?: Record<string, SegmentParam>
 ): Segment => (params ? { key, params } : { key });
 
-export const durationSeg = (rounds: number): Segment =>
-    seg(DURATION_SEGMENT_KEY, durationArgs(rounds));
+export const durationSeg = (rounds: Rounds): Segment =>
+    typeof rounds === 'number'
+        ? seg(DURATION_SEGMENT_KEY, durationArgs(rounds))
+        : seg('summary.durationFormula', { formula: rounds.formula });
 
-export const durationOf = (d?: { rounds: number }): SegmentParam =>
+export const durationOf = (d?: { rounds: Rounds }): SegmentParam =>
     d ? durationSeg(d.rounds) : '?';
 
 const isSegment = (p: SegmentParam): p is Segment =>

@@ -3,6 +3,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     isActive,
@@ -27,6 +28,8 @@ export function applyBerserk(
     let ps = input.participants;
 
     const owner = findParticipant(ps, input.ownerId);
+
+    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
 
     const messages: LogLine[] = [];
 
@@ -67,7 +70,7 @@ export function applyBerserk(
                     source: effectSource(owner, ability),
                     name: ability.name,
                     type: 'condition',
-                    rounds: effect.duration.rounds,
+                    rounds: roundsTotal,
                     stackable: false,
                     effects: [
                         { type: 'berserk', value: effect.damageBonusPercent },
@@ -80,7 +83,7 @@ export function applyBerserk(
             textRef('abilityText.log.berserk', {
                 ability: ability.name,
                 target: t.basicInfo.name,
-                rounds: durationRef(effect.duration.rounds),
+                rounds: durationRef(roundsTotal),
             })
         );
     }
@@ -96,6 +99,8 @@ export function applyCharm(
     let ps = input.participants;
 
     const owner = findParticipant(ps, input.ownerId);
+
+    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
 
     if (!owner) return { participants: ps, messages: [] };
 
@@ -142,7 +147,7 @@ export function applyCharm(
                 source: effectSource(owner, ability),
                 name: ability.name,
                 type: 'condition',
-                rounds: effect.duration.rounds,
+                rounds: roundsTotal,
                 stackable: false,
                 effects: [{ type: 'charm', value: 1 }],
                 charmOrigin: {
@@ -166,7 +171,7 @@ export function applyCharm(
                 ability: ability.name,
                 target: t.basicInfo.name,
                 owner: owner.basicInfo.name,
-                rounds: durationRef(effect.duration.rounds),
+                rounds: durationRef(roundsTotal),
             })
         );
     }

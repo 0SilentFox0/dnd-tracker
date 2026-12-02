@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     replaceParticipant,
@@ -42,6 +43,8 @@ export function applyGrantSpells({
 
         if (!holder) continue;
 
+        const rounds = durationRounds(effect.duration, holder, flow.ctx.rng);
+
         const poolKey = castPoolKey(castId, index);
 
         const grant: SpellGrant = {
@@ -52,7 +55,7 @@ export function applyGrantSpells({
             pool: poolKey,
             cost: 1,
             noAction: true,
-            expiresRound: round + effect.duration.rounds - 1,
+            expiresRound: round + rounds - 1,
         };
 
         flow.ps = replaceParticipant(

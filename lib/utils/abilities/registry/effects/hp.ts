@@ -4,6 +4,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     damageTakenEvent,
     healedEvent,
@@ -23,7 +24,7 @@ import {
     effectSource,
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
-import type { Effect } from '@/lib/utils/abilities/schema';
+import type { Effect, Rounds } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
 import {
     critDoublesDice,
@@ -287,6 +288,8 @@ export function applyDot(
 
     const owner = findParticipant(ps, input.ownerId);
 
+    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
+
     if (!owner) return { participants: ps, messages: [] };
 
     const messages: LogLine[] = [];
@@ -342,7 +345,7 @@ export function applyDot(
                     name: ability.name,
                     type: 'debuff',
                     linkedTo,
-                    rounds: effect.duration.rounds,
+                    rounds: roundsTotal,
                     stackable: ability.stackable === true,
                     maxStacks: ability.maxStacks,
                     dotDamage: {
@@ -363,7 +366,7 @@ export function applyDot(
                 type: effect.damageType,
                 amount: dmg,
                 target: t.basicInfo.name,
-                rounds: durationRef(effect.duration.rounds),
+                rounds: durationRef(roundsTotal),
             })
         );
     }
@@ -476,6 +479,8 @@ export function applyHot(
 
     const owner = findParticipant(ps, input.ownerId);
 
+    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
+
     if (!owner) return { participants: ps, messages: [] };
 
     const messages: LogLine[] = [];
@@ -506,7 +511,7 @@ export function applyHot(
                     source: effectSource(owner, ability),
                     name: ability.name,
                     type: 'buff',
-                    rounds: effect.duration.rounds,
+                    rounds: roundsTotal,
                     stackable: ability.stackable === true,
                     maxStacks: ability.maxStacks,
                     hotHeal: {
@@ -526,7 +531,7 @@ export function applyHot(
                     ability: ability.name,
                     amount: heal,
                     target: t.basicInfo.name,
-                    rounds: durationRef(effect.duration.rounds),
+                    rounds: durationRef(roundsTotal),
                 }
             )
         );
@@ -535,7 +540,8 @@ export function applyHot(
     return { participants: ps, messages };
 }
 
-const rounds = (e: { duration?: { rounds: number } }) => durationOf(e.duration);
+const rounds = (e: { duration?: { rounds: Rounds } }) =>
+    durationOf(e.duration);
 
 export const describeDealDamage = (e: Of<'dealDamage'>): Segment[] => [
     seg('summary.effects.dealDamage', {

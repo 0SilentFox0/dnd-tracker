@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     replaceParticipant,
@@ -36,6 +37,12 @@ export function applyAnchoredZones({
     round,
 }: AnchoredZoneInput): void {
     for (const { effect, index } of anchoredZonesOf(effects)) {
+        const rounds = durationRounds(
+            effect.duration,
+            findParticipant(flow.ps, casterId),
+            flow.ctx.rng
+        );
+
         for (const id of targetIds) {
             const holder = findParticipant(flow.ps, id);
 
@@ -47,7 +54,7 @@ export function applyAnchoredZones({
                     timedKey: `${ability.key}#${index}@${casterId}`,
                     name: ability.name,
                     type: 'buff',
-                    rounds: effect.duration.rounds,
+                    rounds,
                     stackable: false,
                     source: effectSource(
                         findParticipant(flow.ps, casterId),

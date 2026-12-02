@@ -1,5 +1,7 @@
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     SpellEffect,
@@ -19,6 +21,7 @@ interface SummonInlineInput {
     round: number;
     castId: string;
     concentrationOf?: { casterId: string; castId: string };
+    rng?: Rng;
 }
 
 const isSummonInline = (e: SpellEffect): e is SummonInlineEffect =>
@@ -35,10 +38,13 @@ export function inlineSummonRequests({
     round,
     castId,
     concentrationOf,
+    rng,
 }: SummonInlineInput): SummonRequest[] {
     const ownerId = caster.basicInfo.id;
 
     return effects.filter(isSummonInline).map((e) => {
+        const rounds = durationRounds(e.duration, caster, rng);
+
         const extra = e.upcastEvery
             ? Math.floor(Math.max(0, castLevel - spell.level) / e.upcastEvery)
             : 0;
@@ -63,7 +69,7 @@ export function inlineSummonRequests({
             count: e.count + extra,
             spellId: spell.id,
             castId,
-            expiresRound: round + e.duration.rounds,
+            expiresRound: round + rounds,
             ...(concentrationOf && { concentrationOf }),
             inline: {
                 name: e.name,
@@ -71,7 +77,7 @@ export function inlineSummonRequests({
                 ac: e.ac === 'spellDc' ? (saveDc ?? 10) : e.ac,
                 hp: e.hp,
                 ...(e.attacks && { attacks: e.attacks }),
-                ...(zone && { zone, zoneRounds: e.duration.rounds }),
+                ...(zone && { zone, zoneRounds: rounds }),
             },
         };
     });

@@ -1,17 +1,31 @@
+import { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
+import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import type { Rounds } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { uniqueCastId } from '@/lib/utils/battle/concentration';
 import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
+import type { Rng } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { BattleParticipant } from '@/types/battle';
 
 const DEFAULT_CONCENTRATION_ROUNDS = 10;
 
-export const effectRounds = (e: object): number =>
-    'duration' in e
-        ? ((e.duration as { rounds?: number } | undefined)?.rounds ?? 0)
-        : 'rounds' in e
-          ? (e.rounds as number)
-          : 0;
+export const effectRounds = (
+    e: object,
+    caster?: BattleParticipant,
+    rng?: Rng
+): number => {
+    if ('duration' in e) {
+        const own = e.duration as { rounds?: Rounds } | undefined;
+
+        return own?.rounds === undefined
+            ? 0
+            : roundsValue(own.rounds, caster, rng);
+    }
+
+    return 'rounds' in e ? (e.rounds as number) : 0;
+};
 
 export interface SustainTag {
     casterId: string;
@@ -52,7 +66,12 @@ export function beginSustain({
             ? (def.targeting.zone?.rounds ?? 0)
             : 0;
 
-    const rounds = Math.max(zoneRounds, ...def.effects.map(effectRounds));
+    const caster = findParticipant(flow.ps, casterId);
+
+    const rounds = Math.max(
+        zoneRounds,
+        ...def.effects.map((e) => effectRounds(e, caster))
+    );
 
     const begun = sustain.begin(flow.ps, {
         casterId,

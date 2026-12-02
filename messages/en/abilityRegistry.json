@@ -814,6 +814,7 @@
     "nearbyEnemies": "nearby enemies (area)"
   },
   "summary": {
+    "durationFormula": "({formula}) rounds",
     "amount": {
       "value": "{value}",
       "scale": "[{scale}]",

@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     replaceParticipant,
@@ -55,6 +56,12 @@ export function applyGrantAbilities({
 
         const timedKey = `${ability.key}#${slot}@${casterId}`;
 
+        const rounds = durationRounds(
+            effect.duration,
+            findParticipant(flow.ps, casterId),
+            flow.ctx.rng
+        );
+
         const granted: ResolvedAbility = {
             ...withCasterDc(
                 effect.ability,
@@ -91,7 +98,7 @@ export function applyGrantAbilities({
                         effect.saveEnds || effect.markers || hostile
                             ? 'debuff'
                             : 'buff',
-                    rounds: effect.duration.rounds,
+                    rounds,
                     stackable: false,
                     ...(effect.saveEnds &&
                         saveDc !== undefined && {

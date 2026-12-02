@@ -1,5 +1,6 @@
 import { EffectMarker } from '@/lib/constants/battle';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     updateParticipant,
@@ -49,6 +50,8 @@ function applyConditionToTargets(
 
     const owner = findParticipant(input.participants, input.ownerId);
 
+    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
+
     const source = effectSource(owner, ability);
 
     let ps = input.participants;
@@ -62,7 +65,7 @@ function applyConditionToTargets(
     for (const id of input.targetIds) {
         const result = ruleSystemOf(ctx.rules).conditionSet.apply(ps, id, {
             key,
-            rounds: effect.duration.rounds,
+            rounds: roundsTotal,
             levels: effect.levels,
             saveEnds:
                 effect.saveEnds && saveDc !== undefined
@@ -127,6 +130,12 @@ export function applyCondition(
 ): EffectApplyResult {
     const { ability, effect, ctx } = input;
 
+    const roundsTotal = durationRounds(
+        effect.duration,
+        findParticipant(input.participants, input.ownerId),
+        ctx.rng
+    );
+
     if (
         isCustomConditionKey(effect.condition) ||
         !isMechanicalConditionKey(effect.condition)
@@ -148,7 +157,7 @@ export function applyCondition(
                     ),
                     name: ability.name,
                     type: 'condition',
-                    rounds: effect.duration.rounds,
+                    rounds: roundsTotal,
                     stackable: false,
                     effects: [
                         {
@@ -183,7 +192,7 @@ export function applyCondition(
                 condition: dynamicTextRef(
                     `abilityRegistry.options.condition.${condition}`
                 ),
-                rounds: durationRef(effect.duration.rounds),
+                rounds: durationRef(roundsTotal),
             }),
         (p) => immuneTo(input.participants, p.basicInfo.id, condition)
     );
@@ -451,6 +460,8 @@ export function applyGuard(
 
     const owner = findParticipant(input.participants, input.ownerId);
 
+    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
+
     return each(
         input,
         (p) =>
@@ -461,7 +472,7 @@ export function applyGuard(
                     source: effectSource(owner, ability),
                     name: ability.name,
                     type: 'buff',
-                    rounds: effect.duration.rounds,
+                    rounds: roundsTotal,
                     stackable: false,
                     effects: [{ type: 'guard', value: effect.percent }],
                 },
@@ -472,7 +483,7 @@ export function applyGuard(
                 ability: ability.name,
                 target: names,
                 percent: effect.percent,
-                rounds: durationRef(effect.duration.rounds),
+                rounds: durationRef(roundsTotal),
             }),
         (p) =>
             p.basicInfo.id === input.ownerId ||

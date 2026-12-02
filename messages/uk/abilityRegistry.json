@@ -814,6 +814,7 @@
     "nearbyEnemies": "вороги поруч (зона)"
   },
   "summary": {
+    "durationFormula": "({formula}) раундів",
     "amount": {
       "value": "{value}",
       "scale": "[{scale}]",

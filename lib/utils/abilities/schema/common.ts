@@ -19,11 +19,14 @@ export {
 
 export const AbilityTargetSchema = z.enum(ABILITY_TARGETS);
 
-export const DurationSchema = z.object({
-    rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS),
-});
-
 export const FormulaSchema = z.object({ formula: z.string().min(1) });
+
+export const RoundsSchema = z.union([
+    z.number().int().min(1).max(MAX_DURATION_ROUNDS),
+    FormulaSchema,
+]);
+
+export const DurationSchema = z.object({ rounds: RoundsSchema });
 
 export const ScaleSchema = z.object({
     scale: z.string().regex(CLASS_COLUMN_KEY_RE).max(40),
@@ -44,6 +47,8 @@ export const AmountSchema = z.union([
         value: z.number().positive(),
     }),
 ]);
+
+export type Rounds = z.infer<typeof RoundsSchema>;
 
 export type Duration = z.infer<typeof DurationSchema>;
 
