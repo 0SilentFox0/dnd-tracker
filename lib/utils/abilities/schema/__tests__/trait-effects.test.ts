@@ -131,9 +131,11 @@ describe('system effect rows', () => {
         expect(WFRP_EFFECT_ROWS.map((e) => e.kind)).toEqual([
             ...WFRP_EFFECT_KINDS,
         ]);
-        expect(SYSTEM_EFFECT_ROWS.map((r) => r.kind)).toEqual([
-            ...WFRP_EFFECT_KINDS,
-        ]);
+        expect(
+            SYSTEM_EFFECT_ROWS.filter((r) => r.system === 'wfrp').map(
+                (r) => r.kind
+            )
+        ).toEqual([...WFRP_EFFECT_KINDS]);
         expect(isSystemEffectKind('wfrpWard')).toBe(true);
         expect(isSystemEffectKind('heal')).toBe(false);
     });

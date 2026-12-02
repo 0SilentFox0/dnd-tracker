@@ -247,6 +247,34 @@
     },
     "stabilize": {
       "label": "Стабілізувати"
+    },
+    "rollModifier": {
+      "label": "Модифікатор кидка",
+      "fields": {
+        "roll": "Кидок",
+        "mode": "Режим",
+        "below": "Перекинути нижче",
+        "min": "Мінімум на кістці",
+        "maxMiss": "Макс. запас промаху",
+        "dice": "Кістки",
+        "rangeFeet": "Дальність (фт)"
+      },
+      "options": {
+        "roll": {
+          "attack": "Кидок атаки",
+          "save": "Рятівний кидок",
+          "check": "Перевірка характеристики",
+          "damage": "Кидок шкоди",
+          "d20": "Будь-який d20"
+        },
+        "mode": {
+          "reroll": "Перекинути",
+          "keepHigher": "Залишити вищий",
+          "floor": "Мінімальне значення",
+          "missToHit": "Промах стає влучанням",
+          "addDice": "Додати кістки"
+        }
+      }
     }
   },
   "triggers": {
@@ -913,7 +941,14 @@
       "randomOfItem": "{range} — {effect}",
       "grantExtraOnly": "+{n} дія (лише: {list})",
       "breakConcentration": "ламає концентрацію{hasSave, select, yes { (сейв {ability})} other {}}",
-      "stabilize": "стабілізує конаючу істоту"
+      "stabilize": "стабілізує конаючу істоту",
+      "rollModifier": {
+        "reroll": "перекинути {roll} нижче {below}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
+        "keepHigher": "{roll}: кинути двічі, взяти вищий{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
+        "floor": "{roll}: кожна кістка щонайменше {min}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
+        "missToHit": "{roll}: промах до {maxMiss} стає влучанням{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
+        "addDice": "{roll}: додати або відняти {dice}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}"
+      }
     },
     "flags": {
       "sense": "{sense} {range} фт",

@@ -5,7 +5,7 @@ import type { BattleParticipant } from '@/types/battle';
 type BattleData = BattleParticipant['battleData'];
 
 /** Addons add their own fields through module augmentation and register an ext codec */
- 
+
 export interface D20ParticipantState {}
 
 export interface D20ExtCodec {

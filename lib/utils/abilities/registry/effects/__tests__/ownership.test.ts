@@ -19,7 +19,11 @@ const own = ownershipOf(
 
 describe('effect ownership', () => {
     it('every generated row carries its owning module', () => {
-        expect(SYSTEM_EFFECT_ROWS.every((r) => r.system === 'wfrp')).toBe(true);
+        expect(
+            SYSTEM_EFFECT_ROWS.filter((r) => r.kind.startsWith('wfrp')).every(
+                (r) => r.system === 'wfrp'
+            )
+        ).toBe(true);
         expect(SYSTEM_EFFECT_OWNERSHIP.kinds.wfrpWard).toBe('wfrp');
     });
 

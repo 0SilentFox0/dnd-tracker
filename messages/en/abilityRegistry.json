@@ -247,6 +247,34 @@
     },
     "stabilize": {
       "label": "Stabilize"
+    },
+    "rollModifier": {
+      "label": "Roll modifier",
+      "fields": {
+        "roll": "Roll",
+        "mode": "Mode",
+        "below": "Reroll below",
+        "min": "Minimum die value",
+        "maxMiss": "Max miss margin",
+        "dice": "Dice",
+        "rangeFeet": "Range (ft)"
+      },
+      "options": {
+        "roll": {
+          "attack": "Attack roll",
+          "save": "Saving throw",
+          "check": "Ability check",
+          "damage": "Damage roll",
+          "d20": "Any d20"
+        },
+        "mode": {
+          "reroll": "Reroll",
+          "keepHigher": "Keep higher",
+          "floor": "Minimum value",
+          "missToHit": "Miss becomes hit",
+          "addDice": "Add dice"
+        }
+      }
     }
   },
   "triggers": {
@@ -913,7 +941,14 @@
       "randomOfItem": "{range}: {effect}",
       "grantExtraOnly": "+{n} action (only: {list})",
       "breakConcentration": "breaks concentration{hasSave, select, yes { (save {ability})} other {}}",
-      "stabilize": "stabilizes a dying creature"
+      "stabilize": "stabilizes a dying creature",
+      "rollModifier": {
+        "reroll": "reroll {roll} below {below}{hasRange, select, yes { within {rangeFeet} ft} other {}}",
+        "keepHigher": "{roll}: roll twice, keep higher{hasRange, select, yes { within {rangeFeet} ft} other {}}",
+        "floor": "{roll}: each die at least {min}{hasRange, select, yes { within {rangeFeet} ft} other {}}",
+        "missToHit": "{roll}: a miss by up to {maxMiss} becomes a hit{hasRange, select, yes { within {rangeFeet} ft} other {}}",
+        "addDice": "{roll}: add or subtract {dice}{hasRange, select, yes { within {rangeFeet} ft} other {}}"
+      }
     },
     "flags": {
       "sense": "{sense} {range} ft",

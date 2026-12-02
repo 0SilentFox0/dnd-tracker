@@ -3,7 +3,11 @@ import { issueParams } from '@/lib/i18n/translate-issue';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import { MODULE_EFFECT_DEFAULTS } from '@/lib/utils/abilities/registry/effects/module-effect-rows';
-import { SYSTEM_EFFECT_DEFAULTS } from '@/lib/utils/abilities/registry/effects/system-rows';
+import {
+    isSystemEffectKind,
+    SYSTEM_EFFECT_DEFAULTS,
+    SYSTEM_EFFECT_ROWS,
+} from '@/lib/utils/abilities/registry/effects/system-rows';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import {
     AbilitiesSchema,
@@ -34,18 +38,31 @@ const STATIC_KINDS: EffectKind[] = [
 
 const ALL_KINDS: EffectKind[] = [];
 
+const PASSIVE_KINDS: EffectKind[] = [];
+
 onAbilityInstall(() => {
     ALL_KINDS.length = 0;
+
+    PASSIVE_KINDS.length = 0;
+
+    PASSIVE_KINDS.push(
+        ...STATIC_KINDS,
+        ...SYSTEM_EFFECT_ROWS.filter(
+            (r) => r.row.static && r.row.pickable !== false
+        ).map((r) => r.kind as EffectKind)
+    );
+
     ALL_KINDS.push(
         ...(Object.keys(EFFECT_REGISTRY) as EffectKind[]).filter(
             (k) =>
-                (EFFECT_REGISTRY[k] as { pickable?: false }).pickable !== false
+                (EFFECT_REGISTRY[k] as { pickable?: false }).pickable !==
+                    false && !isSystemEffectKind(k)
         )
     );
 });
 
 export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
-    if (trigger.event === 'passive') return STATIC_KINDS;
+    if (trigger.event === 'passive') return PASSIVE_KINDS;
 
     const kinds =
         trigger.event === 'turnStart'

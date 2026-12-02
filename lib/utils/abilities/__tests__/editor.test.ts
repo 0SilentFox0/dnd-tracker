@@ -57,6 +57,7 @@ describe('editor helpers', () => {
             'damageBonus',
             'flag',
             'note',
+            'rollModifier',
         ]);
         expect(allowedEffectKinds({ event: 'turnStart' })).toEqual(
             KINDS.filter((k) => k !== 'summon' && k !== 'maneuver')
