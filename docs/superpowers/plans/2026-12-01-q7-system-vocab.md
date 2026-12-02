@@ -216,7 +216,7 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 
 ## Частина 3. Коди помилок, журнал, сканер словника (spec §3.3)
 
-### Task 3.1: Перевірка транслятора й `WFRP_ERRORS`
+### Task 3.1: Перевірка транслятора й `WFRP_ERRORS` (fb2e7c262)
 
 **Files:**
 - Create: `systems/wfrp/constants/errors.ts` (`WFRP_ERRORS`, `WFRP_ERROR_PARAMS`)
