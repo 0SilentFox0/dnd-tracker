@@ -137,6 +137,18 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 
 Приймання: у зоні 0 файлів >500, функцій >120 ≤10 (було 61); live-run: редактор світу (точки, шари, туман, undo), map art (штамп, undo/redo), гравець на світовій мапі, туман у бою.
 
+### Хвости Q3
+
+- Не зроблено при мерджі (за рішенням власника змерджено раніше): фінальне ревʼю Opus, `/simplify`, live-run (світ DM+гравець, туман світу, map art undo/redo, тайли, бій з туманом і камерою desktop/phone), оновлення `docs/architecture/world-map.md`.
+- Повний `test:run` до злиття з main `aa9b7b789`: 3 файли / 7 тестів впали; відомий лише `app/api/__tests__/world-travel-api.test.ts` «перший візит — одна p…» (не той, що відомий хвіст «гравець — 403»). Інші 2 файли не встановлено (другий прогін зупинено власником). Після злиття з main (perf/test-speed-2) тести не запускались, лише tsc/cycles.
+- `useUndoStack` тримає стеки в ref, `canUndo/canRedo` дзеркалить у state (оновлюються на наступному рендері) — перевірити undo/redo в map art і тайлах наживо.
+- `WorldMapView` — функція трохи >120 рядків (JSX + деструктуризація props); `FogSurface` setup-колбек ~115.
+- `useFogCanvas` має опцію `offscreen: 'skip'` для бою (старий життєвий цикл), світ — stop/resume підписки як раніше.
+- `viewport-math.clampOffset` (crop-гілка) не переведено на `clampAxisOffset`: розбіжність в останніх знаках float; `camera.ts` використовує ту саму формулу, табличний тест на 9 знаків.
+- `wheelDeltaPx` вживає лише `useGraphViewport` (`usePanPinch`/`useViewport`/`useMapCamera` читають тільки знак `deltaY`).
+- Q3.1: два `eslint-disable react-hooks/set-state-in-effect` з причинами в `lib/hooks/world/editor-page/`.
+- `library-service` не мав UVTT/міжкампанійного копіювання; з `content-copy` нічого перевикористати.
+
 ## Q4. Battle UI (M) — `refactor/q4-battle-ui`
 
 - [x] **Q4.1 Підтеки `lib/hooks/battle/`** (42b1b7ad0; фактично scene/attack/spells/camera/map-tools/dm/fx/turn/dev, барель у корені) (115 файлів): `{scene,attack,spells,camera,map-tools,dm,dev}/` з барелем у корені (зовнішні імпорти не змінюються). Окремий коміт «move only».
