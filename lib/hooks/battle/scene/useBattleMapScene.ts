@@ -5,8 +5,8 @@ import { useMemo, useState } from 'react';
 import { useFollowTurnSetting } from '@/lib/hooks/battle/camera/useFollowTurnSetting';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/battle-map-scene';
 import {
-    useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/useBattleScene';
@@ -36,22 +36,37 @@ function useFollowTurn(isDM: boolean) {
     return { followEnabled, followTurn };
 }
 
-export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
-    const {
-        battle,
-        viewer,
-        turn: { current, isMyTurn },
-        roster: { hero },
-        select,
-        campaignId,
-        effects,
-    } = useBattleSceneData();
+function useMapSceneSources() {
+    const data = useBattleSceneData();
 
     const { actions, anyPending } = useBattleSceneActions();
 
     const { intents } = useBattleSceneIntents();
 
-    const { tileChunks, tileVersion, selectedId, toast } = useBattleScene();
+    const { selectedId, toast } = useBattleSceneChrome();
+
+    return { data, actions, anyPending, intents, selectedId, toast };
+}
+
+export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
+    const {
+        data: {
+            battle,
+            viewer,
+            turn: { current, isMyTurn },
+            roster: { hero },
+            select,
+            campaignId,
+            effects,
+            tileChunks,
+            tileVersion,
+        },
+        actions,
+        anyPending,
+        intents,
+        selectedId,
+        toast,
+    } = useMapSceneSources();
 
     const { mapAim } = intents;
 
@@ -63,22 +78,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
 
     const map = battle.map ?? null;
 
-    const {
-        modeTools,
-        modeToolActive,
-        placing,
-        placingId,
-        setPlacingId,
-        terrainTool,
-        fogTool,
-        weatherTool,
-        motionTool,
-        backgroundTool,
-        doors,
-        mapUpdate,
-        placement,
-        closeTools,
-    } = useMapSceneTools({
+    const tools = useMapSceneTools({
         battle,
         viewer,
         campaignId,
@@ -87,6 +87,9 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         current,
         isMyTurn,
     });
+
+    const { modeTools, modeToolActive, terrainTool, placing, placingId } =
+        tools;
 
     const toolActive = terrainTool.active || modeToolActive;
 
@@ -130,7 +133,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         select,
         anyPending,
         setHoverCell,
-        setPlacingId,
+        setPlacingId: tools.setPlacingId,
         modeTools,
         modeToolActive,
         commit: terrainTool.commit,
@@ -148,16 +151,16 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         view,
         followTurn,
         actions: mapActions,
-        placement,
-        closeTools,
+        placement: tools.placement,
+        closeTools: tools.closeTools,
         terrainTool: isDM ? terrainTool : null,
-        fogTool,
+        fogTool: tools.fogTool,
         modeTools,
-        weatherTool,
-        motionTool,
-        backgroundTool,
-        mapUpdate,
-        doors,
+        weatherTool: tools.weatherTool,
+        motionTool: tools.motionTool,
+        backgroundTool: tools.backgroundTool,
+        mapUpdate: tools.mapUpdate,
+        doors: tools.doors,
         edgesLinked: !!battle.mapRef,
     };
 }

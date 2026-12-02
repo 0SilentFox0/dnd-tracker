@@ -31,11 +31,13 @@ import type { BattleScene } from '@/types/api';
 import type { BattleLogState, DmControl, ResultFx } from '@/types/battle-scene';
 export {
     BattleSceneActionsContext,
+    BattleSceneChromeContext,
     BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
     useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/sceneContextHooks';

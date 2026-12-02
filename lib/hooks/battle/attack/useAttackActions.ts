@@ -1,6 +1,6 @@
 import type { Dispatch } from 'react';
 
-import type { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
@@ -20,7 +20,7 @@ import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
-type Scene = ReturnType<typeof useBattleScene>;
+type Scene = Pick<BattleSceneData, 'battle' | 'viewer'>;
 
 type RiderOffer = {
     toggle(current: string[], effect: string): string[];

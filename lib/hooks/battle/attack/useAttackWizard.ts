@@ -8,7 +8,7 @@ import { useAttackSteps } from '@/lib/hooks/battle/attack/useAttackSteps';
 import { useAttackSubmit } from '@/lib/hooks/battle/attack/useAttackSubmit';
 import { useAttackTargets } from '@/lib/hooks/battle/attack/useAttackTargets';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import { ammoStatus } from '@/lib/utils/battle/ammo';
 import { attackCounter } from '@/lib/utils/battle/attack/attacks-left';
@@ -29,7 +29,7 @@ export function useAttackWizard(
     onDone?: () => void,
     { systemInput = false }: { systemInput?: boolean } = {}
 ) {
-    const scene = useBattleScene();
+    const scene = useBattleSceneData();
 
     const { dice, serverJudged, sceneState } = useBattleRules();
 

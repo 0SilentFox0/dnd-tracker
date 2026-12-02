@@ -129,6 +129,7 @@ export {
     BattleSceneIntentsContext,
     useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneDataValue,
     useBattleSceneIntents,

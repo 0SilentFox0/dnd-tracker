@@ -7,12 +7,16 @@ import { BattleSceneContexts } from '@/lib/hooks/battle/scene/BattleSceneContext
 import {
     useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/useBattleScene';
+import type { BattleSceneActionsSlice } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 
-const renders = { data: 0, actions: 0, intents: 0, full: 0 };
+const renders = { data: 0, actions: 0, intents: 0, chrome: 0, full: 0 };
+
+const seen: { actions: BattleSceneActionsSlice[] } = { actions: [] };
 
 const Data = memo(function Data() {
     useBattleSceneData();
@@ -24,9 +28,20 @@ const Data = memo(function Data() {
 });
 
 const Actions = memo(function Actions() {
-    useBattleSceneActions();
+    const slice = useBattleSceneActions();
+
+    seen.actions.push(slice);
     useEffect(() => {
         renders.actions++;
+    });
+
+    return null;
+});
+
+const Chrome = memo(function Chrome() {
+    useBattleSceneChrome();
+    useEffect(() => {
+        renders.chrome++;
     });
 
     return null;
@@ -69,6 +84,22 @@ const data = {
 
 const INTENT = {};
 
+const PLAYER_VIEW = { available: false, enabled: false, toggle: () => {} };
+
+const LOG_HISTORY = { canLoadEarlier: false, isLoading: false };
+
+const showToast = () => {};
+
+const showResult = () => {};
+
+const showLog = () => {};
+
+const closeLog = () => {};
+
+const setOpen = () => {};
+
+const dismiss = () => {};
+
 const attack = { mutate: () => {}, mutateAsync: () => {}, isPending: false };
 
 function scene(
@@ -76,13 +107,31 @@ function scene(
         selectedId: string | null;
         intentAttack: unknown;
         pending: boolean;
+        toast: string | null;
+        attackFields: Record<string, unknown>;
     }> = {}
 ) {
     return {
         ...data,
         selectedId: over.selectedId ?? null,
         intents: { attack: over.intentAttack ?? null, spellBook: null },
-        actions: { attack: { ...attack, isPending: over.pending ?? false } },
+        actions: {
+            attack: {
+                ...attack,
+                ...over.attackFields,
+                isPending: over.pending ?? false,
+            },
+        },
+        toast: { message: over.toast ?? null, show: showToast, dismiss },
+        result: { fx: null, show: showResult },
+        log: { open: false, focus: null, show: showLog, close: closeLog },
+        dialogs: {
+            awaitingDm: { open: false, setOpen },
+            resultScreen: { open: false, setOpen },
+        },
+        connection: 'connected',
+        playerView: PLAYER_VIEW,
+        logHistory: LOG_HISTORY,
         anyPending: over.pending ?? false,
     } as unknown as BattleSceneValue;
 }
@@ -93,8 +142,15 @@ function tree(value: BattleSceneValue) {
             <Data />
             <Actions />
             <Intents />
+            <Chrome />
             <Full />
         </BattleSceneContexts>
+    );
+}
+
+function resetRenders() {
+    Object.keys(renders).forEach(
+        (k) => ((renders as Record<string, number>)[k] = 0)
     );
 }
 
@@ -104,22 +160,31 @@ describe('BattleSceneContexts slices', () => {
     it('rerenders only the slice whose fields changed', () => {
         const { rerender } = render(tree(scene()));
 
-        const reset = () =>
-            Object.keys(renders).forEach(
-                (k) => ((renders as Record<string, number>)[k] = 0)
-            );
+        const reset = resetRenders;
 
         reset();
 
         act(() => rerender(tree(scene({ selectedId: 'x' }))));
-        expect(renders).toEqual({ data: 0, actions: 0, intents: 0, full: 1 });
+        expect(renders).toEqual({
+            data: 0,
+            actions: 0,
+            intents: 0,
+            chrome: 1,
+            full: 1,
+        });
 
         reset();
 
         act(() =>
             rerender(tree(scene({ selectedId: 'x', intentAttack: INTENT })))
         );
-        expect(renders).toEqual({ data: 0, actions: 0, intents: 1, full: 1 });
+        expect(renders).toEqual({
+            data: 0,
+            actions: 0,
+            intents: 1,
+            chrome: 0,
+            full: 1,
+        });
 
         reset();
 
@@ -134,6 +199,67 @@ describe('BattleSceneContexts slices', () => {
                 )
             )
         );
-        expect(renders).toEqual({ data: 0, actions: 1, intents: 0, full: 1 });
+        expect(renders).toEqual({
+            data: 0,
+            actions: 1,
+            intents: 0,
+            chrome: 0,
+            full: 1,
+        });
+    });
+
+    it('toast changes rerender only the chrome slice', () => {
+        const { rerender } = render(tree(scene()));
+
+        resetRenders();
+
+        act(() => rerender(tree(scene({ toast: 'hi' }))));
+        expect(renders).toEqual({
+            data: 0,
+            actions: 0,
+            intents: 0,
+            chrome: 1,
+            full: 1,
+        });
+
+        resetRenders();
+
+        act(() =>
+            rerender(tree(scene({ toast: 'hi', intentAttack: INTENT })))
+        );
+        expect(renders.chrome).toBe(0);
+        expect(renders.intents).toBe(1);
+    });
+
+    it('keeps the actions slice identity for a fresh but equal mutation result', () => {
+        const { rerender } = render(tree(scene()));
+
+        seen.actions = [];
+        act(() => rerender(tree(scene({ selectedId: 'x', toast: 'a' }))));
+
+        const first = seen.actions.at(0);
+
+        expect(seen.actions.every((s) => s === first)).toBe(true);
+    });
+
+    it.each([
+        ['data', { data: { ok: 1 } }],
+        ['error', { error: new Error('boom') }],
+        ['variables', { variables: { id: 'x' } }],
+    ])('a changed mutation %s field replaces the actions slice', (_k, fields) => {
+        const { rerender } = render(tree(scene()));
+
+        resetRenders();
+        seen.actions = [];
+
+        act(() => rerender(tree(scene({ attackFields: fields }))));
+        expect(renders.actions).toBe(1);
+        expect(renders.data).toBe(0);
+        expect(new Set(seen.actions).size).toBe(1);
+
+        resetRenders();
+
+        act(() => rerender(tree(scene({ attackFields: { ...fields } }))));
+        expect(renders.actions).toBe(0);
     });
 });

@@ -1,6 +1,9 @@
 import type { Dispatch } from 'react';
 
-import type { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import type {
+    BattleSceneActions,
+    BattleSceneData,
+} from '@/lib/hooks/battle/types';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     buildSpellPick,
@@ -25,7 +28,8 @@ export interface SpellBookActionsContext {
     levels: number[];
     flow: { state: SpellFlowState; dispatch: Dispatch<SpellFlowAction> };
     root: SpellFlowState;
-    scene: ReturnType<typeof useBattleScene>;
+    scene: Pick<BattleSceneData, 'battle' | 'viewer'>;
+    ops: BattleSceneActions;
     source: Pick<
         Grants,
         'grantsOf' | 'canSlot' | 'slotChoices' | 'selectedGrant'
@@ -49,6 +53,7 @@ export function spellBookActions({
     flow: { state, dispatch },
     root: flow,
     scene,
+    ops,
     source: { grantsOf, canSlot, slotChoices, selectedGrant },
     build,
     inRange,
@@ -159,7 +164,7 @@ export function spellBookActions({
             if (!caster || !selected) return;
 
             try {
-                await scene.actions.castSpell.mutateAsync({
+                await ops.castSpell.mutateAsync({
                     ...spellPayload(state),
                     spellId: cancel
                         ? (caster.battleData.pendingCast?.spellId ??
