@@ -25,6 +25,10 @@ export {
     withActiveEffects,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+export {
+    type RollModUse,
+    withinLimits,
+} from '@/lib/utils/abilities/engine/core/usage';
 export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
 export {
     ABILITY_OPTIONS,
@@ -104,6 +108,7 @@ export type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+export { feetBetween } from '@/lib/utils/battle/reaction/offers';
 export {
     BattleAccessError,
     battleActionToEvent,
