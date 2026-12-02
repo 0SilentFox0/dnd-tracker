@@ -1,9 +1,9 @@
 'use client';
 
-import { type PointerEvent, useState } from 'react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react';
+
+import { CalibrationSurface } from './CalibrationSurface';
+import { NudgePad } from './NudgePad';
 
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
@@ -11,64 +11,29 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Slider } from '@/components/ui/slider';
-import { type BattleMapEditor, useGridCalibration } from '@/lib/hooks/battles';
 import {
-    backgroundColsOf,
-    backgroundRowsOf,
-    type NudgeUnit,
-} from '@/lib/utils/battle/grid';
-import { toMediaUrl } from '@/lib/utils/common/image-url';
+    type BattleMapEditor,
+    useCalibrationView,
+    useGridCalibration,
+} from '@/lib/hooks/battles';
 
 const MAX_N = 20;
-
-const STEPS: { unit: NudgeUnit; step: number }[] = [
-    { unit: 'px', step: 1 },
-    { unit: 'cell', step: 0.01 },
-];
-
-const DIRECTIONS = [
-    { key: 'left', Icon: ArrowLeft, dx: -1, dy: 0 },
-    { key: 'right', Icon: ArrowRight, dx: 1, dy: 0 },
-    { key: 'up', Icon: ArrowUp, dx: 0, dy: -1 },
-    { key: 'down', Icon: ArrowDown, dx: 0, dy: 1 },
-] as const;
 
 export function GridCalibration({ editor }: { editor: BattleMapEditor }) {
     const t = useTranslations('battleSetup.map.calibration');
 
-    const { map, imageSrc } = editor.state;
+    const { imageSrc } = editor.state;
 
-    const { state, actions } = useGridCalibration(editor);
+    const calibration = useGridCalibration(editor);
 
-    const [zoom, setZoom] = useState(1);
+    const { state, actions } = calibration;
+
+    const { zoom, setZoom, grid, onDown, onMove } = useCalibrationView(
+        editor,
+        calibration
+    );
 
     const { image, mode, draft, preview } = state;
-
-    const grid = image
-        ? (preview ?? {
-              backgroundCols: backgroundColsOf(map, image),
-              backgroundRows: backgroundRowsOf(map, image),
-              gridOffset: map.gridOffset ?? { x: 0, y: 0 },
-          })
-        : null;
-
-    const toImagePoint = (e: PointerEvent<HTMLDivElement>) => {
-        const box = e.currentTarget.getBoundingClientRect();
-
-        return {
-            x: ((e.clientX - box.left) / box.width) * (image?.width ?? 0),
-            y: ((e.clientY - box.top) / box.height) * (image?.height ?? 0),
-        };
-    };
-
-    const onDown = (e: PointerEvent<HTMLDivElement>) => {
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        actions.press(toImagePoint(e));
-    };
-
-    const onMove = (e: PointerEvent<HTMLDivElement>) => {
-        if (e.buttons) actions.drag(toImagePoint(e));
-    };
 
     const dialogOpen = mode === 'rect' && !!image && !!grid;
 
@@ -131,81 +96,15 @@ export function GridCalibration({ editor }: { editor: BattleMapEditor }) {
                             />
                         </div>
                         <div className="max-h-[68dvh] overflow-auto rounded-lg p-2">
-                            <div
-                                data-testid="calibration-surface"
-                                className="relative mx-auto shrink-0 touch-none overflow-hidden rounded-lg border border-hud-rule select-none"
-                                style={{
-                                    aspectRatio: `${image.width} / ${image.height}`,
-                                    width: `calc(min(100%, 62dvh * ${image.width / image.height}) * ${zoom})`,
-                                }}
-                                onPointerDown={onDown}
-                                onPointerMove={onMove}
-                            >
-                                <Image
-                                    src={toMediaUrl(imageSrc)}
-                                    alt=""
-                                    fill
-                                    sizes="(min-width: 1024px) 64rem, 100vw"
-                                    className="pointer-events-none object-fill"
-                                />
-                                <svg
-                                    viewBox={`0 0 ${image.width} ${image.height}`}
-                                    preserveAspectRatio="none"
-                                    className="pointer-events-none absolute inset-0 h-full w-full"
-                                    style={{ opacity: state.previewOpacity }}
-                                    aria-hidden
-                                >
-                                    <defs>
-                                        <pattern
-                                            id="calibration-grid"
-                                            patternUnits="userSpaceOnUse"
-                                            width={
-                                                image.width /
-                                                grid.backgroundCols
-                                            }
-                                            height={
-                                                image.height /
-                                                grid.backgroundRows
-                                            }
-                                            x={
-                                                (grid.gridOffset.x *
-                                                    image.width) /
-                                                grid.backgroundCols
-                                            }
-                                            y={
-                                                (grid.gridOffset.y *
-                                                    image.height) /
-                                                grid.backgroundRows
-                                            }
-                                        >
-                                            <path
-                                                d={`M ${image.width / grid.backgroundCols} 0 V ${image.height / grid.backgroundRows} H 0`}
-                                                fill="none"
-                                                stroke="var(--hud-accent)"
-                                                strokeWidth={1}
-                                                vectorEffect="non-scaling-stroke"
-                                            />
-                                        </pattern>
-                                    </defs>
-                                    <rect
-                                        width={image.width}
-                                        height={image.height}
-                                        fill="url(#calibration-grid)"
-                                    />
-                                </svg>
-                                {draft && (
-                                    <div
-                                        data-testid="calibration-draft"
-                                        className="pointer-events-none absolute border-2 border-hud-accent bg-hud-panel-2"
-                                        style={{
-                                            left: `${(draft.x / image.width) * 100}%`,
-                                            top: `${(draft.y / image.height) * 100}%`,
-                                            width: `${(draft.w / image.width) * 100}%`,
-                                            height: `${(draft.h / image.height) * 100}%`,
-                                        }}
-                                    />
-                                )}
-                            </div>
+                            <CalibrationSurface
+                                image={image}
+                                imageSrc={imageSrc}
+                                grid={grid}
+                                draft={draft}
+                                opacity={state.previewOpacity}
+                                zoom={zoom}
+                                handlers={{ onDown, onMove }}
+                            />
                         </div>
                         <div>
                             <Label htmlFor="map-calibration-zoom">
@@ -240,36 +139,7 @@ export function GridCalibration({ editor }: { editor: BattleMapEditor }) {
                     </div>
                 </ResponsiveDialog>
             )}
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
-                {STEPS.map(({ unit, step }) => (
-                    <div key={unit} className="space-y-1">
-                        <span className="text-xs text-hud-muted">
-                            {t(unit === 'px' ? 'nudgePx' : 'nudgeCell')}
-                        </span>
-                        <div className="flex gap-1">
-                            {DIRECTIONS.map(({ key, Icon, dx, dy }) => (
-                                <Button
-                                    key={key}
-                                    type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    disabled={!state.canNudge}
-                                    aria-label={`${t(unit === 'px' ? 'nudgePx' : 'nudgeCell')}: ${t(key)}`}
-                                    onClick={() =>
-                                        actions.nudge(
-                                            dx * step,
-                                            dy * step,
-                                            unit
-                                        )
-                                    }
-                                >
-                                    <Icon className="size-4" />
-                                </Button>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-            </div>
+            <NudgePad canNudge={state.canNudge} onNudge={actions.nudge} />
         </div>
     );
 }

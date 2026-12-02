@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Trophy } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleScene, useBattleSceneData } from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { formatBattleLog } from '@/lib/utils/battle/log/lines';
 import { lastAction } from '@/lib/utils/battle/view';
@@ -15,8 +15,9 @@ export const BattleOverBanner = memo(function BattleOverBanner() {
 
     const ts = useTranslations('battle.scene');
 
+    const { battle } = useBattleSceneData();
+
     const {
-        battle,
         dialogs: { resultScreen },
     } = useBattleScene();
 

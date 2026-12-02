@@ -53,7 +53,7 @@ export const MyHeroPanel = memo(function MyHeroPanel({
         select,
     } = useBattleSceneData();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
 
     const { ConditionTestPanel, HeroStats, heroPanels, badges } =
         useSystemBattleUi();
@@ -113,7 +113,7 @@ export const MyHeroPanel = memo(function MyHeroPanel({
                                 <>
                                     <HpFigure
                                         participant={hero}
-                                        wounds={hpTerm === 'wounds'}
+                                        prefix={hpLabel.prefix}
                                     />
                                     {HeroStats && (
                                         <HeroStats hero={hero} compact />
@@ -139,7 +139,7 @@ export const MyHeroPanel = memo(function MyHeroPanel({
                                 <Heart className="size-4 text-[var(--enemy)]" />
                                 <HpFigure
                                     participant={hero}
-                                    wounds={hpTerm === 'wounds'}
+                                    prefix={hpLabel.prefix}
                                 />
                             </span>
                             {HeroStats && (

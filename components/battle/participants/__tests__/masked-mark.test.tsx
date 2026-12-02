@@ -8,12 +8,13 @@ import { ParticipantRow } from '@/components/battle/participants/ParticipantRow'
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import type { HpLabel } from '@/lib/utils/rules/systems/types';
 
 vi.unmock('next-intl');
 
 afterEach(cleanup);
 
-const renderRow = (masked: boolean) =>
+const renderRow = (marked: boolean) =>
     renderWithConfirm(
         <TooltipProvider>
             <ParticipantRow
@@ -22,9 +23,9 @@ const renderRow = (masked: boolean) =>
                 view={{
                     exact: true,
                     acText: '12',
-                    wounds: false,
+                    hpLabel: { prefix: null } as HpLabel,
                     current: false,
-                    masked,
+                    marked,
                 }}
                 impact={null}
                 onSelect={vi.fn()}

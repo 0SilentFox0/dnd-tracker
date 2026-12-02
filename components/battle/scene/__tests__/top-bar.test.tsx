@@ -10,7 +10,7 @@ vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 
 const fx = vi.hoisted(() => ({ motionAllowed: true }));
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({
         enabled: fx.motionAllowed,
         userEnabled: true,
@@ -21,7 +21,7 @@ vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
 
 import { RoundBadge } from '@/components/battle/scene/layout/BattleTopBar';
 import { BattleSettingsButton } from '@/components/battle/scene/top/BattleSettingsButton';
-import { BattleSceneContext } from '@/lib/hooks/battle';
+import { BattleSceneContexts } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { usePlayerView } from '@/lib/hooks/common';
 import { render } from '@/lib/i18n/test/render-uk';
@@ -98,9 +98,9 @@ describe('BattleSettingsButton: вигляд гравця', () => {
             };
 
             return (
-                <BattleSceneContext.Provider value={value}>
+                <BattleSceneContexts value={value}>
                     {children}
-                </BattleSceneContext.Provider>
+                </BattleSceneContexts>
             );
         };
 

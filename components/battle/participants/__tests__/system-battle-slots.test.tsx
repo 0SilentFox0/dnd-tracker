@@ -14,6 +14,7 @@ import { systemUiOf } from '@/components/systems';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
+import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import { withDeathSaves } from '@/systems/deathsaves/rules/state';
 
 vi.unmock('next-intl');
@@ -23,9 +24,9 @@ afterEach(cleanup);
 const view = {
     exact: true,
     acText: null,
-    wounds: false,
+    hpLabel: { prefix: null } as HpLabel,
     current: false,
-    masked: false,
+    marked: false,
 };
 
 const renderRow = (system?: string) => {

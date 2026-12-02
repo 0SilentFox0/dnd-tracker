@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({
         enabled: true,
         userEnabled: true,

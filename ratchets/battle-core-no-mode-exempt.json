@@ -1,0 +1,8 @@
+{
+  "lib/utils/battle/participant/reserve.ts": 1,
+  "lib/utils/battle/store/participant-patch.ts": 1,
+  "lib/utils/battle/store/split-participant.ts": 6,
+  "lib/utils/battle/store/types.ts": 1,
+  "lib/utils/battle/view/log-channel.ts": 1,
+  "lib/utils/battle/view/redact-participants.ts": 1
+}

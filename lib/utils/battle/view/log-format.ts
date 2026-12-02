@@ -12,7 +12,7 @@ import {
 } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
 import type { BattleAction } from '@/types/battle-actions';
-import type { LogLine } from '@/types/text';
+import type { LogLine, TextRef } from '@/types/text';
 
 export type LogDetailItem =
     | { kind: 'text'; label?: LogLine; text: LogLine }
@@ -37,16 +37,16 @@ const itemText = (t: Translator, i: LogDetailItem) =>
 export function getLogEntryDetailLines(
     action: BattleAction,
     t: Translator,
-    wounds = false
+    hpChange?: TextRef
 ): string[] {
-    return getLogEntryDetailItems(action, wounds).map((item) =>
+    return getLogEntryDetailItems(action, hpChange).map((item) =>
         itemText(t, item)
     );
 }
 
 export function getLogEntryDetailItems(
     action: BattleAction,
-    wounds = false
+    hpChange: TextRef = textRef('battleLog.details.hpChange')
 ): LogDetailItem[] {
     const d = action.actionDetails;
 
@@ -125,15 +125,10 @@ export function getLogEntryDetailItems(
         action.hpChanges.forEach((h) => {
             const sign = h.change > 0 ? '-' : '+';
 
-            push(
-                h.participantName,
-                textRef(
-                    wounds
-                        ? 'battleLog.details.woundsChange'
-                        : 'battleLog.details.hpChange',
-                    { value: sign + Math.abs(h.change) }
-                )
-            );
+            push(h.participantName, {
+                ...hpChange,
+                params: { value: sign + Math.abs(h.change) },
+            });
         });
     }
 

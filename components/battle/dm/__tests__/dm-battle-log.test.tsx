@@ -17,12 +17,19 @@ vi.mock('@/components/battle/log/BattleLogLoadEarlier', () => ({
 }));
 
 vi.mock('@/lib/hooks/battle', () => ({
-    useBattleRules: () => ({ hpTerm: 'hp' }),
-    useBattleScene: () => ({
+    useBattleRules: () => ({
+        hpLabel: { logChange: { message: 'battleLog.details.hpChange' } },
+    }),
+    ...((fn) => ({
+        useBattleScene: fn,
+        useBattleSceneData: fn,
+        useBattleSceneActions: fn,
+        useBattleSceneIntents: fn,
+    }))(() => ({
         battle: scene.battle,
         viewer: { isDM: true },
         actions: { rollback: { mutate: vi.fn() } },
-    }),
+    })),
 }));
 
 afterEach(cleanup);

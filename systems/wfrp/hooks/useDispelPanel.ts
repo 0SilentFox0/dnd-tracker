@@ -1,6 +1,10 @@
 'use client';
 
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { dispelOp } from '@/systems/wfrp/api/battle';
@@ -28,7 +32,9 @@ export interface DispelPanel {
 
 /** Persistent Dispel only; a reactive one is an offer in the counter window. Null when nothing can be unravelled right now. */
 export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
-    const { battle, turn, actions } = useBattleScene();
+    const { battle, turn } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     if (
         editionOf(battle.rules).magicModel !== 'canon5e' ||

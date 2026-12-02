@@ -19,7 +19,7 @@ const fx = vi.hoisted(() => ({
     preloadFx: vi.fn(() => Promise.resolve()),
 }));
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({
         enabled: fx.on,
         userEnabled: fx.on,

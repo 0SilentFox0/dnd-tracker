@@ -3,6 +3,7 @@ import {
     DEFAULT_MAP_BACKGROUND,
 } from '@/lib/constants/battle';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 /** Battle map to library payload: walls and bars move out of the header. */
@@ -31,7 +32,7 @@ export function isFreshMap(map: BattleMapConfig): boolean {
         !map.blocked?.length &&
         !Object.keys(map.terrain ?? {}).length &&
         !Object.keys(map.doors ?? {}).length &&
-        !map.maze
+        !hasMapMode(map)
     );
 }
 

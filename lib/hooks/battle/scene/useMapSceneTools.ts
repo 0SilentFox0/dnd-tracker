@@ -1,0 +1,155 @@
+import { useCallback, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { useExclusivePalettes } from '@/lib/hooks/battle/map-tools/useExclusivePalettes';
+import { useMapDmTools } from '@/lib/hooks/battle/map-tools/useMapDmTools';
+import { useMapEdgeSources } from '@/lib/hooks/battle/map-tools/useMapEdgeSources';
+import { useMapFogTool } from '@/lib/hooks/battle/map-tools/useMapFogTool';
+import { useMapPlacing } from '@/lib/hooks/battle/map-tools/useMapPlacing';
+import { useMapTerrainTool } from '@/lib/hooks/battle/map-tools/useMapTerrainTool';
+import { useModeTools } from '@/lib/hooks/battle/modes/tools';
+import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+
+type Input = Pick<
+    BattleSceneValue,
+    'battle' | 'viewer' | 'campaignId' | 'actions' | 'toast'
+> & {
+    current: BattleSceneValue['turn']['current'];
+    isMyTurn: boolean;
+};
+
+export function useMapSceneTools({
+    battle,
+    viewer,
+    campaignId,
+    actions,
+    toast,
+    current,
+    isMyTurn,
+}: Input) {
+    const t = useTranslations('battle.notify');
+
+    const { isDM } = viewer;
+
+    const map = battle.map ?? null;
+
+    const modeTools = useModeTools(map);
+
+    const modeToolActive = !!modeTools?.toolActive;
+
+    const { placing, placingId, setPlacingOn, setPlacingId, stopPlacing } =
+        useMapPlacing(isDM, modeToolActive);
+
+    const { mutateAsync: mapTerrain } = actions.mapTerrain;
+
+    const { show } = toast;
+
+    const onSkipped = useCallback(
+        (n: number) => show(t('skippedCells', { count: n })),
+        [show, t]
+    );
+
+    const { edgeSource, stateEdgeSource } = useMapEdgeSources({
+        map,
+        battle,
+        actions,
+    });
+
+    const terrainTool = useMapTerrainTool({
+        isDM,
+        mutate: mapTerrain,
+        onSkipped,
+        onActivate: stopPlacing,
+        edgeSource: battle.mapRef ? undefined : edgeSource,
+        stateEdgeSource,
+    });
+
+    const fogState = battle.mapState?.fog;
+
+    const { mutateAsync: mapFog } = actions.mapFog;
+
+    const fogTool = useMapFogTool({
+        isDM,
+        map,
+        mode: fogState?.mode ?? 'off',
+        radius: fogState?.visionRadius ?? 8,
+        mutate: mapFog,
+    });
+
+    const { close: closeTerrain } = terrainTool;
+
+    const closeModeTool = modeTools?.closeTool;
+
+    const togglePlacing = useCallback(() => {
+        setPlacingOn(!placing);
+        setPlacingId(null);
+        closeTerrain();
+        closeModeTool?.();
+    }, [placing, setPlacingOn, setPlacingId, closeTerrain, closeModeTool]);
+
+    const { weatherTool, motionTool, backgroundTool, doors, mapUpdate } =
+        useMapDmTools({
+            isDM,
+            map,
+            battle,
+            actions,
+            current,
+            isMyTurn,
+            campaignId,
+            notify: show,
+        });
+
+    useExclusivePalettes({
+        mode: { active: !!modeTools?.paletteOpen, close: closeModeTool },
+        terrain: { active: terrainTool.active, close: closeTerrain },
+        weather: { active: !!weatherTool?.active, close: weatherTool?.close },
+        motion: { active: !!motionTool?.active, close: motionTool?.close },
+        background: {
+            active: !!backgroundTool?.active,
+            close: backgroundTool?.close,
+        },
+        fog: { active: !!fogTool?.active, close: fogTool?.close },
+    });
+
+    const closeTools = useCallback(() => {
+        setPlacingOn(false);
+        setPlacingId(null);
+        closeTerrain();
+        closeModeTool?.();
+        weatherTool?.close();
+        motionTool?.close();
+        backgroundTool?.close();
+        fogTool?.close();
+    }, [
+        setPlacingOn,
+        setPlacingId,
+        closeTerrain,
+        closeModeTool,
+        weatherTool,
+        motionTool,
+        backgroundTool,
+        fogTool,
+    ]);
+
+    const placement = useMemo(
+        () => (isDM ? { active: placing, toggle: togglePlacing } : null),
+        [isDM, placing, togglePlacing]
+    );
+
+    return {
+        modeTools,
+        modeToolActive,
+        placing,
+        placingId,
+        setPlacingId,
+        terrainTool,
+        fogTool,
+        weatherTool,
+        motionTool,
+        backgroundTool,
+        doors,
+        mapUpdate,
+        placement,
+        closeTools,
+    };
+}

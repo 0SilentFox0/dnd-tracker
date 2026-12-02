@@ -49,7 +49,7 @@ export interface MazeView extends ModeView {
     mazeDark: boolean;
     disguiseOf?: DisguiseOf;
     disguiseNames?: ReadonlyMap<string, string>;
-    maskedIds: ReadonlySet<string>;
+    markedIds: ReadonlySet<string>;
 }
 
 interface DeriveArgs {
@@ -101,7 +101,7 @@ export function deriveMazeView({
 
     const pairs = illusionPairs(maze);
 
-    const base = { mazeDark: maze.dark, partyCells: null, maskedIds: NO_IDS };
+    const base = { mazeDark: maze.dark, partyCells: null, markedIds: NO_IDS };
 
     const disguiseOfViewers = (viewerIds: string[]): DisguiseOf | undefined => {
         const seen = pairs.filter(
@@ -119,7 +119,7 @@ export function deriveMazeView({
     if (isDM && !asHeroId) {
         return {
             ...base,
-            maskedIds: new Set(pairs.flatMap((p) => [p.a, p.b])),
+            markedIds: new Set(pairs.flatMap((p) => [p.a, p.b])),
             role: 'dm',
             cells: null,
             partyCells: unionVision(

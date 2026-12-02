@@ -6,7 +6,7 @@ import { EyeOff, X } from 'lucide-react';
 
 import { Portrait } from '@/components/battle/hud';
 import { HudButton } from '@/components/hud';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneActions } from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -19,7 +19,7 @@ export const ReserveParticipantRow = memo(function ReserveParticipantRow({
 
     const tc = useTranslations('common.actions');
 
-    const { actions } = useBattleScene();
+    const { actions } = useBattleSceneActions();
 
     const confirm = useConfirm();
 

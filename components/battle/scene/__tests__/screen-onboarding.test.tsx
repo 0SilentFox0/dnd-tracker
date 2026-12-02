@@ -9,7 +9,7 @@ vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
     useMediaQuery: () => false,
 }));
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({
         enabled: false,
         userEnabled: false,

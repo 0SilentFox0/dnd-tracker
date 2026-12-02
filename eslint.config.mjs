@@ -763,7 +763,7 @@ const eslintConfig = defineConfig([
                                 '!@/lib/hooks/battle/modes',
                                 '!@/lib/hooks/battle/modes/**',
                                 '!@/lib/hooks/abilities/useRecipeValues',
-                                '!@/lib/hooks/battle/useBattleMapPlayground',
+                                '!@/lib/hooks/battle/dev',
                                 '!@/lib/hooks/spells/useSpellMechanics',
                                 '!@/lib/hooks/campaigns/useModuleDraft',
                                 '!@/lib/hooks/abilities/useAbilityComposition',

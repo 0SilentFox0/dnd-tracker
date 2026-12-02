@@ -13,7 +13,10 @@ import {
 import { type MazeAsHero, useMazeView } from './useMazeView';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useNotify } from '@/lib/hooks/common';
 import { cellKey, samePoint } from '@/lib/utils/battle/grid';
 import { isEdgeCell } from '@/lib/utils/battle/modes/maze';
@@ -76,7 +79,9 @@ export interface MazeIllusion {
 }
 
 export function useMazeTools(): MazeTools | null {
-    const { battle, viewer, actions } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const { asHero } = useMazeView();
 

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AwaitingDmBanner } from '@/components/battle/scene/banners/AwaitingDmBanner';
-import { BattleSceneContext } from '@/lib/hooks/battle';
+import { BattleSceneContext, BattleSceneDataContext } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -14,17 +14,17 @@ afterEach(cleanup);
 function renderBanner(isDM: boolean, open: boolean) {
     const setOpen = vi.fn();
 
+    const value = {
+        viewer: { isDM },
+        dialogs: { awaitingDm: { open, setOpen } },
+    } as unknown as BattleSceneValue;
+
     render(
-        <BattleSceneContext.Provider
-            value={
-                {
-                    viewer: { isDM },
-                    dialogs: { awaitingDm: { open, setOpen } },
-                } as unknown as BattleSceneValue
-            }
-        >
-            <AwaitingDmBanner />
-        </BattleSceneContext.Provider>
+        <BattleSceneDataContext.Provider value={value}>
+            <BattleSceneContext.Provider value={value}>
+                <AwaitingDmBanner />
+            </BattleSceneContext.Provider>
+        </BattleSceneDataContext.Provider>
     );
 
     return setOpen;

@@ -82,3 +82,11 @@ export interface BattleSceneResult {
     fx: ResultFx | null;
     show(fx: ResultFx | null): void;
 }
+
+export type SceneSlotName = 'dock';
+
+export type SceneSlots = Record<SceneSlotName, HTMLElement | null>;
+
+export const EMPTY_SCENE_SLOTS: SceneSlots = {
+    dock: null,
+};

@@ -153,22 +153,22 @@
     "file": "lib/hooks/battle-maps/useTileEditor.ts"
   },
   {
-    "file": "lib/hooks/battle/terrain-brush.ts"
+    "file": "lib/hooks/battle/map-tools/terrain-brush.ts"
   },
   {
-    "file": "lib/hooks/battle/use-counter-window.ts"
+    "file": "lib/hooks/battle/attack/use-counter-window.ts"
   },
   {
-    "file": "lib/hooks/battle/useBattleMapPlayground.ts"
+    "file": "lib/hooks/battle/dev/useBattleMapPlayground.ts"
   },
   {
-    "file": "lib/hooks/battle/useMapFogTool.ts"
+    "file": "lib/hooks/battle/map-tools/useMapFogTool.ts"
   },
   {
-    "file": "lib/hooks/battle/useTokenAnchor.ts"
+    "file": "lib/hooks/battle/camera/useTokenAnchor.ts"
   },
   {
-    "file": "lib/hooks/battle/useTokenGlide.ts"
+    "file": "lib/hooks/battle/camera/useTokenGlide.ts"
   },
   {
     "file": "lib/hooks/battles/setup/useBattleParticipants.ts"

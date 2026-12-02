@@ -22,7 +22,7 @@ const fx = vi.hoisted(() => ({
 
 const playFx = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => fx.value,
 }));
 vi.mock('@/components/fx/runtime/play', () => ({ playFx }));

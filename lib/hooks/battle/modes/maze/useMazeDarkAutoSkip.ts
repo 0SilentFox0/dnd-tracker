@@ -2,10 +2,12 @@
 
 import { useEffect } from 'react';
 
-import { turnStartOutcome } from '../../turn-start-check';
-import { useBattleScene } from '../../useBattleScene';
-
 import { BattleStatus } from '@/lib/constants/battle';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
+import { turnStartOutcome } from '@/lib/hooks/battle/turn/turn-start-check';
 import { useNextTurn } from '@/lib/hooks/battles';
 
 export const MAZE_DARK_SKIP_MS = 1500;
@@ -13,8 +15,9 @@ export const MAZE_DARK_SKIP_MS = 1500;
 const silent = { onConflict: () => undefined };
 
 export function useMazeDarkAutoSkip(): void {
-    const { campaignId, battleId, battle, viewer, turn, anyPending } =
-        useBattleScene();
+    const { campaignId, battleId, battle, viewer, turn } = useBattleSceneData();
+
+    const { anyPending } = useBattleSceneActions();
 
     const nextTurn = useNextTurn(campaignId, battleId, silent);
 

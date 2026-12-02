@@ -36,7 +36,15 @@ export function assertSystemContract(
     }
 
     expect(typeof definition.progression.levels).toBe('boolean');
-    expect(['hp', 'wounds']).toContain(definition.progression.hpTerm);
+    expect(Object.keys(definition.progression.hpLabel).sort()).toEqual([
+        'buffHint',
+        'chip',
+        'debuffHint',
+        'logChange',
+        'prefix',
+        'revive',
+        'scale',
+    ]);
     expect(typeof definition.progression.maxHp).toBe('function');
     for (const flag of FLAGS) expect(typeof definition[flag]).toBe('boolean');
     expect(Array.isArray(definition.stats?.columns ?? [])).toBe(true);

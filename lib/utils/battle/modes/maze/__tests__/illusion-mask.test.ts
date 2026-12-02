@@ -151,10 +151,10 @@ describe('maskMazeScene — ілюзія', () => {
         expect(nameOf(out.roster.allies, 'godric')).toBe('Godric');
     });
 
-    it('ДМ без asHero — справжнє, maskedIds містить обох; asHero=zehir — як zehir', () => {
+    it('ДМ без asHero — справжнє, markedIds містить обох; asHero=zehir — як zehir', () => {
         const dm = viewFor('dm', true);
 
-        expect(dm?.maskedIds).toEqual(new Set(['zehir', 'godric']));
+        expect(dm?.markedIds).toEqual(new Set(['zehir', 'godric']));
         expect(dm?.disguiseOf).toBeUndefined();
 
         const s = scene();

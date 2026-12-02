@@ -5,14 +5,21 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle';
+import {
+    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { reopenPlanItems } from '@/lib/hooks/battles';
 
 export function AwaitingDmDialog() {
     const t = useTranslations('battleDm');
 
-    const { awaiting, roster, actions, viewer, dialogs, battle } =
-        useBattleScene();
+    const { awaiting, roster, viewer, battle } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { dialogs } = useBattleScene();
 
     if (!viewer.isDM || !awaiting || !dialogs.awaitingDm.open) return null;
 
@@ -92,7 +99,9 @@ export function AwaitingDmDialog() {
                 ))}
             </ul>
             {battle.planHold && !planOnly && (
-                <p className="text-sm text-hud-muted">{t('awaiting.planHold')}</p>
+                <p className="text-sm text-hud-muted">
+                    {t('awaiting.planHold')}
+                </p>
             )}
         </ResponsiveDialog>
     );

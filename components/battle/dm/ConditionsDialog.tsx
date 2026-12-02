@@ -1,6 +1,5 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { OptionButton } from '@/components/hud/OptionButton';
@@ -13,6 +12,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
+import { AUTO_SOURCE, useConditionsForm } from '@/lib/hooks/battle';
 import type { BattleConditionsBody } from '@/lib/hooks/battles';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useFormatDuration } from '@/lib/i18n/use-duration';
@@ -27,19 +27,6 @@ import type { RuleSystemConditionSet } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 const FORM_ID = 'conditions-form';
-
-const AUTO_SOURCE = 'auto';
-
-const SOURCE_CONDITIONS: string[] = ['frightened', 'charmed'];
-
-const toInt = (v: string): number | undefined => {
-    const n = parseInt(v, 10);
-
-    return Number.isNaN(n) ? undefined : n;
-};
-
-const inRange = (n: number | undefined, max: number) =>
-    n !== undefined && n >= 1 && n <= max;
 
 interface ConditionsDialogProps {
     participant: BattleParticipant | null;
@@ -83,67 +70,29 @@ function ConditionsDialogBody({
 
     const text = useText();
 
-    const [selected, setSelected] = useState<ConditionKey | ''>(
-        standard.keys[0] ?? ''
+    const { values, set, valid, showSource, apply, remove } = useConditionsForm(
+        {
+            participant,
+            firstKey: standard.keys[0] ?? '',
+            hasSources: sources.length > 0,
+            onSubmit,
+        }
     );
 
-    const [rounds, setRounds] = useState('');
-
-    const [levels, setLevels] = useState('1');
-
-    const [saveOn, setSaveOn] = useState(false);
-
-    const [saveAbility, setSaveAbility] = useState<AbilityKey>('constitution');
-
-    const [saveDc, setSaveDc] = useState('12');
-
-    const [sourceId, setSourceId] = useState(AUTO_SOURCE);
+    const { selected, rounds, levels, saveOn, saveAbility, saveDc, sourceId } =
+        values;
 
     const abilityOptions = ABILITY_KEYS.map((value) => ({
         value,
         label: tAbility(`${value}.label`),
     }));
 
-    const participantId = participant.basicInfo.id;
-
     const current = conditionEffects(participant);
-
-    const dc = toInt(saveDc);
-
-    const roundsCount = toInt(rounds);
-
-    const levelsCount = toInt(levels);
-
-    const valid =
-        selected !== '' &&
-        (rounds === '' || inRange(roundsCount, CONDITION_LIMITS.rounds)) &&
-        (selected !== 'exhaustion' || inRange(levelsCount, MAX_EXHAUSTION)) &&
-        (!saveOn || inRange(dc, CONDITION_LIMITS.dc));
-
-    const showSource =
-        SOURCE_CONDITIONS.includes(selected) && sources.length > 0;
 
     const sourceOptions = [
         { value: AUTO_SOURCE, label: t('sourceAll') },
         ...sources.map((s) => ({ value: s.id, label: s.name })),
     ];
-
-    const apply = (e: FormEvent) => {
-        e.preventDefault();
-
-        if (!valid) return;
-
-        onSubmit({
-            action: 'apply',
-            participantId,
-            condition: selected,
-            rounds: roundsCount,
-            ...(selected === 'exhaustion' && { levels: levelsCount }),
-            ...(showSource && sourceId !== AUTO_SOURCE && { sourceId }),
-            ...(saveOn &&
-                dc !== undefined && { saveEnds: { ability: saveAbility, dc } }),
-        });
-    };
 
     return (
         <ResponsiveDialog
@@ -193,13 +142,7 @@ function ConditionsDialogBody({
                                 size="sm"
                                 variant="outline"
                                 disabled={isPending}
-                                onClick={() =>
-                                    onSubmit({
-                                        action: 'remove',
-                                        participantId,
-                                        condition: key,
-                                    })
-                                }
+                                onClick={() => remove(key)}
                             >
                                 {t('remove')}
                             </Button>
@@ -224,7 +167,7 @@ function ConditionsDialogBody({
                             key={key}
                             role="radio"
                             checked={selected === key}
-                            onClick={() => setSelected(key)}
+                            onClick={() => set.selected(key)}
                             text={{
                                 title: text(
                                     dynamicTextRef(
@@ -244,7 +187,7 @@ function ConditionsDialogBody({
                             key={c.key}
                             role="radio"
                             checked={selected === c.key}
-                            onClick={() => setSelected(c.key as ConditionKey)}
+                            onClick={() => set.selected(c.key as ConditionKey)}
                             text={{ title: c.name, note: c.description }}
                         />
                     ))}
@@ -259,7 +202,7 @@ function ConditionsDialogBody({
                             min={1}
                             max={CONDITION_LIMITS.rounds}
                             value={rounds}
-                            onChange={(e) => setRounds(e.target.value)}
+                            onChange={(e) => set.rounds(e.target.value)}
                         />
                     </div>
                     {selected === 'exhaustion' && (
@@ -273,7 +216,7 @@ function ConditionsDialogBody({
                                 min={1}
                                 max={MAX_EXHAUSTION}
                                 value={levels}
-                                onChange={(e) => setLevels(e.target.value)}
+                                onChange={(e) => set.levels(e.target.value)}
                             />
                         </div>
                     )}
@@ -286,7 +229,7 @@ function ConditionsDialogBody({
                             aria-label={t('source')}
                             value={sourceId}
                             options={sourceOptions}
-                            onValueChange={setSourceId}
+                            onValueChange={set.sourceId}
                         />
                     </div>
                 )}
@@ -295,7 +238,7 @@ function ConditionsDialogBody({
                     <label className="flex items-center gap-2 text-sm">
                         <Checkbox
                             checked={saveOn}
-                            onCheckedChange={(on) => setSaveOn(on === true)}
+                            onCheckedChange={(on) => set.saveOn(on === true)}
                         />
                         {t('saveEnds')}
                     </label>
@@ -306,7 +249,7 @@ function ConditionsDialogBody({
                                 value={saveAbility}
                                 options={abilityOptions}
                                 onValueChange={(v) =>
-                                    setSaveAbility(v as AbilityKey)
+                                    set.saveAbility(v as AbilityKey)
                                 }
                             />
                             <Input
@@ -315,7 +258,7 @@ function ConditionsDialogBody({
                                 min={1}
                                 max={CONDITION_LIMITS.dc}
                                 value={saveDc}
-                                onChange={(e) => setSaveDc(e.target.value)}
+                                onChange={(e) => set.saveDc(e.target.value)}
                             />
                         </div>
                     )}

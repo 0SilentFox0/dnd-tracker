@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const fx = vi.hoisted(() => ({ userEnabled: true, motionAllowed: true }));
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({
         enabled: fx.userEnabled && fx.motionAllowed,
         ...fx,

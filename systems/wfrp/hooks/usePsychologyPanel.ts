@@ -1,6 +1,10 @@
 'use client';
 
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrp/api/battle';
@@ -30,7 +34,9 @@ export interface PsychologyPanel {
 export function usePsychologyPanel(
     hero: BattleParticipant
 ): PsychologyPanel | null {
-    const { battle, turn, viewer, actions } = useBattleScene();
+    const { battle, turn, viewer } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const participantId = hero.basicInfo.id;
 

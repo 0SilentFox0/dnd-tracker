@@ -24,6 +24,8 @@ import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import {
     useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
     useBattleStartIntro,
     useFxEnabled,
     useModeAutoSkip,
@@ -131,11 +133,13 @@ export function BattleScreen() {
     const {
         battle,
         viewer: { isDM, readOnly },
-        actions,
         turn: { isMyTurn },
         roster: { hero },
-        playerView,
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { playerView } = useBattleScene();
 
     usePlayerViewKey(playerView.toggle, playerView.available);
 

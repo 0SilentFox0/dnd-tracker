@@ -24,7 +24,9 @@ describe('InitiativeTrack line', () => {
         const current = container.querySelectorAll('[data-current]');
 
         expect(current.length).toBe(1);
-        expect(current[0].querySelector('[data-fx-participant]')).not.toBeNull();
+        expect(
+            current[0].querySelector('[data-fx-participant]')
+        ).not.toBeNull();
     });
 
     it('centres the active participant instantly on first render', () => {
@@ -81,10 +83,9 @@ describe('InitiativeTrack line', () => {
     });
 
     it('shows the full queue with a round divider when onReorder is given', () => {
-        const { container } = render(
-            <InitiativeTrack onReorder={vi.fn()} />,
-            { wrapper: fakeScene({ isMyTurn: false }).wrapper }
-        );
+        const { container } = render(<InitiativeTrack onReorder={vi.fn()} />, {
+            wrapper: fakeScene({ isMyTurn: false }).wrapper,
+        });
 
         expect(container.querySelectorAll('button').length).toBe(5);
         expect(container.querySelector('[data-round-divider]')).not.toBeNull();
@@ -124,10 +125,9 @@ describe('InitiativeTrack line', () => {
     });
 
     it('has no toggle with onReorder', () => {
-        const { container } = render(
-            <InitiativeTrack onReorder={vi.fn()} />,
-            { wrapper: fakeScene({ isMyTurn: false }).wrapper }
-        );
+        const { container } = render(<InitiativeTrack onReorder={vi.fn()} />, {
+            wrapper: fakeScene({ isMyTurn: false }).wrapper,
+        });
 
         expect(container.querySelector('[data-next-round-toggle]')).toBeNull();
     });

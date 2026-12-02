@@ -17,6 +17,8 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
     revealToken,
     useBattleScene,
+    useBattleSceneData,
+    useBattleSceneIntents,
     useTokenAnchor,
 } from '@/lib/hooks/battle';
 import { DESKTOP_QUERY, useEscape, useMediaQuery } from '@/lib/hooks/common';
@@ -42,13 +44,15 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
 
     const {
         battle,
-        selectedId,
         select,
-        intents,
         effects,
         roster: { hero },
         viewer: { isDM, readOnly },
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { intents } = useBattleSceneIntents();
+
+    const { selectedId } = useBattleScene();
 
     const desktop = useMediaQuery(DESKTOP_QUERY);
 

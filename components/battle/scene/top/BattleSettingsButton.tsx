@@ -18,7 +18,7 @@ import {
     type BattleViewMode,
     MAP_TAB,
     type MobileBattleTab,
-    useBattleScene,
+    useBattleSceneData,
     useFxEnabled,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
@@ -50,7 +50,7 @@ export function BattleSettingsButton({
     const {
         battle,
         roster: { allies, enemies, reserve },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     const { enabled, motionAllowed, setEnabled } = useFxEnabled();
 
@@ -67,7 +67,7 @@ export function BattleSettingsButton({
                     className={cn(
                         HUD_GLASS,
                         'pointer-events-auto flex items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:outline-none',
-                "max-md:relative max-md:pointer-coarse:min-h-10 max-md:pointer-coarse:min-w-10 max-md:before:absolute max-md:before:-inset-1 max-md:before:content-['']"
+                        "max-md:relative max-md:before:absolute max-md:before:-inset-1 max-md:before:content-[''] max-md:pointer-coarse:min-h-10 max-md:pointer-coarse:min-w-10"
                     )}
                 >
                     <Settings className="size-6 max-md:size-5" aria-hidden />

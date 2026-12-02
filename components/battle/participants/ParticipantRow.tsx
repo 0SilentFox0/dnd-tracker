@@ -1,8 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { useTranslations } from 'next-intl';
-import { Shield, VenetianMask } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 import {
     EffectLine,
@@ -13,6 +12,7 @@ import {
     HpFigure,
     Portrait,
 } from '@/components/battle/hud';
+import { ParticipantModeMark } from '@/components/battle/modes';
 import { HitFrame, PortraitFx } from '@/components/fx/PortraitFx';
 import { HudButton } from '@/components/hud';
 import type { SystemBattleUi } from '@/components/systems/types';
@@ -24,14 +24,15 @@ import { legendaryBadge } from '@/lib/utils/battle/actions/legendary-options';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { type DisplayEffect, hpRatio } from '@/lib/utils/battle/view';
+import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface ParticipantRowView {
     exact: boolean;
     acText: string | null;
-    wounds: boolean;
+    hpLabel: HpLabel;
     current: boolean;
-    masked: boolean;
+    marked: boolean;
 }
 
 interface ParticipantRowProps {
@@ -47,9 +48,9 @@ interface ParticipantRowProps {
 const sameView = (a: ParticipantRowView, b: ParticipantRowView) =>
     a.exact === b.exact &&
     a.acText === b.acText &&
-    a.wounds === b.wounds &&
+    a.hpLabel === b.hpLabel &&
     a.current === b.current &&
-    a.masked === b.masked;
+    a.marked === b.marked;
 
 const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
     a.participant === b.participant &&
@@ -62,14 +63,12 @@ const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
 export const ParticipantRow = memo(function ParticipantRow({
     participant: live,
     effects,
-    view: { exact, acText, wounds, current, masked },
+    view: { exact, acText, hpLabel, current, marked },
     impact,
     onSelect,
     badges,
 }: ParticipantRowProps) {
     const text = useText();
-
-    const tMask = useTranslations('battleDm.maze.toolbar');
 
     const creatureTypeLabel = useCreatureTypeLabel();
 
@@ -128,11 +127,8 @@ export const ParticipantRow = memo(function ParticipantRow({
                     <span className="truncate">
                         {participant.basicInfo.name}
                     </span>
-                    {masked && (
-                        <VenetianMask
-                            aria-label={tMask('illusion')}
-                            className="ml-1 size-4 shrink-0 text-[var(--hud-muted)]"
-                        />
+                    {marked && (
+                        <ParticipantModeMark className="ml-1 size-4 shrink-0 text-[var(--hud-muted)]" />
                     )}
                     {exact ? (
                         <span
@@ -145,7 +141,7 @@ export const ParticipantRow = memo(function ParticipantRow({
                         >
                             <HpFigure
                                 participant={participant}
-                                wounds={wounds}
+                                prefix={hpLabel.prefix}
                             />
                         </span>
                     ) : (

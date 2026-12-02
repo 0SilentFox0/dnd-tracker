@@ -17,7 +17,15 @@ const critRules = vi.hoisted(() =>
 );
 
 vi.mock('@/lib/hooks/battle', () => ({
-    useBattleScene: vi.fn(),
+    ...(() => {
+        const fn = vi.fn();
+
+        return {
+            useBattleScene: fn,
+            useBattleSceneData: fn,
+            useBattleSceneActions: fn,
+        };
+    })(),
     isSystemActionPending: (_a: unknown, key: string) => key === 'crit-choice',
 }));
 vi.mock('@/lib/utils/battle/attack/crit-rules', () => ({

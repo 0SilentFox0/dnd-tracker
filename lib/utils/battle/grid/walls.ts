@@ -133,7 +133,7 @@ export function allInteriorEdges(grid: GridSize): string[] {
     return out;
 }
 
-export function mazeNeighbors(
+export function openNeighbors(
     grid: GridSize,
     walls: ReadonlySet<string>,
     p: GridPoint

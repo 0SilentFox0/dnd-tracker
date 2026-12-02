@@ -22,6 +22,7 @@ export interface MapModeUi {
         checked: boolean;
         onChange: (on: boolean) => void;
     }>;
+    ParticipantMark?: ComponentType<{ className?: string }>;
     SceneProvider?: ComponentType<{ children: ReactNode }>;
     hidesTerrain: boolean;
 }

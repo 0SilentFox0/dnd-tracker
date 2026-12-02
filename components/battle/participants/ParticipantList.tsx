@@ -14,7 +14,7 @@ import {
     useBattleRules,
     useBattleSceneData,
     useFxImpacts,
-    useModeView,
+    useModeMarked,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 import { canSeeExactStats, NO_EFFECTS } from '@/lib/utils/battle/view';
@@ -35,13 +35,13 @@ export const ParticipantList = memo(function ParticipantList({
         effects,
     } = useBattleSceneData();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
 
     const { defense, badges } = useSystemBattleUi();
 
     const impactFor = useFxImpacts(useSystemFx());
 
-    const maskedIds = useModeView().view?.maskedIds;
+    const isMarked = useModeMarked();
 
     const list = side === ParticipantSide.ALLY ? allies : enemies;
 
@@ -79,11 +79,10 @@ export const ParticipantList = memo(function ParticipantList({
                     view={{
                         exact,
                         acText,
-                        wounds: hpTerm === 'wounds',
+                        hpLabel,
                         current:
                             current?.basicInfo.id === participant.basicInfo.id,
-                        masked:
-                            maskedIds?.has(participant.basicInfo.id) ?? false,
+                        marked: isMarked(participant.basicInfo.id),
                     }}
                     impact={impactFor(participant.basicInfo.id)}
                     onSelect={clickParticipant}

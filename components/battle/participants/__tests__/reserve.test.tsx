@@ -11,7 +11,7 @@ import '@/components/systems/registry';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { BattleSceneContext, BattleSceneDataContext } from '@/lib/hooks/battle';
+import { BattleSceneContexts } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -68,13 +68,18 @@ function renderList(isDM: boolean) {
     } as unknown as BattleSceneValue;
 
     renderWithConfirm(
-        <BattleSceneContext.Provider value={value}>
-            <BattleSceneDataContext.Provider value={value}>
-                <TooltipProvider>
-                    <ParticipantList side={ParticipantSide.ENEMY} />
-                </TooltipProvider>
-            </BattleSceneDataContext.Provider>
-        </BattleSceneContext.Provider>
+        <BattleSceneContexts
+            value={
+                Object.assign(
+                    { actions: {}, intents: {} },
+                    value
+                ) as BattleSceneValue
+            }
+        >
+            <TooltipProvider>
+                <ParticipantList side={ParticipantSide.ENEMY} />
+            </TooltipProvider>
+        </BattleSceneContexts>
     );
 
     return { reveal, updateParticipant };

@@ -15,19 +15,20 @@ import { HudButton } from '@/components/hud';
 import { groupLogByRound } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
+import type { TextRef } from '@/types/text';
 
 export function LogTimeline({
     entries,
     participants,
     focus = null,
     renderActions,
-    wounds,
+    hpChange,
 }: {
     entries: BattleAction[];
     participants: BattleParticipant[];
     focus?: number | null;
     renderActions?: (entry: BattleAction) => ReactNode;
-    wounds?: boolean;
+    hpChange?: TextRef;
 }) {
     const t = useTranslations('battle.log');
 
@@ -115,7 +116,7 @@ export function LogTimeline({
                                     open={expanded === e.actionIndex}
                                     onToggle={toggleEntry}
                                     actions={renderActions?.(e)}
-                                    wounds={wounds}
+                                    hpChange={hpChange}
                                 />
                             </div>
                         ))}

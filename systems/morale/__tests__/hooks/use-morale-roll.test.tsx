@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useMoraleRoll } from '@/systems/morale/hooks/useMoraleRoll';
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({ enabled: false }),
 }));
 

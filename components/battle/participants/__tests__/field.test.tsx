@@ -20,13 +20,14 @@ import { ParticipantList } from '@/components/battle/participants/ParticipantLis
 import { ParticipantRow } from '@/components/battle/participants/ParticipantRow';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { BattleSceneContext, BattleSceneDataContext } from '@/lib/hooks/battle';
+import { BattleSceneContexts } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { buildDisplayEffects, turnQueue } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import type { BattleScene } from '@/types/api';
 import type { ActiveEffect } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
@@ -120,11 +121,16 @@ function scene(isDM = false) {
 function wrap(value: BattleSceneValue) {
     return function Wrapper({ children }: { children: ReactNode }) {
         return (
-            <BattleSceneDataContext.Provider value={value}>
-                <BattleSceneContext.Provider value={value}>
-                    {children}
-                </BattleSceneContext.Provider>
-            </BattleSceneDataContext.Provider>
+            <BattleSceneContexts
+                value={
+                    Object.assign(
+                        { actions: {}, intents: {} },
+                        value
+                    ) as BattleSceneValue
+                }
+            >
+                {children}
+            </BattleSceneContexts>
         );
     };
 }
@@ -350,9 +356,9 @@ describe('поле бою', () => {
                         view={{
                             exact: true,
                             acText: '15',
-                            wounds: false,
+                            hpLabel: { prefix: null } as HpLabel,
                             current: false,
-                            masked: false,
+                            marked: false,
                         }}
                         onSelect={onSelect}
                     />
@@ -403,9 +409,9 @@ describe('поле бою', () => {
                         view={{
                             exact: true,
                             acText: '15',
-                            wounds: false,
+                            hpLabel: { prefix: null } as HpLabel,
                             current: false,
-                            masked: false,
+                            marked: false,
                         }}
                         onSelect={vi.fn()}
                     />

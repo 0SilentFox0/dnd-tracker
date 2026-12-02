@@ -15,7 +15,7 @@ export interface ModeView {
     ownIds: ReadonlySet<string>;
     showDormant: boolean;
     dark: boolean;
-    maskedIds?: ReadonlySet<string>;
+    markedIds?: ReadonlySet<string>;
 }
 
 export interface ModeMoveZone {

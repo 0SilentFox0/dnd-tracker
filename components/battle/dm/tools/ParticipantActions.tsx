@@ -12,20 +12,21 @@ import {
     ShieldAlert,
     Skull,
     Trash2,
-    VenetianMask,
 } from 'lucide-react';
 
 import { HpInline } from './HpInline';
 import { ToolTile } from './ToolTile';
 
 import { SideDot } from '@/components/battle/hud';
+import { ParticipantModeMark } from '@/components/battle/modes';
 import { SelectField } from '@/components/ui/select-field';
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     type DmParticipantActions,
     useBattleRules,
-    useBattleScene,
-    useModeView,
+    useBattleSceneActions,
+    useBattleSceneData,
+    useModeMarked,
 } from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
@@ -41,11 +42,13 @@ import {
 } from '@/lib/utils/battle/dm-tools';
 import { mult } from '@/lib/utils/common/format';
 import type { BattleParticipant } from '@/types/battle';
+import type { LogLine, TextRef } from '@/types/text';
 
 function scaleLabel(
     { battleData }: BattleParticipant,
+    text: (line: LogLine) => string,
     t: ReturnType<typeof useTranslations<'battleDm.row'>>,
-    wounds: boolean
+    hpScale: TextRef
 ): string | null {
     const parts = [battleData.hpMultiplier, battleData.damageMultiplier].map(
         (m) => (m !== undefined && m !== 1 ? m : null)
@@ -55,7 +58,7 @@ function scaleLabel(
 
     return [
         parts[0] !== null &&
-            t(wounds ? 'scaleWounds' : 'scaleHp', { value: mult(parts[0]) }),
+            text({ ...hpScale, params: { value: mult(parts[0]) } }),
         parts[1] !== null && t('scaleDamage', { value: mult(parts[1]) }),
     ]
         .filter(Boolean)
@@ -99,18 +102,17 @@ export function ParticipantActions({
 
     const confirm = useConfirm();
 
-    const { dmControl, actions } = useBattleScene();
+    const { dmControl } = useBattleSceneData();
 
-    const { lair, hpTerm } = useBattleRules();
+    const { actions } = useBattleSceneActions();
 
-    const tMask = useTranslations('battleDm.maze.toolbar');
+    const { lair, hpLabel } = useBattleRules();
 
     const text = useText();
 
-    const masked =
-        useModeView().view?.maskedIds?.has(participant.basicInfo.id) ?? false;
+    const marked = useModeMarked()(participant.basicInfo.id);
 
-    const scale = scaleLabel(participant, t, hpTerm === 'wounds');
+    const scale = scaleLabel(participant, text, t, hpLabel.scale);
 
     const badge = legendaryBadge(participant);
 
@@ -261,11 +263,8 @@ export function ParticipantActions({
                 <div className="min-w-0 flex-1 basis-24">
                     <div className="text-sm font-medium break-words text-[var(--ink)]">
                         {name}
-                        {masked && (
-                            <VenetianMask
-                                aria-label={tMask('illusion')}
-                                className="ml-1 inline size-4 text-[var(--hud-muted)]"
-                            />
+                        {marked && (
+                            <ParticipantModeMark className="ml-1 inline size-4 text-[var(--hud-muted)]" />
                         )}
                     </div>
                     {scale && (

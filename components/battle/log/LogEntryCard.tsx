@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { logEntryView } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
+import type { TextRef } from '@/types/text';
 
 const ICON: Partial<Record<BattleAction['actionType'], LucideIcon>> = {
     attack: Swords,
@@ -44,14 +45,14 @@ export const LogEntryCard = memo(function LogEntryCard({
     open,
     onToggle,
     actions,
-    wounds,
+    hpChange,
 }: {
     entry: BattleAction;
     actor: BattleParticipant | undefined;
     open: boolean;
     onToggle: (actionIndex: number) => void;
     actions?: ReactNode;
-    wounds?: boolean;
+    hpChange?: TextRef;
 }) {
     const t = useTranslations('battle.log');
 
@@ -135,7 +136,7 @@ export const LogEntryCard = memo(function LogEntryCard({
                         {open ? t('hideDetails') : t('details')}
                     </HudButton>
                 )}
-                {open && <LogEntryDetails action={entry} wounds={wounds} />}
+                {open && <LogEntryDetails action={entry} hpChange={hpChange} />}
             </div>
             {actions && <div className="shrink-0 self-start">{actions}</div>}
         </div>

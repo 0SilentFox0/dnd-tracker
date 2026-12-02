@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Trash2 } from 'lucide-react';
 
+import { deleteBattleAction } from './battle-card-actions';
 import { BattleMapThumb } from './BattleMapThumb';
 import { SidesStrip } from './SidesStrip';
 
@@ -73,13 +73,10 @@ export function BattleCard({
                             <ActionsMenu
                                 label={t('more')}
                                 actions={[
-                                    {
-                                        label: t('delete'),
-                                        icon: Trash2,
-                                        destructive: true,
-                                        disabled: isDeleting,
-                                        onSelect: () => void onDelete(),
-                                    },
+                                    deleteBattleAction(t('delete'), {
+                                        isDeleting,
+                                        onDelete,
+                                    }),
                                 ]}
                             />
                         </>

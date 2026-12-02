@@ -14,7 +14,7 @@ import { HUD_GLASS, HudIconButton } from '@/components/hud';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import {
     type BattlePageDialogs,
-    useBattleScene,
+    useBattleSceneData,
     type useDmParticipantActions,
     useDmToolsLayout,
     useDmToolsMode,
@@ -103,7 +103,7 @@ function DmToolsBlocks({
 export function DmToolsDrawer(props: DmToolsDrawerProps) {
     const t = useTranslations('battleDm.drawer');
 
-    const { viewer } = useBattleScene();
+    const { viewer } = useBattleSceneData();
 
     const layout = useDmToolsLayout();
 

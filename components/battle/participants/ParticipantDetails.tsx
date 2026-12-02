@@ -118,7 +118,7 @@ function ParticipantDetailsBody({
 
     const { battle, viewer, effects: allEffects } = useBattleSceneData();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
 
     const { ParticipantStats } = useSystemBattleUi();
 
@@ -166,7 +166,7 @@ function ParticipantDetailsBody({
                         <div className="text-sm text-hud-text">
                             <HpFigure
                                 participant={participant}
-                                wounds={hpTerm === 'wounds'}
+                                prefix={hpLabel.prefix}
                             />
                         </div>
                     ) : (

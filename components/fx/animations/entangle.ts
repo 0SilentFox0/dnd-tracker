@@ -9,9 +9,16 @@ import {
 } from '@/components/fx/runtime/geometry';
 import { emit, flash } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
-import { leafPath, taperedStroke } from '@/components/fx/runtime/shapes';
+import { drawLeaf, taperedStroke } from '@/components/fx/runtime/shapes';
 import { show, tween, wait } from '@/components/fx/runtime/stage';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+
+const LEAF = {
+    belly: 0.55,
+    fill: '#6cc040',
+    stroke: '#24501a',
+    lineWidth: 0.9,
+};
 
 interface Vine {
     pts: [FxPoint, FxPoint, FxPoint, FxPoint];
@@ -58,24 +65,6 @@ function makeVine(target: FxPoint, i: number, n: number): Vine {
     };
 }
 
-function leaf(
-    g: CanvasRenderingContext2D,
-    at: FxPoint,
-    angle: number,
-    size: number
-) {
-    g.save();
-    g.translate(at.x, at.y);
-    g.rotate(angle);
-    leafPath(g, 0, size, size * 0.55);
-    g.fillStyle = '#6cc040';
-    g.fill();
-    g.strokeStyle = '#24501a';
-    g.lineWidth = 0.9;
-    g.stroke();
-    g.restore();
-}
-
 function drawVine(g: CanvasRenderingContext2D, v: Vine, grow: number) {
     const p = clamp01((grow - v.delay) / (1 - v.delay));
 
@@ -103,7 +92,13 @@ function drawVine(g: CanvasRenderingContext2D, v: Vine, grow: number) {
 
         const size = 9 * Math.min(1, (p - at) / 0.15);
 
-        leaf(g, a, Math.atan2(b.y - a.y, b.x - a.x) - v.side * 1.1, size);
+        drawLeaf(
+            g,
+            a,
+            Math.atan2(b.y - a.y, b.x - a.x) - v.side * 1.1,
+            size,
+            LEAF
+        );
     }
 }
 

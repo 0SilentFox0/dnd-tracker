@@ -7,5 +7,6 @@ export {
 export {
     ModeViewContext,
     type ModeViewValue,
+    useModeMarked,
     useModeView,
 } from './useModeView';

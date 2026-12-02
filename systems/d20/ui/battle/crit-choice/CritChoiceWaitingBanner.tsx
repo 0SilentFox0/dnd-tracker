@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { WaitingNotice } from '@/components/hud';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
 
 export function CritChoiceWaitingBanner() {
@@ -11,7 +11,7 @@ export function CritChoiceWaitingBanner() {
 
     const tRider = useTranslations('battleD20.riderChoice');
 
-    const { battle, viewer } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
 
     if (viewer.isDM || !battle.pendingChoice) return null;
 

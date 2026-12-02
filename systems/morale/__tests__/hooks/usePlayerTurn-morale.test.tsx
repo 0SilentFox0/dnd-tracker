@@ -5,13 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { usePlayerTurn as useTurn } from '@/lib/hooks/battle/usePlayerTurn';
+import { usePlayerTurn as useTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { moraleDiceDone } from '@/systems/morale/hooks/morale-dice';
 import { useMoraleRoll } from '@/systems/morale/hooks/useMoraleRoll';
 
 const fx = vi.hoisted(() => ({ enabled: false }));
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({ enabled: fx.enabled }),
 }));
 

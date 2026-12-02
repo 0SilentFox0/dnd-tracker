@@ -36,7 +36,7 @@ interface AddParticipantDialogProps {
     campaignId: string;
     onAdd: (data: AddParticipantData) => void;
     status?: { isPending?: boolean; isError?: boolean };
-    /** maze: the unit is not added right away but waits for a cell click */
+    /** map mode: the unit is not added right away but waits for a cell click */
     onPlace?: (data: AddParticipantData) => void;
     defaultReserved?: boolean;
 }

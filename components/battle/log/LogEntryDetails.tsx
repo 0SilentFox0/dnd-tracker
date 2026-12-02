@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { type DamageBreakdownRow } from '@/lib/utils/battle/view/damage-breakdown';
 import { getLogEntryDetailItems } from '@/lib/utils/battle/view/log-format';
 import type { BattleAction } from '@/types/battle-actions';
+import type { TextRef } from '@/types/text';
 
 function DamageTable({ rows }: { rows: DamageBreakdownRow[] }) {
     const t = useTranslations('battle.log');
@@ -62,14 +63,14 @@ function DamageTable({ rows }: { rows: DamageBreakdownRow[] }) {
 
 export function LogEntryDetails({
     action,
-    wounds = false,
+    hpChange,
 }: {
     action: BattleAction;
-    wounds?: boolean;
+    hpChange?: TextRef;
 }) {
     const text = useText();
 
-    const items = getLogEntryDetailItems(action, wounds);
+    const items = getLogEntryDetailItems(action, hpChange);
 
     if (items.length === 0) return null;
 

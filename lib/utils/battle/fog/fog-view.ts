@@ -3,6 +3,7 @@ import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -42,7 +43,7 @@ export function fogView({
 }): FogViewResult {
     const visible = new Set<string>();
 
-    const bypass = isDM || map.maze || mode === 'off';
+    const bypass = isDM || hasMapMode(map) || mode === 'off';
 
     if (bypass) {
         for (let y = 0; y < map.rows; y++)

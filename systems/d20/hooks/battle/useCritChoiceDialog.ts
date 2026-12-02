@@ -1,7 +1,11 @@
 'use client';
 
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { critRulesOf } from '@/lib/utils/battle/attack/crit-rules';
 import { enabledCritEffects } from '@/lib/utils/battle/crit-choice/catalog';
 import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
@@ -17,7 +21,9 @@ export interface CritChoiceRow {
 }
 
 export function useCritChoiceDialog() {
-    const { battle, viewer, actions } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const { rows: riderRows } = useRiderRows();
 

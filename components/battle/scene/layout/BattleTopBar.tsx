@@ -6,7 +6,12 @@ import { Loader2 } from 'lucide-react';
 import { HUD_GLASS, HudButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleScene, useTurnTimer } from '@/lib/hooks/battle';
+import {
+    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
+    useTurnTimer,
+} from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 
 const NextTurnIcon = actionIcon.nextTurn;
@@ -18,9 +23,11 @@ export function RoundBadge({ className }: { className?: string }) {
         battle: { currentRound, status },
         viewer: { isDM, readOnly },
         turn: { current },
-        actions,
-        connection,
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { connection } = useBattleScene();
 
     const canAdvance = isDM && !readOnly && status === BattleStatus.ACTIVE;
 
@@ -62,7 +69,7 @@ export function RoundBadge({ className }: { className?: string }) {
                     aria-label={hint}
                     title={hint}
                     onClick={() => actions.nextTurn.mutate({})}
-                    className="hud-sc pointer-events-auto relative -my-1 -mr-1.5 flex items-center md:h-8 gap-1.5 rounded-lg px-2.5 text-sm tracking-[.06em] text-hud-ink before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:bg-hud-panel-2 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:my-0 max-md:-mr-1 max-md:py-1 max-md:leading-4 max-md:px-2 max-md:text-xs md:pointer-coarse:min-h-8"
+                    className="hud-sc pointer-events-auto relative -my-1 -mr-1.5 flex items-center gap-1.5 rounded-lg px-2.5 text-sm tracking-[.06em] text-hud-ink before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:bg-hud-panel-2 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:my-0 max-md:-mr-1 max-md:px-2 max-md:py-1 max-md:text-xs max-md:leading-4 md:h-8 md:pointer-coarse:min-h-8"
                 >
                     {pending ? (
                         <Loader2

@@ -53,9 +53,11 @@ describe('лог: percentile і Wounds', () => {
     } as unknown as BattleAction;
 
     it('d100-запис без d20-рядків, Wounds замість HP', () => {
-        expect(getLogEntryDetailLines(entry, makeT(), true)).toEqual([
-            'B: battleLog.details.woundsChange {"value":"-2"}',
-        ]);
+        expect(
+            getLogEntryDetailLines(entry, makeT(), {
+                message: 'battleLog.details.woundsChange',
+            })
+        ).toEqual(['B: battleLog.details.woundsChange {"value":"-2"}']);
         expect(getLogEntryDetailLines(entry, makeT())).toEqual([
             'B: battleLog.details.hpChange {"value":"-2"}',
         ]);

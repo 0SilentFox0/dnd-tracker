@@ -12,6 +12,7 @@ import { levelUpAvailable } from '@/lib/constants/experience';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useClassMode } from '@/lib/hooks/classes';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { currentHp } from '@/lib/utils/characters/resources/hp';
@@ -41,6 +42,8 @@ export function DmCharacterCard({
 }: DmCharacterCardProps) {
     const t = useTranslations('characters.card');
 
+    const text = useText();
+
     const tc = useTranslations('common.actions');
 
     const { data: rules } = useCampaignRules(campaignId);
@@ -60,7 +63,7 @@ export function DmCharacterCard({
     const hideProgression =
         !ready || systemUiOf(systemKey, rules?.system.modules).hideProgression;
 
-    const wounds = system?.progression.hpTerm === 'wounds';
+    const hpChip = text(system?.progression.hpLabel.chip ?? 'HP');
 
     const classPick = classMode.enabled && !!character.classes?.length;
 
@@ -108,9 +111,7 @@ export function DmCharacterCard({
                 label: character.name,
             }}
             className={
-                compact
-                    ? 'flex items-center gap-3 p-2'
-                    : 'space-y-3 p-3'
+                compact ? 'flex items-center gap-3 p-2' : 'space-y-3 p-3'
             }
         >
             <HeroPortrait
@@ -200,8 +201,8 @@ export function DmCharacterCard({
                 )}
                 {ready && (
                     <HudStatChip
-                        short={wounds ? t('wounds') : 'HP'}
-                        label={wounds ? t('wounds') : 'HP'}
+                        short={hpChip}
+                        label={hpChip}
                         value={
                             maxHp === null
                                 ? '—'

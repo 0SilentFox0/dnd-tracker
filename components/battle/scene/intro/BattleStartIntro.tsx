@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Swords } from 'lucide-react';
 
 import './intro.css';
-import { holdFxQueue, useBattleScene } from '@/lib/hooks/battle';
+import { holdFxQueue, useBattleSceneData } from '@/lib/hooks/battle';
 
 export const INTRO_TOTAL_MS = 4500;
 
@@ -25,7 +25,7 @@ export function BattleStartIntro({ finish, summary }: BattleStartIntroProps) {
     const {
         battle,
         turn: { current },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     const root = useRef<HTMLDivElement>(null);
 

@@ -6,7 +6,11 @@ import { LogFilterBar } from './LogFilterBar';
 import { LogTimeline } from './LogTimeline';
 
 import { BattleLogLoadEarlier } from '@/components/battle/log/BattleLogLoadEarlier';
-import { useBattleRules, useBattleScene } from '@/lib/hooks/battle';
+import {
+    useBattleRules,
+    useBattleScene,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import {
     filterLog,
     type LogFilter,
@@ -14,9 +18,11 @@ import {
 } from '@/lib/utils/battle/view';
 
 export function BattleLog() {
-    const { battle, viewer, log } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
 
-    const { hpTerm } = useBattleRules();
+    const { log } = useBattleScene();
+
+    const { hpLabel } = useBattleRules();
 
     const [filter, setFilter] = useState<LogFilter>('all');
 
@@ -42,7 +48,7 @@ export function BattleLog() {
                 entries={shown}
                 participants={initiativeOrder}
                 focus={log.focus}
-                wounds={hpTerm === 'wounds'}
+                hpChange={hpLabel.logChange}
             />
             <BattleLogLoadEarlier />
         </>

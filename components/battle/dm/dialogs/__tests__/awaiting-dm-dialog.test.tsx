@@ -9,7 +9,11 @@ vi.mock('@/components/hud/fonts', () => ({
 
 import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialog';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { BattleSceneContext } from '@/lib/hooks/battle';
+import {
+    BattleSceneActionsContext,
+    BattleSceneContext,
+    BattleSceneDataContext,
+} from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -50,9 +54,15 @@ function renderDialog(over: Partial<BattleSceneValue> = {}) {
     } as unknown as BattleSceneValue;
 
     render(
-        <BattleSceneContext.Provider value={value}>
-            <AwaitingDmDialog />
-        </BattleSceneContext.Provider>
+        <BattleSceneDataContext.Provider value={value}>
+            <BattleSceneActionsContext.Provider
+                value={{ actions: value.actions, anyPending: false }}
+            >
+                <BattleSceneContext.Provider value={value}>
+                    <AwaitingDmDialog />
+                </BattleSceneContext.Provider>
+            </BattleSceneActionsContext.Provider>
+        </BattleSceneDataContext.Provider>
     );
 
     return { reveal, complete, setOpen };

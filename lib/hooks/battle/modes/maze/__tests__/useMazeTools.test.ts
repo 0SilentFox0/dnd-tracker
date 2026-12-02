@@ -2,11 +2,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { fakeScene } from '../../../__tests__/fake-scene';
 import { useMazePlaceUnit } from '../useMazePlaceUnit';
 import { useMazeTools } from '../useMazeTools';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type { MazeConfig } from '@/types/battle-grid';

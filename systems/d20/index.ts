@@ -16,10 +16,7 @@ import { d20CombineResistance } from './rules/damage/resistance';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
 import { D20_MAGIC } from './rules/magic';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
-import {
-    d20UnitCr,
-    isStatblockUnit,
-} from './rules/participant/unit-statblock';
+import { d20UnitCr, isStatblockUnit } from './rules/participant/unit-statblock';
 import { proficiencyForLevel } from './rules/proficiency/level';
 import { d20MaxHp } from './rules/progression/max-hp';
 import { D20_REACTIONS } from './rules/reactions';
@@ -31,6 +28,7 @@ import { D20_STAT_COLUMNS } from './rules/stats';
 import { D20_TURN } from './rules/turn';
 import { d20OnZeroHp } from './rules/zero-hp';
 
+import { textRef } from '@/lib/i18n/text-ref';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
 import { d20ZoneAttack } from '@/systems/d20/rules/magic/spell-roll';
@@ -41,7 +39,15 @@ export const D20_MODULE: RuleSystemDefinition = {
     key: 'd20',
     progression: {
         levels: true,
-        hpTerm: 'hp',
+        hpLabel: {
+            prefix: null,
+            chip: 'HP',
+            scale: textRef('battleDm.row.scaleHp'),
+            logChange: textRef('battleLog.details.hpChange'),
+            buffHint: textRef('battleDm.panel.buffHint'),
+            debuffHint: textRef('battleDm.panel.debuffHint'),
+            revive: textRef('battleDm.revive.message'),
+        },
         maxHp: d20MaxHp,
         proficiency: (level, rules) =>
             proficiencyForLevel(level, rules.formulas),
