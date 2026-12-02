@@ -59,7 +59,11 @@ export function useBattleSetup(
     const seededSystem = useCampaignSystemSelection(campaignId);
 
     const hitModel = hitModelOf(
-        rules ?? { system: seededSystem ?? { key: FALLBACK_SYSTEM_KEY } }
+        rules ?? {
+            system: seededSystem
+                ? { ...seededSystem, modules: seededSystem.modules && [...seededSystem.modules] }
+                : { key: FALLBACK_SYSTEM_KEY },
+        }
     );
 
     const balanceKind: 'fair' | 'xp' =
