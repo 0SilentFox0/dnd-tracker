@@ -4,7 +4,6 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
-import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     damageTakenEvent,
@@ -15,6 +14,7 @@ import {
     eventDamage,
     eventSpellRoll,
 } from '@/lib/utils/abilities/engine/core/events';
+import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import {
     findParticipant,
     isActive,
