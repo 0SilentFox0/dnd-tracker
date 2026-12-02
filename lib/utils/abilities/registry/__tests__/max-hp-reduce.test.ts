@@ -33,7 +33,7 @@ const run = (
         participants: ps,
         ability: resolved({
             name,
-            trigger: { event: 'spellCast' },
+            trigger: { event: 'spellCast', phase: 'after', role: 'caster' },
             effects: [effect],
         }),
         effectIndex: 0,
