@@ -143,7 +143,7 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 - [ ] **Q4.2 maze через реєстр режимів** (§3 п.8): ключі `battleDm.maze.*` у `ParticipantRow.tsx:72`, `dm/tools/ParticipantActions.tsx:106` (+дубль `maskedIds` `:108-110`), `useBattleActions.ts:73-74`, `grid/walls.ts:136`, `grid/map-library.ts:34` → слот `MapModeUi`/mode-hook; ratchet-тест: core не вживає namespace режимів.
 - [ ] **Q4.3 Декомпозиція**: `useBattleMapScene` (286), `MyTurnControls` → `useMyTurn` (і `hero.spellcasting?.spellSlots` `:149-153` через ruleSystem), `ConditionsDialog`, `GridCalibration` (240); `DesktopBattleLayout`↔`MobileBattleLayout` спільна частина; `ActiveBattleBanner`↔`BattleRow`.
 - [ ] **Q4.4 BattleSceneContext** (66 споживачів): спершу виміряти React Profiler (типовий хід, 6 учасників); ділити на fast/slow лише якщо зайвих рендерів >20% — інакше запис «виміряно, не потрібно».
-- [x] **Q4.5** (hash below) dev/demo-код (1533 р.) з прод-тек battle → `components/battle/dev/` під dev-прапором; FX: дублі `wing`/`leaf` → спільний примітив.
+- [x] **Q4.5** (53cdb49cf) dev/demo-код (1533 р.) з прод-тек battle → `components/battle/dev/` під dev-прапором; FX: дублі `wing`/`leaf` → спільний примітив.
 
 Приймання: live-run бою desktop + phone (DM і гравець), maze-бій.
 
