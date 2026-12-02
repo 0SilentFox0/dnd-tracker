@@ -11,7 +11,10 @@ import { MONSTER_ACTIONS_GROUP } from './spell-groups';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
+import {
+    type SpellTargeting,
+    TARGETING_BOUNDS,
+} from '@/lib/utils/spells/model/schema';
 import type { UnitSpellcasting } from '@/types/units';
 
 type Grant = UnitSpellcasting['spells'][number];
@@ -47,7 +50,7 @@ function targeting(text: string): SpellTargeting {
         return {
             kind: 'template',
             shape,
-            size: clamp(Number(area[1]), 5, 120),
+            size: clamp(Number(area[1]), 5, TARGETING_BOUNDS.size[1]),
             side: 'enemy',
             maxTargets: 20,
             ...(shape === 'circle' && {

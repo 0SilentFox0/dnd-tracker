@@ -163,6 +163,27 @@ const constrict = (
     spellEffects: [strike('bludgeoning'), ...more],
 });
 
+const reduceMaxHp: SpellEffect = {
+    kind: 'maxHpBoost',
+    reduce: true,
+    fromDamageDealt: true,
+    amount: { percentOf: 'eventDamage', value: 100 },
+};
+
+const giggling = (die: string): Override => ({
+    spellEffects: [
+        strike('psychic'),
+        ...(['attackBonus', 'checkBonus'] as const).map(
+            (stat): SpellEffect => ({
+                kind: 'modifyStat',
+                stat,
+                roll: `-${die}`,
+                duration: { rounds: 2 },
+            })
+        ),
+    ],
+});
+
 const bite = (necrotic: string): Override => ({
     filter: { conditions: ['grappledByCaster', 'incapacitated', 'restrained'] },
     spellEffects: [
@@ -173,6 +194,7 @@ const bite = (necrotic: string): Override => ({
             amount: { percentOf: 'eventDamage', value: 100 },
             target: 'self',
         },
+        reduceMaxHp,
     ],
 });
 
@@ -225,7 +247,12 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_mammoth_trample': trample,
     'srd-2024_succubus_draining-kiss': {
         filter: { conditions: ['charmed'] },
-        spellEffects: [strike('psychic')],
+        spellEffects: [strike('psychic'), reduceMaxHp],
+    },
+    'srd-2024_adult-copper-dragon_giggling-magic': giggling('1d6'),
+    'srd-2024_ancient-copper-dragon_giggling-magic': giggling('1d8'),
+    'srd-2024_wight_life-drain': {
+        spellEffects: [strike('necrotic'), reduceMaxHp],
     },
     'srd-2024_aboleth_consume-memories': {
         filter: { conditions: ['charmed', 'grappledByCaster'] },
@@ -279,9 +306,9 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_adult-silver-dragon_cold-gale': coldGale,
     'srd-2024_ancient-silver-dragon_cold-gale': coldGale,
     'srd-2024_bronze-dragon-wyrmling_repulsion-breath': repulsion(30),
-    'srd-2024_young-bronze-dragon_repulsion-breath': repulsion(30),
-    'srd-2024_adult-bronze-dragon_repulsion-breath': repulsion(30),
-    'srd-2024_ancient-bronze-dragon_repulsion-breath': repulsion(30),
+    'srd-2024_young-bronze-dragon_repulsion-breath': repulsion(40),
+    'srd-2024_adult-bronze-dragon_repulsion-breath': repulsion(60),
+    'srd-2024_ancient-bronze-dragon_repulsion-breath': repulsion(60),
     'srd-2024_air-elemental_whirlwind': {
         filter: sizedTo('medium'),
         spellEffects: [strike('thunder'), push(20), cond('prone')],

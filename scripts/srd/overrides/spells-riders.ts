@@ -488,7 +488,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'damageBonus',
                 filter: { kind: 'all' },
-                flat: 4,
+                roll: '+1d8',
                 perMark: 'bestow-curse',
                 target: 'self',
                 duration: rounds(SPELL_DURATION),

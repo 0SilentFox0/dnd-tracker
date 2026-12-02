@@ -564,7 +564,7 @@
     "spellEffects": [
       {
         "kind": "push",
-        "feet": 30,
+        "feet": 60,
         "from": "caster"
       },
       {
@@ -684,6 +684,22 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "attackBonus",
+        "roll": "-1d6",
+        "duration": {
+          "rounds": 2
+        }
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "checkBonus",
+        "roll": "-1d6",
+        "duration": {
+          "rounds": 2
+        }
       }
     ],
     "lists": []
@@ -1541,7 +1557,7 @@
     "spellEffects": [
       {
         "kind": "push",
-        "feet": 30,
+        "feet": 60,
         "from": "caster"
       },
       {
@@ -1661,6 +1677,22 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "attackBonus",
+        "roll": "-1d8",
+        "duration": {
+          "rounds": 2
+        }
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "checkBonus",
+        "roll": "-1d8",
+        "duration": {
+          "rounds": 2
+        }
       }
     ],
     "lists": []
@@ -3007,7 +3039,7 @@
       {
         "kind": "modifyStat",
         "stat": "attackBonus",
-        "flat": -2,
+        "roll": "-1d4",
         "duration": {
           "rounds": 10
         }
@@ -3015,7 +3047,7 @@
       {
         "kind": "modifyStat",
         "stat": "savingThrow",
-        "flat": -2,
+        "roll": "-1d4",
         "duration": {
           "rounds": 10
         }
@@ -3163,6 +3195,20 @@
         "abilities": [
           "wisdom"
         ],
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "deathSaveAdvantage",
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "healMaximize",
         "duration": {
           "rounds": 10
         }
@@ -3451,7 +3497,7 @@
         "filter": {
           "kind": "all"
         },
-        "flat": 4,
+        "roll": "+1d8",
         "perMark": "bestow-curse",
         "target": "self",
         "duration": {
@@ -3738,7 +3784,7 @@
       {
         "kind": "modifyStat",
         "stat": "attackBonus",
-        "flat": 2,
+        "roll": "+1d4",
         "duration": {
           "rounds": 10
         }
@@ -3746,7 +3792,7 @@
       {
         "kind": "modifyStat",
         "stat": "savingThrow",
-        "flat": 2,
+        "roll": "+1d4",
         "duration": {
           "rounds": 10
         }
@@ -7777,7 +7823,7 @@
         "filter": {
           "kind": "physical"
         },
-        "flat": 2,
+        "roll": "+1d4",
         "duration": {
           "rounds": 10
         }
@@ -9305,7 +9351,7 @@
         "filter": {
           "kind": "physical"
         },
-        "flat": 2,
+        "roll": "+1d4",
         "duration": {
           "rounds": 10
         }
@@ -12741,9 +12787,9 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "checkAdvantage",
-        "skills": "all",
+        "kind": "modifyStat",
+        "stat": "checkBonus",
+        "roll": "+1d4",
         "duration": {
           "rounds": 10
         }
@@ -13013,6 +13059,15 @@
           "spellRoll": 100
         },
         "damageType": "necrotic"
+      },
+      {
+        "kind": "maxHpBoost",
+        "reduce": true,
+        "fromDamageDealt": true,
+        "amount": {
+          "percentOf": "eventDamage",
+          "value": 100
+        }
       }
     ],
     "lists": [
@@ -13032,7 +13087,7 @@
     "targeting": {
       "kind": "template",
       "shape": "emanation",
-      "size": 120,
+      "size": 300,
       "side": "enemy",
       "maxTargets": 20
     },
@@ -13668,7 +13723,7 @@
         "filter": {
           "kind": "all"
         },
-        "flat": 3,
+        "roll": "+1d6",
         "perMark": "hex",
         "target": "self",
         "duration": {
@@ -14019,7 +14074,7 @@
         "filter": {
           "kind": "physical"
         },
-        "flat": 3,
+        "roll": "+1d6",
         "perMark": "hunters-mark",
         "target": "self",
         "duration": {
@@ -17653,11 +17708,10 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "skillProficiency",
-        "skills": [
-          "stealth"
-        ],
+        "kind": "modifyStat",
+        "stat": "checkBonus",
+        "skill": "stealth",
+        "flat": 10,
         "duration": {
           "rounds": 600
         }
@@ -19349,9 +19403,10 @@
       {
         "kind": "damageBonus",
         "filter": {
-          "kind": "physical"
+          "kind": "all",
+          "ability": "strength"
         },
-        "percent": -50,
+        "roll": "-1d8",
         "duration": {
           "rounds": 10
         }
@@ -19800,9 +19855,10 @@
     },
     "spellEffects": [
       {
-        "kind": "modifyStat",
-        "stat": "savingThrow",
-        "flat": 2,
+        "kind": "flag",
+        "flag": "damageReduction",
+        "amount": "1d4",
+        "perTurn": 1,
         "duration": {
           "rounds": 10
         }
@@ -21657,7 +21713,12 @@
     "description": "Evocation Cantrip · Casting Time: Action · Range: 120 feet · Components: V, S · Duration: Instantaneous · Classes: Sorcerer\n\nYou cast sorcerous energy at one creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d8 damage of a type you choose: Acid, Cold, Fire, Lightning, Poison, Psychic, or Thunder. If you roll an 8 on a d8 for this spell, you can roll another d8, and add it to the damage. When you cast this spell, the maximum number of these d8s you can add to the spell's damage equals your spellcasting ability modifier.\n\nCantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
     "cost": "action",
     "casting": {
-      "text": "action"
+      "text": "action",
+      "exploding": {
+        "max": {
+          "formula": "cha_mod"
+        }
+      }
     },
     "dice": 1,
     "concentration": false,
@@ -21929,7 +21990,7 @@
     "targeting": {
       "kind": "template",
       "shape": "emanation",
-      "size": 120,
+      "size": 300,
       "side": "enemy",
       "maxTargets": 20
     },
@@ -22619,7 +22680,12 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "enemy",
+      "kind": "template",
+      "shape": "circle",
+      "size": 300,
+      "side": "enemy",
+      "maxTargets": 20,
+      "exact": true,
       "range": 600
     },
     "resolution": {
@@ -22672,6 +22738,15 @@
           "spellRoll": 100
         },
         "damageType": "psychic"
+      },
+      {
+        "kind": "maxHpBoost",
+        "reduce": true,
+        "fromDamageDealt": true,
+        "amount": {
+          "percentOf": "eventDamage",
+          "value": 100
+        }
       }
     ],
     "lists": []
@@ -23130,7 +23205,7 @@
     "targeting": {
       "kind": "template",
       "shape": "cone",
-      "size": 120,
+      "size": 150,
       "side": "enemy",
       "maxTargets": 20
     },
@@ -23918,7 +23993,11 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "enemy",
+      "kind": "template",
+      "shape": "line",
+      "size": 300,
+      "side": "enemy",
+      "maxTargets": 20,
       "range": 600
     },
     "resolution": {
@@ -24038,6 +24117,15 @@
           "value": 100
         },
         "target": "self"
+      },
+      {
+        "kind": "maxHpBoost",
+        "reduce": true,
+        "fromDamageDealt": true,
+        "amount": {
+          "percentOf": "eventDamage",
+          "value": 100
+        }
       }
     ],
     "lists": []
@@ -24090,6 +24178,15 @@
           "value": 100
         },
         "target": "self"
+      },
+      {
+        "kind": "maxHpBoost",
+        "reduce": true,
+        "fromDamageDealt": true,
+        "amount": {
+          "percentOf": "eventDamage",
+          "value": 100
+        }
       }
     ],
     "lists": []
@@ -25212,6 +25309,15 @@
           "spellRoll": 100
         },
         "damageType": "necrotic"
+      },
+      {
+        "kind": "maxHpBoost",
+        "reduce": true,
+        "fromDamageDealt": true,
+        "amount": {
+          "percentOf": "eventDamage",
+          "value": 100
+        }
       }
     ],
     "lists": []
@@ -25689,7 +25795,7 @@
     "spellEffects": [
       {
         "kind": "push",
-        "feet": 30,
+        "feet": 40,
         "from": "caster"
       },
       {
