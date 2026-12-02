@@ -2,8 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ArtAssets, ArtCtx } from '../assets';
 import { BakeError, bakeScene } from '../bake';
+import * as paint from '../paint-scene';
 
-import { bakeCellPx, bakePixelSize } from '@/lib/utils/battle/map-art/bake-size';
+import {
+    bakeCellPx,
+    bakePixelSize,
+} from '@/lib/utils/battle/map-art/bake-size';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 
 const map = { cols: 8, rows: 8, gridType: 'square' } as const;
@@ -37,7 +41,8 @@ function deps(sizes: number[], type = 'image/webp', failFirst = false) {
 
                 sizesCalled.push([w, h]);
 
-                const size = sizes[Math.min(sizesCalled.length - 1, sizes.length - 1)];
+                const size =
+                    sizes[Math.min(sizesCalled.length - 1, sizes.length - 1)];
 
                 return {
                     ctx: fakeCtx(),
@@ -54,13 +59,9 @@ describe('bakeScene layer failures', () => {
     it('retries smaller when a layer canvas cannot be created', async () => {
         const { deps: d, sizesCalled } = deps([MB]);
 
-        const paint = await import('../paint-scene');
-
-        const spy = vi
-            .spyOn(paint, 'paintScene')
-            .mockImplementationOnce(() => {
-                throw new BakeError('canvas');
-            });
+        const spy = vi.spyOn(paint, 'paintScene').mockImplementationOnce(() => {
+            throw new BakeError('canvas');
+        });
 
         const result = await bakeScene(input, d);
 
@@ -96,7 +97,9 @@ describe('bakeScene', () => {
     it('fails with too-large when every attempt is oversize', async () => {
         const { deps: d } = deps([9 * MB]);
 
-        await expect(bakeScene(input, d)).rejects.toMatchObject({ code: 'too-large' });
+        await expect(bakeScene(input, d)).rejects.toMatchObject({
+            code: 'too-large',
+        });
     });
 
     it('retries with a smaller cell size when canvas creation throws', async () => {

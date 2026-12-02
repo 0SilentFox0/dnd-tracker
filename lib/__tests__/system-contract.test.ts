@@ -12,6 +12,7 @@ import { assertSystemContract } from './helpers/system-contract';
 import { SYSTEM_UI } from '@/components/systems/registry';
 import { PACKS } from '@/lib/i18n/route-scopes';
 import { SYSTEM_SERVER } from '@/lib/server/systems/registry';
+import { mergeSystemOperations } from '@/lib/server/systems/registry';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import {
     metaOf,
@@ -154,10 +155,6 @@ describe('system exhaustiveness', () => {
 
 describe('server operations do not collide', () => {
     it('a system operation key clashing with a core key throws', async () => {
-        const { mergeSystemOperations } = await import(
-            '@/lib/server/systems/registry'
-        );
-
         const key = Object.keys(SYSTEM_SERVER.wfrp.operations ?? {})[0];
 
         expect(key).toBeDefined();

@@ -34,6 +34,7 @@ import {
     compactImportReport,
     importContent,
 } from '@/lib/server/content/import/import-content';
+import { runContentWriteContext } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import { IMPORT_KINDS, IMPORT_SPECS } from '@/lib/utils/content/import';
 import { createArtifactSetSchema } from '@/systems/artifactsets/server/content/schema';
@@ -562,10 +563,6 @@ it('background import resolves origin names and rejects unresolved explicit orig
 });
 
 it('defers import invalidation until outer transaction commits', async () => {
-    const { runContentWriteContext } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     const callbacks: Array<() => void> = [];
 
     invalidateReference.mockClear();
@@ -590,10 +587,6 @@ it('defers import invalidation until outer transaction commits', async () => {
 });
 
 it('bumps the content version once when an executor-context import writes rows', async () => {
-    const { runContentWriteContext } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     const tx = {
         $executeRaw: vi.fn(async () => 1),
         campaign: { update: vi.fn(async () => ({ contentVersion: 1 })) },

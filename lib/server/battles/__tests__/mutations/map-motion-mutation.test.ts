@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { context, goblin, hero } from './fixtures';
 
+import { POST } from '@/app/api/campaigns/[id]/battles/[battleId]/map-motion/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import { mapMotionSchema } from '@/lib/schemas/battles';
 import { mapMotionMutation } from '@/lib/server/battles/mutations/map-motion/map-motion-mutation';
+import { getBattleOperation } from '@/lib/server/battles/operations';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -78,17 +80,9 @@ describe('map-motion route', () => {
     beforeEach(() => runBattleMutation.mockReset());
 
     it('DM only, active battle only, own rate limit scope', async () => {
-        const { POST } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/map-motion/route'
-        );
-
         await POST(new Request('http://x', { method: 'POST', body: '{}' }), {
             params: Promise.resolve({ id: 'c1', battleId: 'b1' }),
         });
-
-        const { getBattleOperation } = await import(
-            '@/lib/server/battles/operations'
-        );
 
         expect(
             await getBattleOperation('map-motion', { id: 'c1', battleId: 'b1' })

@@ -4,6 +4,7 @@ import { planGrant } from '../plan-grant';
 import type { Mutation, MutationEffect } from '../types';
 
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { parseRules } from '@/lib/utils/rules/schema';
 import {
     type Characteristics,
     DEFAULT_CHARACTERISTICS,
@@ -164,8 +165,6 @@ describe('planGrant', () => {
     });
 
     it('an invalid stored section falls back to the default row', async () => {
-        const { parseRules } = await import('@/lib/utils/rules/schema');
-
         const rules = parseRules({
             system: { key: 'wfrp' },
             tables: { mutationPhysical: [{ max: 50, effects: [] }] },

@@ -31,6 +31,8 @@ vi.mock('@/lib/server/battle-maps/player-access', () => access);
 
 import { GET, PUT } from '../route';
 
+import { ContentError } from '@/lib/server/content/errors';
+
 const ctx = { params: Promise.resolve({ id: 'c1', mapId: 'm1' }) };
 
 const meta = { campaignId: 'c1', version: 2, cols: 20, rows: 20 };
@@ -128,8 +130,6 @@ describe('tile chunk API', () => {
             NextResponse.json({}, { status: 403 })
         );
         expect((await GET(request('GET'), ctx)).status).toBe(403);
-
-        const { ContentError } = await import('@/lib/server/content/errors');
 
         service.patchTileChunks.mockRejectedValueOnce(
             new ContentError('errors.battleMapConflict', 409)

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRequest, getResponseJson, getResponseStatus } from './helpers';
 
+import { DELETE } from '@/app/api/campaigns/[id]/route';
 import { kvDel } from '@/lib/cache/kv';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { prisma } from '@/lib/db';
@@ -35,8 +36,6 @@ vi.mock('@/lib/db', () => ({
 }));
 
 const call = async () => {
-    const { DELETE } = await import('@/app/api/campaigns/[id]/route');
-
     return DELETE(
         createRequest('http://localhost/api/campaigns/c1', {
             method: 'DELETE',

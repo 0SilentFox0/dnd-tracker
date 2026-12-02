@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,8 +14,6 @@ const editor = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/classes', async () => {
-    const { useState } = await import('react');
-
     return {
         useClassForm: (_c: string, id: string, initial: unknown) => {
             const [data, set] = useState(initial);

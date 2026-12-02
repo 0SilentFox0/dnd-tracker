@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { listCharacters } from '@/app/api/campaigns/[id]/characters/list-characters';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -9,14 +10,12 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/db', () => ({ prisma: { character: { findMany: vi.fn() } } }));
 vi.mock('@/lib/server/characters/operations/list-baked-stats', () => ({
-    bakedStatsFor: vi.fn(async () => new Map([['h1', { maxHp: 15, armorClass: 14 }]])),
+    bakedStatsFor: vi.fn(
+        async () => new Map([['h1', { maxHp: 15, armorClass: 14 }]])
+    ),
 }));
 
 const list = async (qs = '') => {
-    const { listCharacters } = await import(
-        '@/app/api/campaigns/[id]/characters/list-characters'
-    );
-
     return listCharacters(
         new Request(`http://x/api${qs}`),
         'camp'
@@ -120,6 +119,8 @@ describe('listCharacters baked maxHp', () => {
 
         access(false);
 
-        expect((await (await list('?maxHp=1')).json())[0].maxHp).toBeUndefined();
+        expect(
+            (await (await list('?maxHp=1')).json())[0].maxHp
+        ).toBeUndefined();
     });
 });

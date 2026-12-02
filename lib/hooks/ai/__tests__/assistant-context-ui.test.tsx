@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { useAssistantContext } from '../useAssistantContext';
+import { registerAssistantBeforeApply } from '../useAssistantEffects';
 
 import * as api from '@/lib/api/assistant';
 import { chatRequestSchema } from '@/lib/schemas/ai';
@@ -105,10 +106,6 @@ it('modelOrFocusChangeRequiresFreshDisclosure', async () => {
 });
 
 it('failedFlushAlsoBlocksAutoProviderSendAfterDisclosure', async () => {
-    const { registerAssistantBeforeApply } = await import(
-        '../useAssistantEffects'
-    );
-
     const dispose = registerAssistantBeforeApply(
         { campaignId: 'c1', domain: 'scenario', id: 'p1' },
         async () => false
@@ -132,10 +129,6 @@ it('failedFlushAlsoBlocksAutoProviderSendAfterDisclosure', async () => {
 });
 
 it('cancelDuringFlushCannotSendAfterConsentIsWithdrawn', async () => {
-    const { registerAssistantBeforeApply } = await import(
-        '../useAssistantEffects'
-    );
-
     let finish!: (value: boolean) => void;
 
     const dispose = registerAssistantBeforeApply(

@@ -1,11 +1,14 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { fitContext } from '../budget';
 import { buildInstructions } from '../prompt';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { aiFocusSchema,chatRequestSchema } from '@/lib/schemas/ai';
 import { readCompendiumSummary } from '@/lib/server/assistant/actions/compendium-reads';
 import { revalidateAssistantCaller } from '@/lib/server/assistant/authorize';
+import { partySummary } from '@/lib/server/assistant/reads/party';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { loadDigestItems } from '@/lib/server/scenario/summary-store';
 
@@ -112,8 +115,6 @@ it('deletedFocusClearlyUnavailable', async () => {
     expect(out).not.toContain('Сторінка, яку редагує');
 });
 it('allBlocksFit40000', async () => {
-    const { fitContext } = await import('../budget');
-
     const fitted = fitContext(
         [
             { label: 'Система', text: 'a'.repeat(1000), required: true },
@@ -205,8 +206,6 @@ it('sourceNotesOnlySelected', async () => {
         selectedKeys: ['selected'],
     });
     expect(out).toContain('Вибрані примітки');
-
-    const { chatRequestSchema } = await import('@/lib/schemas/ai');
 
     expect(
         chatRequestSchema.safeParse({
@@ -310,8 +309,6 @@ it('all assembled blocks fit, summarize large data, redact signed URLs and prese
         rules: { system: { key: 'homm' } },
     } as never);
 
-    const { partySummary } = await import('@/lib/server/assistant/reads/party');
-
     vi.mocked(partySummary).mockResolvedValue(
         Array.from({ length: 20 }, (_, i) => ({
             id: String(i),
@@ -364,8 +361,6 @@ it('token caller cannot load source notes or session context', async () => {
     expect(readCompendiumSummary).not.toHaveBeenCalled();
 });
 it('schema preserves legacy and every focus kind, refuses claimed authority', async () => {
-    const { aiFocusSchema } = await import('@/lib/schemas/ai');
-
     for (const focus of [
         { pageId: 'p' },
         { kind: 'scenario', pageId: 'p', rowIds: ['r'] },

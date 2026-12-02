@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { SCENARIO_EDIT_ACTION } from '@/lib/server/assistant/actions/scenario-edit';
 import { sessionDmActor } from '@/lib/utils/api/actor';
 
 const db = vi.hoisted(() => ({ campaign: { findUnique: vi.fn() } }));
@@ -39,10 +40,6 @@ const caller = {
 } as never;
 
 const prepare = async (ops: unknown[]) => {
-    const { SCENARIO_EDIT_ACTION } = await import(
-        '@/lib/server/assistant/actions/scenario-edit'
-    );
-
     return (
         SCENARIO_EDIT_ACTION as unknown as {
             prepare: (c: unknown, i: unknown) => Promise<unknown>;

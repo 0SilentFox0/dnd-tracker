@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { POST } from '@/app/api/campaigns/[id]/show/puzzle/route';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { generatePuzzle } from '@/lib/utils/puzzle/generate';
@@ -69,8 +70,6 @@ const access = (isDM: boolean) =>
     }) as never;
 
 const post = async (body: unknown) => {
-    const { POST } = await import('@/app/api/campaigns/[id]/show/puzzle/route');
-
     return POST(
         new Request('http://x', { method: 'POST', body: JSON.stringify(body) }),
         { params: Promise.resolve({ id: 'c1' }) }

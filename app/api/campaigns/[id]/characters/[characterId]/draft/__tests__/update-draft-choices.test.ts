@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { draftChoiceFields } from '../../../draft/draft-choices';
+import { updateDraft } from '../update-draft';
 
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
@@ -60,8 +61,6 @@ const body = {
 };
 
 const put = async (data: object) => {
-    const { updateDraft } = await import('../update-draft');
-
     return updateDraft(
         new Request('http://x', { method: 'PUT', body: JSON.stringify(data) }),
         'camp',
@@ -84,9 +83,9 @@ describe('updateDraft keeps stored picks when the form sends none', () => {
         vi.mocked(prisma.character.findUnique).mockResolvedValue(
             stored as never
         );
-        vi.mocked(prisma.$transaction).mockImplementation(
-            ((fn: (tx: unknown) => unknown) => fn(prisma)) as never
-        );
+        vi.mocked(prisma.$transaction).mockImplementation(((
+            fn: (tx: unknown) => unknown
+        ) => fn(prisma)) as never);
     });
 
     it('same race: stored race picks are passed on', async () => {

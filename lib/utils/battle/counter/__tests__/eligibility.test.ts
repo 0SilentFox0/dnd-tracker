@@ -6,6 +6,7 @@ import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { noReactions } from '@/lib/utils/battle/actions/none';
+import { noReactions as none } from '@/lib/utils/battle/actions/none';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -17,10 +18,6 @@ vi.mock('@/lib/utils/battle/actions/access', async (importOriginal) => {
         await importOriginal<
             typeof import('@/lib/utils/battle/actions/access')
         >();
-
-    const { noReactions: none } = await import(
-        '@/lib/utils/battle/actions/none'
-    );
 
     return {
         ...original,

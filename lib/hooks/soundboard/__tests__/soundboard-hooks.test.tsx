@@ -9,6 +9,7 @@ import { useActivePreset } from '../useActivePreset';
 import { useLibraryMutations } from '../useLibraryMutations';
 import { useSoundLibrary } from '../useSoundLibrary';
 
+import { request } from '@/lib/api/client';
 import { getSoundLibrary } from '@/lib/api/sound-library';
 import { MAX_SOUND_BYTES } from '@/lib/constants/soundboard';
 import type { SoundPreset } from '@/types/soundboard';
@@ -94,8 +95,6 @@ describe('useSoundLibrary', () => {
 
 describe('useLibraryMutations', () => {
     it('upload rejects an oversized file before any request', async () => {
-        const { request } = await import('@/lib/api/client');
-
         const { wrapper } = setup();
 
         const { result } = renderHook(() => useLibraryMutations(), { wrapper });

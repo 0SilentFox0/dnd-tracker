@@ -15,10 +15,16 @@ vi.mock('@/lib/server/assistant/execute', () => ({
 vi.mock('@/lib/server/assistant/authorize', () => ({
     authorizeAssistant: vi.fn(),
 }));
+import { z } from 'zod';
+
 import { ASSISTANT_TOOLS } from '../assistant';
 import type { AiToolContext } from '../define';
 import { runTool } from '../define';
+import { clip, defineTool } from '../define';
+import { project } from '../projection';
+import { proposeScenarioEditTool } from '../propose';
 
+import { fitContext } from '@/lib/ai/context/budget';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 
 export const session: AiToolContext & { caller: AssistantCaller } = {
@@ -118,8 +124,6 @@ it('readCannotDispatchWrite', async () => {
     expect(dispatch).not.toHaveBeenCalled();
 });
 it('schemaAndDataPageValidJsonUnderLimit', async () => {
-    const { clip } = await import('../define');
-
     const result = clip({
         rows: Array.from({ length: 50 }, (_, i) => ({
             id: i,
@@ -140,8 +144,6 @@ it('schemaAndDataPageValidJsonUnderLimit', async () => {
     expect(schema.data).toBeDefined();
 });
 it('legacyProposalsUseDispatcher', async () => {
-    const { proposeScenarioEditTool } = await import('../propose');
-
     const edit = await runTool(proposeScenarioEditTool, session, {
         pageId: 'p',
         summary: 'Edit',
@@ -242,8 +244,6 @@ it.each(['HTTPS', 'hTtPs'])(
         });
         expect(text).not.toContain('PRIVATE_SIGNATURE');
 
-        const { fitContext } = await import('@/lib/ai/context/budget');
-
         expect(
             fitContext([{ label: 'Focus', value: { image: signed } }], 40000)
                 .text
@@ -251,8 +251,6 @@ it.each(['HTTPS', 'hTtPs'])(
     }
 );
 it('escapedTextPagesStayBoundedAndAdvanceByOriginalCharacters', async () => {
-    const { project } = await import('../projection');
-
     const original = '\u0000'.repeat(30000);
 
     const page = project(original) as { text: string; nextOffset: number };
@@ -262,8 +260,6 @@ it('escapedTextPagesStayBoundedAndAdvanceByOriginalCharacters', async () => {
     expect(page.text).toBe(original.slice(0, page.nextOffset));
 });
 it('safeProjectionSanitizesBeforePagingAndPreservesJsonDates', async () => {
-    const { project } = await import('../projection');
-
     const source =
         'x'.repeat(7990) +
         ' https://x.invalid/a?token=SECRET ' +
@@ -286,10 +282,6 @@ it('safeProjectionSanitizesBeforePagingAndPreservesJsonDates', async () => {
         offset = page.nextOffset;
     }
     expect(text).not.toContain('SECRET');
-
-    const { defineTool } = await import('../define');
-
-    const { z } = await import('zod');
 
     const def = defineTool({
         name: 'date',

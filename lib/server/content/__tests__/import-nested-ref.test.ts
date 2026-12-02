@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { createRaceSchema } from '@/lib/schemas';
+import {
+    createArtifactSchema,
+    patchArtifactSchema,
+} from '@/lib/schemas/artifacts';
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
@@ -227,10 +231,6 @@ it('rejects unknown perform names and duplicate grant names in import planning',
 });
 
 it('imports item spell names and exports portable names', async () => {
-    const { createArtifactSchema, patchArtifactSchema } = await import(
-        '@/lib/schemas/artifacts'
-    );
-
     let stored: Record<string, unknown> = {};
 
     const resource = {

@@ -25,6 +25,7 @@ import { useBattleSceneValue } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { battleQueryKey } from '@/lib/hooks/battles';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
+import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import type { BattleScene } from '@/types/api';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -142,10 +143,6 @@ describe('ефективна карта в сцені', () => {
         const cells = new Uint16Array(256);
 
         cells[3 * 16 + 2] = 5;
-
-        const { encodeTileChunk } = await import(
-            '@/lib/utils/battle/tiles/rle'
-        );
 
         vi.mocked(getBattleMapTiles).mockResolvedValue({
             version: 1,

@@ -6,10 +6,8 @@ import {
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
-import {
-    battleChannelName,
-    battleDmChannelName,
-} from '@/lib/pusher/channels';
+import { battleChannelName, battleDmChannelName } from '@/lib/pusher/channels';
+import { planResolveMutation } from '@/lib/server/battles/mutations/plan/plan-resolve-mutation';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     type MutationResult,
@@ -64,7 +62,12 @@ const planOf = (...triggers: PlanTrigger[]): BattlePlan => ({
 function setup(
     plan: BattlePlan,
     extra: Partial<BattleParticipant>[] = [],
-    opts: { scene?: Partial<Omit<typeof SCENE, 'status'>> & { status?: BattleStatus }; reserve?: boolean } = {}
+    opts: {
+        scene?: Partial<Omit<typeof SCENE, 'status'>> & {
+            status?: BattleStatus;
+        };
+        reserve?: boolean;
+    } = {}
 ) {
     const hero = placed('hero', {
         side: ParticipantSide.ALLY,
@@ -364,7 +367,9 @@ describe('plan in the battle pipeline', () => {
     });
 
     it('reset does not evaluate the plan', async () => {
-        const store = setup(planOf(trigger({ when: { type: 'dead', who: 'any' } })));
+        const store = setup(
+            planOf(trigger({ when: { type: 'dead', who: 'any' } }))
+        );
 
         await run(store, ((ctx: { participants: BattleParticipant[] }) => ({
             participants: ctx.participants.map((p) =>
@@ -382,15 +387,19 @@ describe('plan in the battle pipeline', () => {
     it('plan-update with no triggers stores a null plan', async () => {
         const store = setup(planOf(trigger()));
 
-        await run(store, ((ctx: {
-            participants: BattleParticipant[];
-            pending: BattleParticipant[];
-        }) => ({
-            participants: ctx.participants,
-            pending: ctx.pending,
-            events: [],
-            scene: { plan: null },
-        })) as never, { operation: 'plan-update' });
+        await run(
+            store,
+            ((ctx: {
+                participants: BattleParticipant[];
+                pending: BattleParticipant[];
+            }) => ({
+                participants: ctx.participants,
+                pending: ctx.pending,
+                events: [],
+                scene: { plan: null },
+            })) as never,
+            { operation: 'plan-update' }
+        );
 
         expect(store.state.meta.plan).toBeNull();
     });
@@ -401,7 +410,11 @@ describe('plan in the battle pipeline', () => {
             state: {
                 fired: { t1: 1 },
                 pending: [
-                    { id: 'p1', triggerId: 't1', firedAt: { round: 1, seq: 1 } },
+                    {
+                        id: 'p1',
+                        triggerId: 't1',
+                        firedAt: { round: 1, seq: 1 },
+                    },
                 ],
             },
         };
@@ -412,14 +425,13 @@ describe('plan in the battle pipeline', () => {
             p.basicInfo.id === 'gob' ? dead(p) : p
         );
 
-        const { planResolveMutation } = await import(
-            '@/lib/server/battles/mutations/plan/plan-resolve-mutation'
-        );
-
         await run(
             store,
             ((ctx: never) =>
-                planResolveMutation(ctx, { itemId: 'p1', apply: 'none' })) as never,
+                planResolveMutation(ctx, {
+                    itemId: 'p1',
+                    apply: 'none',
+                })) as never,
             { operation: 'plan-resolve', allowWhileAwaitingDm: true }
         );
 

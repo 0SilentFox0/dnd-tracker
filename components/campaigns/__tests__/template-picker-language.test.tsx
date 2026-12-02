@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
+import { makeT } from '@/lib/i18n/test/mock-t';
 import type { TemplateCard } from '@/types/campaigns';
 
 const card = (id: string, locale: string | null): TemplateCard => ({
@@ -48,8 +49,6 @@ let official: TemplateCard[] = [];
 let uiLocale = 'uk';
 
 vi.mock('next-intl', async () => {
-    const { makeT } = await import('@/lib/i18n/test/mock-t');
-
     return {
         useLocale: () => uiLocale,
         useTranslations: (ns: string) => makeT(ns),

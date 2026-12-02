@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getResponseJson } from './helpers';
 
+import * as mod from '@/app/api/campaigns/[id]/characters/[characterId]/goals/route';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
@@ -26,10 +27,6 @@ const DM_GOAL = {
 };
 
 const put = async (goals: unknown, seen?: string[]) => {
-    const mod = await import(
-        '@/app/api/campaigns/[id]/characters/[characterId]/goals/route'
-    );
-
     return mod.PUT(
         new Request('http://x', {
             method: 'PUT',
@@ -149,10 +146,6 @@ describe('PUT goals', () => {
     it('не-JSON тіло — 400', async () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
             access('owner', 'player')
-        );
-
-        const mod = await import(
-            '@/app/api/campaigns/[id]/characters/[characterId]/goals/route'
         );
 
         const res = (await mod.PUT(

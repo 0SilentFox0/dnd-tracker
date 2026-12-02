@@ -27,6 +27,7 @@ import {
     removeContent,
     updateContent,
 } from '@/lib/server/content/service';
+import { currentContentWrite } from '@/lib/server/content/write-context';
 
 type Row = { id: string; campaignId: string; name: string };
 
@@ -197,10 +198,6 @@ describe('content service', () => {
 it.each(['main-skills', 'skills', 'artifact-sets', 'tracks'] as const)(
     '%s writes share the campaign transaction',
     async (kind) => {
-        const { currentContentWrite } = await import(
-            '@/lib/server/content/write-context'
-        );
-
         const resource = {
             ...thing,
             kind,

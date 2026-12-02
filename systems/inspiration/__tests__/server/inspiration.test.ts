@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
+import { characterRoute } from '@/lib/server/characters/operation-runner';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { inspirationOperation } from '@/systems/inspiration/server/operation';
 
 vi.mock('@/lib/server/characters/access', () => ({
     requireCharacterRow: vi.fn(),
@@ -52,14 +54,6 @@ const gate = (inspiration: boolean) =>
     } as never);
 
 const post = async (body: object) => {
-    const { characterRoute } = await import(
-        '@/lib/server/characters/operation-runner'
-    );
-
-    const { inspirationOperation } = await import(
-        '@/systems/inspiration/server/operation'
-    );
-
     const POST = characterRoute(inspirationOperation);
 
     return POST(

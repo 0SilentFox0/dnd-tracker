@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRequest, getResponseJson, getResponseStatus } from './helpers';
 
+import { PATCH } from '@/app/api/campaigns/[id]/battles/[battleId]/route';
 import * as battlesRoute from '@/app/api/campaigns/[id]/battles/route';
 import { prisma } from '@/lib/db';
 import { currentContentWrite } from '@/lib/server/content/write-context';
@@ -410,10 +411,6 @@ describe('PATCH /api/campaigns/[id]/battles/[battleId] — map', () => {
         } as never);
         vi.mocked(prisma.battleScene.update).mockResolvedValue({} as never);
 
-        const { PATCH } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/route'
-        );
-
         const request = createRequest(
             'http://localhost/api/campaigns/c1/battles/b1',
             {
@@ -477,10 +474,6 @@ describe('PATCH /api/campaigns/[id]/battles/[battleId] — map', () => {
             },
         } as never);
         vi.mocked(prisma.battleScene.update).mockResolvedValue({} as never);
-
-        const { PATCH } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/route'
-        );
 
         await PATCH(
             createRequest('http://localhost/api/campaigns/c1/battles/b1', {

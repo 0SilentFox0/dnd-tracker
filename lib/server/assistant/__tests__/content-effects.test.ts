@@ -18,6 +18,7 @@ import type {
     DurableEffect,
 } from '@/lib/server/assistant/types';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
+import { createScopedDatabase } from '@/lib/server/content/write-context';
 
 const actor = {
     campaignId: 'camp',
@@ -62,10 +63,6 @@ describe('content durable effects', () => {
                 },
             },
         };
-
-        const { createScopedDatabase } = await import(
-            '@/lib/server/content/write-context'
-        );
 
         // The actual resource imports the process prisma proxy; its current scope
         // redirects all delegate access to this ORM-only boundary.
