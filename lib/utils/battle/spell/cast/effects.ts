@@ -24,7 +24,11 @@ import { bothOnMap, cellsOf, footprintDistance } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
-import { applyResistance, immunityNote } from '@/lib/utils/battle/resistance';
+import {
+    applyResistance,
+    immunityNote,
+    markPerTurnSpent,
+} from '@/lib/utils/battle/resistance';
 import { outcomeFor } from '@/lib/utils/battle/spell/cast/outcome';
 import {
     applySoakAfterHit,
@@ -316,7 +320,12 @@ function dealSpellDamage(
     const soak = lethal ? undefined : soakSpellHit(state, id, planned);
 
     const resisted = lethal
-        ? { finalDamage: planned, steps: [], immunityApplied: false }
+        ? {
+              finalDamage: planned,
+              steps: [],
+              immunityApplied: false,
+              perTurnSpent: false,
+          }
         : applyResistance(
               target,
               soak?.amount ?? planned,
@@ -346,6 +355,10 @@ function dealSpellDamage(
         effect.damageType ?? 'magic',
         casterIdOf(state)
     );
+
+    if (resisted.perTurnSpent)
+        put(flow, markPerTurnSpent(getP(flow, id)));
+
     applySoakAfterHit(state, id, soak);
     absorbSpellDamage(state, id, resisted.finalDamage);
     state.damageSteps[id] = [

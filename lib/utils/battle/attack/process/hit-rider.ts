@@ -18,7 +18,7 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
-import { applyResistance } from '@/lib/utils/battle/resistance';
+import { applyResistance, markPerTurnSpent } from '@/lib/utils/battle/resistance';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -173,7 +173,10 @@ function riderDamage(
         participants: flow.ps,
         fromSpell: true,
         rules: flow.ctx.rules,
+        rng: flow.ctx.rng,
     });
+
+    if (resisted.perTurnSpent) put(flow, markPerTurnSpent(target));
 
     flow.messages.push(
         `🎲 ${rider.name}: ${dice} = ${rolled} (${state.damageType})`
@@ -181,7 +184,7 @@ function riderDamage(
 
     if (resisted.finalDamage <= 0) return;
 
-    put(flow, applyRawDamage(target, resisted.finalDamage));
+    put(flow, applyRawDamage(getP(flow, targetId), resisted.finalDamage));
     applyFlowDamage(
         flow,
         target,

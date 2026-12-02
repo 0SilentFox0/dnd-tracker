@@ -6,7 +6,7 @@ import {
 import type { Downed } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
-import { applyResistance } from '@/lib/utils/battle/resistance';
+import { applyResistance, markPerTurnSpent } from '@/lib/utils/battle/resistance';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -45,12 +45,17 @@ export function dealResistedDamage(
 
     if (!target) return null;
 
-    const { finalDamage } = applyResistance(target, amount, damageType, {
-        rules: opts.rules,
-        rng: opts.rng,
-    });
+    const { finalDamage, perTurnSpent } = applyResistance(
+        target,
+        amount,
+        damageType,
+        { rules: opts.rules, rng: opts.rng }
+    );
 
-    const hurt = finalDamage > 0 ? applyRawDamage(target, finalDamage) : target;
+    const spentTarget = perTurnSpent ? markPerTurnSpent(target) : target;
+
+    const hurt =
+        finalDamage > 0 ? applyRawDamage(spentTarget, finalDamage) : spentTarget;
 
     const after = replaceParticipant(ps, hurt);
 

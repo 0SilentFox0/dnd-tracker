@@ -20,10 +20,12 @@ export interface ResistanceOptions {
     school?: string | null;
     rules?: Ruleset;
     rng?: Rng;
+    perTurnSpent?: boolean;
 }
 
 export interface ResistanceResult {
     finalDamage: number;
+    perTurnSpent?: boolean;
     immunityApplied: boolean;
     resistanceApplied: boolean;
     breakdown: LogLine[];
@@ -195,18 +197,10 @@ function matchingReductions(
     );
 }
 
-/** True while a once-per-turn reduction matching this damage type is still unspent. */
-export function perTurnReductionApplies(
-    target: BattleParticipant,
-    damageType: string,
-    participants?: BattleParticipant[]
-): boolean {
-    return (
-        !target.battleData.damageReductionUsed &&
-        matchingReductions(target, damageType, { participants }).some(
-            (r) => r.perTurn
-        )
-    );
+export function markPerTurnSpent(p: BattleParticipant): BattleParticipant {
+    return p.battleData.damageReductionUsed
+        ? p
+        : { ...p, battleData: { ...p.battleData, damageReductionUsed: true } };
 }
 
 function reductionStep(
@@ -217,11 +211,15 @@ function reductionStep(
 ): ResistanceResult {
     if (result.immunityApplied || result.finalDamage <= 0) return result;
 
+    const spent = !!target.battleData.damageReductionUsed || !!opts.perTurnSpent;
+
     const active = matchingReductions(target, damageType, opts).filter(
-        (r) => !r.perTurn || !target.battleData.damageReductionUsed
+        (r) => !r.perTurn || !spent
     );
 
     if (!active.length) return result;
+
+    const consumed = active.some((r) => r.perTurn);
 
     const value = active.reduce(
         (sum, r) =>
@@ -239,6 +237,7 @@ function reductionStep(
     return {
         ...result,
         finalDamage,
+        ...(consumed && { perTurnSpent: true }),
         breakdown: [
             ...result.breakdown,
             textRef('battleLog.resistance.reduction', {

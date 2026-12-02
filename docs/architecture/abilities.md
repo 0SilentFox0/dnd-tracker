@@ -198,9 +198,9 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 ## Умови й фільтри (Ч4 покриття здібностей)
 
 Спека — `docs/superpowers/specs/2026-12-02-ability-coverage-p4-filters.md`; бойова частина — [battle.md](battle.md#умови-й-фільтри-ч4-покриття-здібностей).
-- **4 умови `when`** читають контекст `rules`/`map`/`save`; без потрібного контексту (превʼю, баланс, виклик без мапи чи сейву) умова = `false`, не помилка. `conditionReadsSave` позначає умови, що читають результат сейву; саме вони знімають гейт «без сейву умову не рахуємо».
+- **4 умови `when`** читають контекст `rules`/`map`/`save`; без потрібного контексту (превʼю, баланс, виклик без мапи чи сейву) умова = `false`, не помилка (виняток — `targetSize`: без `rules` розмір береться з `abilities.size` або з розміру на сітці, а не `false`). `conditionReadsSave` позначає умови, що читають результат сейву; саме вони знімають гейт «без сейву умову не рахуємо».
 - **`targetHasTag`:** у системі без тегів (d100/WFRP-пак без тегів) = `false`.
-- **`participantSize`:** порядок джерел — явний розмір учасника, розмір з юніта/шаблону, лише потім фолбек (для персонажа — завжди фолбек).
+- **`participantSize`:** порядок джерел — спершу хук системи (`magic.targetSize`), далі `abilities.size` (юніт/шаблон), лише потім фолбек за `gridSize` (для персонажа — завжди фолбек).
 - **Прапорці:** `vsCreatureTypes` на `disadvantageForAttackers` (PfEG); `disadvantage.consumeOn` (хто й коли «спалює» перешкоду).
 - **`STAGED_SAVE`:** Sleep і Sleep Breath виражені через `saveEnds.tally { successes, failures, onFail }`, окремого `staged` немає.
 - **Дані:** `filter.sizes`, `excludeCreatureTypes`, `requiresLineOfSight`, `immunityAfterSave`, `saveModeIf`; Constrict ×6 — `filter.sizes`, не `when`.
@@ -215,7 +215,7 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **`checkBonus`:** стат ядра з `skill?`/`checkAbility?`, читає лише d20 `rollCheck`; WFRP ігнорує.
 - **`healMaximize` / `noHealing`:** прапорці `heal` (кубики → максимум; ціль без лікування).
 - **`maxHpBoost.reduce` / `fromDamageDealt`:** зменшення max HP як `ActiveEffect.maxHpReduced`; повертає `restoreMaxHp` тим самим шляхом, що `exhaustionHpHalved`; поточні HP не піднімає. Сума — `amount: { percentOf: 'eventDamage', … }`, `fromDamageDealt` підміняє шкоду події на `state.dealtTo[id]`.
-- **`damageReduction`:** прапорець `amount` = ціле `1..100` або кубик, `perTurn: 1`, `damageTypes?`.
+- **`damageReduction`:** прапорець `amount` = ціле `1..100` або кубик, `perTurn: 1`, `damageTypes?`. `perTurn` витрачається раз на «подію» (удар/заклинання/ефект): `applyResistance` повертає `perTurnSpent`, потік передає його між частинами шкоди й позначає ціль у точці нанесення шкоди (також при 0 після зниження); удар, уже обнулений відсотковим імунітетом, не витрачає.
 - **`deathSaveAdvantage`:** прапорець модуля `deathsaves` (`systems/deathsaves/rules/ability-flags.ts`), не ядра — `isEffectInSystem` ховає його в d100.
 - **`casting.exploding`** (вибухові кубики шкоди заклинання): у JSON `casting`, `max` — число `0..10` або формула.
 - **Межі:** WFRP-пайплайн не кидає бонусні кубики; без `rng` (превʼю, баланс, AI) — середнє.

@@ -10,7 +10,7 @@ import {
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import {
     applyResistance,
-    perTurnReductionApplies,
+    markPerTurnSpent,
 } from '@/lib/utils/battle/resistance';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -22,7 +22,7 @@ const reduced = (effect: Partial<StaticEffect> & Record<string, unknown>) =>
     ] as StaticEffect[]);
 
 const hit = (target: BattleParticipant, amount: number, type = 'slashing') => {
-    const { finalDamage } = applyResistance(target, amount, type, {
+    const { finalDamage, perTurnSpent } = applyResistance(target, amount, type, {
         rng: () => 0.99,
     });
 
@@ -44,7 +44,11 @@ const hit = (target: BattleParticipant, amount: number, type = 'slashing') => {
         participants: [target],
     });
 
-    return { finalDamage, participant: out.participant };
+    return {
+        finalDamage,
+        perTurnSpent,
+        participant: perTurnSpent ? markPerTurnSpent(out.participant) : out.participant,
+    };
 };
 
 describe('damageReduction', () => {
@@ -137,21 +141,39 @@ describe('damageReduction', () => {
             expect(applyResistance(back, 10, 'slashing', { rng: () => 0.99 }).finalDamage).toBe(6);
         });
 
-        it('spends the reduction on a hit reduced to zero', () => {
+        it('reports the spent reduction for a hit reduced to zero', () => {
             const t = reduced({ amount: '1d4', perTurn: 1 });
 
             const first = hit(t, 2);
 
             expect(first.finalDamage).toBe(0);
+            expect(first.perTurnSpent).toBe(true);
             expect(first.participant.battleData.damageReductionUsed).toBe(true);
         });
 
         it('does not spend on non-matching damage types', () => {
             const t = reduced({ amount: 3, perTurn: 1, damageTypes: ['fire'] });
 
-            expect(perTurnReductionApplies(t, 'slashing')).toBe(false);
-            expect(perTurnReductionApplies(t, 'fire')).toBe(true);
-            expect(hit(t, 10, 'slashing').participant.battleData.damageReductionUsed).toBeUndefined();
+            expect(hit(t, 10, 'slashing').perTurnSpent).toBeUndefined();
+            expect(hit(t, 10, 'fire').perTurnSpent).toBe(true);
+        });
+
+        it('does not spend when percent immunity already zeroed the hit', () => {
+            const t = grantPassive(reduced({ amount: 3, perTurn: 1 }), [
+                { kind: 'flag', flag: 'resistance', damageType: 'fire', percent: 100 },
+            ]);
+
+            const r = hit(t, 10, 'fire');
+
+            expect(r.finalDamage).toBe(0);
+            expect(r.perTurnSpent).toBeUndefined();
+            expect(r.participant.battleData.damageReductionUsed).toBeUndefined();
+        });
+
+        it('skips a reduction already spent earlier in the same event', () => {
+            const t = reduced({ amount: 3, perTurn: 1 });
+
+            expect(applyResistance(t, 10, 'fire', { perTurnSpent: true }).finalDamage).toBe(10);
         });
     });
 });

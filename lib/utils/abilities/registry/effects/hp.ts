@@ -37,7 +37,11 @@ import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { regenSuppressed } from '@/lib/utils/battle/damage/regen-guard';
 import { isDying } from '@/lib/utils/battle/death-saves';
 import { keepsDown } from '@/lib/utils/battle/participant/state';
-import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
+import {
+    applyResistance,
+    hasImmunity,
+    markPerTurnSpent,
+} from '@/lib/utils/battle/resistance';
 import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import { forgoDice } from '@/lib/utils/common/dice';
 import { durationRef } from '@/lib/utils/duration/format';
@@ -66,9 +70,11 @@ export function applyDealDamage(
     const events: AbilityEvent[] = [];
 
     for (const [index, id] of input.targetIds.entries()) {
-        const t = findParticipant(ps, id);
+        const found = findParticipant(ps, id);
 
-        if (!t || !isActive(t)) continue;
+        if (!found || !isActive(found)) continue;
+
+        let t = found;
 
         const forgone =
             ability.params?.sneakAttack && input.event.type === 'hit'
@@ -126,6 +132,11 @@ export function applyDealDamage(
                 : null;
 
         const dealt = resisted ? resisted.finalDamage : amount;
+
+        if (resisted?.perTurnSpent) {
+            t = markPerTurnSpent(t);
+            ps = replaceParticipant(ps, t);
+        }
 
         if (dealt <= 0) {
             messages.push(

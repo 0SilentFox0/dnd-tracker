@@ -296,7 +296,7 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 Спека — `docs/superpowers/specs/2026-12-02-ability-coverage-p5-dice-formulas.md`; поля й дані — [abilities.md](abilities.md#кубики-й-формули-ч5-покриття-здібностей).
 - **Таргетинг:** `CastTargeting` (числовий) і один `resolveTargeting(t, caster)` (`spell/targeting/values.ts`) на входах — `castSpell`, `cast-targets`, `spell-pick`, `useSpellBookTargets`, превʼю, реакції; внутрішні `aim/resolve/picked/kind-handlers` приймають лише числа. Формула з кубиком — середнє і на сервері, і в UI (паритет, без 422 на «зайвій» цілі).
 - **Бонусні кубики:** `bonusDice` кидають d20-точки (атака зброєю, spell-атака, сейв, перевірка, шкода зброї, шкода заклинання) через `rng` кожен окремо; кидок d20, переданий клієнтом, їх не скасовує.
-- **`damageReduction`:** `applyResistance` — після відсоткового опору, до порогу, шкода не від'ємна; витрата `perTurn` — в `applyDamageConsequences`, скидання — в `advance-turn` на кожному переході ходу.
+- **`damageReduction`:** `applyResistance` — після відсоткового опору, до порогу, шкода не від'ємна; `applyResistance` повертає `perTurnSpent` (вона не спрацьовує на удар, уже обнулений імунітетом, і на 0 шкоди); потік удару/заклинання передає прапорець між частинами шкоди (одне зняття на подію, кубик — з `rng`) і викликає `markPerTurnSpent` для цілі одразу після нанесення шкоди, у т.ч. коли фінальна шкода 0. Скидання — в `advance-turn` на кожному переході ходу.
 - **Вибухові кубики:** `casting.exploding` читає `cast/build-state.ts`; запобіжник `EXPLODE_SAFETY_CAP = 10`.
 - **Max HP:** `fromDamageDealt` = `state.dealtTo[id]`; зменшення діє і на ціль з 0 HP (не DEAD).
 
