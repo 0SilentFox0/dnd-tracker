@@ -75,7 +75,7 @@ export type SlotScope = 'abilities' | 'battle';
 export type SlotRedactor = (
     slot: SystemSlot,
     scope: SlotScope,
-    full: SystemSlot
+    full?: SystemSlot
 ) => SystemSlot;
 
 export interface RuleSystemParticipant {

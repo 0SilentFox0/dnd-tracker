@@ -56,7 +56,7 @@ export const legacyCapShape: LegacyShape = {
 /** The cap is public (only the morale value is hidden), so the client's `moraleCapOf` reads the real one */
 export const redactMoraleSlot: SlotRedactor = (slot, _scope, full) => {
     const cap =
-        isRecord(full.data) && isRecord(full.data.ext)
+        isRecord(full?.data) && isRecord(full.data.ext)
             ? full.data.ext.morale
             : undefined;
 
