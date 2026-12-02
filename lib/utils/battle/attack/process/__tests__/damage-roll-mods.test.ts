@@ -69,7 +69,13 @@ const target = ac15(
 const run = (
     attacker: BattleParticipant,
     attack: BattleAttack,
-    over: { d20?: number; rolls?: number[]; all?: BattleParticipant[]; rng?: () => number } = {}
+    over: {
+        d20?: number;
+        rolls?: number[];
+        all?: BattleParticipant[];
+        rng?: () => number;
+        rules?: typeof DEFAULT_RULES;
+    } = {}
 ) =>
     processAttack({
         rules: over.rules ?? DEFAULT_RULES,
