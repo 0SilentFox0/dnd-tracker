@@ -133,7 +133,6 @@ const db = vi.hoisted(() => {
     return mock;
 });
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 
 import {

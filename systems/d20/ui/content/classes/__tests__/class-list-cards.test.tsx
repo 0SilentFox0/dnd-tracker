@@ -9,12 +9,12 @@ import { ClassesList } from '../ClassesList';
 
 import { useBackgroundsList } from '@/lib/hooks/backgrounds';
 import { useClassesList } from '@/lib/hooks/classes';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';
 import type { BackgroundData } from '@/types/backgrounds';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 vi.mock('@/lib/hooks/classes', () => ({ useClassesList: vi.fn() }));
 vi.mock('@/lib/hooks/backgrounds', () => ({ useBackgroundsList: vi.fn() }));
 vi.mock('@/components/content-import/shared/ContentTransferButtons', () => ({

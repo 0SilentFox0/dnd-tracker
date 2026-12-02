@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { CareerStep } from '@/systems/wfrp/ui/creation/CareerStep';
 import { SpeciesStep } from '@/systems/wfrp/ui/creation/SpeciesStep';
@@ -9,7 +10,7 @@ import { StatsStep } from '@/systems/wfrp/ui/creation/StatsStep';
 import { TalentsStep } from '@/systems/wfrp/ui/creation/TalentsStep';
 import type { WfrpDraftFormState } from '@/systems/wfrp/ui/creation/types';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: (p: {

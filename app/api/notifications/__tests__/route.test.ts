@@ -7,7 +7,6 @@ const db = vi.hoisted(() => ({
 
 const requireAuth = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireAuth }));
 

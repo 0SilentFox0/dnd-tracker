@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { LastActionTicker } from '../banners/LastActionTicker';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleAction } from '@/types/battle-actions';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const action = (actor: string, target: string) =>
     ({

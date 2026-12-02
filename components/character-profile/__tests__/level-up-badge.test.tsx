@@ -4,11 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LevelUpBadge } from '@/components/character-profile/level-up/LevelUpBadge';
 
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
-
 describe('LevelUpBadge', () => {
     afterEach(cleanup);
 

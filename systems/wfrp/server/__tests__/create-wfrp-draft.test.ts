@@ -9,7 +9,6 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { planDraft } from '@/systems/wfrp/rules/creation';
 import { createWfrpDraft } from '@/systems/wfrp/server/draft/create-wfrp-draft';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(),

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SoundEditDialog } from '../SoundEditDialog';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 
@@ -24,7 +25,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useConfirm: () => mocks.confirm,
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const sound: LibrarySound = {
     id: 's1',

@@ -8,7 +8,6 @@ const db = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 
 import { cleanupDemoBattleCopies, resolveDemoBattleId } from '../demo-copy';

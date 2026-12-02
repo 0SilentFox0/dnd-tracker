@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
     exportCsv: vi.fn(async () => 'csv'),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/server/campaigns/rules', async (orig) => ({
     ...(await orig<object>()),

@@ -5,11 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CharacterCombatParams } from '../CharacterCombatParams';
 
 import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import type { SheetTotal } from '@/types/characters';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/lib/hooks/campaigns', () => ({ useCampaignRules: vi.fn() }));
 vi.mock('@/lib/utils/characters/initiative-range', () => ({
     heroInitiativeRange: () => ({ min: 8, max: 14 }),

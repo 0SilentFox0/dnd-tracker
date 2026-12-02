@@ -2,7 +2,9 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.unmock('next-intl');
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
+enableRealIntl();
 vi.unmock('@/lib/i18n/use-translator');
 
 import { MonsterStatblock } from '@/components/units/MonsterStatblock';

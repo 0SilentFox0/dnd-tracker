@@ -10,12 +10,12 @@ import { InitiativeSection } from '../InitiativeSection';
 import { SavesSection } from '../SavesSection';
 
 import type { RulesFormState } from '@/lib/hooks/campaigns';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 vi.mock('@/components/rules/RulesPaths', () => ({
     RulesItems: ({ section }: { section: string }) => <p>items:{section}</p>,
 }));

@@ -6,12 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TrackPicker } from '../TrackPicker';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import music from '@/messages/uk/music.json';
 import show from '@/messages/uk/show.json';
 
 const toggle = vi.hoisted(() => vi.fn());
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/lib/hooks/music', () => ({
     useTracks: () => ({
         data: [

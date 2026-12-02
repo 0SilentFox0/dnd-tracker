@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ContentTransferButtons } from '../ContentTransferButtons';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
 vi.mock('next/dynamic', () => ({
@@ -15,7 +16,7 @@ vi.mock('@/lib/hooks/content-copy', () => ({
     useContentCopyCampaigns: () => ({ data: { campaigns: [] } }),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 afterEach(cleanup);
 
 describe('ContentTransferButtons', () => {

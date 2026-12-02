@@ -6,12 +6,13 @@ import { AdvancementTab } from '../AdvancementTab';
 
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 import type { CharacterSheet } from '@/types/characters';
 import type { FeatData } from '@/types/choices';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const mocks = vi.hoisted(() => ({
     character: { data: undefined as unknown },

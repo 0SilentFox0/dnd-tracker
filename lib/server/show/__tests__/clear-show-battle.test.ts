@@ -6,7 +6,6 @@ const updateMany = vi.fn();
 
 const trigger = vi.fn(async () => undefined);
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { campaignShow: { findUnique, updateMany } },
 }));

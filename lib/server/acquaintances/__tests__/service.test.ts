@@ -5,8 +5,6 @@ import {
     findAcquaintancesByNames,
 } from '@/lib/server/acquaintances/service';
 
-vi.mock('server-only', () => ({}));
-
 const tx = () => ({
     acquaintance: {
         create: vi.fn().mockResolvedValue({ id: 'a1' }),

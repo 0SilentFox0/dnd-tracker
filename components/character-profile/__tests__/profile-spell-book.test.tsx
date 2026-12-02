@@ -1,16 +1,10 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-
-import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
-
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+import { describe, expect, it } from 'vitest';
 
 import { ProfileSpellBook } from '@/components/character-profile/hero/ProfileSpellBook';
+import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import type { BookSpell } from '@/types/spells';
 
 const spells: BookSpell[] = [

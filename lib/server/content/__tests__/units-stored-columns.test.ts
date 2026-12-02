@@ -7,7 +7,6 @@ const db = vi.hoisted(() => ({
     unit: { update: vi.fn(), findUnique: vi.fn() },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedUnits: vi.fn(async () => []),

@@ -5,8 +5,8 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
     useMediaQuery: () => false,
 }));
@@ -49,7 +49,7 @@ import { MobileBattleLayout } from '@/components/battle/scene/layout/MobileBattl
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.stubGlobal(
     'ResizeObserver',

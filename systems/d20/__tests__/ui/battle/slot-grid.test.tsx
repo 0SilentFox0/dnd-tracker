@@ -1,14 +1,13 @@
 // @vitest-environment happy-dom
 import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { SlotGrid } from '@/systems/d20/ui/battle/SlotGrid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('SlotGrid', () => {
     it("слоти: п'ять кіл римськими, порожнє коло — без кристалів", () => {

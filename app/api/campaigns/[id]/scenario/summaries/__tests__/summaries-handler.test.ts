@@ -11,7 +11,6 @@ const h = vi.hoisted(() => ({
     configured: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: h.configured }));
 vi.mock('@/lib/ai/dm-model', () => ({ readDmSmartAvailability: h.available }));
 vi.mock('@/lib/server/scenario/summary-store', () => ({

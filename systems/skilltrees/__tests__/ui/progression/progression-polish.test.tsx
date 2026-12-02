@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderSkillTree } from './render-intl';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { SlotButton } from '@/systems/skilltrees/ui/progression/SlotButton';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('SlotButton', () => {
     it('має розширену зону дотику (≥44 px через псевдоелемент)', async () => {

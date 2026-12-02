@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { Items, Picks, STATE_CLASS } from '../ProgressionRowView';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { ProgressionItem, ProgressionRow } from '@/types/classes';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const item = (over: Partial<ProgressionItem> = {}): ProgressionItem => ({
     key: 'k',

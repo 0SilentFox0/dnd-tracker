@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { LogEntryDetails } from '@/components/battle/log/LogEntryDetails';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { BattleAction } from '@/types/battle-actions';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

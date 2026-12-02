@@ -7,7 +7,9 @@ import { ClientLocaleProvider } from '../client-locale-provider';
 import { FixedLocaleProvider } from '../fixed-locale-provider';
 import { resetHtmlLangForTests } from '../html-lang';
 
-vi.unmock('next-intl');
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
+enableRealIntl();
 
 function Probe() {
     return <span data-testid="locale">{useLocale()}</span>;
@@ -32,6 +34,8 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    clearCookie();
+    delete (navigator as { languages?: unknown }).languages;
 });
 
 describe('ClientLocaleProvider', () => {

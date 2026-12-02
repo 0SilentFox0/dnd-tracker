@@ -10,7 +10,6 @@ import {
 import { sessionDmActor } from '@/lib/utils/api/actor';
 import type { ScenarioContent } from '@/types/scenario';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         scenarioPage: { findFirst: vi.fn(async () => null) },

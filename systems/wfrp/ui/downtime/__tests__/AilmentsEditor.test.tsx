@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { type AilmentDraft, AilmentsEditor } from '../AilmentsEditor';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { AILMENTS_MAX } from '@/systems/wfrp/rules/downtime/types';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/components/ui/select-field', async () => ({
     SelectField: (await import('@/components/ui/__tests__/select-field-mock'))
         .SelectField,

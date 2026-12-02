@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/ops/metrics', () => ({ incr: vi.fn() }));
 
 import { heavySlotsInUse, withHeavySlot } from '../heavy-limiter';

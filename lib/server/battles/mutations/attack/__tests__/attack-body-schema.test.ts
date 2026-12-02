@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { attackBodySchema } from '@/lib/schemas/battles';
-
-vi.mock('server-only', () => ({}));
 
 const base = { attackerId: 'r', targetId: 't', d20Roll: 15, damageRolls: [1] };
 

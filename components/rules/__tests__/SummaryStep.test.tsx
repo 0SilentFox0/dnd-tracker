@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { SummaryStep } from '../system/SummaryStep';
 
 import '@/components/ui/__tests__/match-media';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { CompositionPreview } from '@/lib/utils/rules/systems/preview';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

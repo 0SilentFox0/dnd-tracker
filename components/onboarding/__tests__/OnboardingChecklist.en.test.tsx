@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createWrapper } from '@/components/onboarding/__tests__/onboarding-test-utils';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import * as api from '@/lib/api/onboarding';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.unmock('@/components/onboarding/OnboardingChecklist');
 vi.mock('@/lib/api/onboarding', async () =>
     (

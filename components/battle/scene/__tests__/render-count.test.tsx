@@ -12,13 +12,13 @@ import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const commits = vi.hoisted(() => ({
     list: 0,
     rows: new Map<string, number>(),
 }));
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
     useMediaQuery: () => false,
 }));
@@ -105,7 +105,7 @@ import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const USER = 'u1';
 

@@ -10,7 +10,6 @@ const m = vi.hoisted(() => ({
     sessions: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         worldTravelLog: { findMany: m.logs },

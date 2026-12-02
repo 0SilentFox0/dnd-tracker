@@ -7,7 +7,6 @@ import { loadPlayedSections } from '@/lib/server/scenario/page-store';
 import { logger } from '@/lib/utils/common/logger';
 import type { ScenarioContent } from '@/types/scenario';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/common/logger', () => ({ logger: { error: vi.fn() } }));
 vi.mock('@/lib/server/notifications/notify', () => ({
     notifyCampaignPlayers: vi.fn(),

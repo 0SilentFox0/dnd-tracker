@@ -8,10 +8,11 @@ import { BattleMapPanel } from '../BattleMapPanel';
 import '@/lib/test/install-systems';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
     useSystemFx: () => undefined,

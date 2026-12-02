@@ -17,7 +17,6 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('react', () => ({ cache: mocks.cache }));
-vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({
     redirect: vi.fn((href: string) => {
         throw new Error(`redirect:${href}`);

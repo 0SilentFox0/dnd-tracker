@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const prisma = vi.hoisted(() => ({
     battleScene: { findMany: vi.fn(), findFirst: vi.fn() },
 }));

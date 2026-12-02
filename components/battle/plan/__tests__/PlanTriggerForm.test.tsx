@@ -2,10 +2,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock('@/components/ui/select-field', () =>
     import('@/components/ui/__tests__/select-field-mock')
@@ -17,7 +14,7 @@ import { newPlanTrigger } from '@/lib/hooks/battles/plan/usePlanDraft';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { PlanAction } from '@/types/battle-plan';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const roster = {
     entries: [],

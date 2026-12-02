@@ -3,9 +3,10 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ReferenceList } from '@/components/campaigns/info/layout/ReferenceList';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

@@ -5,11 +5,7 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock('@/components/audio/AudioDock', () => ({ AudioDock: () => null }));
 vi.mock('@/components/soundboard/SoundboardPanel', () => ({
@@ -27,7 +23,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

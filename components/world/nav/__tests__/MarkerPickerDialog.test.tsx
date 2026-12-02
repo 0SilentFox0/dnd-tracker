@@ -6,8 +6,9 @@ import { MarkerPickerDialog } from '../MarkerPickerDialog';
 
 import { MarkerChip } from '@/components/scenario/chips/MarkerChip';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const world = vi.hoisted(() => ({
     maps: { data: undefined as unknown, isLoading: false },

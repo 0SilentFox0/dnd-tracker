@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/characters/access', () => ({
     requireCharacterRow: vi.fn(),
 }));

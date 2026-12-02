@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { OverviewClient } from '../overview-client';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { AdminOverview } from '@/types/admin';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
 

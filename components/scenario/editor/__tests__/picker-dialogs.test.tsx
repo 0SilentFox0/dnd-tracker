@@ -6,8 +6,9 @@ import { BattlePickerDialog } from '../dialogs/BattlePickerDialog';
 import { SlidePickerDialog } from '../dialogs/SlidePickerDialog';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const decks = vi.hoisted(() => ({
     list: { data: undefined as unknown, isLoading: false },

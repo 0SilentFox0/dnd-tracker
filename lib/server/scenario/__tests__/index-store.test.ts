@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest';
 const queryRaw = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: { $queryRaw: queryRaw } }));
-vi.mock('server-only', () => ({}));
 
 import { loadSummaryRelations } from '@/lib/server/scenario/index-store';
 

@@ -2,7 +2,8 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
 vi.mock('@/components/battle/use-system-battle-ui', async () => {
     const { CastTestBody } = await import(
         '@/systems/wfrp/ui/battle/CastTestBody'
@@ -15,7 +16,7 @@ import { SpellCastDialog } from '../SpellCastDialog';
 
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 type Props = Parameters<typeof SpellCastDialog>[0];
 

@@ -8,7 +8,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { GameClassData } from '@/types/classes';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/cache/reference-data', () => ({ getCachedClasses: vi.fn() }));
 
 const cls = (over: Partial<GameClassData> = {}): GameClassData => ({

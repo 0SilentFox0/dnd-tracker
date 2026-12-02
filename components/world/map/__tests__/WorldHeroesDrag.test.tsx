@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WorldHeroes } from '../WorldHeroes';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldHero } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('next/image', () => ({
     default: (p: { alt: string }) => <img alt={p.alt} />,

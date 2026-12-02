@@ -4,25 +4,20 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
-
 import { ConditionsDialog } from '@/components/battle/dm/ConditionsDialog';
 import { mazeMap } from '@/components/battle/modes/maze/__tests__/maze-fixtures';
 import { MazeToolbar } from '@/components/battle/modes/maze/tools/MazeToolbar';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
 import { CAMPAIGN_NAMESPACES } from '@/lib/i18n/scopes';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { hero } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

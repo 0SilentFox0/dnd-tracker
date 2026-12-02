@@ -7,11 +7,12 @@ import { PreviewStep } from '../steps/PreviewStep';
 import { ResultStep } from '../steps/ResultStep';
 
 import type { ContentImportState } from '@/lib/hooks/content-import';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { IMPORT_SPECS } from '@/lib/utils/content/import';
 import type { ImportReport } from '@/types/content-import';
 
-vi.unmock('next-intl');
+enableRealIntl();
 afterEach(cleanup);
 
 const render = (ui: React.ReactElement, locale: 'uk' | 'en' = 'uk') =>

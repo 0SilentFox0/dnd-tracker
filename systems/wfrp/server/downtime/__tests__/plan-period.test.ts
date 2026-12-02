@@ -10,7 +10,6 @@ import {
 } from '@/systems/wfrp/server/downtime/plan-period';
 import * as repo from '@/systems/wfrp/server/downtime/repo';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/systems/wfrp/server/downtime/repo', () => ({
     lockHeroes: vi.fn(),
     lockArtifacts: vi.fn(),

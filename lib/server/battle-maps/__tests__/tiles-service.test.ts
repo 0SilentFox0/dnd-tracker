@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const db = vi.hoisted(() => {
     const map = { mapVersion: 1, cols: 20, rows: 20 };
 

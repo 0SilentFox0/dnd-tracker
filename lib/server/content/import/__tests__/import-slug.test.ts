@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
 vi.mock('@/lib/server/content/resources', () => ({ CONTENT_RESOURCES: {} }));

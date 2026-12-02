@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { HeroStats } from '../HeroStats';
 
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { CharacterSheet } from '@/types/characters';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const mount = (corruption?: {
     points: number;

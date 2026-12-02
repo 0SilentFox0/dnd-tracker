@@ -8,6 +8,7 @@ import { BattleMapPanel } from '../panels/BattleMapPanel';
 import '@/lib/test/install-systems';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
 const library = vi.hoisted(() => ({ version: 2 }));
@@ -22,7 +23,7 @@ vi.mock('@/lib/hooks/battle-maps', async (orig) => ({
     }),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(() => {
     cleanup();

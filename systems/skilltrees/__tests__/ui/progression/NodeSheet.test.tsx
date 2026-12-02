@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderSkillTree } from './render-intl';
 
 import '@/components/ui/__tests__/match-media';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ProgressionNode } from '@/lib/utils/skills/progression';
 import {
     NodeSheet,
@@ -12,7 +13,7 @@ import {
 } from '@/systems/skilltrees/ui/progression/NodeSheet';
 import type { CharacterProgressionDto } from '@/types/progression';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const dto: CharacterProgressionDto = {
     treeId: 't',

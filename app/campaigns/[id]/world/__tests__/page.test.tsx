@@ -7,7 +7,6 @@ import WorldPage from '../page';
 
 import { viewHandler } from '@/lib/server/world/view-handlers';
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('../page-client', () => ({
     WorldPageClient: ({ mapId }: { mapId: string | null }) => (

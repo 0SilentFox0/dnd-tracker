@@ -7,9 +7,10 @@ import { WorldPlayClient } from '../WorldPlayClient';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldMarker, WorldView } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/api/world');
 

@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AbilityScoresGrid } from '../AbilityScoresGrid';
 import { PrimaryAbilityPicker } from '../PrimaryAbilityPicker';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('AbilityScoresGrid', () => {
     afterEach(cleanup);

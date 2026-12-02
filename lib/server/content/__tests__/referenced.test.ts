@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 const referenced = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: { marker: 'db' } }));
 vi.mock('@/lib/server/systems/registry', () => ({
     systemContentRefs: () => [

@@ -3,8 +3,6 @@ import { useContext, useEffect } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import {
     ConfirmContext,

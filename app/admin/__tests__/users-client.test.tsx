@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UsersClient } from '../users/users-client';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { AdminUserRow } from '@/types/admin';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const row = (over: Partial<AdminUserRow>): AdminUserRow => ({
     id: 'u1',

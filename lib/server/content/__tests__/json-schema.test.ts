@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-
-vi.mock('server-only', () => ({}));
 
 import { createUnitSchema } from '@/lib/schemas';
 import { sharedSchemas, toJsonSchemas } from '@/lib/server/content/json-schema';

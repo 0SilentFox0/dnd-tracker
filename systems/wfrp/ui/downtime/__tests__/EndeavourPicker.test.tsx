@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EndeavourPicker, isEndeavourValid } from '../EndeavourPicker';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
 import type { Endeavour } from '@/systems/wfrp/rules/downtime/types';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/components/ui/select-field', async () => ({
     SelectField: (await import('@/components/ui/__tests__/select-field-mock'))
         .SelectField,

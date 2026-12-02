@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const MODULES = {
     d20: () => import('@/systems/d20/server'),
     skilltrees: () => import('@/systems/skilltrees/server'),

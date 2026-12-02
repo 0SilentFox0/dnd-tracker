@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.unmock('next-intl');
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
+enableRealIntl();
 
 vi.mock('@/lib/hooks/scenario', () => ({
     useScenarioPages: () => ({

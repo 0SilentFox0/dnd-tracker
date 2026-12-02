@@ -7,7 +7,6 @@ const executeRaw = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/db', () => ({
     prisma: { $queryRaw: queryRaw, $executeRaw: executeRaw },
 }));
-vi.mock('server-only', () => ({}));
 
 import {
     loadDigestItems,

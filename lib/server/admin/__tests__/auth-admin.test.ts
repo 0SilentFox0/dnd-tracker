@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const m = vi.hoisted(() => ({
     queryRaw: vi.fn(),
     executeRaw: vi.fn(),

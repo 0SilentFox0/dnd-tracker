@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacterBasicInfo } from '@/components/characters/basic/CharacterBasicInfo';
 import { DraftBanner } from '@/components/characters/player-draft/DraftBanner';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { defaultCharacterFormData } from '@/lib/utils/characters/form/defaults';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/components/common/fields/ImageUpload', () => ({
     ImageUpload: ({ label }: { label: string }) => <span>{label}</span>,
 }));

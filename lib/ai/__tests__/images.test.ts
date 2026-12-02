@@ -11,7 +11,6 @@ const upload = vi.fn();
 
 const generateImageModel = vi.hoisted(() => ({ model: null as unknown }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/ai/credentials', () => {
     class AiKeyUnreadableError extends Error {}
 

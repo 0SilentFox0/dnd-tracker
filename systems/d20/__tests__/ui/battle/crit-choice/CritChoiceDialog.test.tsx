@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
 const hook = vi.hoisted(() => ({ current: null as unknown }));
 
 vi.mock('@/systems/d20/hooks/battle/useCritChoiceDialog', () => ({
@@ -18,7 +20,7 @@ import type { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoi
 import { CritChoiceDialog } from '@/systems/d20/ui/battle/crit-choice/CritChoiceDialog';
 import { CritChoiceWaitingBanner } from '@/systems/d20/ui/battle/crit-choice/CritChoiceWaitingBanner';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

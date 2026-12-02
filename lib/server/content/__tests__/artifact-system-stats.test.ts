@@ -16,7 +16,6 @@ const db = vi.hoisted(() => ({
     ),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 
 const persistIcon = vi.hoisted(() => vi.fn(async () => 'https://cdn/icon.png'));

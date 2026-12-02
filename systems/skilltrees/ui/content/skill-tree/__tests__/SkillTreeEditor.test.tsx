@@ -8,15 +8,12 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { buildTreeJson, normalizeTree } from '@/lib/utils/skills/progression';
 import { renderSkillTree } from '@/systems/skilltrees/__tests__/ui/progression/render-intl';
 import { SkillTreeEditor } from '@/systems/skilltrees/ui/content/skill-tree/editor';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+enableRealIntl();
 
 const actions = {
     setCell: vi.fn(),

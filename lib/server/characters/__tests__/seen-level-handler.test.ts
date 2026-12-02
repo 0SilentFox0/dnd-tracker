@@ -5,7 +5,6 @@ const h = vi.hoisted(() => ({
     access: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: h }));
 vi.mock('@/lib/server/characters/operation-context', () => ({
     operationAccess: h.access,

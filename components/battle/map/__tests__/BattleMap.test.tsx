@@ -7,12 +7,13 @@ import { clickCell, hoverCell, pressCell, stubGridCtm } from './grid-pointer';
 import { BattleMap } from '@/components/battle/map';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CombatStatus } from '@/lib/constants/battle';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(() => {
     cleanup();

@@ -19,7 +19,6 @@ const mocks = vi.hoisted(() => {
     };
 });
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: mocks.prisma }));
 vi.mock('@/lib/server/campaigns/rules', async (orig) => ({
     ...(await orig<object>()),

@@ -7,10 +7,11 @@ import { ScenarioShowDock } from '../ScenarioShowDock';
 
 import { IntlWrapper, render } from '@/components/ui/__tests__/uk-intl';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ScenarioContent } from '@/types/scenario';
 import type { ShowState } from '@/types/show';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/components/audio/AudioDock', () => ({
     AudioDock: () => <div>audio-dock</div>,

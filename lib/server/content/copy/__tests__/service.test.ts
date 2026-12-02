@@ -14,7 +14,6 @@ const {
     exportCampaign: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { campaignTrack: { count: async () => 0 } },
 }));

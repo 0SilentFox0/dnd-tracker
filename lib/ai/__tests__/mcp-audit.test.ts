@@ -2,8 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { mcpAuditLogger } from '../mcp-audit';
 
-vi.mock('server-only', () => ({}));
-
 afterEach(() => vi.restoreAllMocks());
 
 describe('mcpAuditLogger', () => {

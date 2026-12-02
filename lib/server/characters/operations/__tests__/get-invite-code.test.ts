@@ -4,7 +4,6 @@ const h = vi.hoisted(() => ({
     character: { findUnique: vi.fn() },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: h }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireAuth: vi.fn() }));
 

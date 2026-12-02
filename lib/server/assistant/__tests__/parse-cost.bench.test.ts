@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/campaigns/rules', () => ({
     readCampaignRules: vi.fn(),
     updateCampaignRules: vi.fn(async () => ({ ok: true })),

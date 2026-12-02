@@ -3,10 +3,11 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/components/ui/__tests__/match-media';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { CareersPage } from '@/systems/wfrp/ui/dm/CareersPage';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const mocks = vi.hoisted(() => ({
     push: vi.fn(),

@@ -5,7 +5,6 @@ import { prisma } from '@/lib/db';
 import { requireCharacterAccess } from '@/lib/server/characters/access';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/db', () => ({ prisma: { character: { findUnique: vi.fn() } } }));
 

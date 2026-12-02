@@ -8,7 +8,6 @@ const nameTaken = vi.hoisted(() => vi.fn());
 
 const inUse = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedFeats: vi.fn(async () => []),

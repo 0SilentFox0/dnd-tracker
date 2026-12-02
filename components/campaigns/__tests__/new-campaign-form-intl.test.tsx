@@ -7,9 +7,10 @@ import { NewCampaignForm } from '../NewCampaignForm';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { getTemplates } from '@/lib/api/templates';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/templates', async (original) => ({

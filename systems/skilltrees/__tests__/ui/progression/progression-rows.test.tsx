@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderSkillTree } from './render-intl';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ProgressionNode } from '@/lib/utils/skills/progression';
 import type {
     BranchRow as Row,
@@ -16,7 +17,7 @@ import { PointsHeader } from '@/systems/skilltrees/ui/progression/PointsHeader';
 import { UltimateRow } from '@/systems/skilltrees/ui/progression/UltimateRow';
 import type { CharacterProgressionDto } from '@/types/progression';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const dto = (): CharacterProgressionDto => ({
     treeId: 't',

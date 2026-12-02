@@ -1,8 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/components/systems/registry';
 import '@/lib/test/install-systems';
@@ -10,9 +8,10 @@ import { ParticipantDetails } from '@/components/battle/participants/Participant
 import { DockHp } from '@/components/battle/turn/dock/DockHp';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('hpLabel: підпис HP за системою', () => {
     afterEach(cleanup);

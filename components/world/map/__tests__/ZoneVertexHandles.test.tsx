@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ZoneVertexHandles } from '../ZoneVertexHandles';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { Polygon } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

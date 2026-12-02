@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
     }),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/campaigns/access', () => ({
     requireCampaignDMOrDemo: mocks.requireCampaignDMOrDemo,
 }));

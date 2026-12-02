@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('react', async (orig) => ({
     ...(await orig<typeof import('react')>()),
     cache: <T>(fn: T) => fn,

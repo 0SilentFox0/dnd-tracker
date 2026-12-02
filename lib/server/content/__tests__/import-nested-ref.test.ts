@@ -1,11 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
-
-import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
-
-vi.mock('server-only', () => ({}));
+import { describe, expect, it } from 'vitest';
 
 import { createRaceSchema } from '@/lib/schemas';
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
+import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { importContent } from '@/lib/server/content/import/import-content';
 import type { Actor } from '@/lib/utils/api/actor';

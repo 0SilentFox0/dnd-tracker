@@ -9,7 +9,6 @@ import * as scenarioRoute from '@/app/api/campaigns/[id]/scenario/route';
 import * as showRoute from '@/app/api/campaigns/[id]/show/route';
 import * as uploadRoute from '@/app/api/campaigns/[id]/tracks/upload-url/route';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/auth', () => ({
     getSessionUserId: vi.fn(async () => null),
     getAuthUser: vi.fn(async () => null),

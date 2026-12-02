@@ -2,11 +2,12 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { ModeTabs, OptionCard } from '@/systems/wfrp/ui/creation/OptionCard';
 import { TableRowsEditor } from '@/systems/wfrp/ui/creation/TableRowsEditor';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: (p: {

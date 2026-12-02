@@ -8,10 +8,11 @@ import { BattleMap } from '@/components/battle/map';
 import { MazeViewProvider } from '@/components/battle/modes/maze/view/MazeViewProvider';
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { cellPolygon } from '@/lib/utils/battle/grid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(() => {
     cleanup();

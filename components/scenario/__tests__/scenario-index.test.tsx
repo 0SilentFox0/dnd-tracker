@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioIndex } from '@/components/scenario';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ScenarioPageSummary } from '@/types/scenario';
 
 afterEach(cleanup);
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const page = (over: Partial<ScenarioPageSummary>): ScenarioPageSummary => ({
     id: 'x',

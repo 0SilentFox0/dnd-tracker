@@ -4,15 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderSkillTree } from './render-intl';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { buildTreeJson, normalizeTree, resolveLearned } from '@/lib/utils/skills/progression';
 import { progressionView, rankOffers } from '@/systems/skilltrees/rules/progression';
 import { ProgressionPanel } from '@/systems/skilltrees/ui/progression';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+enableRealIntl();
 
 const learn = vi.fn(async () => true);
 

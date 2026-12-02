@@ -5,9 +5,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { CategoriesStep } from '../steps/CategoriesStep';
 
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
-vi.unmock('next-intl');
+enableRealIntl();
 afterEach(cleanup);
 
 const wizard = {

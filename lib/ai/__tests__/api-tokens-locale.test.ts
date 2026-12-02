@@ -10,7 +10,6 @@ const db = vi.hoisted(() => ({
     scopes: [] as string[],
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         apiToken: {

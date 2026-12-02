@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const m = vi.hoisted(() => ({
     requireAdmin: vi.fn(),
     findUser: vi.fn(),

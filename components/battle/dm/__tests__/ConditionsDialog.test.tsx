@@ -4,13 +4,8 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
-
 import { ConditionsDialog } from '@/components/battle/dm/ConditionsDialog';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { hero } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -18,7 +13,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

@@ -14,7 +14,6 @@ const m = vi.hoisted(() => ({
     del: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         worldEnemyPin: {

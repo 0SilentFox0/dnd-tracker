@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.unmock('next-intl');
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
+enableRealIntl();
 
 const hooks = vi.hoisted(() => ({
     items: [] as unknown[],

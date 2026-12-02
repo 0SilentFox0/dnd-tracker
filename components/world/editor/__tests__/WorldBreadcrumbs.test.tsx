@@ -8,8 +8,9 @@ import { WorldEditorContext } from '../WorldEditorContext';
 import { HudPageHeader } from '@/components/hud/page';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

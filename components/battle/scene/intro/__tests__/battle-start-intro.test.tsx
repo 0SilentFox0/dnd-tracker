@@ -9,8 +9,9 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const hold = vi.hoisted(() => vi.fn());
 

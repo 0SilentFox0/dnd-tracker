@@ -27,7 +27,6 @@ const h = vi.hoisted(() => ({
     cachedMainSkills: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/server/content/detach-refs', () => ({
     detachRefs: h.detach,

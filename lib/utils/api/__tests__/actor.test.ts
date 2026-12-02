@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     ...(await orig<typeof import('@/lib/ai/api-tokens')>()),
     verifyApiToken: vi.fn(),

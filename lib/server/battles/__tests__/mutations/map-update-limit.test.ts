@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
     maxSide: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/battle-maps/library-service', () => ({
     getMap: mocks.getMap,
 }));

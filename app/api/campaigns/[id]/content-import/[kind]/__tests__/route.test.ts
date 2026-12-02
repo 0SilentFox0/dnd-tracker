@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const importContent = vi.hoisted(() => vi.fn());
 
 const withHeavySlot = vi.hoisted(() => vi.fn());

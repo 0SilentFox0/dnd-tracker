@@ -16,13 +16,14 @@ import { HeroEyesSelect } from '../HeroEyesSelect';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
 import { useHeroEyes } from '@/lib/hooks/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock(
     '@/components/ui/select-field',
     () => import('@/components/ui/__tests__/select-field-mock')
 );
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/api/world');
 

@@ -28,7 +28,6 @@ const ENEMY = {
     y: 0.4,
 };
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         worldPosition: { findMany: m.positions },

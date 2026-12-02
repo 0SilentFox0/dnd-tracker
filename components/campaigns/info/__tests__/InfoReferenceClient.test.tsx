@@ -3,13 +3,14 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { InfoReferenceClient } from '@/components/campaigns/info/InfoReferenceClient';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type {
     SkillForReference,
     SpellForReference,
 } from '@/types/info-reference';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),

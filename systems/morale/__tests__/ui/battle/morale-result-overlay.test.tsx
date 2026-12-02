@@ -8,13 +8,12 @@ import {
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { moraleResultFx } from '@/systems/morale/rules/result-fx';
 import { MoraleResultOverlay } from '@/systems/morale/ui/battle/MoraleResultOverlay';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const extra = moraleResultFx({
     outcome: 'extra',
