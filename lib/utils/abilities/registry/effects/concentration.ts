@@ -5,6 +5,7 @@ import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { savesOf } from '@/lib/utils/battle/saves/access';
@@ -57,6 +58,8 @@ export function applyBreakConcentration(
                 rules: ctx.rules,
                 rng: ctx.rng,
                 vsSpell: true,
+                round: ctx.round,
+                map: ctx.map,
             });
 
             const resisted = saves.resolve(target, roll);
@@ -65,6 +68,10 @@ export function applyBreakConcentration(
                 ps = replaceParticipant(ps, resisted.participant);
                 messages.push(resisted.message);
             }
+
+            ps = applyRollUses(ps, roll.uses, ctx.round);
+
+            if (roll.rollModLines) messages.push(...roll.rollModLines);
 
             messages.push(
                 textRef('abilityText.log.initialSave', {

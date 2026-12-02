@@ -26,6 +26,7 @@ export {
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 export {
+    applyRollUses,
     type RollModUse,
     withinLimits,
 } from '@/lib/utils/abilities/engine/core/usage';

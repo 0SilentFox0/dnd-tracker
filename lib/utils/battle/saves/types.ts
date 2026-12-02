@@ -1,10 +1,12 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
+import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { GameClassData } from '@/types/classes';
 import type { LogLine } from '@/types/text';
 
@@ -30,6 +32,8 @@ export interface SaveRollInput {
     advantage?: boolean;
     disadvantage?: boolean;
     rider?: RiderPicker;
+    round?: number;
+    map?: BattleMapConfig | null;
 }
 
 export interface SaveRollResult {
@@ -43,6 +47,8 @@ export interface SaveRollResult {
     autoFail: boolean;
     riderBonus?: number;
     bonusDice?: BonusDieRoll[];
+    uses?: RollModUse[];
+    rollModLines?: LogLine[];
 }
 
 export interface SaveResolution<T> {
@@ -61,6 +67,9 @@ export interface CheckRollInput {
     rng: () => number;
     presetRoll?: number;
     advantage?: boolean;
+    round?: number;
+    needed?: number;
+    map?: BattleMapConfig | null;
 }
 
 export interface CheckRollResult {
@@ -71,6 +80,8 @@ export interface CheckRollResult {
     total: number;
     mode: D20Mode;
     bonusDice?: BonusDieRoll[];
+    uses?: RollModUse[];
+    rollModLines?: LogLine[];
 }
 
 export interface SaveEndsEntry {

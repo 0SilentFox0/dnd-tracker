@@ -35,7 +35,7 @@ const loaded = (...effects: StaticEffect[]): BattleParticipant => {
 describe('проходи модифікаторів', () => {
     const spy = vi.spyOn(collect, 'collectModifiers');
 
-    it('rollSave — не більше двох проходів і стабільні результати', () => {
+    it('rollSave — не більше трьох проходів (прапорці, бонуси, rollModifier) і стабільні результати', () => {
         const t = loaded(
             { kind: 'flag', flag: 'saveAdvantage', abilities: 'all' },
             { kind: 'flag', flag: 'saveProficiency', abilities: ['dexterity'] },
@@ -53,11 +53,11 @@ describe('проходи модифікаторів', () => {
             rng: seq(0.1, 0.9),
         });
 
-        expect(spy.mock.calls.length).toBeLessThanOrEqual(2);
+        expect(spy.mock.calls.length).toBeLessThanOrEqual(3);
         expect(r).toMatchObject({ roll: 19, mode: 'advantage', bonus: 4 });
     });
 
-    it('rollCheck — не більше двох проходів', () => {
+    it('rollCheck — не більше трьох проходів', () => {
         const t = loaded(
             { kind: 'flag', flag: 'checkAdvantage', skills: 'all' },
             { kind: 'flag', flag: 'skillExpertise', skills: ['stealth'] }
@@ -73,7 +73,7 @@ describe('проходи модифікаторів', () => {
             rng: seq(0.1, 0.9),
         });
 
-        expect(spy.mock.calls.length).toBeLessThanOrEqual(2);
+        expect(spy.mock.calls.length).toBeLessThanOrEqual(3);
         expect(r).toMatchObject({ mode: 'advantage', bonus: 6 });
     });
 

@@ -544,6 +544,8 @@ export function resolveOutcome(
                 creatureType: state.caster.abilities.creatureType,
             },
             rider: flow.ctx.crit?.rider,
+            round: flow.ctx.round,
+            map: flow.ctx.map,
         });
 
         const { roll, mod, bonus, total } = r;
@@ -565,6 +567,10 @@ export function resolveOutcome(
 
         if (resisted.message)
             flow.ps = replaceParticipant(flow.ps, resisted.participant);
+
+        flow.ps = applyRollUses(flow.ps, r.uses, flow.ctx.round);
+
+        if (r.rollModLines) flow.messages.push(...r.rollModLines);
 
         const success = resisted.result.success;
 
