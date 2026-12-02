@@ -7,6 +7,7 @@ import { applyCriticalEffect, critFlavorOf } from './critical';
 
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import type { ServerLabelType } from '@/lib/utils/battle/action-types';
 import {
     type ActionFlow,
@@ -14,7 +15,10 @@ import {
     getP,
     put,
 } from '@/lib/utils/battle/common/action-flow';
-import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
+import {
+    attackDamageParts,
+    damageDiceSlots,
+} from '@/lib/utils/battle/damage/attack-parts';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -82,10 +86,13 @@ function judgeServer(
         sceneState: flow.sceneState,
         map: flow.ctx.map,
         crit: flow.ctx.crit,
+        round: input.currentRound,
         offTurn: { noun: labelsOf(input.label).noun },
     });
 
     if (r.scene) flow.sceneState = r.scene;
+
+    flow.ps = applyRollUses(flow.ps, r.uses, input.currentRound);
 
     flow.messages.push(...r.lines);
 
@@ -142,9 +149,39 @@ export function resolveServerAttack(input: ServerAttackInput): {
             ? []
             : rollGroups(parseDiceLenient(formula).groups, rng);
 
-        const damageRolls = critDoublesDice(flow.ctx.rules, roll.isCritical)
+        const doubled = critDoublesDice(flow.ctx.rules, roll.isCritical);
+
+        const rolled = doubled
             ? critDamageRolls({ formula, rolls: single, rng }).rolls
             : single;
+
+        const slots = damageDiceSlots(
+            getP(flow, attackerId),
+            attack,
+            flow.ctx.rules
+        );
+
+        const adjusted = ruleSystemOf(
+            flow.ctx.rules
+        ).combat.attack?.adjustDamageDice?.({
+            participants: flow.ps,
+            attackerId,
+            targetId,
+            attack,
+            rolls: rolled,
+            slots: doubled ? [...slots, ...slots] : slots,
+            rng,
+            round,
+            map: flow.ctx.map,
+            rules: flow.ctx.rules,
+        });
+
+        if (adjusted) {
+            flow.messages.push(...adjusted.lines);
+            flow.ps = applyRollUses(flow.ps, adjusted.uses, round);
+        }
+
+        const damageRolls = adjusted?.rolls ?? rolled;
 
         const { hitDamage } = resolveHit({
             flow,

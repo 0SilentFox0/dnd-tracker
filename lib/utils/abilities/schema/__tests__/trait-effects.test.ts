@@ -115,7 +115,8 @@ describe('wfrp trait effects', () => {
         ] as const) {
             const kinds = allowedEffectKinds(trigger);
 
-            for (const k of WFRP_EFFECT_KINDS) expect(kinds).not.toContain(k);
+            for (const k of WFRP_EFFECT_KINDS)
+                if (k !== 'wfrpTestMod') expect(kinds).not.toContain(k);
         }
     });
 
@@ -131,9 +132,11 @@ describe('system effect rows', () => {
         expect(WFRP_EFFECT_ROWS.map((e) => e.kind)).toEqual([
             ...WFRP_EFFECT_KINDS,
         ]);
-        expect(SYSTEM_EFFECT_ROWS.map((r) => r.kind)).toEqual([
-            ...WFRP_EFFECT_KINDS,
-        ]);
+        expect(
+            SYSTEM_EFFECT_ROWS.filter((r) => r.system === 'wfrp').map(
+                (r) => r.kind
+            )
+        ).toEqual([...WFRP_EFFECT_KINDS]);
         expect(isSystemEffectKind('wfrpWard')).toBe(true);
         expect(isSystemEffectKind('heal')).toBe(false);
     });

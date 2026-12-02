@@ -13,6 +13,7 @@ import {
 import { isAreaTarget, PASSIVE_TARGETS, statFlag } from './kinds';
 import { nestedEffects } from './nested-effects';
 import { AbilityParamsSchema } from './params';
+import { PASSIVE_LIMIT_KINDS } from './passive-limits';
 import { isStaticCondition } from './static-condition';
 import { isActionScopedTrigger, type Trigger, TriggerSchema } from './triggers';
 
@@ -252,11 +253,20 @@ export const AbilitySchema = z
     })
     .superRefine((a, ctx) => {
         if (a.trigger.event === 'passive' && a.limits) {
-            ctx.addIssue({
-                code: 'custom',
-                path: ['limits'],
-                message: 'abilities.validation.passiveNoLimits',
-            });
+            const limitable = a.effects.filter((e) =>
+                PASSIVE_LIMIT_KINDS.has(e.kind)
+            ).length;
+
+            if (limitable < a.effects.length) {
+                ctx.addIssue({
+                    code: 'custom',
+                    path: ['limits'],
+                    message:
+                        limitable > 0
+                            ? 'abilities.validation.passiveLimitsKinds'
+                            : 'abilities.validation.passiveNoLimits',
+                });
+            }
         }
 
         if (a.maxStacks !== undefined && !a.stackable) {

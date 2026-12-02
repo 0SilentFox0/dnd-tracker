@@ -269,6 +269,8 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpTalent', talent: 'dualWielder' },
     { kind: 'wfrpCreature', trait: 'swarm', rating: 2 },
     { kind: 'wfrpRegenerate' },
+    { kind: 'rollModifier', roll: 'damage', mode: 'floor', min: 3 },
+    { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
 ] as const satisfies readonly SystemEffect[];
 
 const MERGED_EFFECTS: Effect[] = [
@@ -394,7 +396,11 @@ const CONDITION_BASES: Record<Condition['type'], Condition> = {
     targetRace: { type: 'targetRace', races: ['Orc'] },
     weaponTrait: { type: 'weaponTrait', traits: ['finesse', 'light'] },
     targetSize: { type: 'targetSize', who: 'eventTarget', max: 'medium' },
-    targetHasTag: { type: 'targetHasTag', who: 'eventTarget', tags: ['undead'] },
+    targetHasTag: {
+        type: 'targetHasTag',
+        who: 'eventTarget',
+        tags: ['undead'],
+    },
     saveResult: { type: 'saveResult', result: 'fail', byAtLeast: 5 },
     onTerrain: { type: 'onTerrain', who: 'eventTarget', kind: 'difficult' },
     targetDead: { type: 'targetDead' },

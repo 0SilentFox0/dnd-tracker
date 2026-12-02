@@ -8,6 +8,7 @@ import {
     findParticipant,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { savesOf } from '@/lib/utils/battle/saves/access';
@@ -76,7 +77,11 @@ export function applyRepeatSave(
 
             if (r.success === null) continue;
 
-            ps = updateParticipant(ps, id, () => r.participant);
+            ps = applyRollUses(
+                updateParticipant(ps, id, () => r.participant),
+                r.uses,
+                ctx.round ?? 0
+            );
             messages.push(...r.messages);
             events.push(
                 saveResolvedEvent({

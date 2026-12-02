@@ -538,7 +538,23 @@
     "type": "general",
     "description": "Persuasive speaker. Each rank, the DM grants an edge on Charm-style social tests.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Silver Tongue",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "haggler-s-instinct",
@@ -546,7 +562,23 @@
     "type": "general",
     "description": "Knows what a thing is worth. Each rank, the DM grants an edge when bargaining.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Haggler's Instinct",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "haggle",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "night-owl",
@@ -562,7 +594,23 @@
     "type": "general",
     "description": "Nimble hands. Each rank, the DM grants an edge on sleight-of-hand and pickpocketing.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Light Fingers",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "sleight-of-hand",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lock-whisperer",
@@ -570,7 +618,23 @@
     "type": "general",
     "description": "Has a feel for latches and tumblers. Each rank, the DM grants an edge when picking locks.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lock Whisperer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lockpicking",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "trail-sense",
@@ -578,7 +642,23 @@
     "type": "general",
     "description": "Rarely loses the path. Each rank, the DM grants an edge on navigation in the wild.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Trail Sense",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "navigation",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "way-with-beasts",
@@ -602,7 +682,23 @@
     "type": "general",
     "description": "Understands currents and shoals. The DM grants an edge when crossing or navigating rivers.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "River Reader",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "navigation",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "born-swimmer",
@@ -650,7 +746,23 @@
     "type": "general",
     "description": "Hard to frighten. The DM grants an edge when resisting fear.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Steel Nerves",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "cool",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lamp-lit-studies",
@@ -658,7 +770,23 @@
     "type": "general",
     "description": "Learns well by candlelight. Each rank, the DM grants an edge on research and study.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lamp-Lit Studies",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "research",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "crowd-reader",
@@ -682,7 +810,23 @@
     "type": "general",
     "description": "Hardened to the long road. Each rank, the DM grants an edge when enduring long journeys.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Road-Worn",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "keen-ears",
@@ -690,7 +834,23 @@
     "type": "general",
     "description": "Hears what others miss. The DM grants an edge on listening tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Keen Ears",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "perception",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quick-study",
@@ -735,14 +895,46 @@
     "name": "Light Step",
     "type": "origin",
     "description": "Hearthkin. Moves almost silently. The DM grants an edge on sneaking.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Light Step",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "stealth",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "underfoot",
     "name": "Underfoot",
     "type": "origin",
     "description": "Hearthkin. Small enough to go unnoticed. The DM grants an edge when slipping through a crowd.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Underfoot",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "stealth:urban",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "twilight-eyes",
@@ -780,7 +972,23 @@
     "name": "Wildwalker",
     "type": "origin",
     "description": "Thornkin. Advantage on Stealth in the countryside, and finds the easy way through wild land.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Wildwalker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "stealth:rural",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "winning-ways",
@@ -788,7 +996,23 @@
     "type": "general",
     "description": "+5 Fellowship; an easy charm that makes people want to agree.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Winning Ways",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpFel",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "easy-talker",
@@ -796,7 +1020,23 @@
     "type": "general",
     "description": "Advantage on Gossip tests, and quick to find where the rumours are traded.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Easy Talker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "gossip",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "steadied-weave",
@@ -812,7 +1052,23 @@
     "type": "general",
     "description": "Advantage on Stealth in towns; knows the quick routes through the streets.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Alley Prowler",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "stealth:urban",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "both-handed",
@@ -843,7 +1099,23 @@
     "type": "general",
     "description": "Advantage on Perception tests that rely on smell.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Keen Sense (Smell)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "perception",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "keen-sense-taste",
@@ -851,7 +1123,23 @@
     "type": "general",
     "description": "Advantage on Perception tests that rely on taste.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Keen Sense (Taste)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "perception",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "keen-sense-touch",
@@ -859,7 +1147,23 @@
     "type": "general",
     "description": "Advantage on Perception tests that rely on touch.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Keen Sense (Touch)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "perception",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-embers",
@@ -1122,7 +1426,23 @@
     "type": "general",
     "description": "Gauge a bribe's price; advantage on Bribery.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Palm Greaser",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "bribery",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "stacked-deck",
@@ -1258,7 +1578,23 @@
     "type": "general",
     "description": "Animals act and move at your word; advantage on Drive.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Whip Hand",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "drive",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "pinpoint-shot",
@@ -1282,7 +1618,23 @@
     "type": "general",
     "description": "Advantage on Gamble tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gaming Streak",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "gamble",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "weapon-wrest",
@@ -1624,7 +1976,23 @@
     "type": "general",
     "description": "Advantage on Charm tests when you speak for your faith.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fervent Cause (Faith)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fervent-cause-guild",
@@ -1632,7 +2000,23 @@
     "type": "general",
     "description": "Advantage on Charm tests when you speak for your guild.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fervent Cause (Guild)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fervent-cause-homeland",
@@ -1640,7 +2024,23 @@
     "type": "general",
     "description": "Advantage on Charm tests when you speak for your homeland.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fervent Cause (Homeland)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "slow-to-bleed",
@@ -1664,7 +2064,23 @@
     "type": "general",
     "description": "Advantage on Leadership tests made in combat.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Rallying Voice",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "leadership",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "hard-head",
@@ -1680,7 +2096,23 @@
     "type": "general",
     "description": "Advantage on Cool tests to resist the influence of others.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unbowed Will",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "cool",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "spring-back",
@@ -1688,7 +2120,23 @@
     "type": "general",
     "description": "Advantage on acrobatic tests; stand up from Prone by passing a test.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Spring Back",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "clean-incantation",
@@ -1736,7 +2184,23 @@
     "type": "general",
     "description": "+5 Agility per rank.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Quick Feet",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpAg",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lip-reader",
@@ -1784,7 +2248,23 @@
     "type": "general",
     "description": "+5 Ballistic Skill per rank.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Steady Shooter",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpBs",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "face-changer",
@@ -1832,7 +2312,23 @@
     "type": "general",
     "description": "Advantage on Intimidate tests; thieves think twice before targeting you.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Looming Menace",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "intimidate",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "accent-mimic",
@@ -1840,7 +2336,28 @@
     "type": "general",
     "description": "Advantage on acting and comedy tests; you can copy accents.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Accent Mimic",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "entertain:acting",
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "entertain:comedy",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deft-hands",
@@ -1848,7 +2365,23 @@
     "type": "general",
     "description": "+5 Dexterity per rank.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deft Hands",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpDex",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "gentle-birth",
@@ -1864,7 +2397,23 @@
     "type": "general",
     "description": "Advantage on Intuition tests to find fights and gambling.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Trouble Sniffer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "intuition",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "coin-lore",
@@ -1872,7 +2421,23 @@
     "type": "general",
     "description": "Advantage on tests to identify the origin of coins and artefacts.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Coin Lore",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "evaluate",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "alms-charm",
@@ -1880,7 +2445,23 @@
     "type": "general",
     "description": "Advantage on Charm tests while begging.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Alms Charm",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "true-ear",
@@ -1888,7 +2469,28 @@
     "type": "general",
     "description": "Learn tunes by ear; advantage on singing and playing tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "True Ear",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "entertain:singing",
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "play",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "minor-gift",
@@ -1912,7 +2514,23 @@
     "type": "general",
     "description": "Advantage on Navigation tests; you always know where north is.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Inner Compass",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "navigation",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dose-maker",
@@ -1928,7 +2546,28 @@
     "type": "general",
     "description": "Advantage on Row and Sail tests when passing through danger.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Helm Craft",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "row",
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "sail",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dogged-pursuit",
@@ -2032,7 +2671,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Folklore) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Folklore)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:folklore",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-genealogy",
@@ -2040,7 +2695,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Genealogy) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Genealogy)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:genealogy",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-heraldry",
@@ -2048,7 +2719,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Heraldry) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Heraldry)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:heraldry",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-history",
@@ -2056,7 +2743,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (History) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (History)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:history",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-law",
@@ -2064,7 +2767,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Law) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Law)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:law",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-medicine",
@@ -2072,7 +2791,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Medicine) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Medicine)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:medicine",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-metallurgy",
@@ -2080,7 +2815,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Metallurgy) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Metallurgy)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:metallurgy",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-politics",
@@ -2088,7 +2839,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Politics) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Politics)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:politics",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-riverways",
@@ -2096,7 +2863,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Riverways) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Riverways)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:riverways",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-science",
@@ -2104,7 +2887,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Science) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Science)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:science",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-spirits",
@@ -2112,7 +2911,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Spirits) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Spirits)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:spirits",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-wrecks",
@@ -2120,7 +2935,23 @@
     "type": "general",
     "description": "Per rank, +1 SL on Lore (Wrecks) tests.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Scholar (Wrecks)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:wrecks",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "sharp-mind",
@@ -2128,7 +2959,23 @@
     "type": "general",
     "description": "+5 Intelligence per rank; a quick, retentive wit.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Sharp Mind",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpInt",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "wall-climber",
@@ -2136,7 +2983,23 @@
     "type": "general",
     "description": "Advantage on Climb tests; you can scale sheer surfaces.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Wall Climber",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "climb",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "plot-weaver",
@@ -2248,7 +3111,23 @@
     "type": "general",
     "description": "Advantage on Athletics tests to run and jump.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fast Runner",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "stout-heart",
@@ -2312,7 +3191,23 @@
     "type": "general",
     "description": "Advantage on Evaluate tests; you track passing time accurately.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Quick Reckoner",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "evaluate",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "heavy-hitter",
@@ -2400,7 +3295,23 @@
     "type": "general",
     "description": "Advantage on Set Trap tests; you rig snares quickly.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Snare Wise",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "traps",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "saddle-acrobat",
@@ -2431,7 +3342,23 @@
     "type": "general",
     "description": "Advantage on Stealth underground; you track your depth.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Tunnel Stalker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "stealth:underground",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "mighty-arm",
@@ -2439,7 +3366,23 @@
     "type": "general",
     "description": "+5 Strength per rank; a heavy, well-muscled arm.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Mighty Arm",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpS",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "field-commander",
@@ -2487,7 +3430,23 @@
     "type": "general",
     "description": "+5 Willpower per rank; a calm mind that does not rattle.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Level Head",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpWp",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "hale-constitution",
@@ -2495,6 +3454,22 @@
     "type": "general",
     "description": "+5 Toughness per rank; a body that shrugs off illness and knocks.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hale Constitution",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "modifyStat",
+            "stat": "wfrpT",
+            "flat": 5
+          }
+        ]
+      }
+    ]
   }
 ]

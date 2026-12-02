@@ -32,5 +32,12 @@
     "down": "💤 {name} непритомніє, регенерація може повернути його",
     "wakes": "💚 {name} регенерує й приходить до тями",
     "dies": "💀 {name} не може регенерувати й помирає"
+  },
+  "rollMods": {
+    "floor": "{who} ({ability}): кубики шкоди {before} -> {after}",
+    "keepHigher": "{who} ({ability}): другий кидок шкоди вищий, сума {before} -> {after}",
+    "reroll": "{who} ({ability}): перекидання {before} -> {after}",
+    "missToHit": "{who} ({ability}): промах перетворено на влучання ({before} проти {after})",
+    "addDice": "{who} ({ability}): результат змінено {before} -> {after}"
   }
 }

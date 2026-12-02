@@ -9,7 +9,15 @@ import {
     regenKeepsAlive,
     regenSuppressed,
 } from '@/lib/utils/battle/damage/regen-guard';
-import { type DamageConsequencesResult, findParticipant, PERMANENT_ROUNDS, removeEffects, replaceParticipant, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
+import {
+    type DamageConsequencesResult,
+    findParticipant,
+    PERMANENT_ROUNDS,
+    removeEffects,
+    replaceParticipant,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import type {
     TurnHook,
     TurnSubjectCtx,

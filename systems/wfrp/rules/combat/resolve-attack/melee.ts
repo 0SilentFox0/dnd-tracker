@@ -53,6 +53,12 @@ import {
     qualityParry,
 } from '@/systems/wfrp/rules/equipment/quality-effects';
 import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
+import {
+    DODGE_REF,
+    mergeModes,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/percentile/test-bonus';
+import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { isAfraidOf } from '@/systems/wfrp/rules/traits/fear';
 import { isSuccess } from '@/systems/wfrp/rules/traits/psych-test';
@@ -115,6 +121,27 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
 
     const { personal, spent, held, defence } = m;
 
+    const parryBonus = wfrpTestBonus(participants, target.basicInfo.id, {
+        skill: 'melee',
+        ...(defence?.weapon && {
+            spec: ATTACK_SLOT.read(defence.weapon.system)?.group,
+        }),
+        characteristic: 'ws',
+    });
+
+    const dodgeBonus = wfrpTestBonus(
+        participants,
+        target.basicInfo.id,
+        DODGE_REF
+    );
+
+    const bonusSl = { parry: parryBonus.sl, dodge: dodgeBonus.sl };
+
+    const slByKind = {
+        parry: (defence?.sl.parry ?? 0) + bonusSl.parry,
+        dodge: (defence?.sl.dodge ?? 0) + bonusSl.dodge,
+    };
+
     return resolveOpposed({
         attackerTarget:
             attackerTargetOf(attacker, attack, edition, s.use?.target) +
@@ -148,7 +175,9 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
         defenderSlMod:
             (held.defender && !personal ? MOMENTUM_SL_BONUS : 0) +
             selfSlMod(target, edition),
-        ...(defence && { defenderSlByKind: defence.sl }),
+        ...((defence || bonusSl.parry || bonusSl.dodge) && {
+            defenderSlByKind: slByKind,
+        }),
         ...(m.unopposed && { unopposed: m.unopposed }),
         ...(personal && {
             attackerModes: {
@@ -163,8 +192,18 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
                     (attackMods?.disadvantage ?? 0),
             },
             defenderModes: {
-                parry: { advantage: hasMomentum(target) ? 1 : 0 },
-                ...(canonMods && { dodge: mountedDodgeModes(target) }),
+                parry: mergeModes(
+                    { advantage: hasMomentum(target) ? 1 : 0 },
+                    parryBonus.modes
+                ),
+                ...(canonMods
+                    ? {
+                          dodge: mergeModes(
+                              mountedDodgeModes(target),
+                              dodgeBonus.modes
+                          ),
+                      }
+                    : { dodge: dodgeBonus.modes }),
             },
         }),
         edition,

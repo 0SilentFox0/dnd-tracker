@@ -112,6 +112,30 @@ export function recordUse(
     return { ...p, battleData: { ...p.battleData, abilityUsage: usage } };
 }
 
+export interface RollModUse {
+    ownerId: string;
+    abilityKey: string;
+    pool?: { key: string; cost: number };
+}
+
+export function applyRollUses(
+    ps: BattleParticipant[],
+    uses: readonly RollModUse[] | undefined,
+    round: number
+): BattleParticipant[] {
+    if (!uses?.length) return ps;
+
+    return uses.reduce(
+        (acc, u) =>
+            acc.map((p) =>
+                p.basicInfo.id === u.ownerId
+                    ? recordUse(p, u.abilityKey, round, u.pool)
+                    : p
+            ),
+        ps
+    );
+}
+
 export function resetUsage(
     p: BattleParticipant,
     scope: 'round' | 'turn'

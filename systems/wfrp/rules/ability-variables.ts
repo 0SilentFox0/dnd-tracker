@@ -3,7 +3,7 @@ import {
     CHARACTERISTIC_KEYS,
     type CharacteristicKey,
 } from './characteristics/keys';
-import { participantChars } from './combat/participant';
+import { rawParticipantChars } from './combat/participant';
 
 import type { AbilityVariables } from '@/lib/utils/battle/kit';
 
@@ -22,7 +22,7 @@ const BONUS_NAMES: Record<CharacteristicKey, string> = {
 
 export const WFRP_ABILITY_VARIABLES: AbilityVariables = Object.fromEntries(
     CHARACTERISTIC_KEYS.flatMap((key) => [
-        [key, (p) => value(participantChars(p), key)],
-        [BONUS_NAMES[key], (p) => bonus(participantChars(p), key)],
+        [key, (p) => value(rawParticipantChars(p), key)],
+        [BONUS_NAMES[key], (p) => bonus(rawParticipantChars(p), key)],
     ])
 );

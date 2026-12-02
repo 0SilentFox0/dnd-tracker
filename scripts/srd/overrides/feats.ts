@@ -27,6 +27,10 @@ const MI_LISTS = ['Cleric', 'Druid', 'Wizard'];
 // no SRD background grants these, but the feat text allows them
 export const EXTRA_MAGIC_INITIATE_LISTS = ['Druid'];
 
+// system effects are outside the core effect union; AbilitySchema validates them at build
+const rollMod = (e: object): AbilityCore['effects'][number] =>
+    ({ kind: 'rollModifier', ...e }) as unknown as AbilityCore['effects'][number];
+
 const boon: FeatMechanics = { abilities: [], choices: [asi(1, 30)] };
 
 export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
@@ -165,9 +169,106 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
         ],
         choices: [asi(1, 20, ['wisdom', 'charisma'])],
     },
-    'srd-2024_boon-of-combat-prowess': boon,
+    'srd-2024_boon-of-combat-prowess': {
+        ...boon,
+        abilities: [
+            {
+                id: 'peerless-aim',
+                name: 'Peerless Aim',
+                core: {
+                    trigger: { event: 'passive' },
+                    limits: { perTurn: 1 },
+                    effects: [
+                        rollMod({
+                            roll: 'attack',
+                            mode: 'missToHit',
+                            maxMiss: 20,
+                        }),
+                    ],
+                },
+            },
+        ],
+    },
     'srd-2024_boon-of-dimensional-travel': boon,
-    'srd-2024_boon-of-fate': boon,
+    'srd-2024_boon-of-fate': {
+        ...boon,
+        abilities: [
+            {
+                id: 'improve-fate',
+                name: 'Improve Fate',
+                core: {
+                    trigger: { event: 'passive' },
+                    limits: { perBattle: 1 },
+                    effects: [
+                        rollMod({
+                            roll: 'd20',
+                            mode: 'addDice',
+                            dice: '2d4',
+                            rangeFeet: 60,
+                            target: 'allAllies',
+                        }),
+                        rollMod({
+                            roll: 'd20',
+                            mode: 'addDice',
+                            dice: '2d4',
+                            rangeFeet: 60,
+                            target: 'allEnemies',
+                        }),
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_great-weapon-fighting': {
+        abilities: [
+            {
+                id: 'great-weapon-fighting',
+                name: 'Great Weapon Fighting',
+                core: {
+                    trigger: { event: 'passive' },
+                    condition: {
+                        type: 'all',
+                        conditions: [
+                            { type: 'attackKind', kind: 'melee' },
+                            {
+                                type: 'weaponTrait',
+                                traits: ['twoHanded', 'versatile'],
+                            },
+                        ],
+                    },
+                    effects: [
+                        rollMod({
+                            roll: 'damage',
+                            mode: 'floor',
+                            min: 3,
+                        }),
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_savage-attacker': {
+        abilities: [
+            {
+                id: 'savage-attacker',
+                name: 'Savage Attacker',
+                core: {
+                    trigger: { event: 'passive' },
+                    condition: {
+                        type: 'not',
+                        condition: { type: 'attackKind', kind: 'magic' },
+                    },
+                    limits: { perTurn: 1 },
+                    effects: [
+                        rollMod({
+                            roll: 'damage',
+                            mode: 'keepHigher',
+                        }),
+                    ],
+                },
+            },
+        ],
+    },
     'srd-2024_boon-of-irresistible-offense': {
         ...boon,
         abilities: [

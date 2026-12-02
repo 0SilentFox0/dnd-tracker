@@ -1,6 +1,7 @@
 import { saveResolvedEvent } from './event-builders';
 import { findParticipant, replaceParticipant } from './participants';
 import type { AbilityRunContext } from './types';
+import { applyRollUses } from './usage';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
@@ -55,6 +56,8 @@ export function rollInitialSaves(
             rules: ctx.rules,
             rng: ctx.rng,
             vsSpell: false,
+            round: ctx.round,
+            map: ctx.map,
         });
 
         const resisted = isHostile(ctx.map, owner, target)
@@ -65,6 +68,10 @@ export function rollInitialSaves(
             ps = replaceParticipant(ps, resisted.participant);
             messages.push(resisted.message);
         }
+
+        ps = applyRollUses(ps, roll.uses, ctx.round);
+
+        if (roll.rollModLines) messages.push(...roll.rollModLines);
 
         const success = resisted.result.success;
 

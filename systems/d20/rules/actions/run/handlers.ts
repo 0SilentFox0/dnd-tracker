@@ -8,6 +8,7 @@ import type {
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { baseMovement } from '@/lib/utils/battle/grid/path';
 import {
+    applyRollUses,
     findParticipant,
     helpAttackEffect,
     isActive,
@@ -205,16 +206,9 @@ const hide: Handler<'hide'> = ({
     rules,
     rng,
     round,
+    map,
     done,
 }) => {
-    const check = rollCheck({
-        actor,
-        subject: { skill: 'stealth' },
-        participants,
-        rules,
-        rng,
-    });
-
     const dc = Math.max(
         0,
         ...participants
@@ -224,15 +218,35 @@ const hide: Handler<'hide'> = ({
             .map((p) => passivePerception(p, participants, rules))
     );
 
+    const check = rollCheck({
+        actor,
+        subject: { skill: 'stealth' },
+        participants,
+        rules,
+        rng,
+        round,
+        needed: dc,
+        map,
+    });
+
     const params = { total: check.total, dc };
 
-    return check.total < dc
-        ? done('🫥', spent, textRef('battleActions.core.hideSpotted', params))
-        : done(
-              '🫥',
-              upsertLabeled(spent, hiddenEffect(actor.basicInfo.id), round),
-              textRef('battleActions.core.hideHidden', params)
-          );
+    const result =
+        check.total < dc
+            ? done('🫥', spent, textRef('battleActions.core.hideSpotted', params))
+            : done(
+                  '🫥',
+                  upsertLabeled(spent, hiddenEffect(actor.basicInfo.id), round),
+                  textRef('battleActions.core.hideHidden', params)
+              );
+
+    if (!check.uses && !check.rollModLines) return result;
+
+    return {
+        ...result,
+        participants: applyRollUses(result.participants, check.uses, round),
+        messages: [...result.messages, ...(check.rollModLines ?? [])],
+    };
 };
 
 const ready: Handler<'ready'> = ({ spent, round, done }) =>
