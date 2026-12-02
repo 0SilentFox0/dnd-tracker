@@ -38,6 +38,7 @@ import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
 import { editionOf } from './rules/edition';
 import { WFRP_EQUIPMENT } from './rules/equipment';
+import { describeWfrpLog } from './rules/log/describe';
 import { WFRP_MAGIC } from './rules/magic';
 import { redactWfrpSlot } from './rules/redact';
 import { WFRP_POOLS } from './rules/resource-pools';
@@ -125,6 +126,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     creation: true,
     downtime: true,
     corruption: true,
+    characterLog: { describe: [describeWfrpLog] },
     equipment: WFRP_EQUIPMENT,
     traits: WFRP_TRAITS,
     currency: {

@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import type { CharacterGate } from '@/lib/server/characters/access';
@@ -144,7 +143,7 @@ export async function grantCorruption(
                     campaignId,
                     characterId: character.id,
                     actorUserId: access.userId,
-                    kind: CharacterLogKind.CORRUPTION,
+                    kind: 'corruption',
                     data: {
                         reason: input.reason,
                         points: 0,
@@ -178,7 +177,7 @@ export async function grantCorruption(
                 campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.CORRUPTION,
+                kind: 'corruption',
                 data: {
                     grantId,
                     reason: input.reason,
@@ -222,7 +221,7 @@ export async function undoCorruption(
                 campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.CORRUPTION,
+                kind: 'corruption',
                 data: { grantId: input.grantId, undo: true },
             },
         ]);

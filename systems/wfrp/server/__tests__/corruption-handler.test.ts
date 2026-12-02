@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
@@ -190,7 +189,7 @@ describe('grantCorruption', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.CORRUPTION,
+                kind: 'corruption',
                 data: {
                     grantId: result.grantId,
                     reason: 'dark ritual',
@@ -265,7 +264,7 @@ describe('undoCorruption', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.CORRUPTION,
+                kind: 'corruption',
                 data: { grantId: 'g1', undo: true },
             },
         ]);
@@ -336,7 +335,7 @@ describe('grantCorruption exposure', () => {
         });
         expect(vi.mocked(writeCharacterLog).mock.calls[0]![1][0]).toMatchObject(
             {
-                kind: CharacterLogKind.CORRUPTION,
+                kind: 'corruption',
                 data: { points: 0, reason: 'r' },
             }
         );

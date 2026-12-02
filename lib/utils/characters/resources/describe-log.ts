@@ -1,4 +1,6 @@
 import type { CharacterLogKindValue } from '@/lib/constants/character-log';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import {
     moduleVocab,
     type ModuleVocabId,
@@ -21,8 +23,30 @@ export interface DescribedLog {
     textParams?: Record<string, LogLine>;
 }
 
+const PRIMITIVE = (v: unknown): v is string | number =>
+    typeof v === 'string' || typeof v === 'number';
+
+function fromSystem(line: LogLine): DescribedLog {
+    if (typeof line === 'string') return { key: line };
+
+    const params: Record<string, string | number> = {};
+
+    const textParams: Record<string, LogLine> = {};
+
+    for (const [k, v] of Object.entries(line.params ?? {}))
+        if (PRIMITIVE(v)) params[k] = v;
+        else textParams[k] = v;
+
+    return {
+        key: line.message,
+        ...(line.params && { params }),
+        ...(Object.keys(textParams).length > 0 && { textParams }),
+    };
+}
+
 export function describeCharacterLog(
-    e: Pick<CharacterLogEntry, 'kind' | 'data'>
+    e: Pick<CharacterLogEntry, 'kind' | 'data'>,
+    rules: Ruleset
 ): DescribedLog {
     const d = e.data;
 
@@ -35,6 +59,12 @@ export function describeCharacterLog(
         return {
             key: `rest.log.${e.kind}${d.value ? 'Gained' : 'Removed'}`,
         };
+
+    for (const describe of ruleSystemOf(rules).characterLog?.describe ?? []) {
+        const line = describe(e.kind, d);
+
+        if (line) return fromSystem(line);
+    }
 
     switch (e.kind as CoreLogKind) {
         case 'check':
@@ -54,23 +84,6 @@ export function describeCharacterLog(
                     ...Object.fromEntries(
                         TOGGLE_TYPES.map((id) => [id, yes(d[id])])
                     ),
-                },
-            };
-        case 'test':
-            return {
-                key: 'rest.log.test',
-                params: {
-                    label: String(d.label ?? ''),
-                    roll: num('roll'),
-                    target: num('target'),
-                    sl: num('sl'),
-                    outcome: String(d.outcome),
-                    reversed: yes(d.reversed),
-                    auto:
-                        d.auto === 'success' || d.auto === 'failure'
-                            ? d.auto
-                            : 'none',
-                    difficulty: String(d.difficulty),
                 },
             };
         case 'session':
@@ -109,7 +122,7 @@ export function describeCharacterLog(
             };
         case 'advance':
             return {
-                key: d.undo ? 'rest.log.advanceUndo' : 'rest.log.advance',
+                key: 'rest.log.advance',
                 params: {
                     kind: String(d.kind),
                     key: String(d.key),
@@ -118,29 +131,10 @@ export function describeCharacterLog(
                     cost: num('cost'),
                 },
             };
-        case 'career_set':
-            return {
-                key: 'rest.log.careerSet',
-                params: { name: String(d.name ?? '') },
-            };
-        case 'career_advance':
-            return {
-                key: 'rest.log.careerAdvance',
-                params: { tier: num('tier') },
-            };
         case 'resources_edit':
             return { key: 'rest.log.resourcesEdit' };
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
-        case 'downtime':
-            return {
-                key: d.undo ? 'rest.log.downtimeUndo' : 'rest.log.downtime',
-                params: { days: num('days') },
-            };
-        case 'corruption':
-            return d.undo
-                ? { key: 'rest.log.corruptionUndo' }
-                : describeCorruptionGrant(d);
         case 'battle_result':
             return {
                 key: 'rest.log.battleResult',
@@ -151,48 +145,7 @@ export function describeCharacterLog(
                     dead: yes(d.dead),
                 },
             };
+        default:
+            return { key: 'rest.log.system' };
     }
-}
-
-function describeCorruptionGrant(d: Record<string, unknown>): DescribedLog {
-    const num = (v: unknown) => (typeof v === 'number' ? v : 0);
-
-    const summary = (d.summary ?? {}) as {
-        test?: {
-            roll?: unknown;
-            target?: unknown;
-            sl?: unknown;
-            outcome?: unknown;
-        };
-        mutation?: { text?: LogLine };
-    };
-
-    const { test, mutation } = summary;
-
-    const reason = typeof d.reason === 'string' ? d.reason : '';
-
-    return {
-        key:
-            d.mutation === true
-                ? 'rest.log.corruptionMutation'
-                : 'rest.log.corruption',
-        params: {
-            points: num(d.points),
-            total: num(d.total),
-            threshold: num(d.threshold),
-            hasReason: reason ? 'yes' : 'no',
-            reason,
-            testState: !test
-                ? 'none'
-                : test.outcome === 'success' || test.outcome === 'critical'
-                  ? 'passed'
-                  : 'failed',
-            roll: num(test?.roll),
-            target: num(test?.target),
-            sl: num(test?.sl),
-        },
-        textParams: mutation?.text
-            ? { mutationText: mutation.text }
-            : undefined,
-    };
 }

@@ -8,6 +8,7 @@ import {
 } from '@/lib/constants/character-log';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 describe('rest log lines have translations', () => {
     const kinds: CharacterLogKindValue[] = [
@@ -18,8 +19,8 @@ describe('rest log lines have translations', () => {
     ];
 
     const keys = kinds.flatMap((kind) => [
-        describeCharacterLog({ kind, data: {} }).key,
-        describeCharacterLog({ kind, data: { value: true } }).key,
+        describeCharacterLog({ kind, data: {} }, WFRP_RULES).key,
+        describeCharacterLog({ kind, data: { value: true } }, WFRP_RULES).key,
     ]);
 
     expectLabelKeys(

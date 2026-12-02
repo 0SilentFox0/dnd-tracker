@@ -454,3 +454,6 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задача 3.1: `CONDITION_UNSUPPORTED` тепер `wfrpErrors.conditionUnsupported`: dnd5e-кампанія, що шле `condition-test`/`system-condition`, отримує той самий текст, але з іншим `errorKey` у відповіді (`wfrpErrors.*` замість `errors.*`).
 - Задача 3.1: `route-scope-allow.ts` отримав виняток `constants/errors.ts` (як для `api-errors.ts`): RollDialogBody тягне `WFRP_ERRORS` у клієнтський граф, тексти лишаються серверними. Тест `client-api-errors` сканує лише `API_ERRORS.*`, `WFRP_ERRORS.*` не перевіряє.
 - Задача 3.1: `ratchets/system-surface-exempt.json` — `campaign-refs.ts` 7 → 6 (`--write`, лише спад).
+- Задачі 3.2+3.3: `describeCharacterLog(entry, rules)` тепер вимагає правила; невідомий ядру вид (напр. wfrp-рядок у d20-кампанії) дає `rest.log.system`. Увесь `test` (не лише percentile-частина) іде в хук, бо в ядрі в нього не було d20-гілки. `advance` з `undo` — теж wfrp-хук (для d20 `undo` більше не має окремого тексту).
+- Задачі 3.2+3.3: `CharacterLogTab` не рендерить рядок, доки не завантажились правила кампанії (`useCampaignRules`); зазвичай вони вже в кеші.
+- Задачі 3.2+3.3: у `describe-log-pin.test.ts.snap` зник ключ `"textParams": undefined` для corruption без мутації (семантика та сама).

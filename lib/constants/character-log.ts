@@ -12,13 +12,9 @@ export const CharacterLogKind = {
     ARCANE_RECOVERY: 'arcane_recovery',
     XP: 'xp',
     ADVANCE: 'advance',
-    CAREER_SET: 'career_set',
-    CAREER_ADVANCE: 'career_advance',
     RESOURCES_EDIT: 'resources_edit',
     CHOICES_EDIT: 'choices_edit',
     BATTLE_RESULT: 'battle_result',
-    DOWNTIME: 'downtime',
-    CORRUPTION: 'corruption',
 } as const;
 
 export type CharacterLogKindValue =

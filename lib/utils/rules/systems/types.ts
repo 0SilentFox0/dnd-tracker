@@ -31,7 +31,7 @@ import type {
 } from '@/types/characters';
 import type { FeatData } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
-import type { TextRef } from '@/types/text';
+import type { LogLine, TextRef } from '@/types/text';
 
 export interface CharacterHpInput {
     level: number;
@@ -173,6 +173,13 @@ export interface RuleSystemDefinition {
     equipment?: RuleSystemEquipment;
     traits?: RuleSystemTraits;
     currency?: RuleSystemCurrency;
+    /** Journal lines of the system's own log kinds; the first non-null line wins, null falls through to the core */
+    characterLog?: {
+        describe: readonly ((
+            kind: string,
+            data: Record<string, unknown>
+        ) => LogLine | null)[];
+    };
     /** Presence flags: the UI shows the tab; the handlers live in the system */
     downtime?: true;
     corruption?: true;

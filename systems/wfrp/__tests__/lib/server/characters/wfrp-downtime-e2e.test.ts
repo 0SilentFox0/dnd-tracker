@@ -65,7 +65,6 @@ vi.mock('@/lib/server/notifications/notify', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { InventoryLogKind } from '@/lib/constants/inventory';
 import { runCharacterOperation } from '@/lib/server/characters/operation-runner';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -461,8 +460,8 @@ describe('downtime.period', () => {
                 ]
             )
         ).toEqual([
-            ['h1', CharacterLogKind.DOWNTIME],
-            ['h2', CharacterLogKind.DOWNTIME],
+            ['h1', 'downtime'],
+            ['h2', 'downtime'],
         ]);
         expect(result.characters.find((c) => c.id === 'h1')?.purse).toEqual({
             gp: 0,

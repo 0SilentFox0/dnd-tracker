@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
@@ -172,7 +171,7 @@ async function persistHeroes<H extends Written>(
             campaignId,
             characterId: h.id,
             actorUserId: access.userId,
-            kind: CharacterLogKind.DOWNTIME,
+            kind: 'downtime',
             data: data(h),
         }))
     );

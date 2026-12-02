@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const getTranslator = async (locale: 'uk' | 'en') =>
     (
@@ -24,7 +25,7 @@ describe('describeCharacterLog wfrp', () => {
     };
 
     it('test params', () => {
-        expect(describeCharacterLog({ kind: 'test', data })).toEqual({
+        expect(describeCharacterLog({ kind: 'test', data }, WFRP_RULES)).toEqual({
             key: 'rest.log.test',
             params: {
                 label: 'WS',
@@ -40,7 +41,7 @@ describe('describeCharacterLog wfrp', () => {
     });
 
     it('test text in en and uk', async () => {
-        const d = describeCharacterLog({ kind: 'test', data });
+        const d = describeCharacterLog({ kind: 'test', data }, WFRP_RULES);
 
         expect((await getTranslator('en'))(d.key, d.params)).toBe(
             '🎲 WS: 30 vs 45 · success, SL 1 · reversed'
@@ -55,7 +56,7 @@ describe('describeCharacterLog wfrp', () => {
             describeCharacterLog({
                 kind: 'test',
                 data: { ...data, auto: 'failure', reversed: false },
-            }).params
+            }, WFRP_RULES).params
         ).toMatchObject({ auto: 'failure', reversed: 'no' });
     });
 
@@ -66,16 +67,16 @@ describe('describeCharacterLog wfrp', () => {
             describeCharacterLog({
                 kind: 'corruption',
                 data: { ...params, mutation: false },
-            })
+            }, WFRP_RULES)
         ).toMatchObject({ key: 'rest.log.corruption', params });
         expect(
             describeCharacterLog({
                 kind: 'corruption',
                 data: { ...params, mutation: true },
-            })
+            }, WFRP_RULES)
         ).toMatchObject({ key: 'rest.log.corruptionMutation', params });
         expect(
-            describeCharacterLog({ kind: 'corruption', data: { undo: true } })
+            describeCharacterLog({ kind: 'corruption', data: { undo: true } }, WFRP_RULES)
                 .key
         ).toBe('rest.log.corruptionUndo');
     });
@@ -95,7 +96,7 @@ describe('describeCharacterLog wfrp', () => {
             },
         };
 
-        const d = describeCharacterLog({ kind: 'corruption', data });
+        const d = describeCharacterLog({ kind: 'corruption', data }, WFRP_RULES);
 
         expect(d.params).toMatchObject({
             hasReason: 'yes',
@@ -125,7 +126,7 @@ describe('describeCharacterLog wfrp', () => {
         const plain = describeCharacterLog({
             kind: 'corruption',
             data: { points: 1, total: 1, threshold: 6, mutation: false },
-        });
+        }, WFRP_RULES);
 
         expect(en(plain.key, { mutationText: '', ...plain.params })).toBe(
             '☠ Corruption +1 (1/6)'
@@ -137,18 +138,18 @@ describe('describeCharacterLog wfrp', () => {
             describeCharacterLog({
                 kind: 'downtime',
                 data: { periodId: 'p', days: 7, summary: {} },
-            })
+            }, WFRP_RULES)
         ).toEqual({ key: 'rest.log.downtime', params: { days: 7 } });
         expect(
             describeCharacterLog({
                 kind: 'downtime',
                 data: { undo: true, days: 7 },
-            }).key
+            }, WFRP_RULES).key
         ).toBe('rest.log.downtimeUndo');
     });
 
     it('session', async () => {
-        const d = describeCharacterLog({ kind: 'session', data: {} });
+        const d = describeCharacterLog({ kind: 'session', data: {} }, WFRP_RULES);
 
         expect(d).toEqual({ key: 'rest.log.session' });
         expect((await getTranslator('en'))(d.key)).toBe(

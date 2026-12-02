@@ -6,6 +6,14 @@ export const WFRP_META = {
     keys: ['wfrp'],
     tokens: ['wfrp'],
     distance: { unit: 'yd', perCell: 2 },
+    vocab: {
+        characterLogTypes: [
+            { id: 'career_set' },
+            { id: 'career_advance' },
+            { id: 'downtime' },
+            { id: 'corruption' },
+        ],
+    },
     i18n: {
         server: ['wfrpErrors'],
         packs: {

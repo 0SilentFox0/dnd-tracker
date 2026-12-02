@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
@@ -162,7 +161,7 @@ describe('setCareer', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.CAREER_SET,
+                kind: 'career_set',
                 data: { careerId: 'k1', name: 'Soldier' },
             },
         ]);
@@ -243,7 +242,7 @@ describe('advanceCareer', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.CAREER_ADVANCE,
+                kind: 'career_advance',
                 data: { careerId: 'k1', tier: 2, forced },
             },
         ]);

@@ -1,5 +1,4 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import type { CharacterGate } from '@/lib/server/characters/access';
@@ -132,7 +131,7 @@ export async function setCareer(
                 campaignId: character.campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.CAREER_SET,
+                kind: 'career_set',
                 data: {
                     careerId: career.id,
                     name: career.name,
@@ -207,7 +206,7 @@ export async function advanceCareer(
                 campaignId: character.campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.CAREER_ADVANCE,
+                kind: 'career_advance',
                 data: {
                     careerId: plan.next.career?.careerId,
                     tier: plan.next.career?.tier,
@@ -254,7 +253,7 @@ export async function revertCareer(gate: CharacterGate): Promise<CareerResult> {
                 campaignId: character.campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.CAREER_SET,
+                kind: 'career_set',
                 data: {
                     careerId: plan.next.career?.careerId,
                     revert: true,

@@ -6,6 +6,7 @@ import { useProfile } from '../ProfileContext';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacterLog } from '@/lib/hooks/characters';
 import { useText } from '@/lib/i18n/use-text';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -33,8 +34,12 @@ export function CharacterLogTab() {
 
     const log = useCharacterLog(campaignId, characterId);
 
+    const rules = useCampaignRules(campaignId);
+
     const describeLine = (e: Parameters<typeof describeCharacterLog>[0]) => {
-        const { key, params, textParams } = describeCharacterLog(e);
+        if (!rules.data) return '';
+
+        const { key, params, textParams } = describeCharacterLog(e, rules.data);
 
         const resolved = Object.fromEntries(
             Object.entries(textParams ?? {}).map(([k, v]) => [k, text(v)])

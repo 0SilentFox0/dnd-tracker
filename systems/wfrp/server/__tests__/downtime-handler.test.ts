@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { loadStashState } from '@/lib/server/characters/core/stash-state';
@@ -438,7 +437,7 @@ describe('passPeriod', () => {
                 campaignId: 'camp',
                 characterId: id,
                 actorUserId: 'u1',
-                kind: CharacterLogKind.DOWNTIME,
+                kind: 'downtime',
                 data: {
                     periodId: result.periodId,
                     days: 4,
@@ -731,7 +730,7 @@ describe('undoPeriod', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.DOWNTIME,
+                kind: 'downtime',
                 data: { periodId: 'per1', undo: true },
             },
         ]);
