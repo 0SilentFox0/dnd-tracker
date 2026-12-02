@@ -165,6 +165,7 @@
     "moraleNeedsDuration": "Тимчасова мораль потребує duration",
     "durationRequired": "Потрібна duration (без неї — лише у фазі before)",
     "passiveNoLimits": "Пасивка без лімітів",
+    "passiveLimitsKinds": "Ліміти для пасивки доступні лише для ефектів, що їх підтримують",
     "maxStacksNeedsStackable": "maxStacks має сенс лише зі stackable",
     "savePassive": "Початковий рятівний кидок недоступний для пасивної здібності",
     "maxTargetsTrigger": "maxTargets доступний лише для бонусної дії та дії",

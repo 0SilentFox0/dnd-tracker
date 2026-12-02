@@ -7,6 +7,7 @@ export interface SystemEffectRegistryRow {
     kind: string;
     static: boolean;
     pickable?: false;
+    passiveLimits?: true;
     fields: readonly FieldMeta[];
     describe: (effect: never) => Segment[];
     apply: (input: never) => EffectApplyResult;

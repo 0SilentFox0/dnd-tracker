@@ -165,6 +165,7 @@
     "moraleNeedsDuration": "Temporary morale needs a duration",
     "durationRequired": "A duration is required (without it — only in the before phase)",
     "passiveNoLimits": "A passive has no limits",
+    "passiveLimitsKinds": "Limits on a passive are allowed only for effects that support them",
     "maxStacksNeedsStackable": "maxStacks only makes sense with stackable",
     "savePassive": "An initial saving throw is not available for a passive ability",
     "maxTargetsTrigger": "maxTargets is available only for a bonus action and an action",
