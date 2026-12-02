@@ -35,11 +35,7 @@ export async function persistPhase(args: {
     const delta = await deps.saveBattle(loaded, result, write);
 
     if (planAudio && deps.planAudio)
-        void deps
-            .planAudio(campaignId, battleId, planAudio)
-            .catch((error) =>
-                console.error('[battle-plan] audio command failed', error)
-            );
+        void deps.planAudio(campaignId, battleId, planAudio);
 
     const { afterSave } = mutated;
 

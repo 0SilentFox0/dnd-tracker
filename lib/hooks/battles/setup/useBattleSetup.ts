@@ -13,7 +13,10 @@ import { useNewBattleData } from './useNewBattleData';
 import { useXpBalance } from './useXpBalance';
 
 import { CharacterType } from '@/lib/constants/characters';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
+import {
+    useCampaignRules,
+    useCampaignSystemSelection,
+} from '@/lib/hooks/campaigns';
 import { hitModelOf } from '@/lib/utils/battle/balance/hit-model';
 import { sharedEnemyRace } from '@/lib/utils/battle/balance/setup';
 import { fromJson } from '@/lib/utils/common/json';
@@ -53,8 +56,10 @@ export function useBattleSetup(
 
     const encounters = rules?.encounters ?? SECTION_DEFAULTS.encounters;
 
+    const seededSystem = useCampaignSystemSelection(campaignId);
+
     const hitModel = hitModelOf(
-        rules ?? { system: { key: FALLBACK_SYSTEM_KEY } }
+        rules ?? { system: seededSystem ?? { key: FALLBACK_SYSTEM_KEY } }
     );
 
     const balanceKind: 'fair' | 'xp' =

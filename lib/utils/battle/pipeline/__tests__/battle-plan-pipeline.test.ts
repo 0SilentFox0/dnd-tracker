@@ -245,7 +245,7 @@ describe('plan in the battle pipeline', () => {
         expect(store.order).toEqual(['save', 'audio']);
     });
 
-    it('a failing planAudio never fails the mutation', async () => {
+    it('planAudio is fire-and-forget: a pending audio write never blocks the mutation', async () => {
         const store = setup(
             planOf(
                 trigger({
@@ -255,25 +255,14 @@ describe('plan in the battle pipeline', () => {
             )
         );
 
-        const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-
         await expect(
             run(
                 store,
                 withPending(killGob as never),
                 {},
-                {
-                    ...store.deps,
-                    planAudio: async () => {
-                        throw new Error('boom');
-                    },
-                }
+                { ...store.deps, planAudio: () => new Promise<void>(() => {}) }
             )
         ).resolves.toBeDefined();
-
-        await Promise.resolve();
-
-        spy.mockRestore();
     });
 
     it('a trigger fired by a player mutation never reaches the player or the public channel', async () => {

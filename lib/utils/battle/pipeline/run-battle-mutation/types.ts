@@ -67,6 +67,7 @@ export interface PipelineDeps {
     ): Promise<BattleDelta>;
     publish(messages: PusherMessage[]): void;
     onLeftActive?(campaignId: string, battleId: string): void;
+    /** Owns its failure handling: the pipeline fires it and does not await */
     planAudio?(
         campaignId: string,
         battleId: string,

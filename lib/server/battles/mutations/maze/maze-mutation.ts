@@ -1,6 +1,5 @@
 import { MAZE_OPS, type MazeEnv } from './maze-ops';
 
-import { mazeActionSchema } from '@/lib/schemas/battles';
 import { mazeGridOf } from '@/lib/utils/battle/modes/maze';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import type {
