@@ -346,7 +346,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 - [x] Тести → перенос → `grep -rn "spellSlots" components/battle lib/server/battles/mutations/counter-window` → 0 → `grep -rnw "percentile\|avertMiscast\|slBonus" lib/utils/battle/spell` → 0 → коміт.
 
-### Task 4.6: `isMonster5e`/`cr`, `HeroProgress`, M3
+### Task 4.6: `isMonster5e`/`cr`, `HeroProgress`, M3 (c0f508727)
 
 **Files:**
 - Modify: `lib/utils/rules/systems/types-participant.ts` (+`participant.unitStatblock?: (unit: UnitRow) => boolean`); d20 реалізує `unit => unit.cr != null`
