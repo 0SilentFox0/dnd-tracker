@@ -6,13 +6,11 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import {
-    diceBonusLine,
-    rollDiceBonuses,
-} from '@/lib/utils/abilities/engine/core/dice-bonus';
+import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { numericStrength } from '@/lib/utils/abilities/engine/core/strength-core';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 
 const bless = {
     kind: 'modifyStat',

@@ -4,10 +4,7 @@ import type {
 } from '@/lib/constants/critical-effects';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import {
-    diceBonusLine,
-    rollDiceBonuses,
-} from '@/lib/utils/abilities/engine/core/dice-bonus';
+import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import {
     findParticipant,
     replaceParticipant,
@@ -37,6 +34,7 @@ import {
     put,
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import {
     type CritKind,

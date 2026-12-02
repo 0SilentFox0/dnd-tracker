@@ -1,9 +1,7 @@
 import type { DiceBonus } from './collect-modifiers';
 
-import { textRef } from '@/lib/i18n/text-ref';
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { LogLine } from '@/types/text';
 
 export interface BonusDieRoll {
     label: LogLine;
@@ -42,16 +40,4 @@ export function rollDiceBonuses(
     );
 
     return { total: rolls.reduce((sum, r) => sum + r.value, 0), rolls };
-}
-
-const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
-
-export function diceBonusLine(
-    who: string,
-    rolls: readonly BonusDieRoll[]
-): LogLine {
-    return textRef('battleLog.diceBonus', {
-        who,
-        list: rolls.map((r) => `${signed(r.value)} (${r.dice})`).join(', '),
-    });
 }

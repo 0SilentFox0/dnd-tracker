@@ -5,7 +5,6 @@ import { spendRidersOnMiss } from './hit-rider';
 import { handleMiss } from './miss';
 
 import { textRef } from '@/lib/i18n/text-ref';
-import { diceBonusLine } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import {
     isActive,
     isAttackable,
@@ -35,6 +34,7 @@ import {
     put,
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import {
     attackDamageParts,
     damageDiceSlots,

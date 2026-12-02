@@ -1,5 +1,4 @@
 import { textRef } from '@/lib/i18n/text-ref';
-import { diceBonusLine } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import {
     findParticipant,
     isActive,
@@ -10,6 +9,7 @@ import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import {
     emitAndSettle,
     saveResolvedEvent,
