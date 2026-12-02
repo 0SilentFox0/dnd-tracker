@@ -194,3 +194,28 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **`breakConcentration`:** ефект ламає концентрацію цілі (Sleet Storm, Earthquake). Тег сейву `concentration` (`d20/rules/concentration/check.ts`) дає перешкоду на сейв концентрації (Cloud of Insects).
 - **`stabilize`:** module-effect модуля `deathsaves` (Spare the Dying).
 - **Межі:** шлях додаткового ходу не запускає `turnStart` (M12).
+
+## Умови й фільтри (Ч4 покриття здібностей)
+
+Спека — `docs/superpowers/specs/2026-12-02-ability-coverage-p4-filters.md`; бойова частина — [battle.md](battle.md#умови-й-фільтри-ч4-покриття-здібностей).
+- **4 умови `when`** читають контекст `rules`/`map`/`save`; без потрібного контексту (превʼю, баланс, виклик без мапи чи сейву) умова = `false`, не помилка. `conditionReadsSave` позначає умови, що читають результат сейву; саме вони знімають гейт «без сейву умову не рахуємо».
+- **`targetHasTag`:** у системі без тегів (d100/WFRP-пак без тегів) = `false`.
+- **`participantSize`:** порядок джерел — явний розмір учасника, розмір з юніта/шаблону, лише потім фолбек (для персонажа — завжди фолбек).
+- **Прапорці:** `vsCreatureTypes` на `disadvantageForAttackers` (PfEG); `disadvantage.consumeOn` (хто й коли «спалює» перешкоду).
+- **`STAGED_SAVE`:** Sleep і Sleep Breath виражені через `saveEnds.tally { successes, failures, onFail }`, окремого `staged` немає.
+- **Дані:** `filter.sizes`, `excludeCreatureTypes`, `requiresLineOfSight`, `immunityAfterSave`, `saveModeIf`; Constrict ×6 — `filter.sizes`, не `when`.
+
+## Кубики й формули (Ч5 покриття здібностей)
+
+Спека — `docs/superpowers/specs/2026-12-02-ability-coverage-p5-dice-formulas.md`; бойова частина — [battle.md](battle.md#кубики-й-формули-ч5-покриття-здібностей).
+- **`expandDice`** (`lib/utils/common/dice.ts`): підставляє токени `NdM` перед змінними; `evaluateFormula` лишається чистою арифметикою. `resolveAmount` кидає (є `rng`), `resolveFlat`, summary й таргетинг беруть середнє.
+- **`durationRounds`** (`engine/core/duration.ts`): єдине місце читання `DurationSchema.rounds` (число або `{formula}`); рахується один раз на застосування, клемп `1..MAX_DURATION_ROUNDS`; формула «чужої» системи дає клемп, не `NaN`.
+- **Змінні систем:** `AbilityModule.variables`; WFRP (`systems/wfrp/rules/ability-variables.ts`) — характеристики `ws…fel` і бонуси `wsb…wpb, fb`. d20-редактор їх не бачить (`variableNamesOf(composition)`).
+- **`roll`** на `modifyStat` (`attackBonus`/`savingThrow`/`checkBonus`) і `damageBonus` (Bless/Bane/Ray of Enfeeblement): `collectModifiers` повертає їх окремим списком `ModifierResult.rolls`, а не сумою.
+- **`checkBonus`:** стат ядра з `skill?`/`checkAbility?`, читає лише d20 `rollCheck`; WFRP ігнорує.
+- **`healMaximize` / `noHealing`:** прапорці `heal` (кубики → максимум; ціль без лікування).
+- **`maxHpBoost.reduce` / `fromDamageDealt`:** зменшення max HP як `ActiveEffect.maxHpReduced`; повертає `restoreMaxHp` тим самим шляхом, що `exhaustionHpHalved`; поточні HP не піднімає. Сума — `amount: { percentOf: 'eventDamage', … }`, `fromDamageDealt` підміняє шкоду події на `state.dealtTo[id]`.
+- **`damageReduction`:** прапорець `amount` = ціле `1..100` або кубик, `perTurn: 1`, `damageTypes?`.
+- **`deathSaveAdvantage`:** прапорець модуля `deathsaves` (`systems/deathsaves/rules/ability-flags.ts`), не ядра — `isEffectInSystem` ховає його в d100.
+- **`casting.exploding`** (вибухові кубики шкоди заклинання): у JSON `casting`, `max` — число `0..10` або формула.
+- **Межі:** WFRP-пайплайн не кидає бонусні кубики; без `rng` (превʼю, баланс, AI) — середнє.

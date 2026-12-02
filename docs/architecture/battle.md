@@ -282,6 +282,24 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - **UI:** `TurnRestrictionNotice` (`view/turn-restrictions.ts`) показує примус, обмежену дію й Slow.
 - **Концентрація:** `breakConcentration` іде через `sustain.drop` системи; сейв концентрації несе тег `concentration`.
 
+## Умови й фільтри (Ч4 покриття здібностей)
+
+Спека — `docs/superpowers/specs/2026-12-02-ability-coverage-p4-filters.md`; поля й дані — [abilities.md](abilities.md#умови-й-фільтри-ч4-покриття-здібностей).
+- **Матчер фільтра цілі** викликається в 4 точках: вибір цілей (`cast-targets`), area/template-розв'язання, цілі дії монстра, превʼю. Для area/template працює LOS (`requiresLineOfSight`); вибрана неприпустима ціль — 422 `invalid_target`.
+- **`GRAPPLED_BY_CASTER`:** умова `grappledByCaster` перевіряє захоплення саме цим кастером.
+- **Сейв:** `Outcome.save` несе результат і margin (`saveResult … byAtLeast`); `saveModeIf` перетворюється на `SaveRollInput.advantage/disadvantage`.
+- **Імунітет після сейву:** маркер `core:save-immunity:<spell>:<caster>`, перевірка `participantImmuneToSpell(casterId)`.
+- **`when` у `fireTrigger`:** умови тригера рахуються з контекстом події; `magic.targetSize` дає розмір цілі заклинанню.
+
+## Кубики й формули (Ч5 покриття здібностей)
+
+Спека — `docs/superpowers/specs/2026-12-02-ability-coverage-p5-dice-formulas.md`; поля й дані — [abilities.md](abilities.md#кубики-й-формули-ч5-покриття-здібностей).
+- **Таргетинг:** `CastTargeting` (числовий) і один `resolveTargeting(t, caster)` (`spell/targeting/values.ts`) на входах — `castSpell`, `cast-targets`, `spell-pick`, `useSpellBookTargets`, превʼю, реакції; внутрішні `aim/resolve/picked/kind-handlers` приймають лише числа. Формула з кубиком — середнє і на сервері, і в UI (паритет, без 422 на «зайвій» цілі).
+- **Бонусні кубики:** `bonusDice` кидають d20-точки (атака зброєю, spell-атака, сейв, перевірка, шкода зброї, шкода заклинання) через `rng` кожен окремо; кидок d20, переданий клієнтом, їх не скасовує.
+- **`damageReduction`:** `applyResistance` — після відсоткового опору, до порогу, шкода не від'ємна; витрата `perTurn` — в `applyDamageConsequences`, скидання — в `advance-turn` на кожному переході ходу.
+- **Вибухові кубики:** `casting.exploding` читає `cast/build-state.ts`; запобіжник `EXPLODE_SAFETY_CAP = 10`.
+- **Max HP:** `fromDamageDealt` = `state.dealtTo[id]`; зменшення діє і на ціль з 0 HP (не DEAD).
+
 ## 5e: покриття заклинань (P1–P6)
 
 Епопея «рушій заклинань до 100 % native» (спек `2026-10-28-spell-engine-coverage-spec.md`, план `…-plan.md`); P1–P6 готові (Obojima: 50/50 native; P6 — криті атак заклинанням, редактор спел-only ефектів, видалення власних станів). Імпортер розпізнає шаблони тексту 5etools generic-но (`lib/server/compendium-import/adapters/spell-patterns/`, кожне правило — з позитивним і негативним тестом); розпізнавачі йдуть **до** каскаду блокерів `deriveSpell`.
