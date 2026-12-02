@@ -31,7 +31,9 @@ describe('InitiativeTrack line', () => {
     it('centres the active participant instantly on first render', () => {
         const scroll = vi.fn();
 
-        vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scroll);
+        vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(
+            scroll
+        );
 
         const scene = fakeScene();
 

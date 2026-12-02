@@ -20,6 +20,7 @@ import { BattleDrawer } from '@/components/battle/scene/drawers/BattleDrawer';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { BattleSceneContexts } from '@/lib/hooks/battle';
+import { withSceneDefaults } from '@/lib/hooks/battle/__tests__/scene-defaults';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -69,14 +70,7 @@ function setup(intents: Record<string, unknown> = {}) {
 
     const Wrapper = ({ children }: { children: ReactNode }) => (
         <TooltipProvider>
-            <BattleSceneContexts
-                value={
-                    Object.assign(
-                        { actions: {}, intents: {} },
-                        value
-                    ) as BattleSceneValue
-                }
-            >
+            <BattleSceneContexts value={withSceneDefaults(value)}>
                 {children}
             </BattleSceneContexts>
         </TooltipProvider>

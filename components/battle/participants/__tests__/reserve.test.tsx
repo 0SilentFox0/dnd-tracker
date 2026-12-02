@@ -9,6 +9,7 @@ import { ParticipantList } from '@/components/battle/participants/ParticipantLis
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { BattleSceneContexts } from '@/lib/hooks/battle';
+import { withSceneDefaults } from '@/lib/hooks/battle/__tests__/scene-defaults';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
@@ -66,14 +67,7 @@ function renderList(isDM: boolean) {
     } as unknown as BattleSceneValue;
 
     renderWithConfirm(
-        <BattleSceneContexts
-            value={
-                Object.assign(
-                    { actions: {}, intents: {} },
-                    value
-                ) as BattleSceneValue
-            }
-        >
+        <BattleSceneContexts value={withSceneDefaults(value)}>
             <TooltipProvider>
                 <ParticipantList side={ParticipantSide.ENEMY} />
             </TooltipProvider>

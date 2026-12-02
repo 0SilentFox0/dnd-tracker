@@ -100,7 +100,14 @@ const setOpen = () => {};
 
 const dismiss = () => {};
 
-const attack = { mutate: () => {}, mutateAsync: () => {}, isPending: false };
+const attack = {
+    mutate: () => {},
+    mutateAsync: () => {},
+    isPending: false,
+    data: undefined,
+    error: null,
+    variables: undefined,
+};
 
 function scene(
     over: Partial<{
@@ -224,9 +231,7 @@ describe('BattleSceneContexts slices', () => {
 
         resetRenders();
 
-        act(() =>
-            rerender(tree(scene({ toast: 'hi', intentAttack: INTENT })))
-        );
+        act(() => rerender(tree(scene({ toast: 'hi', intentAttack: INTENT }))));
         expect(renders.chrome).toBe(0);
         expect(renders.intents).toBe(1);
     });
@@ -246,20 +251,23 @@ describe('BattleSceneContexts slices', () => {
         ['data', { data: { ok: 1 } }],
         ['error', { error: new Error('boom') }],
         ['variables', { variables: { id: 'x' } }],
-    ])('a changed mutation %s field replaces the actions slice', (_k, fields) => {
-        const { rerender } = render(tree(scene()));
+    ])(
+        'a changed mutation %s field replaces the actions slice',
+        (_k, fields) => {
+            const { rerender } = render(tree(scene()));
 
-        resetRenders();
-        seen.actions = [];
+            resetRenders();
+            seen.actions = [];
 
-        act(() => rerender(tree(scene({ attackFields: fields }))));
-        expect(renders.actions).toBe(1);
-        expect(renders.data).toBe(0);
-        expect(new Set(seen.actions).size).toBe(1);
+            act(() => rerender(tree(scene({ attackFields: fields }))));
+            expect(renders.actions).toBe(1);
+            expect(renders.data).toBe(0);
+            expect(new Set(seen.actions).size).toBe(1);
 
-        resetRenders();
+            resetRenders();
 
-        act(() => rerender(tree(scene({ attackFields: { ...fields } }))));
-        expect(renders.actions).toBe(0);
-    });
+            act(() => rerender(tree(scene({ attackFields: { ...fields } }))));
+            expect(renders.actions).toBe(0);
+        }
+    );
 });
