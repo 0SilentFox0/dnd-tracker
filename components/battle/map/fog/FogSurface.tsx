@@ -260,7 +260,8 @@ export function FogSurface({
             area.y,
             area.cols,
             area.rows,
-        ]
+        ],
+        { offscreen: 'skip' }
     );
 
     return (

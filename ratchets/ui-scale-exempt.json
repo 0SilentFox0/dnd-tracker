@@ -55,7 +55,7 @@
     "components/world/nav/MarkerBubble.tsx": 1,
     "components/world/nav/WorldCrumbs.tsx": 1,
     "components/world/nav/WorldFilterLegend.tsx": 1,
-    "components/world/play/WorldPlayClient.tsx": 1,
+    "components/world/play/WorldPlayScene.tsx": 1,
     "components/world/travel/SessionFormDialog.tsx": 1,
     "systems/d20/ui/HeroStats.tsx": 1,
     "systems/skilltrees/ui/content/skill-tree/editor/EditorCell.tsx": 1,

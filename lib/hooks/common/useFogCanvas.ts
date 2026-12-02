@@ -37,12 +37,16 @@ export function useCloudMotion(enabled: boolean) {
     return motionRef;
 }
 
+// `offscreen: "skip"` keeps the subscription and just drops frames while offscreen; the default stops and resumes it.
 // Owns the ticker subscription and on-screen/visibility gating; `setup` paints the first frame and returns the painter.
 export function useFogCanvas(
     canvasRef: RefObject<HTMLCanvasElement | null>,
     setup: (context: FogCanvasContext) => FogPainter | null,
-    deps: DependencyList
+    deps: DependencyList,
+    options: { offscreen?: 'stop' | 'skip' } = {}
 ) {
+    const skipOffscreen = options.offscreen === 'skip';
+
     const paintRef = useRef<((now: number) => void) | null>(null);
 
     useEffect(() => {
@@ -60,7 +64,8 @@ export function useFogCanvas(
 
         let onScreen = true;
 
-        const running = () => onScreen && !document.hidden;
+        const running = () =>
+            onScreen && (skipOffscreen || !document.hidden);
 
         const stop = () => {
             unsubscribe?.();
@@ -73,7 +78,7 @@ export function useFogCanvas(
             unsubscribe = subscribe(
                 (now) => {
                     if (!running()) {
-                        stop();
+                        if (!skipOffscreen) stop();
 
                         return;
                     }
@@ -91,7 +96,7 @@ export function useFogCanvas(
         if (painter.animate) schedule();
 
         const resume = () => {
-            if (running()) schedule();
+            if (!skipOffscreen && running()) schedule();
         };
 
         const observer =
@@ -104,7 +109,9 @@ export function useFogCanvas(
                   });
 
         observer?.observe(canvas);
-        document.addEventListener('visibilitychange', resume);
+
+        if (!skipOffscreen)
+            document.addEventListener('visibilitychange', resume);
 
         return () => {
             paintRef.current = null;
