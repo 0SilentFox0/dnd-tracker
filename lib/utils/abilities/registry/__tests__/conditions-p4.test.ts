@@ -2,11 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import {
-    type ConditionContext,
-    conditionReadsSave,
-    evaluateCondition,
-} from '@/lib/utils/abilities/registry/conditions';
+import type { ConditionContext } from '@/lib/utils/abilities/registry/conditions';
 import type { Condition } from '@/lib/utils/abilities/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { AbilityEvent } from '@/types/abilities';
@@ -18,6 +14,12 @@ vi.mock('@/lib/utils/rules/systems', () => ({
         magic: { targetHasTag: (_p: unknown, t: string) => t === 'x' },
     }),
 }));
+
+vi.resetModules();
+
+const { conditionReadsSave, evaluateCondition } = await import(
+    '@/lib/utils/abilities/registry/conditions'
+);
 
 const rules = { system: { key: 'fake' } } as unknown as Pick<Ruleset, 'system'>;
 

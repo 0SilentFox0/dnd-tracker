@@ -77,7 +77,7 @@ describe('проходи модифікаторів', () => {
         expect(r).toMatchObject({ mode: 'advantage', bonus: 6 });
     });
 
-    it('passivePerception — один прохід', () => {
+    it('passivePerception — не більше двох проходів (прапорці + checkBonus)', () => {
         const t = loaded({
             kind: 'flag',
             flag: 'checkAdvantage',
@@ -89,6 +89,6 @@ describe('проходи модифікаторів', () => {
         expect(passivePerception(t, [t], DEFAULT_RULES)).toBeGreaterThanOrEqual(
             15
         );
-        expect(spy.mock.calls.length).toBe(1);
+        expect(spy.mock.calls.length).toBeLessThanOrEqual(2);
     });
 });

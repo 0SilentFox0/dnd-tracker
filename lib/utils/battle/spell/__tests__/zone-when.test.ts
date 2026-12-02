@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -32,6 +31,12 @@ vi.mock('@/lib/utils/rules/systems', async (orig) => {
         },
     };
 });
+
+vi.resetModules();
+
+await import('@/lib/utils/rules/systems/registry');
+
+const { fireTrigger } = await import('@/lib/utils/battle/spell/zone-fire');
 
 const ctx = { round: 1, rng: () => 0.5, rules: DEFAULT_RULES };
 

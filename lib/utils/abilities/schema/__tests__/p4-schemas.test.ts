@@ -17,14 +17,14 @@ describe('p4 conditions', () => {
         expect(
             ok(ConditionSchema, {
                 type: 'targetSize',
-                who: 'target',
+                who: 'eventTarget',
                 max: 'medium',
             })
         ).toBe(true);
         expect(
             ok(ConditionSchema, {
                 type: 'targetSize',
-                who: 'target',
+                who: 'eventTarget',
                 min: 'small',
                 max: 'large',
             })
@@ -32,7 +32,7 @@ describe('p4 conditions', () => {
         expect(
             ok(ConditionSchema, {
                 type: 'targetHasTag',
-                who: 'target',
+                who: 'eventTarget',
                 tags: ['undead'],
             })
         ).toBe(true);
@@ -56,13 +56,13 @@ describe('p4 conditions', () => {
     });
 
     it('rejects bad size ranges and values', () => {
-        expect(ok(ConditionSchema, { type: 'targetSize', who: 'target' })).toBe(
+        expect(ok(ConditionSchema, { type: 'targetSize', who: 'eventTarget' })).toBe(
             false
         );
         expect(
             ok(ConditionSchema, {
                 type: 'targetSize',
-                who: 'target',
+                who: 'eventTarget',
                 min: 'large',
                 max: 'small',
             })
@@ -127,7 +127,7 @@ describe('p4 save resolution', () => {
                     {
                         if: {
                             type: 'targetHasTag',
-                            who: 'target',
+                            who: 'eventTarget',
                             tags: ['x'],
                         },
                         mode: 'advantage',

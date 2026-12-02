@@ -21,13 +21,17 @@ afterEach(cleanup);
 
 const byId = (id: string) => document.getElementById(id);
 
-function pick(triggerId: string, option: string) {
+async function pick(triggerId: string, option: string) {
     const trigger = byId(triggerId);
 
     if (!trigger) throw new Error(triggerId);
 
-    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
-    fireEvent.click(screen.getByRole('option', { name: option }));
+    fireEvent.pointerDown(trigger, {
+        button: 0,
+        ctrlKey: false,
+        pointerType: 'mouse',
+    });
+    fireEvent.click(await screen.findByRole('option', { name: option }));
 }
 
 describe('SpellTargetFilterFields', () => {
@@ -50,26 +54,30 @@ describe('SpellTargetFilterFields', () => {
             expect(byId(id), id).not.toBeNull();
     });
 
-    it('sizes.max change reports a minimal filter', () => {
+    it('sizes.max change reports a minimal filter', async () => {
         const onChange = vi.fn();
 
         render(
             <SpellTargetFilterFields value={undefined} onChange={onChange} />
         );
 
-        pick('filter-size-max', 'spellEditor.filter.sizes.medium');
+        fireEvent.click(screen.getByText('spellEditor.filter.title'));
+
+        await pick('filter-size-max', 'spellEditor.filter.sizes.medium');
 
         expect(onChange).toHaveBeenCalledWith({ sizes: { max: 'medium' } });
     });
 
-    it('clearing the last field reports undefined', () => {
+    it('clearing the last field reports undefined', async () => {
         const onChange = vi.fn();
 
         const value: SpellTargetFilter = { sizes: { max: 'medium' } };
 
         render(<SpellTargetFilterFields value={value} onChange={onChange} />);
 
-        pick('filter-size-max', '—');
+        fireEvent.click(screen.getByText('spellEditor.filter.title'));
+
+        await pick('filter-size-max', '—');
 
         expect(onChange).toHaveBeenCalledWith(undefined);
     });

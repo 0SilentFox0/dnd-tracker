@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects';
 import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema';
 
 const parse = (t: unknown) => SpellTargetingSchema.safeParse(t).success;
@@ -40,7 +40,7 @@ describe('formula targeting schema', () => {
 
     it('allows push up to 60 feet', () => {
         const push = (feet: number) =>
-            StaticEffectSchema.safeParse({
+            NonRandomEffectSchema.safeParse({
                 kind: 'push',
                 feet,
                 from: 'caster',

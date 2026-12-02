@@ -44,8 +44,8 @@ describe('resolveTargeting', () => {
 
     it('clamps the range into its bounds', () => {
         const t = resolveTargeting(
-            enemy({ formula: 'wp*3' }),
-            wfrpCaster(250)
+            enemy({ formula: 'wp*7' }),
+            wfrpCaster(100)
         );
 
         expect(t).toMatchObject({ range: 600 });

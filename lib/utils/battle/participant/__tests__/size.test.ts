@@ -76,6 +76,7 @@ describe('participantSize', () => {
             levelScaling: null,
             sourceId: null,
             sourceHash: null,
+            cr: 10,
             statblock: { size: 'huge' },
         } as never;
 
@@ -101,7 +102,10 @@ describe('participantSize', () => {
             ...p,
             abilities: {
                 ...p.abilities,
-                system: { wfrp: { stats: { size: 'enormous' } } },
+                system: {
+                    key: 'wfrp',
+                    data: { characteristics: {}, stats: { size: 'enormous' } },
+                },
             },
         } as unknown as BattleParticipant;
 

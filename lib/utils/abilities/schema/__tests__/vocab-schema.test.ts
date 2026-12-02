@@ -96,6 +96,7 @@ describe('ability schema with module vocab', () => {
             'morale',
             'actionsPerTurn',
             'savingThrow',
+            'checkBonus',
         ]);
         expect(STAT_KEYS).toContain('morale');
     });

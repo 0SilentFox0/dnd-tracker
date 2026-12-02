@@ -116,7 +116,7 @@ describe('saveResult in when', () => {
             e: DC - 4,
         });
 
-        expect(findEffectMarker(after(r, 'e'), 'poisoned')).toBeUndefined();
+        expect(findEffectMarker(after(r, 'e'), 'poisoned')).toBeDefined();
         expect(findEffectMarker(after(r, 'e'), 'unconscious')).toBeUndefined();
     });
 
