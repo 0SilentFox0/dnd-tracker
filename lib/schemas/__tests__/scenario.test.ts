@@ -204,7 +204,9 @@ describe('image node', () => {
                 })
             ).toBe(true);
         } finally {
-            process.env.NEXT_PUBLIC_SUPABASE_URL = base;
+            // assigning undefined would store the string "undefined"
+            if (base === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+            else process.env.NEXT_PUBLIC_SUPABASE_URL = base;
         }
     });
 });

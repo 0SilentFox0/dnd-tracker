@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
+
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from './sheet-fixture';
+
+import '@/lib/test/install-systems';
 
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),

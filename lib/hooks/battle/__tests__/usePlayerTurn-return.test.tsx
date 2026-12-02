@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
+
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { usePlayerTurn } from '../usePlayerTurn';
 import { fakeScene } from './fake-scene';
+
+import '@/lib/test/install-systems';
 
 const check = vi.hoisted(() => vi.fn());
 

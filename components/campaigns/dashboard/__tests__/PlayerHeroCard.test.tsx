@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { PlayerHeroCard } from '@/components/campaigns/dashboard/PlayerHeroCard';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';

@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
+
 import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MazeToolbar } from '../MazeToolbar';
 
+import '@/lib/test/install-systems';
 import { clickCell } from '@/components/battle/map/__tests__/grid-pointer';
 import { BattleMapPanel } from '@/components/battle/map/panels/BattleMapPanel';
 import {

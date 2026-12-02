@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
+
 import { createElement, lazy, Suspense } from 'react';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { render } from '@/lib/i18n/test/render-uk';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 

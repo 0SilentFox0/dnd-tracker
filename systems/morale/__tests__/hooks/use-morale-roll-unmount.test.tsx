@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
+
 import { useEffect } from 'react';
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { usePlayerTurn } from '@/lib/hooks/battle/usePlayerTurn';
 import { TURN_SKIP_MS } from '@/lib/utils/battle/flows';

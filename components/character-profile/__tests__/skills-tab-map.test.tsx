@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from './sheet-fixture';
 
+import '@/lib/test/install-systems';
 import { SkillsTab } from '@/components/character-profile/tabs/SkillsTab';
 import { buildClassProgression } from '@/lib/utils/characters/classes';
 import { makeClass } from '@/lib/utils/characters/classes/__tests__/class-fixtures';

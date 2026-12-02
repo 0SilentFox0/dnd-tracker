@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { persistIngredients, spendCp } from '../persist-ingredients';
 
+import '@/lib/test/install-systems';
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

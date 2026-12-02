@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PartyRestActions } from '../PartyRestActions';
 
+import '@/lib/test/install-systems';
 import type { CharacterListItem } from '@/types/characters';
 
 const h = vi.hoisted(() => ({ system: 'wfrp', persist: true }));

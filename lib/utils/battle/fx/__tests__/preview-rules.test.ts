@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { SPELL_FX_BY_NAME } from '@/data/library/spell-fx-by-name';
 import { SPELLS } from '@/data/library/spells';
 import {

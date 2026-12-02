@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
+
 import { type ReactNode } from 'react';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MazeViewProvider } from '../view/MazeViewProvider';
 
+import '@/lib/test/install-systems';
 import { EffectIcon } from '@/components/battle/hud';
 import {
     ParticipantFacesContext,

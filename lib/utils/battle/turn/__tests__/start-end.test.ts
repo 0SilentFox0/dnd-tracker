@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
 import type {
     CriticalEffect,

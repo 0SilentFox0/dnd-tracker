@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 const h = vi.hoisted(() => {

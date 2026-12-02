@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
+
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import '@/lib/test/install-systems';
 
 const rules = vi.hoisted(() => ({
     system: undefined as { key: string; modules?: string[] } | undefined,

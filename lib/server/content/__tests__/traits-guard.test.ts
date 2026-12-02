@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
+
 vi.mock('server-only', () => ({}));
 
 const loadRules = vi.hoisted(() => vi.fn());

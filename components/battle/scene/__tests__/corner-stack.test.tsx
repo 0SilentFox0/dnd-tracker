@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CornerStack } from '../layout/CornerStack';
 
+import '@/lib/test/install-systems';
 import { AudioDock } from '@/components/audio/AudioDock';
 import { BattleAudioProvider } from '@/components/battle/audio/BattleAudioProvider';
 import { ActionResultCard } from '@/components/battle/overlays/ActionResultCard';

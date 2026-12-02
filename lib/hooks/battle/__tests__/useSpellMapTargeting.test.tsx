@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { fakeScene } from './fake-scene';
 
+import '@/lib/test/install-systems';
 import {
     useBonusSpells,
     useReactionSpells,
