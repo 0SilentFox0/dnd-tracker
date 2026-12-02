@@ -1,9 +1,6 @@
-import '@/lib/test/install-systems';
-
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
+import '@/lib/test/install-systems';
 import {
     refs,
     rogue,

@@ -13,7 +13,6 @@ const db = vi.hoisted(() => ({
     feat: { findFirst: vi.fn() },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 import type { Actor } from '@/lib/utils/api/actor';
 import { backgroundsResource } from '@/systems/d20/server/content/backgrounds';

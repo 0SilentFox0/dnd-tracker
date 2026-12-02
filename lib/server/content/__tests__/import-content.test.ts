@@ -5,7 +5,6 @@ import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps'
 
 const invalidateReference = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference }));
 vi.mock('@/lib/server/content/resources', () => ({ CONTENT_RESOURCES: {} }));

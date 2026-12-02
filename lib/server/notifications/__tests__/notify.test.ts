@@ -18,7 +18,6 @@ const trigger = vi.hoisted(() =>
 
 const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/server', () => ({
     after: vi.fn((cb: () => unknown) => afterCallbacks.push(cb)),
 }));

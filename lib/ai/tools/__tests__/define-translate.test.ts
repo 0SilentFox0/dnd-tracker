@@ -1,11 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { defineTool, runToolResult } from '@/lib/ai/tools/define';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
-
-vi.mock('server-only', () => ({}));
 
 const ctx = {
     campaignId: 'c',

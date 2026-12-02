@@ -8,9 +8,10 @@ import { WorldEditorContext } from '../WorldEditorContext';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldMapSummary, WorldMarker } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/components/world/editor/maps/NewWorldMapDialog', () => ({
     NewWorldMapDialog: ({

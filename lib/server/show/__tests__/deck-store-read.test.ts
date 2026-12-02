@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const findFirst = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: { slideDeck: { findFirst } } }));
 
 import { getDeck } from '@/lib/server/show/deck-store';

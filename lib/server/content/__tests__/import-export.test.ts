@@ -1,7 +1,6 @@
 import type { Career } from '@prisma/client';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/utils/api/actor', () => ({ resolveActor: vi.fn() }));
 vi.mock('@/lib/i18n/translator', async () =>

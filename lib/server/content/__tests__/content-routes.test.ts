@@ -11,7 +11,6 @@ vi.mock('@/lib/db', async () => {
 
     return { prisma: contentDatabaseDouble({}) };
 });
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     ...(await orig<typeof import('@/lib/ai/api-tokens')>()),
     verifyApiToken: vi.fn(),

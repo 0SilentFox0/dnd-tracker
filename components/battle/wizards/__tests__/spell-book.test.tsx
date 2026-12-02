@@ -15,10 +15,7 @@ import {
     listOptions,
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
-vi.mock('next-intl', async () => (await import('./uk-intl')).catalogIntl());
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const lib = vi.hoisted(() => ({
     spells: [
@@ -156,7 +153,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
 import type { ResolvedAbility } from '@/types/abilities';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const asHero = <T extends NonNullable<Parameters<typeof useSpellBook>[0]>>(
     p: T

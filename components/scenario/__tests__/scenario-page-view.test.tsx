@@ -5,11 +5,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScenarioPageView } from '@/components/scenario';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import type { ScenarioPlay, SectionCollapse } from '@/lib/hooks/scenario';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ScenarioPage, ScenarioRow } from '@/types/scenario';
 
 afterEach(cleanup);
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const p = (text: string) => ({
     type: 'doc' as const,

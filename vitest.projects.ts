@@ -57,9 +57,9 @@ export const TEST_EXCLUDE = [
     '**/*.integration.test.ts',
 ];
 
-// module-cache or global-state tricks that only work with a fresh module graph per file
+// module-cache tricks that only work with a fresh module graph per file; timer/global/env stubs are undone by vitest-setup.ts afterAll
 const NEEDS_ISOLATION =
-    /\bvi\.(mock|doMock|unmock|doUnmock|hoisted|resetModules|stubGlobal|stubEnv|useFakeTimers|importMock|importActual)\(/;
+    /\bvi\.(mock|doMock|unmock|doUnmock|hoisted|resetModules|importMock|importActual)\(/;
 
 const MUTATES_ENV = /process\.env(\.\w+|\[[^\]]+\])\s*=(?!=)|delete process\.env/;
 

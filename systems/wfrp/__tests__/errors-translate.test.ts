@@ -2,8 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
-vi.mock('server-only', () => ({}));
-
 // the global setup stubs the translator; this test needs the real catalogs
 const { getTranslator } = await vi.importActual<
     typeof import('@/lib/i18n/translator')

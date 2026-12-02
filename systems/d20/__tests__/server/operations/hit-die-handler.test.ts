@@ -5,7 +5,6 @@ const tx = vi.hoisted(() => ({
     log: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: async (fn: (t: unknown) => unknown) => fn(tx),

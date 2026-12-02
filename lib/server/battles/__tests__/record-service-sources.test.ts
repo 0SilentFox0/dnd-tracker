@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
     findUnique: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         battleScene: {

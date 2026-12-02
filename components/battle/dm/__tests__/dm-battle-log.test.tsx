@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DmBattleLog } from '@/components/battle/dm/DmBattleLog';
 import { BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE } from '@/lib/constants/battle';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import type { BattleScene } from '@/types/api';
 import type { BattleAction } from '@/types/battle-actions';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const scene = vi.hoisted(() => ({ battle: null as unknown }));
 

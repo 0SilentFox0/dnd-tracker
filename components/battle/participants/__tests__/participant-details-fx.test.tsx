@@ -5,8 +5,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const impacts = vi.hoisted(() => ({ ids: new Set<string>() }));
 
@@ -29,7 +28,7 @@ import { buildDisplayEffects } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene } from '@/types/api';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const p = (id: string, hp: number) => {
     const b = createMockParticipant();

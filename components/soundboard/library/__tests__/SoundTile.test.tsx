@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SoundTile } from '../SoundTile';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { LibrarySound } from '@/types/soundboard';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const base: LibrarySound = {
     id: 'x',

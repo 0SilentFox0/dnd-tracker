@@ -7,7 +7,6 @@ const db = vi.hoisted(() => ({
     battleScene: { count: vi.fn() },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/server/content/write', () => ({
     withCampaignContentWrite: (_id: string, cb: (tx: unknown) => unknown) =>

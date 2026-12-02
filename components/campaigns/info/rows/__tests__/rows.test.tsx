@@ -3,10 +3,11 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellReferenceRow } from '@/components/campaigns/info/rows/SpellReferenceRow';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { SpellForReference } from '@/types/info-reference';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

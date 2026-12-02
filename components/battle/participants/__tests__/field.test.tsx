@@ -5,8 +5,8 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 vi.mock('@/components/fx/frames/ImpactFrame', () => ({
     ImpactFrame: ({ impact }: { impact: FxImpact }) => (
         <i data-testid="impact-frame" data-element={impact.element} />
@@ -31,7 +31,7 @@ import type { BattleScene } from '@/types/api';
 import type { ActiveEffect } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const p = (
     id: string,

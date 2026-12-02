@@ -4,8 +4,9 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { loadMessages } from '@/lib/i18n/messages';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.unmock('@/lib/i18n/use-translator');
 
 import { useAlignmentLabel } from '@/lib/hooks/characters/useAlignmentLabel';

@@ -3,9 +3,10 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AiComposer } from '@/components/ai/chat/AiComposer';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

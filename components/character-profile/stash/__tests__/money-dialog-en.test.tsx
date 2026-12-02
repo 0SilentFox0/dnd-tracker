@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MoneyDialog } from '../MoneyDialog';
 
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 vi.mock('../../ProfileContext', () => ({
     useProfile: () => ({ campaignId: 'c', characterId: 'h' }),
 }));

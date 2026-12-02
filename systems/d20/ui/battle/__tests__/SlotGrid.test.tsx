@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { SlotGrid } from '../SlotGrid';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 
 type Slots = Record<string, { max: number; current: number; level?: number }>;
 

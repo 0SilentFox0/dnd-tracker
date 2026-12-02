@@ -12,7 +12,6 @@ const db = vi.hoisted(() => ({
     $transaction: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 
 import {

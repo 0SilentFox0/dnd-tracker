@@ -25,8 +25,6 @@ vi.mock('react', async (orig) => ({
     cache: <T>(fn: T) => fn,
 }));
 
-vi.mock('server-only', () => ({}));
-
 vi.mock('@/lib/auth', () => ({ getSessionUserId: vi.fn() }));
 vi.mock('@/lib/db', () => ({ prisma: { user: { findUnique: vi.fn() } } }));
 

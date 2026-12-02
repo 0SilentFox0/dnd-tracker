@@ -6,7 +6,6 @@ const h = vi.hoisted(() => ({
     campaign: { delete: vi.fn(), deleteMany: vi.fn() },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: h }));
 
 import { ParticipantSide } from '@/lib/constants/battle';

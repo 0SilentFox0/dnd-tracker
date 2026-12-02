@@ -19,7 +19,6 @@ vi.mock('@/lib/server/characters/lock', () => ({
             )
     ),
 }));
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),
     requireDM: vi.fn(),

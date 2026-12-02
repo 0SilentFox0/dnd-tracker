@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 import { verifyBattleMapBackground } from '../background-upload';
 
 const name = 'b'.repeat(32);

@@ -8,7 +8,6 @@ import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const h = vi.hoisted(() => ({ remove: vi.fn(), used: vi.fn() }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 vi.mock('@/lib/db', () => ({
     prisma: { aiProposal: { findMany: vi.fn(async () => []) } },

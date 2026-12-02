@@ -6,7 +6,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 vi.mock('@/lib/db', () => {
     const prisma: Record<string, unknown> = {

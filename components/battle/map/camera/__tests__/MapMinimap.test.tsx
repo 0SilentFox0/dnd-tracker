@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MapMinimap } from '../MapMinimap';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { BattleParticipant } from '@/types/battle';
@@ -15,7 +16,7 @@ afterEach(() => {
     localStorage.clear();
 });
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const map: BattleMapConfig = {
     cols: 10,

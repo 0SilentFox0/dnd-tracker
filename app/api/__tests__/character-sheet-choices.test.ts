@@ -4,7 +4,6 @@ import '@/lib/test/install-systems';
 
 const loadFeatsById = vi.hoisted(() => vi.fn(async () => ({})));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/battle/participant/load-feats', () => ({ loadFeatsById }));
 vi.mock('@/lib/server/spells/book-spells-by-ids', () => ({
     loadBookSpellsByIds: vi.fn(async () => []),

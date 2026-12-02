@@ -2,10 +2,11 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { AbilityScoresGrid } from '@/systems/d20/ui/stats/AbilityScoresGrid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('AbilityScoresGrid', () => {
     afterEach(cleanup);

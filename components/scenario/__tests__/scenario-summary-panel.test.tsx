@@ -8,8 +8,9 @@ import {
     useGenerateScenarioSummary,
     useScenarioSummaries,
 } from '@/lib/hooks/scenario';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/scenario', () => ({
     useScenarioSummaries: vi.fn(),

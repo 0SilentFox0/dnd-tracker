@@ -4,7 +4,6 @@ import { getResponseJson } from '@/app/api/__tests__/helpers';
 import { BattleStatus } from '@/lib/constants/battle';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 
 type Route =

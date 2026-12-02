@@ -7,7 +7,9 @@ import { ExtendLocaleScope } from '../extend-locale-scope';
 import { ExtendMessages } from '../extend-messages';
 import { loadMessages } from '../messages';
 
-vi.unmock('next-intl');
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
+enableRealIntl();
 
 vi.mock('../request-locale', () => ({ getRequestLocale: async () => 'en' }));
 

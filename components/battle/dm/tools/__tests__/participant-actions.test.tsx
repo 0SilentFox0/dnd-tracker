@@ -15,11 +15,12 @@ import '@/lib/test/install-systems';
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import type { DmParticipantActions } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { DmToolId, DmToolsMode } from '@/lib/utils/battle/dm-tools';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

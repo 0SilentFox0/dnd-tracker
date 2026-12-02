@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioBar } from '@/components/scenario';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 afterEach(cleanup);
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('ScenarioBar', () => {
     it('назва, перемикач нотаток, дії, «☰ Розділи» лише коли передано toc', () => {

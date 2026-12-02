@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { UnitCard } from '../list/UnitCard';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { Unit } from '@/types/units';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/units', () => ({
     useUnitQuickStats: () => ({

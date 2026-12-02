@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MoveMapMenu } from '../MoveMapMenu';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ScenarioMarkerRef } from '@/types/scenario';
 import type { WorldMapSummary, WorldMarker } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 let picker: {
     open: boolean;

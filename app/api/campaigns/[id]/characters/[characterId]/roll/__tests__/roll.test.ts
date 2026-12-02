@@ -7,7 +7,6 @@ import * as access from '@/lib/server/characters/access';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/characters/access', () => ({
     requireCharacterAccess: vi.fn(),
 }));

@@ -2,6 +2,8 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
 const fx = vi.hoisted(() => ({ userEnabled: true, motionAllowed: true }));
 
 vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
@@ -17,7 +19,7 @@ import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { ActiveEffect } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const base = createMockParticipant();
 

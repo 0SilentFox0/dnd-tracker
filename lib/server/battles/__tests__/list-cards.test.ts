@@ -9,7 +9,6 @@ const db = vi.hoisted(() => ({
     units: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         battleScene: { findMany: db.scenes },

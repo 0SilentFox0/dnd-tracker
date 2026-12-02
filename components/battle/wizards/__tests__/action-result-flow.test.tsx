@@ -5,10 +5,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
-vi.mock('next-intl', async () => (await import('./uk-intl')).catalogIntl());
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const lib = vi.hoisted(() => ({
     spells: [
@@ -47,7 +44,7 @@ import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 type ResultApi = BattleSceneValue['result'];
 

@@ -4,16 +4,14 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import { BonusActionPicker } from '@/components/battle/wizards/BonusActionPicker';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { withD20State } from '@/systems/d20/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const OFF = {
     id: 'dagger-off',

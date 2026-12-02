@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ create: vi.fn() }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: (fn: (tx: unknown) => unknown) =>

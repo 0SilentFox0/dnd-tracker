@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CareerPanel } from '../CareerPanel';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const mocks = vi.hoisted(() => ({
     setCareer: vi.fn(),

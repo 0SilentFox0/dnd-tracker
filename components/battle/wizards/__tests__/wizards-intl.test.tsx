@@ -3,9 +3,9 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { listOptions } from '@/components/ui/__tests__/radix-select';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
     useSystemBattleUi: () => ({}),
     useRerollTokenUi: () => undefined,

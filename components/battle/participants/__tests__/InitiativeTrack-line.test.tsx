@@ -2,14 +2,13 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { currentRoundQueue } from '@/lib/utils/battle/view';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('InitiativeTrack line', () => {
     afterEach(cleanup);

@@ -4,11 +4,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/spells')>()),
@@ -35,7 +31,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { lairStateData } from '@/systems/lair/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 function sceneWithDragon(isMyTurn: boolean) {
     const scene = fakeScene({ isDM: true, isMyTurn });

@@ -32,10 +32,6 @@ vi.mock('@/lib/hooks/notifications', () => ({
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ replace: h.replace, push: vi.fn() }),
 }));
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
 vi.mock('@/systems/wfrp/ui/equipment/EquippedArmourSummary', () => ({
     EquippedArmourSummary: () => <div data-testid="wfrp-equipped-summary" />,
 }));

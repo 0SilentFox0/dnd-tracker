@@ -1,4 +1,6 @@
-import { beforeAll, inject, vi } from 'vitest';
+import { afterAll, beforeAll, inject, vi } from 'vitest';
+
+import { resetRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 // node files never touch DOM matchers; loading jest-dom there costs ~60 s of setup per run
 if (typeof document !== 'undefined') {
@@ -16,6 +18,14 @@ if (typeof document !== 'undefined') {
         sessionStorage.clear();
     });
 }
+
+// lets timer/global/env stubs run in shared workers without leaking into the next file
+afterAll(() => {
+    resetRealIntl();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+});
 
 // only the rules root: server/UI roots drag the whole server/component graph into the module cache before a test's vi.mock registers; tests import those roots themselves
 if (inject('installSystems')) {
@@ -39,22 +49,11 @@ vi.mock('@/components/onboarding/OnboardingHint', () => ({
     PlayerSheetHint: () => null,
 }));
 
-// next-intl in tests returns the key with a namespace prefix; real translations go through renderWithIntl
-vi.mock('next-intl', async () => {
-    const { makeT } = await import('@/lib/i18n/test/mock-t');
+// next-intl returns the key with a namespace prefix; a file that calls enableRealIntl() gets the real library
+vi.mock('next-intl', async (importOriginal) => {
+    const { switchableNextIntl } = await import('@/lib/i18n/test/next-intl-mock');
 
-    return {
-        useTranslations: (namespace?: string) => makeT(namespace),
-        useLocale: () => 'uk',
-        useFormatter: () => ({
-            number: (value: number) => String(value),
-            dateTime: (value: Date | number) => new Date(value).toISOString(),
-            relativeTime: (value: Date | number) => String(value),
-            list: (values: Iterable<string>) => [...values].join(', '),
-        }),
-        NextIntlClientProvider: ({ children }: { children: unknown }) =>
-            children,
-    };
+    return switchableNextIntl(await importOriginal());
 });
 
 vi.mock('next-intl/server', async () => {

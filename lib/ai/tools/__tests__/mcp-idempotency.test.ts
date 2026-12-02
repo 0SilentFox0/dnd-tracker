@@ -6,8 +6,6 @@ import type { AiToolContext } from '@/lib/ai/tools/define';
 import { mcpDerivedKeys } from '@/lib/ai/tools/request-key';
 import { dispatchAction } from '@/lib/server/assistant/execute';
 
-vi.mock('server-only', () => ({}));
-
 const used = vi.hoisted(() => ({ ids: new Set<string>() }));
 
 vi.mock('@/lib/db', () => ({

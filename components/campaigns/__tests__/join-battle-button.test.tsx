@@ -3,13 +3,14 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { JoinBattleButton } from '@/components/campaigns/JoinBattleButton';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
 vi.mock('@/lib/hooks/campaigns', () => ({
     useJoinBattle: () => ({ href: '/campaigns/c1/battles/b1' }),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

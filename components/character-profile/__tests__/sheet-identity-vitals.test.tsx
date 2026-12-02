@@ -7,14 +7,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sheetFixture, withSheet } from './sheet-fixture';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const mutateOk = vi.fn(async () => true);
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+enableRealIntl();
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),
     useCampaignRules: () => ({ data: undefined }),

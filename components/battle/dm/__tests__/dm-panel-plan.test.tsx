@@ -4,11 +4,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
 vi.mock('@/components/battle/dm/tools/DmToolsDrawer', () => ({
     DmToolsDrawer: ({ onOpen }: { onOpen: { plan: () => void } }) => (
         <button onClick={onOpen.plan}>open-plan</button>
@@ -43,7 +40,7 @@ import { DmPanel } from '../DmPanel';
 import '@/components/systems/registry';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

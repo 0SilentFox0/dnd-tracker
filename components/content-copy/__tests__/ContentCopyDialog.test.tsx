@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContentCopyButton } from '../ContentCopyButton';
 import { ContentCopyDialog } from '../ContentCopyDialog';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { CopyResult } from '@/types/content-copy';
 
@@ -54,7 +55,7 @@ vi.mock('@/lib/hooks/content-copy', () => ({
     }),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 afterEach(cleanup);
 
 const NAMESPACES = ['common', 'validation', 'contentCopy'] as const;

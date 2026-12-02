@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { buildToolContext } from '../mcp-context';
-
-vi.mock('server-only', () => ({}));
 
 const auth = {
     tokenId: 't',

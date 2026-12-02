@@ -8,9 +8,10 @@ import { WorldMarkerPanel } from '../WorldMarkerPanel';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldMarker } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const update = vi.fn();
 

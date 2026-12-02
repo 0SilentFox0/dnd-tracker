@@ -7,12 +7,12 @@ import { CritChoiceWaitingBanner } from '../CritChoiceWaitingBanner';
 
 import '@/components/ui/__tests__/match-media';
 import { useBattleScene } from '@/lib/hooks/battle';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { critEffectsFor } from '@/lib/utils/battle/crit-choice/catalog';
 import { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoiceDialog';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 vi.mock('@/systems/d20/hooks/battle/useCritChoiceDialog', () => ({
     useCritChoiceDialog: vi.fn(),
 }));

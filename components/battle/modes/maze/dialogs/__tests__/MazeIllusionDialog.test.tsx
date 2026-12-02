@@ -3,10 +3,11 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MazeIllusionDialog } from '@/components/battle/modes/maze/dialogs/MazeIllusionDialog';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { IllusionGroup } from '@/types/battle-grid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/units', () => ({
     useUnitPicker: () => ({

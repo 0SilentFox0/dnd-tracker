@@ -14,7 +14,6 @@ const mocks = vi.hoisted(() => ({
     balance: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({
     revalidateTag: vi.fn(),
     unstable_cache: (fn: () => unknown) => fn,

@@ -9,7 +9,6 @@ import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));

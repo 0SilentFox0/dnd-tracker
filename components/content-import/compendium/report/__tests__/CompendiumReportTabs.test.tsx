@@ -6,10 +6,11 @@ import type { BlockerActions } from '../CompendiumReportCards';
 import { CompendiumReportTabs } from '../CompendiumReportTabs';
 import { CompendiumVerdict } from '../CompendiumVerdict';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { CompendiumReport as Report } from '@/lib/server/compendium-import/service';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 function CompendiumReport({
     blockerActions,

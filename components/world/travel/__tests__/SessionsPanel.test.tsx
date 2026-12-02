@@ -8,9 +8,10 @@ import { SessionsPanel } from '../SessionsPanel';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
 import { WORLD_SESSION_COLORS } from '@/lib/constants/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldSession } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/api/world');
 

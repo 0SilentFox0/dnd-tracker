@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const getMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: { get: getMock } }));

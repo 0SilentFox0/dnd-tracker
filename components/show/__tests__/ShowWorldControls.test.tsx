@@ -7,6 +7,7 @@ import { ShowWorldControls } from '@/components/show/world/ShowWorldControls';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { getWorldMap, getWorldMaps } from '@/lib/api/world';
 import type { ShowControl } from '@/lib/hooks/show';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ShowState } from '@/types/show';
 import type { WorldMapSummary } from '@/types/world';
 
@@ -14,7 +15,7 @@ vi.mock('@/components/ui/select-field', () =>
     import('@/components/ui/__tests__/select-field-mock')
 );
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/api/world', () => ({
     getWorldMaps: vi.fn(),

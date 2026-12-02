@@ -6,7 +6,6 @@ const findCampaign = vi.hoisted(() => vi.fn());
 
 const touchedModels = vi.hoisted(() => [] as string[]);
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({
     revalidateTag: vi.fn(),
     unstable_cache: (fn: () => unknown) => fn,

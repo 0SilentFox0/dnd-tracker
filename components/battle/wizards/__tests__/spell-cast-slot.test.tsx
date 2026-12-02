@@ -6,11 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { listOptions } from '@/components/ui/__tests__/radix-select';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
-vi.mock('next-intl', async () => (await import('./uk-intl')).catalogIntl());
 
 const lib = vi.hoisted(() => ({
     spells: [
@@ -62,7 +59,7 @@ import { render } from '@/lib/i18n/test/render-uk';
 import { textOf } from '@/lib/i18n/test/text';
 import { slotOptions } from '@/lib/utils/battle/flows';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 type Caster = NonNullable<Parameters<typeof useSpellBook>[0]>;
 

@@ -7,7 +7,6 @@ import { pickOption } from '@/components/ui/__tests__/radix-select';
 
 const h = vi.hoisted(() => ({ mutateAsync: vi.fn(async () => ({})) }));
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 vi.mock('../../ProfileContext', () => ({
     useProfile: () => ({ campaignId: 'c', characterId: 'h' }),
 }));

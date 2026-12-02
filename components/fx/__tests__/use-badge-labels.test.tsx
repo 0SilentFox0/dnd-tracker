@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { useFxBadgeLabels } from '../use-badge-labels';
 
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { textRef } from '@/lib/i18n/text-ref';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <IntlWrapper locale="en">{children}</IntlWrapper>

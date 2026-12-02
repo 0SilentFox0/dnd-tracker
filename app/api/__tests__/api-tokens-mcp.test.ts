@@ -5,7 +5,6 @@ import { hashToken } from '@/lib/ai/api-tokens';
 import { prisma } from '@/lib/db';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/cache/tags', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/cache/tags')>()),
     invalidateReference: vi.fn(),

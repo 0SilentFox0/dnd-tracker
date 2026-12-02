@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { Locale } from '../config';
 import { catalog } from './text';
 
-/** Real catalogs without async loading; the test file must `vi.unmock("next-intl")`, otherwise the global mock passes children through. */
+/** Real catalogs without async loading; the test file must call `enableRealIntl()`, otherwise the global mock passes children through. */
 export function IntlWrapper({
     children,
     locale = 'uk',

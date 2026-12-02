@@ -17,7 +17,6 @@ import {
     undoAdvance,
 } from '@/systems/wfrp/server/advance-handler';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(),

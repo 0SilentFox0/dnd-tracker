@@ -8,8 +8,6 @@ import { applyRest } from '@/lib/utils/characters/resources/rest';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
-vi.mock('server-only', () => ({}));
-
 const writeCharacterLog = vi.fn();
 
 const assertNotInActiveBattle = vi.fn();

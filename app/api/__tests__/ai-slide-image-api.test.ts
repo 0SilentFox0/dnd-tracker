@@ -5,7 +5,6 @@ import * as preloadedModule0 from '@/app/api/campaigns/[id]/decks/generate-image
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
 vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
 vi.mock('@/lib/ai/credentials', () => ({

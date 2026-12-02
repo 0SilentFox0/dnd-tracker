@@ -2,14 +2,13 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import { FORTUNE_INPUT } from '../../../rules/percentile/fortune';
 import { CastTestBody } from '../CastTestBody';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 type Props = Parameters<typeof CastTestBody>[0];
 

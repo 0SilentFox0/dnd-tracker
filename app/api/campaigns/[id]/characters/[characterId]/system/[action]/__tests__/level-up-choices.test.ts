@@ -14,7 +14,6 @@ import { classLevelUp } from '@/systems/d20/server/operations/class-level-up';
 vi.mock('@/lib/server/notifications/notify', () => ({
     notifyCharacterOwners: vi.fn().mockResolvedValue(0),
 }));
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(async () => ({
         userId: 'dm',

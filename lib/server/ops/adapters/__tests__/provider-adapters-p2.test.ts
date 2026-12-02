@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 import { supabaseAdapter } from '../supabase';
 import { upstashAdapter } from '../upstash';
 import { vercelAdapter } from '../vercel';

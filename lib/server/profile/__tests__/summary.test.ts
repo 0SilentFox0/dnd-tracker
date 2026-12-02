@@ -10,7 +10,6 @@ const db = vi.hoisted(() => ({
     characterFind: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         campaignMember: { count: db.memberCount, findMany: db.memberFind },

@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CorruptionBlock } from '../CorruptionBlock';
 
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { CharacterSheet } from '@/types/characters';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useConfirm: () => vi.fn(),

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/i18n/request-locale', () => ({ getRequestLocale: vi.fn() }));
 vi.mock('@/lib/constants/api-errors', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/constants/api-errors')>()),

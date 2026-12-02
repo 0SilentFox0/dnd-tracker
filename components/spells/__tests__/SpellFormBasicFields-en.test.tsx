@@ -3,10 +3,11 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellFormBasicFields } from '@/components/spells/form/fields/SpellFormBasicFields';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { defaultSpellForm } from '@/lib/utils/spells/model/form';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

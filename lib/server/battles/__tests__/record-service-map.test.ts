@@ -14,7 +14,6 @@ const mocks = vi.hoisted(() => ({
     lock: vi.fn(async () => undefined),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         campaign: { findUnique: mocks.campaignFind },

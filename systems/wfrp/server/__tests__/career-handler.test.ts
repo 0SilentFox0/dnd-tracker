@@ -13,7 +13,6 @@ import {
 } from '@/systems/wfrp/rules/advancement';
 import { advanceCareer, setCareer } from '@/systems/wfrp/server/career-handler';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(),

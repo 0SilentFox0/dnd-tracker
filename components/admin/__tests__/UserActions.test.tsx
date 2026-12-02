@@ -4,10 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UserActions } from '../UserActions';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { AdminUserDetail } from '@/types/admin';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const m = vi.hoisted(() => {
     const mutation = () => ({

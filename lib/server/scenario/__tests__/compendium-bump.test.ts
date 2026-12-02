@@ -16,7 +16,6 @@ const h = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: h.prisma }));
 vi.mock('@/lib/server/content/write', () => ({
     withCampaignRuntimeWrite: async (_id: string, cb: () => unknown) => cb(),

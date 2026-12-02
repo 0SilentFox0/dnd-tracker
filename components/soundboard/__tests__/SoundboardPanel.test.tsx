@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SoundboardPanel } from '../SoundboardPanel';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 
@@ -86,7 +87,7 @@ async function mount() {
 const open = () =>
     fireEvent.click(screen.getByRole('button', { name: 'Sounds' }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('SoundboardPanel', () => {
     beforeEach(() => {

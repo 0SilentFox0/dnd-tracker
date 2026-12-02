@@ -1,11 +1,10 @@
-import '@/lib/test/install-systems';
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isClassMode, resolveDraftClass } from '../draft-class';
 import { draftFields } from '../draft-data';
 import { classDraftSchema, draftSchema } from '../draft-schema';
 
+import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -15,7 +14,6 @@ const mocks = vi.hoisted(() => ({
     applyClasses: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedClasses: mocks.getCachedClasses,
 }));

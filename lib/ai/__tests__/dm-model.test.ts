@@ -12,7 +12,6 @@ import { prisma } from '@/lib/db';
 
 const h = vi.hoisted(() => ({ loadApiKey: vi.fn(), createModel: vi.fn() }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         campaignMember: { findFirst: vi.fn() },

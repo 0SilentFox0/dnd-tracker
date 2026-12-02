@@ -16,7 +16,6 @@ const h = vi.hoisted(() => ({
     access: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: h.access,

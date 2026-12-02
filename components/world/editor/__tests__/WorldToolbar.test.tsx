@@ -9,8 +9,9 @@ import { WorldToolbar, WorldToolHint } from '../WorldToolbar';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import type { useMapDrawing } from '@/lib/hooks/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

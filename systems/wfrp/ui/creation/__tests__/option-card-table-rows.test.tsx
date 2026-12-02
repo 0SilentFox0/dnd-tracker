@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ModeTabs, OptionCard } from '../OptionCard';
 import { TableRowsEditor } from '../TableRowsEditor';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 vi.mock('@/components/ui/select-field', async () => ({
     SelectField: (await import('@/components/ui/__tests__/select-field-mock'))
         .SelectField,

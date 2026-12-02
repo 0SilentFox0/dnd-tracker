@@ -7,13 +7,14 @@ import { BattleCard } from '@/components/battle/list/BattleCard';
 import { BalanceSummary } from '@/components/battle/setup/balance/BalanceSummary';
 import { XpBalanceSummary } from '@/components/battle/setup/balance/XpBalanceSummary';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { textOf } from '@/lib/i18n/test/text';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { FairScaling, PartyPower } from '@/lib/utils/battle/balance';
 import { computeXpBudget } from '@/lib/utils/battle/balance/xp-budget';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),

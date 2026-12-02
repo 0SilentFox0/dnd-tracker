@@ -20,7 +20,6 @@ const m = vi.hoisted(() => ({
     groupBy: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => {
     const worldSession = {
         count: m.count,

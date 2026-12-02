@@ -4,8 +4,7 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const media = vi.hoisted(() => ({ wide: true }));
 
@@ -42,7 +41,7 @@ import {
 import { render } from '@/lib/i18n/test/render-uk';
 import battleDm from '@/messages/uk/battleDm.json';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.stubGlobal(
     'ResizeObserver',

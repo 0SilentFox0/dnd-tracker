@@ -16,7 +16,6 @@ const db = vi.hoisted(() => ({
     refs: vi.fn(async () => undefined),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/server/campaigns/campaign-refs', () => ({
     assertCampaignRefs: db.refs,

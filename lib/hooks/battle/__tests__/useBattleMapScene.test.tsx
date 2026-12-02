@@ -7,11 +7,12 @@ import { useBattleMapScene } from '../useBattleMapScene';
 import { fakeScene } from './fake-scene';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
 import type { MapTerrainData } from '@/types/api';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const map: BattleMapConfig = {
     cols: 10,

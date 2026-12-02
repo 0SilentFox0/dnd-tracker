@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const requestSpellBook = vi.hoisted(() => vi.fn());
 
@@ -17,7 +17,7 @@ import { RecommendedSpells } from '../RecommendedSpells';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BookSpell } from '@/types/spells';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const book = (...s: object[]) => s as unknown as BookSpell[];
 

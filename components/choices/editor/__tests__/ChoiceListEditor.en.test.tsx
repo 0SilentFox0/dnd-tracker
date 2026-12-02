@@ -3,10 +3,11 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { Choice } from '@/types/choices';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/components/abilities', () => ({ AbilityListEditor: () => <div /> }));
 vi.mock('@/lib/hooks/spells', () => ({ useSpells: () => ({ data: [] }) }));
 

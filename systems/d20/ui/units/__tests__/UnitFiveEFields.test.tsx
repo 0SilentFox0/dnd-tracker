@@ -9,9 +9,10 @@ import {
     proficiencyForChallenge,
     xpForChallenge,
 } from '@/lib/constants/challenge';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/components/ui/select-field', async () => ({
     SelectField: (await import('@/components/ui/__tests__/select-field-mock'))
         .SelectField,

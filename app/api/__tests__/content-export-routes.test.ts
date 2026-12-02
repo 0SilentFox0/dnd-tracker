@@ -7,7 +7,6 @@ const exampleCsv = vi.hoisted(() => vi.fn(async () => '﻿Назва\r\nА\r\n')
 
 const exportCsv = vi.hoisted(() => vi.fn(async () => '﻿Назва\r\nБ\r\n'));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/actor', () => ({
     resolveActor: vi.fn(async () => state.actor),
 }));

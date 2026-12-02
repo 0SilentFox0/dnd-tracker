@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { hazardRegions,HazardTags } from '../HazardTags';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

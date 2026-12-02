@@ -3,19 +3,17 @@
 import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import { BattleLogButton } from '../top/BattleLogButton';
 import { BattleSettingsButton } from '../top/BattleSettingsButton';
 import { DmReopenButton } from '../top/DmReopenButton';
 
+import '@/lib/test/install-systems';
 import { usePhoneDmDrawer } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const MAP = { cols: 8, rows: 4, background: null, opacity: 0.3 };
 
