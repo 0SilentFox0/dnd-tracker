@@ -121,6 +121,7 @@ export function applyDealDamage(
                       participants: ps,
                       attackKind: hitEvent.attackKind,
                       rules: ctx.rules,
+                      rng: ctx.rng,
                   })
                 : null;
 

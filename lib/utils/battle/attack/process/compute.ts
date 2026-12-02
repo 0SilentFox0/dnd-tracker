@@ -207,6 +207,7 @@ export function computeHitDamage(
             participants: allParticipants,
             attackKind: attackKindOf(attack.type),
             rules: params.rules,
+            rng: params.rng,
         }
     );
 

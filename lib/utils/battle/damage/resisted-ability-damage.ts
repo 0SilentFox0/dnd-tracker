@@ -47,6 +47,7 @@ export function dealResistedDamage(
 
     const { finalDamage } = applyResistance(target, amount, damageType, {
         rules: opts.rules,
+        rng: opts.rng,
     });
 
     const hurt = finalDamage > 0 ? applyRawDamage(target, finalDamage) : target;

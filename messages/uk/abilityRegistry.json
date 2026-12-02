@@ -972,6 +972,7 @@
         "berserk": "шал",
         "charm": "чарування"
       },
+      "damageReduction": "зменшує шкоду на {amount}{hasTypes, select, yes { ({types})} other {}} за удар{perTurn, select, yes {, раз за хід} other {}}",
       "damageThreshold": "поріг шкоди {value}: менша шкода ігнорується"
     },
     "unknownEffect": "невідомий ефект ({kind})",

@@ -171,6 +171,10 @@ const creatureTypeList = z
     .min(1)
     .max(10);
 
+// Editor text/select inputs emit strings; numeric ones become numbers
+const asNumberText = (v: unknown) =>
+    typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v;
+
 const FlagSchema = z.discriminatedUnion('flag', [
     z.object({
         ...flagBase,
@@ -281,6 +285,20 @@ const FlagSchema = z.discriminatedUnion('flag', [
         percent: z.number().int().min(1).max(100),
     }),
     z.object({ ...flagBase, flag: z.literal('strikeAndReturn') }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('damageReduction'),
+        amount: z.preprocess(
+            asNumberText,
+            z.union([z.number().int().min(1).max(100), z.string().regex(DICE_RE)])
+        ),
+        damageTypes: z
+            .array(z.string().trim().min(1).max(40))
+            .min(1)
+            .max(13)
+            .optional(),
+        perTurn: z.preprocess((v) => (v === '1' ? 1 : v), z.literal(1)).optional(),
+    }),
     z.object({
         ...flagBase,
         flag: z.literal('damageThreshold'),

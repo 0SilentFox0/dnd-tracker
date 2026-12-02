@@ -66,7 +66,8 @@
     "targetTotalPlain": "Сумарна шкода ({target}): {final}",
     "immunityNote": "⛔ {target}: {label}",
     "threshold": "{damage} < поріг шкоди {threshold} → 0 урону",
-    "thresholdStep": "Поріг шкоди {threshold}"
+    "thresholdStep": "Поріг шкоди {threshold}",
+    "reduction": "Зменшення шкоди {label}: -{value}"
   },
   "details": {
     "damage": "Шкода: {rows}",

@@ -327,6 +327,7 @@ function dealSpellDamage(
                   school: spell.groupId,
                   extra: state.actionModifiers[id],
                   rules: flow.ctx.rules,
+                  rng: state.rng,
               }
           );
 

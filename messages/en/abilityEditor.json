@@ -355,6 +355,19 @@
         "conditions": "Conditions"
       }
     },
+    "damageReduction": {
+      "label": "Damage reduction",
+      "fields": {
+        "amount": "Reduction per hit (number or dice, e.g. 1d4)",
+        "damageTypes": "Damage types (empty = any)",
+        "perTurn": "Limit"
+      },
+      "options": {
+        "perTurn": {
+          "1": "Once per turn (any turn)"
+        }
+      }
+    },
     "damageThreshold": {
       "label": "Damage threshold",
       "fields": {

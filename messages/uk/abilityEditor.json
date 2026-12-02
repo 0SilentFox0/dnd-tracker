@@ -355,6 +355,19 @@
         "conditions": "Стани"
       }
     },
+    "damageReduction": {
+      "label": "Зменшення шкоди",
+      "fields": {
+        "amount": "Зменшення за удар (число або кубик, напр. 1d4)",
+        "damageTypes": "Типи шкоди (порожньо = будь-який)",
+        "perTurn": "Обмеження"
+      },
+      "options": {
+        "perTurn": {
+          "1": "Раз за хід (будь-який хід)"
+        }
+      }
+    },
     "damageThreshold": {
       "label": "Поріг шкоди",
       "fields": {

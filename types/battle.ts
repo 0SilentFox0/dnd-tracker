@@ -420,6 +420,7 @@ export interface BattleParticipantBattleData {
     airborne?: AirborneState;
     hazardHitRound?: number;
     damagedByTypes?: string[];
+    damageReductionUsed?: true;
     pendingHits?: PendingHit[];
     zoneHits?: Record<string, number>;
     damageMultiplier?: number;

@@ -972,6 +972,7 @@
         "berserk": "berserk",
         "charm": "charm"
       },
+      "damageReduction": "reduces damage by {amount}{hasTypes, select, yes { ({types})} other {}} per hit{perTurn, select, yes {, once per turn} other {}}",
       "damageThreshold": "damage threshold {value}: lower damage is ignored"
     },
     "unknownEffect": "unknown effect ({kind})",

@@ -2,6 +2,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
+import { perTurnReductionApplies } from '@/lib/utils/battle/resistance';
 import { revertOnZero } from '@/lib/utils/battle/transform/revert';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -61,17 +62,42 @@ export function applyDamageConsequences(
         combat.onZeroHp(input)
     );
 
-    if (input.amount <= 0 || !input.damageType) return result;
+    if (!input.damageType) return result;
 
-    const marked = markGuardedDamage(result.participant, input.damageType);
+    const spent = perTurnReductionApplies(
+        input.before,
+        input.damageType,
+        input.participants
+    );
 
-    return marked === result.participant
-        ? result
-        : {
-              ...result,
-              participant: marked,
-              participants: replaceParticipant(result.participants, marked),
-          };
+    const base = spent
+        ? withParticipant(result, {
+              ...result.participant,
+              battleData: {
+                  ...result.participant.battleData,
+                  damageReductionUsed: true,
+              },
+          })
+        : result;
+
+    if (input.amount <= 0) return base;
+
+    const marked = markGuardedDamage(base.participant, input.damageType);
+
+    return marked === base.participant
+        ? base
+        : withParticipant(base, marked);
+}
+
+function withParticipant(
+    result: DamageConsequencesResult,
+    participant: BattleParticipant
+): DamageConsequencesResult {
+    return {
+        ...result,
+        participant,
+        participants: replaceParticipant(result.participants, participant),
+    };
 }
 
 export function settleStatusChange(

@@ -291,6 +291,27 @@ const BASE_FLAG_REGISTRY: {
         describe: (e) => [flagSeg('lifesteal', { percent: e.percent })],
     },
     strikeAndReturn: plain('strikeAndReturn'),
+    damageReduction: {
+        fields: [
+            { name: 'amount', input: 'text' },
+            { name: 'damageTypes', input: 'strings', optional: true },
+            {
+                name: 'perTurn',
+                input: 'select',
+                optional: true,
+                options: [{ value: 1 }],
+            },
+        ],
+        defaults: { amount: 3 },
+        describe: (e) => [
+            flagSeg('damageReduction', {
+                amount: e.amount,
+                hasTypes: e.damageTypes ? 'yes' : 'no',
+                types: e.damageTypes?.join(', ') ?? '',
+                perTurn: e.perTurn ? 'yes' : 'no',
+            }),
+        ],
+    },
     damageThreshold: {
         fields: [{ name: 'value', input: 'number' }],
         defaults: { value: 10 },
