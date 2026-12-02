@@ -333,7 +333,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 **Рішення:** `TextRef` = ті самі ключі, які зараз будує кожен споживач з `hpTerm` (виписати з коду кожного споживача: наприклад, `` t(`${hpTerm}Short`) `` → `hpLabel.short = { key: '…hpShort' }`). Якщо споживачі будують різні ключі — `hpLabel` отримує стільки полів, скільки різних ролей (short/long/log), не більше 3.
 
-- [x] Тест рендеру `DockHp` і `ParticipantDetails` на d20/wfrp — текст = поточний → правка → `grep -rn hpTerm` → 0 → коміт. Відхилення від Рішення: споживачі не будували ключі з `hpTerm`, а вибирали між 6 парами незв'язаних ключів у 4 ns (uk-граматика не дозволяє злити в один `{term}`), тож `hpLabel` має 7 ролей-`TextRef` (`prefix`, `chip`, `scale`, `logChange`, `buffHint`, `debuffHint`, `revive`), а не ≤3; булеві пропси `wounds` у `HpFigure`/`ParticipantRow`/лог-ланцюжку замінено на `prefix`/`hpLabel`/`hpChange`. Тексти без змін (існуючі тести «Рани 20 / 20» + `hp-label.test`).
+- [x] (b064fde61) Тест рендеру `DockHp` і `ParticipantDetails` на d20/wfrp — текст = поточний → правка → `grep -rn hpTerm` → 0 → коміт. Відхилення від Рішення: споживачі не будували ключі з `hpTerm`, а вибирали між 6 парами незв'язаних ключів у 4 ns (uk-граматика не дозволяє злити в один `{term}`), тож `hpLabel` має 7 ролей-`TextRef` (`prefix`, `chip`, `scale`, `logChange`, `buffHint`, `debuffHint`, `revive`), а не ≤3; булеві пропси `wounds` у `HpFigure`/`ParticipantRow`/лог-ланцюжку замінено на `prefix`/`hpLabel`/`hpChange`. Тексти без змін (існуючі тести «Рани 20 / 20» + `hp-label.test`).
 
 ### Task 4.5: Шов магії (0b387b1ab)
 
