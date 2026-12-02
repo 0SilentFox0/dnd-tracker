@@ -7,7 +7,6 @@ import { MONSTER_SIZES } from '@/lib/constants/monster';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import {
     DurationSchema,
-    FlatSchema,
     FormulaSchema,
 } from '@/lib/utils/abilities/schema/common';
 import {
@@ -95,7 +94,13 @@ export const SpellCastingTimeSchema = z.object({
     trigger: z.string().trim().min(1).max(1000).optional(),
     reactionOn: SpellReactionOnSchema.optional(),
     limits: SpellLimitsSchema.optional(),
-    exploding: z.object({ max: FlatSchema.optional() }).optional(),
+    exploding: z
+        .object({
+            max: z
+                .union([z.number().int().min(0).max(10), FormulaSchema])
+                .optional(),
+        })
+        .optional(),
 });
 
 export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;
