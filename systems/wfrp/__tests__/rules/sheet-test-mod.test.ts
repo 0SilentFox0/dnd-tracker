@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeT } from '@/lib/i18n/test/mock-t';
-import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SheetTestInput } from '@/lib/utils/rules/systems/types';
@@ -37,19 +40,22 @@ const roll = (
     participant: BattleParticipant,
     body: object,
     presetRoll = 33
-): SheetPercentileRollResult =>
-    (
-        rollWfrpSheetTest({
-            participant,
-            character: { characteristics },
-            body: { kind: 'test', ...body } as never,
-            rules: DEFAULT_RULES,
-            rng: mulberry32(1),
-            inspiration: false,
-            t: makeT(),
-            presetRoll,
-        } as SheetTestInput) as { data: SheetPercentileRollResult }
-    ).data;
+): SheetPercentileRollResult => {
+    const r = rollWfrpSheetTest({
+        participant,
+        character: { characteristics },
+        body: { kind: 'test', ...body } as never,
+        rules: DEFAULT_RULES,
+        rng: mulberry32(1),
+        inspiration: false,
+        t: makeT(),
+        presetRoll,
+    } as SheetTestInput);
+
+    if (r.kind !== 'system') throw new Error('expected a system result');
+
+    return r.data as unknown as SheetPercentileRollResult;
+};
 
 const lore = { skill: 'lore', spec: 'theology' };
 
@@ -90,7 +96,11 @@ describe('wfrpTestMod in sheet tests', () => {
 
     it('advantage on cool switches the mode', () => {
         const r = roll(
-            withMods({ kind: 'wfrpTestMod', test: 'cool', advantage: 'advantage' }),
+            withMods({
+                kind: 'wfrpTestMod',
+                test: 'cool',
+                advantage: 'advantage',
+            }),
             { skill: 'cool' }
         );
 
@@ -109,6 +119,8 @@ describe('wfrpTestMod in sheet tests', () => {
     });
 
     it('without mods result is identical', () => {
-        expect(roll(withMods(), lore)).toEqual(roll(makeParticipant({ id: 'h' }), lore));
+        expect(roll(withMods(), lore)).toEqual(
+            roll(makeParticipant({ id: 'h' }), lore)
+        );
     });
 });

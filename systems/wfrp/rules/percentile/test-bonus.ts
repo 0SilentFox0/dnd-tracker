@@ -59,6 +59,10 @@ export function wfrpTestBonus(
         difficultyStep: 0,
     };
 
+    let advantage = 0;
+
+    let disadvantage = 0;
+
     if (id === undefined) return out;
 
     const { entries } = collectModifiers(ps, id, { systemKind: 'wfrpTestMod' });
@@ -73,8 +77,11 @@ export function wfrpTestBonus(
         out.sl += effect.sl ?? 0;
         out.difficultyStep += effect.difficultyStep ?? 0;
 
-        if (effect.advantage) out.modes[effect.advantage] += 1;
+        if (effect.advantage === 'advantage') advantage += 1;
+        else if (effect.advantage === 'disadvantage') disadvantage += 1;
     }
+
+    out.modes = { advantage, disadvantage };
 
     return out;
 }

@@ -249,7 +249,6 @@ const testMod = {
     row: {
         kind: 'wfrpTestMod',
         static: true,
-        pickable: true,
         fields: [
             { name: 'test', input: 'text' },
             { ...num('sl', true) },
