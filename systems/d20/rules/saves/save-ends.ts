@@ -3,7 +3,7 @@ import { resolveSave } from './legendary';
 import { rollSave } from './roll-save';
 
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
-import { applyRollUses, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type Ruleset, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
+import { applyRollUses, PERMANENT_ROUNDS, removeEffects, replaceParticipant, type RollModUse, type Ruleset, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
 import type {
     EffectEndsResult,
     SaveEndsEntry,
@@ -17,6 +17,7 @@ interface Rolled {
     messages: LogLine[];
     entry: SaveEndsEntry;
     head: LogLine;
+    otherUses: RollModUse[];
 }
 
 function rollOne(
@@ -74,6 +75,9 @@ function rollOne(
         participant,
         messages,
         head,
+        otherUses: (rolled.uses ?? []).filter(
+            (u) => u.ownerId !== current.basicInfo.id
+        ),
         entry: {
             effectId: e.id,
             ability,
@@ -246,6 +250,7 @@ export function rollEffectEnds(
             participant: t.participant,
             messages: t.messages,
             success: t.ended && r.entry.success,
+            ...(r.otherUses.length && { uses: r.otherUses }),
         };
     }
 
@@ -255,6 +260,7 @@ export function rollEffectEnds(
             : r.participant,
         messages: r.messages,
         success: r.entry.success,
+        ...(r.otherUses.length && { uses: r.otherUses }),
     };
 }
 
@@ -273,6 +279,10 @@ export function rollSaveEnds(
 
     let current = p;
 
+    let world = participants;
+
+    const otherUses: RollModUse[] = [];
+
     for (const e of p.battleData.activeEffects) {
         if (!e.saveEnds) continue;
 
@@ -286,13 +296,16 @@ export function rollSaveEnds(
             current,
             live,
             live.saveEnds,
-            participants,
+            world,
             rules,
             rng,
             round
         );
 
         results.push(r.entry);
+
+        world = applyRollUses(world, r.otherUses, round ?? 0);
+        otherUses.push(...r.otherUses);
 
         if (live.saveEnds.tally) {
             const t = settle(r, live, participants, rules, rng, round);
@@ -308,11 +321,15 @@ export function rollSaveEnds(
         if (r.entry.success) freed.add(e.id);
     }
 
-    if (!freed.size) return { participant: current, messages, results };
+    const uses = otherUses.length ? { uses: otherUses } : {};
+
+    if (!freed.size)
+        return { participant: current, messages, results, ...uses };
 
     return {
         participant: removeEffects(current, (e) => freed.has(e.id)).participant,
         messages,
         results,
+        ...uses,
     };
 }

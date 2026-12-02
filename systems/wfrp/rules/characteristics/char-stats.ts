@@ -5,7 +5,7 @@ import {
     type Characteristics,
 } from './keys';
 
-import { statWithModifiers } from '@/lib/utils/battle/kit';
+import { collectStatDeltas } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 /** Folds timed and talent `modifyStat` deltas into the base values; unchanged input is returned as is */
@@ -18,10 +18,26 @@ export function withCharMods(
 
     let base: Characteristics['base'] | undefined;
 
+    const deltas = collectStatDeltas(
+        ps,
+        id,
+        CHARACTERISTIC_KEYS.map((k) => CHAR_STATS[k])
+    );
+
+    if (deltas.size === 0) return c;
+
     for (const k of CHARACTERISTIC_KEYS) {
+        const d = deltas.get(CHAR_STATS[k]);
+
+        if (!d) continue;
+
         const own = value(c, k);
 
-        const delta = statWithModifiers(ps, id, CHAR_STATS[k], own) - own;
+        const folded = Math.floor(own + d.flat + (own * d.percent) / 100);
+
+        const delta =
+            (d.atLeast === undefined ? folded : Math.max(folded, d.atLeast)) -
+            own;
 
         if (delta === 0) continue;
 

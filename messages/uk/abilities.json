@@ -180,6 +180,7 @@
     "aimTrigger": "aim доступний лише для бонусної дії та дії",
     "needValue": "Потрібен flat, percent або atLeast",
     "atLeastScope": "atLeast — для характеристик (до 30) або для броні й швидкості з тривалістю",
+    "numericStatOnly": "Ця характеристика приймає лише число у flat/percent",
     "atLeastNoFlat": "atLeast — без flat/percent",
     "spellRollOnlyInSpell": "Кидок заклинання доступний лише в ефектах заклинання",
     "distanceMustGrow": "Межі відстані мають зростати",

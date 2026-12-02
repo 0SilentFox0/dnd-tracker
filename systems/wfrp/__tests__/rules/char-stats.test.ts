@@ -5,9 +5,11 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { StaticEffectSchema } from '@/lib/utils/abilities/schema';
 import { DYNAMIC_STATS,isBakedStat } from '@/lib/utils/abilities/schema/kinds';
 import { vocabOwner } from '@/lib/utils/rules/systems/vocab';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
+import { WFRP_ABILITY_VARIABLES } from '@/systems/wfrp/rules/ability-variables';
 import { withCharMods } from '@/systems/wfrp/rules/characteristics/char-stats';
 import { bonus, value } from '@/systems/wfrp/rules/characteristics/derive';
 import {
@@ -111,5 +113,75 @@ describe('wfrp characteristics as stats', () => {
         expect(DYNAMIC_STATS).toContain('wfrpWs');
         expect(isBakedStat('wfrpWs')).toBe(false);
         expect(vocabOwner('abilityStats', 'wfrpWs')).toBe('wfrp');
+    });
+
+    it('a formula flat on a characteristic stat does not recurse and reads raw values', () => {
+        const p = hero(
+            { s: 35 },
+            {
+                activeEffects: [
+                    makeEffect('e', {
+                        duration: 6,
+                        abilityEffects: [
+                            {
+                                kind: 'modifyStat',
+                                stat: 'wfrpS',
+                                flat: { formula: 'sb' },
+                            } as never,
+                        ],
+                    }),
+                ],
+            }
+        );
+
+        expect(value(participantChars(p), 's')).toBe(38);
+    });
+
+    it('folds all characteristics in one modifier pass and none for plain participants', () => {
+        let reads = 0;
+
+        const counted = (p: BattleParticipant): BattleParticipant => ({
+            ...p,
+            battleData: Object.defineProperty(
+                { ...p.battleData },
+                'resolvedAbilities',
+                {
+                    get: () => {
+                        reads++;
+
+                        return [];
+                    },
+                    enumerable: true,
+                }
+            ),
+        });
+
+        const plain = counted(hero({ s: 35 }));
+
+        participantChars(plain);
+        expect(reads).toBe(1);
+
+        reads = 0;
+        for (const read of Object.values(WFRP_ABILITY_VARIABLES)) read(plain);
+        expect(reads).toBe(0);
+    });
+
+    it('the schema rejects a formula flat or percent on a characteristic stat', () => {
+        const ok = StaticEffectSchema.safeParse({
+            kind: 'modifyStat',
+            stat: 'wfrpS',
+            flat: 5,
+        });
+
+        const bad = StaticEffectSchema.safeParse({
+            kind: 'modifyStat',
+            stat: 'wfrpS',
+            flat: { formula: 'sb' },
+        });
+
+        expect(ok.error?.issues).toBeUndefined();
+        expect(bad.error?.issues[0]?.message).toBe(
+            'abilities.validation.numericStatOnly'
+        );
     });
 });

@@ -7,6 +7,7 @@ export {
 } from '@/lib/i18n/text-ref';
 export {
     collectModifiers,
+    collectStatDeltas,
     findFlags,
     findFlagsMany,
     type ModifierResult,

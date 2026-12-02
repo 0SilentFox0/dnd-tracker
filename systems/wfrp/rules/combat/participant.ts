@@ -199,18 +199,18 @@ export function withArmourWear(
     };
 }
 
+/** Unmodified characteristics; formula variables read these so evaluating a modifier never re-enters the fold */
+export const rawParticipantChars = (p: BattleParticipant): Characteristics =>
+    readCharacteristics({
+        characteristics: PARTICIPANT_SLOT.read(p.abilities.system)
+            ?.characteristics,
+    });
+
 export const participantChars = (
     p: BattleParticipant,
     ps: BattleParticipant[] = [p]
 ): Characteristics =>
-    withCharMods(
-        readCharacteristics({
-            characteristics: PARTICIPANT_SLOT.read(p.abilities.system)
-                ?.characteristics,
-        }),
-        ps,
-        p.basicInfo?.id
-    );
+    withCharMods(rawParticipantChars(p), ps, p.basicInfo?.id);
 
 export function wfrpBaseStats(
     row: { characteristics?: unknown },

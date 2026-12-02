@@ -49,6 +49,7 @@ export type ModifierQuery =
           skill?: DndSkill;
           checkAbility?: AbilityKey;
       }
+    | { stats: readonly StatKey[] }
     | {
           damage: {
               kind: DamageKind;
@@ -74,6 +75,7 @@ export interface ModifierEntry {
     source?: LogLine;
     condition?: string;
     effect?: AnyEffect;
+    stat?: StatKey;
     ownerId?: string;
     ability?: Pick<ResolvedAbility, 'key' | 'limits'>;
 }
@@ -100,6 +102,16 @@ export interface ModifierResult {
 
 function matchesQuery(effect: AnyEffect, query: ModifierQuery): boolean {
     if ('systemKind' in query) return effect.kind === query.systemKind;
+
+    if ('stats' in query)
+        return (
+            effect.kind === 'modifyStat' &&
+            query.stats.includes(effect.stat) &&
+            !effect.saveAbility &&
+            !effect.skill &&
+            !effect.checkAbility &&
+            !effect.attackKind
+        );
 
     if ('stat' in query) {
         return (
@@ -269,6 +281,8 @@ export function collectModifiers(
             ...meta,
             flat,
             percent,
+            ...(staticEffect.kind === 'modifyStat' &&
+                'stats' in query && { stat: staticEffect.stat }),
             ...(staticEffect.kind === 'modifyStat' &&
                 staticEffect.atLeast !== undefined && { atLeast: staticEffect.atLeast }),
             ...(staticEffect.roll !== undefined && {
@@ -440,6 +454,37 @@ export function statWithModifiers(
     const value = Math.floor(base + m.flat + (base * m.percent) / 100);
 
     return m.atLeast === undefined ? value : Math.max(value, m.atLeast);
+}
+
+export interface StatDelta {
+    flat: number;
+    percent: number;
+    atLeast?: number;
+}
+
+/** One pass for several plain stats; stats without any effect are absent from the map */
+export function collectStatDeltas(
+    participants: BattleParticipant[],
+    id: string,
+    stats: readonly StatKey[]
+): Map<StatKey, StatDelta> {
+    const out = new Map<StatKey, StatDelta>();
+
+    for (const e of collectModifiers(participants, id, { stats }).entries) {
+        if (!e.stat) continue;
+
+        const d = out.get(e.stat) ?? { flat: 0, percent: 0 };
+
+        d.flat += e.flat;
+        d.percent += e.percent;
+
+        if (e.atLeast !== undefined)
+            d.atLeast = Math.max(d.atLeast ?? 0, e.atLeast);
+
+        out.set(e.stat, d);
+    }
+
+    return out;
 }
 
 export function findFlags<F extends FlagKey>(

@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
+    makeEffect,
     makeParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { CORE_ACTION_HANDLERS } from '@/systems/d20/rules/actions/run/handlers';
 import { rollCheck } from '@/systems/d20/rules/checks/roll-check';
 import { rollSave } from '@/systems/d20/rules/saves/roll-save';
+import { rollSaveEnds } from '@/systems/d20/rules/saves/save-ends';
 
 const fate = (limits: object | undefined = { perBattle: 1 }) =>
     resolved({
@@ -125,5 +128,44 @@ describe('hide with an ally Improve Fate', () => {
 
         expect(o?.battleData.abilityUsage?.[fate().key]?.battle).toBe(1);
         expect(r.messages).toHaveLength(2);
+    });
+});
+
+describe('save-ends with an ally Improve Fate', () => {
+    const withSaves = () => {
+        const p = holder();
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                activeEffects: ['a', 'b'].map((id) =>
+                    makeEffect(id, {
+                        name: id,
+                        saveEnds: { ability: 'wisdom', dc: 12 },
+                    })
+                ),
+            },
+        };
+    };
+
+    it('flips one save, records the ally use, and does not fire on the next', () => {
+        const h = withSaves();
+
+        const ps = [h, owner()];
+
+        const r = rollSaveEnds(h, ps, DEFAULT_RULES, seq(0.45, 0.99, 0.45), 1);
+
+        expect(r.results?.map((e) => e.success)).toEqual([true, false]);
+        expect(r.uses).toHaveLength(1);
+        expect(r.uses?.[0].ownerId).toBe('o');
+
+        const after = applyRollUses(ps, r.uses, 1);
+
+        expect(
+            after.find((p) => p.basicInfo.id === 'o')?.battleData.abilityUsage?.[
+                fate().key
+            ]?.battle
+        ).toBe(1);
     });
 });

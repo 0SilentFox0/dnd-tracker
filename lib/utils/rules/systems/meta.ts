@@ -107,6 +107,7 @@ export interface VocabShapes {
         sheetKey?: string;
         needsDuration?: true;
         areaOk?: true;
+        numericOnly?: true;
         fearBlock?: true;
         dynamic?: true;
     };

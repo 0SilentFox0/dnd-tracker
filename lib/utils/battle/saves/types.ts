@@ -96,6 +96,8 @@ export interface SaveEndsResult {
     messages: LogLine[];
     /** One entry per rolled end-of-turn save; systems without such saves omit it */
     results?: SaveEndsEntry[];
+    /** Limited roll-mod uses owned by others (allies' boons) the caller records on the full list */
+    uses?: RollModUse[];
 }
 
 export interface EffectEndsResult {
@@ -103,6 +105,7 @@ export interface EffectEndsResult {
     messages: LogLine[];
     /** null: the effect has no end-save */
     success: boolean | null;
+    uses?: RollModUse[];
 }
 
 /** Saving throws the engine asks of a system: zones, effects, spells, maneuvers */

@@ -180,6 +180,7 @@
     "aimTrigger": "aim is available only for a bonus action and an action",
     "needValue": "flat, percent or atLeast is required",
     "atLeastScope": "atLeast is for ability scores (up to 30) or for armor and speed with a duration",
+    "numericStatOnly": "This characteristic stat takes only a number for flat/percent",
     "atLeastNoFlat": "atLeast cannot be combined with flat/percent",
     "spellRollOnlyInSpell": "The spell roll is only available in spell effects",
     "distanceMustGrow": "Distance limits must increase",
