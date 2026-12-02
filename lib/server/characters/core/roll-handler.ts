@@ -24,34 +24,12 @@ import {
 } from '@/lib/utils/rules/systems/stored-columns';
 import type { SheetRollResult } from '@/types/characters';
 
-function logData(result: SheetRollResult, inspired: boolean) {
-    if (result.kind === 'percentile') {
-        const {
-            label,
-            rawRoll,
-            roll,
-            reversed,
-            target,
-            sl,
-            outcome,
-            auto,
-            difficulty,
-            mode,
-        } = result;
-
-        return {
-            label,
-            rawRoll,
-            roll,
-            reversed,
-            target,
-            sl,
-            outcome,
-            auto,
-            difficulty,
-            mode,
-        };
-    }
+function logData(
+    result: SheetRollResult,
+    inspired: boolean,
+    systemLog: Record<string, unknown> | undefined
+) {
+    if (result.kind === 'system') return systemLog ?? {};
 
     if (result.kind === 'damage') {
         return {
@@ -88,9 +66,18 @@ export async function rollForSheet(
     const inspired =
         body.kind !== 'test' && body.kind !== 'damage' && !!body.useInspiration;
 
-    const spends = body.kind === 'test' && !!body.fortune;
+    const extra =
+        body.kind === 'test' && body.extra !== undefined
+            ? system.sheetTest.parseExtra?.(body.extra)
+            : undefined;
 
-    if (spends)
+    if (body.kind === 'test' && body.extra !== undefined && !extra)
+        throw new ContentError(API_ERRORS.ROLL_KIND_MISMATCH, 400);
+
+    const spends =
+        body.kind === 'test' ? (system.sheetTest.spends?.(extra) ?? []) : [];
+
+    if (spends.length > 0)
         await assertNotInActiveBattle(character.campaignId, [character.id]);
 
     if (inspired) {
@@ -123,10 +110,15 @@ export async function rollForSheet(
             };
     }
 
-    const { resourcesAfter, ...result } = system.sheetTest.roll({
+    const {
+        resourcesAfter,
+        logData: systemLog,
+        ...result
+    } = system.sheetTest.roll({
         participant,
         character,
         body,
+        extra,
         rules,
         rng: Math.random,
         inspiration: inspired,
@@ -143,9 +135,11 @@ export async function rollForSheet(
 
             const now = readResources(row?.resources);
 
-            if (poolValue(now, 'fortune') !== poolValue(before, 'fortune')) return 'staleFortune';
+            const stale = spends.find(
+                (pool) => poolValue(now, pool) !== poolValue(before, pool)
+            );
 
-            if (poolValue(now, 'fate') !== poolValue(before, 'fate')) return 'staleFate';
+            if (stale) return { stale };
 
             await tx.character.update({
                 where: { id: character.id },
@@ -198,17 +192,19 @@ export async function rollForSheet(
                         : body.kind === 'test'
                           ? CharacterLogKind.TEST
                           : CharacterLogKind.CHECK,
-                data: logData(result, inspired),
+                data: logData(result, inspired, systemLog),
             },
         ]);
 
         return true;
     });
 
-    if (logged === 'staleFortune')
-        throw new ContentError(API_ERRORS.NO_FORTUNE, 409);
-
-    if (logged === 'staleFate') throw new ContentError(API_ERRORS.NO_FATE, 409);
+    if (typeof logged === 'object')
+        throw new ContentError(
+            system.sheetTest.staleError?.(logged.stale) ??
+                API_ERRORS.ROLL_KIND_MISMATCH,
+            409
+        );
 
     if (!logged) throw new ContentError(API_ERRORS.NO_INSPIRATION, 409);
 

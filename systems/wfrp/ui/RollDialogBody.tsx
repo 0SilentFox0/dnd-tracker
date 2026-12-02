@@ -11,6 +11,7 @@ import {
     DIFFICULTY_KEYS,
     type DifficultyKey,
 } from '@/systems/wfrp/rules/percentile/difficulty';
+import type { SheetPercentileRollResult } from '@/systems/wfrp/rules/sheet-test/types';
 import { FortunePicker } from '@/systems/wfrp/ui/battle/FortunePicker';
 
 export function RollDialogBody({
@@ -25,6 +26,11 @@ export function RollDialogBody({
     const tg = useTranslations('gameTerms');
 
     const fortune = useSheetFortune({ extra, setExtra });
+
+    const shown =
+        result?.kind === 'system'
+            ? (result.data as unknown as SheetPercentileRollResult)
+            : null;
 
     return (
         <>
@@ -42,32 +48,32 @@ export function RollDialogBody({
                 />
             </div>
             {fortune && !result && <FortunePicker {...fortune} />}
-            {result?.kind === 'percentile' && (
+            {shown && (
                 <RollResultView
-                    total={result.roll}
+                    total={shown.roll}
                     detail={
                         <>
-                            {t('target', { target: result.target })}
-                            {result.reversed && (
+                            {t('target', { target: shown.target })}
+                            {shown.reversed && (
                                 <span title={t('reversed')}> ↔</span>
                             )}
-                            {result.auto && (
-                                <span> · {t(`auto.${result.auto}`)}</span>
+                            {shown.auto && (
+                                <span> · {t(`auto.${shown.auto}`)}</span>
                             )}
                         </>
                     }
                 >
                     <div className="mt-1 text-sm">
-                        {tg(`testOutcome.${result.outcome}`)} ·{' '}
-                        {t('sl', { sl: result.sl })}
+                        {tg(`testOutcome.${shown.outcome}`)} ·{' '}
+                        {t('sl', { sl: shown.sl })}
                     </div>
                     <div className="text-xs text-hud-muted">
-                        {tg(`difficulty.${result.difficulty as DifficultyKey}`)}
+                        {tg(`difficulty.${shown.difficulty as DifficultyKey}`)}
                     </div>
-                    {result.fortune && (
+                    {shown.fortune && (
                         <div className="text-xs text-hud-muted">
                             {t(
-                                result.fortune.kind === 'notFail'
+                                shown.fortune.kind === 'notFail'
                                     ? 'fortune.usedNotFail'
                                     : 'fortune.used'
                             )}

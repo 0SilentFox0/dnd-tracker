@@ -69,7 +69,7 @@ export function useSheetRoll(campaignId: string, characterId: string) {
             postSheetRoll(campaignId, characterId, body),
         invalidateKeys: (_r, body) =>
             ('useInspiration' in body && body.useInspiration) ||
-            ('fortune' in body && body.fortune)
+            ('extra' in body && body.extra)
                 ? heroKeys(campaignId, characterId)
                 : [characterKeys.log(campaignId, characterId)],
     });

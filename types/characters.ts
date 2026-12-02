@@ -436,19 +436,18 @@ export type SheetTestSubject =
 
 export type SheetRollBody =
     | (SheetRollSubject & { useInspiration?: boolean })
-    | (SheetTestSubject & { difficulty?: string } & SheetRollExtra);
-
-/** Module-owned extra input of a sheet test; the kind is the system's own vocabulary */
-export interface SheetRollExtra {
-    fortune?: string;
-    rerolls?: number;
-    critical?: boolean;
-}
+    | (SheetTestSubject & { difficulty?: string; extra?: SystemData });
 
 export type SheetRollResult =
     | SheetD20RollResult
     | SheetDamageRollResult
-    | SheetPercentileRollResult;
+    | SheetSystemRollResult;
+
+/** A sheet test whose result shape belongs to the rule system */
+export interface SheetSystemRollResult {
+    kind: 'system';
+    data: SystemData;
+}
 
 export interface SheetDamageRollResult {
     kind: 'damage';
@@ -457,21 +456,6 @@ export interface SheetDamageRollResult {
     flat: number;
     total: number;
     crit: boolean;
-}
-
-export interface SheetPercentileRollResult {
-    kind: 'percentile';
-    label: string;
-    rawRoll: number;
-    roll: number;
-    reversed: boolean;
-    target: number;
-    sl: number;
-    outcome: 'critical' | 'success' | 'failure' | 'fumble';
-    auto: 'success' | 'failure' | null;
-    difficulty: string;
-    mode: 'normal' | 'advantage' | 'disadvantage';
-    fortune?: { kind: string; firstRoll?: number; spent: number };
 }
 
 export interface SheetD20RollResult {

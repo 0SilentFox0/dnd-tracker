@@ -67,6 +67,7 @@ export interface SheetTestInput {
     character: { characteristics?: unknown };
     body: SheetRollBody;
     rules: Ruleset;
+    extra?: SystemData;
     rng: Rng;
     inspiration: boolean;
     t: Translator;
@@ -76,6 +77,8 @@ export interface SheetTestInput {
 /** `resourcesAfter` holds the absolute resource values the roll leaves (Fortune/Fate spend); the handler writes them under lock */
 export type SheetTestResult = SheetRollResult & {
     resourcesAfter?: PoolValues;
+    /** Stored `character_logs.data` of a system result; the core builds it for the d20 kinds */
+    logData?: Record<string, unknown>;
 };
 
 export type SystemInputCtx =
@@ -147,6 +150,12 @@ export interface RuleSystemDefinition {
     };
     sheetTest: {
         accepts(body: { kind: string }): boolean;
+        /** Validated extra input of a test body; `undefined` rejects it */
+        parseExtra?(raw: unknown): SystemData | undefined;
+        /** Pool keys a roll with this extra spends; compared for staleness under lock */
+        spends?(extra: SystemData | undefined): readonly string[];
+        /** Error key when a spent pool changed between the read and the write */
+        staleError?(pool: string): string;
         roll(input: SheetTestInput): SheetTestResult;
     };
     rest: {

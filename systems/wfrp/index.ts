@@ -43,6 +43,11 @@ import { redactWfrpSlot } from './rules/redact';
 import { WFRP_POOLS } from './rules/resource-pools';
 import { onSession } from './rules/session';
 import { acceptsWfrpSheetTest, rollWfrpSheetTest } from './rules/sheet-test';
+import {
+    parseWfrpSheetExtra,
+    wfrpSheetSpends,
+    wfrpSheetStaleError,
+} from './rules/sheet-test/extra';
 import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
 import { WFRP_TURN } from './rules/turn';
@@ -107,6 +112,9 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     },
     sheetTest: {
         accepts: acceptsWfrpSheetTest,
+        parseExtra: parseWfrpSheetExtra,
+        spends: wfrpSheetSpends,
+        staleError: wfrpSheetStaleError,
         roll: rollWfrpSheetTest,
     },
     rest: { kinds: false, onSession },

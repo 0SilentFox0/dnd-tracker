@@ -3,29 +3,29 @@ import {
     type CharacteristicKey,
     SKILL_KEY_RE,
     SPEC_RE,
-} from './characteristics/constants';
-import { skillTarget, value } from './characteristics/derive';
-import { readCharacteristics } from './characteristics/keys';
-import { fateLeftOf, fateSpendsOn } from './combat/fate';
-import { participantStats } from './combat/participant';
-import { selfModes, selfSlMod, selfTestMod } from './conditions/test-mod';
-import { resolveModeSources } from './percentile/advantage';
+} from '../characteristics/constants';
+import { skillTarget, value } from '../characteristics/derive';
+import { readCharacteristics } from '../characteristics/keys';
+import { fateLeftOf, fateSpendsOn } from '../combat/fate';
+import { participantStats } from '../combat/participant';
+import { selfModes, selfSlMod, selfTestMod } from '../conditions/test-mod';
+import { editionOf } from '../edition';
+import { resolveModeSources } from '../percentile/advantage';
 import {
     DIFFICULTY_KEYS,
     DIFFICULTY_SL,
     type DifficultyKey,
-} from './percentile/difficulty';
+} from '../percentile/difficulty';
 import {
     applyFortune,
     forcedOf,
     type FortuneInput,
-    SHEET_FORTUNE_KINDS,
-    type SheetFortuneKind,
-} from './percentile/fortune';
-import { resolvePercentileTest } from './percentile/resolve';
-import { skillDef } from './skills/catalog';
-import { editionOf } from './edition';
-import { wfrpState } from './state';
+} from '../percentile/fortune';
+import { resolvePercentileTest } from '../percentile/resolve';
+import { skillDef } from '../skills/catalog';
+import { wfrpState } from '../state';
+import { wfrpExtraOf } from './extra';
+import type { SheetPercentileRollResult, WfrpSheetExtra } from './types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/utils/api/content-error';
@@ -38,9 +38,6 @@ import type { PoolValues, SheetRollBody } from '@/types/characters';
 type WfrpTestBody = {
     kind: 'test';
     difficulty?: DifficultyKey;
-    fortune?: SheetFortuneKind;
-    rerolls?: number;
-    critical?: boolean;
 } & ({ characteristic: CharacteristicKey } | { skill: string; spec?: string });
 
 export function acceptsWfrpSheetTest(
@@ -51,12 +48,6 @@ export function acceptsWfrpSheetTest(
     if (
         body.difficulty !== undefined &&
         !(DIFFICULTY_KEYS as readonly string[]).includes(body.difficulty)
-    )
-        return false;
-
-    if (
-        body.fortune !== undefined &&
-        !(SHEET_FORTUNE_KINDS as readonly string[]).includes(body.fortune)
     )
         return false;
 
@@ -101,10 +92,10 @@ function sheetTarget(
 }
 
 function fortuneInputOf(
-    body: WfrpTestBody,
+    extra: WfrpSheetExtra,
     fortuneLeft: number
 ): FortuneInput | undefined {
-    const spend = body.fortune;
+    const spend = extra.fortune;
 
     if (spend === 'advantage') return { kind: 'sl' };
 
@@ -112,14 +103,15 @@ function fortuneInputOf(
 
     return {
         kind: spend,
-        rerolls: Math.min(body.rerolls ?? 1, fortuneLeft),
-        ...(spend === 'notFail' && body.critical && { critical: true }),
+        rerolls: Math.min(extra.rerolls ?? 1, fortuneLeft),
+        ...(spend === 'notFail' && extra.critical && { critical: true }),
     };
 }
 
 export function rollWfrpSheetTest({
     participant,
     body,
+    extra: rawExtra,
     character,
     rng,
     rules,
@@ -129,6 +121,8 @@ export function rollWfrpSheetTest({
     if (!acceptsWfrpSheetTest(body))
         throw new ContentError(API_ERRORS.ROLL_KIND_MISMATCH, 400);
 
+    const extra = wfrpExtraOf(rawExtra);
+
     const c = readCharacteristics(character);
 
     const difficulty = body.difficulty ?? 'challenging';
@@ -137,7 +131,7 @@ export function rollWfrpSheetTest({
 
     const edition = editionOf(rules);
 
-    const spend = body.fortune;
+    const spend = extra.fortune;
 
     const fortuneLeft = spend ? (wfrpState(participant).fortune ?? 0) : 0;
 
@@ -163,7 +157,7 @@ export function rollWfrpSheetTest({
         ).disadvantage,
     });
 
-    const input = fortuneInputOf(body, fortuneLeft);
+    const input = fortuneInputOf(extra, fortuneLeft);
 
     const slModifier =
         DIFFICULTY_SL[difficulty] +
@@ -201,8 +195,7 @@ export function rollWfrpSheetTest({
             : { fortune: fortuneLeft - fortune.spent }
         : undefined;
 
-    return {
-        kind: 'percentile',
+    const data: SheetPercentileRollResult = {
         label,
         rawRoll: r.rawRoll,
         roll: r.roll,
@@ -222,6 +215,23 @@ export function rollWfrpSheetTest({
                 spent: fortune.spent,
             },
         }),
+    };
+
+    return {
+        kind: 'system',
+        data: { ...data },
+        logData: {
+            label,
+            rawRoll: data.rawRoll,
+            roll: data.roll,
+            reversed: data.reversed,
+            target: data.target,
+            sl: data.sl,
+            outcome: data.outcome,
+            auto: data.auto,
+            difficulty,
+            mode: data.mode,
+        },
         ...(resourcesAfter && { resourcesAfter }),
     };
 }

@@ -7,12 +7,13 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
 
 vi.mock('server-only', () => ({}));
 
 const writeCharacterLog = vi.fn();
 
-const tx = { character: { updateMany: vi.fn() } };
+const tx = { character: { updateMany: vi.fn(), update: vi.fn() } };
 
 vi.mock('@/lib/db', () => ({
     prisma: { $transaction: (fn: (t: unknown) => unknown) => fn(tx) },
@@ -29,19 +30,44 @@ const loadBattleEffects = vi.fn();
 vi.mock('@/lib/server/characters/battle-effects', () => ({
     loadBattleEffects: (...a: unknown[]) => loadBattleEffects(...a),
 }));
+
+const assertNotInActiveBattle = vi.fn();
+
 vi.mock('@/lib/server/characters/battle-lock', () => ({
-    assertNotInActiveBattle: vi.fn(),
+    assertNotInActiveBattle: (...a: unknown[]) => assertNotInActiveBattle(...a),
+}));
+
+const lockCharacters = vi.fn();
+
+vi.mock('@/lib/server/characters/lock', () => ({
+    lockCharacters: (...a: unknown[]) => lockCharacters(...a),
 }));
 vi.mock('@/lib/server/characters/log', () => ({
     writeCharacterLog: (...a: unknown[]) => writeCharacterLog(...a),
 }));
 vi.mock('@/lib/server/characters/participant', () => ({
     buildCharacterParticipant: async () => ({
-        participant: createMockParticipant(),
+        participant: withWfrpState(createMockParticipant(), {
+            fortune: 2,
+            fate: 2,
+        }),
     }),
 }));
 
 const { rollForSheet } = await import('../roll-handler');
+
+const PINNED_TEST_LOG = {
+    label: 'gameTerms.characteristics.ws.label',
+    rawRoll: 31,
+    roll: 31,
+    reversed: false,
+    target: 45,
+    sl: 0,
+    outcome: 'success',
+    auto: null,
+    difficulty: 'hard',
+    mode: 'normal',
+};
 
 const gate = (
     rules: unknown,
@@ -95,17 +121,34 @@ describe('rollForSheet by rule system', () => {
             difficulty: 'challenging',
         });
 
-        expect(result).toMatchObject({ kind: 'percentile', target: 45 });
+        expect(result).toMatchObject({ kind: 'system', data: { target: 45 } });
 
         const [, [entry]] = writeCharacterLog.mock.calls[0];
 
         expect(entry.kind).toBe(CharacterLogKind.TEST);
         expect(entry.data).toMatchObject({
             target: 45,
-            sl: result.kind === 'percentile' ? result.sl : 0,
+            sl: result.kind === 'system' ? result.data.sl : 0,
             outcome: expect.any(String),
             difficulty: 'challenging',
         });
+    });
+
+    it('pins the stored test log data keys and values', async () => {
+        const rng = vi.spyOn(Math, 'random').mockReturnValue(0.3);
+
+        const result = await rollForSheet(gate(WFRP_RULES), {
+            kind: 'test',
+            characteristic: 'ws',
+            difficulty: 'hard',
+        });
+
+        rng.mockRestore();
+
+        const [, [entry]] = writeCharacterLog.mock.calls[0];
+
+        expect(entry.data).toEqual(PINNED_TEST_LOG);
+        expect(result).toEqual({ kind: 'system', data: PINNED_TEST_LOG });
     });
 
     it('d20 check returns kind d20 and logs CHECK', async () => {
@@ -120,6 +163,64 @@ describe('rollForSheet by rule system', () => {
         );
     });
 
+    describe('spending via extra', () => {
+        const spend = (extra: unknown) =>
+            rollForSheet(gate(WFRP_RULES), {
+                kind: 'test',
+                characteristic: 'ws',
+                extra,
+            } as never);
+
+        const locked = (resources: unknown) =>
+            lockCharacters.mockResolvedValue(new Map([['c', { resources }]]));
+
+        it('a Fortune or Fate spend is refused during a battle check', async () => {
+            locked({});
+            await spend({ fortune: 'advantage' });
+            expect(assertNotInActiveBattle).toHaveBeenCalledWith('camp', ['c']);
+
+            assertNotInActiveBattle.mockClear();
+            await spend({ fortune: 'notFail' });
+            expect(assertNotInActiveBattle).toHaveBeenCalledTimes(1);
+        });
+
+        it('a plain test does not check the battle', async () => {
+            await rollForSheet(gate(WFRP_RULES), {
+                kind: 'test',
+                characteristic: 'ws',
+            });
+            expect(assertNotInActiveBattle).not.toHaveBeenCalled();
+        });
+
+        it('Fortune changed under lock keeps the Fortune error', async () => {
+            locked({ fortune: 1 });
+            await rejects(
+                spend({ fortune: 'advantage' }),
+                409,
+                API_ERRORS.NO_FORTUNE
+            );
+            expect(tx.character.update).not.toHaveBeenCalled();
+        });
+
+        it('Fate changed under lock keeps the Fate error', async () => {
+            locked({ fate: 1 });
+            await rejects(
+                spend({ fortune: 'notFail' }),
+                409,
+                API_ERRORS.NO_FATE
+            );
+        });
+
+        it('a malformed extra is a 400 before anything is read', async () => {
+            await rejects(
+                spend({ fortune: 'gold' }),
+                400,
+                API_ERRORS.ROLL_KIND_MISMATCH
+            );
+            expect(writeCharacterLog).not.toHaveBeenCalled();
+        });
+    });
+
     describe('battle effects', () => {
         const targetOf = async (rules: unknown) => {
             const result = await rollForSheet(gate(rules), {
@@ -128,7 +229,9 @@ describe('rollForSheet by rule system', () => {
                 difficulty: 'challenging',
             });
 
-            return result.kind === 'percentile' ? result.target : -1;
+            return result.kind === 'system'
+                ? (result.data.target as number)
+                : -1;
         };
 
         const fatigued = (levels: number) => {
