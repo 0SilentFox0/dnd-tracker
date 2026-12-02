@@ -100,9 +100,9 @@ export const resourcesEditSchema = z
         tempHp: z.number().int().min(0).max(999).optional(),
         exhaustion: z.number().int().min(0).max(MAX_EXHAUSTION).optional(),
         dead: z.boolean().optional(),
-        fortune: z.number().int().min(0).max(9).optional(),
-        fate: z.number().int().min(0).max(9).optional(),
-        sin: z.number().int().min(0).max(10).optional(),
+        pools: z
+            .record(z.string().max(40), z.number().int().min(0).max(99))
+            .optional(),
         reset: z.literal(true).optional(),
         charges: z
             .record(

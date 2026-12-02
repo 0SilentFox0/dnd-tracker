@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyBattleResult, applyCharacterResources } from '../battle';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { poolValue } from '@/lib/utils/characters/resources/pools';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { PersistPart, StoredPart } from '@/lib/utils/rules/systems/types';
 
@@ -81,7 +82,7 @@ describe('participant.persist', () => {
             (_ctx, acc) => ({
                 resources: {
                     ...acc.resources,
-                    sin: (acc.resources.fortune ?? 0) + 4,
+                    sin: (poolValue(acc.resources, 'fortune') ?? 0) + 4,
                 },
             })
         );

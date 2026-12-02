@@ -250,6 +250,7 @@
   "draftNotPending": "Персонаж уже схвалений — редагує DM",
   "reviewNotPending": "Персонаж не очікує схвалення",
   "oocResourcesDisabled": "Ресурси між боями вимкнені в правилах кампанії",
+  "resourcePoolUnknown": "Невідомий ресурс",
   "oocXpDisabled": "Досвід за таблицею вимкнений у правилах кампанії",
   "oocInspirationDisabled": "Натхнення вимкнене в правилах кампанії",
   "noInspiration": "У героя немає натхнення",

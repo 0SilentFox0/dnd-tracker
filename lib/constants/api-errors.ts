@@ -281,6 +281,7 @@ export const API_ERRORS = {
     DRAFT_NOT_PENDING: 'errors.draftNotPending',
     REVIEW_NOT_PENDING: 'errors.reviewNotPending',
     OOC_RESOURCES_DISABLED: 'errors.oocResourcesDisabled',
+    RESOURCE_POOL_UNKNOWN: 'errors.resourcePoolUnknown',
     OOC_XP_DISABLED: 'errors.oocXpDisabled',
     OOC_INSPIRATION_DISABLED: 'errors.oocInspirationDisabled',
     NO_INSPIRATION: 'errors.noInspiration',

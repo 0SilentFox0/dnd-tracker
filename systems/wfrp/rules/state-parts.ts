@@ -9,6 +9,7 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { withAttacksLeft } from '@/lib/utils/battle/attack/attacks-left';
+import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type {
     PersistPart,
     StoredPart,
@@ -21,11 +22,11 @@ import type {
 export const wfrpFromStored: StoredPart = (p, { stored }) => {
     const chars = PARTICIPANT_SLOT.read(p.abilities.system)?.characteristics;
 
-    const fortune = stored.resources?.fortune ?? (chars && fortuneMax(chars));
+    const fortune = poolValue(stored.resources, 'fortune') ?? (chars && fortuneMax(chars));
 
-    const fate = stored.resources?.fate;
+    const fate = poolValue(stored.resources, 'fate');
 
-    const sin = stored.resources?.sin;
+    const sin = poolValue(stored.resources, 'sin');
 
     if (fortune === undefined && sin === undefined && fate === undefined)
         return p;
@@ -40,8 +41,8 @@ export const wfrpFromStored: StoredPart = (p, { stored }) => {
 export const wfrpPersist: PersistPart = ({ participant }, acc) => ({
     resources: {
         ...acc.resources,
-        fortune: wfrpState(participant).fortune ?? acc.resources.fortune,
-        fate: wfrpState(participant).fate ?? acc.resources.fate,
+        fortune: wfrpState(participant).fortune ?? poolValue(acc.resources, 'fortune'),
+        fate: wfrpState(participant).fate ?? poolValue(acc.resources, 'fate'),
     },
 });
 

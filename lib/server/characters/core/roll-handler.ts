@@ -13,6 +13,7 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { ContentError } from '@/lib/server/content/errors';
+import { poolValue } from '@/lib/utils/characters/resources/pools';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -142,9 +143,9 @@ export async function rollForSheet(
 
             const now = readResources(row?.resources);
 
-            if (now.fortune !== before.fortune) return 'staleFortune';
+            if (poolValue(now, 'fortune') !== poolValue(before, 'fortune')) return 'staleFortune';
 
-            if (now.fate !== before.fate) return 'staleFate';
+            if (poolValue(now, 'fate') !== poolValue(before, 'fate')) return 'staleFate';
 
             await tx.character.update({
                 where: { id: character.id },

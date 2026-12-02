@@ -316,6 +316,8 @@ export interface SystemUi {
     RestBadges?: ComponentType<RestBadgesProps>;
     ResourceFields?: ComponentType<ResourceFieldsProps>;
     resourceDefaults?(sheet: CharacterSheet): Record<string, string>;
+    /** Keys of `resourceDefaults` that are resource pools and travel in `pools` of the edit body */
+    resourcePoolKeys?: readonly string[];
     /** Extra fields of the character form's combat block; lists concatenate across modules */
     forms?: { fields?: readonly ComponentType<FormFieldProps>[] };
     /** Extra rows of the sheet's defense section */

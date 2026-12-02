@@ -166,7 +166,9 @@ describe('ResourcesDialog: wfrp Sin', () => {
         fireEvent.submit(form);
 
         expect(h.edit.mutateOk).toHaveBeenCalledWith(
-            expect.objectContaining({ sin: 5 })
+            expect.objectContaining({
+                pools: expect.objectContaining({ sin: 5 }),
+            })
         );
     });
 

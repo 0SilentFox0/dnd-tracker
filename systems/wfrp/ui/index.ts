@@ -21,6 +21,7 @@ import { SystemConditionsDialog } from './SystemConditionsDialog';
 import { UnitStatsFields } from './UnitStatsFields';
 
 import { type SystemBattleUi, type SystemUi } from '@/components/systems/types';
+import { WFRP_POOLS } from '@/systems/wfrp/rules/resource-pools';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 
 const SpeciesProfileEditor = dynamic(() =>
@@ -142,6 +143,7 @@ export const WFRP_MODULE_UI: SystemUi = {
     RestBadges,
     ResourceFields,
     ActionResult,
+    resourcePoolKeys: WFRP_POOLS.map((pool) => pool.key),
     resourceDefaults: (sheet) => {
         const block = SHEET_SLOT.read(sheet.systemSlot);
 

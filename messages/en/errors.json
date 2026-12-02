@@ -250,6 +250,7 @@
   "draftNotPending": "The character is already approved — the DM edits it",
   "reviewNotPending": "The character is not awaiting approval",
   "oocResourcesDisabled": "Resources between battles are disabled in the campaign rules",
+  "resourcePoolUnknown": "Unknown resource",
   "oocXpDisabled": "Table XP is disabled in the campaign rules",
   "oocInspirationDisabled": "Inspiration is disabled in the campaign rules",
   "noInspiration": "The hero has no inspiration",

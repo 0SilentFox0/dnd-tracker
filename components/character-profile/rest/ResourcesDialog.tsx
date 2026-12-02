@@ -69,16 +69,21 @@ export function ResourcesDialog({
 
     const filled = [hp, ...Object.values(extra)].every((v) => v.trim() !== '');
 
+    const poolKeys = new Set(Ui.resourcePoolKeys);
+
+    const extraBy = (isPool: boolean) =>
+        Object.fromEntries(
+            Object.entries(extra)
+                .filter(([key]) => poolKeys.has(key) === isPool)
+                .map(([key, value]) => [key, Number(value)])
+        );
+
     const save = () =>
         filled &&
         send({
             hp: Number(hp),
-            ...Object.fromEntries(
-                Object.entries(extra).map(([key, value]) => [
-                    key,
-                    Number(value),
-                ])
-            ),
+            ...extraBy(false),
+            ...(poolKeys.size > 0 && { pools: extraBy(true) }),
             ...(Object.keys(changedCharges).length > 0 && {
                 charges: changedCharges,
             }),

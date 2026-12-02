@@ -1,8 +1,19 @@
+import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { ResourcesEditBody } from '@/types/characters';
 
 const OWNER_EDITABLE = new Set(['hp', 'tempHp', 'slotsSpent']);
 
-export const ownerMayEdit = (body: ResourcesEditBody) =>
-    Object.entries(body).every(
-        ([key, value]) => value === undefined || OWNER_EDITABLE.has(key)
-    );
+export const ownerMayEdit = (
+    body: ResourcesEditBody,
+    specs: readonly ResourcePoolSpec[] = []
+) =>
+    Object.entries(body).every(([key, value]) => {
+        if (value === undefined) return true;
+
+        if (key === 'pools')
+            return Object.keys(value as object).every(
+                (k) => specs.find((s) => s.key === k)?.editableBy === 'owner'
+            );
+
+        return OWNER_EDITABLE.has(key);
+    });

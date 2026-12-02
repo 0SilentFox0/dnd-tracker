@@ -16,6 +16,10 @@ import {
 } from '@/lib/utils/abilities/engine/core/usage';
 import { editResources } from '@/lib/utils/characters/resources/edit';
 import { ownerMayEdit } from '@/lib/utils/characters/resources/owner-edit';
+import {
+    assertPoolBody,
+    poolsOf,
+} from '@/lib/utils/characters/resources/pools';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -62,7 +66,11 @@ export async function editResourcesFor(
 ) {
     const { rules, maxLevel } = access.campaign;
 
-    if (!access.isDM && !ownerMayEdit(body))
+    const specs = poolsOf(rules);
+
+    assertPoolBody(body.pools, specs);
+
+    if (!access.isDM && !ownerMayEdit(body, specs))
         throw new ContentError(API_ERRORS.FORBIDDEN, 403);
 
     if (!rules.outOfCombat.persistResources)
@@ -78,7 +86,7 @@ export async function editResourcesFor(
                   .participant
             : null;
 
-    const limits = ruleSystemOf(rules).resources?.limits;
+    const tempHp = ruleSystemOf(rules).resources?.tempHp !== false;
 
     const maxHp = body.hp === undefined ? undefined : built?.combatStats.maxHp;
 
@@ -93,7 +101,9 @@ export async function editResourcesFor(
             maxHp,
             chargeLimits(built?.battleData),
             {
-                ...limits?.(character),
+                pools: specs,
+                characteristics: character.characteristics,
+                tempHp,
                 slotMax: slotMaxOf(built),
             }
         );

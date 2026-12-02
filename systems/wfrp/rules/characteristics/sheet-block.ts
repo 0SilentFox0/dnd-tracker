@@ -26,6 +26,7 @@ import {
 } from './keys';
 
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
+import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SheetBlockInput } from '@/lib/utils/rules/systems/types';
 
@@ -142,10 +143,10 @@ function buildBlock({
         move: { value: move, walkYd: move * 2, runYd: move * 4 },
         skills,
         fate: c.fate,
-        fortune: resources.fortune ?? fortuneMax(c),
+        fortune: poolValue(resources, 'fortune') ?? fortuneMax(c),
         fortuneMax: fortuneMax(c),
-        fateLeft: resources.fate ?? c.fate,
-        sin: resources.sin ?? 0,
+        fateLeft: poolValue(resources, 'fate') ?? c.fate,
+        sin: poolValue(resources, 'sin') ?? 0,
         corruption: {
             points: c.corruption?.points ?? 0,
             threshold: corruptionThreshold(c),

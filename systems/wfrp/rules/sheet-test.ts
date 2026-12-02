@@ -33,7 +33,7 @@ import type {
     SheetTestInput,
     SheetTestResult,
 } from '@/lib/utils/rules/systems/types';
-import type { SheetRollBody } from '@/types/characters';
+import type { PoolValues, SheetRollBody } from '@/types/characters';
 
 type WfrpTestBody = {
     kind: 'test';
@@ -195,7 +195,7 @@ export function rollWfrpSheetTest({
         { repeat: fateSpendsOn(rules) }
     );
 
-    const resourcesAfter = fortune
+    const resourcesAfter: PoolValues | undefined = fortune
         ? fortune.kind === 'notFail'
             ? { fate: fateLeft - 1 }
             : { fortune: fortuneLeft - fortune.spent }

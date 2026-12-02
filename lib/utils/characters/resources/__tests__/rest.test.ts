@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import type { HitDiceEntry } from '@/lib/utils/characters/resources/hit-dice';
+import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import { applyRest } from '@/lib/utils/characters/resources/rest';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { CharacterResources } from '@/types/characters';
 
 const pool: HitDiceEntry[] = [
     { classId: 'fig', name: 'Воїн', die: 10, level: 4 },
 ];
 
-const opts = { pool, longRestHitDice: 'half' as const };
+const opts = {
+    pool,
+    longRestHitDice: 'half' as const,
+    pools: poolsOf(WFRP_RULES),
+};
 
 const tired: CharacterResources = {
     hp: 3,

@@ -9,7 +9,7 @@ describe('lockCharacters', () => {
             $queryRaw: vi.fn(async () => [
                 {
                     id: 'a',
-                    resources: { hp: 3, junk: 1 },
+                    resources: { hp: 3, junk: 'x' },
                     experience: 40,
                     characteristics: null,
                 },
