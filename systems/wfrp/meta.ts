@@ -30,7 +30,12 @@ export const WFRP_META = {
         server: ['wfrpErrors'],
         packs: {
             battle: ['battleWfrp', 'wfrpMagic'],
-            characterSheet: ['wfrpMagic', 'wfrpAdvancement', 'wfrpEquipment'],
+            characterSheet: [
+                'battleWfrp',
+                'wfrpMagic',
+                'wfrpAdvancement',
+                'wfrpEquipment',
+            ],
             contentLibrary: [
                 'wfrpMagic',
                 'wfrpCareers',
@@ -57,7 +62,7 @@ export const WFRP_META = {
         budgetKb: {
             packs: {
                 battle: 8.6,
-                characterSheet: 4.3,
+                characterSheet: 9.7,
                 contentLibrary: 9.1,
             },
             pages: { character: 4, dmCharacter: 4, dmCharacters: 2 },
