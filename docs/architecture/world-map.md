@@ -128,3 +128,12 @@
   - Політика тестів: написані, але не запускались повним прогоном (один прогін на хвилю).
   - Міграція `20261223000000_world_style` застосована лише до `prodcopy_layers`; на prod піде з деплоєм.
   - Жива перевірка — `prodcopy_layers`/`meauvil-test` через `next start :3010`, не розгорнутий stage.
+
+## Структура після Q3 (2026-12)
+
+- **Сторінка редактора ДМ:** `lib/hooks/world/editor-page/` — `useWorldEditorPage`-композиція з окремих хуків: `useWorldSelection` (вибір), `useWorldEditorHandlers`/`useWorldEditorActions` (обробники, мутації), `useWorldEditorCards` (картки панелі), `useWorldEditorTools` (інструменти), `useWorldLayerState`, `useWorldMarkerOps`, `useWorldDialogs`, `useWorldEscapeKey`; імпорт через `index.ts`.
+- **`WorldMapView`:** `lib/hooks/world/map-view/` — `useWorldMapGeometry` (розмір, вьюпорт, перерахунок масштабу при зміні ширини чи `mode`), `useWorldMapGestures`, `useWorldMapMarkers`.
+- **Арт-редактор бойових карт:** `lib/hooks/battle-maps/map-art-editor/` — `useArtHistory` (док + undo/redo, залежності лише від стабільних функцій стеку), `useArtStamps`, `useArtTools`, `useArtLights`, `scene-helpers.ts`.
+- **Сервіс бібліотеки карт:** `lib/server/battle-maps/library-service/` розбитий на `read`/`create`/`save`/`copy`/`delete`/`backgrounds`/`shared`; `index.ts` реекспортує той самий публічний API.
+- **Спільний туман:** `useFogCanvas` (`lib/hooks/common`) + `lib/utils/canvas/fog` обслуговують і світ (`WorldFog`), і бій (`FogSurface`). `offscreen: 'skip'` зберігає життєвий цикл бою (лише пропускає кадри поза екраном); світ за замовчуванням зупиняє й відновлює малювання при offscreen/hidden.
+- **`useUndoStack`** (`lib/hooks/common`): стеки лежать у ref, `canUndo`/`canRedo` віддзеркалюються в state; `push`/`undo`/`redo`/`clear`/`dropRedo` стабільні — у `useCallback` залежати саме від них, не від усього об'єкта.
