@@ -250,7 +250,7 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 - [x] **Step 1: Failing pin** — для фікстур `[test(percentile), advance(undo), career_set, career_advance, downtime, corruption, short_rest, inspiration]` зняти `describeCharacterLog(e)` з `main` → очікування; після правки `describeCharacterLog(e, WFRP_RULES)` дає те саме; для d20-фікстур — `D20_RULES`.
 - [x] **Step 2:** Перенос; тест зелений. Коміт.
 
-### Task 3.4: `vocabTokens` і `system-vocab-exempt.json`
+### Task 3.4: `vocabTokens` і `system-vocab-exempt.json` (2bcd720aa)
 
 **Files:**
 - Modify: `lib/utils/rules/systems/meta.ts` (`SystemMeta.vocabTokens?: readonly string[]`), `systems/wfrp/meta.ts` (`['fortune','fate','corruption','career','momentum','miscast','channel','overcast','percentile']`)
