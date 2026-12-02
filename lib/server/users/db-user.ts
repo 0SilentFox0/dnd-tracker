@@ -51,3 +51,14 @@ export async function ensureDbUser(
             : {},
     });
 }
+
+export async function readUserDisplayName(
+    userId: string
+): Promise<string | null> {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { displayName: true },
+    });
+
+    return user?.displayName ?? null;
+}

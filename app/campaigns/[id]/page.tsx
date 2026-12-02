@@ -31,18 +31,12 @@ import {
     DM_QUICK_SECTION_KEYS,
     dmDashboardSectionsFor,
 } from '@/lib/constants/campaign-dashboard';
-import { CampaignKind } from '@/lib/constants/campaigns';
 import { onboardingKeys } from '@/lib/hooks/onboarding';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { RouteScope } from '@/lib/i18n/route-scope';
 import { getTranslator } from '@/lib/i18n/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import { requireCampaignWithMembers } from '@/lib/server/campaigns/access';
-import {
-    readDmDashboard,
-    readPlayerDashboard,
-} from '@/lib/server/campaigns/dashboard';
-import { readCampaignOnboarding } from '@/lib/server/onboarding/campaign';
+import { loadCampaignPage } from '@/lib/server/campaigns/load-campaign-page';
 import {
     campaignGameNavigation,
     campaignSectionContext,
@@ -68,29 +62,16 @@ export default async function CampaignDetailPage({
         campaign,
         isDM,
         isDemo,
-        authUser: user,
-    } = await requireCampaignWithMembers(id);
-
-    const isTemplate = campaign.kind === CampaignKind.TEMPLATE;
-
-    const isPlayer = !isDM && !isDemo;
-
-    const hasMembership = !isTemplate && !isDemo;
+        user,
+        isTemplate,
+        hasMembership,
+        showDmBlocks,
+        dm,
+        player,
+        onboarding,
+    } = await loadCampaignPage(id);
 
     const rules = parseRules(campaign.rules);
-
-    const showDmBlocks = (isDM || isDemo) && !isTemplate;
-
-    const [dmRead, player, onboarding] = await Promise.all([
-        showDmBlocks ? readDmDashboard(id).catch(() => null) : null,
-        isPlayer ? readPlayerDashboard(id, user.id).catch(() => null) : null,
-        // onboarding must not break the campaign page
-        hasMembership
-            ? readCampaignOnboarding(id, user.id, isDM).catch(() => null)
-            : null,
-    ]);
-
-    const dm = dmRead && isDemo ? { ...dmRead, sourceUpdate: null } : dmRead;
 
     const hiddenKeys = dashboardHiddenKeys({
         isDM,
@@ -244,8 +225,13 @@ export default async function CampaignDetailPage({
             )}
 
             {isDemo && (
-                <HudPanel className="border-hud-line" data-tour="dashboard.notice">
-                    <p className="text-sm text-hud-bone">{t('page.demoNotice')}</p>
+                <HudPanel
+                    className="border-hud-line"
+                    data-tour="dashboard.notice"
+                >
+                    <p className="text-sm text-hud-bone">
+                        {t('page.demoNotice')}
+                    </p>
                 </HudPanel>
             )}
 

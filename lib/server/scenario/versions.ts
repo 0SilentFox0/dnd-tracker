@@ -4,6 +4,7 @@ import {
     SCENARIO_MAX_VERSIONS,
     SCENARIO_VERSION_INTERVAL_MS,
 } from '@/lib/constants/scenario';
+import { prisma } from '@/lib/db';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -61,4 +62,15 @@ export async function pruneVersions(db: Db, pageId: string): Promise<void> {
         await db.scenarioPageVersion.deleteMany({
             where: { id: { in: stale.map((v) => v.id) } },
         });
+}
+
+export async function listVersions(pageId: string) {
+    const rows = await prisma.scenarioPageVersion.findMany({
+        where: { pageId },
+        orderBy: { createdAt: 'desc' },
+        take: SCENARIO_MAX_VERSIONS,
+        select: { id: true, createdAt: true, createdBy: true },
+    });
+
+    return rows.map((v) => ({ ...v, createdAt: v.createdAt.toISOString() }));
 }

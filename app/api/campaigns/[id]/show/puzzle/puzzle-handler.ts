@@ -1,7 +1,6 @@
 import { after, NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { puzzleCommandSchema } from '@/lib/schemas/puzzle';
@@ -11,6 +10,7 @@ import {
     writeShowState,
 } from '@/lib/server/show/show-store';
 import { showForViewer } from '@/lib/server/show/viewer-show';
+import { readUserDisplayName } from '@/lib/server/users/db-user';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -26,13 +26,8 @@ import type { ShowResponse } from '@/types/show';
 const ATTEMPTS = 3;
 
 async function displayName(userId: string): Promise<string> {
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { displayName: true },
-    });
-
     return (
-        user?.displayName ??
+        (await readUserDisplayName(userId)) ??
         (await getTranslator(await getRequestLocale(), 'show'))('puzzle.player')
     );
 }

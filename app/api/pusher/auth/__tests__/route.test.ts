@@ -10,7 +10,9 @@ const { authorizeChannel, getSessionUserId, isChannelAllowedForUser } =
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/auth', () => ({ getSessionUserId }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: { authorizeChannel } }));
-vi.mock('../channel-access', () => ({ isChannelAllowedForUser }));
+vi.mock('@/lib/server/pusher/channel-access', () => ({
+    isChannelAllowedForUser,
+}));
 
 import { POST } from '../route';
 

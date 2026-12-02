@@ -8,13 +8,11 @@ import { draftRejection } from './draft-rules';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
+import { deriveCharacterDefaults } from '@/lib/server/characters/core/derive-character-defaults';
 import {
-    deriveCharacterDefaults,
-    EMPTY_INVENTORY,
-} from '@/lib/server/characters/core/derive-character-defaults';
-import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
+    countPlayerCharacters,
+    insertPlayerDraft,
+} from '@/lib/server/characters/draft-store';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -51,16 +49,12 @@ export async function createDraft(
         access.campaign.members.find((m) => m.userId === access.userId)?.role ??
         '';
 
-    const ownDrafts = {
-        campaignId,
-        controlledBy: access.userId,
-        type: CharacterType.PLAYER,
-    };
-
     const reject = (existing: number) =>
         draftRejection({ role, existing, method: data.method, scores: data });
 
-    const early = reject(await prisma.character.count({ where: ownDrafts }));
+    const early = reject(
+        await countPlayerCharacters(campaignId, access.userId)
+    );
 
     if (early) return errorResponse(early, 400);
 
@@ -93,37 +87,23 @@ export async function createDraft(
             })
         ).spellSlots;
 
-    const result = await prisma.$transaction(async (tx) => {
-        await lockPlayerDrafts(tx, campaignId, access.userId);
-
-        const rejection = reject(
-            await tx.character.count({ where: ownDrafts })
-        );
-
-        if (rejection) return errorResponse(rejection, 400);
-
-        const created = await tx.character.create({
-            data: {
-                ...draftFields(data, campaign.rules, undefined, {
-                    initiative: heroInitiativeRange(campaign.rules).min,
-                    fields: { ...asClass?.fields, ...choices.fields },
-                }),
-                campaignId,
-                type: CharacterType.PLAYER,
-                status: CharacterStatus.PENDING,
-                controlledBy: access.userId,
-                level: 1,
-                avatar: avatar.avatar ?? undefined,
-                spellSlots,
-            },
-        });
-
-        await tx.characterInventory.create({
-            data: { characterId: created.id, ...EMPTY_INVENTORY },
-        });
-
-        return columnViewDto(created, ruleSystemOf(campaign.rules));
+    const result = await insertPlayerDraft({
+        campaignId,
+        userId: access.userId,
+        reject,
+        data: {
+            ...draftFields(data, campaign.rules, undefined, {
+                initiative: heroInitiativeRange(campaign.rules).min,
+                fields: { ...asClass?.fields, ...choices.fields },
+            }),
+            avatar: avatar.avatar ?? undefined,
+            spellSlots,
+        },
     });
 
-    return result instanceof NextResponse ? result : NextResponse.json(result);
+    return 'error' in result
+        ? errorResponse(result.error, 400)
+        : NextResponse.json(
+              columnViewDto(result.created, ruleSystemOf(campaign.rules))
+          );
 }

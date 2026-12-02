@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
 
-import { SCENARIO_MAX_VERSIONS } from '@/lib/constants/scenario';
-import { prisma } from '@/lib/db';
 import { restoreScenarioVersionSchema } from '@/lib/schemas/scenario';
 import { runScenarioOperation } from '@/lib/server/scenario/action-service';
 import { loadOwnedPage } from '@/lib/server/scenario/loaders';
 import { OWNED_SELECT } from '@/lib/server/scenario/page-store';
+import { listVersions } from '@/lib/server/scenario/versions';
 import { sessionDmActor } from '@/lib/utils/api/actor';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -21,16 +20,7 @@ export async function listVersionsHandler(campaignId: string, pageId: string) {
 
         if (page instanceof NextResponse) return page;
 
-        const rows = await prisma.scenarioPageVersion.findMany({
-            where: { pageId },
-            orderBy: { createdAt: 'desc' },
-            take: SCENARIO_MAX_VERSIONS,
-            select: { id: true, createdAt: true, createdBy: true },
-        });
-
-        return NextResponse.json(
-            rows.map((v) => ({ ...v, createdAt: v.createdAt.toISOString() }))
-        );
+        return NextResponse.json(await listVersions(pageId));
     } catch (error) {
         return handleApiError(error, { action: 'list scenario versions' });
     }

@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
+import { toJson } from './content-write';
+
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
@@ -41,6 +43,16 @@ export const OWNED_SELECT = {
     campaignId: true,
     version: true,
     title: true,
+} as const;
+
+export const SUMMARY_PAGE_SELECT = {
+    id: true,
+    campaignId: true,
+    version: true,
+    title: true,
+    kind: true,
+    arc: true,
+    content: true,
 } as const;
 
 export const OWNED_WITH_CONTENT_SELECT = {
@@ -124,3 +136,16 @@ export async function loadPlayedSections(
 }
 
 export { contentWrite, toJson } from './content-write';
+
+export async function updatePageContentIfVersion(
+    pageId: string,
+    version: number,
+    content: ScenarioContent
+): Promise<boolean> {
+    const { count } = await prisma.scenarioPage.updateMany({
+        where: { id: pageId, version },
+        data: { content: toJson(content), version: { increment: 1 } },
+    });
+
+    return count > 0;
+}

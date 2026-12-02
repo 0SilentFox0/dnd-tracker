@@ -1,7 +1,6 @@
 import { after, NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import {
     createDeckSchema,
     deckSceneSchema,
@@ -17,6 +16,7 @@ import {
 } from '@/lib/server/show/deck-operations';
 import {
     listDecks,
+    loadOwnedDeck,
     persistSlideImages,
     toSlideDeck,
     urlsUsedElsewhere,
@@ -32,7 +32,6 @@ import {
 } from '@/lib/supabase/scene-slide-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM, withDMOrDemo } from '@/lib/utils/api/as-dm';
-import { loadOwned } from '@/lib/utils/api/load-owned';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { removedSlideUrls } from '@/lib/utils/show/deck-files';
 import {
@@ -40,13 +39,6 @@ import {
     refreshShowSlide,
 } from '@/lib/utils/show/show-command';
 import type { ShowState, Slide, SlideDeck } from '@/types/show';
-
-const ownedDeck = (campaignId: string, deckId: string) =>
-    loadOwned(
-        prisma.slideDeck.findUnique({ where: { id: deckId } }),
-        campaignId,
-        API_ERRORS.DECK_NOT_FOUND
-    );
 
 async function removeUnusedFiles(
     campaignId: string,
@@ -141,7 +133,7 @@ export function createDeckHandler(req: Request, campaignId: string) {
 
 export function getDeckHandler(campaignId: string, deckId: string) {
     return withDMOrDemo(campaignId, 'get deck', async () => {
-        const deck = await ownedDeck(campaignId, deckId);
+        const deck = await loadOwnedDeck(campaignId, deckId);
 
         if (deck instanceof NextResponse) return deck;
 
@@ -161,7 +153,7 @@ export function saveDeckHandler(
 
         if (body instanceof NextResponse) return body;
 
-        const deck = await ownedDeck(campaignId, deckId);
+        const deck = await loadOwnedDeck(campaignId, deckId);
 
         if (deck instanceof NextResponse) return deck;
 
@@ -233,7 +225,7 @@ export function setDeckSceneHandler(
 
         if (body instanceof NextResponse) return body;
 
-        const deck = await ownedDeck(campaignId, deckId);
+        const deck = await loadOwnedDeck(campaignId, deckId);
 
         if (deck instanceof NextResponse) return deck;
 
@@ -250,7 +242,7 @@ export function setDeckSceneHandler(
 
 export function deleteDeckHandler(campaignId: string, deckId: string) {
     return withDM(campaignId, 'delete deck', async () => {
-        const deck = await ownedDeck(campaignId, deckId);
+        const deck = await loadOwnedDeck(campaignId, deckId);
 
         if (deck instanceof NextResponse) return deck;
 

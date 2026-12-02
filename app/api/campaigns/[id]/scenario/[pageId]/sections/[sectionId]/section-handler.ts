@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { scenarioSectionPatchSchema } from '@/lib/schemas/scenario';
 import { notifyRevealForContentChange } from '@/lib/server/acquaintances/reveal';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
@@ -10,7 +9,7 @@ import {
     InvalidScenarioContentError,
     OWNED_WITH_CONTENT_SELECT,
     readContentStrict,
-    toJson,
+    updatePageContentIfVersion,
 } from '@/lib/server/scenario/page-store';
 import { refreshSummaryFreshness } from '@/lib/server/scenario/summary-store';
 import { requireDM } from '@/lib/utils/api/api-auth';
@@ -58,12 +57,7 @@ export async function patchScenarioSectionHandler(
                 }),
             });
 
-            const { count } = await prisma.scenarioPage.updateMany({
-                where: { id: pageId, version: page.version },
-                data: { content: toJson(next), version: { increment: 1 } },
-            });
-
-            if (count === 0)
+            if (!(await updatePageContentIfVersion(pageId, page.version, next)))
                 return errorResponse(API_ERRORS.SCENARIO_CONFLICT, 409);
 
             await notifyRevealForContentChange(

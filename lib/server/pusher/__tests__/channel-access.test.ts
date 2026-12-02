@@ -8,7 +8,7 @@ vi.mock('@/lib/db', () => ({
     },
 }));
 
-import { isChannelAllowedForUser } from '../channel-access';
+import { isChannelAllowedForUser } from '@/lib/server/pusher/channel-access';
 
 describe('isChannelAllowedForUser notify channel', () => {
     it("allows the user's own notify channel", async () => {

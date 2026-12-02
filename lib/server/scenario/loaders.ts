@@ -35,3 +35,13 @@ export async function characterInCampaign(
         select: { id: true },
     }));
 }
+
+export async function scenarioPageInCampaign(
+    campaignId: string,
+    pageId: string
+): Promise<boolean> {
+    return !!(await prisma.scenarioPage.findFirst({
+        where: { id: pageId, campaignId },
+        select: { id: true },
+    }));
+}

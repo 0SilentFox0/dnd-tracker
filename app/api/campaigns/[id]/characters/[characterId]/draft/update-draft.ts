@@ -8,13 +8,14 @@ import { resolveDraftParts } from '../../draft/draft-resolve';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
 import { deriveCharacterDefaults } from '@/lib/server/characters/core/derive-character-defaults';
-import { lockCharacters } from '@/lib/server/characters/lock';
+import {
+    loadOwnedDraftCharacter,
+    updatePendingDraft,
+} from '@/lib/server/characters/draft-store';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { loadOwned } from '@/lib/utils/api/load-owned';
 import { storedDraftChoices } from '@/lib/utils/characters/choices/picks';
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import { columnViewDto } from '@/lib/utils/rules/systems/column-view';
@@ -34,28 +35,7 @@ export async function updateDraft(
 
     if (drafts) return drafts.update(request, campaignId, characterId, access);
 
-    const character = await loadOwned(
-        prisma.character.findUnique({
-            where: { id: characterId },
-            select: {
-                campaignId: true,
-                controlledBy: true,
-                status: true,
-                race: true,
-                goals: true,
-                skills: true,
-                backgroundId: true,
-                backgroundChoices: true,
-                backgroundFeatPicks: true,
-                raceChoices: true,
-                feats: true,
-                classes: true,
-                characteristics: true,
-            },
-        }),
-        campaignId,
-        API_ERRORS.CHARACTER_NOT_FOUND
-    );
+    const character = await loadOwnedDraftCharacter(campaignId, characterId);
 
     if (character instanceof NextResponse) return character;
 
@@ -114,34 +94,18 @@ export async function updateDraft(
               ).spellSlots
             : undefined);
 
-    return prisma.$transaction(async (tx) => {
-        await lockCharacters(tx, [characterId]);
+    const result = await updatePendingDraft(characterId, (current) => ({
+        ...draftFields(data, campaign.rules, character.goals, {
+            characteristics: current.characteristics,
+            fields: { ...asClass?.fields, ...choices.fields },
+        }),
+        avatar: avatar.avatar,
+        ...(slots && { spellSlots: slots }),
+    }));
 
-        const current = await tx.character.findUnique({
-            where: { id: characterId },
-            select: { status: true, characteristics: true },
-        });
-
-        if (!current)
-            return errorResponse(API_ERRORS.CHARACTER_NOT_FOUND, 404);
-
-        if (current.status !== CharacterStatus.PENDING)
-            return errorResponse(API_ERRORS.DRAFT_NOT_PENDING, 400);
-
-        const updated = await tx.character.update({
-            where: { id: characterId },
-            data: {
-                ...draftFields(data, campaign.rules, character.goals, {
-                    characteristics: current.characteristics,
-                    fields: { ...asClass?.fields, ...choices.fields },
-                }),
-                avatar: avatar.avatar,
-                ...(slots && { spellSlots: slots }),
-            },
-        });
-
-        return NextResponse.json(
-            columnViewDto(updated, ruleSystemOf(campaign.rules))
-        );
-    });
+    return 'error' in result
+        ? errorResponse(result.error, result.status)
+        : NextResponse.json(
+              columnViewDto(result.updated, ruleSystemOf(campaign.rules))
+          );
 }

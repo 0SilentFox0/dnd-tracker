@@ -4,28 +4,21 @@ import { Archive, Compass, Map as MapIcon, Plus } from 'lucide-react';
 
 import { CampaignCover } from '@/components/campaigns/CampaignCover';
 import { JoinCampaignDialog } from '@/components/campaigns/join/JoinCampaignDialog';
-import {
-    type TemplateTile,
-    TemplateTiles,
-} from '@/components/campaigns/templates/TemplateTiles';
+import { TemplateTiles } from '@/components/campaigns/templates/TemplateTiles';
 import { EmptyState, ErrorState } from '@/components/common/states';
 import { type GameShellNavItem } from '@/components/hud';
 import { HudCard, HudPage, HudPanel } from '@/components/hud/page';
 import { GameShell } from '@/components/layout/GameShell';
 import { Button } from '@/components/ui/button';
 import { getAuthUser } from '@/lib/auth';
-import {
-    CampaignKind,
-    CampaignRole,
-    CampaignStatus,
-} from '@/lib/constants/campaigns';
-import { prisma } from '@/lib/db';
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { RouteScope } from '@/lib/i18n/route-scope';
 import { getTranslator } from '@/lib/i18n/translator';
-import { visibleTemplates } from '@/lib/server/templates/list-templates';
-import { safeParseRules } from '@/lib/utils/rules/schema';
-import { systemKeyOf } from '@/lib/utils/rules/systems';
+import {
+    isDbUnreachable,
+    listCampaignsForUser,
+} from '@/lib/server/campaigns/list-for-user';
 
 const COVER_CARD =
     'relative overflow-hidden !p-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-hud-line after:transition-colors hover:after:border-hud-muted  data-[tone=active]:after:border-hud-line';
@@ -73,114 +66,14 @@ export default async function CampaignsPage({
         </div>
     );
 
-    type CampaignWithMembers = Awaited<
-        ReturnType<
-            typeof prisma.campaign.findMany<{
-                include: {
-                    members: {
-                        include: {
-                            user: true;
-                        };
-                    };
-                };
-                omit: { aiInstructions: true };
-            }>
-        >
-    >;
-
-    let campaigns: CampaignWithMembers = [];
-
-    let templates: TemplateTile[] = [];
-
-    let demoCampaign: {
-        id: string;
-        name: string;
-        description: string | null;
-        maxLevel: number;
-        coverImage: string | null;
-    } | null = null;
+    let data: Awaited<ReturnType<typeof listCampaignsForUser>>;
 
     try {
-        const templatesQuery = prisma.campaign.findMany({
-            where: {
-                kind: CampaignKind.TEMPLATE,
-                members: { some: { userId, role: CampaignRole.DM } },
-            },
-            select: {
-                id: true,
-                name: true,
-                description: true,
-                kind: true,
-                visibility: true,
-                locale: true,
-                templateKey: true,
-                rules: true,
-            },
-            orderBy: { updatedAt: 'desc' },
-        });
-
-        const demoQuery = prisma.campaign.findFirst({
-            where: { kind: CampaignKind.DEMO, status: CampaignStatus.ACTIVE },
-            select: {
-                id: true,
-                name: true,
-                description: true,
-                maxLevel: true,
-                coverImage: true,
-            },
-        });
-
-        const campaignsQuery = prisma.campaign.findMany({
-            where: {
-                members: {
-                    some: {
-                        userId: userId,
-                    },
-                },
-                status: archived
-                    ? CampaignStatus.ARCHIVED
-                    : CampaignStatus.ACTIVE,
-                kind: CampaignKind.CAMPAIGN,
-            },
-            include: {
-                members: {
-                    include: {
-                        user: true,
-                    },
-                },
-            },
-            omit: { aiInstructions: true },
-            orderBy: {
-                updatedAt: 'desc',
-            },
-        });
-
-        const [templateRows, campaignRows, demoRow] = await Promise.all([
-            templatesQuery,
-            campaignsQuery,
-            demoQuery,
-        ]);
-
-        templates = visibleTemplates(templateRows).flatMap(
-            ({ rules, ...tile }) => {
-                const parsed = safeParseRules(rules);
-
-                return parsed.ok
-                    ? [{ ...tile, system: systemKeyOf(parsed.rules) }]
-                    : [];
-            }
-        );
-        campaigns = campaignRows;
-        demoCampaign = demoRow;
+        data = await listCampaignsForUser(userId, archived);
     } catch (error: unknown) {
         console.error('Error fetching campaigns:', error);
 
-        const prismaError = error as { code?: string; message?: string };
-
-        if (
-            prismaError?.code === 'P1001' ||
-            prismaError?.message?.includes("Can't reach database")
-        ) {
+        if (isDbUnreachable(error)) {
             return renderPage(
                 <HudPage>
                     <HudPanel className="space-y-3">
@@ -208,6 +101,8 @@ export default async function CampaignsPage({
 
         throw error;
     }
+
+    const { campaigns, templates, demoCampaign } = data;
 
     return renderPage(
         <HudPage className="hud-wide">

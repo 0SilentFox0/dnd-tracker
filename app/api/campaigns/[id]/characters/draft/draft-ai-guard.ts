@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignRole } from '@/lib/constants/campaigns';
-import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
+import { countActiveCharactersOf } from '@/lib/server/characters/draft-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import {
@@ -25,13 +24,10 @@ export async function guardDraftAi(
             (m) => m.userId === access.userId
         )?.role;
 
-        const hasActive = await prisma.character.count({
-            where: {
-                campaignId,
-                controlledBy: access.userId,
-                ...ACTIVE_CHARACTER,
-            },
-        });
+        const hasActive = await countActiveCharactersOf(
+            campaignId,
+            access.userId
+        );
 
         if (role !== CampaignRole.PLAYER || hasActive > 0)
             return errorResponse(API_ERRORS.FORBIDDEN, 403);

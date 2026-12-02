@@ -27,7 +27,6 @@ import {
     isKnownModel,
 } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import {
     aiSettingsSchema,
@@ -39,6 +38,7 @@ import {
     patchThreadSchema,
 } from '@/lib/schemas/ai';
 import { chatCaller } from '@/lib/server/assistant/caller';
+import { listIntentLinks } from '@/lib/server/assistant/intent-links';
 import {
     applyProposal,
     listProposals,
@@ -47,6 +47,7 @@ import {
 } from '@/lib/server/assistant/proposals';
 import { cancelAssistantRun } from '@/lib/server/assistant/runs';
 import { ContentError } from '@/lib/server/content/errors';
+import { scenarioPageInCampaign } from '@/lib/server/scenario/loaders';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
@@ -94,14 +95,11 @@ export const listProposalsHandler = (req: Request, campaignId: string) =>
 
             if (!workspace) return NextResponse.json(proposals);
 
-            const links = await prisma.assistantIntent.findMany({
-                where: {
-                    campaignId,
-                    userId: access.userId,
-                    legacyProposalId: { in: proposals.map((p) => p.id) },
-                },
-                select: { id: true, legacyProposalId: true },
-            });
+            const links = await listIntentLinks(
+                campaignId,
+                access.userId,
+                proposals.map((p) => p.id)
+            );
 
             return NextResponse.json(
                 proposals.map((p) => ({
@@ -179,10 +177,7 @@ export const createThreadHandler = (req: Request, campaignId: string) =>
 
             if (
                 body.scenarioPageId &&
-                !(await prisma.scenarioPage.findFirst({
-                    where: { id: body.scenarioPageId, campaignId },
-                    select: { id: true },
-                }))
+                !(await scenarioPageInCampaign(campaignId, body.scenarioPageId))
             ) {
                 return errorResponse(API_ERRORS.SCENARIO_NOT_FOUND, 404);
             }

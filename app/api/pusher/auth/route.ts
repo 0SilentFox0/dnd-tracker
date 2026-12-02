@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 
-import { isChannelAllowedForUser } from './channel-access';
 import { readAuthParams } from './read-auth-params';
 
 import { getSessionUserId } from '@/lib/auth';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { pusherServer } from '@/lib/pusher/server';
+import { isChannelAllowedForUser } from '@/lib/server/pusher/channel-access';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 

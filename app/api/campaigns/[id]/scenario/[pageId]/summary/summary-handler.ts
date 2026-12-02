@@ -7,7 +7,6 @@ import { aiErrorMessage } from '@/lib/ai/errors';
 import { guarded } from '@/lib/ai/guarded';
 import { AI_BODY_LIMITS, AI_LIMITS, AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { languageName } from '@/lib/i18n/language-name';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import {
@@ -16,13 +15,16 @@ import {
     lenientSummarySchema,
     SUMMARY_LIMITS,
 } from '@/lib/schemas/scenario-summary';
-import { readContent } from '@/lib/server/scenario/page-store';
+import { loadOwnedPage } from '@/lib/server/scenario/loaders';
+import {
+    readContent,
+    SUMMARY_PAGE_SELECT,
+} from '@/lib/server/scenario/page-store';
 import {
     loadSummaryRow,
     upsertSummary,
 } from '@/lib/server/scenario/summary-store';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { loadOwned } from '@/lib/utils/api/load-owned';
 import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
 import { readLimitedBody } from '@/lib/utils/api/read-limited-body';
 import { summaryInputHash } from '@/lib/utils/scenario/summary/hash';
@@ -80,21 +82,10 @@ export const generateSummaryHandler = (
 
             if (body instanceof NextResponse) return body;
 
-            const page = await loadOwned(
-                prisma.scenarioPage.findUnique({
-                    where: { id: pageId },
-                    select: {
-                        id: true,
-                        campaignId: true,
-                        version: true,
-                        title: true,
-                        kind: true,
-                        arc: true,
-                        content: true,
-                    },
-                }),
+            const page = await loadOwnedPage(
                 campaignId,
-                API_ERRORS.SCENARIO_NOT_FOUND
+                pageId,
+                SUMMARY_PAGE_SELECT
             );
 
             if (page instanceof NextResponse) return page;

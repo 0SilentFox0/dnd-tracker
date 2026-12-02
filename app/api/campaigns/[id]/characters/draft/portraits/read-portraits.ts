@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { prisma } from '@/lib/db';
+import { readRaceAvatars } from '@/lib/server/characters/draft-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 
 const PORTRAITS_PER_RACE = 50;
@@ -16,28 +16,11 @@ export async function readDraftPortraits(
 
     if (access instanceof NextResponse) return access;
 
-    const races = await prisma.race.findMany({
-        where: { campaignId, ...(race ? { name: race } : {}) },
-        select: { id: true, name: true },
-    });
-
-    const raceById = new Map(races.map((r) => [r.id, r]));
-
-    const found = await prisma.unit.findMany({
-        where: {
-            campaignId,
-            avatar: { not: '' },
-            raceId: { in: [...raceById.keys()] },
-        },
-        select: { avatar: true, raceId: true },
-        orderBy: { id: 'asc' },
-        take: race ? PORTRAITS_PER_RACE : ALL_RACES_ROW_LIMIT,
-    });
-
-    const units = found.map((u) => ({
-        avatar: u.avatar,
-        race: u.raceId ? (raceById.get(u.raceId) ?? null) : null,
-    }));
+    const units = await readRaceAvatars(
+        campaignId,
+        race,
+        race ? PORTRAITS_PER_RACE : ALL_RACES_ROW_LIMIT
+    );
 
     if (race)
         return NextResponse.json({

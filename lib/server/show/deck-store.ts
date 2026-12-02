@@ -9,6 +9,7 @@ import { readSlides } from '@/lib/schemas/show';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { resolveImageForPersistence } from '@/lib/supabase/image-storage';
 import { ensureSlidesBucket } from '@/lib/supabase/scene-slide-storage';
+import { loadOwned } from '@/lib/utils/api/load-owned';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 import { slideImageUrls } from '@/lib/utils/show/deck-files';
 import type { ShowDeck } from '@/lib/utils/show/show-command';
@@ -89,9 +90,7 @@ export async function urlsUsedElsewhere(
         select: { slides: true },
     });
 
-    return new Set(
-        rows.flatMap((r) => slideImageUrls(readSlides(r.slides)))
-    );
+    return new Set(rows.flatMap((r) => slideImageUrls(readSlides(r.slides))));
 }
 
 export async function persistSlideImages(
@@ -151,3 +150,10 @@ export async function persistSlideImages(
         })),
     };
 }
+
+export const loadOwnedDeck = (campaignId: string, deckId: string) =>
+    loadOwned(
+        prisma.slideDeck.findUnique({ where: { id: deckId } }),
+        campaignId,
+        API_ERRORS.DECK_NOT_FOUND
+    );
