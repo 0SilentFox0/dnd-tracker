@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
 
 import { useLayerVisibility } from './useLayerVisibility';
 import { useMapFocus } from './useMapFocus';
 import { useMapFullscreen } from './useMapFullscreen';
+import { useMapNavigate } from './useMapNavigate';
 import { useOpenMarkerDetails } from './useOpenMarkerDetails';
 import { useWorldView } from './useWorldView';
 
@@ -29,9 +29,7 @@ export function useWorldPlay(
     mapId: string | null,
     markerId?: string
 ) {
-    const router = useRouter();
-
-    const pathname = usePathname();
+    const navigate = useMapNavigate('push');
 
     const view = useWorldView(campaignId, { mapId });
 
@@ -118,9 +116,9 @@ export function useWorldPlay(
         (id: string) => {
             selectMarker(null);
             setTreeOpen(false);
-            router.push(`${pathname}?map=${id}`);
+            navigate(id);
         },
-        [router, pathname, selectMarker]
+        [navigate, selectMarker]
     );
 
     const selectedMarker =

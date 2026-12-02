@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
 
 import type { WorldEditorData } from './useWorldEditorData';
 import type { WorldEditorTools } from './useWorldEditorTools';
 
 import { MODE_HOME_TOOL } from '@/lib/hooks/world/useMapDrawing';
+import { useMapNavigate } from '@/lib/hooks/world/useMapNavigate';
 import { markerAnchor } from '@/lib/utils/world/geometry';
 import type { MapPoint } from '@/types/world';
 
@@ -23,9 +23,7 @@ export function useWorldEditorActions({
     closePanel,
     focusPoint,
 }: Options) {
-    const router = useRouter();
-
-    const pathname = usePathname();
+    const navigate = useMapNavigate('replace');
 
     const { eyes, markers, moveTarget } = data;
 
@@ -48,11 +46,10 @@ export function useWorldEditorActions({
 
             if (!keepTool) setTool(homeTool);
 
-            router.replace(id ? `${pathname}?map=${id}` : pathname);
+            navigate(id);
         },
         [
-            router,
-            pathname,
+            navigate,
             setTool,
             setRedrawId,
             resetTarget,
