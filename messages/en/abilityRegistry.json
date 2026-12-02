@@ -936,6 +936,7 @@
       "multiTargetFalloff": "extra targets of a ranged attack take {percent}% damage",
       "chainShot": "after a hit the shot jumps to the nearest enemy ({jumps}×), each jump deals {percent}% of the previous damage",
       "lifesteal": "attacks heal for {percent}% of damage dealt",
+      "deathSaveAdvantage": "rolls death saves with advantage",
       "moraleChance": "extra turn chance from morale +{percent}%",
       "noRetaliation": "attacks without retaliation",
       "strikeAndReturn": "returns to the starting cell after attacking",

@@ -7,6 +7,7 @@ import { MONSTER_SIZES } from '@/lib/constants/monster';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import {
     DurationSchema,
+    FlatSchema,
     FormulaSchema,
 } from '@/lib/utils/abilities/schema/common';
 import {
@@ -628,6 +629,7 @@ export const SpellDefinitionSchema = z
         fixedDice: z.boolean().optional(),
         damageBonus: z.number().int().min(-20).max(40).optional(),
         perObjectFeet: z.number().int().min(5).max(60).optional(),
+        exploding: z.object({ max: FlatSchema.optional() }).optional(),
     })
     .refine(attackNeedsEnemy, ATTACK_TARGET_ISSUE);
 

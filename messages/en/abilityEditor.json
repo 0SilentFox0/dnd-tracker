@@ -243,6 +243,9 @@
         "percent": "% of damage dealt"
       }
     },
+    "deathSaveAdvantage": {
+      "label": "Advantage on death saves"
+    },
     "moraleChance": {
       "label": "Extra turn chance from morale",
       "fields": {

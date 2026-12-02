@@ -6,7 +6,8 @@ import {
 } from './state';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { joinLines, textRef } from '@/lib/i18n/text-ref';
+import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { isDying } from '@/lib/utils/battle/death-saves';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -53,9 +54,40 @@ export function rollDeathSave(
 
     if (!saves || saves.stable) return { participant: p, message: '' };
 
-    const name = p.basicInfo.name;
+    const advantage = collectModifiers([p], p.basicInfo.id, {
+        flag: 'deathSaveAdvantage',
+    }).flags.length;
 
-    const roll = rollDie(20, rng);
+    if (!advantage) return resolveSave(p, saves, rollDie(20, rng));
+
+    const first = rollDie(20, rng);
+
+    const second = rollDie(20, rng);
+
+    const out = resolveSave(p, saves, Math.max(first, second));
+
+    return {
+        ...out,
+        message: joinLines(
+            [
+                textRef('battleLog.death.advantage', {
+                    name: p.basicInfo.name,
+                    first,
+                    second,
+                }),
+                out.message,
+            ],
+            ' '
+        ),
+    };
+}
+
+function resolveSave(
+    p: BattleParticipant,
+    saves: NonNullable<ReturnType<typeof deathSavesOf>>,
+    roll: number
+): { participant: BattleParticipant; message: LogLine } {
+    const name = p.basicInfo.name;
 
     if (roll === 20) {
         const woke = clearDeathSaves(p);

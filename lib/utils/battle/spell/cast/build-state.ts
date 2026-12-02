@@ -1,3 +1,5 @@
+import { textRef } from '@/lib/i18n/text-ref';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import type { CastTestPhase } from '@/lib/utils/battle/spell/cast/prepare-cast-test';
 import {
@@ -7,6 +9,8 @@ import {
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
+import { clamp } from '@/lib/utils/common/clamp';
+import { EXPLODE_SAFETY_CAP, explodeRolls } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -30,7 +34,29 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
 
     const def = spell.definition;
 
-    const allRolls = [...params.diceRolls, ...phase.extraRolls];
+    const clientRolls = [...params.diceRolls, ...phase.extraRolls];
+
+    const sides = params.dice?.sides ?? 0;
+
+    const cap = clamp(
+        def.exploding?.max === undefined
+            ? EXPLODE_SAFETY_CAP
+            : resolveFlat(def.exploding.max, readyCaster),
+        0,
+        EXPLODE_SAFETY_CAP
+    );
+
+    const exploded =
+        def.exploding && sides > 0
+            ? explodeRolls(clientRolls, sides, cap, input.rng)
+            : [];
+
+    if (exploded.length)
+        flow.messages.push(
+            textRef('battleLog.spell.exploded', { count: exploded.length })
+        );
+
+    const allRolls = [...clientRolls, ...exploded];
 
     const leveled = castLevel !== chosenLevel;
 
@@ -71,8 +97,9 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
         saveRolls: params.saveRolls ?? [],
         attackRolls: params.attackRolls ?? [],
         diceRolls: allRolls,
-        diceCount: (params.dice?.count ?? 0) + phase.extraRolls.length,
-        diceSides: params.dice?.sides ?? 0,
+        diceCount:
+            (params.dice?.count ?? 0) + phase.extraRolls.length + exploded.length,
+        diceSides: sides,
         attacks: [],
         saves: [],
         damageSteps: {},

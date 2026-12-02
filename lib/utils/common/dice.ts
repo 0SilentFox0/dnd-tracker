@@ -164,6 +164,29 @@ export function rollDie(
     return Math.floor(rng() * sides) + 1;
 }
 
+export const EXPLODE_SAFETY_CAP = 10;
+
+/** Extra rolls: every max face adds one die (extra dice explode too) until `cap` extra dice */
+export function explodeRolls(
+    rolls: readonly number[],
+    sides: number,
+    cap: number,
+    rng: () => number
+): number[] {
+    const extra: number[] = [];
+
+    let pending = rolls.filter((r) => r === sides).length;
+
+    while (pending > 0 && extra.length < cap) {
+        const roll = rollDie(sides, rng);
+
+        extra.push(roll);
+        pending += roll === sides ? 0 : -1;
+    }
+
+    return extra;
+}
+
 export function cryptoRandom(): number {
     const buf = new Uint32Array(1);
 

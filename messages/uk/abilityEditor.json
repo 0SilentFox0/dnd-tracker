@@ -243,6 +243,9 @@
         "percent": "% завданої шкоди"
       }
     },
+    "deathSaveAdvantage": {
+      "label": "Перевага на порятунки від смерті"
+    },
     "moraleChance": {
       "label": "Шанс додаткового ходу від моралі",
       "fields": {
