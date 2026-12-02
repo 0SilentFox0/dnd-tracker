@@ -6,7 +6,6 @@ const db = vi.hoisted(() => ({
     mainSkill: { findMany: vi.fn() },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 
 import { buildTreeJson } from '@/lib/utils/skills/progression';

@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/actor', () => ({
     resolveActor: vi.fn(async () =>
         NextResponse.json({ error: 'stop' }, { status: 418 })

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacteristicsEditor } from '../CharacteristicsEditor';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { SectionBinding } from '@/lib/utils/characters/form/bindings';
 import {
@@ -11,7 +12,7 @@ import {
     DEFAULT_CHARACTERISTICS,
 } from '@/systems/wfrp/rules/characteristics/keys';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const setup = (over: Partial<Characteristics> = {}, withExtras?: boolean) => {
     const set = vi.fn();

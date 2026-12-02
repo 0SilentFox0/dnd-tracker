@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { contentPreviewState } from '@/lib/server/assistant/actions/content-preview';
 
-vi.mock('server-only', () => ({}));
-
 const db = vi.hoisted(() => {
     const delegate = () => ({
         findMany: vi.fn(async (_args?: unknown) => [] as Array<{ id: string }>),

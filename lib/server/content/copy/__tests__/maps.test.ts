@@ -10,7 +10,6 @@ const h = vi.hoisted(() => ({
     removeFiles: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => {
     const battleMap = {
         findMany: h.findMany,

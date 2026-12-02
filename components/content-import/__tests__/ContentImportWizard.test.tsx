@@ -6,12 +6,13 @@ import { ContentImportWizard } from '../ContentImportWizard';
 
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import type { ContentImportState } from '@/lib/hooks/content-import';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { IMPORT_SPECS } from '@/lib/utils/content/import';
 
 const state = vi.hoisted(() => ({ wizard: null as unknown }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 vi.mock('@/lib/hooks/content-import', () => ({
     useContentImport: () => state.wizard,
 }));

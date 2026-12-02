@@ -4,7 +4,6 @@ import { prisma } from '@/lib/db';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));

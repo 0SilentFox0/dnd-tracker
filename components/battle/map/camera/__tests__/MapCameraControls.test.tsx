@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { MapCameraControls } from '../MapCameraControls';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('MapCameraControls', () => {
     it('labels zoom buttons, calls controls, and hides recenter without a target', () => {

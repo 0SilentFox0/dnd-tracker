@@ -6,10 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SkillCard } from '@/components/skills/list/SkillCard';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { Skill } from '@/types/skills';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/skills', () => ({
     useMainSkills: () => ({ data: [] }),

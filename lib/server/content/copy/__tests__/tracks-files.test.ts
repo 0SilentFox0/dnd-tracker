@@ -5,7 +5,6 @@ const h = vi.hoisted(() => ({
     removeFile: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase/copy-object', () => ({
     copyStorageObject: h.copyObject,
 }));

@@ -8,6 +8,7 @@ import { ReadiedAttackButton } from '../ReadiedAttackButton';
 
 import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -16,7 +17,7 @@ import battleCommon from '@/messages/uk/battleCommon.json';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const used = (p: BattleParticipant): BattleParticipant => ({
     ...p,

@@ -2,7 +2,7 @@
 
 import { type ReactNode } from 'react';
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { MazeViewProvider } from '../view/MazeViewProvider';
 
@@ -13,11 +13,12 @@ import {
     useParticipantFacesValue,
 } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { ActiveEffect } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

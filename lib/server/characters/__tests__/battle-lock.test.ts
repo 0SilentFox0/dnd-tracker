@@ -4,7 +4,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { battleParticipant: { findFirst: vi.fn() } },
 }));

@@ -1,12 +1,9 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import '@/components/systems/registry';
 import { EffectLine } from '@/components/battle/hud/EffectLine';
 import { MyHeroPanel } from '@/components/battle/participants/MyHeroPanel';
@@ -17,13 +14,14 @@ import { ReadiedAttackButton } from '@/components/battle/turn/ReadiedAttackButto
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { textRef } from '@/lib/i18n/text-ref';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const scene = (system?: string) =>
     fakeScene({ system, knownSpells: ['shield'] });

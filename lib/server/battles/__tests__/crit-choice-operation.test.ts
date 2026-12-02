@@ -1,9 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-
-vi.mock('server-only', () => ({}));
 
 describe('crit-choice operation resolves by the battle composition', () => {
     it('answers CRIT_CHOICE_NONE for a d20 battle without a pending crit', async () => {

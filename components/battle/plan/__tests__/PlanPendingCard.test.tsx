@@ -2,10 +2,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const hooks = vi.hoisted(() => ({
     plan: null as unknown,
@@ -37,7 +34,7 @@ import { reopenPlanItems } from '@/lib/hooks/battles/plan/planPostponed';
 import { newPlanTrigger } from '@/lib/hooks/battles/plan/usePlanDraft';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const trigger = (id: string, label: string) => ({
     ...newPlanTrigger('roundStart'),

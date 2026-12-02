@@ -10,9 +10,6 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 import '@/components/systems/registry';
 import { ActionResultCard } from '@/components/battle/overlays/ActionResultCard';
 import { CornerStack } from '@/components/battle/scene/layout/CornerStack';
@@ -22,6 +19,7 @@ import {
 } from '@/components/battle/scene/layout/MapStrip';
 import { ACTION_RESULT_MS } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type {
     PercentileAttackDetails,
     PercentileCastDetails,
@@ -33,7 +31,7 @@ const atk = (attack: PercentileAttackDetails) => ACTION_SLOT.write({ attack });
 
 const cst = (cast: PercentileCastDetails) => ACTION_SLOT.write({ cast });
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const card = () => screen.getByRole('status', { name: 'Результат дії' });
 

@@ -5,7 +5,6 @@ const mocks = vi.hoisted(() => ({
     format: vi.fn((row: unknown) => ({ skill: row })),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { skill: { findFirst: mocks.findFirst, findMany: vi.fn() } },
 }));

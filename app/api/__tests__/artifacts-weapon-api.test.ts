@@ -5,8 +5,6 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(async () => ({ userId: 'u1' })),
 }));
 
-vi.mock('server-only', () => ({}));
-
 vi.mock('@/lib/db', async () => {
     const { contentDatabaseDouble } = await import(
         '@/lib/server/content/__tests__/database-double'

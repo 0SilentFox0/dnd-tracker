@@ -19,7 +19,6 @@ type Row = {
 
 const store = vi.hoisted(() => ({ rows: [] as unknown[] }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => {
     const rows = () => store.rows as Row[];
 

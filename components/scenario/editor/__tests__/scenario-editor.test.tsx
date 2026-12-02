@@ -2,12 +2,13 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import {
     type AutoMentionIndex,
     buildAutoMentionIndex,
 } from '@/lib/utils/scenario/auto-mentions';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const mocks = vi.hoisted(() => ({
     autoIndex: null as AutoMentionIndex | null,

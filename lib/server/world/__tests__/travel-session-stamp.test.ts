@@ -6,7 +6,6 @@ const m = vi.hoisted(() => ({
     findReveals: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         worldPosition: { upsert: vi.fn((a) => a) },

@@ -3,8 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { sessionDmActor } from '@/lib/utils/api/actor';
 
-vi.mock('server-only', () => ({}));
-
 const db = vi.hoisted(() => ({ campaign: { findUnique: vi.fn() } }));
 
 vi.mock('@/lib/db', () => ({ prisma: db }));

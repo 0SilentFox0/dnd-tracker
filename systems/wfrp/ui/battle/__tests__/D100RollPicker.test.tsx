@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { D100RollPicker } from '../D100RollPicker';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 
 const fortune = (
     over: Partial<Parameters<typeof D100RollPicker>[0]['fortune']> = {}

@@ -10,11 +10,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
 vi.mock('@/components/audio/AudioDock', () => ({
     AudioDock: () => <div data-testid="audio-dock" />,
 }));
@@ -39,7 +36,7 @@ import '@/components/systems/registry';
 import { useDmParticipantActions } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const dialogs = {
     addParticipant: {

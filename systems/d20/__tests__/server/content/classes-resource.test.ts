@@ -7,7 +7,6 @@ const db = vi.hoisted(() => ({
 
 const nameTaken = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedClasses: vi.fn(async () => []),

@@ -5,9 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { DmAiPageClient } from '../page-client';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/ai', () => ({
     useAiSettings: () => ({ data: undefined, isLoading: false }),

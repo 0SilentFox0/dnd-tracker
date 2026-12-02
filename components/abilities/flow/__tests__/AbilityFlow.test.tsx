@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AbilityFlow, AbilityFlowList } from '../AbilityFlow';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import { seg } from '@/lib/utils/abilities/segments';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

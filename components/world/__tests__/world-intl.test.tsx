@@ -9,10 +9,11 @@ import { WorldToolHint } from '../editor/WorldToolbar';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { WorldMarker } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const marker: WorldMarker = {
     id: 'k1',

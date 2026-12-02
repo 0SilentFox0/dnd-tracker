@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SectionHeaderEditor } from '@/components/scenario/editor/chrome/SectionHeaderEditor';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { ScenarioSection } from '@/types/scenario';
 
 afterEach(cleanup);
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const section: ScenarioSection = {
     id: 's1',

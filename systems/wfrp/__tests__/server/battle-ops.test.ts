@@ -2,8 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 
-vi.mock('server-only', () => ({}));
-
 describe('WFRP_MODULE_SERVER.battle', () => {
     it('channel loads its schema and mutation', async () => {
         const { WFRP_MODULE_SERVER } = await import('../../server');

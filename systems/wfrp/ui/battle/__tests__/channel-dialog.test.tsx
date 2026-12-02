@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const actions = vi.hoisted(() => ({
     close: vi.fn(),
@@ -21,7 +21,7 @@ import { ChannelDialog } from '../ChannelDialog';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const hero = {} as BattleParticipant;
 

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PresetList } from '../PresetList';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { SoundPreset } from '@/types/soundboard';
 
@@ -25,7 +26,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useConfirm: () => vi.fn().mockResolvedValue(true),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const presets: SoundPreset[] = ['A', 'B'].map((name, i) => ({
     id: `p${i}`,

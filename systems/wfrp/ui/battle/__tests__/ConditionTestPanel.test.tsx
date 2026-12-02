@@ -5,14 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConditionTestPanel } from '../ConditionTestPanel';
 
 import type { ConditionTestPanelProps } from '@/components/systems/types';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import {
     type ConditionTestPanel as Panel,
     useConditionTestPanel,
 } from '@/systems/wfrp/hooks/useConditionTestPanel';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 vi.mock('@/systems/wfrp/hooks/useConditionTestPanel', () => ({
     useConditionTestPanel: vi.fn(),
 }));

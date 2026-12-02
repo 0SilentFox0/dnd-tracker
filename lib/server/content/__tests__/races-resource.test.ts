@@ -6,7 +6,6 @@ const db = vi.hoisted(() => ({
     skill: { count: vi.fn() },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedRaces: vi.fn(async () => []),

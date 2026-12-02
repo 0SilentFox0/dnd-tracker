@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { WorldMapLink } from '../WorldMapLink';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

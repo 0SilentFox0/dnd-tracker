@@ -4,8 +4,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const library = vi.hoisted(() => vi.fn());
 
@@ -20,7 +19,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const SHIELD = [{ id: 'shield', name: 'Shield', level: 1 }];
 

@@ -5,7 +5,6 @@ const { getRequestLocale, getTranslator } = vi.hoisted(() => ({
     getTranslator: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/i18n/request-locale', () => ({ getRequestLocale }));
 vi.mock('@/lib/i18n/translator', () => ({ getTranslator }));
 

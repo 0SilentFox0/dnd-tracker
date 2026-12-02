@@ -6,10 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TrackGroups } from '../TrackGroups';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { CampaignTrack } from '@/types/audio';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/music', () => ({
     useTrackDuration: () => null,

@@ -17,7 +17,6 @@ import {
     undoPeriod,
 } from '@/systems/wfrp/server/downtime';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(),

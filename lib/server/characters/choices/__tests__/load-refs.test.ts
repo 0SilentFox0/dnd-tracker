@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const mocks = vi.hoisted(() => ({
     race: vi.fn(),
     feats: vi.fn(async () => []),

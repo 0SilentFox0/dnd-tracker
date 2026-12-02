@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({
     unstable_cache: (fn: unknown) => fn,
     revalidateTag: vi.fn(),

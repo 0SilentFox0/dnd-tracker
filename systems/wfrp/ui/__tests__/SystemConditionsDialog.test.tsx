@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
 vi.mock('@/systems/wfrp/hooks/useMalignantToggle', () => ({
     useMalignantToggle: () => ({
         available: false,
@@ -29,7 +30,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const hero = makeParticipant({ id: 'p1' });
 

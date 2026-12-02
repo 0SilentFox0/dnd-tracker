@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RowBindings } from '@/components/scenario/editor/rows/RowBindings';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/show', () => ({
     useDeck: (_c: string, id: string | null) => ({

@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CompendiumMediaReport } from '../CompendiumMediaReport';
 import { CompendiumMediaSummary } from '../CompendiumMediaSummary';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { MediaProgress } from '@/types/compendium-import';
 
-vi.unmock('next-intl');
+enableRealIntl();
 afterEach(cleanup);
 
 const render = (ui: React.ReactElement) =>

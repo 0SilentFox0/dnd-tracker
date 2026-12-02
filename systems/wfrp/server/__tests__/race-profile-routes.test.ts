@@ -7,7 +7,6 @@ import {
     saveRaceProfile,
 } from '@/systems/wfrp/server/race-profile';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),

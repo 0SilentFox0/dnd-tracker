@@ -7,7 +7,6 @@ const state = vi.hoisted(() => ({ actor: null as unknown }));
 
 const importContent = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/actor', () => ({
     resolveActor: vi.fn(async () => state.actor),
 }));

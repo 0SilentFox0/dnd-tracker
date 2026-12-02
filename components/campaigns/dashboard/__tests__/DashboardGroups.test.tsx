@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DashboardGroups } from '@/components/campaigns/dashboard/DashboardGroups';
 import { useNotifications } from '@/lib/hooks/notifications';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 // real uk messages
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/notifications', () => ({
     useNotifications: vi.fn(() => ({ data: undefined })),

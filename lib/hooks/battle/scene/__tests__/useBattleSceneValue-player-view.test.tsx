@@ -7,6 +7,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock('@/lib/hooks/battle/scene/usePusherBattleSync', () => ({
     usePusherBattleSync: () => ({ connectionState: 'connected' }),
@@ -22,7 +23,7 @@ import { battleQueryKey } from '@/lib/hooks/battles';
 import { resetPlayerViews } from '@/lib/hooks/common';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(() => {
     cleanup();

@@ -2,7 +2,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const rules = vi.hoisted(() => ({ systemKey: 'dnd5e' }));
 
@@ -26,7 +26,7 @@ import '@/components/systems/registry';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const target = {
     basicInfo: { id: 't', name: 'Орк' },

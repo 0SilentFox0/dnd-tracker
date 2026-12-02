@@ -11,8 +11,6 @@ import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 
-vi.mock('server-only', () => ({}));
-
 const writeCharacterLog = vi.fn();
 
 const tx = { character: { updateMany: vi.fn(), update: vi.fn() } };

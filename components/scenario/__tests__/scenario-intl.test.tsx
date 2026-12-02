@@ -3,10 +3,11 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioBar, ScenarioIndex } from '@/components/scenario';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { ScenarioPageSummary } from '@/types/scenario';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const page = (over: Partial<ScenarioPageSummary>): ScenarioPageSummary => ({
     id: 'x',

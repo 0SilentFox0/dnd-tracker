@@ -1,7 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('server-only', () => ({}));
+import { describe, expect, it } from 'vitest';
 
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
 

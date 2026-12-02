@@ -17,7 +17,6 @@ const h = vi.hoisted(() => ({
     notify: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { ...h, $transaction: (fn: (db: typeof h) => unknown) => fn(h) },
 }));

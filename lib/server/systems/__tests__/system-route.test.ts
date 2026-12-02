@@ -17,7 +17,6 @@ import type { SystemServer } from '@/lib/server/systems/types';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { character: { findUnique: vi.fn() } },
 }));

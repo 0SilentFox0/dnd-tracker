@@ -25,7 +25,6 @@ const h = vi.hoisted(() => {
     };
 });
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         ...h,

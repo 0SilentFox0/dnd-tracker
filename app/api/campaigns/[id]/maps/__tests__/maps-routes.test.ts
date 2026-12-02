@@ -2,8 +2,6 @@ import { NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const auth = vi.hoisted(() => ({
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),

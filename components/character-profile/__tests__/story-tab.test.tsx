@@ -9,10 +9,6 @@ const { save, saveNotes } = vi.hoisted(() => ({
     saveNotes: vi.fn().mockResolvedValue(true),
 }));
 
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
     useCharacterGoals: () => ({ save, isPending: false }),

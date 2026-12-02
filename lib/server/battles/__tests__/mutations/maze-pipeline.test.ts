@@ -37,6 +37,7 @@ import {
     joinParticipant,
     splitParticipant,
 } from '@/lib/utils/battle/store';
+import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
@@ -100,6 +101,7 @@ function memoryBattle(participants: BattleParticipant[], map: BattleMapConfig) {
             .map((r) => joinParticipant(r, scene.id));
 
     const deps: PipelineDeps = {
+        rng: mulberry32(1),
         getUserId: async () => userId,
         rateLimit: vi.fn(),
         loadBattle: async () => ({

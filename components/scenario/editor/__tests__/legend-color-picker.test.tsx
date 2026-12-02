@@ -4,10 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LegendColorPicker } from '@/components/scenario/editor/chrome/LegendColorPicker';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 afterEach(cleanup);
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('LegendColorPicker', () => {
     it('starts from the kind colour and reports any picked colour', () => {

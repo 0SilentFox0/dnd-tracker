@@ -9,7 +9,6 @@ import {
     planUndo,
 } from '@/systems/wfrp/server/downtime/undo-period';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/systems/wfrp/server/downtime/repo', () => ({
     lockHeroes: vi.fn(),
     lockArtifacts: vi.fn(),

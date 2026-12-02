@@ -5,8 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RulesForm } from '../RulesForm';
 
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 import '@/components/systems/registry';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';

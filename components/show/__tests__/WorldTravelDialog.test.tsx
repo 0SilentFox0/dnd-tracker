@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorldTravelDialog } from '@/components/show/world/WorldTravelDialog';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldMapSummary, WorldMarker } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/api/world');
 vi.mock('@/lib/hooks/world/useWorldHeroes', () => ({

@@ -2,10 +2,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
 vi.mock('@/lib/hooks/characters', () => ({
     useCharacters: vi.fn(() => ({ data: [] })),
 }));
@@ -65,7 +63,7 @@ import { useCharacters } from '@/lib/hooks/characters';
 import { useUnitPicker } from '@/lib/hooks/units';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

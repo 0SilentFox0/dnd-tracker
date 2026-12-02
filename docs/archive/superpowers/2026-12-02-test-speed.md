@@ -62,3 +62,33 @@
 ## Прогноз (до виконання)
 
 CPU ≈ 200 (`unit`) + 90 (`dom`) + ~1300 (`isolated` без реєстру) ≈ 1600 с проти 4300 → wall ≈ 2–2.5 хв на 12 ядрах.
+
+## Ітерація 2 (`perf/test-speed-2`, 2026-12-02)
+
+Тиха машина не знайшлась (CS2 + інші сесії, load 10–28 упродовж усіх прогонів), тому заміри — **парні**: стара (main 8f99a9025) і нова конфігурація по черзі на тому самому навантаженні.
+
+| прогін | load (1 хв) | wall | CPU user+sys |
+|---|---|---|---|
+| main #1 | 10.7 | 168.6 с | 1475 с |
+| нова #1 | 19.8 | 139.1 с | 1208 с |
+| main #2 | 20.8 | 186.7 с | 1625 с |
+| нова #2 | 28.1 | 141.8 с | 1209 с |
+
+Усі чотири: 25 024 passed, 6 skipped. Разом ≈ −22 % wall і CPU.
+
+Що змінено:
+1. **`isolated` 1277 → 1082 файли** (195 переїхали в `unit`/`dom`):
+   - next-intl мок перемикається на файл: `enableRealIntl()` (`lib/i18n/test/next-intl-mock.ts`) замість `vi.unmock('next-intl')` у 265 файлах; скидання в `afterAll` setup. Семантика та сама: без виклику — ключі і прохідний провайдер, з викликом — справжня бібліотека.
+   - `afterAll` setup: `useRealTimers`, `unstubAllGlobals`, `unstubAllEnvs`, `restoreAllMocks` → `useFakeTimers`/`stubGlobal`/`stubEnv` більше не вимагають ізоляції. `beforeAll` повертає `matchMedia` happy-dom (його перезаписує `mockMatchMedia`).
+   - прибрано дублікати: `vi.mock('server-only')` (258, вже alias у конфігу), `vi.mock('@/components/hud/fonts')` (85, next/font застаблено в setup), мертвий `vi.mock('next-intl', uk-intl)` у 5 wizard-тестах (його завжди перекривав `unmock`).
+   - перенесені файли, що патчили прототипи/`navigator` без відновлення, тепер відновлюють (`animations-run`, `useSoundRecorder`, `locale-providers`, `InitiativeTrack-line`).
+2. **`isolated` на `pool: 'threads'`**: окремо 792 с user / 137 с sys проти 964 / 217 на forks (усі 1082 файли зелені); для `unit`/`dom` threads не дає виграшу — лишились на forks.
+3. **Флейк `maze-pipeline` «справжня перетасовка»** — `memoryBattle` передає `rng: mulberry32(1)` у deps. Причина: на ~1.6 % сидів `scatter` ставив гобліна назад на (4,0) (16/1000 сидів).
+
+Профіль `isolated` (`testModule.diagnostic().importDurations`): self-time імпортів розмазаний по графу застосунку (`lib/utils` 222 с, `lib/hooks` 89 с, `systems/wfrp` 82 с з 782 с); одиночні лідери — RTL 31 с, jest-dom 20 с, lucide-react 20 с (CJS-бандл на кожен файл). Решта `isolated` — справжні `vi.mock` (`@/lib/db` 353, `api-auth` 131, …); переведення їх на DI — окремий великий рефактор, не робили.
+
+Перевірки: `unit`+`dom` зелені з `--sequence.shuffle.files` (seeds 11, 29) і без; навмисна поломка (uk/en `common.save`, `errorResponse` 404→410, інверсія `prefersReducedMotion`) — **125 падінь у старій і 125 у новій, набори ідентичні**.
+
+CI: чернетка `docs/superpowers/plans/2026-12-02-ci-test-workflow.draft.yml` (→ `.github/workflows/test.yml` після згоди) (4 шарди `unit/dom/isolated` + `ratchets` + `tsc` з 8 ГБ heap), шард 1/4 локально = 842 файли за 43 с. Не закомічено до згоди.
+
+**Після мерджу з main a8464953a:** `isolated` на `threads` стабільно валив головний процес vitest (SIGSEGV/SIGABRT, 3/3 прогони; на forks той самий набір — 6974 passed). Тому `pool: 'threads'` прибрано, `isolated` лишився на forks; виграш від перенесення 195 файлів зберігся. Хвіст: повернути threads після оновлення Node (зараз 22.0.0) і знайти тригер.

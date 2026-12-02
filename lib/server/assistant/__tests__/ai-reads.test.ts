@@ -1,6 +1,5 @@
 import { expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 
 import { AI_TOOLS } from '@/lib/ai/tools';

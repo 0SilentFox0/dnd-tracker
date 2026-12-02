@@ -4,7 +4,6 @@ const findMany = vi.fn();
 
 const tableOfKind = vi.fn();
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { thing: { findMany: (a: unknown) => findMany(a) } },
 }));

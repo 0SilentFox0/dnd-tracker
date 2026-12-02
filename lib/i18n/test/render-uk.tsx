@@ -8,7 +8,7 @@ import { IntlWrapper } from './intl-wrapper';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 
-/** `render` with the real uk catalog; the test file must `vi.unmock("next-intl")`. */
+/** `render` with the real uk catalog; the test file must call `enableRealIntl()`. */
 export function render(
     ui: ReactElement,
     options: Omit<RenderOptions, 'queries'> = {}

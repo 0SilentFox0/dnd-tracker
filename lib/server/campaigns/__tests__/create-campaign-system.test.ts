@@ -7,7 +7,6 @@ const m = vi.hoisted(() => ({
     },
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: m.db }));
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(async () => undefined),

@@ -5,7 +5,6 @@ const loadRules = vi.hoisted(() => vi.fn());
 
 const del = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
 vi.mock('@/lib/server/campaigns/rules', () => ({ loadRules }));
 vi.mock('@/lib/db', () => ({

@@ -6,10 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CareerForm } from '../CareerForm';
 
 import '@/components/ui/__tests__/match-media';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { CareerFormData } from '@/systems/wfrp/rules/careers/types';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const mocks = vi.hoisted(() => ({ save: vi.fn() }));
 

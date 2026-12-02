@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TrailLegend } from '../TrailLegend';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { Trail } from '@/lib/utils/world/trail';
 import type { WorldSession } from '@/types/world';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

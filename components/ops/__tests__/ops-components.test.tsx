@@ -7,10 +7,11 @@ import { DbTopTable } from '../DbTopTable';
 import { LimitGauge } from '../LimitGauge';
 import { OpsStatusGrid } from '../OpsStatusGrid';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { OpsAlertsResponse, OpsLimitRow, OpsSummary } from '@/types/ops';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const opts = { locale: 'en', namespaces: ['common', 'ops'] } as const;
 

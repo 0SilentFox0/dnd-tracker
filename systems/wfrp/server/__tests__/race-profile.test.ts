@@ -8,7 +8,6 @@ import {
     saveRaceProfile,
 } from '@/systems/wfrp/server/race-profile';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/cache/tags', () => ({
     invalidateReference: vi.fn(),
     ReferenceKind: { RACES: 'races' },

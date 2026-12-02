@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AddSoundMenu } from '../AddSoundMenu';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
 const state = vi.hoisted(() => ({ supported: true }));
@@ -30,7 +31,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useNotify: () => vi.fn(),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 async function openMenu() {
     await renderWithIntl(<AddSoundMenu />, {

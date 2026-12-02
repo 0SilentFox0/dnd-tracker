@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { GrantSummaryView } from '../GrantSummaryView';
 import { MutationEffects } from '../MutationEffects';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { GrantSummary } from '@/systems/wfrp/rules/corruption/types';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const summary = (over: Partial<GrantSummary> = {}): GrantSummary => ({
     points: 1,

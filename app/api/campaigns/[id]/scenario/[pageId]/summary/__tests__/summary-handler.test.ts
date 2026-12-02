@@ -19,7 +19,6 @@ const h = vi.hoisted(() => ({
 
 const KEY = 'sk-secret-key-123';
 
-vi.mock('server-only', () => ({}));
 vi.mock('ai', async (orig) => ({
     ...(await orig<object>()),
     generateObject: h.generate,

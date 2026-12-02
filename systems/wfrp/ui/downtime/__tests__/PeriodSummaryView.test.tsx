@@ -1,15 +1,16 @@
 // @vitest-environment happy-dom
 
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { PeriodSummaryView } from '../PeriodSummaryView';
 
 import '@/lib/test/install-systems';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { PeriodSummary } from '@/systems/wfrp/rules/downtime/types';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const summary = (over: Partial<PeriodSummary> = {}): PeriodSummary => ({
     healed: 0,

@@ -10,10 +10,10 @@ import {
 } from '../CanonPanels';
 import type { WfrpDraftFormState } from '../types';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+enableRealIntl();
 
 type Canon = NonNullable<WfrpDraftFormState['canon']>;
 

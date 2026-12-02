@@ -8,6 +8,7 @@ import { WorldNotesPanel, type WorldNotesPanelProps } from '../WorldNotesPanel';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
 import { WORLD_NOTE_MAX } from '@/lib/constants/world';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldMarker, WorldNote } from '@/types/world';
 
 vi.mock(
@@ -15,7 +16,7 @@ vi.mock(
     () => import('@/components/ui/__tests__/select-field-mock')
 );
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/api/world');
 

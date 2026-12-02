@@ -13,7 +13,6 @@ const readDmAiAvailability = vi.hoisted(() => vi.fn());
 
 const checkRateLimit = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('ai', () => ({
     generateObject,
     APICallError: { isInstance: () => false },

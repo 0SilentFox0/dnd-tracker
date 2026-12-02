@@ -17,7 +17,6 @@ const m = vi.hoisted(() => ({
     findParent: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: {
         worldMarker: { findFirst: m.findMarker, findUnique: m.findParent },

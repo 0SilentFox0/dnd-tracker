@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/translate-error', () => ({
     requestTranslator: vi.fn(),
 }));

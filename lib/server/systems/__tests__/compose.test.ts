@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-vi.mock('server-only', () => ({}));
-
 import { composeServer } from '../compose';
 import type { SystemOperation, SystemServer } from '../types';
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LinkDialog } from '../LinkDialog';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 
 const mocks = vi.hoisted(() => ({ importLink: vi.fn() }));
@@ -15,7 +16,7 @@ vi.mock('@/lib/hooks/soundboard', () => ({
     }),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 async function submit(url: string) {
     const onClose = vi.fn();

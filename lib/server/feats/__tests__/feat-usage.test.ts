@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 const queryRaw = vi.hoisted(() => vi.fn());
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({ prisma: { $queryRaw: queryRaw } }));
 
 import { featInUse } from '@/lib/server/feats/feat-usage';

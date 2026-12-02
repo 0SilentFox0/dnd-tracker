@@ -7,11 +7,12 @@ import { ActionDock } from '../ActionDock';
 
 import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render as renderUk } from '@/lib/i18n/test/render-uk';
 import { showDock } from '@/lib/utils/battle/view/dock-status';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const render = (ui: React.ReactElement) =>
     renderUk(ui, { wrapper: fakeScene().wrapper });

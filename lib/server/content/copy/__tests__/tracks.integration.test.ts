@@ -4,7 +4,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const files = vi.hoisted(() => ({ copy: vi.fn(), remove: vi.fn() }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({
     unstable_cache: (fn: unknown) => fn,
     revalidateTag: vi.fn(),

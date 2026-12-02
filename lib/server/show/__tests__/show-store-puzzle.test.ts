@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 const updateMany = vi.fn(async () => ({ count: 1 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { campaignShow: { findUnique: vi.fn(), updateMany } },
 }));

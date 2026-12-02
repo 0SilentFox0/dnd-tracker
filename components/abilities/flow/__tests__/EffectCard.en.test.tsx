@@ -2,6 +2,8 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+
 vi.mock('@/lib/hooks/spells', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/spells')>()),
     useSpellGroups: () => ({ data: [] }),
@@ -17,7 +19,7 @@ import { AbilityEditorProvider } from '@/components/abilities/editor/editor-cont
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { Effect } from '@/lib/utils/abilities/schema';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

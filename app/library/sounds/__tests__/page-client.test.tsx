@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SoundLibraryPageClient } from '../page-client';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { LibrarySound, SoundPreset } from '@/types/soundboard';
 
@@ -82,7 +83,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useNotify: () => vi.fn(),
 }));
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const mount = () =>
     renderWithIntl(<SoundLibraryPageClient />, {

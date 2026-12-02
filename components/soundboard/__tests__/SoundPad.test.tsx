@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SoundPad } from '../SoundPad';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { LibrarySound } from '@/types/soundboard';
 
@@ -41,7 +42,7 @@ async function setup(opts: {
     return actions;
 }
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 describe('SoundPad', () => {
     afterEach(cleanup);

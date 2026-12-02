@@ -6,13 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderSkillTree } from './render-intl';
 
 import * as api from '@/lib/api/character-progression';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { LevelUpOverlay } from '@/systems/skilltrees/ui/progression';
 
-vi.unmock('next-intl');
-vi.mock('@/components/hud/fonts', () => ({
-    hudFontClassName: '',
-    HUD_SURFACE: 'hud-surface',
-}));
+enableRealIntl();
 vi.mock('@/lib/api/character-progression');
 
 let data:

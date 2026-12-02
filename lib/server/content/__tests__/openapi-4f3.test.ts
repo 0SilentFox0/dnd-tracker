@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/utils/api/actor', () => ({ resolveActor: vi.fn() }));
 
 import { buildOpenApi } from '@/lib/server/content/openapi';

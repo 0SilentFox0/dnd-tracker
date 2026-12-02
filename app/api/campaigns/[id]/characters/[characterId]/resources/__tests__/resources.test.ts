@@ -7,7 +7,6 @@ import * as participant from '@/lib/server/characters/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/server/characters/access', () => ({
     requireCharacterAccess: vi.fn(),
 }));

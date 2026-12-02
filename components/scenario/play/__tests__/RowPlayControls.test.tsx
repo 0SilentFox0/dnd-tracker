@@ -6,8 +6,9 @@ import { RowPlayControls } from '../RowPlayControls';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 const world = vi.hoisted(() => ({
     map: { data: undefined as unknown, isError: false, isLoading: false },

@@ -12,7 +12,6 @@ const h = vi.hoisted(() => ({
     removeCopiedTrackFiles: vi.fn(),
 }));
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
 vi.mock('@/lib/server/content/resources', () => ({ CONTENT_RESOURCES: {} }));
 vi.mock('@/lib/server/content/write', () => ({

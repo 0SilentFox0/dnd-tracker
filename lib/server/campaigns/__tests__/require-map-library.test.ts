@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('server-only', () => ({}));
-
 const mocks = vi.hoisted(() => ({
     redirect: vi.fn((to: string) => {
         throw new Error(`redirect:${to}`);

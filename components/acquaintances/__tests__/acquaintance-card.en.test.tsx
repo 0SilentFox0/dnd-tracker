@@ -3,10 +3,11 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AcquaintanceCard } from '@/components/acquaintances/AcquaintanceCard';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { AcquaintanceView } from '@/types/acquaintances';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.mock('@/lib/hooks/acquaintances', () => ({
     useAcquaintanceNote: () => ({ save: vi.fn(), isPending: false }),

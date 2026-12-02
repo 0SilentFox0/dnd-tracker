@@ -5,10 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowPageClient } from '../page-client';
 
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm as render } from '@/lib/i18n/test/render-uk';
 import show from '@/messages/uk/show.json';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.stubGlobal('fetch', () => new Promise(() => undefined));
 

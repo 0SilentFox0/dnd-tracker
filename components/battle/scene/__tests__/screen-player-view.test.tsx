@@ -5,8 +5,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 const media = vi.hoisted(() => ({ wide: false }));
 
@@ -44,7 +43,7 @@ import {
 import { render } from '@/lib/i18n/test/render-uk';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 vi.stubGlobal(
     'ResizeObserver',

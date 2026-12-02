@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { FieldErrors } from '../FieldErrors';
 
 import '@/lib/zod/locale';
+import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { validateAbilities } from '@/lib/utils/abilities/editor';
 import {
@@ -12,7 +13,7 @@ import {
     spellFormIssue,
 } from '@/lib/utils/spells/model/form';
 
-vi.unmock('next-intl');
+enableRealIntl();
 
 afterEach(cleanup);
 

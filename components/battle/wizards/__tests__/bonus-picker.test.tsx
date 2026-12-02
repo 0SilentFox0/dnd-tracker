@@ -9,8 +9,6 @@ import {
 } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
-
 vi.mock('next-intl', async () => (await import('./uk-intl')).catalogIntl());
 
 import { BonusActionPicker } from '@/components/battle/wizards/BonusActionPicker';

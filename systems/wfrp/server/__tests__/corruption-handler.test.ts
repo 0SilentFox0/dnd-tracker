@@ -15,7 +15,6 @@ import {
     undoCorruption,
 } from '@/systems/wfrp/server/corruption-handler';
 
-vi.mock('server-only', () => ({}));
 vi.mock('@/lib/db', () => ({
     prisma: { $transaction: vi.fn(), character: { update: vi.fn() } },
 }));
