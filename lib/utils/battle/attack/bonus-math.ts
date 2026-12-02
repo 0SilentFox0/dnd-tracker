@@ -5,6 +5,7 @@ import {
     isActive,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import type { FlagEffect } from '@/lib/utils/abilities/schema';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { effectName } from '@/lib/utils/battle/common/terms';
@@ -18,6 +19,7 @@ import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import * as reachCheck from '@/lib/utils/battle/grid/reach-check';
 import { isObscured } from '@/lib/utils/battle/grid/terrain';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
+import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import {
     ARMOR_PENALTY_LABEL,
     armorPenalty,
@@ -119,6 +121,15 @@ export function rollModeReasonsOf(
         extra?: StaticEffect[]
     ) => collectModifiers(ps, pid, { flag }, extra).entries;
 
+    const forAttacker = (e: { flag?: FlagEffect }) => {
+        const types =
+            e.flag && 'vsCreatureTypes' in e.flag
+                ? e.flag.vsCreatureTypes
+                : undefined;
+
+        return !types || creatureTypeIn(types, attacker.abilities.creatureType);
+    };
+
     const target = opts.targetId
         ? findParticipant(ps, opts.targetId)
         : undefined;
@@ -215,7 +226,7 @@ export function rollModeReasonsOf(
                       opts.targetId,
                       'advantageForAttackers',
                       opts.targetExtra
-                  )
+                  ).filter(forAttacker)
               )
             : []),
         ...(adjacent ? proneDefense : []),
@@ -238,7 +249,9 @@ export function rollModeReasonsOf(
                       'disadvantageForAttackers',
                       opts.targetExtra
                   ).filter(
-                      (e) => !(attackerSees && e.condition === 'invisible')
+                      (e) =>
+                          forAttacker(e) &&
+                          !(attackerSees && e.condition === 'invisible')
                   )
               )
             : []),

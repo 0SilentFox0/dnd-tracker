@@ -43,6 +43,21 @@ const SAVE_ABILITY_OPTIONS = [{ value: 'all' }, ...ABILITY_OPTIONS];
 
 const SKILL_OR_ALL_OPTIONS = [{ value: 'all' }, ...SKILL_OPTIONS];
 
+const forAttackers = (
+    key: 'advantageForAttackers' | 'disadvantageForAttackers'
+) => ({
+    fields: [
+        { name: 'vsCreatureTypes', input: 'strings', optional: true },
+    ] as readonly FieldMeta[],
+    defaults: {} as Record<string, unknown>,
+    describe: (e: { vsCreatureTypes?: string[] }) => [
+        flagSeg(key, {
+            hasTypes: e.vsCreatureTypes ? 'yes' : 'no',
+            ...(e.vsCreatureTypes && { types: e.vsCreatureTypes.join(', ') }),
+        }),
+    ],
+});
+
 const BASE_FLAG_REGISTRY: {
     [K in Exclude<FlagKey, SystemFlagKey>]: FlagDefinition<K>;
 } = {
@@ -98,9 +113,22 @@ const BASE_FLAG_REGISTRY: {
             }),
         ],
     },
-    disadvantage: plain('disadvantage'),
-    disadvantageForAttackers: plain('disadvantageForAttackers'),
-    advantageForAttackers: plain('advantageForAttackers'),
+    disadvantage: {
+        fields: [
+            {
+                name: 'consumeOn',
+                input: 'select',
+                optional: true,
+                options: [{ value: 'ownAttack' }],
+            },
+        ],
+        defaults: {},
+        describe: (e) => [
+            flagSeg('disadvantage', { consume: e.consumeOn ? 'yes' : 'no' }),
+        ],
+    },
+    disadvantageForAttackers: forAttackers('disadvantageForAttackers'),
+    advantageForAttackers: forAttackers('advantageForAttackers'),
     guaranteedHit: plain('guaranteedHit'),
     resistance: {
         fields: [

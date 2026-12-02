@@ -914,9 +914,9 @@
     "flags": {
       "sense": "{sense} {range} фт",
       "advantage": "перевага на {kind, select, all {атаки} melee {ближні атаки} other {дальні атаки}}{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, до першої атаки} other {}}",
-      "disadvantage": "недолік на атаки",
-      "disadvantageForAttackers": "недолік для атакувальників",
-      "advantageForAttackers": "атакуючі цю ціль мають перевагу",
+      "disadvantage": "недолік на атаки{consume, select, yes {, до першої атаки} other {}}",
+      "disadvantageForAttackers": "недолік для атакувальників{hasTypes, select, yes { від істот: {types}} other {}}",
+      "advantageForAttackers": "атакуючі цю ціль мають перевагу{hasTypes, select, yes { (істоти: {types})} other {}}",
       "guaranteedHit": "гарантоване влучання",
       "resistance": "{mode, select, immune {імунітет: {type}} vuln {вразливість {type} {n}%} other {опір {type} {n}%}}{kind, select, ranged { (дальні атаки)} melee { (ближні атаки)} other {}}{hasSchool, select, yes { (заклинання школи {school})} other {}}",
       "spellAbsorb": "лікується на {percent}% шкоди від заклинань школи {school}",

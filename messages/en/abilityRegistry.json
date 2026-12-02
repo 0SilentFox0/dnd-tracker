@@ -914,9 +914,9 @@
     "flags": {
       "sense": "{sense} {range} ft",
       "advantage": "advantage on {kind, select, all {attacks} melee {melee attacks} other {ranged attacks}}{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, until the first attack} other {}}",
-      "disadvantage": "disadvantage on attacks",
-      "disadvantageForAttackers": "disadvantage for attackers",
-      "advantageForAttackers": "attackers against this target have advantage",
+      "disadvantage": "disadvantage on attacks{consume, select, yes {, until the first attack} other {}}",
+      "disadvantageForAttackers": "disadvantage for attackers{hasTypes, select, yes { from creatures: {types}} other {}}",
+      "advantageForAttackers": "attackers against this target have advantage{hasTypes, select, yes { (creatures: {types})} other {}}",
       "guaranteedHit": "guaranteed hit",
       "resistance": "{mode, select, immune {immunity: {type}} vuln {vulnerability {type} {n}%} other {resistance {type} {n}%}}{kind, select, ranged { (ranged attacks)} melee { (melee attacks)} other {}}{hasSchool, select, yes { (spells of school {school})} other {}}",
       "spellAbsorb": "heals for {percent}% of damage from spells of school {school}",

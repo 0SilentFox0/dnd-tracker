@@ -7,14 +7,13 @@ import {
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import {
     GRAPPLED_BY_CASTER,
     type SpellTargetFilter,
 } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-
-const norm = (s: string) => s.trim().toLowerCase();
 
 export function matchesTargetFilter(
     p: BattleParticipant,
@@ -39,17 +38,9 @@ export function matchesTargetFilter(
 
     const type = p.abilities.creatureType;
 
-    if (
-        creatureTypes &&
-        (!type || !creatureTypes.some((t) => norm(t) === norm(type)))
-    )
-        return false;
+    if (creatureTypes && !creatureTypeIn(creatureTypes, type)) return false;
 
-    if (
-        excludeCreatureTypes &&
-        type &&
-        excludeCreatureTypes.some((t) => norm(t) === norm(type))
-    )
+    if (excludeCreatureTypes && creatureTypeIn(excludeCreatureTypes, type))
         return false;
 
     if (sizes && !sizeWithin(participantSize(p, rules), sizes)) return false;
