@@ -48,6 +48,7 @@ import type {
     SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import { withSaveImmunity } from '@/lib/utils/battle/spell/save-immunity';
 import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunity';
 import { rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -432,7 +433,8 @@ export function resolveOutcome(
             target,
             spell.id,
             flow.ps,
-            state.actionModifiers[id]
+            state.actionModifiers[id],
+            state.caster.basicInfo.id
         )
     ) {
         flow.messages.push(
@@ -603,6 +605,32 @@ export function resolveOutcome(
                 : undefined;
 
         if (crit?.type === 'negate_damage') factor = 0;
+
+        if (success && def.resolution.immunityAfterSave) {
+            const immunity = def.resolution.immunityAfterSave;
+
+            const current = getP(flow, id);
+
+            const marked = withSaveImmunity(current, {
+                spellId: spell.id,
+                spellName: spell.name,
+                caster: state.caster,
+                rounds: immunity.rounds,
+                hours: immunity.hours,
+                round: flow.ctx.round,
+            });
+
+            if (marked !== current) {
+                put(flow, marked);
+
+                flow.messages.push(
+                    textRef('battleLog.spell.saveImmunity', {
+                        target: current.basicInfo.name,
+                        spell: spell.name,
+                    })
+                );
+            }
+        }
 
         if (factor === 0) return { ...SKIPPED, save: saveInfo };
 
