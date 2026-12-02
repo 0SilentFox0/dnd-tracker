@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -55,7 +56,10 @@ export function applyDOTEffects(
     };
 }
 
-export function applyHOTEffects(participant: BattleParticipant): {
+export function applyHOTEffects(
+    participant: BattleParticipant,
+    participants: BattleParticipant[] = [participant]
+): {
     newHp: number;
     newTempHp: number;
     healMessages: LogLine[];
@@ -68,6 +72,8 @@ export function applyHOTEffects(participant: BattleParticipant): {
 
     if (currentHp <= 0)
         return { newHp: currentHp, newTempHp: tempHp, healMessages };
+
+    const blocked = healFlagsOf(participants, participant.basicInfo.id).blocked;
 
     for (const effect of participant.battleData.activeEffects) {
         if (!effect.hotHeal) continue;
@@ -86,6 +92,8 @@ export function applyHOTEffects(participant: BattleParticipant): {
 
             continue;
         }
+
+        if (blocked) continue;
 
         const healed = Math.min(
             participant.combatStats.maxHp,

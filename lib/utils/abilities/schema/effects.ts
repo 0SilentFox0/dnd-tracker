@@ -56,7 +56,11 @@ const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 
 export const DiceBonusSchema = z.string().regex(/^[+-]?\d+d\d+$/);
 
-export const ROLL_STATS = ['attackBonus', 'savingThrow'] as const;
+export const ROLL_STATS = [
+    'attackBonus',
+    'savingThrow',
+    'checkBonus',
+] as const;
 
 const hasValue = (e: {
     flat?: unknown;
@@ -87,6 +91,8 @@ const ModifyStatSchema = z
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
         saveAbility: z.enum(ABILITY_KEYS).optional(),
+        skill: z.enum(DND_SKILLS).optional(),
+        checkAbility: z.enum(ABILITY_KEYS).optional(),
         roll: DiceBonusSchema.optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
         until: z.literal('turnEnd').optional(),
@@ -110,6 +116,12 @@ const ModifyStatSchema = z
             e.roll === undefined ||
             (ROLL_STATS as readonly string[]).includes(e.stat),
         { message: 'abilities.validation.rollStat', path: ['roll'] }
+    )
+    .refine(
+        (e) =>
+            e.stat === 'checkBonus' ||
+            (e.skill === undefined && e.checkAbility === undefined),
+        { message: 'abilities.validation.checkOnly', path: ['skill'] }
     );
 
 const SpellRollFlatSchema = z.object({
@@ -191,6 +203,8 @@ const FlagSchema = z.discriminatedUnion('flag', [
         vsCreatureTypes: creatureTypeList.optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
+    z.object({ ...flagBase, flag: z.literal('healMaximize') }),
+    z.object({ ...flagBase, flag: z.literal('noHealing') }),
     z.object({
         ...flagBase,
         flag: z.literal('resistance'),

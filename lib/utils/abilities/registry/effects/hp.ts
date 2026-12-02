@@ -4,6 +4,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
+import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     damageTakenEvent,
@@ -208,11 +209,23 @@ export function applyHeal(
             continue;
         }
 
+        const flags = healFlagsOf(ps, id);
+
+        if (flags.blocked) {
+            messages.push(
+                textRef('abilityText.log.noHealing', {
+                    target: t.basicInfo.name,
+                })
+            );
+            continue;
+        }
+
         const amount = resolveAmount(effect.amount, {
             owner,
             target: t,
             eventDamage: eventDamage(input.event),
             spellRoll: eventSpellRoll(input.event),
+            maximize: flags.maximize,
             rng: ctx.rng,
             participants: input.participants,
             rules: ctx.rules,

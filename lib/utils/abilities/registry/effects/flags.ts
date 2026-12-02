@@ -130,6 +130,8 @@ const BASE_FLAG_REGISTRY: {
     disadvantageForAttackers: forAttackers('disadvantageForAttackers'),
     advantageForAttackers: forAttackers('advantageForAttackers'),
     guaranteedHit: plain('guaranteedHit'),
+    healMaximize: plain('healMaximize'),
+    noHealing: plain('noHealing'),
     resistance: {
         fields: [
             { name: 'damageType', input: 'text' },

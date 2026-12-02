@@ -1,6 +1,7 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import {
     applyRawDamage,
@@ -427,11 +428,32 @@ function distanceDamage(
     }).damage;
 }
 
+function maxedHeal(state: SpellCastState): number {
+    const { flow, spell } = state;
+
+    return computeSpellPower({
+        caster: getP(flow, casterIdOf(state)),
+        rules: flow.ctx.rules,
+        groupId: spell.groupId,
+        rolls: state.diceRolls.map(() => state.diceSides),
+        participants: flow.ps,
+        extra: state.actionModifiers[casterIdOf(state)],
+        addAbilityMod: spell.definition.addAbilityMod,
+        damageBonus:
+            (spell.definition.damageBonus ?? 0) + state.overcastDamage ||
+            undefined,
+    }).heal;
+}
+
 const baseFor = (state: SpellCastState, e: Effect, id: string) => {
     if (e.kind === 'dealDamage' && e.byDistance)
         return distanceDamage(state, e.byDistance, id);
 
-    return isDamageEffect(e) ? state.power.damage : state.power.heal;
+    if (isDamageEffect(e)) return state.power.damage;
+
+    return healFlagsOf(state.flow.ps, id).maximize
+        ? maxedHeal(state)
+        : state.power.heal;
 };
 
 export function fireSpellHit(

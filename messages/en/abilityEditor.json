@@ -5,6 +5,8 @@
     "percent": "% (number / formula)",
     "atLeast": "At least (ability, armor, speed)",
     "attackKind": "Attack type",
+    "skill": "Skill (checks only)",
+    "checkAbility": "Check ability",
     "saveAbility": "Save ability",
     "spellLevels": "Slot levels",
     "target": "Target",
@@ -149,6 +151,12 @@
     },
     "advantageForAttackers": {
       "label": "Advantage for attackers"
+    },
+    "healMaximize": {
+      "label": "Maximized healing"
+    },
+    "noHealing": {
+      "label": "Cannot be healed"
     },
     "guaranteedHit": {
       "label": "Guaranteed hit"

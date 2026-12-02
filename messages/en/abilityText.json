@@ -3,6 +3,7 @@
   "log": {
     "endedByDamage": "🔓 {name}: “{effect}” ends — damage from the source's side",
     "damage": "💥 {ability}: {target} −{amount} HP",
+    "noHealing": "🚫 {target}: healing has no effect",
     "heal": "💚 {label}: {target} +{amount} HP",
     "revive": "✝️ {label}: {target} returns with {hp} HP",
     "immuneTo": "⛔ {ability}: {target} — immune to {type}",

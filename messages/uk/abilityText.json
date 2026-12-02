@@ -3,6 +3,7 @@
   "log": {
     "endedByDamage": "🔓 {name}: «{effect}» спадає — шкода від сторони джерела",
     "damage": "💥 {ability}: {target} −{amount} HP",
+    "noHealing": "🚫 {target}: лікування не діє",
     "heal": "💚 {label}: {target} +{amount} HP",
     "revive": "✝️ {label}: {target} повертається з {hp} HP",
     "immuneTo": "⛔ {ability}: {target} — імунітет до {type}",

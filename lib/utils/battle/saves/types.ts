@@ -70,6 +70,7 @@ export interface CheckRollResult {
     bonus: number;
     total: number;
     mode: D20Mode;
+    bonusDice?: BonusDieRoll[];
 }
 
 export interface SaveEndsEntry {

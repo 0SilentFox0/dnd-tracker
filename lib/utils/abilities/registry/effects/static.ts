@@ -10,6 +10,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
+import { DND_SKILLS } from '@/lib/constants/skills';
 import { lineKey, textRef } from '@/lib/i18n/text-ref';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
@@ -206,6 +207,20 @@ export const modifyStatFields: readonly FieldMeta[] = [
         visibleWhen: (e) => e.stat === 'savingThrow',
     },
     {
+        name: 'skill',
+        input: 'select',
+        optional: true,
+        options: DND_SKILLS.map((value) => ({ value })),
+        visibleWhen: (e) => e.stat === 'checkBonus',
+    },
+    {
+        name: 'checkAbility',
+        input: 'select',
+        optional: true,
+        options: ABILITY_KEYS.map((value) => ({ value })),
+        visibleWhen: (e) => e.stat === 'checkBonus',
+    },
+    {
         name: 'spellLevels',
         input: 'numberList',
         visibleWhen: (e) => e.stat === 'spellSlots',
@@ -269,9 +284,13 @@ export function describeModifyStat(
             }),
         ];
 
+    const scope = [e.skill, e.checkAbility].filter(Boolean).join(', ');
+
     return [
         seg('summary.effects.stat', {
             stat: statSegment(e.stat),
+            hasScope: scope ? 'yes' : 'no',
+            ...(scope && { scope }),
             hasLevels: e.spellLevels ? 'yes' : 'no',
             ...(e.spellLevels && { levels: e.spellLevels.join(', ') }),
             value: valueSegment(e),

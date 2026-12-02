@@ -9,6 +9,7 @@ import {
 } from './participants';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { DndSkill } from '@/lib/constants/skills';
 import { textRef } from '@/lib/i18n/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
@@ -36,7 +37,13 @@ import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export type ModifierQuery =
-    | { stat: StatKey; attackKind?: AttackKind; saveAbility?: AbilityKey }
+    | {
+          stat: StatKey;
+          attackKind?: AttackKind;
+          saveAbility?: AbilityKey;
+          skill?: DndSkill;
+          checkAbility?: AbilityKey;
+      }
     | {
           damage: {
               kind: DamageKind;
@@ -88,6 +95,9 @@ function matchesQuery(effect: StaticEffect, query: ModifierQuery): boolean {
             effect.kind === 'modifyStat' &&
             effect.stat === query.stat &&
             (!effect.saveAbility || effect.saveAbility === query.saveAbility) &&
+            (!effect.skill || effect.skill === query.skill) &&
+            (!effect.checkAbility ||
+                effect.checkAbility === query.checkAbility) &&
             (!effect.attackKind ||
                 !query.attackKind ||
                 effect.attackKind === query.attackKind)

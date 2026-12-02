@@ -327,7 +327,10 @@ function applyStartOfTurnDamage(
             damageMessages.push(...zones.messages);
         }
 
-        const hotResult = applyHOTEffects(updatedParticipant);
+        const hotResult = applyHOTEffects(
+            updatedParticipant,
+            replaceParticipant(others, updatedParticipant)
+        );
 
         events.push(
             healedEvent({

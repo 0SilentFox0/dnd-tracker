@@ -107,6 +107,7 @@ export const DYNAMIC_STATS = [
     'actionsPerTurn',
     'savingThrow',
     'attacksPerAction',
+    'checkBonus',
 ] as const;
 
 type StatVocabFlag = 'baked' | 'timed';
@@ -138,6 +139,7 @@ export const TIMED_STATS = [
     ...moduleStats('timed'),
     'actionsPerTurn',
     'savingThrow',
+    'checkBonus',
 ] as const;
 
 export const CONDITION_KEYS = [
