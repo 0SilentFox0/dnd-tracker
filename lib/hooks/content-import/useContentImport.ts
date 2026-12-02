@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 
 import { importInvalidateKeys } from './keys';
 import { type ImportPart, postChunks } from './post-chunks';
 import { useImportAiMapping } from './useImportAiMapping';
+import { useImportCore } from './useImportCore';
 
 import { contentExampleUrl } from '@/lib/api/content-import';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -48,7 +48,7 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
 
     const [aggregateFile, setAggregateFile] = useState<File | null>(null);
 
-    const queryClient = useQueryClient();
+    const core = useImportCore();
 
     const [step, setStep] = useState<ImportStep>('file');
 
@@ -197,11 +197,7 @@ export function useContentImport(campaignId: string, kind: ImportKind) {
         setProgress(null);
 
         if (merged.counts.created + merged.counts.updated > 0)
-            await Promise.all(
-                importInvalidateKeys(campaignId, kind).map((queryKey) =>
-                    queryClient.invalidateQueries({ queryKey })
-                )
-            );
+            await core.invalidate(importInvalidateKeys(campaignId, kind));
     }
 
     function reset() {

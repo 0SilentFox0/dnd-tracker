@@ -1,0 +1,126 @@
+import Link from 'next/link';
+
+import { CampaignSummaryPanel } from './CampaignSummaryPanel';
+
+import { CampaignCover } from '@/components/campaigns/CampaignCover';
+import { CampaignSettingsButton } from '@/components/campaigns/settings/CampaignSettingsButton';
+import { HudPanel } from '@/components/hud/page';
+import { Button } from '@/components/ui/button';
+import type { Translator } from '@/lib/i18n/translator';
+import type { CampaignSettings } from '@/types/campaigns';
+
+interface HeroCampaign extends CampaignSettings {
+    createdFromId: string | null;
+    credits: string | null;
+    inviteCode: string;
+    members: unknown[];
+}
+
+export function DashboardHero({
+    campaignId,
+    campaign,
+    heroItems,
+    state,
+    ruleSystemKey,
+    t,
+    tGameTerms,
+}: {
+    campaignId: string;
+    campaign: HeroCampaign;
+    heroItems: { id: string; href: string; label: string }[];
+    state: { isDM: boolean; isDemo: boolean; isTemplate: boolean };
+    ruleSystemKey: string;
+    t: Translator;
+    tGameTerms: Translator;
+}) {
+    const settings: CampaignSettings = {
+        name: campaign.name,
+        description: campaign.description,
+        coverImage: campaign.coverImage,
+        maxLevel: campaign.maxLevel,
+        allowPlayerEdit: campaign.allowPlayerEdit,
+        critChoiceByDm: campaign.critChoiceByDm,
+        acquaintancesEnabled: campaign.acquaintancesEnabled,
+        mapLibraryEnabled: campaign.mapLibraryEnabled,
+        status: campaign.status,
+    };
+
+    return (
+        <>
+            <HudPanel
+                as="div"
+                className="dashboard-hero"
+                data-tour="dashboard.header"
+            >
+                <div className="dashboard-hero-art" aria-hidden="true">
+                    <CampaignCover
+                        src={campaign.coverImage}
+                        width={1800}
+                        height={620}
+                    />
+                </div>
+                {state.isDM && (
+                    <div className="dashboard-hero-settings">
+                        <CampaignSettingsButton
+                            campaignId={campaignId}
+                            campaign={settings}
+                            meta={{
+                                createdFromId: campaign.createdFromId ?? null,
+                                isTemplate: state.isTemplate,
+                                credits: campaign.credits ?? null,
+                            }}
+                        />
+                    </div>
+                )}
+                <div className="dashboard-hero-heading" data-ux-over-image>
+                    <p className="dashboard-kicker">
+                        {t('summary.title')} ·{' '}
+                        {tGameTerms(`ruleSystem.${ruleSystemKey}`)}
+                    </p>
+                    <h1>{campaign.name}</h1>
+                    {campaign.description && (
+                        <p className="dashboard-description">
+                            {campaign.description}
+                        </p>
+                    )}
+                    {state.isDemo && (
+                        <span className="text-sm">{t('page.demoDmRole')}</span>
+                    )}
+                </div>
+                <CampaignSummaryPanel
+                    campaign={{
+                        ...settings,
+                        inviteCode:
+                            state.isDM && !state.isTemplate ? campaign.inviteCode : null,
+                    }}
+                    isDM={state.isDM}
+                    memberCount={
+                        state.isDemo
+                            ? null
+                            : t('page.members.count', {
+                                  count: campaign.members.length,
+                              })
+                    }
+                />
+                {heroItems.length > 0 && (
+                    <div className="dashboard-hero-actions">
+                        {heroItems.map((item, index) => (
+                            <Button
+                                asChild
+                                key={item.id}
+                                variant="outline"
+                                className={
+                                    index === 0
+                                        ? 'dashboard-primary'
+                                        : undefined
+                                }
+                            >
+                                <Link href={item.href}>{item.label}</Link>
+                            </Button>
+                        ))}
+                    </div>
+                )}
+            </HudPanel>
+        </>
+    );
+}

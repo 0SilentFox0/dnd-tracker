@@ -1,0 +1,43 @@
+import type { EditorState, SystemUi } from './types';
+
+import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
+import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
+import type { SheetTotal } from '@/types/characters';
+
+export function CombatEditTab({
+    state,
+    ui: Ui,
+    campaignId,
+    armorClass,
+}: {
+    state: EditorState;
+    ui: SystemUi;
+    campaignId: string;
+    armorClass: SheetTotal | null | undefined;
+}) {
+    const { form } = state.editor;
+
+    const hasClasses =
+        state.classesEnabled &&
+        (form.formData.basicInfo.classes ?? []).length > 0;
+
+    return (
+        <div className="space-y-6">
+            <Ui.StatsFields
+                bindings={form}
+                campaignId={campaignId}
+                mode="edit"
+                extraFields={
+                    <SystemFormFields
+                        campaignId={campaignId}
+                        combatStats={form.combatStats}
+                    />
+                }
+                classArmor={hasClasses ? armorClass : undefined}
+            />
+            {!Ui.hideProgression && (
+                <CharacterSkillsSection skills={form.skills} />
+            )}
+        </div>
+    );
+}

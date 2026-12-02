@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseGoals } from '@/lib/schemas/character-goals';
-import { mergeDmGoals, mergePlayerGoals } from '@/lib/utils/characters/goals';
+import {
+    canAddGoal,
+    canCycleGoalStatus,
+    canEditGoal,
+    mergeDmGoals,
+    mergePlayerGoals,
+    nextGoalStatus,
+    sortGoalsByStatus,
+} from '@/lib/utils/characters/goals';
 import type { CharacterGoal } from '@/types/characters';
 
 const dm: CharacterGoal = {
@@ -109,5 +117,42 @@ describe('goal title and kind', () => {
         expect(parseGoals([{ ...titled, author: 'dm' }])).toEqual([
             { ...titled, author: 'dm' },
         ]);
+    });
+});
+
+describe('goal permissions', () => {
+    const own: CharacterGoal = { ...dm, id: 'p1', author: 'player' };
+
+    const player = { isDM: false, isOwner: true };
+
+    const dmViewer = { isDM: true, isOwner: false };
+
+    const stranger = { isDM: false, isOwner: false };
+
+    it('lets the DM edit any goal and the owner only their own', () => {
+        expect(canEditGoal(dmViewer, dm)).toBe(true);
+        expect(canEditGoal(player, own)).toBe(true);
+        expect(canEditGoal(player, dm)).toBe(false);
+        expect(canEditGoal(stranger, own)).toBe(false);
+    });
+
+    it('lets DM and owner add goals, DM alone cycle status', () => {
+        expect(canAddGoal(player)).toBe(true);
+        expect(canAddGoal(stranger)).toBe(false);
+        expect(canCycleGoalStatus(dmViewer)).toBe(true);
+        expect(canCycleGoalStatus(player)).toBe(false);
+    });
+
+    it('cycles status and sorts active first', () => {
+        expect(nextGoalStatus('active')).toBe('done');
+        expect(nextGoalStatus('done')).toBe('failed');
+        expect(nextGoalStatus('failed')).toBe('active');
+
+        const sorted = sortGoalsByStatus([
+            { ...dm, id: 'a', status: 'failed' },
+            { ...dm, id: 'b', status: 'active' },
+        ]);
+
+        expect(sorted.map((g) => g.id)).toEqual(['b', 'a']);
     });
 });

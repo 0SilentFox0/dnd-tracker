@@ -1,4 +1,4 @@
-import { GoalAuthor, MAX_GOALS } from '@/lib/constants/characters';
+import { GoalAuthor, GoalStatus, MAX_GOALS } from '@/lib/constants/characters';
 import type { GoalInput } from '@/lib/schemas/character-goals';
 import type { CharacterGoal } from '@/types/characters';
 
@@ -58,3 +58,32 @@ export function mergeDmGoals(
         ),
     ]).slice(0, MAX_GOALS);
 }
+
+export interface GoalViewer {
+    isDM: boolean;
+    isOwner: boolean;
+}
+
+export const canEditGoal = (viewer: GoalViewer, goal: CharacterGoal) =>
+    viewer.isDM || (viewer.isOwner && goal.author === GoalAuthor.PLAYER);
+
+export const canAddGoal = (viewer: GoalViewer) => viewer.isDM || viewer.isOwner;
+
+export const canCycleGoalStatus = (viewer: GoalViewer) => viewer.isDM;
+
+const STATUS_ORDER: Record<GoalStatus, number> = {
+    [GoalStatus.ACTIVE]: 0,
+    [GoalStatus.DONE]: 1,
+    [GoalStatus.FAILED]: 2,
+};
+
+const NEXT_STATUS: Record<GoalStatus, GoalStatus> = {
+    [GoalStatus.ACTIVE]: GoalStatus.DONE,
+    [GoalStatus.DONE]: GoalStatus.FAILED,
+    [GoalStatus.FAILED]: GoalStatus.ACTIVE,
+};
+
+export const nextGoalStatus = (status: GoalStatus) => NEXT_STATUS[status];
+
+export const sortGoalsByStatus = (goals: CharacterGoal[]) =>
+    [...goals].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);

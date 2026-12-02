@@ -22,6 +22,7 @@ export {
     useCharactersListView,
 } from './useCharactersListView';
 export { useCharacterTokens } from './useCharacterTokens';
+export { useProfileEditor } from './useProfileEditor';
 export { type ChoiceRefsView, useChoiceRefs } from './useChoiceRefs';
 export { useChoiceWizard } from './useChoiceWizard';
 export {

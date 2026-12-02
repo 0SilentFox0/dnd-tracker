@@ -1,6 +1,5 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 
 import { type CompendiumPhase, compendiumPhaseOf } from './compendium-phase';
 import { compendiumRunOpener } from './compendiumRunOpener';
@@ -10,6 +9,7 @@ import { useCompendiumRequests } from './useCompendiumRequests';
 import { useCompendiumSelection } from './useCompendiumSelection';
 
 import type { JsonRecord } from '@/lib/constants/compendium-import';
+import { useImportCore } from '@/lib/hooks/content-import';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { readCompendiumFile } from '@/lib/utils/compendium-import/file';
 import {
@@ -29,7 +29,7 @@ import type {
 export type { CompendiumPhase };
 
 export function useCompendiumImport(campaignId: string, initialFile?: File) {
-    const queryClient = useQueryClient();
+    const core = useImportCore();
 
     const t = useTranslator('compendium');
 
@@ -52,8 +52,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
             key: string;
         } | null>(null);
 
-    const key = useRef(''),
-        controller = useRef<AbortController | null>(null);
+    const key = useRef('');
 
     const media = useCompendiumMedia(campaignId);
 
@@ -64,8 +63,6 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         requests.preview.isPending ||
         requests.confirm.isPending ||
         requests.openRun.isPending;
-
-    useEffect(() => () => controller.current?.abort(), []);
 
     const invalidate = useCallback(() => {
         setPreview(null);
@@ -86,13 +83,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         setChapterExclusions,
     } = useCompendiumSelection(invalidate);
 
-    const startRequest = () => {
-        controller.current?.abort();
-
-        controller.current = new AbortController();
-
-        return controller.current;
-    };
+    const { startRequest } = core;
 
     const changeOptions = (value: CompendiumOptions) => {
         setOptions(value);
@@ -130,7 +121,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
                 if (!abort.signal.aborted) setReading(false);
             }
         },
-        [invalidate, setCategories, setExcludedChapters]
+        [invalidate, setCategories, setExcludedChapters, startRequest]
     );
 
     useEffect(() => {
@@ -200,9 +191,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
 
             if (queued && queued.pending > 0) media.start(queued);
 
-            void queryClient.invalidateQueries({
-                queryKey: compendiumKeys.all(campaignId),
-            });
+            void core.invalidate([compendiumKeys.all(campaignId)]);
         } catch (e) {
             if (!abort.signal.aborted)
                 setFailure({ error: e, key: 'errors.confirmFailed' });
@@ -244,7 +233,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
     });
 
     const close = () => {
-        controller.current?.abort();
+        core.abort();
         media.stop();
         setReading(false);
         setFailure(null);

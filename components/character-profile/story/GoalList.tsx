@@ -1,11 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 
 import { useProfile } from '../ProfileContext';
+import { GoalItem, goalName } from './GoalItem';
 
-import { HudButton } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,28 +14,19 @@ import {
     GOAL_TEXT_MAX,
     GOAL_TITLE_MAX,
     GoalAuthor,
-    GoalKind,
     GoalStatus,
 } from '@/lib/constants/characters';
 import { useCharacterGoals } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
-import { cn } from '@/lib/utils';
+import {
+    canAddGoal,
+    canCycleGoalStatus,
+    canEditGoal,
+    nextGoalStatus,
+    sortGoalsByStatus,
+} from '@/lib/utils/characters/goals';
 import { shortId } from '@/lib/utils/common/short-id';
 import type { CharacterGoal } from '@/types/characters';
-
-const ORDER: Record<GoalStatus, number> = {
-    [GoalStatus.ACTIVE]: 0,
-    [GoalStatus.DONE]: 1,
-    [GoalStatus.FAILED]: 2,
-};
-
-const NEXT: Record<GoalStatus, GoalStatus> = {
-    [GoalStatus.ACTIVE]: GoalStatus.DONE,
-    [GoalStatus.DONE]: GoalStatus.FAILED,
-    [GoalStatus.FAILED]: GoalStatus.ACTIVE,
-};
-
-const goalName = (g: CharacterGoal) => g.title ?? g.text;
 
 export function GoalList() {
     const { campaignId, characterId, sheet } = useProfile();
@@ -52,10 +43,9 @@ export function GoalList() {
 
     const all = sheet.story.goals;
 
-    const goals = [...all].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+    const goals = sortGoalsByStatus(all);
 
-    const canEdit = (g: CharacterGoal) =>
-        isDM || (sheet.viewer.isOwner && g.author === GoalAuthor.PLAYER);
+    const viewer = sheet.viewer;
 
     const [draft, setDraft] = useState<{
         id: string | null;
@@ -111,118 +101,30 @@ export function GoalList() {
             )}
             <ul>
                 {goals.map((g) => (
-                    <li
+                    <GoalItem
                         key={g.id}
-                        className="flex min-h-11 items-start gap-2 border-b border-hud-rule py-2.5 text-sm last:border-b-0"
-                    >
-                        <HudButton
-                            type="button"
-                            disabled={!isDM || isPending}
-                            aria-label={t('statusLabel', {
-                                name: goalName(g),
-                                status: t(`status.${g.status}`),
-                            })}
-                            onClick={() =>
-                                void send(
-                                    all.map((x) =>
-                                        x.id === g.id
-                                            ? { ...x, status: NEXT[x.status] }
-                                            : x
-                                    )
+                        goal={g}
+                        canCycle={canCycleGoalStatus(viewer)}
+                        canEdit={canEditGoal(viewer, g)}
+                        pending={isPending}
+                        onCycle={() =>
+                            void send(
+                                all.map((x) =>
+                                    x.id === g.id
+                                        ? { ...x, status: nextGoalStatus(x.status) }
+                                        : x
                                 )
-                            }
-                            className="flex size-8 shrink-0 items-center justify-center text-hud-accent-fg disabled:cursor-default"
-                        >
-                            {g.status === 'done' ? (
-                                <Check className="size-4" />
-                            ) : g.status === 'failed' ? (
-                                <X className="size-4" />
-                            ) : (
-                                '◆'
-                            )}
-                        </HudButton>
-                        <div className="min-w-0 flex-1 pt-1.5">
-                            {(g.title ||
-                                g.kind ||
-                                g.author === GoalAuthor.PLAYER) && (
-                                <div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                                    {g.title && (
-                                        <span
-                                            className={cn(
-                                                'hud-sc text-base',
-                                                g.status === GoalStatus.ACTIVE
-                                                    ? 'text-hud-bone'
-                                                    : 'text-hud-muted line-through'
-                                            )}
-                                        >
-                                            {g.title}
-                                        </span>
-                                    )}
-                                    {g.kind && (
-                                        <span
-                                            className={cn(
-                                                'rounded-sm border px-1.5 text-xs tracking-[.06em] uppercase',
-                                                g.kind === GoalKind.SECRET
-                                                    ? 'border-hud-danger text-hud-danger'
-                                                    : 'border-hud-line text-hud-ink'
-                                            )}
-                                        >
-                                            {t(g.kind)}
-                                        </span>
-                                    )}
-                                    {g.author === GoalAuthor.PLAYER && (
-                                        <span className="inline-block rounded-sm border border-hud-info px-1 text-xs text-hud-info">
-                                            {t('fromPlayer')}
-                                        </span>
-                                    )}
-                                </div>
-                            )}
-                            <p
-                                className={cn(
-                                    'leading-relaxed',
-                                    g.status !== GoalStatus.ACTIVE || g.title
-                                        ? 'text-hud-muted'
-                                        : 'text-hud-bone',
-                                    g.status !== GoalStatus.ACTIVE &&
-                                        'line-through'
-                                )}
-                            >
-                                {g.text}
-                            </p>
-                        </div>
-                        {canEdit(g) && (
-                            <>
-                                <Button
-                                    type="button"
-                                    size="icon"
-                                    variant="ghost"
-                                    aria-label={t('editLabel', {
-                                        name: goalName(g),
-                                    })}
-                                    onClick={() =>
-                                        setDraft({
-                                            id: g.id,
-                                            title: g.title ?? '',
-                                            text: g.text,
-                                        })
-                                    }
-                                >
-                                    <Pencil className="size-4" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    size="icon"
-                                    variant="ghost"
-                                    aria-label={t('deleteLabel', {
-                                        name: goalName(g),
-                                    })}
-                                    onClick={() => void remove(g)}
-                                >
-                                    <Trash2 className="size-4" />
-                                </Button>
-                            </>
-                        )}
-                    </li>
+                            )
+                        }
+                        onEdit={() =>
+                            setDraft({
+                                id: g.id,
+                                title: g.title ?? '',
+                                text: g.text,
+                            })
+                        }
+                        onDelete={() => void remove(g)}
+                    />
                 ))}
             </ul>
             {draft ? (
@@ -272,7 +174,7 @@ export function GoalList() {
                     </Button>
                 </div>
             ) : (
-                (isDM || sheet.viewer.isOwner) && (
+                canAddGoal(viewer) && (
                     <Button
                         type="button"
                         variant="ghost"

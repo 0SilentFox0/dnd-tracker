@@ -1,31 +1,24 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
-import { Info } from 'lucide-react';
 
 import '@/components/campaigns/dashboard/dashboard.css';
 import '@/lib/server/systems/registry';
-import { CampaignCover } from '@/components/campaigns/CampaignCover';
 import { CampaignNotice } from '@/components/campaigns/CampaignNotice';
 import { CampaignRecentSession } from '@/components/campaigns/dashboard/CampaignRecentSession';
-import { CampaignSummaryPanel } from '@/components/campaigns/dashboard/CampaignSummaryPanel';
 import { CampaignWorldPreview } from '@/components/campaigns/dashboard/CampaignWorldPreview';
 import { DashboardGroups } from '@/components/campaigns/dashboard/DashboardGroups';
+import { DashboardHero } from '@/components/campaigns/dashboard/DashboardHero';
+import { DashboardMembersPanel } from '@/components/campaigns/dashboard/DashboardMembersPanel';
+import { DashboardNotices } from '@/components/campaigns/dashboard/DashboardNotices';
 import { DmNextSteps } from '@/components/campaigns/dashboard/DmNextSteps';
 import { DmPartyCard } from '@/components/campaigns/dashboard/DmPartyCard';
 import { DmPrepPanel } from '@/components/campaigns/dashboard/DmPrepPanel';
 import { PlayerHeroCard } from '@/components/campaigns/dashboard/PlayerHeroCard';
-import { CampaignMembersList } from '@/components/campaigns/members/CampaignMembersList';
-import { CampaignSettingsButton } from '@/components/campaigns/settings/CampaignSettingsButton';
-import { CreditsText } from '@/components/campaigns/templates/CreditsText';
-import { PublishTemplateButton } from '@/components/campaigns/templates/PublishTemplateButton';
-import { SourceSyncButton } from '@/components/campaigns/templates/SourceSyncButton';
 import { HudPage, HudPanel } from '@/components/hud/page';
 import { GameShell } from '@/components/layout/GameShell';
 import { DemoTourMenu } from '@/components/onboarding/DemoTourMenu';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import { ActiveQuests } from '@/components/quests/ActiveQuests';
 import { SystemGate } from '@/components/systems/SystemGate';
-import { Button } from '@/components/ui/button';
 import {
     dashboardHiddenKeys,
     DM_QUICK_SECTION_KEYS,
@@ -107,133 +100,26 @@ export default async function CampaignDetailPage({
         )
         .map((section) => section.key);
 
-    const settings = {
-        name: campaign.name,
-        description: campaign.description,
-        coverImage: campaign.coverImage,
-        maxLevel: campaign.maxLevel,
-        allowPlayerEdit: campaign.allowPlayerEdit,
-        critChoiceByDm: campaign.critChoiceByDm,
-        acquaintancesEnabled: campaign.acquaintancesEnabled,
-        mapLibraryEnabled: campaign.mapLibraryEnabled,
-        status: campaign.status,
-    };
-
     const page = (
         <HudPage className="campaign-dashboard hud-wide">
             <Suspense fallback={null}>
                 <CampaignNotice />
             </Suspense>
-            <HudPanel
-                as="div"
-                className="dashboard-hero"
-                data-tour="dashboard.header"
-            >
-                <div className="dashboard-hero-art" aria-hidden="true">
-                    <CampaignCover
-                        src={campaign.coverImage}
-                        width={1800}
-                        height={620}
-                    />
-                </div>
-                {isDM && (
-                    <div className="dashboard-hero-settings">
-                        <CampaignSettingsButton
-                            campaignId={id}
-                            campaign={settings}
-                            meta={{
-                                createdFromId: campaign.createdFromId ?? null,
-                                isTemplate,
-                                credits: campaign.credits ?? null,
-                            }}
-                        />
-                    </div>
-                )}
-                <div className="dashboard-hero-heading" data-ux-over-image>
-                    <p className="dashboard-kicker">
-                        {t('summary.title')} ·{' '}
-                        {tGameTerms(`ruleSystem.${rules.system.key}`)}
-                    </p>
-                    <h1>{campaign.name}</h1>
-                    {campaign.description && (
-                        <p className="dashboard-description">
-                            {campaign.description}
-                        </p>
-                    )}
-                    {isDemo && (
-                        <span className="text-sm">{t('page.demoDmRole')}</span>
-                    )}
-                </div>
-                <CampaignSummaryPanel
-                    campaign={{
-                        ...settings,
-                        inviteCode:
-                            isDM && !isTemplate ? campaign.inviteCode : null,
-                    }}
-                    isDM={isDM}
-                    memberCount={
-                        isDemo
-                            ? null
-                            : t('page.members.count', {
-                                  count: campaign.members.length,
-                              })
-                    }
-                />
-                {heroItems.length > 0 && (
-                    <div className="dashboard-hero-actions">
-                        {heroItems.map((item, index) => (
-                            <Button
-                                asChild
-                                key={item.id}
-                                variant="outline"
-                                className={
-                                    index === 0
-                                        ? 'dashboard-primary'
-                                        : undefined
-                                }
-                            >
-                                <Link href={item.href}>{item.label}</Link>
-                            </Button>
-                        ))}
-                    </div>
-                )}
-            </HudPanel>
-
-            {isTemplate && (
-                <HudPanel className="flex flex-wrap items-start gap-2 border-hud-line">
-                    <Info className="mt-0.5 size-4 shrink-0 text-hud-muted" />
-                    <p className="min-w-0 flex-1 text-sm text-hud-bone">
-                        {t('page.templateNotice')}
-                    </p>
-                    {campaign.credits && (
-                        <CreditsText
-                            credits={campaign.credits}
-                            className="basis-full"
-                        />
-                    )}
-                    {isDM && (
-                        <div className="ml-auto flex flex-wrap gap-2">
-                            {campaign.createdFromId && (
-                                <SourceSyncButton campaignId={id} isTemplate />
-                            )}
-                            {!campaign.baseSourceId && (
-                                <PublishTemplateButton campaignId={id} />
-                            )}
-                        </div>
-                    )}
-                </HudPanel>
-            )}
-
-            {isDemo && (
-                <HudPanel
-                    className="border-hud-line"
-                    data-tour="dashboard.notice"
-                >
-                    <p className="text-sm text-hud-bone">
-                        {t('page.demoNotice')}
-                    </p>
-                </HudPanel>
-            )}
+            <DashboardHero
+                campaignId={id}
+                campaign={campaign}
+                heroItems={heroItems}
+                state={{ isDM, isDemo, isTemplate }}
+                ruleSystemKey={rules.system.key}
+                t={t}
+                tGameTerms={tGameTerms}
+            />
+            <DashboardNotices
+                campaignId={id}
+                campaign={campaign}
+                state={{ isDM, isDemo, isTemplate }}
+                t={t}
+            />
 
             <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
                 <div
@@ -302,42 +188,14 @@ export default async function CampaignDetailPage({
                 )}
 
                 {hasMembership && (
-                    <div
-                        className={`relative min-h-72 min-w-0 ${isDM && !isTemplate && dm ? 'lg:col-span-3' : 'lg:col-span-4'}`}
-                    >
-                        <HudPanel
-                            className="flex h-full flex-col lg:absolute lg:inset-0"
-                            data-tour="dashboard.members"
-                        >
-                            <div className="mb-2 flex items-baseline justify-between gap-2">
-                                <h2 className="hud-sc text-sm tracking-[.06em] text-hud-ink">
-                                    {t('page.members.title')}
-                                </h2>
-                                <span
-                                    aria-label={t('page.members.count', {
-                                        count: campaign.members.length,
-                                    })}
-                                    className="text-xs text-hud-muted"
-                                >
-                                    {campaign.members.length}
-                                </span>
-                            </div>
-                            <div className="min-h-0 flex-1 overflow-y-auto">
-                                <CampaignMembersList
-                                    campaignId={id}
-                                    members={campaign.members}
-                                    isDM={isDM}
-                                    isOwner={campaign.dmUserId === user.id}
-                                    ownerId={campaign.dmUserId}
-                                    inviteCode={
-                                        isDM && !isTemplate
-                                            ? campaign.inviteCode
-                                            : null
-                                    }
-                                />
-                            </div>
-                        </HudPanel>
-                    </div>
+                    <DashboardMembersPanel
+                        campaignId={id}
+                        campaign={campaign}
+                        state={{ isDM, isTemplate }}
+                        userId={user.id}
+                        narrow={isDM && !isTemplate && !!dm}
+                        t={t}
+                    />
                 )}
 
                 {hasMembership && (
