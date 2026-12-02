@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneActions } from '@/lib/hooks/battle';
 
 export function CompleteBattleDialog({
     open,
@@ -17,7 +17,7 @@ export function CompleteBattleDialog({
 
     const tActions = useTranslations('common.actions');
 
-    const { actions } = useBattleScene();
+    const { actions } = useBattleSceneActions();
 
     const finish = (result?: 'victory' | 'defeat') => {
         actions.complete.mutate(result ? { result } : {}, {

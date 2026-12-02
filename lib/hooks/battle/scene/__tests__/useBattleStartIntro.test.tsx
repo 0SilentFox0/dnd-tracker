@@ -12,7 +12,12 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
-    useBattleScene: () => ({
+    ...((fn) => ({
+        useBattleScene: fn,
+        useBattleSceneData: fn,
+        useBattleSceneActions: fn,
+        useBattleSceneIntents: fn,
+    }))(() => ({
         battle: {
             id: 'b1',
             name: 'Ambush',
@@ -21,7 +26,7 @@ vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
             battleLog: state.log,
         },
         roster: { allies: [1, 2], enemies: [1, 2, 3] },
-    }),
+    })),
 }));
 
 vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({

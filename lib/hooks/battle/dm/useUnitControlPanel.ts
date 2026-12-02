@@ -4,7 +4,10 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     allyOwners,
     controlledByDm,
@@ -24,7 +27,9 @@ export interface UnitControlRow {
 export function useUnitControlPanel() {
     const t = useTranslations('battle.unitControl');
 
-    const { battle, viewer, actions } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const order = battle.initiativeOrder;
 

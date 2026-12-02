@@ -17,7 +17,11 @@ import { BattleLog } from '@/components/battle/log/BattleLog';
 import { MapToolsProvider } from '@/components/battle/map/panels/MapToolsContext';
 import { ReserveGroup } from '@/components/battle/participants/ReservePanel';
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleScene, useSceneDrawers } from '@/lib/hooks/battle';
+import {
+    useBattleScene,
+    useBattleSceneData,
+    useSceneDrawers,
+} from '@/lib/hooks/battle';
 
 export function SceneProviders({
     slots,
@@ -40,7 +44,7 @@ export function SceneProviders({
 }
 
 export function SceneNotices() {
-    const { battle, awaiting } = useBattleScene();
+    const { battle, awaiting } = useBattleSceneData();
 
     return (
         <InNoticeStack>
@@ -92,9 +96,10 @@ export function SceneDrawers({
 
     const {
         battle,
-        log,
         roster: { reserve },
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { log } = useBattleScene();
 
     return (
         <>

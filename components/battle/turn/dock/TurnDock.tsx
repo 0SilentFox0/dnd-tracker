@@ -5,7 +5,7 @@ import { HeroExtras } from './HeroExtras';
 
 import { MyTurnControls } from '@/components/battle/turn/MyTurnControls';
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 import { myTurnKey, showDock } from '@/lib/utils/battle/view';
 
 export function TurnDock() {
@@ -14,7 +14,7 @@ export function TurnDock() {
         roster: { hero },
         turn: { current, isMyTurn },
         viewer: { readOnly },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     return (
         <>

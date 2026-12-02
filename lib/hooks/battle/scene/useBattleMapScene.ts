@@ -4,7 +4,12 @@ import { useMemo, useState } from 'react';
 
 import { useFollowTurnSetting } from '@/lib/hooks/battle/camera/useFollowTurnSetting';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/battle-map-scene';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
+    useBattleSceneIntents,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useMapSceneClicks } from '@/lib/hooks/battle/scene/useMapSceneClicks';
 import { useMapSceneModel } from '@/lib/hooks/battle/scene/useMapSceneModel';
 import { useMapSceneTools } from '@/lib/hooks/battle/scene/useMapSceneTools';
@@ -35,19 +40,18 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
     const {
         battle,
         viewer,
-        tileChunks,
-        tileVersion,
         turn: { current, isMyTurn },
         roster: { hero },
-        selectedId,
         select,
         campaignId,
-        actions,
-        anyPending,
-        toast,
-        intents,
         effects,
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { actions, anyPending } = useBattleSceneActions();
+
+    const { intents } = useBattleSceneIntents();
+
+    const { tileChunks, tileVersion, selectedId, toast } = useBattleScene();
 
     const { mapAim } = intents;
 

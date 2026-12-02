@@ -3,13 +3,13 @@
 import { Heart } from 'lucide-react';
 
 import { HpFigure } from '@/components/battle/hud';
-import { useBattleRules, useBattleScene } from '@/lib/hooks/battle';
+import { useBattleRules, useBattleSceneData } from '@/lib/hooks/battle';
 import { hpRatio } from '@/lib/utils/battle/view';
 
 export function DockHp() {
     const {
         roster: { hero },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     const { hpTerm } = useBattleRules();
 

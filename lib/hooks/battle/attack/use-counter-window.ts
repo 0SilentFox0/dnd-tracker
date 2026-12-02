@@ -8,7 +8,10 @@ import {
     COUNTER_NUDGE_MEMBER_MS,
     COUNTER_WINDOW_MS,
 } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useCounterWindowOp } from '@/lib/hooks/battles';
 import { useNow } from '@/lib/hooks/common';
 import { asShownCounter } from '@/lib/utils/battle/counter/pending';
@@ -33,7 +36,7 @@ export interface CounterOfferView {
 }
 
 function useCounterContext() {
-    const { battle, viewer } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
 
     const shown = asShownCounter(battle.pendingChoice);
 
@@ -59,9 +62,9 @@ const retryAfterOf = (error: unknown): number | null => {
 
 /** Counter or reaction window: one client sends `expire` after the deadline: the requester first, then the DM, then any member */
 export function useCounterNudge() {
-    const { campaignId, battleId } = useBattleScene();
+    const { campaignId, battleId } = useBattleSceneData();
 
-    const { battle, viewer } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
 
     const shown = asTimedWindow(battle.pendingChoice);
 
@@ -136,7 +139,7 @@ export function useCounterWindow(): {
     pass(offer: CounterOffer): void;
     closeAll(): void;
 } {
-    const { actions } = useBattleScene();
+    const { actions } = useBattleSceneActions();
 
     const { shown, viewer, controls, nameOf } = useCounterContext();
 

@@ -2,7 +2,10 @@
 
 import { useMemo } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import type { CoreActionBody } from '@/lib/hooks/battles';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
 import {
@@ -46,7 +49,7 @@ export const canReadiedAttack = (
     reactionBlockerOf(rules, p) === null;
 
 export function useSendCoreAction(onDone?: () => void) {
-    const { actions } = useBattleScene();
+    const { actions } = useBattleSceneActions();
 
     const send = async (body: CoreActionBody) => {
         try {
@@ -67,7 +70,7 @@ export function useReadiedAttack(
     participant: BattleParticipant,
     onDone?: () => void
 ) {
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     const { send, isPending } = useSendCoreAction(onDone);
 
@@ -93,7 +96,7 @@ export function useCoreActions(
     participant: BattleParticipant,
     onDone?: () => void
 ) {
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     const { initiativeOrder, map } = battle;
 

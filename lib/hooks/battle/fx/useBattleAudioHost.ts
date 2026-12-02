@@ -4,7 +4,10 @@ import { useMemo } from 'react';
 
 import { getBattleAudio, sendBattleAudio } from '@/lib/api/battle-audio';
 import type { AudioHost } from '@/lib/hooks/audio';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleScene,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { battleKeys } from '@/lib/hooks/battles';
 import type { BattleAudioCommand } from '@/types/audio';
 
@@ -14,6 +17,9 @@ export function useBattleAudioHost(): AudioHost {
         battleId,
         battle,
         viewer: { isDM, readOnly },
+    } = useBattleSceneData();
+
+    const {
         toast: { show },
     } = useBattleScene();
 

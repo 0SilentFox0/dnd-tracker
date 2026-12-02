@@ -25,6 +25,8 @@ import { TurnDock } from '@/components/battle/turn/dock/TurnDock';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     useBattleScene,
+    useBattleSceneData,
+    useBattleSceneIntents,
     useBattleViewMode,
     useDesktopHud,
     useHudHotkey,
@@ -63,7 +65,7 @@ function BattleColumns() {
 
     const {
         roster: { allies, enemies },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     return (
         <>
@@ -129,11 +131,13 @@ export function DesktopBattleLayout({
     const {
         battle,
         battleId,
-        intents,
-        log,
         roster: { hero, reserve },
         viewer: { isDM, readOnly },
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { intents } = useBattleSceneIntents();
+
+    const { log } = useBattleScene();
 
     const onReorder = useTrackReorder();
 

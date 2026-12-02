@@ -1,6 +1,10 @@
 'use client';
 
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { asShownCrit } from '@/lib/utils/battle/crit-choice/pending';
 import type { RiderOffer } from '@/lib/utils/battle/crit-choice/types';
 import { critChoiceOp } from '@/systems/d20/api/battle';
@@ -11,7 +15,7 @@ export interface RiderChoiceRow {
 }
 
 export function useRiderRows() {
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     const offers = asShownCrit(battle.pendingChoice)?.riders ?? [];
 
@@ -27,7 +31,9 @@ export function useRiderRows() {
 }
 
 export function useRiderChoiceDialog() {
-    const { battle, viewer, actions } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const pending = asShownCrit(battle.pendingChoice);
 

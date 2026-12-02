@@ -24,7 +24,8 @@ import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     type DmParticipantActions,
     useBattleRules,
-    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
     useModeMarked,
 } from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
@@ -99,7 +100,9 @@ export function ParticipantActions({
 
     const confirm = useConfirm();
 
-    const { dmControl, actions } = useBattleScene();
+    const { dmControl } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const { lair, hpTerm } = useBattleRules();
 

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import { ROMAN_NUMERALS } from '@/lib/constants/spells';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneData, useBattleSceneIntents } from '@/lib/hooks/battle';
 import { byName } from '@/lib/utils/common/text';
 import type { BookSpell } from '@/types/spells';
 
@@ -32,7 +32,9 @@ export function RecommendedSpells({
 }) {
     const t = useTranslations('battle.hero.slots');
 
-    const { intents, turn } = useBattleScene();
+    const { turn } = useBattleSceneData();
+
+    const { intents } = useBattleSceneIntents();
 
     const canCast = turn.isMyTurn && actionLeft;
 

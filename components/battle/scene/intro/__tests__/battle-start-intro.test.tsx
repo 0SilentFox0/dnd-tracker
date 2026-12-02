@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
@@ -10,10 +16,15 @@ const hold = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/hooks/battle', () => ({
     holdFxQueue: hold,
-    useBattleScene: () => ({
+    ...((fn) => ({
+        useBattleScene: fn,
+        useBattleSceneData: fn,
+        useBattleSceneActions: fn,
+        useBattleSceneIntents: fn,
+    }))(() => ({
         battle: { currentRound: 1 },
         turn: { current: { basicInfo: { name: 'Freida' } } },
-    }),
+    })),
 }));
 
 import {

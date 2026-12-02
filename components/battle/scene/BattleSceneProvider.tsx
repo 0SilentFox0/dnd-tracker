@@ -6,10 +6,8 @@ import { ModeSceneProvider } from '@/components/battle/modes';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import type { BattleSceneValue } from '@/lib/hooks/battle';
 import {
-    BattleSceneContext,
-    BattleSceneDataContext,
+    BattleSceneContexts,
     ParticipantFacesContext,
-    useBattleSceneDataValue,
     useParticipantFacesValue,
 } from '@/lib/hooks/battle';
 
@@ -22,21 +20,17 @@ export function BattleSceneProvider({
     value: BattleSceneValue;
     children: ReactNode;
 }) {
-    const data = useBattleSceneDataValue(value);
-
     const faces = useParticipantFacesValue(
         value.battle.initiativeOrder ?? NO_ORDER
     );
 
     return (
-        <BattleSceneDataContext.Provider value={data}>
+        <BattleSceneContexts value={value}>
             <ParticipantFacesContext.Provider value={faces}>
-                <BattleSceneContext.Provider value={value}>
-                    <TooltipProvider delayDuration={200}>
-                        <ModeSceneProvider>{children}</ModeSceneProvider>
-                    </TooltipProvider>
-                </BattleSceneContext.Provider>
+                <TooltipProvider delayDuration={200}>
+                    <ModeSceneProvider>{children}</ModeSceneProvider>
+                </TooltipProvider>
             </ParticipantFacesContext.Provider>
-        </BattleSceneDataContext.Provider>
+        </BattleSceneContexts>
     );
 }

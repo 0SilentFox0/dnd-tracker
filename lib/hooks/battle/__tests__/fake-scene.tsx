@@ -7,7 +7,7 @@ import {
     MazeToolStateContext,
     useMazeToolStateValue,
 } from '@/lib/hooks/battle/modes/maze/useMazeToolState';
-import { BattleSceneContext, BattleSceneDataContext } from '@/lib/hooks/battle/scene/useBattleScene';
+import { BattleSceneContexts } from '@/lib/hooks/battle/scene/BattleSceneContexts';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { ConfirmContext } from '@/lib/hooks/common';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
@@ -326,11 +326,9 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         <IntlWrapper locale={opts.locale}>
             <QueryClientProvider client={queryClient}>
                 <ConfirmContext.Provider value={confirm}>
-                    <BattleSceneDataContext.Provider value={value}>
-                        <BattleSceneContext.Provider value={value}>
-                            <MazeTools>{children}</MazeTools>
-                        </BattleSceneContext.Provider>
-                    </BattleSceneDataContext.Provider>
+                    <BattleSceneContexts value={value}>
+                        <MazeTools>{children}</MazeTools>
+                    </BattleSceneContexts>
                 </ConfirmContext.Provider>
             </QueryClientProvider>
         </IntlWrapper>

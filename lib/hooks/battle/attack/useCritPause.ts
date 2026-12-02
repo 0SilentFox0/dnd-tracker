@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 
 interface CritPauseOptions {
     waiting: boolean | undefined;
@@ -17,7 +17,7 @@ export function useCritPause({
     onResolved,
     onCancelled,
 }: CritPauseOptions) {
-    const scene = useBattleScene();
+    const scene = useBattleSceneData();
 
     const seenRef = useRef(new Set<number>());
 

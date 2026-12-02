@@ -6,7 +6,7 @@ import { ReserveParticipantRow } from './ReserveParticipantRow';
 
 import { SideDot } from '@/components/battle/hud';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 
 const SIDES = [
     { side: ParticipantSide.ALLY, label: 'allies' },
@@ -18,7 +18,7 @@ function ReserveList() {
 
     const {
         roster: { reserve },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     return SIDES.map(({ side, label }) => {
         const list = reserve.filter((p) => p.basicInfo.side === side);
@@ -47,7 +47,7 @@ export function ReserveGroup() {
 
     const {
         roster: { reserve },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     if (reserve.length === 0) return null;
 

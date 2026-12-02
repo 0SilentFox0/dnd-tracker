@@ -18,6 +18,10 @@ import {
 import { useBattleActions } from '@/lib/hooks/battle/dm/useBattleActions';
 import { useBattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
 import { useBattleSceneMap } from '@/lib/hooks/battle/scene/useBattleSceneMap';
+import type {
+    BattleSceneActionsSlice,
+    BattleSceneIntentsSlice,
+} from '@/lib/hooks/battle/scene/useBattleSceneSlices';
 import { useDisplayEffectMap } from '@/lib/hooks/battle/scene/useDisplayEffectMap';
 import { useParticipantClick } from '@/lib/hooks/battle/scene/useParticipantClick';
 import { usePusherBattleSync } from '@/lib/hooks/battle/scene/usePusherBattleSync';
@@ -46,6 +50,30 @@ export function useBattleScene(): BattleSceneValue {
     const value = useContext(BattleSceneContext);
 
     if (!value) throw new Error('useBattleScene requires BattleSceneProvider');
+
+    return value;
+}
+
+export const BattleSceneIntentsContext =
+    createContext<BattleSceneIntentsSlice | null>(null);
+
+export const BattleSceneActionsContext =
+    createContext<BattleSceneActionsSlice | null>(null);
+
+export function useBattleSceneIntents(): BattleSceneIntentsSlice {
+    const value = useContext(BattleSceneIntentsContext);
+
+    if (!value)
+        throw new Error('useBattleSceneIntents requires BattleSceneProvider');
+
+    return value;
+}
+
+export function useBattleSceneActions(): BattleSceneActionsSlice {
+    const value = useContext(BattleSceneActionsContext);
+
+    if (!value)
+        throw new Error('useBattleSceneActions requires BattleSceneProvider');
 
     return value;
 }

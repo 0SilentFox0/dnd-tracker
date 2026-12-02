@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { AiRollButton, DiceGrid } from '@/components/battle/hud/DiceInput';
 import type { TurnStartPanelProps } from '@/components/systems/types';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 import { useMoraleRoll } from '@/systems/morale/hooks/useMoraleRoll';
@@ -13,7 +13,7 @@ import { moraleTriggerRolls } from '@/systems/morale/rules/trigger-rolls';
 export function MoralePanel({ hero, gate }: TurnStartPanelProps) {
     const tm = useTranslations('battleMorale');
 
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     const { roll } = useMoraleRoll(hero, gate);
 

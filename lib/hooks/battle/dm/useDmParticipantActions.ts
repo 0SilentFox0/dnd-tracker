@@ -8,7 +8,10 @@ import {
     type UnitControlRow,
     useUnitControlPanel,
 } from '@/lib/hooks/battle/dm/useUnitControlPanel';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useConfirm } from '@/lib/hooks/common';
 import { lairOf } from '@/lib/utils/battle/actions/access';
 import { hasAnyStandardCondition } from '@/lib/utils/battle/conditions';
@@ -36,7 +39,9 @@ interface Options {
 }
 
 export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
-    const { battle, dmControl, actions } = useBattleScene();
+    const { battle, dmControl } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const t = useTranslations('battleDm.refresh');
 
@@ -107,8 +112,7 @@ export function useDmParticipantActions({ onChangeHp, onDone }: Options) {
                       participantId: p.basicInfo.id,
                       data: {
                           lairActive: !(
-                              battle.rules &&
-                              lairOf(battle.rules).active(p)
+                              battle.rules && lairOf(battle.rules).active(p)
                           ),
                       },
                   })

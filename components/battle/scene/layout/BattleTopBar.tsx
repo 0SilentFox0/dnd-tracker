@@ -6,7 +6,12 @@ import { Loader2 } from 'lucide-react';
 import { HUD_GLASS, HudButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleScene, useTurnTimer } from '@/lib/hooks/battle';
+import {
+    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
+    useTurnTimer,
+} from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 
 const NextTurnIcon = actionIcon.nextTurn;
@@ -18,9 +23,11 @@ export function RoundBadge({ className }: { className?: string }) {
         battle: { currentRound, status },
         viewer: { isDM, readOnly },
         turn: { current },
-        actions,
-        connection,
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { connection } = useBattleScene();
 
     const canAdvance = isDM && !readOnly && status === BattleStatus.ACTIVE;
 

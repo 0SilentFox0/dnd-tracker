@@ -33,7 +33,14 @@ const makeScene = (
     anyPending: false,
 });
 
-vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({ useBattleScene: () => scene }));
+vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+    ...((fn) => ({
+        useBattleScene: fn,
+        useBattleSceneData: fn,
+        useBattleSceneActions: fn,
+        useBattleSceneIntents: fn,
+    }))(() => scene),
+}));
 
 vi.mock('@/lib/hooks/battles', () => ({ useNextTurn: () => ({ mutate }) }));
 

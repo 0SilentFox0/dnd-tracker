@@ -1,13 +1,19 @@
 'use client';
 
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { malignantOp } from '@/systems/wfrp/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useMalignantToggle(participant: BattleParticipant) {
-    const { battle, actions } = useBattleScene();
+    const { battle } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const on = wfrpState(participant).malignant === true;
 

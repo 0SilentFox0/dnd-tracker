@@ -1,6 +1,10 @@
 'use client';
 
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
@@ -28,7 +32,9 @@ export interface ConditionTestPanel {
 export function useConditionTestPanel(
     hero: BattleParticipant
 ): ConditionTestPanel | null {
-    const { battle, turn, actions } = useBattleScene();
+    const { battle, turn } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const conditions = ruleSystemOf(battle.rules).conditions;
 

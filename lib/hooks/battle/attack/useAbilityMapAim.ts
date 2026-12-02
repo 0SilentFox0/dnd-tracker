@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneData,
+    useBattleSceneIntents,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     aimInRange,
     cellsOf,
@@ -19,9 +22,12 @@ export function useAbilityMapAim(
     onAim: (ability: ResolvedAbility, cell: GridPoint) => void
 ) {
     const {
-        intents: { setMapAim },
         battle: { rules, map },
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const {
+        intents: { setMapAim },
+    } = useBattleSceneIntents();
 
     const [ability, setAbility] = useState<ResolvedAbility | null>(null);
 

@@ -20,10 +20,7 @@ import {
     type CombatStatusType,
     ParticipantSide,
 } from '@/lib/constants/battle';
-import {
-    BattleSceneContext,
-    BattleSceneDataContext,
-} from '@/lib/hooks/battle';
+import { BattleSceneContexts } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -91,11 +88,16 @@ function setup(
 
     const Wrapper = ({ children }: { children: ReactNode }) => (
         <TooltipProvider>
-            <BattleSceneContext.Provider value={value}>
-                <BattleSceneDataContext.Provider value={value}>
-                    {children}
-                </BattleSceneDataContext.Provider>
-            </BattleSceneContext.Provider>
+            <BattleSceneContexts
+                value={
+                    Object.assign(
+                        { actions: {}, intents: {} },
+                        value
+                    ) as BattleSceneValue
+                }
+            >
+                {children}
+            </BattleSceneContexts>
         </TooltipProvider>
     );
 

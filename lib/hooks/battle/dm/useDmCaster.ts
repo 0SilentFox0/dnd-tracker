@@ -2,11 +2,11 @@
 
 import { useState } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useDmCaster() {
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     const [casterId, setCasterId] = useState<string | null>(null);
 

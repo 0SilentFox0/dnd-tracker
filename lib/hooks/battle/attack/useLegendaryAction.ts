@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 
 import { useSendCoreAction } from '@/lib/hooks/battle/attack/useCoreActions';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useSpellsByIds } from '@/lib/hooks/spells';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
@@ -11,7 +11,10 @@ import {
     cooldownLeft,
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
-import { legendaryKindOf, sceneActionsOf } from '@/lib/utils/battle/actions/access';
+import {
+    legendaryKindOf,
+    sceneActionsOf,
+} from '@/lib/utils/battle/actions/access';
 import {
     legendaryAbilities,
     legendaryBlocker,
@@ -41,7 +44,7 @@ export interface LegendaryChoice {
 }
 
 export function useLegendaryAction(participant: BattleParticipant) {
-    const { battle, turn, campaignId } = useBattleScene();
+    const { battle, turn, campaignId } = useBattleSceneData();
 
     const order = battle.initiativeOrder;
 

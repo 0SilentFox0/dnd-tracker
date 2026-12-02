@@ -8,7 +8,9 @@ import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HudToggleChip } from '@/components/hud';
 import {
     useBattleRules,
-    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
+    useBattleSceneIntents,
     type useMyTurn,
 } from '@/lib/hooks/battle';
 import { coreActionsOn } from '@/lib/utils/battle/actions/access';
@@ -22,7 +24,11 @@ export function MyTurnActionGrid({
 }) {
     const t = useTranslations('battle.actions');
 
-    const { anyPending, battle, intents } = useBattleScene();
+    const { battle } = useBattleSceneData();
+
+    const { anyPending } = useBattleSceneActions();
+
+    const { intents } = useBattleSceneIntents();
 
     const { actionEconomy, tested, spells } = useBattleRules();
 

@@ -107,6 +107,7 @@ export {
 } from './map-tools/useMapWeatherTool';
 export { useStrokePaint } from './map-tools/useStrokePaint';
 export * from './modes';
+export { BattleSceneContexts } from './scene/BattleSceneContexts';
 export { type AuraZoneStep, useAuraZones } from './scene/useAuraZones';
 export {
     type BattleMapScene,
@@ -122,13 +123,21 @@ export {
 } from './scene/useBattleResync';
 export { useBattleRules } from './scene/useBattleRules';
 export {
+    BattleSceneActionsContext,
     BattleSceneContext,
     BattleSceneDataContext,
+    BattleSceneIntentsContext,
     useBattleScene,
+    useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneDataValue,
+    useBattleSceneIntents,
     useBattleSceneValue,
 } from './scene/useBattleScene';
+export {
+    useBattleSceneActionsValue,
+    useBattleSceneIntentsValue,
+} from './scene/useBattleSceneSlices';
 export { useBattleStartIntro } from './scene/useBattleStartIntro';
 export { useBattleTitle } from './scene/useBattleTitle';
 export {

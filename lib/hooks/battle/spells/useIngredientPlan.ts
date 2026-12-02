@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 
 import { COIN_VALUE } from '@/lib/constants/inventory';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { currencyValueOf, ruleSystemOf } from '@/lib/utils/rules/systems';
 import { trackedIngredients } from '@/lib/utils/spells/ingredients';
@@ -33,7 +33,7 @@ export function useIngredientPlan(
 ): IngredientLine | null {
     const t = useTranslator('spells');
 
-    const rules = useBattleScene().battle.rules;
+    const rules = useBattleSceneData().battle.rules;
 
     const rule = rules?.spellIngredients;
 

@@ -3,7 +3,10 @@
 import { useState } from 'react';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { moveId } from '@/lib/utils/battle/turn/move-id';
 
 export function useInitiativeOrder(ids: string[]) {
@@ -18,7 +21,9 @@ export function useInitiativeOrder(ids: string[]) {
 }
 
 export function useTrackReorder(): ((order: string[]) => void) | undefined {
-    const { viewer, battle, actions } = useBattleScene();
+    const { viewer, battle } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     if (!viewer.isDM || battle.status !== BattleStatus.ACTIVE) return undefined;
 

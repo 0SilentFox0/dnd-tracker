@@ -11,7 +11,7 @@ import { ReserveGroup } from '@/components/battle/participants/ReservePanel';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     type BattlePageDialogs,
-    useBattleScene,
+    useBattleSceneData,
     type useDmParticipantActions,
 } from '@/lib/hooks/battle';
 import { visibleTools } from '@/lib/utils/battle/dm-tools';
@@ -31,7 +31,7 @@ export function PartyBlock({
 }: PartyBlockProps) {
     const t = useTranslations('battleDm.panel');
 
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     const shown = new Set(visibleTools('party', mode, inUse).map((x) => x.id));
 

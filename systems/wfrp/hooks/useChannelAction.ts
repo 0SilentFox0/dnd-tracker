@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { castPreviewOf } from '@/systems/wfrp/rules/magic/cast-preview';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -10,10 +14,11 @@ export function useChannelAction(
     hero: BattleParticipant,
     { onClose, onDone }: { onClose: () => void; onDone?: () => void }
 ) {
+    const { battle } = useBattleSceneData();
+
     const {
-        battle,
         actions: { system: channel },
-    } = useBattleScene();
+    } = useBattleSceneActions();
 
     const [error, setError] = useState<string>();
 

@@ -2,7 +2,10 @@
 
 import { useState } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     type AreaAura,
     pendingAreaAuras,
@@ -22,7 +25,9 @@ export interface AuraZoneStep {
 }
 
 export function useAuraZones(owner: BattleParticipant): AuraZoneStep | null {
-    const { battle, actions } = useBattleScene();
+    const { battle } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const ps = battle.initiativeOrder;
 

@@ -15,7 +15,12 @@ const offer: CounterOffer = {
 };
 
 vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
-    useBattleScene: () => ({
+    ...((fn) => ({
+        useBattleScene: fn,
+        useBattleSceneData: fn,
+        useBattleSceneActions: fn,
+        useBattleSceneIntents: fn,
+    }))(() => ({
         campaignId: 'c',
         battleId: 'b',
         actions: { counterWindow: { mutate, isPending: false } },
@@ -33,7 +38,7 @@ vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
                 offers: [offer],
             },
         },
-    }),
+    })),
 }));
 
 vi.mock('@/lib/hooks/battles', () => ({

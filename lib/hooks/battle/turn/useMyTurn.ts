@@ -7,7 +7,10 @@ import { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useQuickAttack } from '@/lib/hooks/battle/attack/useQuickAttack';
 import { useAuraZones } from '@/lib/hooks/battle/scene/useAuraZones';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneData,
+    useBattleSceneIntents,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     useBonusSpells,
     useSpellBook,
@@ -21,7 +24,9 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
-    const { battle, intents } = useBattleScene();
+    const { battle } = useBattleSceneData();
+
+    const { intents } = useBattleSceneIntents();
 
     const { actionEconomy, tested, serverJudged } = useBattleRules();
 

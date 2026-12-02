@@ -1,4 +1,7 @@
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useCharacterSheet } from '@/lib/hooks/characters';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -6,10 +9,11 @@ export function useGearSwap(
     hero: BattleParticipant,
     done: { onOpenChange: (open: boolean) => void; onDone: () => void }
 ) {
+    const { campaignId } = useBattleSceneData();
+
     const {
-        campaignId,
         actions: { swapGear },
-    } = useBattleScene();
+    } = useBattleSceneActions();
 
     const sheet = useCharacterSheet(campaignId, hero.basicInfo.sourceId);
 

@@ -14,7 +14,11 @@ import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { AuraZonePicker } from '@/components/battle/wizards/AuraZonePicker';
 import { QuickAttackCard } from '@/components/battle/wizards/QuickAttackCard';
-import { useBattleRules, useBattleScene, useMyTurn } from '@/lib/hooks/battle';
+import {
+    useBattleRules,
+    useBattleSceneData,
+    useMyTurn,
+} from '@/lib/hooks/battle';
 import { coreActionsOn } from '@/lib/utils/battle/actions/access';
 import { COUNTDOWN_SECONDS } from '@/lib/utils/battle/flows';
 import { movementOf, reactionAvailable } from '@/lib/utils/battle/view';
@@ -30,7 +34,7 @@ export function MyTurnControls({
 }) {
     const t = useTranslations('battle.actions');
 
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     const { actionEconomy, tested } = useBattleRules();
 

@@ -22,6 +22,8 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import {
     MAP_TAB,
     useBattleScene,
+    useBattleSceneData,
+    useBattleSceneIntents,
     useMobileBattleTabs,
     useSceneChrome,
     useSceneDrawers,
@@ -53,9 +55,11 @@ export function MobileBattleLayout({
         viewer: { isDM, readOnly },
         turn: { isMyTurn },
         roster: { hero },
-        log,
-        intents,
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { intents } = useBattleSceneIntents();
+
+    const { log } = useBattleScene();
 
     const onReorder = useTrackReorder();
 

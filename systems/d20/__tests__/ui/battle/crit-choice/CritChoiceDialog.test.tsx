@@ -8,7 +8,7 @@ vi.mock('@/systems/d20/hooks/battle/useCritChoiceDialog', () => ({
     useCritChoiceDialog: () => hook.current,
 }));
 
-import { BattleSceneContext } from '@/lib/hooks/battle';
+import { BattleSceneDataContext } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import { textOf } from '@/lib/i18n/test/text';
@@ -131,7 +131,7 @@ describe('CritChoiceDialog', () => {
 describe('CritChoiceWaitingBanner', () => {
     const render = (isDM: boolean, pending: boolean) =>
         renderWithConfirm(
-            <BattleSceneContext.Provider
+            <BattleSceneDataContext.Provider
                 value={
                     {
                         viewer: { isDM },
@@ -148,7 +148,7 @@ describe('CritChoiceWaitingBanner', () => {
                 }
             >
                 <CritChoiceWaitingBanner />
-            </BattleSceneContext.Provider>
+            </BattleSceneDataContext.Provider>
         );
 
     it('гравець бачить банер без кнопок', () => {

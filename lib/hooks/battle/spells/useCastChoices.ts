@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useSpells } from '@/lib/hooks/spells';
 import { useUnits } from '@/lib/hooks/units';
 import { choiceNeeded, type SpellFlowState } from '@/lib/utils/battle/flows';
@@ -17,7 +17,7 @@ export function useCastChoices(
     state: SpellFlowState,
     targets: BattleParticipant[]
 ): { kind: 'unit' | 'spell'; options: CastChoice[] } | null {
-    const { campaignId } = useBattleScene();
+    const { campaignId } = useBattleSceneData();
 
     const choice = state.pick?.choice;
 
@@ -43,11 +43,19 @@ export function useCastChoices(
                             s.level <= choice.maxLevel &&
                             s.id !== state.pick?.spellId
                     )
-                    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
-                    .map((s) => ({ id: s.id, label: `${s.level} · ${s.name}` })),
+                    .sort(
+                        (a, b) =>
+                            a.level - b.level || a.name.localeCompare(b.name)
+                    )
+                    .map((s) => ({
+                        id: s.id,
+                        label: `${s.level} · ${s.name}`,
+                    })),
             };
 
-        const target = targets.find((t) => state.targetIds.includes(t.basicInfo.id));
+        const target = targets.find((t) =>
+            state.targetIds.includes(t.basicInfo.id)
+        );
 
         const limit = target
             ? (target.abilities.cr ?? target.abilities.level)
@@ -62,8 +70,23 @@ export function useCastChoices(
                             choice.creatureType.toLowerCase() &&
                         (u.cr ?? 0) <= limit
                 )
-                .sort((a, b) => (a.cr ?? 0) - (b.cr ?? 0) || a.name.localeCompare(b.name))
-                .map((u) => ({ id: u.id, label: `CR ${u.cr ?? 0} · ${u.name}` })),
+                .sort(
+                    (a, b) =>
+                        (a.cr ?? 0) - (b.cr ?? 0) ||
+                        a.name.localeCompare(b.name)
+                )
+                .map((u) => ({
+                    id: u.id,
+                    label: `CR ${u.cr ?? 0} · ${u.name}`,
+                })),
         };
-    }, [choice, needed, spells, units, targets, state.targetIds, state.pick?.spellId]);
+    }, [
+        choice,
+        needed,
+        spells,
+        units,
+        targets,
+        state.targetIds,
+        state.pick?.spellId,
+    ]);
 }

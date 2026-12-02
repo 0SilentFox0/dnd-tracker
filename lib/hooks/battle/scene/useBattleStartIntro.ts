@@ -4,7 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { BattleStatus } from '@/lib/constants/battle';
 import { useFxEnabled } from '@/lib/hooks/battle/fx/useFxEnabled';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { introKey, shouldPlayIntro } from '@/lib/utils/battle/intro';
 
 function readSeen(key: string) {
@@ -27,7 +27,7 @@ export function useBattleStartIntro() {
     const {
         battle,
         roster: { allies, enemies },
-    } = useBattleScene();
+    } = useBattleSceneData();
 
     const { userEnabled, motionAllowed } = useFxEnabled();
 

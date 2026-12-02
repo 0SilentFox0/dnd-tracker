@@ -23,7 +23,8 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattlePageDialogs,
-    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
     useDmCaster,
     useDmParticipantActions,
     useModeDmPlace,
@@ -38,7 +39,9 @@ type DmPanelProps = Pick<
 export function DmPanel(drawerProps: DmPanelProps) {
     const t = useTranslations('battleDm');
 
-    const { battle, campaignId, actions } = useBattleScene();
+    const { battle, campaignId } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const dialogs = useBattlePageDialogs();
 

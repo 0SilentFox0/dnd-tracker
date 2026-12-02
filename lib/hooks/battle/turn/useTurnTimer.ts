@@ -4,7 +4,10 @@ import { useEffect } from 'react';
 
 import { ApiError } from '@/lib/api/client';
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useNextTurn } from '@/lib/hooks/battles';
 import { useNow } from '@/lib/hooks/common';
 
@@ -19,7 +22,7 @@ export function useTurnCountdown(): {
     secondsLeft: number | null;
     totalSeconds: number | null;
 } {
-    const { battle, turn } = useBattleScene();
+    const { battle, turn } = useBattleSceneData();
 
     const { turnStartedAt, turnTimerSeconds: seconds, status } = battle;
 
@@ -45,8 +48,9 @@ export function useTurnCountdown(): {
 }
 
 export function useTurnTimer(): { secondsLeft: number | null } {
-    const { campaignId, battleId, battle, viewer, turn, anyPending } =
-        useBattleScene();
+    const { campaignId, battleId, battle, viewer, turn } = useBattleSceneData();
+
+    const { anyPending } = useBattleSceneActions();
 
     const { mutate } = useNextTurn(campaignId, battleId, silent);
 

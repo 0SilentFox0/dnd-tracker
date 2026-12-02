@@ -1,7 +1,11 @@
 'use client';
 
 import { AttackType } from '@/lib/constants/battle';
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import {
@@ -69,7 +73,9 @@ const serverRoll = (roll?: number) =>
     roll === undefined ? { serverRoll: true as const } : { roll };
 
 function momentumActions(
-    send: ReturnType<typeof useBattleScene>['actions']['system']['mutate'],
+    send: ReturnType<
+        typeof useBattleSceneActions
+    >['actions']['system']['mutate'],
     participantId: string
 ): MomentumPanel['act'] {
     return {
@@ -109,7 +115,9 @@ function momentumActions(
 export function useMomentumPanel(
     hero: BattleParticipant
 ): MomentumPanel | null {
-    const { battle, turn, actions } = useBattleScene();
+    const { battle, turn } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     if (
         editionOf(battle.rules).momentumModel !== 'participant' ||

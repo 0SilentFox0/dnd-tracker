@@ -8,7 +8,11 @@ import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
-import { useBattleScene, useFxBusy } from '@/lib/hooks/battle';
+import {
+    useBattleScene,
+    useBattleSceneData,
+    useFxBusy,
+} from '@/lib/hooks/battle';
 import { useBattleSummary } from '@/lib/hooks/battles';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
@@ -78,6 +82,9 @@ export function BattleResultScreen() {
         battleId,
         battle,
         viewer: { isDM, readOnly },
+    } = useBattleSceneData();
+
+    const {
         dialogs: { resultScreen },
     } = useBattleScene();
 

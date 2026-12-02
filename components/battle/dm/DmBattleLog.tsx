@@ -7,7 +7,11 @@ import { ScrollText, Trash2 } from 'lucide-react';
 import { BattleLogLoadEarlier } from '@/components/battle/log/BattleLogLoadEarlier';
 import { LogTimeline } from '@/components/battle/log/LogTimeline';
 import { HudButton, HudIconButton } from '@/components/hud';
-import { useBattleRules, useBattleScene } from '@/lib/hooks/battle';
+import {
+    useBattleRules,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
 import { canRollbackEntry } from '@/lib/utils/battle/view';
 import type { BattleAction } from '@/types/battle-actions';
@@ -15,7 +19,9 @@ import type { BattleAction } from '@/types/battle-actions';
 export function DmBattleLog({ onClose }: { onClose: () => void }) {
     const t = useTranslations('battleDm.log');
 
-    const { battle, viewer, actions } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const { hpTerm } = useBattleRules();
 

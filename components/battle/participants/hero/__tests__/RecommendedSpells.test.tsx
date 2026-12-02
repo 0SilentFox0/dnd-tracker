@@ -9,7 +9,12 @@ const requestSpellBook = vi.hoisted(() => vi.fn());
 const turn = vi.hoisted(() => ({ isMyTurn: false }));
 
 vi.mock('@/lib/hooks/battle', () => ({
-    useBattleScene: () => ({ intents: { requestSpellBook }, turn }),
+    ...((fn) => ({
+        useBattleScene: fn,
+        useBattleSceneData: fn,
+        useBattleSceneActions: fn,
+        useBattleSceneIntents: fn,
+    }))(() => ({ intents: { requestSpellBook }, turn })),
 }));
 
 import { RecommendedSpells } from '../RecommendedSpells';

@@ -16,7 +16,17 @@ vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 vi.mock('@/systems/d20/hooks/battle/useCritChoiceDialog', () => ({
     useCritChoiceDialog: vi.fn(),
 }));
-vi.mock('@/lib/hooks/battle', () => ({ useBattleScene: vi.fn() }));
+vi.mock('@/lib/hooks/battle', () => ({
+    ...(() => {
+        const fn = vi.fn();
+
+        return {
+            useBattleScene: fn,
+            useBattleSceneData: fn,
+            useBattleSceneActions: fn,
+        };
+    })(),
+}));
 
 type Dialog = ReturnType<typeof useCritChoiceDialog>;
 
@@ -106,7 +116,10 @@ describe('CritChoiceDialog', () => {
         fireEvent.click(
             screen.getByRole('button', { name: 'Випадково для всіх' })
         );
-        expect(d.submit).toHaveBeenCalledWith({ t1: 'random', t2: 'random' }, {});
+        expect(d.submit).toHaveBeenCalledWith(
+            { t1: 'random', t2: 'random' },
+            {}
+        );
     });
 
     it('cancel calls cancel; submitting disables every action', () => {

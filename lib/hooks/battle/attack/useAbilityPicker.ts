@@ -3,7 +3,10 @@
 import { useState } from 'react';
 
 import { useAbilityMapAim } from '@/lib/hooks/battle/attack/useAbilityMapAim';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     abilityMaxTargets,
     toggleAbilityTarget,
@@ -37,9 +40,10 @@ export function useAbilityPicker(
 ) {
     const {
         roster: { allies, enemies },
-        actions,
         battle,
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const [ability, setAbility] = useState<ResolvedAbility | null>(null);
 

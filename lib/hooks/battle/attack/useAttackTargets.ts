@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 import { AttackType } from '@/lib/constants/battle';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     isAirborne,
     isDying,
@@ -26,7 +26,7 @@ export function useAttackTargets(
     attack: BattleAttack | null,
     step: string
 ) {
-    const scene = useBattleScene();
+    const scene = useBattleSceneData();
 
     const order = scene.battle.initiativeOrder;
 

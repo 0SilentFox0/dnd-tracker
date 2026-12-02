@@ -1,7 +1,10 @@
 'use client';
 
 import { COUNTER_WINDOW_MS } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useNow } from '@/lib/hooks/common';
 import { asShownReaction } from '@/lib/utils/battle/reaction/pending';
 import type {
@@ -60,7 +63,9 @@ export function useReactionWindow(): {
     pass(offer: ReactionOffer): void;
     closeAll(): void;
 } {
-    const { battle, viewer, actions } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const shown = asShownReaction(battle.pendingChoice);
 

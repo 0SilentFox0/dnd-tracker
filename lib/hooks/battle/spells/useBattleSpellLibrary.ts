@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import {
     usePrefetchSpellsByIds,
     useSpells,
@@ -16,7 +16,7 @@ import type { BookSpell } from '@/types/spells';
 const NO_SPELLS: string[] = [];
 
 export function useBattleSpellIds(): string[] {
-    const { battle, viewer, roster } = useBattleScene();
+    const { battle, viewer, roster } = useBattleSceneData();
 
     const source = viewer.isDM ? battle.initiativeOrder : roster.myParticipants;
 
@@ -62,7 +62,7 @@ const knownBy = (
 };
 
 function useGrantLiveness(): (g: SpellGrant) => boolean {
-    const { battle } = useBattleScene();
+    const { battle } = useBattleSceneData();
 
     return useCallback(
         (g) =>
@@ -77,7 +77,7 @@ function useGrantLiveness(): (g: SpellGrant) => boolean {
 }
 
 export function useSpellBookPrefetch() {
-    const { campaignId } = useBattleScene();
+    const { campaignId } = useBattleSceneData();
 
     usePrefetchSpellsByIds(campaignId, useBattleSpellIds());
 }
@@ -88,7 +88,7 @@ export function useSpellsWithCost(
     hero: BattleParticipant,
     cost: 'bonusAction' | 'reaction'
 ): BookSpell[] {
-    const { campaignId } = useBattleScene();
+    const { campaignId } = useBattleSceneData();
 
     const known = useSpellsByIds(campaignId, useBattleSpellIds());
 
@@ -118,7 +118,7 @@ export function useBattleSpellLibrary(
         reactionsOnly?: boolean;
     }
 ): BookSpell[] {
-    const { campaignId } = useBattleScene();
+    const { campaignId } = useBattleSceneData();
 
     const { isOpen, free, specialSpellId, reactionsOnly } = options;
 

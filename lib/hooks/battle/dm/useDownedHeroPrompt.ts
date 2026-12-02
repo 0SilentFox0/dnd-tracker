@@ -3,7 +3,10 @@
 import { useMemo, useState } from 'react';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { downedHeroes } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -18,8 +21,9 @@ export function useDownedHeroPrompt(): DownedHeroPrompt {
     const {
         battle,
         viewer: { isDM },
-        actions,
-    } = useBattleScene();
+    } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const [dismissed, setDismissed] = useState<string[]>([]);
 

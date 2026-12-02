@@ -3,7 +3,10 @@
 import { type Dispatch, useMemo } from 'react';
 
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneData,
+    useBattleSceneIntents,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { useSpellMapTargeting } from '@/lib/hooks/battle/spells/useSpellMapTargeting';
 import {
     spellAimTargets,
@@ -30,7 +33,9 @@ export function useSpellBookTargets(
     flow: SpellFlowState,
     dispatch: Dispatch<SpellFlowAction>
 ) {
-    const scene = useBattleScene();
+    const scene = useBattleSceneData();
+
+    const { intents } = useBattleSceneIntents();
 
     const order = scene.battle.initiativeOrder;
 
@@ -110,8 +115,8 @@ export function useSpellBookTargets(
         candidates: mapCandidates,
         inRange,
         filteredOut,
-        setMapAim: scene.intents.setMapAim,
-        setMapPick: scene.intents.setMapPick,
+        setMapAim: intents.setMapAim,
+        setMapPick: intents.setMapPick,
     });
 
     const aimPreviewAt = (cell: GridPoint) => ({

@@ -6,7 +6,11 @@ import { LogFilterBar } from './LogFilterBar';
 import { LogTimeline } from './LogTimeline';
 
 import { BattleLogLoadEarlier } from '@/components/battle/log/BattleLogLoadEarlier';
-import { useBattleRules, useBattleScene } from '@/lib/hooks/battle';
+import {
+    useBattleRules,
+    useBattleScene,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import {
     filterLog,
     type LogFilter,
@@ -14,7 +18,9 @@ import {
 } from '@/lib/utils/battle/view';
 
 export function BattleLog() {
-    const { battle, viewer, log } = useBattleScene();
+    const { battle, viewer } = useBattleSceneData();
+
+    const { log } = useBattleScene();
 
     const { hpTerm } = useBattleRules();
 

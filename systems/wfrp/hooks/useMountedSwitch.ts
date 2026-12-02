@@ -1,6 +1,10 @@
 'use client';
 
-import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
+import {
+    isSystemActionPending,
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { mountedOp } from '@/systems/wfrp/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/edition';
@@ -8,7 +12,9 @@ import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useMountedSwitch(participant: BattleParticipant) {
-    const { battle, actions } = useBattleScene();
+    const { battle } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const id = participant.basicInfo.id;
 

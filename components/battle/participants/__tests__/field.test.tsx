@@ -17,7 +17,7 @@ import { ParticipantList } from '@/components/battle/participants/ParticipantLis
 import { ParticipantRow } from '@/components/battle/participants/ParticipantRow';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { BattleSceneContext, BattleSceneDataContext } from '@/lib/hooks/battle';
+import { BattleSceneContexts } from '@/lib/hooks/battle';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -117,11 +117,16 @@ function scene(isDM = false) {
 function wrap(value: BattleSceneValue) {
     return function Wrapper({ children }: { children: ReactNode }) {
         return (
-            <BattleSceneDataContext.Provider value={value}>
-                <BattleSceneContext.Provider value={value}>
-                    {children}
-                </BattleSceneContext.Provider>
-            </BattleSceneDataContext.Provider>
+            <BattleSceneContexts
+                value={
+                    Object.assign(
+                        { actions: {}, intents: {} },
+                        value
+                    ) as BattleSceneValue
+                }
+            >
+                {children}
+            </BattleSceneContexts>
         );
     };
 }

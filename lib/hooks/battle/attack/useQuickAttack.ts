@@ -6,7 +6,7 @@ import { AttackType } from '@/lib/constants/battle';
 import { isTargetableForViewer } from '@/lib/hooks/battle/attack/useAttackTargets';
 import type { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { forcedFor } from '@/lib/utils/battle/flows/forced-for';
@@ -30,7 +30,7 @@ export function useQuickAttack(
     attacker: BattleParticipant | null,
     ready: boolean
 ) {
-    const { battle, select } = useBattleScene();
+    const { battle, select } = useBattleSceneData();
 
     const [sel, setSel] = useState<Selection | null>(null);
 

@@ -19,7 +19,8 @@ import { HudButton } from '@/components/hud';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleRules,
-    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
     type useDmParticipantActions,
 } from '@/lib/hooks/battle';
 import { reopenPlanItems, useBattlePlan } from '@/lib/hooks/battles';
@@ -43,7 +44,9 @@ export function BattleBlock({
 }: BattleBlockProps) {
     const t = useTranslations('battleDm');
 
-    const { battle, actions } = useBattleScene();
+    const { battle } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
 
     const { hpTerm } = useBattleRules();
 

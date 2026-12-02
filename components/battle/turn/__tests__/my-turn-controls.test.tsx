@@ -93,7 +93,12 @@ vi.mock('@/lib/hooks/battle/attack/useQuickAttack', () => ({
     useQuickAttack: () => ({ open: false, begin: vi.fn() }),
 }));
 vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
-    useBattleScene: () => ({
+    ...((fn) => ({
+        useBattleScene: fn,
+        useBattleSceneData: fn,
+        useBattleSceneActions: fn,
+        useBattleSceneIntents: fn,
+    }))(() => ({
         anyPending: false,
         roster: { hero: null },
         battle: {
@@ -115,7 +120,7 @@ vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
             mapPick: turnState.mapPick,
             setAttackReady: vi.fn(),
         },
-    }),
+    })),
 }));
 vi.mock('@/lib/hooks/battle/spells/useSpellBook', () => ({
     useBonusSpells: () => ({}),
