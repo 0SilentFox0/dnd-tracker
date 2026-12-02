@@ -8,7 +8,7 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 
-const burst = (exploding?: SpellDefinition['exploding']): CastableSpell => ({
+const burst = (exploding?: NonNullable<SpellDefinition['casting']>['exploding']): CastableSpell => ({
     id: 'sb',
     name: 'Sorcerous Burst',
     level: 0,
@@ -23,7 +23,7 @@ const burst = (exploding?: SpellDefinition['exploding']): CastableSpell => ({
             { kind: 'dealDamage', amount: { spellRoll: 100 }, damageType: 'force' },
         ],
         raceModifiers: [],
-        ...(exploding && { exploding }),
+        ...(exploding && { casting: { exploding } }),
     } as CastableSpell['definition'],
 });
 

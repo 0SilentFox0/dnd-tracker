@@ -19,7 +19,10 @@ import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { clamp } from '@/lib/utils/common/clamp';
-import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
+import {
+    type SpellCastingTime,
+    TARGETING_BOUNDS,
+} from '@/lib/utils/spells/model/schema';
 
 export interface SpellMagicSystem {
     conditions: SpellMagicFieldsProps['conditions'];
@@ -46,6 +49,17 @@ export function SpellFormPowerFields({
 
     const [advanced, setAdvanced] = useState(false);
 
+    const setExploding = (exploding: SpellCastingTime['exploding']) => {
+        const { exploding: _old, ...rest } = formData.casting ?? {};
+
+        const casting = exploding ? { ...rest, exploding } : rest;
+
+        setFormData({
+            ...formData,
+            casting: Object.keys(casting).length ? casting : undefined,
+        });
+    };
+
     const zone = targeting.kind === 'template' ? targeting.zone : undefined;
 
     return (
@@ -63,6 +77,35 @@ export function SpellFormPowerFields({
                 <p className="mt-1 text-sm text-muted-foreground">
                     {tp('baseDiceHint')}
                 </p>
+            </div>
+            <div className="ds-span">
+                <label className="flex items-center gap-2">
+                    <Checkbox
+                        id="exploding-on"
+                        checked={!!formData.casting?.exploding}
+                        onCheckedChange={(on) => setExploding(on === true ? {} : undefined)}
+                    />
+                    {tp('exploding')}
+                </label>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    {tp('explodingHint')}
+                </p>
+                {formData.casting?.exploding && (
+                    <div className="mt-2">
+                        <Label htmlFor="exploding-max">{tp('explodingMax')}</Label>
+                        <NumberOrFormulaInput
+                            id="exploding-max"
+                            min={0}
+                            max={10}
+                            optional
+                            value={formData.casting.exploding.max}
+                            variables={variables}
+                            onChange={(max) =>
+                                setExploding(max === undefined ? {} : { max })
+                            }
+                        />
+                    </div>
+                )}
             </div>
             {magic && (
                 <magic.Fields

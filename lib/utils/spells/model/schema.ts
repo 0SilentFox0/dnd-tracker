@@ -95,6 +95,7 @@ export const SpellCastingTimeSchema = z.object({
     trigger: z.string().trim().min(1).max(1000).optional(),
     reactionOn: SpellReactionOnSchema.optional(),
     limits: SpellLimitsSchema.optional(),
+    exploding: z.object({ max: FlatSchema.optional() }).optional(),
 });
 
 export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;
@@ -629,7 +630,6 @@ export const SpellDefinitionSchema = z
         fixedDice: z.boolean().optional(),
         damageBonus: z.number().int().min(-20).max(40).optional(),
         perObjectFeet: z.number().int().min(5).max(60).optional(),
-        exploding: z.object({ max: FlatSchema.optional() }).optional(),
     })
     .refine(attackNeedsEnemy, ATTACK_TARGET_ISSUE);
 

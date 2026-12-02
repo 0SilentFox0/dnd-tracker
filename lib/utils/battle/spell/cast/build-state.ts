@@ -34,20 +34,22 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
 
     const def = spell.definition;
 
+    const exploding = def.casting?.exploding;
+
     const clientRolls = [...params.diceRolls, ...phase.extraRolls];
 
     const sides = params.dice?.sides ?? 0;
 
     const cap = clamp(
-        def.exploding?.max === undefined
+        exploding?.max === undefined
             ? EXPLODE_SAFETY_CAP
-            : resolveFlat(def.exploding.max, readyCaster),
+            : resolveFlat(exploding.max, readyCaster),
         0,
         EXPLODE_SAFETY_CAP
     );
 
     const exploded =
-        def.exploding && sides > 0
+        exploding && sides > 0
             ? explodeRolls(clientRolls, sides, cap, input.rng)
             : [];
 
