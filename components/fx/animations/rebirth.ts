@@ -11,12 +11,8 @@ import {
 } from '@/components/fx/runtime/geometry';
 import { emit, shoot } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
-import { leafPath, taperedStroke } from '@/components/fx/runtime/shapes';
-import {
-    animateEl,
-    schedule,
-    timeline,
-} from '@/components/fx/runtime/stage';
+import { drawLeaf, taperedStroke } from '@/components/fx/runtime/shapes';
+import { animateEl, schedule, timeline } from '@/components/fx/runtime/stage';
 import { HEAL_MOTES } from '@/components/fx/runtime/swatches';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 
@@ -55,23 +51,12 @@ interface Petal extends FxPoint {
     born: number;
 }
 
-function leaf(
-    g: CanvasRenderingContext2D,
-    at: FxPoint,
-    angle: number,
-    size: number
-) {
-    g.save();
-    g.translate(at.x, at.y);
-    g.rotate(angle);
-    leafPath(g, 0, size, size * 0.42);
-    g.fillStyle = '#5cb040';
-    g.fill();
-    g.strokeStyle = '#1e4a14';
-    g.lineWidth = 0.7;
-    g.stroke();
-    g.restore();
-}
+const LEAF = {
+    belly: 0.42,
+    fill: '#5cb040',
+    stroke: '#1e4a14',
+    lineWidth: 0.7,
+};
 
 function blossom(
     g: CanvasRenderingContext2D,
@@ -183,11 +168,12 @@ export const rebirth: FxAnimation = ({ stage, from, targets }) =>
 
                             const open = clamp01((grow - at) / 0.25);
 
-                            leaf(
+                            drawLeaf(
                                 g,
                                 p,
                                 (at * 10 + k) % 2 ? -0.5 : Math.PI + 0.5,
-                                9 * open
+                                9 * open,
+                                LEAF
                             );
                         }
 
@@ -242,14 +228,15 @@ export const rebirth: FxAnimation = ({ stage, from, targets }) =>
                             [0.1, -1.4],
                             [0.6, -0.9],
                         ] as const)
-                            leaf(
+                            drawLeaf(
                                 g,
                                 {
                                     x: face.x + dx * face.r,
                                     y: face.y - face.r * 0.85,
                                 },
                                 a,
-                                7
+                                7,
+                                LEAF
                             );
                     }
 
