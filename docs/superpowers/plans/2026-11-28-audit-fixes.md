@@ -128,14 +128,26 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 
 ## Q3. World / мапи (L) — `refactor/q3-world`
 
-- [ ] **Q3.1 Світ DM** (§3 п.10): `app/campaigns/[id]/dm/world/page-client.tsx` (959) → layout-компоненти в `components/world/editor/` (≤250 кожен); `useWorldEditorPage` (483) → `useWorldSelection`, `useWorldDialogs`, `useWorldEditorData`; прибрати setState під час рендера (`:70-90`) — похідний стан або ефект з ключем.
-- [ ] **Q3.2 WorldMapView** (`components/world/map/WorldMapView.tsx:194`, 607) → `useWorldMapGeometry`, `useWorldMapGestures` + підкомпоненти; повернути запис у `props-budget-exempt` (12→14 назад ≤12).
-- [ ] **Q3.3 Один fog-конвеєр** (§3 п.18): `lib/hooks/common/useFogCanvas.ts` (або `lib/utils/canvas/fog/` — врахувати новий untracked `hero-fog.ts` з іншої сесії, якщо вже в `main`) для `WorldFog.tsx` і `battle/map/fog/FogSurface.tsx`; один DPR-кап (параметр).
-- [ ] **Q3.4 Один undo-стек**: `lib/hooks/common/useUndoStack.ts` для `useMapArtEditor` (`:110-284`) і `useTileEditor` (`:64-132`); `useMapArtEditor` (581) → підхуки (tools, selection, persistence).
-- [ ] **Q3.5 Камера**: одна математика viewport (`lib/utils/common/viewport-math.ts` як канон) для `battle/camera/camera.ts:65-77` і `useGraphViewport.ts:118-132`.
-- [ ] **Q3.6** `WorldPlayClient.tsx:40-392` — дані в хук `useWorldPlayView`; клон `useWorldEditorPage:284`↔`useWorldPlay:70` → спільна функція; `lib/server/battle-maps/library-service.ts` (636) → підфайли; `WorldFog.tsx` (558) після Q3.3 ≤300.
+- [x] **Q3.1 Світ DM** (ebd390da0; виконано: page-client 959→89 рядків, 11 компонентів у components/world/editor/page/; useWorldEditorPage → композер 141 рядок + editor-page/ (useWorldSelection, useWorldDialogs, useWorldEditorData, …); setState під час рендера замінено похідним станом + ефектом) (§3 п.10): `app/campaigns/[id]/dm/world/page-client.tsx` (959) → layout-компоненти в `components/world/editor/` (≤250 кожен); `useWorldEditorPage` (483) → `useWorldSelection`, `useWorldDialogs`, `useWorldEditorData`; прибрати setState під час рендера (`:70-90`) — похідний стан або ефект з ключем.
+- [x] **Q3.2 WorldMapView** (e35b1ad56; виконано: WorldMapView 800→~150 рядків; хуки useWorldMapGeometry/useWorldMapGestures/useWorldMapMarkers у lib/hooks/world/map-view/, чисті хелпери lib/utils/world/map-box.ts, підкомпоненти і WorldMapContext у components/world/map/view/; props heroes/enemies/dragHeroes згруповано в `units` — запис у props-budget 14→12) (`components/world/map/WorldMapView.tsx:194`, 607) → `useWorldMapGeometry`, `useWorldMapGestures` + підкомпоненти; повернути запис у `props-budget-exempt` (12→14 назад ≤12).
+- [x] **Q3.3 Один fog-конвеєр** (4dd6ba5a5; виконано: спільний хук `useFogCanvas`/`useCloudMotion`, чисте полотно-математика в `lib/utils/canvas/fog/{reveal-carve,reveal-mask,world-fog-painter,fog-canvas}`; DPR-кап — параметр: 2 світ / 1.5 бій; WorldFog 558→165, FogSurface 315→281) (§3 п.18): `lib/hooks/common/useFogCanvas.ts` (або `lib/utils/canvas/fog/` — врахувати новий untracked `hero-fog.ts` з іншої сесії, якщо вже в `main`) для `WorldFog.tsx` і `battle/map/fog/FogSurface.tsx`; один DPR-кап (параметр).
+- [x] **Q3.4 Один undo-стек** (2df95ddd7; виконано: `useUndoStack<T>` у lib/hooks/common, `useMapArtEditor` розбито на підхуки в `map-art-editor/`, composer 101 рядок): `lib/hooks/common/useUndoStack.ts` для `useMapArtEditor` (`:110-284`) і `useTileEditor` (`:64-132`); `useMapArtEditor` (581) → підхуки (tools, selection, persistence).
+- [x] **Q3.5 Камера** (b2990e34f; виконано: `clampAxisOffset` + `wheelDeltaPx` у viewport-math; camera.ts і useGraphViewport на них, табличні тести): одна математика viewport (`lib/utils/common/viewport-math.ts` як канон) для `battle/camera/camera.ts:65-77` і `useGraphViewport.ts:118-132`.
+- [x] **Q3.6** (частково 038ed394e: WorldPlayClient + клон editor/play; WorldFog ≤300 4dd6ba5a5; library-service → підфайли 3a22116de) `WorldPlayClient.tsx:40-392` — дані в хук `useWorldPlayView`; клон `useWorldEditorPage:284`↔`useWorldPlay:70` → спільна функція; `lib/server/battle-maps/library-service.ts` (636) → підфайли; `WorldFog.tsx` (558) після Q3.3 ≤300.
 
 Приймання: у зоні 0 файлів >500, функцій >120 ≤10 (було 61); live-run: редактор світу (точки, шари, туман, undo), map art (штамп, undo/redo), гравець на світовій мапі, туман у бою.
+
+### Хвости Q3
+
+- Не зроблено при мерджі (за рішенням власника змерджено раніше): фінальне ревʼю Opus, `/simplify`, live-run (світ DM+гравець, туман світу, map art undo/redo, тайли, бій з туманом і камерою desktop/phone), оновлення `docs/architecture/world-map.md`.
+- Повний `test:run` до злиття з main `aa9b7b789`: 3 файли / 7 тестів впали; відомий лише `app/api/__tests__/world-travel-api.test.ts` «перший візит — одна p…» (не той, що відомий хвіст «гравець — 403»). Інші 2 файли не встановлено (другий прогін зупинено власником). Після злиття з main (perf/test-speed-2) тести не запускались, лише tsc/cycles.
+- `useUndoStack` тримає стеки в ref, `canUndo/canRedo` дзеркалить у state (оновлюються на наступному рендері) — перевірити undo/redo в map art і тайлах наживо.
+- `WorldMapView` — функція трохи >120 рядків (JSX + деструктуризація props); `FogSurface` setup-колбек ~115.
+- `useFogCanvas` має опцію `offscreen: 'skip'` для бою (старий життєвий цикл), світ — stop/resume підписки як раніше.
+- `viewport-math.clampOffset` (crop-гілка) не переведено на `clampAxisOffset`: розбіжність в останніх знаках float; `camera.ts` використовує ту саму формулу, табличний тест на 9 знаків.
+- `wheelDeltaPx` вживає лише `useGraphViewport` (`usePanPinch`/`useViewport`/`useMapCamera` читають тільки знак `deltaY`).
+- Q3.1: два `eslint-disable react-hooks/set-state-in-effect` з причинами в `lib/hooks/world/editor-page/`.
+- `library-service` не мав UVTT/міжкампанійного копіювання; з `content-copy` нічого перевикористати.
 
 ## Q4. Battle UI (M) — `refactor/q4-battle-ui`
 

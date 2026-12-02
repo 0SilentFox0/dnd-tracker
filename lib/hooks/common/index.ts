@@ -27,6 +27,7 @@ export { useExpiry } from './useExpiry';
 export type { UseFileImportReturn } from './useFileImport';
 export { useFileImport } from './useFileImport';
 export { useFlip } from './useFlip';
+export { useCloudMotion, useFogCanvas } from './useFogCanvas';
 export { type FogQuality, useFogCompact, useFogQuality } from './useFogQuality';
 export { type GhostFlash, useGhostValue } from './useGhostValue';
 export { useHydrated } from './useHydrated';

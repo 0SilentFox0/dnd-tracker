@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
+import { useUndoStack } from '@/lib/hooks/common/useUndoStack';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
 import { diffTileChunks } from '@/lib/utils/battle/tiles/diff';
 import {
@@ -61,9 +62,7 @@ export function useTileEditor(input: {
 
     const [brushSize, setBrush] = useState(1);
 
-    const [undoStack, setUndoStack] = useState<TileCellChange[][]>([]);
-
-    const [redoStack, setRedoStack] = useState<TileCellChange[][]>([]);
+    const history = useUndoStack<TileCellChange[]>({ limit: HISTORY_LIMIT });
 
     const dirtyPatches = useMemo(
         () =>
@@ -103,39 +102,29 @@ export function useTileEditor(input: {
             if (result.changes.length === 0) return;
 
             setChunks(result.chunks);
-            setUndoStack((stack) =>
-                [...stack, result.changes].slice(-HISTORY_LIMIT)
-            );
-            setRedoStack([]);
+            history.push(result.changes);
         },
-        [brushSize, chunks, input.mapSize, selectedTileId, tool]
+        [brushSize, chunks, history, input.mapSize, selectedTileId, tool]
     );
 
     const undo = useCallback(() => {
-        const changes = undoStack.at(-1);
+        const changes = history.undo();
 
-        if (!changes) return;
-
-        setChunks((current) => applyTileChanges(current, changes, 'before'));
-        setUndoStack((stack) => stack.slice(0, -1));
-        setRedoStack((stack) => [...stack, changes]);
-    }, [undoStack]);
+        if (changes)
+            setChunks((current) => applyTileChanges(current, changes, 'before'));
+    }, [history]);
 
     const redo = useCallback(() => {
-        const changes = redoStack.at(-1);
+        const changes = history.redo();
 
-        if (!changes) return;
-
-        setChunks((current) => applyTileChanges(current, changes, 'after'));
-        setRedoStack((stack) => stack.slice(0, -1));
-        setUndoStack((stack) => [...stack, changes].slice(-HISTORY_LIMIT));
-    }, [redoStack]);
+        if (changes)
+            setChunks((current) => applyTileChanges(current, changes, 'after'));
+    }, [history]);
 
     const acceptSaved = useCallback(() => {
         setBaseChunks(chunks);
-        setUndoStack([]);
-        setRedoStack([]);
-    }, [chunks]);
+        history.clear();
+    }, [chunks, history]);
 
     return {
         chunks,
@@ -150,8 +139,8 @@ export function useTileEditor(input: {
             setBrush(Math.max(1, Math.min(3, Math.round(size)))),
         dirtyPatches,
         isDirty: dirtyPatches.length > 0,
-        canUndo: undoStack.length > 0,
-        canRedo: redoStack.length > 0,
+        canUndo: history.canUndo,
+        canRedo: history.canRedo,
         onStroke,
         undo,
         redo,
