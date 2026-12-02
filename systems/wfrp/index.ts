@@ -40,6 +40,7 @@ import { editionOf } from './rules/edition';
 import { WFRP_EQUIPMENT } from './rules/equipment';
 import { WFRP_MAGIC } from './rules/magic';
 import { redactWfrpSlot } from './rules/redact';
+import { WFRP_POOLS } from './rules/resource-pools';
 import { onSession } from './rules/session';
 import { acceptsWfrpSheetTest, rollWfrpSheetTest } from './rules/sheet-test';
 import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
@@ -98,11 +99,8 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         initial: initialCharacteristics,
     },
     resources: {
-        limits: (row) => {
-            const c = readCharacteristics(row);
-
-            return { fateMax: fortuneMax(c), fateLimit: c.fate };
-        },
+        tempHp: false,
+        pools: WFRP_POOLS,
         seed: (characteristics) => ({
             fortune: fortuneMax(readCharacteristics({ characteristics })),
         }),

@@ -24,11 +24,14 @@ import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterResources,
+    PoolValues,
+    ResourcesStored,
     SheetRollBody,
     SheetRollResult,
 } from '@/types/characters';
 import type { FeatData } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
+import type { TextRef } from '@/types/text';
 
 export interface CharacterHpInput {
     level: number;
@@ -41,6 +44,23 @@ export interface SheetBlockInput {
     resources: CharacterResources;
     participant?: BattleParticipant;
 }
+
+export type ResourcePoolRow = {
+    characteristics: unknown;
+    resources: ResourcesStored;
+};
+
+export type ResourcePoolSpec = {
+    key: string;
+    label: TextRef;
+    /** Static upper bound of the edit body: above it the request is a 400 */
+    bound: number;
+    /** Clamp target; undefined = no upper limit */
+    max: (row: ResourcePoolRow) => number | undefined;
+    editableBy: 'dm' | 'owner';
+    onReset: 'max' | 'keep' | 'drop';
+    keepOnRest: boolean;
+};
 
 export interface SheetTestInput {
     participant: BattleParticipant;
@@ -55,7 +75,7 @@ export interface SheetTestInput {
 
 /** `resourcesAfter` holds the absolute resource values the roll leaves (Fortune/Fate spend); the handler writes them under lock */
 export type SheetTestResult = SheetRollResult & {
-    resourcesAfter?: Pick<CharacterResources, 'fortune' | 'fate'>;
+    resourcesAfter?: PoolValues;
 };
 
 export type SystemInputCtx =
@@ -120,11 +140,10 @@ export interface RuleSystemDefinition {
         ): unknown;
     };
     resources?: {
-        limits?(row: { characteristics?: unknown }): {
-            fateMax?: number;
-            fateLimit?: number;
-        };
-        seed?(characteristics: unknown): Partial<CharacterResources>;
+        seed?(characteristics: unknown): PoolValues;
+        pools?: readonly ResourcePoolSpec[];
+        /** `false`: the system has no temp HP on the sheet */
+        tempHp?: false;
     };
     sheetTest: {
         accepts(body: { kind: string }): boolean;
