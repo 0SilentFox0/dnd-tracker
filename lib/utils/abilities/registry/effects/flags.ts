@@ -299,7 +299,7 @@ const BASE_FLAG_REGISTRY: {
                 name: 'perTurn',
                 input: 'select',
                 optional: true,
-                options: [{ value: 1 }],
+                options: [{ value: '1' }],
             },
         ],
         defaults: { amount: 3 },
