@@ -11,6 +11,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import { lineKey, textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     participantNames,
