@@ -1,11 +1,11 @@
+import { TARGETING_BOUNDS } from '@/lib/constants/spells';
 import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { clamp } from '@/lib/utils/common/clamp';
 import { expandDice } from '@/lib/utils/common/dice';
-import {
-    type CastTargeting,
-    type SpellTargeting,
-    TARGETING_BOUNDS,
+import type {
+    CastTargeting,
+    SpellTargeting,
 } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -32,9 +32,6 @@ export function targetingNumber(
 
     return Number.isFinite(raw) ? clamp(raw, bounds[0], bounds[1]) : bounds[0];
 }
-
-export const formulaText = (v: Stored): string | number =>
-    typeof v === 'number' ? v : v.formula;
 
 const opt = (v: Stored | undefined, caster: Caster, bounds: Bounds) =>
     v === undefined ? undefined : targetingNumber(v, caster, bounds);

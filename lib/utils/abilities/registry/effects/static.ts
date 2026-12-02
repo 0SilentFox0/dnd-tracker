@@ -22,9 +22,9 @@ import { abilityNature } from '@/lib/utils/abilities/engine/effects/effect-natur
 import { applySpellTimedEffect } from '@/lib/utils/abilities/engine/effects/opposing-spells';
 import { effectSource } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect, Flat, StaticEffect } from '@/lib/utils/abilities/schema';
-import { ROLL_STATS } from '@/lib/utils/abilities/schema/effects';
 import {
     DAMAGE_FILTER_KINDS,
+    ROLL_STATS,
     STAT_KEYS,
     statFlag,
 } from '@/lib/utils/abilities/schema/kinds';

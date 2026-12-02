@@ -1,5 +1,7 @@
+import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
     sizeWithin,
@@ -7,11 +9,7 @@ import {
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
-import {
-    GRAPPLED_BY_CASTER,
-    type SpellTargetFilter,
-} from '@/lib/utils/spells/model/schema';
+import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

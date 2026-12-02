@@ -5,24 +5,22 @@ import {
     type ConditionSubject,
     DAMAGE_KINDS,
     type DamageKind,
+    TERRAIN_CONDITION_KINDS,
+    type TerrainConditionKind,
 } from './kinds';
 
 import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
 
-export { CONDITION_SUBJECTS, type ConditionSubject } from './kinds';
+export {
+    CONDITION_SUBJECTS,
+    type ConditionSubject,
+    TERRAIN_CONDITION_KINDS,
+    type TerrainConditionKind,
+} from './kinds';
 
 export const WORN_ARMOR_KINDS = ['none', 'light', 'medium', 'heavy'] as const;
 
 export type WornArmorKind = (typeof WORN_ARMOR_KINDS)[number];
-
-export const TERRAIN_CONDITION_KINDS = [
-    'wall',
-    'barrier',
-    'hazard',
-    'difficult',
-] as const;
-
-export type TerrainConditionKind = (typeof TERRAIN_CONDITION_KINDS)[number];
 
 export type Condition =
     | { type: 'hpBelow'; who: ConditionSubject; percent: number }

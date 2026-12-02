@@ -4,6 +4,11 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { EffectMarker } from '@/lib/constants/battle';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { MONSTER_SIZES } from '@/lib/constants/monster';
+import {
+    GRAPPLED_BY_CASTER,
+    TARGETING_BOUNDS,
+    ZONE_MAX_ROUNDS,
+} from '@/lib/constants/spells';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import {
     DurationSchema,
@@ -116,14 +121,7 @@ export const TEMPLATE_SHAPES = [
     'emanation',
 ] as const;
 
-export const ZONE_MAX_ROUNDS = MAX_DURATION_ROUNDS;
-
-export const TARGETING_BOUNDS = {
-    range: [5, 600],
-    size: [5, 300],
-    maxTargets: [1, 20],
-    zoneRounds: [1, ZONE_MAX_ROUNDS],
-} as const;
+export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
 const bounded = (key: keyof typeof TARGETING_BOUNDS) =>
     z
@@ -199,7 +197,7 @@ export const SpellTargetFilterSchema = z.object({
     requiresLineOfSight: z.literal(true).optional(),
 });
 
-export const GRAPPLED_BY_CASTER = 'grappledByCaster';
+export { GRAPPLED_BY_CASTER };
 
 const filterField = SpellTargetFilterSchema.optional();
 

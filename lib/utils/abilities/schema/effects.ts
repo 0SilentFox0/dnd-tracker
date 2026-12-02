@@ -21,6 +21,7 @@ import {
     FORCED_ACTIONS,
     MANEUVERS,
     RESTRICTED_ACTION_KINDS,
+    ROLL_STATS,
     SAVE_SOURCE_TAGS,
     STAT_KEYS,
     type StatKey,
@@ -55,12 +56,6 @@ const timed = { ...target, duration: DurationSchema.optional() };
 const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 
 export const DiceBonusSchema = z.string().regex(/^[+-]?\d+d\d+$/);
-
-export const ROLL_STATS = [
-    'attackBonus',
-    'savingThrow',
-    'checkBonus',
-] as const;
 
 const hasValue = (e: {
     flat?: unknown;

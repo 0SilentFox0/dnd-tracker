@@ -20,8 +20,8 @@ import {
     type AnyConditionKey,
     type Condition,
     type ConditionSubject,
-    TERRAIN_CONDITION_KINDS,
 } from '@/lib/utils/abilities/schema';
+import { TERRAIN_CONDITION_KINDS } from '@/lib/utils/abilities/schema/kinds';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';

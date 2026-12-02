@@ -215,3 +215,14 @@ export function isActionScopedTrigger(t: Trigger): boolean {
         (t.event === 'reaction' && t.on === 'hitAgainst')
     );
 }
+
+export const ROLL_STATS = ['attackBonus', 'savingThrow', 'checkBonus'] as const;
+
+export const TERRAIN_CONDITION_KINDS = [
+    'wall',
+    'barrier',
+    'hazard',
+    'difficult',
+] as const;
+
+export type TerrainConditionKind = (typeof TERRAIN_CONDITION_KINDS)[number];

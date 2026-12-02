@@ -2,7 +2,7 @@ import type { SpellCost, SpellResolution, SpellTargeting } from './schema';
 
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
-import { formulaText } from '@/lib/utils/battle/spell/targeting/values';
+import { formulaText } from '@/lib/utils/spells/model/formula-text';
 import type { TextRef } from '@/types/text';
 
 export function targetingLabel(t: SpellTargeting): TextRef {
