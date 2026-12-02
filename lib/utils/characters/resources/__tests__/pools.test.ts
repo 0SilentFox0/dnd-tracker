@@ -74,9 +74,10 @@ describe('pools', () => {
         ).toThrowError(expect.objectContaining({ status: 422 }));
     });
 
-    it('an owner may not write a DM pool', () => {
+    it('an owner may write Fortune and Fate but not the DM-only Sin', () => {
         expect(ownerMayEdit({ pools: { sin: 1 } }, specs)).toBe(false);
-        expect(ownerMayEdit({ pools: { fortune: 1 } }, specs)).toBe(false);
+        expect(ownerMayEdit({ pools: { fortune: 1, fate: 1 } }, specs)).toBe(true);
+        expect(ownerMayEdit({ pools: { fortune: 1, sin: 1 } }, specs)).toBe(false);
         expect(ownerMayEdit({ hp: 1 }, specs)).toBe(true);
     });
 
