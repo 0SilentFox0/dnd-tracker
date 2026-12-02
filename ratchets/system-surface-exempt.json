@@ -88,7 +88,7 @@
     "lib/server/characters/core/update-character-schema.ts": 1,
     "lib/server/characters/operations/inventory-update.ts": 6,
     "lib/server/characters/operations/list.ts": 2,
-    "lib/server/characters/operations/patch.ts": 4,
+    "lib/server/characters/operations/patch/writer.ts": 4,
     "lib/server/compendium-import/adapters/content/monster.ts": 3,
     "lib/server/compendium-import/adapters/monster-traits.ts": 4,
     "lib/server/content/import/export.ts": 7,

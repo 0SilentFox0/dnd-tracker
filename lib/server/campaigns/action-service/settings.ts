@@ -1,0 +1,78 @@
+import { CAMPAIGN_INCLUDE, CAMPAIGN_OMIT } from '../create-campaign';
+import { need } from './shared';
+
+import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
+import { invalidateAllReference } from '@/lib/cache/tags';
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { CampaignKind } from '@/lib/constants/campaigns';
+import { prisma } from '@/lib/db';
+import { updateCampaignSchema } from '@/lib/schemas/campaigns';
+import { deleteCampaignRows } from '@/lib/server/campaigns/delete-campaign-rows';
+import { assertCan } from '@/lib/server/content/access';
+import { ContentError, parseInput } from '@/lib/server/content/errors';
+import {
+    withCampaignContentWrite,
+    withCampaignRuntimeWrite,
+} from '@/lib/server/content/write';
+import { afterContentCommit } from '@/lib/server/content/write-context';
+import type { Actor } from '@/lib/utils/api/actor';
+import { isPlatformAdmin } from '@/lib/utils/api/platform-admin';
+
+export async function updateCampaignSettings(actor: Actor, raw: unknown) {
+    assertCan(actor, need());
+
+    const data = parseInput(updateCampaignSchema, raw);
+
+    return withCampaignContentWrite(actor.campaignId, async () => {
+        if (data.visibility !== undefined) {
+            const row = await prisma.campaign.findUnique({
+                where: { id: actor.campaignId },
+                select: { kind: true },
+            });
+
+            if (
+                actor.via !== 'session' ||
+                row?.kind !== CampaignKind.TEMPLATE ||
+                !isPlatformAdmin(actor.userId)
+            )
+                throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+        }
+
+        const updated = await prisma.campaign.update({
+            where: { id: actor.campaignId },
+            data: {
+                ...data,
+                ...(data.description !== undefined && {
+                    description: data.description || null,
+                }),
+            },
+            include: CAMPAIGN_INCLUDE,
+            omit: CAMPAIGN_OMIT,
+        });
+
+        afterContentCommit(() =>
+            invalidateCampaignLists(updated.members.map((m) => m.userId))
+        );
+
+        return updated;
+    });
+}
+
+export async function deleteCampaign(actor: Actor) {
+    assertCan(actor, need(true, true));
+
+    return withCampaignRuntimeWrite(actor.campaignId, async () => {
+        const members = await prisma.campaignMember.findMany({
+            where: { campaignId: actor.campaignId },
+            select: { userId: true },
+        });
+
+        await deleteCampaignRows(prisma, actor.campaignId);
+        afterContentCommit(async () => {
+            await invalidateCampaignLists(members.map((m) => m.userId));
+            invalidateAllReference(actor.campaignId);
+        });
+
+        return { success: true };
+    });
+}

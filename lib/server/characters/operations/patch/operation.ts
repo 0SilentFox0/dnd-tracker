@@ -1,0 +1,76 @@
+import { NextResponse } from 'next/server';
+
+import { requireCharacterRecord } from '../../access';
+import { gateOptions } from '../../operation-runner';
+import {
+    characterHandler,
+    defineCharacterOperation,
+} from '../../operation-runner';
+import { patchCore } from './write';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { CharacterStatus } from '@/lib/constants/characters';
+import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { ContentError } from '@/lib/server/content/errors';
+import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import type { Actor } from '@/lib/utils/api/actor';
+import { errorResponse } from '@/lib/utils/api/api-response';
+
+export const patchOperation = defineCharacterOperation({
+    name: 'patch',
+    action: 'update character',
+    schema: updateCharacterSchema,
+    gate: async (ctx) => {
+        const gate = await requireCharacterRecord(
+            ctx.campaignId,
+            ctx.characterId,
+            { ...gateOptions(ctx), notFound: API_ERRORS.NOT_FOUND }
+        );
+
+        if (gate instanceof NextResponse) return gate;
+
+        const { access, character } = gate;
+
+        if (
+            !access.isDM &&
+            !(
+                character.controlledBy === access.userId &&
+                access.campaign.allowPlayerEdit
+            )
+        )
+            return errorResponse(API_ERRORS.FORBIDDEN, 403);
+
+        if (!access.isDM && character.status === CharacterStatus.PENDING)
+            return errorResponse(API_ERRORS.DRAFT_EDIT_VIA_DRAFT, 403);
+
+        return gate;
+    },
+    prepare: async ({ access, character }, data) => {
+        if (!access.isDM || data.avatar === undefined) return data;
+
+        const avatar = await resolveAvatarForPersistence(data.avatar, {
+            campaignId: character.campaignId,
+            current: character.avatar,
+        });
+
+        if (!avatar.ok)
+            throw new ContentError(
+                avatar.message,
+                400,
+                undefined,
+                avatar.params
+            );
+
+        return { ...data, avatar: avatar.avatar };
+    },
+    run: patchCore,
+});
+
+const patch = characterHandler(patchOperation);
+
+export const patchCharacter = (
+    request: Request,
+    campaignId: string,
+    characterId: string,
+    actor?: Actor
+) => patch(request, campaignId, characterId, actor);

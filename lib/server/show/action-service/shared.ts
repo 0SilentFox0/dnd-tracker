@@ -1,0 +1,99 @@
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { prisma } from '@/lib/db';
+import { fullRowDigest, stampDigest } from '@/lib/server/assistant/digest';
+import type { JsonValue } from '@/lib/server/assistant/types';
+import { assertCan } from '@/lib/server/content/access';
+import { ContentError } from '@/lib/server/content/errors';
+import { readShowState } from '@/lib/server/show/show-store';
+import type { Actor } from '@/lib/utils/api/actor';
+import { isDmMember } from '@/lib/utils/api/is-dm';
+
+export type ShowInput = {
+    deckId?: string;
+    body?: Record<string, unknown>;
+    explicitRequest?: true;
+};
+
+export function safeMedia(value: unknown): JsonValue {
+    return JSON.parse(
+        JSON.stringify(value, (key, v) => {
+            if (
+                typeof v !== 'string' ||
+                !['url', 'imageUrl', 'nextImageUrl', 'coverUrl'].includes(key)
+            )
+                return v;
+
+            try {
+                const u = new URL(v);
+
+                return u.search || u.hash || u.username || u.password
+                    ? null
+                    : v;
+            } catch {
+                return null;
+            }
+        })
+    );
+}
+
+export const conflict = () => new ContentError(API_ERRORS.DECK_CONFLICT, 409);
+
+export function requiredDeck<T>(deck: T | undefined): T {
+    if (!deck) throw new ContentError(API_ERRORS.DECK_NOT_FOUND, 404);
+
+    return deck;
+}
+
+export async function access(actor: Actor, read = false) {
+    assertCan(actor, {
+        access: 'dm',
+        scope: read ? 'show:read' : 'show:write',
+    });
+
+    if (
+        !isDmMember(
+            await prisma.campaignMember.findMany({
+                where: { campaignId: actor.campaignId, userId: actor.userId },
+                select: { role: true },
+            })
+        )
+    )
+        throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+}
+
+/** Includes bindings (which deliberately preserve updatedAt), show/audio seq, and refs. */
+export async function state(actor: Actor, input: ShowInput) {
+    const campaignId = actor.campaignId;
+
+    const [decks, deck, show, scenes, tracks, tracksDigest, battles] =
+        await Promise.all([
+            stampDigest(prisma, 'SlideDeck', { campaignId }),
+            input.deckId
+                ? prisma.slideDeck
+                      .findFirst({ where: { id: input.deckId, campaignId } })
+                      .then((row) => row ?? undefined)
+                : undefined,
+            readShowState(campaignId),
+            prisma.scenarioPage.findMany({
+                where: { campaignId },
+                select: { id: true, kind: true },
+                orderBy: { id: 'asc' },
+            }),
+            prisma.campaignTrack.findMany({
+                where: { campaignId },
+                select: { id: true },
+                orderBy: { id: 'asc' },
+            }),
+            fullRowDigest(prisma, 'campaign_tracks', campaignId),
+            prisma.battleScene.findMany({
+                where: { campaignId },
+                select: { id: true, name: true, status: true },
+                orderBy: { id: 'asc' },
+            }),
+        ]);
+
+    if (input.deckId && !deck)
+        throw new ContentError(API_ERRORS.DECK_NOT_FOUND, 404);
+
+    return { decks, deck, show, scenes, tracks, tracksDigest, battles };
+}

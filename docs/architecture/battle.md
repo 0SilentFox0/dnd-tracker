@@ -19,7 +19,7 @@ Page `app/campaigns/[id]/battles/[battleId]/page.tsx` (server: `userId` from `ge
 
 ## Дії асистента над боєм
 
-`lib/server/battles/action-service.ts` — таблиці замість ланцюжків `if`: `COMMAND_CHECKS` (передперевірки команд `attack`/`spell`; пошук лише через `Object.hasOwn`), `OPERATIONS` (`operations.ts`, доступ `BattleAccess.*`). Нова команда з передперевіркою = рядок у `COMMAND_CHECKS`.
+`lib/server/battles/action-service/` — таблиці замість ланцюжків `if`: `COMMAND_CHECKS` (передперевірки команд `attack`/`spell`; пошук лише через `Object.hasOwn`), `OPERATIONS` (`operations.ts`, доступ `BattleAccess.*`). Нова команда з передперевіркою = рядок у `COMMAND_CHECKS`.
 
 ## Рульова система в бою
 

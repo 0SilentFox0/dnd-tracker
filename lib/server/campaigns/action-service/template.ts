@@ -1,0 +1,52 @@
+import { createCampaignFromBundle } from '../create-campaign';
+import { need } from './shared';
+
+import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
+import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
+import { prisma } from '@/lib/db';
+import { saveAsTemplateSchema } from '@/lib/schemas/templates';
+import { assertCan } from '@/lib/server/content/access';
+import { parseInput } from '@/lib/server/content/errors';
+import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
+import { afterContentCommit } from '@/lib/server/content/write-context';
+import {
+    prepareCampaignSource,
+    type PreparedCampaignSource,
+} from '@/lib/server/templates/prepare-source';
+import type { Actor } from '@/lib/utils/api/actor';
+
+export async function saveCampaignAsTemplate(
+    actor: Actor,
+    raw: unknown,
+    prepared?: PreparedCampaignSource
+) {
+    assertCan(actor, need(true, true));
+
+    const data = parseInput(saveAsTemplateSchema, raw);
+
+    return withCampaignRuntimeWrite(actor.campaignId, async () => {
+        const source =
+            prepared ??
+            (await prepareCampaignSource(prisma, actor.campaignId, {
+                userId: actor.userId,
+                mode: 'save',
+            }));
+
+        const created = await createCampaignFromBundle({
+            userId: actor.userId,
+            name: data.name,
+            description: data.description,
+            bundle: source.bundle,
+            contentLocale: source.contentLocale,
+            kind: CampaignKind.TEMPLATE,
+            visibility: CampaignVisibility.PRIVATE,
+            createdFromId: source.id,
+            sourceVersion: source.contentVersion,
+            layer: source.layer,
+        });
+
+        afterContentCommit(() => invalidateCampaignLists([actor.userId]));
+
+        return created;
+    });
+}

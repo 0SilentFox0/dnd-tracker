@@ -1,0 +1,70 @@
+import { NextResponse } from 'next/server';
+
+import { aiGuard } from './guard';
+
+import { discardGeneratedImage } from '@/lib/ai/generated-images';
+import { guarded } from '@/lib/ai/guarded';
+import { AiImageError, generateSlideImage } from '@/lib/ai/images';
+import { AI_BODY_LIMITS, isKnownImageModel } from '@/lib/constants/ai';
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import {
+    discardGeneratedImageSchema,
+    generateSlideImageSchema,
+} from '@/lib/schemas/ai';
+import { requireDM } from '@/lib/utils/api/api-auth';
+import { errorResponse } from '@/lib/utils/api/api-response';
+import { parseBody } from '@/lib/utils/api/parse-body';
+
+export const generateSlideImageHandler = (req: Request, campaignId: string) =>
+    guarded(
+        'generate slide image',
+        () => aiGuard(campaignId),
+        async (access) => {
+            const body = await parseBody(
+                generateSlideImageSchema,
+                req,
+                undefined,
+                { maxBytes: AI_BODY_LIMITS.slideImage }
+            );
+
+            if (body instanceof NextResponse) return body;
+
+            if (!isKnownImageModel(body.provider, body.model))
+                return errorResponse(API_ERRORS.AI_MODEL_UNKNOWN, 400);
+
+            try {
+                return NextResponse.json(
+                    await generateSlideImage({
+                        ...body,
+                        campaignId,
+                        userId: access.userId,
+                    })
+                );
+            } catch (error) {
+                if (error instanceof AiImageError)
+                    return errorResponse(error.message, error.status);
+
+                throw error;
+            }
+        }
+    );
+
+export const discardGeneratedImageHandler = (
+    req: Request,
+    campaignId: string
+) =>
+    guarded(
+        'discard generated image',
+        () => requireDM(campaignId),
+        async () => {
+            const body = await parseBody(discardGeneratedImageSchema, req);
+
+            if (body instanceof NextResponse) return body;
+
+            const outcome = await discardGeneratedImage(campaignId, body.url);
+
+            return outcome === 'foreign'
+                ? errorResponse(API_ERRORS.AI_IMAGE_NOT_OWNED, 400)
+                : NextResponse.json({ removed: outcome === 'removed' });
+        }
+    );

@@ -5,6 +5,7 @@ import {
     AI_IMAGE_ASPECTS,
     AI_IMAGE_PROMPT_MAX,
     AI_LIMITS,
+    AI_PROPOSAL_STATUSES,
     AI_PROVIDERS,
     AI_THREAD_MODES,
     API_TOKEN_SCOPES,
@@ -173,3 +174,10 @@ export const generateSlideImageSchema = z.object({
 });
 
 export const discardGeneratedImageSchema = z.object({ url: urlField(2048) });
+
+export const listProposalsQuerySchema = z.object({
+    pageId: z.string().min(1).max(40).optional(),
+    status: z.enum(AI_PROPOSAL_STATUSES).optional(),
+    summary: z.literal('1').optional(),
+    workspace: z.literal('true').optional(),
+});

@@ -22,10 +22,10 @@ import { resultLabel } from '@/lib/server/assistant/result-labels';
 import type { ActionResult } from '@/lib/server/assistant/types';
 import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
 import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { assertFingerprint } from '@/lib/server/common/action-service';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/actor';
-import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 
 export { characterIdSchema };
 export const CHARACTER_INPUTS = {
@@ -166,14 +166,11 @@ export async function runCharacterOperation(
 
             const characterId = String(input.characterId ?? '');
 
-            if (
-                expected &&
-                requestDigest(await characterFingerprint(actor, input)) !==
-                    expected
-            )
-                throw new ContentError(
-                    API_ERRORS.ASSISTANT_CHARACTERS_CHANGED,
-                    409
+            if (expected)
+                assertFingerprint(
+                    await characterFingerprint(actor, input),
+                    expected,
+                    API_ERRORS.ASSISTANT_CHARACTERS_CHANGED
                 );
 
             const data = (await runOperationCore(
