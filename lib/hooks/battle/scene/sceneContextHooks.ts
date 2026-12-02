@@ -1,0 +1,59 @@
+'use client';
+
+import { createContext, useContext } from 'react';
+
+import type {
+    BattleSceneActionsSlice,
+    BattleSceneIntentsSlice,
+} from '@/lib/hooks/battle/scene/useBattleSceneSlices';
+import type {
+    BattleSceneData,
+    BattleSceneValue,
+} from '@/lib/hooks/battle/types';
+
+export const BattleSceneContext = createContext<BattleSceneValue | null>(null);
+
+export const BattleSceneDataContext = createContext<BattleSceneData | null>(
+    null
+);
+
+export function useBattleScene(): BattleSceneValue {
+    const value = useContext(BattleSceneContext);
+
+    if (!value) throw new Error('useBattleScene requires BattleSceneProvider');
+
+    return value;
+}
+
+export const BattleSceneIntentsContext =
+    createContext<BattleSceneIntentsSlice | null>(null);
+
+export const BattleSceneActionsContext =
+    createContext<BattleSceneActionsSlice | null>(null);
+
+export function useBattleSceneIntents(): BattleSceneIntentsSlice {
+    const value = useContext(BattleSceneIntentsContext);
+
+    if (!value)
+        throw new Error('useBattleSceneIntents requires BattleSceneProvider');
+
+    return value;
+}
+
+export function useBattleSceneActions(): BattleSceneActionsSlice {
+    const value = useContext(BattleSceneActionsContext);
+
+    if (!value)
+        throw new Error('useBattleSceneActions requires BattleSceneProvider');
+
+    return value;
+}
+
+export function useBattleSceneData(): BattleSceneData {
+    const value = useContext(BattleSceneDataContext);
+
+    if (!value)
+        throw new Error('useBattleSceneData requires BattleSceneProvider');
+
+    return value;
+}

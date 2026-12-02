@@ -2,13 +2,13 @@
 
 import { createContext, useContext } from 'react';
 
-export type SceneSlotName = 'dock';
+import {
+    EMPTY_SCENE_SLOTS,
+    type SceneSlotName,
+    type SceneSlots,
+} from '@/types/battle-scene';
 
-export type SceneSlots = Record<SceneSlotName, HTMLElement | null>;
-
-export const EMPTY_SCENE_SLOTS: SceneSlots = {
-    dock: null,
-};
+export type { SceneSlotName, SceneSlots };
 
 export const SceneSlotsContext = createContext<SceneSlots>(EMPTY_SCENE_SLOTS);
 

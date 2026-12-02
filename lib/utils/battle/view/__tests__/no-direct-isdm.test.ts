@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -14,7 +14,7 @@ const SKIP = [
 ];
 
 // the real role of the session is read once here and drives the player-view flag
-const ALLOWED = new Set(['lib/hooks/battle/useBattleScene.ts']);
+const ALLOWED = new Set(['lib/hooks/battle/scene/useBattleScene.ts']);
 
 const DIRECT_READ = /\b(?:battle|battleData|data)\??\.isDM\b/;
 
@@ -30,6 +30,11 @@ function walk(dir: string): string[] {
 }
 
 describe('no direct battle.isDM reads', () => {
+    it('allowlisted files exist', () => {
+        for (const f of ALLOWED)
+            expect(existsSync(join(ROOT, f)), f).toBe(true);
+    });
+
     it('UI and hooks read the role from viewer.isDM / viewer.readOnly', () => {
         const hits = SCAN.flatMap((dir) => walk(join(ROOT, dir)))
             .map((file) => relative(ROOT, file))

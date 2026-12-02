@@ -3,17 +3,14 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { useCssVarWidth } from '@/lib/hooks/common';
-
-type DockSlots = { dock: HTMLElement | null };
-
-const EMPTY_SLOTS: DockSlots = { dock: null };
+import { EMPTY_SCENE_SLOTS, type SceneSlots } from '@/types/battle-scene';
 
 export function useSceneChrome() {
     const [mapBusy, setMapBusy] = useState(false);
 
     const [resultSlot, setResultSlot] = useState<HTMLDivElement | null>(null);
 
-    const [slots, setSlots] = useState<DockSlots>(EMPTY_SLOTS);
+    const [slots, setSlots] = useState<SceneSlots>(EMPTY_SCENE_SLOTS);
 
     const bindDock = useCallback((el: HTMLDivElement | null) => {
         setSlots((prev) => (prev.dock === el ? prev : { dock: el }));

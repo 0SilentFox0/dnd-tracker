@@ -6,14 +6,12 @@ import { HeartPulse, Skull, X } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { useBattleRules, useDownedHeroPrompt } from '@/lib/hooks/battle';
+import { useRichText } from '@/lib/i18n/use-rich-text';
 
 export function DmRevivePrompt() {
     const t = useTranslations('battleDm.revive');
 
-    const rich = useTranslations().rich as unknown as (
-        key: string,
-        values: Record<string, unknown>
-    ) => ReactNode;
+    const rich = useRichText();
 
     const { hpLabel } = useBattleRules();
 
@@ -31,7 +29,7 @@ export function DmRevivePrompt() {
                 >
                     <Skull className="size-4 shrink-0 text-hud-danger" />
                     <span className="min-w-0 flex-1">
-                        {rich(hpLabel.revive.message, {
+                        {rich(hpLabel.revive, {
                             name: p.basicInfo.name,
                             b: (chunks: ReactNode) => (
                                 <b className="hud-sc text-[var(--ink)]">

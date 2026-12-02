@@ -1,12 +1,6 @@
 'use client';
 
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useMemo,
-    useState,
-} from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -18,17 +12,12 @@ import {
 import { useBattleActions } from '@/lib/hooks/battle/dm/useBattleActions';
 import { useBattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
 import { useBattleSceneMap } from '@/lib/hooks/battle/scene/useBattleSceneMap';
-import type {
-    BattleSceneActionsSlice,
-    BattleSceneIntentsSlice,
-} from '@/lib/hooks/battle/scene/useBattleSceneSlices';
 import { useDisplayEffectMap } from '@/lib/hooks/battle/scene/useDisplayEffectMap';
 import { useParticipantClick } from '@/lib/hooks/battle/scene/useParticipantClick';
 import { usePusherBattleSync } from '@/lib/hooks/battle/scene/usePusherBattleSync';
 import { useBattleToast } from '@/lib/hooks/battle/turn/useBattleToast';
 import { usePlanMessageToast } from '@/lib/hooks/battle/turn/usePlanMessageToast';
 import type {
-    BattleSceneData,
     BattleSceneValue,
     SpellBookIntent,
 } from '@/lib/hooks/battle/types';
@@ -40,52 +29,16 @@ import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
 import { deriveScene, NO_ORDER } from '@/lib/utils/battle/view';
 import type { BattleScene } from '@/types/api';
 import type { BattleLogState, DmControl, ResultFx } from '@/types/battle-scene';
-export const BattleSceneContext = createContext<BattleSceneValue | null>(null);
-
-export const BattleSceneDataContext = createContext<BattleSceneData | null>(
-    null
-);
-
-export function useBattleScene(): BattleSceneValue {
-    const value = useContext(BattleSceneContext);
-
-    if (!value) throw new Error('useBattleScene requires BattleSceneProvider');
-
-    return value;
-}
-
-export const BattleSceneIntentsContext =
-    createContext<BattleSceneIntentsSlice | null>(null);
-
-export const BattleSceneActionsContext =
-    createContext<BattleSceneActionsSlice | null>(null);
-
-export function useBattleSceneIntents(): BattleSceneIntentsSlice {
-    const value = useContext(BattleSceneIntentsContext);
-
-    if (!value)
-        throw new Error('useBattleSceneIntents requires BattleSceneProvider');
-
-    return value;
-}
-
-export function useBattleSceneActions(): BattleSceneActionsSlice {
-    const value = useContext(BattleSceneActionsContext);
-
-    if (!value)
-        throw new Error('useBattleSceneActions requires BattleSceneProvider');
-
-    return value;
-}
-
-export function useBattleSceneData(): BattleSceneData {
-    const value = useContext(BattleSceneDataContext);
-
-    if (!value)
-        throw new Error('useBattleSceneData requires BattleSceneProvider');
-
-    return value;
-}
+export {
+    BattleSceneActionsContext,
+    BattleSceneContext,
+    BattleSceneDataContext,
+    BattleSceneIntentsContext,
+    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneData,
+    useBattleSceneIntents,
+} from '@/lib/hooks/battle/scene/sceneContextHooks';
 export { useBattleSceneDataValue } from '@/lib/hooks/battle/scene/useBattleSceneDataValue';
 
 export function useBattleSceneValue(
