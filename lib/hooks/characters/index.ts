@@ -22,7 +22,6 @@ export {
     useCharactersListView,
 } from './useCharactersListView';
 export { useCharacterTokens } from './useCharacterTokens';
-export { useProfileEditor } from './useProfileEditor';
 export { type ChoiceRefsView, useChoiceRefs } from './useChoiceRefs';
 export { useChoiceWizard } from './useChoiceWizard';
 export {
@@ -67,6 +66,7 @@ export {
     type RollKey,
     usePlayerDraftForm,
 } from './usePlayerDraftForm';
+export { useProfileEditor } from './useProfileEditor';
 export { useReviewCharacter } from './useReviewCharacter';
 export { useRollReveal } from './useRollReveal';
 export { useSpellBrowser } from './useSpellBrowser';
