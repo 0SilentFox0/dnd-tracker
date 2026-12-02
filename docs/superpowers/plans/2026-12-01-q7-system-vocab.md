@@ -404,10 +404,10 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 ## Кінець смуги (після Ч5)
 
-- [ ] `pnpm exec tsc --noEmit`, `pnpm cycles`, `pnpm lint:dirs --changed main`, один повний `pnpm test:run`; `system-contract`, `d6pool-battle` зелені; ratchet-и: `system-surface` ≤ знімок після Ч1, `system-vocab` і `system-core-imports` — baseline-и записані.
-- [ ] Фінальне ревʼю Opus-субагентом (`superpowers:requesting-code-review`) на весь diff; виправити Critical/Important. `/simplify` одним агентом.
+- [x] `pnpm exec tsc --noEmit`, `pnpm cycles`, `pnpm lint:dirs --changed main`, один повний `pnpm test:run` (3372 файли / 24764 тести); `system-contract`, `d6pool-battle` зелені; ratchet-и: `system-surface` ≤ знімок після Ч1, `system-vocab` і `system-core-imports` — baseline-и записані.
+- [x] Фінальне ревʼю Opus-субагентом (`superpowers:requesting-code-review`) на весь diff; виправити Critical/Important. `/simplify` одним агентом (`a00df1bc6`).
 - [ ] Live-run (Sonnet, `next build && next start`, prodcopy) за spec §5; таблиця сценарій/ок/проблема у `.superpowers/sdd/2026-12-01-q7/live-run.md`.
-- [ ] Документи: `docs/architecture/rule-systems.md` (Таблиця хуків: `resources.pools`, `sheetTest.parseExtra/spends/logData`, `characterLog.describe`, `magic.resource.slotKeyFor/hasAvailable`, `participant.unitStatblock`, `progression.hpLabel`, `SystemServer.errorParams`; Ratchet: `system-vocab`, `system-core-imports`; Prisma: нові файли схеми), `docs/architecture/battle.md` (мораль/лігво), `.claude/rules/db-deploy.md` (файли `systems/{d20,wfrp}.prisma`), `docs/STATUS.md`; у `2026-11-28-audit-fixes.md` Q7 — `[x]` + хвости Q5 з позначкою Q7.
+- [x] Документи: `docs/architecture/rule-systems.md` (Таблиця хуків: `resources.pools`, `sheetTest.parseExtra/spends/logData`, `characterLog.describe`, `magic.resource.slotKeyFor/hasAvailable`, `participant.unitStatblock`, `progression.hpLabel`, `SystemServer.errorParams`; Ratchet: `system-vocab`, `system-core-imports`; Prisma: нові файли схеми), `docs/architecture/battle.md` (мораль/лігво), `.claude/rules/db-deploy.md` (файли `systems/{d20,wfrp}.prisma`), `docs/STATUS.md`; у `2026-11-28-audit-fixes.md` Q7 — `[x]` + хвости Q5 з позначкою Q7.
 - [ ] Мердж у `main` і push — лише за «так» власника, у тимчасовому worktree від `main`.
 
 **Деплой (після push, кожен крок за «так»):**
