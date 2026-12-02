@@ -190,7 +190,7 @@ wfrp: `fortune` (`bound: 9`, `max: r => fortuneMax(r.characteristics)`, `editabl
 - [x] **Step 2:** Додати тести: `fortune: 10` → 400, `sin: 11` → 400 (як зараз); невідомий ключ → 422; власник пише `sin` → як зараз; d20-персонаж шле `pools` → 422; d20 `tempHp` пишеться, wfrp — ні.
 - [x] **Step 3:** Реалізація; клієнт шле `{ pools: { fortune, fate, sin } }`. `pnpm test:related` на змінені файли. Коміт.
 
-### Task 2.3: Тест листа — `extra` слотом, результат `{ kind:'system' }`
+### Task 2.3: Тест листа — `extra` слотом, результат `{ kind:'system' }` (656ac944b)
 
 **Files:**
 - Modify: `lib/schemas/out-of-combat.ts:30-34, 57-77` (гілки `kind:'test'`: `extra: z.unknown().optional()` замість `fortune/rerolls/critical`)
