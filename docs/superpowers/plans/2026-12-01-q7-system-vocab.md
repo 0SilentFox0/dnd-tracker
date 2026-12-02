@@ -284,6 +284,8 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 ## Частина 4. Бойові шви (spec §3.4) — лише після мерджу Q4 у `main`
 
+**Стан (2026-12-02):** 4a зроблено (`b8668d253`); Q4 у `main` ще нема, 4.4 чекає (4b).
+
 Перед стартом: `git log main --oneline | grep -i "q4"` — якщо Q4 не змерджена, виконати лише задачі 4.1–4.3 і 4.5–4.7 (4a), а 4.4 (`hpTerm`, `components/battle/**`) — після Q4 (4b).
 
 ### Task 4.1: `moraleCap` → `ext.morale.cap` (bd863a8eb)
@@ -412,7 +414,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 1. Деплой (без DDL).
 2. `pnpm exec tsx scripts/db/backfill-morale-cap-ext.ts` на проді — dry-run, потім `--apply`.
 3. `pnpm exec tsx scripts/db/active-battles-report.ts` на проді.
-4. Якщо `legacyBattleData.lair = 0`, `legacyMoraleCap = 0`, `legacyResistSpent = 0` і Task 4.2 не знайшла читачів поза активним боєм — коміт «видалити legacy-читання lair/moraleCap» (`systems/lair/rules/state.ts` legacyLair, гілка в `upgradeD20State`), окремий push. Інакше — умова в STATUS.
+4. Якщо `legacyBattleData.lair = 0`, `legacyMoraleCap = 0`, `legacyResistSpent = 0` і Task 4.2 не знайшла читачів поза активним боєм — коміт «видалити legacy-читання lair/moraleCap» (`systems/lair/rules/state.ts` legacyLair, легасі-гілка `moraleCapOf` у `systems/morale/rules/cap.ts` і крок `upgrade` у `legacyShapes`), окремий push. Інакше — умова в STATUS.
 
 **Відкат:** з Ч4 — лише без активних боїв (`active-battles-report --expect-idle`).
 
