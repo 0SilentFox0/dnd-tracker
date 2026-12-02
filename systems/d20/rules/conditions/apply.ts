@@ -74,6 +74,68 @@ function halveMaxHp(p: BattleParticipant, timedKey: string): BattleParticipant {
     };
 }
 
+const exhaustionEffects = (
+    target: BattleParticipant,
+    variant: ApplyConditionOptions['rules']['conditions']['exhaustion'],
+    hadHalved: boolean,
+    timedKey: string
+): { next: BattleParticipant; messages: LogLine[] } => {
+    const next = syncExhaustion(target);
+
+    const level = exhaustionLevel(next);
+
+    const name = next.basicInfo.name;
+
+    if (level >= MAX_EXHAUSTION)
+        return {
+            next: {
+                ...next,
+                combatStats: {
+                    ...next.combatStats,
+                    currentHp: 0,
+                    status: CombatStatus.DEAD,
+                },
+            },
+            messages: [textRef('battleActions.condition.exhaustionDeath', { name })],
+        };
+
+    if (variant === '2014' && level >= 4 && !hadHalved)
+        return {
+            next: halveMaxHp(next, timedKey),
+            messages: [textRef('battleActions.condition.exhaustionHalved', { name })],
+        };
+
+    return { next, messages: [] };
+};
+
+const appliedLine = (
+    target: BattleParticipant,
+    opts: ApplyConditionOptions,
+    custom: ReturnType<typeof customConditionDef>
+): LogLine =>
+    textRef(
+        opts.permanent
+            ? 'battleActions.condition.applied'
+            : 'battleActions.condition.appliedTimed',
+        {
+            source: opts.sourceName,
+            target: target.basicInfo.name,
+            condition: custom
+                ? custom.name
+                : dynamicTextRef(`battleActions.condition.lower.${opts.key}`),
+            rounds: durationRef(opts.rounds),
+        }
+    );
+
+const noopResult = (
+    ps: BattleParticipant[],
+    message: LogLine
+): ApplyConditionResult => ({
+    participants: ps,
+    messages: [message],
+    blocked: false,
+});
+
 export function applyCondition5e(
     ps: BattleParticipant[],
     targetId: string,
@@ -88,47 +150,28 @@ export function applyCondition5e(
         : undefined;
 
     if (isCustomConditionKey(opts.key) && !custom)
-        return {
-            participants: ps,
-            messages: [
-                textRef('battleActions.condition.undefinedCustom', {
-                    source: opts.sourceName,
-                }),
-            ],
-            blocked: false,
-        };
+        return noopResult(
+            ps,
+            textRef('battleActions.condition.undefinedCustom', {
+                source: opts.sourceName,
+            })
+        );
 
     if (immune(ps, targetId, opts.key))
         return {
-            participants: ps,
-            messages: [
+            ...noopResult(
+                ps,
                 textRef('battleActions.condition.immune', {
                     source: opts.sourceName,
                     target: target.basicInfo.name,
-                }),
-            ],
+                })
+            ),
             blocked: true,
         };
 
     const variant = opts.rules.conditions.exhaustion;
 
-    const messages: LogLine[] = [
-        textRef(
-            opts.permanent
-                ? 'battleActions.condition.applied'
-                : 'battleActions.condition.appliedTimed',
-            {
-                source: opts.sourceName,
-                target: target.basicInfo.name,
-                condition: custom
-                    ? custom.name
-                    : dynamicTextRef(
-                          `battleActions.condition.lower.${opts.key}`
-                      ),
-                rounds: durationRef(opts.rounds),
-            }
-        ),
-    ];
+    const messages: LogLine[] = [appliedLine(target, opts, custom)];
 
     const hadHalved = target.battleData.activeEffects.some(
         (e) => e.exhaustionHpHalved
@@ -136,10 +179,7 @@ export function applyCondition5e(
 
     const input = custom
         ? customConditionInput(custom, { ...opts, exhaustion: variant })
-        : conditionEffectInput(opts.key, {
-              ...opts,
-              exhaustion: variant,
-          });
+        : conditionEffectInput(opts.key, { ...opts, exhaustion: variant });
 
     if (!input) return { participants: ps, messages: [], blocked: true };
 
@@ -152,32 +192,11 @@ export function applyCondition5e(
         };
 
     if (opts.key === 'exhaustion') {
-        next = syncExhaustion(next);
+        const exhausted = exhaustionEffects(next, variant, hadHalved, opts.timedKey);
 
-        const level = exhaustionLevel(next);
+        next = exhausted.next;
 
-        if (level >= MAX_EXHAUSTION) {
-            next = {
-                ...next,
-                combatStats: {
-                    ...next.combatStats,
-                    currentHp: 0,
-                    status: CombatStatus.DEAD,
-                },
-            };
-            messages.push(
-                textRef('battleActions.condition.exhaustionDeath', {
-                    name: next.basicInfo.name,
-                })
-            );
-        } else if (variant === '2014' && level >= 4 && !hadHalved) {
-            next = halveMaxHp(next, opts.timedKey);
-            messages.push(
-                textRef('battleActions.condition.exhaustionHalved', {
-                    name: next.basicInfo.name,
-                })
-            );
-        }
+        messages.push(...exhausted.messages);
     }
 
     if (
@@ -189,16 +208,15 @@ export function applyCondition5e(
             (e) => !!e.abilityKey?.startsWith(DODGE_KEY_PREFIX)
         ).participant;
 
-    const applied = updateParticipant(ps, targetId, () => next);
+    const dropped = dropConcentrationIfIncapacitated(
+        updateParticipant(ps, targetId, () => next),
+        targetId
+    );
 
-    const dropped = dropConcentrationIfIncapacitated(applied, targetId);
+    messages.push(...dropped.messages);
 
     if (!hasCondition(next, 'incapacitated'))
-        return {
-            participants: dropped.participants,
-            messages: [...messages, ...dropped.messages],
-            blocked: false,
-        };
+        return { participants: dropped.participants, messages, blocked: false };
 
     const released = releaseGrapples(
         dropped.participants,
@@ -208,7 +226,7 @@ export function applyCondition5e(
 
     return {
         participants: released.participants,
-        messages: [...messages, ...dropped.messages, ...released.messages],
+        messages: [...messages, ...released.messages],
         blocked: false,
     };
 }
