@@ -77,24 +77,6 @@ export const filterQueueByView = (
             view.visibleIds.has(e.participant.basicInfo.id)
     );
 
-export function turnsUntil(
-    queue: QueueEntry[],
-    myIds: string[]
-): number | null {
-    let count = 0;
-
-    for (const e of queue) {
-        if (e.kind === 'round') continue;
-
-        if (myIds.includes(e.participant.basicInfo.id) && !e.down)
-            return e.current ? 0 : count;
-
-        if (!e.down) count += 1;
-    }
-
-    return null;
-}
-
 export function queueKeys(queue: QueueEntry[]): string[] {
     const seen = new Map<string, number>();
 

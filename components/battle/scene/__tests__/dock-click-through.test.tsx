@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MapCameraControls } from '../../map/camera/MapCameraControls';
 import { ActionDock } from '../../turn/dock/ActionDock';
@@ -29,6 +29,8 @@ const props = {
 };
 
 describe('dock click-through', () => {
+    beforeEach(resetHudVisibility);
+
     afterEach(() => {
         cleanup();
         resetHudVisibility();

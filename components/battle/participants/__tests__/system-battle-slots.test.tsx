@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
+import { HeroStatesPanel } from '@/components/battle/participants/hero/HeroStatesPanel';
 import { ParticipantRow } from '@/components/battle/participants/ParticipantRow';
 import { systemUiOf } from '@/components/systems';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -58,5 +59,15 @@ describe('battle slots in the participant row', () => {
 
         renderRow('wfrp');
         expect(screen.queryByText('Кидки смерті')).toBeNull();
+    });
+
+    it('HeroStatesPanel: the condition test slot exists for wfrp only', () => {
+        expect(systemUiOf('wfrp').battle.ConditionTestPanel).toBeDefined();
+        expect(systemUiOf('dnd5e').battle.ConditionTestPanel).toBeUndefined();
+
+        const { wrapper, me } = fakeScene();
+
+        render(<HeroStatesPanel hero={me} round={1} />, { wrapper });
+        expect(screen.queryByText(/Спробувати зняти/)).toBeNull();
     });
 });

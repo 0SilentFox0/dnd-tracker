@@ -239,12 +239,13 @@ describe('BattleSceneContexts slices', () => {
     it('keeps the actions slice identity for a fresh but equal mutation result', () => {
         const { rerender } = render(tree(scene()));
 
-        seen.actions = [];
+        const before = seen.actions.at(-1);
+
+        resetRenders();
         act(() => rerender(tree(scene({ selectedId: 'x', toast: 'a' }))));
 
-        const first = seen.actions.at(0);
-
-        expect(seen.actions.every((s) => s === first)).toBe(true);
+        expect(renders.actions).toBe(0);
+        expect(seen.actions.at(-1)).toBe(before);
     });
 
     it.each([

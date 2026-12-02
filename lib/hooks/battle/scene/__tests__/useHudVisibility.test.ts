@@ -1,15 +1,18 @@
 // @vitest-environment happy-dom
 import { renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
     getHudVisibility,
+    resetHudVisibility,
     toggleHudAll,
     toggleHudBlock,
     useHudHotkey,
 } from '@/lib/hooks/battle/scene/useHudVisibility';
 
 describe('hud visibility store', () => {
+    afterEach(resetHudVisibility);
+
     it('toggles a single block', () => {
         toggleHudBlock('hero');
 

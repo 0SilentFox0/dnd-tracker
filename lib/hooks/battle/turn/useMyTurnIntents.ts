@@ -99,5 +99,4 @@ export function useMyTurnIntents({
         beginQuick,
         clearAttackIntent,
     ]);
-
 }
