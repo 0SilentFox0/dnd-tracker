@@ -861,6 +861,7 @@
       "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}",
       "hot": "healing {amount}/round × {rounds}",
       "hotTemp": "temp HP {amount}/round × {rounds}",
+      "maxHpReduce": "max HP −{amount}{fromDamage, select, yes { (by the damage dealt)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
       "maxHpBoost": "max HP +{amount}",
       "tempHp": "temporary HP {amount}",
       "berserk": "berserk: auto-attacks a random creature, +{percent}% damage × {rounds}",

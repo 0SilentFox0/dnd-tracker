@@ -861,6 +861,7 @@
       "dot": "{type} {amount}/раунд × {rounds}{linked, select, yes {, поки діє стан} other {}}",
       "hot": "лікування {amount}/раунд × {rounds}",
       "hotTemp": "тимчасові HP {amount}/раунд × {rounds}",
+      "maxHpReduce": "макс. HP −{amount}{fromDamage, select, yes { (на завдану шкоду)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
       "maxHpBoost": "максимум HP +{amount}",
       "tempHp": "тимчасові HP {amount}",
       "berserk": "шал: автоатака випадкової істоти, +{percent}% шкоди × {rounds}",

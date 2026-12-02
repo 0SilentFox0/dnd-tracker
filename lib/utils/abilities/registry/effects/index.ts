@@ -223,6 +223,14 @@ const BASE_EFFECT_REGISTRY: {
         fields: [
             AMOUNT,
             { name: 'upcastAmount', input: 'number', optional: true },
+            { name: 'reduce', input: 'toggle', optional: true },
+            {
+                name: 'fromDamageDealt',
+                input: 'toggle',
+                optional: true,
+                visibleWhen: (e) => e.reduce === true,
+            },
+            { ...DURATION_FIELD, visibleWhen: (e) => e.reduce === true },
             TARGET_FIELD,
         ],
         describe: describeMaxHpBoost,

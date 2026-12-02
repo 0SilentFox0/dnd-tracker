@@ -76,6 +76,8 @@
     "vsSpells": "Only against spells",
     "whileTempHp": "Only while temp HP remain",
     "upcastDamage": "Damage per slot level above base",
+    "reduce": "Reduces max HP instead",
+    "fromDamageDealt": "Reduction = damage this cast dealt",
     "upcastAmount": "Temp HP per slot level above base",
     "skills": "Skills",
     "kinds": "Proficiency",

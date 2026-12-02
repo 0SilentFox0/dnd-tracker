@@ -622,12 +622,25 @@ const RaiseDeadSchema = z.object({
     ...target,
 });
 
-const MaxHpBoostSchema = z.object({
-    kind: z.literal('maxHpBoost'),
-    amount: AmountSchema,
-    upcastAmount: z.number().int().min(1).max(100).optional(),
-    ...target,
-});
+const MaxHpBoostSchema = z
+    .object({
+        kind: z.literal('maxHpBoost'),
+        amount: AmountSchema,
+        upcastAmount: z.number().int().min(1).max(100).optional(),
+        reduce: z.literal(true).optional(),
+        fromDamageDealt: z.literal(true).optional(),
+        duration: DurationSchema.optional(),
+        ...target,
+    })
+    .refine(
+        (e) =>
+            e.reduce === true ||
+            (e.fromDamageDealt === undefined && e.duration === undefined),
+        {
+            message: 'abilities.validation.reduceOnly',
+            path: ['reduce'],
+        }
+    );
 
 const HelpSchema = z.object({ kind: z.literal('help'), ...target });
 

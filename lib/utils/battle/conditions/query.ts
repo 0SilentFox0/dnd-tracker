@@ -64,12 +64,12 @@ export function exhaustionLevel(p: BattleParticipant): number {
     return Math.min(MAX_EXHAUSTION, sum);
 }
 
-export function restoreExhaustionHp(
+export function restoreMaxHp(
     p: BattleParticipant,
     removed: ActiveEffect[]
 ): BattleParticipant {
     const back = removed.reduce(
-        (acc, e) => acc + (e.exhaustionHpHalved ?? 0),
+        (acc, e) => acc + (e.exhaustionHpHalved ?? 0) + (e.maxHpReduced ?? 0),
         0
     );
 
@@ -128,10 +128,12 @@ export function removeEffects(
         list.filter((e) => !gone(e))
     );
 
+    const restored = restoreMaxHp(stripped, removed);
+
     return {
         participant: removed.some((e) => carries(e, 'exhaustion'))
-            ? syncExhaustion(restoreExhaustionHp(stripped, removed))
-            : stripped,
+            ? syncExhaustion(restored)
+            : restored,
         removed,
     };
 }

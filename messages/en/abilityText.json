@@ -37,6 +37,7 @@
     "help": "🤝 {ability}: {target} has advantage on the next attack",
     "regenSuppressed": "🚫 {label}: {target} does not regenerate this turn",
     "hotTemp": "🛡 {ability}: +{amount} temp. HP/round → {target} ({rounds})",
+    "maxHpReduced": "💔 {ability}: {target} loses {amount} maximum HP",
     "maxHpBoost": "✚ {ability}: {target} gains +{amount} maximum and current HP",
     "effectEnded": "✨ {ability}: effect ended on {target}",
     "forcedAction": "🗣️ {ability}: {target} — {action}{hasSource, select, yes { (from {source})} other {}}",

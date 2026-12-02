@@ -127,7 +127,9 @@ export const isPerTarget = (e: Effect) =>
     (targetOf(e) === undefined || targetOf(e) === 'eventTarget');
 
 export const readsEventDamage = (e: Effect) =>
-    (e.kind === 'heal' || e.kind === 'dealDamage') &&
+    (e.kind === 'heal' ||
+        e.kind === 'dealDamage' ||
+        (e.kind === 'maxHpBoost' && e.fromDamageDealt === true)) &&
     typeof e.amount === 'object' &&
     'percentOf' in e.amount &&
     e.amount.percentOf === 'eventDamage';

@@ -109,7 +109,10 @@ function runEffect(
         targetIds: state.targetIds,
         ...state.info,
         roll,
-        damage: state.dealt,
+        damage:
+            effect.kind === 'maxHpBoost' && effect.fromDamageDealt
+                ? (state.dealtTo?.[ids[0]] ?? 0)
+                : state.dealt,
     };
 
     const r = applyEffect({

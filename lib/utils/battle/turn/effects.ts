@@ -1,6 +1,7 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { effectName } from '@/lib/utils/battle/common/terms';
+import { restoreMaxHp } from '@/lib/utils/battle/conditions/query';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { rollDice } from '@/lib/utils/common/dice';
 import { ActiveEffect, BattleParticipant } from '@/types/battle';
@@ -143,7 +144,14 @@ export function countDownRoundEffects(p: BattleParticipant): BattleParticipant {
               : [{ ...e, duration: e.duration - 1 }]
     );
 
-    return { ...p, battleData: { ...p.battleData, activeEffects } };
+    const removed = p.battleData.activeEffects.filter(
+        (e) => !activeEffects.some((a) => a.id === e.id)
+    );
+
+    return restoreMaxHp(
+        { ...p, battleData: { ...p.battleData, activeEffects } },
+        removed
+    );
 }
 
 export function countDownAtTurnStart(effects: ActiveEffect[]): {

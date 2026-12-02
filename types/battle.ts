@@ -134,6 +134,8 @@ export interface ActiveEffect {
         tracksEffects?: true;
     };
     exhaustionHpHalved?: number;
+    /** Max HP taken by this effect; given back when it ends */
+    maxHpReduced?: number;
     exhaustionVariant?: RulesEdition;
 }
 

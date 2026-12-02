@@ -31,12 +31,14 @@ import {
     critDoublesDice,
     doubledDice,
 } from '@/lib/utils/battle/attack/crit-dice';
+import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions/set';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { regenSuppressed } from '@/lib/utils/battle/damage/regen-guard';
 import { isDying } from '@/lib/utils/battle/death-saves';
 import { keepsDown } from '@/lib/utils/battle/participant/state';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
+import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import { forgoDice } from '@/lib/utils/common/dice';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -449,7 +451,10 @@ export function applyMaxHpBoost(
     for (const id of input.targetIds) {
         const t = findParticipant(ps, id);
 
-        if (!t || !isActive(t)) continue;
+        if (!t) continue;
+
+        if (effect.reduce ? t.combatStats.status === CombatStatus.DEAD : !isActive(t))
+            continue;
 
         const amount = resolveAmount(effect.amount, {
             owner,
@@ -462,6 +467,54 @@ export function applyMaxHpBoost(
         });
 
         if (amount <= 0) continue;
+
+        if (effect.reduce) {
+            const cut = Math.min(amount, t.combatStats.maxHp - 1);
+
+            if (cut <= 0) continue;
+
+            const newMax = t.combatStats.maxHp - cut;
+
+            ps = replaceParticipant(ps, {
+                ...t,
+                combatStats: {
+                    ...t.combatStats,
+                    maxHp: newMax,
+                    currentHp: Math.min(t.combatStats.currentHp, newMax),
+                },
+                battleData: {
+                    ...t.battleData,
+                    activeEffects: addActiveEffect(
+                        t,
+                        {
+                            id: `${ability.key}#${input.effectIndex}:${t.battleData.activeEffects.length}`,
+                            name: ability.name,
+                            type: 'debuff',
+                            effects: [],
+                            maxHpReduced: cut,
+                            duration: effect.duration
+                                ? durationRounds(
+                                      effect.duration,
+                                      owner,
+                                      ctx.rng
+                                  )
+                                : PERMANENT_ROUNDS,
+                            ...(!effect.duration && { permanent: true }),
+                            source: effectSource(owner, ability),
+                        },
+                        ctx.round
+                    ),
+                },
+            });
+            messages.push(
+                textRef('abilityText.log.maxHpReduced', {
+                    ability: ability.name,
+                    target: t.basicInfo.name,
+                    amount: cut,
+                })
+            );
+            continue;
+        }
 
         ps = replaceParticipant(ps, {
             ...t,
@@ -573,9 +626,21 @@ export const describeHeal = (e: Of<'heal'>): Segment[] => [
     }),
 ];
 
-export const describeMaxHpBoost = (e: Of<'maxHpBoost'>): Segment[] => [
-    seg('summary.effects.maxHpBoost', { amount: amountSegment(e.amount) }),
-];
+export const describeMaxHpBoost = (e: Of<'maxHpBoost'>): Segment[] =>
+    e.reduce
+        ? [
+              seg('summary.effects.maxHpReduce', {
+                  amount: amountSegment(e.amount),
+                  fromDamage: e.fromDamageDealt ? 'yes' : 'no',
+                  hasDuration: e.duration ? 'yes' : 'no',
+                  ...(e.duration && { rounds: rounds(e) }),
+              }),
+          ]
+        : [
+              seg('summary.effects.maxHpBoost', {
+                  amount: amountSegment(e.amount),
+              }),
+          ];
 
 export const describeTempHp = (e: Of<'tempHp'>): Segment[] => [
     seg('summary.effects.tempHp', { amount: amountSegment(e.amount) }),
