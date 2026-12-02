@@ -807,7 +807,7 @@ describe('validatePack: wfrp spells', () => {
                         duration: { rounds: 1 },
                     },
                 ]),
-            'effect "applyCondition" is not allowed (dealDamage, heal, flag sense, modifyStat speed, charm or grantAbility only)',
+            'effect "applyCondition" is not allowed (dealDamage, heal, flag sense, modifyStat speed/initiative/characteristic, charm, grantAbility or a damage rider only)',
         ],
         [
             'zero dice with an effect',
@@ -963,11 +963,11 @@ describe('validatePack: wfrp spells', () => {
             'effect "modifyStat" is not allowed',
         ],
         [
-            'an initiative modifier',
+            'a max HP modifier',
             support(
                 {
                     kind: 'modifyStat',
-                    stat: 'initiative',
+                    stat: 'maxHp',
                     flat: 10,
                     duration: { rounds: 6 },
                 },
