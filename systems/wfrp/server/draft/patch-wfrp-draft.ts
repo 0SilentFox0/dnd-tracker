@@ -4,11 +4,10 @@ import { wfrpDraftIdentitySchema } from './wfrp-draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
 import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
+import { errorResponse,prisma } from '@/lib/server/systems/kit';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
 import { loadOwned } from '@/lib/utils/api/load-owned';
 import { parseBody } from '@/lib/utils/api/parse-body';
 

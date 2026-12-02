@@ -40,6 +40,7 @@ import {
     reactionAvailable,
     usableAbilities,
 } from '@/lib/utils/battle/view';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 const AttackWizard = dynamic(
@@ -148,9 +149,8 @@ export function MyTurnControls({
 
     const hasMagic =
         (!tested &&
-            Object.values(hero.spellcasting?.spellSlots ?? {}).some(
-                (s) => s.current > 0
-            )) ||
+            (ruleSystemOf(battle.rules).magic.resource?.hasAvailable(hero) ??
+                false)) ||
         (hero.spellcasting?.knownSpells.length ?? 0) > 0;
 
     const {
@@ -192,7 +192,14 @@ export function MyTurnControls({
             openSpell(spellBookIntent.level, spellBookIntent.spellId);
 
         clearSpellBook();
-    }, [spellBookIntent, phase, actionUsed, skipped, openSpell, clearSpellBook]);
+    }, [
+        spellBookIntent,
+        phase,
+        actionUsed,
+        skipped,
+        openSpell,
+        clearSpellBook,
+    ]);
 
     useEffect(() => {
         if (attackIntent === null) return;
@@ -371,9 +378,11 @@ export function MyTurnControls({
             {dock ? dockView : full}
             {!dock && countdown}
             {quick.open &&
-                (dockSlot
-                    ? createPortal(<QuickAttackCard quick={quick} />, dockSlot)
-                    : <QuickAttackCard quick={quick} />)}
+                (dockSlot ? (
+                    createPortal(<QuickAttackCard quick={quick} />, dockSlot)
+                ) : (
+                    <QuickAttackCard quick={quick} />
+                ))}
             <AttackWizard wizard={attack} />
             <SpellBook book={book} />
             {tested && systemUi.ChannelDialog && (

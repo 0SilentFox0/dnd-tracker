@@ -1,21 +1,23 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
     loadStashState,
     purseColumns,
 } from '@/lib/server/characters/core/stash-state';
-import { lockCharacters } from '@/lib/server/characters/lock';
-import { writeCharacterLog } from '@/lib/server/characters/log';
-import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
+import {
+    assertNotInActiveBattle,
+    ContentError,
+    lockCharacters,
+    prisma,
+    writeCharacterLog,
+} from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
@@ -64,7 +66,7 @@ export async function loadActiveHeroes(
     await assertNotInActiveBattle(
         campaignId,
         ids,
-        API_ERRORS.DOWNTIME_IN_BATTLE
+        WFRP_ERRORS.DOWNTIME_IN_BATTLE
     );
 
     return { ids, rows };
@@ -171,7 +173,7 @@ async function persistHeroes<H extends Written>(
             campaignId,
             characterId: h.id,
             actorUserId: access.userId,
-            kind: CharacterLogKind.DOWNTIME,
+            kind: 'downtime',
             data: data(h),
         }))
     );

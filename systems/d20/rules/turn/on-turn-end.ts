@@ -1,8 +1,8 @@
-import { textRef } from '@/lib/i18n/text-ref';
 import {
     findParticipant,
     replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { TurnHook, TurnSubjectCtx } from '@/lib/utils/rules/systems/types';
 import {
     dropConcentration,

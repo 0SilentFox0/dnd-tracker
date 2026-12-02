@@ -1,6 +1,4 @@
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { findFlags, inPlay, type Ruleset } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { isSwarm } from '@/systems/wfrp/rules/traits/creature';

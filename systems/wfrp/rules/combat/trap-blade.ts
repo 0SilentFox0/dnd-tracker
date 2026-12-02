@@ -9,8 +9,7 @@ import { participantChars } from './participant';
 import { canonWeaponUse } from './weapon-use';
 import { attackWearKey, breakWeapon } from './weapon-wear';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
+import { textRef, upsertLabeled } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

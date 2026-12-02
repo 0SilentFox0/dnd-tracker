@@ -1,6 +1,6 @@
 import { effectiveMorale } from './effective-morale';
 
-import { currentOf } from '@/lib/utils/battle/common/control';
+import { currentOf } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { pendingMoraleOf } from '@/systems/morale/rules/state';
 import type { BattleParticipant } from '@/types/battle';
@@ -31,7 +31,9 @@ export function awaitsMoraleCheck(
     )
         return false;
 
-    if (pendingMoraleOf(scope.scene.sceneState)?.participantId === participantId)
+    if (
+        pendingMoraleOf(scope.scene.sceneState)?.participantId === participantId
+    )
         return false;
 
     return effectiveMorale(current, scope.participants).value !== 0;

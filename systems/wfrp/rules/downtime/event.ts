@@ -1,8 +1,8 @@
 import { rollSlot, rowText } from '../tables/resolve';
 import type { PeriodSummary } from './types';
 
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 
 export function rollEvent(

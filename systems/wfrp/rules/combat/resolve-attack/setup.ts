@@ -1,8 +1,10 @@
 import { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import {
+    attackKindOf,
+    collectModifiers,
+    textRef,
+    withSelf,
+} from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,

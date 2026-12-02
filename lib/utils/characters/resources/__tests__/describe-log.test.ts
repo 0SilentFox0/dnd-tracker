@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { Locale } from '@/lib/i18n/config';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
+
+const D20_RULES = RulesetSchema.parse({ system: { key: 'd20' } });
 
 const getTranslator = async (locale: Locale) =>
     (
@@ -100,7 +103,7 @@ describe('describeCharacterLog', () => {
             '🔮 Arcane Recovery: відновлено 3 кіл слотів',
         ],
     ] as const)('%j', async (entry, key, text) => {
-        const described = describeCharacterLog(entry as never);
+        const described = describeCharacterLog(entry as never, D20_RULES);
 
         expect(described.key).toBe(key);
         expect(
@@ -118,7 +121,7 @@ describe('describeCharacterLog', () => {
                 mode: 'advantage',
                 inspiration: true,
             },
-        });
+        }, D20_RULES);
 
         expect(
             (await getTranslator('en'))(described.key, described.params)

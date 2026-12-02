@@ -11,6 +11,7 @@ import {
 } from '@/lib/server/compendium-import/bundle';
 import { unsafeCast } from '@/lib/utils/common/cast';
 import {
+    CORE_TABLE_ORDER,
     MODULE_COLUMN_REFS,
     MODULE_CONTENT_TABLES,
     MODULE_TABLE_KEY_OF_KIND,
@@ -25,8 +26,6 @@ type CoreDelegate =
     | 'race'
     | 'gameClass'
     | 'feat'
-    | 'career'
-    | 'background'
     | 'unit'
     | 'spell'
     | 'artifact'
@@ -51,31 +50,33 @@ const EXCLUDED_COLUMNS = new Set([
     'sourceHash',
 ]);
 
-const CORE_MODELS: ReadonlyArray<readonly [BundleTable, string, Delegate]> = [
-    ['spellGroups', 'SpellGroup', 'spellGroup'],
-    ['races', 'Race', 'race'],
-    ['classes', 'GameClass', 'gameClass'],
-    ['feats', 'Feat', 'feat'],
-    ['careers', 'Career', 'career'],
-    ['backgrounds', 'Background', 'background'],
-    ['units', 'Unit', 'unit'],
-    ['spells', 'Spell', 'spell'],
-];
-
-const CORE_MODELS_TAIL: ReadonlyArray<
-    readonly [BundleTable, string, Delegate]
+const CORE_MODELS: ReadonlyArray<
+    readonly [BundleTable, string, Delegate, number]
 > = [
-    ['artifacts', 'Artifact', 'artifact'],
-    ['tracks', 'CampaignTrack', 'campaignTrack'],
+    ['spellGroups', 'SpellGroup', 'spellGroup', CORE_TABLE_ORDER.spellGroups],
+    ['races', 'Race', 'race', CORE_TABLE_ORDER.races],
+    ['classes', 'GameClass', 'gameClass', CORE_TABLE_ORDER.classes],
+    ['feats', 'Feat', 'feat', CORE_TABLE_ORDER.feats],
+    ['units', 'Unit', 'unit', CORE_TABLE_ORDER.units],
+    ['spells', 'Spell', 'spell', CORE_TABLE_ORDER.spells],
+    ['artifacts', 'Artifact', 'artifact', CORE_TABLE_ORDER.artifacts],
+    ['tracks', 'CampaignTrack', 'campaignTrack', CORE_TABLE_ORDER.tracks],
 ];
 
 const ALL_MODELS: ReadonlyArray<readonly [BundleTable, string, Delegate]> = [
     ...CORE_MODELS,
     ...MODULE_CONTENT_TABLES.map(
-        (t) => [t.key as BundleTable, t.model, t.delegate as Delegate] as const
+        (t) =>
+            [
+                t.key as BundleTable,
+                t.model,
+                t.delegate as Delegate,
+                t.order,
+            ] as const
     ),
-    ...CORE_MODELS_TAIL,
-];
+]
+    .sort((a, b) => a[3] - b[3])
+    .map(([key, model, delegate]) => [key, model, delegate] as const);
 
 const SCALAR_ENUMS = Prisma as unknown as Record<
     string,

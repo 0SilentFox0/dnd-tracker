@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
+import { AbilitiesSchema } from '@/lib/utils/battle/kit';
 
 const setBonusTextSchema = z.object({
     name: z.string().optional(),

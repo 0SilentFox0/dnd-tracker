@@ -27,6 +27,15 @@ export const D20_META = {
     },
     dmSections: ['classes', 'backgrounds'],
     contentKinds: ['classes', 'backgrounds'],
+    contentTables: [
+        {
+            key: 'backgrounds',
+            model: 'Background',
+            delegate: 'background',
+            kind: 'backgrounds',
+            order: 5,
+        },
+    ],
     characteristicsColumns: [
         'strength',
         'dexterity',

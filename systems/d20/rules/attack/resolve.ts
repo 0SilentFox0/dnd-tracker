@@ -1,9 +1,8 @@
 import { calculateAttackRoll } from './roll';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
 import { cancelCritIfImmune } from '@/lib/utils/battle/attack/crit-immunity';
+import { findFlags,textRef } from '@/lib/utils/battle/kit';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';

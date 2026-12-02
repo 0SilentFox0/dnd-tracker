@@ -15,7 +15,7 @@ const run = (
 
     return runParticipantParts(
         ruleSystemOf(rules).participant?.fromCharacter,
-        { abilities } as unknown as BattleParticipant,
+        { abilities, battleData: {} } as unknown as BattleParticipant,
         { row: { level: 1, archetype }, rules, refs: {} }
     ).abilities as unknown as Record<string, unknown>;
 };

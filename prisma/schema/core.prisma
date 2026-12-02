@@ -9,7 +9,7 @@ datasource db {
 }
 
 model User {
-  questTracking QuestTracking[]
+  questTracking       QuestTracking[]
   id                  String               @id
   email               String               @unique
   displayName         String
@@ -36,7 +36,7 @@ model User {
 }
 
 model Campaign {
-  quests Quest[]
+  quests               Quest[]
   id                   String                @id @default(cuid())
   contentVersion       Int                   @default(0)
   sourceSync           CampaignSourceSync?
@@ -680,47 +680,6 @@ model StatusEffect {
   @@map("status_effects")
 }
 
-model Skill {
-  id                      String      @id @default(cuid())
-  campaignId              String
-  name                    String      @default("")
-  description             String?
-  spellId                 String?
-  spellGroupId            String?
-  createdAt               DateTime    @default(now())
-  icon                    String?
-  image                   String?
-  mainSkillId             String?
-  spellEnhancementTypes   Json        @default("[]")
-  spellEffectIncrease     Int?
-  spellTargetChange       Json?
-  spellAdditionalModifier Json?
-  spellNewSpellId         String?
-  grantedSpellId          String? // скіл додає це заклинання персонажу
-  spellEnhancementData    Json        @default("{}")
-  appearanceDescription   String? // опис вигляду для довідника гравців (редагує DM)
-  abilities               Json        @default("[]")
-  campaign                Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  mainSkill               MainSkill?  @relation(fields: [mainSkillId], references: [id])
-  spellGroup              SpellGroup? @relation(fields: [spellGroupId], references: [id])
-  spell                   Spell?      @relation(fields: [spellId], references: [id])
-  spellNewSpell           Spell?      @relation("SkillNewSpell", fields: [spellNewSpellId], references: [id])
-  grantedSpell            Spell?      @relation("SkillGrantedSpell", fields: [grantedSpellId], references: [id])
-  sourceId                String?
-  sourceHash              String?
-  slug                    String?
-
-  @@index([campaignId])
-  @@index([campaignId, id])
-  @@index([mainSkillId])
-  @@index([spellGroupId])
-  @@index([spellId])
-  @@index([grantedSpellId])
-  @@index([spellNewSpellId])
-  @@index([campaignId, sourceId])
-  @@map("skills")
-}
-
 model Race {
   id                   String   @id @default(cuid())
   campaignId           String
@@ -801,51 +760,6 @@ model Feat {
   @@map("feats")
 }
 
-model Background {
-  id                 String      @id @default(cuid())
-  campaignId         String
-  name               String
-  icon               String?
-  description        String?
-  choices            Json        @default("[]")
-  skillProficiencies Json        @default("[]")
-  toolProficiencies  Json        @default("[]")
-  originFeatId       String?
-  equipmentText      String?
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
-  sourceId           String?
-  sourceHash         String?
-  slug               String?
-  campaign           Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  characters         Character[]
-
-  @@index([campaignId, name])
-  @@index([originFeatId])
-  @@index([campaignId, sourceId])
-  @@map("backgrounds")
-}
-
-model Career {
-  id         String   @id @default(cuid())
-  campaignId String
-  name       String
-  icon       String?
-  class      String?
-  tiers      Json     @default("[]")
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  sourceId   String?
-  sourceHash String?
-  slug       String?
-  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-
-  @@unique([campaignId, name])
-  @@index([campaignId])
-  @@index([campaignId, sourceId])
-  @@map("careers")
-}
-
 model CompendiumSource {
   id         String   @id @default(cuid())
   campaignId String
@@ -894,30 +808,6 @@ model CompendiumImportRun {
   @@unique([campaignId, idempotencyKey])
   @@index([campaignId, createdAt])
   @@map("compendium_import_runs")
-}
-
-model MainSkill {
-  id                  String      @id @default(cuid())
-  campaignId          String
-  name                String
-  color               String
-  icon                String?
-  isEnableInSkillTree Boolean     @default(false)
-  spellGroupId        String?
-  role                String?
-  createdAt           DateTime    @default(now())
-  updatedAt           DateTime    @updatedAt
-  campaign            Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  spellGroup          SpellGroup? @relation(fields: [spellGroupId], references: [id], onDelete: SetNull)
-  skills              Skill[]
-  sourceId            String?
-  sourceHash          String?
-  slug                String?
-
-  @@index([campaignId])
-  @@index([spellGroupId])
-  @@index([campaignId, sourceId])
-  @@map("main_skills")
 }
 
 model CharacterToken {
@@ -1234,7 +1124,7 @@ model WorldMap {
 }
 
 model WorldMarker {
-  quests Quest[]
+  quests        Quest[]
   id            String           @id @default(cuid())
   mapId         String
   kind          String
@@ -1265,26 +1155,26 @@ model WorldMarker {
 }
 
 model WorldLayer {
-  id         String           @id @default(cuid())
-  mapId      String
-  name       String
-  color      String?
-  visibility String           @default("dm")
-  sortOrder  Int              @default(0)
-  imageUrl   String?
-  imgX       Float            @default(0)
-  imgY       Float            @default(0)
-  imgW       Float            @default(1)
-  imgH       Float            @default(1)
-  opacity    Float            @default(1)
-  icon       String?
+  id          String           @id @default(cuid())
+  mapId       String
+  name        String
+  color       String?
+  visibility  String           @default("dm")
+  sortOrder   Int              @default(0)
+  imageUrl    String?
+  imgX        Float            @default(0)
+  imgY        Float            @default(0)
+  imgW        Float            @default(1)
+  imgH        Float            @default(1)
+  opacity     Float            @default(1)
+  icon        String?
   zoneOpacity Float?
-  zoneLabels String?
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
-  map        WorldMap         @relation(fields: [mapId], references: [id], onDelete: Cascade)
-  markers    WorldMarker[]
-  heroes     WorldLayerHero[]
+  zoneLabels  String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  map         WorldMap         @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  markers     WorldMarker[]
+  heroes      WorldLayerHero[]
 
   @@index([mapId, sortOrder])
   @@map("world_layers")
@@ -1483,6 +1373,159 @@ model AcquaintanceNote {
   @@map("acquaintance_notes")
 }
 
+model Quest {
+  id          String           @id @default(cuid())
+  campaignId  String
+  title       String
+  description String           @default("")
+  kind        String           @default("main")
+  status      String           @default("active")
+  visible     Boolean          @default(false)
+  notes       String           @default("")
+  reward      String           @default("")
+  markerId    String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  campaign    Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  marker      WorldMarker?     @relation(fields: [markerId], references: [id], onDelete: SetNull)
+  objectives  QuestObjective[]
+  tracking    QuestTracking[]
+
+  @@index([campaignId, visible, status])
+  @@index([markerId])
+  @@map("quests")
+}
+
+model QuestObjective {
+  id        String  @id @default(cuid())
+  questId   String
+  title     String
+  completed Boolean @default(false)
+  visible   Boolean @default(false)
+  sortOrder Int     @default(0)
+  quest     Quest   @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@index([questId, sortOrder])
+  @@map("quest_objectives")
+}
+
+model QuestTracking {
+  questId String
+  userId  String
+  quest   Quest  @relation(fields: [questId], references: [id], onDelete: Cascade)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([questId, userId])
+  @@index([userId])
+  @@map("quest_tracking")
+}
+
+model OpsMetricBucket {
+  bucket DateTime
+  metric String
+  labels String   @default("")
+  n      Int
+  sum    Float
+  max    Float
+
+  @@id([bucket, metric, labels])
+  @@index([metric, bucket])
+  @@map("ops_metric_buckets")
+}
+
+model OpsMetricHourly {
+  bucket DateTime
+  metric String
+  labels String   @default("")
+  n      Int
+  sum    Float
+  max    Float
+
+  @@id([bucket, metric, labels])
+  @@index([metric, bucket])
+  @@map("ops_metric_hourly")
+}
+
+model OpsAlertState {
+  rule               String    @id
+  status             String    @default("ok")
+  since              DateTime  @default(now())
+  breachSince        DateTime?
+  lastValue          Float?
+  lastNotifiedAt     DateTime?
+  lastNotifiedStatus String?
+  silencedUntil      DateTime?
+  updatedAt          DateTime  @updatedAt
+
+  @@map("ops_alert_state")
+}
+
+model OpsAlertEvent {
+  id       String   @id @default(cuid())
+  rule     String
+  from     String
+  to       String
+  value    Float?
+  at       DateTime @default(now())
+  notified Boolean  @default(false)
+
+  @@index([at])
+  @@index([rule, at])
+  @@map("ops_alert_events")
+}
+
+model UserAccess {
+  userId    String
+  ip        String
+  country   String?
+  device    String?
+  firstSeen DateTime @default(now())
+  lastSeen  DateTime @default(now())
+  days      Int      @default(1)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, ip])
+  @@index([ip])
+  @@index([lastSeen])
+  @@map("user_access")
+}
+
+model UserActivityDay {
+  userId String
+  day    DateTime @db.Date
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
+  @@map("user_activity_days")
+}
+
+model AccountDeletion {
+  id             String   @id @default(cuid())
+  deletedAt      DateTime @default(now())
+  by             String // 'self' | 'admin'
+  accountAgeDays Int
+  campaigns      Int
+  emailHash      String?
+
+  @@index([deletedAt])
+  @@index([emailHash])
+  @@map("account_deletions")
+}
+
+model AdminAction {
+  id           String   @id @default(cuid())
+  at           DateTime @default(now())
+  adminUserId  String
+  action       String // 'ban' | 'unban' | 'signout' | 'delete'
+  targetUserId String
+  meta         Json     @default("{}")
+
+  @@index([targetUserId, at])
+  @@index([at])
+  @@map("admin_actions")
+}
+
 // BEGIN GENERATED BASE MODELS (scripts/db/gen-base-models.ts)
 
 model UnitBase {
@@ -1652,36 +1695,6 @@ model CampaignTrackBase {
   @@map("campaign_tracks_base")
 }
 
-model SkillBase {
-  id                      String
-  name                    String   @default("")
-  description             String?
-  spellId                 String?
-  spellGroupId            String?
-  createdAt               DateTime @default(now())
-  icon                    String?
-  image                   String?
-  mainSkillId             String?
-  spellEnhancementTypes   Json     @default("[]")
-  spellEffectIncrease     Int?
-  spellTargetChange       Json?
-  spellAdditionalModifier Json?
-  spellNewSpellId         String?
-  grantedSpellId          String? // скіл додає це заклинання персонажу
-  spellEnhancementData    Json     @default("{}")
-  appearanceDescription   String? // опис вигляду для довідника гравців (редагує DM)
-  abilities               Json     @default("[]")
-  slug                    String?
-  sourceCampaignId        String
-  validFrom               Int
-  validTo                 Int?
-
-  @@id([id, validFrom])
-  @@index([sourceCampaignId, validFrom, validTo])
-  @@index([sourceCampaignId, slug])
-  @@map("skills_base")
-}
-
 model RaceBase {
   id                   String
   name                 String
@@ -1761,207 +1774,4 @@ model FeatBase {
   @@map("feats_base")
 }
 
-model BackgroundBase {
-  id                 String
-  name               String
-  icon               String?
-  description        String?
-  choices            Json     @default("[]")
-  skillProficiencies Json     @default("[]")
-  toolProficiencies  Json     @default("[]")
-  originFeatId       String?
-  equipmentText      String?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime
-  slug               String?
-  sourceCampaignId   String
-  validFrom          Int
-  validTo            Int?
-
-  @@id([id, validFrom])
-  @@index([sourceCampaignId, validFrom, validTo])
-  @@index([sourceCampaignId, slug])
-  @@map("backgrounds_base")
-}
-
-model MainSkillBase {
-  id                  String
-  name                String
-  color               String
-  icon                String?
-  isEnableInSkillTree Boolean  @default(false)
-  spellGroupId        String?
-  role                String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime
-  slug                String?
-  sourceCampaignId    String
-  validFrom           Int
-  validTo             Int?
-
-  @@id([id, validFrom])
-  @@index([sourceCampaignId, validFrom, validTo])
-  @@index([sourceCampaignId, slug])
-  @@map("main_skills_base")
-}
-
-model CareerBase {
-  id               String
-  name             String
-  icon             String?
-  class            String?
-  tiers            Json     @default("[]")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime
-  slug             String?
-  sourceCampaignId String
-  validFrom        Int
-  validTo          Int?
-
-  @@id([id, validFrom])
-  @@index([sourceCampaignId, validFrom, validTo])
-  @@index([sourceCampaignId, slug])
-  @@map("careers_base")
-}
-
 // END GENERATED BASE MODELS
-
-model Quest {
-  id String @id @default(cuid())
-  campaignId String
-  title String
-  description String @default("")
-  kind String @default("main")
-  status String @default("active")
-  visible Boolean @default(false)
-  notes String @default("")
-  reward String @default("")
-  markerId String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  marker WorldMarker? @relation(fields: [markerId], references: [id], onDelete: SetNull)
-  objectives QuestObjective[]
-  tracking QuestTracking[]
-  @@index([campaignId, visible, status])
-  @@index([markerId])
-  @@map("quests")
-}
-model QuestObjective {
-  id String @id @default(cuid())
-  questId String
-  title String
-  completed Boolean @default(false)
-  visible Boolean @default(false)
-  sortOrder Int @default(0)
-  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
-  @@index([questId, sortOrder])
-  @@map("quest_objectives")
-}
-model QuestTracking {
-  questId String
-  userId String
-  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  @@id([questId, userId])
-  @@index([userId])
-  @@map("quest_tracking")
-}
-model OpsMetricBucket {
-  bucket DateTime
-  metric String
-  labels String @default("")
-  n Int
-  sum Float
-  max Float
-  @@id([bucket, metric, labels])
-  @@index([metric, bucket])
-  @@map("ops_metric_buckets")
-}
-model OpsMetricHourly {
-  bucket DateTime
-  metric String
-  labels String @default("")
-  n Int
-  sum Float
-  max Float
-  @@id([bucket, metric, labels])
-  @@index([metric, bucket])
-  @@map("ops_metric_hourly")
-}
-model OpsAlertState {
-  rule String @id
-  status String @default("ok")
-  since DateTime @default(now())
-  breachSince DateTime?
-  lastValue Float?
-  lastNotifiedAt DateTime?
-  lastNotifiedStatus String?
-  silencedUntil DateTime?
-  updatedAt DateTime @updatedAt
-  @@map("ops_alert_state")
-}
-model OpsAlertEvent {
-  id String @id @default(cuid())
-  rule String
-  from String
-  to String
-  value Float?
-  at DateTime @default(now())
-  notified Boolean @default(false)
-  @@index([at])
-  @@index([rule, at])
-  @@map("ops_alert_events")
-}
-
-model UserAccess {
-  userId    String
-  ip        String
-  country   String?
-  device    String?
-  firstSeen DateTime @default(now())
-  lastSeen  DateTime @default(now())
-  days      Int      @default(1)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([userId, ip])
-  @@index([ip])
-  @@index([lastSeen])
-  @@map("user_access")
-}
-
-model UserActivityDay {
-  userId String
-  day    DateTime @db.Date
-  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([userId, day])
-  @@index([day])
-  @@map("user_activity_days")
-}
-
-model AccountDeletion {
-  id             String   @id @default(cuid())
-  deletedAt      DateTime @default(now())
-  by             String // 'self' | 'admin'
-  accountAgeDays Int
-  campaigns      Int
-  emailHash      String?
-
-  @@index([deletedAt])
-  @@index([emailHash])
-  @@map("account_deletions")
-}
-
-model AdminAction {
-  id           String   @id @default(cuid())
-  at           DateTime @default(now())
-  adminUserId  String
-  action       String // 'ban' | 'unban' | 'signout' | 'delete'
-  targetUserId String
-  meta         Json     @default("{}")
-
-  @@index([targetUserId, at])
-  @@index([at])
-  @@map("admin_actions")
-}

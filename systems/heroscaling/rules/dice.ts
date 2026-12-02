@@ -1,4 +1,4 @@
-import type { Ruleset } from '@/lib/utils/rules';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import type { ParticipantPart } from '@/lib/utils/rules/systems/types';
 
 export function heroDiceTable(

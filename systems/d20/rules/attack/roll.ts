@@ -3,8 +3,6 @@ import { D20_REACH, d20AttackAbility } from './ability';
 
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import { getRandomCriticalEffect } from '@/lib/constants/critical-effects';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     attackBonusOf,
     type AttackMathSystem,
@@ -14,9 +12,9 @@ import {
 } from '@/lib/utils/battle/attack/bonus-math';
 import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
+import { type Ruleset, type StaticEffect, withSelf } from '@/lib/utils/battle/kit';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
-import { type Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

@@ -1,13 +1,16 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { currentOf, requireActor } from '@/lib/utils/battle/common/control';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { logFields } from '@/lib/utils/battle/log/lines';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    currentOf,
+    logFields,
+    type MutationResult,
+    requireActor,
+} from '@/lib/utils/battle/kit';
 import { assertCanAct } from '@/lib/utils/battle/turn';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';
@@ -19,7 +22,7 @@ export function requireCanon(ctx: BattleMutationContext): void {
     if (editionOf(ctx.meta.rules).actionsModel !== 'canon')
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 }
 
@@ -78,6 +81,6 @@ export function assertParticipantMomentum(ctx: BattleMutationContext): void {
     if (editionOf(ctx.meta.rules).momentumModel !== 'participant')
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 }

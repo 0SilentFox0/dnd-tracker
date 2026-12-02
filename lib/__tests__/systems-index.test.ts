@@ -123,7 +123,12 @@ describe('systems index', () => {
 
         await syncSystemsIndex(root);
 
-        for (const spec of ROOT_SPECS.filter((s) => s.file !== 'global.d.ts')) {
+        const perId = (file: string) =>
+            file !== 'global.d.ts' &&
+            file !== 'lib/constants/content-kinds.ts' &&
+            !ROOT_SPECS.find((s) => s.file === file)?.derived;
+
+        for (const spec of ROOT_SPECS.filter((s) => perId(s.file))) {
             const text = fs.readFileSync(path.join(root, spec.file), 'utf8');
 
             expect(text.indexOf('D6POOL'), spec.file).toBeGreaterThan(-1);
@@ -141,14 +146,25 @@ describe('systems index', () => {
     it('the lazy loader map lists a ui import only for ids with a ui layer', async () => {
         const root = fixture(['alpha', 'beta']);
 
-        write(root, 'systems/alpha/index.ts', 'export const ALPHA_MODULE = 1;\n');
-        write(root, 'systems/alpha/ui/index.ts', 'export const ALPHA_MODULE_UI = 1;\n');
+        write(
+            root,
+            'systems/alpha/index.ts',
+            'export const ALPHA_MODULE = 1;\n'
+        );
+        write(
+            root,
+            'systems/alpha/ui/index.ts',
+            'export const ALPHA_MODULE_UI = 1;\n'
+        );
         write(root, 'systems/beta/index.ts', 'export const BETA_MODULE = 1;\n');
 
         await syncSystemsIndex(root);
 
         const install = fs
-            .readFileSync(path.join(root, 'components/systems/install.ts'), 'utf8')
+            .readFileSync(
+                path.join(root, 'components/systems/install.ts'),
+                'utf8'
+            )
             .replace(/\s+/g, ' ');
 
         expect(install).toContain('import("@/systems/alpha/ui")');
@@ -159,7 +175,11 @@ describe('systems index', () => {
     it('a ui layer without the _MODULE_UI export gets no ui loader', async () => {
         const root = fixture(['alpha']);
 
-        write(root, 'systems/alpha/index.ts', 'export const ALPHA_MODULE = 1;\n');
+        write(
+            root,
+            'systems/alpha/index.ts',
+            'export const ALPHA_MODULE = 1;\n'
+        );
         write(root, 'systems/alpha/ui/index.ts', 'export const OTHER = 1;\n');
 
         await syncSystemsIndex(root);

@@ -38,10 +38,17 @@ import { WFRP_CONDITIONS } from './rules/conditions';
 import { WFRP_CONDITION_SET } from './rules/conditions/standard-set';
 import { editionOf } from './rules/edition';
 import { WFRP_EQUIPMENT } from './rules/equipment';
+import { describeWfrpLog } from './rules/log/describe';
 import { WFRP_MAGIC } from './rules/magic';
 import { redactWfrpSlot } from './rules/redact';
+import { WFRP_POOLS } from './rules/resource-pools';
 import { onSession } from './rules/session';
 import { acceptsWfrpSheetTest, rollWfrpSheetTest } from './rules/sheet-test';
+import {
+    parseWfrpSheetExtra,
+    wfrpSheetSpends,
+    wfrpSheetStaleError,
+} from './rules/sheet-test/extra';
 import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
 import { WFRP_TURN } from './rules/turn';
@@ -98,17 +105,17 @@ export const WFRP_MODULE: RuleSystemDefinition = {
         initial: initialCharacteristics,
     },
     resources: {
-        limits: (row) => {
-            const c = readCharacteristics(row);
-
-            return { fateMax: fortuneMax(c), fateLimit: c.fate };
-        },
+        tempHp: false,
+        pools: WFRP_POOLS,
         seed: (characteristics) => ({
             fortune: fortuneMax(readCharacteristics({ characteristics })),
         }),
     },
     sheetTest: {
         accepts: acceptsWfrpSheetTest,
+        parseExtra: parseWfrpSheetExtra,
+        spends: wfrpSheetSpends,
+        staleError: wfrpSheetStaleError,
         roll: rollWfrpSheetTest,
     },
     rest: { kinds: false, onSession },
@@ -119,6 +126,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     creation: true,
     downtime: true,
     corruption: true,
+    characterLog: { describe: [describeWfrpLog] },
     equipment: WFRP_EQUIPMENT,
     traits: WFRP_TRAITS,
     currency: {

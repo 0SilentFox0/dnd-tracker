@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { loadStashState } from '@/lib/server/characters/core/stash-state';
@@ -10,6 +9,7 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { planPeriod } from '@/systems/wfrp/rules/downtime/plan-period';
 import {
     passPeriod,
@@ -133,7 +133,7 @@ describe('setDowntime', () => {
         await expect(
             setDowntime(makeGate(), { endeavour: rest })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_UNSUPPORTED,
+            message: WFRP_ERRORS.DOWNTIME_UNSUPPORTED,
             status: 409,
         });
     });
@@ -158,16 +158,16 @@ describe('setDowntime', () => {
 
     it('propagates the active-battle guard with the downtime error', async () => {
         vi.mocked(assertNotInActiveBattle).mockRejectedValue(
-            new ContentError(API_ERRORS.DOWNTIME_IN_BATTLE, 409)
+            new ContentError(WFRP_ERRORS.DOWNTIME_IN_BATTLE, 409)
         );
 
         await expect(
             setDowntime(makeGate(), { endeavour: rest })
-        ).rejects.toMatchObject({ message: API_ERRORS.DOWNTIME_IN_BATTLE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.DOWNTIME_IN_BATTLE });
         expect(assertNotInActiveBattle).toHaveBeenCalledWith(
             'camp',
             ['c1'],
-            API_ERRORS.DOWNTIME_IN_BATTLE
+            WFRP_ERRORS.DOWNTIME_IN_BATTLE
         );
     });
 
@@ -210,7 +210,7 @@ describe('setDowntime', () => {
                 },
             })
         ).rejects.toMatchObject({
-            message: API_ERRORS.SKILL_UNTRAINED,
+            message: WFRP_ERRORS.SKILL_UNTRAINED,
             status: 409,
         });
         expect(db.character.update).not.toHaveBeenCalled();
@@ -331,7 +331,7 @@ describe('passPeriod', () => {
 
         await expect(
             passPeriod(makeAccess(), { days: 1, characterIds: ['c1'] })
-        ).rejects.toMatchObject({ message: API_ERRORS.DOWNTIME_UNSUPPORTED });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.DOWNTIME_UNSUPPORTED });
     });
 
     it('409 when out-of-combat resources are not persisted', async () => {
@@ -350,7 +350,7 @@ describe('passPeriod', () => {
         await expect(
             passPeriod(makeAccess(), { days, characterIds: ['c1'] })
         ).rejects.toMatchObject({
-            message: API_ERRORS.DOWNTIME_DAYS_INVALID,
+            message: WFRP_ERRORS.DOWNTIME_DAYS_INVALID,
             status: 400,
         });
     });
@@ -390,7 +390,7 @@ describe('passPeriod', () => {
         expect(assertNotInActiveBattle).toHaveBeenCalledWith(
             'camp',
             ['c1'],
-            API_ERRORS.DOWNTIME_IN_BATTLE
+            WFRP_ERRORS.DOWNTIME_IN_BATTLE
         );
     });
 
@@ -437,7 +437,7 @@ describe('passPeriod', () => {
                 campaignId: 'camp',
                 characterId: id,
                 actorUserId: 'u1',
-                kind: CharacterLogKind.DOWNTIME,
+                kind: 'downtime',
                 data: {
                     periodId: result.periodId,
                     days: 4,
@@ -603,7 +603,7 @@ describe('undoPeriod', () => {
         vi.mocked(ruleSystemOf).mockReturnValue({} as never);
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_UNSUPPORTED }
+            { message: WFRP_ERRORS.DOWNTIME_UNSUPPORTED }
         );
     });
 
@@ -620,7 +620,7 @@ describe('undoPeriod', () => {
         lockWith();
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_STALE, status: 409 }
+            { message: WFRP_ERRORS.DOWNTIME_STALE, status: 409 }
         );
 
         lockWith(
@@ -628,7 +628,7 @@ describe('undoPeriod', () => {
         );
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_STALE }
+            { message: WFRP_ERRORS.DOWNTIME_STALE }
         );
     });
 
@@ -637,7 +637,7 @@ describe('undoPeriod', () => {
         lockWith(lockedAfter('c1', snapshot({ id: 'other' })));
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_STALE }
+            { message: WFRP_ERRORS.DOWNTIME_STALE }
         );
     });
 
@@ -646,7 +646,7 @@ describe('undoPeriod', () => {
         lockWith(lockedAfter('c1', snapshot(), { hp: 8 }));
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_STALE }
+            { message: WFRP_ERRORS.DOWNTIME_STALE }
         );
     });
 
@@ -655,7 +655,7 @@ describe('undoPeriod', () => {
         lockWith(lockedAfter('c1', snapshot(), { ailments: [] }));
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_STALE }
+            { message: WFRP_ERRORS.DOWNTIME_STALE }
         );
     });
 
@@ -670,7 +670,7 @@ describe('undoPeriod', () => {
         );
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_STALE }
+            { message: WFRP_ERRORS.DOWNTIME_STALE }
         );
     });
 
@@ -730,7 +730,7 @@ describe('undoPeriod', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.DOWNTIME,
+                kind: 'downtime',
                 data: { periodId: 'per1', undo: true },
             },
         ]);
@@ -785,7 +785,7 @@ describe('undoPeriod', () => {
         vi.mocked(loadStashState).mockResolvedValue(stash(0, 0, 0) as never);
 
         await expect(undoPeriod(makeAccess(), undoInput)).rejects.toMatchObject(
-            { message: API_ERRORS.DOWNTIME_STALE, status: 409 }
+            { message: WFRP_ERRORS.DOWNTIME_STALE, status: 409 }
         );
         expect(db.character.update).not.toHaveBeenCalled();
     });

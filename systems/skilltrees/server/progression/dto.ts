@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import type { ProgressionContext } from './context';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import { skillAbilities } from '@/lib/utils/abilities/read';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import {

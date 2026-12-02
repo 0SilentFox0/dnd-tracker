@@ -15,12 +15,9 @@ import { useSheetRoll } from '@/lib/hooks/characters';
 import { prefersReducedMotion } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { cryptoRandom } from '@/lib/utils/common/dice';
+import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { DieSides } from '@/types/battle-actions';
-import type {
-    SheetRollBody,
-    SheetRollExtra,
-    SheetRollResult,
-} from '@/types/characters';
+import type { SheetRollBody, SheetRollResult } from '@/types/characters';
 
 export type { SheetRollRequest };
 
@@ -32,12 +29,17 @@ function rollBody(
     subject: SheetRollBody,
     difficulty: string,
     useInspiration: boolean,
-    extra: SheetRollExtra
+    extra: SystemData
 ): SheetRollBody {
-    if (subject.kind === 'test') return { ...subject, difficulty, ...extra };
+    if (subject.kind === 'test')
+        return {
+            ...subject,
+            difficulty,
+            ...(Object.keys(extra).length > 0 && { extra }),
+        };
 
     if (subject.kind === 'damage')
-        return { ...subject, ...(extra.critical && { crit: true }) };
+        return { ...subject, ...(extra.critical === true && { crit: true }) };
 
     return { ...subject, ...(useInspiration && { useInspiration: true }) };
 }
@@ -65,7 +67,7 @@ export function SheetRollDialog({
 
     const [difficulty, setDifficulty] = useState('challenging');
 
-    const [extra, setExtra] = useState<SheetRollExtra>({});
+    const [extra, setExtra] = useState<SystemData>({});
 
     const [result, setResult] = useState<SheetRollResult | null>(null);
 

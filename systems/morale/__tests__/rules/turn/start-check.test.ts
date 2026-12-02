@@ -6,6 +6,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { ActGateScope } from '@/lib/utils/rules/systems/types';
+import { withD20State } from '@/systems/d20/rules/public';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -18,11 +19,14 @@ beforeAll(async () => {
 const legacy = (over: Partial<BattleParticipant['actionFlags']> = {}) => {
     const p = makeParticipant({ id: 'p' });
 
-    return {
-        ...p,
-        combatStats: { ...p.combatStats, morale: 2, moraleCap: 3 },
-        actionFlags: { ...p.actionFlags, ...over },
-    } as BattleParticipant;
+    return withD20State(
+        {
+            ...p,
+            combatStats: { ...p.combatStats, morale: 2 },
+            actionFlags: { ...p.actionFlags, ...over },
+        } as BattleParticipant,
+        { morale: { cap: 3 } }
+    );
 };
 
 const scope = (p: BattleParticipant, rules: ActGateScope['rules']) =>

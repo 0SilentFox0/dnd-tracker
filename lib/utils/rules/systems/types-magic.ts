@@ -1,4 +1,4 @@
-import type { SystemSlot } from './slot';
+import type { SystemData, SystemSlot } from './slot';
 import type { ApplyDamageConsequences, MitigateResult } from './types';
 import type { SystemConditionResult } from './types-conditions';
 
@@ -81,6 +81,10 @@ export interface RuleSystemMagicResource {
         caster: BattleParticipant,
         choice: CastResourceChoice
     ): BattleParticipant;
+    /** Key of the slot a cast of `level` would spend; undefined when none can pay for it */
+    slotKeyFor(caster: BattleParticipant, level: number): string | undefined;
+    /** The caster still has something to cast with */
+    hasAvailable(caster: BattleParticipant): boolean;
 }
 
 export interface CastReactionOffer {
@@ -122,9 +126,9 @@ export interface RuleSystemCastReaction {
 /** Casting-test magic: the cast is a roll with a miscast, not a spent resource */
 export interface RuleSystemTestedMagic {
     /** Ingredients are optional: spending one cancels the miscast instead of gating the cast */
-    ingredients?: 'avertMiscast';
+    ingredients?: 'avert';
     /** Drops the miscast of a cast that used an ingredient */
-    avertMiscast(
+    avert(
         cast: CastTestResult,
         who: { name: string; spell: string }
     ): CastTestResult;
@@ -140,12 +144,7 @@ export interface RuleSystemTestedMagic {
         caster: BattleParticipant,
         kind?: SpellMagicKind,
         rules?: Ruleset
-    ): {
-        target: number;
-        channelTarget: number;
-        channelled: number;
-        armourSl: number;
-    };
+    ): SystemData;
     channel(
         p: BattleParticipant,
         ctx: { rules: Ruleset; rng: Rng; presetRoll?: number }

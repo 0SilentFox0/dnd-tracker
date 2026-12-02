@@ -132,6 +132,7 @@ declare module 'next-intl' {
             wfrpDowntime: typeof import('./messages/uk/wfrpDowntime.json');
             wfrpEquipment: typeof import('./messages/uk/wfrpEquipment.json');
             wfrpEquipmentEditor: typeof import('./messages/uk/wfrpEquipmentEditor.json');
+            wfrpErrors: typeof import('./messages/uk/wfrpErrors.json');
             wfrpMagic: typeof import('./messages/uk/wfrpMagic.json');
             wfrpStory: typeof import('./messages/uk/wfrpStory.json');
             wfrpTables: typeof import('./messages/uk/wfrpTables.json');

@@ -1,6 +1,6 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 
 export class SyncArtifactSetError extends Error {
     constructor(message: string) {

@@ -1,8 +1,4 @@
-import {
-    inPlay,
-    resolvedAbilitiesOf,
-} from '@/lib/utils/abilities/engine/core/participants';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { inPlay, isHostile,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { PassionKind } from '@/systems/wfrp/rules/trait-kinds';
 import { traitEffects } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';

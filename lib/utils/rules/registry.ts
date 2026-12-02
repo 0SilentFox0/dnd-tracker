@@ -14,23 +14,25 @@ export const mechanicRegistryOf = (
 
 // Static copy of mechanicRegistryOf(allSections()): this barrel must not pull the section registry into client bundles (a test keeps them equal)
 export const MECHANIC_REGISTRY = {
-    morale: true,
-    criticals: true,
-    formulas: true,
-    heroScaling: true,
-    initiative: true,
+    // <systems:generated>
     defaultAttacks: true,
-    saves: true,
-    deathSaves: true,
-    concentration: true,
-    actions: true,
-    classes: true,
-    conditions: true,
+    spellIngredients: true,
     outOfCombat: true,
     encounters: true,
     items: true,
-    spellIngredients: true,
+    criticals: true,
+    formulas: true,
+    initiative: true,
+    saves: true,
+    concentration: true,
+    conditions: true,
+    actions: true,
+    classes: true,
+    deathSaves: true,
+    heroScaling: true,
+    morale: true,
     advancement: true,
-    tables: true,
     edition: true,
+    tables: true,
+    // </systems:generated>
 } satisfies Record<MechanicKey, true>;

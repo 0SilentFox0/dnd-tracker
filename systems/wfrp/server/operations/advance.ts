@@ -1,8 +1,8 @@
-import { requireCharacterAccess } from '@/lib/server/characters/access';
 import {
     defineCharacterOperation,
     gateOptions,
-} from '@/lib/server/characters/operation-runner';
+    requireCharacterAccess,
+} from '@/lib/server/systems/kit';
 import { advanceCharacter } from '@/systems/wfrp/server/advance-handler';
 import { advanceSchema } from '@/systems/wfrp/server/progression-schemas';
 

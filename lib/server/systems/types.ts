@@ -96,11 +96,8 @@ export interface SystemAi {
     unitView?(row: { characteristics?: unknown }): Record<string, unknown>;
 }
 
-/** Branch levels and magic main-skill ids a module reads for a hero's power; the base never knows where they come from */
-export interface HeroProgress {
-    levels: ReturnType<typeof branchLevels>;
-    magicMainSkillIds: Set<string>;
-}
+/** What a module reads about a hero's progress for its balance; a base adds its fields through module augmentation */
+export interface HeroProgress {}
 
 export type HeroProgressReader = (input: {
     character: { race: string; row: unknown };
@@ -304,6 +301,11 @@ export interface SystemServer {
     participant?: SystemParticipantServer;
     balance: SystemBalance;
     operations?: Record<string, SystemOperation>;
+    /** Keys are core assistant operations: rewrites an input body from before fields moved into pools/extra, so stored proposals still apply */
+    legacyInput?: Record<
+        string,
+        (raw: Record<string, unknown>) => Record<string, unknown>
+    >;
     /** Battle operations the route layer resolves by name; the core settings (access, gates) stay with the route */
     battle?: Record<string, SystemBattleOperation>;
     /** Sections of `dm/system/<section>/...` that have sub-pages; a section without a resolver is a single list page */

@@ -116,37 +116,37 @@ describe('canon: second attack with Momentum (p167-168)', () => {
     bookExample(167, 'only once per turn', () => {
         expect(() =>
             momentumMutation(ctxOf(heroOf({ spent: true })), second)
-        ).toThrow('errors.momentumAttackUsed');
+        ).toThrow('wfrpErrors.momentumAttackUsed');
     });
 
     bookExample(167, 'needs two melee weapons', () => {
         expect(() =>
             momentumMutation(ctxOf(heroOf({ weapons: 1 })), second)
-        ).toThrow('errors.secondAttackUnavailable');
+        ).toThrow('wfrpErrors.secondAttackUnavailable');
     });
 
     it('needs one weapon per hand', () => {
         expect(() =>
             momentumMutation(ctxOf(heroOf({ sameHand: true })), second)
-        ).toThrow('errors.secondAttackUnavailable');
+        ).toThrow('wfrpErrors.secondAttackUnavailable');
     });
 
     bookExample(167, 'not before the main action', () => {
         expect(() =>
             momentumMutation(ctxOf(heroOf({ usedAction: false })), second)
-        ).toThrow('errors.secondAttackUnavailable');
+        ).toThrow('wfrpErrors.secondAttackUnavailable');
     });
 
     bookExample(167, 'needs Momentum', () => {
         expect(() =>
             momentumMutation(ctxOf(heroOf({ momentum: false })), second)
-        ).toThrow('errors.momentumNone');
+        ).toThrow('wfrpErrors.momentumNone');
     });
 
     it('is unsupported under the legacy edition', () => {
         expect(() =>
             momentumMutation(ctxOf(heroOf({}), 'legacy'), second)
-        ).toThrow('errors.momentumUnsupported');
+        ).toThrow('wfrpErrors.momentumUnsupported');
     });
 });
 
@@ -200,7 +200,7 @@ describe('canon: Leadership hand-off (p169)', () => {
                 },
                 lead(10)
             )
-        ).toThrow('errors.leadershipAllyDeaf');
+        ).toThrow('wfrpErrors.leadershipAllyDeaf');
     });
 
     it('rejects an enemy or the hero as the ally', () => {
@@ -208,6 +208,6 @@ describe('canon: Leadership hand-off (p169)', () => {
 
         expect(() =>
             momentumMutation(c, { ...lead(10), allyId: 'hero' })
-        ).toThrow('errors.leadershipAllyInvalid');
+        ).toThrow('wfrpErrors.leadershipAllyInvalid');
     });
 });

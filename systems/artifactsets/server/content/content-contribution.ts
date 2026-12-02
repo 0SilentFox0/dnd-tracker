@@ -1,5 +1,5 @@
-import { prisma } from '@/lib/db';
 import type { SystemContentServer } from '@/lib/server/systems/content-types';
+import { prisma } from '@/lib/server/systems/kit';
 import { OwnerKind } from '@/lib/utils/abilities/read';
 
 export const ARTIFACTSETS_CONTENT: SystemContentServer = {

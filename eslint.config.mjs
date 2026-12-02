@@ -118,6 +118,7 @@ const SYSTEM_IDS = readdirSync(new URL('./systems', import.meta.url), {
 
 const SYSTEM_ROOTS = [
     'lib/utils/rules/systems/meta.ts',
+    'lib/constants/content-kinds.ts',
     'lib/utils/rules/systems/registry.ts',
     'lib/utils/rules/systems/sections.ts',
     'lib/utils/rules/systems/rules-presets.ts',
@@ -181,7 +182,13 @@ const SYSTEMS_DIR = new URL('./systems/', import.meta.url);
 const requiresOf = (id) => readRequires(SYSTEMS_DIR, id);
 
 // Presets compose d20 directly and may use its internals; keep in sync with new presets
-const D20_PRESETS = ['d20', 'dnd5e', 'homm'];
+const D20_PRESETS = [
+    // <systems:generated>
+    'd20',
+    'dnd5e',
+    'homm',
+    // </systems:generated>
+];
 
 const SYSTEM_SELF_PATTERNS = (id) => [
     ...(requiresOf(id).includes('d20') && !D20_PRESETS.includes(id)

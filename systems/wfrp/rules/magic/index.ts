@@ -17,7 +17,7 @@ import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -44,8 +44,8 @@ const lowered = (miscast: string, step: boolean): 'minor' | null =>
     step && miscast === 'major' ? 'minor' : null;
 
 export const WFRP_TESTED_MAGIC: RuleSystemTestedMagic = {
-    ingredients: 'avertMiscast',
-    avertMiscast: (cast, who) => {
+    ingredients: 'avert',
+    avert: (cast, who) => {
         if (!cast.miscast || cast.miscast === 'wrath') return cast;
 
         const step = ACTION_SLOT.read(cast.details)?.cast?.stepAvert === true;

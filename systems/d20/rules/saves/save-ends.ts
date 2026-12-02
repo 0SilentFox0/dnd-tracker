@@ -2,18 +2,13 @@ import { D20_CONDITION_SET } from '../conditions';
 import { resolveSave } from './legendary';
 import { rollSave } from './roll-save';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
-import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { abilityRef, effectName } from '@/lib/utils/battle/common/terms';
-import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions/set';
+import { PERMANENT_ROUNDS, removeEffects, replaceParticipant, type Ruleset, textRef, withActiveEffects } from '@/lib/utils/battle/kit';
 import type {
     EffectEndsResult,
     SaveEndsEntry,
     SaveEndsResult,
 } from '@/lib/utils/battle/saves/types';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -131,7 +126,9 @@ function settleTally(
         removeEffects(current, (x) => x.id === e.id).participant
     );
 
-    const messages: LogLine[] = [textRef('battleLog.saves.tallyFailed', counts)];
+    const messages: LogLine[] = [
+        textRef('battleLog.saves.tallyFailed', counts),
+    ];
 
     const before = new Set(
         ps
@@ -276,7 +273,14 @@ export function rollSaveEnds(
 
         if (!live?.saveEnds) continue;
 
-        const r = rollOne(current, live, live.saveEnds, participants, rules, rng);
+        const r = rollOne(
+            current,
+            live,
+            live.saveEnds,
+            participants,
+            rules,
+            rng
+        );
 
         results.push(r.entry);
 

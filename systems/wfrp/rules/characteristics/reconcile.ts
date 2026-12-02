@@ -10,10 +10,10 @@ import {
     readCharacteristics,
 } from './keys';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 const sameCareer = (a?: CareerState | null, b?: CareerState | null) =>
     (!a && !b) ||
@@ -48,7 +48,7 @@ export const reconcileCharacteristics: NonNullable<
         !sameCareer(read(baseline).career, stored.career);
 
     if (moved || careerMoved)
-        throw new ContentError(API_ERRORS.CHARACTERISTICS_CHANGED, 409);
+        throw new ContentError(WFRP_ERRORS.CHARACTERISTICS_CHANGED, 409);
 
     return {
         ...withoutLedgers(incoming),

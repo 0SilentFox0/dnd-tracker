@@ -10,7 +10,10 @@ import type {
     CastTestResult,
     RuleSystemTestedMagic,
 } from '@/lib/utils/rules/systems/types';
-import type { SpellMagic } from '@/lib/utils/spells/model/schema';
+import {
+    degreeBonusOf,
+    type SpellMagic,
+} from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -28,7 +31,7 @@ export interface CastTestPhase {
     settle?: CastSettle;
     extensionMessages: LogLine[];
     finalTargets?: GridPoint[];
-    overcastDamage: number;
+    extensionDamage: number;
     castLevel: number;
     extraRolls: number[];
 }
@@ -42,11 +45,11 @@ export interface PrepareCastTestInput {
     readyCaster: BattleParticipant;
     rng: Rng;
     chosenLevel: number;
-    percentile?: RuleSystemTestedMagic;
+    testRoll?: RuleSystemTestedMagic;
 }
 
 export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
-    const { params, source, flow, readyCaster, rng, chosenLevel, percentile } =
+    const { params, source, flow, readyCaster, rng, chosenLevel, testRoll } =
         input;
 
     const spellMagic = input.spell.definition.casting?.magic;
@@ -62,9 +65,9 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
           });
 
     const rolled =
-        percentile && spellMagic && !params.dryRun
+        testRoll && spellMagic && !params.dryRun
             ? rollCastTest(
-                  percentile,
+                  testRoll,
                   {
                       caster: readyCaster,
                       spell: source,
@@ -79,8 +82,8 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
             : undefined;
 
     const test =
-        rolled && percentile && params.ingredientUsed
-            ? percentile.avertMiscast(rolled, {
+        rolled && testRoll && params.ingredientUsed
+            ? testRoll.avert(rolled, {
                   name: readyCaster.basicInfo.name,
                   spell: input.spell.name,
               })
@@ -90,7 +93,7 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
         input.spell,
         input.targetIds,
         spellMagic
-            ? percentile?.declaredExtension?.({
+            ? testRoll?.declaredExtension?.({
                   system: params.castTest?.system,
                   magic: spellMagic,
                   rules: params.rules,
@@ -114,15 +117,17 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
           )
         : undefined;
 
-    const overcastDice = test?.overcastDamage === undefined;
+    const extensionDice = test?.overcastDamage === undefined;
 
-    const overcastSteps =
-        test && overcastDice && spellMagic?.overcast === 'dice'
+    const extensionSteps =
+        test && extensionDice && spellMagic?.overcast === 'dice'
             ? test.overcastSteps
             : 0;
 
-    const overcastDamage =
-        test && (spellMagic?.overcast === 'dice' || spellMagic?.slBonus)
+    const extensionDamage =
+        test &&
+        (spellMagic?.overcast === 'dice' ||
+            (spellMagic && degreeBonusOf(spellMagic)))
             ? (test.overcastDamage ?? 0)
             : 0;
 
@@ -131,8 +136,8 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
     const sides = params.dice?.sides ?? 0;
 
     const extraCount =
-        overcastSteps > 0 && !def.fixedDice && sides > 0
-            ? (def.upcastDice ?? 0) * overcastSteps
+        extensionSteps > 0 && !def.fixedDice && sides > 0
+            ? (def.upcastDice ?? 0) * extensionSteps
             : 0;
 
     return {
@@ -140,14 +145,14 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
         targetIds,
         test,
         settle:
-            percentile && spellMagic && test
-                ? { magic: percentile, spellMagic, cast: test }
+            testRoll && spellMagic && test
+                ? { magic: testRoll, spellMagic, cast: test }
                 : undefined,
         extensionMessages: extended.messages,
         finalTargets,
-        overcastDamage,
+        extensionDamage,
         castLevel:
-            overcastSteps > 0 ? spell.level + overcastSteps : chosenLevel,
+            extensionSteps > 0 ? spell.level + extensionSteps : chosenLevel,
         extraRolls:
             extraCount > 0
                 ? rollGroups([{ count: extraCount, size: sides }], rng)

@@ -5,17 +5,19 @@ import { editionOf } from '../../rules/edition';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { requireOwnTurnActor } from './preamble';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { lineText, logFields } from '@/lib/utils/battle/log/lines';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
-import { REJECT } from '@/lib/utils/battle/store/reject';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    lineText,
+    logFields,
+    type MutationResult,
+    REJECT,
+} from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const conditionTestSchema = z
     .object({
@@ -34,7 +36,7 @@ export type ConditionTestBody = z.infer<typeof conditionTestSchema>;
 const unavailable = () =>
     new BattleRuleError(
         'action_rejected',
-        API_ERRORS.CONDITION_TEST_UNAVAILABLE
+        WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE
     );
 
 export function conditionTestMutation(
@@ -46,13 +48,13 @@ export function conditionTestMutation(
     if (!conditions)
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.CONDITION_UNSUPPORTED
+            WFRP_ERRORS.CONDITION_UNSUPPORTED
         );
 
     const actor = requireOwnTurnActor(
         ctx,
         body.participantId,
-        API_ERRORS.CONDITION_TEST_UNAVAILABLE
+        WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE
     );
 
     const info = conditions.catalog.find((c) => c.key === body.condition);
@@ -77,7 +79,7 @@ export function conditionTestMutation(
     )
         throw new BattleRuleError(
             'action_rejected',
-            API_ERRORS.CONDITION_TEST_ENGAGED
+            WFRP_ERRORS.CONDITION_TEST_ENGAGED
         );
 
     const round = ctx.scene.round;

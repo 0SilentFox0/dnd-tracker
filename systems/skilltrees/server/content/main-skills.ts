@@ -2,14 +2,16 @@ import type { MainSkill as MainSkillRow } from '@prisma/client';
 import type { z } from 'zod';
 
 import 'server-only';
-import { getCachedMainSkills } from '@/lib/cache/reference-data';
-import { ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import { createMainSkillSchema, updateMainSkillSchema } from '@/lib/schemas';
-import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
-import { defineResource } from '@/lib/server/content/define-resource';
 import { detachRefs } from '@/lib/server/content/detach-refs';
+import {
+    assertCampaignRefs,
+    defineResource,
+    getCachedMainSkills,
+    prisma,
+    ReferenceKind,
+} from '@/lib/server/systems/kit';
 
 export const mainSkillsResource = defineResource<
     MainSkillRow,

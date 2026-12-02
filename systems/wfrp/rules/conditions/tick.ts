@@ -19,15 +19,9 @@ import { conditionLevel } from './levels';
 import { selfSlMod } from './test-mod';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    isActive,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
+import { dynamicTextRef, findParticipant, isActive, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type {
     ApplyDamageConsequences,
     SystemConditionResult,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { composePercentile, parsePercentileField } from '../percentile-input';
+import { composePercentile, parsePercentileField } from '../input';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';

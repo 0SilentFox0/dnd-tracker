@@ -146,6 +146,7 @@ import { loadRecentEvents } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
 import { rollDiceList } from '@/lib/utils/common/dice';
+import { isRecord } from '@/lib/utils/common/is-record';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemByKey } from '@/lib/utils/rules/systems';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
@@ -158,6 +159,19 @@ import {
 } from '@/lib/utils/skills/progression';
 import { spellEffects } from '@/lib/utils/spells/model/read';
 import { fullSpellSlots } from '@/lib/utils/spells/spell-slots';
+import type { BattleParticipant } from '@/types/battle';
+
+const cappedStatCap = (p: BattleParticipant): number => {
+    const data = p.battleData.system?.data;
+
+    const ext = isRecord(data) && isRecord(data.ext) ? data.ext : {};
+
+    const holder = Object.values(ext).find(
+        (v) => isRecord(v) && typeof v.cap === 'number'
+    ) as { cap: number } | undefined;
+
+    return holder?.cap ?? 3;
+};
 
 const FIRST_REJECT_LEGACY = 'battleLog.reject.moraleFirst';
 
@@ -1336,7 +1350,7 @@ function passiveApplies(p: any, a: any): true | 'baked' | string {
 
             if (!subject || !hero) return 'baked';
 
-            const cap = subject.combatStats.moraleCap ?? 3;
+            const cap = cappedStatCap(subject);
 
             const raw =
                 (hero[e.stat] ?? CAPPED_STATS.get(e.stat) ?? 1) +

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { applyWfrpConditionTo } from '../conditions/apply';
 import { acceptsWfrpSheetTest, rollWfrpSheetTest } from '../sheet-test';
+import { parseWfrpSheetExtra } from '../sheet-test/extra';
+import type { SheetPercentileRollResult } from '../sheet-test/types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { makeT } from '@/lib/i18n/test/mock-t';
@@ -11,9 +13,9 @@ import { ContentError } from '@/lib/utils/api/content-error';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SheetTestInput } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import type { SheetPercentileRollResult } from '@/types/characters';
 
 const characteristics = {
     base: { ws: 45, ag: 40 },
@@ -46,7 +48,9 @@ const fails = (body: unknown, status: number, message: string) => {
     }
 };
 
-const targetOf = (r: unknown) => (r as SheetPercentileRollResult).target;
+const dataOf = (r: unknown) => (r as { data: SheetPercentileRollResult }).data;
+
+const targetOf = (r: unknown) => dataOf(r).target;
 
 describe('rollWfrpSheetTest', () => {
     it('participant conditions modify the target', () => {
@@ -70,8 +74,12 @@ describe('rollWfrpSheetTest', () => {
     it('characteristic test defaults to challenging', () => {
         expect(
             rollWfrpSheetTest(input({ kind: 'test', characteristic: 'ws' }))
+        ).toMatchObject({ kind: 'system' });
+        expect(
+            dataOf(
+                rollWfrpSheetTest(input({ kind: 'test', characteristic: 'ws' }))
+            )
         ).toMatchObject({
-            kind: 'percentile',
             label: 'gameTerms.characteristics.ws.label',
             target: 45,
             roll: 30,
@@ -84,31 +92,37 @@ describe('rollWfrpSheetTest', () => {
 
     it('difficulty modifies SL', () => {
         expect(
-            rollWfrpSheetTest(
-                input({
-                    kind: 'test',
-                    characteristic: 'ws',
-                    difficulty: 'hard',
-                })
+            dataOf(
+                rollWfrpSheetTest(
+                    input({
+                        kind: 'test',
+                        characteristic: 'ws',
+                        difficulty: 'hard',
+                    })
+                )
             )
         ).toMatchObject({ sl: 0 + Math.max(0, 4 - 3 - 2), difficulty: 'hard' });
     });
 
     it('skill uses skillTarget', () => {
         expect(
-            rollWfrpSheetTest(input({ kind: 'test', skill: 'dodge' }))
+            dataOf(rollWfrpSheetTest(input({ kind: 'test', skill: 'dodge' })))
         ).toMatchObject({ target: 55, label: 'gameTerms.wfrpSkills.dodge' });
     });
 
     it('fixed spec is translated, open spec is shown as entered', () => {
         expect(
-            rollWfrpSheetTest(
-                input({ kind: 'test', skill: 'melee', spec: 'flail' })
+            dataOf(
+                rollWfrpSheetTest(
+                    input({ kind: 'test', skill: 'melee', spec: 'flail' })
+                )
             ).label
         ).toBe('gameTerms.wfrpSkills.melee (gameTerms.wfrpSpecs.melee.flail)');
         expect(
-            rollWfrpSheetTest(
-                input({ kind: 'test', skill: 'lore', spec: 'heraldry' })
+            dataOf(
+                rollWfrpSheetTest(
+                    input({ kind: 'test', skill: 'lore', spec: 'heraldry' })
+                )
             ).label
         ).toBe('gameTerms.wfrpSkills.lore (heraldry)');
     });
@@ -117,7 +131,7 @@ describe('rollWfrpSheetTest', () => {
         fails(
             { kind: 'test', skill: 'channelling' },
             409,
-            API_ERRORS.SKILL_UNTRAINED
+            WFRP_ERRORS.SKILL_UNTRAINED
         );
     });
 
@@ -184,13 +198,14 @@ describe('rollWfrpSheetTest: Fortune and Fate', () => {
 
     it('a reroll that fixes the test spends only the rerolls used', () => {
         const r = rollWfrpSheetTest(
-            input(
-                { ...body, fortune: 'reroll' },
-                { participant: hero({ fortune: 2 }), presetRoll: 90 }
-            )
+            input(body, {
+                participant: hero({ fortune: 2 }),
+                presetRoll: 90,
+                extra: { fortune: 'reroll' },
+            })
         );
 
-        const fortune = (r as SheetPercentileRollResult).fortune;
+        const fortune = dataOf(r).fortune;
 
         expect(fortune?.kind).toBe('reroll');
         expect(r.resourcesAfter).toEqual({
@@ -200,48 +215,49 @@ describe('rollWfrpSheetTest: Fortune and Fate', () => {
 
     it('notFail spends Fate and turns a failure into a success', () => {
         const r = rollWfrpSheetTest(
-            input(
-                { ...body, fortune: 'notFail' },
-                { participant: hero({ fortune: 1, fate: 2 }), presetRoll: 90 }
-            )
+            input(body, {
+                participant: hero({ fortune: 1, fate: 2 }),
+                presetRoll: 90,
+                extra: { fortune: 'notFail' },
+            })
         );
 
-        expect(r.kind === 'percentile' && r.outcome).toBe('success');
+        expect(dataOf(r).outcome).toBe('success');
         expect(r.resourcesAfter).toEqual({ fate: 1 });
     });
 
     it('notFail with critical forces a critical', () => {
         const r = rollWfrpSheetTest(
-            input(
-                {
-                    ...body,
-                    fortune: 'notFail',
-                    critical: true,
-                },
-                { participant: hero({ fortune: 1, fate: 2 }), presetRoll: 90 }
-            )
+            input(body, {
+                participant: hero({ fortune: 1, fate: 2 }),
+                presetRoll: 90,
+                extra: { fortune: 'notFail', critical: true },
+            })
         );
 
-        expect(r.kind === 'percentile' && r.outcome).toBe('critical');
+        expect(dataOf(r).outcome).toBe('critical');
         expect(r.resourcesAfter).toEqual({ fate: 1 });
     });
 
     it('rejects an unknown Fortune kind', () => {
+        expect(parseWfrpSheetExtra({ fortune: 'gold' })).toBeUndefined();
         expect(
-            acceptsWfrpSheetTest({
-                kind: 'test',
-                characteristic: 'ws',
-                fortune: 'gold',
-            } as never)
-        ).toBe(false);
+            parseWfrpSheetExtra({ fortune: 'reroll', rerolls: 10 })
+        ).toBeUndefined();
+        expect(parseWfrpSheetExtra({ critical: 'yes' })).toBeUndefined();
+        expect(parseWfrpSheetExtra({ other: 1 })).toBeUndefined();
+        expect(parseWfrpSheetExtra({ fortune: 'reroll', rerolls: 3 })).toEqual({
+            fortune: 'reroll',
+            rerolls: 3,
+        });
     });
 
     it('advantage spends one Fortune', () => {
         const r = rollWfrpSheetTest(
-            input(
-                { ...body, fortune: 'advantage' },
-                { participant: hero({ fortune: 1 }) }
-            )
+            input(body, {
+                participant: hero({ fortune: 1 }),
+                extra: { fortune: 'advantage' },
+            })
         );
 
         expect(r.resourcesAfter).toEqual({ fortune: 0 });
@@ -250,16 +266,16 @@ describe('rollWfrpSheetTest: Fortune and Fate', () => {
     it('no Fortune left is a 409', () => {
         try {
             rollWfrpSheetTest(
-                input(
-                    { ...body, fortune: 'advantage' },
-                    { participant: hero({ fortune: 0 }) }
-                )
+                input(body, {
+                    participant: hero({ fortune: 0 }),
+                    extra: { fortune: 'advantage' },
+                })
             );
             expect.unreachable();
         } catch (error) {
             expect(error).toMatchObject({
                 status: 409,
-                message: API_ERRORS.NO_FORTUNE,
+                message: WFRP_ERRORS.NO_FORTUNE,
             });
         }
     });
@@ -292,11 +308,7 @@ describe('rollWfrpSheetTest: Fortune and Fate', () => {
         const dodge = { kind: 'test', skill: 'dodge' };
 
         const sl = (participant: typeof p) =>
-            (
-                rollWfrpSheetTest(
-                    input(dodge, { participant })
-                ) as SheetPercentileRollResult
-            ).sl;
+            dataOf(rollWfrpSheetTest(input(dodge, { participant }))).sl;
 
         expect(sl(wearing)).toBe(sl(p) - 1);
     });

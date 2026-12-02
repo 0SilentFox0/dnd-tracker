@@ -6,44 +6,58 @@ import {
     applyCharacterResources,
 } from '@/lib/utils/characters/resources/battle';
 import { editResources } from '@/lib/utils/characters/resources/edit';
+import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import { applyRest } from '@/lib/utils/characters/resources/rest';
 import { CharacterResourcesSchema } from '@/lib/utils/characters/resources/schema';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 
+const wfrpOpts = {
+    pools: poolsOf(WFRP_RULES),
+    characteristics: { ...DEFAULT_CHARACTERISTICS, fate: 2 },
+};
+
 describe('sin resource', () => {
-    it('schema accepts 0-10 only', () => {
+    it('schema accepts non-negative integers and the edit schema bounds 0-10', () => {
         expect(CharacterResourcesSchema.safeParse({ sin: 10 }).success).toBe(
             true
-        );
-        expect(CharacterResourcesSchema.safeParse({ sin: 11 }).success).toBe(
-            false
         );
         expect(CharacterResourcesSchema.safeParse({ sin: -1 }).success).toBe(
             false
         );
+        expect(
+            poolsOf(WFRP_RULES).find((p) => p.key === 'sin')?.bound
+        ).toBe(10);
     });
 
     it('the DM edit sets it in wfrp only and reset keeps it', () => {
         expect(
-            editResources({}, { sin: 3 }, undefined, {}, { fateMax: 2 })
+            editResources({}, { pools: { sin: 3 } }, undefined, {}, wfrpOpts)
         ).toEqual({ sin: 3 });
-        expect(editResources({}, { sin: 3 })).toEqual({});
+        expect(editResources({}, { pools: { sin: 3 } })).toEqual({});
         expect(
             editResources(
                 { sin: 3, hp: 1 },
                 { reset: true },
                 undefined,
                 {},
-                { fateMax: 2 }
+                wfrpOpts
             )
         ).toEqual({ fortune: 2, sin: 3 });
     });
 
     it('a long rest keeps it', () => {
         expect(
-            applyRest('long', { sin: 2 }, { pool: [], longRestHitDice: 'half' })
-                .sin
+            applyRest(
+                'long',
+                { sin: 2 },
+                {
+                    pool: [],
+                    longRestHitDice: 'half',
+                    pools: poolsOf(WFRP_RULES),
+                }
+            ).sin
         ).toBe(2);
     });
 

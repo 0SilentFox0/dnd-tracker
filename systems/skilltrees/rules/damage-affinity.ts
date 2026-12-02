@@ -1,6 +1,6 @@
 import { AttackType } from '@/lib/constants/battle';
-import type { Ability } from '@/lib/utils/abilities/schema';
 import { unconditionalPassives } from '@/lib/utils/abilities/sheet-bonuses';
+import { type Ability } from '@/lib/utils/battle/kit';
 
 export type DamageAffinityType = AttackType | 'magic';
 

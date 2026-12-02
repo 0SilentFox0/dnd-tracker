@@ -1,6 +1,6 @@
 import { type ArtifactSetBattleMaps, artifactSetContext } from './load-maps';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import type { CharacterContextLoader } from '@/lib/server/systems/types';
 
 export const artifactSetCharacterContext: CharacterContextLoader = {

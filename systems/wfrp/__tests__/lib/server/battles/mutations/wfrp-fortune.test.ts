@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import {
@@ -15,6 +14,7 @@ import {
 } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -148,7 +148,7 @@ describe('wfrp fortune in attacks', () => {
         'rejects Fortune when the attacker has %s',
         async (f) => {
             await expect(attackMutation(wfrpCtx(f), body(SL))).rejects.toThrow(
-                API_ERRORS.NO_FORTUNE
+                WFRP_ERRORS.NO_FORTUNE
             );
         }
     );
@@ -215,7 +215,7 @@ describe('wfrp fortune in attacks', () => {
                     ...SL,
                 })
             )
-        ).rejects.toThrow(API_ERRORS.NO_FORTUNE);
+        ).rejects.toThrow(WFRP_ERRORS.NO_FORTUNE);
     });
 
     it('rejects an out-of-range second roll', () => {

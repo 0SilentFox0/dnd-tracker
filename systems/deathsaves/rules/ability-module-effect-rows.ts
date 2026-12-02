@@ -1,11 +1,13 @@
-import { textRef } from '@/lib/i18n/text-ref';
-import { isDying } from '@/lib/utils/abilities/engine/core/participants';
 import { each } from '@/lib/utils/abilities/registry/effects/each';
-import type { SystemEffectRowInput } from '@/lib/utils/abilities/registry/effects/system-row';
 import type { EffectApplyInput } from '@/lib/utils/abilities/registry/effects/types';
-import { TARGET_FIELD } from '@/lib/utils/abilities/registry/fields';
-import type { Effect } from '@/lib/utils/abilities/schema';
-import { seg } from '@/lib/utils/abilities/segments';
+import {
+    type Effect,
+    isDying,
+    seg,
+    type SystemEffectRowInput,
+    TARGET_FIELD,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import {
     deathSavesOf,
     FRESH_DEATH_SAVES,

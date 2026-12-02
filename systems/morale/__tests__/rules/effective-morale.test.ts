@@ -6,6 +6,7 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { AbilitySchema, type FlagEffect } from '@/lib/utils/abilities/schema';
+import { withD20State } from '@/systems/d20/rules/public';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -54,15 +55,21 @@ describe('effectiveMorale', () => {
     });
 
     it('moraleCap 0 pins morale to 0; cap 2 clamps to ±2; unset falls back to 3', () => {
-        const capped = (p: BattleParticipant, moraleCap?: number) => ({
-            ...p,
-            combatStats: { ...p.combatStats, moraleCap },
-        });
+        const capped = (p: BattleParticipant, cap?: number) =>
+            cap === undefined ? p : withD20State(p, { morale: { cap } });
 
-        expect(effectiveMorale(capped(timed(withMorale(3), 1), 0), []).value).toBe(0);
-        expect(effectiveMorale(capped(timed(withMorale(3), 1), 2), []).value).toBe(2);
-        expect(effectiveMorale(capped(timed(withMorale(-3), -1), 2), []).value).toBe(-2);
-        expect(effectiveMorale(capped(withMorale(5), undefined), []).value).toBe(3);
+        expect(
+            effectiveMorale(capped(timed(withMorale(3), 1), 0), []).value
+        ).toBe(0);
+        expect(
+            effectiveMorale(capped(timed(withMorale(3), 1), 2), []).value
+        ).toBe(2);
+        expect(
+            effectiveMorale(capped(timed(withMorale(-3), -1), 2), []).value
+        ).toBe(-2);
+        expect(
+            effectiveMorale(capped(withMorale(5), undefined), []).value
+        ).toBe(3);
     });
 
     it('noNegativeMorale діє після суми', () => {

@@ -3,13 +3,15 @@ import type { z } from 'zod';
 
 import 'server-only';
 import { getCachedCareers } from '@/lib/cache/reference-data';
-import { ReferenceKind } from '@/lib/cache/tags';
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
-import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
-import { defineResource } from '@/lib/server/content/define-resource';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    assertCampaignRefs,
+    ContentError,
+    defineResource,
+    prisma,
+    ReferenceKind,
+} from '@/lib/server/systems/kit';
 import { toInputJson } from '@/lib/utils/common/json';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { CareerTierDef } from '@/systems/wfrp/rules/careers/types';
 import { careerNameTaken } from '@/systems/wfrp/server/careers/career-name';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
@@ -23,7 +25,7 @@ const talentIds = (tiers?: CareerTierDef[]) =>
 
 async function assertName(campaignId: string, name: string, exceptId?: string) {
     if (await careerNameTaken(campaignId, name, exceptId))
-        throw new ContentError(API_ERRORS.CAREER_NAME_TAKEN, 409, undefined, {
+        throw new ContentError(WFRP_ERRORS.CAREER_NAME_TAKEN, 409, undefined, {
             name,
         });
 }
@@ -58,7 +60,7 @@ export const careersResource = defineResource<
     errors: [409],
     access: { list: 'member', item: 'dm' },
     invalidates: [ReferenceKind.CAREERS],
-    notFound: API_ERRORS.CAREER_NOT_FOUND,
+    notFound: WFRP_ERRORS.CAREER_NOT_FOUND,
     list: async (actor) =>
         (await getCachedCareers(actor.campaignId)).map(toCareerData),
     toItem: toCareerData,
@@ -100,7 +102,7 @@ export const careersResource = defineResource<
     },
     async remove(actor, existing, assertUnreferenced) {
         if (await careerInUse(actor.campaignId, existing.id))
-            throw new ContentError(API_ERRORS.CAREER_IN_USE, 409);
+            throw new ContentError(WFRP_ERRORS.CAREER_IN_USE, 409);
 
         await assertUnreferenced?.();
 

@@ -150,13 +150,13 @@ describe('canon: Disengage (p163)', () => {
                 ]),
                 go(10)
             )
-        ).toThrow('errors.disengageSurrounded');
+        ).toThrow('wfrpErrors.disengageSurrounded');
     });
 
     bookExample(163, 'only an Engaged character can Disengage', () => {
         expect(() =>
             disengageMutation(ctxOf([heroOf(), foeOf('f1', 5, 5)]), go(10))
-        ).toThrow('errors.disengageNotEngaged');
+        ).toThrow('wfrpErrors.disengageNotEngaged');
     });
 
     it('needs the Action without Momentum', () => {
@@ -174,7 +174,7 @@ describe('canon: Disengage (p163)', () => {
                 ctxOf([heroOf(), foeOf('f1', 1, 0)], 'legacy'),
                 go(10)
             )
-        ).toThrow('errors.momentumUnsupported');
+        ).toThrow('wfrpErrors.momentumUnsupported');
     });
 });
 

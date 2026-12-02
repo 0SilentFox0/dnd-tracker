@@ -19,18 +19,19 @@ import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile/resolve';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { logFields } from '@/lib/utils/battle/log/lines';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
-import { REJECT } from '@/lib/utils/battle/store/reject';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    isActive,
+    logFields,
+    type MutationResult,
+    REJECT,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 const base = { participantId: z.string().min(1) };
 
@@ -75,9 +76,9 @@ function secondAttack(
 
     const blocker = secondAttackBlocker(actor, ctx.meta.rules);
 
-    if (blocker === 'used') throw reject(API_ERRORS.MOMENTUM_ATTACK_USED);
+    if (blocker === 'used') throw reject(WFRP_ERRORS.MOMENTUM_ATTACK_USED);
 
-    if (blocker) throw reject(API_ERRORS.SECOND_ATTACK_UNAVAILABLE);
+    if (blocker) throw reject(WFRP_ERRORS.SECOND_ATTACK_UNAVAILABLE);
 
     const next = grantSecondAttack(actor, freeSecond);
 
@@ -122,14 +123,14 @@ function leadership(
         ally.basicInfo.side !== actor.basicInfo.side ||
         !isActive(ally)
     )
-        throw reject(API_ERRORS.LEADERSHIP_ALLY_INVALID, 'invalid_target');
+        throw reject(WFRP_ERRORS.LEADERSHIP_ALLY_INVALID, 'invalid_target');
 
     if (conditionLevel(ally, 'deafened') > 0)
-        throw reject(API_ERRORS.LEADERSHIP_ALLY_DEAF, 'invalid_target');
+        throw reject(WFRP_ERRORS.LEADERSHIP_ALLY_DEAF, 'invalid_target');
 
     const skill = skillTarget(participantChars(actor), 'leadership');
 
-    if (!skill) throw reject(API_ERRORS.LEADERSHIP_SKILL_MISSING);
+    if (!skill) throw reject(WFRP_ERRORS.LEADERSHIP_SKILL_MISSING);
 
     const result = resolvePercentileTest({
         target: skill.target + selfTestMod(actor, 'test', edition),
@@ -190,14 +191,14 @@ export function momentumMutation(
     const actor = requireOwnTurnActor(
         ctx,
         body.participantId,
-        API_ERRORS.MOMENTUM_NONE
+        WFRP_ERRORS.MOMENTUM_NONE
     );
 
     const freeSecond =
         body.mode === 'secondAttack' && dualWielderFree(actor, ctx.meta.rules);
 
     if (!hasMomentum(actor) && !freeSecond)
-        throw reject(API_ERRORS.MOMENTUM_NONE);
+        throw reject(WFRP_ERRORS.MOMENTUM_NONE);
 
     const at = { battleId: ctx.scene.id, round: ctx.scene.round };
 

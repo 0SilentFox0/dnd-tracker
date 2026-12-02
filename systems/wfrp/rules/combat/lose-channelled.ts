@@ -2,7 +2,7 @@ import { editionOf } from '../edition';
 import { channelShock } from '../magic/channel-loss';
 import { wfrpState, withWfrpState } from '../state';
 
-import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { replaceParticipant } from '@/lib/utils/battle/kit';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
 
 export const wfrpLoseChannelled: DamagedHook = (ctx, result) => {

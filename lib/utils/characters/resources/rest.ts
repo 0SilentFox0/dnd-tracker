@@ -1,6 +1,8 @@
 import { type HitDiceEntry, restoreHitDice } from './hit-dice';
 import { compactResources } from './hp';
+import { restPools } from './pools';
 
+import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
 import type { CharacterResources } from '@/types/characters';
 
@@ -35,7 +37,11 @@ function shortRestCharges(
 export function applyRest(
     action: RestAction,
     r: CharacterResources,
-    opts: { pool: HitDiceEntry[]; longRestHitDice: 'half' | 'all' }
+    opts: {
+        pool: HitDiceEntry[];
+        longRestHitDice: 'half' | 'all';
+        pools?: readonly ResourcePoolSpec[];
+    }
 ): CharacterResources {
     if (action === 'close')
         return compactResources({ ...r, shortRestOpen: undefined });
@@ -59,8 +65,6 @@ export function applyRest(
         ),
         exhaustion: Math.max(0, (r.exhaustion ?? 0) - 1),
         charges: withoutKey(r.charges, (_k, c) => c.rest !== null),
-        fortune: r.fortune,
-        fate: r.fate,
-        sin: r.sin,
+        ...restPools(r, opts.pools ?? []),
     });
 }

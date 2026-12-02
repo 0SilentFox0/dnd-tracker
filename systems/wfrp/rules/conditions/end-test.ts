@@ -8,9 +8,8 @@ import { isWfrpConditionKey, WFRP_CONDITION_REGISTRY } from './catalog';
 import { conditionLevel } from './levels';
 import { selfSlMod, selfTestMod } from './test-mod';
 
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -67,7 +66,8 @@ export function attemptWfrpConditionEnd(
         presetRoll: ctx.presetRoll,
     });
 
-    const hold = key === 'entangled' ? wfrpState(p).entangledStrength : undefined;
+    const hold =
+        key === 'entangled' ? wfrpState(p).entangledStrength : undefined;
 
     let net = t.sl;
 
@@ -96,7 +96,11 @@ export function attemptWfrpConditionEnd(
     const canon = edition.conditionModel === 'sl';
 
     const cured = success
-        ? reduceWfrpCondition(p, key, canon && key !== 'bleeding' ? 1 + Math.max(0, net - 1) : 1)
+        ? reduceWfrpCondition(
+              p,
+              key,
+              canon && key !== 'bleeding' ? 1 + Math.max(0, net - 1) : 1
+          )
         : null;
 
     const fatigue =
@@ -112,9 +116,7 @@ export function attemptWfrpConditionEnd(
               })
             : null;
 
-    const participants = cured
-        ? replace((fatigue ?? cured).participant)
-        : ps;
+    const participants = cured ? replace((fatigue ?? cured).participant) : ps;
 
     return {
         participants,

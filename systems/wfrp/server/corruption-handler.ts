@@ -1,16 +1,18 @@
 import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
-import type { CharacterGate } from '@/lib/server/characters/access';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
-import { lockCharacters } from '@/lib/server/characters/lock';
-import { writeCharacterLog } from '@/lib/server/characters/log';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    assertNotInActiveBattle,
+    type CharacterGate,
+    ContentError,
+    lockCharacters,
+    prisma,
+    writeCharacterLog,
+} from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
     CorruptionGrantResult,
@@ -32,7 +34,7 @@ function prepare({ access, character }: CharacterGate) {
     const corruption = ruleSystemOf(access.campaign.rules).corruption;
 
     if (!corruption)
-        throw new ContentError(API_ERRORS.CORRUPTION_UNSUPPORTED, 409);
+        throw new ContentError(WFRP_ERRORS.CORRUPTION_UNSUPPORTED, 409);
 
     if (character.status !== CharacterStatus.ACTIVE)
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
@@ -63,7 +65,7 @@ function withLockedCharacter<T>(
         await assertNotInActiveBattle(
             access.campaign.id,
             [character.id],
-            API_ERRORS.CORRUPTION_IN_BATTLE
+            WFRP_ERRORS.CORRUPTION_IN_BATTLE
         );
 
         return run(tx, locked);
@@ -101,7 +103,10 @@ export async function grantCorruption(
         'exposure' in input &&
         editionOf(access.campaign.rules).magicModel !== 'canon5e'
     )
-        throw new ContentError(API_ERRORS.CORRUPTION_EXPOSURE_UNSUPPORTED, 409);
+        throw new ContentError(
+            WFRP_ERRORS.CORRUPTION_EXPOSURE_UNSUPPORTED,
+            409
+        );
 
     return withLockedCharacter(gate, async (tx, locked) => {
         const grantId = randomUUID();
@@ -143,7 +148,7 @@ export async function grantCorruption(
                     campaignId,
                     characterId: character.id,
                     actorUserId: access.userId,
-                    kind: CharacterLogKind.CORRUPTION,
+                    kind: 'corruption',
                     data: {
                         reason: input.reason,
                         points: 0,
@@ -177,7 +182,7 @@ export async function grantCorruption(
                 campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.CORRUPTION,
+                kind: 'corruption',
                 data: {
                     grantId,
                     reason: input.reason,
@@ -212,7 +217,7 @@ export async function undoCorruption(
         );
 
         if (!result.ok)
-            throw new ContentError(API_ERRORS.CORRUPTION_STALE, 409);
+            throw new ContentError(WFRP_ERRORS.CORRUPTION_STALE, 409);
 
         await saveCorruption(tx, character.id, locked, result.state);
 
@@ -221,7 +226,7 @@ export async function undoCorruption(
                 campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.CORRUPTION,
+                kind: 'corruption',
                 data: { grantId: input.grantId, undo: true },
             },
         ]);

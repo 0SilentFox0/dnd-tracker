@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { enforceNoGrowth } from './ratchet-growth';
+import { countCoreImports } from './system-core-imports';
 import { ROOT_SPECS } from './systems-index';
 
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
@@ -20,6 +21,10 @@ export const IMPORTS_FILE = 'ratchets/system-imports-exempt.json';
 
 export const LITERALS_FILE = 'ratchets/system-literals-exempt.json';
 
+export const VOCAB_FILE = 'ratchets/system-vocab-exempt.json';
+
+export const CORE_IMPORTS_FILE = 'ratchets/system-core-imports-exempt.json';
+
 export const SCAN_DIRS = [
     'lib',
     'app',
@@ -28,7 +33,9 @@ export const SCAN_DIRS = [
     'scripts',
 ] as const;
 
-export const SYSTEM_ROOTS = ROOT_SPECS.map((spec) => spec.file);
+export const SYSTEM_ROOTS = ROOT_SPECS.filter((spec) => !spec.derived).map(
+    (spec) => spec.file
+);
 
 const SKIP_DIRS = new Set(['node_modules', '.next', '__tests__', 'grim-icons']);
 
@@ -137,7 +144,8 @@ export const isLiteralAllowed = (
     if (
         SYSTEM_ROOTS.includes(file) ||
         file === 'lib/utils/templates/registry.ts' ||
-        file === 'scripts/shared/system-ratchet.ts'
+        file === 'scripts/shared/system-ratchet.ts' ||
+        file === 'scripts/shared/systems-index.ts'
     )
         return true;
 
@@ -243,9 +251,23 @@ export interface SurfaceExempt {
     messages: string[];
 }
 
-const SCHEMA_FILES = ['prisma/schema/core.prisma'];
-
 const MODULE_SCHEMA_DIR = 'prisma/schema/systems';
+
+const schemaFiles = (): string[] => {
+    const dir = path.join(ROOT, MODULE_SCHEMA_DIR);
+
+    const own = fs.existsSync(dir)
+        ? fs
+              .readdirSync(dir)
+              .filter((f) => f.endsWith('.prisma'))
+              .sort()
+              .map((f) => `${MODULE_SCHEMA_DIR}/${f}`)
+        : [];
+
+    return ['prisma/schema/core.prisma', ...own];
+};
+
+const SCHEMA_FILES = schemaFiles();
 
 const MESSAGE_LOCALES = ['uk', 'en'] as const;
 
@@ -322,23 +344,73 @@ const stripComments = (text: string): string =>
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/(^|[^:"'`\\])\/\/.*$/gm, '$1');
 
+// Split camelCase before matching so 'fateMax' yields 'fate max'; the word bounds then reject 'fatal'.
+const vocabWords = (code: string) =>
+    code.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+
+export function countVocab(src: string, tokens: readonly string[]): number {
+    const text = vocabWords(stripComments(src));
+
+    return tokens.reduce(
+        (n, t) =>
+            n +
+            (text.match(new RegExp(`(?<![a-z])${t}s?(?![a-z])`, 'g'))
+                ?.length ?? 0),
+        0
+    );
+}
+
+export const vocabTokens = (): string[] => [
+    ...new Set(
+        (SYSTEM_META as readonly SystemMeta[]).flatMap(
+            (m) => m.vocabTokens ?? []
+        )
+    ),
+];
+
+export const scanVocab = (): Record<string, number> => {
+    const tokens = vocabTokens();
+
+    const literals = literalTokens();
+
+    const out: Record<string, number> = {};
+
+    if (tokens.length === 0) return out;
+
+    for (const file of sourceFiles()) {
+        if (isLiteralAllowed(file, literals)) continue;
+
+        const count = countVocab(
+            fs.readFileSync(path.join(ROOT, file), 'utf8'),
+            tokens
+        );
+
+        if (count > 0) out[file] = count;
+    }
+
+    return out;
+};
+
+export const readVocabExempt = (): Record<string, number> =>
+    JSON.parse(fs.readFileSync(path.join(ROOT, VOCAB_FILE), 'utf8'));
+
 export const countModuleSurface = (
     text: string,
     names: readonly string[]
 ): number => fragmentHits(stripComments(text), fragmentRe(names));
 
-/** Prisma models that belong to a module, keyed by the delegate name */
-export const MODULE_MODELS: Record<string, string> = {
-    skillTree: 'skilltrees',
-    skillTreeBase: 'skilltrees',
-    characterSkills: 'skilltrees',
-    mainSkill: 'skilltrees',
-    mainSkillBase: 'skilltrees',
-    skill: 'skilltrees',
-    skillBase: 'skilltrees',
-    artifactSet: 'artifactsets',
-    artifactSetBase: 'artifactsets',
-};
+/** Prisma models that belong to a system, keyed by the delegate name */
+export const MODULE_MODELS: Record<string, string> = Object.fromEntries(
+    (SYSTEM_META as readonly SystemMeta[]).flatMap((m) => [
+        ...(m.contentTables ?? []).flatMap((t) => [
+            [t.delegate, m.module],
+            [`${t.delegate}Base`, m.module],
+        ]),
+        ...(m.detachRefs ?? [])
+            .filter((r) => r.viaCharacter)
+            .map((r) => [r.model, m.module]),
+    ])
+);
 
 export const countModuleModelAccess = (
     text: string,
@@ -380,26 +452,26 @@ export const scanModuleSurface = (): Record<string, number> => {
     return out;
 };
 
-/** A string is schema text, an array is a list of files relative to the repo root */
-export const scanSchemaColumns = (
-    input: string | readonly string[] = SCHEMA_FILES,
-    names: readonly string[] = allModuleNames()
-): string[] => {
+const ownModuleNames = (file: string): Set<string> => {
+    if (!file.startsWith(`${MODULE_SCHEMA_DIR}/`)) return new Set();
+
+    const id = path.basename(file, '.prisma');
+
+    return new Set(
+        (SYSTEM_META as readonly SystemMeta[])
+            .filter((m) => m.module === id)
+            .flatMap(moduleNames)
+    );
+};
+
+const scanSchemaText = (text: string, names: readonly string[]): string[] => {
     const re = fragmentRe(names);
 
     const hits: string[] = [];
 
-    const lines = (
-        typeof input === 'string'
-            ? [input]
-            : input
-                  .filter((f) => fs.existsSync(path.join(ROOT, f)))
-                  .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8'))
-    ).flatMap((t) => [...t.split('\n'), '}']);
-
     let model = '';
 
-    for (const line of lines) {
+    for (const line of [...text.split('\n'), '}']) {
         if (line === '}') model = '';
 
         const open = /^model\s+(\w+)/.exec(line);
@@ -418,7 +490,27 @@ export const scanSchemaColumns = (
             hits.push(`${model}.${field[1]}`);
     }
 
-    return hits.sort();
+    return hits;
+};
+
+/** A string is schema text, an array is a list of files relative to the repo root; a system file may name its own module */
+export const scanSchemaColumns = (
+    input: string | readonly string[] = SCHEMA_FILES,
+    names: readonly string[] = allModuleNames()
+): string[] => {
+    if (typeof input === 'string') return scanSchemaText(input, names).sort();
+
+    return input
+        .filter((f) => fs.existsSync(path.join(ROOT, f)))
+        .flatMap((f) => {
+            const own = ownModuleNames(f);
+
+            return scanSchemaText(
+                fs.readFileSync(path.join(ROOT, f), 'utf8'),
+                names.filter((n) => !own.has(n))
+            );
+        })
+        .sort();
 };
 
 /** A module schema file may name only its own module (file name = module id) */
@@ -557,6 +649,9 @@ export const readImportsExempt = (): ImportEntry[] =>
 export const readLiteralsExempt = (): Record<string, number> =>
     JSON.parse(fs.readFileSync(path.join(ROOT, LITERALS_FILE), 'utf8'));
 
+export const readCoreImportsExempt = (): Record<string, number> =>
+    JSON.parse(fs.readFileSync(path.join(ROOT, CORE_IMPORTS_FILE), 'utf8'));
+
 const sortedObject = (o: Record<string, number>) =>
     Object.fromEntries(
         Object.entries(o).sort(([a], [b]) => a.localeCompare(b))
@@ -565,7 +660,9 @@ const sortedObject = (o: Record<string, number>) =>
 const flatSnapshots = (
     imports: string[],
     surface: SurfaceExempt,
-    literals: Record<string, number>
+    literals: Record<string, number>,
+    vocab: Record<string, number> = {},
+    coreImports: Record<string, number> = {}
 ): Record<string, number> => ({
     ...Object.fromEntries(imports.map((f) => [`imports:${f}`, 1])),
     ...Object.fromEntries(
@@ -580,6 +677,12 @@ const flatSnapshots = (
     ...Object.fromEntries(
         Object.entries(literals).map(([f, n]) => [`literals:${f}`, n])
     ),
+    ...Object.fromEntries(
+        Object.entries(vocab).map(([f, n]) => [`vocab:${f}`, n])
+    ),
+    ...Object.fromEntries(
+        Object.entries(coreImports).map(([f, n]) => [`core-imports:${f}`, n])
+    ),
 });
 
 const existingSnapshots = (): Record<string, number> => {
@@ -590,7 +693,9 @@ const existingSnapshots = (): Record<string, number> => {
         exists(SURFACE_FILE)
             ? readSurfaceExempt()
             : { code: {}, schema: [], messages: [] },
-        exists(LITERALS_FILE) ? readLiteralsExempt() : {}
+        exists(LITERALS_FILE) ? readLiteralsExempt() : {},
+        exists(VOCAB_FILE) ? readVocabExempt() : {},
+        exists(CORE_IMPORTS_FILE) ? readCoreImportsExempt() : {}
     );
 };
 
@@ -612,12 +717,18 @@ export const writeSnapshots = (argv: string[] = process.argv): void => {
 
     const literals = sortedObject(scanLiterals());
 
+    const vocab = sortedObject(scanVocab());
+
+    const coreImports = sortedObject(countCoreImports());
+
     enforceNoGrowth(
         'ratchets/system-*.json',
         flatSnapshots(
             imports.map((e) => e.file),
             surface,
-            literals
+            literals,
+            vocab,
+            coreImports
         ),
         existingSnapshots(),
         argv
@@ -636,6 +747,14 @@ export const writeSnapshots = (argv: string[] = process.argv): void => {
         path.join(ROOT, LITERALS_FILE),
         `${JSON.stringify(literals, null, 2)}\n`
     );
+    fs.writeFileSync(
+        path.join(ROOT, VOCAB_FILE),
+        `${JSON.stringify(vocab, null, 2)}\n`
+    );
+    fs.writeFileSync(
+        path.join(ROOT, CORE_IMPORTS_FILE),
+        `${JSON.stringify(coreImports, null, 2)}\n`
+    );
 };
 
 if (require.main === module && process.argv.includes('--write')) {
@@ -643,7 +762,9 @@ if (require.main === module && process.argv.includes('--write')) {
 
     const lit = readLiteralsExempt();
 
+    const voc = readVocabExempt();
+
     console.info(
-        `imports: ${readImportsExempt().length} files; literals: ${Object.keys(lit).length} files / ${Object.values(lit).reduce((a, b) => a + b, 0)} hits`
+        `imports: ${readImportsExempt().length} files; literals: ${Object.keys(lit).length} files / ${Object.values(lit).reduce((a, b) => a + b, 0)} hits; vocab: ${Object.keys(voc).length} files / ${Object.values(voc).reduce((a, b) => a + b, 0)} hits`
     );
 }

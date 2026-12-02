@@ -1,11 +1,6 @@
-import {
-    findParticipant,
-    isActive,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
+import { findParticipant, isActive, replaceParticipant,type Ruleset } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { ApplyDamageConsequences } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

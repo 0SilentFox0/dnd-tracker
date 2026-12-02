@@ -79,7 +79,7 @@ const move = (participants: BattleParticipant[], x: number, y = 0) =>
 describe('canon: leaving melee needs Disengage (p163)', () => {
     bookExample(163, 'an Engaged fighter cannot walk away', () => {
         expect(() => move([heroAt(5), foeAt(6)], 3)).toThrow(
-            'errors.disengageRequired'
+            'wfrpErrors.disengageRequired'
         );
     });
 
@@ -191,7 +191,7 @@ describe('canon: returning to the start still runs the move-end checks', () => {
                 to: { x: 3, y: 0 },
                 returnToStart: true,
             })
-        ).toThrow('errors.disengageRequired');
+        ).toThrow('wfrpErrors.disengageRequired');
     });
 
     bookExample(163, 'a free fighter may return', () => {

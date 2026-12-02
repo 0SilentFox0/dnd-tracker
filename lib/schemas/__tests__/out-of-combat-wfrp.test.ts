@@ -56,12 +56,12 @@ describe('out-of-combat wfrp schemas', () => {
         ).toBe(true);
     });
 
-    it('fortune is 0..9', () => {
-        expect(resourcesEditSchema.safeParse({ fortune: 3 }).success).toBe(
-            true
-        );
-        expect(resourcesEditSchema.safeParse({ fortune: 10 }).success).toBe(
-            false
-        );
+    it('pools accept 0..99 here; each pool bound is enforced by the handler', () => {
+        expect(
+            resourcesEditSchema.safeParse({ pools: { fortune: 3 } }).success
+        ).toBe(true);
+        expect(
+            resourcesEditSchema.safeParse({ pools: { fortune: 100 } }).success
+        ).toBe(false);
     });
 });

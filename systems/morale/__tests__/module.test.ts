@@ -13,9 +13,13 @@ import { beforeAdvanceHooks } from '@/lib/utils/battle/turn/hooks';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { d20State } from '@/systems/d20/rules/public';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import { moraleCapPart } from '@/systems/morale/rules/cap';
-import { pendingMoraleOf, withPendingMorale } from '@/systems/morale/rules/state';
+import {
+    pendingMoraleOf,
+    withPendingMorale,
+} from '@/systems/morale/rules/state';
 import { applyPendingMorale } from '@/systems/morale/rules/turn/apply-pending';
 
 const bare: Ruleset = { ...DEFAULT_RULES, system: { key: 'dnd5e' } };
@@ -77,33 +81,23 @@ describe('morale module on d20', () => {
         ).toThrow(expect.objectContaining({ code: 'action_used' }));
     });
 
+    const capWritten = (rules: Ruleset) =>
+        d20State(moraleCapPart(hero, { row: { level: 1 }, rules, refs: {} }))
+            .morale?.cap;
+
     it('the module sets the cap from the rules, or 0 when morale is off', () => {
         const part = ruleSystemOf(withMorale).participant?.fromCharacter;
 
         expect(part).toEqual([moraleCapPart]);
+        expect(capWritten(withMorale)).toBe(4);
         expect(
-            moraleCapPart(hero, {
-                row: { level: 1 },
-                rules: withMorale,
-                refs: {},
-            }).combatStats.moraleCap
-        ).toBe(4);
-        expect(
-            moraleCapPart(hero, {
-                row: { level: 1 },
-                rules: { ...withMorale, morale: { enabled: false, cap: 4 } },
-                refs: {},
-            }).combatStats.moraleCap
+            capWritten({ ...withMorale, morale: { enabled: false, cap: 4 } })
         ).toBe(0);
     });
 
     it('cap 0 and cap 2 are written as given', () => {
         const capOf = (cap: number) =>
-            moraleCapPart(hero, {
-                row: { level: 1 },
-                rules: { ...withMorale, morale: { enabled: true, cap } },
-                refs: {},
-            }).combatStats.moraleCap;
+            capWritten({ ...withMorale, morale: { enabled: true, cap } });
 
         expect(capOf(0)).toBe(0);
         expect(capOf(2)).toBe(2);
@@ -149,7 +143,8 @@ describe('morale module on d20', () => {
     });
 
     it('the server battle operation declares its own dice, so core dice.ts names no module', () => {
-        const dice = systemServerOf(withMorale).battle?.['morale-check']?.serverDice;
+        const dice =
+            systemServerOf(withMorale).battle?.['morale-check']?.serverDice;
 
         expect(dice?.placeholder).toEqual({ d10Roll: 1 });
 

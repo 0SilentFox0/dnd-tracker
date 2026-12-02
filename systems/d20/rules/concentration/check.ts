@@ -1,11 +1,6 @@
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
-import type { Ruleset } from '@/lib/utils/rules';
+import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import {
     concentrationOn,
     dropConcentration,

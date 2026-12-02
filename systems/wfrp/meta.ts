@@ -5,8 +5,29 @@ export const WFRP_META = {
     kind: 'base',
     keys: ['wfrp'],
     tokens: ['wfrp'],
+    vocabTokens: [
+        'fortune',
+        'fate',
+        'corruption',
+        'career',
+        'momentum',
+        'miscast',
+        'channelled',
+        'channelling',
+        'overcast',
+        'percentile',
+    ],
     distance: { unit: 'yd', perCell: 2 },
+    vocab: {
+        characterLogTypes: [
+            { id: 'career_set' },
+            { id: 'career_advance' },
+            { id: 'downtime' },
+            { id: 'corruption' },
+        ],
+    },
     i18n: {
+        server: ['wfrpErrors'],
         packs: {
             battle: ['battleWfrp', 'wfrpMagic'],
             characterSheet: ['wfrpMagic', 'wfrpAdvancement', 'wfrpEquipment'],
@@ -105,5 +126,14 @@ export const WFRP_META = {
     ],
     dmSections: ['careers'],
     contentKinds: ['careers'],
+    contentTables: [
+        {
+            key: 'careers',
+            model: 'Career',
+            delegate: 'career',
+            kind: 'careers',
+            order: 4,
+        },
+    ],
     emptyCharacteristicsHashes: ['b4fa5afbf9ba101ee9ddc0c6cee20709f1e8785a'],
 } as const satisfies SystemMeta;

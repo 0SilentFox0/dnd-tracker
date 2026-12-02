@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 
 import { SPOTS } from '../../rules/combat/constants';
 import type { WfrpAttackMods } from '../../rules/percentile/fortune';
+import { PERCENTILE_SIDES } from '../../rules/percentile/input';
 
 import { DieInput } from '@/components/battle/hud/DiceInput';
 import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
-import { PERCENTILE_SIDES } from '@/lib/utils/battle/flows';
 
 type Patch = { [K in keyof WfrpAttackMods]?: WfrpAttackMods[K] | undefined };
 

@@ -419,7 +419,7 @@ function distanceDamage(
         extra: state.actionModifiers[casterIdOf(state)],
         addAbilityMod: state.spell.definition.addAbilityMod,
         damageBonus:
-            (state.spell.definition.damageBonus ?? 0) + state.overcastDamage ||
+            (state.spell.definition.damageBonus ?? 0) + state.extensionDamage ||
             undefined,
     }).damage;
 }

@@ -14,8 +14,8 @@ import { ACTION_SLOT } from '../slots';
 import { withFireWounds } from '../traits/regeneration';
 import { wardRoll } from '../traits/size';
 
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { stepRow } from '@/lib/utils/battle/damage/rows';
+import { dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
 import { signed } from '@/lib/utils/common/format';
 import type {
     MitigateResult,

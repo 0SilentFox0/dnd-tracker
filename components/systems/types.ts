@@ -13,7 +13,7 @@ import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings
 import type { MechanicKey } from '@/lib/utils/rules/registry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemConditionInfo } from '@/lib/utils/rules/systems';
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     ArtifactCardData,
     ItemGroupCardData,
@@ -25,7 +25,6 @@ import type {
     CharacterListItem,
     CharacterSheet,
     SheetRollBody,
-    SheetRollExtra,
     SheetRollResult,
     SheetTotal,
 } from '@/types/characters';
@@ -48,8 +47,8 @@ export interface RollDialogBodyProps {
     difficulty: string;
     setDifficulty: (difficulty: string) => void;
     /** Module-owned extra roll input (e.g. a Fortune spend), merged into a test body */
-    extra: SheetRollExtra;
-    setExtra: (extra: SheetRollExtra) => void;
+    extra: SystemData;
+    setExtra: (extra: SystemData) => void;
 }
 
 export interface StatsFieldsProps {
@@ -316,6 +315,8 @@ export interface SystemUi {
     RestBadges?: ComponentType<RestBadgesProps>;
     ResourceFields?: ComponentType<ResourceFieldsProps>;
     resourceDefaults?(sheet: CharacterSheet): Record<string, string>;
+    /** Keys of `resourceDefaults` that are resource pools and travel in `pools` of the edit body */
+    resourcePoolKeys?: readonly string[];
     /** Extra fields of the character form's combat block; lists concatenate across modules */
     forms?: { fields?: readonly ComponentType<FormFieldProps>[] };
     /** Extra rows of the sheet's defense section */

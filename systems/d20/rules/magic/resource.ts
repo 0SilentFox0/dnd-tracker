@@ -1,4 +1,5 @@
 import { isFiveE } from '../damage-model';
+import { hasAvailableSlot, slotKeyFor } from './slot-key';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -60,4 +61,6 @@ export const D20_SPELL_RESOURCE: RuleSystemMagicResource = {
     picksSlot: isFiveE,
     canCast: canCastWithSlot,
     spend: spendSlot,
+    slotKeyFor,
+    hasAvailable: hasAvailableSlot,
 };

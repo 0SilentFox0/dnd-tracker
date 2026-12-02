@@ -27,21 +27,23 @@ import { wfrpState, withWfrpState } from '../../rules/state';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { baseMovement } from '@/lib/utils/battle/grid/path';
-import { logFields } from '@/lib/utils/battle/log/lines';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    isActive,
+    logFields,
+    type MutationResult,
+    REJECT,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
-import { REJECT } from '@/lib/utils/battle/store/reject';
 import { rngOf } from '@/lib/utils/common/rng';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { BattleParticipant } from '@/types/battle';
 
 export const movementSchema = z.discriminatedUnion('kind', [
@@ -143,7 +145,7 @@ function sprintMove(
 
     const skill = skillTarget(chars, 'athletics');
 
-    if (!skill) throw reject(API_ERRORS.MOVE_SKILL_MISSING);
+    if (!skill) throw reject(WFRP_ERRORS.MOVE_SKILL_MISSING);
 
     const mode = resolveModeSources(selfModes(actor, 'test', edition));
 
@@ -226,16 +228,16 @@ function chargeMove(
             engagementJournal(rules)
         ).length > 0
     )
-        throw reject(API_ERRORS.CHARGE_ENGAGED);
+        throw reject(WFRP_ERRORS.CHARGE_ENGAGED);
 
     if ((actor.battleData.movementUsed ?? 0) > 0)
-        throw reject(API_ERRORS.CHARGE_AFTER_MOVE);
+        throw reject(WFRP_ERRORS.CHARGE_AFTER_MOVE);
 
     const from = actor.battleData.position;
 
     const to = target.battleData.position;
 
-    if (!from || !to) throw reject(API_ERRORS.CHARGE_TOO_FAR);
+    if (!from || !to) throw reject(WFRP_ERRORS.CHARGE_TOO_FAR);
 
     const yards = Math.round(
         (cellDistance(from, to, gridOf(ctx.meta.map)) * cellFeetOf(rules)) /
@@ -244,7 +246,7 @@ function chargeMove(
 
     const band = chargeBand(chars, yards, tier);
 
-    if (band === 'far') throw reject(API_ERRORS.CHARGE_TOO_FAR);
+    if (band === 'far') throw reject(WFRP_ERRORS.CHARGE_TOO_FAR);
 
     const charging = withWfrpState(withExtraFeet(actor, walkFeet), {
         moveMode: 'charge',
@@ -273,7 +275,7 @@ export function movementMutation(
 
     const actor = requireOwnTurnActor(ctx, body.participantId);
 
-    if (wfrpState(actor).moveMode) throw reject(API_ERRORS.MOVE_MODE_CHOSEN);
+    if (wfrpState(actor).moveMode) throw reject(WFRP_ERRORS.MOVE_MODE_CHOSEN);
 
     if (body.kind === 'sprint') return sprintMove(ctx, actor, body);
 

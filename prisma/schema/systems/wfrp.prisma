@@ -1,0 +1,42 @@
+model Career {
+  id         String   @id @default(cuid())
+  campaignId String
+  name       String
+  icon       String?
+  class      String?
+  tiers      Json     @default("[]")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  sourceId   String?
+  sourceHash String?
+  slug       String?
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, name])
+  @@index([campaignId])
+  @@index([campaignId, sourceId])
+  @@map("careers")
+}
+
+// BEGIN GENERATED BASE MODELS (scripts/db/gen-base-models.ts)
+
+model CareerBase {
+  id               String
+  name             String
+  icon             String?
+  class            String?
+  tiers            Json     @default("[]")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime
+  slug             String?
+  sourceCampaignId String
+  validFrom        Int
+  validTo          Int?
+
+  @@id([id, validFrom])
+  @@index([sourceCampaignId, validFrom, validTo])
+  @@index([sourceCampaignId, slug])
+  @@map("careers_base")
+}
+
+// END GENERATED BASE MODELS

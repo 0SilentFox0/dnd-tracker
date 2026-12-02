@@ -3,7 +3,7 @@ import { fateLeftOf } from './fate';
 import { participantStats } from './participant';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

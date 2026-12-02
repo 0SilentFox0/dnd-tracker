@@ -1,10 +1,8 @@
 import { lairStateData, lairStateOf, resistSpentOf } from './state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import { hasCondition } from '@/lib/utils/battle/conditions/query';
+import { hasCondition, isActive, textRef } from '@/lib/utils/battle/kit';
 import type { LairRules } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -47,7 +45,11 @@ const spend = (
               ...p,
               battleData: {
                   ...p.battleData,
-                  ...lairStateData(p, { ...lair, usedRound: round, lastKey: key }),
+                  ...lairStateData(p, {
+                      ...lair,
+                      usedRound: round,
+                      lastKey: key,
+                  }),
               },
           }
         : p;

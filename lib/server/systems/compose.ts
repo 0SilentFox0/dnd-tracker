@@ -51,6 +51,7 @@ export const composeServer = (
         composeParts(base, addons.map(baseOnly), {
             dictionaries: [
                 'operations',
+                'legacyInput',
                 'battle',
                 'contentKinds',
                 'content.operations',

@@ -1,4 +1,4 @@
-import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { collectModifiers } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { GameClassData } from '@/types/classes';
 

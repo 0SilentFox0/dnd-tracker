@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     context,
     goblin,
@@ -8,6 +7,7 @@ import {
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import {
@@ -67,7 +67,7 @@ describe('conditionTestMutation', () => {
                 { ...c, participants: second.participants },
                 body()
             )
-        ).toThrow(API_ERRORS.CONDITION_TEST_UNAVAILABLE);
+        ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
     });
 
     it('success reduces a level, records the attempt, keeps the action', () => {
@@ -94,7 +94,7 @@ describe('conditionTestMutation', () => {
         const c2 = { ...c, participants: first.participants };
 
         expect(() => conditionTestMutation(c2, body())).toThrow(
-            API_ERRORS.CONDITION_TEST_UNAVAILABLE
+            WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE
         );
         expect(
             levelOf(
@@ -129,7 +129,7 @@ describe('conditionTestMutation', () => {
                 }),
                 body()
             )
-        ).toThrow(API_ERRORS.CONDITION_TEST_UNAVAILABLE);
+        ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
     });
 
     it('unavailable for conditions without endTest or absent ones', () => {
@@ -138,10 +138,10 @@ describe('conditionTestMutation', () => {
                 ctx({}, [['fatigued', 1]]),
                 body({ condition: 'fatigued' })
             )
-        ).toThrow(API_ERRORS.CONDITION_TEST_UNAVAILABLE);
+        ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
         expect(() =>
             conditionTestMutation(ctx(), body({ condition: 'poisoned' }))
-        ).toThrow(API_ERRORS.CONDITION_TEST_UNAVAILABLE);
+        ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
     });
 
     it('prone is removed without a roll', () => {

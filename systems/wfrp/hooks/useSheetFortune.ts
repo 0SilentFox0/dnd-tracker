@@ -8,6 +8,7 @@ import type {
     FortuneKind,
     SheetFortuneKind,
 } from '@/systems/wfrp/rules/percentile/fortune';
+import { wfrpExtraOf } from '@/systems/wfrp/rules/sheet-test/extra';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 
 type FortuneChoice = FortuneKind | null;
@@ -58,7 +59,9 @@ export function useSheetFortune({
 
     if (left < 1 && (fateLeft ?? 0) < 1) return null;
 
-    const kind = extra.fortune;
+    const picked = wfrpExtraOf(extra);
+
+    const kind = picked.fortune;
 
     return {
         left,
@@ -69,11 +72,11 @@ export function useSheetFortune({
         advantageLabel: editionOf(rules).advantageModel === 'reverse',
         ...(canon && {
             rerolls: {
-                value: extra.rerolls ?? 1,
-                set: (n) => setExtra({ ...extra, rerolls: n }),
+                value: picked.rerolls ?? 1,
+                set: (n) => setExtra({ ...picked, rerolls: n }),
             },
             notFail: {
-                critical: extra.critical === true,
+                critical: picked.critical === true,
                 set: (critical) =>
                     setExtra({
                         fortune: 'notFail',

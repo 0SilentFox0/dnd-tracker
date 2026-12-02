@@ -2,7 +2,7 @@ import { critWoundsOf } from '../combat/critical';
 import { wfrpState, withWfrpState } from '../state';
 import { REGEN_CRIT_ROLL, REGEN_REVIVE_FROM } from './constants';
 
-import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import { removeEffects } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 const CRIT_KEY = /^wfrp:crit:([^:]+):/;

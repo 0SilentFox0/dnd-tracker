@@ -1,41 +1,42 @@
 import { compactResources, withHp } from './hp';
+import { clampPool, resetPools } from './pools';
 
 import { isConsumablePool } from '@/lib/utils/items/pools';
+import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { AbilityPool } from '@/types/battle';
-import type { CharacterResources, ResourcesEditBody } from '@/types/characters';
+import type { ResourcesEditBody, ResourcesStored } from '@/types/characters';
 
 export function editResources(
-    r: CharacterResources,
+    r: ResourcesStored,
     patch: ResourcesEditBody,
     maxHp?: number,
     pools: Record<
         string,
         Pick<AbilityPool, 'max' | 'rest'> & { regain?: number }
     > = {},
-    opts?: {
-        fateMax?: number;
-        fateLimit?: number;
+    opts: {
+        pools?: readonly ResourcePoolSpec[];
+        characteristics?: unknown;
+        tempHp?: boolean;
         slotMax?: Record<string, number>;
-    }
-): CharacterResources {
-    if (patch.reset)
-        return opts?.fateMax === undefined
-            ? {}
-            : compactResources({ fortune: opts.fateMax, sin: r.sin });
+    } = {}
+): ResourcesStored {
+    const specs = opts.pools ?? [];
 
-    let next: CharacterResources = { ...r };
+    const row = { characteristics: opts.characteristics, resources: r };
 
-    if (patch.tempHp !== undefined && opts?.fateMax === undefined)
+    if (patch.reset) return compactResources(resetPools(r, specs, row));
+
+    let next: ResourcesStored = { ...r };
+
+    if (patch.tempHp !== undefined && opts.tempHp !== false)
         next.tempHp = patch.tempHp;
 
-    if (patch.fortune !== undefined && opts?.fateMax !== undefined)
-        next.fortune = Math.min(opts.fateMax, Math.max(0, patch.fortune));
+    for (const [key, value] of Object.entries(patch.pools ?? {})) {
+        const spec = specs.find((s) => s.key === key);
 
-    if (patch.fate !== undefined && opts?.fateLimit !== undefined)
-        next.fate = Math.min(opts.fateLimit, Math.max(0, patch.fate));
-
-    if (patch.sin !== undefined && opts?.fateMax !== undefined)
-        next.sin = patch.sin;
+        if (spec) next = { ...next, [key]: clampPool(spec, row, value) };
+    }
 
     if (patch.exhaustion !== undefined) next.exhaustion = patch.exhaustion;
 
@@ -51,7 +52,7 @@ export function editResources(
     if (patch.dead === false)
         next = { ...next, dead: undefined, ...(next.hp === 0 && { hp: 1 }) };
 
-    if (patch.slotsSpent && opts?.slotMax) {
+    if (patch.slotsSpent && opts.slotMax) {
         const slotsSpent = { ...next.slotsSpent };
 
         for (const [key, spent] of Object.entries(patch.slotsSpent)) {

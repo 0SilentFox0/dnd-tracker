@@ -1,0 +1,129 @@
+// Core kit for systems: frequently imported battle/ability/rules helpers.
+export {
+    type AppMessageKey,
+    dynamicTextRef,
+    joinLines,
+    textRef,
+} from '@/lib/i18n/text-ref';
+export {
+    collectModifiers,
+    findFlags,
+    findFlagsMany,
+    type ModifierResult,
+    statWithModifiers,
+} from '@/lib/utils/abilities/engine/core/collect-modifiers';
+export {
+    findParticipant,
+    inPlay,
+    isActive,
+    isAttackable,
+    isDying,
+    replaceParticipant,
+    resolvedAbilitiesOf,
+    updateParticipant,
+    withActiveEffects,
+    withSelf,
+} from '@/lib/utils/abilities/engine/core/participants';
+export {
+    ABILITY_OPTIONS,
+    flagSeg,
+    listParams,
+    plain,
+    PROFICIENCY_OPTIONS,
+    SKILL_OPTIONS,
+} from '@/lib/utils/abilities/registry/effects/flag-kit';
+export type { SystemFlagRows } from '@/lib/utils/abilities/registry/effects/system-flag-row';
+export type { SystemEffectRowInput } from '@/lib/utils/abilities/registry/effects/system-row';
+export {
+    type FieldMeta,
+    TARGET_FIELD,
+} from '@/lib/utils/abilities/registry/fields';
+export type { AbilityModule } from '@/lib/utils/abilities/registry/install';
+export {
+    AbilitiesSchema,
+    type Ability,
+    type Amount,
+    type AnyEffect,
+    type Effect,
+    type FlagKey,
+    type StaticEffect,
+    type StrikeRiderEffect,
+    type Trigger,
+} from '@/lib/utils/abilities/schema';
+export { seg, type Segment } from '@/lib/utils/abilities/segments';
+export type {
+    ParamDef,
+    Recipe,
+    RecipeValues,
+} from '@/lib/utils/abilities/templates/types';
+export {
+    coreTimedKey,
+    helpAttackEffect,
+    type LabeledEffectInput,
+    upsertLabeled,
+} from '@/lib/utils/battle/actions/effects';
+export {
+    hitModelHeroStats,
+    hitModelUnitStats,
+    magicMainSkillIds,
+} from '@/lib/utils/battle/balance';
+export {
+    type ActionFlow,
+    appendHpChanges,
+    applyFlowDamage,
+    fireNested,
+    getP,
+    put,
+    settleDowned,
+} from '@/lib/utils/battle/common/action-flow';
+export { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+export { currentOf, requireActor } from '@/lib/utils/battle/common/control';
+export {
+    type ApplyConditionOptions,
+    type ApplyConditionResult,
+    type ConditionEffectOptions,
+    type ConditionKey,
+    conditionSourceIds,
+    exhaustionLevel,
+    type ExhaustionVariant,
+    hasCondition,
+    PERMANENT_ROUNDS,
+    removeEffects,
+    syncExhaustion,
+} from '@/lib/utils/battle/conditions';
+export {
+    applyDamageConsequences,
+    type DamageConsequencesResult,
+} from '@/lib/utils/battle/damage/consequences';
+export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
+export { isHostile } from '@/lib/utils/battle/modes/engine';
+export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+export type {
+    BattleMutationContext,
+    MutationResult,
+} from '@/lib/utils/battle/pipeline/run-battle-mutation';
+export {
+    BattleAccessError,
+    battleActionToEvent,
+    BattleRuleError,
+    dmEvent,
+    rejectAction,
+    systemEvent,
+} from '@/lib/utils/battle/store';
+export { REJECT } from '@/lib/utils/battle/store/reject';
+export type {
+    CampaignSpellContext,
+    CharacterFromPrisma,
+    ExtractedAttack,
+} from '@/lib/utils/battle/types/participant';
+export {
+    abilitiesField,
+    ABILITY_ENUM,
+    defineSpec,
+    type FieldDef,
+    jsonField,
+    nameField,
+    textField,
+} from '@/lib/utils/content/import/fields/common';
+export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+export type { SectionsContribution } from '@/lib/utils/rules/sections';

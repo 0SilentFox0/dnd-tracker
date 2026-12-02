@@ -7,6 +7,7 @@ import {
     readSlot,
     shapeOf,
 } from '@/scripts/db/lib/battle-state-shapes';
+import { legacyShapes } from '@/scripts/db/lib/legacy-shapes';
 
 export type StatusFilter = 'active' | 'all';
 
@@ -155,7 +156,7 @@ export interface SceneReport {
     shapes: Record<ParticipantShape, number>;
     fields: Record<string, number>;
     hashMismatch: number;
-    legacyMoraleCap: number;
+    legacyShapes: Record<string, number>;
     legacyBattleData: Record<string, number>;
     history: { rows: number; withSlot: number };
     values: {
@@ -178,18 +179,54 @@ const historyHasSlot = (state: unknown): boolean =>
         (p: unknown) => isRecord(p) && readSlot(p.state) !== undefined
     );
 
-const hasLegacyMoraleCap = (snapshotText: string): boolean => {
-    try {
-        const snap: unknown = JSON.parse(snapshotText);
+const countLegacyShapes = (
+    row: { snapshot: unknown; state: unknown },
+    into: Record<string, number>
+) => {
+    const slot = readSlot(row.state);
 
-        return (
-            isRecord(snap) &&
-            isRecord(snap.abilities) &&
-            snap.abilities.moraleCap !== undefined
-        );
-    } catch {
-        return false;
-    }
+    for (const shape of legacyShapes())
+        if (shape.present({ snapshot: row.snapshot, slot }))
+            into[shape.id] = (into[shape.id] ?? 0) + 1;
+};
+
+/** Heavy snapshots kept by an undo row (`changedSnapshots`, `removed`) that a rollback would restore in the pre-ext shape */
+const countHistoryShapes = (state: unknown, into: Record<string, number>) => {
+    if (!isRecord(state)) return;
+
+    const states = new Map<string, unknown>(
+        (Array.isArray(state.participants) ? state.participants : []).flatMap(
+            (p: unknown) =>
+                isRecord(p) && isRecord(p.columns)
+                    ? [[String(p.columns.id), p.state] as const]
+                    : []
+        )
+    );
+
+    for (const [id, snapshot] of Object.entries(
+        isRecord(state.changedSnapshots) ? state.changedSnapshots : {}
+    ))
+        countLegacyShapes({ snapshot, state: states.get(id) }, into);
+
+    for (const r of Array.isArray(state.removed) ? state.removed : [])
+        if (isRecord(r))
+            countLegacyShapes({ snapshot: r.snapshot, state: r.state }, into);
+};
+
+const zeroShapes = (): Record<string, number> =>
+    Object.fromEntries(legacyShapes().map((s) => [s.id, 0]));
+
+const mergeCounts = (
+    reports: readonly SceneReport[],
+    pick: (r: SceneReport) => Record<string, number>
+): Record<string, number> => {
+    const total: Record<string, number> = {};
+
+    for (const r of reports)
+        for (const [k, n] of Object.entries(pick(r)))
+            total[k] = (total[k] ?? 0) + n;
+
+    return total;
 };
 
 const legacyBattleDataKeys = (
@@ -214,18 +251,6 @@ export const formatLegacy = (counts: Record<string, number>): string =>
         .map(([k, n]) => `${k} ${n}`)
         .join(', ') || '—';
 
-const mergeLegacy = (
-    reports: readonly SceneReport[]
-): Record<string, number> => {
-    const total: Record<string, number> = {};
-
-    for (const r of reports)
-        for (const [k, n] of Object.entries(r.legacyBattleData))
-            total[k] = (total[k] ?? 0) + n;
-
-    return total;
-};
-
 export function buildReport(
     scenes: readonly SceneRow[],
     participants: readonly StoredRow[],
@@ -244,7 +269,7 @@ export function buildReport(
             shapes: emptyShapes(),
             fields: {},
             hashMismatch: 0,
-            legacyMoraleCap: 0,
+            legacyShapes: zeroShapes(),
             legacyBattleData: {},
             history: {
                 rows: hist.length,
@@ -252,6 +277,8 @@ export function buildReport(
             },
             values: [],
         };
+
+        for (const h of hist) countHistoryShapes(h.state, report.legacyShapes);
 
         for (const row of rows) {
             const shape = shapeOf(row);
@@ -262,7 +289,10 @@ export function buildReport(
 
             if (hashMismatch(row)) report.hashMismatch++;
 
-            if (hasLegacyMoraleCap(row.snapshotText)) report.legacyMoraleCap++;
+            countLegacyShapes(
+                { snapshot: row.snapshot, state: row.state },
+                report.legacyShapes
+            );
 
             for (const key of legacyBattleDataKeys(row.snapshotText, slot))
                 report.legacyBattleData[key] =
@@ -300,7 +330,7 @@ export function formatReport(r: SceneReport): string[] {
         `${scene.id} «${scene.name}» · ${scene.status} · кампанія «${scene.campaignName}» (${scene.campaignId})`,
         `  система ${r.system} · раунд ${scene.round}, хід ${scene.turnIndex} · version ${scene.version}`,
         `  учасники ${r.participants}${r.pending > 0 ? ` (+резерв ${r.pending})` : ''} · slot ${shapes.slot} · none ${shapes.none}`,
-        `  поля слота: ${fields || '—'} · hashMismatch ${r.hashMismatch} · легасі moraleCap ${r.legacyMoraleCap} · легасі battleData ${formatLegacy(r.legacyBattleData)}`,
+        `  поля слота: ${fields || '—'} · hashMismatch ${r.hashMismatch} · легасі форми ${formatLegacy(r.legacyShapes)} · легасі battleData ${formatLegacy(r.legacyBattleData)}`,
         `  battle_snapshots ${r.history.rows} (зі слотом ${r.history.withSlot})${pauses.length > 0 ? ` · паузи: ${pauses.join(', ')}` : ''}`,
     ];
 }
@@ -321,8 +351,8 @@ export function summarizeReports(reports: readonly SceneReport[]) {
         campaigns: new Set(reports.map((r) => r.scene.campaignId)).size,
         shapes,
         hashMismatch: reports.reduce((a, r) => a + r.hashMismatch, 0),
-        legacyMoraleCap: reports.reduce((a, r) => a + r.legacyMoraleCap, 0),
-        legacyBattleData: mergeLegacy(reports),
+        legacyShapes: mergeCounts(reports, (r) => r.legacyShapes),
+        legacyBattleData: mergeCounts(reports, (r) => r.legacyBattleData),
     };
 }
 

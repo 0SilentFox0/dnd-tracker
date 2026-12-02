@@ -43,7 +43,8 @@ export function unitRowStats(
     u: UnitStatsRow,
     spellsById: Map<string, UnitSpellRow> = new Map(),
     resist?: Record<string, number>,
-    saveDcBase?: number
+    saveDcBase?: number,
+    statblock = false
 ): UnitStats {
     const known = Array.isArray(u.knownSpells)
         ? (u.knownSpells as unknown[]).filter(
@@ -67,6 +68,7 @@ export function unitRowStats(
         wisdom: u.wisdom,
         charisma: u.charisma,
         cr: u.cr,
+        statblock,
         xp: u.xp,
         multiattack: u.multiattack,
         maxTargets: u.maxTargets,

@@ -3,12 +3,6 @@ import type { CoreActionKey } from './keys';
 import { CORE_ACTION_REGISTRY } from './registry';
 import { tooBigToHold } from './size-limit';
 
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import {
-    isActive,
-    isAttackable,
-    withSelf,
-} from '@/lib/utils/abilities/engine/core/participants';
 import type { CunningActionKey } from '@/lib/utils/abilities/schema/kinds';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import type {
@@ -16,13 +10,11 @@ import type {
     CoreActionDef,
 } from '@/lib/utils/battle/actions/types';
 import { hasPoolAttack } from '@/lib/utils/battle/attack/attacks-left';
-import { hasCondition } from '@/lib/utils/battle/conditions/query';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { bothOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { baseMovement, remainingMovement } from '@/lib/utils/battle/grid/path';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { findFlags, hasCondition, isActive, isAttackable, isHostile, type Ruleset, withSelf } from '@/lib/utils/battle/kit';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -174,7 +166,11 @@ export function coreActionAvailability(
         return { ok: false, reason: actionReason('actionUsed') };
 
     const restricted =
-        cost === 'action' ? restrictedActionBlock(actor, isAttackAction(key) ? 'attack1' : key)
+        cost === 'action'
+            ? restrictedActionBlock(
+                  actor,
+                  isAttackAction(key) ? 'attack1' : key
+              )
             : null;
 
     if (restricted) return { ok: false, reason: restricted };

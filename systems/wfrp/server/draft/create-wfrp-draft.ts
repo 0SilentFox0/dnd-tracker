@@ -7,17 +7,17 @@ import { wfrpDraftSchema } from './wfrp-draft-schema';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
 import { EMPTY_INVENTORY } from '@/lib/server/characters/core/derive-character-defaults';
 import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
 import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
+import { errorResponse,prisma } from '@/lib/server/systems/kit';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { heroInitiativeRange } from '@/lib/utils/characters/initiative-range';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     type CanonCtx,
     isUsableProfile,
@@ -96,7 +96,7 @@ export async function createWfrpDraft(
     const profile = parseProfile(race.profile);
 
     if (!isUsableProfile(profile))
-        return errorResponse(API_ERRORS.SPECIES_PROFILE_NOT_READY, 422);
+        return errorResponse(WFRP_ERRORS.SPECIES_PROFILE_NOT_READY, 422);
 
     const edition = editionOf(campaign.rules);
 
@@ -119,7 +119,11 @@ export async function createWfrpDraft(
     );
 
     if (!plan.ok)
-        return errorResponse(API_ERRORS.SYSTEM_DRAFT_INVALID, 400, plan.errors);
+        return errorResponse(
+            WFRP_ERRORS.SYSTEM_DRAFT_INVALID,
+            400,
+            plan.errors
+        );
 
     const avatar = await resolveAvatarForPersistence(data.avatar, {
         campaignId,

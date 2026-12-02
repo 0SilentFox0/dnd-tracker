@@ -34,9 +34,8 @@ import { canonWeaponUse } from './weapon-use';
 import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
 
 import { AttackType } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { attackKindOf,dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
 import type {
     DamageCtx,
     DamageResult,

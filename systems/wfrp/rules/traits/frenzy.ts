@@ -1,14 +1,13 @@
 import { conditionLevel } from '../conditions/levels';
 import { wfrpState } from '../state';
 
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import {
     footprint,
     footprintDistance,
     gridOf,
 } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { inPlay, isHostile } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
 

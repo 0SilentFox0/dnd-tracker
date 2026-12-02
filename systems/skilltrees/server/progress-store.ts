@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 
 type ReadDb = Pick<Prisma.TransactionClient, 'skillTreeProgress'>;
 

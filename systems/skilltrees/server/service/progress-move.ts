@@ -7,7 +7,7 @@ import {
 } from '../progress-store';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ContentError } from '@/lib/server/content/errors';
+import { ContentError } from '@/lib/server/systems/kit';
 
 const MOVE_ATTEMPTS = 3;
 

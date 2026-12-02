@@ -49,7 +49,6 @@ describe('rules.system', () => {
         expect(parseRules(WFRP_RULES).system).toEqual({ key: 'wfrp' });
         expect(WFRP_RULES.classes.enabled).toBe(false);
         expect(WFRP_RULES.deathSaves.enabled).toBe(false);
-        expect(WFRP_RULES.morale.enabled).toBe(false);
     });
 
     it('unknown key fails with a translatable message key', () => {

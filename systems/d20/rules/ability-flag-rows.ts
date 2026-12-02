@@ -3,10 +3,10 @@ import {
     flagSeg,
     listParams,
     PROFICIENCY_OPTIONS,
+    seg,
     SKILL_OPTIONS,
-} from '@/lib/utils/abilities/registry/effects/flag-kit';
-import type { SystemFlagRows } from '@/lib/utils/abilities/registry/effects/system-flag-row';
-import { seg } from '@/lib/utils/abilities/segments';
+    type SystemFlagRows,
+} from '@/lib/utils/battle/kit';
 
 export const D20_FLAG_ROWS: SystemFlagRows<
     'saveProficiency' | 'skillProficiency' | 'skillExpertise' | 'proficiency'

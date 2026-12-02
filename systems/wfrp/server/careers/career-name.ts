@@ -1,6 +1,6 @@
 import 'server-only';
-import { prisma } from '@/lib/db';
 import { nameTaken } from '@/lib/server/content/name-taken';
+import { prisma } from '@/lib/server/systems/kit';
 
 export function careerNameTaken(
     campaignId: string,

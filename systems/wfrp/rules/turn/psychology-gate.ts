@@ -1,10 +1,10 @@
 import { editionOf } from '../edition';
 import { animosityDue } from '../traits/passions';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { findParticipant } from '@/lib/utils/battle/kit';
 import { modeBlockedText } from '@/lib/utils/battle/modes/server';
 import type { ActGate } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 /** Unvented Animosity keeps the turn open: insult, provoke or attack the group first, or the GM releases (p183) */
 export const wfrpPsychologyGate: ActGate = (scope, id, { phase }) => {
@@ -19,5 +19,5 @@ export const wfrpPsychologyGate: ActGate = (scope, id, { phase }) => {
     )
         return null;
 
-    return { code: 'action_rejected', key: API_ERRORS.ANIMOSITY_COMPELLED };
+    return { code: 'action_rejected', key: WFRP_ERRORS.ANIMOSITY_COMPELLED };
 };

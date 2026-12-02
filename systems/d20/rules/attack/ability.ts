@@ -2,10 +2,9 @@ import { isFiveE } from '../damage-model';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { defaultAttackAbility } from '@/lib/utils/battle/attack/default-ability';
 import { hasTrait } from '@/lib/utils/battle/common/weapon-trait';
+import { findFlags, withSelf } from '@/lib/utils/battle/kit';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
     AttackAbilityResult,

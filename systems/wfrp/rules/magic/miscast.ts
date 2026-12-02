@@ -4,14 +4,9 @@ import { wfrpState, withWfrpState } from '../state';
 import { rollSlot, rowText } from '../tables/resolve';
 import { CHANNEL_MISCAST_STEP, SIN_WRATH_STEP } from './constants';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
+import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type {
     ApplyDamageConsequences,
     SystemConditionResult,

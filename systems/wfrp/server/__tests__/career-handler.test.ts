@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     availableXp,
     planCareerAdvance,
@@ -92,7 +92,7 @@ describe('career guards', () => {
         vi.mocked(ruleSystemOf).mockReturnValue({} as never);
 
         await expect(run()).rejects.toMatchObject({
-            message: API_ERRORS.ADVANCE_NOT_SUPPORTED,
+            message: WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
             status: 409,
         });
     });
@@ -124,7 +124,7 @@ describe('setCareer', () => {
         await expect(
             setCareer(gate(), { careerId: 'k1' })
         ).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_NOT_FOUND,
+            message: WFRP_ERRORS.CAREER_NOT_FOUND,
             status: 404,
         });
         expect(db.career.findFirst).toHaveBeenCalledWith({
@@ -161,7 +161,7 @@ describe('setCareer', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.CAREER_SET,
+                kind: 'career_set',
                 data: { careerId: 'k1', name: 'Soldier' },
             },
         ]);
@@ -170,8 +170,8 @@ describe('setCareer', () => {
 
 describe('advanceCareer', () => {
     it.each([
-        ['NO_CAREER', API_ERRORS.CAREER_NO_CAREER],
-        ['MAX_TIER', API_ERRORS.CAREER_MAX_TIER],
+        ['NO_CAREER', WFRP_ERRORS.CAREER_NO_CAREER],
+        ['MAX_TIER', WFRP_ERRORS.CAREER_MAX_TIER],
     ])('%s: 409 without issues', async (error, message) => {
         lockWith({});
         vi.mocked(planCareerAdvance).mockReturnValue({
@@ -195,7 +195,7 @@ describe('advanceCareer', () => {
         } as never);
 
         await expect(advanceCareer(gate(), {})).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_TICKS_MISSING,
+            message: WFRP_ERRORS.CAREER_TICKS_MISSING,
             status: 409,
             issues: { needed: 4, have: 2 },
         });
@@ -242,7 +242,7 @@ describe('advanceCareer', () => {
                 campaignId: 'camp',
                 characterId: 'c1',
                 actorUserId: 'u1',
-                kind: CharacterLogKind.CAREER_ADVANCE,
+                kind: 'career_advance',
                 data: { careerId: 'k1', tier: 2, forced },
             },
         ]);
@@ -280,7 +280,7 @@ describe('canon5e career costs', () => {
         await expect(
             advanceCareer(gate('active', true), {})
         ).rejects.toMatchObject({
-            message: API_ERRORS.ADVANCE_INSUFFICIENT_XP,
+            message: WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP,
             status: 409,
         });
     });
@@ -340,7 +340,7 @@ describe('canon5e career costs', () => {
         await expect(
             setCareer(gate('active', true), { careerId: 'k1' })
         ).rejects.toMatchObject({
-            message: API_ERRORS.ADVANCE_INSUFFICIENT_XP,
+            message: WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP,
             status: 409,
         });
 
@@ -377,7 +377,7 @@ describe('canon5e career costs', () => {
         await expect(
             setCareer(gate('active', true, false), { careerId: 'k1' })
         ).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_NOT_IN_SPECIES_TABLE,
+            message: WFRP_ERRORS.CAREER_NOT_IN_SPECIES_TABLE,
             status: 409,
         });
     });
@@ -393,7 +393,7 @@ describe('canon5e career costs', () => {
         await expect(
             setCareer(gate('active', true), { careerId: 'k1' })
         ).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_SAME,
+            message: WFRP_ERRORS.CAREER_SAME,
             status: 409,
         });
         expect(db.character.update).not.toHaveBeenCalled();

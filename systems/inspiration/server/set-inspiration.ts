@@ -1,15 +1,15 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
-import type {
-    CharacterGate,
-    CharacterRow,
-} from '@/lib/server/characters/access';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
-import { lockCharacters } from '@/lib/server/characters/lock';
-import { writeCharacterLog } from '@/lib/server/characters/log';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    assertNotInActiveBattle,
+    type CharacterGate,
+    type CharacterRow,
+    ContentError,
+    lockCharacters,
+    prisma,
+    writeCharacterLog,
+} from '@/lib/server/systems/kit';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { storedColumnUpdate } from '@/lib/utils/rules/systems/stored-columns';
 

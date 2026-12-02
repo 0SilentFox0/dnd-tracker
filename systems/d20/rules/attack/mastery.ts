@@ -2,24 +2,22 @@ import { d20AttackAbility } from './ability';
 
 import { AttackType } from '@/lib/constants/battle';
 import type { WeaponMastery } from '@/lib/constants/weapon-mastery';
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    isActive,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
-import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
+import { sizeOf } from '@/lib/utils/battle/grid/occupancy';
 import {
     applyFlowDamage,
+    attackKindOf,
+    findParticipant,
     fireNested,
     getP,
+    isActive,
     put,
     settleDowned,
-} from '@/lib/utils/battle/common/action-flow';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { sizeOf } from '@/lib/utils/battle/grid/occupancy';
+    type StaticEffect,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { proficiencyOf, savesOf } from '@/lib/utils/battle/saves/access';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -288,7 +286,12 @@ export function masteryOnStrike(ctx: MasteryStrikeCtx): void {
         case 'push':
             return push(ctx);
         case 'sap':
-            return timedOnTarget(ctx, 'sap', [flag({ flag: 'disadvantage' })], 'ownAttack');
+            return timedOnTarget(
+                ctx,
+                'sap',
+                [flag({ flag: 'disadvantage' })],
+                'ownAttack'
+            );
         case 'slow':
             return timedOnTarget(ctx, 'slow', [
                 { kind: 'modifyStat', stat: 'speed', flat: -10 },

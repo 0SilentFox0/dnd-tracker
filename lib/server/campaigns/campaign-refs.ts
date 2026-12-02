@@ -13,14 +13,18 @@ export type CampaignRefKind =
     | 'skill'
     | ModuleVocabId<'abilitySources'>
     | 'race'
-    | 'feat'
-    | 'career';
+    | 'feat';
 
 export type CampaignRefs = Partial<Record<CampaignRefKind, RefId | RefId[]>>;
 
 type Counter = (campaignId: string, ids: string[]) => Promise<number>;
 
-const REF_KINDS: Record<CampaignRefKind, { count: Counter; message: string }> =
+export type RefKindSpec = { count: Counter; message: string };
+
+/** Ref kinds a system owns; each key is a name in the `refs` it passes next to the core kinds */
+export type ExtraRefKinds = Record<string, RefKindSpec>;
+
+const REF_KINDS: Record<CampaignRefKind, RefKindSpec> =
     {
         spell: {
             count: (campaignId, ids) =>
@@ -63,11 +67,6 @@ const REF_KINDS: Record<CampaignRefKind, { count: Counter; message: string }> =
                 prisma.feat.count({ where: { campaignId, id: { in: ids } } }),
             message: API_ERRORS.FOREIGN_FEAT,
         },
-        career: {
-            count: (campaignId, ids) =>
-                prisma.career.count({ where: { campaignId, id: { in: ids } } }),
-            message: API_ERRORS.FOREIGN_CAREER,
-        },
     };
 
 /** Ids of `next` not yet stored in `prev` (a JSON column value), so stale stored ids never block a save. */
@@ -83,13 +82,14 @@ export function addedIds(
 }
 
 /** First foreign ref's message, or null. FK guarantees a referenced row exists, not that it belongs to this campaign. */
-export async function foreignCampaignRef(
+export async function foreignCampaignRef<E extends ExtraRefKinds = Record<never, never>>(
     campaignId: string,
-    refs: CampaignRefs
+    refs: CampaignRefs & Partial<Record<keyof E, RefId | RefId[]>>,
+    extra?: E
 ): Promise<string | null> {
-    const checks = (
-        Object.entries(refs) as Array<[CampaignRefKind, RefId | RefId[]]>
-    )
+    const kinds: Record<string, RefKindSpec> = { ...REF_KINDS, ...extra };
+
+    const checks = (Object.entries(refs) as Array<[string, RefId | RefId[]]>)
         .map(([kind, value]) => ({
             kind,
             ids: [
@@ -99,19 +99,20 @@ export async function foreignCampaignRef(
         .filter(({ ids }) => ids.length > 0);
 
     const counts = await Promise.all(
-        checks.map(({ kind, ids }) => REF_KINDS[kind].count(campaignId, ids))
+        checks.map(({ kind, ids }) => kinds[kind].count(campaignId, ids))
     );
 
     const failed = checks.find(({ ids }, i) => counts[i] < ids.length);
 
-    return failed ? REF_KINDS[failed.kind].message : null;
+    return failed ? kinds[failed.kind].message : null;
 }
 
-export async function assertCampaignRefs(
+export async function assertCampaignRefs<E extends ExtraRefKinds = Record<never, never>>(
     campaignId: string,
-    refs: CampaignRefs
+    refs: CampaignRefs & Partial<Record<keyof E, RefId | RefId[]>>,
+    extra?: E
 ): Promise<void> {
-    const message = await foreignCampaignRef(campaignId, refs);
+    const message = await foreignCampaignRef(campaignId, refs, extra);
 
     if (message) throw new ContentError(message, 400);
 }

@@ -4,7 +4,7 @@ import { createReactionGate } from '../gate';
 import { flowOf, hit, mk, parry, shieldSpell, wizard } from './helpers';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { slotKeyFor } from '@/lib/utils/battle/spell/slot';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 const spells = new Map([['shield', shieldSpell]]);
 
@@ -70,7 +70,11 @@ describe('createReactionGate', () => {
             spells,
             choices: {
                 'react:hitAgainst:wiz:0': [
-                    { reactorId: 'wiz', optionId: 'spell:shield', slotLevel: 1 },
+                    {
+                        reactorId: 'wiz',
+                        optionId: 'spell:shield',
+                        slotLevel: 1,
+                    },
                 ],
             },
             dmUserId: null,
@@ -83,7 +87,9 @@ describe('createReactionGate', () => {
         expect(out?.reacted).toEqual(['wiz']);
         expect(after.actionFlags.hasUsedReaction).toBe(true);
         expect(after.spellcasting.spellSlots?.['1'].current).toBe(1);
-        expect(slotKeyFor(after, 1)).toBeDefined();
+        expect(
+            ruleSystemOf(flow.ctx.rules).magic.resource?.slotKeyFor(after, 1)
+        ).toBeDefined();
         expect(JSON.stringify(after.battleData.activeEffects)).toContain(
             '"flat":5'
         );
@@ -102,7 +108,10 @@ describe('createReactionGate', () => {
     });
 
     it('answered Parry ability records modifiers', () => {
-        const flow = flowOf([foe, mk('wiz', ParticipantSide.ALLY, {}, [parry])]);
+        const flow = flowOf([
+            foe,
+            mk('wiz', ParticipantSide.ALLY, {}, [parry]),
+        ]);
 
         const gate = createReactionGate({
             spells,

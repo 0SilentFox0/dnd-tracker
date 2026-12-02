@@ -37,8 +37,8 @@ describe('wfrp slot writes keep foreign ext', () => {
         expect(ACTION_SLOT.read(out)?.cast?.miscast).toBeNull();
     });
 
-    it('avertMiscast keeps ext', () => {
-        const out = WFRP_TESTED_MAGIC.avertMiscast(
+    it('avert keeps ext', () => {
+        const out = WFRP_TESTED_MAGIC.avert(
             {
                 miscast: 'minor',
                 details: withExt({ cast }),

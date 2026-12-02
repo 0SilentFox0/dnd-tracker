@@ -17,7 +17,6 @@ import { reactionBlockerOf } from '@/lib/utils/battle/actions/access';
 import {
     buildSpellPick,
     casterUsesUniversalSlot,
-    castPreviewOf,
     costBlocked,
     grantLabel as grantLabelOf,
     initialSpellFlow,
@@ -36,6 +35,7 @@ import {
     spellLimitLine,
 } from '@/lib/utils/battle/spell/limits';
 import { slotLevels } from '@/lib/utils/battle/view';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     groupSpellsByLevel,
     levelsWithSpells,
@@ -214,11 +214,11 @@ export function useSpellBook(
 
     const castPreview =
         magic && caster && selected && state.pick?.castTest
-            ? castPreviewOf(
+            ? (ruleSystemOf(scene.battle.rules).magic.tested?.castPreview(
                   caster,
-                  scene.battle.rules,
-                  selected.casting?.magic?.kind
-              )
+                  selected.casting?.magic?.kind,
+                  scene.battle.rules
+              ) ?? null)
             : null;
 
     const castChoices = useCastChoices(state, targets);

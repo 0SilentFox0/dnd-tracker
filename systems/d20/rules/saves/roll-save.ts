@@ -1,11 +1,12 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import {
     collectModifiers,
     type ModifierResult,
-} from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
-import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
-import { uniqueLines } from '@/lib/utils/battle/log/lines';
+    type Ruleset,
+    uniqueLines,
+    withSelf,
+} from '@/lib/utils/battle/kit';
 import {
     ARMOR_PENALTY_LABEL,
     armorPenalty,
@@ -17,7 +18,6 @@ import type {
     SaveRollResult,
     SaveSource,
 } from '@/lib/utils/battle/saves/types';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -53,7 +53,8 @@ function matchesSource(
     const type = source?.creatureType?.trim().toLowerCase();
 
     return (
-        !!type && flag.vsCreatureTypes.some((t) => t.trim().toLowerCase() === type)
+        !!type &&
+        flag.vsCreatureTypes.some((t) => t.trim().toLowerCase() === type)
     );
 }
 

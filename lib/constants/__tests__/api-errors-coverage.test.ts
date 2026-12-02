@@ -5,6 +5,7 @@ import { API_ERROR_PARAMS, API_ERRORS } from '../api-errors';
 
 import { LOCALES, type Namespace } from '@/lib/i18n/config';
 import { localSource } from '@/lib/i18n/local-source';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 type Node = ReturnType<typeof parse>[number];
 
@@ -31,9 +32,12 @@ function argNames(nodes: Node[], into = new Set<string>()): Set<string> {
     return into;
 }
 
-const values = Object.values(API_ERRORS) as string[];
+const values = [
+    ...Object.values(API_ERRORS),
+    ...Object.values(WFRP_ERRORS),
+] as string[];
 
-describe('API_ERRORS', () => {
+describe('API_ERRORS and system error codes', () => {
     it('values are unique keys without Cyrillic', () => {
         expect(new Set(values).size).toBe(values.length);
 

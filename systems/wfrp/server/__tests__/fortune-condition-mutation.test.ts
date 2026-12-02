@@ -59,7 +59,7 @@ describe('canon: Fortune removes a condition (p133, p184)', () => {
 
     it('is refused without Fortune', () => {
         expect(() => fortuneConditionMutation(ctxOf(canon, 0), body)).toThrow(
-            'errors.fortuneConditionUnavailable'
+            'wfrpErrors.fortuneConditionUnavailable'
         );
     });
 
@@ -69,12 +69,12 @@ describe('canon: Fortune removes a condition (p133, p184)', () => {
                 ...body,
                 condition: 'blinded',
             })
-        ).toThrow('errors.fortuneConditionUnavailable');
+        ).toThrow('wfrpErrors.fortuneConditionUnavailable');
     });
 
     it('is refused under the legacy edition', () => {
         expect(() => fortuneConditionMutation(ctxOf(legacy, 2), body)).toThrow(
-            'errors.fortuneConditionUnavailable'
+            'wfrpErrors.fortuneConditionUnavailable'
         );
     });
 });

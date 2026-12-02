@@ -8,6 +8,9 @@ import {
     FEAT_TYPES,
 } from '@/lib/constants/choices';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
+
+const D20_RULES = RulesetSchema.parse({ system: { key: 'd20' } });
 
 describe('choices constants', () => {
     it('kinds and feat types have labels', () => {
@@ -38,7 +41,7 @@ describe('choices constants', () => {
         expect(API_ERRORS.FEAT_IN_USE).toBe('errors.featInUse');
         expect(CharacterLogKind.CHOICES_EDIT).toBe('choices_edit');
         expect(
-            describeCharacterLog({ kind: 'choices_edit', data: {} })
+            describeCharacterLog({ kind: 'choices_edit', data: {} }, D20_RULES)
         ).toEqual({ key: 'rest.log.choicesEdit' });
     });
 });

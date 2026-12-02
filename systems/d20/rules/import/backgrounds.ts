@@ -3,7 +3,7 @@ import {
     jsonField,
     nameField,
     textField,
-} from '@/lib/utils/content/import/fields/common';
+} from '@/lib/utils/battle/kit';
 
 export const BACKGROUNDS_IMPORT = defineSpec({
     kind: 'backgrounds',

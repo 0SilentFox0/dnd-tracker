@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
     bestMentalAbility,
-    isMonster5e,
     monsterSaveDc,
     multiattackAbilities,
     readSaveProficiencies,
@@ -10,12 +9,6 @@ import {
 } from '@/lib/utils/units/monster';
 
 describe('monster helpers', () => {
-    it('isMonster5e — лише коли CR задано (0 теж)', () => {
-        expect(isMonster5e({ cr: 0 })).toBe(true);
-        expect(isMonster5e({ cr: null })).toBe(false);
-        expect(isMonster5e({})).toBe(false);
-    });
-
     it('unitXp: ручне XP має пріоритет; без CR і XP — null', () => {
         expect(unitXp({ cr: 5 })).toBe(1800);
         expect(unitXp({ cr: 5, xp: 2000 })).toBe(2000);

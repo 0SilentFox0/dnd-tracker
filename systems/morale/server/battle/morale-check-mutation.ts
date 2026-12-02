@@ -1,10 +1,11 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { requireActor } from '@/lib/utils/battle/common/control';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { BattleRuleError, rejectAction } from '@/lib/utils/battle/store';
+import {
+    type BattleMutationContext,
+    BattleRuleError,
+    type MutationResult,
+    rejectAction,
+    requireActor,
+} from '@/lib/utils/battle/kit';
 import { checkMorale } from '@/systems/morale/rules/check';
 import {
     pendingMoraleOf,
@@ -57,7 +58,9 @@ export function moraleCheckMutation(
         participants: ctx.participants,
         pending: ctx.pending,
         scene: {
-            sceneState: withPendingMorale(ctx.scene.sceneState, pendingMoraleCheck) ?? null,
+            sceneState:
+                withPendingMorale(ctx.scene.sceneState, pendingMoraleCheck) ??
+                null,
         },
         events: [],
         response: { moraleResult },

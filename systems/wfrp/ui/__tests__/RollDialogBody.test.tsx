@@ -40,17 +40,19 @@ const request = {
 };
 
 const result: SheetRollResult = {
-    kind: 'percentile',
-    label: 'Dodge',
-    rawRoll: 12,
-    roll: 21,
-    reversed: true,
-    target: 45,
-    sl: 2,
-    outcome: 'success',
-    auto: 'success',
-    difficulty: 'challenging',
-    mode: 'normal',
+    kind: 'system',
+    data: {
+        label: 'Dodge',
+        rawRoll: 12,
+        roll: 21,
+        reversed: true,
+        target: 45,
+        sl: 2,
+        outcome: 'success',
+        auto: 'success',
+        difficulty: 'challenging',
+        mode: 'normal',
+    },
 };
 
 describe('wfrp RollDialogBody', () => {

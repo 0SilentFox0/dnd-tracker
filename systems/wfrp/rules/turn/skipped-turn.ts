@@ -1,8 +1,7 @@
 import { wfrpSkippedTurn } from '../conditions/tick';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { findParticipant,textRef } from '@/lib/utils/battle/kit';
 import type { TurnHook, TurnSubjectCtx } from '@/lib/utils/rules/systems/types';
 
 export const wfrpOnSkippedTurn: TurnHook<TurnSubjectCtx> = (ctx) => {

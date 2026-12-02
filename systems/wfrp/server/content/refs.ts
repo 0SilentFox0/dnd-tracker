@@ -5,6 +5,7 @@ import type { ContentRefSource } from '@/lib/server/systems/types';
 import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     parseSpeciesProfile,
     profileRefIds,
@@ -119,7 +120,7 @@ export const WFRP_CONTENT_REFS: readonly ContentRefSource[] = [
     {
         kind: 'careers',
         reason: 'used by a species profile or character',
-        error: API_ERRORS.CAREER_IN_SPECIES_TABLE,
+        error: WFRP_ERRORS.CAREER_IN_SPECIES_TABLE,
         referenced: careerRefs,
         invalidatesOnDelete: ['feats'],
     },

@@ -24,19 +24,21 @@ import { coolTarget } from '../../rules/traits/psych-test';
 import { requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { logFields } from '@/lib/utils/battle/log/lines';
-import { isHostile } from '@/lib/utils/battle/modes/engine';
+import {
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
+    inPlay,
+    isHostile,
+    logFields,
+    type MutationResult,
+    REJECT,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
-import { REJECT } from '@/lib/utils/battle/store/reject';
 import { rngOf } from '@/lib/utils/common/rng';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const intimidateSchema = z
     .object({
@@ -74,7 +76,7 @@ function intimidateTarget(
             API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE
         );
 
-    if (hatesTarget(target, actor)) throw reject(API_ERRORS.INTIMIDATE_IMMUNE);
+    if (hatesTarget(target, actor)) throw reject(WFRP_ERRORS.INTIMIDATE_IMMUNE);
 
     if (body.roll === undefined && !body.serverRoll)
         throw reject(REJECT.rollsRequired);
@@ -92,7 +94,7 @@ function rollIntimidate(
 
     const skill = skillTarget(participantChars(actor), 'intimidate');
 
-    if (!skill) throw reject(API_ERRORS.INTIMIDATE_SKILL_MISSING);
+    if (!skill) throw reject(WFRP_ERRORS.INTIMIDATE_SKILL_MISSING);
 
     const modes = selfModes(actor, 'test', edition);
 
@@ -138,7 +140,7 @@ export function intimidateMutation(
     if (edition.psychologyModel !== 'extended')
         throw new BattleRuleError(
             'invalid_target',
-            API_ERRORS.MOMENTUM_UNSUPPORTED
+            WFRP_ERRORS.MOMENTUM_UNSUPPORTED
         );
 
     const actor = requireOwnTurnActor(ctx, body.participantId);

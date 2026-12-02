@@ -12,7 +12,7 @@ import { participantChars, participantStats } from './participant';
 import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf } from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const OFF_HAND_SL = -2;

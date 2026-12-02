@@ -267,4 +267,25 @@ describe('assistant path returns the HTTP data', () => {
 
         expect(names.filter((name) => !CHARACTER_OPERATIONS[name])).toEqual([]);
     });
+
+    it('assistant inputs still accept the pre-pools resources and roll bodies', () => {
+        expect(
+            PROGRESSION_INPUTS.resources.parse({ characterId: 'c', sin: 3 })
+        ).toEqual({ characterId: 'c', pools: { sin: 3 } });
+        expect(
+            PROGRESSION_INPUTS.resources.parse({
+                characterId: 'c',
+                pools: { sin: 3 },
+            })
+        ).toEqual({ characterId: 'c', pools: { sin: 3 } });
+        expect(
+            PROGRESSION_INPUTS.roll.parse({
+                characterId: 'c',
+                mode: 'server',
+                kind: 'test',
+                characteristic: 'ws',
+                rerolls: 2,
+            })
+        ).toMatchObject({ extra: { rerolls: 2 } });
+    });
 });

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+
 const h = vi.hoisted(() => {
     const state = {
         row: null as {
@@ -36,7 +38,6 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 
 import { careerAdvanceOperation, careerSetOperation } from '../career';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
@@ -126,7 +127,7 @@ describe('career-set', () => {
 
         await rejects(
             setCareer(gateOf(), { careerId: 'x' }),
-            API_ERRORS.CAREER_NOT_FOUND,
+            WFRP_ERRORS.CAREER_NOT_FOUND,
             404
         );
 
@@ -136,7 +137,7 @@ describe('career-set', () => {
     it('non-wfrp: 409', async () => {
         await rejects(
             setCareer(gateOf(DEFAULT_RULES), { careerId: 'c1' }),
-            API_ERRORS.ADVANCE_NOT_SUPPORTED,
+            WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
             409
         );
     });
@@ -165,7 +166,7 @@ describe('career-advance', () => {
         h.state.row!.characteristics = withCareer(1, ['characteristic:ws']);
 
         await expect(advanceCareer(gateOf(), {})).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_TICKS_MISSING,
+            message: WFRP_ERRORS.CAREER_TICKS_MISSING,
             status: 409,
             issues: { needed: 10, have: 1 },
         });
@@ -199,7 +200,7 @@ describe('career-advance', () => {
     it('no career and max tier are 409 even with force', async () => {
         await rejects(
             advanceCareer(gateOf(), { force: true }),
-            API_ERRORS.CAREER_NO_CAREER,
+            WFRP_ERRORS.CAREER_NO_CAREER,
             409
         );
 
@@ -207,7 +208,7 @@ describe('career-advance', () => {
 
         await rejects(
             advanceCareer(gateOf(), { force: true }),
-            API_ERRORS.CAREER_MAX_TIER,
+            WFRP_ERRORS.CAREER_MAX_TIER,
             409
         );
     });
@@ -215,7 +216,7 @@ describe('career-advance', () => {
     it('non-wfrp: 409', async () => {
         await rejects(
             advanceCareer(gateOf(DEFAULT_RULES), {}),
-            API_ERRORS.ADVANCE_NOT_SUPPORTED,
+            WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
             409
         );
     });

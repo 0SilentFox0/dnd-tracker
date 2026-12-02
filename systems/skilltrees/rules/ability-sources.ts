@@ -7,7 +7,7 @@ import type {
     SkillEntry,
 } from '@/lib/utils/abilities/build/source-types';
 import { skillAbilities } from '@/lib/utils/abilities/read';
-import type { Ability } from '@/lib/utils/abilities/schema';
+import { type Ability } from '@/lib/utils/battle/kit';
 import type { AbilitySource } from '@/types/abilities';
 
 function inheritSchool(abilities: Ability[], school: string | null): Ability[] {

@@ -52,13 +52,20 @@ describe('getUnitStats: 5e', () => {
         expect(getUnitStats(base)).not.toHaveProperty('xp');
     });
 
+    it('without the statblock flag a CR changes neither DC nor DPR', () => {
+        expect(getUnitStats({ ...caster, cr: 5 }).spell?.save?.dc).toBe(11);
+        expect(getUnitStats({ ...base, cr: 2, multiattack: 2 }).dpr).toBe(
+            getUnitStats(base).dpr
+        );
+    });
+
     it('монстр: СК = 8 + майстерність + найкращий мод. Інт/Мдр/Хар (без тіру)', () => {
         expect(getUnitStats(caster).spell?.save?.dc).toBe(11);
-        expect(getUnitStats({ ...caster, cr: 5 }).spell?.save?.dc).toBe(14);
+        expect(getUnitStats({ ...caster, cr: 5, statblock: true }).spell?.save?.dc).toBe(14);
     });
 
     it('монстр: мультиатака множить DPR зброї; CR і XP у статах', () => {
-        const s = getUnitStats({ ...base, cr: 2, multiattack: 2 });
+        const s = getUnitStats({ ...base, cr: 2, statblock: true, multiattack: 2 });
 
         expect(s.dpr).toBe(9);
         expect(s).toMatchObject({ cr: 2, xp: 450 });

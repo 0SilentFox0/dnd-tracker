@@ -1,0 +1,185 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`describeCharacterLog pin > d20 rules: advance 1`] = `
+{
+  "key": "rest.log.advance",
+  "params": {
+    "cost": 5,
+    "from": 1,
+    "key": "a",
+    "kind": "skill",
+    "to": 2,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > d20 rules: inspiration 1`] = `
+{
+  "key": "rest.log.inspirationGained",
+}
+`;
+
+exports[`describeCharacterLog pin > d20 rules: short_rest 1`] = `
+{
+  "key": "rest.log.shortRest",
+}
+`;
+
+exports[`describeCharacterLog pin > d20 rules: xp 1`] = `
+{
+  "key": "rest.log.xp",
+  "params": {
+    "amount": "+5",
+    "hasNote": "no",
+    "note": "",
+    "total": 9,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: advance 1`] = `
+{
+  "key": "rest.log.advance",
+  "params": {
+    "cost": 5,
+    "from": 1,
+    "key": "a",
+    "kind": "skill",
+    "to": 2,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: advance 2`] = `
+{
+  "key": "rest.log.advanceUndo",
+  "params": {
+    "cost": 5,
+    "from": 2,
+    "key": "a",
+    "kind": "skill",
+    "to": 1,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: career_advance 1`] = `
+{
+  "key": "rest.log.careerAdvance",
+  "params": {
+    "tier": 2,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: career_set 1`] = `
+{
+  "key": "rest.log.careerSet",
+  "params": {
+    "name": "Burgher",
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: corruption 1`] = `
+{
+  "key": "rest.log.corruptionUndo",
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: corruption 2`] = `
+{
+  "key": "rest.log.corruptionMutation",
+  "params": {
+    "hasReason": "yes",
+    "points": 2,
+    "reason": "Warpstone",
+    "roll": 80,
+    "sl": -4,
+    "target": 40,
+    "testState": "failed",
+    "threshold": 6,
+    "total": 8,
+  },
+  "textParams": {
+    "mutationText": {
+      "message": "wfrpCorruption.mutations.x",
+    },
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: corruption 3`] = `
+{
+  "key": "rest.log.corruption",
+  "params": {
+    "hasReason": "no",
+    "points": 1,
+    "reason": "",
+    "roll": 0,
+    "sl": 0,
+    "target": 0,
+    "testState": "none",
+    "threshold": 6,
+    "total": 1,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: downtime 1`] = `
+{
+  "key": "rest.log.downtime",
+  "params": {
+    "days": 7,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: downtime 2`] = `
+{
+  "key": "rest.log.downtimeUndo",
+  "params": {
+    "days": 7,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: inspiration 1`] = `
+{
+  "key": "rest.log.inspirationGained",
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: short_rest 1`] = `
+{
+  "key": "rest.log.shortRest",
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: test 1`] = `
+{
+  "key": "rest.log.test",
+  "params": {
+    "auto": "none",
+    "difficulty": "challenging",
+    "label": "WS",
+    "outcome": "success",
+    "reversed": "yes",
+    "roll": 30,
+    "sl": 1,
+    "target": 45,
+  },
+}
+`;
+
+exports[`describeCharacterLog pin > wfrp rules: xp 1`] = `
+{
+  "key": "rest.log.xp",
+  "params": {
+    "amount": "+5",
+    "hasNote": "no",
+    "note": "",
+    "total": 9,
+  },
+}
+`;

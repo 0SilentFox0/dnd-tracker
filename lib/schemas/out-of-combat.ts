@@ -27,11 +27,7 @@ export type HitDieInput = z.infer<typeof hitDieSchema>;
 
 const difficulty = z.string().max(40).optional();
 
-const fortune = z.string().max(20).optional();
-
-const rerolls = z.number().int().min(1).max(9).optional();
-
-const critical = z.boolean().optional();
+const extra = z.record(z.string(), z.unknown()).optional();
 
 export const sheetRollSchema = z.union([
     d20Roll.extend({
@@ -60,9 +56,7 @@ export const sheetRollSchema = z.union([
             kind: z.literal('test'),
             characteristic: z.string().max(40),
             difficulty,
-            fortune,
-            rerolls,
-            critical,
+            extra,
         })
         .strict(),
     z
@@ -71,9 +65,7 @@ export const sheetRollSchema = z.union([
             skill: z.string().max(60),
             spec: z.string().max(60).optional(),
             difficulty,
-            fortune,
-            rerolls,
-            critical,
+            extra,
         })
         .strict(),
 ]);
@@ -100,9 +92,9 @@ export const resourcesEditSchema = z
         tempHp: z.number().int().min(0).max(999).optional(),
         exhaustion: z.number().int().min(0).max(MAX_EXHAUSTION).optional(),
         dead: z.boolean().optional(),
-        fortune: z.number().int().min(0).max(9).optional(),
-        fate: z.number().int().min(0).max(9).optional(),
-        sin: z.number().int().min(0).max(10).optional(),
+        pools: z
+            .record(z.string().max(40), z.number().int().min(0).max(99))
+            .optional(),
         reset: z.literal(true).optional(),
         charges: z
             .record(

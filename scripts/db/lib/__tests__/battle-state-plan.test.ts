@@ -5,6 +5,7 @@ import {
     buildReport,
     formatLegacy,
     formatReport,
+    type HistoryRow,
     isIdle,
     parseReportArgs,
     type SceneRow,
@@ -187,25 +188,96 @@ describe('isIdle', () => {
         expect(idle({ status: 'ended' })).toBe(true));
 });
 
-describe('legacy moraleCap', () => {
-    it('counts rows whose snapshot still carries abilities.moraleCap', () => {
-        const legacy = stored(
-            'p3',
-            { abilities: { moraleCap: 2 } },
-            { activeEffects: [] }
-        );
+describe('legacy shapes (Q7 4.2)', () => {
+    const MORALE_SLOT = {
+        system: { key: 'd20', data: { ext: { morale: { cap: 2 } } } },
+    };
 
-        const [report] = buildReport([scene()], [legacy, plain()], []);
-
-        expect(report.legacyMoraleCap).toBe(1);
-        expect(formatReport(report).join('\n')).toContain('легасі moraleCap 1');
-        expect(summarizeReports([report]).legacyMoraleCap).toBe(1);
+    const history = (state: unknown): HistoryRow => ({
+        battleId: 'b1',
+        seq: 1,
+        text: JSON.stringify(state),
+        state,
     });
 
-    it('is 0 without the field', () => {
+    it('lists every registered shape, zero when nothing is legacy', () => {
         const [report] = buildReport([scene()], [plain()], []);
 
-        expect(report.legacyMoraleCap).toBe(0);
+        expect(report.legacyShapes).toEqual({ moraleCap: 0, resistSpent: 0 });
+
+        const text = formatReport(report).join('\n');
+
+        expect(text).toContain('moraleCap 0');
+        expect(text).toContain('resistSpent 0');
+    });
+
+    it('counts a cap in snapshot.combatStats or snapshot.abilities until ext.morale exists in state', () => {
+        const rows = [
+            stored(
+                'a',
+                { combatStats: { moraleCap: 3 } },
+                { activeEffects: [] }
+            ),
+            stored('b', { abilities: { moraleCap: 2 } }, { activeEffects: [] }),
+            stored('c', { combatStats: { moraleCap: 3 } }, MORALE_SLOT),
+            plain(),
+        ];
+
+        const [report] = buildReport([scene()], rows, []);
+
+        expect(report.legacyShapes.moraleCap).toBe(2);
+        expect(summarizeReports([report]).legacyShapes.moraleCap).toBe(2);
+    });
+
+    it('counts a numeric battleData.lair.resistSpent that legendary.resistSpent does not carry', () => {
+        const lair = (battleData: Record<string, unknown>) =>
+            stored('l', { battleData }, { activeEffects: [] });
+
+        const rows = [
+            lair({ lair: { active: true, resistSpent: 1 } }),
+            lair({
+                lair: { active: true, resistSpent: 1 },
+                legendary: { resistSpent: 1 },
+            }),
+            lair({ lair: { active: true } }),
+            lair({ legendary: { resistSpent: 2 } }),
+            plain(),
+        ];
+
+        const [report] = buildReport([scene()], rows, []);
+
+        expect(report.legacyShapes.resistSpent).toBe(1);
+        expect(formatReport(report).join('\n')).toContain('resistSpent 1');
+    });
+
+    it('counts heavy snapshots kept by undo rows of unfinished battles', () => {
+        const columns = (id: string) => ({ id });
+
+        const [report] = buildReport(
+            [scene()],
+            [],
+            [
+                history({
+                    participants: [
+                        { columns: columns('x'), state: {} },
+                        { columns: columns('y'), state: MORALE_SLOT },
+                    ],
+                    changedSnapshots: {
+                        x: { combatStats: { moraleCap: 1 } },
+                        y: { combatStats: { moraleCap: 1 } },
+                    },
+                    removed: [
+                        {
+                            columns: columns('z'),
+                            state: {},
+                            snapshot: { abilities: { moraleCap: 2 } },
+                        },
+                    ],
+                }),
+            ]
+        );
+
+        expect(report.legacyShapes.moraleCap).toBe(2);
     });
 });
 

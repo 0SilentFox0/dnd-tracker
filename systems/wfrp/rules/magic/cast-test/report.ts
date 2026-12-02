@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/utils/battle/kit';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { CastOvercast } from '@/systems/wfrp/rules/magic/cast-test/outcome';
 import type { CastRoll } from '@/systems/wfrp/rules/magic/cast-test/roll';

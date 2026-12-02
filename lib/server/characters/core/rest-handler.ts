@@ -13,6 +13,7 @@ import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { loadClassesById } from '@/lib/utils/battle/participant/load-classes';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
 import { hitDicePoolFor } from '@/lib/utils/characters/resources/hit-dice';
+import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
     type RestAction,
@@ -90,6 +91,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 resources: applyRest(body.kind as RestAction, current, {
                     pool,
                     longRestHitDice: outOfCombat.longRestHitDice,
+                    pools: poolsOf(campaign.rules),
                 }),
                 dead: !!current.dead,
             };

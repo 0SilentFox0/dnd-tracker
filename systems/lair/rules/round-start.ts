@@ -1,7 +1,6 @@
 import { lairStateOf } from './state';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { isActive,textRef } from '@/lib/utils/battle/kit';
 import type { TurnHook, TurnHookCtx } from '@/lib/utils/rules/systems/types';
 
 export const lairRoundStart: TurnHook<TurnHookCtx> = ({ participants }) => ({
@@ -13,7 +12,5 @@ export const lairRoundStart: TurnHook<TurnHookCtx> = ({ participants }) => ({
                 isActive(p) &&
                 p.battleData.resolvedAbilities.some((a) => a.limits?.lair)
         )
-        .map((p) =>
-            textRef('lairLog.round', { name: p.basicInfo.name })
-        ),
+        .map((p) => textRef('lairLog.round', { name: p.basicInfo.name })),
 });

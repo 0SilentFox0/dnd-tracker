@@ -217,7 +217,7 @@ describe('spell mutation in WFRP', () => {
     it('Fortune needs a point', async () => {
         await expect(
             run(bolt, { castRoll: 90, system: REROLL })
-        ).rejects.toMatchObject({ message: 'errors.noFortune' });
+        ).rejects.toMatchObject({ message: 'wfrpErrors.noFortune' });
     });
 
     it('rejects a fortune on a free cast', async () => {

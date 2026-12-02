@@ -1,26 +1,27 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {
+    appendHpChanges,
+    applyDamageConsequences,
+    battleActionToEvent,
+    type BattleMutationContext,
+    BattleRuleError,
     findParticipant,
     isActive,
+    lineText,
+    logFields,
+    type MutationResult,
     replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
-import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
-import { appendHpChanges } from '@/lib/utils/battle/common/action-flow';
-import { requireActor } from '@/lib/utils/battle/common/control';
-import { newBattleAction } from '@/lib/utils/battle/common/new-action';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
-import { lineText, logFields } from '@/lib/utils/battle/log/lines';
+    requireActor,
+} from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
-import type {
-    BattleMutationContext,
-    MutationResult,
-} from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const channelSchema = z.object({
     participantId: z.string().min(1),
@@ -39,7 +40,7 @@ export function channelMutation(
     if (!magic)
         throw new BattleRuleError(
             'action_rejected',
-            API_ERRORS.BATTLE_CHANNEL_UNSUPPORTED
+            WFRP_ERRORS.BATTLE_CHANNEL_UNSUPPORTED
         );
 
     const actor = requireActor(ctx, body.participantId, {

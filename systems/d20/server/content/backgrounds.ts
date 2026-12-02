@@ -2,18 +2,20 @@ import type { Background } from '@prisma/client';
 import type { z } from 'zod';
 
 import 'server-only';
-import { getCachedBackgrounds } from '@/lib/cache/reference-data';
-import { ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import {
     createBackgroundSchema,
     updateBackgroundSchema,
 } from '@/lib/schemas/backgrounds';
 import { backgroundInUse } from '@/lib/server/backgrounds/usage';
-import { defineResource } from '@/lib/server/content/define-resource';
-import { ContentError } from '@/lib/server/content/errors';
 import { nameTaken } from '@/lib/server/content/name-taken';
+import {
+    ContentError,
+    defineResource,
+    getCachedBackgrounds,
+    prisma,
+    ReferenceKind,
+} from '@/lib/server/systems/kit';
 import { backgroundAsiRules } from '@/lib/utils/backgrounds/asi';
 import { backgroundSpellIds } from '@/lib/utils/backgrounds/references';
 import { toBackgroundData } from '@/lib/utils/backgrounds/row';

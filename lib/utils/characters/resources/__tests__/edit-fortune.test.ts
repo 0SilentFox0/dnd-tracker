@@ -1,19 +1,28 @@
 import { describe, expect, it } from 'vitest';
 
 import { editResources } from '@/lib/utils/characters/resources/edit';
+import { poolsOf } from '@/lib/utils/characters/resources/pools';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+
+const opts = {
+    pools: poolsOf(WFRP_RULES),
+    characteristics: { ...DEFAULT_CHARACTERISTICS, fate: 3 },
+    tempHp: false,
+};
 
 describe('editResources fortune', () => {
-    it('clamps to fateMax', () => {
+    it('clamps to the fortune maximum', () => {
         expect(
-            editResources({}, { fortune: 9 }, undefined, {}, { fateMax: 3 })
+            editResources({}, { pools: { fortune: 9 } }, undefined, {}, opts)
         ).toEqual({ fortune: 3 });
         expect(
             editResources(
                 { fortune: 1 },
-                { fortune: 0 },
+                { pools: { fortune: 0 } },
                 undefined,
                 {},
-                { fateMax: 3 }
+                opts
             )
         ).toEqual({ fortune: 0 });
     });
@@ -25,18 +34,18 @@ describe('editResources fortune', () => {
                 { reset: true },
                 undefined,
                 {},
-                { fateMax: 3 }
+                opts
             )
         ).toEqual({ fortune: 3 });
     });
 
     it('ignores tempHp in wfrp', () => {
         expect(
-            editResources({}, { tempHp: 5 }, undefined, {}, { fateMax: 3 })
+            editResources({}, { tempHp: 5 }, undefined, {}, opts)
         ).toEqual({});
     });
 
-    it('ignores fortune without opts', () => {
-        expect(editResources({}, { fortune: 2 })).toEqual({});
+    it('ignores fortune without pools', () => {
+        expect(editResources({}, { pools: { fortune: 2 } })).toEqual({});
     });
 });

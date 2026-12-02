@@ -26,7 +26,13 @@ const FROZEN: Record<VocabKind, string[]> = {
     combatStats: ['morale'],
     logFields: ['morale'],
     equipSlots: ['offHand'],
-    characterLogTypes: ['inspiration'],
+    characterLogTypes: [
+        'inspiration',
+        'career_set',
+        'career_advance',
+        'downtime',
+        'corruption',
+    ],
     unitImportFields: ['morale'],
 };
 

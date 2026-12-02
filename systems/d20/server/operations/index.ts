@@ -7,10 +7,7 @@ import {
     arcaneRecoverySchema,
     hitDieSchema,
 } from '@/lib/schemas/out-of-combat';
-import {
-    asSystemOperation,
-    withCharacterId,
-} from '@/lib/server/systems/operation-helpers';
+import { asSystemOperation, withCharacterId } from '@/lib/server/systems/kit';
 import type { SystemOperation } from '@/lib/server/systems/types';
 
 export const D20_OPERATIONS: Record<string, SystemOperation> = {

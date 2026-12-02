@@ -5,12 +5,12 @@ import { runProgressionAction } from '../progression/actions';
 import { loadProgressionContext } from '../progression/context';
 import { buildProgressionDto } from '../progression/dto';
 
-import { characterIdSchema } from '@/lib/server/characters/character-id-schema';
 import {
+    asSystemOperation,
+    characterIdSchema,
     defineCharacterOperation,
     memberScope,
-} from '@/lib/server/characters/operation-runner';
-import { asSystemOperation } from '@/lib/server/systems/operation-helpers';
+} from '@/lib/server/systems/kit';
 import type { SystemOperation } from '@/lib/server/systems/types';
 
 const nodeId = z.string().min(1);

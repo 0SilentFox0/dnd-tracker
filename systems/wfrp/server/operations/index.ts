@@ -14,11 +14,11 @@ import { downtimeSetOperation } from './downtime';
 import { downtimePeriodOperation } from './downtime-period';
 import { downtimePeriodUndoOperation } from './downtime-period-undo';
 
-import { characterIdSchema } from '@/lib/server/characters/character-id-schema';
 import {
     asSystemOperation,
+    characterIdSchema,
     withCharacterId,
-} from '@/lib/server/systems/operation-helpers';
+} from '@/lib/server/systems/kit';
 import type { SystemOperation } from '@/lib/server/systems/types';
 import {
     corruptionExposureGrantSchema,

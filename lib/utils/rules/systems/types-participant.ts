@@ -58,17 +58,35 @@ export type StateUpgrade = (
     battleData: BattleParticipant['battleData']
 ) => BattleParticipant['battleData'];
 
+/** A pre-ext stored shape a module still reads as a fallback; active-battles-report counts it until the fallback can go */
+export interface LegacyShape {
+    id: string;
+    present(row: { snapshot: unknown; slot: SystemSlot | undefined }): boolean;
+    /** Backfill step: copies the legacy value out of the stored snapshot into `state`; the snapshot itself stays untouched */
+    upgrade?(
+        battleData: BattleParticipant['battleData'],
+        snapshot: unknown
+    ): BattleParticipant['battleData'];
+}
+
 export type SlotScope = 'abilities' | 'battle';
 
-/** What a viewer without exact stats may see of a participant's own slot; `slot.ext` is already gone and slots of other keys pass through */
-export type SlotRedactor = (slot: SystemSlot, scope: SlotScope) => SystemSlot;
+/** What a viewer without exact stats may see of a participant's own slot; `slot` already lacks `ext` (`full` still has it) and slots of other keys pass through */
+export type SlotRedactor = (
+    slot: SystemSlot,
+    scope: SlotScope,
+    full?: SystemSlot
+) => SystemSlot;
 
 export interface RuleSystemParticipant {
     /** Written to `abilities.damageModel` of class-mode heroes and statblock monsters; absent means no tag */
     damageModel?: string;
     redactSlot?: readonly SlotRedactor[];
     upgradeState?: readonly StateUpgrade[];
+    legacyShapes?: readonly LegacyShape[];
     fromCharacter?: readonly ParticipantPart<CharacterPartRow>[];
+    /** True for a unit row carrying this base's statblock; absent means no unit has one */
+    unitStatblock?: (unit: UnitPartRow) => boolean;
     fromUnit?: readonly ParticipantPart<UnitPartRow>[];
     fromStored?: readonly StoredPart[];
     persist?: readonly PersistPart[];

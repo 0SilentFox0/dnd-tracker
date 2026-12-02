@@ -18,7 +18,7 @@ import {
 import type { ResolvedAbility } from '@/types/abilities';
 import type { UnitStatblock } from '@/types/units';
 
-export function isMonster5e<T extends { cr?: number | null }>(
+function hasChallenge<T extends { cr?: number | null }>(
     u: T
 ): u is T & { cr: number } {
     return u.cr !== null && u.cr !== undefined;
@@ -30,7 +30,7 @@ export function unitXp(u: {
 }): number | null {
     if (u.xp !== null && u.xp !== undefined) return u.xp;
 
-    return isMonster5e(u) ? xpForChallenge(u.cr) : null;
+    return hasChallenge(u) ? xpForChallenge(u.cr) : null;
 }
 
 export function bestMentalAbility(
@@ -86,7 +86,7 @@ export function monsterSenseAbilities(
     unit: { id: string; name: string; cr?: number | null },
     senses: UnitStatblock['senses']
 ): ResolvedAbility[] {
-    if (!isMonster5e(unit) || !senses) return [];
+    if (!hasChallenge(unit) || !senses) return [];
 
     return resolveAbilities(
         { type: 'unit', id: unit.id, name: unit.name },
@@ -124,7 +124,7 @@ export function resolveUnitProficiency(u: {
 }): number {
     if (u.proficiencyBonus) return u.proficiencyBonus;
 
-    if (isMonster5e(u)) return proficiencyForChallenge(u.cr);
+    if (hasChallenge(u)) return proficiencyForChallenge(u.cr);
 
     return u.proficiencyBonus === 0 ? getProficiencyBonus(u.level) : 2;
 }

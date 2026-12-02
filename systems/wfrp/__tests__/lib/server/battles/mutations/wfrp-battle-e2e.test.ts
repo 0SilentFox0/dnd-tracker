@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     AttackType,
     CombatStatus,
@@ -27,6 +26,7 @@ import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { diffParticipants, splitParticipant } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     momentumOf,
     sceneOf,
@@ -320,7 +320,7 @@ describe('wfrp battle end to end (engine)', () => {
                 { ...afterTurn, participants: tested.participants },
                 { participantId: 't', condition: 'bleeding', roll: 10 }
             )
-        ).toThrow(API_ERRORS.CONDITION_TEST_UNAVAILABLE);
+        ).toThrow(WFRP_ERRORS.CONDITION_TEST_UNAVAILABLE);
     });
 
     describe('scene state', () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { SectionsContribution } from '@/lib/utils/rules/sections';
+import { type SectionsContribution } from '@/lib/utils/battle/kit';
 
 declare module '@/lib/utils/rules/section-shapes' {
     interface OutOfCombatRulesExtensions {

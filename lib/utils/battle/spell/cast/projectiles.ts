@@ -52,10 +52,10 @@ export function runProjectiles(
             extra: state.actionModifiers[caster.basicInfo.id],
             addAbilityMod: spell.definition.addAbilityMod,
             damageBonus:
-                (spell.definition.damageBonus ?? 0) + state.overcastDamage ||
+                (spell.definition.damageBonus ?? 0) + state.extensionDamage ||
                 undefined,
             spell,
-            overcastDamage: state.overcastDamage,
+            overcastDamage: state.extensionDamage,
         });
         state.attackRolls =
             shots.indexOf(id) === index ? saved.attackRolls : [];

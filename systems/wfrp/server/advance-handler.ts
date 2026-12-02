@@ -3,13 +3,16 @@ import { randomUUID } from 'node:crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
-import type { CharacterGate } from '@/lib/server/characters/access';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
-import { lockCharacters } from '@/lib/server/characters/lock';
-import { writeCharacterLog } from '@/lib/server/characters/log';
-import { ContentError } from '@/lib/server/content/errors';
+import {
+    type CharacterGate,
+    ContentError,
+    lockCharacters,
+    prisma,
+    writeCharacterLog,
+} from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     advancementFor,
     availableXp,
@@ -34,25 +37,25 @@ export type AdvanceResult = {
 };
 
 const PURCHASE_ERRORS: Record<PurchaseError, [string, number]> = {
-    INSUFFICIENT_XP: [API_ERRORS.ADVANCE_INSUFFICIENT_XP, 409],
-    AT_LIMIT: [API_ERRORS.ADVANCE_AT_LIMIT, 409],
-    MAX_RANK: [API_ERRORS.ADVANCE_MAX_RANK, 409],
-    UNKNOWN_KEY: [API_ERRORS.ADVANCE_UNKNOWN, 400],
-    UNKNOWN_TALENT: [API_ERRORS.ADVANCE_UNKNOWN, 400],
-    TALENT_NO_COST: [API_ERRORS.ADVANCE_UNKNOWN, 400],
-    ADVANCE_OUT_OF_CAREER: [API_ERRORS.ADVANCE_OUT_OF_CAREER, 409],
+    INSUFFICIENT_XP: [WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP, 409],
+    AT_LIMIT: [WFRP_ERRORS.ADVANCE_AT_LIMIT, 409],
+    MAX_RANK: [WFRP_ERRORS.ADVANCE_MAX_RANK, 409],
+    UNKNOWN_KEY: [WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
+    UNKNOWN_TALENT: [WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
+    TALENT_NO_COST: [WFRP_ERRORS.ADVANCE_UNKNOWN, 400],
+    ADVANCE_OUT_OF_CAREER: [WFRP_ERRORS.ADVANCE_OUT_OF_CAREER, 409],
 };
 
 const UNDO_ERRORS = {
-    LEDGER_EMPTY: API_ERRORS.ADVANCE_LEDGER_EMPTY,
-    LEDGER_STALE: API_ERRORS.ADVANCE_LEDGER_STALE,
+    LEDGER_EMPTY: WFRP_ERRORS.ADVANCE_LEDGER_EMPTY,
+    LEDGER_STALE: WFRP_ERRORS.ADVANCE_LEDGER_STALE,
 } as const;
 
 function advancementOf({ access, character }: CharacterGate) {
     const advancement = ruleSystemOf(access.campaign.rules).advancement;
 
     if (!advancement)
-        throw new ContentError(API_ERRORS.ADVANCE_NOT_SUPPORTED, 409);
+        throw new ContentError(WFRP_ERRORS.ADVANCE_NOT_SUPPORTED, 409);
 
     if (character.status !== CharacterStatus.ACTIVE)
         throw new ContentError(API_ERRORS.XP_CHARACTERS_INVALID, 400);

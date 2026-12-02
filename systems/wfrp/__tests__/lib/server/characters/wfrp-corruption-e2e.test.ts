@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+
 type Row = {
     id: string;
     campaignId: string;
@@ -51,7 +53,6 @@ vi.mock('@/lib/server/notifications/notify', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { runCharacterOperation } from '@/lib/server/characters/operation-runner';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -279,7 +280,7 @@ describe('corruption.grant and corruption.undo', () => {
         expect(first.summary.test).toBeUndefined();
         expect(first.corruption.points).toBe(5);
         expect(logged()[0]).toMatchObject({
-            kind: CharacterLogKind.CORRUPTION,
+            kind: 'corruption',
             data: {
                 grantId: first.grantId,
                 reason: 'Warpstone',
@@ -330,7 +331,7 @@ describe('corruption.grant and corruption.undo', () => {
         expect(undone.corruption.mutations).toHaveLength(2);
         expect(maxTotal('h1')).toBe(maxHp0);
         expect(logged().at(-1)).toMatchObject({
-            kind: CharacterLogKind.CORRUPTION,
+            kind: 'corruption',
             data: { grantId: last.grantId, undo: true },
         });
     });
@@ -391,7 +392,7 @@ describe('corruption.grant and corruption.undo', () => {
         vi.clearAllMocks();
 
         await expect(undo({ grantId: a.grantId })).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_STALE,
+            message: WFRP_ERRORS.CORRUPTION_STALE,
             status: 409,
         });
         noWrites();
@@ -401,7 +402,7 @@ describe('corruption.grant and corruption.undo', () => {
         h.character.update.mockClear();
 
         await expect(undo({ grantId: b.grantId })).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_STALE,
+            message: WFRP_ERRORS.CORRUPTION_STALE,
             status: 409,
         });
 
@@ -418,7 +419,7 @@ describe('corruption.grant and corruption.undo', () => {
         vi.clearAllMocks();
 
         await expect(undo({ grantId: c.grantId })).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_STALE,
+            message: WFRP_ERRORS.CORRUPTION_STALE,
             status: 409,
         });
         noWrites();
@@ -497,13 +498,13 @@ describe('corruption.grant and corruption.undo', () => {
             await expect(
                 grant({ points: 1, reason: 'x' }, dm(rules as never))
             ).rejects.toMatchObject({
-                message: API_ERRORS.CORRUPTION_UNSUPPORTED,
+                message: WFRP_ERRORS.CORRUPTION_UNSUPPORTED,
                 status: 409,
             });
             await expect(
                 undo({ grantId: 'g' }, dm(rules as never))
             ).rejects.toMatchObject({
-                message: API_ERRORS.CORRUPTION_UNSUPPORTED,
+                message: WFRP_ERRORS.CORRUPTION_UNSUPPORTED,
                 status: 409,
             });
         }
@@ -518,11 +519,11 @@ describe('corruption.grant and corruption.undo', () => {
         h.state.inBattle = true;
 
         await expect(grant({ points: 1, reason: 'x' })).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_IN_BATTLE,
+            message: WFRP_ERRORS.CORRUPTION_IN_BATTLE,
             status: 409,
         });
         await expect(undo({ grantId: 'g' })).rejects.toMatchObject({
-            message: API_ERRORS.CORRUPTION_IN_BATTLE,
+            message: WFRP_ERRORS.CORRUPTION_IN_BATTLE,
             status: 409,
         });
         noWrites();

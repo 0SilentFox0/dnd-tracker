@@ -13,10 +13,7 @@ import {
 import { conditionLevel } from './levels';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { upsertLabeled } from '@/lib/utils/battle/actions/effects';
-import { PERMANENT_ROUNDS } from '@/lib/utils/battle/conditions';
-import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import { dynamicTextRef, PERMANENT_ROUNDS, removeEffects, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
 import type {
     SystemConditionApply,
     SystemConditionResult,

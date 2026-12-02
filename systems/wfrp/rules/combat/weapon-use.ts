@@ -5,7 +5,7 @@ import { hasTalent } from '../traits/talents';
 import { participantChars } from './participant';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf } from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const SHORT_BLADE = /dagger|knife/i;

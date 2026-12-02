@@ -64,7 +64,7 @@ describe('fate-reaction mutation', () => {
             mutate(ctxOf({ scene: { pendingChoice: null, round: 1 } }), {
                 answers: {},
             })
-        ).rejects.toThrow('errors.fateReactionNone');
+        ).rejects.toThrow('wfrpErrors.fateReactionNone');
     });
 
     it('rejects a set of keys that differs from the offers', async () => {

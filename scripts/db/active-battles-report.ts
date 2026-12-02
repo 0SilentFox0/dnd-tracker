@@ -67,7 +67,7 @@ async function main() {
         const { shapes } = summary;
 
         console.log(
-            `підсумок: активних сцен ${summary.activeScenes} · на паузі ${summary.pausedScenes} · кампаній ${summary.campaigns} · учасників slot ${shapes.slot} · none ${shapes.none} · hashMismatch ${summary.hashMismatch} · легасі moraleCap ${summary.legacyMoraleCap} · легасі battleData ${formatLegacy(summary.legacyBattleData)}`
+            `підсумок: активних сцен ${summary.activeScenes} · на паузі ${summary.pausedScenes} · кампаній ${summary.campaigns} · учасників slot ${shapes.slot} · none ${shapes.none} · hashMismatch ${summary.hashMismatch} · легасі форми ${formatLegacy(summary.legacyShapes)} · легасі battleData ${formatLegacy(summary.legacyBattleData)}`
         );
     } finally {
         await prisma.$disconnect();

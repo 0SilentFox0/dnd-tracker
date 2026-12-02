@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { isSystemActionPending, useBattleScene } from '@/lib/hooks/battle';
-import { castPreviewOf } from '@/lib/utils/battle/flows';
+import { castPreviewOf } from '@/systems/wfrp/rules/magic/cast-preview';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useChannelAction(

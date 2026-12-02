@@ -22,9 +22,9 @@ import {
     type MutationKind,
 } from './types';
 
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 
 export type GrantPresets = { test?: number; type?: number; row?: number };
 

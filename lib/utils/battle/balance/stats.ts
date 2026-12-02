@@ -31,7 +31,7 @@ import {
     spellTargeting,
 } from '@/lib/utils/spells/model/read';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
-import { isMonster5e, monsterSaveDc, unitXp } from '@/lib/utils/units/monster';
+import { monsterSaveDc, unitXp } from '@/lib/utils/units/monster';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type {
     CharacterDprBreakdown,
@@ -89,6 +89,8 @@ export interface UnitStatsInput {
     proficiencyBonus?: number;
     saveDcBase?: number;
     cr?: number | null;
+    /** The base reads this unit's statblock (multiattack, mental-ability save DC) */
+    statblock?: boolean;
     xp?: number | null;
     multiattack?: number | null;
     attacks: Array<{
@@ -224,7 +226,7 @@ export function getUnitStats(unit: UnitStatsInput): UnitStats {
         }
     }
 
-    const monster = isMonster5e(unit);
+    const monster = unit.statblock === true;
 
     if (monster) weaponDpr *= Math.max(1, unit.multiattack ?? 1);
 
@@ -280,7 +282,7 @@ export function getUnitStats(unit: UnitStatsInput): UnitStats {
                         weaponToHit !== undefined && { weaponToHit }),
                 },
             }),
-        ...(monster && { cr: unit.cr }),
+        ...(monster && unit.cr != null && { cr: unit.cr }),
         ...(xp !== null && { xp }),
     };
 }

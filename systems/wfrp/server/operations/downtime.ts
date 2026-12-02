@@ -1,8 +1,8 @@
-import { requireCharacterAccess } from '@/lib/server/characters/access';
 import {
     defineCharacterOperation,
     gateOptions,
-} from '@/lib/server/characters/operation-runner';
+    requireCharacterAccess,
+} from '@/lib/server/systems/kit';
 import { setDowntime } from '@/systems/wfrp/server/downtime';
 import { downtimeSetSchema } from '@/systems/wfrp/server/downtime-schemas';
 

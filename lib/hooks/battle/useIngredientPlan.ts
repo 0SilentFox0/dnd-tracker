@@ -39,8 +39,7 @@ export function useIngredientPlan(
     const rule = rules?.spellIngredients;
 
     const optional =
-        !!rules &&
-        ruleSystemOf(rules).magic.tested?.ingredients === 'avertMiscast';
+        !!rules && ruleSystemOf(rules).magic.tested?.ingredients === 'avert';
 
     const stock = caster?.battleData.ingredientStock;
 

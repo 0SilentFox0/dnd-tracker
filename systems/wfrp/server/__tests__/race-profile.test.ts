@@ -80,7 +80,7 @@ describe('saveRaceProfile', () => {
             saveRaceProfile('camp', 'r1', profile())
         ).rejects.toMatchObject({
             status: 400,
-            message: 'errors.foreignCareer',
+            message: 'wfrpErrors.foreignCareer',
         });
 
         vi.mocked(prisma.career.count).mockResolvedValue(1);

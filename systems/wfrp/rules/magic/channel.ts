@@ -6,17 +6,13 @@ import { resolvePercentileTest } from '../percentile';
 import { wfrpState, withWfrpState } from '../state';
 import { CHANNEL_LOSS_DIE, CHANNEL_MAX_SL, WORST_ROLL } from './constants';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
-export function channelTargetOf(
-    p: BattleParticipant,
-    rules?: Ruleset
-): number {
+export function channelTargetOf(p: BattleParticipant, rules?: Ruleset): number {
     const chars = participantChars(p);
 
     return (
@@ -93,9 +89,7 @@ function canonChannel(
 
     if (success) {
         const extra =
-            test.outcome === 'critical'
-                ? bonus(participantChars(p), 'wp')
-                : 0;
+            test.outcome === 'critical' ? bonus(participantChars(p), 'wp') : 0;
 
         const banked = held + Math.max(0, test.sl) + extra;
 
@@ -144,6 +138,8 @@ function canonChannel(
             miscastSl: lost || undefined,
         }),
         lines,
-        miscast: wfrpState(p).malignant ? ('major' as const) : ('minor' as const),
+        miscast: wfrpState(p).malignant
+            ? ('major' as const)
+            : ('minor' as const),
     };
 }

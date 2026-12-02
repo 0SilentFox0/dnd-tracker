@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { DieInput } from '@/components/battle/hud/DiceInput';
-import { HudButton } from '@/components/hud';
-import { cn } from '@/lib/utils';
 import {
     composePercentile,
     PERCENTILE_SIDES,
     TENS_OPTIONS,
-} from '@/lib/utils/battle/flows';
+} from '../../rules/percentile/input';
+
+import { DieInput } from '@/components/battle/hud/DiceInput';
+import { HudButton } from '@/components/hud';
+import { cn } from '@/lib/utils';
 
 const UNITS_OPTIONS = Array.from({ length: 10 }, (_, i) => i);
 

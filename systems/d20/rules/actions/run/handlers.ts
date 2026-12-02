@@ -1,14 +1,4 @@
-import { joinLines, textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    isActive,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { type TimedEffectInput } from '@/lib/utils/abilities/engine/effects/timed-effects';
-import {
-    helpAttackEffect,
-    upsertLabeled,
-} from '@/lib/utils/battle/actions/effects';
 import { reject } from '@/lib/utils/battle/actions/errors';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import type {
@@ -16,8 +6,17 @@ import type {
     RunCoreActionResult,
 } from '@/lib/utils/battle/actions/types';
 import { effectName } from '@/lib/utils/battle/common/terms';
-import { removeEffects } from '@/lib/utils/battle/conditions';
 import { baseMovement } from '@/lib/utils/battle/grid/path';
+import {
+    findParticipant,
+    helpAttackEffect,
+    isActive,
+    joinLines,
+    removeEffects,
+    replaceParticipant,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import { standUpCost } from '@/systems/d20/rules/actions/availability';
 import {
     disengageEffect,

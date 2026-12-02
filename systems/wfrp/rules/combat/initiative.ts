@@ -4,11 +4,10 @@ import { ATTACK_SLOT } from '../slots';
 import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf, type Ruleset } from '@/lib/utils/battle/kit';
 import { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative-constants';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { InitiativeScore } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 

@@ -6,9 +6,11 @@ import { asLocation, hitLocation, sideOf } from './location';
 import { participantStats } from './participant';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import type { DamageConsequencesResult } from '@/lib/utils/battle/damage/consequences';
+import {
+    type DamageConsequencesResult,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { ZeroHpCtx } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';

@@ -9,6 +9,7 @@ import {
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import {
     systemConditionMutation,
@@ -108,7 +109,7 @@ describe('systemConditionMutation', () => {
 
     it('rejects unknown keys and d20 systems', () => {
         expect(() => apply({ condition: 'frenzy' })).toThrow(
-            API_ERRORS.CONDITION_UNSUPPORTED
+            WFRP_ERRORS.CONDITION_UNSUPPORTED
         );
         expect(() =>
             apply(
@@ -118,7 +119,7 @@ describe('systemConditionMutation', () => {
                     isDM: true,
                 })
             )
-        ).toThrow(API_ERRORS.CONDITION_UNSUPPORTED);
+        ).toThrow(WFRP_ERRORS.CONDITION_UNSUPPORTED);
     });
 
     it('validates schema limits', () => {

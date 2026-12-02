@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ContentError } from '@/lib/server/content/errors';
+import { ContentError } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import type {
@@ -51,7 +51,7 @@ const careerMoved = (
 };
 
 export function checkUndoable(locked: Locked, ids: string[], periodId: string) {
-    const stale = () => new ContentError(API_ERRORS.DOWNTIME_STALE, 409);
+    const stale = () => new ContentError(WFRP_ERRORS.DOWNTIME_STALE, 409);
 
     return ids.map((id) => {
         const hero = locked.get(id);
@@ -106,7 +106,7 @@ export async function refundPeriodIncomes(
             { newItemId: randomUUID(), coinValue }
         );
 
-        if (!result.ok) throw new ContentError(API_ERRORS.DOWNTIME_STALE, 409);
+        if (!result.ok) throw new ContentError(WFRP_ERRORS.DOWNTIME_STALE, 409);
 
         incomes.push({ id, state: result.state, log: result.log });
     }

@@ -3,7 +3,7 @@ import type { Translator } from '@/lib/i18n/translator';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
 import { rollAttackDamage } from '@/lib/utils/battle/damage/roll-attack';
-import type { Ruleset } from '@/lib/utils/rules';
+import { type Ruleset } from '@/lib/utils/battle/kit';
 import { rollCheck } from '@/systems/d20/rules/checks/roll-check';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import { rollSave } from '@/systems/d20/rules/saves/roll-save';

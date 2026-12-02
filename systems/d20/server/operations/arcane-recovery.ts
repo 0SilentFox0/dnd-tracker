@@ -1,11 +1,11 @@
 import { arcaneRecoveryFor } from './handlers/arcane-recovery-handler';
 
 import { arcaneRecoverySchema } from '@/lib/schemas/out-of-combat';
-import { requireCharacterAccess } from '@/lib/server/characters/access';
 import {
     defineCharacterOperation,
     gateOptions,
-} from '@/lib/server/characters/operation-runner';
+    requireCharacterAccess,
+} from '@/lib/server/systems/kit';
 
 export const arcaneRecoveryOperation = defineCharacterOperation({
     name: 'arcane-recovery',

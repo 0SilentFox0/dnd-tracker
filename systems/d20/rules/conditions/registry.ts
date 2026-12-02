@@ -1,16 +1,9 @@
 import { type Condition5eKey, isCondition5eKey } from './keys';
 
 import { EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import type { CustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
-import type { LabeledEffectInput } from '@/lib/utils/battle/actions/effects';
 import { exhaustionEffects } from '@/lib/utils/battle/conditions/exhaustion';
-import type {
-    ConditionEffectOptions,
-    ExhaustionVariant,
-} from '@/lib/utils/battle/conditions/set';
-import type { Ruleset } from '@/lib/utils/rules';
+import { type ConditionEffectOptions, dynamicTextRef, type ExhaustionVariant, type LabeledEffectInput, type Ruleset, type StaticEffect } from '@/lib/utils/battle/kit';
 import type { ActiveEffect } from '@/types/battle';
 
 interface Condition5eDef {

@@ -5,11 +5,7 @@ import { SWARM_ENGAGED_WOUNDS } from '../traits/constants';
 import { hasRegenerate, isSwarm } from '../traits/creature';
 import { regenerateOnRoll } from '../traits/regeneration';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    isActive,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
+import { isActive, replaceParticipant,textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type {
     RoundStartCtx,

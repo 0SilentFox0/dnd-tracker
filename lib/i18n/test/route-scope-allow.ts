@@ -30,6 +30,10 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         file: 'lib/constants/api-errors.ts',
         reason: 'server error texts, translated on the server before the client sees them',
     },
+    {
+        file: 'constants/errors.ts',
+        reason: 'a module\'s server error texts, translated on the server before the client sees them',
+    },
 ];
 
 export const isExempt = (file: string, page = '') =>

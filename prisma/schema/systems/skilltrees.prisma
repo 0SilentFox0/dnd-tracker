@@ -38,6 +38,71 @@ model SkillTreeProgress {
   @@map("skill_tree_progress")
 }
 
+model Skill {
+  id                      String      @id @default(cuid())
+  campaignId              String
+  name                    String      @default("")
+  description             String?
+  spellId                 String?
+  spellGroupId            String?
+  createdAt               DateTime    @default(now())
+  icon                    String?
+  image                   String?
+  mainSkillId             String?
+  spellEnhancementTypes   Json        @default("[]")
+  spellEffectIncrease     Int?
+  spellTargetChange       Json?
+  spellAdditionalModifier Json?
+  spellNewSpellId         String?
+  grantedSpellId          String? // скіл додає це заклинання персонажу
+  spellEnhancementData    Json        @default("{}")
+  appearanceDescription   String? // опис вигляду для довідника гравців (редагує DM)
+  abilities               Json        @default("[]")
+  campaign                Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  mainSkill               MainSkill?  @relation(fields: [mainSkillId], references: [id])
+  spellGroup              SpellGroup? @relation(fields: [spellGroupId], references: [id])
+  spell                   Spell?      @relation(fields: [spellId], references: [id])
+  spellNewSpell           Spell?      @relation("SkillNewSpell", fields: [spellNewSpellId], references: [id])
+  grantedSpell            Spell?      @relation("SkillGrantedSpell", fields: [grantedSpellId], references: [id])
+  sourceId                String?
+  sourceHash              String?
+  slug                    String?
+
+  @@index([campaignId])
+  @@index([campaignId, id])
+  @@index([mainSkillId])
+  @@index([spellGroupId])
+  @@index([spellId])
+  @@index([grantedSpellId])
+  @@index([spellNewSpellId])
+  @@index([campaignId, sourceId])
+  @@map("skills")
+}
+
+model MainSkill {
+  id                  String      @id @default(cuid())
+  campaignId          String
+  name                String
+  color               String
+  icon                String?
+  isEnableInSkillTree Boolean     @default(false)
+  spellGroupId        String?
+  role                String?
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  campaign            Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  spellGroup          SpellGroup? @relation(fields: [spellGroupId], references: [id], onDelete: SetNull)
+  skills              Skill[]
+  sourceId            String?
+  sourceHash          String?
+  slug                String?
+
+  @@index([campaignId])
+  @@index([spellGroupId])
+  @@index([campaignId, sourceId])
+  @@map("main_skills")
+}
+
 // BEGIN GENERATED BASE MODELS (scripts/db/gen-base-models.ts)
 
 model SkillTreeBase {
@@ -54,6 +119,57 @@ model SkillTreeBase {
   @@index([sourceCampaignId, validFrom, validTo])
   @@index([sourceCampaignId, slug])
   @@map("skill_trees_base")
+}
+
+model SkillBase {
+  id                      String
+  name                    String   @default("")
+  description             String?
+  spellId                 String?
+  spellGroupId            String?
+  createdAt               DateTime @default(now())
+  icon                    String?
+  image                   String?
+  mainSkillId             String?
+  spellEnhancementTypes   Json     @default("[]")
+  spellEffectIncrease     Int?
+  spellTargetChange       Json?
+  spellAdditionalModifier Json?
+  spellNewSpellId         String?
+  grantedSpellId          String? // скіл додає це заклинання персонажу
+  spellEnhancementData    Json     @default("{}")
+  appearanceDescription   String? // опис вигляду для довідника гравців (редагує DM)
+  abilities               Json     @default("[]")
+  slug                    String?
+  sourceCampaignId        String
+  validFrom               Int
+  validTo                 Int?
+
+  @@id([id, validFrom])
+  @@index([sourceCampaignId, validFrom, validTo])
+  @@index([sourceCampaignId, slug])
+  @@map("skills_base")
+}
+
+model MainSkillBase {
+  id                  String
+  name                String
+  color               String
+  icon                String?
+  isEnableInSkillTree Boolean  @default(false)
+  spellGroupId        String?
+  role                String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime
+  slug                String?
+  sourceCampaignId    String
+  validFrom           Int
+  validTo             Int?
+
+  @@id([id, validFrom])
+  @@index([sourceCampaignId, validFrom, validTo])
+  @@index([sourceCampaignId, slug])
+  @@map("main_skills_base")
 }
 
 // END GENERATED BASE MODELS

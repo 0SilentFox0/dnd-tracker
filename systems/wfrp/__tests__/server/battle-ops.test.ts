@@ -37,7 +37,7 @@ describe('WFRP_MODULE_SERVER.battle', () => {
                 { meta: { rules: DEFAULT_RULES } } as never,
                 { participantId: 'hero' } as never
             )
-        ).rejects.toThrow('errors.battleChannelUnsupported');
+        ).rejects.toThrow('wfrpErrors.battleChannelUnsupported');
     });
 });
 

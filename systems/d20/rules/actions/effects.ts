@@ -1,10 +1,10 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     coreTimedKey,
     type LabeledEffectInput,
-} from '@/lib/utils/battle/actions/effects';
+    type StaticEffect,
+    textRef,
+} from '@/lib/utils/battle/kit';
 
 const flag = (f: Record<string, unknown>) =>
     ({ kind: 'flag', ...f }) as StaticEffect;

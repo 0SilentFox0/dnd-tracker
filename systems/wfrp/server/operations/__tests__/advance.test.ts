@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+
 const h = vi.hoisted(() => {
     const state = {
         row: null as {
@@ -164,7 +166,7 @@ describe('advance', () => {
 
         await rejects(
             advance(gateOf(), { kind: 'characteristic', key: 'ws' }),
-            API_ERRORS.ADVANCE_INSUFFICIENT_XP,
+            WFRP_ERRORS.ADVANCE_INSUFFICIENT_XP,
             409
         );
 
@@ -196,12 +198,12 @@ describe('advance', () => {
                 kind: 'characteristic',
                 key: 'ws',
             }),
-            API_ERRORS.ADVANCE_NOT_SUPPORTED,
+            WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
             409
         );
         await rejects(
             undo(gateOf(DEFAULT_RULES, true), {}),
-            API_ERRORS.ADVANCE_NOT_SUPPORTED,
+            WFRP_ERRORS.ADVANCE_NOT_SUPPORTED,
             409
         );
     });
@@ -222,12 +224,12 @@ describe('advance', () => {
     it('unknown keys are 400', async () => {
         await rejects(
             advance(gateOf(), { kind: 'characteristic', key: 'zz' }),
-            API_ERRORS.ADVANCE_UNKNOWN,
+            WFRP_ERRORS.ADVANCE_UNKNOWN,
             400
         );
         await rejects(
             advance(gateOf(), { kind: 'skill', key: 'Bad Key' }),
-            API_ERRORS.ADVANCE_UNKNOWN,
+            WFRP_ERRORS.ADVANCE_UNKNOWN,
             400
         );
     });
@@ -235,7 +237,7 @@ describe('advance', () => {
     it('talent: unknown or foreign-campaign feat is 400 (lookup is scoped to the campaign)', async () => {
         await rejects(
             advance(gateOf(), { kind: 'talent', key: 'feat-x' }),
-            API_ERRORS.ADVANCE_UNKNOWN,
+            WFRP_ERRORS.ADVANCE_UNKNOWN,
             400
         );
 
@@ -265,7 +267,7 @@ describe('advance', () => {
 
         await rejects(
             advance(gateOf(), { kind: 'talent', key: 'feat-x' }),
-            API_ERRORS.ADVANCE_MAX_RANK,
+            WFRP_ERRORS.ADVANCE_MAX_RANK,
             409
         );
     });
@@ -471,7 +473,7 @@ describe('advance-undo', () => {
     it('empty ledger: 409 LEDGER_EMPTY', async () => {
         await rejects(
             undo(gateOf(WFRP_RULES, true), {}),
-            API_ERRORS.ADVANCE_LEDGER_EMPTY,
+            WFRP_ERRORS.ADVANCE_LEDGER_EMPTY,
             409
         );
     });
@@ -489,7 +491,7 @@ describe('advance-undo', () => {
 
         await rejects(
             undo(gateOf(WFRP_RULES, true), {}),
-            API_ERRORS.ADVANCE_LEDGER_STALE,
+            WFRP_ERRORS.ADVANCE_LEDGER_STALE,
             409
         );
 

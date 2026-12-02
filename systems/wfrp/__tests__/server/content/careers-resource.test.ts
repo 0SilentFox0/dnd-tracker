@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+
 const db = vi.hoisted(() => ({
     career: {
         findFirst: vi.fn(),
@@ -92,7 +94,7 @@ describe('careersResource', () => {
         await expect(
             careersResource.create(actor, { name: 'Soldier', tiers: tiers() })
         ).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_NAME_TAKEN,
+            message: WFRP_ERRORS.CAREER_NAME_TAKEN,
             status: 409,
         });
         expect(db.career.create).not.toHaveBeenCalled();
@@ -137,7 +139,7 @@ describe('careersResource', () => {
         await expect(
             careersResource.remove(actor, { id: 'k' } as never)
         ).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_IN_USE,
+            message: WFRP_ERRORS.CAREER_IN_USE,
             status: 409,
         });
         expect(db.character.count).toHaveBeenCalledWith({
@@ -159,13 +161,13 @@ describe('careersResource', () => {
 
     it('remove while the service guard reports a reference -> 409 (after CAREER_IN_USE)', async () => {
         const guard = vi.fn(async () => {
-            throw new ContentError(API_ERRORS.CAREER_IN_SPECIES_TABLE, 409);
+            throw new ContentError(WFRP_ERRORS.CAREER_IN_SPECIES_TABLE, 409);
         });
 
         await expect(
             careersResource.remove(actor, { id: 'k' } as never, guard)
         ).rejects.toMatchObject({
-            message: API_ERRORS.CAREER_IN_SPECIES_TABLE,
+            message: WFRP_ERRORS.CAREER_IN_SPECIES_TABLE,
             status: 409,
         });
         expect(db.career.deleteMany).not.toHaveBeenCalled();
@@ -174,7 +176,7 @@ describe('careersResource', () => {
         guard.mockClear();
         await expect(
             careersResource.remove(actor, { id: 'k' } as never, guard)
-        ).rejects.toMatchObject({ message: API_ERRORS.CAREER_IN_USE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.CAREER_IN_USE });
         expect(guard).not.toHaveBeenCalled();
     });
 });

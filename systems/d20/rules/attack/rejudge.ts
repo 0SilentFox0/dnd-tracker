@@ -1,4 +1,4 @@
-import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { findFlags } from '@/lib/utils/battle/kit';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types';
 

@@ -2,7 +2,7 @@ import {
     WEAPON_MASTERY_RE,
     type WeaponMastery,
 } from '@/lib/constants/weapon-mastery';
-import { resolvedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
+import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const slugOf = (name: string) =>
@@ -25,8 +25,10 @@ export const trainedKinds = (p: BattleParticipant): string[] =>
     resolvedAbilitiesOf(p).flatMap((a) => a.params?.weaponMastery ?? []);
 
 /** A magic variant counts as its base kind: `+1 Longsword` and `Mace of Terror` match `longsword` and `mace`. */
-export const attackIsKind = (attack: Pick<BattleAttack, 'name'>, kind: string) =>
-    `-${slugOf(attack.name)}-`.includes(`-${kind}-`);
+export const attackIsKind = (
+    attack: Pick<BattleAttack, 'name'>,
+    kind: string
+) => `-${slugOf(attack.name)}-`.includes(`-${kind}-`);
 
 /** The mastery in effect for this attack: the weapon has one and the creature trained this kind of weapon */
 export function activeMastery(

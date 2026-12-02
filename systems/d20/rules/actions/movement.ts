@@ -1,10 +1,5 @@
 import { planDrag } from './grapple';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import type {
@@ -12,6 +7,11 @@ import type {
     MovementResult,
 } from '@/lib/utils/battle/actions/types';
 import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
+import {
+    findParticipant,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { battleActionToEvent } from '@/lib/utils/battle/store/event-mapping';
 import type { NewBattleEvent } from '@/lib/utils/battle/store/types';

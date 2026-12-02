@@ -162,14 +162,6 @@ export function joinParticipant(
         };
     }
 
-    // remove in Q7 when active-battles-report shows legacyMoraleCap = 0 on prod (save never rewrites an unchanged snapshot)
-    const { moraleCap: legacyCap, ...abilitiesRest } = s.abilities;
-
-    const combatSnap =
-        legacyCap !== undefined && s.combatStats.moraleCap === undefined
-            ? { ...s.combatStats, moraleCap: legacyCap }
-            : s.combatStats;
-
     return {
         basicInfo: {
             ...s.basicInfo,
@@ -180,9 +172,9 @@ export function joinParticipant(
             side: c.side,
             controlledBy: c.controlledBy,
         },
-        abilities: { ...abilitiesRest, initiative: c.initiative },
+        abilities: { ...s.abilities, initiative: c.initiative },
         combatStats: {
-            ...combatSnap,
+            ...s.combatStats,
             currentHp: c.currentHp,
             tempHp: c.tempHp,
             maxHp: c.maxHp,

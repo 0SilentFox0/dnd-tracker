@@ -6,6 +6,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
+import { moraleCapOf } from '@/systems/morale/rules/cap';
 
 const character = {
     id: 'ch1',
@@ -72,7 +73,7 @@ describe('createBattleParticipantFromCharacter: правила бою без п�
             { artifactRows: [], rules }
         );
 
-        expect(p.combatStats.moraleCap).toBe(0);
+        expect(moraleCapOf(p)).toBe(0);
         expect(
             awaitsMoraleCheck(
                 {
@@ -94,7 +95,7 @@ describe('createBattleParticipantFromCharacter: правила бою без п�
             { rules: DEFAULT_RULES }
         );
 
-        expect(p.combatStats.moraleCap).toBe(3);
+        expect(moraleCapOf(p)).toBe(3);
     });
 });
 

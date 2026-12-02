@@ -1,0 +1,51 @@
+model Background {
+  id                 String      @id @default(cuid())
+  campaignId         String
+  name               String
+  icon               String?
+  description        String?
+  choices            Json        @default("[]")
+  skillProficiencies Json        @default("[]")
+  toolProficiencies  Json        @default("[]")
+  originFeatId       String?
+  equipmentText      String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  sourceId           String?
+  sourceHash         String?
+  slug               String?
+  campaign           Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  characters         Character[]
+
+  @@index([campaignId, name])
+  @@index([originFeatId])
+  @@index([campaignId, sourceId])
+  @@map("backgrounds")
+}
+
+// BEGIN GENERATED BASE MODELS (scripts/db/gen-base-models.ts)
+
+model BackgroundBase {
+  id                 String
+  name               String
+  icon               String?
+  description        String?
+  choices            Json     @default("[]")
+  skillProficiencies Json     @default("[]")
+  toolProficiencies  Json     @default("[]")
+  originFeatId       String?
+  equipmentText      String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime
+  slug               String?
+  sourceCampaignId   String
+  validFrom          Int
+  validTo            Int?
+
+  @@id([id, validFrom])
+  @@index([sourceCampaignId, validFrom, validTo])
+  @@index([sourceCampaignId, slug])
+  @@map("backgrounds_base")
+}
+
+// END GENERATED BASE MODELS

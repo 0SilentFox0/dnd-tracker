@@ -1,5 +1,5 @@
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { SystemServer } from '@/lib/server/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     'condition-test': {
@@ -7,7 +7,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.CONDITION_UNSUPPORTED,
+            missing: WFRP_ERRORS.CONDITION_UNSUPPORTED,
         },
         load: async () => {
             const { conditionTestMutation, conditionTestSchema } = await import(
@@ -23,7 +23,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     'system-condition': {
         settings: {
             access: 'dm',
-            missing: API_ERRORS.CONDITION_UNSUPPORTED,
+            missing: WFRP_ERRORS.CONDITION_UNSUPPORTED,
         },
         load: async () => {
             const { systemConditionMutation, systemConditionSchema } =
@@ -40,7 +40,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     'fortune-condition': {
         settings: {
             access: 'member',
-            missing: API_ERRORS.FORTUNE_CONDITION_UNAVAILABLE,
+            missing: WFRP_ERRORS.FORTUNE_CONDITION_UNAVAILABLE,
         },
         load: async () => {
             const { fortuneConditionMutation, fortuneConditionSchema } =
@@ -60,7 +60,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             allowWhileAwaitingDm: true,
             allowWhileCritPending: true,
             respond: 'wrapped',
-            missing: API_ERRORS.FATE_REACTION_NONE,
+            missing: WFRP_ERRORS.FATE_REACTION_NONE,
         },
         load: async (deps) => {
             const { createFateReactionMutation, fateReactionSchema } =
@@ -79,7 +79,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -98,7 +98,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -117,7 +117,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
             const { aimMutation, aimSchema } = await import(
@@ -132,7 +132,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
             const { defensiveMutation, defensiveSchema } = await import(
@@ -147,7 +147,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
             const { fleeMutation, fleeSchema } = await import(
@@ -162,7 +162,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -179,7 +179,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     mounted: {
         settings: {
             access: 'dm',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
             const { mountedMutation, mountedSchema } = await import(
@@ -194,7 +194,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -213,7 +213,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -232,7 +232,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -251,7 +251,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },
@@ -272,7 +272,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
         settings: {
             access: 'member',
             blockedByMode: true,
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
             const { passionMutation, passionSchema } = await import(
@@ -285,7 +285,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     malignant: {
         settings: {
             access: 'dm',
-            missing: API_ERRORS.MOMENTUM_UNSUPPORTED,
+            missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
         load: async () => {
             const { malignantMutation, malignantSchema } = await import(
@@ -300,7 +300,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
-            missing: API_ERRORS.BATTLE_CHANNEL_UNSUPPORTED,
+            missing: WFRP_ERRORS.BATTLE_CHANNEL_UNSUPPORTED,
         },
         serverDice: {
             placeholder: { serverRoll: true },

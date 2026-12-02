@@ -1,7 +1,7 @@
 import { skillTarget } from '../characteristics/derive';
 import type { Characteristics } from '../characteristics/keys';
 
-import { dynamicTextRef, joinLines, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, joinLines, textRef } from '@/lib/utils/battle/kit';
 import type { LogLine } from '@/types/text';
 
 const GROUP_SPEC: Record<string, string> = { twohanded: 'two-handed' };

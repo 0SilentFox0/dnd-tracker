@@ -1,10 +1,10 @@
 import { Prisma } from '@prisma/client';
 
 import 'server-only';
-import { prisma } from '@/lib/db';
+import { prisma } from '@/lib/server/systems/kit';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
-import type { Ability } from '@/lib/utils/abilities/schema';
 import { withAbilitySummary } from '@/lib/utils/abilities/summary';
+import { type Ability } from '@/lib/utils/battle/kit';
 
 const memberListSelect = { id: true, name: true, slot: true } as const;
 

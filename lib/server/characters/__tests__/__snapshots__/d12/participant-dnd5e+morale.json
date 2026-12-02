@@ -42,7 +42,6 @@
     "armorClass": 11,
     "speed": 30,
     "morale": 1,
-    "moraleCap": 3,
     "status": "active",
     "minTargets": 1,
     "maxTargets": 1
@@ -86,7 +85,17 @@
     "resolvedAbilities": [],
     "schoolMastery": {},
     "abilityUsage": {},
-    "pendingExtraActions": 0
+    "pendingExtraActions": 0,
+    "system": {
+      "key": "d20",
+      "data": {
+        "ext": {
+          "morale": {
+            "cap": 3
+          }
+        }
+      }
+    }
   },
   "actionFlags": {
     "hasUsedAction": false,

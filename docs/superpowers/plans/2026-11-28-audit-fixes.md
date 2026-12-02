@@ -186,13 +186,13 @@ Live-run 2026-12-01 (prodcopy, DM): PASS, 0 FAIL. Не перевірено: т�
 - Q5.3: `d20State(p)` тепер містить `lair`/`retaliation` і ключі вимкнених модулів (як уже було з offhand/inspiration/deathsaves); невалідний `ext.lair`/`ext.retaliation` відкидається при наступному d20-записі (раніше зберігався як є).
 - Q5.3: `isMonster5e(unit)` (`lib/utils/units/monster.ts`) та `unit.cr` у `from-unit.ts` — 5e-терміни в ядрі, у Q7; тег `damageModel` для юніта не-d20 бази з `cr` більше не ставиться.
 - Q5 final review M1: у не-d20 базах `mark` з `amount` більше не дає утримуваний кубик/ридер (раніше `buff d20Rider` + пропозиція ридера в `createCritGate`); `lib/utils/abilities/registry/effects/state/marks.ts:32-65`, `lib/utils/battle/crit-choice/gate.ts:34`.
-- Q5 final review M6: `eslint.config.mjs` тримає список d20-пресетів літералом (`D20_PRESETS`); новий пресет треба додати вручну.
-- [ ] **Q7:** `HeroProgress` (`lib/server/systems/types.ts:99-108`) містить лексику skill-tree (`levels`, `magicMainSkillIds`) — замінити непрозорим «power parts» у `getCharacterStats`.
-- [ ] **Q7:** видалити `legacyLair` fallback (`systems/lair/rules/state.ts`) коли `active-battles-report` не показує `lair` у `легасі battleData` на проді.
+- Q5 final review M6: `eslint.config.mjs` тримає список d20-пресетів літералом (`D20_PRESETS`); новий пресет треба додати вручну. (Q7: `D20_PRESETS` генерується з meta.)
+- [x] **Q7:** `HeroProgress` (`lib/server/systems/types.ts:99-108`) містить лексику skill-tree (`levels`, `magicMainSkillIds`) — замінити непрозорим «power parts» у `getCharacterStats`. (Q7: `HeroProgress` через `declare module` d20)
+- [ ] **Q7:** видалити `legacyLair` fallback (`systems/lair/rules/state.ts`) коли `active-battles-report` не показує `lair` у `легасі battleData` на проді. (Q7: лічильники `legacyShapes` додано; видалення — після нуля на проді)
 - [ ] **Q7:** `resistSpentOf` (`systems/lair`) досі читає `battleData.lair.resistSpent`, коли `ext.lair` існує, а `legendary.resistSpent` не заданий; лічильник `легасі battleData` такі рядки не враховує — перевірити перед видаленням fallback.
-- [ ] **Q7:** видалити legacy moraleCap у `lib/utils/battle/store/split-participant.ts:161` коли `легасі moraleCap 0` на проді.
-- [ ] **Q7:** перенести гейт стеків із ядра в `systems/unitstacks` (TODO-контракт у `index.ts`).
-- Тести `systems/wfrp/__tests__/**` імпортують `@/systems/d20/**` (ESLint ігнорує тести) — розв'язати у Q7 разом із фікстурами.
+- [ ] **Q7:** видалити legacy moraleCap у `lib/utils/battle/store/split-participant.ts:161` коли `легасі moraleCap 0` на проді. (Q7: стелю перенесено в `ext.morale.cap`, читання лишається у `moraleCapOf`)
+- [x] **Q7:** перенести гейт стеків із ядра в `systems/unitstacks` (TODO-контракт у `index.ts`). (Q7 4.7: гейта стеків у ядрі нема, `scale-units` діє в усіх композиціях; знахідки записано, без переносу)
+- Тести `systems/wfrp/__tests__/**` імпортують `@/systems/d20/**` (ESLint ігнорує тести) — розв'язати у Q7 разом із фікстурами. (Q7: momentum-тести перенесено в cross-system, `e45bae69c`.)
 
 Приймання: `pnpm exec tsx scripts/shared/system-ratchet.ts` surface знижується; `system-contract` і `d6pool` тести зелені; live-run d20-бою з модулями (offhand, opportunity, morale, skilltrees).
 
@@ -207,6 +207,8 @@ Live-run 2026-12-01 (prodcopy, DM): PASS, 0 FAIL. Не перевірено: т�
 Приймання: ratchet на `app/api` з 0 винятків; live-run: профіль, список кампаній, імпорт компендіуму, AI-чат (якщо є ключ).
 
 ## Q7. Словник систем із ядра (L) — спочатку spec (Opus), після Q2 і Q5
+
+- [x] **Q7** виконано на `refactor/q7-system-vocab` (не змерджено; live-run і мердж — за «так»); виняток: задача 4.4 (`hpTerm` → `hpLabel`) відкладена до мерджу Q4.
 
 Spec: `docs/superpowers/specs/2026-12-01-q7-system-vocab.md`, план: `docs/superpowers/plans/2026-12-01-q7-system-vocab.md` (5 частин, рішення власника — типові, без DDL-міграцій). Вихідний перелік:
 - Fortune/Fate/Sin у `types/characters.ts:412-506`, `lib/schemas/out-of-combat.ts`, `roll-handler.ts` → нейтральні `pools`/слот системи; `resources/edit.ts:21-37` → хук `SystemServer`.

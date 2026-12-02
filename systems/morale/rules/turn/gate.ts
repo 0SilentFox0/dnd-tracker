@@ -1,4 +1,4 @@
-import { REJECT } from '@/lib/utils/battle/store/reject';
+import { REJECT } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ActGate } from '@/lib/utils/rules/systems/types';
 import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
@@ -29,10 +29,7 @@ export const moraleGate: ActGate = (
     )
         return { code: 'action_rejected', key: MORALE_FIRST };
 
-    if (
-        phase === 'act' &&
-        isPanicking(scope.scene.sceneState, participantId)
-    )
+    if (phase === 'act' && isPanicking(scope.scene.sceneState, participantId))
         return { code: 'action_used', key: REJECT.panicSkip };
 
     return null;

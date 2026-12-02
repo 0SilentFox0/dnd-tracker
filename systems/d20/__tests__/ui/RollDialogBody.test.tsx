@@ -46,7 +46,7 @@ describe('d20 RollDialogBody', () => {
 
     it('renders nothing for a non-d20 result', () => {
         expect(
-            body({ kind: 'percentile' } as SheetRollResult).container
+            body({ kind: 'system' } as SheetRollResult).container
         ).toBeEmptyDOMElement();
     });
 

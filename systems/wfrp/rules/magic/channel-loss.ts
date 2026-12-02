@@ -7,15 +7,9 @@ import { wfrpState, withWfrpState } from '../state';
 import { CHANNEL_LOSS_DIE } from './constants';
 import { wfrpMiscast } from './miscast';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import {
-    findParticipant,
-    replaceParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { applyDamageConsequences, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -121,7 +115,9 @@ export function channelUpkeep(
     if (passed(test.outcome))
         return {
             participants,
-            messages: [textRef('wfrpMagic.log.channelKept', { name, left: held })],
+            messages: [
+                textRef('wfrpMagic.log.channelKept', { name, left: held }),
+            ],
         };
 
     return {

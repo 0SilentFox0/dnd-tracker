@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { applyStashAction } from '@/lib/utils/inventory/stash-actions';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import * as repo from '@/systems/wfrp/server/downtime/repo';
 import {
     checkUndoable,
@@ -93,8 +93,8 @@ describe('checkUndoable', () => {
         if (_name === 'missing hero')
             expect(() =>
                 checkUndoable(new Map() as never, ['c1'], 'p1')
-            ).toThrow(API_ERRORS.DOWNTIME_STALE);
-        else expect(act).toThrow(API_ERRORS.DOWNTIME_STALE);
+            ).toThrow(WFRP_ERRORS.DOWNTIME_STALE);
+        else expect(act).toThrow(WFRP_ERRORS.DOWNTIME_STALE);
     });
 });
 
@@ -169,6 +169,6 @@ describe('planUndo', () => {
 
         await expect(
             planUndo(tx, campaign, ['c1'], 'p1')
-        ).rejects.toMatchObject({ message: API_ERRORS.DOWNTIME_STALE });
+        ).rejects.toMatchObject({ message: WFRP_ERRORS.DOWNTIME_STALE });
     });
 });

@@ -4,9 +4,8 @@ import type { Prisma } from '@prisma/client';
 import { readProgressRow } from '../progress-store';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
+import { errorResponse,prisma } from '@/lib/server/systems/kit';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
 
 export interface ProgressionContext {
     character: {

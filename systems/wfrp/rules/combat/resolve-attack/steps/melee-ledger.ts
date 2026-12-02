@@ -1,6 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { attackKindOf,textRef } from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,

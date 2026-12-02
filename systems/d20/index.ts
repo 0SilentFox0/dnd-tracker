@@ -16,6 +16,10 @@ import { d20CombineResistance } from './rules/damage/resistance';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
 import { D20_MAGIC } from './rules/magic';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
+import {
+    d20UnitCr,
+    isStatblockUnit,
+} from './rules/participant/unit-statblock';
 import { proficiencyForLevel } from './rules/proficiency/level';
 import { d20MaxHp } from './rules/progression/max-hp';
 import { D20_REACTIONS } from './rules/reactions';
@@ -96,7 +100,8 @@ export const D20_MODULE: RuleSystemDefinition = {
     },
     participant: {
         damageModel: D20_DAMAGE_MODEL,
-        fromUnit: [d20UnitSpellDc],
+        unitStatblock: isStatblockUnit,
+        fromUnit: [d20UnitCr, d20UnitSpellDc],
         upgradeState: [upgradeD20State],
     },
     conditionSet: D20_CONDITION_SET,

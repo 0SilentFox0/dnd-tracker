@@ -9,17 +9,19 @@ import { isSwarm } from '../traits/creature';
 import { frenzyMoveAllowed, isFrenzied } from '../traits/frenzy';
 import { isBiggerThan } from '../traits/size';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { EffectMarker } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
-import { BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    BattleRuleError,
+    hasEffectMarker,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type {
     MoveEndCtx,
     TurnHookResult,
 } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 /** A Frenzied fighter only closes in on its nearest foe (p184); engaged fighters cannot leave melee without Disengage (p163), a Swarm excepted (p357); a Charge earns Momentum from the distance actually moved (p163) */
 function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
@@ -36,7 +38,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
     )
         throw new BattleRuleError(
             'action_rejected',
-            API_ERRORS.FRENZY_MOVE_TOWARD
+            WFRP_ERRORS.FRENZY_MOVE_TOWARD
         );
 
     if (edition.momentumModel !== 'participant') return out;
@@ -54,9 +56,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
         before && !(edition.traitModel === 'canon' && isSwarm(mover))
             ? engagedFoes(before, participants, map, journal)
             : []
-    ).filter(
-        (f) => edition.sizeModel !== 'canon' || !isBiggerThan(mover, f)
-    );
+    ).filter((f) => edition.sizeModel !== 'canon' || !isBiggerThan(mover, f));
 
     if (
         foes.length > 0 &&
@@ -66,7 +66,7 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
     )
         throw new BattleRuleError(
             'action_rejected',
-            API_ERRORS.DISENGAGE_REQUIRED
+            WFRP_ERRORS.DISENGAGE_REQUIRED
         );
 
     const first = (mover.battleData.movementUsed ?? 0) === cost;
