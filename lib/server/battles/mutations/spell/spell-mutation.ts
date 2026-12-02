@@ -126,7 +126,7 @@ export function createSpellMutation(
             {
                 optional:
                     ruleSystemOf(ctx.meta.rules).magic.tested?.ingredients ===
-                    'avertMiscast',
+                    'avert',
                 use: !!data.useIngredient,
             }
         );

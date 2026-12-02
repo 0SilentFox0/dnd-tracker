@@ -44,8 +44,8 @@ const lowered = (miscast: string, step: boolean): 'minor' | null =>
     step && miscast === 'major' ? 'minor' : null;
 
 export const WFRP_TESTED_MAGIC: RuleSystemTestedMagic = {
-    ingredients: 'avertMiscast',
-    avertMiscast: (cast, who) => {
+    ingredients: 'avert',
+    avert: (cast, who) => {
         if (!cast.miscast || cast.miscast === 'wrath') return cast;
 
         const step = ACTION_SLOT.read(cast.details)?.cast?.stepAvert === true;

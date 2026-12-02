@@ -61,6 +61,9 @@ export const SpellMagicSchema = z.object({
 
 export type SpellMagic = z.infer<typeof SpellMagicSchema>;
 
+// stored spell key stays `slBonus`
+export const degreeBonusOf = (magic: SpellMagic) => !!magic.slBonus;
+
 export const SpellReactionOnSchema = z.object({
     on: z.enum(REACTION_ON),
     whose: z.enum(['self', 'ally']).optional(),

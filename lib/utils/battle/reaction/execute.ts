@@ -23,9 +23,9 @@ import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
-import { slotKeyFor } from '@/lib/utils/battle/spell/slot';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { rollDiceList } from '@/lib/utils/common/dice';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { StaticEffect } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -107,8 +107,7 @@ function runAbilityOption(
         })
     );
 
-    for (const d of r.downed ?? [])
-        settleDowned(flow, d.victimId, d.actorId);
+    for (const d of r.downed ?? []) settleDowned(flow, d.victimId, d.actorId);
 
     return true;
 }
@@ -120,8 +119,7 @@ function castTargetId(
 ): string {
     const on = spell.definition.casting?.reactionOn;
 
-    if (spell.definition.targeting.kind === 'self')
-        return reactor.basicInfo.id;
+    if (spell.definition.targeting.kind === 'self') return reactor.basicInfo.id;
 
     return info.on === 'hitAgainst' && on?.whose === 'ally'
         ? info.targetId
@@ -150,7 +148,10 @@ function runSpellOption(
                 ? chosen.slotLevel
                 : option.slotLevels[0];
 
-        slotKey = slotKeyFor(reactor, level);
+        slotKey = ruleSystemOf(flow.ctx.rules).magic.resource?.slotKeyFor(
+            reactor,
+            level
+        );
 
         if (!slotKey) return false;
 

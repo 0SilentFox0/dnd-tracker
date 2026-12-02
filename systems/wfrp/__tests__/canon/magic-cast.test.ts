@@ -209,14 +209,14 @@ describe('canon5e casting', () => {
 
         const minor = run(canon, 22);
 
-        expect(WFRP_TESTED_MAGIC.avertMiscast(minor, who).miscast).toBeNull();
+        expect(WFRP_TESTED_MAGIC.avert(minor, who).miscast).toBeNull();
 
         const major = {
             ...minor,
             miscast: 'major',
         };
 
-        const lowered = WFRP_TESTED_MAGIC.avertMiscast(major, who);
+        const lowered = WFRP_TESTED_MAGIC.avert(major, who);
 
         expect(lowered.miscast).toBe('minor');
         expect(ACTION_SLOT.read(lowered.details)?.cast?.miscast).toBe('minor');
@@ -301,8 +301,7 @@ describe('legacy casting is unchanged', () => {
         const major = { ...run(legacy, 99), miscast: 'major' };
 
         expect(
-            WFRP_TESTED_MAGIC.avertMiscast(major, { name: 'A', spell: 'B' })
-                .miscast
+            WFRP_TESTED_MAGIC.avert(major, { name: 'A', spell: 'B' }).miscast
         ).toBeNull();
     });
 });

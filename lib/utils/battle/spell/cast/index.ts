@@ -45,13 +45,13 @@ export function castSpell(params: CastSpellParams): CastSpellResult {
 
     const magic = ruleSystemOf(params.rules).magic.tested;
 
-    const percentile =
+    const testRoll =
         magic && !params.isDMCast && !params.isLegendaryCast && !params.grant
             ? magic
             : undefined;
 
     if (
-        percentile &&
+        testRoll &&
         (!spell.definition.casting?.magic ||
             spell.definition.resolution.kind !== 'auto')
     )
@@ -72,7 +72,7 @@ export function castSpell(params: CastSpellParams): CastSpellResult {
         readyCaster,
         rng: init.rng,
         chosenLevel: init.chosenLevel,
-        percentile,
+        testRoll,
     });
 
     const cost = castCostOf(params);

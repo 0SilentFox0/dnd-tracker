@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { fateLeftOf } from '../../rules/combat/fate';
 import { editionOf } from '../../rules/edition/read';
+import type { CastPreview } from '../../rules/magic/cast-preview';
 import type { BlessingDimension } from '../../rules/magic/constants';
 import type { CritBonus } from '../../rules/percentile/fortune';
 import { wfrpState } from '../../rules/state';
@@ -78,7 +79,9 @@ export function CastTestBody({
 }: CastTestProps) {
     const t = useTranslations('wfrpMagic.ui.cast');
 
-    const { cast, caster } = view;
+    const { caster } = view;
+
+    const cast = view.cast as (CastPreview & { cn: number }) | null;
 
     const left = (caster && wfrpState(caster).fortune) ?? 0;
 

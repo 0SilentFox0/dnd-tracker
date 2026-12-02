@@ -9,8 +9,9 @@ import {
     BattleOperationError,
     type MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { slotKeyFor } from '@/lib/utils/battle/spell/slot';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
+import type { Ruleset } from '@/lib/utils/rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 export type SpellOptions = Parameters<typeof createSpellMutation>[1];
@@ -46,8 +47,9 @@ export function counterRequest(args: {
     reactor: BattleParticipant;
     actorId: string;
     slotLevelChoice: number | undefined;
+    rules: Ruleset;
 }): SpellRequestData {
-    const { offer, reactor, actorId, slotLevelChoice } = args;
+    const { offer, reactor, actorId, slotLevelChoice, rules } = args;
 
     if (offer.spellId === undefined) throw stale();
 
@@ -64,7 +66,7 @@ export function counterRequest(args: {
     const level = slotLevelChoice ?? offer.slotLevels[0];
 
     const slotKey = offer.slotLevels.includes(level)
-        ? slotKeyFor(reactor, level)
+        ? ruleSystemOf(rules).magic.resource?.slotKeyFor(reactor, level)
         : undefined;
 
     if (!slotKey)

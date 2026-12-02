@@ -170,6 +170,7 @@ export async function castAnswer(
             reactor,
             actorId,
             slotLevelChoice: args.slotLevel,
+            rules: ctx.meta.rules,
         })
     );
 

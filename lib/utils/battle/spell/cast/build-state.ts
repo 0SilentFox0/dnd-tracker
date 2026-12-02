@@ -26,7 +26,7 @@ export interface BuildCastStateInput {
 export function buildCastState(input: BuildCastStateInput): SpellCastState {
     const { params, source, phase, flow, readyCaster, chosenLevel } = input;
 
-    const { spell, targetIds, castLevel, overcastDamage } = phase;
+    const { spell, targetIds, castLevel, extensionDamage } = phase;
 
     const def = spell.definition;
 
@@ -53,15 +53,15 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
             participants: flow.ps,
             extra: input.actionModifiers[readyCaster.basicInfo.id],
             addAbilityMod: def.addAbilityMod,
-            damageBonus: (def.damageBonus ?? 0) + overcastDamage || undefined,
+            damageBonus: (def.damageBonus ?? 0) + extensionDamage || undefined,
             spell: source,
-            overcastDamage,
+            overcastDamage: extensionDamage,
         }),
         saveDc:
             params.grant?.dc ??
             spellSaveDc(params.rules, readyCaster, params.grant?.dcAbility),
         attackBonus: params.grant?.attackBonus,
-        overcastDamage,
+        extensionDamage,
         castDetails: phase.test?.details,
         finalTargets: phase.finalTargets,
         battleId: params.battleId,

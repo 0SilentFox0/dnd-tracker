@@ -63,7 +63,7 @@ export interface SpellCastState {
     power: SpellPower;
     saveDc: number | undefined;
     attackBonus?: number;
-    overcastDamage: number;
+    extensionDamage: number;
     castDetails?: SystemSlot;
     /** Cells of the targets that remain when the roll could not pay for all declared ones */
     finalTargets?: readonly GridPoint[];
@@ -156,9 +156,9 @@ export const flatEffects = (effects: Array<Effect | SpellEffect>): Effect[] =>
             ? (nestedEffects(e) ?? [])
             : e.kind === 'chooseOne'
               ? e.options.filter(isPlainOption)
-            : SPELL_ONLY_KINDS.has(e.kind)
-              ? []
-              : [e as Effect]
+              : SPELL_ONLY_KINDS.has(e.kind)
+                ? []
+                : [e as Effect]
     );
 
 export const grantCastsOf = (
