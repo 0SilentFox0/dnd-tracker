@@ -136,10 +136,8 @@
         ]
       },
       "srd-2024_bane": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_banishment": {
         "verdict": "PARTIAL",
@@ -152,21 +150,16 @@
         "keys": []
       },
       "srd-2024_beacon-of-hope": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DEATH_SAVE_ADVANTAGE",
-          "HEAL_MAXIMIZE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_befuddlement": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_bestow-curse": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_black-tentacles": {
         "verdict": "FULL",
@@ -517,10 +510,8 @@
         ]
       },
       "srd-2024_divine-favor": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_divine-smite": {
         "verdict": "PARTIAL",
@@ -589,8 +580,7 @@
       "srd-2024_enlargereduce": {
         "verdict": "PARTIAL",
         "keys": [
-          "SIZE_CHANGE",
-          "DICE_BONUS_ROLL"
+          "SIZE_CHANGE"
         ]
       },
       "srd-2024_ensnaring-strike": {
@@ -846,10 +836,8 @@
         ]
       },
       "srd-2024_guidance": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_guiding-bolt": {
         "verdict": "FULL",
@@ -875,10 +863,8 @@
         ]
       },
       "srd-2024_harm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "HP_MAX_REDUCTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_haste": {
         "verdict": "FULL",
@@ -913,10 +899,8 @@
         "keys": []
       },
       "srd-2024_hex": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_hideous-laughter": {
         "verdict": "FULL",
@@ -937,10 +921,8 @@
         ]
       },
       "srd-2024_hunters-mark": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_hypnotic-pattern": {
         "verdict": "FULL",
@@ -1236,10 +1218,8 @@
         ]
       },
       "srd-2024_pass-without-trace": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CHECK_BONUS_FLAT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_passwall": {
         "verdict": "NONE",
@@ -1387,10 +1367,8 @@
         "keys": []
       },
       "srd-2024_ray-of-enfeeblement": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_PENALTY_ON_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ray-of-frost": {
         "verdict": "FULL",
@@ -1421,9 +1399,8 @@
         "keys": []
       },
       "srd-2024_resistance": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "DAMAGE_REDUCTION_DICE",
           "CHOICE_AT_CAST"
         ]
       },
@@ -1571,10 +1548,8 @@
         ]
       },
       "srd-2024_sorcerous-burst": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "EXPLODING_DICE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_spare-the-dying": {
         "verdict": "FULL",
@@ -1643,8 +1618,7 @@
       "srd-2024_storm-of-vengeance": {
         "verdict": "PARTIAL",
         "keys": [
-          "ZONE_SCHEDULED_MULTI",
-          "TEMPLATE_SIZE_CAP"
+          "ZONE_SCHEDULED_MULTI"
         ]
       },
       "srd-2024_suggestion": {
@@ -1763,8 +1737,7 @@
         "verdict": "PARTIAL",
         "keys": [
           "WALL_OBSTACLE",
-          "ZONE_SCHEDULED_MULTI",
-          "TEMPLATE_SIZE_CAP"
+          "ZONE_SCHEDULED_MULTI"
         ]
       },
       "srd-2024_unseen-servant": {
@@ -1925,16 +1898,12 @@
         ]
       },
       "srd-2024_vampire-spawn_bite": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "HP_MAX_REDUCTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_vampire_bite-bat-or-vampire-form-only": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "HP_MAX_REDUCTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dust-mephit_blinding-breath": {
         "verdict": "FULL",
@@ -2118,10 +2087,8 @@
         "note": "repeat save also at end of turn (saveEnds); SRD: only on damage"
       },
       "srd-2024_succubus_draining-kiss": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "HP_MAX_REDUCTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_mummy-lord_dreadful-glare": {
         "verdict": "FULL",
@@ -2244,16 +2211,12 @@
         "keys": []
       },
       "srd-2024_adult-copper-dragon_giggling-magic": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-copper-dragon_giggling-magic": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DICE_BONUS_ROLL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_planetar_holy-burst": {
         "verdict": "FULL",
@@ -2281,7 +2244,6 @@
       "srd-2024_wight_life-drain": {
         "verdict": "PARTIAL",
         "keys": [
-          "HP_MAX_REDUCTION",
           "ON_KILL_SUMMON"
         ]
       },
@@ -2336,10 +2298,8 @@
         ]
       },
       "srd-2024_sphinx-of-lore_mind-rending-roar": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TEMPLATE_SIZE_CAP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_cloaker_moan": {
         "verdict": "PARTIAL",
@@ -2412,26 +2372,20 @@
         ]
       },
       "srd-2024_adult-bronze-dragon_repulsion-breath": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PUSH_RANGE_LIMIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-bronze-dragon_repulsion-breath": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PUSH_RANGE_LIMIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_bronze-dragon-wyrmling_repulsion-breath": {
         "verdict": "FULL",
         "keys": []
       },
       "srd-2024_young-bronze-dragon_repulsion-breath": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PUSH_RANGE_LIMIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_lion_roar": {
         "verdict": "FULL",
@@ -2537,10 +2491,8 @@
         "keys": []
       },
       "srd-2024_tarrasque_thunderous-bellow": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TEMPLATE_SIZE_CAP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_kraken_toxic-ink": {
         "verdict": "FULL",
@@ -3992,7 +3944,6 @@
       "stag-leap": {
         "verdict": "PARTIAL",
         "keys": [
-          "DUR",
           "NARR"
         ]
       },
@@ -4107,8 +4058,7 @@
       "gloom-sight": {
         "verdict": "PARTIAL",
         "keys": [
-          "SENSE",
-          "DUR"
+          "SENSE"
         ]
       },
       "owl-eyes": {

@@ -1,0 +1,113 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { describe, expect, it } from 'vitest';
+
+import {
+    SpellEffectSchema,
+    SpellTargetingSchema,
+} from '@/lib/utils/spells/model/schema';
+
+interface Row {
+    slug: string;
+    description: string;
+    targeting?: Record<string, unknown>;
+    spellEffects?: Record<string, unknown>[];
+}
+
+const FILE = 'data/templates/grim-d100/spells.json';
+
+const spells: Row[] = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), FILE), 'utf8')
+);
+
+const row = (slug: string) => {
+    const found = spells.find((s) => s.slug === slug);
+
+    if (!found) throw new Error(slug);
+
+    return found;
+};
+
+const durationOf = (slug: string) =>
+    row(slug).spellEffects?.map((e) => e.duration);
+
+const FORMULA_ROWS = [
+    'mantle-ward',
+    'sky-lift',
+    'menace-mantle',
+    'dread-mantle',
+    'ward-shell',
+    'gloom-sight',
+    'burst-orb',
+    'shove-wave',
+    'falling-star',
+    'smiting-ash',
+    'reaper-mien',
+    'shield-wall-glow',
+    'battle-fury',
+    'spirit-pyre',
+    'twin-star-fall',
+    'stag-leap',
+    'snare-roots',
+    'winter-glare',
+    'pack-frenzy',
+];
+
+describe('grim-d100 part 5 formulas', () => {
+    it('all authored targeting and effects validate', () => {
+        for (const s of spells) {
+            if (s.targeting)
+                expect(
+                    SpellTargetingSchema.safeParse(s.targeting).success,
+                    s.slug
+                ).toBe(true);
+
+            for (const e of s.spellEffects ?? [])
+                expect(SpellEffectSchema.safeParse(e).success, s.slug).toBe(
+                    true
+                );
+        }
+    });
+
+    it('Mantle Ward lasts WPB rounds', () => {
+        expect(durationOf('mantle-ward')).toEqual([
+            { rounds: { formula: 'wpb' } },
+        ]);
+    });
+
+    it('Fellowship-bonus durations use fb, Initiative-bonus uses ib', () => {
+        expect(durationOf('reaper-mien')).toEqual([
+            { rounds: { formula: 'fb' } },
+        ]);
+        expect(durationOf('stag-leap')).toEqual([
+            { rounds: { formula: 'fb' } },
+        ]);
+        expect(durationOf('gloom-sight')).toEqual([
+            { rounds: { formula: 'ib' } },
+        ]);
+    });
+
+    it('yard ranges convert to feet in the formula', () => {
+        expect(row('falling-star').targeting?.range).toEqual({
+            formula: 'i*3',
+        });
+        expect(row('twin-star-fall').targeting?.range).toEqual({
+            formula: 'fel*3',
+        });
+        expect(row('burst-orb').targeting?.size).toEqual({
+            formula: 'wpb*3',
+        });
+        expect(row('shield-wall-glow').targeting?.maxTargets).toEqual({
+            formula: 'fb',
+        });
+    });
+
+    it('rows outside the formula list carry no formulas', () => {
+        for (const s of spells)
+            if (!FORMULA_ROWS.includes(s.slug))
+                expect(
+                    JSON.stringify([s.targeting, s.spellEffects]),
+                    s.slug
+                ).not.toContain('"formula"');
+    });
+});
