@@ -1,4 +1,4 @@
-import { applyProposalHandler } from '../../../ai-handlers';
+import { applyProposalHandler } from '../../../ai-handlers/proposals';
 
 export async function POST(
     _req: Request,

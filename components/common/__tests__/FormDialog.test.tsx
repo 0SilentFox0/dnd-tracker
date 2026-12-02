@@ -15,11 +15,9 @@ const renderDialog = (
 
     render(
         <FormDialog
-            open
-            onOpenChange={onOpenChange}
-            title="Title"
-            submitLabel="Go"
-            cancelLabel="Cancel"
+            dialog={{ open: true, onOpenChange, title: 'Title' }}
+            submit={{ label: 'Go' }}
+            cancel={{ label: 'Cancel' }}
             onSubmit={onSubmit}
             {...props}
         >
@@ -52,7 +50,15 @@ describe('FormDialog', () => {
     });
 
     it('disables submit while pending or not submittable', () => {
-        renderDialog({ pending: true });
+        renderDialog({ submit: { label: 'Go', pending: true } });
+
+        expect((screen.getByText('Go') as HTMLButtonElement).disabled).toBe(
+            true
+        );
+    });
+
+    it('disables submit when not submittable', () => {
+        renderDialog({ submit: { label: 'Go', canSubmit: false } });
 
         expect((screen.getByText('Go') as HTMLButtonElement).disabled).toBe(
             true
@@ -60,7 +66,7 @@ describe('FormDialog', () => {
     });
 
     it('omits cancel without a label', () => {
-        renderDialog({ cancelLabel: undefined });
+        renderDialog({ cancel: undefined });
 
         expect(screen.queryByText('Cancel')).toBeNull();
     });

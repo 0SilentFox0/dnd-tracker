@@ -50,13 +50,18 @@ function SessionFormDialogBody({
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={session ? t('formEditTitle') : t('formNewTitle')}
-            description={t('formDescription')}
-            submitLabel={session ? tc('save') : tc('create')}
-            cancelLabel={tc('cancel')}
-            canSubmit={canSubmit}
+            dialog={{
+                open,
+                onOpenChange,
+                title: session ? t('formEditTitle') : t('formNewTitle'),
+                description: t('formDescription'),
+            }}
+            submit={{
+                label: session ? tc('save') : tc('create'),
+                canSubmit,
+            }}
+            cancel={{ label: tc('cancel') }}
+            form={{ id: 'world-session-form' }}
             onSubmit={submit}
         >
             <LabeledInput

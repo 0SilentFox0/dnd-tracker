@@ -1,4 +1,4 @@
-import { listProposalsHandler } from '../ai-handlers';
+import { listProposalsHandler } from '../ai-handlers/proposals';
 
 export async function GET(
     req: Request,

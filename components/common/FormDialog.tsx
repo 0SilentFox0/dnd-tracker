@@ -8,37 +8,36 @@ import {
     type ResponsiveDialogProps,
 } from '@/components/ui/responsive-dialog';
 
-interface FormDialogProps
-    extends Pick<
+interface FormDialogProps {
+    dialog: Pick<
         ResponsiveDialogProps,
         'open' | 'onOpenChange' | 'title' | 'description' | 'size' | 'className'
-    > {
-    submitLabel: ReactNode;
-    cancelLabel?: ReactNode;
-    canSubmit?: boolean;
-    pending?: boolean;
-    cancelDisabled?: boolean;
-    noValidate?: boolean;
-    formClassName?: string;
+    >;
+    submit: {
+        label: ReactNode;
+        canSubmit?: boolean;
+        pending?: boolean;
+    };
+    cancel?: { label: ReactNode; disabled?: boolean };
+    form?: { id?: string; className?: string; noValidate?: boolean };
     onSubmit: () => void | Promise<void>;
     children: ReactNode;
 }
 
 /** HUD dialog + form body + cancel/submit footer; Enter submits through the native form. */
 export function FormDialog({
-    submitLabel,
-    cancelLabel,
-    canSubmit = true,
-    pending = false,
-    cancelDisabled = false,
-    noValidate,
-    formClassName = 'space-y-3',
+    dialog,
+    submit,
+    cancel,
+    form,
     onSubmit,
     children,
-    onOpenChange,
-    ...dialog
 }: FormDialogProps) {
-    const formId = useId();
+    const generatedId = useId();
+
+    const formId = form?.id ?? generatedId;
+
+    const { canSubmit = true, pending = false } = submit;
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -49,18 +48,17 @@ export function FormDialog({
     return (
         <ResponsiveDialog
             hud
-            onOpenChange={onOpenChange}
             {...dialog}
             footer={
                 <>
-                    {cancelLabel != null && (
+                    {cancel != null && (
                         <Button
                             type="button"
                             variant="outline"
-                            disabled={cancelDisabled}
-                            onClick={() => onOpenChange(false)}
+                            disabled={cancel.disabled}
+                            onClick={() => dialog.onOpenChange(false)}
                         >
-                            {cancelLabel}
+                            {cancel.label}
                         </Button>
                     )}
                     <Button
@@ -68,16 +66,16 @@ export function FormDialog({
                         form={formId}
                         disabled={!canSubmit || pending}
                     >
-                        {submitLabel}
+                        {submit.label}
                     </Button>
                 </>
             }
         >
             <form
                 id={formId}
-                noValidate={noValidate}
+                noValidate={form?.noValidate}
                 onSubmit={handleSubmit}
-                className={formClassName}
+                className={form?.className ?? 'space-y-3'}
             >
                 {children}
             </form>

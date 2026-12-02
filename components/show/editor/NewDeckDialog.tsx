@@ -22,19 +22,23 @@ export function NewDeckDialog({
 
     const tc = useTranslations('common');
 
-    const { draft, set, reset } = useDraftState({ title: '' }, open);
+    const { draft, set, reset } = useDraftState({ title: '' });
 
     const trimmed = draft.title.trim();
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('newDeck.title')}
-            submitLabel={tc('actions.create')}
-            canSubmit={!!trimmed}
-            pending={pending}
-            formClassName=""
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('newDeck.title'),
+            }}
+            submit={{
+                label: tc('actions.create'),
+                canSubmit: !!trimmed,
+                pending,
+            }}
+            form={{ id: 'new-deck-form', className: '' }}
             onSubmit={async () => {
                 if (await onCreate(trimmed)) reset();
             }}

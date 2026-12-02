@@ -1,4 +1,7 @@
-import { getSettingsHandler, putSettingsHandler } from '../ai-handlers';
+import {
+    getSettingsHandler,
+    putSettingsHandler,
+} from '../ai-handlers/settings';
 
 export async function GET(
     _req: Request,

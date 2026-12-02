@@ -21,7 +21,7 @@ export function AddYoutubeTrackDialog({
 }) {
     const t = useTranslations();
 
-    const { draft, set, reset } = useDraftState({ url: '', title: '' }, open);
+    const { draft, set, reset } = useDraftState({ url: '', title: '' });
 
     const { url, title } = draft;
 
@@ -29,14 +29,18 @@ export function AddYoutubeTrackDialog({
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('music.youtube.title')}
-            description={t('music.youtube.description')}
-            submitLabel={t('common.actions.add')}
-            canSubmit={valid}
-            pending={pending}
-            formClassName="flex flex-col gap-3"
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('music.youtube.title'),
+                description: t('music.youtube.description'),
+            }}
+            submit={{
+                label: t('common.actions.add'),
+                canSubmit: valid,
+                pending,
+            }}
+            form={{ id: 'add-youtube-track', className: 'flex flex-col gap-3' }}
             onSubmit={async () => {
                 if (
                     await onSubmit({

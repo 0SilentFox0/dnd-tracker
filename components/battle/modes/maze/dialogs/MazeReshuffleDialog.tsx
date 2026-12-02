@@ -41,14 +41,16 @@ export function MazeReshuffleDialog({ open, onOpenChange, onSubmit }: Props) {
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            size="sm"
-            title={t('title')}
-            description={t(`descriptions.${mode}`)}
-            submitLabel={t('submit')}
-            cancelLabel={tActions('cancel')}
-            formClassName="space-y-4 py-2"
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('title'),
+                description: t(`descriptions.${mode}`),
+                size: 'sm',
+            }}
+            submit={{ label: t('submit') }}
+            cancel={{ label: tActions('cancel') }}
+            form={{ id: 'maze-reshuffle-form', className: 'space-y-4 py-2' }}
             onSubmit={submit}
         >
             <div className="space-y-1.5">

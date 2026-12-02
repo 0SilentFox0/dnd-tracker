@@ -16,6 +16,29 @@ import '@/lib/test/install-systems';
 const h = vi.hoisted(() => ({
     replace: vi.fn(),
     editorMounts: 0,
+    useDmCharacterEditorStub: () => {
+        h.editorMounts += 1;
+
+        return {
+            ready: true,
+            form: {
+                formData: { basicInfo: {}, spellcasting: {} },
+                basicInfo: { data: { level: 30 }, set: vi.fn() },
+                abilityScores: { data: { strength: 10 }, set: vi.fn() },
+                combatStats: { data: {}, set: vi.fn() },
+                skills: { data: {}, handlers: {} },
+                abilities: { data: {}, set: vi.fn() },
+                spellcasting: { data: { knownSpells: [] }, set: vi.fn() },
+                status: { isLoading: false, error: null },
+                actions: { handleSubmit: vi.fn(), setFormData: vi.fn() },
+            },
+            equipped: {},
+            setEquipped: vi.fn(),
+            artifacts: [],
+            options: { members: [], races: [], membersLoading: false },
+            dmActions: { levelUp: vi.fn(), remove: vi.fn() },
+        };
+    },
     sheetQuery: {
         data: null as unknown,
         isPending: false,
@@ -59,6 +82,12 @@ vi.mock('@/lib/hooks/characters/useStash', async (orig) => ({
     useInventoryLog: () => ({ data: { pages: [] }, isPending: false }),
     useFreeArtifacts: () => ({ data: [] }),
 }));
+vi.mock('@/lib/hooks/characters/useDmCharacterEditor', () => ({
+    useDmCharacterEditor: () => h.useDmCharacterEditorStub(),
+}));
+vi.mock('@/lib/hooks/characters/useCharacterRoster', () => ({
+    useCharacterRoster: () => ({ data: [], isLoading: false }),
+}));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
     useCharacterRoster: () => ({ data: [], isLoading: false }),
@@ -68,29 +97,7 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
     useStashAction: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useCharacterSheet: () => h.sheetQuery,
     useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
-    useDmCharacterEditor: () => {
-        h.editorMounts += 1;
-
-        return {
-            ready: true,
-            form: {
-                formData: { basicInfo: {}, spellcasting: {} },
-                basicInfo: { data: { level: 30 }, set: vi.fn() },
-                abilityScores: { data: { strength: 10 }, set: vi.fn() },
-                combatStats: { data: {}, set: vi.fn() },
-                skills: { data: {}, handlers: {} },
-                abilities: { data: {}, set: vi.fn() },
-                spellcasting: { data: { knownSpells: [] }, set: vi.fn() },
-                status: { isLoading: false, error: null },
-                actions: { handleSubmit: vi.fn(), setFormData: vi.fn() },
-            },
-            equipped: {},
-            setEquipped: vi.fn(),
-            artifacts: [],
-            options: { members: [], races: [], membersLoading: false },
-            dmActions: { levelUp: vi.fn(), remove: vi.fn() },
-        };
-    },
+    useDmCharacterEditor: () => h.useDmCharacterEditorStub(),
 }));
 vi.mock('@/components/character-profile/tabs/BasicEditTab', () => ({
     BasicEditTab: () => <div>основне</div>,

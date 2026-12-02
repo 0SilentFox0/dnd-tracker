@@ -1,4 +1,7 @@
-import { deleteThreadHandler, patchThreadHandler } from '../../ai-handlers';
+import {
+    deleteThreadHandler,
+    patchThreadHandler,
+} from '../../ai-handlers/threads';
 
 type Ctx = { params: Promise<{ id: string; threadId: string }> };
 

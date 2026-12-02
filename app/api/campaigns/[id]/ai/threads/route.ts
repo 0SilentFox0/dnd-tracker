@@ -1,4 +1,7 @@
-import { createThreadHandler, listThreadsHandler } from '../ai-handlers';
+import {
+    createThreadHandler,
+    listThreadsHandler,
+} from '../ai-handlers/threads';
 
 export async function GET(
     req: Request,

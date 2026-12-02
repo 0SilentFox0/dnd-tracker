@@ -2,7 +2,7 @@ import {
     cancelChatHandler,
     chatHandler,
     recoverChatHandler,
-} from '../../../ai-handlers';
+} from '../../../ai-handlers/chat';
 
 export const maxDuration = 300;
 

@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { discardSlideFiles, slideUrls } from '../proposal-media';
 
+import 'server-only';
 import { readProposalOps } from '@/lib/ai/proposal-ops';
 import { prisma } from '@/lib/db';
 import { reconcileLegacyProposal } from '@/lib/server/assistant/legacy-proposals';

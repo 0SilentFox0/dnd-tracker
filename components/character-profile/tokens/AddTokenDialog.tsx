@@ -33,23 +33,28 @@ export function AddTokenDialog({
 }: AddTokenDialogProps) {
     const t = useTranslations('characterProfile.tokens');
 
-    const { draft, set, reset } = useDraftState(INITIAL, open);
+    const { draft, set } = useDraftState(INITIAL);
 
     const { color, label } = draft;
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('giveTitle')}
-            submitLabel={t('give')}
-            canSubmit={!!label.trim()}
-            pending={isPending}
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('giveTitle'),
+            }}
+            submit={{
+                label: t('give'),
+                canSubmit: !!label.trim(),
+                pending: isPending,
+            }}
+            form={{ id: 'add-token-form' }}
             onSubmit={async () => {
                 if (!label.trim()) return;
 
                 if (await onSubmit({ color, label: label.trim() })) {
-                    reset();
+                    set('label', '');
                     onOpenChange(false);
                 }
             }}

@@ -81,18 +81,23 @@ function NewWorldMapDialogForm({ open, onOpenChange, parentMarker }: Props) {
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={parentMarker ? t('newMap.titleMarker') : t('newMap.title')}
-            description={
-                parentMarker
+            dialog={{
+                open,
+                onOpenChange,
+                title: parentMarker
+                    ? t('newMap.titleMarker')
+                    : t('newMap.title'),
+                description: parentMarker
                     ? t('newMap.descriptionMarker', { name: parentMarker.name })
-                    : t('newMap.description')
-            }
-            submitLabel={busy ? t('newMap.uploading') : tc('create')}
-            cancelLabel={tc('cancel')}
-            canSubmit={!!file && !!name.trim()}
-            pending={busy}
+                    : t('newMap.description'),
+            }}
+            submit={{
+                label: busy ? t('newMap.uploading') : tc('create'),
+                canSubmit: !!file && !!name.trim(),
+                pending: busy,
+            }}
+            cancel={{ label: tc('cancel') }}
+            form={{ id: 'new-world-map-form' }}
             onSubmit={submit}
         >
             <LabeledInput

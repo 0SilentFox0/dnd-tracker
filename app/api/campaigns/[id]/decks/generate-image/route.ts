@@ -1,4 +1,4 @@
-import { generateSlideImageHandler } from '../../ai/ai-handlers';
+import { generateSlideImageHandler } from '../../ai/ai-handlers/images';
 
 export const maxDuration = 120;
 

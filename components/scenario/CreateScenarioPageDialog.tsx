@@ -43,19 +43,23 @@ export function CreateScenarioPageDialog({
 
     const kindOptions = PAGE_KINDS.map((k) => ({ value: k, label: tKinds(k) }));
 
-    const { draft, set } = useDraftState(INITIAL, open);
+    const { draft, set } = useDraftState(INITIAL);
 
     const { kind, title, arc, characterId } = draft;
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('title')}
-            submitLabel={t('submit')}
-            canSubmit={!!title.trim()}
-            pending={pending}
-            formClassName="space-y-4"
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('title'),
+            }}
+            submit={{
+                label: t('submit'),
+                canSubmit: !!title.trim(),
+                pending,
+            }}
+            form={{ id: 'scenario-create-form', className: 'space-y-4' }}
             onSubmit={() =>
                 onSubmit({
                     kind,

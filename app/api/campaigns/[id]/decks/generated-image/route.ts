@@ -1,4 +1,4 @@
-import { discardGeneratedImageHandler } from '../../ai/ai-handlers';
+import { discardGeneratedImageHandler } from '../../ai/ai-handlers/images';
 
 export async function DELETE(
     req: Request,

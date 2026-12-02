@@ -70,20 +70,21 @@ export function SaveAsTemplateDialog({
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('saveAsTemplate.title')}
-            description={t('saveAsTemplate.description')}
-            submitLabel={
-                save.isPending
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('saveAsTemplate.title'),
+                description: t('saveAsTemplate.description'),
+            }}
+            submit={{
+                label: save.isPending
                     ? tc('actions.saving')
-                    : t('saveAsTemplate.submit')
-            }
-            cancelLabel={tc('actions.cancel')}
-            cancelDisabled={save.isPending}
-            canSubmit={!!name.trim()}
-            pending={save.isPending}
-            formClassName="space-y-4"
+                    : t('saveAsTemplate.submit'),
+                canSubmit: !!name.trim(),
+                pending: save.isPending,
+            }}
+            cancel={{ label: tc('actions.cancel'), disabled: save.isPending }}
+            form={{ id: 'save-as-template-form', className: 'space-y-4' }}
             onSubmit={handleSubmit}
         >
             <LabeledInput

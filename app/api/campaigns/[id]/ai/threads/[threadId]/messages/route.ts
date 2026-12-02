@@ -1,4 +1,4 @@
-import { listMessagesHandler } from '../../../ai-handlers';
+import { listMessagesHandler } from '../../../ai-handlers/threads';
 
 export async function GET(
     _req: Request,

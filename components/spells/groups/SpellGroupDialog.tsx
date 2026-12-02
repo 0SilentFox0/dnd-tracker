@@ -63,16 +63,20 @@ export function SpellGroupDialog({
 
     return (
         <FormDialog
-            open
-            onOpenChange={onOpenChange}
-            title={t('title')}
-            description={t('description')}
-            size="sm"
-            submitLabel={update.isPending ? ta('saving') : ta('save')}
-            cancelLabel={ta('cancel')}
-            canSubmit={!!name.trim()}
-            pending={update.isPending}
-            formClassName="space-y-4"
+            dialog={{
+                open: true,
+                onOpenChange,
+                title: t('title'),
+                description: t('description'),
+                size: 'sm',
+            }}
+            submit={{
+                label: update.isPending ? ta('saving') : ta('save'),
+                canSubmit: !!name.trim(),
+                pending: update.isPending,
+            }}
+            cancel={{ label: ta('cancel') }}
+            form={{ id: 'spell-group-form', className: 'space-y-4' }}
             onSubmit={submit}
         >
             <FormField label={t('name')} htmlFor="spell-group-name" required>

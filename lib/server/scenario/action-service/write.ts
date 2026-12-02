@@ -8,6 +8,7 @@ import {
 import { refreshSummaryFreshness } from '../summary-store';
 import { pruneVersions, snapshotIfDue } from '../versions';
 
+import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/scenario';
 import { prisma } from '@/lib/db';

@@ -30,18 +30,19 @@ export function NameOnlyCreateDialog({
 }: NameOnlyCreateDialogProps) {
     const t = useTranslations('common.actions');
 
-    const { draft, set, reset } = useDraftState({ name: '' }, open);
+    const { draft, set, reset } = useDraftState({ name: '' });
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={texts.title}
-            description={texts.description}
-            submitLabel={texts.submit}
-            cancelLabel={t('cancel')}
-            canSubmit={!!draft.name.trim()}
-            formClassName="space-y-2"
+            dialog={{
+                open,
+                onOpenChange,
+                title: texts.title,
+                description: texts.description,
+            }}
+            submit={{ label: texts.submit, canSubmit: !!draft.name.trim() }}
+            cancel={{ label: t('cancel') }}
+            form={{ id: formId, className: 'space-y-2' }}
             onSubmit={() => {
                 onSubmit(draft.name.trim());
                 reset();

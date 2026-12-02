@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { APICallError, generateObject, RetryError } from 'ai';
 
-import { aiGuard } from '@/app/api/campaigns/[id]/ai/ai-handlers';
+import { aiGuard } from '@/app/api/campaigns/[id]/ai/ai-handlers/guard';
 import { pickDmSmartTextModel } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
 import { guarded } from '@/lib/ai/guarded';

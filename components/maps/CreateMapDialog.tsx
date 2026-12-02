@@ -36,18 +36,23 @@ export function CreateMapDialog({
 
     const tActions = useTranslations('common.actions');
 
-    const { draft, set } = useDraftState(INITIAL, open);
+    const { draft, set } = useDraftState(INITIAL);
 
     return (
         <FormDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('title')}
-            description={t('description')}
-            submitLabel={t('submit')}
-            cancelLabel={tActions('cancel')}
-            canSubmit={!!draft.name.trim()}
-            pending={pending}
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('title'),
+                description: t('description'),
+            }}
+            submit={{
+                label: t('submit'),
+                canSubmit: !!draft.name.trim(),
+                pending,
+            }}
+            cancel={{ label: tActions('cancel') }}
+            form={{ id: 'create-map-form' }}
             onSubmit={() =>
                 onSubmit({
                     name: draft.name.trim(),

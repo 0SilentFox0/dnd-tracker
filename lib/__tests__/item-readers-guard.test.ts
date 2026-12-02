@@ -14,7 +14,7 @@ const RAW_OK: Record<string, string> = {
         'seeds the DM editor state with raw refs',
     'lib/server/templates/sync/ref-checker.ts':
         'collects raw ids and refs of inventories for the sync-delete integrity check',
-    'components/character-profile/ProfileEditor.tsx':
+    'lib/hooks/characters/useProfileEditor.ts':
         'roster equipped is already resolved by read-roster',
 };
 

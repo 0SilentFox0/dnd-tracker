@@ -1,6 +1,7 @@
 import { SHOW_HANDLERS, ShowRun } from './handlers';
 import { access, requiredDeck, safeMedia, ShowInput, state } from './shared';
 
+import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { resultLabel } from '@/lib/server/assistant/result-labels';
@@ -37,7 +38,9 @@ export async function runShowOperation(
 
         assertFingerprint(
             jsonContent(snapshot),
-            (expected as { fingerprint: string } | undefined)?.fingerprint,
+            expected
+                ? ((expected as { fingerprint?: string }).fingerprint ?? '\0')
+                : undefined,
             API_ERRORS.DECK_CONFLICT
         );
 

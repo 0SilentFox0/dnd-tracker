@@ -52,21 +52,28 @@ function ChangeHpDialogBody({
 
     return (
         <FormDialog
-            open
-            onOpenChange={(open) => !open && onClose()}
-            size="md"
-            title={t('title')}
-            description={t('description', {
-                name: participant.basicInfo.name,
-                current: currentHp,
-                max: maxHp,
-            })}
-            submitLabel={isPending ? t('saving') : tActions('save')}
-            cancelLabel={tActions('cancel')}
-            canSubmit={isValid}
-            pending={isPending}
-            noValidate
-            formClassName="space-y-2 py-2"
+            dialog={{
+                open: true,
+                onOpenChange: (open) => !open && onClose(),
+                title: t('title'),
+                description: t('description', {
+                    name: participant.basicInfo.name,
+                    current: currentHp,
+                    max: maxHp,
+                }),
+                size: 'md',
+            }}
+            submit={{
+                label: isPending ? t('saving') : tActions('save'),
+                canSubmit: isValid,
+                pending: isPending,
+            }}
+            cancel={{ label: tActions('cancel') }}
+            form={{
+                id: 'change-hp-form',
+                className: 'space-y-2 py-2',
+                noValidate: true,
+            }}
             onSubmit={submit}
         >
             <Label htmlFor="change-hp-value">

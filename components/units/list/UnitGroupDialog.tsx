@@ -59,16 +59,21 @@ export function UnitGroupDialog({
 
     return (
         <FormDialog
-            open
-            onOpenChange={(open) => !open && onClose()}
-            title={t('title')}
-            description={t('description')}
-            size="sm"
-            submitLabel={update.isPending ? ta('saving') : ta('save')}
-            cancelLabel={ta('cancel')}
-            canSubmit={!!name.trim() && !(!!icon.trim() && !isHttpUrl(icon))}
-            pending={update.isPending}
-            formClassName="space-y-4"
+            dialog={{
+                open: true,
+                onOpenChange: (open) => !open && onClose(),
+                title: t('title'),
+                description: t('description'),
+                size: 'sm',
+            }}
+            submit={{
+                label: update.isPending ? ta('saving') : ta('save'),
+                canSubmit:
+                    !!name.trim() && !(!!icon.trim() && !isHttpUrl(icon)),
+                pending: update.isPending,
+            }}
+            cancel={{ label: ta('cancel') }}
+            form={{ id: 'unit-group-form', className: 'space-y-4' }}
             onSubmit={submit}
         >
             <FormField label={t('name')} htmlFor="unit-group-name" required>

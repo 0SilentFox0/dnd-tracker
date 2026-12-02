@@ -11,21 +11,8 @@ export interface DraftState<T extends object> {
 const same = (a: unknown, b: unknown) =>
     JSON.stringify(a) === JSON.stringify(b);
 
-// resets the draft whenever `open` flips or `initial` changes by value
-export function useDraftState<T extends object>(
-    initial: T,
-    open = true
-): DraftState<T> {
-    const key = `${open}:${JSON.stringify(initial)}`;
-
-    const [prevKey, setPrevKey] = useState(key);
-
+export function useDraftState<T extends object>(initial: T): DraftState<T> {
     const [draft, setDraft] = useState<T>(initial);
-
-    if (key !== prevKey) {
-        setPrevKey(key);
-        setDraft(initial);
-    }
 
     const set = useCallback(
         <K extends keyof T>(field: K, value: T[K]) =>

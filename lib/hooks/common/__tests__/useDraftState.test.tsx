@@ -31,20 +31,7 @@ describe('useDraftState', () => {
         expect(result.current.isDirty).toBe(false);
     });
 
-    it('resets when the dialog reopens', () => {
-        const { result, rerender } = renderHook(
-            ({ open }) => useDraftState({ name: 'a' }, open),
-            { initialProps: { open: true } }
-        );
-
-        act(() => result.current.set('name', 'b'));
-        rerender({ open: false });
-        rerender({ open: true });
-
-        expect(result.current.draft).toEqual({ name: 'a' });
-    });
-
-    it('resets when initial changes by value but not by identity', () => {
+    it('keeps the draft when initial changes or on rerender', () => {
         const { result, rerender } = renderHook(
             ({ v }) => useDraftState({ name: v }),
             { initialProps: { v: 'a' } }
@@ -52,11 +39,8 @@ describe('useDraftState', () => {
 
         act(() => result.current.set('name', 'x'));
         rerender({ v: 'a' });
-
-        expect(result.current.draft.name).toBe('x');
-
         rerender({ v: 'c' });
 
-        expect(result.current.draft.name).toBe('c');
+        expect(result.current.draft.name).toBe('x');
     });
 });
