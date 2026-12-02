@@ -35,6 +35,7 @@ function savedForm(p: BattleParticipant): TransformState['saved'] {
         attacks: b.attacks,
         ...(b.movement && { movement: b.movement }),
         ...(a.creatureType && { creatureType: a.creatureType }),
+        ...(a.size && { size: a.size }),
     };
 }
 
@@ -63,6 +64,7 @@ function intoForm(
             ...(form.abilities.creatureType && {
                 creatureType: form.abilities.creatureType,
             }),
+            ...(form.abilities.size && { size: form.abilities.size }),
             strength,
             dexterity,
             constitution,

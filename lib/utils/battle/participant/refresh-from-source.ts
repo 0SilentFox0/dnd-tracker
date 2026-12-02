@@ -92,6 +92,7 @@ export function refreshFromSource(
         abilities: {
             ...live.abilities,
             creatureType: fresh.abilities.creatureType,
+            size: fresh.abilities.size,
             cr: fresh.abilities.cr,
             ...(fresh.abilities.system && { system: fresh.abilities.system }),
         },

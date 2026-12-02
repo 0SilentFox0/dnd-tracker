@@ -338,6 +338,7 @@ export interface TransformState {
         attacks: BattleAttack[];
         movement?: BattleParticipantBattleData['movement'];
         creatureType?: string;
+        size?: CreatureSize;
     };
 }
 

@@ -261,6 +261,7 @@ function unitAbilities(
                 : ruleSystemOf(rules).combat.participantFields?.(unit, undefined, rules)
         ),
         ...(statblock.creatureType && { creatureType: statblock.creatureType }),
+        ...(statblock.size && { size: statblock.size }),
         ...(monster && unit.cr != null && { cr: unit.cr }),
         ...(saveProficiencies.length > 0 && { saveProficiencies }),
     };

@@ -2,6 +2,8 @@ import { editionOf } from '../edition';
 import { ACTION_SLOT } from '../slots';
 import { wfrpState } from '../state';
 import { isUndead } from '../traits/creature';
+import type { CanonSize } from '../traits/read';
+import { canonSizeOfParticipant } from '../traits/size';
 import { armourSl } from './armour';
 import { wfrpLoreAttribute } from './attribute';
 import { channelBadge } from './badge';
@@ -17,6 +19,7 @@ import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
 
+import type { CreatureSize } from '@/lib/constants/monster';
 import { textRef } from '@/lib/i18n/text-ref';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { upcastSteps } from '@/lib/utils/battle/spell/upcast';
@@ -90,6 +93,14 @@ export const WFRP_TESTED_MAGIC: RuleSystemTestedMagic = {
     reaction: wfrpCastReaction,
 };
 
+const WFRP_TO_5E: Record<CanonSize, CreatureSize> = {
+    small: 'small',
+    average: 'medium',
+    large: 'large',
+    enormous: 'huge',
+    monstrous: 'gargantuan',
+};
+
 export const WFRP_MAGIC: RuleSystemMagic = {
     ...noMagic,
     upcast: { steps: upcastSteps },
@@ -97,4 +108,5 @@ export const WFRP_MAGIC: RuleSystemMagic = {
     spellPower: wfrpSpellPower,
     soakSpellDamage: wfrpSoakSpellDamage,
     targetHasTag: (target, tag) => tag === 'undead' && isUndead(target),
+    targetSize: (target) => WFRP_TO_5E[canonSizeOfParticipant(target)],
 };

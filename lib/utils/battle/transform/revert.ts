@@ -18,9 +18,9 @@ function restoreSaved(
 
     const { transform: _transform, ...battleData } = p.battleData;
 
-    const { movement, creatureType } = saved;
+    const { movement, creatureType, size } = saved;
 
-    const { creatureType: _type, ...abilities } = p.abilities;
+    const { creatureType: _type, size: _size, ...abilities } = p.abilities;
 
     const stripped = removeEffects(
         { ...p, battleData },
@@ -32,6 +32,7 @@ function restoreSaved(
         abilities: {
             ...abilities,
             ...(creatureType && { creatureType }),
+            ...(size && { size }),
             strength: saved.strength,
             dexterity: saved.dexterity,
             constitution: saved.constitution,
