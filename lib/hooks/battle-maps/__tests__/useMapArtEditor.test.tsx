@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { useMapArtEditor } from '../useMapArtEditor';
 
 import { stampDef } from '@/lib/constants/map-art/stamps';
-import type { EdgeEditing } from '@/lib/hooks/battle/useEdgeStroke';
+import type { EdgeEditing } from '@/lib/hooks/battle/map-tools/useEdgeStroke';
 import { mapArtSceneSchema } from '@/lib/schemas/map-art';
 import { cellAtUnitPoint, cellCenter, gridMetrics } from '@/lib/utils/battle/grid/layout';
 import { decodeFloors, stampCells } from '@/lib/utils/battle/map-art';

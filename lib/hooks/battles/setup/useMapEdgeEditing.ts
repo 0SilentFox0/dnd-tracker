@@ -2,7 +2,7 @@ import { type Dispatch, type SetStateAction, useMemo } from 'react';
 
 import { DOOR_LIMIT_NOTICE, EDGE_LIMIT_NOTICE } from './mapEditorNotices';
 
-import type { EdgeEditing } from '@/lib/hooks/battle/useEdgeStroke';
+import type { EdgeEditing } from '@/lib/hooks/battle/map-tools/useEdgeStroke';
 import {
     type EdgeOp,
     isEdgeTool,

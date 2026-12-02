@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 
-import { useBattleSceneData } from '../../useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { IDLE_MAZE_TOOL, useMazeToolState } from './useMazeToolState';
 
 import type { AddParticipantData } from '@/types/battle-actions';

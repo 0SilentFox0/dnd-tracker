@@ -1,8 +1,8 @@
 import type { battleOps } from '@/lib/api/battle-ops';
-import type { DialogState } from '@/lib/hooks/battle/useAwaitingDmDialog';
-import type { BattleLogHistory } from '@/lib/hooks/battle/useBattleLogHistory';
-import type { BattleToastApi } from '@/lib/hooks/battle/useBattleToast';
-import type { PusherConnectionState } from '@/lib/hooks/battle/usePusherBattleSync';
+import type { DialogState } from '@/lib/hooks/battle/dm/useAwaitingDmDialog';
+import type { BattleLogHistory } from '@/lib/hooks/battle/scene/useBattleLogHistory';
+import type { PusherConnectionState } from '@/lib/hooks/battle/scene/usePusherBattleSync';
+import type { BattleToastApi } from '@/lib/hooks/battle/turn/useBattleToast';
 import type { BattleOpMutation } from '@/lib/hooks/battles';
 import type { AttackIntent, TurnGateOutcome } from '@/lib/utils/battle/flows';
 import type { MapAim, MapPick } from '@/lib/utils/battle/grid';

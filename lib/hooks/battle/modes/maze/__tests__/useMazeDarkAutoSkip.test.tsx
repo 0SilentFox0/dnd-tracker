@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     fakeScene,
     type FakeSceneOptions,
-} from '../../../__tests__/fake-scene';
+} from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useMazeDarkAutoSkip } from '../useMazeDarkAutoSkip';
 
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';

@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { fakeScene } from '../../../__tests__/fake-scene';
-import { BattleSceneDataContext } from '../../../useBattleScene';
+import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { BattleSceneDataContext } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useMazeAsHeroValue } from '../useMazeView';
 
 import { at, mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';

@@ -1,0 +1,209 @@
+'use client';
+
+import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
+import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
+import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import { turnStartDue, turnStartOutcome } from '@/lib/hooks/battle/turn/turn-start-check';
+import { readAutoEndTurn } from '@/lib/hooks/battle/turn/useAutoEndTurnSetting';
+import type { TurnGateControls } from '@/lib/hooks/battle/types';
+import { useConfirm } from '@/lib/hooks/common';
+import { coreActionsOn } from '@/lib/utils/battle/actions/access';
+import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
+import {
+    initialTurnFlow,
+    TURN_SKIP_MS,
+    turnFlow,
+    type TurnGateOutcome,
+} from '@/lib/utils/battle/flows';
+import { checkReturnToStart } from '@/lib/utils/battle/grid';
+import {
+    canCastBonusSpell,
+    turnExhausted,
+    turnRestrictionLines,
+} from '@/lib/utils/battle/view';
+import type { BattleParticipant } from '@/types/battle';
+
+type BonusSpell = Parameters<typeof canCastBonusSpell>[1][number];
+
+export function usePlayerTurn(
+    participant: BattleParticipant,
+    bonusSpells: BonusSpell[] = []
+) {
+    const t = useTranslations('battle.notify');
+
+    const scene = useBattleScene();
+
+    const confirm = useConfirm();
+
+    const { actionEconomy } = useBattleRules();
+
+    const gear =
+        actionEconomy.bonusAction &&
+        participant.basicInfo.sourceType === ParticipantSourceType.CHARACTER;
+
+    const [state, dispatch] = useReducer(turnFlow, initialTurnFlow, (s) =>
+        turnFlow(s, {
+            type: 'BEGIN',
+            gated: turnStartDue(scene.battle, participant.basicInfo.id),
+        })
+    );
+
+    const id = participant.basicInfo.id;
+
+    const gateResult = state.gateResult ?? turnStartOutcome(scene.battle, id);
+
+    const skipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const lifetime = useRef<AbortController | null>(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        lifetime.current = controller;
+
+        return () => {
+            if (skipTimer.current) clearTimeout(skipTimer.current);
+
+            controller.abort();
+        };
+    }, []);
+
+    const { map, initiativeOrder } = scene.battle;
+
+    const canReturn =
+        !!map &&
+        !participant.battleData.reserved &&
+        checkReturnToStart(map, initiativeOrder, participant).ok;
+
+    const canReturnNow = () => {
+        const latest = scene.readBattle();
+
+        const me = latest?.initiativeOrder.find((p) => p.basicInfo.id === id);
+
+        return (
+            !!latest?.map &&
+            !!me &&
+            !me.battleData.reserved &&
+            checkReturnToStart(latest.map, latest.initiativeOrder, me).ok
+        );
+    };
+
+    const fresh = () =>
+        scene
+            .readBattle()
+            ?.initiativeOrder.find((p) => p.basicInfo.id === id) ?? participant;
+
+    const { mutate: move } = scene.actions.move;
+
+    const returnToStart = () => {
+        const to = participant.battleData.turnStartPosition;
+
+        if (to) move({ participantId: id, to, returnToStart: true });
+    };
+
+    const endTurn = async () => {
+        if (!participant.actionFlags.hasUsedAction && gateResult !== 'skip') {
+            const ok = await confirm({
+                title: t('endTurnTitle'),
+                description: t('endTurnDescription'),
+                confirmLabel: t('endTurnConfirm'),
+                signal: lifetime.current?.signal,
+            });
+
+            if (!ok) return;
+        }
+
+        try {
+            await scene.actions.nextTurn.mutateAsync({});
+        } catch {
+            return;
+        }
+
+        dispatch({ type: 'END' });
+    };
+
+    const actions = {
+        afterAction: () => {
+            if (scene.readBattle()?.status !== BattleStatus.ACTIVE) return;
+
+            if (!readAutoEndTurn()) return;
+
+            if (
+                turnExhausted(fresh(), bonusSpells, scene.battle.rules, {
+                    canReturn: canReturnNow(),
+                    coreActions: coreActionsOn(scene.battle.rules),
+                    gear,
+                })
+            )
+                dispatch({ type: 'EXHAUSTED' });
+        },
+        stay: () => dispatch({ type: 'STAY' }),
+        endTurn,
+    };
+
+    const wasReturnable = useRef(canReturn);
+
+    useEffect(() => {
+        const was = wasReturnable.current;
+
+        wasReturnable.current = canReturn;
+
+        if (was && !canReturn) actions.afterAction();
+    });
+
+    const strikeAndReturn = { available: canReturn, run: returnToStart };
+
+    const sceneRef = useRef(scene);
+
+    sceneRef.current = scene;
+
+    const gate = useMemo<TurnGateControls>(
+        () => ({
+            get signal() {
+                return lifetime.current?.signal;
+            },
+            resolve: (result: TurnGateOutcome) =>
+                dispatch({ type: 'GATE_RESULT', result }),
+            skipTurn: () => {
+                const live = sceneRef.current;
+
+                // the version is pinned now: if the DM passes the turn first, the timer gets 409 instead of skipping the next player
+                const expectedVersion = live.readBattle()?.version;
+
+                skipTimer.current = setTimeout(
+                    () =>
+                        live.actions.nextTurn.mutate(
+                            { expectedVersion },
+                            { onError: () => dispatch({ type: 'RECOVER' }) }
+                        ),
+                    TURN_SKIP_MS
+                );
+            },
+        }),
+        []
+    );
+
+    const restrictions = turnRestrictionLines(
+        participant,
+        scene.battle.initiativeOrder
+    );
+
+    return {
+        phase: state.phase,
+        restrictions,
+        gateResult,
+        gate,
+        status: {
+            actionUsed: participant.actionFlags.hasUsedAction,
+            attackLeft: canAttackFromPool(participant),
+            bonusAvailable: !participant.actionFlags.hasUsedBonusAction,
+            bonusSpellReady: canCastBonusSpell(participant, bonusSpells),
+            skipped: gateResult === 'skip',
+        },
+        actions,
+        strikeAndReturn,
+    };
+}

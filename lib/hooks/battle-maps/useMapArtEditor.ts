@@ -6,7 +6,7 @@ import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { isStampId, stampDef } from '@/lib/constants/map-art/stamps';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import type { EdgeEditing } from '@/lib/hooks/battle/useEdgeStroke';
+import type { EdgeEditing } from '@/lib/hooks/battle/map-tools/useEdgeStroke';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     cellCenter,

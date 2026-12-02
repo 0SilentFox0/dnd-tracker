@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { IngredientsLine } from '../IngredientsLine';
 
-import type { IngredientLine } from '@/lib/hooks/battle/useIngredientPlan';
+import type { IngredientLine } from '@/lib/hooks/battle/spells/useIngredientPlan';
 
 afterEach(cleanup);
 

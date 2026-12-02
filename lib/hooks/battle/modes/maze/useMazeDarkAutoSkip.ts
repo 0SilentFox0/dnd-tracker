@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react';
 
-import { turnStartOutcome } from '../../turn-start-check';
-import { useBattleScene } from '../../useBattleScene';
+import { turnStartOutcome } from '@/lib/hooks/battle/turn/turn-start-check';
+import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { useNextTurn } from '@/lib/hooks/battles';

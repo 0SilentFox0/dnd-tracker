@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { ModeView } from '@/lib/utils/battle/modes';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';

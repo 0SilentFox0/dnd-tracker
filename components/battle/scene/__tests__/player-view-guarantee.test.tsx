@@ -9,7 +9,7 @@ const media = vi.hoisted(() => ({ wide: true }));
 vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
     useMediaQuery: () => media.wide,
 }));
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({
         enabled: true,
         userEnabled: true,

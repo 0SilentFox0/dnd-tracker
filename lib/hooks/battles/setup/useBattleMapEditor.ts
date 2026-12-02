@@ -13,7 +13,7 @@ import {
     DEFAULT_HAZARD_DICE,
     DEFAULT_MAP_BACKGROUND,
 } from '@/lib/constants/battle';
-import { useMapMotionTool } from '@/lib/hooks/battle/useMapMotionTool';
+import { useMapMotionTool } from '@/lib/hooks/battle/map-tools/useMapMotionTool';
 import { useImageSize } from '@/lib/hooks/common';
 import {
     gridOf,

@@ -4,13 +4,13 @@ import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { usePlayerTurn } from '@/lib/hooks/battle/usePlayerTurn';
+import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { TURN_SKIP_MS } from '@/lib/utils/battle/flows';
 import { moraleDiceDone } from '@/systems/morale/hooks/morale-dice';
 import { useMoraleRoll } from '@/systems/morale/hooks/useMoraleRoll';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({ enabled: true }),
 }));
 

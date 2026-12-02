@@ -16,9 +16,9 @@ import {
     useModeView,
 } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
-import { useAttackWizard } from '@/lib/hooks/battle/useAttackWizard';
-import { useBattleSceneData } from '@/lib/hooks/battle/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { render } from '@/lib/i18n/test/render-uk';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { MAZE_UNKNOWN_NAME } from '@/lib/utils/battle/modes/maze';

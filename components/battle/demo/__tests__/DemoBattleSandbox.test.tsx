@@ -23,7 +23,7 @@ vi.mock('@/components/battle/map/BattleMap', () => ({
 import { DemoBattleSandbox } from '../DemoBattleSandbox';
 
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
-import { buildMockParticipants } from '@/lib/hooks/battle/mock-participants';
+import { buildMockParticipants } from '@/lib/hooks/battle/dev/mock-participants';
 
 const scene = {
     id: 'battle-maze',

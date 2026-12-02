@@ -19,7 +19,7 @@ vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
     useMediaQuery: () => false,
 }));
-vi.mock('@/lib/hooks/battle/usePusherBattleSync', () => ({
+vi.mock('@/lib/hooks/battle/scene/usePusherBattleSync', () => ({
     usePusherBattleSync: () => ({ connectionState: 'connected' }),
 }));
 vi.mock('@/lib/api/battles', async (orig) => ({

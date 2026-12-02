@@ -19,7 +19,7 @@ const ALLOWED_FILES: Record<string, string> = {
         'UI labels of built-in FX archetypes/elements/auras, keyed by FX kind (names coincide with library content)',
     'lib/constants/import-aliases/':
         'CSV import header aliases and example cells (user-facing sample data, not engine rules)',
-    'lib/hooks/battle/mock-participants.ts':
+    'lib/hooks/battle/dev/mock-participants.ts':
         'dev-only mock participants for the FX/map playground',
 };
 
@@ -44,7 +44,7 @@ const ALLOWED: Record<string, string> = {
         'label of the built-in skill (ability check)',
     'lib/constants/abilities.ts: Захист':
         'label of the built-in armorClass stat',
-    'lib/hooks/battle/useBattleMapPlayground.ts: Вогняна стіна':
+    'lib/hooks/battle/dev/useBattleMapPlayground.ts: Вогняна стіна':
         'dev-only playground hazard label',
 };
 

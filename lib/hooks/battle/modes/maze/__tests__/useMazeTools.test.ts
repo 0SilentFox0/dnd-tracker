@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { fakeScene } from '../../../__tests__/fake-scene';
+import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useMazePlaceUnit } from '../useMazePlaceUnit';
 import { useMazeTools } from '../useMazeTools';
 

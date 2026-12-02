@@ -7,7 +7,7 @@ import { createHazardRenderer } from '../renderer';
 
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({ enabled: false }),
 }));
 

@@ -7,7 +7,7 @@ vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 
 const fx = vi.hoisted(() => ({ motionAllowed: true }));
 
-vi.mock('@/lib/hooks/battle/useFxEnabled', () => ({
+vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
     useFxEnabled: () => ({
         enabled: fx.motionAllowed,
         userEnabled: true,

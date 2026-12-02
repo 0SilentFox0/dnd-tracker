@@ -13,7 +13,7 @@ import {
 import { type MazeAsHero, useMazeView } from './useMazeView';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import { useBattleScene } from '@/lib/hooks/battle/useBattleScene';
+import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useNotify } from '@/lib/hooks/common';
 import { cellKey, samePoint } from '@/lib/utils/battle/grid';
 import { isEdgeCell } from '@/lib/utils/battle/modes/maze';
