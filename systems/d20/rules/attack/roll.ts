@@ -5,6 +5,7 @@ import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import { getRandomCriticalEffect } from '@/lib/constants/critical-effects';
 import {
     attackBonusOf,
+    attackDiceOf,
     type AttackMathSystem,
     forcedRollMode,
     type RollMode,
@@ -12,7 +13,12 @@ import {
 } from '@/lib/utils/battle/attack/bonus-math';
 import { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
-import { type Ruleset, type StaticEffect, withSelf } from '@/lib/utils/battle/kit';
+import {
+    rollDiceBonuses,
+    type Ruleset,
+    type StaticEffect,
+    withSelf,
+} from '@/lib/utils/battle/kit';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -54,6 +60,11 @@ export function calculateAttackRoll(
         attack,
         participants,
         opts.extra
+    );
+
+    const dice = rollDiceBonuses(
+        attackDiceOf(attacker, attack, participants, opts.extra),
+        opts.rng
     );
 
     const forced = forcedRollMode(
@@ -103,7 +114,7 @@ export function calculateAttackRoll(
         finalRoll = Math.min(d20Roll, value);
     }
 
-    const totalAttackValue = finalRoll + attackBonus;
+    const totalAttackValue = finalRoll + attackBonus + dice.total;
 
     const isCriticalFail = c.fumbleOn > 0 && finalRoll <= c.fumbleOn;
 
@@ -142,6 +153,7 @@ export function calculateAttackRoll(
         criticalEffect,
         advantageUsed,
         chosenD20: finalRoll,
+        ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
         ...(secondRoll && { secondRoll }),
     };
 }

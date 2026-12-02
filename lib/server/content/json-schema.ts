@@ -46,7 +46,9 @@ import {
     SpellCostSchema,
     SpellEffectSchema,
     SpellResolutionSchema,
+    SpellTargetFilterSchema,
     SpellTargetingSchema,
+    ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/schema';
 
 export const pascal = (s: string) =>
@@ -72,6 +74,8 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [SpellCostSchema, 'SpellCost'],
     [SpellResolutionSchema, 'SpellResolution'],
     [SpellTargetingSchema, 'SpellTargeting'],
+    [SpellTargetFilterSchema, 'SpellTargetFilter'],
+    [ZoneTriggerSchema, 'ZoneTrigger'],
     [TriggerSchema, 'Trigger'],
     [ConditionSchema, 'Condition'],
     [LimitsSchema, 'AbilityLimits'],

@@ -10,11 +10,14 @@ export const NESTED_KINDS = allowedEffectKinds(SPELL_EFFECT_TRIGGER).filter(
     (k) => k !== 'randomOf' && k !== 'when'
 );
 
+const KINDS_WITH_WHEN = [...NESTED_KINDS, 'when' as const];
+
 interface EffectListEditorProps {
     effects: NonRandomEffect[];
     path: string;
     limits: { min: number; max?: number };
     labels: { heading?: string; add: string };
+    allowWhen?: boolean;
     onChange: (effects: NonRandomEffect[]) => void;
 }
 
@@ -23,6 +26,7 @@ export function EffectListEditor({
     path,
     limits,
     labels,
+    allowWhen = false,
     onChange,
 }: EffectListEditorProps) {
     return (
@@ -40,7 +44,7 @@ export function EffectListEditor({
                     effect={effect as Effect}
                     trigger={SPELL_EFFECT_TRIGGER}
                     path={cardPath}
-                    kinds={NESTED_KINDS}
+                    kinds={allowWhen ? KINDS_WITH_WHEN : NESTED_KINDS}
                     actions={{
                         ...actions,
                         onChange: (next) =>

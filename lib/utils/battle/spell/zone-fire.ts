@@ -6,7 +6,10 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import {
     emitAndSettle,
     saveResolvedEvent,
@@ -126,6 +129,8 @@ export function fireTrigger(
 
     let halved = false;
 
+    let save: { success: boolean; margin: number } | undefined;
+
     if (trigger.save) {
         const res = savesOf(ctx.rules).roll({
             target: findParticipant(next, targetId) ?? target,
@@ -136,6 +141,14 @@ export function fireTrigger(
             rng: ctx.rng,
             vsSpell: true,
         });
+
+        save = {
+            success: res.success,
+            margin: src.dc === undefined ? 0 : res.total - src.dc,
+        };
+
+        if (res.bonusDice?.length)
+            messages.push(diceBonusLine(target.basicInfo.name, res.bonusDice));
 
         messages.push(
             textRef('battleLog.spellFx.zoneSave', {
@@ -221,7 +234,7 @@ export function fireTrigger(
     const known =
         findParticipant(next, targetId)?.battleData.activeEffects ?? [];
 
-    trigger.effects.forEach((effect, i) => {
+    const applyOne = (effect: NonRandomEffect, i: number) => {
         const r = applyEffect({
             participants: next,
             ability: zoneAbility(src),
@@ -260,6 +273,20 @@ export function fireTrigger(
             next = settled.participants;
             messages.push(...settled.messages);
         }
+    };
+
+    trigger.effects.forEach((effect, i) => {
+        if (effect.kind !== 'when') return applyOne(effect, i);
+
+        const current = findParticipant(next, src.casterId) ?? owner;
+
+        whenBranch(effect, {
+            owner: current,
+            targetId,
+            participants: next,
+            event,
+            ctx: { rules: ctx.rules, map: ctx.map, save },
+        }).forEach((branch) => applyOne(branch, i));
     });
 
     if (src.anchorId) next = bindToAnchor(next, targetId, known, src);

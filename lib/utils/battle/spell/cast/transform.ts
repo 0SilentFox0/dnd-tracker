@@ -1,3 +1,4 @@
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type {
@@ -21,6 +22,8 @@ export function transformRequests(
 
         if (!unitId) return [];
 
+        const rounds = durationRounds(e.duration, state.caster, state.rng);
+
         return state.targetIds
             .filter((id) => {
                 const outcome = state.outcomes.get(id);
@@ -35,7 +38,7 @@ export function transformRequests(
                 spellId: state.spell.id,
                 spellName: state.spell.name,
                 castId,
-                expiresRound: round + e.duration.rounds,
+                expiresRound: round + rounds,
                 ...(concentrationOf && { concentrationOf }),
             }));
     });

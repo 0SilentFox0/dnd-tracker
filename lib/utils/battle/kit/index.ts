@@ -12,6 +12,7 @@ export {
     type ModifierResult,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+export { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 export {
     findParticipant,
     inPlay,
@@ -24,6 +25,7 @@ export {
     withActiveEffects,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
 export {
     ABILITY_OPTIONS,
     flagSeg,

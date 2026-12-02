@@ -73,6 +73,7 @@
     "chain": "Chain: next nearest target",
     "range": "Range, feet",
     "rangePlaceholder": "unlimited",
+    "formulaHint": "Variables: {list}. Dice count as their average.",
     "zone": "Leaves a hazard",
     "zoneRounds": "Rounds",
     "zoneLabel": "Label",
@@ -81,6 +82,9 @@
     "breathWeapon": "Breath weapon",
     "halfOnMiss": "Half damage on a miss",
     "onSuccess": "On success",
+    "exploding": "Exploding dice",
+    "explodingHint": "Each maximum die roll adds one more die of the same size.",
+    "explodingMax": "Max extra dice (empty = safety cap 10)",
     "fixedDice": "Fixed dice",
     "damageBonus": "Damage / healing bonus",
     "lists": "Lists",
@@ -101,7 +105,19 @@
       "all": "Everyone in the area"
     },
     "advancedShow": "Advanced settings",
-    "advancedHide": "Hide advanced settings"
+    "advancedHide": "Hide advanced settings",
+    "saveImmunity": "Immunity after a successful save",
+    "immunityUnits": {
+      "rounds": "Rounds",
+      "hours": "Hours"
+    },
+    "saveModeIf": "Save mode condition",
+    "saveModeAdd": "+ conditional save mode",
+    "saveModeRemove": "Remove",
+    "saveModes": {
+      "advantage": "Advantage",
+      "disadvantage": "Disadvantage"
+    }
   },
   "effects": {
     "title": "Effects",
@@ -167,9 +183,34 @@
     "exactCircleOnly": "Exact area is only available for circles",
     "grantBakedStat": "A granted passive cannot change a stat applied when the participant is built",
     "grantCasterDcNoSave": "Caster DC needs a save on the granted ability",
-    "attackTargets": "A spell attack needs an enemy or area target"
+    "attackTargets": "A spell attack needs an enemy or area target",
+    "immunityDuration": "Save immunity duration must be set"
   },
   "appearance": {
     "saveFailed": "Could not save the appearance description"
+  },
+  "filter": {
+    "title": "Target filter",
+    "creatureTypes": "Creature types",
+    "excludeCreatureTypes": "Excluded creature types",
+    "tags": "Tags",
+    "maxCr": "Max CR",
+    "maxCrPerLevel": "Max CR per level",
+    "size": {
+      "min": "Min size",
+      "max": "Max size"
+    },
+    "sizes": {
+      "tiny": "Tiny",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Huge",
+      "gargantuan": "Gargantuan"
+    },
+    "conditions": "Target must have a condition (any)",
+    "grappledByCaster": "Grappled by the caster",
+    "movementFly": "Flying targets only",
+    "requiresLineOfSight": "Requires line of sight"
   }
 }

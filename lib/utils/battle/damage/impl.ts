@@ -8,11 +8,13 @@ import {
     collectModifiers,
     type ModifierEntry,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { abilityRef } from '@/lib/utils/battle/common/terms';
 import { signed } from '@/lib/utils/common/format';
+import type { Rng } from '@/lib/utils/common/rng';
 import {
     moduleVocab,
     type ModuleVocabId,
@@ -60,6 +62,7 @@ export function calculateDamageWithModifiersImpl(
         actionModifiers?: StaticEffect[];
         statKey?: AbilityKey;
         targetId?: string;
+        rng?: Rng;
     }
 ): DamageCalculationResult {
     const breakdown: DamageRow[] = [];
@@ -127,6 +130,15 @@ export function calculateDamageWithModifiersImpl(
         if (e.flat) breakdown.push(stepRow(e.label, signed(e.flat), prefix));
     }
 
+    const diceRows = mods.rolls.map((b) => ({
+        label: b.label,
+        dice: b.dice,
+        value: rollDiceBonuses([b], context?.rng).total,
+    }));
+
+    for (const r of diceRows)
+        breakdown.push(stepRow(r.label, `${signed(r.value)} (${r.dice})`));
+
     const isArtifact = (e: ModifierEntry) =>
         e.sourceType === 'artifact' || ITEM_LIKE_SOURCES.has(e.sourceType);
 
@@ -139,7 +151,10 @@ export function calculateDamageWithModifiersImpl(
         (baseWithStat * mods.percent) / BATTLE_CONSTANTS.PERCENT_DIVISOR
     );
 
-    const totalBeforeFloor = baseWithStat + percentBonusDamage + mods.flat;
+    const diceFlat = diceRows.reduce((acc, r) => acc + r.value, 0);
+
+    const totalBeforeFloor =
+        baseWithStat + percentBonusDamage + mods.flat + diceFlat;
 
     const totalDamage = Math.max(0, Math.floor(totalBeforeFloor));
 
@@ -210,6 +225,17 @@ export function calculateDamageWithModifiersImpl(
             value: e.flat,
             after: baseWithStat + percentBonusDamage + flatSoFar,
             icon: e.icon,
+        });
+    }
+
+    for (const r of diceRows) {
+        flatSoFar += r.value;
+        steps.push({
+            label: r.label,
+            side: 'attacker',
+            kind: 'flat',
+            value: r.value,
+            after: baseWithStat + percentBonusDamage + flatSoFar,
         });
     }
 

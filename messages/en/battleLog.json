@@ -66,7 +66,8 @@
     "targetTotalPlain": "Total damage ({target}): {final}",
     "immunityNote": "⛔ {target}: {label}",
     "threshold": "{damage} < damage threshold {threshold} → 0 damage",
-    "thresholdStep": "Damage threshold {threshold}"
+    "thresholdStep": "Damage threshold {threshold}",
+    "reduction": "Damage reduction {label}: -{value}"
   },
   "details": {
     "damage": "Damage: {rows}",
@@ -134,6 +135,7 @@
     "doubled": "🎲 critical: damage dice doubled{server}",
     "doubledServer": " (server: {rolls})"
   },
+  "diceBonus": "🎲 {who}: bonus dice {list}",
   "rollMode": {
     "armorPenalty": "Armor without proficiency",
     "farRange": "Long range",
@@ -193,6 +195,7 @@
     "planPending": "The battle plan has actions awaiting the DM's decision"
   },
   "death": {
+    "advantage": "🎲 {name}: death save with advantage ({first} / {second})",
     "wake": "🎲 {name}: death save 20 — wakes up with 1 HP",
     "stable": "🎲 {name}: death save {roll} — success, stabilizes",
     "success": "🎲 {name}: death save {roll} — success ({count}/{max})",
@@ -219,6 +222,7 @@
     "broke": "{head} — loses concentration on “{spell}”"
   },
   "saves": {
+    "spellMode": "Spell effect",
     "head": "🎲 {name}: {ability} saving throw {total} vs DC {dc}",
     "freed": "{head} — is freed from “{effect}”",
     "kept": "{head} — “{effect}” remains",
@@ -309,9 +313,11 @@
     "replayFailed": "The action could not be completed after the reaction pause"
   },
   "spell": {
+    "exploded": "🎲 Exploding dice: +{count} extra",
     "castCancelled": "{name}: casting cancelled",
     "ingredientsSpent": "🧪 {name}: ingredients spent — {list}",
     "serverSaves": "🎲 saving throws rolled by the server: {names}",
+    "saveImmunity": "🛡️ {target}: immune to {spell} from this caster",
     "saveCrit": "🎯 {target}: {effect} — {flavor}"
   },
   "ability": {

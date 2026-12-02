@@ -1,6 +1,8 @@
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { textRef } from '@/lib/i18n/text-ref';
+import { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import type { Rounds } from '@/lib/utils/abilities/schema';
 import { footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { areaRadiusCells, feetToCells } from '@/lib/utils/battle/grid/template';
@@ -17,14 +19,21 @@ type ChosenEffect = ChosenSpell['definition']['effects'][number];
 const scaled = (rounds: number, mul: number) =>
     Math.min(MAX_DURATION_ROUNDS, Math.round(rounds * mul));
 
-function withDuration(e: ChosenEffect, mul: number): ChosenEffect {
+function withDuration(
+    e: ChosenEffect,
+    mul: number,
+    caster: BattleParticipant
+): ChosenEffect {
     if ('duration' in e) {
-        const own = e.duration as { rounds?: number } | undefined;
+        const own = e.duration as { rounds?: Rounds } | undefined;
 
         if (own?.rounds)
             return {
                 ...e,
-                duration: { ...own, rounds: scaled(own.rounds, mul) },
+                duration: {
+                    ...own,
+                    rounds: scaled(roundsValue(own.rounds, caster), mul),
+                },
             } as typeof e;
     }
 
@@ -69,7 +78,7 @@ export function applyCastExtension(
                   ...spell,
                   definition: {
                       ...def,
-                      effects: def.effects.map((e) => withDuration(e, mul)),
+                      effects: def.effects.map((e) => withDuration(e, mul, ctx.caster)),
                   },
               }
             : spell;

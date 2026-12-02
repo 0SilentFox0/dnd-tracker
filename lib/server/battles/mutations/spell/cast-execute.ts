@@ -347,6 +347,7 @@ async function finalizeCast(
         spellDamage: result.spellDamage,
         concentrationOf: result.concentration,
         casterId: caster.basicInfo.id,
+        caster,
         dc,
         dice: result.spellDice,
         centre: resolution.centre,

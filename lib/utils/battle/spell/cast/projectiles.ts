@@ -56,6 +56,7 @@ export function runProjectiles(
                 undefined,
             spell,
             overcastDamage: state.extensionDamage,
+            rng: state.rng,
         });
         state.attackRolls =
             shots.indexOf(id) === index ? saved.attackRolls : [];

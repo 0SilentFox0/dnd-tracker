@@ -82,6 +82,21 @@ export function advanceAfterRemoval({
     );
 }
 
+function clearDamageReductionUsed(
+    order: BattleParticipant[]
+): BattleParticipant[] {
+    if (!order.some((p) => p.battleData.damageReductionUsed)) return order;
+
+    return order.map((p) =>
+        p.battleData.damageReductionUsed
+            ? {
+                  ...p,
+                  battleData: { ...p.battleData, damageReductionUsed: undefined },
+              }
+            : p
+    );
+}
+
 function advanceFrom(
     { participants, pending, scene, rng, map, rules, hold }: AdvanceTurnInput,
     skipEnding: boolean,
@@ -123,7 +138,10 @@ function advanceFrom(
             actions,
         };
 
-    const ending = skipEnding || before.skipTurn ? undefined : current0;
+    order = clearDamageReductionUsed(order);
+
+    const ending =
+        skipEnding || before.skipTurn ? undefined : order[scene.turnIndex];
 
     if (ending)
         order = replaceParticipant(order, setExtraActionPool(ending, 0));

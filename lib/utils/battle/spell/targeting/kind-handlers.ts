@@ -11,7 +11,7 @@ import {
     fail,
     type SpellTargetResolution,
 } from '@/lib/utils/battle/spell/targeting/types';
-import type { SpellTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
+import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 type Kind = SpellTargetingDef['kind'];

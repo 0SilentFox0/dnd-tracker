@@ -164,6 +164,29 @@ export function rollDie(
     return Math.floor(rng() * sides) + 1;
 }
 
+export const EXPLODE_SAFETY_CAP = 10;
+
+/** Extra rolls: every max face adds one die (extra dice explode too) until `cap` extra dice */
+export function explodeRolls(
+    rolls: readonly number[],
+    sides: number,
+    cap: number,
+    rng: () => number
+): number[] {
+    const extra: number[] = [];
+
+    let pending = rolls.filter((r) => r === sides).length;
+
+    while (pending > 0 && extra.length < cap) {
+        const roll = rollDie(sides, rng);
+
+        extra.push(roll);
+        pending += roll === sides ? 0 : -1;
+    }
+
+    return extra;
+}
+
 export function cryptoRandom(): number {
     const buf = new Uint32Array(1);
 
@@ -190,3 +213,28 @@ export function forgoDice<T>(amount: T, n: number): T | 0 {
 
     return left <= 0 ? 0 : (`${left}d${m[2]}${m[3]}` as T);
 }
+
+export type DiceMode = (() => number) | 'average' | 'max';
+
+const DICE_TOKEN = /(?<![A-Za-z0-9_])(\d+)d(\d+)(?![A-Za-z0-9_])/g;
+
+/** Replaces every NdM token with its roll/average/max in parentheses; the rest of the formula is untouched */
+export function expandDice(formula: string, mode: DiceMode): string {
+    return formula.replace(DICE_TOKEN, (_, count: string, size: string) => {
+        const n = Number(count);
+
+        const m = Number(size);
+
+        const value =
+            mode === 'average'
+                ? (n * (m + 1)) / 2
+                : mode === 'max'
+                  ? n * m
+                  : rollDice(`${n}d${m}`, mode);
+
+        return `(${value})`;
+    });
+}
+
+export const formulaHasDice = (formula: string): boolean =>
+    new RegExp(DICE_TOKEN.source).test(formula);

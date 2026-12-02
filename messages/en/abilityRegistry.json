@@ -482,6 +482,31 @@
     },
     "any": {
       "label": "Any condition"
+    },
+    "targetSize": {
+      "label": "Target size",
+      "fields": {
+        "min": "Min size",
+        "max": "Max size"
+      }
+    },
+    "targetHasTag": {
+      "label": "Target has tag",
+      "fields": {
+        "tags": "Tags"
+      }
+    },
+    "saveResult": {
+      "label": "Save result",
+      "fields": {
+        "byAtLeast": "By at least"
+      }
+    },
+    "onTerrain": {
+      "label": "Standing on terrain",
+      "fields": {
+        "kind": "Terrain"
+      }
     }
   },
   "stats": {
@@ -490,6 +515,7 @@
     "critThreshold": "crit threshold",
     "actionsPerTurn": "actions per turn",
     "savingThrow": "saving throws",
+    "checkBonus": "check bonus",
     "attacksPerAction": "Attacks per Attack action",
     "initiative": "initiative",
     "maxHp": "max HP",
@@ -686,7 +712,11 @@
     "kind": {
       "melee": "melee",
       "ranged": "ranged",
-      "magic": "magic"
+      "magic": "magic",
+      "wall": "wall",
+      "barrier": "barrier",
+      "hazard": "hazard",
+      "difficult": "difficult terrain"
     },
     "categories": {
       "none": "no armor",
@@ -747,6 +777,22 @@
       "dash": "Dash",
       "disengage": "Disengage",
       "hide": "Hide"
+    },
+    "min": {
+      "tiny": "Tiny",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Huge",
+      "gargantuan": "Gargantuan"
+    },
+    "max": {
+      "tiny": "Tiny",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "huge": "Huge",
+      "gargantuan": "Gargantuan"
     }
   },
   "damageFilters": {
@@ -769,6 +815,7 @@
     "nearbyEnemies": "nearby enemies (area)"
   },
   "summary": {
+    "durationFormula": "({formula}) rounds",
     "amount": {
       "value": "{value}",
       "scale": "[{scale}]",
@@ -814,6 +861,7 @@
       "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}",
       "hot": "healing {amount}/round × {rounds}",
       "hotTemp": "temp HP {amount}/round × {rounds}",
+      "maxHpReduce": "max HP −{amount}{fromDamage, select, yes { (by the damage dealt)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",
       "maxHpBoost": "max HP +{amount}",
       "tempHp": "temporary HP {amount}",
       "berserk": "berserk: auto-attacks a random creature, +{percent}% damage × {rounds}",
@@ -823,8 +871,9 @@
       "summonGroup": "summon {count}× unit of «{group}», Tier {tier}",
       "raiseDead": "raise dead units at {percent}% HP",
       "statAtLeast": "{stat} at least {n}",
-      "stat": "{stat}{hasLevels, select, yes { (levels {levels})} other {}} {value}",
+      "stat": "{stat}{hasScope, select, yes { ({scope})} other {}}{hasLevels, select, yes { (levels {levels})} other {}} {value}",
       "damageBonus": "damage ({filter}{hasSchool, select, yes {, school} other {}}) {value}{hasMark, select, yes { per mark «{mark}»} other {}}",
+      "rollBonus": "{dice}",
       "grantAction": "{parts}",
       "grantExtra": "+{n} action",
       "grantItemAttacks": "+{n} attack with this weapon",
@@ -869,9 +918,11 @@
     "flags": {
       "sense": "{sense} {range} ft",
       "advantage": "advantage on {kind, select, all {attacks} melee {melee attacks} other {ranged attacks}}{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, until the first attack} other {}}",
-      "disadvantage": "disadvantage on attacks",
-      "disadvantageForAttackers": "disadvantage for attackers",
-      "advantageForAttackers": "attackers against this target have advantage",
+      "disadvantage": "disadvantage on attacks{consume, select, yes {, until the first attack} other {}}",
+      "disadvantageForAttackers": "disadvantage for attackers{hasTypes, select, yes { from creatures: {types}} other {}}",
+      "advantageForAttackers": "attackers against this target have advantage{hasTypes, select, yes { (creatures: {types})} other {}}",
+      "healMaximize": "healing dice are maximized",
+      "noHealing": "cannot be healed",
       "guaranteedHit": "guaranteed hit",
       "resistance": "{mode, select, immune {immunity: {type}} vuln {vulnerability {type} {n}%} other {resistance {type} {n}%}}{kind, select, ranged { (ranged attacks)} melee { (melee attacks)} other {}}{hasSchool, select, yes { (spells of school {school})} other {}}",
       "spellAbsorb": "heals for {percent}% of damage from spells of school {school}",
@@ -885,6 +936,7 @@
       "multiTargetFalloff": "extra targets of a ranged attack take {percent}% damage",
       "chainShot": "after a hit the shot jumps to the nearest enemy ({jumps}×), each jump deals {percent}% of the previous damage",
       "lifesteal": "attacks heal for {percent}% of damage dealt",
+      "deathSaveAdvantage": "rolls death saves with advantage",
       "moraleChance": "extra turn chance from morale +{percent}%",
       "noRetaliation": "attacks without retaliation",
       "strikeAndReturn": "returns to the starting cell after attacking",
@@ -921,6 +973,7 @@
         "berserk": "berserk",
         "charm": "charm"
       },
+      "damageReduction": "reduces damage by {amount}{hasTypes, select, yes { ({types})} other {}} per hit{perTurn, select, yes {, once per turn} other {}}",
       "damageThreshold": "damage threshold {value}: lower damage is ignored"
     },
     "unknownEffect": "unknown effect ({kind})",
@@ -978,6 +1031,24 @@
         "eventActor": "event actor",
         "anyAlly": "any ally",
         "anyEnemy": "any enemy"
+      },
+      "targetSize": "{who}: size {bounds, select, both {{min} to {max}} min {{min} or larger} other {{max} or smaller}}",
+      "targetHasTag": "{who} has tag: {tags}",
+      "saveResult": "save {result, select, fail {failed{byAtLeast, select, 0 {} other { by {byAtLeast} or more}}} other {succeeded{byAtLeast, select, 0 {} other { by {byAtLeast} or more}}}}",
+      "onTerrain": "{who} stands on {kind}",
+      "sizes": {
+        "tiny": "Tiny",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "huge": "Huge",
+        "gargantuan": "Gargantuan"
+      },
+      "terrainKinds": {
+        "wall": "a wall",
+        "barrier": "a barrier",
+        "hazard": "hazardous terrain",
+        "difficult": "difficult terrain"
       }
     },
     "spellOnly": {

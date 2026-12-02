@@ -224,9 +224,14 @@ export function AmountField({
                 )}
             </div>
             {mode === 'formula' && (
-                <p className="text-xs text-muted-foreground">
-                    {t('variables', { list: variables.join(', ') })}
-                </p>
+                <>
+                    <p className="text-xs text-muted-foreground">
+                        {t('variables', { list: variables.join(', ') })}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                        {t('formulaDice')}
+                    </p>
+                </>
             )}
         </div>
     );

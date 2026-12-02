@@ -9,6 +9,7 @@ import {
 import { occupiedBy } from '@/lib/utils/battle/grid/occupancy';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -28,6 +29,7 @@ interface ZoneHazardInput {
     spellDamage?: TerrainDamage;
     concentrationOf?: TerrainDamage['concentrationOf'];
     casterId?: string;
+    caster?: BattleParticipant;
     dc?: number;
     dice?: string;
     centre?: GridPoint;
@@ -58,6 +60,7 @@ export function spellZoneHazard({
     spellDamage,
     concentrationOf,
     casterId,
+    caster,
     dc,
     dice,
     centre,
@@ -65,7 +68,12 @@ export function spellZoneHazard({
 }: ZoneHazardInput): BattleMapConfig | null {
     const { targeting } = spell.definition;
 
-    const zone = targeting.kind === 'template' ? targeting.zone : undefined;
+    const resolved =
+        targeting.kind === 'template'
+            ? resolveTargeting(targeting, caster)
+            : undefined;
+
+    const zone = resolved?.kind === 'template' ? resolved.zone : undefined;
 
     if (!zone || !map) return null;
 

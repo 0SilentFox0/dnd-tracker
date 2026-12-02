@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { targetFilterFromText } from '../target-filter';
 import { spellRow } from './helpers';
 
 const base = {
@@ -143,5 +144,34 @@ describe('speedAtLeast', () => {
                 fields: { spellEffects: [{ atLeast: expect.anything() }] },
             },
         });
+    });
+});
+
+describe('targetFilterFromText: size and excluded types', () => {
+    it('size ceiling', () => {
+        expect(
+            targetFilterFromText(
+                'Choose a creature of Large or smaller within range.',
+                ''
+            )
+        ).toEqual({ sizes: { max: 'large' } });
+    });
+
+    it('excluded creature type', () => {
+        expect(
+            targetFilterFromText(
+                'One creature that is not an Undead or a Construct.',
+                ''
+            )
+        ).toEqual({ excludeCreatureTypes: ['undead'] });
+    });
+
+    it('does not fire on unrelated text', () => {
+        expect(
+            targetFilterFromText(
+                'A Medium creature is not an issue. Objects that are Large or larger.',
+                ''
+            )
+        ).toBeNull();
     });
 });

@@ -3,8 +3,21 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { EffectMarker } from '@/lib/constants/battle';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { MONSTER_SIZES } from '@/lib/constants/monster';
+import {
+    GRAPPLED_BY_CASTER,
+    TARGETING_BOUNDS,
+    ZONE_MAX_ROUNDS,
+} from '@/lib/constants/spells';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
-import { DurationSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    DurationSchema,
+    FormulaSchema,
+} from '@/lib/utils/abilities/schema/common';
+import {
+    ConditionSchema,
+    sizeRangeValid,
+} from '@/lib/utils/abilities/schema/conditions';
 import {
     BASE_EFFECTS,
     isBakedStat,
@@ -89,6 +102,13 @@ export const SpellCastingTimeSchema = z.object({
     trigger: z.string().trim().min(1).max(1000).optional(),
     reactionOn: SpellReactionOnSchema.optional(),
     limits: SpellLimitsSchema.optional(),
+    exploding: z
+        .object({
+            max: z
+                .union([z.number().int().min(0).max(10), FormulaSchema])
+                .optional(),
+        })
+        .optional(),
 });
 
 export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;
@@ -104,13 +124,22 @@ export const TEMPLATE_SHAPES = [
     'emanation',
 ] as const;
 
-const rangeField = z.number().int().min(5).max(600).optional();
+export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
-export const ZONE_MAX_ROUNDS = MAX_DURATION_ROUNDS;
+const bounded = (key: keyof typeof TARGETING_BOUNDS) =>
+    z
+        .number()
+        .int()
+        .min(TARGETING_BOUNDS[key][0])
+        .max(TARGETING_BOUNDS[key][1]);
+
+const orFormula = <N extends z.ZodType>(n: N) => z.union([n, FormulaSchema]);
 
 export const ZoneTriggerSchema = z.object({
     save: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
-    effects: z.array(NonRandomEffectSchema).max(4),
+    effects: z
+        .array(z.discriminatedUnion('kind', [...BASE_EFFECTS, WhenSchema]))
+        .max(4),
     pull: z.literal('centre').optional(),
     attack: z.literal('spell').optional(),
     saveHalf: z.literal(true).optional(),
@@ -118,19 +147,26 @@ export const ZoneTriggerSchema = z.object({
 
 export type ZoneTrigger = z.infer<typeof ZoneTriggerSchema>;
 
+export type ZoneEffect = ZoneTrigger['effects'][number];
+
 export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 
-export const SpellZoneSchema = z.object({
-    rounds: z.number().int().min(1).max(ZONE_MAX_ROUNDS),
-    label: z.string().max(60).optional(),
-    terrain: z.array(z.enum(ZONE_TERRAIN)).min(1).max(3).optional(),
-    side: z.enum(['enemies', 'all']).optional(),
-    onEnter: ZoneTriggerSchema.optional(),
-    onTurnStart: ZoneTriggerSchema.optional(),
-    onExit: ZoneTriggerSchema.optional(),
-});
+const zoneSchema = <N extends z.ZodType>(rounds: N) =>
+    z.object({
+        rounds,
+        label: z.string().max(60).optional(),
+        terrain: z.array(z.enum(ZONE_TERRAIN)).min(1).max(3).optional(),
+        side: z.enum(['enemies', 'all']).optional(),
+        onEnter: ZoneTriggerSchema.optional(),
+        onTurnStart: ZoneTriggerSchema.optional(),
+        onExit: ZoneTriggerSchema.optional(),
+    });
+
+export const SpellZoneSchema = zoneSchema(orFormula(bounded('zoneRounds')));
+export const CastZoneSchema = zoneSchema(bounded('zoneRounds'));
 
 export type SpellZone = z.infer<typeof SpellZoneSchema>;
+export type CastZone = z.infer<typeof CastZoneSchema>;
 
 export const SpellTargetFilterSchema = z.object({
     creatureTypes: z
@@ -143,57 +179,103 @@ export const SpellTargetFilterSchema = z.object({
     maxCr: z.number().min(0).max(30).optional(),
     maxCrPerLevel: z.number().min(0).max(5).optional(),
     movement: z.literal('fly').optional(),
+    sizes: z
+        .object({
+            min: z.enum(MONSTER_SIZES).optional(),
+            max: z.enum(MONSTER_SIZES).optional(),
+        })
+        .refine(sizeRangeValid, { message: 'abilities.validation.sizeRange' })
+        .optional(),
+    /** Conditions the target must carry, any of them; GRAPPLED_BY_CASTER is a special key */
+    conditions: z
+        .array(z.string().trim().min(1).max(40))
+        .min(1)
+        .max(6)
+        .optional(),
+    excludeCreatureTypes: z
+        .array(z.string().trim().min(1).max(40))
+        .min(1)
+        .max(10)
+        .optional(),
+    requiresLineOfSight: z.literal(true).optional(),
 });
+
+export { GRAPPLED_BY_CASTER };
 
 const filterField = SpellTargetFilterSchema.optional();
 
 export type SpellTargetFilter = z.infer<typeof SpellTargetFilterSchema>;
 
-export const SpellTargetingSchema = z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('self') }),
-    z.object({
-        kind: z.literal('ally'),
-        range: rangeField,
-        filter: filterField,
-    }),
-    z.object({
-        kind: z.literal('enemy'),
-        range: rangeField,
-        filter: filterField,
-        projectiles: z.boolean().optional(),
-    }),
-    z.object({ kind: z.literal('allyDead'), range: rangeField }),
-    z.object({ kind: z.literal('allAlliesDead') }),
-    z.object({
-        kind: z.literal('area'),
-        side: z.enum(['ally', 'enemy']),
-        maxTargets: z.number().int().min(1).max(20),
-        range: rangeField,
-        chain: z.boolean().optional(),
-        filter: filterField,
-        projectiles: z.boolean().optional(),
-    }),
-    z
-        .object({
-            kind: z.literal('template'),
-            shape: z.enum(TEMPLATE_SHAPES),
-            size: z.number().int().min(5).max(120),
-            side: z.enum(['ally', 'enemy', 'all']),
-            maxTargets: z.number().int().min(1).max(20),
-            range: rangeField,
-            zone: SpellZoneSchema.optional(),
-            hollow: z.boolean().optional(),
-            exact: z.boolean().optional(),
+const targetingSchema = <
+    R extends z.ZodType,
+    S extends z.ZodType,
+    M extends z.ZodType,
+    Z extends z.ZodType,
+>(
+    range: R,
+    size: S,
+    maxTargets: M,
+    zone: Z
+) =>
+    z.discriminatedUnion('kind', [
+        z.object({ kind: z.literal('self') }),
+        z.object({
+            kind: z.literal('ally'),
+            range: range.optional(),
             filter: filterField,
-        })
-        .refine((t) => t.exact === undefined || t.shape === 'circle', {
-            message: 'spellEditor.validation.exactCircleOnly',
-            path: ['exact'],
         }),
-    z.object({ kind: z.literal('allAllies') }),
-    z.object({ kind: z.literal('allEnemies') }),
-    z.object({ kind: z.literal('everyone') }),
-]);
+        z.object({
+            kind: z.literal('enemy'),
+            range: range.optional(),
+            filter: filterField,
+            projectiles: z.boolean().optional(),
+        }),
+        z.object({ kind: z.literal('allyDead'), range: range.optional() }),
+        z.object({ kind: z.literal('allAlliesDead') }),
+        z.object({
+            kind: z.literal('area'),
+            side: z.enum(['ally', 'enemy']),
+            maxTargets,
+            range: range.optional(),
+            chain: z.boolean().optional(),
+            filter: filterField,
+            projectiles: z.boolean().optional(),
+        }),
+        z
+            .object({
+                kind: z.literal('template'),
+                shape: z.enum(TEMPLATE_SHAPES),
+                size,
+                side: z.enum(['ally', 'enemy', 'all']),
+                maxTargets,
+                range: range.optional(),
+                zone: zone.optional(),
+                hollow: z.boolean().optional(),
+                exact: z.boolean().optional(),
+                filter: filterField,
+            })
+            .refine((t) => t.exact === undefined || t.shape === 'circle', {
+                message: 'spellEditor.validation.exactCircleOnly',
+                path: ['exact'],
+            }),
+        z.object({ kind: z.literal('allAllies') }),
+        z.object({ kind: z.literal('allEnemies') }),
+        z.object({ kind: z.literal('everyone') }),
+    ]);
+
+export const SpellTargetingSchema = targetingSchema(
+    orFormula(bounded('range')),
+    orFormula(bounded('size')),
+    orFormula(bounded('maxTargets')),
+    SpellZoneSchema
+);
+
+export const CastTargetingSchema = targetingSchema(
+    bounded('range'),
+    bounded('size'),
+    bounded('maxTargets'),
+    CastZoneSchema
+);
 
 export const SpellResolutionSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('auto') }),
@@ -203,6 +285,30 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         orAbility: z.enum(ABILITY_KEYS).optional(),
         onSuccess: z.enum(['half', 'none']),
         tags: z.array(z.enum(SAVE_SOURCE_TAGS)).min(1).optional(),
+        immunityAfterSave: z
+            .object({
+                rounds: z
+                    .number()
+                    .int()
+                    .min(1)
+                    .max(MAX_DURATION_ROUNDS)
+                    .optional(),
+                hours: z.number().int().min(1).max(24).optional(),
+            })
+            .refine((i) => i.rounds !== undefined || i.hours !== undefined, {
+                message: 'spellEditor.validation.immunityDuration',
+            })
+            .optional(),
+        saveModeIf: z
+            .array(
+                z.object({
+                    if: ConditionSchema,
+                    mode: z.enum(['advantage', 'disadvantage']),
+                })
+            )
+            .min(1)
+            .max(3)
+            .optional(),
     }),
     z.object({
         kind: z.literal('attack'),
@@ -375,9 +481,7 @@ export const AnchoredZoneSchema = z.object({
     onEnter: ZoneTriggerSchema.optional(),
     onTurnStart: ZoneTriggerSchema.optional(),
     endsWhenStartOutside: z.boolean().optional(),
-    duration: z.object({
-        rounds: z.number().int().min(1).max(ZONE_MAX_ROUNDS),
-    }),
+    duration: DurationSchema,
 });
 
 const BurstSchema = z.object({
@@ -538,6 +642,8 @@ export const SpellDefinitionSchema = z
 export type SpellCost = z.infer<typeof SpellCostSchema>;
 
 export type SpellTargeting = z.infer<typeof SpellTargetingSchema>;
+
+export type CastTargeting = z.infer<typeof CastTargetingSchema>;
 
 export type SpellResolution = z.infer<typeof SpellResolutionSchema>;
 

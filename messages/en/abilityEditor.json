@@ -5,6 +5,8 @@
     "percent": "% (number / formula)",
     "atLeast": "At least (ability, armor, speed)",
     "attackKind": "Attack type",
+    "skill": "Skill (checks only)",
+    "checkAbility": "Check ability",
     "saveAbility": "Save ability",
     "spellLevels": "Slot levels",
     "target": "Target",
@@ -15,6 +17,7 @@
       "school": "Magic school"
     },
     "perMark": "Per mark (mark id)",
+    "roll": "Bonus dice (1d4, -1d4)",
     "flag": "Flag",
     "text": "Text",
     "amount": "Amount (number, dice, formula, %)",
@@ -73,6 +76,8 @@
     "vsSpells": "Only against spells",
     "whileTempHp": "Only while temp HP remain",
     "upcastDamage": "Damage per slot level above base",
+    "reduce": "Reduces max HP instead",
+    "fromDamageDealt": "Reduction = damage this cast dealt",
     "upcastAmount": "Temp HP per slot level above base",
     "skills": "Skills",
     "kinds": "Proficiency",
@@ -148,6 +153,12 @@
     },
     "advantageForAttackers": {
       "label": "Advantage for attackers"
+    },
+    "healMaximize": {
+      "label": "Maximized healing"
+    },
+    "noHealing": {
+      "label": "Cannot be healed"
     },
     "guaranteedHit": {
       "label": "Guaranteed hit"
@@ -231,6 +242,9 @@
       "fields": {
         "percent": "% of damage dealt"
       }
+    },
+    "deathSaveAdvantage": {
+      "label": "Advantage on death saves"
     },
     "moraleChance": {
       "label": "Extra turn chance from morale",
@@ -342,6 +356,19 @@
       "label": "Condition immunity",
       "fields": {
         "conditions": "Conditions"
+      }
+    },
+    "damageReduction": {
+      "label": "Damage reduction",
+      "fields": {
+        "amount": "Reduction per hit (number or dice, e.g. 1d4)",
+        "damageTypes": "Damage types (empty = any)",
+        "perTurn": "Limit"
+      },
+      "options": {
+        "perTurn": {
+          "1": "Once per turn (any turn)"
+        }
       }
     },
     "damageThreshold": {

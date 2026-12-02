@@ -9,7 +9,8 @@ import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
+import type { NonRandomEffect } from '@/lib/utils/abilities/schema/effects';
+import type { ZoneEffect, ZoneTrigger } from '@/lib/utils/spells/model/schema';
 
 type Check = 'none' | 'save' | 'attack';
 
@@ -135,14 +136,17 @@ export function ZoneTriggerEditor({
                         </div>
                     )}
                     <EffectListEditor
-                        effects={value.effects}
+                        effects={value.effects as NonRandomEffect[]}
                         path={`${path}.effects`}
+                        allowWhen
                         limits={{ min: 0, max: 4 }}
                         labels={{
                             heading: t('spellEffects.zone.effects'),
                             add: t('spellEffects.zone.addEffect'),
                         }}
-                        onChange={(effects) => onChange({ ...value, effects })}
+                        onChange={(effects) =>
+                            onChange({ ...value, effects: effects as ZoneEffect[] })
+                        }
                     />
                 </>
             )}

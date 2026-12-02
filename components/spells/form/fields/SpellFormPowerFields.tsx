@@ -3,6 +3,7 @@
 import { type ComponentType, useState } from 'react';
 
 import { DIE_SIDES } from '../spell-form-defaults';
+import { NumberOrFormulaInput } from './NumberOrFormulaInput';
 import type { SpellFormFieldsProps } from './SpellFormBasicFields';
 import { SpellTargetingFields } from './SpellTargetingFields';
 
@@ -18,6 +19,10 @@ import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { clamp } from '@/lib/utils/common/clamp';
+import {
+    type SpellCastingTime,
+    TARGETING_BOUNDS,
+} from '@/lib/utils/spells/model/schema';
 
 export interface SpellMagicSystem {
     conditions: SpellMagicFieldsProps['conditions'];
@@ -29,8 +34,10 @@ export function SpellFormPowerFields({
     setFormData,
     classesEnabled = false,
     magic,
+    variables = [],
 }: SpellFormFieldsProps & {
     classesEnabled?: boolean;
+    variables?: string[];
     magic?: SpellMagicSystem;
 }) {
     const t = useTranslator();
@@ -41,6 +48,17 @@ export function SpellFormPowerFields({
         t(`spellEditor.power.${key}`, values);
 
     const [advanced, setAdvanced] = useState(false);
+
+    const setExploding = (exploding: SpellCastingTime['exploding']) => {
+        const { exploding: _old, ...rest } = formData.casting ?? {};
+
+        const casting = exploding ? { ...rest, exploding } : rest;
+
+        setFormData({
+            ...formData,
+            casting: Object.keys(casting).length ? casting : undefined,
+        });
+    };
 
     const zone = targeting.kind === 'template' ? targeting.zone : undefined;
 
@@ -60,6 +78,38 @@ export function SpellFormPowerFields({
                     {tp('baseDiceHint')}
                 </p>
             </div>
+            <div className="ds-span">
+                <label className="flex items-center gap-2">
+                    <Checkbox
+                        id="exploding-on"
+                        checked={!!formData.casting?.exploding}
+                        onCheckedChange={(on) =>
+                            setExploding(on === true ? {} : undefined)
+                        }
+                    />
+                    {tp('exploding')}
+                </label>
+                <p className="mt-1 text-sm text-muted-foreground">
+                    {tp('explodingHint')}
+                </p>
+                {formData.casting?.exploding && (
+                    <div className="mt-2">
+                        <Label htmlFor="exploding-max">
+                            {tp('explodingMax')}
+                        </Label>
+                        <NumberOrFormulaInput
+                            id="exploding-max"
+                            bounds={{ min: 0, max: 10 }}
+                            optional
+                            value={formData.casting.exploding.max}
+                            variables={variables}
+                            onChange={(max) =>
+                                setExploding(max === undefined ? {} : { max })
+                            }
+                        />
+                    </div>
+                )}
+            </div>
             {magic && (
                 <magic.Fields
                     formData={formData}
@@ -72,6 +122,7 @@ export function SpellFormPowerFields({
                 onChange={(next) => setFormData({ ...formData, ...next })}
                 classesEnabled={classesEnabled}
                 magic={!!magic}
+                variables={variables}
             >
                 {targeting.kind === 'template' && (
                     <>
@@ -99,12 +150,16 @@ export function SpellFormPowerFields({
                                     <Label htmlFor="zone-rounds">
                                         {tp('zoneRounds')}
                                     </Label>
-                                    <BoundedNumberInput
+                                    <NumberOrFormulaInput
                                         id="zone-rounds"
-                                        min={1}
-                                        max={10}
+                                        bounds={{
+                                            min: TARGETING_BOUNDS.zoneRounds[0],
+                                            max: TARGETING_BOUNDS.zoneRounds[1],
+                                        }}
                                         value={zone.rounds}
-                                        onCommit={(v) =>
+                                        variables={variables}
+                                        onChange={(v) =>
+                                            v !== undefined &&
                                             setFormData({
                                                 ...formData,
                                                 targeting: {
@@ -116,7 +171,6 @@ export function SpellFormPowerFields({
                                                 },
                                             })
                                         }
-                                        className="w-24"
                                     />
                                 </div>
                                 <div>
@@ -161,9 +215,7 @@ export function SpellFormPowerFields({
                             aria-controls="spell-power-advanced"
                             onClick={() => setAdvanced((v) => !v)}
                         >
-                            {advanced
-                                ? tp('advancedHide')
-                                : tp('advancedShow')}
+                            {advanced ? tp('advancedHide') : tp('advancedShow')}
                         </Button>
                     </div>
                 )}

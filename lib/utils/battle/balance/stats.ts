@@ -112,7 +112,12 @@ function spellTargets(targeting: SpellTargeting): number {
         case 'template':
             return targeting.side === 'ally'
                 ? 0
-                : Math.min(targeting.maxTargets, TYPICAL_TARGETS);
+                : Math.min(
+                      typeof targeting.maxTargets === 'number'
+                          ? targeting.maxTargets
+                          : TYPICAL_TARGETS,
+                      TYPICAL_TARGETS
+                  );
         case 'allEnemies':
         case 'everyone':
             return TYPICAL_TARGETS;

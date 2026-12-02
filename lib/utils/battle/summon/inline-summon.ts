@@ -62,7 +62,7 @@ function inlineUnitRow(
         legendaryActions: 0,
         legendaryResistances: 0,
         saveProficiencies: [],
-        statblock: { movement: { walk: 0 } },
+        statblock: { movement: { walk: 0 }, size: inline.size },
         spellcasting: {},
         sourceId: null,
         sourceHash: null,

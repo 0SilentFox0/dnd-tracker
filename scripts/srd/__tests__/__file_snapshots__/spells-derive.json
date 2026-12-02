@@ -19,7 +19,7 @@
       {
         "kind": "modifyStat",
         "stat": "attackBonus",
-        "flat": 2,
+        "roll": "+1d4",
         "duration": {
           "rounds": 10
         }
@@ -27,7 +27,7 @@
       {
         "kind": "modifyStat",
         "stat": "savingThrow",
-        "flat": 2,
+        "roll": "+1d4",
         "duration": {
           "rounds": 10
         }
@@ -232,7 +232,7 @@
         "filter": {
           "kind": "all"
         },
-        "flat": 3,
+        "roll": "+1d6",
         "perMark": "hex",
         "target": "self",
         "duration": {

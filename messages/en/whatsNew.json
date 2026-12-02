@@ -1,4 +1,12 @@
 {
+  "2026-12-02-dice-formulas": {
+    "title": "Dice and formulas",
+    "body": "Bless and Bane now roll 1d4 on every roll. Grim spell durations and ranges depend on characteristics (WPB, FB, IB). Harm and bites reduce maximum HP, Resistance absorbs 1d4 damage, Beacon of Hope maximizes healing, Sorcerous Burst explodes on a maximum die."
+  },
+  "2026-12-02-spell-filters": {
+    "title": "Spell target filters",
+    "body": "Spells pick targets by size, condition, creature type and visibility. Effect branches depend on the saving throw result, a successful save grants immunity, and Sleep puts targets to sleep in stages."
+  },
   "2026-12-02-forced-actions": {
     "title": "Forced and restricted actions",
     "body": "Command and Confusion play themselves: at the start of its turn the target freezes, flees or strikes a random neighbour. Haste limits the extra action, Slow allows only an action or a bonus action and a single attack. Sleet Storm and Earthquake break concentration, Spare the Dying stabilizes."

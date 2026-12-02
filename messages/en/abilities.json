@@ -141,6 +141,7 @@
     "diceSides": "Die type",
     "classRefOutside": "A class table reference is allowed only in class abilities",
     "variables": "Variables: {list}",
+    "formulaDice": "Dice: 1d4, 2d6 — rolled when applied, averaged in summaries",
     "classColumn": "Class table column",
     "unitsLoading": "Loading units...",
     "unitsEmpty": "No units in the campaign",
@@ -153,6 +154,9 @@
     "iconLink": "Icon must be a link, not a data: URL",
     "passiveTarget": "Passive target: self, allAllies, allEnemies, nearbyAllies or nearbyEnemies",
     "bakedStatArea": "{stat} does not work through an aura area",
+    "reduceOnly": "fromDamageDealt and duration only work with reduce",
+    "rollStat": "roll is only for attack bonus, saving throws and check bonus",
+    "checkOnly": "skill and checkAbility are only for the checkBonus stat",
     "bakedStatCondition": "{stat} is applied when the participant is built — a condition is impossible",
     "areaOnlyPassive": "Area (nearby) is for passives only",
     "statPassiveOnly": "{stat} can be changed only by a passive",
@@ -188,7 +192,8 @@
     "diceFormat": "A dice formula like 1d6 or 2d8+1 is required",
     "traitRangeOnlyBreathRanged": "Range (rangeFt) is only valid for the Breath and Ranged trait attacks",
     "traitPassionGroup": "Hatred and Animosity need a target group; Frenzy takes none",
-    "forcedActionTurnStart": "Forced action works only with the turn start trigger"
+    "forcedActionTurnStart": "Forced action works only with the turn start trigger",
+    "sizeRange": "Set at least one size bound; min must not exceed max"
   },
   "read": {
     "partialInvalid": "Some of the stored abilities have invalid data — fix or remove them before saving",

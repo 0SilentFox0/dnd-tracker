@@ -280,6 +280,7 @@ function registerFollowUps(input: ResolveEffectsInput): void {
             round,
             castId,
             concentrationOf: tag,
+            rng: flow.ctx.rng,
         })
     );
 

@@ -107,6 +107,7 @@ export const DYNAMIC_STATS = [
     'actionsPerTurn',
     'savingThrow',
     'attacksPerAction',
+    'checkBonus',
 ] as const;
 
 type StatVocabFlag = 'baked' | 'timed';
@@ -138,6 +139,7 @@ export const TIMED_STATS = [
     ...moduleStats('timed'),
     'actionsPerTurn',
     'savingThrow',
+    'checkBonus',
 ] as const;
 
 export const CONDITION_KEYS = [
@@ -213,3 +215,14 @@ export function isActionScopedTrigger(t: Trigger): boolean {
         (t.event === 'reaction' && t.on === 'hitAgainst')
     );
 }
+
+export const ROLL_STATS = ['attackBonus', 'savingThrow', 'checkBonus'] as const;
+
+export const TERRAIN_CONDITION_KINDS = [
+    'wall',
+    'barrier',
+    'hazard',
+    'difficult',
+] as const;
+
+export type TerrainConditionKind = (typeof TERRAIN_CONDITION_KINDS)[number];

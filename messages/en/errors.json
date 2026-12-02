@@ -529,7 +529,7 @@
   "battleSpellPickRequired": "Pick a form or spell for this option",
   "battleSpellPickInvalid": "That pick is not allowed for this spell",
   "battleSpellInputRequired": "Enter a value for the spell dice",
-  "battleSpellTargetFilter": "The target does not fit the spell restriction (creature type, hazard or flight)",
+  "battleSpellTargetFilter": "The target does not fit the spell restriction (type, size, state, line of sight, hazard or flight)",
   "battleSpellNoObjectNear": "None of your summoned objects from this spell are near the target",
   "battleCasterPacified": "{state}: cannot deal damage or cast hostile spells",
   "battleSpellIngredientsMissing": "Missing spell ingredients: {list}",

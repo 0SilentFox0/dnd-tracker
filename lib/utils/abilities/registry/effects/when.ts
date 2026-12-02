@@ -30,6 +30,7 @@ export function applyWhen(
             targetId: id,
             participants: i.participants,
             event: i.event,
+            ctx: { rules: i.ctx.rules, map: i.ctx.map },
         });
 
         (branch === i.effect.then ? thenIds : elseIds).push(id);

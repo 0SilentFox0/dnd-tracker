@@ -12,6 +12,7 @@ import {
     resolveSpellTargets,
     spreadProjectiles,
 } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -143,7 +144,7 @@ describe('resolveSpellTargets with projectiles', () => {
             ps,
             ps[0],
             { id: 'mm', groupId: 'evocation', level: 1 },
-            darts.definition.targeting,
+            resolveTargeting(darts.definition.targeting, null),
             ['e1']
         );
 
@@ -155,7 +156,7 @@ describe('resolveSpellTargets with projectiles', () => {
             ps,
             ps[0],
             { id: 'mm', groupId: 'evocation', level: 1 },
-            darts.definition.targeting,
+            resolveTargeting(darts.definition.targeting, null),
             ['e1', 'e2']
         );
 
@@ -180,7 +181,7 @@ describe('resolveSpellTargets with projectiles', () => {
             [c, enemy('e1'), enemy('e2')],
             c,
             { id: 'mm', groupId: 'evocation', level: 1 },
-            darts.definition.targeting,
+            resolveTargeting(darts.definition.targeting, null),
             ['e1', 'e2']
         );
 

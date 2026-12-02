@@ -10,7 +10,9 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
+import { DND_SKILLS } from '@/lib/constants/skills';
 import { lineKey, textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     participantNames,
@@ -22,6 +24,7 @@ import { effectSource } from '@/lib/utils/abilities/engine/effects/timed-effects
 import type { Effect, Flat, StaticEffect } from '@/lib/utils/abilities/schema';
 import {
     DAMAGE_FILTER_KINDS,
+    ROLL_STATS,
     STAT_KEYS,
     statFlag,
 } from '@/lib/utils/abilities/schema/kinds';
@@ -55,9 +58,9 @@ export function applyStatic(
         };
     }
 
-    const rounds = effect.duration.rounds;
-
     const owner = findParticipant(input.participants, input.ownerId);
+
+    const rounds = durationRounds(effect.duration, owner, ctx.rng);
 
     let ps = input.participants;
 
@@ -86,7 +89,8 @@ export function applyStatic(
         effect.flat < 0;
 
     const consumeOn =
-        effect.kind === 'flag' && effect.flag === 'advantage'
+        effect.kind === 'flag' &&
+        (effect.flag === 'advantage' || effect.flag === 'disadvantage')
             ? effect.consumeOn
             : undefined;
 
@@ -203,9 +207,29 @@ export const modifyStatFields: readonly FieldMeta[] = [
         visibleWhen: (e) => e.stat === 'savingThrow',
     },
     {
+        name: 'skill',
+        input: 'select',
+        optional: true,
+        options: DND_SKILLS.map((value) => ({ value })),
+        visibleWhen: (e) => e.stat === 'checkBonus',
+    },
+    {
+        name: 'checkAbility',
+        input: 'select',
+        optional: true,
+        options: ABILITY_KEYS.map((value) => ({ value })),
+        visibleWhen: (e) => e.stat === 'checkBonus',
+    },
+    {
         name: 'spellLevels',
         input: 'numberList',
         visibleWhen: (e) => e.stat === 'spellSlots',
+    },
+    {
+        name: 'roll',
+        input: 'text',
+        optional: true,
+        visibleWhen: (e) => (ROLL_STATS as readonly string[]).includes(String(e.stat)),
     },
     TARGET_FIELD,
     DURATION_FIELD,
@@ -225,6 +249,7 @@ export const damageBonusFields: readonly FieldMeta[] = [
     },
     { name: 'filter.school', input: 'text', optional: true },
     ...VALUE_FIELDS,
+    { name: 'roll', input: 'text', optional: true },
     { name: 'perMark', input: 'text', optional: true },
     TARGET_FIELD,
     DURATION_FIELD,
@@ -233,10 +258,16 @@ export const damageBonusFields: readonly FieldMeta[] = [
 function valueSegment(e: {
     flat?: Flat | { spellRoll: number };
     percent?: Flat;
+    roll?: string;
 }): Segment {
     const items = [
         e.flat !== undefined ? flatSegment(e.flat) : null,
         e.percent !== undefined ? percentSegment(e.percent) : null,
+        e.roll !== undefined
+            ? seg('summary.effects.rollBonus', {
+                  dice: e.roll.startsWith('-') ? e.roll : `+${e.roll.replace(/^\+/, '')}`,
+              })
+            : null,
     ].filter((x): x is Segment => !!x);
 
     return seg('summary.text', { value: { join: ' ', items } });
@@ -253,9 +284,13 @@ export function describeModifyStat(
             }),
         ];
 
+    const scope = [e.skill, e.checkAbility].filter(Boolean).join(', ');
+
     return [
         seg('summary.effects.stat', {
             stat: statSegment(e.stat),
+            hasScope: scope ? 'yes' : 'no',
+            ...(scope && { scope }),
             hasLevels: e.spellLevels ? 'yes' : 'no',
             ...(e.spellLevels && { levels: e.spellLevels.join(', ') }),
             value: valueSegment(e),

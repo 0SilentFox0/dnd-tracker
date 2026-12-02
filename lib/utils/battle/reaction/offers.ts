@@ -21,6 +21,7 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import { controlledByDm } from '@/lib/utils/battle/participant/unit-control';
 import { spellLimitBlock } from '@/lib/utils/battle/spell/limits';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -149,12 +150,13 @@ export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
                 )
                     return [];
 
-                const targeting = spell.definition.targeting;
+                const targeting = resolveTargeting(
+                    spell.definition.targeting,
+                    p
+                );
 
                 const range =
-                    'range' in targeting
-                        ? (targeting.range as number | undefined)
-                        : undefined;
+                    'range' in targeting ? targeting.range : undefined;
 
                 const castTarget =
                     targeting.kind === 'self' ? p : subjectFor(on.whose);

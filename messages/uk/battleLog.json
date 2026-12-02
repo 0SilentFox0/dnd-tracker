@@ -66,7 +66,8 @@
     "targetTotalPlain": "Сумарна шкода ({target}): {final}",
     "immunityNote": "⛔ {target}: {label}",
     "threshold": "{damage} < поріг шкоди {threshold} → 0 урону",
-    "thresholdStep": "Поріг шкоди {threshold}"
+    "thresholdStep": "Поріг шкоди {threshold}",
+    "reduction": "Зменшення шкоди {label}: -{value}"
   },
   "details": {
     "damage": "Шкода: {rows}",
@@ -134,6 +135,7 @@
     "doubled": "🎲 крит: кубики шкоди подвоєно{server}",
     "doubledServer": " (сервер: {rolls})"
   },
+  "diceBonus": "🎲 {who}: кубики бонусу {list}",
   "rollMode": {
     "armorPenalty": "Броня без володіння",
     "farRange": "Далека дистанція",
@@ -193,6 +195,7 @@
     "planPending": "У плані бою є дії, що чекають на рішення ДМ"
   },
   "death": {
+    "advantage": "🎲 {name}: порятунок від смерті з перевагою ({first} / {second})",
     "wake": "🎲 {name}: кидок смерті 20 — приходить до тями з 1 HP",
     "stable": "🎲 {name}: кидок смерті {roll} — успіх, стабілізується",
     "success": "🎲 {name}: кидок смерті {roll} — успіх ({count}/{max})",
@@ -219,6 +222,7 @@
     "broke": "{head} — втрачає концентрацію на «{spell}»"
   },
   "saves": {
+    "spellMode": "Ефект заклинання",
     "head": "🎲 {name}: рятівний кидок {ability} {total} проти СК {dc}",
     "freed": "{head} — звільняється від стану «{effect}»",
     "kept": "{head} — стан «{effect}» лишається",
@@ -309,9 +313,11 @@
     "replayFailed": "Дію не вдалося завершити після паузи реакції"
   },
   "spell": {
+    "exploded": "🎲 Вибухові кубики: +{count} додатк.",
     "castCancelled": "{name}: накладання скасовано",
     "ingredientsSpent": "🧪 {name}: витрачено інгредієнти — {list}",
     "serverSaves": "🎲 рятівні кидки кинув сервер: {names}",
+    "saveImmunity": "🛡️ {target}: імунітет до {spell} від цього заклинача",
     "saveCrit": "🎯 {target}: {effect} — {flavor}"
   },
   "ability": {

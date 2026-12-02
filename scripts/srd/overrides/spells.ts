@@ -312,13 +312,13 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'modifyStat',
                 stat: 'attackBonus',
-                flat: 2,
+                roll: '+1d4',
                 duration: rounds(10),
             },
             {
                 kind: 'modifyStat',
                 stat: 'savingThrow',
-                flat: 2,
+                roll: '+1d4',
                 duration: rounds(10),
             },
         ],
@@ -332,13 +332,13 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'modifyStat',
                 stat: 'attackBonus',
-                flat: -2,
+                roll: '-1d4',
                 duration: rounds(10),
             },
             {
                 kind: 'modifyStat',
                 stat: 'savingThrow',
-                flat: -2,
+                roll: '-1d4',
                 duration: rounds(10),
             },
         ],
@@ -620,7 +620,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'damageBonus',
                 filter: { kind: 'physical' },
-                flat: 2,
+                roll: '+1d4',
                 duration: rounds(10),
             },
         ],
@@ -686,7 +686,6 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     },
     // the caster's own psychic damage is the real price of the spell
     'srd-2024_contact-other-plane': { targeting: { kind: 'self' } },
-    // the extra 1d6 is its average, paid by the caster against the marked target
     'srd-2024_hex': {
         ...NO_DAMAGE,
         targeting: { kind: 'enemy', range: 90 },
@@ -697,7 +696,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'damageBonus',
                 filter: { kind: 'all' },
-                flat: 3,
+                roll: '+1d6',
                 perMark: 'hex',
                 target: 'self',
                 duration: rounds(SPELL_DURATION),
@@ -717,7 +716,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'damageBonus',
                 filter: { kind: 'physical' },
-                flat: 3,
+                roll: '+1d6',
                 perMark: 'hunters-mark',
                 target: 'self',
                 duration: rounds(SPELL_DURATION),
@@ -769,7 +768,12 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_expeditious-retreat': {
         targeting: { kind: 'self' },
         spellEffects: [
-            { kind: 'grantAction', extraActions: 1, only: ['dash'], target: 'self' },
+            {
+                kind: 'grantAction',
+                extraActions: 1,
+                only: ['dash'],
+                target: 'self',
+            },
             {
                 kind: 'flag',
                 flag: 'cunningAction',
@@ -778,12 +782,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
+    // the chosen damage type is not modelled (chooseOne holds at most 7 options): the reduction applies to any type
     'srd-2024_resistance': {
         spellEffects: [
             {
-                kind: 'modifyStat',
-                stat: 'savingThrow',
-                flat: 2,
+                kind: 'flag',
+                flag: 'damageReduction',
+                amount: '1d4',
+                perTurn: 1,
                 duration: rounds(10),
             },
         ],
@@ -791,9 +797,9 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_guidance': {
         spellEffects: [
             {
-                kind: 'flag',
-                flag: 'checkAdvantage',
-                skills: 'all',
+                kind: 'modifyStat',
+                stat: 'checkBonus',
+                roll: '+1d4',
                 duration: rounds(10),
             },
         ],
@@ -803,6 +809,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'flag',
                 flag: 'disadvantageForAttackers',
+                vsCreatureTypes: [
+                    'aberration',
+                    'celestial',
+                    'elemental',
+                    'fey',
+                    'fiend',
+                    'undead',
+                ],
                 duration: rounds(SPELL_DURATION),
             },
         ],
@@ -873,6 +887,8 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 abilities: ['wisdom'],
                 duration: rounds(10),
             },
+            { kind: 'flag', flag: 'deathSaveAdvantage', duration: rounds(10) },
+            { kind: 'flag', flag: 'healMaximize', duration: rounds(10) },
         ],
     },
     'srd-2024_enlargereduce': {
@@ -882,7 +898,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'damageBonus',
                 filter: { kind: 'physical' },
-                flat: 2,
+                roll: '+1d4',
                 duration: rounds(10),
             },
             {
@@ -908,8 +924,8 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         spellEffects: [
             {
                 kind: 'damageBonus',
-                filter: { kind: 'physical' },
-                percent: -50,
+                filter: { kind: 'all', ability: 'strength' },
+                roll: '-1d8',
                 duration: rounds(10),
             },
         ],
@@ -974,14 +990,51 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
+    'srd-2024_harm': {
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'necrotic',
+            },
+            {
+                kind: 'maxHpBoost',
+                reduce: true,
+                fromDamageDealt: true,
+                amount: { percentOf: 'eventDamage', value: 100 },
+            },
+        ],
+    },
+    'srd-2024_storm-of-vengeance': {
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 300,
+            side: 'enemy',
+            maxTargets: 20,
+            exact: true,
+            range: 600,
+        },
+    },
+    'srd-2024_tsunami': {
+        targeting: {
+            kind: 'template',
+            shape: 'line',
+            size: 300,
+            side: 'enemy',
+            maxTargets: 20,
+            range: 600,
+        },
+    },
     'srd-2024_pass-without-trace': {
         targeting: { kind: 'area', side: 'ally', maxTargets: 20, range: 30 },
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'flag',
-                flag: 'skillProficiency',
-                skills: ['stealth'],
+                kind: 'modifyStat',
+                stat: 'checkBonus',
+                skill: 'stealth',
+                flat: 10,
                 duration: rounds(SPELL_DURATION),
             },
         ],
@@ -1031,7 +1084,9 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             ]),
         ],
     },
+    // spellcasting modifier is Charisma
     'srd-2024_sorcerous-burst': {
+        casting: { text: 'action', exploding: { max: { formula: 'cha_mod' } } },
         dice: 1,
         dieSides: 8,
         targeting: { kind: 'enemy', range: 120 },

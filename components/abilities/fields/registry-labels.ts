@@ -9,6 +9,8 @@ const SET_PREFIX: Record<string, string> = {
     stat: 'stats',
     'filter.kind': 'damageFilters',
     target: 'targets',
+    skill: 'options.skills',
+    checkAbility: 'options.abilities',
 };
 
 export const optionSetKey = (field: string) =>

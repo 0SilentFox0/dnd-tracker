@@ -26,6 +26,7 @@ import {
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { dealResistedHits } from '@/lib/utils/battle/damage/resisted-ability-damage';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -114,6 +115,9 @@ export function resolveHit(p: ResolveHitParams): {
         attack.damageType,
         attackerId
     );
+
+    if (hitDamage.perTurnSpent)
+        put(flow, markPerTurnSpent(getP(flow, targetId)));
 
     if (guarded.guardianId) {
         const guardian = getP(flow, guarded.guardianId);

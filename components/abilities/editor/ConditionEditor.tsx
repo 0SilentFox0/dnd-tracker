@@ -36,6 +36,14 @@ function defaultFor(type: Condition['type']): Condition {
             return { type, traits: ['finesse'] };
         case 'targetRace':
             return { type, races: [''] };
+        case 'targetSize':
+            return { type, who: 'eventTarget', max: 'medium' };
+        case 'targetHasTag':
+            return { type, who: 'eventTarget', tags: ['undead'] };
+        case 'saveResult':
+            return { type, result: 'fail' };
+        case 'onTerrain':
+            return { type, who: 'eventTarget', kind: 'difficult' };
         case 'targetDead':
         case 'actorIsEnemy':
         case 'allyAdjacent':

@@ -1,5 +1,6 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import {
     countMarks,
@@ -26,6 +27,8 @@ export function applyMark(
     const { ability, effect, ctx } = input;
 
     const owner = findParticipant(input.participants, input.ownerId);
+
+    const roundsTotal = durationRounds(effect.duration, owner, ctx.rng);
 
     const counts: number[] = [];
 
@@ -56,7 +59,7 @@ export function applyMark(
                     source: effectSource(owner, ability),
                     name: ability.name,
                     type: die > 0 || effect.positive ? 'buff' : 'debuff',
-                    rounds: effect.duration.rounds,
+                    rounds: roundsTotal,
                     stackable: die === 0,
                     countdownAtTurnStart: true,
                     ...(heldDie &&

@@ -1,25 +1,65 @@
+import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
+import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
+import {
+    participantSize,
+    sizeWithin,
+} from '@/lib/utils/battle/participant/size';
+import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-
-const norm = (s: string) => s.trim().toLowerCase();
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export function matchesTargetFilter(
     p: BattleParticipant,
     filter: SpellTargetFilter | undefined,
     level: { spellLevel: number; castLevel?: number },
-    rules?: Pick<Ruleset, 'system'>
+    rules?: Pick<Ruleset, 'system'>,
+    scene?: { caster?: BattleParticipant; map?: BattleMapConfig | null }
 ): boolean {
     if (!filter) return true;
 
-    const { creatureTypes, tags, maxCr, maxCrPerLevel, movement } = filter;
+    const {
+        creatureTypes,
+        tags,
+        maxCr,
+        maxCrPerLevel,
+        movement,
+        sizes,
+        conditions,
+        excludeCreatureTypes,
+        requiresLineOfSight,
+    } = filter;
 
     const type = p.abilities.creatureType;
 
+    if (creatureTypes && !creatureTypeIn(creatureTypes, type)) return false;
+
+    if (excludeCreatureTypes && creatureTypeIn(excludeCreatureTypes, type))
+        return false;
+
+    if (sizes && !sizeWithin(participantSize(p, rules), sizes)) return false;
+
     if (
-        creatureTypes &&
-        (!type || !creatureTypes.some((t) => norm(t) === norm(type)))
+        conditions &&
+        !conditions.some((key) =>
+            key === GRAPPLED_BY_CASTER
+                ? !!scene?.caster &&
+                  conditionSourceIds(p, 'grappled').includes(
+                      scene.caster.basicInfo.id
+                  )
+                : !!findEffectMarker(p, key)
+        )
+    )
+        return false;
+
+    if (
+        requiresLineOfSight &&
+        scene?.caster &&
+        !wallsAllowSight(scene.map, scene.caster, p)
     )
         return false;
 

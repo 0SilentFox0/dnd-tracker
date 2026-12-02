@@ -4,7 +4,7 @@ import type { Rng } from './types';
 import type { Amount } from '@/lib/utils/abilities/schema';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
-import { rollDice } from '@/lib/utils/common/dice';
+import { diceMax, expandDice, rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -43,6 +43,7 @@ export function resolveAmount(
         target?: BattleParticipant;
         eventDamage?: number;
         spellRoll?: number;
+        maximize?: boolean;
         rng: Rng;
         participants?: BattleParticipant[];
         rules: Pick<Ruleset, 'system'>;
@@ -50,7 +51,10 @@ export function resolveAmount(
 ): number {
     if (typeof amount === 'number') return amount;
 
-    if (typeof amount === 'string') return rollDice(amount, input.rng);
+    if (typeof amount === 'string')
+        return input.maximize
+            ? diceMax(amount)
+            : rollDice(amount, input.rng);
 
     if ('scale' in amount) return 0;
 
@@ -58,7 +62,13 @@ export function resolveAmount(
         return Math.max(
             0,
             Math.floor(
-                evaluateFormula(amount.formula, formulaContext(input.owner))
+                evaluateFormula(
+                    expandDice(
+                        amount.formula,
+                        input.maximize ? 'max' : input.rng
+                    ),
+                    formulaContext(input.owner)
+                )
             )
         );
 

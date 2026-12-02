@@ -35,7 +35,7 @@ import {
 } from '@/lib/utils/battle/spell/targeting/types';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
-import type { SpellTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
+import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

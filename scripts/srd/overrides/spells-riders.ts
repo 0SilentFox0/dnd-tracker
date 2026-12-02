@@ -309,6 +309,36 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
+    'srd-2024_sleep': {
+        spellEffects: [
+            {
+                kind: 'applyCondition',
+                condition: 'incapacitated',
+                duration: rounds(10),
+                saveEnds: {
+                    ability: 'wisdom',
+                    tally: {
+                        successes: 1,
+                        failures: 1,
+                        onFail: [{ condition: 'unconscious', rounds: 10 }],
+                    },
+                },
+            },
+        ],
+    },
+    'srd-2024_blight': {
+        resolution: {
+            kind: 'save',
+            ability: 'constitution',
+            onSuccess: 'half',
+            saveModeIf: [
+                {
+                    if: { type: 'targetCreatureType', types: ['plant'] },
+                    mode: 'disadvantage',
+                },
+            ],
+        },
+    },
     'srd-2024_slow': {
         spellEffects: [
             {
@@ -344,7 +374,12 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_vicious-mockery': {
         spellEffects: [
             strike('psychic'),
-            { kind: 'flag', flag: 'disadvantage', duration: rounds(1) },
+            {
+                kind: 'flag',
+                flag: 'disadvantage',
+                consumeOn: 'ownAttack',
+                duration: rounds(1),
+            },
         ],
     },
     'srd-2024_befuddlement': {
@@ -453,7 +488,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'damageBonus',
                 filter: { kind: 'all' },
-                flat: 4,
+                roll: '+1d8',
                 perMark: 'bestow-curse',
                 target: 'self',
                 duration: rounds(SPELL_DURATION),

@@ -10,6 +10,7 @@ import { MONSTER_ACTION_OVERRIDES } from '../overrides/monster-actions';
 import { MONSTER_ACTIONS_GROUP } from './spell-groups';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
+import { TARGETING_BOUNDS } from '@/lib/constants/spells';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
 import type { UnitSpellcasting } from '@/types/units';
@@ -47,7 +48,7 @@ function targeting(text: string): SpellTargeting {
         return {
             kind: 'template',
             shape,
-            size: clamp(Number(area[1]), 5, 120),
+            size: clamp(Number(area[1]), 5, TARGETING_BOUNDS.size[1]),
             side: 'enemy',
             maxTargets: 20,
             ...(shape === 'circle' && {
@@ -216,6 +217,25 @@ export function saveAction(
     };
 }
 
+function withOverride(spell: SpellRow): SpellRow {
+    const { filter, resolution, ...override } =
+        MONSTER_ACTION_OVERRIDES[spell.slug] ?? {};
+
+    return {
+        ...spell,
+        ...override,
+        ...(filter && {
+            targeting: { ...spell.targeting, filter } as SpellRow['targeting'],
+        }),
+        ...(resolution && {
+            resolution: {
+                ...spell.resolution,
+                ...resolution,
+            } as SpellRow['resolution'],
+        }),
+    };
+}
+
 export function convertMonsterActions(data: Open5eData): SpellRow[] {
     const creatures = new Map(data.creatures.map((c) => [c.pk, c]));
 
@@ -225,14 +245,7 @@ export function convertMonsterActions(data: Open5eData): SpellRow[] {
 
             const result = creature ? saveAction(a, creature) : null;
 
-            return result
-                ? [
-                      {
-                          ...result.spell,
-                          ...MONSTER_ACTION_OVERRIDES[result.spell.slug],
-                      },
-                  ]
-                : [];
+            return result ? [withOverride(result.spell)] : [];
         })
         .sort(bySlug);
 }

@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     replaceParticipant,
@@ -65,13 +66,19 @@ export function applyGrantCasts({
 
         const poolKey = castPoolKey(castId, index);
 
+        const rounds = durationRounds(
+            effect.duration,
+            findParticipant(flow.ps, casterId),
+            flow.ctx.rng
+        );
+
         const grant: SpellGrant = {
             spellId: spell.id,
             key: `cast:${castId}:${index}`,
             label: effect.label,
             inline: effect.cast,
             castCost: effect.cost,
-            expiresRound: round + effect.duration.rounds,
+            expiresRound: round + rounds,
             ...(effect.uses && { pool: poolKey, cost: 1 }),
             ...(!effect.uses && { cost: 0 }),
             ...(concentrationOf && { concentrationOf }),
@@ -100,7 +107,7 @@ export function applyGrantCasts({
                 textRef('battleLog.spellFx.grantCast', {
                     holder: holder.basicInfo.name,
                     label: effect.label,
-                    rounds: durationRef(effect.duration.rounds),
+                    rounds: durationRef(rounds),
                 })
             );
         }

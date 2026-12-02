@@ -3,7 +3,9 @@ import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import {
     collectModifiers,
     type ModifierResult,
+    rollDiceBonuses,
     type Ruleset,
+    textRef,
     uniqueLines,
     withSelf,
 } from '@/lib/utils/battle/kit';
@@ -21,6 +23,8 @@ import type {
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
+
+const SPELL_MODE_LABEL: LogLine = textRef('battleLog.saves.spellMode');
 
 const covers = (
     abilities: readonly AbilityKey[] | 'all',
@@ -200,11 +204,25 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
         source
     );
 
-    const mode: SaveRollMode = input.advantage
-        ? sm.reasons.disadvantage.length > 0
-            ? 'normal'
-            : 'advantage'
-        : sm.mode;
+    const reasons = {
+        advantage: input.advantage
+            ? uniqueLines([...sm.reasons.advantage, SPELL_MODE_LABEL])
+            : sm.reasons.advantage,
+        disadvantage: input.disadvantage
+            ? uniqueLines([...sm.reasons.disadvantage, SPELL_MODE_LABEL])
+            : sm.reasons.disadvantage,
+    };
+
+    const hasAdv = reasons.advantage.length > 0;
+
+    const hasDis = reasons.disadvantage.length > 0;
+
+    const mode: SaveRollMode =
+        hasAdv && !hasDis
+            ? 'advantage'
+            : hasDis && !hasAdv
+              ? 'disadvantage'
+              : 'normal';
 
     const { autoFail } = sm;
 
@@ -222,12 +240,17 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
 
     const { roll, rolls } = rollD20WithMode(mode, rng, presetRoll);
 
+    const modifiers = collectModifiers(ps, target.basicInfo.id, {
+        stat: 'savingThrow',
+        saveAbility: ability,
+    });
+
+    const dice = rollDiceBonuses(modifiers.rolls, rng);
+
     const bonus =
         proficiencyBonus(target, ability, entries, rules) +
-        collectModifiers(ps, target.basicInfo.id, {
-            stat: 'savingThrow',
-            saveAbility: ability,
-        }).flat;
+        modifiers.flat +
+        dice.total;
 
     const base = roll + mod + bonus;
 
@@ -249,6 +272,7 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
         mod,
         bonus,
         total,
+        ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
         ...(offered && { riderBonus: offered.bonus }),
         success: dc !== undefined && total >= dc,
         mode,

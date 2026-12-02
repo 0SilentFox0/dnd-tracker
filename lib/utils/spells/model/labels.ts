@@ -2,6 +2,7 @@ import type { SpellCost, SpellResolution, SpellTargeting } from './schema';
 
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
+import { formulaText } from '@/lib/utils/spells/model/formula-text';
 import type { TextRef } from '@/types/text';
 
 export function targetingLabel(t: SpellTargeting): TextRef {
@@ -10,7 +11,7 @@ export function targetingLabel(t: SpellTargeting): TextRef {
             t.side === 'enemy'
                 ? 'spells.inline.area.enemy'
                 : 'spells.inline.area.ally',
-            { count: t.maxTargets }
+            { count: formulaText(t.maxTargets) }
         );
 
     if (t.kind === 'template')
@@ -18,17 +19,17 @@ export function targetingLabel(t: SpellTargeting): TextRef {
             shape: dynamicTextRef(
                 `spells.shapes.${t.hollow && t.shape === 'circle' ? 'ring' : t.shape}`
             ),
-            size: t.size,
+            size: formulaText(t.size),
         });
 
     return dynamicTextRef(`spells.inline.targeting.${t.kind}`);
 }
 
 export function targetingFacetKey(t: SpellTargeting): string {
-    if (t.kind === 'area') return `area:${t.side}:${t.maxTargets}`;
+    if (t.kind === 'area') return `area:${t.side}:${formulaText(t.maxTargets)}`;
 
     if (t.kind === 'template')
-        return `template:${t.hollow && t.shape === 'circle' ? 'ring' : t.shape}:${t.size}`;
+        return `template:${t.hollow && t.shape === 'circle' ? 'ring' : t.shape}:${formulaText(t.size)}`;
 
     return t.kind;
 }
@@ -39,7 +40,7 @@ export function spellLabelsOf(t: Translator) {
             if (target.kind === 'area')
                 return t(
                     `spells.inline.area.${target.side === 'enemy' ? 'enemy' : 'ally'}`,
-                    { count: target.maxTargets }
+                    { count: formulaText(target.maxTargets) }
                 );
 
             if (target.kind === 'template')
@@ -47,7 +48,7 @@ export function spellLabelsOf(t: Translator) {
                     shape: t(
                         `spells.shapes.${target.hollow && target.shape === 'circle' ? 'ring' : target.shape}`
                     ),
-                    size: target.size,
+                    size: formulaText(target.size),
                 });
 
             return t(`spells.inline.targeting.${target.kind}`);

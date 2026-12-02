@@ -1,27 +1,24 @@
 'use client';
 
 import type { FieldProps } from './FieldRenderer';
+import { FlatField } from './FlatField';
 
-import { Input } from '@/components/ui/input';
-import type { Duration } from '@/lib/utils/abilities/schema';
+import type { Duration, Rounds } from '@/lib/utils/abilities/schema';
 
 export function DurationField({
     id,
     value,
+    meta,
     onChange,
 }: FieldProps<Duration | undefined>) {
     return (
-        <Input
+        <FlatField
             id={id}
-            type="number"
-            min={1}
-            value={value?.rounds ?? ''}
-            onChange={(e) =>
-                onChange(
-                    e.target.value === ''
-                        ? undefined
-                        : { rounds: Number(e.target.value) }
-                )
+            noScale
+            meta={meta}
+            value={value?.rounds}
+            onChange={(v) =>
+                onChange(v === undefined ? undefined : { rounds: v as Rounds })
             }
         />
     );

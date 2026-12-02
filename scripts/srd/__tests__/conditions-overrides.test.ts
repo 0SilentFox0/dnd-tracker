@@ -10,6 +10,7 @@ interface Effect {
     kind: string;
     condition?: string;
     escapeDc?: unknown;
+    then?: Effect[];
     breakOnDamageFrom?: string;
     endsOn?: string[];
     saveEnds?: {
@@ -35,11 +36,19 @@ const spells = read<SpellRow>('spells.json');
 
 const units = read<UnitRow>('units.json');
 
+const flatten = (effects: Effect[]): Effect[] =>
+    effects.flatMap((e) => [e, ...flatten(e.then ?? [])]);
+
 const effectsOf = (slug: string): Effect[] =>
-    spells.find((s) => s.slug === slug)?.spellEffects ?? [];
+    flatten(spells.find((s) => s.slug === slug)?.spellEffects ?? []);
 
 const cond = (slug: string, condition: string) =>
     effectsOf(slug).find(
+        (e) => e.kind === 'applyCondition' && e.condition === condition
+    );
+
+const topLevelCond = (slug: string, condition: string) =>
+    (spells.find((s) => s.slug === slug)?.spellEffects ?? []).find(
         (e) => e.kind === 'applyCondition' && e.condition === condition
     );
 
@@ -102,7 +111,7 @@ describe('part 7a condition data', () => {
 
     it('nightmare deals damage only, no unconditional unconscious', () => {
         expect(
-            cond('srd-2024_incubus_nightmare-recharge-6', 'unconscious')
+            topLevelCond('srd-2024_incubus_nightmare-recharge-6', 'unconscious')
         ).toBeUndefined();
     });
 

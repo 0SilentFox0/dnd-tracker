@@ -1,10 +1,14 @@
 import { textRef } from '@/lib/i18n/text-ref';
-import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import {
+    collectModifiers,
+    type DiceBonus,
+} from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
     isActive,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import type { FlagEffect } from '@/lib/utils/abilities/schema';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { effectName } from '@/lib/utils/battle/common/terms';
@@ -18,6 +22,7 @@ import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import * as reachCheck from '@/lib/utils/battle/grid/reach-check';
 import { isObscured } from '@/lib/utils/battle/grid/terrain';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
+import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import {
     ARMOR_PENALTY_LABEL,
     armorPenalty,
@@ -85,6 +90,19 @@ export function attackBonusOf(
     );
 }
 
+export const attackDiceOf = (
+    attacker: BattleParticipant,
+    attack: BattleAttack,
+    participants: BattleParticipant[] = [attacker],
+    extra?: StaticEffect[]
+): DiceBonus[] =>
+    collectModifiers(
+        withSelf(participants, attacker),
+        attacker.basicInfo.id,
+        { stat: 'attackBonus', attackKind: attackKindOf(attack.type) },
+        extra
+    ).rolls;
+
 const OBSCURED_ATTACKER_LABEL = textRef('battleLog.rollMode.obscuredAttacker');
 
 const OBSCURED_TARGET_LABEL = textRef('battleLog.rollMode.obscuredTarget');
@@ -118,6 +136,15 @@ export function rollModeReasonsOf(
             | 'proneDefense',
         extra?: StaticEffect[]
     ) => collectModifiers(ps, pid, { flag }, extra).entries;
+
+    const forAttacker = (e: { flag?: FlagEffect }) => {
+        const types =
+            e.flag && 'vsCreatureTypes' in e.flag
+                ? e.flag.vsCreatureTypes
+                : undefined;
+
+        return !types || creatureTypeIn(types, attacker.abilities.creatureType);
+    };
 
     const target = opts.targetId
         ? findParticipant(ps, opts.targetId)
@@ -215,7 +242,7 @@ export function rollModeReasonsOf(
                       opts.targetId,
                       'advantageForAttackers',
                       opts.targetExtra
-                  )
+                  ).filter(forAttacker)
               )
             : []),
         ...(adjacent ? proneDefense : []),
@@ -238,7 +265,9 @@ export function rollModeReasonsOf(
                       'disadvantageForAttackers',
                       opts.targetExtra
                   ).filter(
-                      (e) => !(attackerSees && e.condition === 'invisible')
+                      (e) =>
+                          forAttacker(e) &&
+                          !(attackerSees && e.condition === 'invisible')
                   )
               )
             : []),

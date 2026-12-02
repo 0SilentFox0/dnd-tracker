@@ -30,6 +30,7 @@ import {
     healedEvent,
 } from '@/lib/utils/battle/common/emit-events';
 import { effectName } from '@/lib/utils/battle/common/terms';
+import { restoreMaxHp } from '@/lib/utils/battle/conditions/query';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { clearGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import {
@@ -327,7 +328,10 @@ function applyStartOfTurnDamage(
             damageMessages.push(...zones.messages);
         }
 
-        const hotResult = applyHOTEffects(updatedParticipant);
+        const hotResult = applyHOTEffects(
+            updatedParticipant,
+            replaceParticipant(others, updatedParticipant)
+        );
 
         events.push(
             healedEvent({
@@ -357,13 +361,18 @@ function applyStartOfTurnDamage(
 
         expiredEffects = expired;
 
-        updatedParticipant = {
-            ...updatedParticipant,
-            battleData: {
-                ...updatedParticipant.battleData,
-                activeEffects: armEffects(kept),
+        updatedParticipant = restoreMaxHp(
+            {
+                ...updatedParticipant,
+                battleData: {
+                    ...updatedParticipant.battleData,
+                    activeEffects: armEffects(kept),
+                },
             },
-        };
+            updatedParticipant.battleData.activeEffects.filter(
+                (e) => !kept.some((k) => k.id === e.id)
+            )
+        );
     }
 
     return {

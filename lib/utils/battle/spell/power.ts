@@ -1,5 +1,6 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import {
@@ -8,6 +9,7 @@ import {
 } from '@/lib/utils/battle/damage/hero-dm-multiplier';
 import { multiplierRow, stepRow } from '@/lib/utils/battle/damage/rows';
 import { signed } from '@/lib/utils/common/format';
+import type { Rng } from '@/lib/utils/common/rng';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellPowerSource } from '@/lib/utils/rules/systems/types';
@@ -45,6 +47,7 @@ export function computeSpellPower(input: {
     damageBonus?: number;
     spell?: SpellPowerSource;
     overcastDamage?: number;
+    rng?: Rng;
 }): SpellPower {
     const { caster, rolls } = input;
 
@@ -90,6 +93,14 @@ export function computeSpellPower(input: {
             );
     }
 
+    const diceFlat = mods.rolls.reduce((acc, b) => {
+        const value = rollDiceBonuses([b], input.rng).total;
+
+        breakdown.push(stepRow(b.label, `${signed(value)} (${b.dice})`));
+
+        return acc + value;
+    }, 0);
+
     const abilityMod = input.addAbilityMod
         ? (ruleSystemOf(input.rules).magic.spellAbilityMod?.(caster) ?? null)
         : null;
@@ -112,7 +123,7 @@ export function computeSpellPower(input: {
             )
         );
 
-    const raw = heal + mods.flat + percentBonus + (abilityMod?.mod ?? 0);
+    const raw = heal + mods.flat + diceFlat + percentBonus + (abilityMod?.mod ?? 0);
 
     const mult = heroMagicMultiplier(caster);
 

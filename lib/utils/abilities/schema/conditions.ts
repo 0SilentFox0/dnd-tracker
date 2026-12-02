@@ -5,9 +5,18 @@ import {
     type ConditionSubject,
     DAMAGE_KINDS,
     type DamageKind,
+    TERRAIN_CONDITION_KINDS,
+    type TerrainConditionKind,
 } from './kinds';
 
-export { CONDITION_SUBJECTS, type ConditionSubject } from './kinds';
+import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
+
+export {
+    CONDITION_SUBJECTS,
+    type ConditionSubject,
+    TERRAIN_CONDITION_KINDS,
+    type TerrainConditionKind,
+} from './kinds';
 
 export const WORN_ARMOR_KINDS = ['none', 'light', 'medium', 'heavy'] as const;
 
@@ -22,6 +31,15 @@ export type Condition =
     | { type: 'targetCreatureType'; types: string[] }
     | { type: 'targetRace'; races: string[] }
     | { type: 'weaponTrait'; traits: string[] }
+    | {
+          type: 'targetSize';
+          who: ConditionSubject;
+          min?: CreatureSize;
+          max?: CreatureSize;
+      }
+    | { type: 'targetHasTag'; who: ConditionSubject; tags: string[] }
+    | { type: 'saveResult'; result: 'fail' | 'success'; byAtLeast?: number }
+    | { type: 'onTerrain'; who: ConditionSubject; kind: TerrainConditionKind }
     | { type: 'targetDead' }
     | { type: 'actorIsEnemy' }
     | {
@@ -45,6 +63,17 @@ export type Condition =
     | { type: 'any'; conditions: Condition[] };
 
 const subject = z.enum(CONDITION_SUBJECTS);
+
+export function sizeRangeValid(r: {
+    min?: CreatureSize;
+    max?: CreatureSize;
+}): boolean {
+    if (!r.min && !r.max) return false;
+
+    if (!r.min || !r.max) return true;
+
+    return MONSTER_SIZES.indexOf(r.min) <= MONSTER_SIZES.indexOf(r.max);
+}
 
 const percent = z.number().min(1).max(100);
 
@@ -73,6 +102,31 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
         z.object({
             type: z.literal('weaponTrait'),
             traits: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
+        }),
+        z
+            .object({
+                type: z.literal('targetSize'),
+                who: subject,
+                min: z.enum(MONSTER_SIZES).optional(),
+                max: z.enum(MONSTER_SIZES).optional(),
+            })
+            .refine(sizeRangeValid, {
+                message: 'abilities.validation.sizeRange',
+            }),
+        z.object({
+            type: z.literal('targetHasTag'),
+            who: subject,
+            tags: z.array(z.string().trim().min(1).max(40)).min(1).max(5),
+        }),
+        z.object({
+            type: z.literal('saveResult'),
+            result: z.enum(['fail', 'success']),
+            byAtLeast: z.number().int().min(1).max(20).optional(),
+        }),
+        z.object({
+            type: z.literal('onTerrain'),
+            who: subject,
+            kind: z.enum(TERRAIN_CONDITION_KINDS),
         }),
         z.object({ type: z.literal('targetDead') }),
         z.object({ type: z.literal('actorIsEnemy') }),

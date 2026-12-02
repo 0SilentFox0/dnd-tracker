@@ -21,6 +21,7 @@ import {
     FORCED_ACTIONS,
     MANEUVERS,
     RESTRICTED_ACTION_KINDS,
+    ROLL_STATS,
     SAVE_SOURCE_TAGS,
     STAT_KEYS,
     type StatKey,
@@ -54,8 +55,13 @@ const timed = { ...target, duration: DurationSchema.optional() };
 
 const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 
-const hasValue = (e: { flat?: unknown; percent?: unknown }) =>
-    e.flat !== undefined || e.percent !== undefined;
+export const DiceBonusSchema = z.string().regex(/^[+-]?\d+d\d+$/);
+
+const hasValue = (e: {
+    flat?: unknown;
+    percent?: unknown;
+    roll?: unknown;
+}) => e.flat !== undefined || e.percent !== undefined || e.roll !== undefined;
 
 function atLeastAllowed(e: {
     stat: StatKey;
@@ -80,6 +86,9 @@ const ModifyStatSchema = z
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
         saveAbility: z.enum(ABILITY_KEYS).optional(),
+        skill: z.enum(DND_SKILLS).optional(),
+        checkAbility: z.enum(ABILITY_KEYS).optional(),
+        roll: DiceBonusSchema.optional(),
         spellLevels: z.array(z.number().int().min(1).max(9)).min(1).optional(),
         until: z.literal('turnEnd').optional(),
         ...timed,
@@ -96,7 +105,19 @@ const ModifyStatSchema = z
     .refine((e) => e.atLeast === undefined || atLeastAllowed(e), {
         message: 'abilities.validation.atLeastScope',
         path: ['atLeast'],
-    });
+    })
+    .refine(
+        (e) =>
+            e.roll === undefined ||
+            (ROLL_STATS as readonly string[]).includes(e.stat),
+        { message: 'abilities.validation.rollStat', path: ['roll'] }
+    )
+    .refine(
+        (e) =>
+            e.stat === 'checkBonus' ||
+            (e.skill === undefined && e.checkAbility === undefined),
+        { message: 'abilities.validation.checkOnly', path: ['skill'] }
+    );
 
 const SpellRollFlatSchema = z.object({
     spellRoll: z
@@ -117,6 +138,7 @@ const DamageBonusSchema = z
         }),
         flat: z.union([FlatSchema, SpellRollFlatSchema]).optional(),
         percent: FlatSchema.optional(),
+        roll: DiceBonusSchema.optional(),
         perMark: z.string().min(1).optional(),
         ...timed,
     })
@@ -139,6 +161,15 @@ const AbilitiesOrAll = z.union([
     z.array(AbilityKeySchema).min(1),
 ]);
 
+const creatureTypeList = z
+    .array(z.string().trim().min(1).max(40))
+    .min(1)
+    .max(10);
+
+// Editor text/select inputs emit strings; numeric ones become numbers
+const asNumberText = (v: unknown) =>
+    typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v;
+
 const FlagSchema = z.discriminatedUnion('flag', [
     z.object({
         ...flagBase,
@@ -155,10 +186,24 @@ const FlagSchema = z.discriminatedUnion('flag', [
         consumeOn: z.literal('ownAttack').optional(),
         until: z.literal('turnEnd').optional(),
     }),
-    z.object({ ...flagBase, flag: z.literal('disadvantage') }),
-    z.object({ ...flagBase, flag: z.literal('disadvantageForAttackers') }),
-    z.object({ ...flagBase, flag: z.literal('advantageForAttackers') }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('disadvantage'),
+        consumeOn: z.literal('ownAttack').optional(),
+    }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('disadvantageForAttackers'),
+        vsCreatureTypes: creatureTypeList.optional(),
+    }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('advantageForAttackers'),
+        vsCreatureTypes: creatureTypeList.optional(),
+    }),
     z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
+    z.object({ ...flagBase, flag: z.literal('healMaximize') }),
+    z.object({ ...flagBase, flag: z.literal('noHealing') }),
     z.object({
         ...flagBase,
         flag: z.literal('resistance'),
@@ -235,6 +280,20 @@ const FlagSchema = z.discriminatedUnion('flag', [
         percent: z.number().int().min(1).max(100),
     }),
     z.object({ ...flagBase, flag: z.literal('strikeAndReturn') }),
+    z.object({
+        ...flagBase,
+        flag: z.literal('damageReduction'),
+        amount: z.preprocess(
+            asNumberText,
+            z.union([z.number().int().min(1).max(100), z.string().regex(DICE_RE)])
+        ),
+        damageTypes: z
+            .array(z.string().trim().min(1).max(40))
+            .min(1)
+            .max(13)
+            .optional(),
+        perTurn: z.preprocess((v) => (v === '1' ? 1 : v), z.literal(1)).optional(),
+    }),
     z.object({
         ...flagBase,
         flag: z.literal('damageThreshold'),
@@ -444,8 +503,16 @@ const SaveTallySchema = z.object({
     onFail: z
         .array(
             z.object({
-                condition: z.union([AnyConditionSchema, CustomConditionKeySchema]),
-                rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS).optional(),
+                condition: z.union([
+                    AnyConditionSchema,
+                    CustomConditionKeySchema,
+                ]),
+                rounds: z
+                    .number()
+                    .int()
+                    .min(1)
+                    .max(MAX_DURATION_ROUNDS)
+                    .optional(),
             })
         )
         .max(2)
@@ -568,18 +635,31 @@ const RaiseDeadSchema = z.object({
     ...target,
 });
 
-const MaxHpBoostSchema = z.object({
-    kind: z.literal('maxHpBoost'),
-    amount: AmountSchema,
-    upcastAmount: z.number().int().min(1).max(100).optional(),
-    ...target,
-});
+const MaxHpBoostSchema = z
+    .object({
+        kind: z.literal('maxHpBoost'),
+        amount: AmountSchema,
+        upcastAmount: z.number().int().min(1).max(100).optional(),
+        reduce: z.literal(true).optional(),
+        fromDamageDealt: z.literal(true).optional(),
+        duration: DurationSchema.optional(),
+        ...target,
+    })
+    .refine(
+        (e) =>
+            e.reduce === true ||
+            (e.fromDamageDealt === undefined && e.duration === undefined),
+        {
+            message: 'abilities.validation.reduceOnly',
+            path: ['reduce'],
+        }
+    );
 
 const HelpSchema = z.object({ kind: z.literal('help'), ...target });
 
 const PushSchema = z.object({
     kind: z.literal('push'),
-    feet: z.number().int().min(5).max(30).multipleOf(5),
+    feet: z.number().int().min(5).max(60).multipleOf(5),
     from: z.literal('caster'),
     ...target,
 });

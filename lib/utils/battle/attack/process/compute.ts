@@ -75,6 +75,7 @@ export interface ComputeHitDamageResult {
     damageCalculation: DamageCalculationResult;
     physicalDamage: number;
     totalFinalDamage: number;
+    perTurnSpent: boolean;
     resistanceResult: { finalDamage: number; breakdown: LogLine[] };
     additionalDamageBreakdown: LogLine[];
     dmgMult: number;
@@ -144,6 +145,7 @@ export function computeHitDamage(
             ),
             actionModifiers: params.actionModifiers,
             statKey: attackAbilityFor(updatedAttacker, attack, params.rules),
+            rng: params.rng,
         }
     );
 
@@ -206,11 +208,15 @@ export function computeHitDamage(
             participants: allParticipants,
             attackKind: attackKindOf(attack.type),
             rules: params.rules,
+            rng: params.rng,
         }
     );
 
-    const { totalAdditionalDamage, additionalDamageBreakdown } =
-        applyResistanceForAdditional(
+    const {
+        totalAdditionalDamage,
+        additionalDamageBreakdown,
+        perTurnSpent,
+    } = applyResistanceForAdditional(
             updatedTarget,
             scaleAdditionalDamage(
                 updatedAttacker,
@@ -219,7 +225,8 @@ export function computeHitDamage(
             dmgMult,
             allParticipants,
             attackKindOf(attack.type),
-            params.rules
+            params.rules,
+            { rng: params.rng, perTurnSpent: resistanceResult.perTurnSpent }
         );
 
     const immune =
@@ -297,6 +304,7 @@ export function computeHitDamage(
         physicalDamage: state.damage,
         totalFinalDamage,
         resistanceResult,
+        perTurnSpent,
         additionalDamageBreakdown,
         dmgMult,
         statModifier,

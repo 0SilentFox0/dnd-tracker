@@ -1,11 +1,13 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import {
     applyRawDamage,
     applyRawHeal,
 } from '@/lib/utils/abilities/engine/effects/hp';
+import { conditionReadsSave } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import {
@@ -22,7 +24,11 @@ import { bothOnMap, cellsOf, footprintDistance } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
-import { applyResistance, immunityNote } from '@/lib/utils/battle/resistance';
+import {
+    applyResistance,
+    immunityNote,
+    markPerTurnSpent,
+} from '@/lib/utils/battle/resistance';
 import { outcomeFor } from '@/lib/utils/battle/spell/cast/outcome';
 import {
     applySoakAfterHit,
@@ -31,6 +37,7 @@ import {
 import {
     isDamageEffect,
     NO_TARGET_KINDS,
+    type Outcome,
     type SpellCastState,
     usesRoll,
 } from '@/lib/utils/battle/spell/cast/state';
@@ -106,7 +113,10 @@ function runEffect(
         targetIds: state.targetIds,
         ...state.info,
         roll,
-        damage: state.dealt,
+        damage:
+            effect.kind === 'maxHpBoost' && effect.fromDamageDealt
+                ? (state.dealtTo?.[ids[0]] ?? 0)
+                : state.dealt,
     };
 
     const r = applyEffect({
@@ -310,7 +320,12 @@ function dealSpellDamage(
     const soak = lethal ? undefined : soakSpellHit(state, id, planned);
 
     const resisted = lethal
-        ? { finalDamage: planned, steps: [], immunityApplied: false }
+        ? {
+              finalDamage: planned,
+              steps: [],
+              immunityApplied: false,
+              perTurnSpent: false,
+          }
         : applyResistance(
               target,
               soak?.amount ?? planned,
@@ -321,6 +336,7 @@ function dealSpellDamage(
                   school: spell.groupId,
                   extra: state.actionModifiers[id],
                   rules: flow.ctx.rules,
+                  rng: state.rng,
               }
           );
 
@@ -339,6 +355,10 @@ function dealSpellDamage(
         effect.damageType ?? 'magic',
         casterIdOf(state)
     );
+
+    if (resisted.perTurnSpent)
+        put(flow, markPerTurnSpent(getP(flow, id)));
+
     applySoakAfterHit(state, id, soak);
     absorbSpellDamage(state, id, resisted.finalDamage);
     state.damageSteps[id] = [
@@ -421,14 +441,36 @@ function distanceDamage(
         damageBonus:
             (state.spell.definition.damageBonus ?? 0) + state.extensionDamage ||
             undefined,
+        rng: state.rng,
     }).damage;
+}
+
+function maxedHeal(state: SpellCastState): number {
+    const { flow, spell } = state;
+
+    return computeSpellPower({
+        caster: getP(flow, casterIdOf(state)),
+        rules: flow.ctx.rules,
+        groupId: spell.groupId,
+        rolls: state.diceRolls.map(() => state.diceSides),
+        participants: flow.ps,
+        extra: state.actionModifiers[casterIdOf(state)],
+        addAbilityMod: spell.definition.addAbilityMod,
+        damageBonus:
+            (spell.definition.damageBonus ?? 0) + state.extensionDamage ||
+            undefined,
+    }).heal;
 }
 
 const baseFor = (state: SpellCastState, e: Effect, id: string) => {
     if (e.kind === 'dealDamage' && e.byDistance)
         return distanceDamage(state, e.byDistance, id);
 
-    return isDamageEffect(e) ? state.power.damage : state.power.heal;
+    if (isDamageEffect(e)) return state.power.damage;
+
+    return healFlagsOf(state.flow.ps, id).maximize
+        ? maxedHeal(state)
+        : state.power.heal;
 };
 
 export function fireSpellHit(
@@ -464,17 +506,45 @@ export function applyTo(
     id: string,
     index: number
 ): void {
+    applyWithOutcome(state, effect, effectIndex, id, index, undefined);
+}
+
+function applyWithOutcome(
+    state: SpellCastState,
+    effect: Effect,
+    effectIndex: number,
+    id: string,
+    index: number,
+    forced: Outcome | undefined
+): void {
     state.touchedIds.add(id);
 
     if (effect.kind === 'when') {
+        const known = outcomeFor(state, id);
+
         const branch = whenBranch(effect, {
             owner: getP(state.flow, casterIdOf(state)),
             targetId: id,
             participants: state.flow.ps,
             event: null,
+            ctx: {
+                rules: state.flow.ctx.rules,
+                map: state.flow.ctx.map,
+                save: known.save,
+            },
         });
 
-        for (const b of branch) applyTo(state, b, effectIndex, id, index);
+        const ungated =
+            conditionReadsSave(effect.if) && known.save
+                ? {
+                      skip: false,
+                      factor: 1,
+                      raceMultiplier: known.raceMultiplier,
+                  }
+                : undefined;
+
+        for (const b of branch)
+            applyWithOutcome(state, b, effectIndex, id, index, ungated);
 
         return;
     }
@@ -488,7 +558,7 @@ export function applyTo(
             baseFor(state, effect, id)
         );
 
-    const outcome = outcomeFor(state, id);
+    const outcome = forced ?? outcomeFor(state, id);
 
     if (
         outcome.negateEffects &&

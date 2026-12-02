@@ -2,6 +2,7 @@ import { ABILITY_VARIABLES, FORMULA_VARIABLE_NAMES } from './variables';
 
 import type { Flat } from '@/lib/utils/abilities/schema';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
+import { expandDice } from '@/lib/utils/common/dice';
 import type { BattleParticipant } from '@/types/battle';
 
 export const FORMULA_VARIABLES: readonly string[] = FORMULA_VARIABLE_NAMES;
@@ -18,6 +19,11 @@ export function resolveFlat(
     if (typeof flat === 'number') return flat;
 
     return 'formula' in flat
-        ? Math.floor(evaluateFormula(flat.formula, formulaContext(owner)))
+        ? Math.floor(
+              evaluateFormula(
+                  expandDice(flat.formula, 'average'),
+                  formulaContext(owner)
+              )
+          )
         : 0;
 }

@@ -12,7 +12,7 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import {
     exhaustionLevel,
-    restoreExhaustionHp,
+    restoreMaxHp,
     syncExhaustion,
 } from '@/lib/utils/battle/conditions';
 import { movementBudget } from '@/lib/utils/battle/grid/path';
@@ -347,7 +347,7 @@ describe('exhaustion from total level', () => {
         );
 
         return syncExhaustion(
-            restoreExhaustionHp(target({ ...r, participants: ps }), [removed])
+            restoreMaxHp(target({ ...r, participants: ps }), [removed])
         );
     };
 

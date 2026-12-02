@@ -3,6 +3,7 @@
   "log": {
     "endedByDamage": "🔓 {name}: «{effect}» спадає — шкода від сторони джерела",
     "damage": "💥 {ability}: {target} −{amount} HP",
+    "noHealing": "🚫 {target}: лікування не діє",
     "heal": "💚 {label}: {target} +{amount} HP",
     "revive": "✝️ {label}: {target} повертається з {hp} HP",
     "immuneTo": "⛔ {ability}: {target} — імунітет до {type}",
@@ -36,6 +37,7 @@
     "help": "🤝 {ability}: {target} має перевагу на наступну атаку",
     "regenSuppressed": "🚫 {label}: {target} не регенерує цього ходу",
     "hotTemp": "🛡 {ability}: +{amount} тимч. HP/раунд → {target} ({rounds})",
+    "maxHpReduced": "💔 {ability}: {target} втрачає {amount} максимальних HP",
     "maxHpBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних HP",
     "effectEnded": "✨ {ability}: ефект знято з {target}",
     "forcedAction": "🗣️ {ability}: {target} — {action}{hasSource, select, yes { (від {source})} other {}}",

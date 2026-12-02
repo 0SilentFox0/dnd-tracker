@@ -16,6 +16,7 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     AnchoredZoneEffect,
     BurstEffect,
+    CastTargeting,
     ChooseOneOption,
     GrantAbilityEffect,
     GrantCastEffect,
@@ -31,7 +32,10 @@ import type { GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export type ChosenSpell = Omit<CastableSpell, 'definition'> & {
-    definition: Omit<SpellDefinition, 'effects'> & { effects: Effect[] };
+    definition: Omit<SpellDefinition, 'effects' | 'targeting'> & {
+        effects: Effect[];
+        targeting: CastTargeting;
+    };
 };
 
 export interface Outcome {
@@ -42,6 +46,7 @@ export interface Outcome {
     negateEffects?: boolean;
     halfMiss?: boolean;
     attack?: { kind: AttackType; crit: boolean };
+    save?: { success: boolean; margin: number };
 }
 
 export interface SpellCastState {
@@ -122,7 +127,9 @@ export const isPerTarget = (e: Effect) =>
     (targetOf(e) === undefined || targetOf(e) === 'eventTarget');
 
 export const readsEventDamage = (e: Effect) =>
-    (e.kind === 'heal' || e.kind === 'dealDamage') &&
+    (e.kind === 'heal' ||
+        e.kind === 'dealDamage' ||
+        (e.kind === 'maxHpBoost' && e.fromDamageDealt === true)) &&
     typeof e.amount === 'object' &&
     'percentOf' in e.amount &&
     e.amount.percentOf === 'eventDamage';

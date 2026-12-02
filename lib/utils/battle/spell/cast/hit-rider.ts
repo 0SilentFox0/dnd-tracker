@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     replaceParticipant,
@@ -54,6 +55,12 @@ export function applyHitRiders({
     for (const { effect, index } of hitRidersOf(effects)) {
         const extraDice = riderDice(effect, upcastSteps);
 
+        const rounds = durationRounds(
+            effect.duration,
+            findParticipant(flow.ps, casterId),
+            flow.ctx.rng
+        );
+
         const holders =
             effect.target === 'eventTarget' ? targetIds : [casterId];
 
@@ -70,7 +77,7 @@ export function applyHitRiders({
                     timedKey: `${ability.key}#${index}@${casterId}`,
                     name: ability.name,
                     type: 'buff',
-                    rounds: effect.duration.rounds,
+                    rounds,
                     stackable: false,
                     source: effectSource(owner, ability),
                     ...(effect.expireAtTurnEnd && {

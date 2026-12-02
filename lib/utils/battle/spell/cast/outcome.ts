@@ -4,11 +4,14 @@ import type {
 } from '@/lib/constants/critical-effects';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import {
     findParticipant,
     replaceParticipant,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { narrowEventTarget } from '@/lib/utils/abilities/engine/core/when';
+import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
 import {
     forcedRollMode,
@@ -31,6 +34,7 @@ import {
     put,
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import {
     type CritKind,
@@ -46,6 +50,7 @@ import type {
     SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import { withSaveImmunity } from '@/lib/utils/battle/spell/save-immunity';
 import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunity';
 import { rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -125,6 +130,13 @@ function resolveSpellAttack(
 
     const mods = withSelf(flow.ps, caster);
 
+    const modifiers = collectModifiers(mods, caster.basicInfo.id, {
+        stat: 'attackBonus',
+        attackKind: attackKindOf(pseudoAttack.type),
+    });
+
+    const dice = rollDiceBonuses(modifiers.rolls, state.rng);
+
     const bonus =
         (state.attackBonus ??
             spellAttackBonus(
@@ -132,10 +144,11 @@ function resolveSpellAttack(
                 flow.ctx.rules,
                 spell.definition.addAbilityMod === true
             )) +
-        collectModifiers(mods, caster.basicInfo.id, {
-            stat: 'attackBonus',
-            attackKind: attackKindOf(pseudoAttack.type),
-        }).flat;
+        modifiers.flat +
+        dice.total;
+
+    if (dice.rolls.length > 0)
+        flow.messages.push(diceBonusLine(caster.basicInfo.name, dice.rolls));
 
     const ac = getEffectiveArmorClass(
         target,
@@ -430,7 +443,8 @@ export function resolveOutcome(
             target,
             spell.id,
             flow.ps,
-            state.actionModifiers[id]
+            state.actionModifiers[id],
+            state.caster.basicInfo.id
         )
     ) {
         flow.messages.push(
@@ -473,10 +487,26 @@ export function resolveOutcome(
 
         const dc = state.saveDc;
 
+        const modeIf = (def.resolution.saveModeIf ?? []).filter((e) =>
+            evaluateCondition(e.if, {
+                owner: state.caster,
+                participants: flow.ps,
+                event: narrowEventTarget(null, state.caster.basicInfo.id, id),
+                rules: flow.ctx.rules,
+                map: flow.ctx.map,
+            })
+        );
+
         const r = saves.roll({
             target,
             ability: saveAbility,
             dc,
+            ...(modeIf.some((e) => e.mode === 'advantage') && {
+                advantage: true,
+            }),
+            ...(modeIf.some((e) => e.mode === 'disadvantage') && {
+                disadvantage: true,
+            }),
             participants: flow.ps,
             rules: flow.ctx.rules,
             rng: state.rng,
@@ -512,6 +542,13 @@ export function resolveOutcome(
 
         const success = resisted.result.success;
 
+        const margin = r.autoFail ? -99 : dc === undefined ? 0 : total - dc;
+
+        const saveInfo = {
+            success,
+            margin: success ? Math.max(0, margin) : Math.min(-1, margin),
+        };
+
         state.saves.push({
             participantId: id,
             ability: saveAbility,
@@ -540,6 +577,11 @@ export function resolveOutcome(
                 : '';
 
         const outcome = success ? (factor > 0 ? 'half' : 'success') : 'fail';
+
+        if (r.bonusDice?.length)
+            flow.messages.push(
+                diceBonusLine(target.basicInfo.name, r.bonusDice)
+            );
 
         flow.messages.push(
             r.autoFail
@@ -579,9 +621,36 @@ export function resolveOutcome(
 
         if (crit?.type === 'negate_damage') factor = 0;
 
-        if (factor === 0) return SKIPPED;
+        if (success && def.resolution.immunityAfterSave) {
+            const immunity = def.resolution.immunityAfterSave;
+
+            const current = getP(flow, id);
+
+            const marked = withSaveImmunity(current, {
+                spellId: spell.id,
+                spellName: spell.name,
+                caster: state.caster,
+                rounds: immunity.rounds,
+                hours: immunity.hours,
+                round: flow.ctx.round,
+            });
+
+            if (marked !== current) {
+                put(flow, marked);
+
+                flow.messages.push(
+                    textRef('battleLog.spell.saveImmunity', {
+                        target: current.basicInfo.name,
+                        spell: spell.name,
+                    })
+                );
+            }
+        }
+
+        if (factor === 0) return { ...SKIPPED, save: saveInfo };
 
         return {
+            save: saveInfo,
             skip: false,
             factor,
             raceMultiplier:

@@ -26,7 +26,12 @@ const EFFECT_STOPS: Readonly<Record<string, string>> = {
     Effect: effectStub,
     SpellEffect: effectStub,
     NonRandomEffect: effectStub,
-    ...Object.fromEntries(EFFECT_KINDS.map((k) => [`Effect.${k}`, effectStub])),
+    ...Object.fromEntries(
+        EFFECT_KINDS.map((k) => [
+            `Effect.${k}`,
+            `Effect kind "${k}". Schema: content_schema(kind: "abilities", effectKind: "${k}")`,
+        ])
+    ),
 };
 
 const STOPS: Readonly<Record<string, string>> = {

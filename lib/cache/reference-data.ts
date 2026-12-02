@@ -173,11 +173,13 @@ export async function getCachedInterruptSpells(
             return rows.map((row) => {
                 const { targeting } = readSpellDefinition(row);
 
+                const reach = 'range' in targeting ? targeting.range : undefined;
+
                 return {
                     id: row.id,
                     name: row.name,
                     level: row.level,
-                    range: ('range' in targeting && targeting.range) || 60,
+                    range: (typeof reach === 'number' && reach) || 60,
                 };
             });
         },

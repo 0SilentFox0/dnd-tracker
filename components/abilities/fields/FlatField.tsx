@@ -25,7 +25,8 @@ export function FlatField({
     id,
     value,
     onChange,
-}: FieldProps<Flat | undefined>) {
+    noScale,
+}: FieldProps<Flat | undefined> & { noScale?: boolean }) {
     const t = useTranslations('abilities.fields');
 
     const { campaignId, classColumns: columns } = useAbilityEditor();
@@ -39,7 +40,7 @@ export function FlatField({
     const modes = [
         { value: 'number', label: t('modes.number') },
         { value: 'formula', label: t('modes.formula') },
-        ...(columns ? [{ value: 'scale', label: t('modes.scale') }] : []),
+        ...(columns && !noScale ? [{ value: 'scale', label: t('modes.scale') }] : []),
     ];
 
     const text =
@@ -105,9 +106,14 @@ export function FlatField({
                 )}
             </div>
             {mode === 'formula' && (
-                <p className="text-xs text-muted-foreground">
-                    {t('variables', { list: variables.join(', ') })}
-                </p>
+                <>
+                    <p className="text-xs text-muted-foreground">
+                        {t('variables', { list: variables.join(', ') })}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                        {t('formulaDice')}
+                    </p>
+                </>
             )}
         </div>
     );

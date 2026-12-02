@@ -1,6 +1,13 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { DND_SKILL_META, type DndSkill } from '@/lib/constants/skills';
-import { collectModifiers, exhaustionLevel, type ModifierResult, type Ruleset, withSelf } from '@/lib/utils/battle/kit';
+import {
+    collectModifiers,
+    exhaustionLevel,
+    type ModifierResult,
+    rollDiceBonuses,
+    type Ruleset,
+    withSelf,
+} from '@/lib/utils/battle/kit';
 import {
     armorPenalty,
     armorPenaltyAffects,
@@ -74,11 +81,23 @@ function modeFrom(
     return adv && !dis ? 'advantage' : dis && !adv ? 'disadvantage' : 'normal';
 }
 
+const checkModifiers = (
+    actor: BattleParticipant,
+    subject: CheckSubject,
+    participants: BattleParticipant[]
+): ModifierResult =>
+    collectModifiers(withSelf(participants, actor), actor.basicInfo.id, {
+        stat: 'checkBonus',
+        skill: skillOf(subject),
+        checkAbility: abilityOf(subject),
+    });
+
 function bonusFrom(
     actor: BattleParticipant,
     subject: CheckSubject,
     flags: CheckFlags,
-    rules: Ruleset
+    rules: Ruleset,
+    extra = 0
 ): { mod: number; bonus: number } {
     const skill = skillOf(subject);
 
@@ -102,7 +121,7 @@ function bonusFrom(
 
     return {
         mod: actor.abilities.modifiers[abilityOf(subject)],
-        bonus: proficiency + exhaustion,
+        bonus: proficiency + exhaustion + extra,
     };
 }
 
@@ -112,7 +131,15 @@ export function checkBonus(
     participants: BattleParticipant[],
     rules: Ruleset
 ): { mod: number; bonus: number } {
-    return bonusFrom(actor, subject, checkFlags(actor, participants), rules);
+    const modifiers = checkModifiers(actor, subject, participants);
+
+    return bonusFrom(
+        actor,
+        subject,
+        checkFlags(actor, participants),
+        rules,
+        modifiers.flat + rollDiceBonuses(modifiers.rolls).total
+    );
 }
 
 export function rollCheck(input: CheckRollInput): CheckRollResult {
@@ -124,9 +151,27 @@ export function rollCheck(input: CheckRollInput): CheckRollResult {
 
     const { roll, rolls } = rollD20WithMode(mode, rng, presetRoll);
 
-    const { mod, bonus } = bonusFrom(actor, subject, flags, rules);
+    const modifiers = checkModifiers(actor, subject, participants);
 
-    return { roll, rolls, mod, bonus, total: roll + mod + bonus, mode };
+    const dice = rollDiceBonuses(modifiers.rolls, rng);
+
+    const { mod, bonus } = bonusFrom(
+        actor,
+        subject,
+        flags,
+        rules,
+        modifiers.flat + dice.total
+    );
+
+    return {
+        roll,
+        rolls,
+        mod,
+        bonus,
+        total: roll + mod + bonus,
+        mode,
+        ...(dice.rolls.length > 0 && { bonusDice: dice.rolls }),
+    };
 }
 
 export function passivePerception(
@@ -136,7 +181,15 @@ export function passivePerception(
 ): number {
     const flags = checkFlags(p, participants);
 
-    const { mod, bonus } = bonusFrom(p, { skill: 'perception' }, flags, rules);
+    const modifiers = checkModifiers(p, { skill: 'perception' }, participants);
+
+    const { mod, bonus } = bonusFrom(
+        p,
+        { skill: 'perception' },
+        flags,
+        rules,
+        modifiers.flat + rollDiceBonuses(modifiers.rolls).total
+    );
 
     const mode = modeFrom(p, { skill: 'perception' }, flags, rules);
 

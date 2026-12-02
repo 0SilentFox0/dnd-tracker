@@ -10,14 +10,15 @@ import {
     TEMPLATE_SHAPE_KEYS,
 } from '../spell-form-defaults';
 import { RANGED_KINDS, targetingOf } from '../targeting-of';
-import { SpellRangeInput } from './SpellRangeInput';
+import { NumberOrFormulaInput } from './NumberOrFormulaInput';
 import { SpellResolutionFields } from './SpellResolutionFields';
+import { SpellTargetFilterFields } from './SpellTargetFilterFields';
 
-import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
 import type { TemplateShape } from '@/types/battle-grid';
 import type { SpellResolution, SpellTargeting } from '@/types/spells';
 
@@ -34,6 +35,7 @@ interface SpellTargetingFieldsProps {
     classesEnabled?: boolean;
     magic?: boolean;
     idPrefix?: string;
+    variables?: string[];
     children?: ReactNode;
 }
 
@@ -44,6 +46,7 @@ export function SpellTargetingFields({
     classesEnabled = false,
     magic = false,
     idPrefix = '',
+    variables = [],
     children,
 }: SpellTargetingFieldsProps) {
     const t = useTranslator();
@@ -125,18 +128,21 @@ export function SpellTargetingFields({
                         <Label htmlFor={id('template-size')}>
                             {tp('size')}
                         </Label>
-                        <BoundedNumberInput
+                        <NumberOrFormulaInput
                             id={id('template-size')}
-                            min={5}
-                            max={120}
+                            bounds={{
+                                min: TARGETING_BOUNDS.size[0],
+                                max: TARGETING_BOUNDS.size[1],
+                            }}
                             value={targeting.size}
-                            onCommit={(v) =>
+                            variables={variables}
+                            onChange={(v) =>
+                                v !== undefined &&
                                 onChange({
                                     ...value,
                                     targeting: { ...targeting, size: v },
                                 })
                             }
-                            className="w-24"
                         />
                     </div>
                 </>
@@ -229,18 +235,21 @@ export function SpellTargetingFields({
                                     : 'maxTargets'
                             )}
                         </Label>
-                        <BoundedNumberInput
+                        <NumberOrFormulaInput
                             id={id('targeting-max')}
-                            min={1}
-                            max={20}
+                            bounds={{
+                                min: TARGETING_BOUNDS.maxTargets[0],
+                                max: TARGETING_BOUNDS.maxTargets[1],
+                            }}
                             value={targeting.maxTargets}
-                            onCommit={(v) =>
+                            variables={variables}
+                            onChange={(v) =>
+                                v !== undefined &&
                                 onChange({
                                     ...value,
                                     targeting: { ...targeting, maxTargets: v },
                                 })
                             }
-                            className="w-24"
                         />
                     </div>
                 </>
@@ -270,10 +279,24 @@ export function SpellTargetingFields({
                 ) && (
                     <div className="col-span-2">
                         <Label htmlFor="spell-range">{tp('range')}</Label>
-                        <SpellRangeInput
+                        <NumberOrFormulaInput
                             id={id('spell-range')}
-                            value={(targeting as { range?: number }).range}
-                            onCommit={(range) =>
+                            bounds={{
+                                min: TARGETING_BOUNDS.range[0],
+                                max: TARGETING_BOUNDS.range[1],
+                                step: 5,
+                            }}
+                            optional
+                            placeholder={tp('rangePlaceholder')}
+                            value={
+                                (
+                                    targeting as {
+                                        range?: number | { formula: string };
+                                    }
+                                ).range
+                            }
+                            variables={variables}
+                            onChange={(range) =>
                                 onChange({
                                     ...value,
                                     targeting: {
@@ -285,6 +308,25 @@ export function SpellTargetingFields({
                         />
                     </div>
                 )}
+            {(targeting.kind === 'ally' ||
+                targeting.kind === 'enemy' ||
+                targeting.kind === 'area' ||
+                targeting.kind === 'template') && (
+                <SpellTargetFilterFields
+                    idPrefix={id('filter')}
+                    value={targeting.filter}
+                    onChange={(filter) => {
+                        const { filter: _f, ...rest } = targeting;
+
+                        onChange({
+                            ...value,
+                            targeting: (filter
+                                ? { ...rest, filter }
+                                : rest) as SpellTargeting,
+                        });
+                    }}
+                />
+            )}
             {children}
             <SpellResolutionFields
                 value={value}

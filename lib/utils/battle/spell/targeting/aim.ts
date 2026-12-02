@@ -24,7 +24,7 @@ import {
 } from '@/lib/utils/battle/spell/targeting/types';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { SpellTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
+import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
 
@@ -54,7 +54,10 @@ export function resolveTemplate(
     const passing = (targets: BattleParticipant[]) =>
         targets
             .filter((p) =>
-                matchesTargetFilter(p, targeting.filter, level, rules)
+                matchesTargetFilter(p, targeting.filter, level, rules, {
+                    caster,
+                    map,
+                })
             )
             .map((p) => p.basicInfo.id);
 

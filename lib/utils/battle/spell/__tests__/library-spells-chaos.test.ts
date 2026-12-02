@@ -16,6 +16,7 @@ import { hasDisadvantage } from '@/lib/utils/battle/attack/bonus';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory';
@@ -137,7 +138,7 @@ function cast(
         order,
         caster,
         sp,
-        sp.definition.targeting,
+        resolveTargeting(sp.definition.targeting, null),
         targets
     );
 
@@ -338,7 +339,7 @@ describe('Хаос: заклинання', () => {
         const sp = spell('stone-spikes');
 
         expect(
-            resolveSpellTargets(order, c, sp, sp.definition.targeting, [
+            resolveSpellTargets(order, c, sp, resolveTargeting(sp.definition.targeting, null), [
                 'e1',
                 'e2',
                 'e3',

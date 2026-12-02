@@ -1,4 +1,5 @@
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import { diceAverage } from '@/lib/utils/common/dice';
 
 export function strengthOf(
     effect: StaticEffect,
@@ -13,9 +14,15 @@ export function strengthOf(
                   : 1
         );
 
+    const rolled =
+        'roll' in effect && effect.roll
+            ? diceAverage(effect.roll.replace(/^[+-]/, ''))
+            : 0;
+
     return (
         Math.abs(num('flat' in effect ? effect.flat : undefined)) +
-        Math.abs(num('percent' in effect ? effect.percent : undefined))
+        Math.abs(num('percent' in effect ? effect.percent : undefined)) +
+        rolled
     );
 }
 

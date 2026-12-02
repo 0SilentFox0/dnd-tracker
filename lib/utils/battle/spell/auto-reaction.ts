@@ -11,6 +11,7 @@ import {
     isGrantLive,
     withInlineDefinition,
 } from '@/lib/utils/battle/spell/inline-grant';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
     CastSpellParams,
     CastSpellResult,
@@ -40,8 +41,10 @@ const inRange = (
 ) => {
     const targeting = grant.inline?.targeting;
 
+    const resolved = targeting && resolveTargeting(targeting, attacker);
+
     const range =
-        targeting && 'range' in targeting ? targeting.range : undefined;
+        resolved && 'range' in resolved ? resolved.range : undefined;
 
     if (
         range === undefined ||

@@ -6,7 +6,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import {
-    restoreExhaustionHp,
+    restoreMaxHp,
     syncExhaustion,
 } from '@/lib/utils/battle/conditions/query';
 import { setExtraActionPool } from '@/lib/utils/battle/participant/helpers';
@@ -85,7 +85,7 @@ export function finishTurnEffects(
         },
     };
 
-    const restored = syncExhaustion(restoreExhaustionHp(next, removed));
+    const restored = syncExhaustion(restoreMaxHp(next, removed));
 
     return {
         participant: charmReturn ? restoreCharm(restored) : restored,

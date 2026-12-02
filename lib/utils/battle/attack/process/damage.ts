@@ -3,6 +3,7 @@ import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import type { AttackKind } from '@/lib/utils/abilities/schema';
 import { autoUnconscious } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
+import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -42,6 +43,7 @@ export function applyDamageToTarget(
 export interface ApplyResistanceForAdditionalResult {
     totalAdditionalDamage: number;
     additionalDamageBreakdown: LogLine[];
+    perTurnSpent: boolean;
 }
 
 export function applyResistanceForAdditional(
@@ -50,9 +52,12 @@ export function applyResistanceForAdditional(
     dmgMult: number,
     participants: BattleParticipant[] = [target],
     attackKind?: AttackKind,
-    rules?: Ruleset
+    rules?: Ruleset,
+    carry: { rng?: Rng; perTurnSpent?: boolean } = {}
 ): ApplyResistanceForAdditionalResult {
     let totalAdditionalDamage = 0;
+
+    let perTurnSpent = !!carry.perTurnSpent;
 
     const additionalDamageBreakdown: LogLine[] = [];
 
@@ -63,12 +68,13 @@ export function applyResistanceForAdditional(
             target,
             additionalValue,
             additionalDamage.type,
-            { participants, attackKind, rules }
+            { participants, attackKind, rules, rng: carry.rng, perTurnSpent }
         );
 
+        perTurnSpent ||= !!additionalResistance.perTurnSpent;
         totalAdditionalDamage += additionalResistance.finalDamage;
         additionalDamageBreakdown.push(...additionalResistance.breakdown);
     }
 
-    return { totalAdditionalDamage, additionalDamageBreakdown };
+    return { totalAdditionalDamage, additionalDamageBreakdown, perTurnSpent };
 }

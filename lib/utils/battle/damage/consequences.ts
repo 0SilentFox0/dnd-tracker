@@ -61,17 +61,26 @@ export function applyDamageConsequences(
         combat.onZeroHp(input)
     );
 
-    if (input.amount <= 0 || !input.damageType) return result;
+    if (!input.damageType) return result;
+
+    if (input.amount <= 0) return result;
 
     const marked = markGuardedDamage(result.participant, input.damageType);
 
     return marked === result.participant
         ? result
-        : {
-              ...result,
-              participant: marked,
-              participants: replaceParticipant(result.participants, marked),
-          };
+        : withParticipant(result, marked);
+}
+
+function withParticipant(
+    result: DamageConsequencesResult,
+    participant: BattleParticipant
+): DamageConsequencesResult {
+    return {
+        ...result,
+        participant,
+        participants: replaceParticipant(result.participants, participant),
+    };
 }
 
 export function settleStatusChange(

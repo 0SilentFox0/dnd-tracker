@@ -1,3 +1,4 @@
+import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { SPELL_GROUP_FALLBACK_COLOR } from '@/lib/constants/spell-groups';
 import type { SpellSlotProgression } from '@/types/races';
 
@@ -74,3 +75,14 @@ export const TEMPLATE_SHAPE_KEYS = [
 export const SPELL_SAVE_ON_SUCCESS_KEYS = ['half', 'none'] as const;
 
 export const SPELL_NAME_MAX = 100;
+
+export const ZONE_MAX_ROUNDS = MAX_DURATION_ROUNDS;
+
+export const TARGETING_BOUNDS = {
+    range: [5, 600],
+    size: [5, 300],
+    maxTargets: [1, 20],
+    zoneRounds: [1, ZONE_MAX_ROUNDS],
+} as const;
+
+export const GRAPPLED_BY_CASTER = 'grappledByCaster';

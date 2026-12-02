@@ -8,6 +8,15 @@ vi.mock('@/components/abilities/editor/AbilityListEditor', () => ({
     ),
 }));
 
+vi.mock('@/lib/hooks/abilities/useAbilityComposition', () => ({
+    useAbilityComposition: () => ({
+        composition: null,
+        kinds: () => [],
+        flags: [],
+        variables: [],
+    }),
+}));
+
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: ({
         id,

@@ -76,18 +76,38 @@ describe('formula variables', () => {
 
     it('FORMULA_VARIABLES lists the context keys', () => {
         expect([...FORMULA_VARIABLES].sort()).toEqual([
+            'ag',
+            'agb',
+            'bs',
+            'bsb',
             'cells_moved',
             'cha_mod',
             'class_level',
             'con_mod',
+            'dex',
             'dex_mod',
+            'dexb',
+            'fb',
+            'fel',
             'hero_level',
+            'i',
+            'ib',
+            'int',
             'int_mod',
+            'intb',
             'lost_hp_percent',
             'morale',
             'prof',
+            's',
+            'sb',
             'str_mod',
+            't',
+            'tb',
             'wis_mod',
+            'wp',
+            'wpb',
+            'ws',
+            'wsb',
         ]);
     });
 });

@@ -12,6 +12,7 @@ import { SpellFormEffects } from './SpellFormEffects';
 import { HudForm, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import type { IdName } from '@/types/common';
@@ -36,6 +37,8 @@ export function SpellFormBody({
     const t = useTranslations();
 
     const { data: formData, set: setFormData } = form;
+
+    const { variables } = useAbilityComposition(campaignId);
 
     const classesEnabled = !!useCampaignRules(campaignId).data?.classes.enabled;
 
@@ -76,6 +79,7 @@ export function SpellFormBody({
                     setFormData={setFormData}
                     classesEnabled={classesEnabled}
                     magic={magic}
+                    variables={variables}
                 />
             ),
         },

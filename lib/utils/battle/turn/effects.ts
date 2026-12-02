@@ -1,5 +1,7 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { effectName } from '@/lib/utils/battle/common/terms';
+import { restoreMaxHp } from '@/lib/utils/battle/conditions/query';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { rollDice } from '@/lib/utils/common/dice';
 import { ActiveEffect, BattleParticipant } from '@/types/battle';
@@ -55,7 +57,10 @@ export function applyDOTEffects(
     };
 }
 
-export function applyHOTEffects(participant: BattleParticipant): {
+export function applyHOTEffects(
+    participant: BattleParticipant,
+    participants: BattleParticipant[] = [participant]
+): {
     newHp: number;
     newTempHp: number;
     healMessages: LogLine[];
@@ -68,6 +73,8 @@ export function applyHOTEffects(participant: BattleParticipant): {
 
     if (currentHp <= 0)
         return { newHp: currentHp, newTempHp: tempHp, healMessages };
+
+    const blocked = healFlagsOf(participants, participant.basicInfo.id).blocked;
 
     for (const effect of participant.battleData.activeEffects) {
         if (!effect.hotHeal) continue;
@@ -86,6 +93,8 @@ export function applyHOTEffects(participant: BattleParticipant): {
 
             continue;
         }
+
+        if (blocked) continue;
 
         const healed = Math.min(
             participant.combatStats.maxHp,
@@ -135,7 +144,14 @@ export function countDownRoundEffects(p: BattleParticipant): BattleParticipant {
               : [{ ...e, duration: e.duration - 1 }]
     );
 
-    return { ...p, battleData: { ...p.battleData, activeEffects } };
+    const removed = p.battleData.activeEffects.filter(
+        (e) => !activeEffects.some((a) => a.id === e.id)
+    );
+
+    return restoreMaxHp(
+        { ...p, battleData: { ...p.battleData, activeEffects } },
+        removed
+    );
 }
 
 export function countDownAtTurnStart(effects: ActiveEffect[]): {
