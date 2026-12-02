@@ -10,7 +10,7 @@ export {
     edgeKey,
     hasWall,
     isEdgeCell,
-    mazeNeighbors,
+    openNeighbors as mazeNeighbors,
     parseEdgeKey,
 } from '@/lib/utils/battle/grid/walls';
 

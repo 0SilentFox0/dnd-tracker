@@ -140,7 +140,7 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 ## Q4. Battle UI (M) — `refactor/q4-battle-ui`
 
 - [x] **Q4.1 Підтеки `lib/hooks/battle/`** (42b1b7ad0; фактично scene/attack/spells/camera/map-tools/dm/fx/turn/dev, барель у корені) (115 файлів): `{scene,attack,spells,camera,map-tools,dm,dev}/` з барелем у корені (зовнішні імпорти не змінюються). Окремий коміт «move only».
-- [ ] **Q4.2 maze через реєстр режимів** (§3 п.8): ключі `battleDm.maze.*` у `ParticipantRow.tsx:72`, `dm/tools/ParticipantActions.tsx:106` (+дубль `maskedIds` `:108-110`), `useBattleActions.ts:73-74`, `grid/walls.ts:136`, `grid/map-library.ts:34` → слот `MapModeUi`/mode-hook; ratchet-тест: core не вживає namespace режимів.
+- [x] **Q4.2 maze через реєстр режимів** (виконано: слот `MapModeUi.ParticipantMark`, `useModeMarked`, `useModeActions`, `hasMapMode`, `openNeighbors`; ratchet `lib/__tests__/battle-core-no-mode.test.ts` + `ratchets/battle-core-no-mode-exempt.json`) (§3 п.8): ключі `battleDm.maze.*` у `ParticipantRow.tsx:72`, `dm/tools/ParticipantActions.tsx:106` (+дубль `maskedIds` `:108-110`), `useBattleActions.ts:73-74`, `grid/walls.ts:136`, `grid/map-library.ts:34` → слот `MapModeUi`/mode-hook; ratchet-тест: core не вживає namespace режимів.
 - [ ] **Q4.3 Декомпозиція**: `useBattleMapScene` (286), `MyTurnControls` → `useMyTurn` (і `hero.spellcasting?.spellSlots` `:149-153` через ruleSystem), `ConditionsDialog`, `GridCalibration` (240); `DesktopBattleLayout`↔`MobileBattleLayout` спільна частина; `ActiveBattleBanner`↔`BattleRow`.
 - [ ] **Q4.4 BattleSceneContext** (66 споживачів): спершу виміряти React Profiler (типовий хід, 6 учасників); ділити на fast/slow лише якщо зайвих рендерів >20% — інакше запис «виміряно, не потрібно».
 - [x] **Q4.5** (53cdb49cf) dev/demo-код (1533 р.) з прод-тек battle → `components/battle/dev/` під dev-прапором; FX: дублі `wing`/`leaf` → спільний примітив.
@@ -151,6 +151,7 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 
 - Q4.5: `wing` у `might.ts` (промені світла) і `phoenix.ts` (пір'я через `feather`) мають різну геометрію, не дублі; лишено. `leaf` (entangle/rebirth) → `drawLeaf` у `runtime/shapes/organic.ts`; `shapes.ts` (520 р.) розбито на `shapes/{basic,organic,chains,weapons}.ts` + `index.ts`.
 - Q4.5: `DemoBattleSandbox` ніде не змонтований (лише тест) — мертвий код, кандидат на видалення. `app/dev/*` гейтяться `NODE_ENV === 'production'` → `notFound()`; статичних імпортів dev з прод-компонентів немає.
+- Q4.2: `mazeWakeRound`/`mazeEvent` (persisted-поля учасника/лога) лишились у ratchet-baseline (10 згадок у 6 файлах `lib/utils/battle`): перейменування потребує міграції даних. `dev/*` виключено зі сканування ratchet. `battle-map.css` містить `.maze-*` класи (не TS, поза ratchet). `ModeView.maskedIds` перейменовано в `markedIds`; `map.maze` у fog тепер `hasMapMode(map)` (еквівалентно, поки режим один).
 - Q4.1: виняток eslint `!@/lib/hooks/battle/dev` відкриває всю папку dev (gitignore-семантика не дозволяє виняток для одного файлу).
 
 ## Q5. d20 + модулі (M–L) — `refactor/q5-d20`

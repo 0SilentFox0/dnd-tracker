@@ -1,8 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { useTranslations } from 'next-intl';
-import { Shield, VenetianMask } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 import {
     EffectLine,
@@ -13,6 +12,7 @@ import {
     HpFigure,
     Portrait,
 } from '@/components/battle/hud';
+import { ParticipantModeMark } from '@/components/battle/modes';
 import { HitFrame, PortraitFx } from '@/components/fx/PortraitFx';
 import { HudButton } from '@/components/hud';
 import type { SystemBattleUi } from '@/components/systems/types';
@@ -31,7 +31,7 @@ export interface ParticipantRowView {
     acText: string | null;
     wounds: boolean;
     current: boolean;
-    masked: boolean;
+    marked: boolean;
 }
 
 interface ParticipantRowProps {
@@ -49,7 +49,7 @@ const sameView = (a: ParticipantRowView, b: ParticipantRowView) =>
     a.acText === b.acText &&
     a.wounds === b.wounds &&
     a.current === b.current &&
-    a.masked === b.masked;
+    a.marked === b.marked;
 
 const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
     a.participant === b.participant &&
@@ -62,14 +62,12 @@ const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
 export const ParticipantRow = memo(function ParticipantRow({
     participant: live,
     effects,
-    view: { exact, acText, wounds, current, masked },
+    view: { exact, acText, wounds, current, marked },
     impact,
     onSelect,
     badges,
 }: ParticipantRowProps) {
     const text = useText();
-
-    const tMask = useTranslations('battleDm.maze.toolbar');
 
     const creatureTypeLabel = useCreatureTypeLabel();
 
@@ -128,11 +126,8 @@ export const ParticipantRow = memo(function ParticipantRow({
                     <span className="truncate">
                         {participant.basicInfo.name}
                     </span>
-                    {masked && (
-                        <VenetianMask
-                            aria-label={tMask('illusion')}
-                            className="ml-1 size-4 shrink-0 text-[var(--hud-muted)]"
-                        />
+                    {marked && (
+                        <ParticipantModeMark className="ml-1 size-4 shrink-0 text-[var(--hud-muted)]" />
                     )}
                     {exact ? (
                         <span

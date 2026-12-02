@@ -8,6 +8,7 @@ import {
     revealCells,
     revealRectangle,
 } from '@/lib/utils/battle/fog/reveal';
+import { hasMapMode } from '@/lib/utils/battle/modes';
 import type { MapFogData } from '@/types/api';
 import type {
     BattleMapConfig,
@@ -153,7 +154,7 @@ export function useMapFogTool({
         [brush, shapeStart, applyShape, applyCells]
     );
 
-    if (!isDM || !map || map.maze) return null;
+    if (!isDM || !map || hasMapMode(map)) return null;
 
     return {
         active,

@@ -10,6 +10,7 @@ import { MazeWallsLayer } from './layers/MazeWallsLayer';
 import { MazeEdgeEditor } from './tools/MazeEdgeEditor';
 import { MazeMarkPicker } from './tools/MazeMarkPicker';
 import { MazeEditPalette, MazeToolbar } from './tools/MazeToolbar';
+import { MazeParticipantMark } from './view/MazeParticipantMark';
 import { MazePartyVision } from './view/MazePartyVision';
 import { MazeViewerSwitch } from './view/MazeViewerSwitch';
 import {
@@ -74,6 +75,7 @@ export const MAZE_UI: MapModeUi = {
         <MazeToolbar tools={tools as MazeTools} tall={tall} />
     ),
     EditPalette: ({ tools }) => <MazeEditPalette tools={tools as MazeTools} />,
+    ParticipantMark: MazeParticipantMark,
     TurnControls: MazeMarkPicker,
     SetupToggle: MazeSetupToggle,
     SceneProvider: ({ children }) => (

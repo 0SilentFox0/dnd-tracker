@@ -12,20 +12,20 @@ import {
     ShieldAlert,
     Skull,
     Trash2,
-    VenetianMask,
 } from 'lucide-react';
 
 import { HpInline } from './HpInline';
 import { ToolTile } from './ToolTile';
 
 import { SideDot } from '@/components/battle/hud';
+import { ParticipantModeMark } from '@/components/battle/modes';
 import { SelectField } from '@/components/ui/select-field';
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import {
     type DmParticipantActions,
     useBattleRules,
     useBattleScene,
-    useModeView,
+    useModeMarked,
 } from '@/lib/hooks/battle';
 import { useConfirm } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
@@ -103,12 +103,9 @@ export function ParticipantActions({
 
     const { lair, hpTerm } = useBattleRules();
 
-    const tMask = useTranslations('battleDm.maze.toolbar');
-
     const text = useText();
 
-    const masked =
-        useModeView().view?.maskedIds?.has(participant.basicInfo.id) ?? false;
+    const marked = useModeMarked()(participant.basicInfo.id);
 
     const scale = scaleLabel(participant, t, hpTerm === 'wounds');
 
@@ -261,11 +258,8 @@ export function ParticipantActions({
                 <div className="min-w-0 flex-1 basis-24">
                     <div className="text-sm font-medium break-words text-[var(--ink)]">
                         {name}
-                        {masked && (
-                            <VenetianMask
-                                aria-label={tMask('illusion')}
-                                className="ml-1 inline size-4 text-[var(--hud-muted)]"
-                            />
+                        {marked && (
+                            <ParticipantModeMark className="ml-1 inline size-4 text-[var(--hud-muted)]" />
                         )}
                     </div>
                     {scale && (

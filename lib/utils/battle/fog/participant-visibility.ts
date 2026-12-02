@@ -3,6 +3,7 @@ import { fogView } from './fog-view';
 
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
+import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, FogState } from '@/types/battle-grid';
 
@@ -19,7 +20,7 @@ export interface FogViewOptions {
 }
 
 export const fogModeOf = (ctx: FogContext) =>
-    ctx.map?.maze ? 'off' : (ctx.fog?.mode ?? 'off');
+    hasMapMode(ctx.map) ? 'off' : (ctx.fog?.mode ?? 'off');
 
 /** The single fog visibility computation shared by the battle map hook and the server redaction. */
 export function fogViewOf(

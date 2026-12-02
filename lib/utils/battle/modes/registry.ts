@@ -39,6 +39,9 @@ export function activeMapMode(
     );
 }
 
+export const hasMapMode = (map: BattleMapConfig | null | undefined): boolean =>
+    activeMapMode(map) !== NORMAL_MODE;
+
 export function activeModeWithConfig(map: BattleMapConfig | null | undefined): {
     mode: MapModeDefinition<unknown>;
     config: unknown;

@@ -3,6 +3,7 @@
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useModeActions } from '@/lib/hooks/battle/modes/actions';
 import type { BattleSceneActions } from '@/lib/hooks/battle/types';
 import {
     useAbilityAction,
@@ -26,8 +27,6 @@ import {
     useMapUpdate,
     useMapWalls,
     useMapWeather,
-    useMazeAction,
-    useMazeMark,
     useMoveParticipant,
     useNextTurn,
     useRefreshBattleSources,
@@ -70,8 +69,7 @@ export function useBattleActions(
         mapFog: useMapFog(campaignId, battleId, o),
         mapDoorToggle: useMapDoorToggle(campaignId, battleId, o),
         mapUpdate: useMapUpdate(campaignId, battleId, o),
-        maze: useMazeAction(campaignId, battleId, o),
-        mazeMark: useMazeMark(campaignId, battleId, o),
+        ...useModeActions(campaignId, battleId, o),
         mapMotion: useMapMotion(campaignId, battleId, o),
         mapBackground: useMapBackground(campaignId, battleId, o),
         mapWeather: useMapWeather(campaignId, battleId, o),

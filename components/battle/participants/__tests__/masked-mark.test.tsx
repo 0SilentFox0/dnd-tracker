@@ -13,7 +13,7 @@ vi.unmock('next-intl');
 
 afterEach(cleanup);
 
-const renderRow = (masked: boolean) =>
+const renderRow = (marked: boolean) =>
     renderWithConfirm(
         <TooltipProvider>
             <ParticipantRow
@@ -24,7 +24,7 @@ const renderRow = (masked: boolean) =>
                     acText: '12',
                     wounds: false,
                     current: false,
-                    masked,
+                    marked,
                 }}
                 impact={null}
                 onSelect={vi.fn()}

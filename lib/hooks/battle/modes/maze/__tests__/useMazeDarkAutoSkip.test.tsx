@@ -2,12 +2,12 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useMazeDarkAutoSkip } from '../useMazeDarkAutoSkip';
+
 import {
     fakeScene,
     type FakeSceneOptions,
 } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { useMazeDarkAutoSkip } from '../useMazeDarkAutoSkip';
-
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 

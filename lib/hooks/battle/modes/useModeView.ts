@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useCallback, useContext, useMemo } from 'react';
 
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { ModeView } from '@/lib/utils/battle/modes';
@@ -32,4 +32,13 @@ export function useModeView(): ModeViewValue {
     );
 
     return value ?? fallback;
+}
+
+export function useModeMarked(): (participantId: string) => boolean {
+    const markedIds = useModeView().view?.markedIds;
+
+    return useCallback(
+        (participantId) => markedIds?.has(participantId) ?? false,
+        [markedIds]
+    );
 }
