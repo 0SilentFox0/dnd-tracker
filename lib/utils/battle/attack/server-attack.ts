@@ -15,7 +15,10 @@ import {
     getP,
     put,
 } from '@/lib/utils/battle/common/action-flow';
-import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
+import {
+    attackDamageParts,
+    damageDiceSlots,
+} from '@/lib/utils/battle/damage/attack-parts';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { parseDiceLenient, rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -146,9 +149,39 @@ export function resolveServerAttack(input: ServerAttackInput): {
             ? []
             : rollGroups(parseDiceLenient(formula).groups, rng);
 
-        const damageRolls = critDoublesDice(flow.ctx.rules, roll.isCritical)
+        const doubled = critDoublesDice(flow.ctx.rules, roll.isCritical);
+
+        const rolled = doubled
             ? critDamageRolls({ formula, rolls: single, rng }).rolls
             : single;
+
+        const slots = damageDiceSlots(
+            getP(flow, attackerId),
+            attack,
+            flow.ctx.rules
+        );
+
+        const adjusted = ruleSystemOf(
+            flow.ctx.rules
+        ).combat.attack?.adjustDamageDice?.({
+            participants: flow.ps,
+            attackerId,
+            targetId,
+            attack,
+            rolls: rolled,
+            slots: doubled ? [...slots, ...slots] : slots,
+            rng,
+            round,
+            map: flow.ctx.map,
+            rules: flow.ctx.rules,
+        });
+
+        if (adjusted) {
+            flow.messages.push(...adjusted.lines);
+            flow.ps = applyRollUses(flow.ps, adjusted.uses, round);
+        }
+
+        const damageRolls = adjusted?.rolls ?? rolled;
 
         const { hitDamage } = resolveHit({
             flow,
