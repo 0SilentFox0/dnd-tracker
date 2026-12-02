@@ -165,9 +165,111 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
         ],
         choices: [asi(1, 20, ['wisdom', 'charisma'])],
     },
-    'srd-2024_boon-of-combat-prowess': boon,
+    'srd-2024_boon-of-combat-prowess': {
+        ...boon,
+        abilities: [
+            {
+                id: 'peerless-aim',
+                name: 'Peerless Aim',
+                core: {
+                    trigger: { event: 'passive' },
+                    limits: { perTurn: 1 },
+                    effects: [
+                        {
+                            kind: 'rollModifier',
+                            roll: 'attack',
+                            mode: 'missToHit',
+                            maxMiss: 20,
+                        },
+                    ],
+                },
+            },
+        ],
+    },
     'srd-2024_boon-of-dimensional-travel': boon,
-    'srd-2024_boon-of-fate': boon,
+    'srd-2024_boon-of-fate': {
+        ...boon,
+        abilities: [
+            {
+                id: 'improve-fate',
+                name: 'Improve Fate',
+                core: {
+                    trigger: { event: 'passive' },
+                    limits: { perBattle: 1 },
+                    effects: [
+                        {
+                            kind: 'rollModifier',
+                            roll: 'd20',
+                            mode: 'addDice',
+                            dice: '2d4',
+                            rangeFeet: 60,
+                            target: 'allAllies',
+                        },
+                        {
+                            kind: 'rollModifier',
+                            roll: 'd20',
+                            mode: 'addDice',
+                            dice: '2d4',
+                            rangeFeet: 60,
+                            target: 'allEnemies',
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_great-weapon-fighting': {
+        abilities: [
+            {
+                id: 'great-weapon-fighting',
+                name: 'Great Weapon Fighting',
+                core: {
+                    trigger: { event: 'passive' },
+                    condition: {
+                        type: 'all',
+                        conditions: [
+                            { type: 'attackKind', kind: 'melee' },
+                            {
+                                type: 'weaponTrait',
+                                traits: ['twoHanded', 'versatile'],
+                            },
+                        ],
+                    },
+                    effects: [
+                        {
+                            kind: 'rollModifier',
+                            roll: 'damage',
+                            mode: 'floor',
+                            min: 3,
+                        },
+                    ],
+                },
+            },
+        ],
+    },
+    'srd-2024_savage-attacker': {
+        abilities: [
+            {
+                id: 'savage-attacker',
+                name: 'Savage Attacker',
+                core: {
+                    trigger: { event: 'passive' },
+                    condition: {
+                        type: 'not',
+                        condition: { type: 'attackKind', kind: 'magic' },
+                    },
+                    limits: { perTurn: 1 },
+                    effects: [
+                        {
+                            kind: 'rollModifier',
+                            roll: 'damage',
+                            mode: 'keepHigher',
+                        },
+                    ],
+                },
+            },
+        ],
+    },
     'srd-2024_boon-of-irresistible-offense': {
         ...boon,
         abilities: [

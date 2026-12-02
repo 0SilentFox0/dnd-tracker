@@ -85,7 +85,11 @@ describe('convertFeats', () => {
             },
             effects: [{ kind: 'modifyStat', stat: 'armor', flat: 1 }],
         });
-        expect(feat('Savage Attacker').abilities).toEqual([]);
+        expect(feat('Savage Attacker').abilities[0]).toMatchObject({
+            id: 'savage-attacker',
+            limits: { perTurn: 1 },
+            effects: [{ kind: 'rollModifier', mode: 'keepHigher' }],
+        });
     });
 
     it('choices: ASI 2/20, Grappler STR|DEX 1/20, boons 1/30, Skilled 3 skills, Magic Initiate two spell picks', () => {
