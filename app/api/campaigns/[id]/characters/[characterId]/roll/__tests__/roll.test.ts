@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { POST } from '../route';
+
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
@@ -64,8 +66,6 @@ const gate = (inspirationRule: boolean) =>
     } as never);
 
 const post = async (body: object) => {
-    const { POST } = await import('../route');
-
     return POST(
         new Request('http://x', { method: 'POST', body: JSON.stringify(body) }),
         { params: Promise.resolve({ id: 'camp', characterId: 'ch' }) }

@@ -5,16 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 vi.mock('@/components/battle/use-system-battle-ui', async () => {
-    const { CastTestBody } = await import(
-        '@/systems/wfrp/ui/battle/CastTestBody'
-    );
-
     return { useSystemBattleUi: () => ({ CastTest: CastTestBody }) };
 });
 
 import { SpellCastDialog } from '../SpellCastDialog';
 
 import { render } from '@/lib/i18n/test/render-uk';
+import { CastTestBody } from '@/systems/wfrp/ui/battle/CastTestBody';
 
 enableRealIntl();
 

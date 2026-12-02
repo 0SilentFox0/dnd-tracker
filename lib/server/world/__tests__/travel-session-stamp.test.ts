@@ -24,6 +24,8 @@ vi.mock('@/lib/server/world/session-store', () => ({
 
 import { commitTravel, writeRestLog } from '../travel-store';
 
+import { prisma } from '@/lib/db';
+
 const travelArgs = () => ({
     campaignId: 'c1',
     userId: 'u1',
@@ -80,8 +82,6 @@ describe('travel log session stamp', () => {
     });
 
     it('commitTravel retries with a null session on an FK violation', async () => {
-        const { prisma } = await import('@/lib/db');
-
         m.activeSessionId.mockResolvedValue('gone');
         vi.mocked(prisma.$transaction).mockRejectedValueOnce(
             Object.assign(new Error('fk'), { code: 'P2003' })

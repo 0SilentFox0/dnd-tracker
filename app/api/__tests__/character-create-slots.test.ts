@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createCharacter } from '@/app/api/campaigns/[id]/characters/create-character';
 import { RACES } from '@/data/library/races';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
@@ -27,10 +28,6 @@ vi.mock('@/lib/db', () => {
 });
 
 const create = async (level: number) => {
-    const { createCharacter } = await import(
-        '@/app/api/campaigns/[id]/characters/create-character'
-    );
-
     const body = {
         name: 'Ліра',
         type: 'player',

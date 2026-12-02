@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { context, goblin, hero } from './fixtures';
 
+import { POST } from '@/app/api/campaigns/[id]/battles/[battleId]/map-walls/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus, MAP_EDGES_PER_OP } from '@/lib/constants/battle';
 import { mapWallsSchema } from '@/lib/schemas/battles';
 import { mapWallsMutation } from '@/lib/server/battles/mutations/map-walls/map-walls-mutation';
+import { getBattleOperation } from '@/lib/server/battles/operations';
 import { allInteriorEdges } from '@/lib/utils/battle/grid';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -173,17 +175,9 @@ describe('map-walls route', () => {
     beforeEach(() => runBattleMutation.mockReset());
 
     it('лише ДМ, активний бій, власний ліміт частоти, блок режимом', async () => {
-        const { POST } = await import(
-            '@/app/api/campaigns/[id]/battles/[battleId]/map-walls/route'
-        );
-
         await POST(new Request('http://x', { method: 'POST', body: '{}' }), {
             params: Promise.resolve({ id: 'c1', battleId: 'b1' }),
         });
-
-        const { getBattleOperation } = await import(
-            '@/lib/server/battles/operations'
-        );
 
         expect(
             await getBattleOperation('map-walls', { id: 'c1', battleId: 'b1' })

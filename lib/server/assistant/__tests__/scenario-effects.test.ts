@@ -2,7 +2,8 @@ import { expect, it, vi } from 'vitest';
 
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
-vi.mock('@/lib/db', () => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+fakeModule('@/lib/db', () => ({
     prisma: {
         $transaction: async (fn: (db: object) => unknown) =>
             fn({

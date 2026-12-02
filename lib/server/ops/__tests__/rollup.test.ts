@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { executeRaw, deleteBuckets, deleteHourly, deleteEvents } = vi.hoisted(
-    () => ({
-        executeRaw: vi.fn(),
-        deleteBuckets: vi.fn(),
-        deleteHourly: vi.fn(),
-        deleteEvents: vi.fn(),
-    })
-);
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({
+const { executeRaw, deleteBuckets, deleteHourly, deleteEvents } = {
+    executeRaw: vi.fn(),
+    deleteBuckets: vi.fn(),
+    deleteHourly: vi.fn(),
+    deleteEvents: vi.fn(),
+};
+
+fakeModule('@/lib/db', () => ({
     prisma: {
         $executeRaw: executeRaw,
         opsMetricBucket: { deleteMany: deleteBuckets },

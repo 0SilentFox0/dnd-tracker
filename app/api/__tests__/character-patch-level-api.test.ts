@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as mod from '@/app/api/campaigns/[id]/characters/[characterId]/route';
 import { RACES } from '@/data/library/races';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
@@ -68,10 +69,6 @@ const CHARACTER = {
 };
 
 const patch = async (body: unknown) => {
-    const mod = await import(
-        '@/app/api/campaigns/[id]/characters/[characterId]/route'
-    );
-
     return mod.PATCH(
         new Request('http://x', {
             method: 'PATCH',

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getTranslator } from '@/lib/i18n/translator';
 import { CAMPAIGN_ACTIONS } from '@/lib/server/assistant/actions/campaign';
 import { buildAssistantHandoff } from '@/lib/server/assistant/actions/handoffs';
 import type {
@@ -127,8 +128,6 @@ describe("assistant results follow the caller's locale", () => {
     ] as const)(
         'scenario op error is a text ref that translates in %s',
         async (locale, text) => {
-            const { getTranslator } = await import('@/lib/i18n/translator');
-
             const t = await getTranslator(locale, 'assistant');
 
             const result = resolveAiOps(

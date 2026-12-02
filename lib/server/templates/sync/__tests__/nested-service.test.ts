@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/db', async () => {
-    const { createScopedDatabase } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     return { prisma: createScopedDatabase({}) };
 });
 
@@ -19,6 +15,7 @@ import { clone, createFakeSyncDb } from './fake-sync-db';
 import { id } from './helpers';
 
 import { runContentWriteContext } from '@/lib/server/content/write-context';
+import { createScopedDatabase } from '@/lib/server/content/write-context';
 import { applySource } from '@/lib/server/templates/sync/service';
 
 const actor = {

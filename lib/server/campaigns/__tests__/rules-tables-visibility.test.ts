@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const h = {
     rules: {
         system: { key: 'wfrp' },
         tables: {
@@ -10,9 +12,9 @@ const h = vi.hoisted(() => ({
             ],
         },
     } as Record<string, unknown>,
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         campaign: { findUnique: vi.fn(async () => ({ rules: h.rules })) },
         character: { count: async () => 0 },

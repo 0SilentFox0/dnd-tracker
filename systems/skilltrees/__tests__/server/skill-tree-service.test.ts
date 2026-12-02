@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     mainSkill: { findMany: vi.fn() },
     skill: { findMany: vi.fn() },
     skillTree: {
@@ -10,14 +12,16 @@ const db = vi.hoisted(() => ({
         findMany: vi.fn(),
     },
     $transaction: vi.fn(),
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import {
     readSkillTree,
     saveSkillTree,
 } from '../../server/service/skill-tree-service';
+
+import { currentContentWrite } from '@/lib/server/content/write-context';
 
 const actor = {
     campaignId: 'c1',
@@ -105,10 +109,6 @@ describe('skill-tree-service', () => {
 });
 
 it('saving an existing tree reads and writes inside the shared campaign lock', async () => {
-    const { currentContentWrite } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     db.mainSkill.findMany.mockResolvedValue([]);
     db.skill.findMany.mockResolvedValue([]);
     db.skillTree.findFirst.mockResolvedValue({

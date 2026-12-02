@@ -4,6 +4,11 @@ import { allowedEffectKinds } from '../../editor';
 import { describeEffect } from '../../registry/effects';
 import { AbilitySchema, EffectSchema } from '..';
 
+import {
+    isSystemEffectKind,
+    SYSTEM_EFFECT_ROWS,
+} from '@/lib/utils/abilities/registry/effects/system-rows';
+import { WFRP_EFFECT_ROWS } from '@/systems/wfrp/rules/ability-effect-rows';
 import { WFRP_EFFECT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 
 const ability = (effect: unknown, trigger: unknown = { event: 'passive' }) => ({
@@ -123,14 +128,6 @@ describe('wfrp trait effects', () => {
 
 describe('system effect rows', () => {
     it('WFRP_EFFECT_KINDS matches the registered rows and the core root', async () => {
-        const { WFRP_EFFECT_ROWS } = await import(
-            '@/systems/wfrp/rules/ability-effect-rows'
-        );
-
-        const { isSystemEffectKind, SYSTEM_EFFECT_ROWS } = await import(
-            '@/lib/utils/abilities/registry/effects/system-rows'
-        );
-
         expect(WFRP_EFFECT_ROWS.map((e) => e.kind)).toEqual([
             ...WFRP_EFFECT_KINDS,
         ]);

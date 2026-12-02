@@ -2,15 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getProfileSummary } from '../summary';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     memberCount: vi.fn(),
     characterCount: vi.fn(),
     aggregate: vi.fn(),
     memberFind: vi.fn(),
     characterFind: vi.fn(),
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         campaignMember: { count: db.memberCount, findMany: db.memberFind },
         character: { count: db.characterCount, findMany: db.characterFind },

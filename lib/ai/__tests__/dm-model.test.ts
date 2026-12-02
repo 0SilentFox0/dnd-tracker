@@ -8,6 +8,7 @@ import {
     readDmSmartAvailability,
 } from '../dm-model';
 
+import { AiKeyUnreadableError } from '@/lib/ai/credentials';
 import { prisma } from '@/lib/db';
 
 const h = vi.hoisted(() => ({ loadApiKey: vi.fn(), createModel: vi.fn() }));
@@ -50,8 +51,6 @@ describe('pickDmSmartTextModel / pickDmTextModel', () => {
     });
 
     it('skips a provider with an unreadable key', async () => {
-        const { AiKeyUnreadableError } = await import('@/lib/ai/credentials');
-
         h.loadApiKey.mockImplementation(
             async (_u: string, provider: string) => {
                 if (provider === 'anthropic') throw new AiKeyUnreadableError();

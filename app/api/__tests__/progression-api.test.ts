@@ -4,13 +4,16 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getResponseJson } from './helpers';
 
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { buildTreeJson } from '@/lib/utils/skills/progression';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
+fakeModule('@/lib/utils/api/api-auth', () => ({
+    requireCampaignAccess: vi.fn(),
+}));
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         character: {
             findFirst: vi.fn(),

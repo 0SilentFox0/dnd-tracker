@@ -1,16 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { verifyApiToken } from '../api-tokens';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     locale: null as string | null | undefined,
     kind: 'campaign',
     dmUserId: 'u',
     memberRole: 'dm' as string | null,
     scopes: [] as string[],
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         apiToken: {
             findUnique: async () => ({

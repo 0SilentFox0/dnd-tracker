@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '@/lib/db';
 import { authorizeAssistant } from '@/lib/server/assistant/authorize';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         campaignMember: { findMany: vi.fn() },
         apiToken: { findUnique: vi.fn() },

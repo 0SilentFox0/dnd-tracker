@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
+import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve-choices';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
@@ -92,10 +94,6 @@ describe('PATCH character keeps stored class picks', () => {
     });
 
     it('stale incoming picks are ignored', async () => {
-        const { patchCharacter } = await import(
-            '@/app/api/campaigns/[id]/characters/[characterId]/patch-character'
-        );
-
         const res = (await patchCharacter(
             new Request('http://x', {
                 method: 'PATCH',
@@ -126,10 +124,6 @@ describe('PATCH character keeps stored class picks', () => {
     });
 
     it('picks come from the row re-read under the lock, not from the stale first read', async () => {
-        const { patchCharacter } = await import(
-            '@/app/api/campaigns/[id]/characters/[characterId]/patch-character'
-        );
-
         const fresh = {
             ...stored,
             classes: [
@@ -167,14 +161,6 @@ describe('PATCH character keeps stored class picks', () => {
 });
 
 it('background-only PATCH keeps classes and plans from the row read under lock', async () => {
-    const { patchCharacter } = await import(
-        '@/app/api/campaigns/[id]/characters/[characterId]/patch-character'
-    );
-
-    const { resolveCharacterChoices } = await import(
-        '@/lib/server/characters/choices/resolve-choices'
-    );
-
     vi.clearAllMocks();
     vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
         userId: 'dm',

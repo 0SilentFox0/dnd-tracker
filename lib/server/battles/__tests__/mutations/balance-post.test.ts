@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-const DATA = vi.hoisted(() => {
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const DATA = (() => {
     const hero = (id: string) => ({
         id,
         campaignId: 'camp',
@@ -80,9 +82,9 @@ const DATA = vi.hoisted(() => {
             unit('ogre', 4, 110, '3d10'),
         ],
     };
-});
+})();
 
-vi.mock('@/lib/db', () => {
+fakeModule('@/lib/db', () => {
     const model = (name: string) =>
         new Proxy(
             {},

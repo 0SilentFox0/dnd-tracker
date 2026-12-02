@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { executorDatabase } from './fixtures/executor-db';
 
@@ -21,16 +21,17 @@ import {
     confirmImport,
     type ImportInput,
 } from '@/lib/server/compendium-import/service';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-const f = vi.hoisted(() => ({
+const f = {
     allowed: true,
     member: true,
     entryQueries: [] as Record<string, unknown>[],
     reports: [] as Record<string, unknown>[],
     entries: [] as Record<string, unknown>[],
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         campaignMember: {
             findMany: async () => (f.member ? [{ role: 'dm' }] : []),

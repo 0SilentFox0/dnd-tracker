@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { POST } from '@/app/api/campaigns/[id]/sounds/play/route';
 import { PLAY_RATE_LIMIT } from '@/lib/constants/soundboard';
 import * as store from '@/lib/server/soundboard/library-store';
 import { publishSoundPlay } from '@/lib/server/soundboard/publish-play';
@@ -25,7 +26,8 @@ vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
     checkRateLimit: vi.fn(),
 }));
 
-const forbidden = () => NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
+const forbidden = () =>
+    NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
 
 const ctx = () => ({ params: Promise.resolve({ id: 'camp' }) });
 
@@ -57,11 +59,10 @@ describe('player is rejected', () => {
     it('play -> 403', async () => {
         asPlayer();
 
-        const { POST } = await import(
-            '@/app/api/campaigns/[id]/sounds/play/route'
+        const res = await POST(
+            req('POST', { soundId: 'builtin:bell', nonce: 'n' }),
+            ctx()
         );
-
-        const res = await POST(req('POST', { soundId: 'builtin:bell', nonce: 'n' }), ctx());
 
         expect(res.status).toBe(403);
         expect(publishSoundPlay).not.toHaveBeenCalled();
@@ -70,10 +71,6 @@ describe('player is rejected', () => {
 
 describe('POST sounds/play', () => {
     const play = async (soundId = 'builtin:bell') => {
-        const { POST } = await import(
-            '@/app/api/campaigns/[id]/sounds/play/route'
-        );
-
         return POST(req('POST', { soundId, nonce: 'n1' }), ctx());
     };
 
@@ -87,7 +84,10 @@ describe('POST sounds/play', () => {
     });
 
     it('rate limited -> 429', async () => {
-        vi.mocked(store.findPlayableFor).mockResolvedValue({ volume: 1, url: 'u' });
+        vi.mocked(store.findPlayableFor).mockResolvedValue({
+            volume: 1,
+            url: 'u',
+        });
         vi.mocked(checkRateLimit).mockResolvedValue({
             allowed: false,
             count: 21,

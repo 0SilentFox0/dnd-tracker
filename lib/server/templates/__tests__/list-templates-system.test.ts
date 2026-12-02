@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { listTemplates } from '../list-templates';
 
+import { fakeModule } from '@/lib/test/fake-modules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const findMany = vi.fn();
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: new Proxy(
         { campaign: { findMany: (...args: unknown[]) => findMany(...args) } },
         {

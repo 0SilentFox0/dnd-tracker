@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const findFirst = vi.hoisted(() => vi.fn());
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({ prisma: { slideDeck: { findFirst } } }));
+const findFirst = vi.fn();
+
+fakeModule('@/lib/db', () => ({ prisma: { slideDeck: { findFirst } } }));
 
 import { getDeck } from '@/lib/server/show/deck-store';
 

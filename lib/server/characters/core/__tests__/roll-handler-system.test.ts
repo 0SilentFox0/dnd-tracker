@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { rollForSheet } from '../roll-handler';
+
 import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
@@ -53,8 +55,6 @@ vi.mock('@/lib/server/characters/participant', () => ({
         }),
     }),
 }));
-
-const { rollForSheet } = await import('../roll-handler');
 
 const PINNED_TEST_LOG = {
     label: 'gameTerms.characteristics.ws.label',

@@ -20,6 +20,7 @@ import {
     type EffectKind,
     type TriggerEvent,
 } from '@/lib/utils/abilities/schema';
+import { EffectSchema } from '@/lib/utils/abilities/schema';
 
 const EVENTS = Object.keys(TRIGGER_REGISTRY) as TriggerEvent[];
 
@@ -226,8 +227,6 @@ describe('editor helpers', () => {
 
 describe('newEffect when', () => {
     it('the default passes the effect schema', async () => {
-        const { EffectSchema } = await import('@/lib/utils/abilities/schema');
-
         expect(
             EffectSchema.safeParse(newEffect('when', { event: 'action' }))
                 .success

@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     battleScene: {
         findFirst: vi.fn(),
         create: vi.fn(),
         deleteMany: vi.fn(),
     },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { cleanupDemoBattleCopies, resolveDemoBattleId } from '../demo-copy';
 

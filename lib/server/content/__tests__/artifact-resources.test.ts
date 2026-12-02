@@ -43,6 +43,7 @@ vi.mock(
 
 import { artifactsResource } from '@/lib/server/content/resources/artifacts';
 import { createContent, updateContent } from '@/lib/server/content/service';
+import { currentContentWrite } from '@/lib/server/content/write-context';
 import type { Actor } from '@/lib/utils/api/actor';
 import { artifactSetsResource } from '@/systems/artifactsets/server/content/artifact-sets';
 import { SyncArtifactSetError } from '@/systems/artifactsets/server/content/sync-members';
@@ -172,10 +173,6 @@ describe('artifact armor removal', () => {
 });
 
 it('set icon upload happens before the campaign transaction', async () => {
-    const { currentContentWrite } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     resolveIcon.mockImplementation(async (value: string) => {
         if (value === 'https://external.invalid/icon.png') {
             expect(currentContentWrite()).toBeUndefined();

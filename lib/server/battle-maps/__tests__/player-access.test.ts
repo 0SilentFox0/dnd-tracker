@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const prisma = vi.hoisted(() => ({
-    battleScene: { findMany: vi.fn(), findFirst: vi.fn() },
-}));
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({ prisma }));
+const prisma = {
+    battleScene: { findMany: vi.fn(), findFirst: vi.fn() },
+};
+
+fakeModule('@/lib/db', () => ({ prisma }));
 
 import { resolveMapReadVersion } from '../player-access';
 

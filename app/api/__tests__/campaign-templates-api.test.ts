@@ -46,8 +46,6 @@ vi.mock('@/lib/cache/kv', () => ({
 }));
 vi.mock('@/lib/utils/api/platform-admin', () => ({ isPlatformAdmin: m.admin }));
 vi.mock('@/lib/utils/api/api-auth', async () => {
-    const { NextResponse } = await import('next/server');
-
     return {
         requireAuth: vi.fn(async () => ({ userId: m.userId.current })),
         requireAuthUser: vi.fn(async () => ({

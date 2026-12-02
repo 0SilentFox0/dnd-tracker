@@ -5,6 +5,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
@@ -16,7 +17,7 @@ import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
+fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 const fighter = (id: string, side: ParticipantSide): BattleParticipant => {
     const p = makeParticipant({ id, side, hp: 30, maxHp: 30 });

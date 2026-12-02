@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { lineOfFire,reachable } from '@/lib/utils/battle/grid';
 import {
     diffTerrain,
     pruneExpiredTerrain,
@@ -394,10 +395,6 @@ describe('spellTerrainEffects', () => {
     const sand = spell({ rounds: 1 });
 
     it('стіна лишається до untilRound, блокує рух і зникає', async () => {
-        const { reachable, lineOfFire } = await import(
-            '@/lib/utils/battle/grid'
-        );
-
         const map = spellTerrainEffects({
             map: blank,
             effects: [wall],

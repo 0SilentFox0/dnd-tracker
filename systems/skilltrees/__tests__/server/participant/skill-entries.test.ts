@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeModule } from '@/lib/test/fake-modules';
 import { buildTreeJson } from '@/lib/utils/skills/progression';
 import { resolveCharacterSkillEntries } from '@/systems/skilltrees/server/participant/skill-entries';
 
-const stored = vi.hoisted(() => new Map<string, unknown>());
+const stored = new Map<string, unknown>();
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         skillTree: { findFirst: vi.fn() },
         skill: { findMany: vi.fn() },
@@ -19,7 +20,12 @@ vi.mock('@/lib/db', () => ({
                 }) =>
                     where.characterId.in.flatMap((characterId) =>
                         stored.has(characterId)
-                            ? [{ characterId, progress: stored.get(characterId) }]
+                            ? [
+                                  {
+                                      characterId,
+                                      progress: stored.get(characterId),
+                                  },
+                              ]
                             : []
                     )
             ),

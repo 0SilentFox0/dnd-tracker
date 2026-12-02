@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { getCachedClasses } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CHARACTER_PROGRESSION_ACTIONS } from '@/lib/server/assistant/actions/character-progression';
 import { confirmationFor } from '@/lib/server/assistant/policy';
@@ -7,10 +8,12 @@ import {
     progressionState,
     runCharacterProgression,
 } from '@/lib/server/characters/progression-service';
+import { runContentWriteContext } from '@/lib/server/content/write-context';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-const h = vi.hoisted(() => ({
+const h = {
     campaign: { findUnique: vi.fn() },
     character: { findMany: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
     battleParticipant: { findFirst: vi.fn() },
@@ -32,9 +35,9 @@ const h = vi.hoisted(() => ({
     },
     $executeRaw: vi.fn(async () => 1),
     $queryRaw: vi.fn(async () => [{ id: 'c' }]),
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { ...h, $transaction: (fn: (db: typeof h) => unknown) => fn(h) },
 }));
 
@@ -216,12 +219,6 @@ it('transferSnapshotIncludesBothBeforeStates', async () => {
     );
 });
 it('refsReadInsideGuardBypassReferenceCache', async () => {
-    const { getCachedClasses } = await import('@/lib/cache/reference-data');
-
-    const { runContentWriteContext } = await import(
-        '@/lib/server/content/write-context'
-    );
-
     const rows = await runContentWriteContext('c', h, () =>
         getCachedClasses('c')
     );

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+import { fakeModule } from '@/lib/test/fake-modules';
+
+fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 import { cleanupReadNotifications } from '../cleanup';
 

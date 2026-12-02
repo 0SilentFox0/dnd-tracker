@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => {
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = (() => {
     const mock = {
         character: {
             findFirst: vi.fn(),
@@ -20,9 +22,9 @@ const db = vi.hoisted(() => {
     mock.$transaction.mockImplementation(async (fn) => fn(mock));
 
     return mock;
-});
+})();
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';

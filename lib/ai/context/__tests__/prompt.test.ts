@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { buildInstructions } from '@/lib/ai/context/prompt';
+import { AI_LIMITS } from '@/lib/constants/ai';
 import { prisma } from '@/lib/db';
+import { partySummary } from '@/lib/server/assistant/reads/party';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const caller = {
@@ -88,8 +91,6 @@ describe('buildInstructions', () => {
     });
 
     it('live: роль, стислість, партія, показ, поточний розділ повністю, зіграні — лише назвами', async () => {
-        const { buildInstructions } = await import('@/lib/ai/context/prompt');
-
         const out = await buildInstructions({
             caller,
             campaignId: 'camp1',
@@ -113,10 +114,6 @@ describe('buildInstructions', () => {
     ] as const)(
         'reply language follows the caller locale (%s)',
         async (locale, expected) => {
-            const { buildInstructions } = await import(
-                '@/lib/ai/context/prompt'
-            );
-
             const out = await buildInstructions({
                 caller: { ...caller, locale },
                 campaignId: 'camp1',
@@ -129,12 +126,6 @@ describe('buildInstructions', () => {
     );
 
     it('d20 prompt has no rule system line; wfrp adds it and the wounds party', async () => {
-        const { buildInstructions } = await import('@/lib/ai/context/prompt');
-
-        const { partySummary } = await import(
-            '@/lib/server/assistant/reads/party'
-        );
-
         expect(
             await buildInstructions({
                 caller,
@@ -176,8 +167,6 @@ describe('buildInstructions', () => {
     });
 
     it('scenario: вся сторінка + focus', async () => {
-        const { buildInstructions } = await import('@/lib/ai/context/prompt');
-
         const out = await buildInstructions({
             caller,
             campaignId: 'camp1',
@@ -193,8 +182,6 @@ describe('buildInstructions', () => {
     });
 
     it('бюджет: довга сторінка обрізається до contextChars', async () => {
-        const { AI_LIMITS } = await import('@/lib/constants/ai');
-
         vi.mocked(prisma.scenarioPage.findFirst).mockResolvedValue({
             id: 'p1',
             title: 'М',
@@ -206,8 +193,6 @@ describe('buildInstructions', () => {
                 ),
             },
         } as never);
-
-        const { buildInstructions } = await import('@/lib/ai/context/prompt');
 
         const out = await buildInstructions({
             caller,
@@ -221,8 +206,6 @@ describe('buildInstructions', () => {
     });
 
     it('без сторінки — тільки роль, режим, партія', async () => {
-        const { buildInstructions } = await import('@/lib/ai/context/prompt');
-
         const out = await buildInstructions({
             caller,
             campaignId: 'camp1',
@@ -247,10 +230,6 @@ describe('buildInstructions', () => {
             '%s: блок стоїть перед правилами режиму',
             async (mode) => {
                 withInstructions('Говори архаїчно');
-
-                const { buildInstructions } = await import(
-                    '@/lib/ai/context/prompt'
-                );
 
                 const out = await buildInstructions({
                     caller,
@@ -287,10 +266,6 @@ describe('buildInstructions', () => {
                 },
             } as never);
 
-            const { buildInstructions } = await import(
-                '@/lib/ai/context/prompt'
-            );
-
             const out = await buildInstructions({
                 caller,
                 campaignId: 'camp1',
@@ -304,10 +279,6 @@ describe('buildInstructions', () => {
 
         it.each([null, '   '])('порожні (%j) — блоку немає', async (value) => {
             withInstructions(value);
-
-            const { buildInstructions } = await import(
-                '@/lib/ai/context/prompt'
-            );
 
             expect(
                 await buildInstructions({

@@ -14,6 +14,11 @@ vi.mock('@/lib/db', () => ({
 }));
 vi.mock('@/lib/server/campaigns/rules', () => ({ loadRules: vi.fn() }));
 
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
+import { getBattleStateTool } from '@/lib/ai/tools/battle';
+import { getPartyTool, readCharacterTool } from '@/lib/ai/tools/party';
 import { partySummary } from '@/lib/server/assistant/reads/party';
 import { loadRules } from '@/lib/server/campaigns/rules';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -116,22 +121,12 @@ describe('partySummary', () => {
 
 describe('system tool notes', () => {
     it('get_party description carries the wfrp note, and the core text stays system-neutral', async () => {
-        const { getPartyTool, readCharacterTool } = await import(
-            '@/lib/ai/tools/party'
-        );
-
-        const { getBattleStateTool } = await import('@/lib/ai/tools/battle');
-
         expect(getPartyTool.description).toContain('Wounds and Fate');
         expect(readCharacterTool.description).toContain('characteristics');
         expect(getBattleStateTool.description).toContain('Wounds');
     }, 30_000);
 
     it('core ai tool sources have no system names', async () => {
-        const fs = await import('node:fs');
-
-        const path = await import('node:path');
-
         const dir = path.resolve(__dirname, '..');
 
         const offenders = fs

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireAuth: vi.fn(async () => ({ userId: 'u1' })),
 }));
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         battleScene: { findMany: vi.fn() },
         campaignShow: { findMany: vi.fn() },

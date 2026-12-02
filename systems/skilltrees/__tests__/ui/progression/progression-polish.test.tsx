@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderSkillTree } from './render-intl';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { RacialRow } from '@/systems/skilltrees/ui/progression/RacialRow';
 import { SlotButton } from '@/systems/skilltrees/ui/progression/SlotButton';
 
 enableRealIntl();
@@ -28,10 +29,6 @@ describe('SlotButton', () => {
 
 describe('RacialRow', () => {
     it('голова рядка показує іконку раси, без неї — літеру', async () => {
-        const { RacialRow } = await import(
-            '@/systems/skilltrees/ui/progression/RacialRow'
-        );
-
         const base = { race: 'Ельф', raceIcon: null } as never;
 
         const first = await renderSkillTree(

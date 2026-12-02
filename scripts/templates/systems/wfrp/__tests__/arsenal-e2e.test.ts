@@ -18,6 +18,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createSpellSchema } from '@/lib/schemas/spells';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { initAmmo } from '@/lib/utils/battle/ammo';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
@@ -38,7 +39,7 @@ import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
+fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 const artifactRow = (name: string) => {
     const row = must(

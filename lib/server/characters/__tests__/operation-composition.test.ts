@@ -2,19 +2,20 @@ import { NextResponse } from 'next/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ContentError } from '@/lib/server/content/errors';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-const h = vi.hoisted(() => ({
+const h = {
     campaign: { findUnique: vi.fn() },
     character: { findUnique: vi.fn(), findMany: vi.fn() },
     $queryRaw: vi.fn(),
     access: vi.fn(),
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { ...h, $transaction: (fn: (db: typeof h) => unknown) => fn(h) },
 }));
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: h.access,
     requireDM: h.access,
 }));

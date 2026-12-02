@@ -21,6 +21,7 @@ import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { mapRaceModifiers } from '@/scripts/seed/seed-library-lib';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const spellOf = (key: string): CastableSpell => {
@@ -618,10 +619,6 @@ describe('Слово світла', () => {
     });
 
     it('сид мапить raceKey у id раси кампанії', async () => {
-        const { mapRaceModifiers } = await import(
-            '@/scripts/seed/seed-library-lib'
-        );
-
         const races = new Map([
             ['humans', 'r-h'],
             ['elves', 'r-e'],

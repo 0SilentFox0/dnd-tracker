@@ -8,11 +8,12 @@ import * as preloadedModule2 from '@/app/api/campaigns/[id]/ai/proposals/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { makeT } from '@/lib/i18n/test/mock-t';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('@/lib/db', () => {
+fakeModule('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
+fakeModule('@/lib/db', () => {
     const tx = {
         $queryRaw: vi.fn(async () => [{ id: 'camp' }]),
         assistantIntent: { findUnique: vi.fn(async () => null) },

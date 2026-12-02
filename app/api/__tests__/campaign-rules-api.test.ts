@@ -3,17 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET, PATCH } from '@/app/api/campaigns/[id]/rules/route';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 
 const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
 
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),
 }));
-vi.mock('@/lib/db', () => {
+fakeModule('@/lib/db', () => {
     const counts = {
         character: { count: async () => 0 },
         unit: { count: async () => 0 },

@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     race: { findFirst: vi.fn() },
     skill: { findMany: vi.fn() },
     mainSkill: { findMany: vi.fn() },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { buildTreeJson } from '@/lib/utils/skills/progression';
 import type { ProgressionContext } from '@/systems/skilltrees/server/progression/context';

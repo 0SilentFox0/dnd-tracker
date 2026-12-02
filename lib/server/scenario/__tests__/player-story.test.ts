@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
 import { loadStoryChapters } from '@/lib/server/scenario/player-story';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { scenarioPage: { findMany: vi.fn() }, $queryRaw: vi.fn() },
 }));
 

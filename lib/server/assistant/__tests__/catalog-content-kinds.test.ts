@@ -1,7 +1,11 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+import { fakeModule } from '@/lib/test/fake-modules';
 
+fakeModule('@/lib/db', () => ({ prisma: {} }));
+
+import { createContentActions } from '@/lib/server/assistant/actions/content';
+import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import type { Actor } from '@/lib/utils/api/actor';
 import { parseRules } from '@/lib/utils/rules/schema';
 
@@ -16,14 +20,6 @@ const dm: Actor = {
 let idsFor: (system?: object) => string[];
 
 beforeAll(async () => {
-    const { createActionCatalog } = await import(
-        '@/lib/server/assistant/catalog'
-    );
-
-    const { createContentActions } = await import(
-        '@/lib/server/assistant/actions/content'
-    );
-
     const catalog = createActionCatalog(createContentActions());
 
     idsFor = (system) =>

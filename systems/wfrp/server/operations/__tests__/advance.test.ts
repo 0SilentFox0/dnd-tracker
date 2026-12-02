@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
-const h = vi.hoisted(() => {
+const h = (() => {
     const state = {
         row: null as {
             id: string;
@@ -26,9 +27,9 @@ const h = vi.hoisted(() => {
         characterLog: { createMany: vi.fn() },
         $queryRaw: vi.fn(),
     };
-});
+})();
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         ...h,
         // serialises transactions like FOR UPDATE does
@@ -41,7 +42,7 @@ vi.mock('@/lib/db', () => ({
         },
     },
 }));
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: h.access,
     requireDM: h.access,
 }));

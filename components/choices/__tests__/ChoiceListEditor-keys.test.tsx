@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
+import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { battleConditionsSchema } from '@/lib/server/battles/mutations/conditions/conditions-mutation';
 import type { Choice } from '@/types/choices';
 
@@ -104,8 +105,6 @@ describe('ChoiceListEditor stable keys', () => {
     });
 
     it('condition limits come from one constant in schema and UI', async () => {
-        const { CONDITION_LIMITS } = await import('@/lib/constants/battle');
-
         const base = {
             action: 'apply',
             participantId: 'p',

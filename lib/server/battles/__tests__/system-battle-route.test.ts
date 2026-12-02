@@ -1,10 +1,11 @@
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { getResponseJson } from '@/app/api/__tests__/helpers';
 import { BattleStatus } from '@/lib/constants/battle';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-vi.mock('@/lib/db', () => ({ prisma: {} }));
+fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 type Route =
     typeof import('@/app/api/campaigns/[id]/battles/[battleId]/system/[action]/route');

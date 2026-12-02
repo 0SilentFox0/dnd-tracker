@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { partsOf, rowViolations } from '@/lib/utils/abilities/ownership-report';
+import { OWNERSHIP_TABLES } from '@/lib/utils/abilities/ownership-report';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 
 const BARE = composition({ key: 'dnd5e' });
@@ -177,10 +178,6 @@ describe('partsOf', () => {
 
 describe('OWNERSHIP_TABLES', () => {
     it('keeps the table list and order with module sources from the vocab', async () => {
-        const { OWNERSHIP_TABLES } = await import(
-            '@/lib/utils/abilities/ownership-report'
-        );
-
         expect(OWNERSHIP_TABLES).toEqual([
             { table: 'skills', source: 'skill' },
             { table: 'artifact_sets', source: 'artifactSet' },

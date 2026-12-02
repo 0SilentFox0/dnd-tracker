@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { fakeModule } from '@/lib/test/fake-modules';
+
 const findUnique = vi.fn();
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         battleScene: { findUnique: (...a: unknown[]) => findUnique(...a) },
     },

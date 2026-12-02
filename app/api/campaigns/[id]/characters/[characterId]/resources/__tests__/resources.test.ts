@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PATCH } from '../route';
+
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
 import * as participant from '@/lib/server/characters/participant';
@@ -56,8 +58,6 @@ const gate = (persistResources = true, isDM = true, base = DEFAULT_RULES) =>
     } as never);
 
 const patch = async (body: object) => {
-    const { PATCH } = await import('../route');
-
     return PATCH(
         new Request('http://x', {
             method: 'PATCH',

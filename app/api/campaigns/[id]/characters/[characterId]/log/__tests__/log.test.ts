@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { GET } from '../route';
+
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
 
@@ -26,8 +28,6 @@ const rows = (n: number) =>
     }));
 
 const get = async (query = '') => {
-    const { GET } = await import('../route');
-
     return GET(new Request(`http://x/log${query}`), {
         params: Promise.resolve({ id: 'camp', characterId: 'ch' }),
     }) as Promise<NextResponse>;

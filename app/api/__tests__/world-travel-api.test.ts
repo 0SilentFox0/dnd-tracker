@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as enterRoute from '@/app/api/campaigns/[id]/world/enter/route';
+import * as exitRoute from '@/app/api/campaigns/[id]/world/exit/route';
+import * as logRoute from '@/app/api/campaigns/[id]/world/log/route';
+import * as travelRoute from '@/app/api/campaigns/[id]/world/travel/route';
+import * as viewRoute from '@/app/api/campaigns/[id]/world/view/route';
 import { prisma } from '@/lib/db';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import * as apiAuth from '@/lib/utils/api/api-auth';
-
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
@@ -110,17 +114,14 @@ const markerRow = (over: Record<string, unknown> = {}) => ({
 const hero = (id: string) => ({ id, name: `Hero ${id}`, avatar: null });
 
 const routes = {
-    travel: () => import('@/app/api/campaigns/[id]/world/travel/route'),
-    enter: () => import('@/app/api/campaigns/[id]/world/enter/route'),
-    exit: () => import('@/app/api/campaigns/[id]/world/exit/route'),
-    view: () => import('@/app/api/campaigns/[id]/world/view/route'),
-    log: () => import('@/app/api/campaigns/[id]/world/log/route'),
+    travel: travelRoute,
+    enter: enterRoute,
+    exit: exitRoute,
+    view: viewRoute,
+    log: logRoute,
 };
 
-const route = <K extends keyof typeof routes>(
-    name: K
-): ReturnType<(typeof routes)[K]> =>
-    routes[name]() as ReturnType<(typeof routes)[K]>;
+const route = async <K extends keyof typeof routes>(name: K) => routes[name];
 
 const txOps = () =>
     vi.mocked(prisma.$transaction).mock.calls[0][0] as unknown as unknown[];

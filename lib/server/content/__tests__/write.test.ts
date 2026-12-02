@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => {
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const h = (() => {
     const tx = { campaign: { update: vi.fn() }, $queryRaw: vi.fn() };
 
     return {
         tx,
         transaction: vi.fn(async (cb: (t: unknown) => unknown) => cb(tx)),
     };
-});
+})();
 
-vi.mock('@/lib/db', () => ({ prisma: { $transaction: h.transaction } }));
+fakeModule('@/lib/db', () => ({ prisma: { $transaction: h.transaction } }));
 
 import { withBatchedContentBump, withCampaignContentWrite } from '../write';
 

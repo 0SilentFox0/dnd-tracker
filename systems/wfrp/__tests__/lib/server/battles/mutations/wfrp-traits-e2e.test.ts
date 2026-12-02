@@ -5,6 +5,7 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { fakeModule } from '@/lib/test/fake-modules';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -22,7 +23,7 @@ import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { TRAIT_RECIPES } from '@/systems/wfrp/rules/traits/recipes';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
+fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 const recipe = (id: string, values: Record<string, string | number> = {}) => {
     const r = must(TRAIT_RECIPES.find((x) => x.id === id));
@@ -363,7 +364,9 @@ describe('wfrp unit traits end to end', () => {
         expect(part(advance(ctx, out), 't').combatStats.currentHp).toBe(
             10 - 8 + 1
         );
-        expect(JSON.stringify(out.events)).toContain('battleWfrp.log.regenerates');
+        expect(JSON.stringify(out.events)).toContain(
+            'battleWfrp.log.regenerates'
+        );
     });
 
     it('a d20 campaign sees none of the traits', async () => {

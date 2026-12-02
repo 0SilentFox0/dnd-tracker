@@ -4,10 +4,12 @@ const {
     cleanupAssistantData,
     cleanupReadNotifications,
     cleanupBattleSnapshots,
+    rollupAndPrune,
 } = vi.hoisted(() => ({
     cleanupAssistantData: vi.fn(),
     cleanupReadNotifications: vi.fn(),
     cleanupBattleSnapshots: vi.fn(),
+    rollupAndPrune: vi.fn(),
 }));
 
 vi.mock('@/lib/server/assistant/cleanup', () => ({ cleanupAssistantData }));
@@ -15,6 +17,7 @@ vi.mock('@/lib/server/notifications/cleanup', () => ({
     cleanupReadNotifications,
 }));
 vi.mock('@/lib/server/battles/cleanup', () => ({ cleanupBattleSnapshots }));
+vi.mock('@/lib/server/ops/rollup', () => ({ rollupAndPrune }));
 vi.mock('@/lib/server/battles/demo-copy', () => ({
     cleanupDemoBattleCopies: vi.fn().mockResolvedValue({ copies: 5 }),
 }));
@@ -37,6 +40,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
         cleanupAssistantData.mockResolvedValue({ assistant: 1 });
         cleanupReadNotifications.mockResolvedValue({ notifications: 2 });
         cleanupBattleSnapshots.mockResolvedValue({ snapshots: 4 });
+        rollupAndPrune.mockResolvedValue(undefined);
     });
 
     it('returns an error key when the secret is not configured', async () => {
@@ -65,6 +69,18 @@ describe('GET /api/cron/assistant-cleanup', () => {
             battleSnapshotsDeleted: 4,
             demoBattleCopiesDeleted: 5,
         });
+        expect(rollupAndPrune).toHaveBeenCalledWith(expect.any(Date), {
+            lookbackHours: 47,
+        });
+    });
+
+    it('still succeeds when the ops rollup safety net fails', async () => {
+        rollupAndPrune.mockRejectedValue(new Error('rollup down'));
+
+        const res = await call('s3cret');
+
+        expect(res.status).toBe(200);
+        expect((await res.json()).ok).toBe(true);
     });
 
     it('maps a failure to the generic internal error', async () => {

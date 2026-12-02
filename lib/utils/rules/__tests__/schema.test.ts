@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { parseRulesCached } from '../schema';
+
 import {
     mergeRules,
     parseRules,
@@ -236,8 +238,6 @@ describe('mergeRules', () => {
 
 describe('parseRulesCached', () => {
     it("той самий JSON дає той самий об'єкт, інший — новий", async () => {
-        const { parseRulesCached } = await import('../schema');
-
         const a = parseRulesCached({ ...SYS, morale: { enabled: false } });
 
         expect(parseRulesCached({ ...SYS, morale: { enabled: false } })).toBe(

@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
+import { getBattleOperation } from '@/lib/server/battles/operations';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 describe('crit-choice operation resolves by the battle composition', () => {
     it('answers CRIT_CHOICE_NONE for a d20 battle without a pending crit', async () => {
-        const { getBattleOperation } = await import(
-            '@/lib/server/battles/operations'
-        );
-
         const def = await getBattleOperation('crit-choice', {
             id: 'c',
             battleId: 'b',
@@ -27,10 +24,6 @@ describe('crit-choice operation resolves by the battle composition', () => {
     });
 
     it('answers CRIT_CHOICE_NONE when the battle composition has no such operation', async () => {
-        const { getBattleOperation } = await import(
-            '@/lib/server/battles/operations'
-        );
-
         const def = await getBattleOperation('crit-choice', {
             id: 'c',
             battleId: 'b',

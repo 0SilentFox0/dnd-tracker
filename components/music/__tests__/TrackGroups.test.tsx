@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useState } from 'react';
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,8 +10,6 @@ import type { CampaignTrack } from '@/types/audio';
 afterEach(cleanup);
 
 vi.mock('@/lib/hooks/music', async () => {
-    const { useState } = await import('react');
-
     return {
         useTrackDuration: () => null,
         useTrackPreview: () => {

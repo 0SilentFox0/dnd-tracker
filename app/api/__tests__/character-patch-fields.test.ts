@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PATCH } from '@/app/api/campaigns/[id]/characters/[characterId]/route';
 import { prisma } from '@/lib/db';
 import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
 import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
@@ -146,10 +147,6 @@ describe('PATCH archetype', () => {
         }) as never;
 
     const patch = async (body: unknown) => {
-        const { PATCH } = await import(
-            '@/app/api/campaigns/[id]/characters/[characterId]/route'
-        );
-
         return (await PATCH(
             new Request('http://x', {
                 method: 'PATCH',

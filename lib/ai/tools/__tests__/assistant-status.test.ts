@@ -1,5 +1,7 @@
-import { expect, it, vi } from 'vitest';
-vi.mock('@/lib/db', () => ({
+import { expect, it } from 'vitest';
+
+import { fakeModule } from '@/lib/test/fake-modules';
+fakeModule('@/lib/db', () => ({
     prisma: {
         campaignMember: { findMany: async () => [{ role: 'dm' }] },
         assistantIntent: {

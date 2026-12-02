@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { BACKSTORY_EN } from '../backstory.en';
+import { BACKSTORY_UK } from '../backstory.uk';
+import { NAME_TABLES_EN } from '../names.en';
+import { NAME_TABLES_UK } from '../names.uk';
+
 import {
     createRng,
     generateCharacter,
@@ -125,14 +130,6 @@ describe('generateCharacter locales', () => {
     });
 
     it('en names and tables mirror uk shapes', async () => {
-        const { NAME_TABLES_EN } = await import('../names.en');
-
-        const { NAME_TABLES_UK } = await import('../names.uk');
-
-        const { BACKSTORY_EN } = await import('../backstory.en');
-
-        const { BACKSTORY_UK } = await import('../backstory.uk');
-
         expect(
             NAME_TABLES_EN.map((t) => [t.first.length, t.second.length])
         ).toEqual(NAME_TABLES_UK.map((t) => [t.first.length, t.second.length]));

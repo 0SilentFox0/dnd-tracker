@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { executorDatabase } from './fixtures/executor-db';
 
+import { discardGeneratedImage } from '@/lib/ai/generated-images';
 import {
     ASSISTANT_ROUTE_COVERAGE,
     exportedHttpMethods,
@@ -21,6 +22,7 @@ import {
     prepareShowAction,
     runShowOperation,
 } from '@/lib/server/show/action-service';
+import { runShowMediaCleanup } from '@/lib/server/show/media-effects';
 
 const f = vi.hoisted(() => ({
     deck: {} as Record<string, unknown>,
@@ -300,10 +302,6 @@ describe('T12 show/media', () => {
         expect(x.calls()).toBe(1);
     });
     it('rejectOnlyDeletesOwnedUnusedAsset', async () => {
-        const { discardGeneratedImage } = await import(
-            '@/lib/ai/generated-images'
-        );
-
         expect(await discardGeneratedImage('c', 'https://foreign/x.webp')).toBe(
             'foreign'
         );
@@ -361,10 +359,6 @@ describe('T12 show/media', () => {
         expect(x.state.counter).toBe(0);
     });
     it('cleanup keeps shown/cover/next and pending proposals; removes only unused owned assets', async () => {
-        const { runShowMediaCleanup } = await import(
-            '@/lib/server/show/media-effects'
-        );
-
         f.deck.slides = [];
         await runShowMediaCleanup({
             campaignId: 'c',

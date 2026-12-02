@@ -34,6 +34,8 @@ vi.mock('@/lib/api/campaigns', () => ({
 }));
 vi.mock('@/lib/api/races', () => ({ getRaces: vi.fn(async () => []) }));
 
+import { getCharacter, updateCharacter } from '@/lib/api/characters';
+import { ApiError } from '@/lib/api/client';
 import { useCharacterEditor } from '@/lib/hooks/characters';
 
 const client = new QueryClient({
@@ -80,8 +82,6 @@ describe('useCharacterEditor', () => {
 
 describe('useCharacterEditor fresh seed', () => {
     it('seeds from a fresh fetch, not from an older cached snapshot', async () => {
-        const { getCharacter } = await import('@/lib/api/characters');
-
         vi.mocked(getCharacter).mockResolvedValue({
             id: 'ch2',
             name: "Нове ім'я",
@@ -123,10 +123,6 @@ describe('useCharacterEditor fresh seed', () => {
 
 describe('useCharacterEditor після збереження', () => {
     it('форма бере значення з відповіді PATCH (+1 від рівня не відкотиться наступним збереженням)', async () => {
-        const { getCharacter, updateCharacter } = await import(
-            '@/lib/api/characters'
-        );
-
         vi.mocked(getCharacter).mockResolvedValue({
             id: 'ch3',
             name: 'Боромир',
@@ -181,12 +177,6 @@ describe('useCharacterEditor після збереження', () => {
 
 describe('useCharacterEditor 409', () => {
     it('refetches and reseeds the form when the save hits a stale sheet', async () => {
-        const { getCharacter, updateCharacter } = await import(
-            '@/lib/api/characters'
-        );
-
-        const { ApiError } = await import('@/lib/api/client');
-
         vi.mocked(getCharacter)
             .mockResolvedValueOnce({
                 id: 'ch4',

@@ -40,8 +40,6 @@ vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: vi.fn(),
 }));
 vi.mock('@/lib/utils/api/as-dm', async () => {
-    const { handleApiError } = await import('@/lib/utils/api/error-handler');
-
     return {
         withDM: async (
             _c: string,
@@ -58,6 +56,7 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { MAX_MARKERS_PER_MAP } from '@/lib/constants/world';
+import { handleApiError } from '@/lib/utils/api/error-handler';
 
 const req = (extra: Record<string, unknown> = {}) =>
     new Request('http://localhost/x', {

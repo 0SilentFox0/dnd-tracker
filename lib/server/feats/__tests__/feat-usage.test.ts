@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const queryRaw = vi.hoisted(() => vi.fn());
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({ prisma: { $queryRaw: queryRaw } }));
+const queryRaw = vi.fn();
+
+fakeModule('@/lib/db', () => ({ prisma: { $queryRaw: queryRaw } }));
 
 import { featInUse } from '@/lib/server/feats/feat-usage';
 

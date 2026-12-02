@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     $queryRaw: vi.fn(),
     background: {
         findFirst: vi.fn(),
@@ -11,9 +13,10 @@ const db = vi.hoisted(() => ({
     character: { count: vi.fn() },
     spell: { count: vi.fn(async () => 0) },
     feat: { findFirst: vi.fn() },
-}));
+};
 
-vi.mock('@/lib/db', () => ({ prisma: db }));
+fakeModule('@/lib/db', () => ({ prisma: db }));
+import { featsResource } from '@/lib/server/content/resources/feats';
 import type { Actor } from '@/lib/utils/api/actor';
 import { backgroundsResource } from '@/systems/d20/server/content/backgrounds';
 
@@ -116,10 +119,6 @@ it('rejects direct and option spell references outside the campaign', async () =
 });
 
 it('keeps the feat type origin while a background references it', async () => {
-    const { featsResource } = await import(
-        '@/lib/server/content/resources/feats'
-    );
-
     db.background.findFirst.mockResolvedValue({ id: 'b' });
     await expect(
         featsResource.update(actor, { id: 'f', type: 'origin' } as never, {
@@ -180,10 +179,6 @@ it('guards removal of a used background feat choice that may contain ASI', async
 });
 
 it('guards ASI definition edits of a feat used through a background', async () => {
-    const { featsResource } = await import(
-        '@/lib/server/content/resources/feats'
-    );
-
     vi.clearAllMocks();
     db.$queryRaw.mockResolvedValue([{ count: BigInt(1) }]);
     await expect(

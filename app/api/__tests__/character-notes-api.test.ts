@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getResponseJson } from './helpers';
 
+import * as mod from '@/app/api/campaigns/[id]/characters/[characterId]/notes/route';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
@@ -19,10 +20,6 @@ const access = (userId: string, role: 'dm' | 'player') =>
     }) as never;
 
 const put = async (notes: unknown) => {
-    const mod = await import(
-        '@/app/api/campaigns/[id]/characters/[characterId]/notes/route'
-    );
-
     return mod.PUT(
         new Request('http://x', {
             method: 'PUT',

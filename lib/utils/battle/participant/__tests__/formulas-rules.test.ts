@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { fakeModule } from '@/lib/test/fake-modules';
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: { race: { findFirst: vi.fn().mockResolvedValue(null) } },
 }));
 
