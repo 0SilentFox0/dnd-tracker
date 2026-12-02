@@ -17,6 +17,9 @@ vi.mock('@/lib/server/notifications/cleanup', () => ({
 vi.mock('@/lib/server/battles/cleanup', () => ({
     cleanupBattleSnapshots: cleanupSnapshots,
 }));
+vi.mock('@/lib/server/ops/rollup', () => ({
+    rollupAndPrune: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock('@/lib/server/battles/demo-copy', () => ({
     cleanupDemoBattleCopies: cleanupDemoCopies,
 }));
