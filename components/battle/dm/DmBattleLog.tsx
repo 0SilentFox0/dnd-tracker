@@ -23,7 +23,7 @@ export function DmBattleLog({ onClose }: { onClose: () => void }) {
 
     const { actions } = useBattleSceneActions();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
 
     const confirm = useConfirm();
 
@@ -86,7 +86,7 @@ export function DmBattleLog({ onClose }: { onClose: () => void }) {
                         entries={entries}
                         participants={battle.initiativeOrder ?? []}
                         renderActions={renderActions}
-                        wounds={hpTerm === 'wounds'}
+                        hpChange={hpLabel.logChange}
                     />
                 )}
                 <BattleLogLoadEarlier />

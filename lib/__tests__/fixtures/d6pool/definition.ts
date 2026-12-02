@@ -1,3 +1,4 @@
+import { textRef } from '@/lib/i18n/text-ref';
 import { noProficiency, noSaves } from '@/lib/utils/battle/saves/none';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { rollDie } from '@/lib/utils/common/dice';
@@ -48,7 +49,15 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
     key: 'd6pool',
     progression: {
         levels: false,
-        hpTerm: 'wounds',
+        hpLabel: {
+            prefix: textRef('battle.hud.wounds'),
+            chip: textRef('characters.card.wounds'),
+            scale: textRef('battleDm.row.scaleWounds'),
+            logChange: textRef('battleLog.details.woundsChange'),
+            buffHint: textRef('battleDm.panel.buffHintWounds'),
+            debuffHint: textRef('battleDm.panel.debuffHintWounds'),
+            revive: textRef('battleDm.revive.messageWounds'),
+        },
         maxHp: () => ({ total: 10, breakdown: [] }),
     },
     stats: {

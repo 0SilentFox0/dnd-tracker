@@ -42,11 +42,13 @@ import {
 } from '@/lib/utils/battle/dm-tools';
 import { mult } from '@/lib/utils/common/format';
 import type { BattleParticipant } from '@/types/battle';
+import type { LogLine, TextRef } from '@/types/text';
 
 function scaleLabel(
     { battleData }: BattleParticipant,
+    text: (line: LogLine) => string,
     t: ReturnType<typeof useTranslations<'battleDm.row'>>,
-    wounds: boolean
+    hpScale: TextRef
 ): string | null {
     const parts = [battleData.hpMultiplier, battleData.damageMultiplier].map(
         (m) => (m !== undefined && m !== 1 ? m : null)
@@ -56,7 +58,7 @@ function scaleLabel(
 
     return [
         parts[0] !== null &&
-            t(wounds ? 'scaleWounds' : 'scaleHp', { value: mult(parts[0]) }),
+            text({ ...hpScale, params: { value: mult(parts[0]) } }),
         parts[1] !== null && t('scaleDamage', { value: mult(parts[1]) }),
     ]
         .filter(Boolean)
@@ -104,13 +106,13 @@ export function ParticipantActions({
 
     const { actions } = useBattleSceneActions();
 
-    const { lair, hpTerm } = useBattleRules();
+    const { lair, hpLabel } = useBattleRules();
 
     const text = useText();
 
     const marked = useModeMarked()(participant.basicInfo.id);
 
-    const scale = scaleLabel(participant, t, hpTerm === 'wounds');
+    const scale = scaleLabel(participant, text, t, hpLabel.scale);
 
     const badge = legendaryBadge(participant);
 

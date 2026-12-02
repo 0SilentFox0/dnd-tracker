@@ -22,7 +22,7 @@ export function BattleLog() {
 
     const { log } = useBattleScene();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
 
     const [filter, setFilter] = useState<LogFilter>('all');
 
@@ -48,7 +48,7 @@ export function BattleLog() {
                 entries={shown}
                 participants={initiativeOrder}
                 focus={log.focus}
-                wounds={hpTerm === 'wounds'}
+                hpChange={hpLabel.logChange}
             />
             <BattleLogLoadEarlier />
         </>

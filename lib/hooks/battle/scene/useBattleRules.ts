@@ -25,7 +25,7 @@ export function useBattleRules() {
             spells,
             tested: !!magic.tested,
             distance: distanceOf(rules),
-            hpTerm: progression.hpTerm,
+            hpLabel: progression.hpLabel,
             lair: lairOf(rules),
             systemKey: rules.system.key,
             sceneState: system,

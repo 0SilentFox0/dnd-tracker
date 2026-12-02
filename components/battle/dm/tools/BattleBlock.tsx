@@ -24,6 +24,7 @@ import {
     type useDmParticipantActions,
 } from '@/lib/hooks/battle';
 import { reopenPlanItems, useBattlePlan } from '@/lib/hooks/battles';
+import { useText } from '@/lib/i18n/use-text';
 import { isLiveScalable } from '@/lib/utils/battle/balance/live-scale';
 import { visibleTools } from '@/lib/utils/battle/dm-tools';
 
@@ -48,7 +49,9 @@ export function BattleBlock({
 
     const { actions } = useBattleSceneActions();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
+
+    const text = useText();
 
     const { pending: planPending } = useBattlePlan(
         battle.campaignId,
@@ -72,8 +75,6 @@ export function BattleBlock({
     const participants = battle.initiativeOrder ?? [];
 
     const canScale = isActive && participants.some(isLiveScalable);
-
-    const wounds = hpTerm === 'wounds';
 
     return (
         <>
@@ -123,7 +124,7 @@ export function BattleBlock({
                     tool="buffEnemies"
                     icon={ChevronsUp}
                     danger
-                    hint={t(wounds ? 'panel.buffHintWounds' : 'panel.buffHint')}
+                    hint={text(hpLabel.buffHint)}
                     onClick={() =>
                         actions.scaleUnits.mutate({ direction: 'buff' })
                     }
@@ -133,9 +134,7 @@ export function BattleBlock({
                 <ToolTile
                     tool="debuffEnemies"
                     icon={ChevronsDown}
-                    hint={t(
-                        wounds ? 'panel.debuffHintWounds' : 'panel.debuffHint'
-                    )}
+                    hint={text(hpLabel.debuffHint)}
                     onClick={() =>
                         actions.scaleUnits.mutate({ direction: 'debuff' })
                     }

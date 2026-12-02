@@ -34,7 +34,7 @@ describe('useBattleRules', () => {
             dice: 20,
             serverJudged: false,
             spells: true,
-            hpTerm: 'hp',
+            hpLabel: { prefix: null, chip: 'HP' },
             distance: { unit: 'ft', perCell: 5 },
         });
     });
@@ -51,7 +51,7 @@ describe('useBattleRules', () => {
             tested: true,
             actionEconomy: { bonusAction: false, reaction: false },
             distance: { unit: 'yd', perCell: 2 },
-            hpTerm: 'wounds',
+            hpLabel: { prefix: { message: 'battle.hud.wounds' } },
         });
     });
 });

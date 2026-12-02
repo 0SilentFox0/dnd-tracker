@@ -11,7 +11,7 @@ export function DockHp() {
         roster: { hero },
     } = useBattleSceneData();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
 
     if (!hero) return null;
 
@@ -25,7 +25,7 @@ export function DockHp() {
                     aria-hidden
                     className="size-3 fill-current text-[#e0594e] max-md:size-2.5"
                 />
-                <HpFigure participant={hero} wounds={hpTerm === 'wounds'} />
+                <HpFigure participant={hero} prefix={hpLabel.prefix} />
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-black/45 ring-1 ring-black/30 max-md:h-1">
                 <i

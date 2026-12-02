@@ -1,23 +1,23 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-
+import { useText } from '@/lib/i18n/use-text';
 import type { BattleParticipant } from '@/types/battle';
+import type { TextRef } from '@/types/text';
 
 export function HpFigure({
     participant,
-    wounds,
+    prefix,
 }: {
     participant: BattleParticipant;
-    wounds: boolean;
+    prefix: TextRef | null;
 }) {
-    const t = useTranslations('battle.hud');
+    const text = useText();
 
     const { currentHp, maxHp } = participant.combatStats;
 
     return (
         <>
-            {wounds && `${t('wounds')} `}
+            {prefix && `${text(prefix)} `}
             {currentHp} / {maxHp}
         </>
     );

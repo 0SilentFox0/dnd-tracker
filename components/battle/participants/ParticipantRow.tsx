@@ -24,12 +24,13 @@ import { legendaryBadge } from '@/lib/utils/battle/actions/legendary-options';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { type DisplayEffect, hpRatio } from '@/lib/utils/battle/view';
+import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface ParticipantRowView {
     exact: boolean;
     acText: string | null;
-    wounds: boolean;
+    hpLabel: HpLabel;
     current: boolean;
     marked: boolean;
 }
@@ -47,7 +48,7 @@ interface ParticipantRowProps {
 const sameView = (a: ParticipantRowView, b: ParticipantRowView) =>
     a.exact === b.exact &&
     a.acText === b.acText &&
-    a.wounds === b.wounds &&
+    a.hpLabel === b.hpLabel &&
     a.current === b.current &&
     a.marked === b.marked;
 
@@ -62,7 +63,7 @@ const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
 export const ParticipantRow = memo(function ParticipantRow({
     participant: live,
     effects,
-    view: { exact, acText, wounds, current, marked },
+    view: { exact, acText, hpLabel, current, marked },
     impact,
     onSelect,
     badges,
@@ -140,7 +141,7 @@ export const ParticipantRow = memo(function ParticipantRow({
                         >
                             <HpFigure
                                 participant={participant}
-                                wounds={wounds}
+                                prefix={hpLabel.prefix}
                             />
                         </span>
                     ) : (

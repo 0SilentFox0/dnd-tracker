@@ -91,6 +91,22 @@ export type SystemInputCtx =
           tested: boolean;
       };
 
+/** How the system names its hit points; each role is a distinct existing text key, so wording stays per-language */
+export interface HpLabel {
+    /** Prefix before the HP figure; null shows the bare figure */
+    prefix: TextRef | null;
+    /** Stat chip caption on the character card */
+    chip: LogLine;
+    /** `{value}` HP multiplier of a scaled unit */
+    scale: TextRef;
+    /** `{value}` HP change line of the battle log */
+    logChange: TextRef;
+    buffHint: TextRef;
+    debuffHint: TextRef;
+    /** Rich text with `{name}` and `<b>` */
+    revive: TextRef;
+}
+
 export interface RuleSystemDefinition {
     key: string;
     participant?: RuleSystemParticipant;
@@ -102,7 +118,7 @@ export interface RuleSystemDefinition {
             characteristics: unknown;
             rules: Ruleset;
         }): { total: number; breakdown: HpBreakdownLine[] };
-        hpTerm: 'hp' | 'wounds';
+        hpLabel: HpLabel;
         /** Proficiency bonus of a level; none means the system has no such bonus */
         proficiency?(level: number, rules: Ruleset): number;
         /** Columns a level change resets; parts of the composition are merged */

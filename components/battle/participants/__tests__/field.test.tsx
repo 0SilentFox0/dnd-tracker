@@ -24,6 +24,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { buildDisplayEffects, turnQueue } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { HpLabel } from '@/lib/utils/rules/systems/types';
 import type { BattleScene } from '@/types/api';
 import type { ActiveEffect } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
@@ -352,7 +353,7 @@ describe('поле бою', () => {
                         view={{
                             exact: true,
                             acText: '15',
-                            wounds: false,
+                            hpLabel: { prefix: null } as HpLabel,
                             current: false,
                             marked: false,
                         }}
@@ -405,7 +406,7 @@ describe('поле бою', () => {
                         view={{
                             exact: true,
                             acText: '15',
-                            wounds: false,
+                            hpLabel: { prefix: null } as HpLabel,
                             current: false,
                             marked: false,
                         }}

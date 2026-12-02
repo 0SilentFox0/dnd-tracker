@@ -54,6 +54,7 @@ import { WFRP_TRAITS } from './rules/traits';
 import { WFRP_TURN } from './rules/turn';
 
 import { COINS } from '@/lib/constants/inventory';
+import { textRef } from '@/lib/i18n/text-ref';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
@@ -66,7 +67,15 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     },
     progression: {
         levels: false,
-        hpTerm: 'wounds',
+        hpLabel: {
+            prefix: textRef('battle.hud.wounds'),
+            chip: textRef('characters.card.wounds'),
+            scale: textRef('battleDm.row.scaleWounds'),
+            logChange: textRef('battleLog.details.woundsChange'),
+            buffHint: textRef('battleDm.panel.buffHintWounds'),
+            debuffHint: textRef('battleDm.panel.debuffHintWounds'),
+            revive: textRef('battleDm.revive.messageWounds'),
+        },
         maxHp: ({ characteristics }) => {
             const c = readCharacteristics({ characteristics });
 

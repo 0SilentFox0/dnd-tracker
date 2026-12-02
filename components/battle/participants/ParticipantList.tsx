@@ -35,7 +35,7 @@ export const ParticipantList = memo(function ParticipantList({
         effects,
     } = useBattleSceneData();
 
-    const { hpTerm } = useBattleRules();
+    const { hpLabel } = useBattleRules();
 
     const { defense, badges } = useSystemBattleUi();
 
@@ -79,7 +79,7 @@ export const ParticipantList = memo(function ParticipantList({
                     view={{
                         exact,
                         acText,
-                        wounds: hpTerm === 'wounds',
+                        hpLabel,
                         current:
                             current?.basicInfo.id === participant.basicInfo.id,
                         marked: isMarked(participant.basicInfo.id),

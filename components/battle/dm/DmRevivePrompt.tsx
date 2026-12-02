@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { HeartPulse, Skull, X } from 'lucide-react';
 
@@ -9,7 +10,12 @@ import { useBattleRules, useDownedHeroPrompt } from '@/lib/hooks/battle';
 export function DmRevivePrompt() {
     const t = useTranslations('battleDm.revive');
 
-    const { hpTerm } = useBattleRules();
+    const rich = useTranslations().rich as unknown as (
+        key: string,
+        values: Record<string, unknown>
+    ) => ReactNode;
+
+    const { hpLabel } = useBattleRules();
 
     const { heroes, isPending, revive, dismiss } = useDownedHeroPrompt();
 
@@ -25,17 +31,14 @@ export function DmRevivePrompt() {
                 >
                     <Skull className="size-4 shrink-0 text-hud-danger" />
                     <span className="min-w-0 flex-1">
-                        {t.rich(
-                            hpTerm === 'wounds' ? 'messageWounds' : 'message',
-                            {
-                                name: p.basicInfo.name,
-                                b: (chunks) => (
-                                    <b className="hud-sc text-[var(--ink)]">
-                                        {chunks}
-                                    </b>
-                                ),
-                            }
-                        )}
+                        {rich(hpLabel.revive.message, {
+                            name: p.basicInfo.name,
+                            b: (chunks: ReactNode) => (
+                                <b className="hud-sc text-[var(--ink)]">
+                                    {chunks}
+                                </b>
+                            ),
+                        })}
                     </span>
                     <HudButton
                         type="button"

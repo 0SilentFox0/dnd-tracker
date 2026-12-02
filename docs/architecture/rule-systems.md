@@ -74,7 +74,7 @@ Core бачить `systems/*` лише через корені (`SYSTEM_ROOTS`, 
 | Поле | Статус | Що робить |
 |---|---|---|
 | `key`, `distance` | обов'язковий / в meta | ключ; одиниця й масштаб клітинки (`cellFeetOf`) |
-| `progression { levels, hpTerm, maxHp }` | обов'язковий | рівні, підпис HP, максимум HP; необов'язкові `proficiency`, `levelResets` (список; виконуються незалежно від композиції, бо це цілісність колонки), `classes(rules)` (нема = «класів немає»), `initiativeRange(rules)` |
+| `progression { levels, hpLabel, maxHp }` | обов'язковий | рівні, підписи HP (`hpLabel`: `prefix`, `chip`, `scale`, `logChange`, `buffHint`, `debuffHint`, `revive` — наявні ключі текстів, по одному на роль), максимум HP; необов'язкові `proficiency`, `levelResets` (список; виконуються незалежно від композиції, бо це цілісність колонки), `classes(rules)` (нема = «класів немає»), `initiativeRange(rules)` |
 | `stats { columns }`, `sheet { blocks }` | списки | колонки `characters`/`units`, якими володіє композиція (`CHARACTER_SYSTEM_COLUMNS`, власники попарно не перетинаються); блоки листа |
 | `characteristics`, `sheetTest`, `rest` | обов'язковий | дані системи в рядку, тест з листа, відпочинок; `sheetTest` (Q7): `parseExtra(raw)` (валідація `extra` кидка, зле значення = 400 `ROLL_KIND_MISMATCH`), `spends(extra)` (які пули списує кидок; потрібні до побудови учасника), `staleError(pool)`, `logData` у результаті; результат кидка листа нейтральний `{ kind: 'system' }` |
 | `resources.pools?` | необов'язковий | `ResourcePoolSpec[]` (`pools.ts`): пули персонажа (wfrp: fortune/fate/sin) з межами, `editableBy` (fortune/fate = `dm`); `PUT resources` приймає `pools`, невідомий ключ = 422 `RESOURCE_POOL_UNKNOWN`; читання лишається через `poolValue`, межі діють лише на запис |
