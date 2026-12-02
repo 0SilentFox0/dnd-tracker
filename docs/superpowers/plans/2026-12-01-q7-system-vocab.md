@@ -373,7 +373,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 ## Частина 5. Кіт ядра й ratchet імпортів (spec §3.5)
 
-### Task 5.1: Перелік і барелі
+### Task 5.1: Перелік і барелі (823be673c)
 
 **Files:**
 - Create: `lib/utils/battle/kit/index.ts`, `lib/server/systems/kit/index.ts`
@@ -381,9 +381,9 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 
 **Дозволені корені:** `@/lib/utils/battle/kit`, `@/lib/server/systems/kit`, `@/lib/utils/common/*`, `@/lib/utils/rules/systems/*`, `@/lib/server/systems/types`, `@/types/*`, `@/lib/constants/*`.
 
-- [ ] **Step 1:** Лічильник + знімок до: друк топ-шляхів за кількістю систем-імпортерів.
-- [ ] **Step 2:** Кіт = іменні реекспорти (`export { a, b } from '…'`, не `export *`) для шляхів, які імпортують ≥3 системи (очікувано: `pipeline/run-battle-mutation`, `store`, `log/lines`, `common/control`, `modes/engine`, …). Серверний кіт — `lib/server/battles/*` / `lib/server/content/*`, які імпортують ≥3 системи.
-- [ ] **Step 3:** `pnpm cycles` — 0 нових. Коміт.
+- [x] **Step 1:** Лічильник + знімок до: друк топ-шляхів за кількістю систем-імпортерів.
+- [x] **Step 2:** Кіт = іменні реекспорти (`export { a, b } from '…'`, не `export *`) для шляхів, які імпортують ≥3 системи (очікувано: `pipeline/run-battle-mutation`, `store`, `log/lines`, `common/control`, `modes/engine`, …). Серверний кіт — `lib/server/battles/*` / `lib/server/content/*`, які імпортують ≥3 системи.
+- [x] **Step 3:** `pnpm cycles` — 0 нових. Коміт.
 
 ### Task 5.2: Перевести системи на кіт; baseline
 
@@ -394,11 +394,11 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - [ ] **Step 2:** Baseline `--write` (новий файл); у коміт — число шляхів до/після (ціль ≤ ~200 з ~401).
 - [ ] **Step 3:** Тест: новий файл системи з імпортом недозволеного шляху ядра → лічильник росте → тест червоний (фікстура в тесті, не в `systems/`). Коміт.
 
-### Task 5.3: Тести wfrp → d20
+### Task 5.3: Тести wfrp → d20 (e45bae69c)
 
 **Files:**
 - Move: `systems/wfrp/__tests__/lib/server/battles/mutations/wfrp-momentum-mutations.test.ts` і `systems/wfrp/__tests__/lib/utils/battle/actions/wfrp-momentum-server.test.ts` → `lib/__tests__/cross-system/`
-- [ ] Перенос, імпорти через `@/` без змін; `pnpm test:run <обидва>`; `grep -rn "@/systems/d20" systems/wfrp` → 0. Коміт.
+- [x] Перенос, імпорти через `@/` без змін; `pnpm test:run <обидва>`; `grep -rn "@/systems/d20" systems/wfrp` → 0. Коміт.
 
 ---
 
@@ -478,3 +478,4 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задача 4.6: `from-unit` для юніта з `cr` у кампанії без `unitStatblock` (wfrp) тепер `monster = false` скрізь (раніше `isMonster5e` не залежав від правил): це спелкастинг-конфіг, `legendary`, `saveProficiencies`, мультиатака, `damageModel`. Для d20-композиції без змін; wfrp-юніти колонки `cr` не мають.
 - Задача 4.6: `lib/utils/units/monster.ts` лишився парсером statblock із приватним `hasChallenge` (`cr`/`xp`/`proficiency` — 5e-терміни, перейменування не робилось). `getUnitStats` отримав `statblock?: boolean` (`unitRowStats` — п'ятий параметр); без прапорця CR більше не множить DPR і не змінює СК.
 - Задача 4.7: гейта стеків у ядрі нема: grep `stack`/`count`/`scale-units` у `lib/utils/battle`, `lib/server/battles`, `types`, `prisma` не знаходить поняття «стек» юнітів і `participant.count`. Єдиний кандидат `scale-units` — це жива зміна HP/шкоди ворожих юнітів ДМом (`isLiveScalable`), яка працює в усіх композиціях (кнопка в `BattleBlock` без перевірки модуля), тож перенос у модуль змінив би поведінку кампаній без `unitstacks`; не переносилось. Місця (>3): `lib/utils/battle/balance/live-scale.ts:14,19`, `lib/server/battles/mutations/scale-units/scale-units-mutation.ts:17`, `lib/server/battles/operations.ts:526`, `components/battle/dm/tools/BattleBlock.tsx:71,118,129`, `lib/api/battle-ops.ts:226`, `lib/server/assistant/actions/battle-actions.ts:35`. TODO-контракт у `systems/unitstacks/index.ts` переписано (старий коментар стверджував, що гейт є); `docs/architecture/rule-systems.md:64` («гейт стеків поки в ядрі») лишилось — виправити при оновленні docs у кінці Ч4.
+- Задача 5.1: лічильник `scripts/shared/system-core-imports.ts` рахує лише `@/...`-імпорти (відносні — внутрішні в системі). Знімок до: 964 імпорти, 224 різних шляхів; 44 шляхи мають ≥3 системи-імпортерів і потрапили в кіт. Кіт ділиться за шаром: `lib/utils/battle/kit` (усе з `lib/utils`, `lib/i18n`), `lib/server/systems/kit` (`lib/server`, `lib/db`, `lib/cache`, `lib/utils/api/api-response`). Дублі імен прибрано: `conditions/{query,set}` згорнуто в барель `conditions`, `Ruleset` береться з `rules/schema` (не з `@/lib/utils/rules`). Імпорти `@/lib/utils/rules` (23, 6 систем) без `Ruleset`-типу в кіт не потрапили (там не лише тип — переглянути в 5.2).
