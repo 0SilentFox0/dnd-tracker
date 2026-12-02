@@ -14,6 +14,7 @@ import {
     type ChosenSpell,
     expandChosen,
 } from '@/lib/utils/battle/spell/cast/state';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
     CastSpellParams,
     CastSpellResult,
@@ -29,6 +30,10 @@ export function castSpell(params: CastSpellParams): CastSpellResult {
         ...source,
         definition: {
             ...source.definition,
+            targeting: resolveTargeting(
+                source.definition.targeting,
+                params.caster
+            ),
             effects: expandChosen(
                 source.definition.effects,
                 params.optionIndex

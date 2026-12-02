@@ -604,7 +604,7 @@ const HelpSchema = z.object({ kind: z.literal('help'), ...target });
 
 const PushSchema = z.object({
     kind: z.literal('push'),
-    feet: z.number().int().min(5).max(30).multipleOf(5),
+    feet: z.number().int().min(5).max(60).multipleOf(5),
     from: z.literal('caster'),
     ...target,
 });

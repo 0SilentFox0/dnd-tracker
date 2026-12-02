@@ -16,6 +16,7 @@ import {
     pacifiedBlock,
     resolveSpellTargets,
 } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store';
 import { objectsNear } from '@/lib/utils/battle/summon/objects-near';
 import { assertSpellRolls } from '@/lib/utils/battle/validation/dice-checks';
@@ -94,11 +95,13 @@ export function resolveCastTargets(
 
     const { legendaryAbility } = source;
 
+    const targeting = resolveTargeting(definition.targeting, caster);
+
     assertTargetsNotPacified(
         ctx,
         order,
         caster,
-        definition.targeting,
+        targeting,
         data.targetIds
     );
 
@@ -117,7 +120,7 @@ export function resolveCastTargets(
         order,
         caster,
         spell,
-        definition.targeting,
+        targeting,
         data.targetIds,
         {
             map: ctx.meta.map,

@@ -16,6 +16,7 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     AnchoredZoneEffect,
     BurstEffect,
+    CastTargeting,
     ChooseOneOption,
     GrantAbilityEffect,
     GrantCastEffect,
@@ -31,7 +32,10 @@ import type { GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export type ChosenSpell = Omit<CastableSpell, 'definition'> & {
-    definition: Omit<SpellDefinition, 'effects'> & { effects: Effect[] };
+    definition: Omit<SpellDefinition, 'effects' | 'targeting'> & {
+        effects: Effect[];
+        targeting: CastTargeting;
+    };
 };
 
 export interface Outcome {

@@ -73,6 +73,7 @@
     "chain": "Chain: next nearest target",
     "range": "Range, feet",
     "rangePlaceholder": "unlimited",
+    "formulaHint": "Variables: {list}. Dice count as their average.",
     "zone": "Leaves a hazard",
     "zoneRounds": "Rounds",
     "zoneLabel": "Label",

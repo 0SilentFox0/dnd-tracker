@@ -36,6 +36,7 @@ import {
     spellWideningOf,
 } from '@/lib/utils/battle/spell/spell-targeting';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { cantripTier } from '@/lib/utils/spells/model/dice';
@@ -107,7 +108,7 @@ function pickShape(args: {
 }) {
     const { caster, s, rules, onMap, base, opts } = args;
 
-    const { targeting } = spellDefinition(s);
+    const targeting = resolveTargeting(spellDefinition(s).targeting, caster);
 
     const extra =
         caster &&
@@ -208,7 +209,7 @@ export function buildSpellPick(
 ): SpellPick {
     const def = spellDefinition(s);
 
-    const { targeting } = def;
+    const targeting = resolveTargeting(def.targeting, caster);
 
     const onMap = !!map && !!caster && isOnMap(caster);
 

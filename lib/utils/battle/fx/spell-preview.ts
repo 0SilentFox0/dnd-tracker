@@ -13,10 +13,11 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { type Segment, uniqueLines } from '@/lib/utils/abilities/segments';
 import { castSpell } from '@/lib/utils/battle/spell';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { targetingLabel } from '@/lib/utils/spells/model/labels';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
-import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
+import type { CastTargeting } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { SpellRules } from '@/types/spells';
 import type { LogLine } from '@/types/text';
@@ -85,8 +86,8 @@ function arena(): BattleParticipant[] {
     );
 }
 
-type TargetingOf<K extends SpellTargeting['kind']> = Extract<
-    SpellTargeting,
+type TargetingOf<K extends CastTargeting['kind']> = Extract<
+    CastTargeting,
     { kind: K }
 >;
 
@@ -97,7 +98,7 @@ const sideIds = (t: TargetingOf<'area' | 'template'>) =>
     ).slice(0, t.maxTargets);
 
 const TARGET_IDS: {
-    [K in SpellTargeting['kind']]: (t: TargetingOf<K>) => PreviewUnitId[];
+    [K in CastTargeting['kind']]: (t: TargetingOf<K>) => PreviewUnitId[];
 } = {
     self: () => ['caster'],
     ally: () => ['ally'],
@@ -111,8 +112,8 @@ const TARGET_IDS: {
     enemy: () => ['e1'],
 };
 
-const targetIdsFor = (t: SpellTargeting) =>
-    (TARGET_IDS[t.kind] as (t: SpellTargeting) => PreviewUnitId[])(t);
+const targetIdsFor = (t: CastTargeting) =>
+    (TARGET_IDS[t.kind] as (t: CastTargeting) => PreviewUnitId[])(t);
 
 export function castableOf({
     id,
@@ -167,7 +168,9 @@ const libraryCastable = (
 export function previewCastFx(castable: CastableSpell): SpellFxResult {
     const participants = arena();
 
-    const targetIds = targetIdsFor(castable.definition.targeting);
+    const targetIds = targetIdsFor(
+        resolveTargeting(castable.definition.targeting, participants[0])
+    );
 
     const failed = (error: string): SpellFxResult => ({
         spec: null,

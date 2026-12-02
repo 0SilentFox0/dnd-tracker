@@ -3,6 +3,7 @@
 import { type ComponentType, useState } from 'react';
 
 import { DIE_SIDES } from '../spell-form-defaults';
+import { NumberOrFormulaInput } from './NumberOrFormulaInput';
 import type { SpellFormFieldsProps } from './SpellFormBasicFields';
 import { SpellTargetingFields } from './SpellTargetingFields';
 
@@ -18,6 +19,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { clamp } from '@/lib/utils/common/clamp';
+import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
 
 export interface SpellMagicSystem {
     conditions: SpellMagicFieldsProps['conditions'];
@@ -29,8 +31,10 @@ export function SpellFormPowerFields({
     setFormData,
     classesEnabled = false,
     magic,
+    variables = [],
 }: SpellFormFieldsProps & {
     classesEnabled?: boolean;
+    variables?: string[];
     magic?: SpellMagicSystem;
 }) {
     const t = useTranslator();
@@ -72,6 +76,7 @@ export function SpellFormPowerFields({
                 onChange={(next) => setFormData({ ...formData, ...next })}
                 classesEnabled={classesEnabled}
                 magic={!!magic}
+                variables={variables}
             >
                 {targeting.kind === 'template' && (
                     <>
@@ -99,12 +104,14 @@ export function SpellFormPowerFields({
                                     <Label htmlFor="zone-rounds">
                                         {tp('zoneRounds')}
                                     </Label>
-                                    <BoundedNumberInput
+                                    <NumberOrFormulaInput
                                         id="zone-rounds"
-                                        min={1}
-                                        max={10}
+                                        min={TARGETING_BOUNDS.zoneRounds[0]}
+                                        max={TARGETING_BOUNDS.zoneRounds[1]}
                                         value={zone.rounds}
-                                        onCommit={(v) =>
+                                        variables={variables}
+                                        onChange={(v) =>
+                                            v !== undefined &&
                                             setFormData({
                                                 ...formData,
                                                 targeting: {
@@ -116,7 +123,6 @@ export function SpellFormPowerFields({
                                                 },
                                             })
                                         }
-                                        className="w-24"
                                     />
                                 </div>
                                 <div>
