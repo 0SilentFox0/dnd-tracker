@@ -70,7 +70,13 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 30
+      "range": 30,
+      "filter": {
+        "conditions": [
+          "charmed",
+          "grappledByCaster"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -474,10 +480,20 @@
         "kind": "applyCondition",
         "condition": "incapacitated",
         "duration": {
-          "rounds": 99
+          "rounds": 10
         },
         "saveEnds": {
-          "ability": "constitution"
+          "ability": "constitution",
+          "tally": {
+            "successes": 1,
+            "failures": 1,
+            "onFail": [
+              {
+                "condition": "unconscious",
+                "rounds": 10
+              }
+            ]
+          }
         }
       }
     ],
@@ -1086,7 +1102,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "sizes": {
+          "max": "medium"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -1436,10 +1457,20 @@
         "kind": "applyCondition",
         "condition": "incapacitated",
         "duration": {
-          "rounds": 99
+          "rounds": 10
         },
         "saveEnds": {
-          "ability": "constitution"
+          "ability": "constitution",
+          "tally": {
+            "successes": 1,
+            "failures": 1,
+            "onFail": [
+              {
+                "condition": "unconscious",
+                "rounds": 10
+              }
+            ]
+          }
         }
       }
     ],
@@ -3214,7 +3245,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -3296,7 +3332,15 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 10
+      "range": 10,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ],
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -3741,7 +3785,18 @@
     "resolution": {
       "kind": "save",
       "ability": "constitution",
-      "onSuccess": "half"
+      "onSuccess": "half",
+      "saveModeIf": [
+        {
+          "if": {
+            "type": "targetCreatureType",
+            "types": [
+              "plant"
+            ]
+          },
+          "mode": "disadvantage"
+        }
+      ]
     },
     "spellEffects": [
       {
@@ -4007,7 +4062,17 @@
           "rounds": 10
         },
         "saveEnds": {
-          "ability": "constitution"
+          "ability": "constitution",
+          "tally": {
+            "successes": 1,
+            "failures": 1,
+            "onFail": [
+              {
+                "condition": "unconscious",
+                "rounds": 10
+              }
+            ]
+          }
         }
       }
     ],
@@ -4103,7 +4168,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 10
+      "range": 10,
+      "filter": {
+        "sizes": {
+          "max": "medium"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -4137,7 +4207,12 @@
       "kind": "area",
       "side": "enemy",
       "maxTargets": 20,
-      "range": 15
+      "range": 15,
+      "filter": {
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -4775,7 +4850,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -6079,7 +6159,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "sizes": {
+          "max": "medium"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -6462,7 +6547,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "sizes": {
+          "max": "medium"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -9040,7 +9130,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "prone"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -9502,7 +9597,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 30
+      "range": 30,
+      "filter": {
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -11457,7 +11557,12 @@
       "kind": "area",
       "side": "enemy",
       "maxTargets": 20,
-      "range": 5
+      "range": 5,
+      "filter": {
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -11570,12 +11675,21 @@
       "shape": "cone",
       "size": 60,
       "side": "enemy",
-      "maxTargets": 20
+      "maxTargets": 20,
+      "filter": {
+        "excludeCreatureTypes": [
+          "undead"
+        ],
+        "requiresLineOfSight": true
+      }
     },
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "hours": 24
+      }
     },
     "spellEffects": [
       {
@@ -11659,11 +11773,21 @@
         "damageType": "bludgeoning"
       },
       {
-        "kind": "applyCondition",
-        "condition": "prone",
-        "duration": {
-          "rounds": 99
-        }
+        "kind": "when",
+        "if": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "large"
+        },
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 99
+            }
+          }
+        ]
       }
     ],
     "lists": []
@@ -11682,7 +11806,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 10
+      "range": 10,
+      "filter": {
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -11845,7 +11974,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -11893,11 +12027,21 @@
         "damageType": "bludgeoning"
       },
       {
-        "kind": "applyCondition",
-        "condition": "prone",
-        "duration": {
-          "rounds": 99
-        }
+        "kind": "when",
+        "if": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "medium"
+        },
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "prone",
+            "duration": {
+              "rounds": 99
+            }
+          }
+        ]
       }
     ],
     "lists": []
@@ -12169,7 +12313,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "prone"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -15019,7 +15168,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 10
+      "range": 10,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -15035,28 +15189,38 @@
         "damageType": "piercing"
       },
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
-        "duration": {
-          "rounds": 99
+        "kind": "when",
+        "if": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "large"
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "7d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "rounds": 99
+            },
+            "escapeDc": true
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "restrained",
+            "duration": {
+              "rounds": 1
+            }
+          },
+          {
+            "kind": "dot",
+            "damagePerRound": "7d6",
+            "damageType": "acid",
+            "duration": {
+              "rounds": 99
+            },
+            "linkedToCondition": true
+          }
+        ]
       }
     ],
     "lists": []
@@ -15307,7 +15471,12 @@
       "shape": "emanation",
       "size": 20,
       "side": "enemy",
-      "maxTargets": 20
+      "maxTargets": 20,
+      "filter": {
+        "excludeCreatureTypes": [
+          "undead"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -16160,7 +16329,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "prone"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -16192,7 +16366,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "sizes": {
+          "max": "medium"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -17238,7 +17417,10 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "hours": 24
+      }
     },
     "spellEffects": [
       {
@@ -17311,7 +17493,10 @@
     "resolution": {
       "kind": "save",
       "ability": "wisdom",
-      "onSuccess": "none"
+      "onSuccess": "none",
+      "immunityAfterSave": {
+        "hours": 24
+      }
     },
     "spellEffects": [
       {
@@ -17401,7 +17586,12 @@
       "kind": "area",
       "side": "enemy",
       "maxTargets": 20,
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -18762,6 +18952,14 @@
       {
         "kind": "flag",
         "flag": "disadvantageForAttackers",
+        "vsCreatureTypes": [
+          "aberration",
+          "celestial",
+          "elemental",
+          "fey",
+          "fiend",
+          "undead"
+        ],
         "duration": {
           "rounds": 100
         }
@@ -18851,8 +19049,26 @@
         "kind": "applyCondition",
         "condition": "poisoned",
         "duration": {
-          "rounds": 99
+          "rounds": 600
         }
+      },
+      {
+        "kind": "when",
+        "if": {
+          "type": "saveResult",
+          "result": "fail",
+          "byAtLeast": 5
+        },
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "unconscious",
+            "duration": {
+              "rounds": 600
+            },
+            "breakOnDamage": true
+          }
+        ]
       }
     ],
     "lists": []
@@ -18906,7 +19122,15 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ],
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -19388,7 +19612,15 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ],
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -19861,7 +20093,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 10
+      "range": 10,
+      "filter": {
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -20469,7 +20706,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "sizes": {
+          "max": "medium"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -21143,7 +21385,17 @@
           "rounds": 10
         },
         "saveEnds": {
-          "ability": "wisdom"
+          "ability": "wisdom",
+          "tally": {
+            "successes": 1,
+            "failures": 1,
+            "onFail": [
+              {
+                "condition": "unconscious",
+                "rounds": 10
+              }
+            ]
+          }
         }
       }
     ],
@@ -22401,7 +22653,12 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "charmed"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -22809,7 +23066,15 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 10
+      "range": 10,
+      "filter": {
+        "conditions": [
+          "grappledByCaster"
+        ],
+        "sizes": {
+          "max": "large"
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -23739,7 +24004,14 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "grappledByCaster",
+          "incapacitated",
+          "restrained"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -23784,7 +24056,14 @@
     "concentration": false,
     "targeting": {
       "kind": "enemy",
-      "range": 5
+      "range": 5,
+      "filter": {
+        "conditions": [
+          "grappledByCaster",
+          "incapacitated",
+          "restrained"
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
@@ -23942,6 +24221,7 @@
       {
         "kind": "flag",
         "flag": "disadvantage",
+        "consumeOn": "ownAttack",
         "duration": {
           "rounds": 1
         }
@@ -24617,28 +24897,38 @@
         "damageType": "bludgeoning"
       },
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
-        "duration": {
-          "rounds": 99
+        "kind": "when",
+        "if": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "large"
         },
-        "escapeDc": 14
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "2d8",
-        "damageType": "bludgeoning",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
+        "then": [
+          {
+            "kind": "applyCondition",
+            "condition": "grappled",
+            "duration": {
+              "rounds": 99
+            },
+            "escapeDc": 14
+          },
+          {
+            "kind": "applyCondition",
+            "condition": "restrained",
+            "duration": {
+              "rounds": 1
+            }
+          },
+          {
+            "kind": "dot",
+            "damagePerRound": "2d8",
+            "damageType": "bludgeoning",
+            "duration": {
+              "rounds": 99
+            },
+            "linkedToCondition": true
+          }
+        ]
       }
     ],
     "lists": []
@@ -25318,7 +25608,17 @@
           "rounds": 10
         },
         "saveEnds": {
-          "ability": "constitution"
+          "ability": "constitution",
+          "tally": {
+            "successes": 1,
+            "failures": 1,
+            "onFail": [
+              {
+                "condition": "unconscious",
+                "rounds": 10
+              }
+            ]
+          }
         }
       }
     ],

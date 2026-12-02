@@ -423,3 +423,31 @@ Changed SRD rows:
 - PARTIAL, key closed or narrowed: Ensnaring Strike (ESCAPE_RESTRAINED closed; SAVE_MOD_BY_CREATURE_TYPE, SUMMON_SCALING remain); Contagion (tally works, key replaced with SAVE_ADVANTAGE_VS_CONDITION: the chosen-ability save disadvantage and lingering effect are not modelled); constrict x5/whelm/quick-grapple/vortex (fixed `escapeDc` and escape from restrained closed, TARGET_SIZE_FILTER / TARGET_FILTER_STATE / VERBAL_CASTING_BLOCK / ENGULF_SWALLOW remain); Incubus Nightmare (allyHelp end closed; EFFECT_BRANCH_BY_TARGET_STATE remains, 20-HP branch needs an absolute-HP gate, part 7b).
 - Legendary actions: `perRound:1` -> `perTurn:1` in data for the 41 abilities with "can't take this action again until the start of its next turn"; ACTION_COOLDOWN removed from all 18 verdict rows (11 became FULL: Cold Gale x2, Freezing Burst x2, Noxious Miasma x2, Scorching Sands x2, Toxic Ink, Weight of Years x2; Banish, Cloud of Insects, Disrupt Life, Giggling Magic keep other keys).
 - Units (auto): noteOnly 165 unchanged; Grim and HOMM data unchanged.
+
+## Coverage after Part 4 (target filters, save branches, save immunity, staged sleep)
+
+| template / set | total | FULL before | FULL after | PARTIAL before | PARTIAL after | NONE before | NONE after |
+|---|---|---|---|---|---|---|---|
+| srd-5.2 / spells | 340 | 103 | 106 | 130 | 127 | 107 | 107 |
+| srd-5.2 / monsterActions | 159 | 93 | 116 | 66 | 43 | 0 | 0 |
+| srd-5.2 / feats | 21 | 6 | 6 | 8 | 8 | 7 | 7 |
+| grim-d100 / spells | 252 | 46 | 46 | 42 | 42 | 164 | 164 |
+| grim-d100 / talents | 246 | 29 | 29 | 3 | 3 | 214 | 214 |
+
+Changed SRD rows:
+
+- FULL (spells): Protection from Evil and Good (`vsCreatureTypes`), Vicious Mockery (`consumeOn ownAttack`), Sleep (`saveEnds.tally`, unconscious on the second failure; STAGED_SAVE closed).
+- FULL (monster actions, 23): Constrict x6, Whirlwind, Deadly Leap, Boulder Toss, Quick Grapple, Chuul Paralyzing Tentacles, Glabrezu Pummel, Otyugh Tentacle Slam, Trample x3, Disrupt Life, Shield Bash, Pseudodragon Sting, Sleep Breath x4.
+- Still PARTIAL, key closed or narrowed: Swallow x5, Whelm and Gelatinous Cube/Shambling Mound Engulf (size/grapple filter closed; ENGULF_*, ESCAPE_RESTRAINED remain), Vampire/Vampire Spawn Bite and Draining Kiss (filter closed, HP_MAX_REDUCTION remains), Consume Memories (NARRATIVE_UTILITY), Dreadful Glare, Horror Nimbus, Horrific Visage (FEAR_INCOMPLETE etc. remain), Web Strand (BREAKABLE_RESTRAINT), Blight (OBJECT_TARGETING), Conjure Elemental (STAGED_SAVE dropped: the repeat save is `saveEnds`; SUMMON_FORM_CHOICE remains).
+
+Left open, with the reason:
+
+- Aura of Life: "ally at 0 HP" needs `hpAtMost` 0 (minimum is 1); TARGET_FILTER_STATE stays.
+- Ensnaring Strike: the save lives in `hitRider.save`, which has no `saveModeIf`; SAVE_MOD_BY_CREATURE_TYPE stays (target-size advantage not expressible).
+- Slow: the text has no creature-type or size save modifier; the key does not match a P4 gap (25% spell failure is a separate gap).
+- Kraken Fling, Chain Devil Infernal Chain: the size gate applies to a thrown/pulled creature while other targets are in the area / there is no pull effect; TARGET_SIZE_FILTER stays.
+- Draining Kiss and Consume Memories use `conditions: ['charmed']` (approximation: not "charmed by this caster"); Vampire bites do not model "willing".
+- Blight uses disadvantage as an approximation of "a Plant automatically fails".
+- Pseudodragon: unconscious "ends early when a creature wakes it" is not modelled (only `breakOnDamage`). Sleep / Sleep Breath: `onFail` has no `breakOnDamage`, so waking on damage is not modelled.
+- Grim COND (Spirit Pyre, Cold Verdict, Soil Vigour, Elemental Exhale): Spirit Pyre's "extra vs fiends and undead" has no stated amount and there is no fiend tag; Cold Verdict (weak/cowardly), Soil Vigour (bare ground, no TerrainKind) and Elemental Exhale (lore rider by hand) cannot be expressed.
+- Grim TB (Purging Halo, Sanctum Glow, Fiend Sunder, Spirit Whirl, Howling Skull, Eightfold Seal, Quiet Circle): need Toughness/Unstable mechanics, banishing or `blockEntry`; Howling Skull's "non-undead only" would need `excludeCreatureTypes` on WFRP participants, which carry no creature type. Rows and verdict keys unchanged.

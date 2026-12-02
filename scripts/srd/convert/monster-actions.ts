@@ -216,6 +216,25 @@ export function saveAction(
     };
 }
 
+function withOverride(spell: SpellRow): SpellRow {
+    const { filter, resolution, ...override } =
+        MONSTER_ACTION_OVERRIDES[spell.slug] ?? {};
+
+    return {
+        ...spell,
+        ...override,
+        ...(filter && {
+            targeting: { ...spell.targeting, filter } as SpellRow['targeting'],
+        }),
+        ...(resolution && {
+            resolution: {
+                ...spell.resolution,
+                ...resolution,
+            } as SpellRow['resolution'],
+        }),
+    };
+}
+
 export function convertMonsterActions(data: Open5eData): SpellRow[] {
     const creatures = new Map(data.creatures.map((c) => [c.pk, c]));
 
@@ -225,14 +244,7 @@ export function convertMonsterActions(data: Open5eData): SpellRow[] {
 
             const result = creature ? saveAction(a, creature) : null;
 
-            return result
-                ? [
-                      {
-                          ...result.spell,
-                          ...MONSTER_ACTION_OVERRIDES[result.spell.slug],
-                      },
-                  ]
-                : [];
+            return result ? [withOverride(result.spell)] : [];
         })
         .sort(bySlug);
 }

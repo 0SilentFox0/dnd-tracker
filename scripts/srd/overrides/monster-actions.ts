@@ -2,10 +2,44 @@ import type { SpellRow } from '../lib/types';
 import { repeatSaveOnDamage } from './grants';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
-import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+import type {
+    SpellEffect,
+    SpellResolution,
+    SpellTargetFilter,
+} from '@/lib/utils/spells/model/schema';
 
-type Override = Pick<SpellRow, 'spellEffects'> &
-    Partial<Pick<SpellRow, 'dice' | 'dieSides'>>;
+type SaveExtras = Pick<
+    Extract<SpellResolution, { kind: 'save' }>,
+    'immunityAfterSave' | 'saveModeIf'
+>;
+
+/** `filter` and `resolution` are merged into the generated row, not replacing it. */
+export type Override = Pick<SpellRow, 'spellEffects'> &
+    Partial<Pick<SpellRow, 'dice' | 'dieSides'>> & {
+        filter?: SpellTargetFilter;
+        resolution?: SaveExtras;
+    };
+
+const withFilter = (filter: SpellTargetFilter, o: Override): Override => ({
+    ...o,
+    filter: { ...o.filter, ...filter },
+});
+
+const sizedTo = (max: NonNullable<SpellTargetFilter['sizes']>['max']) =>
+    ({ sizes: { max } }) satisfies SpellTargetFilter;
+
+const grappledBy: SpellTargetFilter = { conditions: ['grappledByCaster'] };
+
+const fearImmunity: SaveExtras = { immunityAfterSave: { hours: 24 } };
+
+const ifSize = (
+    max: NonNullable<SpellTargetFilter['sizes']>['max'],
+    then: SpellEffect[]
+): SpellEffect => ({
+    kind: 'when',
+    if: { type: 'targetSize', who: 'eventTarget', max },
+    then: then as NonRandomEffect[],
+});
 
 const strike = (damageType: string): NonRandomEffect => ({
     kind: 'dealDamage',
@@ -79,6 +113,15 @@ const speed = (value: { percent: number } | { flat: number }): SpellEffect => ({
     duration: { rounds: 1 },
 });
 
+const swallow = (
+    max: 'large' | undefined,
+    ...dots: [string, string][]
+): Override =>
+    withFilter(
+        { ...grappledBy, ...(max && sizedTo(max)) },
+        { spellEffects: swallowed(...dots) }
+    );
+
 const swallowed = (...dots: [string, string][]): SpellEffect[] => [
     grapple,
     cond('blinded', 1),
@@ -112,11 +155,16 @@ const scorchingSands: Override = {
     spellEffects: [strike('fire'), speed({ percent: -50 })],
 };
 
-const constrict = (...more: SpellEffect[]): Override => ({
+const constrict = (
+    max: NonNullable<SpellTargetFilter['sizes']>['max'],
+    ...more: SpellEffect[]
+): Override => ({
+    filter: sizedTo(max),
     spellEffects: [strike('bludgeoning'), ...more],
 });
 
 const bite = (necrotic: string): Override => ({
+    filter: { conditions: ['grappledByCaster', 'incapacitated', 'restrained'] },
     spellEffects: [
         strike('piercing'),
         extra(necrotic, 'necrotic'),
@@ -128,8 +176,106 @@ const bite = (necrotic: string): Override => ({
     ],
 });
 
+const trample: Override = {
+    filter: { conditions: ['prone'] },
+    spellEffects: [strike('bludgeoning')],
+};
+
+const sleepBreath: Override = {
+    spellEffects: [
+        {
+            kind: 'applyCondition',
+            condition: 'incapacitated',
+            duration: { rounds: 10 },
+            saveEnds: {
+                ability: 'constitution',
+                tally: {
+                    successes: 1,
+                    failures: 1,
+                    onFail: [{ condition: 'unconscious', rounds: 10 }],
+                },
+            },
+        },
+    ],
+};
+
 /** Riders of monster actions the generic save-action converter cannot read from the text. */
 export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
+    'srd-2024_giant-ape_boulder-toss': {
+        spellEffects: [strike('bludgeoning'), ifSize('large', [cond('prone')])],
+    },
+    'srd-2024_bulette_deadly-leap': {
+        filter: sizedTo('large'),
+        spellEffects: [strike('bludgeoning'), cond('prone')],
+    },
+    'srd-2024_ettercap_web-strand': {
+        filter: sizedTo('large'),
+        spellEffects: [cond('restrained')],
+    },
+    'srd-2024_glabrezu_pummel': {
+        filter: grappledBy,
+        spellEffects: [strike('bludgeoning')],
+    },
+    'srd-2024_otyugh_tentacle-slam': {
+        filter: grappledBy,
+        spellEffects: [strike('bludgeoning'), cond('stunned', 1)],
+    },
+    'srd-2024_elephant_trample': trample,
+    'srd-2024_gorgon_trample': trample,
+    'srd-2024_mammoth_trample': trample,
+    'srd-2024_succubus_draining-kiss': {
+        filter: { conditions: ['charmed'] },
+        spellEffects: [strike('psychic')],
+    },
+    'srd-2024_aboleth_consume-memories': {
+        filter: { conditions: ['charmed', 'grappledByCaster'] },
+        spellEffects: [strike('psychic')],
+    },
+    'srd-2024_lich_disrupt-life': {
+        filter: { excludeCreatureTypes: ['undead'] },
+        spellEffects: [strike('necrotic')],
+    },
+    'srd-2024_ghost_horrific-visage': {
+        filter: { excludeCreatureTypes: ['undead'], requiresLineOfSight: true },
+        resolution: fearImmunity,
+        spellEffects: [strike('psychic'), cond('frightened', 1)],
+    },
+    'srd-2024_mummy_dreadful-glare': {
+        resolution: fearImmunity,
+        spellEffects: [cond('frightened', 1)],
+    },
+    'srd-2024_nalfeshnee_horror-nimbus-recharge-5-6': {
+        resolution: fearImmunity,
+        spellEffects: [strike('psychic'), cond('frightened', 10)],
+    },
+    'srd-2024_gladiator_shield-bash': {
+        spellEffects: [
+            strike('bludgeoning'),
+            ifSize('medium', [cond('prone')]),
+        ],
+    },
+    'srd-2024_pseudodragon_sting': {
+        spellEffects: [
+            strike('poison'),
+            cond('poisoned', 600),
+            {
+                kind: 'when',
+                if: { type: 'saveResult', result: 'fail', byAtLeast: 5 },
+                then: [
+                    {
+                        kind: 'applyCondition',
+                        condition: 'unconscious',
+                        duration: { rounds: 600 },
+                        breakOnDamage: true,
+                    },
+                ],
+            },
+        ],
+    },
+    'srd-2024_brass-dragon-wyrmling_sleep-breath': sleepBreath,
+    'srd-2024_young-brass-dragon_sleep-breath': sleepBreath,
+    'srd-2024_adult-brass-dragon_sleep-breath': sleepBreath,
+    'srd-2024_ancient-brass-dragon_sleep-breath': sleepBreath,
     'srd-2024_adult-silver-dragon_cold-gale': coldGale,
     'srd-2024_ancient-silver-dragon_cold-gale': coldGale,
     'srd-2024_bronze-dragon-wyrmling_repulsion-breath': repulsion(30),
@@ -137,6 +283,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_adult-bronze-dragon_repulsion-breath': repulsion(30),
     'srd-2024_ancient-bronze-dragon_repulsion-breath': repulsion(30),
     'srd-2024_air-elemental_whirlwind': {
+        filter: sizedTo('medium'),
         spellEffects: [strike('thunder'), push(20), cond('prone')],
     },
     'srd-2024_adult-white-dragon_freezing-burst': freezingBurst,
@@ -149,6 +296,7 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         spellEffects: [strike('fire'), speed({ flat: -10 })],
     },
     'srd-2024_chuul_paralyzing-tentacles': {
+        filter: grappledBy,
         spellEffects: [
             cond('poisoned', 10, { saveEnds: 'constitution' }),
             cond('paralyzed', 10, { saveEnds: 'constitution' }),
@@ -190,31 +338,34 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
     'srd-2024_water-elemental_whelm': {
         spellEffects: [
             strike('bludgeoning'),
-            grappleDc(14),
-            restrain,
-            dot('2d8', 'bludgeoning'),
+            ifSize('large', [
+                grappleDc(14),
+                restrain,
+                dot('2d8', 'bludgeoning'),
+            ]),
         ],
     },
-    'srd-2024_behir_swallow': { spellEffects: swallowed(['6d6', 'acid']) },
-    'srd-2024_purple-worm_swallow': {
-        spellEffects: swallowed(['5d6', 'acid']),
-    },
-    'srd-2024_tarrasque_swallow': { spellEffects: swallowed(['16d6', 'acid']) },
-    'srd-2024_remorhaz_swallow': {
-        spellEffects: swallowed(['3d6', 'acid'], ['3d6', 'fire']),
-    },
+    'srd-2024_behir_swallow': swallow('large', ['6d6', 'acid']),
+    'srd-2024_purple-worm_swallow': swallow('large', ['5d6', 'acid']),
+    'srd-2024_tarrasque_swallow': swallow('large', ['16d6', 'acid']),
+    'srd-2024_remorhaz_swallow': swallow(
+        'large',
+        ['3d6', 'acid'],
+        ['3d6', 'fire']
+    ),
     'srd-2024_kraken_swallow': {
+        filter: grappledBy,
         spellEffects: [
             strike('piercing'),
-            grapple,
-            restrain,
-            dot('7d6', 'acid'),
+            ifSize('large', [grapple, restrain, dot('7d6', 'acid')]),
         ],
     },
     'srd-2024_gelatinous-cube_engulf': {
+        filter: sizedTo('large'),
         spellEffects: [strike('acid'), grapple, restrain, dot('3d6', 'acid')],
     },
     'srd-2024_shambling-mound_engulf': {
+        filter: sizedTo('medium'),
         spellEffects: [
             grapple,
             cond('blinded', 1),
@@ -232,18 +383,23 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         ],
     },
     'srd-2024_bugbear-stalker_quick-grapple': {
+        filter: sizedTo('medium'),
         spellEffects: [grappleDc(13)],
     },
-    'srd-2024_behir_constrict': constrict(grappleDc(16), restrain),
-    'srd-2024_couatl_constrict': constrict(grappleDc(13), restrain),
-    'srd-2024_marilith_constrict': constrict(grappleDc(14), restrain),
+    'srd-2024_behir_constrict': constrict('large', grappleDc(16), restrain),
+    'srd-2024_couatl_constrict': constrict('medium', grappleDc(13), restrain),
+    'srd-2024_marilith_constrict': constrict('medium', grappleDc(14), restrain),
     'srd-2024_salamander_constrict': constrict(
+        'large',
         extra('2d6', 'fire'),
         grappleDc(14),
         restrain
     ),
-    'srd-2024_constrictor-snake_constrict': constrict(grappleDc(12)),
-    'srd-2024_giant-constrictor-snake_constrict': constrict(grappleDc(14)),
+    'srd-2024_constrictor-snake_constrict': constrict('medium', grappleDc(12)),
+    'srd-2024_giant-constrictor-snake_constrict': constrict(
+        'large',
+        grappleDc(14)
+    ),
     'srd-2024_erinyes_entangling-rope': {
         spellEffects: [strike('force'), cond('restrained', 99, { escape: 16 })],
     },

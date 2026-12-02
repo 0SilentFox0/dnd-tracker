@@ -769,7 +769,12 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_expeditious-retreat': {
         targeting: { kind: 'self' },
         spellEffects: [
-            { kind: 'grantAction', extraActions: 1, only: ['dash'], target: 'self' },
+            {
+                kind: 'grantAction',
+                extraActions: 1,
+                only: ['dash'],
+                target: 'self',
+            },
             {
                 kind: 'flag',
                 flag: 'cunningAction',
@@ -803,6 +808,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             {
                 kind: 'flag',
                 flag: 'disadvantageForAttackers',
+                vsCreatureTypes: [
+                    'aberration',
+                    'celestial',
+                    'elemental',
+                    'fey',
+                    'fiend',
+                    'undead',
+                ],
                 duration: rounds(SPELL_DURATION),
             },
         ],
