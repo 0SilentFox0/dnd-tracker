@@ -44,6 +44,14 @@ export function useArtHistory({
 
     const stack = useUndoStack<MapArtScene>({ limit: HISTORY_LIMIT });
 
+    const {
+        push: pushHistory,
+        dropRedo,
+        clear: clearHistory,
+        undo: undoHistory,
+        redo: redoHistory,
+    } = stack;
+
     const update = useCallback((fn: (d: Doc) => Doc) => {
         const next = fn(docRef.current);
 
@@ -68,8 +76,8 @@ export function useArtHistory({
 
                 const merge = coalesceKey !== null && d.coalesceKey === coalesceKey;
 
-                if (d.present && !merge) stack.push(d.present);
-                else stack.dropRedo();
+                if (d.present && !merge) pushHistory(d.present);
+                else dropRedo();
 
                 return {
                     ...d,
@@ -79,12 +87,12 @@ export function useArtHistory({
                 };
             });
         },
-        [update, stack]
+        [update, pushHistory, dropRedo]
     );
 
     const replace = useCallback(
         (present: MapArtScene | null, saved: MapArtScene | null) => {
-            stack.clear();
+            clearHistory();
             update((d) => ({
                 present,
                 saved,
@@ -92,7 +100,7 @@ export function useArtHistory({
                 coalesceKey: null,
             }));
         },
-        [update, stack]
+        [update, clearHistory]
     );
 
     const start = useCallback(() => {
@@ -126,7 +134,7 @@ export function useArtHistory({
 
         if (!d.present) return;
 
-        const prev = stack.undo(d.present);
+        const prev = undoHistory(d.present);
 
         if (prev)
             update((cur) => ({
@@ -135,14 +143,14 @@ export function useArtHistory({
                 revision: cur.revision + 1,
                 coalesceKey: null,
             }));
-    }, [update, stack]);
+    }, [update, undoHistory]);
 
     const redo = useCallback(() => {
         const d = docRef.current;
 
         if (!d.present) return;
 
-        const next = stack.redo(d.present);
+        const next = redoHistory(d.present);
 
         if (next)
             update((cur) => ({
@@ -151,7 +159,7 @@ export function useArtHistory({
                 revision: cur.revision + 1,
                 coalesceKey: null,
             }));
-    }, [update, stack]);
+    }, [update, redoHistory]);
 
     return {
         raw,

@@ -42,6 +42,7 @@ export function WorldMapView({
     const geometry = useWorldMapGeometry({
         aspect: map.width / map.height,
         cover: !!mode,
+        mode,
         snap,
         focus,
     });

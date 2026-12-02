@@ -18,11 +18,12 @@ const FOCUS_ZOOM = 3;
 interface Options {
     aspect: number;
     cover: boolean;
+    mode?: string;
     snap?: { zones: Polygon[]; enabled: boolean };
     focus?: MapFocus;
 }
 
-export function useWorldMapGeometry({ aspect, cover, snap, focus }: Options) {
+export function useWorldMapGeometry({ aspect, cover, mode, snap, focus }: Options) {
     const { ref: outerRef, size } = useElementSize<HTMLDivElement>();
 
     const { box, crop, minZoom } = mapBoxLayout(size, aspect, cover);
@@ -50,7 +51,7 @@ export function useWorldMapGeometry({ aspect, cover, snap, focus }: Options) {
         // keep the viewed area when the sheet resizes (side panel, fullscreen)
         if (prev > 0 && box.width > 0 && (box.width !== prev || cover))
             rescale(box.width / prev);
-    }, [box.width, crop?.x, crop?.y, cover, rescale]);
+    }, [box.width, crop?.x, crop?.y, cover, mode, rescale]);
 
     const pointAt = (clientX: number, clientY: number): MapPoint =>
         toMapPoint(

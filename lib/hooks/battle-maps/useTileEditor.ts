@@ -64,6 +64,13 @@ export function useTileEditor(input: {
 
     const history = useUndoStack<TileCellChange[]>({ limit: HISTORY_LIMIT });
 
+    const {
+        push: pushHistory,
+        undo: undoHistory,
+        redo: redoHistory,
+        clear: clearHistory,
+    } = history;
+
     const dirtyPatches = useMemo(
         () =>
             diffTileChunks(
@@ -102,29 +109,29 @@ export function useTileEditor(input: {
             if (result.changes.length === 0) return;
 
             setChunks(result.chunks);
-            history.push(result.changes);
+            pushHistory(result.changes);
         },
-        [brushSize, chunks, history, input.mapSize, selectedTileId, tool]
+        [brushSize, chunks, pushHistory, input.mapSize, selectedTileId, tool]
     );
 
     const undo = useCallback(() => {
-        const changes = history.undo();
+        const changes = undoHistory();
 
         if (changes)
             setChunks((current) => applyTileChanges(current, changes, 'before'));
-    }, [history]);
+    }, [undoHistory]);
 
     const redo = useCallback(() => {
-        const changes = history.redo();
+        const changes = redoHistory();
 
         if (changes)
             setChunks((current) => applyTileChanges(current, changes, 'after'));
-    }, [history]);
+    }, [redoHistory]);
 
     const acceptSaved = useCallback(() => {
         setBaseChunks(chunks);
-        history.clear();
-    }, [chunks, history]);
+        clearHistory();
+    }, [chunks, clearHistory]);
 
     return {
         chunks,
