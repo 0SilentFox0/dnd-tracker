@@ -68,10 +68,12 @@ export function spellZoneHazard({
 }: ZoneHazardInput): BattleMapConfig | null {
     const { targeting } = spell.definition;
 
-    const zone =
+    const resolved =
         targeting.kind === 'template'
-            ? targeting.zone && resolveTargeting(targeting, caster).zone
+            ? resolveTargeting(targeting, caster)
             : undefined;
+
+    const zone = resolved?.kind === 'template' ? resolved.zone : undefined;
 
     if (!zone || !map) return null;
 

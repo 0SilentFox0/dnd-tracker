@@ -17,6 +17,7 @@ import { applyResistance } from '@/lib/utils/battle/resistance';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { calculateInitiative } from '@/lib/utils/battle/turn/initiative';
@@ -116,7 +117,7 @@ function cast(
         order,
         caster,
         def,
-        def.definition.targeting,
+        resolveTargeting(def.definition.targeting, null),
         targetIds
     );
 

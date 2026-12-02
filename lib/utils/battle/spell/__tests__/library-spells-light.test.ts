@@ -16,6 +16,7 @@ import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -110,7 +111,7 @@ function cast(
         all,
         caster,
         spell,
-        spell.definition.targeting,
+        resolveTargeting(spell.definition.targeting, null),
         targetIds
     );
 

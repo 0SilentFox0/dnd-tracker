@@ -63,7 +63,7 @@ describe('collectModifiers rolled bonuses', () => {
         const m = collectModifiers(
             [a, marked],
             'a',
-            { damage: { kind: 'physical', targetId: 't' } },
+            { damage: { kind: 'melee', targetId: 't' } },
             [
                 {
                     kind: 'damageBonus',

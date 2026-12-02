@@ -12,6 +12,7 @@ import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/
 import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema';
@@ -118,12 +119,12 @@ describe('resolveSpellTargets with filter', () => {
         const bad = foe('b', { creatureType: 'beast', cr: 5 });
 
         expect(
-            resolveSpellTargets([caster, ok, bad], caster, spell, targeting, [
+            resolveSpellTargets([caster, ok, bad], caster, spell, resolveTargeting(targeting, null), [
                 'a',
             ])
         ).toMatchObject({ ok: true, targetIds: ['a'] });
         expect(
-            resolveSpellTargets([caster, ok, bad], caster, spell, targeting, [
+            resolveSpellTargets([caster, ok, bad], caster, spell, resolveTargeting(targeting, null), [
                 'b',
             ])
         ).toMatchObject({ ok: false });

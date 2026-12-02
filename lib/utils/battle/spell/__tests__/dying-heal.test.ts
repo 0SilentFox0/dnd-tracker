@@ -4,6 +4,7 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -57,7 +58,7 @@ describe('лікування героя, що вмирає', () => {
                 [caster(), downed()],
                 caster(),
                 cure,
-                cure.definition.targeting,
+                resolveTargeting(cure.definition.targeting, null),
                 ['a']
             ).ok
         ).toBe(true);
@@ -66,7 +67,7 @@ describe('лікування героя, що вмирає', () => {
                 [caster(), dead],
                 caster(),
                 cure,
-                cure.definition.targeting,
+                resolveTargeting(cure.definition.targeting, null),
                 ['a']
             ).ok
         ).toBe(false);

@@ -11,6 +11,7 @@ import {
     resolveSpellTargets,
     type SpellMapContext,
 } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -69,7 +70,7 @@ const resolve = (
     ctx?: SpellMapContext,
     list = ps,
     who = caster
-) => resolveSpellTargets(list, who, spell, targeting, chosen, ctx);
+) => resolveSpellTargets(list, who, spell, resolveTargeting(targeting, null), chosen, ctx);
 
 describe('resolveSpellTargets на карті', () => {
     it('точка прицілу за суцільною стіною відхиляється', () => {

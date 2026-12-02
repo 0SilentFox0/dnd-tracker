@@ -41,10 +41,10 @@ const inRange = (
 ) => {
     const targeting = grant.inline?.targeting;
 
+    const resolved = targeting && resolveTargeting(targeting, attacker);
+
     const range =
-        targeting && 'range' in targeting
-            ? resolveTargeting(targeting, attacker).range
-            : undefined;
+        resolved && 'range' in resolved ? resolved.range : undefined;
 
     if (
         range === undefined ||

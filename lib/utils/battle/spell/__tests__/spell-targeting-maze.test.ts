@@ -14,6 +14,7 @@ import {
     resolveSpellTargets,
     type SpellMapContext,
 } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
 import type { AbilityEvent } from '@/types/abilities';
@@ -85,7 +86,7 @@ const resolve = (
     ctx: SpellMapContext,
     list = ps,
     who = caster
-) => resolveSpellTargets(list, who, spell, targeting, chosen, ctx);
+) => resolveSpellTargets(list, who, spell, resolveTargeting(targeting, null), chosen, ctx);
 
 describe('заклинання в лабіринті', () => {
     it('одиночна ціль: у полі зору — ок, позаду чи за стіною — відмова', () => {
@@ -263,7 +264,7 @@ const friendBehind = at('a2', { x: 3, y: 9 });
 const massPs = [caster, ahead, behind, friendBehind];
 
 const resolveMass = (targeting: SpellTargeting, ctx: SpellMapContext) =>
-    resolveSpellTargets(massPs, caster, spell, targeting, [], ctx);
+    resolveSpellTargets(massPs, caster, spell, resolveTargeting(targeting, null), [], ctx);
 
 describe('масові заклинання в лабіринті — лише вороги в полі зору заклинателя', () => {
     it('«усі вороги»: ворог позаду не зачеплений; без лабіринту — усі', () => {

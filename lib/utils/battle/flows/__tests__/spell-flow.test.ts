@@ -31,6 +31,7 @@ import {
 } from '@/lib/utils/battle/flows';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
+import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -1318,7 +1319,7 @@ it('AoE preview і server cast вражають невидимого учасн�
         participants,
         caster,
         spell,
-        spell.definition.targeting,
+        resolveTargeting(spell.definition.targeting, null),
         [],
         { rules: DEFAULT_RULES, map, targetCell: aim }
     );
