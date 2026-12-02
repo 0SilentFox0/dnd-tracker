@@ -223,10 +223,20 @@ Live-run 2026-12-01 (prodcopy, DM): PASS, 0 FAIL. Не перевірено: т�
 - [x] **Q6.1 Prisma з `app/api` handler-файлів** (§3 п.20, 11 файлів: `characters/draft/create-draft.ts`, `ai/ai-handlers.ts`, `pusher/auth/channel-access.ts`, …) → `lib/server/<domain>`; ratchet `route-no-prisma` розширити на весь `app/api/**`.
 - [x] **Q6.2** `ai-handlers.ts` (492, 9 хендлерів, inline Zod) → підфайли + схеми в `lib/schemas`; `campaigns/action-service.ts` (688) → members/settings/template + спільний каркас операцій для трьох `action-service.ts`; `assistant/proposals.ts` (662), `characters/operations/patch.ts` (618) → підфайли. — 29869dde8
 - [x] **Q6.3** `app/campaigns/page.tsx` (394, 4 запити, `P1001`) → `lib/server/campaigns/list-for-user.ts`; `[id]/page.tsx` (398) аналогічно.
-- [ ] **Q6.4 UI**: `ProfileEditor` (472-рядкова функція) → секції + `useProfileEditor`; `GoalList` (253, правило прав → `lib/utils`); `components/common/FormDialog` + `useDraftState` і перевести ≥10 з 36 `*Dialog.tsx` (решта — хвіст із переліком); `useCompendiumImport`↔`useContentImport` спільне ядро.
-- [ ] **Q6.5** raw-controls правило бачить `<label>` (93 у 49 файлах) — baseline, лише зменшується.
+- [x] **Q6.4 UI**: `ProfileEditor` (472-рядкова функція) → секції + `useProfileEditor`; `GoalList` (253, правило прав → `lib/utils`); `components/common/FormDialog` + `useDraftState` і перевести ≥10 з 36 `*Dialog.tsx` (решта — хвіст із переліком); `useCompendiumImport`↔`useContentImport` спільне ядро.
+- [x] **Q6.5** raw-controls правило бачить `<label>` (93 у 49 файлах) — baseline, лише зменшується. Baseline: 91 файл у `ratchets/raw-controls-exempt.json`.
 
 Приймання: ratchet на `app/api` з 0 винятків; live-run: профіль, список кампаній, імпорт компендіуму, AI-чат (якщо є ключ).
+
+## Хвости Q6
+
+`components/common/FormDialog` (надбудова над `ResponsiveDialog`: форма + футер скасувати/надіслати) і `useDraftState` (`lib/hooks/common`) готові. Переведено 13 діалогів: NameOnlyCreate, NewDeck, AddYoutubeTrack, CreateMap, CreateScenarioPage, AddToken, UnitGroup, SpellGroup, SaveAsTemplate, MazeReshuffle, ChangeHp, SessionForm, NewWorldMap. Решта `*Dialog.tsx` не переведено:
+
+- Проста форма, можна наступними (form): CreateSpellGroupDialog (кнопки всередині форми, без footer), CreateRaceDialog, CreateMainSkillDialog, CreateFeatDialog, CreateBackgroundDialog, CreateClassDialog (обгортки над спільною формою), EditTrackDialog, ItemDialog, MoneyDialog, PagePropertiesDialog, GenerateSlideDialog, MazeGenerateDialog, AddParticipantDialog, ResourcesDialog, ConditionsDialog, SystemConditionsDialog.
+- Wizard/складний: ClassLevelUpDialog, ChoicesDialog, CritChoiceDialog, RiderChoiceDialog, SpellCastDialog, CoreActionsDialog, CounterWindowDialog, ReactionWindowDialog, ImportDialog, ContentCopyDialog, SourceSyncDialog, SlideDialog, SoundSlotDialog, SoundEditDialog, RecordDialog, LinkDialog, CampaignSettingsDialog, JoinCampaignDialog, WorldTravelDialog.
+- Confirm/вибір/інфо (без форми): CompleteBattleDialog, AwaitingDmDialog, UndoableResultDialog, LayerDeleteDialog, LegendaryActionDialog, MazeIllusionDialog, DmCasterPickerDialog, InitiativeOrderDialog, GearDialog, BattlePickerDialog, SlidePickerDialog, MarkerPickerDialog, MapCatalogDialog, TransferArtifactDialog, GrantArtifactDialog, ExperienceDialog, RestDialog, SheetRollDialog, FateReactionDialog, ChannelDialog, GrantCorruptionDialog, ConditionUsageDialog, SectionTrackDialog, AcquaintanceDialog, VersionsDialog, RenameGroupDialog.
+- Інфо/перегляд: PortraitDialog, ImageZoomDialog, AbbreviationsInfoDialog, WhatsNewDialog.
+- `<label>` baseline (91 файл) конвертується в `Label`/`LabeledInput`/`FormField` поступово; сирий `Label` має HUD-стилі (`hud-sc`, `mb-1.5`, `text-lg`), тож заміна не механічна.
 
 ## Q7. Словник систем із ядра (L) — спочатку spec (Opus), після Q2 і Q5
 

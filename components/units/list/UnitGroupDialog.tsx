@@ -1,14 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
-import { Button } from '@/components/ui/button';
+import { FormDialog } from '@/components/common/FormDialog';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useUpdateCampaignRules } from '@/lib/hooks/campaigns';
+import { useDraftState } from '@/lib/hooks/common';
 import { useGroupLabel } from '@/lib/hooks/units';
 import { isHttpUrl } from '@/lib/utils/common/image-url';
 import type { UnitRaceGroup } from '@/lib/utils/units/group-units';
@@ -30,13 +29,14 @@ export function UnitGroupDialog({
 
     const update = useUpdateCampaignRules(campaignId);
 
-    const [name, setName] = useState(title);
+    const { draft, set } = useDraftState({
+        name: title,
+        icon: group.customIcon ?? '',
+    });
 
-    const [icon, setIcon] = useState(group.customIcon ?? '');
+    const { name, icon } = draft;
 
-    const submit = async (event: React.FormEvent) => {
-        event.preventDefault();
-
+    const submit = async () => {
         try {
             await update.mutateAsync({
                 encounters: {
@@ -58,66 +58,51 @@ export function UnitGroupDialog({
     };
 
     return (
-        <ResponsiveDialog
+        <FormDialog
             open
             onOpenChange={(open) => !open && onClose()}
             title={t('title')}
             description={t('description')}
             size="sm"
-            hud
-            footer={
-                <>
-                    <Button type="button" variant="outline" onClick={onClose}>
-                        {ta('cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="unit-group-form"
-                        disabled={
-                            update.isPending ||
-                            !name.trim() ||
-                            (!!icon.trim() && !isHttpUrl(icon))
-                        }
-                    >
-                        {update.isPending ? ta('saving') : ta('save')}
-                    </Button>
-                </>
-            }
+            submitLabel={update.isPending ? ta('saving') : ta('save')}
+            cancelLabel={ta('cancel')}
+            canSubmit={!!name.trim() && !(!!icon.trim() && !isHttpUrl(icon))}
+            pending={update.isPending}
+            formClassName="space-y-4"
+            onSubmit={submit}
         >
-            <form id="unit-group-form" onSubmit={submit} className="space-y-4">
-                <FormField label={t('name')} htmlFor="unit-group-name" required>
-                    <Input
-                        id="unit-group-name"
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        maxLength={100}
-                        required
+            <FormField label={t('name')} htmlFor="unit-group-name" required>
+                <Input
+                    id="unit-group-name"
+                    value={name}
+                    onChange={(event) => set('name', event.target.value)}
+                    maxLength={100}
+                    required
+                />
+            </FormField>
+            <FormField label={t('icon')} htmlFor="unit-group-icon">
+                <div className="flex items-center gap-3">
+                    <EntityIcon
+                        src={icon.trim() || group.defaultIcon}
+                        name={name}
+                        className="size-16"
                     />
-                </FormField>
-                <FormField label={t('icon')} htmlFor="unit-group-icon">
-                    <div className="flex items-center gap-3">
-                        <EntityIcon
-                            src={icon.trim() || group.defaultIcon}
-                            name={name}
-                            className="size-16"
-                        />
-                        <Input
-                            id="unit-group-icon"
-                            type="url"
-                            value={icon}
-                            onChange={(event) => setIcon(event.target.value)}
-                            maxLength={2000}
-                            placeholder="https://example.com/icon.png"
-                        />
-                    </div>
-                </FormField>
-                <p className="text-sm text-muted-foreground">{t('iconHint')}</p>
-                {update.isError && (
-                    <p role="alert" className="text-sm text-destructive">
-                        {t('saveFailed')}
-                    </p>
-                )}
-            </form>
-        </ResponsiveDialog>
+                    <Input
+                        id="unit-group-icon"
+                        type="url"
+                        value={icon}
+                        onChange={(event) => set('icon', event.target.value)}
+                        maxLength={2000}
+                        placeholder="https://example.com/icon.png"
+                    />
+                </div>
+            </FormField>
+            <p className="text-sm text-muted-foreground">{t('iconHint')}</p>
+            {update.isError && (
+                <p role="alert" className="text-sm text-destructive">
+                    {t('saveFailed')}
+                </p>
+            )}
+        </FormDialog>
     );
 }

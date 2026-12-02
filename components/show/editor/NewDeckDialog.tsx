@@ -1,14 +1,11 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/button';
+import { FormDialog } from '@/components/common/FormDialog';
 import { Input } from '@/components/ui/input';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { DECK_TITLE_MAX } from '@/lib/constants/show';
-
-const FORM_ID = 'new-deck-form';
+import { useDraftState } from '@/lib/hooks/common';
 
 export function NewDeckDialog({
     open,
@@ -25,42 +22,30 @@ export function NewDeckDialog({
 
     const tc = useTranslations('common');
 
-    const [title, setTitle] = useState('');
+    const { draft, set, reset } = useDraftState({ title: '' }, open);
 
-    const trimmed = title.trim();
+    const trimmed = draft.title.trim();
 
     return (
-        <ResponsiveDialog
-            hud
+        <FormDialog
             open={open}
             onOpenChange={onOpenChange}
             title={t('newDeck.title')}
-            footer={
-                <Button
-                    type="submit"
-                    form={FORM_ID}
-                    disabled={!trimmed || pending}
-                >
-                    {tc('actions.create')}
-                </Button>
-            }
+            submitLabel={tc('actions.create')}
+            canSubmit={!!trimmed}
+            pending={pending}
+            formClassName=""
+            onSubmit={async () => {
+                if (await onCreate(trimmed)) reset();
+            }}
         >
-            <form
-                id={FORM_ID}
-                onSubmit={async (e) => {
-                    e.preventDefault();
-
-                    if (await onCreate(trimmed)) setTitle('');
-                }}
-            >
-                <Input
-                    aria-label={t('newDeck.name')}
-                    placeholder={t('newDeck.name')}
-                    maxLength={DECK_TITLE_MAX}
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                />
-            </form>
-        </ResponsiveDialog>
+            <Input
+                aria-label={t('newDeck.name')}
+                placeholder={t('newDeck.name')}
+                maxLength={DECK_TITLE_MAX}
+                value={draft.title}
+                onChange={(e) => set('title', e.target.value)}
+            />
+        </FormDialog>
     );
 }

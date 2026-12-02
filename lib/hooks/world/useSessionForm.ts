@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 
 import { useWorldSessions } from './useWorldSessions';
 
@@ -31,9 +31,7 @@ export function useSessionForm({ campaignId, session, onDone }: Args) {
 
     const canSubmit = name.trim().length > 0 && !busy;
 
-    const submit = async (e: FormEvent) => {
-        e.preventDefault();
-
+    const submit = async () => {
         if (!canSubmit) return;
 
         const data = {

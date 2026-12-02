@@ -5,6 +5,7 @@ export const RAW_CONTROL_TAGS = [
     'img',
     'textarea',
     'details',
+    'label',
 ];
 
 export const RAW_CONTROL_FILES = [
@@ -25,7 +26,7 @@ const rule = {
         type: 'problem',
         schema: [],
         messages: {
-            raw: 'Сирий <{{tag}}>: використайте kit (components/ui, components/hud: Textarea, Disclosure; Slider для type=range, next/image для img). Baseline ratchets/raw-controls-exempt.json лише скорочується.',
+            raw: 'Сирий <{{tag}}>: використайте kit (components/ui, components/hud: Textarea, Disclosure; Slider для type=range, next/image для img; Label з components/ui/label.tsx або LabeledInput/FormField для label). Baseline ratchets/raw-controls-exempt.json лише скорочується.',
         },
     },
     create(context) {

@@ -1,15 +1,12 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/components/ui/button';
+import { FormDialog } from '@/components/common/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { BattleParticipant } from '@/types/battle';
-
-const FORM_ID = 'change-hp-form';
 
 interface ChangeHpDialogProps {
     participant: BattleParticipant | null;
@@ -49,58 +46,40 @@ function ChangeHpDialogBody({
 
     const isValid = !Number.isNaN(num) && num >= 0;
 
-    const submit = (e: FormEvent) => {
-        e.preventDefault();
-
+    const submit = () => {
         if (isValid) onConfirm(participant.basicInfo.id, Math.min(num, maxHp));
     };
 
     return (
-        <ResponsiveDialog
+        <FormDialog
             open
             onOpenChange={(open) => !open && onClose()}
             size="md"
-            hud
             title={t('title')}
             description={t('description', {
                 name: participant.basicInfo.name,
                 current: currentHp,
                 max: maxHp,
             })}
-            footer={
-                <>
-                    <Button type="button" variant="outline" onClick={onClose}>
-                        {tActions('cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={!isValid || isPending}
-                    >
-                        {isPending ? t('saving') : tActions('save')}
-                    </Button>
-                </>
-            }
+            submitLabel={isPending ? t('saving') : tActions('save')}
+            cancelLabel={tActions('cancel')}
+            canSubmit={isValid}
+            pending={isPending}
+            noValidate
+            formClassName="space-y-2 py-2"
+            onSubmit={submit}
         >
-            {/* noValidate: a value above max is clamped, not blocked by the browser */}
-            <form
-                id={FORM_ID}
-                noValidate
-                onSubmit={submit}
-                className="space-y-2 py-2"
-            >
-                <Label htmlFor="change-hp-value">
-                    {t('value', { max: maxHp })}
-                </Label>
-                <Input
-                    id="change-hp-value"
-                    type="number"
-                    min={0}
-                    max={maxHp}
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                />
-            </form>
-        </ResponsiveDialog>
+            <Label htmlFor="change-hp-value">
+                {t('value', { max: maxHp })}
+            </Label>
+            <Input
+                id="change-hp-value"
+                type="number"
+                min={0}
+                max={maxHp}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+            />
+        </FormDialog>
     );
 }

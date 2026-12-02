@@ -1,21 +1,18 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useWorldEditorContext } from '../WorldEditorContext';
 import { MapFileDropzone } from './MapFileDropzone';
 
-import { Button } from '@/components/ui/button';
+import { FormDialog } from '@/components/common/FormDialog';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
 import { useNotify } from '@/lib/hooks/common';
 import { useWorldMapUpload } from '@/lib/hooks/world';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { WorldMarker } from '@/types/world';
-
-const FORM_ID = 'new-world-map-form';
 
 interface Props {
     open: boolean;
@@ -52,9 +49,7 @@ function NewWorldMapDialogForm({ open, onOpenChange, parentMarker }: Props) {
 
     const busy = uploading || editor.map.create.isPending;
 
-    const submit = async (e: FormEvent) => {
-        e.preventDefault();
-
+    const submit = async () => {
         if (!file || !name.trim()) return;
 
         let image;
@@ -85,8 +80,7 @@ function NewWorldMapDialogForm({ open, onOpenChange, parentMarker }: Props) {
     };
 
     return (
-        <ResponsiveDialog
-            hud
+        <FormDialog
             open={open}
             onOpenChange={onOpenChange}
             title={parentMarker ? t('newMap.titleMarker') : t('newMap.title')}
@@ -95,42 +89,23 @@ function NewWorldMapDialogForm({ open, onOpenChange, parentMarker }: Props) {
                     ? t('newMap.descriptionMarker', { name: parentMarker.name })
                     : t('newMap.description')
             }
-            footer={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                    >
-                        {tc('cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={!file || !name.trim() || busy}
-                    >
-                        {busy ? t('newMap.uploading') : tc('create')}
-                    </Button>
-                </>
-            }
+            submitLabel={busy ? t('newMap.uploading') : tc('create')}
+            cancelLabel={tc('cancel')}
+            canSubmit={!!file && !!name.trim()}
+            pending={busy}
+            onSubmit={submit}
         >
-            <form
-                id={FORM_ID}
-                onSubmit={(e) => void submit(e)}
-                className="space-y-3"
-            >
-                <LabeledInput
-                    label={t('name')}
-                    required
-                    maxLength={WORLD_NAME_MAX}
-                    value={name}
-                    error={error ?? undefined}
-                    onChange={(e) => setName(e.target.value)}
-                />
-                <FormField label={t('newMap.image')} required>
-                    <MapFileDropzone file={file} onFile={setFile} />
-                </FormField>
-            </form>
-        </ResponsiveDialog>
+            <LabeledInput
+                label={t('name')}
+                required
+                maxLength={WORLD_NAME_MAX}
+                value={name}
+                error={error ?? undefined}
+                onChange={(e) => setName(e.target.value)}
+            />
+            <FormField label={t('newMap.image')} required>
+                <MapFileDropzone file={file} onFile={setFile} />
+            </FormField>
+        </FormDialog>
     );
 }

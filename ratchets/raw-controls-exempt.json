@@ -1,1 +1,275 @@
-[]
+[
+    {
+        "file": "components/abilities/fields/SaveEndsField.tsx"
+    },
+    {
+        "file": "components/abilities/sections/LimitsSection.tsx"
+    },
+    {
+        "file": "components/admin/UserActions.tsx"
+    },
+    {
+        "file": "components/ai/assistant/AssistantContextDisclosure.tsx"
+    },
+    {
+        "file": "components/ai/assistant/AssistantHandoff.tsx"
+    },
+    {
+        "file": "components/ai/assistant/AssistantWorkspace.tsx"
+    },
+    {
+        "file": "components/ai/settings/AiInstructionsEditor.tsx"
+    },
+    {
+        "file": "components/ai/settings/AiProviderCard.tsx"
+    },
+    {
+        "file": "components/ai/settings/ApiTokenList.tsx"
+    },
+    {
+        "file": "components/artifacts/ArtifactArmorFields.tsx"
+    },
+    {
+        "file": "components/artifacts/ItemCastingFields.tsx"
+    },
+    {
+        "file": "components/battle/dev/BattleMapPlayground.tsx"
+    },
+    {
+        "file": "components/battle/dev/spells/FxSpells.tsx"
+    },
+    {
+        "file": "components/battle/dm/ConditionsDialog.tsx"
+    },
+    {
+        "file": "components/battle/dm/dialogs/AddParticipantDialog.tsx"
+    },
+    {
+        "file": "components/battle/dm/tools/ParticipantActions.tsx"
+    },
+    {
+        "file": "components/battle/hud/DiceInput.tsx"
+    },
+    {
+        "file": "components/battle/map/fog/MapFogControls.tsx"
+    },
+    {
+        "file": "components/battle/map/fog/MapFogToolbar.tsx"
+    },
+    {
+        "file": "components/battle/map/panels/BrushSettingsCard.tsx"
+    },
+    {
+        "file": "components/battle/modes/maze/tools/MazeToolbar.tsx"
+    },
+    {
+        "file": "components/battle/modes/maze/view/MazeViewerSwitch.tsx"
+    },
+    {
+        "file": "components/battle/plan/PlanPendingCard.tsx"
+    },
+    {
+        "file": "components/battle/plan/actions/RevealReserveAction.tsx"
+    },
+    {
+        "file": "components/battle/wizards/spellbook/CastSourceSelect.tsx"
+    },
+    {
+        "file": "components/battle/wizards/spellbook/IngredientsLine.tsx"
+    },
+    {
+        "file": "components/battle/wizards/spellbook/SaveRolls.tsx"
+    },
+    {
+        "file": "components/battle/wizards/spellbook/SlotSelect.tsx"
+    },
+    {
+        "file": "components/battle/wizards/spellbook/SpellCastDialog.tsx"
+    },
+    {
+        "file": "components/campaigns/templates/SourceSyncDialog.tsx"
+    },
+    {
+        "file": "components/character-profile/level-up/ClassLevelUpDialog.tsx"
+    },
+    {
+        "file": "components/character-profile/stash/ItemDialog.tsx"
+    },
+    {
+        "file": "components/characters/player-draft/AbilityScoresPicker.tsx"
+    },
+    {
+        "file": "components/characters/rest/CharacterPickList.tsx"
+    },
+    {
+        "file": "components/characters/skills/CharacterSkillsSection.tsx"
+    },
+    {
+        "file": "components/choices/editor/ChoiceKindFields.tsx"
+    },
+    {
+        "file": "components/choices/editor/ChoiceListEditor.tsx"
+    },
+    {
+        "file": "components/choices/editor/ChoiceOptionsEditor.tsx"
+    },
+    {
+        "file": "components/choices/editor/ChoicesEditor.tsx"
+    },
+    {
+        "file": "components/choices/editor/SpellGrantEditor.tsx"
+    },
+    {
+        "file": "components/common/fields/ColorSwatch.tsx"
+    },
+    {
+        "file": "components/common/fields/WeaponTraitsField.tsx"
+    },
+    {
+        "file": "components/content-copy/PickStep.tsx"
+    },
+    {
+        "file": "components/content-import/compendium/CompendiumDependencies.tsx"
+    },
+    {
+        "file": "components/content-import/compendium/steps/CompendiumAdvanced.tsx"
+    },
+    {
+        "file": "components/content-import/compendium/steps/CompendiumMaterials.tsx"
+    },
+    {
+        "file": "components/content-import/compendium/steps/ConfirmStep.tsx"
+    },
+    {
+        "file": "components/content-import/shared/CategoryChip.tsx"
+    },
+    {
+        "file": "components/content-import/shared/RulesPatchOffer.tsx"
+    },
+    {
+        "file": "components/feats/FeatBasicsTab.tsx"
+    },
+    {
+        "file": "components/music/EditTrackDialog.tsx"
+    },
+    {
+        "file": "components/profile/DeleteAccountSection.tsx"
+    },
+    {
+        "file": "components/scenario/graph/GraphToolbar.tsx"
+    },
+    {
+        "file": "components/show/editor/AudiencePicker.tsx"
+    },
+    {
+        "file": "components/show/editor/DeckSceneSelect.tsx"
+    },
+    {
+        "file": "components/show/editor/GenerateSlideDialog.tsx"
+    },
+    {
+        "file": "components/show/editor/SlideDialog.tsx"
+    },
+    {
+        "file": "components/soundboard/library/LinkDialog.tsx"
+    },
+    {
+        "file": "components/soundboard/library/PresetEditor.tsx"
+    },
+    {
+        "file": "components/soundboard/library/RecordDialog.tsx"
+    },
+    {
+        "file": "components/soundboard/library/SoundEditDialog.tsx"
+    },
+    {
+        "file": "components/spells/form/effects/editors/GrantCastEditor.tsx"
+    },
+    {
+        "file": "components/spells/form/fields/IngredientRow.tsx"
+    },
+    {
+        "file": "components/spells/form/fields/SpellComponentsFields.tsx"
+    },
+    {
+        "file": "components/spells/form/fields/SpellFormPowerFields.tsx"
+    },
+    {
+        "file": "components/spells/form/forms/SpellFormBody.tsx"
+    },
+    {
+        "file": "components/units/form/UnitSpellcastingFields.tsx"
+    },
+    {
+        "file": "components/units/form/UnitStatblockFields.tsx"
+    },
+    {
+        "file": "components/world/editor/DmMarkerBubble.tsx"
+    },
+    {
+        "file": "components/world/editor/layers/LayerHeroPicker.tsx"
+    },
+    {
+        "file": "components/world/editor/layers/MarkerLayerField.tsx"
+    },
+    {
+        "file": "components/world/editor/maps/MapFileDropzone.tsx"
+    },
+    {
+        "file": "components/world/editor/maps/WorldMapSettings.tsx"
+    },
+    {
+        "file": "components/world/editor/panels/HeroEyesSelect.tsx"
+    },
+    {
+        "file": "components/world/editor/panels/WorldMarkerPanel.tsx"
+    },
+    {
+        "file": "systems/artifactsets/ui/content/ArtifactSetMembersPicker.tsx"
+    },
+    {
+        "file": "systems/d20/ui/RollDialogBody.tsx"
+    },
+    {
+        "file": "systems/d20/ui/battle/crit-choice/CritChoiceDialog.tsx"
+    },
+    {
+        "file": "systems/d20/ui/content/backgrounds/BackgroundForm/BackgroundFields.tsx"
+    },
+    {
+        "file": "systems/d20/ui/content/classes/ClassBasicsTab/ProficiencySections.tsx"
+    },
+    {
+        "file": "systems/d20/ui/content/classes/ClassColumnsEditor.tsx"
+    },
+    {
+        "file": "systems/d20/ui/rules/InitiativeSection.tsx"
+    },
+    {
+        "file": "systems/d20/ui/stats/PrimaryAbilityPicker.tsx"
+    },
+    {
+        "file": "systems/d20/ui/units/UnitFiveEFields.tsx"
+    },
+    {
+        "file": "systems/heroscaling/ui/DiceTableEditor.tsx"
+    },
+    {
+        "file": "systems/inspiration/ui/RerollTokenParts.tsx"
+    },
+    {
+        "file": "systems/skilltrees/ui/content/skill-tree/editor/SlotPicker.tsx"
+    },
+    {
+        "file": "systems/wfrp/ui/corruption/GrantFields.tsx"
+    },
+    {
+        "file": "systems/wfrp/ui/downtime/DowntimePeriodPanel.tsx"
+    },
+    {
+        "file": "systems/wfrp/ui/equipment/WeaponDamageFields.tsx"
+    },
+    {
+        "file": "systems/wfrp/ui/spells/SpellMagicFields.tsx"
+    }
+]

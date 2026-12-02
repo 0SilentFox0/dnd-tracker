@@ -20,6 +20,7 @@ export { useCrudMutation } from './useCrudMutation';
 export { useCssVarHeight, useCssVarWidth } from './useCssVarHeight';
 export { useDebouncedCommit } from './useDebouncedCommit';
 export { useDebouncedValue } from './useDebouncedValue';
+export { type DraftState, useDraftState } from './useDraftState';
 export { useElementSize } from './useElementSize';
 export { useErrorTotals } from './useErrorTotals';
 export { useEscape } from './useEscape';

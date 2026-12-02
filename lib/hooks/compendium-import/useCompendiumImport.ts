@@ -31,15 +31,13 @@ export type { CompendiumPhase };
 export function useCompendiumImport(campaignId: string, initialFile?: File) {
     const core = useImportCore();
 
+    const { startRequest } = core;
+
     const t = useTranslator('compendium');
 
-    const [root, setRoot] = useState<JsonRecord | null>(null);
-
-    const [file, setFile] = useState<{ name: string; size: number } | null>(
-        null
-    );
-
-    const [options, setOptions] = useState<CompendiumOptions>({});
+    const [root, setRoot] = useState<JsonRecord | null>(null),
+        [file, setFile] = useState<{ name: string; size: number } | null>(null),
+        [options, setOptions] = useState<CompendiumOptions>({});
 
     const [preview, setPreview] = useState<CompendiumPreview | null>(null),
         [input, setInput] = useState<ImportInput | null>(null),
@@ -82,8 +80,6 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         toggleChapter,
         setChapterExclusions,
     } = useCompendiumSelection(invalidate);
-
-    const { startRequest } = core;
 
     const changeOptions = (value: CompendiumOptions) => {
         setOptions(value);

@@ -4,11 +4,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { FormDialog } from '@/components/common/FormDialog';
 import { FormAlert } from '@/components/common/states';
-import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useSaveAsTemplate } from '@/lib/hooks/campaigns';
 import { useNotify } from '@/lib/hooks/common';
@@ -19,8 +18,6 @@ interface SaveAsTemplateDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
-
-const FORM_ID = 'save-as-template-form';
 
 export function SaveAsTemplateDialog({
     campaignId,
@@ -42,8 +39,7 @@ export function SaveAsTemplateDialog({
 
     const [error, setError] = useState<string | null>(null);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    const handleSubmit = () => {
         setError(null);
         save.mutate(
             { name: name.trim(), description: description.trim() || undefined },
@@ -73,56 +69,44 @@ export function SaveAsTemplateDialog({
     };
 
     return (
-        <ResponsiveDialog
-            hud
+        <FormDialog
             open={open}
             onOpenChange={onOpenChange}
             title={t('saveAsTemplate.title')}
             description={t('saveAsTemplate.description')}
-            footer={
-                <>
-                    <Button
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                        disabled={save.isPending}
-                    >
-                        {tc('actions.cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={save.isPending || !name.trim()}
-                    >
-                        {save.isPending
-                            ? tc('actions.saving')
-                            : t('saveAsTemplate.submit')}
-                    </Button>
-                </>
+            submitLabel={
+                save.isPending
+                    ? tc('actions.saving')
+                    : t('saveAsTemplate.submit')
             }
+            cancelLabel={tc('actions.cancel')}
+            cancelDisabled={save.isPending}
+            canSubmit={!!name.trim()}
+            pending={save.isPending}
+            formClassName="space-y-4"
+            onSubmit={handleSubmit}
         >
-            <form id={FORM_ID} onSubmit={handleSubmit} className="space-y-4">
-                <LabeledInput
-                    id="template-name"
-                    label={t('saveAsTemplate.name')}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+            <LabeledInput
+                id="template-name"
+                label={t('saveAsTemplate.name')}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                disabled={save.isPending}
+                required
+            />
+            <div className="space-y-2">
+                <Label htmlFor="template-description">
+                    {t('saveAsTemplate.descriptionLabel')}
+                </Label>
+                <Textarea
+                    id="template-description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
                     disabled={save.isPending}
-                    required
+                    rows={3}
                 />
-                <div className="space-y-2">
-                    <Label htmlFor="template-description">
-                        {t('saveAsTemplate.descriptionLabel')}
-                    </Label>
-                    <Textarea
-                        id="template-description"
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        disabled={save.isPending}
-                        rows={3}
-                    />
-                </div>
-                {error && <FormAlert>{error}</FormAlert>}
-            </form>
-        </ResponsiveDialog>
+            </div>
+            {error && <FormAlert>{error}</FormAlert>}
+        </FormDialog>
     );
 }
