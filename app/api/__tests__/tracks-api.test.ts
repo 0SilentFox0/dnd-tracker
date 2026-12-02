@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as tracksRoute from '@/app/api/campaigns/[id]/tracks/route';
 import * as apiTokens from '@/lib/ai/api-tokens';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import * as storage from '@/lib/supabase/battle-music-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import * as oembed from '@/lib/utils/audio/youtube-oembed';
-
 vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     ...(await orig<typeof apiTokens>()),
     verifyApiToken: vi.fn(),
@@ -81,10 +81,6 @@ const req = (method: string, body?: unknown) =>
 const params = (extra: Record<string, string> = {}) =>
     ({ params: Promise.resolve({ id: 'camp1', ...extra }) }) as never;
 
-async function tracksRoute() {
-    return import('@/app/api/campaigns/[id]/tracks/route');
-}
-
 describe('tracks API', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -110,7 +106,7 @@ describe('tracks API', () => {
             NextResponse.json({ error: 'forbidden' }, { status: 403 }) as never
         );
 
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         expect(
             (
@@ -135,7 +131,7 @@ describe('tracks API', () => {
             locale: 'uk' as const,
         });
 
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         const viaToken = (body: unknown) =>
             new Request('http://x', {
@@ -169,7 +165,7 @@ describe('tracks API', () => {
     });
 
     it('файл: перевірений шлях кампанії → 201, url зі Storage, sortOrder у кінець', async () => {
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         const res = await POST(
             req('POST', {
@@ -201,7 +197,7 @@ describe('tracks API', () => {
     });
 
     it('файл: шлях іншої кампанії або неперевірений обʼєкт — 400 без запису', async () => {
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         expect(
             (
@@ -237,7 +233,7 @@ describe('tracks API', () => {
             row() as never
         );
 
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         const res = await POST(
             req('POST', { kind: 'file', path: PATH, title: 'x' }),
@@ -256,7 +252,7 @@ describe('tracks API', () => {
     });
 
     it('YouTube: id з посилання, назва ДМ або oEmbed, інакше «YouTube <id>»', async () => {
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         await POST(
             req('POST', {
@@ -305,7 +301,7 @@ describe('tracks API', () => {
     it('ліміт 200: і квиток, і створення відмовляють', async () => {
         vi.mocked(prisma.campaignTrack.count).mockResolvedValue(200);
 
-        const { POST } = await tracksRoute();
+        const { POST } = tracksRoute;
 
         const { POST: ticket } = await import(
             '@/app/api/campaigns/[id]/tracks/upload-url/route'
