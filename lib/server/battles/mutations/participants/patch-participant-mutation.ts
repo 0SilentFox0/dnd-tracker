@@ -45,15 +45,15 @@ export function patchParticipantMutation(
         if (!actor)
             throw new BattleAccessError(404, API_ERRORS.MEMBER_NOT_FOUND);
 
-        const lair = lairOf(ctx.meta.rules);
+        const slot = lairOf(ctx.meta.rules);
 
-        if (!lair.present(actor))
+        if (!slot.present(actor))
             throw new BattleRuleError(
                 'action_rejected',
-                API_ERRORS.BATTLE_LAIR_UNAVAILABLE
+                API_ERRORS.BATTLE_PARTICIPANT_FEATURE_UNAVAILABLE
             );
 
-        const updated = lair.toggle(actor, data.lairActive);
+        const updated = slot.toggle(actor, data.lairActive);
 
         return {
             participants: ctx.participants.map((p) =>
@@ -63,7 +63,7 @@ export function patchParticipantMutation(
             events: [
                 dmEvent(
                     ctx.scene.round,
-                    lair.toggleRef(
+                    slot.toggleRef(
                         data.lairActive,
                         actor.basicInfo.name
                     )

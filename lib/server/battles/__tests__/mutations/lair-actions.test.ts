@@ -192,6 +192,6 @@ describe('DM lair toggles', () => {
 
         expect(() =>
             patchParticipantMutation(dm(plain), 'dragon', { lairActive: true })
-        ).toThrow(API_ERRORS.BATTLE_LAIR_UNAVAILABLE);
+        ).toThrow(API_ERRORS.BATTLE_PARTICIPANT_FEATURE_UNAVAILABLE);
     });
 });

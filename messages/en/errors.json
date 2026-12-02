@@ -370,7 +370,7 @@
   "battleFrightenedNoApproach": "A frightened creature cannot move closer to the source of fear",
   "battleIdRequired": "battleId is required",
   "battleLairDmOnly": "Only the DM toggles the lair",
-  "battleLairUnavailable": "This participant has no lair",
+  "battleParticipantFeatureUnavailable": "This participant does not have this feature",
   "battleLegendaryAttackNotFound": "Ability attack not found",
   "battleLegendaryCastNoSlot": "A legendary cast needs no free mode or slot",
   "battleLegendaryDmOnly": "Legendary actions are DM only",

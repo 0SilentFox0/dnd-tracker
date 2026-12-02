@@ -70,7 +70,7 @@
     "lib/server/assistant/digest.ts": 2,
     "lib/server/assistant/reads/reference.ts": 2,
     "lib/server/battles/mutations/attack/attack-mutation.ts": 9,
-    "lib/server/battles/mutations/participants/patch-participant-mutation.ts": 7,
+    "lib/server/battles/mutations/participants/patch-participant-mutation.ts": 6,
     "lib/server/battles/mutations/spell/cast-execute.ts": 4,
     "lib/server/battles/participant/from-character/resources.ts": 3,
     "lib/server/battles/participant/from-character/stats.ts": 2,

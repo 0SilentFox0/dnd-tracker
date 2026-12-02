@@ -404,7 +404,7 @@ export const API_ERRORS = {
     BATTLE_FORCED_FLEE: 'errors.battleForcedFlee',
     BATTLE_ID_REQUIRED: 'errors.battleIdRequired',
     BATTLE_LAIR_DM_ONLY: 'errors.battleLairDmOnly',
-    BATTLE_LAIR_UNAVAILABLE: 'errors.battleLairUnavailable',
+    BATTLE_PARTICIPANT_FEATURE_UNAVAILABLE: 'errors.battleParticipantFeatureUnavailable',
     BATTLE_LEGENDARY_ATTACK_NOT_FOUND: 'errors.battleLegendaryAttackNotFound',
     BATTLE_LEGENDARY_CAST_NO_SLOT: 'errors.battleLegendaryCastNoSlot',
     BATTLE_LEGENDARY_DM_ONLY: 'errors.battleLegendaryDmOnly',
