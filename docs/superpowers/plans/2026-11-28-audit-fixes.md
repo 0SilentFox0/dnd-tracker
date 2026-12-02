@@ -139,15 +139,14 @@ Ratchet: `clamp-inline-exempt.json` 129 → 128; решта без змін (`sy
 
 ### Хвости Q3
 
-- Не зроблено при мерджі (за рішенням власника змерджено раніше): фінальне ревʼю Opus, `/simplify`, live-run (світ DM+гравець, туман світу, map art undo/redo, тайли, бій з туманом і камерою desktop/phone), оновлення `docs/architecture/world-map.md`.
-- Повний `test:run` до злиття з main `aa9b7b789`: 3 файли / 7 тестів впали; відомий лише `app/api/__tests__/world-travel-api.test.ts` «перший візит — одна p…» (не той, що відомий хвіст «гравець — 403»). Інші 2 файли не встановлено (другий прогін зупинено власником). Після злиття з main (perf/test-speed-2) тести не запускались, лише tsc/cycles.
-- `useUndoStack` тримає стеки в ref, `canUndo/canRedo` дзеркалить у state (оновлюються на наступному рендері) — перевірити undo/redo в map art і тайлах наживо.
-- `WorldMapView` — функція трохи >120 рядків (JSX + деструктуризація props); `FogSurface` setup-колбек ~115.
-- `useFogCanvas` має опцію `offscreen: 'skip'` для бою (старий життєвий цикл), світ — stop/resume підписки як раніше.
-- `viewport-math.clampOffset` (crop-гілка) не переведено на `clampAxisOffset`: розбіжність в останніх знаках float; `camera.ts` використовує ту саму формулу, табличний тест на 9 знаків.
-- `wheelDeltaPx` вживає лише `useGraphViewport` (`usePanPinch`/`useViewport`/`useMapCamera` читають тільки знак `deltaY`).
-- Q3.1: два `eslint-disable react-hooks/set-state-in-effect` з причинами в `lib/hooks/world/editor-page/`.
-- `library-service` не мав UVTT/міжкампанійного копіювання; з `content-copy` нічого перевикористати.
+Закрито на `fix/q3-tails` (2026-12-02): ревʼю Opus по `222cd3961^1..222cd3961` — 0 Critical/0 Important; `useUndoStack` (ref + дзеркальні прапорці) коректний, подвійний undo в тайлах тепер не дублює зміни; `useFogCanvas offscreen:'skip'` = старий життєвий цикл `FogSurface`; два `set-state-in-effect` у `useWorldSelection` виправдані (одна зайва рендер-ітерація лише при зміні `initialSelectedId`/`mapId`). Виправлено (75cd7e5d2): стабільні deps undo-стеку в `useArtHistory`/`useTileEditor`, rescale світу знову залежить від `mode`. `/simplify` (6b4fa08d5): `FogSurface` на спільний `clamp`. `world-map.md` оновлено. Повний `test:run` — 25071 passed; падіння «3 файли / 7 тестів» більше не відтворюються (зникли після злиття з perf/test-speed-2). Live-run на prodcopy — регресій не знайдено.
+
+Лишилось:
+- Флакі `components/battle/scene/__tests__/dock-click-through.test.tsx` (zoom-кнопки `hidden` через стан `useHudBlock('tools')`, що протікає між тестами у спільному воркері): впав у `--changed`-прогоні, окремо і в повному прогоні — зелений. Не Q3.
+- Live-run: на desktop 1440×757 ініціатив-бар перекриває кнопки «−/+» камери бою (реальний клік не доходить). `MapCameraControls` Q3 не змінював — ймовірно старіше, перевірити.
+- Live-run, не підтверджено: у режимі зони світу перший клік після `Z` ніби не додає вершину (підказка «(2)» після 3 кліків); «Почати арт» показує чорне полотно (старий фон лише на мінімапі) — порівняти з поведінкою до Q3; «Зір героїв» без токенів — туману на екрані DM не видно.
+- Minor з ревʼю (не змінювалось): `useWorldSelection.select/setEnemyId` розносять застарілий `s.mapId` після асинхронного `onEnemy` (нешкідливо, як і раніше).
+- Без змін: `WorldMapView` трохи >120 рядків, `FogSurface` setup-колбек ~115; `viewport-math.clampOffset` (crop) не на `clampAxisOffset` (float-хвіст); `wheelDeltaPx` лише в `useGraphViewport`; `library-service` без UVTT/міжкампанійного копіювання.
 
 ## Q4. Battle UI (M) — `refactor/q4-battle-ui`
 
