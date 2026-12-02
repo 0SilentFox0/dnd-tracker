@@ -2,14 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadBattleListCards } from '../list-cards';
 
-const db = vi.hoisted(() => ({
+import { fakeModule } from '@/lib/test/fake-modules';
+
+const db = {
     scenes: vi.fn(),
     raw: vi.fn(),
     characters: vi.fn(),
     units: vi.fn(),
-}));
+};
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         battleScene: { findMany: db.scenes },
         character: { findMany: db.characters },

@@ -5,16 +5,17 @@ import { createRequest, getResponseJson, getResponseStatus } from './helpers';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
-vi.mock('@/lib/utils/api/api-auth', () => ({
+fakeModule('@/lib/utils/api/api-auth', () => ({
     requireAuth: vi.fn(),
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),
 }));
 
-vi.mock('@/lib/db', () => ({
+fakeModule('@/lib/db', () => ({
     prisma: {
         $transaction: async (callback: (tx: object) => unknown) =>
             callback({

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, inject, vi } from 'vitest';
 
 import { resetRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { resetFakeModules } from '@/lib/test/fake-modules';
 
 // node files never touch DOM matchers; loading jest-dom there costs ~60 s of setup per run
 if (typeof document !== 'undefined') {
@@ -28,6 +29,7 @@ if (typeof document !== 'undefined') {
 // lets timer/global/env stubs run in shared workers without leaking into the next file
 afterAll(() => {
     resetRealIntl();
+    resetFakeModules();
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();

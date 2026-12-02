@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, type Plugin } from 'vitest/config';
 import path from 'path';
 
 import { classifyTests, TEST_EXCLUDE } from './vitest.projects';
@@ -6,10 +6,7 @@ import { classifyTests, TEST_EXCLUDE } from './vitest.projects';
 const tests = classifyTests(__dirname);
 
 // isolated files re-evaluate every module per file, so they import @/lib/test/install-systems only where needed
-const project = (
-    name: keyof typeof tests,
-    isolate: boolean
-) => ({
+const project = (name: keyof typeof tests, isolate: boolean) => ({
     extends: true as const,
     test: {
         name,
@@ -19,7 +16,44 @@ const project = (
     },
 });
 
+// fakeModule() seams: every importer of these files gets the lib/test wrapper, so a file mocks them without vi.mock and stays in the shared-worker projects
+const FAKES = new Map(
+    [
+        ['lib/db.ts', 'lib/test/fake-db.ts'],
+        ['lib/auth.ts', 'lib/test/fake-auth.ts'],
+        ['lib/utils/api/api-auth.ts', 'lib/test/fake-api-auth.ts'],
+    ].map(([real, fake]) => [
+        path.resolve(__dirname, real),
+        path.resolve(__dirname, fake),
+    ])
+);
+
+// the wrappers themselves, and the pool-limit test of the real lib/db
+const REAL_IMPORTERS =
+    /\/lib\/test\/fake-|\/lib\/__tests__\/db-pool\.test\.ts$/;
+
+const fakeModules: Plugin = {
+    name: 'fake-modules',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+        if (
+            !importer ||
+            !/(^|\/)(db|auth|api-auth)(\.ts)?$/.test(source) ||
+            REAL_IMPORTERS.test(importer)
+        )
+            return null;
+
+        const resolved = await this.resolve(source, importer, {
+            ...options,
+            skipSelf: true,
+        });
+
+        return (resolved && FAKES.get(resolved.id)) ?? null;
+    },
+};
+
 export default defineConfig({
+    plugins: [fakeModules],
     test: {
         environment: 'node',
         setupFiles: ['./vitest-setup.ts'],
