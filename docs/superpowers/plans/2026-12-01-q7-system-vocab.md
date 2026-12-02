@@ -320,7 +320,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Create: `scripts/db/backfill-morale-cap-ext.ts`, `scripts/db/lib/backfill-morale-cap-ext-plan.ts` (зразок — `backfill-d20-ext-state.ts` + `-plan.ts`: dry-run типово, `--apply`, друк лічильників до/після, лише `state`)
 - Test: `scripts/db/__tests__/backfill-morale-cap-ext-plan.test.ts` (план: легасі → ext; вже ext → без змін; ідемпотентність — другий прогін 0 змін; `snapshot`/`snapshotHash` не в наборі оновлень)
 
-- [ ] Тести → реалізація → коміт. Запуск на проді — **не в цій задачі** (крок деплою, окреме «так»).
+- [x] Тести → реалізація → коміт. Запуск на проді — **не в цій задачі** (крок деплою, окреме «так»).
 
 ### Task 4.4: `hpTerm` → `hpLabel` (4b, після Q4)
 
@@ -344,7 +344,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Modify: `lib/utils/battle/spell/cast/{prepare-cast-test,cast-test,index,build-state,state,projectiles}.ts` — TS-ідентифікатори: `percentile`→`testRoll`, `avertMiscast`→`avert`, `overcast`→`extension`, `slBonus`→`degreeBonus`; **збережені ключі стану касту не перейменовувати** (`overcastDamage` у `state.ts:65` / сцені): ідентифікатор `extensionDamage` мапиться на збережений ключ `overcastDamage` у кодеку з коментарем `// persisted key, kept for stored scenes`
 - Test: `lib/server/battles/mutations/counter-window/__tests__/*` (наявні, без зміни очікувань), `systems/d20/__tests__/magic/slot-key.test.ts` (перенесені кейси `slotKeyFor`), тест «база без `resource` → counter-window `SLOT_MISSING`»
 
-- [ ] Тести → перенос → `grep -rn "spellSlots" components/battle lib/server/battles/mutations/counter-window` → 0 → `grep -rnw "percentile\|avertMiscast\|slBonus" lib/utils/battle/spell` → 0 → коміт.
+- [x] Тести → перенос → `grep -rn "spellSlots" components/battle lib/server/battles/mutations/counter-window` → 0 → `grep -rnw "percentile\|avertMiscast\|slBonus" lib/utils/battle/spell` → 0 → коміт.
 
 ### Task 4.6: `isMonster5e`/`cr`, `HeroProgress`, M3
 
@@ -357,7 +357,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Modify: `systems/wfrp/rules/rules-preset.ts:33-42` (прибрати `morale`, `deathSaves`, `outOfCombat.inspiration`)
 - Test: пін `parseRules(WFRP_RULES)` (ефективна форма = до правки, знімок з `main`); `from-unit` d20-юніт із `cr` → `abilities.creatureType` і `cr` як зараз; той самий юніт у кампанії wfrp → без `cr` (як зараз: тег не ставиться — хвіст Q5); наявні тести балансу без зміни очікувань
 
-- [ ] Тести → правка → коміт.
+- [x] Тести → правка → коміт.
 
 ### Task 4.7: unitstacks
 
@@ -459,7 +459,7 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задачі 3.2+3.3: у `describe-log-pin.test.ts.snap` зник ключ `"textParams": undefined` для corruption без мутації (семантика та сама).
 - Задача 3.4: baseline `ratchets/system-vocab-exempt.json` — 434 влучання у 104 файлах (створено з `--allow-growth`). Топ: `lib/hooks/battle/usePusherBattleSync.ts` 40, `app/api/pusher/auth/channel-access.ts` 28, `lib/utils/battle/spell/cast/prepare-cast-test.ts` 25, `lib/constants/import-aliases/common.ts` 14, `components/battle/turn/MyTurnControls.tsx` 13, `lib/hooks/battle-maps/mapLibrarySync.ts` 13, `lib/pusher/channels.ts` 13. Значна частина — хибні для d20: `channel` у Pusher-коді (канали синхронізації), не слово wfrp; Ч4 це не прибере — токен варто звузити (напр. прибрати `channel`) або внести ці файли свідомо.
 - Задача 3.4 (рішення контролера): токен `channel` збігається з каналами Pusher (`usePusherBattleSync`, `channel-access`, `lib/pusher/channels`) — це не словник wfrp, Ч4 їх не прибере. Лишено за spec; власнику вирішити: прибрати `channel` з `vocabTokens` (baseline зменшиться) або прийняти ці файли.
-- Задача 4.1: легасі-читання `moraleCap` лишилось у `moraleCapOf` (читає `ext.morale.cap ?? snapshot.combatStats.moraleCap ?? snapshot.abilities.moraleCap ?? 3`), а не в `upgradeD20State`/`joinParticipant`: `upgradeState` ніде, крім бекфіл-скриптів, не викликається на шляху читання, а `joinParticipant` не має правил/композиції. Через це читання не пише `ext.morale.cap` на льоту (snapshot і `snapshotHash` не змінюються, відкат коду на бої до деплою безпечний). Хук `upgradeState` став двоаргументним (`legacy?: { combatStats, abilities }`), `upgradeMoraleState` живе в `systems/morale` (не в d20: d20 не називає morale) і потрібен бекфілу 4.3.
+- Задача 4.1: легасі-читання `moraleCap` лишилось у `moraleCapOf` (читає `ext.morale.cap ?? snapshot.combatStats.moraleCap ?? snapshot.abilities.moraleCap ?? 3`), а не в `upgradeD20State`/`joinParticipant`: `upgradeState` ніде, крім бекфіл-скриптів, не викликається на шляху читання, а `joinParticipant` не має правил/композиції. Через це читання не пише `ext.morale.cap` на льоту (snapshot і `snapshotHash` не змінюються, відкат коду на бої до деплою безпечний). Міграція в ext — крок `upgrade(battleData, snapshot)` запису `legacyShapes` модуля (`upgradeLegacyCap` у `systems/morale`, не в d20: d20 не називає morale); його запускає бекфіл 4.3.
 - Задача 4.1: `joinParticipant` більше не прибирає `abilities.moraleCap` з `abilities` і не копіює його в `combatStats` — snapshot round-trip тепер ідентичний (хеш не змінюється на першому записі).
 - Задача 4.1: бої, розпочаті ПІСЛЯ цього деплою, не мають `moraleCap` у snapshot; відкат коду до попередньої версії дасть їм фолбек 3 (у `battle.md` додано).
 - Задача 4.1: `scripts/sim/battle-sweep.ts` читає стелю через `cappedStatCap` (будь-який `ext.<модуль>.cap`) замість імпорту `systems/morale` (ratchet `system-imports`/literals).
@@ -467,3 +467,6 @@ export function countVocab(src: string, tokens: readonly string[]): number {
 - Задача 4.2: `ext.lair` не містить `resistSpent` (кодек `LairState`: active/usedRound/lastKey/baseResistances), тож `resistSpentOf` = `legendary.resistSpent ?? battleData.lair.resistSpent ?? 0` без змін; `lairStateOf` і `resistSpentOf` читають легасі `battleData.lair` зі snapshot (там воно й лежить; `state` його не містить, тому `upgradeLairState` у бекфілі `state` — no-op, але зареєстрований у `participant.upgradeState` за брифом).
 - Задача 4.2: читачі `lairStateOf`/`resistSpentOf` — лише `systems/lair/rules/{lair,round-start}.ts` (через `lairOf`: хід, касти, `patch-participant`, `resolve-source`, `view/hero`, HUD). Завершені бої, результат і журнал лігво не читають; fallback лишається в `systems/lair` (snapshot не переписується).
 - Задача 4.2: ratchet `system-surface-exempt` не дозволяє зростання, а нові лічильники називали б `moraleCap`/`lair` у `scripts/db/lib/battle-state-plan.ts`. Тому лічильники легасі-форм винесено в модулі: новий хук `participant.legacyShapes` (`{ id, present({ snapshot, slot }) }`), морально `moraleCap` (`systems/morale/rules/cap.ts`) і `resistSpent` (`systems/lair/rules/state.ts`); звіт друкує їх за `id` (`легасі форми moraleCap N, resistSpent N`, нулі показані). Поле `SceneReport.legacyMoraleCap` замінено на `legacyShapes: Record<string, number>` (ratchet surface: `battle-state-plan.ts` 14→4, `active-battles-report.ts` 2→0). `legacyMoraleCap` рахує `snapshot.combatStats|abilities.moraleCap` без `ext.morale` у `state` і важкі знімки (`changedSnapshots`/`removed`) у `battle_snapshots` вибраних боїв; бекфіл `state` їх не обнулить (history не переписується), тож для видалення fallback потрібні завершені/очищені бої.
+- Задача 4.3: lib-файл плану названо `scripts/db/lib/backfill-cap-ext-plan.ts` (не `backfill-morale-cap-ext-plan.ts`), бо шлях імпорту з `morale` додає surface-хіт, а ratchet не дозволяє зростання; сам скрипт `scripts/db/backfill-morale-cap-ext.ts` і тест `backfill-morale-cap-ext-plan.test.ts` — за брифом. План бере перший запис `legacyShapes` з кроком `upgrade` (без імен модулів). Список хуків — `scripts/db/lib/legacy-shapes.ts` (fallback-пресет + усі прийнятні аддони).
+- Задача 4.3: `upgradeLegacyCap` не чіпає чужий слот (`system.key !== d20`): у знімках wfrp лежить `combatStats.moraleCap: 0` від ядрового писаря, і без цієї перевірки бекфіл перезаписав би слот wfrp слотом d20. `D20_STATE` додано до `systems/d20/rules/public.ts`.
+- Задача 4.3: бекфіл читає лише `battle_participants` боїв зі статусом `active` (як `loadScenes({status:'active'})`; призупинені — теж `active` з відкладеним рішенням). Прод-запуск не виконувався.

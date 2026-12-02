@@ -55,20 +55,18 @@ export type PersistPart = (
 
 /** Upgrade-on-read/backfill: rewrites a stored `battleData` from an older state shape to the current one */
 export type StateUpgrade = (
-    battleData: BattleParticipant['battleData'],
-    legacy?: LegacySnapshotParts
+    battleData: BattleParticipant['battleData']
 ) => BattleParticipant['battleData'];
-
-/** Stored snapshot sections an older state shape may still keep fields in */
-export interface LegacySnapshotParts {
-    combatStats?: unknown;
-    abilities?: unknown;
-}
 
 /** A pre-ext stored shape a module still reads as a fallback; active-battles-report counts it until the fallback can go */
 export interface LegacyShape {
     id: string;
     present(row: { snapshot: unknown; slot: SystemSlot | undefined }): boolean;
+    /** Backfill step: copies the legacy value out of the stored snapshot into `state`; the snapshot itself stays untouched */
+    upgrade?(
+        battleData: BattleParticipant['battleData'],
+        snapshot: unknown
+    ): BattleParticipant['battleData'];
 }
 
 export type SlotScope = 'abilities' | 'battle';

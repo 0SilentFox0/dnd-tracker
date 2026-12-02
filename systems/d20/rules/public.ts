@@ -11,6 +11,7 @@ export {
 export { D20_SCENE } from '@/systems/d20/rules/scene-state';
 export type { D20ParticipantState } from '@/systems/d20/rules/state';
 export {
+    D20_STATE,
     d20State,
     d20StateData,
     registerD20Ext,

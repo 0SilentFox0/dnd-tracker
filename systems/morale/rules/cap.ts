@@ -1,11 +1,11 @@
 import './participant-ext';
 import { isRecord } from '@/lib/utils/common/is-record';
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
     LegacyShape,
     ParticipantPart,
-    StateUpgrade,
 } from '@/lib/utils/rules/systems/types';
-import { d20State, d20StateData } from '@/systems/d20/rules/public';
+import { D20_STATE, d20State, d20StateData } from '@/systems/d20/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 const DEFAULT_CAP = 3;
@@ -22,32 +22,38 @@ export const legacyMoraleCap = (parts: {
 }): number | undefined =>
     numberAt(parts.combatStats) ?? numberAt(parts.abilities);
 
+export const upgradeLegacyCap: NonNullable<LegacyShape['upgrade']> = (
+    battleData,
+    snapshot
+) => {
+    const owner = { battleData } as BattleParticipant;
+
+    const foreignSlot =
+        battleData.system !== undefined &&
+        D20_STATE.read(battleData.system) === undefined;
+
+    const cap = isRecord(snapshot) ? legacyMoraleCap(snapshot) : undefined;
+
+    return foreignSlot || d20State(owner).morale || cap === undefined
+        ? battleData
+        : { ...battleData, ...d20StateData(owner, { morale: { cap } }) };
+};
+
+const hasMoraleExt = (slot: SystemSlot): boolean =>
+    isRecord(slot.data) && isRecord(slot.data.ext) && 'morale' in slot.data.ext;
+
 export const legacyCapShape: LegacyShape = {
     id: 'moraleCap',
+    upgrade: upgradeLegacyCap,
     present: ({ snapshot, slot }) =>
         isRecord(snapshot) &&
         legacyMoraleCap(snapshot) !== undefined &&
-        !(
-            isRecord(slot?.data) &&
-            isRecord(slot.data.ext) &&
-            'morale' in slot.data.ext
-        ),
+        (slot === undefined ||
+            (D20_STATE.read(slot) !== undefined && !hasMoraleExt(slot))),
 };
 
 export const moraleCapOf = (p: BattleParticipant): number =>
     d20State(p).morale?.cap ?? legacyMoraleCap(p) ?? DEFAULT_CAP;
-
-export const upgradeMoraleState: StateUpgrade = (battleData, legacy) => {
-    const owner = { battleData } as BattleParticipant;
-
-    if (d20State(owner).morale) return battleData;
-
-    const cap = legacy && legacyMoraleCap(legacy);
-
-    return cap === undefined
-        ? battleData
-        : { ...battleData, ...d20StateData(owner, { morale: { cap } }) };
-};
 
 export const moraleCapPart: ParticipantPart<object> = (p, { rules }) => ({
     ...p,

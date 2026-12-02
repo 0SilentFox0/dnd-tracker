@@ -10,7 +10,7 @@ import { d20State, withD20State } from '@/systems/d20/rules/public';
 import {
     moraleCapOf,
     moraleCapPart,
-    upgradeMoraleState,
+    upgradeLegacyCap,
 } from '@/systems/morale/rules/cap';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -120,7 +120,7 @@ describe('active battle started before the deploy (legacy snapshot shapes)', () 
 
         const joined = joinParticipant(legacy, 'b1');
 
-        const upgraded = upgradeMoraleState(joined.battleData, legacy.snapshot);
+        const upgraded = upgradeLegacyCap(joined.battleData, legacy.snapshot);
 
         expect(d20State({ ...joined, battleData: upgraded }).morale).toEqual({
             cap: 1,
@@ -143,13 +143,26 @@ describe('active battle started before the deploy (legacy snapshot shapes)', () 
         const p = withD20State(createMockParticipant(), { morale: { cap: 2 } });
 
         expect(
-            upgradeMoraleState(p.battleData, { combatStats: { moraleCap: 1 } })
+            upgradeLegacyCap(p.battleData, { combatStats: { moraleCap: 1 } })
         ).toBe(p.battleData);
 
         const bare = createMockParticipant();
 
-        expect(upgradeMoraleState(bare.battleData, { combatStats: {} })).toBe(
+        expect(upgradeLegacyCap(bare.battleData, { combatStats: {} })).toBe(
             bare.battleData
         );
+    });
+
+    it('upgrade leaves a foreign system slot alone', () => {
+        const p = createMockParticipant();
+
+        const foreign = {
+            ...p.battleData,
+            system: { key: 'wfrp', data: { sin: 1 } },
+        };
+
+        expect(
+            upgradeLegacyCap(foreign, { combatStats: { moraleCap: 0 } })
+        ).toBe(foreign);
     });
 });
