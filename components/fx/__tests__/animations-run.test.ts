@@ -199,6 +199,9 @@ afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    // happy-dom has no WAAPI: drop the fakes so the next file in a shared worker sees the real prototype
+    delete (Element.prototype as Partial<Element>).animate;
+    delete (Element.prototype as Partial<Element>).getAnimations;
 });
 
 const ARCHETYPES = FX_ARCHETYPES;

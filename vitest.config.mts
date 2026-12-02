@@ -15,6 +15,8 @@ const project = (
         name,
         include: tests[name],
         isolate,
+        // a fresh module graph per file is cheaper in a worker thread than in a forked process (~20% less CPU)
+        ...(name === 'isolated' && { pool: 'threads' as const }),
         provide: { installSystems: name !== 'isolated' },
     },
 });

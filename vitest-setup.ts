@@ -8,12 +8,18 @@ if (typeof document !== 'undefined') {
 
     const { cleanup } = await import('@testing-library/react');
 
+    // first evaluation in a worker sees happy-dom's own matchMedia; helpers like mockMatchMedia overwrite it
+    const pristine = globalThis as { happyMatchMedia?: typeof window.matchMedia };
+
+    pristine.happyMatchMedia ??= window.matchMedia;
+
     // shared (non-isolated) workers keep the DOM between files
     beforeAll(() => {
         cleanup();
         document.body.innerHTML = '';
         for (const el of [document.documentElement, document.body])
             for (const { name } of [...el.attributes]) el.removeAttribute(name);
+        window.matchMedia = pristine.happyMatchMedia!;
         localStorage.clear();
         sessionStorage.clear();
     });
@@ -25,6 +31,7 @@ afterAll(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
 });
 
 // only the rules root: server/UI roots drag the whole server/component graph into the module cache before a test's vi.mock registers; tests import those roots themselves

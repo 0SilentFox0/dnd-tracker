@@ -34,6 +34,8 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    clearCookie();
+    delete (navigator as { languages?: unknown }).languages;
 });
 
 describe('ClientLocaleProvider', () => {
