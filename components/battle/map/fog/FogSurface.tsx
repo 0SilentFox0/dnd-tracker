@@ -28,6 +28,7 @@ import {
     type FeatheredMask,
     featherMask,
 } from '@/lib/utils/canvas/fog/mask-canvas';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { GridKind } from '@/types/battle-grid';
 
 const MAX_DPR = 1.5;
@@ -53,9 +54,9 @@ function clampWindow(grid: FogGrid) {
 
     if (!w) return { x: 0, y: 0, cols: grid.cols, rows: grid.rows };
 
-    const x = Math.max(0, Math.min(grid.cols, w.x));
+    const x = clamp(w.x, 0, grid.cols);
 
-    const y = Math.max(0, Math.min(grid.rows, w.y));
+    const y = clamp(w.y, 0, grid.rows);
 
     return {
         x,
@@ -135,19 +136,11 @@ export function FogSurface({
 
             if (!feathered || area.cols <= 0 || area.rows <= 0) return null;
 
-            const cssW = areaW;
-
-            const cssH = areaH;
-
-            const mapW = full.width;
-
-            const mapH = full.height;
-
             const scale = fogDprScale(MAX_DPR) * (compact ? 0.5 : 1);
 
-            const width = Math.max(1, Math.round(cssW * scale));
+            const width = Math.max(1, Math.round(areaW * scale));
 
-            const height = Math.max(1, Math.round(cssH * scale));
+            const height = Math.max(1, Math.round(areaH * scale));
 
             resizeCanvas(canvas, width, height);
 
@@ -188,23 +181,23 @@ export function FogSurface({
                 ctx.globalAlpha = 1;
                 ctx.clearRect(0, 0, width, height);
                 ctx.setTransform(
-                    width / cssW,
+                    width / areaW,
                     0,
                     0,
-                    height / cssH,
-                    (-area.x * cellPx * width) / cssW,
-                    (-area.y * cellPx * height) / cssH
+                    height / areaH,
+                    (-area.x * cellPx * width) / areaW,
+                    (-area.y * cellPx * height) / areaH
                 );
 
                 if (quality === 'flat') {
                     ctx.fillStyle = palette.flat;
-                    ctx.fillRect(0, 0, mapW, mapH);
+                    ctx.fillRect(0, 0, full.width, full.height);
                 } else {
                     const cloud = motion?.render(seconds, palette)
                         ? motion.canvas
                         : cloudTexture(palette);
 
-                    if (cloud) drawCover(ctx, cloud, mapW, mapH);
+                    if (cloud) drawCover(ctx, cloud, full.width, full.height);
                 }
 
                 ctx.globalCompositeOperation = 'destination-out';
@@ -216,8 +209,8 @@ export function FogSurface({
                     mask.height,
                     0,
                     0,
-                    mapW,
-                    mapH
+                    full.width,
+                    full.height
                 );
                 ctx.globalCompositeOperation = 'source-over';
             };
