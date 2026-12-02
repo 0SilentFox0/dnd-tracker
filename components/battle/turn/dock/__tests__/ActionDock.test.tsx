@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ActionDock } from '../ActionDock';
 
+import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { render as renderUk } from '@/lib/i18n/test/render-uk';
 import { showDock } from '@/lib/utils/battle/view/dock-status';

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

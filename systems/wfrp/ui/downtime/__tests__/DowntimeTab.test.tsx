@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DowntimeTab } from '../DowntimeTab';
 
+import '@/lib/test/install-systems';
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { render } from '@/lib/i18n/test/render-uk';

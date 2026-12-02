@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { applyClasses, validateClassEntries } from '../apply-classes';
 
+import '@/lib/test/install-systems';
 import { getCachedClasses } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

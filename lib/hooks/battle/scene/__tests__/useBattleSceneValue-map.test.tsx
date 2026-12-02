@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
+
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '@/lib/test/install-systems';
 
 vi.mock('@/lib/hooks/battle/scene/usePusherBattleSync', () => ({
     usePusherBattleSync: () => ({ connectionState: 'connected' }),

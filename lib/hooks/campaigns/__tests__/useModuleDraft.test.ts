@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useModuleDraft } from '../useModuleDraft';
 
+import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 
 describe('useModuleDraft', () => {

@@ -1,12 +1,26 @@
-import { vi } from 'vitest';
+import { beforeAll, inject, vi } from 'vitest';
 
-// ~500 of the 700 files run in node and never touch DOM matchers; loading jest-dom there costs ~60 s of setup per run
+// node files never touch DOM matchers; loading jest-dom there costs ~60 s of setup per run
 if (typeof document !== 'undefined') {
     await import('@testing-library/jest-dom/vitest');
+
+    const { cleanup } = await import('@testing-library/react');
+
+    // shared (non-isolated) workers keep the DOM between files
+    beforeAll(() => {
+        cleanup();
+        document.body.innerHTML = '';
+        for (const el of [document.documentElement, document.body])
+            for (const { name } of [...el.attributes]) el.removeAttribute(name);
+        localStorage.clear();
+        sessionStorage.clear();
+    });
 }
 
 // only the rules root: server/UI roots drag the whole server/component graph into the module cache before a test's vi.mock registers; tests import those roots themselves
-await import('@/lib/utils/rules/systems/registry');
+if (inject('installSystems')) {
+    await import('@/lib/utils/rules/systems/registry');
+}
 
 process.env.DATABASE_URL ??=
     'postgresql://placeholder:placeholder@localhost:5432/placeholder';
@@ -71,3 +85,9 @@ vi.mock('@/lib/i18n/request-locale', () => ({
 
 // lib/db creates PrismaClient on import; without a URL even tests that never hit the DB fail
 process.env.DATABASE_URL ??= 'postgresql://test:test@127.0.0.1:1/test';
+
+declare module 'vitest' {
+    interface ProvidedContext {
+        installSystems: boolean;
+    }
+}

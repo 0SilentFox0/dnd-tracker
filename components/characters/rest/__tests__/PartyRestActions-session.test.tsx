@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -12,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PartyRestActions } from '../PartyRestActions';
 
+import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import type { CharacterListItem } from '@/types/characters';

@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { usePlayerTurn as useTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { moraleDiceDone } from '@/systems/morale/hooks/morale-dice';

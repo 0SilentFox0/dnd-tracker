@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 
 const invalidateReference = vi.hoisted(() => vi.fn());

@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useBattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
+import '@/lib/test/install-systems';
 import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
 import type { MapTerrainData } from '@/types/api';
 import type { BattleMapConfig } from '@/types/battle-grid';

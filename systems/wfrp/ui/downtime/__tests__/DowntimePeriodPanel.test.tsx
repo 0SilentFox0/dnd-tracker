@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DowntimePeriodPanel } from '../DowntimePeriodPanel';
 
+import '@/lib/test/install-systems';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { CharacterListItem } from '@/types/characters';
 

@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { IdentityStep } from '../IdentityStep';
+
+import '@/lib/test/install-systems';
 
 vi.mock('@/components/common/fields/ImageUpload', () => ({
     ImageUpload: () => null,

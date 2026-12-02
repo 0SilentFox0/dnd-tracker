@@ -1,3 +1,5 @@
+import '@/lib/test/install-systems';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isClassMode, resolveDraftClass } from '../draft-class';

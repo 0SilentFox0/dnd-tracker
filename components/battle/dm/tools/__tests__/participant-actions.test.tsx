@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+
 import {
     cleanup,
     fireEvent,
@@ -10,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ParticipantActions } from '../ParticipantActions';
 
+import '@/lib/test/install-systems';
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import type { DmParticipantActions } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';

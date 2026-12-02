@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DmCharacterCard } from '../DmCharacterCard';
 
+import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { CharacterListItem } from '@/types/characters';

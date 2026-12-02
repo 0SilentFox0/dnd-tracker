@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
+import '@/lib/test/install-systems';
 import { textOf } from '@/lib/i18n/test/text';
 import type { BookSpell } from '@/types/spells';
 

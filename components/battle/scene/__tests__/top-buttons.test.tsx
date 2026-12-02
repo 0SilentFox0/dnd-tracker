@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
+
 import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import '@/lib/test/install-systems';
 
 vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 

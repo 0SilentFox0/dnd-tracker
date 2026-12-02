@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
+
 const findFirst = vi.fn();
 
 vi.mock('@/lib/db', () => ({

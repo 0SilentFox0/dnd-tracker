@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+
 import {
     type ComponentProps,
     type FunctionComponent,
@@ -9,6 +10,8 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import '@/lib/test/install-systems';
 
 const commits = vi.hoisted(() => ({
     list: 0,

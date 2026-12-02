@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/components/hud/fonts', () => ({ hudFontClassName: '' }));
 
 import '@/components/systems/registry';
+import '@/lib/test/install-systems';
 import { ParticipantDetails } from '@/components/battle/participants/ParticipantDetails';
 import { DockHp } from '@/components/battle/turn/dock/DockHp';
 import { TooltipProvider } from '@/components/ui/tooltip';

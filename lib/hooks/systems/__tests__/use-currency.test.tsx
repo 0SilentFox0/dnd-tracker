@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
+
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+import '@/lib/test/install-systems';
 
 const getCampaignRules = vi.fn();
 
