@@ -126,6 +126,24 @@ export interface RuleSystemCastReaction {
     };
 }
 
+export interface ResistTestCtx {
+    target: BattleParticipant;
+    caster: BattleParticipant;
+    participants: readonly BattleParticipant[];
+    test: string;
+    difficulty?: string;
+    opposed?: boolean;
+    castSl: number;
+    rules: Ruleset;
+    rng: Rng;
+    presetRoll?: number;
+}
+
+export interface ResistTestResult {
+    passed: boolean;
+    lines: LogLine[];
+}
+
 /** Casting-test magic: the cast is a roll with a miscast, not a spent resource */
 export interface RuleSystemTestedMagic {
     /** Ingredients are optional: spending one cancels the miscast instead of gating the cast */
@@ -178,6 +196,8 @@ export interface RuleSystemTestedMagic {
     /** Token badge for banked channelling */
     badge(p: BattleParticipant): ActiveEffect | null;
     reaction?: RuleSystemCastReaction;
+    /** Resolves a spell's `systemTest` resolution for one target */
+    resistTest?(ctx: ResistTestCtx): ResistTestResult;
 }
 
 export interface SustainResult {

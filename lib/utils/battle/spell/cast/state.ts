@@ -70,6 +70,8 @@ export interface SpellCastState {
     attackBonus?: number;
     extensionDamage: number;
     castDetails?: SystemSlot;
+    /** Margin of the casting test, read by system-tested resolutions */
+    castMargin?: number;
     /** Cells of the targets that remain when the roll could not pay for all declared ones */
     finalTargets?: readonly GridPoint[];
     battleId: string;

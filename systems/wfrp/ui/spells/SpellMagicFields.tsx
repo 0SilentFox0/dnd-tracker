@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 
 import { MagicSelects } from './MagicSelects';
+import { ResistTestFields } from './ResistTestFields';
 
 import { HudSection } from '@/components/hud/form';
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
@@ -66,7 +67,7 @@ export function SpellMagicFields({
 
     const needsNormalising =
         !formData.casting?.magic ||
-        formData.resolution.kind !== 'auto' ||
+        !['auto', 'systemTest'].includes(formData.resolution.kind) ||
         formData.cost === 'long';
 
     useEffect(() => {
@@ -98,6 +99,11 @@ export function SpellMagicFields({
                         magic={magic}
                         set={set}
                         conditions={conditions}
+                        te={te}
+                    />
+                    <ResistTestFields
+                        formData={formData}
+                        setFormData={setFormData}
                         te={te}
                     />
                     <label className="flex min-h-11 items-center gap-2 text-sm">

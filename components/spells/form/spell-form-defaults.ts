@@ -26,7 +26,7 @@ export const SAVE_ON_SUCCESS_KEYS = [...SPELL_SAVE_ON_SUCCESS_KEYS];
 
 export const SPELL_RESOLUTION_KEYS = ['auto', 'save', 'attack'];
 
-export const MAGIC_RESOLUTION_KEYS = ['auto'];
+export const MAGIC_RESOLUTION_KEYS = ['auto', 'systemTest'];
 
 export const resolutionKeysOf = (magic: boolean) =>
     magic ? MAGIC_RESOLUTION_KEYS : SPELL_RESOLUTION_KEYS;

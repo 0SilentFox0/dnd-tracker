@@ -280,6 +280,13 @@ export const CastTargetingSchema = targetingSchema(
 export const SpellResolutionSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('auto') }),
     z.object({
+        kind: z.literal('systemTest'),
+        test: z.string().min(1).max(40),
+        difficulty: z.string().max(20).optional(),
+        opposed: z.boolean().optional(),
+        onPass: z.enum(['none', 'half']).default('none'),
+    }),
+    z.object({
         kind: z.literal('save'),
         ability: z.enum(ABILITY_KEYS),
         orAbility: z.enum(ABILITY_KEYS).optional(),

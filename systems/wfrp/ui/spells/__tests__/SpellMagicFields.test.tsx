@@ -158,7 +158,7 @@ describe('SpellMagicFields', () => {
         expect(last().targeting.kind).toBe('enemy');
     });
 
-    it('magic power tab offers only auto resolution', () => {
+    it('magic power tab offers auto and system test resolution', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
                 {(p) => (
@@ -174,7 +174,7 @@ describe('SpellMagicFields', () => {
         expect(
             screen.getByRole('combobox', { name: 'spellEditor.power.check' })
         ).toHaveTextContent('spellEditor.power.resolution.auto');
-        expect(resolutionKeysOf(true)).toEqual(['auto']);
+        expect(resolutionKeysOf(true)).toEqual(['auto', 'systemTest']);
         expect(resolutionKeysOf(false)).toEqual(['auto', 'save', 'attack']);
     });
 
