@@ -348,9 +348,19 @@ describe('BattleScreen', () => {
             status: 'completed',
         });
 
-        render(<BattleScreen />, { wrapper });
-
+        // storage-backed stores cache module-wide (shared worker): seed before the first subscribe, not after render
+        window.localStorage.clear();
         window.localStorage.setItem('dm-tools-mode', 'advanced');
+        window.localStorage.setItem(
+            'dm-tools-layout',
+            JSON.stringify({
+                drawerOpen: true,
+                paletteOpen: true,
+                blocks: { battle: true, party: true },
+            })
+        );
+
+        render(<BattleScreen />, { wrapper });
 
         expect(
             await screen.findByRole('button', { name: 'Скинути бій' })
