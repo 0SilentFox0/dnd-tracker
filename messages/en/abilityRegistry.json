@@ -331,7 +331,10 @@
       "fields": {
         "appliesTo": "Applies to",
         "damage": "Damage formula",
-        "damageMode": "Damage mode"
+        "damageMode": "Damage mode",
+        "qualities": "Qualities",
+        "ignoreAp": "Ignores AP",
+        "magical": "Magical"
       },
       "options": {
         "appliesTo": {

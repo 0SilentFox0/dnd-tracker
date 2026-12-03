@@ -331,7 +331,10 @@
       "fields": {
         "appliesTo": "Застосовується до",
         "damage": "Формула шкоди",
-        "damageMode": "Режим шкоди"
+        "damageMode": "Режим шкоди",
+        "qualities": "Якості",
+        "ignoreAp": "Ігнорує AP",
+        "magical": "Магічна"
       },
       "options": {
         "appliesTo": {

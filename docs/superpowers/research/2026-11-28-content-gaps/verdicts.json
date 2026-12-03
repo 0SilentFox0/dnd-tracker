@@ -1068,11 +1068,8 @@
         ]
       },
       "srd-2024_magic-weapon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WEAPON_ENCHANT",
-          "UPCAST_BAND"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_magnificent-mansion": {
         "verdict": "NONE",
@@ -1484,7 +1481,7 @@
       "srd-2024_shillelagh": {
         "verdict": "PARTIAL",
         "keys": [
-          "WEAPON_STAT_OVERRIDE"
+          "WEAPON_DAMAGE_TYPE_CHOICE"
         ]
       },
       "srd-2024_shining-smite": {
@@ -1709,7 +1706,7 @@
       "srd-2024_true-strike": {
         "verdict": "PARTIAL",
         "keys": [
-          "WEAPON_STAT_OVERRIDE"
+          "EXTRA_DAMAGE_TYPE_SPLIT"
         ]
       },
       "srd-2024_tsunami": {
@@ -3715,43 +3712,44 @@
         ]
       },
       "bone-binding": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "SM"
         ]
       },
       "crawling-plague": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "SM"
         ]
       },
       "grave-rising": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "SM"
         ]
       },
       "herd-command": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "SM"
         ]
       },
       "night-mount": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "SM"
+          "SM",
+          "MOUNT_RIDING"
         ]
       },
       "pack-howl": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "SM"
         ]
       },
       "wild-ally": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "SM"
         ]
@@ -3964,8 +3962,9 @@
         ]
       },
       "claw-bloom": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
+          "NARR",
           "WQ"
         ]
       },
@@ -3982,45 +3981,39 @@
         ]
       },
       "blaze-brand": {
-        "verdict": "NONE",
-        "keys": [
-          "WQ"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "blessed-spear": {
-        "verdict": "NONE",
-        "keys": [
-          "WQ"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "even-handed-blade": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WQ"
+          "NARR"
         ]
       },
       "frostbite-bolt": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "WQ"
         ]
       },
       "hallowed-edge-boon": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WQ"
+          "OVERCAST"
         ]
       },
       "hallowed-hammer": {
-        "verdict": "NONE",
-        "keys": [
-          "WQ"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "temper-bands": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WQ"
+          "OVERCAST"
         ]
       },
       "gloom-sight": {
