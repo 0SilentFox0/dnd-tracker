@@ -111,26 +111,28 @@ export function ResourcesDialog({
             }}
             form={{ id: FORM_ID, className: 'grid grid-cols-3 gap-3' }}
             onSubmit={() => void save()}
-            footerExtra={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        disabled={edit.isPending}
-                        onClick={() => send({ reset: true })}
-                    >
-                        {t('restore')}
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        disabled={edit.isPending}
-                        onClick={() => void toggleDead()}
-                    >
-                        {rest.dead ? t('revive') : t('markDead')}
-                    </Button>
-                </>
-            }
+            slots={{
+                footer: (
+                    <>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={edit.isPending}
+                            onClick={() => send({ reset: true })}
+                        >
+                            {t('restore')}
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={edit.isPending}
+                            onClick={() => void toggleDead()}
+                        >
+                            {rest.dead ? t('revive') : t('markDead')}
+                        </Button>
+                    </>
+                ),
+            }}
         >
             <div>
                 <Label htmlFor="res-hp">

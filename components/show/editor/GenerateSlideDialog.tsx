@@ -112,27 +112,29 @@ export function GenerateSlideDialog({
             }}
             form={{ id: FORM_ID, className: 'flex flex-col gap-3' }}
             onSubmit={result ? add : run}
-            footerExtra={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => close(false)}
-                    >
-                        {tc('actions.cancel')}
-                    </Button>
-                    {result && (
+            slots={{
+                footer: (
+                    <>
                         <Button
                             type="button"
                             variant="outline"
-                            disabled={gen.pending}
-                            onClick={() => void run()}
+                            onClick={() => close(false)}
                         >
-                            {t('generate.again')}
+                            {tc('actions.cancel')}
                         </Button>
-                    )}
-                </>
-            }
+                        {result && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={gen.pending}
+                                onClick={() => void run()}
+                            >
+                                {t('generate.again')}
+                            </Button>
+                        )}
+                    </>
+                ),
+            }}
         >
             <Textarea
                 aria-label={t('generate.prompt')}

@@ -119,16 +119,18 @@ export function PagePropertiesDialog({
                 pending: actions.isPending,
             }}
             form={{ id: 'scenario-props-form', className: 'space-y-4' }}
-            footerExtra={
-                <Button
-                    type="button"
-                    variant="destructive"
-                    disabled={actions.isPending}
-                    onClick={() => void removePage()}
-                >
-                    {t('deletePage')}
-                </Button>
-            }
+            slots={{
+                footer: (
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        disabled={actions.isPending}
+                        onClick={() => void removePage()}
+                    >
+                        {t('deletePage')}
+                    </Button>
+                ),
+            }}
             onSubmit={submit}
         >
             <div className="space-y-1.5">

@@ -81,13 +81,15 @@ function ConditionsDialogBody({
             cancel={{ label: t('close') }}
             form={{ noValidate: true, className: 'space-y-3 py-2' }}
             onSubmit={apply}
-            beforeForm={
-                <CurrentConditions
-                    participant={participant}
-                    pending={isPending}
-                    onRemove={remove}
-                />
-            }
+            slots={{
+                beforeForm: (
+                    <CurrentConditions
+                        participant={participant}
+                        pending={isPending}
+                        onRemove={remove}
+                    />
+                ),
+            }}
         >
             <ConditionPicker
                 standard={standard}

@@ -20,8 +20,7 @@ interface FormDialogProps {
     };
     cancel?: { label: ReactNode; disabled?: boolean };
     form?: { id?: string; className?: string; noValidate?: boolean };
-    footerExtra?: ReactNode;
-    beforeForm?: ReactNode;
+    slots?: { beforeForm?: ReactNode; footer?: ReactNode };
     onSubmit: () => void | Promise<void>;
     children: ReactNode;
 }
@@ -32,8 +31,7 @@ export function FormDialog({
     submit,
     cancel,
     form,
-    footerExtra,
-    beforeForm,
+    slots,
     onSubmit,
     children,
 }: FormDialogProps) {
@@ -55,7 +53,7 @@ export function FormDialog({
             {...dialog}
             footer={
                 <>
-                    {footerExtra}
+                    {slots?.footer}
                     {cancel != null && (
                         <Button
                             type="button"
@@ -76,7 +74,7 @@ export function FormDialog({
                 </>
             }
         >
-            {beforeForm}
+            {slots?.beforeForm}
             <form
                 id={formId}
                 noValidate={form?.noValidate}

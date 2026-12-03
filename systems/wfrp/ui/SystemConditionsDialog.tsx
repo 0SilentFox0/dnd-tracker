@@ -101,20 +101,22 @@ function DialogBody({
             cancel={{ label: tClose('close') }}
             form={{ noValidate: true, className: 'space-y-3 py-2' }}
             onSubmit={apply}
-            beforeForm={
-                <>
-                    <CurrentConditions
-                        current={current}
-                        participantId={participantId}
-                        isPending={isPending}
-                        onSubmit={onSubmit}
-                    />
+            slots={{
+                beforeForm: (
+                    <>
+                        <CurrentConditions
+                            current={current}
+                            participantId={participantId}
+                            isPending={isPending}
+                            onSubmit={onSubmit}
+                        />
 
-                    <MalignantToggle participant={participant} />
+                        <MalignantToggle participant={participant} />
 
-                    <MountSelect participant={participant} />
-                </>
-            }
+                        <MountSelect participant={participant} />
+                    </>
+                ),
+            }}
         >
             <ConditionPicker selected={selected} onSelect={setSelected} />
 

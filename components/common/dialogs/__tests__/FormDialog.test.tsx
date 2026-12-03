@@ -70,4 +70,17 @@ describe('FormDialog', () => {
 
         expect(screen.queryByText('Cancel')).toBeNull();
     });
+
+    it('renders beforeForm and footer slots', () => {
+        renderDialog({
+            slots: {
+                beforeForm: <p>before</p>,
+                footer: <button type="button">extra</button>,
+            },
+        });
+
+        expect(screen.getByText('before')).toBeTruthy();
+
+        expect(screen.getByText('extra')).toBeTruthy();
+    });
 });

@@ -77,13 +77,13 @@ export function CreateRaceDialog({
             }}
             cancel={{ label: tc('actions.cancel') }}
             form={{ id: 'create-race-form', className: 'space-y-4' }}
-            footerExtra={
-                status?.error != null && (
+            slots={{
+                footer: status?.error != null && (
                     <p role="alert" className="w-full text-sm text-destructive">
                         {errorMessage(status.error, t('create.error'))}
                     </p>
-                )
-            }
+                ),
+            }}
             onSubmit={handleSubmit}
         >
             <RaceFormFields
