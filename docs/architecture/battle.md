@@ -508,3 +508,11 @@ Spell reducer/payload facade — `flows/spell-flow.ts`; types/costs/selection �
 - **`RollModUse` / `applyRollUses`:** застосований лімітований модифікатор повертає `uses`, їх записує `applyRollUses` у `usage` власника здібності; без змін результату витрати немає.
 - **Сейв-викликачі без лімітованих модифікаторів:** hit-rider, fire-burst, mastery, cunning-strike, grapple (немає `round`) — `rollModsFor` без `round` пропускає лімітовані; `save-ends` фіксує ліміт лише для повернутого учасника.
 - **WFRP:** `castSetup`/`channel`/`selfTest` читають `wfrpTestMod` лише на собі (без аур); `difficultyStep` — лише в тестах листа.
+
+## Тест опору заклинання й атрибут Lore (Ч6c покриття здібностей)
+
+Дані — [abilities.md](abilities.md#магія-wfrp-ч6c-покриття-здібностей).
+- **`resolution.kind: 'systemTest'`** (`{ test, difficulty?, opposed?, onPass }`): ціль робить тест системи замість d20-сейву. Необов'язковий хук `RuleSystemTestedMagic.resistTest(ResistTestCtx) → { passed, lines }` (WFRP: `magic/resist-test.ts`); дозволений лише там, де він є (`testedResolutionOk`, спільний для `cast/index.ts` і `cast-preflight.ts`). `opposed` порівнює SL цілі з SL касту (`castSl` = `state.castMargin`). `onPass: 'none'` — ціль пропущена, інакше половинний ефект.
+- **`Outcome.resisted`**: ставиться при пройденому `systemTest`; `affectedIds` пропускає такі цілі, тож атрибут Lore їм не накладається (лише тим, хто провалив тест).
+- **`attribute`**: об'єкт або масив записів `{ condition, levels?, perSl?, rounds? }`; читач — `attributesOf` (`lib/utils/spells/model/attributes.ts`), `perSl` дає `max(1, floor(SL / perSl))` рівнів, `rounds` — число або `{ formula }` (`roundsValue`). `endTest` — лише в схемі, runtime немає (MC-ENDTEST); редактор його не показує.
+- **`CastTestCtx.participants` / `round`**: усі учасники й поточний раунд для тестованого касту (`prepareCastTest`), щоб системи читали аури (`wfrpCastMod`, `wfrpTestBonus`); `occupants` будується з відбитків жетонів (`cellsOf`) або клітинок `templateArea`.
