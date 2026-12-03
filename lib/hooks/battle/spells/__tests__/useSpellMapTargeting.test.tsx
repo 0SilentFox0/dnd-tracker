@@ -161,7 +161,7 @@ it.each(['ray', 'cloud'])(
         unmount();
         expect(setter).toHaveBeenLastCalledWith(null);
         for (const listener of listeners)
-            expect(remove).toHaveBeenCalledWith('keydown', listener);
+            expect(remove).toHaveBeenCalledWith('keydown', listener, false);
         console.info(
             JSON.stringify({
                 scenario: id,

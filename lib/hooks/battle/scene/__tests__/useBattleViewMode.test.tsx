@@ -32,7 +32,7 @@ describe('useBattleViewMode', () => {
             throw new Error('denied');
         });
 
-        const { result } = renderHook(() => useBattleViewMode('b1'));
+        const { result } = renderHook(() => useBattleViewMode('b-denied'));
 
         expect(result.current[0]).toBe('map');
         act(() => result.current[1]('columns'));
