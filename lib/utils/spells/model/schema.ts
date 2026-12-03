@@ -428,7 +428,7 @@ const HitRiderSchema = z.object({
     target: z.enum(['self', 'eventTarget']).optional(),
 });
 
-const GrantAbilitySchema = z
+export const GrantAbilitySchema = z
     .object({
         kind: z.literal('grantAbility'),
         ability: AbilitySchema,
@@ -529,7 +529,7 @@ const InlineAttackSchema = z.object({
     range: z.string().trim().min(1).max(20).optional(),
 });
 
-const NaturalWeaponSchema = z
+export const NaturalWeaponSchema = z
     .object({
         kind: z.literal('naturalWeapon'),
         attack: InlineAttackSchema.extend({
@@ -541,7 +541,7 @@ const NaturalWeaponSchema = z
     })
     .strict();
 
-const SummonInlineSchema = z.object({
+export const SummonInlineSchema = z.object({
     kind: z.literal('summonInline'),
     name: z.string().trim().min(1).max(60),
     size: z.enum(SUMMON_INLINE_SIZES),
@@ -564,7 +564,7 @@ const SummonInlineSchema = z.object({
     duration: DurationSchema,
 });
 
-const TransformSchema = z
+export const TransformSchema = z
     .object({
         kind: z.literal('transform'),
         unitId: z.string().trim().min(1).max(64).optional(),

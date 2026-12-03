@@ -212,7 +212,7 @@ const draconicSpirit = (damageType: string): SummonInlineEffect =>
                 id: 'breath-weapon',
                 name: 'Breath Weapon',
                 description:
-                    '30-foot cone, Dexterity save for half. The DC is fixed; the spell save DC is not readable from a summoned creature.',
+                    '30-foot cone, Dexterity save for half; the DC is your spell save DC.',
                 trigger: { event: 'action' },
                 maxTargets: 6,
                 limits: { cooldownRounds: 3 },

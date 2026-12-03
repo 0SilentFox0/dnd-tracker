@@ -1,5 +1,6 @@
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import { withCasterDc } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
@@ -90,7 +91,9 @@ export function inlineSummonRequests({
                 hp: e.hp,
                 ...(e.attacks && { attacks: e.attacks }),
                 ...(e.multiattack && { multiattack: e.multiattack }),
-                ...(e.abilities && { abilities: e.abilities }),
+                ...(e.abilities && {
+                    abilities: e.abilities.map((a) => withCasterDc(a, saveDc)),
+                }),
                 ...(zone && { zone, zoneRounds: rounds }),
             },
         };

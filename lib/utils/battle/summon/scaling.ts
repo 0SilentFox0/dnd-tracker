@@ -34,6 +34,7 @@ export function resolveSummonScaling(
         spellLevel: ctx.spellLevel,
         spellDc: ctx.spellDc,
         spellAttack: ctx.spellAttack,
+        casterMaxHp: ctx.caster.combatStats.maxHp,
     };
 
     const out: ResolvedScaling = {};

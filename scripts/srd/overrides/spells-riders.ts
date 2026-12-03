@@ -460,6 +460,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                 ],
                 multiattack: 1,
                 scaling: {
+                    hp: 'casterMaxHp',
                     attackBonus: 'spellAttack',
                     damage: 'floor(9*(slotLevel-5))',
                 },
@@ -468,7 +469,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                         id: 'forceful-hand',
                         name: 'Forceful Hand',
                         description:
-                            'Strength save or pushed 5 feet plus five times the spellcasting modifier; modelled as a 15-foot push with a fixed DC.',
+                            'Strength save or pushed 5 feet plus five times the spellcasting modifier; modelled as a 15-foot push; the DC is your spell save DC.',
                         trigger: { event: 'bonusAction' },
                         save: { ability: 'strength', dc: 15 },
                         effects: [
@@ -484,7 +485,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                         id: 'grasping-hand',
                         name: 'Grasping Hand',
                         description:
-                            'Dexterity save or Grappled, escape DC equal to your spell save DC; the DC is fixed here.',
+                            'Dexterity save or Grappled, the DC is your spell save DC.',
                         trigger: { event: 'bonusAction' },
                         save: { ability: 'dexterity', dc: 15 },
                         effects: [
@@ -515,7 +516,7 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             },
             {
                 kind: 'note',
-                text: 'Interposing Hand: the hand grants Half Cover and its space is Difficult Terrain; the hand HP is fixed at 40 rather than the caster maximum.',
+                text: 'Interposing Hand: the hand grants Half Cover and its space is Difficult Terrain; the hand HP is the caster maximum.',
             },
         ],
     },

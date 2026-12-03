@@ -233,7 +233,7 @@
       "burst": "Hit or miss, everyone within the radius of the first target makes the save (the trigger below) against one shared dice roll.",
       "moveSummon": "Moves the object this caster summoned with the spell toward the aimed cell, stopping at the first blocked cell.",
       "revertAtZero": "At 0 HP of the form it reverts; excess damage carries over to the normal form.",
-      "summonScaling": "Formulas may use slotLevel, spellLevel, spellDc, spellAttack and the caster's formula variables, e.g. 10 * (slotLevel - 2)."
+      "summonScaling": "Formulas may use slotLevel, spellLevel, spellDc, spellAttack, casterMaxHp and the caster's formula variables, e.g. 10 * (slotLevel - 2)."
     },
     "delete": "Remove effect",
     "nested": {

@@ -30,7 +30,7 @@ interface GrantAbilityInput {
     optionIndex?: number;
 }
 
-const withCasterDc = (a: Ability, dc: number | undefined): Ability =>
+export const withCasterDc = (a: Ability, dc: number | undefined): Ability =>
     dc !== undefined && a.save ? { ...a, save: { ...a.save, dc } } : a;
 
 export function applyGrantAbilities({

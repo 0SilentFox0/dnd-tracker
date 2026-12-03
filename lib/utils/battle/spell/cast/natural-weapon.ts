@@ -4,6 +4,7 @@ import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { ABILITY_VARIABLES } from '@/lib/utils/abilities/engine/core/variables';
 import {
     effectSource,
     upsertTimedEffect,
@@ -54,7 +55,7 @@ export function grantedAttackOf(
         ability === 'spellcasting'
             ? (ruleSystemOf(rules).magic.spellAbilityMod?.(caster)?.mod ?? 0)
             : ability
-              ? caster.abilities.modifiers[ability]
+              ? (ABILITY_VARIABLES[`${ability.slice(0, 3)}_mod`]?.(caster) ?? 0)
               : 0;
 
     return {
