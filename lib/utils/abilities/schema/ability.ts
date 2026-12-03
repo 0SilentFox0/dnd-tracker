@@ -78,6 +78,7 @@ function passiveEffectIssues(
             effect.kind !== 'note' &&
             effect.kind !== 'restoreSpellSlotLevels' &&
             effect.kind !== 'movementMode' &&
+            effect.kind !== 'emitLight' &&
             !isSystemEffectKind(effect.kind) &&
             !isStaticEffect(effect)
         ) {
@@ -253,6 +254,17 @@ export const AbilitySchema = z
             .optional(),
     })
     .superRefine((a, ctx) => {
+        if (
+            a.trigger.event === 'passive' &&
+            JSON.stringify(a.condition ?? null).includes('"inLight"')
+        ) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['condition'],
+                message: 'abilities.validation.passiveInLight',
+            });
+        }
+
         if (a.trigger.event === 'passive' && a.limits) {
             const limitable = a.effects.filter((e) =>
                 PASSIVE_LIMIT_KINDS.has(e.kind)

@@ -1,7 +1,8 @@
 import type { SpellRow } from '../lib/types';
-import { MINUTE, rounds, SPELL_DURATION } from './durations';
+import { HOUR, MINUTE, rounds, SPELL_DURATION } from './durations';
 import { endsOnOwnAction } from './grants';
 
+import { ROUNDS_PER_DAY } from '@/lib/constants/duration';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
     NaturalWeaponEffect,
@@ -956,11 +957,15 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     duration: rounds(LONG),
                 },
             ]),
-            'see-invisibility': narrative(
-                'see-invisibility',
-                'The caster sees invisible creatures and objects.',
-                LONG
-            ),
+            'see-invisibility': effects(SELF, [
+                {
+                    kind: 'flag',
+                    flag: 'sense',
+                    sense: 'seeInvisible',
+                    range: 1000,
+                    duration: rounds(HOUR),
+                },
+            ]),
             'spider-climb': effects(touch(), [
                 marker('spider-climb', MINUTE * 6),
                 note(
@@ -1236,6 +1241,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 sphereZone(60, 60, {
                     rounds: LONG,
                     label: 'Daylight',
+                    light: 'bright',
                     side: 'all',
                 }),
                 []
@@ -1266,21 +1272,30 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'fabricate',
                 'Raw materials are converted into a product of the same material.'
             ),
-            'continual-flame': narrative(
-                'continual-flame',
-                'A magical flame without heat burns permanently on an object.'
-            ),
-            light: narrative(
-                'light',
-                'An object sheds bright light in a 20-foot radius.',
-                LONG,
-                touch()
-            ),
-            'dancing-lights': narrative(
-                'dancing-lights',
-                'Up to four torch-sized lights float in the air.',
-                MINUTE
-            ),
+            'continual-flame': effects(touch(), [
+                {
+                    kind: 'emitLight',
+                    bright: 20,
+                    dim: 20,
+                    duration: rounds(ROUNDS_PER_DAY),
+                },
+            ]),
+            light: effects(touch(), [
+                {
+                    kind: 'emitLight',
+                    bright: 20,
+                    dim: 20,
+                    duration: rounds(HOUR),
+                },
+            ]),
+            'dancing-lights': effects(SELF, [
+                {
+                    kind: 'emitLight',
+                    bright: 0,
+                    dim: 10,
+                    duration: rounds(MINUTE),
+                },
+            ]),
 
             // detection, divination and utility
             alarm: effects(

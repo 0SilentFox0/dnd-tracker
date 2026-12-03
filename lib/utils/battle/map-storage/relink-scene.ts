@@ -11,6 +11,8 @@ export function headerForOtherMap(
 
     if (current?.weather) out.weather = current.weather;
 
+    if (current?.ambientLight) out.ambientLight = current.ambientLight;
+
     if (current?.motion) out.motion = current.motion;
 
     return out;

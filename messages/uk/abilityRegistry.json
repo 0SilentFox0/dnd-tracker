@@ -391,6 +391,13 @@
           "engulfed": "Проковтнуто"
         }
       }
+    },
+    "emitLight": {
+      "label": "Випромінює світло",
+      "fields": {
+        "bright": "Радіус яскравого світла (фт)",
+        "dim": "Додатково тьмяне світло (фт)"
+      }
     }
   },
   "triggers": {
@@ -651,6 +658,12 @@
       "fields": {
         "kind": "Місцевість"
       }
+    },
+    "inLight": {
+      "label": "На рівні світла",
+      "fields": {
+        "level": "Рівень світла"
+      }
     }
   },
   "stats": {
@@ -737,7 +750,8 @@
       "darkvision": "Темнозір",
       "blindsight": "Сліпочуття",
       "tremorsense": "Чуття вібрацій",
-      "truesight": "Справжній зір"
+      "truesight": "Справжній зір",
+      "seeInvisible": "Бачення невидимого"
     },
     "attackAbility": {
       "strength": "Сила",
@@ -947,6 +961,11 @@
       "large": "Великий",
       "huge": "Величезний",
       "gargantuan": "Гігантський"
+    },
+    "level": {
+      "bright": "яскравому світлі",
+      "dim": "тьмяному світлі",
+      "darkness": "темряві"
     }
   },
   "damageFilters": {
@@ -1098,7 +1117,8 @@
         "banish": "вигнано з мапи × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
         "ethereal": "переходить в Ефірний план × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
         "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд} other {}}"
-      }
+      },
+      "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт"
     },
     "flags": {
       "sense": "{sense} {range} фт",
@@ -1159,7 +1179,8 @@
         "charm": "чарування"
       },
       "damageReduction": "зменшує шкоду на {amount}{hasTypes, select, yes { ({types})} other {}} за удар{perTurn, select, yes {, раз за хід} other {}}",
-      "damageThreshold": "поріг шкоди {value}: менша шкода ігнорується"
+      "damageThreshold": "поріг шкоди {value}: менша шкода ігнорується",
+      "revealed": "підсвічений: невидимість не дає переваги"
     },
     "unknownEffect": "невідомий ефект ({kind})",
     "triggers": {
@@ -1234,6 +1255,12 @@
         "barrier": "бар'єр",
         "hazard": "небезпечна місцевість",
         "difficult": "складна місцевість"
+      },
+      "inLight": "{who} перебуває в: {level}",
+      "lightLevels": {
+        "bright": "яскравому світлі",
+        "dim": "тьмяному світлі",
+        "darkness": "темряві"
       }
     },
     "spellOnly": {

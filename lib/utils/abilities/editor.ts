@@ -150,6 +150,7 @@ const BASE_DEFAULTS: {
     help: { target: 'eventTarget' },
     push: { feet: 10, from: 'caster', target: 'eventTarget' },
     movementMode: { mode: 'fly' },
+    emitLight: { bright: 20, dim: 20 },
     leaveMap: { mode: 'banish', duration: { rounds: 1 } },
     when: {
         if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
@@ -191,6 +192,7 @@ function fitToTrigger(effect: Effect, trigger: Trigger): Effect {
         if (
             effect.kind !== 'note' &&
             effect.kind !== 'movementMode' &&
+            effect.kind !== 'emitLight' &&
             !isStaticEffect(effect)
         )
             return effect;

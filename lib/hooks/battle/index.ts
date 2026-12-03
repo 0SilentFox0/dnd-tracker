@@ -87,6 +87,10 @@ export {
     useMapFogTool,
 } from './map-tools/useMapFogTool';
 export {
+    type MapLightTool,
+    useMapLightTool,
+} from './map-tools/useMapLightTool';
+export {
     type MapMotionTool,
     useMapMotionTool,
 } from './map-tools/useMapMotionTool';
@@ -155,6 +159,7 @@ export {
     useHudBlock,
     useHudHotkey,
 } from './scene/useHudVisibility';
+export { useLightEmitters } from './scene/useLightEmitters';
 export {
     MAP_TAB,
     type MobileBattleTab,

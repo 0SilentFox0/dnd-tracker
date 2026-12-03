@@ -111,6 +111,7 @@ const ZONE_RUNTIME_KEYS = [
     'onTurnEnd',
     'onRound',
     'onMove',
+    'light',
 ];
 
 const SCHOOL_TIER_RE = /-(basic|advanced|expert)$/;

@@ -3,6 +3,7 @@ import type { Trigger } from './triggers';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType, EffectMarker } from '@/lib/constants/battle';
+import { MONSTER_SENSE_KEYS } from '@/lib/constants/monster';
 import { DICE_PATTERN } from '@/lib/utils/common/dice';
 import {
     moduleVocab,
@@ -44,6 +45,11 @@ export type CunningActionKey = (typeof CUNNING_ACTION_KEYS)[number];
 export type SaveSourceTag = (typeof SAVE_SOURCE_TAGS)[number];
 
 export const CONDITION_ENDS_ON = ['allyHelp'] as const;
+
+export const SENSE_FLAG_KEYS = [
+    ...MONSTER_SENSE_KEYS,
+    'seeInvisible',
+] as const;
 
 export const MOVEMENT_MODES = ['fly', 'climb', 'swim', 'hover'] as const;
 

@@ -15,6 +15,7 @@ import type {
     mapDoorToggleSchema,
     mapEdgeRemoveSchema,
     mapFogSchema,
+    mapLightSchema,
     mapMotionSchema,
     mapTerrainSchema,
     mapUpdateSchema,
@@ -235,6 +236,8 @@ export type MapFogData = z.infer<typeof mapFogSchema>;
 export type MapDoorToggleData = z.infer<typeof mapDoorToggleSchema>;
 
 export type MapUpdateData = z.infer<typeof mapUpdateSchema>;
+
+export type MapLightData = z.infer<typeof mapLightSchema>;
 
 export type MapWeatherData = z.infer<typeof mapWeatherSchema>;
 

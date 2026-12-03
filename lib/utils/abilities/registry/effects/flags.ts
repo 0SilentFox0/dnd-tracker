@@ -16,12 +16,12 @@ import { SYSTEM_FLAG_ROWS } from './system-flag-rows';
 
 import { DEFAULT_AREA_TARGETS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { MONSTER_SENSE_KEYS } from '@/lib/constants/monster';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type { FlagEffect, FlagKey } from '@/lib/utils/abilities/schema';
 import {
     CUNNING_ACTION_KEYS,
     SAVE_SOURCE_TAGS,
+    SENSE_FLAG_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { SystemFlagKey } from '@/lib/utils/abilities/schema/system-flags';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -66,7 +66,7 @@ const BASE_FLAG_REGISTRY: {
             {
                 name: 'sense',
                 input: 'select',
-                options: MONSTER_SENSE_KEYS.map((value) => ({ value })),
+                options: SENSE_FLAG_KEYS.map((value) => ({ value })),
             },
             { name: 'range', input: 'number' },
         ],
@@ -132,6 +132,7 @@ const BASE_FLAG_REGISTRY: {
     guaranteedHit: plain('guaranteedHit'),
     healMaximize: plain('healMaximize'),
     noHealing: plain('noHealing'),
+    revealed: plain('revealed'),
     resistance: {
         fields: [
             { name: 'damageType', input: 'text' },

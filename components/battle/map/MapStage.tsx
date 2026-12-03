@@ -26,6 +26,7 @@ import { useMapStageTokens } from './tokens/useMapStageTokens';
 import type { MapStageProps } from './map-stage-types';
 
 import { modeUiOf } from '@/components/battle/modes';
+import { useLightEmitters } from '@/lib/hooks/battle';
 import {
     cellKey,
     cellsOf,
@@ -114,6 +115,10 @@ function MapStageImpl({
         [reachSearch]
     );
 
+    const emitters = useLightEmitters(participants, map);
+
+    const cellFeet = view?.cellFeet;
+
     const gridScene = useMemo(
         () => ({
             round,
@@ -122,8 +127,18 @@ function MapStageImpl({
             showBlocked,
             window: gridWindow,
             through,
+            light: { emitters, cellFeet },
         }),
-        [round, rotated, clickableBlocked, showBlocked, gridWindow, through]
+        [
+            round,
+            rotated,
+            clickableBlocked,
+            showBlocked,
+            gridWindow,
+            through,
+            emitters,
+            cellFeet,
+        ]
     );
 
     const { placed, onTokenClick, onTokenHover, movingId, from } =

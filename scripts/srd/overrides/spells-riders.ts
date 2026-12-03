@@ -774,6 +774,13 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_produce-flame': {
         spellEffects: [
             strike('fire'),
+            {
+                kind: 'emitLight',
+                bright: 20,
+                dim: 20,
+                target: 'self',
+                duration: rounds(TEN_MINUTES),
+            },
             repeat('Produce Flame', 'action', {
                 targeting: { kind: 'enemy', range: 60 },
                 resolution: { kind: 'attack' },

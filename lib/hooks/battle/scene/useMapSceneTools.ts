@@ -87,7 +87,7 @@ export function useMapSceneTools({
         closeModeTool?.();
     }, [placing, setPlacingOn, setPlacingId, closeTerrain, closeModeTool]);
 
-    const { weatherTool, motionTool, backgroundTool, doors, mapUpdate } =
+    const { weatherTool, lightTool, motionTool, backgroundTool, doors, mapUpdate } =
         useMapDmTools({
             isDM,
             map,
@@ -145,6 +145,7 @@ export function useMapSceneTools({
         terrainTool,
         fogTool,
         weatherTool,
+        lightTool,
         motionTool,
         backgroundTool,
         doors,

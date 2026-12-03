@@ -25,6 +25,7 @@ import {
     RESTRICTED_ACTION_KINDS,
     ROLL_STATS,
     SAVE_SOURCE_TAGS,
+    SENSE_FLAG_KEYS,
     STAT_KEYS,
     statFlag,
     type StatKey,
@@ -184,7 +185,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
     z.object({
         ...flagBase,
         flag: z.literal('sense'),
-        sense: z.enum(['darkvision', 'blindsight', 'tremorsense', 'truesight']),
+        sense: z.enum(SENSE_FLAG_KEYS),
         range: z.number().int().min(5).max(1000),
     }),
     z.object({
@@ -214,6 +215,7 @@ const FlagSchema = z.discriminatedUnion('flag', [
     z.object({ ...flagBase, flag: z.literal('guaranteedHit') }),
     z.object({ ...flagBase, flag: z.literal('healMaximize') }),
     z.object({ ...flagBase, flag: z.literal('noHealing') }),
+    z.object({ ...flagBase, flag: z.literal('revealed') }),
     z.object({
         ...flagBase,
         flag: z.literal('resistance'),
@@ -737,6 +739,13 @@ const LeaveMapSchema = z.object({
     ...target,
 });
 
+const EmitLightSchema = z.object({
+    kind: z.literal('emitLight'),
+    bright: z.number().int().min(0).max(120),
+    dim: z.number().int().min(0).max(120),
+    ...timed,
+});
+
 export const BASE_EFFECTS = [
     ModifyStatSchema,
     DamageBonusSchema,
@@ -766,6 +775,7 @@ export const BASE_EFFECTS = [
     HelpSchema,
     PushSchema,
     MovementModeSchema,
+    EmitLightSchema,
     LeaveMapSchema,
     RepeatSaveSchema,
     EndEffectSchema,

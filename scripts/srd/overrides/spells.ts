@@ -480,6 +480,19 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 flag: 'advantageForAttackers',
                 duration: rounds(10),
             },
+            { kind: 'flag', flag: 'revealed', duration: rounds(10) },
+            { kind: 'emitLight', bright: 0, dim: 10, duration: rounds(10) },
+        ],
+    },
+    'srd-2024_starry-wisp': {
+        spellEffects: [
+            {
+                kind: 'dealDamage',
+                amount: { spellRoll: 100 },
+                damageType: 'radiant',
+            },
+            { kind: 'flag', flag: 'revealed', duration: rounds(2) },
+            { kind: 'emitLight', bright: 0, dim: 10, duration: rounds(2) },
         ],
     },
     'srd-2024_magic-missile': {
@@ -1335,7 +1348,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ...NO_DAMAGE,
         targeting: sphere(15, 60, {
             rounds: TEN_MINUTES,
-            terrain: ['obscured'],
+            light: 'darkness',
             side: 'all',
         }),
     },

@@ -32,6 +32,7 @@ import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { barrierStepper } from '@/lib/utils/battle/spell/zone-barrier';
+import { sightEnvOf } from '@/lib/utils/battle/vision/sight';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -367,7 +368,8 @@ export function directionalMoveBlock(
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],
     mover: BattleParticipant,
-    to: GridPoint
+    to: GridPoint,
+    cellFeet?: number
 ): MoveBlock | null {
     if (!map) return null;
 
@@ -377,14 +379,18 @@ export function directionalMoveBlock(
 
     const sources = conditionSourceIds(mover, 'frightened', participants);
 
+    const sight = sources.length
+        ? sightEnvOf(map, participants, cellFeet)
+        : undefined;
+
     if (
-        sources.length &&
+        sight &&
         participants.some(
             (p) =>
                 sources.includes(p.basicInfo.id) &&
                 isActive(p) &&
                 isOnMap(p) &&
-                seesFrightSource(map, mover, p) &&
+                seesFrightSource(map, mover, p, participants, sight) &&
                 footprintDistance(destination, cellsOf(p, grid), grid) <
                     footprintDistance(
                         cellsOf(mover, grid),
@@ -424,5 +430,7 @@ export const frightenedBlocksMove = (
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],
     mover: BattleParticipant,
-    to: GridPoint
-): boolean => directionalMoveBlock(map, participants, mover, to) === 'frightened';
+    to: GridPoint,
+    cellFeet?: number
+): boolean =>
+    directionalMoveBlock(map, participants, mover, to, cellFeet) === 'frightened';

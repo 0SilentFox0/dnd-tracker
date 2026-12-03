@@ -12,6 +12,7 @@ const BATTLE_KEYS: ReadonlySet<string> = new Set([
     'spellZones',
     'wallSegments',
     'weather',
+    'ambientLight',
     'motion',
     ...MODE_MAP_KEYS,
 ]);

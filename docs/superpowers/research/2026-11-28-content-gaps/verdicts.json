@@ -337,10 +337,9 @@
         ]
       },
       "srd-2024_continual-flame": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WORLD_OBJECTS",
-          "LIGHT_LEVELS"
+          "WORLD_OBJECTS"
         ]
       },
       "srd-2024_control-water": {
@@ -388,9 +387,8 @@
         "keys": []
       },
       "srd-2024_dancing-lights": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "LIGHT_LEVELS",
           "WORLD_OBJECTS"
         ]
       },
@@ -403,10 +401,8 @@
         "keys": []
       },
       "srd-2024_daylight": {
-        "verdict": "NONE",
-        "keys": [
-          "LIGHT_LEVELS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_death-ward": {
         "verdict": "FULL",
@@ -987,9 +983,8 @@
         ]
       },
       "srd-2024_light": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "LIGHT_LEVELS",
           "WORLD_OBJECTS"
         ]
       },
@@ -1286,7 +1281,6 @@
       "srd-2024_produce-flame": {
         "verdict": "PARTIAL",
         "keys": [
-          "LIGHT_VISION",
           "UPCAST_GRANT"
         ]
       },
@@ -1418,10 +1412,8 @@
         ]
       },
       "srd-2024_see-invisibility": {
-        "verdict": "NONE",
-        "keys": [
-          "LIGHT_VISION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_seeming": {
         "verdict": "NONE",
@@ -1467,7 +1459,7 @@
       "srd-2024_shining-smite": {
         "verdict": "PARTIAL",
         "keys": [
-          "LIGHT_VISION"
+          "HIT_RIDER_TARGET_EFFECTS"
         ]
       },
       "srd-2024_shocking-grasp": {
@@ -1549,10 +1541,8 @@
         "keys": []
       },
       "srd-2024_starry-wisp": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "LIGHT_VISION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_stinking-cloud": {
         "verdict": "PARTIAL",

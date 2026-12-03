@@ -82,6 +82,7 @@ const BASE_EFFECTS: Record<
         save: { ability: 'constitution' },
     },
     movementMode: { kind: 'movementMode', mode: 'fly', feet: 30 },
+    emitLight: { kind: 'emitLight', bright: 20, dim: 20 },
     leaveMap: { kind: 'leaveMap', mode: 'banish', duration },
 };
 
@@ -195,6 +196,8 @@ const VARIANT_EFFECTS: Effect[] = [
     },
     { kind: 'flag', flag: 'minMorale', value: -2 },
     { kind: 'flag', flag: 'sense', sense: 'darkvision', range: 60 },
+    { kind: 'flag', flag: 'sense', sense: 'seeInvisible', range: 30 },
+    { kind: 'flag', flag: 'revealed' },
     { kind: 'note', text: 'Підкинь кубик DM' },
     { kind: 'dealDamage', amount: { scale: 'dmg' } },
     {
@@ -424,6 +427,7 @@ const CONDITION_BASES: Record<Condition['type'], Condition> = {
     },
     saveResult: { type: 'saveResult', result: 'fail', byAtLeast: 5 },
     onTerrain: { type: 'onTerrain', who: 'eventTarget', kind: 'difficult' },
+    inLight: { type: 'inLight', who: 'eventTarget', level: 'darkness' },
     targetDead: { type: 'targetDead' },
     actorIsEnemy: { type: 'actorIsEnemy' },
     hasMark: { type: 'hasMark', who: 'anyEnemy', markId: 'prey', bySelf: true },

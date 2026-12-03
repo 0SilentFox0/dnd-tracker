@@ -31,6 +31,7 @@ import {
     placeParticipants,
     searchPaths,
 } from '@/lib/utils/battle/grid';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { activeMapMode, type MapModeKey } from '@/lib/utils/battle/modes';
 import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/off-map';
@@ -150,7 +151,13 @@ function walkMove(
             API_ERRORS.BATTLE_UNREACHABLE
         );
 
-    const block = directionalMoveBlock(map, participants, mover, data.to);
+    const block = directionalMoveBlock(
+        map,
+        participants,
+        mover,
+        data.to,
+        cellFeetOf(rules)
+    );
 
     if (block)
         throw new BattleRuleError('action_rejected', MOVE_BLOCK_ERRORS[block]);

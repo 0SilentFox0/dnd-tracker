@@ -143,3 +143,18 @@ describe('sightBlocked cells', () => {
         expect(sightBlockingCells({}).size).toBe(0);
     });
 });
+
+describe('darkness zones', () => {
+    it('hide cells behind magical darkness like obscured terrain', () => {
+        const visible = visibleFrom(
+            map({
+                terrain: { '4:6': { kind: 'hazard', light: 'darkness' } },
+            }),
+            { x: 4, y: 4 },
+            4
+        );
+
+        expect(visible.has('4:6')).toBe(true);
+        expect(visible.has('4:7')).toBe(false);
+    });
+});

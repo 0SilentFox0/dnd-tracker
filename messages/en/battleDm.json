@@ -367,6 +367,10 @@
       "name": "Weather",
       "hint": "Weather on the map"
     },
+    "light": {
+      "name": "Light",
+      "hint": "Ambient lighting of the map"
+    },
     "playerView": {
       "name": "Player view",
       "hint": "See the battle as a player does"

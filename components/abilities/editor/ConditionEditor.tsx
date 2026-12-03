@@ -44,6 +44,8 @@ function defaultFor(type: Condition['type']): Condition {
             return { type, result: 'fail' };
         case 'onTerrain':
             return { type, who: 'eventTarget', kind: 'difficult' };
+        case 'inLight':
+            return { type, who: 'eventTarget', level: 'darkness' };
         case 'targetDead':
         case 'actorIsEnemy':
         case 'allyAdjacent':
