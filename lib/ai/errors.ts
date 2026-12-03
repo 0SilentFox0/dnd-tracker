@@ -19,5 +19,8 @@ export function aiErrorMessage(error: unknown): string {
 
     if (status === 429) return API_ERRORS.AI_RATE_LIMIT;
 
+    if (status === 503 || status === 529)
+        return API_ERRORS.AI_PROVIDER_OVERLOADED;
+
     return API_ERRORS.AI_PROVIDER_DOWN;
 }

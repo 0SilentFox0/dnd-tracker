@@ -243,6 +243,7 @@ export const API_ERRORS = {
     AI_SUMMARY_EMPTY: 'errors.aiSummaryEmpty',
     AI_RATE_LIMIT: 'errors.aiRateLimit',
     AI_PROVIDER_DOWN: 'errors.aiProviderDown',
+    AI_PROVIDER_OVERLOADED: 'errors.aiProviderOverloaded',
     AI_MODEL_UNKNOWN: 'errors.aiModelUnknown',
     AI_IMAGE_REJECTED: 'errors.aiImageRejected',
     AI_ONE_IMAGE_PER_REQUEST: 'errors.aiOneImagePerRequest',

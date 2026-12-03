@@ -489,7 +489,7 @@ describe('runChat', () => {
         );
     });
 
-    it('model and tools share cancellation and provider retries are disabled', async () => {
+    it('model and tools share cancellation and one transient retry is made', async () => {
         let modelSignal: AbortSignal | undefined;
 
         let attempts = 0;
@@ -526,6 +526,103 @@ describe('runChat', () => {
         expect(modelSignal).toBe(
             vi.mocked(toAiSdkTools).mock.calls[0][0].abortSignal
         );
+        expect(attempts).toBe(2);
+    });
+
+    const apiError = (statusCode: number) =>
+        import('ai').then(
+            ({ APICallError }) =>
+                new APICallError({
+                    message: 'upstream sk-test',
+                    url: 'u',
+                    requestBodyValues: {},
+                    statusCode,
+                    isRetryable: statusCode === 503,
+                })
+        );
+
+    it('503 then success: retried once, answer streamed', async () => {
+        let attempts = 0;
+
+        const ok = textModel('Відповідь після ретраю');
+
+        const model = new MockLanguageModelV4({
+            doStream: async (options) => {
+                attempts++;
+
+                if (attempts === 1) throw await apiError(503);
+
+                return ok.doStream(options);
+            },
+        });
+
+        const { runChat } = await import('@/lib/ai/chat/run-chat');
+
+        const body = await (await runChat(args, { model })).text();
+
+        expect(attempts).toBe(2);
+        expect(body).toContain('Відповідь після ретраю');
+    });
+
+    it('two 503s → overloaded message, no key leak', async () => {
+        let attempts = 0;
+
+        const model = new MockLanguageModelV4({
+            doStream: async () => {
+                attempts++;
+                throw await apiError(503);
+            },
+        });
+
+        const { runChat } = await import('@/lib/ai/chat/run-chat');
+
+        const body = await (await runChat(args, { model })).text();
+
+        expect(attempts).toBe(2);
+        expect(body).toContain(API_ERRORS.AI_PROVIDER_OVERLOADED);
+        expect(body).not.toContain('sk-test');
+    });
+
+    it('401 is not retried', async () => {
+        let attempts = 0;
+
+        const model = new MockLanguageModelV4({
+            doStream: async () => {
+                attempts++;
+                throw await apiError(401);
+            },
+        });
+
+        const { runChat } = await import('@/lib/ai/chat/run-chat');
+
+        await (await runChat(args, { model })).text();
+
+        expect(attempts).toBe(1);
+    });
+
+    it('no retry once the stream has started (error chunk mid-stream)', async () => {
+        let attempts = 0;
+
+        const model = new MockLanguageModelV4({
+            doStream: async () => {
+                attempts++;
+
+                return {
+                    stream: simulateReadableStream({
+                        chunks: [
+                            { type: 'text-start', id: '1' },
+                            { type: 'text-delta', id: '1', delta: 'Част' },
+                            { type: 'error', error: await apiError(503) },
+                        ],
+                    }),
+                };
+            },
+        });
+
+        const { runChat } = await import('@/lib/ai/chat/run-chat');
+
+        await (await runChat(args, { model })).text();
+
         expect(attempts).toBe(1);
     });
 

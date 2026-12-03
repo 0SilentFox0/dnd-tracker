@@ -225,6 +225,7 @@
   "aiSummaryEmpty": "The page is empty: nothing to summarize",
   "aiRateLimit": "Provider limit reached, try again in a minute",
   "aiProviderDown": "Provider unavailable, try again later",
+  "aiProviderOverloaded": "Provider is overloaded, try again later",
   "aiModelUnknown": "Unknown model for this provider",
   "aiImageRejected": "The provider rejected the request (safety filter) — change the description",
   "aiOneImagePerRequest": "One image per request",

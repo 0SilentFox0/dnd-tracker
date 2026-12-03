@@ -11,6 +11,7 @@ import {
 } from 'ai';
 
 import 'server-only';
+import { withTransientRetry } from '@/lib/ai/chat/retry-model';
 import { createRunSignal } from '@/lib/ai/chat/run-signal';
 import { compactToolOutputs } from '@/lib/ai/compact';
 import { buildInstructions } from '@/lib/ai/context/prompt';
@@ -253,7 +254,7 @@ async function streamChat(
     ) as UIMessage[];
 
     const result = streamText({
-        model,
+        model: withTransientRetry(model),
         instructions: {
             role: 'system',
             content: instructions,
