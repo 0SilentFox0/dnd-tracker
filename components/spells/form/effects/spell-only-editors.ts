@@ -17,6 +17,7 @@ import { PhantomEditor } from './editors/PhantomEditor';
 import { SummonInlineEditor } from './editors/SummonInlineEditor';
 import { TeleportSelfEditor } from './editors/TeleportSelfEditor';
 import { TransformEditor } from './editors/TransformEditor';
+import { WeaponOverrideEditor } from './editors/WeaponOverrideEditor';
 import type { SpellOnlyEditorProps } from './spell-only-types';
 
 import type { SpellOnlyKind } from '@/lib/utils/spells/editor/spell-only';
@@ -43,4 +44,5 @@ export const SPELL_ONLY_EDITORS: EditorMap = {
     anchoredZone: AnchoredZoneEditor,
     summonInline: SummonInlineEditor,
     naturalWeapon: NaturalWeaponEditor,
+    weaponOverride: WeaponOverrideEditor,
 };

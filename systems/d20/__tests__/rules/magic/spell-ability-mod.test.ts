@@ -50,6 +50,7 @@ describe('d20 offHand and spellAbilityMod', () => {
         expect(magic.spellAbilityMod?.(withModel('5e'))).toEqual({
             mod: 3,
             label: 'INT',
+            key: 'intelligence',
         });
         expect(magic.spellAbilityMod?.(withModel())).toBeNull();
     });

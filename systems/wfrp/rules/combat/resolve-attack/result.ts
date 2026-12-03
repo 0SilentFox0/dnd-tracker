@@ -22,6 +22,7 @@ import {
     settle,
     withMomentum,
 } from '@/systems/wfrp/rules/combat/momentum';
+import { weaponRefsOf } from '@/systems/wfrp/rules/combat/weapon-refs';
 import { type WeaponUse } from '@/systems/wfrp/rules/combat/weapon-use';
 import { type EditionProfile } from '@/systems/wfrp/rules/edition';
 import { type PercentileTestResult } from '@/systems/wfrp/rules/percentile';
@@ -29,7 +30,6 @@ import type { PercentileAttackDetails } from '@/systems/wfrp/rules/percentile/de
 import { spentFate } from '@/systems/wfrp/rules/percentile/fortune';
 import {
     ACTION_SLOT,
-    ATTACK_SLOT,
     SCENE_SLOT,
 } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
@@ -216,10 +216,8 @@ export const counterCritOf = (
     rng: Parameters<typeof rollCrit>[2]
 ) => rollCrit(asLocation(spot), rules, rng, undefined, 0, sideOf(spot));
 
-export const refsOf = (attack: BattleAttack, use?: WeaponUse) => {
-    if (use) return use.refs;
-
-    const slot = ATTACK_SLOT.read(attack.system);
-
-    return { qualities: slot?.qualities ?? [], flaws: slot?.flaws ?? [] };
-};
+export const refsOf = (
+    wielder: BattleParticipant,
+    attack: BattleAttack,
+    use?: WeaponUse
+) => use?.refs ?? weaponRefsOf(wielder, attack);

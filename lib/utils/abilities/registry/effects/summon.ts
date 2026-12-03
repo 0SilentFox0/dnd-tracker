@@ -9,6 +9,7 @@ import {
     participantNames,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { effectSource } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
@@ -21,7 +22,7 @@ type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 export function applySummon(
     input: EffectApplyInput<Of<'summon'>>
 ): EffectApplyResult {
-    const { effect, ownerId } = input;
+    const { effect, ownerId, ability } = input;
 
     const owner = findParticipant(input.participants, ownerId);
 
@@ -67,6 +68,14 @@ export function applySummon(
                 spellId,
                 ...(scaling && { scaling }),
                 ...(expiresRound !== undefined && { expiresRound }),
+                ...(effect.startCondition && {
+                    startCondition: {
+                        key: effect.startCondition,
+                        source: effectSource(owner, ability),
+                        sourceName: ability.name,
+                    },
+                }),
+                ...(effect.endsWithCaster && { endsWithCaster: true as const }),
             },
         ],
     };

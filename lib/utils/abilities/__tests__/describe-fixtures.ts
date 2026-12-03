@@ -274,6 +274,13 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
     { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, target: 'allAllies' },
     { kind: 'wfrpFortune', pool: 'fortune', gain: 1, perSl: 2, rounds: 3 },
+    {
+        kind: 'wfrpWeaponQuality',
+        appliesTo: 'melee',
+        qualities: [{ key: 'damaging' }],
+        damage: 'wpb',
+        ignoreAp: true,
+    },
 ] as const satisfies readonly SystemEffect[];
 
 const MERGED_EFFECTS: Effect[] = [

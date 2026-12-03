@@ -16,6 +16,7 @@ type SpellOnly = Extract<
             | 'summonInline'
             | 'transform'
             | 'naturalWeapon'
+            | 'weaponOverride'
             | 'grantSpell'
             | 'phantom'
             | 'interruptCast'
@@ -37,6 +38,7 @@ const SPELL_ONLY_KINDS = new Set([
     'summonInline',
     'transform',
     'naturalWeapon',
+    'weaponOverride',
     'grantSpell',
     'phantom',
     'interruptCast',
@@ -205,6 +207,19 @@ export function describeSpellOnly(
                     name: effect.attack.name,
                     dice: effect.attack.damageDice,
                     type: effect.attack.damageType,
+                    rounds: durationSeg(effect.duration.rounds),
+                    target: seg(
+                        `summary.spellOnly.grantTarget.${effect.target}`
+                    ),
+                }),
+            ];
+
+        case 'weaponOverride':
+            return [
+                seg('summary.spellOnly.weaponOverride', {
+                    applies: seg(
+                        `summary.spellOnly.weaponAppliesTo.${effect.appliesTo}`
+                    ),
                     rounds: durationSeg(effect.duration.rounds),
                     target: seg(
                         `summary.spellOnly.grantTarget.${effect.target}`

@@ -9,6 +9,7 @@ import { parryVsBiggerSl } from '../traits/size';
 import { hasTalent } from '../traits/talents';
 import { defensiveSl } from './defensive';
 import { participantChars, participantStats } from './participant';
+import { weaponRefsOf } from './weapon-refs';
 import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -30,14 +31,15 @@ export interface CanonDefence {
     weapon?: BattleAttack;
 }
 
-const refsOf = (attack: BattleAttack) => {
-    const slot = ATTACK_SLOT.read(attack.system);
-
-    return {
-        slot,
-        refs: { qualities: slot?.qualities ?? [], flaws: slot?.flaws ?? [] },
-    };
-};
+const refsOf = (owner: BattleParticipant | undefined, attack: BattleAttack) => ({
+    slot: ATTACK_SLOT.read(attack.system),
+    refs: owner
+        ? weaponRefsOf(owner, attack)
+        : {
+              qualities: ATTACK_SLOT.read(attack.system)?.qualities ?? [],
+              flaws: ATTACK_SLOT.read(attack.system)?.flaws ?? [],
+          },
+});
 
 /** Canon defence modifiers (p300, p304-306): shield, Defensive/Unbalanced, Wrap, reach and the off-hand penalty for the best parrying weapon */
 export function canonDefence(
@@ -53,7 +55,7 @@ export function canonDefence(
     const shield =
         (participantStats(defender)?.shield ?? 0) > 0 ? SHIELD_SL : 0;
 
-    const incoming = refsOf(attack);
+    const incoming = refsOf(attacker, attack);
 
     const wrap = qualityWraps(incoming.refs, 'canon') ? WRAP_SL : 0;
 
@@ -64,7 +66,7 @@ export function canonDefence(
     const candidates = (defender.battleData.attacks ?? [])
         .filter((a) => attackKindOf(a.type) !== AttackType.RANGED)
         .map((a) => {
-            const { slot } = refsOf(a);
+            const { slot } = refsOf(defender, a);
 
             const { refs, target: groupTarget } = canonWeaponUse(defender, a);
 

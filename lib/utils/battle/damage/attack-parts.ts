@@ -32,7 +32,10 @@ export function attackDamageParts(
         (part) => part(p, attack) ?? []
     );
 
-    const dice = results.flatMap((r) => r.dice ?? []).filter(Boolean);
+    const dice = [
+        ...results.flatMap((r) => r.dice ?? []),
+        ...(attack.extraDamage ? [attack.extraDamage.dice] : []),
+    ].filter(Boolean);
 
     const extraDice = dice.length > 0 ? mergeDiceFormulas(...dice) : '';
 

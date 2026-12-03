@@ -47,6 +47,8 @@
     "tier": "Tier (unit level 1–7)",
     "hpPercent": "HP, %",
     "includeConditions": "Remove conditions too",
+    "startCondition": "Condition on arrival (key)",
+    "endsWithCaster": "Vanishes when the caster is down",
     "includeBuffs": "Remove beneficial effects too",
     "positive": "Beneficial marker",
     "maneuver": "Maneuver",

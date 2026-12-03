@@ -439,9 +439,13 @@ describe('withCounterCrit and refsOf', () => {
     it('refsOf prefers the resolved weapon use and falls back to the slot', () => {
         const use = { refs: { qualities: [{ key: 'fast' }], flaws: [] } };
 
-        expect(refsOf(attackWith(), use as never)).toBe(use.refs);
-        expect(refsOf(attackWith())).toEqual({ qualities: [], flaws: [] });
-        expect(refsOf({ ...attackWith(), system: undefined } as never)).toEqual(
+        const w = unit('w');
+
+        expect(refsOf(w, attackWith(), use as never)).toBe(use.refs);
+        expect(refsOf(w, attackWith())).toEqual({ qualities: [], flaws: [] });
+        expect(
+            refsOf(w, { ...attackWith(), system: undefined } as never)
+        ).toEqual(
             { qualities: [], flaws: [] }
         );
     });

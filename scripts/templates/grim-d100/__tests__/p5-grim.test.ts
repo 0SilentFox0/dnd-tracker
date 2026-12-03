@@ -62,6 +62,15 @@ const FORMULA_ROWS = [
     'omen-glance',
     'omen-reading',
     'omen-of-ruin',
+    'blaze-brand',
+    'blessed-spear',
+    'even-handed-blade',
+    'frostbite-bolt',
+    'hallowed-hammer',
+    'temper-bands',
+    'claw-bloom',
+    'pack-howl',
+    'wild-ally',
 ];
 
 describe('grim-d100 part 5 formulas', () => {

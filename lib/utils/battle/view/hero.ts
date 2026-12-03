@@ -18,6 +18,7 @@ import {
     isEligibleDeadTarget,
 } from '@/lib/utils/abilities/target-rules';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
+import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
@@ -411,10 +412,12 @@ export function lastAction(log: BattleAction[]): BattleAction | null {
 
 export function weaponPreview(
     p: BattleParticipant,
-    attack: BattleAttack,
+    base: BattleAttack,
     rules: Ruleset,
     all: BattleParticipant[]
 ) {
+    const attack = effectiveAttack(p, base);
+
     const mods = collectModifiers(withSelf(all, p), p.basicInfo.id, {
         damage: { kind: attackKindOf(attack.type) },
     });

@@ -525,3 +525,10 @@ Spell reducer/payload facade — `flows/spell-flow.ts`; types/costs/selection �
 - **Призов:** `battleData.summonLife` (`spellId`, `expiresRound?`, `concentrationOf?`) → `dismissExpiredSummons` (`lib/utils/battle/summon/dismiss.ts`, `summonLife ?? object`). Тег концентрації ставить `resolve-effects.ts` на всі запити цього касту.
 - **Перевтілення:** `TransformState` має `hpMode` (немає = пул HP форми). У режимі `tempHp` форма падає в `revertOnZero` (шкода) і в `revertExpiredTransforms` (tempHp ≤ 0). `restoreSaved` повертає збережені стати відповідно до режиму; повторне перевтілення спершу відновлює стару форму. Форми валідує `transform/form-rules.ts` (спільний для сервера й клієнта), тож `pickedIds` не обходить обмеження.
 - **Природна зброя:** `ActiveEffect.grantedAttacks` — істина, `battleData.attacks` (id `granted:…`) — дзеркало, `syncGrantedAttacks`; атака читається звичайним attack-пайплайном. Для гравця `grantedAttacks` редагуються `redactAttack`.
+
+## Зброя: effectiveAttack і weaponRefsOf (Ч9b покриття здібностей)
+
+Поля — [abilities.md](abilities.md#зброя-й-grim-ч9b-покриття-здібностей). Правила для бою:
+
+- **`effectiveAttack(p, attack)`** (`lib/utils/battle/attack/effective-attack.ts`) — чиста функція: накладає `weaponOverride` носія на атаку (die, damageType, бонуси, `extraDamage`, `magical`, `abilityOverride`); granted-атаки (`granted:`) пропускає; ідемпотентна через `attack.overridden`; **ніколи не зберігається**. Застосовується в `findAttack`, `resolveServerAttack`, пулах кубиків візарда, прев'ю (`weaponPreview`), листі героя (`sheet/lines.ts`) і berserk-ході. Ключ `abilityOverride` читає `attackAbilityOf` раніше за системний хук.
+- **WFRP `weaponRefsOf`:** усі прямі читачі `slot.qualities` (захист, mitigate, trap-blade, weapon-use) ідуть через неї — вона додає якості з активних `wfrpWeaponQuality` (ефект перемагає за ключем); `weaponDamageOf` дає `ignoreAp` і шкоду ефекту. Новий читач якостей має використовувати її, а не слот.

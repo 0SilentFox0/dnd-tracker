@@ -34,6 +34,10 @@ import {
 } from '@/lib/utils/battle/spell/cast/state';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
 import { transformRequests } from '@/lib/utils/battle/spell/cast/transform';
+import {
+    applyWeaponOverrides,
+    isWeaponOverride,
+} from '@/lib/utils/battle/spell/cast/weapon-override';
 import type {
     CastSpellParams,
     CastSpellResult,
@@ -171,6 +175,32 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         round: params.currentRound,
         optionIndex: params.optionIndex,
     });
+
+    const overrides = chosenSpellOnly(effects, params.optionIndex).filter(
+        isWeaponOverride
+    );
+
+    if (overrides.length > 0) {
+        const applied = applyWeaponOverrides({
+            participants: flow.ps,
+            caster: state.caster,
+            targetIds: targetIds.filter((id) => {
+                const o = state.outcomes?.get(id);
+
+                return !o || (!o.skip && !o.negateEffects);
+            }),
+            effects: overrides,
+            spell,
+            ability: state.ability,
+            castLevel,
+            round: params.currentRound,
+            rules: params.rules,
+            rng: flow.ctx.rng,
+        });
+
+        flow.ps = applied.participants;
+        flow.messages.push(...applied.messages);
+    }
 
     applyAnchoredZones({
         flow,

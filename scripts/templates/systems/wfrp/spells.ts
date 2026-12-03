@@ -9,6 +9,7 @@ import {
     WfrpCastModSchema,
     WfrpFortuneSchema,
     WfrpTestModSchema,
+    WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import {
@@ -159,7 +160,9 @@ export type SupportEffect =
     | 'charm'
     | 'grant'
     | 'stat'
-    | 'fortune';
+    | 'fortune'
+    | 'summon'
+    | 'choice';
 
 const CHAR_STAT_KEYS: readonly string[] = Object.values(CHAR_STATS);
 
@@ -189,7 +192,90 @@ function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
     if (e.kind === 'wfrpFortune' && WfrpFortuneSchema.safeParse(e).success)
         return 'fortune';
 
+    if (e.kind === 'summon') return 'summon';
+
+    if (e.kind === 'chooseOne') return 'choice';
+
     return e.kind === 'charm' ? 'charm' : null;
+}
+
+const SUMMON_KEYS: readonly string[] = [
+    'kind',
+    'unitId',
+    'count',
+    'duration',
+    'startCondition',
+    'endsWithCaster',
+];
+
+const TRANSFORM_KEYS: readonly string[] = [
+    'kind',
+    'unitId',
+    'options',
+    'perTarget',
+    'revertAtZero',
+    'duration',
+];
+
+function summonIssues(rec: Record<string, unknown>, issues: string[]) {
+    if (typeof rec.unitId !== 'string' || rec.unitId === '')
+        issues.push('summon needs a unitId (groups and tiers are not used)');
+
+    for (const key of Object.keys(rec))
+        if (!SUMMON_KEYS.includes(key))
+            issues.push(`summon field "${key}" is not used by Grim spells`);
+
+    const start = rec.startCondition;
+
+    if (start === undefined) return;
+
+    if (
+        typeof start !== 'string' ||
+        !(WFRP_CONDITION_KEYS as readonly string[]).includes(start)
+    )
+        issues.push(
+            `summon startCondition "${String(start)}" is not a wfrp condition`
+        );
+    else if (FORBIDDEN_CONDITIONS.includes(start))
+        issues.push(`summon startCondition "${start}" is not allowed`);
+}
+
+function transformIssues(rec: Record<string, unknown>, issues: string[]) {
+    for (const key of Object.keys(rec))
+        if (!TRANSFORM_KEYS.includes(key))
+            issues.push(`transform field "${key}" is not used by Grim spells`);
+
+    if (rec.revertAtZero !== true)
+        issues.push('transform needs revertAtZero true');
+
+    if (!isRecord(rec.duration)) issues.push('transform needs a duration');
+
+    const forms = Array.isArray(rec.options) ? rec.options : [];
+
+    const named = typeof rec.unitId === 'string' && rec.unitId !== '';
+
+    if (named === forms.length > 0)
+        issues.push('transform needs either a unitId or options');
+
+    if (forms.length > 0 && !forms.every((f) => typeof f === 'string' && f))
+        issues.push('transform options must be unit ids');
+}
+
+function choiceIssues(rec: Record<string, unknown>, issues: string[]) {
+    const options = Array.isArray(rec.options) ? rec.options : [];
+
+    if (options.length < 2) issues.push('chooseOne needs at least 2 options');
+
+    for (const o of options) {
+        const option = isRecord(o) ? o : {};
+
+        if (option.kind === 'summon') summonIssues(option, issues);
+        else if (option.kind === 'transform') transformIssues(option, issues);
+        else
+            issues.push(
+                `chooseOne option "${String(option.kind)}" is not allowed (summon or transform only)`
+            );
+    }
 }
 
 const GRANT_TRAIT_KINDS: readonly string[] = [
@@ -231,6 +317,8 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 WfrpTestModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpCastMod' &&
                 WfrpCastModSchema.safeParse(e).success) ||
+            (e.kind === 'wfrpWeaponQuality' &&
+                WfrpWeaponQualitySchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
             (e.kind === 'modifyStat' &&
                 typeof e.stat === 'string' &&
@@ -281,8 +369,17 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
         if (support) {
             found.supports.push(support);
 
-            if (support !== 'fortune' && !isRecord(rec.duration))
+            if (
+                support !== 'fortune' &&
+                support !== 'summon' &&
+                support !== 'choice' &&
+                !isRecord(rec.duration)
+            )
                 issues.push(`${support} effect needs a duration`);
+
+            if (support === 'summon') summonIssues(rec, issues);
+
+            if (support === 'choice') choiceIssues(rec, issues);
 
             if (support === 'grant') grantIssues(rec, issues);
 
@@ -305,7 +402,7 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
 
         if (k !== 'dealDamage' && k !== 'heal') {
             issues.push(
-                `effect "${String(k)}" is not allowed (dealDamage, heal, flag sense, modifyStat speed/initiative/characteristic, charm, grantAbility or a damage rider only)`
+                `effect "${String(k)}" is not allowed (dealDamage, heal, flag sense, modifyStat speed/initiative/characteristic, charm, grantAbility, summon, chooseOne or a damage rider only)`
             );
 
             continue;
@@ -361,7 +458,9 @@ function targetingIssues(
             const fits =
                 support === 'charm'
                     ? kind === 'enemy'
-                    : support === 'fortune'
+                    : support === 'fortune' ||
+                        support === 'summon' ||
+                        support === 'choice'
                       ? kind === 'self'
                       : kind === 'self' || kind === 'ally' || alliedArea;
 

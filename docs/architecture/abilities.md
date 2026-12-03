@@ -237,7 +237,7 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 
 ### Призов і перевтілення (Ч9a покриття здібностей)
 
-Спека — `docs/superpowers/specs/2026-12-03-ability-coverage-p9-summon-transform-weapons.md`. Усі нові поля необов'язкові: старі рядки парсяться й поводяться як раніше.
+Спека — `docs/archive/superpowers/specs/2026-12-03-ability-coverage-p9-summon-transform-weapons.md`. Усі нові поля необов'язкові: старі рядки парсяться й поводяться як раніше.
 
 - **`summonInline`** (ефект заклинання): окрім `attacks` має `multiattack` (кількість атак за дію; `withMultiattack` додає ability `multiattack`, якщо його ще немає), `abilities` (повноцінні `Ability[]`; DC беруться від кастера через `withCasterDc`, тож `save.dc` у призваного завжди = DC заклинання) і `scaling` — формули `hp|ac|attackBonus|damage|attacks`. Змінні формул (`resolveSummonScaling`, `lib/utils/battle/summon/scaling.ts`): `slotLevel` (рівень, на якому скастовано), `spellLevel`, `spellDc`, `spellAttack`, `casterMaxHp` + звичайний `formulaContext` кастера. Зламана формула скидає лише своє поле (`tryEvaluateFormula`, той самий whitelist-пісочник).
 - **Бібліотечний `summon`** (`{ unitId | group+tier }`) тепер має `scaling` (ті самі формули) і `duration`. `slotLevel` = `castLevel ?? level` закляття; `spellDc` — з `spellSaveDc(rules, caster)`, як і в inline-призову.
@@ -247,3 +247,12 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **`naturalWeapon`** (`{ attack, target: self|targets, duration }`; `attack.type?: 'melee'|'ranged'`, за замовчуванням melee, `ability` incl. `spellcasting`, `magical`): джерело правди — тимчасовий ефект із `ActiveEffect.grantedAttacks`, а `battleData.attacks` — дзеркало з id `granted:<castId>:<n>`. `syncGrantedAttacks`/`syncAllGrantedAttacks` (`lib/utils/battle/participant/granted-attacks.ts`) викликає `withPlacement` після всіх проходів, що знімають ефекти (`clearFallenEffects`, `dropBarred`, `dropOrphaned`), а `refreshFromSource` — після зміни екіпіювання; без змін повертає той самий об'єкт (немає шуму в хеші). Тег концентрації — через `sustain.tag` (timedKey `${ability.key}#nw…`).
 - **Redaction:** `grantedAttacks` у `redact-participants.ts` проходять через `redactAttack`, як і `battleData.attacks` (гравець не бачить бонусів прихованого ворога).
 - **Зміна поведінки (M10):** кожен `summonInline` з HP тепер зникає в кінці авторського `duration` (раніше жив до кінця бою).
+
+### Зброя й Grim (Ч9b покриття здібностей)
+
+Спека — `docs/archive/superpowers/specs/2026-12-03-ability-coverage-p9-summon-transform-weapons.md`. Усі нові поля необов'язкові.
+
+- **`weaponOverride`** (лише ефект заклинання, `SPELL_ONLY_KINDS`): `{ target: self|targets, appliesTo: melee|ranged|all, ability?, die?, damageType?, extraDice?, attackBonus?, damageBonus?, magical?, upcastEvery?, consumeOnUse?, duration }`. Значення заморожуються при касті в `ActiveEffect.weaponOverride` (`freezeWeaponOverride`, `lib/utils/battle/spell/cast/weapon-override.ts`): `die`/`extraDice` — `TierDice` за `cantripTier` рівня кастера, `ability: 'spellcasting'` резолвиться в ключ характеристики кастера, `upcastEvery` додає `floor(кроки апкасту / upcastEvery)` до обох бонусів. `consumeOnUse` ставить `consumeOn: 'ownAttack'` (True Strike). `weaponOverride` у `activeEffects` редагується `redact-participants` так само, як слоти атак. Два ефекти на одному носії: діє останній (`findLast`), бонуси не складаються (Magic Weapon + Shillelagh — відомий відступ від RAW).
+- **`wfrpWeaponQuality`** (системний ефект WFRP через `grantAbility`, `pickable: false`): `appliesTo: melee|ranged|all|unarmed`, `qualities?` (`QualityRef[]`), `damage?` + `damageMode: add|set`, `ignoreAp?`, `magical?`; порожній ефект відхиляє схема. Читає лише `weaponRefsOf`/`weaponDamageOf` (`systems/wfrp/rules/combat/weapon-refs.ts`): `add` складається, `set` бере максимум і замінює зброю.
+- **`summon.startCondition`** (`{ key, source, sourceName }`): `applyStartCondition` (`lib/utils/battle/summon/start-condition.ts`) спершу шукає ключ у `system.conditions.catalog`, інакше `conditionSet` (безстроково, `timedKey: summon-start:<key>`); невідомий ключ тихо пропускається.
+- **`summon.endsWithCaster`**: `lifeOf` пише `SummonLife.casterId = ownerId`; `dismissExpiredSummons` прибирає призваного, коли кастер зник або неактивний.

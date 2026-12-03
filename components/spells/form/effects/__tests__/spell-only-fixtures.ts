@@ -151,6 +151,21 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
             patch: { duration: { rounds: 5 } },
         },
     },
+    weaponOverride: {
+        effect: {
+            kind: 'weaponOverride',
+            target: 'targets',
+            appliesTo: 'melee',
+            ability: 'spellcasting',
+            die: '1d8',
+            duration: { rounds: 10 },
+        },
+        edit: {
+            id: 'duration',
+            value: '5',
+            patch: { duration: { rounds: 5 } },
+        },
+    },
     transform: {
         effect: {
             kind: 'transform',

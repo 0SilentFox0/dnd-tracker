@@ -34,6 +34,11 @@ type AttackAbilities = {
     primaryAbility?: AbilityKey | null;
 } & Partial<Record<AbilityKey, number>>;
 
+export const abilityKeyModifier = (
+    abilities: Partial<Record<AbilityKey, number>>,
+    key: AbilityKey
+): number => getAbilityModifier(abilities[key] ?? 10);
+
 export function attackAbilityKey(
     abilities: { primaryAbility?: AbilityKey | null },
     attackType: AttackType | string

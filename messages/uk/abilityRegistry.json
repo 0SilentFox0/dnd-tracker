@@ -325,6 +325,29 @@
           "fate": "Доля"
         }
       }
+    },
+    "wfrpWeaponQuality": {
+      "label": "WFRP: Якість зброї",
+      "fields": {
+        "appliesTo": "Застосовується до",
+        "damage": "Формула шкоди",
+        "damageMode": "Режим шкоди",
+        "qualities": "Якості",
+        "ignoreAp": "Ігнорує AP",
+        "magical": "Магічна"
+      },
+      "options": {
+        "appliesTo": {
+          "melee": "Ближні атаки",
+          "ranged": "Дальні атаки",
+          "all": "Усі атаки",
+          "unarmed": "Атаки без зброї"
+        },
+        "damageMode": {
+          "add": "Додати до шкоди",
+          "set": "Замінити шкоду"
+        }
+      }
     }
   },
   "triggers": {
@@ -1011,7 +1034,8 @@
         "addDice": "{roll}: додати або відняти {dice}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}"
       },
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}",
-      "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}"
+      "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}",
+      "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}"
     },
     "flags": {
       "sense": "{sense} {range} фт",
@@ -1196,7 +1220,13 @@
         "cell": "клітинки області"
       },
       "createTerrain": "{terrain}: {shape} (до {cells}) на {rounds}",
-      "chooseOne": "на вибір: {options}"
+      "chooseOne": "на вибір: {options}",
+      "weaponOverride": "змінює {applies} атаки зброєю {target} на {rounds}",
+      "weaponAppliesTo": {
+        "melee": "ближні",
+        "ranged": "дальні",
+        "all": "усі"
+      }
     }
   },
   "damageTypes": {

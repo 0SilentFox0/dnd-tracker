@@ -128,6 +128,8 @@ export interface ActiveEffect {
     };
     /** Attacks lent to the bearer while the effect lasts (`granted:*` ids); mirrored into `battleData.attacks` by `syncGrantedAttacks` */
     grantedAttacks?: BattleAttack[];
+    /** Frozen at cast; read by `effectiveAttack` to rewrite the bearer's weapon attacks */
+    weaponOverride?: WeaponOverrideState;
     anchoredZone?: AnchoredZoneState;
     anchorOf?: string;
     concentration?: {
@@ -152,6 +154,17 @@ export interface EquippedArtifact {
         value: number | string;
         isPercentage?: boolean;
     }>;
+}
+
+export interface WeaponOverrideState {
+    appliesTo: 'melee' | 'ranged' | 'all';
+    ability?: string;
+    die?: string;
+    damageType?: string;
+    extraDice?: string;
+    attackBonus?: number;
+    damageBonus?: number;
+    magical?: true;
 }
 
 export interface BattleAttack {
@@ -182,12 +195,19 @@ export interface BattleAttack {
     ignoresEngagement?: true;
     /** Damage comes from `damageDice`/`damageBonus` only, without hero level dice */
     noLevelDice?: true;
+    /** Set by `effectiveAttack`: the ability the attack and damage rolls use instead of the default */
+    abilityOverride?: string;
+    /** Set by `effectiveAttack`: dice added on top of the weapon dice */
+    extraDamage?: { dice: string; type: string };
+    /** Set by `effectiveAttack` so a second application is a no-op */
+    overridden?: true;
 }
 
 export interface SummonLife {
     spellId: string;
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };
+    casterId?: string;
 }
 
 export interface BattleParticipantBasicInfo {

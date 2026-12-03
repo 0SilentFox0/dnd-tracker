@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
+import { QualityRefSchema } from '@/systems/wfrp/rules/equipment/stats';
 import {
     BREATH_KINDS,
     CREATURE_TRAITS,
@@ -126,6 +127,25 @@ export const WfrpTestModSchema = z
         { message: 'abilities.validation.testModEmpty' }
     );
 
+export const WfrpWeaponQualitySchema = z
+    .strictObject({
+        kind: z.literal('wfrpWeaponQuality'),
+        appliesTo: z.enum(['melee', 'ranged', 'all', 'unarmed']),
+        qualities: z.array(QualityRefSchema).min(1).max(8).optional(),
+        damage: z.string().min(1).max(60).optional(),
+        damageMode: z.enum(['add', 'set']).optional(),
+        ignoreAp: z.literal(true).optional(),
+        magical: z.literal(true).optional(),
+    })
+    .refine(
+        (e) =>
+            e.qualities !== undefined ||
+            e.damage !== undefined ||
+            e.ignoreAp !== undefined ||
+            e.magical !== undefined,
+        { message: 'abilities.validation.weaponQualityEmpty' }
+    );
+
 export const WFRP_EFFECT_SCHEMAS = [
     WfrpArmourSchema,
     WfrpWardSchema,
@@ -139,6 +159,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpTestModSchema,
     WfrpCastModSchema,
     WfrpFortuneSchema,
+    WfrpWeaponQualitySchema,
 ] as const;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

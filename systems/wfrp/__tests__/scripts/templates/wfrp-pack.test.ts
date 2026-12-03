@@ -807,7 +807,7 @@ describe('validatePack: wfrp spells', () => {
                         duration: { rounds: 1 },
                     },
                 ]),
-            'effect "applyCondition" is not allowed (dealDamage, heal, flag sense, modifyStat speed/initiative/characteristic, charm, grantAbility or a damage rider only)',
+            'effect "applyCondition" is not allowed (dealDamage, heal, flag sense, modifyStat speed/initiative/characteristic, charm, grantAbility, summon, chooseOne or a damage rider only)',
         ],
         [
             'zero dice with an effect',

@@ -747,9 +747,13 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_magic-weapon': {
         spellEffects: [
             {
-                kind: 'modifyStat',
-                stat: 'attackBonus',
-                flat: 1,
+                kind: 'weaponOverride',
+                target: 'targets',
+                appliesTo: 'all',
+                attackBonus: 1,
+                damageBonus: 1,
+                upcastEvery: 2,
+                magical: true,
                 duration: rounds(SPELL_DURATION),
             },
         ],

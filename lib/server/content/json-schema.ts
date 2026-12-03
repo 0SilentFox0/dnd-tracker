@@ -52,6 +52,7 @@ import {
     SpellTargetingSchema,
     SummonInlineSchema,
     TransformSchema,
+    WeaponOverrideSchema,
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/schema';
 
@@ -89,6 +90,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [SummonInlineSchema, 'SpellEffect.summonInline'],
     [TransformSchema, 'SpellEffect.transform'],
     [NaturalWeaponSchema, 'SpellEffect.naturalWeapon'],
+    [WeaponOverrideSchema, 'SpellEffect.weaponOverride'],
     [NonRandomEffectSchema, 'NonRandomEffect'],
     ...(NonRandomEffectSchema.options as readonly ZodType[]).map(
         (s): Entry => [s, `Effect.${effectKind(s)}`]

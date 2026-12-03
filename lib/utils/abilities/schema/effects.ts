@@ -646,6 +646,8 @@ const SummonSchema = z
         count: z.number().int().min(1).max(10).optional(),
         scaling: SummonScalingSchema.optional(),
         duration: DurationSchema.optional(),
+        startCondition: z.string().min(1).optional(),
+        endsWithCaster: z.literal(true).optional(),
     })
     .refine((e) => !!e.unitId || (!!e.group && e.tier !== undefined), {
         message: 'abilities.validation.needUnitOrGroup',
