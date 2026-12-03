@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
@@ -27,6 +30,9 @@ const attack = {
 } as unknown as BattleAttack;
 
 const attacker = (...effects: object[]): BattleParticipant =>
+    attackerWithSb(0, ...effects);
+
+const attackerWithSb = (sb: number, ...effects: object[]): BattleParticipant =>
     withStats(
         makeParticipant({
             id: 'a',
@@ -35,11 +41,13 @@ const attacker = (...effects: object[]): BattleParticipant =>
                 resolved({
                     id: `a${i}`,
                     trigger: { event: 'passive' },
-                    effects: [{ kind: 'wfrpWeaponQuality', appliesTo: 'all', ...e }],
+                    effects: [
+                        { kind: 'wfrpWeaponQuality', appliesTo: 'all', ...e },
+                    ],
                 } as never)
             ),
         }),
-        { sb: 0 }
+        { sb }
     );
 
 const target = () =>
@@ -78,6 +86,13 @@ describe('WFRP weapon quality effects in a hit', () => {
         );
     });
 
+    it('set with a Strength bonus adds the bonus once', () => {
+        const withSb = (sb: number) =>
+            hit(attackerWithSb(sb, { damage: '10', damageMode: 'set' })).amount;
+
+        expect(withSb(2) - withSb(0)).toBe(2);
+    });
+
     it('ignoreAp drops the armour', () => {
         expect(hit(attacker({ ignoreAp: true })).amount).toBe(6);
     });
@@ -90,10 +105,7 @@ describe('WFRP weapon quality effects in a hit', () => {
         );
 
         expect(
-            conditionLevel(
-                result.afterHit!(target(), 1).participant,
-                'ablaze'
-            )
+            conditionLevel(result.afterHit!(target(), 1).participant, 'ablaze')
         ).toBeGreaterThan(0);
         expect(hit(attacker()).afterHit).toBeUndefined();
     });

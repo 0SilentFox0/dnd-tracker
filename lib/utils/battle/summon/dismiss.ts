@@ -20,9 +20,7 @@ const expired = (
         ? ps.find((c) => c.basicInfo.id === casterId)
         : undefined;
 
-    const casterGone =
-        !!casterId &&
-        (!caster || !isActive(caster) || caster.combatStats.currentHp <= 0);
+    const casterGone = !!casterId && (!caster || !isActive(caster));
 
     return (
         !!object &&

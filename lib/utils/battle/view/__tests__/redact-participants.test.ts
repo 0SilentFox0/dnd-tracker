@@ -51,7 +51,11 @@ describe('redactParticipantsForViewer', () => {
         const all = [foe()];
 
         expect(
-            redactParticipantsForViewer({ ...player, isDM: true }, all, DEFAULT_RULES)
+            redactParticipantsForViewer(
+                { ...player, isDM: true },
+                all,
+                DEFAULT_RULES
+            )
         ).toBe(all);
     });
 
@@ -75,7 +79,11 @@ describe('redactParticipantsForViewer', () => {
         for (const currentHp of [40, 39, 21, 20, 11, 10, 1, 0]) {
             const raw = foe({ currentHp });
 
-            const [p] = redactParticipantsForViewer(player, [raw], DEFAULT_RULES);
+            const [p] = redactParticipantsForViewer(
+                player,
+                [raw],
+                DEFAULT_RULES
+            );
 
             expect(healthState(p)).toBe(healthState(raw));
         }
@@ -83,42 +91,70 @@ describe('redactParticipantsForViewer', () => {
         const dead = foe({ currentHp: 5, status: CombatStatus.DEAD });
 
         expect(
-            healthState(redactParticipantsForViewer(player, [dead], DEFAULT_RULES)[0])
+            healthState(
+                redactParticipantsForViewer(player, [dead], DEFAULT_RULES)[0]
+            )
         ).toBe('down');
     });
 
     it('союзник, власний і exact-глядач не редагуються', () => {
-        const ally = { ...foe(), basicInfo: { ...foe().basicInfo, side: ParticipantSide.ALLY } };
+        const ally = {
+            ...foe(),
+            basicInfo: { ...foe().basicInfo, side: ParticipantSide.ALLY },
+        };
 
-        const own = { ...foe(), basicInfo: { ...foe().basicInfo, controlledBy: 'u1' } };
+        const own = {
+            ...foe(),
+            basicInfo: { ...foe().basicInfo, controlledBy: 'u1' },
+        };
 
         const all = [ally, own];
 
-        expect(redactParticipantsForViewer(player, all, DEFAULT_RULES)).toBe(all);
+        expect(redactParticipantsForViewer(player, all, DEFAULT_RULES)).toBe(
+            all
+        );
 
         const enemies = [foe()];
 
         expect(
-            redactParticipantsForViewer({ ...player, canSeeEnemyHp: true }, enemies, DEFAULT_RULES)
+            redactParticipantsForViewer(
+                { ...player, canSeeEnemyHp: true },
+                enemies,
+                DEFAULT_RULES
+            )
         ).toBe(enemies);
     });
 
     it('pending: резерв стає заглушкою, приклик ворога проєктується', () => {
-        const reserved = { ...foe(), battleData: { ...foe().battleData, reserved: true } };
+        const reserved = {
+            ...foe(),
+            battleData: { ...foe().battleData, reserved: true },
+        };
 
-        const [stub, summon] = redactPendingForViewer(player, [reserved, foe()], DEFAULT_RULES);
+        const [stub, summon] = redactPendingForViewer(
+            player,
+            [reserved, foe()],
+            DEFAULT_RULES
+        );
 
         expect(stub.battleData).toEqual({ reserved: true });
         expect(summon.combatStats.maxHp).toBe(100);
     });
 
     it('pending: ДМ бачить той самий масив без змін', () => {
-        const reserved = { ...foe(), battleData: { ...foe().battleData, reserved: true } };
+        const reserved = {
+            ...foe(),
+            battleData: { ...foe().battleData, reserved: true },
+        };
 
         const pending = [reserved, foe()];
 
         expect(
-            redactPendingForViewer({ ...player, isDM: true }, pending, DEFAULT_RULES)
+            redactPendingForViewer(
+                { ...player, isDM: true },
+                pending,
+                DEFAULT_RULES
+            )
         ).toBe(pending);
     });
 
@@ -153,11 +189,16 @@ describe('redactPatchesForViewer', () => {
     });
 
     it('патч союзника без змін (той самий об єкт)', () => {
-        const ally = { ...foe(), basicInfo: { ...foe().basicInfo, side: ParticipantSide.ALLY } };
+        const ally = {
+            ...foe(),
+            basicInfo: { ...foe().basicInfo, side: ParticipantSide.ALLY },
+        };
 
         const patches = [{ id: 'foe', combatStats: { currentHp: 1 } }];
 
-        expect(redactPatchesForViewer(player, patches, [ally], DEFAULT_RULES)).toBe(patches);
+        expect(
+            redactPatchesForViewer(player, patches, [ally], DEFAULT_RULES)
+        ).toBe(patches);
     });
 });
 
@@ -187,12 +228,22 @@ describe('statblock numbers (L8b M1/morale)', () => {
                 resolvedAbilities: [
                     {
                         key: 'r1',
-                        effects: [{ flag: 'resistance', damageType: 'fire', percent: 50 }],
+                        effects: [
+                            {
+                                flag: 'resistance',
+                                damageType: 'fire',
+                                percent: 50,
+                            },
+                        ],
                     },
                     {
                         key: 'r2',
                         effects: [
-                            { flag: 'resistance', damageType: 'cold', percent: 100 },
+                            {
+                                flag: 'resistance',
+                                damageType: 'cold',
+                                percent: 100,
+                            },
                             { flag: 'guaranteedHit' },
                         ],
                     },
@@ -202,16 +253,31 @@ describe('statblock numbers (L8b M1/morale)', () => {
     };
 
     it('ворог: опори й бонуси атак знято, дальність лишається', () => {
-        const [p] = redactParticipantsForViewer(player, [armed()], DEFAULT_RULES);
+        const [p] = redactParticipantsForViewer(
+            player,
+            [armed()],
+            DEFAULT_RULES
+        );
 
         const [atk] = p.battleData.attacks;
 
-        expect(atk).toMatchObject({ name: 'Bite', range: '30', reachCells: 2, damageType: 'fire', attackBonus: 0, damageDice: '' });
+        expect(atk).toMatchObject({
+            name: 'Bite',
+            range: '30',
+            reachCells: 2,
+            damageType: 'fire',
+            attackBonus: 0,
+            damageDice: '',
+        });
         expect(atk.damageBonus).toBeUndefined();
         expect(atk.guaranteedDamage).toBeUndefined();
         expect(atk.versatileDice).toBeUndefined();
-        expect(p.battleData.resolvedAbilities.map((a) => a.key)).toEqual(['r2']);
-        expect(JSON.stringify(p.battleData.resolvedAbilities)).not.toContain('resistance');
+        expect(p.battleData.resolvedAbilities.map((a) => a.key)).toEqual([
+            'r2',
+        ]);
+        expect(JSON.stringify(p.battleData.resolvedAbilities)).not.toContain(
+            'resistance'
+        );
     });
 
     it('здібність зі змішаними ефектами втрачає опис і details, що могли нести числа опорів', () => {
@@ -226,31 +292,60 @@ describe('statblock numbers (L8b M1/morale)', () => {
                         key: 'r3',
                         description: 'Resists fire 50%',
                         details: 'x',
-                        effects: [{ flag: 'resistance', damageType: 'fire', percent: 50 }, { flag: 'guaranteedHit' }],
+                        effects: [
+                            {
+                                flag: 'resistance',
+                                damageType: 'fire',
+                                percent: 50,
+                            },
+                            { flag: 'guaranteedHit' },
+                        ],
                     },
                 ],
             },
         } as unknown as BattleParticipant;
 
-        const [p] = redactParticipantsForViewer(player, [withText], DEFAULT_RULES);
+        const [p] = redactParticipantsForViewer(
+            player,
+            [withText],
+            DEFAULT_RULES
+        );
 
-        expect(JSON.stringify(p.battleData.resolvedAbilities)).not.toContain('50');
+        expect(JSON.stringify(p.battleData.resolvedAbilities)).not.toContain(
+            '50'
+        );
     });
 
     it('мораль ворога нейтральна, союзника лишається', () => {
-        const [enemy] = redactParticipantsForViewer(player, [armed()], DEFAULT_RULES);
+        const [enemy] = redactParticipantsForViewer(
+            player,
+            [armed()],
+            DEFAULT_RULES
+        );
 
         expect(enemy.combatStats.morale).toBe(0);
 
-        const ally = { ...armed(), basicInfo: { ...armed().basicInfo, side: ParticipantSide.ALLY } };
+        const ally = {
+            ...armed(),
+            basicInfo: { ...armed().basicInfo, side: ParticipantSide.ALLY },
+        };
 
-        expect(redactParticipantsForViewer(player, [ally], DEFAULT_RULES)[0].combatStats.morale).toBe(2);
+        expect(
+            redactParticipantsForViewer(player, [ally], DEFAULT_RULES)[0]
+                .combatStats.morale
+        ).toBe(2);
     });
 
     it('глядач із seeEnemyHp і ДМ бачать усе', () => {
         const all = [armed()];
 
-        expect(redactParticipantsForViewer({ ...player, canSeeEnemyHp: true }, all, DEFAULT_RULES)).toBe(all);
+        expect(
+            redactParticipantsForViewer(
+                { ...player, canSeeEnemyHp: true },
+                all,
+                DEFAULT_RULES
+            )
+        ).toBe(all);
     });
 
     it('патч: мораль і числа атак ворога знято', () => {
@@ -258,7 +353,13 @@ describe('statblock numbers (L8b M1/morale)', () => {
 
         const [patch] = redactPatchesForViewer(
             player,
-            [{ id: 'foe', combatStats: { morale: 3, status: CombatStatus.ACTIVE }, battleData: { attacks: owner.battleData.attacks } }],
+            [
+                {
+                    id: 'foe',
+                    combatStats: { morale: 3, status: CombatStatus.ACTIVE },
+                    battleData: { attacks: owner.battleData.attacks },
+                },
+            ],
             [owner],
             DEFAULT_RULES
         );
@@ -308,7 +409,11 @@ describe('enemy battleData allowlist', () => {
     };
 
     it.each(Object.keys(LEAKY))('ворог: %s не витікає', (key) => {
-        const [p] = redactParticipantsForViewer(player, [withLeaks()], DEFAULT_RULES);
+        const [p] = redactParticipantsForViewer(
+            player,
+            [withLeaks()],
+            DEFAULT_RULES
+        );
 
         expect(p.battleData[key as keyof typeof p.battleData]).toEqual(
             key === 'equippedArtifacts' ? [] : undefined
@@ -316,10 +421,17 @@ describe('enemy battleData allowlist', () => {
     });
 
     it('невідомий ключ не проходить, публічні лишаються', () => {
-        const [p] = redactParticipantsForViewer(player, [withLeaks()], DEFAULT_RULES);
+        const [p] = redactParticipantsForViewer(
+            player,
+            [withLeaks()],
+            DEFAULT_RULES
+        );
 
         expect(p.battleData).not.toHaveProperty('brandNewSecretKey');
-        expect(p.battleData).toMatchObject({ position: { x: 1, y: 2 }, dying: true });
+        expect(p.battleData).toMatchObject({
+            position: { x: 1, y: 2 },
+            dying: true,
+        });
         expect(p.battleData.equippedArtifacts).toEqual([]);
     });
 
@@ -341,15 +453,16 @@ describe('enemy battleData allowlist', () => {
 
         const [out] = redactParticipantsForViewer(player, [p], DEFAULT_RULES);
 
-        const [ability] = out.battleData.resolvedAbilities as unknown as Record<string, unknown>[];
+        const [ability] = out.battleData.resolvedAbilities as unknown as Record<
+            string,
+            unknown
+        >[];
 
-        expect(Object.keys(ability).filter((k) => ability[k] !== undefined).sort()).toEqual([
-            'effects',
-            'key',
-            'name',
-            'source',
-            'trigger',
-        ]);
+        expect(
+            Object.keys(ability)
+                .filter((k) => ability[k] !== undefined)
+                .sort()
+        ).toEqual(['effects', 'key', 'name', 'source', 'trigger']);
     });
 
     it('granted abilities on an active effect are redacted like resolvedAbilities', () => {
@@ -399,7 +512,15 @@ describe('enemy battleData allowlist', () => {
 
         const [patch] = redactPatchesForViewer(
             player,
-            [{ id: 'foe', battleData: { movement: { fly: 30 } as never, ammo: { a: 1 } } }],
+            [
+                {
+                    id: 'foe',
+                    battleData: {
+                        movement: { fly: 30 } as never,
+                        ammo: { a: 1 },
+                    },
+                },
+            ],
             [foe()],
             DEFAULT_RULES
         );
@@ -424,16 +545,30 @@ describe('enemy battleData allowlist', () => {
                 },
             ] as unknown as BattleParticipant['battleData']['resolvedAbilities'];
 
-            const [out] = redactParticipantsForViewer(player, [p], DEFAULT_RULES);
+            const [out] = redactParticipantsForViewer(
+                player,
+                [p],
+                DEFAULT_RULES
+            );
 
-            return out.battleData.resolvedAbilities?.[0] as unknown as Record<string, unknown>;
+            return out.battleData.resolvedAbilities?.[0] as unknown as Record<
+                string,
+                unknown
+            >;
         };
 
         const open = mk([{ type: 'stat', stat: 'ac', value: 1 }]);
 
-        expect(open).toMatchObject({ id: 'aura-1', condition: { type: 'always' }, params: { stat: 'ac' } });
+        expect(open).toMatchObject({
+            id: 'aura-1',
+            condition: { type: 'always' },
+            params: { stat: 'ac' },
+        });
 
-        const mixed = mk([{ type: 'stat', stat: 'ac', value: 1 }, { flag: 'resistance' }]);
+        const mixed = mk([
+            { type: 'stat', stat: 'ac', value: 1 },
+            { flag: 'resistance' },
+        ]);
 
         expect(mixed.id).toBeUndefined();
         expect(mixed.condition).toBeUndefined();
@@ -460,7 +595,9 @@ describe('enemy battleData allowlist', () => {
 
         const all = [ally];
 
-        expect(redactParticipantsForViewer(player, all, DEFAULT_RULES)).toBe(all);
+        expect(redactParticipantsForViewer(player, all, DEFAULT_RULES)).toBe(
+            all
+        );
     });
 });
 
@@ -495,7 +632,11 @@ describe('granted attacks of an enemy', () => {
             },
         };
 
-        const [p] = redactParticipantsForViewer(player, [withGrant], DEFAULT_RULES);
+        const [p] = redactParticipantsForViewer(
+            player,
+            [withGrant],
+            DEFAULT_RULES
+        );
 
         const [fx] = p.battleData.activeEffects;
 
@@ -504,5 +645,48 @@ describe('granted attacks of an enemy', () => {
             damageDice: '',
         });
         expect(JSON.stringify(p)).not.toContain('3d8');
+    });
+});
+
+describe('weapon override of an enemy', () => {
+    it('keeps only the scope and the magical flag', () => {
+        const raw = foe();
+
+        const withOverride: BattleParticipant = {
+            ...raw,
+            battleData: {
+                ...raw.battleData,
+                activeEffects: [
+                    {
+                        id: 'fx',
+                        name: 'fx',
+                        type: 'buff',
+                        duration: 2,
+                        appliedAt: { round: 1, timestamp: new Date(0) },
+                        effects: [],
+                        weaponOverride: {
+                            appliesTo: 'melee',
+                            die: '1d12',
+                            attackBonus: 3,
+                            damageBonus: 4,
+                            ability: 'wisdom',
+                            magical: true,
+                        },
+                    },
+                ],
+            },
+        };
+
+        const [p] = redactParticipantsForViewer(
+            player,
+            [withOverride],
+            DEFAULT_RULES
+        );
+
+        expect(p.battleData.activeEffects[0].weaponOverride).toEqual({
+            appliesTo: 'melee',
+            magical: true,
+        });
+        expect(JSON.stringify(p)).not.toContain('1d12');
     });
 });

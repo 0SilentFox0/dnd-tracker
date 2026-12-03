@@ -58,11 +58,25 @@ describe('summon endsWithCaster', () => {
     const down = (order: BattleParticipant[]) =>
         order.map((p) =>
             p.basicInfo.id === 'druid'
+                ? {
+                      ...p,
+                      combatStats: {
+                          ...p.combatStats,
+                          currentHp: 0,
+                          status: CombatStatus.UNCONSCIOUS,
+                      },
+                  }
+                : p
+        );
+
+    const woundedOnly = (order: BattleParticipant[]) =>
+        order.map((p) =>
+            p.basicInfo.id === 'druid'
                 ? { ...p, combatStats: { ...p.combatStats, currentHp: 0 } }
                 : p
         );
 
-    it('vanishes when the caster is at 0 HP, stays without the flag', async () => {
+    it('vanishes when the caster is out of the fight, stays without the flag', async () => {
         const bound = await run({ endsWithCaster: true }, [
             makeParticipant({ id: 'druid' }),
         ]);
@@ -77,6 +91,16 @@ describe('summon endsWithCaster', () => {
         expect(wolves(gone.participants)[0].combatStats.status).toBe(
             CombatStatus.DEAD
         );
+
+        expect(
+            wolves(
+                dismissExpiredSummons(
+                    woundedOnly(bound.order),
+                    3,
+                    DEFAULT_RULES
+                ).participants
+            )[0].combatStats.status
+        ).toBe(CombatStatus.ACTIVE);
 
         const free = await run({}, [makeParticipant({ id: 'druid' })]);
 

@@ -126,9 +126,15 @@ const withoutConcealed = (effects: ActiveEffect[]) =>
     effects
         .filter((e) => !e.concealed)
         .map((e) =>
-            e.granted || e.grantedAttacks
+            e.granted || e.grantedAttacks || e.weaponOverride
                 ? {
                       ...e,
+                      ...(e.weaponOverride && {
+                          weaponOverride: {
+                              appliesTo: e.weaponOverride.appliesTo,
+                              magical: e.weaponOverride.magical,
+                          },
+                      }),
                       ...(e.granted && {
                           granted: {
                               ...e.granted,
