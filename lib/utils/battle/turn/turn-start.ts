@@ -50,6 +50,7 @@ import {
 import { hasAnchors } from '@/lib/utils/battle/spell/anchored-zone';
 import { pruneDeadInlineGrants } from '@/lib/utils/battle/spell/inline-grant';
 import { resolvePendingHits } from '@/lib/utils/battle/spell/pending-hits';
+import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zone-schedule';
 import { zoneTurnStart } from '@/lib/utils/battle/spell/zone-triggers';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -71,6 +72,7 @@ export interface StartOfTurnResult {
     skipTurn?: true;
     pending?: true;
     hazard?: StartOfTurnHazard;
+    map?: BattleMapConfig;
 }
 
 export interface StartOfTurnHazard {
@@ -140,6 +142,7 @@ interface StartOfTurnDamage {
     systemSkip: boolean;
     systemPending: boolean;
     events: AbilityEvent[];
+    map?: BattleMapConfig;
 }
 
 function applyStartOfTurnDamage(
@@ -163,6 +166,8 @@ function applyStartOfTurnDamage(
     let hazardResult: StartOfTurnHazard | undefined;
 
     let killedByRules = false;
+
+    let zoneMap: BattleMapConfig | undefined;
 
     let systemDowned = false;
 
@@ -312,20 +317,31 @@ function applyStartOfTurnDamage(
             (map.spellZones || hasAnchors([...others, updatedParticipant])) &&
             updatedParticipant.combatStats.currentHp > 0
         ) {
+            const id = updatedParticipant.basicInfo.id;
+
             const zones = zoneTurnStart(
                 map,
                 replaceParticipant(others, updatedParticipant),
-                updatedParticipant.basicInfo.id,
+                id,
                 { round: currentRound, rng, rules }
             );
 
-            others = zones.participants;
-            updatedParticipant =
-                findParticipant(others, updatedParticipant.basicInfo.id) ??
-                updatedParticipant;
+            const sched = zoneCasterTurnStart({
+                map: zones.map ?? map,
+                participants: zones.participants,
+                casterId: id,
+                round: currentRound,
+                rng,
+                rules,
+            });
+
+            if (sched.map && sched.map !== map) zoneMap = sched.map;
+
+            others = sched.participants;
+            updatedParticipant = findParticipant(others, id) ?? updatedParticipant;
             killedByRules =
                 updatedParticipant.combatStats.status === CombatStatus.DEAD;
-            damageMessages.push(...zones.messages);
+            damageMessages.push(...zones.messages, ...sched.messages);
         }
 
         const hotResult = applyHOTEffects(
@@ -387,6 +403,7 @@ function applyStartOfTurnDamage(
         systemSkip,
         systemPending,
         events: events.filter((e): e is AbilityEvent => !!e),
+        ...(zoneMap && { map: zoneMap }),
     };
 }
 
@@ -606,5 +623,6 @@ export function processStartOfTurn(
             skipTurn: true as const,
         }),
         ...(damage.systemPending && { pending: true as const }),
+        ...(damage.map && { map: damage.map }),
     };
 }

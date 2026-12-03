@@ -399,7 +399,9 @@ function finishMove(
                 : []),
         ],
         pending: ctx.pending,
-        ...scene,
+        ...(zones.map
+            ? { scene: { ...scene.scene, map: zones.map } }
+            : scene),
     };
 }
 

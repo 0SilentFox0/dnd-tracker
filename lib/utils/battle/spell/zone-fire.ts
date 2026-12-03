@@ -28,7 +28,13 @@ import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
-export type TriggerKind = 'onEnter' | 'onTurnStart' | 'onExit';
+export type TriggerKind =
+    | 'onEnter'
+    | 'onTurnStart'
+    | 'onExit'
+    | 'onTurnEnd'
+    | 'onRound'
+    | 'onMove';
 
 export interface ZoneCtx {
     map?: BattleMapConfig | null;
@@ -57,6 +63,42 @@ export interface Fired {
     messages: LogLine[];
     failed: boolean;
     map?: BattleMapConfig;
+}
+
+export function fireZoneTrigger(
+    ps: BattleParticipant[],
+    zoneId: string,
+    trigger: ZoneTrigger | undefined,
+    kind: TriggerKind,
+    targetId: string,
+    ctx: ZoneCtx,
+    hitKey: string = zoneId
+): Fired {
+    const zone = ctx.map?.spellZones?.[zoneId];
+
+    if (!zone) return { participants: ps, messages: [], failed: false };
+
+    const { casterId, spellId, spellName, dc, side, concentrationOf, dice } =
+        zone;
+
+    return fireTrigger(
+        ps,
+        {
+            casterId,
+            spellId,
+            spellName,
+            dc,
+            side,
+            concentrationOf,
+            hitKey,
+            zoneId,
+            ...(dice && { dice }),
+        },
+        trigger,
+        kind,
+        targetId,
+        ctx
+    );
 }
 
 const zoneAbility = (src: FireSource): ResolvedAbility =>
@@ -106,7 +148,8 @@ export function fireTrigger(
     )
         return none;
 
-    const once = kind !== 'onTurnStart';
+    const once =
+        kind === 'onEnter' || kind === 'onExit' || kind === 'onTurnEnd';
 
     const key = `${src.hitKey}:${kind === 'onExit' ? 'out' : 'in'}`;
 
