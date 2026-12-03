@@ -82,8 +82,6 @@ const cond = (
     ...(more.escape && { escapeDc: more.escape }),
 });
 
-const grapple = cond('grappled', 99, { escape: true });
-
 const grappleDc = (dc: number): SpellEffect =>
     cond('grappled', 99, { escape: dc });
 
@@ -123,12 +121,29 @@ const swallow = (
         { spellEffects: swallowed(...dots) }
     );
 
-const swallowed = (...dots: [string, string][]): SpellEffect[] => [
-    grapple,
-    cond('blinded', 1),
-    restrain,
-    ...dots.map(([dice, type]) => dot(dice, type)),
-];
+const engulfed = (
+    dotOf: [string, string],
+    escape?: { ability: 'strength'; dc: number }
+): SpellEffect => ({
+    kind: 'leaveMap',
+    mode: 'engulfed',
+    duration: { rounds: 99 },
+    ...(escape && { escape }),
+    dot: { amount: dotOf[0], damageType: dotOf[1] },
+});
+
+const swallowed = (...dots: [string, string][]): SpellEffect[] =>
+    dots.map((d) => engulfed(d));
+
+const banish = (rounds: number): SpellEffect => ({
+    kind: 'leaveMap',
+    mode: 'banish',
+    duration: { rounds },
+});
+
+const goldBanish: Override = {
+    spellEffects: [strike('force'), banish(1), cond('incapacitated', 1)],
+};
 
 const coldGale: Override = { spellEffects: [strike('cold'), push(30)] };
 
@@ -367,9 +382,10 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         spellEffects: [
             strike('bludgeoning'),
             ifSize('large', [
-                grappleDc(14),
-                restrain,
-                dot('2d8', 'bludgeoning'),
+                engulfed(['2d8', 'bludgeoning'], {
+                    ability: 'strength',
+                    dc: 14,
+                }),
             ]),
         ],
     },
@@ -385,20 +401,31 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         filter: grappledBy,
         spellEffects: [
             strike('piercing'),
-            ifSize('large', [grapple, restrain, dot('7d6', 'acid')]),
+            ifSize('large', [engulfed(['7d6', 'acid'])]),
         ],
     },
     'srd-2024_gelatinous-cube_engulf': {
         filter: sizedTo('large'),
-        spellEffects: [strike('acid'), grapple, restrain, dot('3d6', 'acid')],
+        spellEffects: [
+            strike('acid'),
+            engulfed(['3d6', 'acid'], { ability: 'strength', dc: 12 }),
+        ],
     },
     'srd-2024_shambling-mound_engulf': {
         filter: sizedTo('medium'),
         spellEffects: [
-            grapple,
-            cond('blinded', 1),
+            engulfed(['3d6', 'lightning'], { ability: 'strength', dc: 14 }),
+        ],
+    },
+    'srd-2024_adult-gold-dragon_banish': goldBanish,
+    'srd-2024_ancient-gold-dragon_banish': goldBanish,
+    'srd-2024_chain-devil_conjure-infernal-chain': {
+        spellEffects: [
+            strike('fire'),
             restrain,
-            dot('3d6', 'lightning'),
+            ifSize('large', [
+                { kind: 'push', feet: 30, from: 'caster', mode: 'toward' },
+            ]),
         ],
     },
     'srd-2024_horned-devil_infernal-tail': {

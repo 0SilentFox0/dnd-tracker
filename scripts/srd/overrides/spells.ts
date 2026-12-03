@@ -764,9 +764,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_fly': {
         spellEffects: [
             {
-                kind: 'modifyStat',
-                stat: 'speed',
-                flat: 30,
+                kind: 'movementMode',
+                mode: 'fly',
+                feet: 60,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'movementMode',
+                mode: 'hover',
                 duration: rounds(SPELL_DURATION),
             },
         ],
@@ -981,10 +986,34 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'applyCondition',
-                condition: 'incapacitated',
+                kind: 'leaveMap',
+                mode: 'banish',
+                duration: rounds(10),
+                escape: { ability: 'intelligence', dc: 20 },
+            },
+        ],
+    },
+    'srd-2024_banishment': {
+        spellEffects: [
+            {
+                kind: 'leaveMap',
+                mode: 'banish',
                 duration: rounds(10),
             },
+        ],
+    },
+    'srd-2024_imprisonment': {
+        spellEffects: [
+            {
+                kind: 'leaveMap',
+                mode: 'banish',
+                duration: rounds(14400),
+            },
+        ],
+    },
+    'srd-2024_telekinesis': {
+        spellEffects: [
+            { kind: 'push', feet: 30, from: 'caster', mode: 'toCell' },
         ],
     },
     'srd-2024_protection-from-energy': {

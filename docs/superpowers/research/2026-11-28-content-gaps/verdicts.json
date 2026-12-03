@@ -22,7 +22,6 @@
       "srd-2024_alter-self": {
         "verdict": "PARTIAL",
         "keys": [
-          "GRANT_MOVEMENT_MODE",
           "ILLUSION_DISGUISE"
         ]
       },
@@ -131,10 +130,8 @@
         "keys": []
       },
       "srd-2024_banishment": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TEMP_REMOVE_FROM_MAP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_barkskin": {
         "verdict": "FULL",
@@ -453,10 +450,8 @@
         ]
       },
       "srd-2024_dimension-door": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TELEPORT_PASSENGER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_disguise-self": {
         "verdict": "NONE",
@@ -707,10 +702,8 @@
         ]
       },
       "srd-2024_fly": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "GRANT_MOVEMENT_MODE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_fog-cloud": {
         "verdict": "FULL",
@@ -743,10 +736,8 @@
         "keys": []
       },
       "srd-2024_gaseous-form": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "GRANT_MOVEMENT_MODE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_gate": {
         "verdict": "NONE",
@@ -935,10 +926,8 @@
         ]
       },
       "srd-2024_imprisonment": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TEMP_REMOVE_FROM_MAP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_incendiary-cloud": {
         "verdict": "PARTIAL",
@@ -972,9 +961,9 @@
         ]
       },
       "srd-2024_jump": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "GRANT_MOVEMENT_MODE"
+          "JUMP_DISTANCE_APPROX"
         ]
       },
       "srd-2024_knock": {
@@ -996,10 +985,8 @@
         ]
       },
       "srd-2024_levitate": {
-        "verdict": "NONE",
-        "keys": [
-          "GRANT_MOVEMENT_MODE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_light": {
         "verdict": "NONE",
@@ -1104,10 +1091,8 @@
         ]
       },
       "srd-2024_maze": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BANISH_FROM_MAP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_meld-into-stone": {
         "verdict": "NONE",
@@ -1550,10 +1535,8 @@
         ]
       },
       "srd-2024_spider-climb": {
-        "verdict": "NONE",
-        "keys": [
-          "MOVEMENT_MODE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_spike-growth": {
         "verdict": "FULL",
@@ -1624,7 +1607,6 @@
       "srd-2024_telekinesis": {
         "verdict": "PARTIAL",
         "keys": [
-          "FORCED_MOVEMENT_ARBITRARY",
           "OBJECT_TERRAIN_MANIP"
         ]
       },
@@ -1782,10 +1764,8 @@
         ]
       },
       "srd-2024_wind-walk": {
-        "verdict": "NONE",
-        "keys": [
-          "MOVEMENT_MODE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_wind-wall": {
         "verdict": "PARTIAL",
@@ -1854,16 +1834,12 @@
         "keys": []
       },
       "srd-2024_adult-gold-dragon_banish": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TEMP_REMOVE_FROM_MAP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_ancient-gold-dragon_banish": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TEMP_REMOVE_FROM_MAP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_vampire-spawn_bite": {
         "verdict": "FULL",
@@ -1992,11 +1968,8 @@
         "keys": []
       },
       "srd-2024_chain-devil_conjure-infernal-chain": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "FORCED_MOVE_PULL_THROW",
-          "TARGET_SIZE_FILTER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_behir_constrict": {
         "verdict": "FULL",
@@ -2068,18 +2041,12 @@
         ]
       },
       "srd-2024_gelatinous-cube_engulf": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENGULF_CARRY",
-          "ESCAPE_RESTRAINED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_shambling-mound_engulf": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENGULF_CARRY",
-          "ESCAPE_RESTRAINED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_erinyes_entangling-rope": {
         "verdict": "PARTIAL",
@@ -2413,36 +2380,31 @@
       "srd-2024_behir_swallow": {
         "verdict": "PARTIAL",
         "keys": [
-          "ENGULF_SWALLOW",
-          "ESCAPE_RESTRAINED"
+          "REGURGITATE_ON_DAMAGE"
         ]
       },
       "srd-2024_kraken_swallow": {
         "verdict": "PARTIAL",
         "keys": [
-          "ENGULF_SWALLOW",
-          "ESCAPE_RESTRAINED"
+          "REGURGITATE_ON_DAMAGE"
         ]
       },
       "srd-2024_purple-worm_swallow": {
         "verdict": "PARTIAL",
         "keys": [
-          "ENGULF_SWALLOW",
-          "ESCAPE_RESTRAINED"
+          "REGURGITATE_ON_DAMAGE"
         ]
       },
       "srd-2024_remorhaz_swallow": {
         "verdict": "PARTIAL",
         "keys": [
-          "ENGULF_SWALLOW",
-          "ESCAPE_RESTRAINED"
+          "REGURGITATE_ON_DAMAGE"
         ]
       },
       "srd-2024_tarrasque_swallow": {
         "verdict": "PARTIAL",
         "keys": [
-          "ENGULF_SWALLOW",
-          "ESCAPE_RESTRAINED"
+          "REGURGITATE_ON_DAMAGE"
         ]
       },
       "srd-2024_otyugh_tentacle-slam": {
@@ -2514,10 +2476,8 @@
         "keys": []
       },
       "srd-2024_water-elemental_whelm": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENGULF_SWALLOW"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_air-elemental_whirlwind": {
         "verdict": "FULL",
@@ -5604,7 +5564,7 @@
         "keys": []
       },
       "teleportation": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "evasion": {

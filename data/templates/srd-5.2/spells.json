@@ -733,6 +733,13 @@
         "damageType": "force"
       },
       {
+        "kind": "leaveMap",
+        "mode": "banish",
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
         "kind": "applyCondition",
         "condition": "incapacitated",
         "duration": {
@@ -1257,6 +1264,10 @@
                 {
                   "kind": "note",
                   "text": "Aquatic Adaptation"
+                },
+                {
+                  "kind": "movementMode",
+                  "mode": "swim"
                 }
               ]
             },
@@ -1812,6 +1823,13 @@
           "spellRoll": 100
         },
         "damageType": "force"
+      },
+      {
+        "kind": "leaveMap",
+        "mode": "banish",
+        "duration": {
+          "rounds": 1
+        }
       },
       {
         "kind": "applyCondition",
@@ -3430,8 +3448,8 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "incapacitated",
+        "kind": "leaveMap",
+        "mode": "banish",
         "duration": {
           "rounds": 10
         }
@@ -3728,35 +3746,15 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "6d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "6d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -4906,6 +4904,22 @@
         "duration": {
           "rounds": 1
         }
+      },
+      {
+        "kind": "when",
+        "if": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "large"
+        },
+        "then": [
+          {
+            "kind": "push",
+            "feet": 30,
+            "from": "caster",
+            "mode": "toward"
+          }
+        ]
       }
     ],
     "lists": []
@@ -8127,7 +8141,9 @@
     },
     "spellEffects": [
       {
-        "kind": "teleportSelf"
+        "kind": "teleportSelf",
+        "feet": 500,
+        "passenger": true
       }
     ],
     "lists": [
@@ -11670,9 +11686,16 @@
     },
     "spellEffects": [
       {
-        "kind": "modifyStat",
-        "stat": "speed",
-        "flat": 30,
+        "kind": "movementMode",
+        "mode": "fly",
+        "feet": 60,
+        "duration": {
+          "rounds": 100
+        }
+      },
+      {
+        "kind": "movementMode",
+        "mode": "hover",
         "duration": {
           "rounds": 100
         }
@@ -12060,6 +12083,21 @@
     },
     "spellEffects": [
       {
+        "kind": "movementMode",
+        "mode": "fly",
+        "feet": 10,
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "movementMode",
+        "mode": "hover",
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
         "kind": "flag",
         "flag": "resistance",
         "damageType": "slashing",
@@ -12287,28 +12325,19 @@
         "damageType": "acid"
       },
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
+        "escape": {
+          "ability": "strength",
+          "dc": 12
+        },
+        "dot": {
+          "amount": "3d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -15287,8 +15316,8 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "restrained",
+        "kind": "leaveMap",
+        "mode": "banish",
         "duration": {
           "rounds": 14400
         }
@@ -15912,6 +15941,14 @@
       {
         "kind": "note",
         "text": "Jump distance is tripled."
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "flat": 20,
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -16072,28 +16109,15 @@
         },
         "then": [
           {
-            "kind": "applyCondition",
-            "condition": "grappled",
+            "kind": "leaveMap",
+            "mode": "engulfed",
             "duration": {
               "rounds": 99
             },
-            "escapeDc": true
-          },
-          {
-            "kind": "applyCondition",
-            "condition": "restrained",
-            "duration": {
-              "rounds": 1
+            "dot": {
+              "amount": "7d6",
+              "damageType": "acid"
             }
-          },
-          {
-            "kind": "dot",
-            "damagePerRound": "7d6",
-            "damageType": "acid",
-            "duration": {
-              "rounds": 99
-            },
-            "linkedToCondition": true
           }
         ]
       }
@@ -16323,6 +16347,20 @@
       {
         "kind": "note",
         "text": "The target floats up to 20 feet above the ground."
+      },
+      {
+        "kind": "movementMode",
+        "mode": "hover",
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "movementMode",
+        "mode": "climb",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -17508,10 +17546,14 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "incapacitated",
+        "kind": "leaveMap",
+        "mode": "banish",
         "duration": {
           "rounds": 10
+        },
+        "escape": {
+          "ability": "intelligence",
+          "dc": 20
         }
       }
     ],
@@ -18101,7 +18143,8 @@
     },
     "spellEffects": [
       {
-        "kind": "teleportSelf"
+        "kind": "teleportSelf",
+        "feet": 30
       }
     ],
     "lists": [
@@ -20037,35 +20080,15 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "5d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "5d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -20528,44 +20551,26 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "3d6",
+          "damageType": "acid"
         }
       },
       {
-        "kind": "applyCondition",
-        "condition": "restrained",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
-          "rounds": 1
+          "rounds": 99
+        },
+        "dot": {
+          "amount": "3d6",
+          "damageType": "fire"
         }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "fire",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -21620,35 +21625,19 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "lightning",
-        "duration": {
-          "rounds": 99
+        "escape": {
+          "ability": "strength",
+          "dc": 14
         },
-        "linkedToCondition": true
+        "dot": {
+          "amount": "3d6",
+          "damageType": "lightning"
+        }
       }
     ],
     "lists": []
@@ -22978,6 +22967,13 @@
       {
         "kind": "note",
         "text": "The target climbs walls and ceilings with a climbing speed equal to its walking speed."
+      },
+      {
+        "kind": "movementMode",
+        "mode": "climb",
+        "duration": {
+          "rounds": 60
+        }
       }
     ],
     "lists": [
@@ -24461,35 +24457,15 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "16d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "16d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -24572,11 +24548,10 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 100
-        }
+        "kind": "push",
+        "feet": 30,
+        "from": "caster",
+        "mode": "toCell"
       }
     ],
     "lists": [
@@ -26359,28 +26334,19 @@
         },
         "then": [
           {
-            "kind": "applyCondition",
-            "condition": "grappled",
+            "kind": "leaveMap",
+            "mode": "engulfed",
             "duration": {
               "rounds": 99
             },
-            "escapeDc": 14
-          },
-          {
-            "kind": "applyCondition",
-            "condition": "restrained",
-            "duration": {
-              "rounds": 1
+            "escape": {
+              "ability": "strength",
+              "dc": 14
+            },
+            "dot": {
+              "amount": "2d8",
+              "damageType": "bludgeoning"
             }
-          },
-          {
-            "kind": "dot",
-            "damagePerRound": "2d8",
-            "damageType": "bludgeoning",
-            "duration": {
-              "rounds": 99
-            },
-            "linkedToCondition": true
           }
         ]
       }
@@ -26727,6 +26693,14 @@
       {
         "kind": "note",
         "text": "The caster and allies become cloud-like with a flying speed of 300 feet."
+      },
+      {
+        "kind": "movementMode",
+        "mode": "fly",
+        "feet": 240,
+        "duration": {
+          "rounds": 4800
+        }
       }
     ],
     "lists": [

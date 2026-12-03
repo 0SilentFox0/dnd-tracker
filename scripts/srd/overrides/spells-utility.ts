@@ -33,6 +33,13 @@ const marker = (id: string, n = LONG): SpellEffect => ({
 
 const note = (text: string): SpellEffect => ({ kind: 'note', text });
 
+const flightOf = (feet: number, n: number): SpellEffect => ({
+    kind: 'movementMode',
+    mode: 'fly',
+    feet,
+    duration: rounds(n),
+});
+
 const save = (
     ability: 'strength' | 'dexterity' | 'constitution' | 'wisdom' | 'charisma',
     onSuccess: 'none' | 'half' = 'none'
@@ -357,7 +364,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     exact: true,
                     range: 30,
                 },
-                [{ kind: 'teleportSelf' }]
+                [{ kind: 'teleportSelf', feet: 30 }]
             ),
             'dimension-door': effects(
                 {
@@ -369,7 +376,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     exact: true,
                     range: 500,
                 },
-                [{ kind: 'teleportSelf' }]
+                [{ kind: 'teleportSelf', feet: 500, passenger: true }]
             ),
             teleport: effects(
                 {
@@ -427,12 +434,13 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'Creatures step into a large plant and emerge from a known plant on the same plane; the DM moves them.',
                 MINUTE
             ),
-            'wind-walk': narrative(
-                'wind-walk',
-                'The caster and allies become cloud-like with a flying speed of 300 feet.',
-                LONG,
-                area('ally', 10, 30)
-            ),
+            'wind-walk': effects(area('ally', 10, 30), [
+                marker('wind-walk'),
+                note(
+                    'The caster and allies become cloud-like with a flying speed of 300 feet.'
+                ),
+                flightOf(240, LONG),
+            ]),
             etherealness: effects(SELF, [
                 { kind: 'flag', flag: 'passesWalls', duration: rounds(LONG) },
                 marker('etherealness'),
@@ -881,6 +889,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                                         kind: 'note',
                                         text: 'Aquatic Adaptation',
                                     },
+                                    { kind: 'movementMode', mode: 'swim' },
                                 ],
                             },
                             target: 'self',
@@ -948,24 +957,41 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'The caster sees invisible creatures and objects.',
                 LONG
             ),
-            'spider-climb': narrative(
-                'spider-climb',
-                'The target climbs walls and ceilings with a climbing speed equal to its walking speed.',
-                MINUTE * 6,
-                touch()
-            ),
-            levitate: narrative(
-                'levitate',
-                'The target floats up to 20 feet above the ground.',
-                MINUTE,
-                touch(60)
-            ),
-            jump: narrative(
-                'jump',
-                'Jump distance is tripled.',
-                MINUTE,
-                touch()
-            ),
+            'spider-climb': effects(touch(), [
+                marker('spider-climb', MINUTE * 6),
+                note(
+                    'The target climbs walls and ceilings with a climbing speed equal to its walking speed.'
+                ),
+                {
+                    kind: 'movementMode',
+                    mode: 'climb',
+                    duration: rounds(MINUTE * 6),
+                },
+            ]),
+            levitate: effects(touch(60), [
+                marker('levitate', MINUTE),
+                note('The target floats up to 20 feet above the ground.'),
+                {
+                    kind: 'movementMode',
+                    mode: 'hover',
+                    duration: rounds(MINUTE),
+                },
+                {
+                    kind: 'movementMode',
+                    mode: 'climb',
+                    duration: rounds(MINUTE),
+                },
+            ]),
+            jump: effects(touch(), [
+                marker('jump', MINUTE),
+                note('Jump distance is tripled.'),
+                {
+                    kind: 'modifyStat',
+                    stat: 'speed',
+                    flat: 20,
+                    duration: rounds(MINUTE),
+                },
+            ]),
             'feather-fall': narrative(
                 'feather-fall',
                 'Falling creatures descend slowly and take no falling damage.',

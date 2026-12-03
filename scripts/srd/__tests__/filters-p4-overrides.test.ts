@@ -114,7 +114,7 @@ describe('part 4 filter data', () => {
         );
 
         expect(gated?.if).toMatchObject({ type: 'targetSize', max: 'large' });
-        expect(json(gated?.then)).toContain('grappled');
+        expect(json(gated?.then)).toContain('engulfed');
     });
 
     it('horrific visage excludes undead, needs sight and grants 24h immunity', () => {
