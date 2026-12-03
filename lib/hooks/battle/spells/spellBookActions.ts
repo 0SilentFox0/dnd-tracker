@@ -156,6 +156,8 @@ export function spellBookActions({
         setOption: (index: number) => dispatch({ type: 'SET_OPTION', index }),
         setPicked: (id: string | undefined) =>
             dispatch({ type: 'SET_PICKED', id }),
+        setPickedFor: (targetId: string, id: string | undefined) =>
+            dispatch({ type: 'PICK_FOR', targetId, id }),
         setInputCount: (count: number) =>
             dispatch({ type: 'SET_INPUT', count }),
         setAttack: (id: string, v: number | undefined) =>

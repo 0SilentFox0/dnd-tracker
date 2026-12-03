@@ -5,10 +5,14 @@ import type {
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
+import {
+    applyResolvedScaling,
+    withMultiattack,
+} from '@/lib/utils/battle/summon/scaling';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { fromJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleParticipant, SummonLife } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const GRID_SIZE: Record<InlineSummon['size'], number> = {
@@ -18,7 +22,7 @@ const GRID_SIZE: Record<InlineSummon['size'], number> = {
     large: 2,
 };
 
-function inlineUnitRow(
+export function inlineUnitRow(
     inline: InlineSummon,
     id: string,
     campaignId: string
@@ -54,11 +58,11 @@ function inlineUnitRow(
         morale: 0,
         maxTargets: 1,
         minTargets: 1,
-        abilities: [],
+        abilities: inline.abilities ?? [],
         levelScaling: null,
         cr: null,
         xp: null,
-        multiattack: 1,
+        multiattack: inline.multiattack ?? 1,
         legendaryActions: 0,
         legendaryResistances: 0,
         saveProficiencies: [],
@@ -67,6 +71,18 @@ function inlineUnitRow(
         sourceId: null,
         sourceHash: null,
     });
+}
+
+export function lifeOf(
+    req: Pick<SummonRequest, 'spellId' | 'expiresRound' | 'concentrationOf'>
+): SummonLife {
+    return {
+        spellId: req.spellId ?? '',
+        ...(req.expiresRound !== undefined && {
+            expiresRound: req.expiresRound,
+        }),
+        ...(req.concentrationOf && { concentrationOf: req.concentrationOf }),
+    };
 }
 
 interface BuildInput {
@@ -103,28 +119,27 @@ export async function buildInlineSummon({
         opts.rules
     );
 
+    const withAttacks =
+        (inline.multiattack ?? 1) > 1 &&
+        !built.battleData.resolvedAbilities.some((a) => a.id === 'multiattack')
+            ? withMultiattack(built, inline.multiattack ?? 1)
+            : built;
+
+    const scaled = applyResolvedScaling(withAttacks, req.scaling ?? {});
+
     const base: BattleParticipant = {
-        ...built,
+        ...scaled,
         basicInfo: {
-            ...built.basicInfo,
+            ...scaled.basicInfo,
             id: `${unitId}:${number}`,
             name: req.count > 1 ? `${inline.name} ${number}` : inline.name,
             controlledBy: owner.basicInfo.controlledBy,
         },
         battleData: {
-            ...built.battleData,
+            ...scaled.battleData,
             summonedBy: owner.basicInfo.id,
-            ...(inline.hp === null && {
-                object: {
-                    spellId: req.spellId ?? '',
-                    ...(req.expiresRound !== undefined && {
-                        expiresRound: req.expiresRound,
-                    }),
-                    ...(req.concentrationOf && {
-                        concentrationOf: req.concentrationOf,
-                    }),
-                },
-            }),
+            summonLife: lifeOf(req),
+            ...(inline.hp === null && { object: lifeOf(req) }),
         },
     };
 

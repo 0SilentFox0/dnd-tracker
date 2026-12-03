@@ -16,7 +16,8 @@
       "createTerrain": "Wall / difficult terrain",
       "anchoredZone": "Aura on the target",
       "summonInline": "Summon from the spell map",
-      "transform": "Transform"
+      "transform": "Transform",
+      "naturalWeapon": "Natural weapon"
     },
     "fields": {
       "inputDice": {
@@ -31,7 +32,14 @@
       },
       "transform": {
         "unitId": "Unit form",
-        "duration": "Duration (rounds)"
+        "duration": "Duration (rounds)",
+        "options": "Form menu (pick units)",
+        "maxCr": "CR limit",
+        "perTarget": "Each target picks its own form",
+        "hpMode": "Form HP",
+        "pick": {
+          "creatureType": "Creature type (optional)"
+        }
       },
       "hitRider": {
         "attackKind": "Attack kind",
@@ -99,7 +107,7 @@
         "count": "Count",
         "upcastEvery": "+1 per N levels",
         "duration": "Duration (rounds)",
-        "attacks": "Attacks (up to 2)",
+        "attacks": "Attacks (up to 6)",
         "addAttack": "+ attack",
         "removeAttack": "Remove attack",
         "auraToggle": "Aura around",
@@ -115,6 +123,15 @@
           "side": "Affects",
           "onEnter": "On enter trigger",
           "onTurnStart": "On turn start trigger"
+        },
+        "multiattack": "Attacks per action",
+        "scalingHeading": "Scaling with the slot (formulas)",
+        "scaling": {
+          "hp": "HP",
+          "ac": "AC",
+          "attackBonus": "Attack bonus",
+          "damage": "Damage (extra dice or bonus)",
+          "attacks": "Attack count"
         }
       },
       "grantAbility": {
@@ -124,6 +141,13 @@
         "consumeOnUse": "Spent after one use",
         "saveEnds": "Ends on a saving throw",
         "markers": "Restrictions while granted"
+      },
+      "naturalWeapon": {
+        "target": "Granted to",
+        "duration": "Duration (rounds)",
+        "ability": "Attack and damage ability",
+        "magical": "Magical attack",
+        "ranged": "Ranged attack"
       }
     },
     "options": {
@@ -180,6 +204,25 @@
         "no_bonus_action": "No bonus action",
         "no_reaction": "No reaction",
         "skip_action": "Lost action"
+      },
+      "maxCr": {
+        "targetLevel": "Target CR or level",
+        "casterLevel": "Caster level",
+        "fixed": "Fixed CR"
+      },
+      "hpMode": {
+        "pool": "Separate HP pool",
+        "tempHp": "Temporary HP"
+      },
+      "ability": {
+        "none": "Fixed bonus",
+        "spellcasting": "Spellcasting ability",
+        "strength": "STR",
+        "dexterity": "DEX",
+        "constitution": "CON",
+        "intelligence": "INT",
+        "wisdom": "WIS",
+        "charisma": "CHA"
       }
     },
     "hints": {
@@ -190,7 +233,8 @@
       "teleportSelf": "The caster teleports to the aimed free cell within the spell range.",
       "burst": "Hit or miss, everyone within the radius of the first target makes the save (the trigger below) against one shared dice roll.",
       "moveSummon": "Moves the object this caster summoned with the spell toward the aimed cell, stopping at the first blocked cell.",
-      "revertAtZero": "At 0 HP of the form it reverts; excess damage carries over to the normal form."
+      "revertAtZero": "At 0 HP of the form it reverts; excess damage carries over to the normal form.",
+      "summonScaling": "Formulas may use slotLevel, spellLevel, spellDc, spellAttack, casterMaxHp and the caster's formula variables, e.g. 10 * (slotLevel - 2)."
     },
     "delete": "Remove effect",
     "nested": {

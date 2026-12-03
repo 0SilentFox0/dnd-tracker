@@ -225,7 +225,7 @@ export function useSpellBook(
               ) ?? null)
             : null;
 
-    const castChoices = useCastChoices(state, targets);
+    const castChoices = useCastChoices(state, targets, caster);
 
     const view = {
         rules: scene.battle.rules,

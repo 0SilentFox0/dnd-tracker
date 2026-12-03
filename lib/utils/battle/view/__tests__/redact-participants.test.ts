@@ -463,3 +463,46 @@ describe('enemy battleData allowlist', () => {
         expect(redactParticipantsForViewer(player, all, DEFAULT_RULES)).toBe(all);
     });
 });
+
+describe('granted attacks of an enemy', () => {
+    it('hides bonus and dice of ActiveEffect.grantedAttacks', () => {
+        const claw = {
+            id: 'granted:c:0',
+            name: 'Claw',
+            attackBonus: 9,
+            damageDice: '3d8',
+            damageType: 'slashing',
+        } as BattleParticipant['battleData']['attacks'][number];
+
+        const raw = foe();
+
+        const withGrant: BattleParticipant = {
+            ...raw,
+            battleData: {
+                ...raw.battleData,
+                attacks: [claw],
+                activeEffects: [
+                    {
+                        id: 'fx',
+                        name: 'fx',
+                        type: 'buff',
+                        duration: 2,
+                        appliedAt: { round: 1, timestamp: new Date(0) },
+                        effects: [],
+                        grantedAttacks: [claw],
+                    },
+                ],
+            },
+        };
+
+        const [p] = redactParticipantsForViewer(player, [withGrant], DEFAULT_RULES);
+
+        const [fx] = p.battleData.activeEffects;
+
+        expect(fx.grantedAttacks?.[0]).toMatchObject({
+            attackBonus: 0,
+            damageDice: '',
+        });
+        expect(JSON.stringify(p)).not.toContain('3d8');
+    });
+});

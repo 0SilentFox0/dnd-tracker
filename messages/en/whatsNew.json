@@ -1,4 +1,8 @@
 {
+  "2026-12-03-summons-forms": {
+    "title": "Summons, forms and natural weapons",
+    "body": "Summoned creatures scale with the slot level and spell DC and vanish with concentration or when their duration ends. Transformations offer a form menu (a separate form per target, CR limit), and a form can grant temporary HP. Alter Self and similar spells grant a natural weapon as a real attack."
+  },
   "2026-12-02-dice-formulas": {
     "title": "Dice and formulas",
     "body": "Bless and Bane now roll 1d4 on every roll. Grim spell durations and ranges depend on characteristics (WPB, FB, IB). Harm and bites reduce maximum HP, Resistance absorbs 1d4 damage, Beacon of Hope maximizes healing, Sorcerous Burst explodes on a maximum die."

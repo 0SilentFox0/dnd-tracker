@@ -1,8 +1,12 @@
 'use client';
 
+import type { ComponentType } from 'react';
 import { X } from 'lucide-react';
 
 import { GrantAbilityEditor } from './GrantAbilityEditor';
+import { NaturalWeaponEditor } from './NaturalWeaponEditor';
+import { SummonInlineEditor } from './SummonInlineEditor';
+import { TransformEditor } from './TransformEditor';
 
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { NESTED_KINDS } from '@/components/spells/form/effects/EffectListEditor';
@@ -11,6 +15,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind } from '@/lib/utils/abilities/schema';
+import type { SpellOnlyKind } from '@/lib/utils/spells/editor/spell-only';
 import {
     newSpellOnlyEffect,
     SPELL_EFFECT_TRIGGER,
@@ -23,7 +28,29 @@ interface ChooseOneOptionCardProps {
     actions: { onChange: (e: ChooseOneOption) => void; onRemove?: () => void };
 }
 
-const GRANT = 'grantAbility';
+type OptionKind = Extract<
+    ChooseOneOption['kind'],
+    'grantAbility' | 'summonInline' | 'transform' | 'naturalWeapon'
+> &
+    SpellOnlyKind;
+
+const OPTION_EDITORS: {
+    [K in OptionKind]: ComponentType<{
+        effect: Extract<ChooseOneOption, { kind: K }>;
+        path: string;
+        onChange: (e: Extract<ChooseOneOption, { kind: K }>) => void;
+    }>;
+} = {
+    grantAbility: GrantAbilityEditor,
+    summonInline: SummonInlineEditor,
+    transform: TransformEditor,
+    naturalWeapon: NaturalWeaponEditor,
+};
+
+const OPTION_KINDS = Object.keys(OPTION_EDITORS) as OptionKind[];
+
+const isOptionKind = (k: string): k is OptionKind =>
+    (OPTION_KINDS as string[]).includes(k);
 
 export function ChooseOneOptionCard({
     effect,
@@ -34,29 +61,29 @@ export function ChooseOneOptionCard({
 
     const tr = useTranslator('abilityRegistry');
 
-    const grantOption = {
-        value: GRANT,
-        label: t(`spellEffects.kinds.${GRANT}`),
-    };
+    const kindOptions = OPTION_KINDS.map((k) => ({
+        value: k,
+        label: t(`spellEffects.kinds.${k}`),
+    }));
 
     const switchKind = (kind: string) =>
         actions.onChange(
-            kind === GRANT
-                ? (newSpellOnlyEffect(GRANT) as ChooseOneOption)
+            isOptionKind(kind)
+                ? (newSpellOnlyEffect(kind) as ChooseOneOption)
                 : (newEffect(
                       kind as EffectKind,
                       SPELL_EFFECT_TRIGGER
                   ) as ChooseOneOption)
         );
 
-    if (effect.kind !== GRANT)
+    if (!isOptionKind(effect.kind))
         return (
             <EffectCard
                 effect={effect as Effect}
                 trigger={SPELL_EFFECT_TRIGGER}
                 path={path}
                 kinds={NESTED_KINDS}
-                extraKinds={[grantOption]}
+                extraKinds={kindOptions}
                 actions={{
                     onChange: (e) => actions.onChange(e as ChooseOneOption),
                     onRemove: actions.onRemove,
@@ -65,12 +92,18 @@ export function ChooseOneOptionCard({
             />
         );
 
+    const Editor = OPTION_EDITORS[effect.kind] as ComponentType<{
+        effect: ChooseOneOption;
+        path: string;
+        onChange: (e: ChooseOneOption) => void;
+    }>;
+
     const options = [
         ...NESTED_KINDS.map((k) => ({
             value: k,
             label: tr(`effects.${k}.label`),
         })),
-        grantOption,
+        ...kindOptions,
     ];
 
     return (
@@ -81,7 +114,7 @@ export function ChooseOneOptionCard({
             <div className="flex items-start gap-2">
                 <div className="flex-1">
                     <SelectField
-                        value={GRANT}
+                        value={effect.kind}
                         options={options}
                         onValueChange={switchKind}
                     />
@@ -98,11 +131,7 @@ export function ChooseOneOptionCard({
                 </Button>
             </div>
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
-                <GrantAbilityEditor
-                    effect={effect}
-                    path={path}
-                    onChange={actions.onChange}
-                />
+                <Editor effect={effect} path={path} onChange={actions.onChange} />
             </div>
         </div>
     );

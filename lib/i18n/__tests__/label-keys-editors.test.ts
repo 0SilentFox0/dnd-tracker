@@ -19,6 +19,20 @@ describe('spell effect editor labels have translations', () => {
     expectLabelKeys('editors', 'spellEffects.fields.transform', [
         'unitId',
         'duration',
+        'options',
+        'pick.creatureType',
+        'maxCr',
+        'perTarget',
+        'hpMode',
+    ]);
+    expectLabelKeys('editors', 'spellEffects.options.maxCr', [
+        'targetLevel',
+        'casterLevel',
+        'fixed',
+    ]);
+    expectLabelKeys('editors', 'spellEffects.options.hpMode', [
+        'pool',
+        'tempHp',
     ]);
     expectLabelKeys('editors', 'spellEffects.options.terrain', [
         'wall',
@@ -144,4 +158,17 @@ describe('spell effect editor T6.4 labels', () => {
         'aura.side.allies',
         'aura.side.all',
     ]);
+});
+
+describe('summonInline editor labels', () => {
+    expectLabelKeys('editors', 'spellEffects.fields.summonInline', [
+        'multiattack',
+        'scalingHeading',
+        'scaling.hp',
+        'scaling.ac',
+        'scaling.attackBonus',
+        'scaling.damage',
+        'scaling.attacks',
+    ]);
+    expectLabelKeys('editors', 'spellEffects.hints', ['summonScaling']);
 });

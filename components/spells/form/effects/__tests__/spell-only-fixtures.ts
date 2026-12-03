@@ -131,6 +131,26 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
         },
         edit: { id: 'count', value: '3', patch: { count: 3 } },
     },
+    naturalWeapon: {
+        effect: {
+            kind: 'naturalWeapon',
+            attack: {
+                name: 'Claws',
+                attackBonus: 5,
+                damageDice: '1d6',
+                damageType: 'slashing',
+                ability: 'spellcasting',
+                magical: true,
+            },
+            target: 'self',
+            duration: { rounds: 10 },
+        },
+        edit: {
+            id: 'duration',
+            value: '5',
+            patch: { duration: { rounds: 5 } },
+        },
+    },
     transform: {
         effect: {
             kind: 'transform',

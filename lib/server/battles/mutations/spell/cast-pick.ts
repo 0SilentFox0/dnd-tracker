@@ -7,7 +7,9 @@ import type {
 } from '@/lib/server/battles/mutations/spell/cast-types';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/state';
 import { BattleRuleError } from '@/lib/utils/battle/store';
+import { formAllowed, formFor } from '@/lib/utils/battle/transform/form-rules';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 
 const reject = (message: string) =>
@@ -20,34 +22,45 @@ export async function resolvePicks(
     definition: SpellDefinition,
     resolution: Resolution
 ): Promise<Pick<CastSpellParams, 'pickedSpell'>> {
-    const transform = definition.effects.find(
-        (e) => e.kind === 'transform' && e.pick && !e.unitId
-    );
+    const transform = chosenSpellOnly(
+        definition.effects,
+        data.optionIndex
+    ).find((e) => e.kind === 'transform' && !e.unitId && (e.options || e.pick));
 
-    if (transform?.kind === 'transform' && transform.pick) {
-        if (!data.pickedId) throw reject(API_ERRORS.BATTLE_SPELL_PICK_REQUIRED);
-
+    if (transform?.kind === 'transform') {
         const pool = await deps.loadPool(ctx.scene.campaignId);
 
-        const unit = pool.units.find((u) => u.id === data.pickedId);
+        const caster = findParticipant(ctx.participants, data.casterId);
 
-        const type = (unit?.statblock as { creatureType?: string } | null)
-            ?.creatureType;
+        for (const id of resolution.targetIds) {
+            const formId = formFor(transform, id, data);
 
-        const typeOk =
-            type?.toLowerCase() === transform.pick.creatureType.toLowerCase();
+            if (!formId) throw reject(API_ERRORS.BATTLE_SPELL_PICK_REQUIRED);
 
-        const crOk = resolution.targetIds.every((id) => {
+            const unit = pool.units.find((u) => u.id === formId);
+
             const target = findParticipant(ctx.participants, id);
 
-            return (
-                !!target &&
-                (unit?.cr ?? 0) <= (target.abilities.cr ?? target.abilities.level)
-            );
-        });
+            const statblock = unit?.statblock as {
+                creatureType?: string;
+            } | null;
 
-        if (!unit || !typeOk || !crOk)
-            throw reject(API_ERRORS.BATTLE_SPELL_PICK_INVALID);
+            if (
+                !unit ||
+                !target ||
+                !formAllowed(
+                    transform,
+                    {
+                        id: unit.id,
+                        cr: unit.cr,
+                        creatureType: statblock?.creatureType,
+                    },
+                    caster ?? target,
+                    target
+                )
+            )
+                throw reject(API_ERRORS.BATTLE_SPELL_PICK_INVALID);
+        }
     }
 
     const grant = definition.effects.find(
