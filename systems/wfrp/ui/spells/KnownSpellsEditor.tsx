@@ -72,8 +72,7 @@ export function KnownSpellsEditor({
                             <Button
                                 type="button"
                                 variant="ghost"
-                                size="sm"
-                                className="h-5 w-5 p-0"
+                                size="icon"
                                 aria-label={t('remove')}
                                 disabled={update.isPending}
                                 onClick={() =>

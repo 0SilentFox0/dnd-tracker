@@ -21,7 +21,7 @@ describe('aiErrorMessage', () => {
         [404, API_ERRORS.AI_MODEL_FORBIDDEN],
         [429, API_ERRORS.AI_RATE_LIMIT],
         [500, API_ERRORS.AI_PROVIDER_DOWN],
-        [529, API_ERRORS.AI_PROVIDER_DOWN],
+        [529, API_ERRORS.AI_PROVIDER_OVERLOADED],
     ])('%i → текст', (code, text) => {
         expect(aiErrorMessage(callError(code))).toBe(text);
     });

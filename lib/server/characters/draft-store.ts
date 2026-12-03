@@ -24,6 +24,11 @@ const ownDrafts = (campaignId: string, userId: string) => ({
 export const countPlayerCharacters = (campaignId: string, userId: string) =>
     prisma.character.count({ where: ownDrafts(campaignId, userId) });
 
+export const deletePendingDraft = (characterId: string) =>
+    prisma.character.deleteMany({
+        where: { id: characterId, status: CharacterStatus.PENDING },
+    });
+
 /** Re-checks the limit under an advisory lock; `reject` returns an error key or null. */
 export async function insertPlayerDraft(params: {
     campaignId: string;

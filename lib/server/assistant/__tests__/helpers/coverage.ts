@@ -843,7 +843,7 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
     },
     {
         route: 'campaigns/[id]/characters/[characterId]/draft',
-        methods: ['PATCH'],
+        methods: ['DELETE', 'PATCH'],
         task: 13,
         adapter: 'handoffs',
         state: 'handoff',

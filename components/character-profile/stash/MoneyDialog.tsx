@@ -96,7 +96,7 @@ export function MoneyDialog({
                 ? tf('checkValues')
                 : undefined
             : !(Number(amount) >= 1)
-              ? tf('amountMin')
+              ? tf('minOne')
               : mode === 'spend' && !note.trim()
                 ? tf('noteRequired')
                 : undefined;

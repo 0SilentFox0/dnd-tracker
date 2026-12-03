@@ -63,7 +63,7 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
     const hint = !name.trim()
         ? tf('nameRequired')
         : !(qty >= 1)
-          ? tf('quantityMin')
+          ? tf('minOne')
           : (worth !== undefined && !(worth >= 0)) ||
               (ingredientKey !== undefined &&
                   !INGREDIENT_SLUG_RE.test(ingredientKey))

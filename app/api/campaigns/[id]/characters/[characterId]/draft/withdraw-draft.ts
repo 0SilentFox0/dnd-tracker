@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
-import { loadOwnedDraftCharacter } from '@/lib/server/characters/draft-store';
+import {
+    deletePendingDraft,
+    loadOwnedDraftCharacter,
+} from '@/lib/server/characters/draft-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 
@@ -25,9 +27,7 @@ export async function withdrawDraft(
     if (character.status !== CharacterStatus.PENDING)
         return errorResponse(API_ERRORS.DRAFT_NOT_PENDING, 400);
 
-    const { count } = await prisma.character.deleteMany({
-        where: { id: characterId, status: CharacterStatus.PENDING },
-    });
+    const { count } = await deletePendingDraft(characterId);
 
     if (count === 0) return errorResponse(API_ERRORS.DRAFT_NOT_PENDING, 400);
 
