@@ -268,10 +268,12 @@ function main() {
     const secs = ((Date.now() - start) / 1000).toFixed(1);
 
     if (process.argv.includes('--write')) {
+        const old = readBaseline();
+
         enforceNoGrowth(
             BASELINE_FILE,
-            comparableCounts(found, readBaseline()),
-            cycleFileCounts(readBaseline())
+            comparableCounts(found, old),
+            cycleFileCounts(old)
         );
 
         fs.writeFileSync(
@@ -283,12 +285,14 @@ function main() {
         return;
     }
 
-    const { added, removed } = diffBaseline(found, readBaseline());
+    const baseline = readBaseline();
+
+    const { added, removed } = diffBaseline(found, baseline);
 
     console.log(`${found.length} SCC (${secs}s)`);
 
     if (added.length) {
-        const growth = sccGrowth(added, readBaseline());
+        const growth = sccGrowth(added, baseline);
 
         console.error('new/changed cycles:\n' + added.join('\n'));
 

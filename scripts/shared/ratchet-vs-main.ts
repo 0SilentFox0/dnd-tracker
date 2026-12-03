@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { BASELINE_FILE,cycleFileCounts } from './cycles';
+import { BASELINE_FILE, cycleFileCounts } from './cycles';
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -218,7 +218,7 @@ function main() {
     }
 
     const grown = list.flatMap((c) =>
-        checkOne(c).map((g) => ({ ...g, base7: c.base.slice(0, 9) }))
+        checkOne(c).map((g) => ({ ...g, baseShort: c.base.slice(0, 9) }))
     );
 
     if (!grown.length) {
@@ -229,7 +229,7 @@ function main() {
 
     console.error(
         `ratchet growth without approval:\n${grown
-            .map((g) => `  ${g.name} (vs ${g.base7}): ${g.base} -> ${g.current}`)
+            .map((g) => `  ${g.name} (vs ${g.baseShort}): ${g.base} -> ${g.current}`)
             .join(
                 '\n'
             )}\nadd a commit trailer "Ratchet-growth: <file> - <reason>" if deliberate`

@@ -83,7 +83,7 @@ export interface ConditionFormVocabulary {
     /** Max levels of a leveled condition; undefined for non-leveled ones */
     maxLevels?(key: string): number | undefined;
     /** Default ability of a "save ends" test */
-    saveAbility: AbilityKey;
+    saveAbility?: AbilityKey;
 }
 
 /** Standard conditions (blinded, prone, exhaustion…) that core rules apply; unlike `conditions`, every base provides it */

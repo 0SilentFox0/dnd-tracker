@@ -8,7 +8,7 @@ describe('grid barrel', () => {
     it('does not re-export the interaction module', () => {
         const src = fs.readFileSync(BARREL, 'utf8');
 
-        expect(src).not.toMatch(/\bfrom\s+['"][^'"]*interaction['"]/);
+        expect(src).not.toMatch(/\bfrom\s+['"][^'"]*interaction(\/[^'"]*)?['"]/);
         expect(src).not.toMatch(/battle\/interaction/);
     });
 });
