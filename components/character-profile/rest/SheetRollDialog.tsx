@@ -173,7 +173,7 @@ export function SheetRollDialog({
                 />
             )}
             {error && <FormAlert>{error}</FormAlert>}
-            <DiceStage ref={stage} />
+            <DiceStage ref={stage} overlay />
         </ResponsiveDialog>
     );
 }

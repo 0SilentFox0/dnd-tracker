@@ -167,4 +167,26 @@ describe('DiceStage', () => {
         expect(h.engine.roll).toHaveBeenCalledTimes(1);
         warn.mockRestore();
     });
+
+    it('overlay mode portals the layer to body above dialogs', async () => {
+        const ref = createRef<DiceStageHandle>();
+
+        const { container } = render(
+            <div>
+                <DiceStage ref={ref} overlay />
+            </div>
+        );
+
+        const layer = document.body.querySelector('.fx-dice-layer');
+
+        expect(layer?.parentElement).toBe(document.body);
+        expect(container.querySelector('.fx-dice-layer')).toBeNull();
+        expect((layer as HTMLElement).style.zIndex).toBe('70');
+
+        await act(async () => {
+            await ref.current?.play(spec);
+        });
+
+        expect(h.createThreeDice).toHaveBeenCalledWith(layer);
+    });
 });

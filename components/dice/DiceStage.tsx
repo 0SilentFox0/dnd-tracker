@@ -1,6 +1,13 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import {
+    forwardRef,
+    useEffect,
+    useImperativeHandle,
+    useRef,
+    useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 import type { DiceEngine } from './engine';
 
@@ -14,8 +21,12 @@ export interface DiceStageHandle {
 
 export const sceneLoader = { load: () => import('./scene') };
 
-export const DiceStage = forwardRef<DiceStageHandle>(
-    function DiceStage(_, ref) {
+export const DiceStage = forwardRef<DiceStageHandle, { overlay?: boolean }>(
+    function DiceStage({ overlay = false }, ref) {
+        const [mounted, setMounted] = useState(false);
+
+        useEffect(() => setMounted(true), []);
+
         const host = useRef<HTMLDivElement>(null);
 
         const engine = useRef<Promise<DiceEngine | null> | null>(null);
@@ -87,6 +98,18 @@ export const DiceStage = forwardRef<DiceStageHandle>(
             []
         );
 
-        return <div ref={host} className="fx-dice-layer fixed" aria-hidden />;
+        const layer = (
+            <div
+                ref={host}
+                className="fx-dice-layer fixed"
+                style={overlay ? { zIndex: 70 } : undefined}
+                aria-hidden
+            />
+        );
+
+        // inside a transformed dialog `fixed` shrinks to the dialog box; portal to body
+        if (!overlay) return layer;
+
+        return mounted ? createPortal(layer, document.body) : null;
     }
 );
