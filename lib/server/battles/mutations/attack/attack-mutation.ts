@@ -22,14 +22,16 @@ import {
     spendInspiration,
 } from '@/lib/utils/battle/attack/inspiration';
 import {
+    assertMainHandAvailable,
     findAttack,
     requestedTargetIds,
 } from '@/lib/utils/battle/attack-phase/request';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
+import { requireActor } from '@/lib/utils/battle/common/control';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
-import { attackReachError } from '@/lib/utils/battle/grid';
+import { attackReachError, segmentReachError } from '@/lib/utils/battle/grid';
 import { attackSegment } from '@/lib/utils/battle/grid/wall-segments';
 import { lineText, withLines } from '@/lib/utils/battle/log/lines';
 import type {
@@ -54,6 +56,7 @@ import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { assertAttackRolls } from '@/lib/utils/battle/validation/dice-checks';
 import { rngOf } from '@/lib/utils/common/rng';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export type AttackBody = z.infer<typeof attackBodyInputSchema>;
@@ -158,15 +161,62 @@ function attackSegmentMutation(
     endTurn: boolean,
     serverRolls: boolean | undefined
 ): MutationResult {
-    const attacker = findParticipant(ctx.participants, data.attackerId);
+    const serverRoll = !!serverRolls || !!data.serverRoll;
 
-    const attack = attacker && findAttack(attacker, data.attackId);
+    if (
+        data.d20Roll != null &&
+        data.d20Roll > ruleSystemOf(ctx.meta.rules).combat.dice
+    )
+        throw ruleErrorOf('invalid_dice', API_ERRORS.ROLL_OUT_OF_RANGE);
 
-    if (!attacker || !attack)
-        throw ruleErrorOf('action_rejected', REJECT.noSuchAbility);
+    if (!serverRoll && data.d20Roll == null)
+        throw ruleErrorOf('action_rejected', REJECT.rollRequired);
 
-    if (!ctx.meta.map?.wallSegments?.[data.targetSegmentId])
+    const attacker = requireActor(
+        { ...ctx, scene: { turnIndex: ctx.scene.turnIndex } },
+        data.attackerId,
+        {
+            missing: REJECT.attackerMissing,
+            forbidden: REJECT.attackForbidden,
+            inactive: {
+                code: 'action_rejected',
+                message: REJECT.attackerInactive,
+            },
+        }
+    );
+
+    if (data.offHand)
+        throw ruleErrorOf('action_rejected', API_ERRORS.OFF_HAND_NOT_ALLOWED);
+
+    const attack = findAttack(attacker, data.attackId);
+
+    assertMainHandAvailable(attacker, attack);
+
+    if (!attack) throw ruleErrorOf('action_rejected', REJECT.noAttackAvailable);
+
+    const segment = ctx.meta.map?.wallSegments?.[data.targetSegmentId];
+
+    if (!segment)
         throw ruleErrorOf('action_rejected', API_ERRORS.SEGMENT_NOT_FOUND);
+
+    if (
+        ruleSystemOf(ctx.meta.rules).combat.attackBlocked?.(
+            attacker,
+            attack,
+            ctx.meta.rules
+        )
+    )
+        throw ruleErrorOf('action_rejected', API_ERRORS.ATTACK_HAND_DISABLED);
+
+    const reach = segmentReachError(
+        ctx.meta.map ?? null,
+        attacker,
+        attack,
+        segment.cells,
+        ctx.meta.rules
+    );
+
+    if (reach) throw ruleErrorOf('action_rejected', reach);
 
     assertAmmo(attacker, attack);
     assertCanAct(ctx, data.attackerId);
@@ -180,7 +230,7 @@ function attackSegmentMutation(
         segmentId: data.targetSegmentId,
         rng,
         rules: ctx.meta.rules,
-        d20: serverRolls || data.serverRoll ? undefined : data.d20Roll,
+        d20: serverRoll ? undefined : data.d20Roll,
     });
 
     const order = replaceParticipant(
@@ -362,7 +412,7 @@ export function createAttackMutation(
                     rng,
                     map: ctx.meta.map,
                     rules: ctx.meta.rules,
-        hold: planHolds(ctx.meta.plan),
+                    hold: planHolds(ctx.meta.plan),
                 });
 
                 return {

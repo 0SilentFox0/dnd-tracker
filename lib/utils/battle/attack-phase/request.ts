@@ -134,6 +134,30 @@ function assertOffHand(
         );
 }
 
+export function assertMainHandAvailable(
+    attacker: BattleParticipant,
+    attack: BattleAttack | undefined
+): void {
+    if (
+        attacker.actionFlags.hasUsedAction &&
+        !hasPoolAttack(attacker) &&
+        !(attack && canAttackWithBound(attacker, attack))
+    )
+        throw hasBoundAttack(attacker)
+            ? new BattleRuleError(
+                  'action_rejected',
+                  API_ERRORS.BOUND_ATTACK_WEAPON
+              )
+            : new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+
+    // Extra Attack swings belong to the already-spent action, not the restricted one.
+    const restricted = hasPoolAttack(attacker)
+        ? null
+        : restrictedActionBlock(attacker, 'attack1');
+
+    if (restricted) throw ruleErrorOf('action_rejected', restricted);
+}
+
 export interface ValidatedAttackRequest {
     attacker: BattleParticipant;
     attack: BattleAttack;
@@ -213,26 +237,7 @@ export function validateAttackRequest(
 
     const mainHand = !data.offHand;
 
-    if (
-        mainHand &&
-        attacker.actionFlags.hasUsedAction &&
-        !hasPoolAttack(attacker) &&
-        !(attack && canAttackWithBound(attacker, attack))
-    )
-        throw hasBoundAttack(attacker)
-            ? new BattleRuleError(
-                  'action_rejected',
-                  API_ERRORS.BOUND_ATTACK_WEAPON
-              )
-            : new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
-
-    // Extra Attack swings belong to the already-spent action, not the restricted one.
-    const restricted =
-        mainHand && !hasPoolAttack(attacker)
-            ? restrictedActionBlock(attacker, 'attack1')
-            : null;
-
-    if (restricted) throw ruleErrorOf('action_rejected', restricted);
+    if (mainHand) assertMainHandAvailable(attacker, attack);
 
     if (!attack)
         throw new BattleRuleError(
