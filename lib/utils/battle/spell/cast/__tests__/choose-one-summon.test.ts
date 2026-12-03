@@ -89,7 +89,7 @@ describe('chooseOne with summon and transform options', () => {
 
         expect(choiceOf(effects)).toEqual({
             kind: 'unit',
-            creatureType: 'beast',
+            effect: (effects[0] as { options: SpellEffect[] }).options[1],
             onOption: 1,
         });
     });
