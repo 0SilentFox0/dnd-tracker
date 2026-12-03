@@ -1,5 +1,5 @@
 import { lightEmitters } from './emitters';
-import { lightAt } from './light';
+import { lightAt, type LightEmitter } from './light';
 
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
@@ -12,6 +12,7 @@ export interface SightEnv {
     map: BattleMapConfig | null | undefined;
     participants: BattleParticipant[];
     cellFeet?: number;
+    emitters?: LightEmitter[];
 }
 
 type Sense = 'blindsight' | 'truesight' | 'darkvision' | 'seeInvisible';
@@ -40,7 +41,27 @@ export function hasSenseOf(
     );
 }
 
-/** Whether `viewer` cannot see `seen` because the cells of `at` (default `seen`) are obscured or dark. */
+const hasLightData = (map: SightEnv['map']) =>
+    !!map?.ambientLight || hasZoneLight(map);
+
+/** Env with light emitters resolved once; skipped on maps without light data. */
+export function sightEnvOf(
+    map: SightEnv['map'],
+    participants: BattleParticipant[],
+    cellFeet?: number
+): SightEnv {
+    return {
+        map,
+        participants,
+        cellFeet,
+        emitters: hasLightData(map) ? lightEmitters(participants, map) : [],
+    };
+}
+
+/**
+ * Whether `viewer` cannot see `seen`. Obscured terrain and magical darkness block by the cells of `at`
+ * (default `seen`); ordinary darkness blocks by the cells of `seen`.
+ */
 export function sightBlocked(
     env: SightEnv,
     viewer: BattleParticipant,
@@ -53,25 +74,40 @@ export function sightBlocked(
 
     const grid = gridOf(env.map);
 
-    const cells = cellsOf(at, grid);
+    const atCells = cellsOf(at, grid);
 
     const obscured =
-        !!terrain && cells.some((c) => terrain[cellKey(c)]?.obscured);
+        !!terrain && atCells.some((c) => terrain[cellKey(c)]?.obscured);
 
     if (obscured)
         return !hasSenseOf(env, viewer, seen, ['blindsight', 'truesight']);
 
-    if (!env.map?.ambientLight && !hasZoneLight(env.map)) return false;
+    if (!hasLightData(env.map)) return false;
 
-    const emitters = lightEmitters(env.participants, env.map);
+    const emitters = env.emitters ?? lightEmitters(env.participants, env.map);
 
-    const readings = cells.map((c) =>
-        lightAt(env.map, emitters, cellKey(c), env.cellFeet)
-    );
+    const readingsOf = (p: BattleParticipant) =>
+        cellsOf(p, grid).map((c) =>
+            lightAt(env.map, emitters, cellKey(c), env.cellFeet)
+        );
 
-    if (!readings.every((r) => r.level === 'darkness')) return false;
+    const dark = (rs: ReturnType<typeof readingsOf>) =>
+        rs.every((r) => r.level === 'darkness');
 
-    const magical = readings.some((r) => r.magical);
+    const own = readingsOf(at);
+
+    // Magical darkness also blinds those standing in it; `every` so a footprint edge in ordinary dark does not count.
+    if (dark(own) && own.every((r) => r.magical))
+        return !hasSenseOf(env, viewer, seen, ['blindsight', 'truesight']);
+
+    const target = seen && isOnMap(seen) ? seen : at;
+
+    const seenReadings = readingsOf(target);
+
+    if (!dark(seenReadings)) return false;
+
+    // Footprint is magical only when every cell is; `some` would defeat darkvision on a partly Darkness-covered creature.
+    const magical = seenReadings.every((r) => r.magical);
 
     return !hasSenseOf(
         env,

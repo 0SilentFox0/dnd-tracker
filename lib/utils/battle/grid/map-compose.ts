@@ -1,3 +1,4 @@
+import { cellFeetOf } from './cell-feet';
 import { derivePathPreview } from './path-preview';
 
 import {
@@ -42,6 +43,7 @@ export function composeMapView({
     return {
         ...scene.view,
         ...preview,
+        cellFeet: cellFeetOf(rules),
         marks,
         trajectory: deriveTrajectory(
             {

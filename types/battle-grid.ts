@@ -313,6 +313,7 @@ export interface BattleMapView {
     impactFor?: (participantId: string) => FxImpact | null;
     effects?: ReadonlyMap<string, readonly ActiveEffect[]>;
     mode?: ModeView | null;
+    cellFeet?: number;
 }
 
 export interface BattleMapActions {

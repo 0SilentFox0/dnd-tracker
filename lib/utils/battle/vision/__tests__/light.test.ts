@@ -65,6 +65,16 @@ describe('lightAt', () => {
     });
 });
 
+describe('emitter edge cases', () => {
+    it('a zero bright radius does not light its own cell bright', () => {
+        const map = testMap(10, 10, { ambientLight: 'darkness' });
+
+        const e: LightEmitter = { cells: [{ x: 2, y: 2 }], bright: 0, dim: 10 };
+
+        expect(lightAt(map, [e], '2:2').level).toBe('dim');
+    });
+});
+
 describe('zone light painting', () => {
     const blank: BattleMapConfig = testMap(14, 14);
 
@@ -124,6 +134,21 @@ describe('zone light painting', () => {
         const map = cast(cast(blank, 2, 'darkness'), 0, 'bright');
 
         expect(map.terrain?.['3:3']?.light).toBe('darkness');
+    });
+
+    it('tier is the cast slot level when upcast', () => {
+        const map =
+            spellZoneHazard({
+                map: blank,
+                spell: spell(2, { light: 'darkness', rounds: 10 }),
+                cells: ['3:3'],
+                round: 1,
+                caster,
+                castLevel: 4,
+            }) ?? blank;
+
+        expect(map.terrain?.['3:3']?.lightTier).toBe(4);
+        expect(cast(map, 3, 'bright').terrain?.['3:3']?.light).toBe('darkness');
     });
 
     it('terrain diff carries light and tier', () => {

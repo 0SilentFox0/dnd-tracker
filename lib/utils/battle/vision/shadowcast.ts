@@ -99,7 +99,8 @@ function opaqueCells(
     const opaque = new Set(tileBlocksSight);
 
     for (const [key, terrain] of Object.entries(map.terrain ?? {}))
-        if (terrain.obscured || terrain.blocksSight) opaque.add(key);
+        if (terrain.obscured || terrain.blocksSight || terrain.light === 'darkness')
+            opaque.add(key);
 
     for (const key of map.sightBlocked ?? []) opaque.add(key);
 

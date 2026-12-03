@@ -47,7 +47,7 @@ export function lightAt(
     for (const e of emitters) {
         const feet = footprintDistance(e.cells, [point], grid) * cellFeet;
 
-        if (feet <= e.bright) return { level: 'bright', magical: false };
+        if (e.bright > 0 && feet <= e.bright) return { level: 'bright', magical: false };
 
         if (feet <= e.bright + e.dim) level = brighter(level, 'dim');
     }

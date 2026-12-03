@@ -2,7 +2,7 @@ import { hasCondition } from './query';
 
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import { isRevealed, sightBlocked } from '@/lib/utils/battle/vision/sight';
+import { isRevealed, sightBlocked, type SightEnv } from '@/lib/utils/battle/vision/sight';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -11,14 +11,14 @@ export function seesFrightSource(
     bearer: BattleParticipant,
     source: BattleParticipant,
     participants: BattleParticipant[] = [bearer, source],
-    cellFeet?: number
+    sight: Pick<SightEnv, 'cellFeet' | 'emitters'> = {}
 ): boolean {
     return (
         isActive(source) &&
         !hasCondition(bearer, 'blinded') &&
         (!hasCondition(source, 'invisible') ||
             isRevealed(participants, source)) &&
-        !sightBlocked({ map, participants, cellFeet }, bearer, source) &&
+        !sightBlocked({ map, participants, ...sight }, bearer, source) &&
         wallsAllowSight(map, bearer, source)
     );
 }

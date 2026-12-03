@@ -149,7 +149,7 @@ interface GridStaticProps {
     rotated: boolean;
     showBlocked?: boolean;
     hazardFx?: boolean;
-    emitters?: readonly LightEmitter[];
+    light?: { emitters: readonly LightEmitter[]; cellFeet?: number };
 }
 
 const NO_EMITTERS: readonly LightEmitter[] = [];
@@ -161,7 +161,7 @@ export const GridStatic = memo(function GridStatic({
     rotated,
     showBlocked,
     hazardFx,
-    emitters = NO_EMITTERS,
+    light,
 }: GridStaticProps) {
     const g = useMemo(
         () => groupTerrain(map.terrain, blocked),
@@ -178,8 +178,9 @@ export const GridStatic = memo(function GridStatic({
                     gridType: map.gridType,
                     ambientLight: map.ambientLight,
                 },
-                emitters,
-                window
+                light?.emitters ?? NO_EMITTERS,
+                window,
+                light?.cellFeet
             ),
         [
             map.cols,
@@ -187,7 +188,8 @@ export const GridStatic = memo(function GridStatic({
             map.terrain,
             map.gridType,
             map.ambientLight,
-            emitters,
+            light?.emitters,
+            light?.cellFeet,
             window,
         ]
     );

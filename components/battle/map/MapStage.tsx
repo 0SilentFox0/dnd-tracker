@@ -115,6 +115,10 @@ function MapStageImpl({
         [reachSearch]
     );
 
+    const emitters = useLightEmitters(participants, map);
+
+    const cellFeet = view?.cellFeet;
+
     const gridScene = useMemo(
         () => ({
             round,
@@ -123,11 +127,19 @@ function MapStageImpl({
             showBlocked,
             window: gridWindow,
             through,
+            light: { emitters, cellFeet },
         }),
-        [round, rotated, clickableBlocked, showBlocked, gridWindow, through]
+        [
+            round,
+            rotated,
+            clickableBlocked,
+            showBlocked,
+            gridWindow,
+            through,
+            emitters,
+            cellFeet,
+        ]
     );
-
-    const emitters = useLightEmitters(participants, map);
 
     const { placed, onTokenClick, onTokenHover, movingId, from } =
         useMapStageTokens({
@@ -225,7 +237,6 @@ function MapStageImpl({
                     onStrokeStart={painting ? onStrokeStart : undefined}
                     scene={gridScene}
                     hazardFx={fxLive}
-                    emitters={emitters}
                 />
                 <WallsLayer map={map} ghost={edges?.ghost} />
                 {map.doors && Object.keys(map.doors).length > 0 && (

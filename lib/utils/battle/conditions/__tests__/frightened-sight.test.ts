@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     CLAWS,
     placed,
@@ -137,5 +138,54 @@ describe('frightened sight with light', () => {
 
         expect(seesFrightSource(dark('0:0'), by(ps, 'bearer'), by(ps, 'src'), ps)).toBe(false);
         expect(seesFrightSource(testMap(10, 10), by(ps, 'bearer'), by(ps, 'src'), ps)).toBe(true);
+    });
+});
+
+describe('frightened sight in obscured terrain', () => {
+    const obscured = testMap(10, 10, {
+        terrain: { '0:0': { kind: 'difficult', obscured: true } },
+    });
+
+    const withSense = (sense: string) =>
+        give(
+            [
+                placed('bearer', {
+                    side: ParticipantSide.ALLY,
+                    at: { x: 5, y: 0 },
+                    abilities: [
+                        resolved({
+                            trigger: { event: 'passive' },
+                            effects: [
+                                {
+                                    kind: 'flag',
+                                    flag: 'sense',
+                                    sense,
+                                    range: 60,
+                                } as never,
+                            ],
+                        }),
+                    ],
+                }),
+                placed('src', { at: { x: 0, y: 0 } }),
+            ],
+            'bearer',
+            'frightened',
+            'src'
+        );
+
+    it('blindsight or truesight sees a source standing in obscured terrain', () => {
+        for (const sense of ['blindsight', 'truesight']) {
+            const ps = withSense(sense);
+
+            expect(
+                seesFrightSource(obscured, by(ps, 'bearer'), by(ps, 'src'), ps)
+            ).toBe(true);
+        }
+
+        const plain = scene();
+
+        expect(
+            seesFrightSource(obscured, by(plain, 'bearer'), by(plain, 'src'), plain)
+        ).toBe(false);
     });
 });

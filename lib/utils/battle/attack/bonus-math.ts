@@ -32,6 +32,7 @@ import {
     seesInvisible,
     sightBlocked,
     type SightEnv,
+    sightEnvOf,
 } from '@/lib/utils/battle/vision/sight';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -183,11 +184,7 @@ export function rollModeReasonsOf(
         );
     };
 
-    const env: SightEnv = {
-        map: opts.map,
-        participants: ps,
-        cellFeet: cellFeetOf(opts.rules),
-    };
+    const env: SightEnv = sightEnvOf(opts.map, ps, cellFeetOf(opts.rules));
 
     const attackerBlindSees = hasSenseOf(env, attacker, target, [
         'blindsight',
@@ -221,7 +218,7 @@ export function rollModeReasonsOf(
                         isActive(p) &&
                         (e.source
                             ? p.basicInfo.id === e.source.participantId &&
-                              seesFrightSource(opts.map, attacker, p, ps, env.cellFeet)
+                              seesFrightSource(opts.map, attacker, p, ps, env)
                             : p.basicInfo.side !== attacker.basicInfo.side)
                 )
         )

@@ -20,6 +20,7 @@ import type {
 } from '@/lib/utils/battle/interaction/types';
 import { modeMoveZone } from '@/lib/utils/battle/modes/engine';
 import type { ModeView } from '@/lib/utils/battle/modes/types';
+import { isRevealed } from '@/lib/utils/battle/vision/sight';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
@@ -50,10 +51,15 @@ function openMoveZone({
 export const moveZone = (input: MoveZoneInput): MoveZone =>
     modeMoveZone(input.map, input) ?? openMoveZone(input);
 
-export const canSee = (p: BattleParticipant, { isDM, viewer }: MapSceneActor) =>
+export const canSee = (
+    p: BattleParticipant,
+    { isDM, viewer }: MapSceneActor,
+    participants: BattleParticipant[] = [p]
+) =>
     !hasCondition(p, 'invisible') ||
     isDM ||
-    p.basicInfo.controlledBy === viewer.userId;
+    p.basicInfo.controlledBy === viewer.userId ||
+    isRevealed(participants, p);
 
 export function resolveMode(
     input: MapSceneInput,
@@ -122,7 +128,7 @@ export function visibleToViewer({
                   modeView.visibleIds.has(p.basicInfo.id)
               )
             : participants
-    ).filter((p) => canSee(p, actor));
+    ).filter((p) => canSee(p, actor, participants));
 }
 
 export function buildMarks(

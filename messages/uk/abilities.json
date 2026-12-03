@@ -151,6 +151,7 @@
   "validation": {
     "passiveEffectKinds": "Пасивка допускає лише modifyStat, damageBonus, flag, note",
     "passiveNoDuration": "Пасивка діє постійно — без duration",
+    "passiveInLight": "Умова «у світлі» не перевіряється для пасивок; використайте її в активованій здібності",
     "iconLink": "Іконка має бути посиланням, а не data: URL",
     "passiveTarget": "Ціль пасивки: self, allAllies, allEnemies, nearbyAllies або nearbyEnemies",
     "bakedStatArea": "{stat} не діє через зону аури",

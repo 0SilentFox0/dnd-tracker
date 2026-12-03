@@ -45,6 +45,7 @@ interface ZoneHazardInput {
     dice?: string;
     centre?: GridPoint;
     castKey?: string;
+    castLevel?: number;
 }
 
 const outranked = (
@@ -161,6 +162,7 @@ export function spellZoneHazard({
     dice,
     centre,
     castKey,
+    castLevel,
 }: ZoneHazardInput): BattleMapConfig | null {
     const { targeting } = spell.definition;
 
@@ -173,12 +175,14 @@ export function spellZoneHazard({
 
     if (!zone || !map) return null;
 
+    const lightTier = castLevel ?? spell.level;
+
     const zoneCells = cells?.filter(
         (k) =>
             !(
                 map.terrain?.[k]?.kind === 'hazard' &&
                 map.terrain[k].untilRound === undefined
-            ) && !outranked(map.terrain?.[k], zone.light, spell.level)
+            ) && !outranked(map.terrain?.[k], zone.light, lightTier)
     );
 
     if (!zoneCells?.length) return null;
@@ -201,7 +205,7 @@ export function spellZoneHazard({
             difficult: true as const,
         }),
         ...(zone.terrain?.includes('obscured') && { obscured: true as const }),
-        ...(zone.light && { light: zone.light, lightTier: spell.level }),
+        ...(zone.light && { light: zone.light, lightTier }),
         ...(zone.terrain?.includes('blocksSight') && {
             blocksSight: true as const,
         }),

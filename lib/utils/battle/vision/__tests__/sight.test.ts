@@ -159,3 +159,23 @@ describe('light-aware sight', () => {
         ).toHaveLength(1);
     });
 });
+
+describe('darkness reads the seen creature cells', () => {
+    const lit = (at: { x: number; y: number }) =>
+        placed('lit', {
+            at,
+            abilities: [passive({ kind: 'emitLight', bright: 5, dim: 0 })],
+        });
+
+    it('a lit attacker without darkvision has disadvantage against a target in the dark', () => {
+        const ps = [lit({ x: 0, y: 0 }), placed('t', { at: { x: 3, y: 0 } })];
+
+        expect(reasons(ps, ambientDark()).disadvantage).toHaveLength(1);
+    });
+
+    it('an attacker in the dark has no darkness disadvantage against a lit target', () => {
+        const ps = [placed('a', { at: { x: 0, y: 0 } }), lit({ x: 3, y: 0 })];
+
+        expect(reasons(ps, ambientDark()).disadvantage).toEqual([]);
+    });
+});
