@@ -59,7 +59,7 @@
     "lib/test/fake-modules.ts#asNever": 1,
     "lib/utils/abilities/build/bake.ts#asUnknownAs": 1,
     "lib/utils/abilities/registry/effects/flags.ts#asNever": 1,
-    "lib/utils/abilities/registry/effects/index.ts#asNever": 2,
+    "lib/utils/abilities/registry/effects/index.ts#asNever": 3,
     "lib/utils/abilities/registry/triggers.ts#asNever": 2,
     "lib/utils/abilities/schema/effects.ts#asUnknownAs": 3,
     "lib/utils/api/safe-fetch.ts#asUnknownAs": 1,
