@@ -811,6 +811,42 @@ const eslintConfig = defineConfig([
             ],
         },
     },
+    {
+        files: ['**/*.{ts,tsx,js,jsx,mjs}'],
+        ignores: [
+            'app/(app)/dev/**',
+            'components/battle/dev/**',
+            'lib/hooks/battle/dev/**',
+            '**/__tests__/**',
+            '**/*.test.{ts,tsx}',
+        ],
+        plugins: {
+            'battle-dev': {
+                rules: { zone: builtinRules.get('no-restricted-imports') },
+            },
+        },
+        rules: {
+            'battle-dev/zone': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: [
+                                '@/components/battle/dev',
+                                '@/components/battle/dev/**',
+                                '@/lib/hooks/battle/dev',
+                                '@/lib/hooks/battle/dev/**',
+                                '**/battle/dev',
+                                '**/battle/dev/**',
+                            ],
+                            message:
+                                'Battle dev playground is reachable only from app/(app)/dev',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
     ...UI_LAYER_ZONES.map((zone) => ({
         files: zone.files,
         ignores: [...UI_LAYER_IGNORES, ...UI_LAYERS_EXEMPT],

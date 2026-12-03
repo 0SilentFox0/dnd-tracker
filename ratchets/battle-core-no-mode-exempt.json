@@ -1,4 +1,13 @@
 {
+  "lib/hooks/battles/setup/useBattleMapEditor.ts": 1,
+  "lib/hooks/battles/useBattles.ts": 4,
+  "lib/server/battles/action-service/checks.ts": 1,
+  "lib/server/battles/list-cards.ts": 5,
+  "lib/server/battles/mutations/map-fog/map-fog-mutation.ts": 1,
+  "lib/server/battles/mutations/move/maze-move.ts": 23,
+  "lib/server/battles/mutations/move/move-mutation.ts": 4,
+  "lib/server/battles/mutations/start/start-battle-handler.ts": 1,
+  "lib/server/battles/operations.ts": 16,
   "lib/utils/battle/participant/reserve.ts": 1,
   "lib/utils/battle/store/participant-patch.ts": 1,
   "lib/utils/battle/store/split-participant.ts": 6,

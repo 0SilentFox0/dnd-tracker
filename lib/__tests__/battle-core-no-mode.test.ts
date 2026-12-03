@@ -2,14 +2,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { MAP_MODE_REGISTRY } from '@/lib/utils/battle/modes/registry';
+
 const ROOT = path.resolve(__dirname, '../..');
 
-const CORE_DIRS = ['components/battle', 'lib/hooks/battle', 'lib/utils/battle'];
+const CORE_DIRS = [
+    'components/battle',
+    'lib/hooks/battle',
+    'lib/hooks/battles',
+    'lib/utils/battle',
+    'lib/server/battles',
+    'app',
+];
 
 // mode folders own their vocabulary; dev/ is the demo playground
 const SKIP_SEGMENTS = new Set(['modes', 'dev', '__tests__']);
 
-const MODE_WORD = /maze/gi;
+const MODE_KEYS = Object.keys(MAP_MODE_REGISTRY);
+
+const MODE_WORD = new RegExp(MODE_KEYS.join('|'), 'gi');
+
+// folders named after a mode (mutations/maze, maze-mark, api .../maze) are mode-owned
+const isModeFolder = (name: string) =>
+    MODE_KEYS.some((k) => name === k || name.startsWith(`${k}-`));
 
 const exempt: Record<string, number> = JSON.parse(
     fs.readFileSync(
@@ -25,7 +40,8 @@ function collect(dir: string, out: string[]) {
         const rel = `${dir}/${entry.name}`;
 
         if (entry.isDirectory()) {
-            if (!SKIP_SEGMENTS.has(entry.name)) collect(rel, out);
+            if (!SKIP_SEGMENTS.has(entry.name) && !isModeFolder(entry.name))
+                collect(rel, out);
         } else if (/\.tsx?$/.test(entry.name)) out.push(rel);
     }
 }
