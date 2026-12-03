@@ -102,6 +102,7 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-16-changeMorale": "Основна дія (кнопка) · мораль -1",
   "effect-160-wfrpTestMod": "Пасивно (завжди) · lore:law SL 1, перевага",
   "effect-161-wfrpCastMod": "Пасивно (завжди) · касти на нього SL -2",
+  "effect-162-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
   "effect-17-mark": "Основна дія (кнопка) · мітка × 2 раунди",
   "effect-18-copySpellBuffs": "Основна дія (кнопка) · копіює бафи закляття, накладені на союзника",
   "effect-19-repeatSave": "Основна дія (кнопка) · повторює рятунок від станів цього наданого вміння",
@@ -902,6 +903,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpFortune",
     "Фортуна +1 (+1 за кожні 2 SL)",
+  ],
+  [
+    "wfrpWeaponQuality",
+    "ближні: damaging, wpb, ігнорує AP",
   ],
 ]
 `;

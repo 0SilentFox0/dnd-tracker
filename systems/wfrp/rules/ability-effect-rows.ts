@@ -305,6 +305,41 @@ const castMod = {
     defaults: { direction: 'outgoing', sl: 1 },
 } as const;
 
+const weaponQuality = {
+    kind: 'wfrpWeaponQuality',
+    row: {
+        kind: 'wfrpWeaponQuality',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'appliesTo',
+                input: 'select',
+                options: options(['melee', 'ranged', 'all', 'unarmed']),
+            },
+            { name: 'damage', input: 'text', optional: true },
+            {
+                name: 'damageMode',
+                input: 'select',
+                optional: true,
+                options: options(['add', 'set']),
+            },
+        ],
+        describe: (e: Of<'wfrpWeaponQuality'>): Segment[] => [
+            seg('summary.effects.wfrpWeaponQuality', {
+                appliesTo: e.appliesTo,
+                detail: [
+                    ...(e.qualities ?? []).map((q) => q.key),
+                    ...(e.damage ? [e.damage] : []),
+                ].join(', '),
+                ignoreAp: e.ignoreAp ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: { appliesTo: 'all', ignoreAp: true },
+} as const;
+
 const fortune = {
     kind: 'wfrpFortune',
     row: {
@@ -347,4 +382,5 @@ export const WFRP_EFFECT_ROWS = [
     testMod,
     castMod,
     fortune,
+    weaponQuality,
 ] as const satisfies readonly SystemEffectRowInput[];

@@ -325,6 +325,26 @@
           "fate": "Fate"
         }
       }
+    },
+    "wfrpWeaponQuality": {
+      "label": "WFRP: Weapon quality",
+      "fields": {
+        "appliesTo": "Applies to",
+        "damage": "Damage formula",
+        "damageMode": "Damage mode"
+      },
+      "options": {
+        "appliesTo": {
+          "melee": "Melee attacks",
+          "ranged": "Ranged attacks",
+          "all": "All attacks",
+          "unarmed": "Unarmed attacks"
+        },
+        "damageMode": {
+          "add": "Add to damage",
+          "set": "Replace damage"
+        }
+      }
     }
   },
   "triggers": {
@@ -1011,7 +1031,8 @@
         "addDice": "{roll}: add or subtract {dice}{hasRange, select, yes { within {rangeFeet} ft} other {}}"
       },
       "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
-      "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}"
+      "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
+      "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}"
     },
     "flags": {
       "sense": "{sense} {range} ft",

@@ -9,6 +9,7 @@ import {
     WfrpCastModSchema,
     WfrpFortuneSchema,
     WfrpTestModSchema,
+    WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import {
@@ -231,6 +232,8 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 WfrpTestModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpCastMod' &&
                 WfrpCastModSchema.safeParse(e).success) ||
+            (e.kind === 'wfrpWeaponQuality' &&
+                WfrpWeaponQualitySchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
             (e.kind === 'modifyStat' &&
                 typeof e.stat === 'string' &&

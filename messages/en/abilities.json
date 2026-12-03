@@ -199,7 +199,8 @@
     "traitPassionGroup": "Hatred and Animosity need a target group; Frenzy takes none",
     "testModEmpty": "Set at least one of SL, advantage or difficulty steps",
     "forcedActionTurnStart": "Forced action works only with the turn start trigger",
-    "sizeRange": "Set at least one size bound; min must not exceed max"
+    "sizeRange": "Set at least one size bound; min must not exceed max",
+    "weaponQualityEmpty": "Set at least one of qualities, damage, ignore AP or magical"
   },
   "read": {
     "partialInvalid": "Some of the stored abilities have invalid data — fix or remove them before saving",
