@@ -58,14 +58,14 @@
 - `options?: string[]` (unitId, 2–12) — фіксоване меню; кастер вибирає з нього (взаємовиключне з `unitId`).
 - `pick.maxCr?: number | 'casterLevel' | 'targetLevel'` — явна межа CR; якщо відсутня — поточна неявна (`cr` або `level` цілі). `pick.creatureType` стає опційним (Shapechange: будь-який тип).
 - `perTarget?: true` — кожна ціль отримує окрему форму (Animal Shapes). Параметри касту: `pickedIds?: Record<targetId, unitId>` поряд із наявним `pickedId`; серверна перевірка — кожна форма проходить `formAllowed` / належить `options`.
-- `hpMode?: 'pool' | 'tempHp'` (типово `pool` — як зараз). `tempHp` (SRD 2024 Polymorph/Shapechange): ціль бере статблок форми, але **лишає свої HP**, отримує `tempHp = form.maxHp`; форма спадає, коли `tempHp` = 0 (перевірка в `revertOnZero`: для `tempHp`-режиму умова — тимчасові HP вичерпано, надлишок уже пішов у HP стандартним шляхом). `TransformState.hpMode` зберігається в стані.
+- `hpMode?: 'pool' | 'tempHp'` (типово `pool` — як зараз). `tempHp` (SRD 2024 Polymorph/Shapechange): ціль бере статблок форми, але **лишає свої HP**, отримує `tempHp = form.maxHp`; форма спадає, коли `tempHp` = 0 (перевірка в `revertOnZero`: для `tempHp`-режиму умова — тимчасові HP вичерпано, надлишок уже пішов у HP стандартним шляхом). `TransformState.hpMode` зберігається в стані. Відкат у `tempHp`-режимі: відновлюються збережені стати, `currentHp` не чіпається (він жив своїм життям), `tempHp` = залишок або 0 (власні тимчасові HP до форми не повертаються — у 5e вони не складаються).
 
 UI вибору форми: наявний пікер `pick` розширюється на `options` і на вибір по цілі (список цілей → форма для кожної).
 
 ### 6. `naturalWeapon` — тимчасова атака (spell-only)
 
 `{ kind: 'naturalWeapon', attack: InlineAttack & { ability?: AbilityKey | 'spellcasting', magical?: boolean }, target: 'self' | 'targets', duration }`.
-- Застосування: атака додається в `battleData.attacks` з `id = granted:<castId>:<n>`; timed effect (`upsertTimedEffect`) несе `grantedAttackIds`. Коли ефект знімається (`removeEffects`, закінчення тривалості, концентрації) — атаки з цими id прибираються. Підключення — в одному місці зняття timed effects (план знаходить точку, через яку проходять усі зняття).
+- Джерело правди — timed effect (`upsertTimedEffect`) з новим опційним `ActiveEffect.grantedAttacks?: BattleAttack[]` (`id = granted:<castId>:<n>`). Чиста функція `syncGrantedAttacks(p)` (`lib/utils/battle/participant/granted-attacks.ts`): прибирає з `battleData.attacks` усі `granted:*`, додає атаки з активних ефектів. Викликається: після застосування ефекту, після зняття ефектів (точка, через яку проходять `removeEffects`/закінчення тривалості/концентрації — план знаходить її) і після перебудови атак у `swap-gear` та `refresh-sources` (інакше зміна спорядження стирає надану атаку).
 - Alter Self = `chooseOne` [`grantAbility` (плавання/дихання під водою), `naturalWeapon` (1d6 + `spellcasting`, magical)] + `note` (зовнішність).
 
 ### 7. Дані й метрика
@@ -82,7 +82,7 @@ UI вибору форми: наявний пікер `pick` розширюєт�
 - `resolveSummonScaling`: формули Summon Dragon на рівнях 5/7/9; зламана формула ігнорується.
 - Каст: inline-призов із мультиатакою й здібністю; `chooseOne` з варіантом призову створює саме вибраний; `transform perTarget` з різними формами; `hpMode: tempHp` — форма спадає при вичерпанні тимчасових HP, власні HP цілі не змінені формою.
 - Час життя: призваний із HP зникає після `expiresRound` і при знятті концентрації (смерть кастера).
-- `naturalWeapon`: атака з'являється й зникає разом з ефектом.
+- `naturalWeapon`: атака з'являється й зникає разом з ефектом і переживає `swap-gear`.
 - Сервер: невалідна форма/індекс опції відхиляється (400), обхід UI неможливий.
 
 ---
