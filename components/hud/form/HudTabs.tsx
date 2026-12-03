@@ -157,7 +157,7 @@ export function HudTabs<T extends string>({
                     className={cn(
                         'sticky z-20',
                         sheet
-                            ? 'top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] px-4 py-2'
+                            ? 'top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] border-b border-hud-rule bg-hud-page/[.97] px-4 py-2 backdrop-blur'
                             : 'top-[env(safe-area-inset-top,0px)] border-b border-hud-rule bg-hud-page/[.97]'
                     )}
                 >
