@@ -208,10 +208,19 @@ export const currentCycles = () => {
     return formatSccsWithEdges(graph, findSccs(graph));
 };
 
+const sameScc = (a: ParsedScc, b: ParsedScc): boolean =>
+    a.files.length === b.files.length &&
+    a.files.every((f, i) => f === b.files[i]) &&
+    (a.edges === null || b.edges === null || a.edges === b.edges);
+
 export function diffBaseline(found: string[], baseline: string[]) {
+    const f = found.map(parseScc);
+
+    const b = baseline.map(parseScc);
+
     return {
-        added: found.filter((c) => !baseline.includes(c)),
-        removed: baseline.filter((c) => !found.includes(c)),
+        added: found.filter((_, i) => !b.some((x) => sameScc(f[i], x))),
+        removed: baseline.filter((_, i) => !f.some((x) => sameScc(x, b[i]))),
     };
 }
 
@@ -227,6 +236,27 @@ export const cycleFileCounts = (sccs: string[]): Record<string, number> =>
         })
     );
 
+/** Edge counts of SCCs whose baseline entry has no `#N` are unknown, so they are not comparable. */
+export const comparableCounts = (
+    found: string[],
+    baseline: string[]
+): Record<string, number> => {
+    const unknown = baseline
+        .map(parseScc)
+        .filter((b) => b.edges === null);
+
+    const counts = cycleFileCounts(found);
+
+    for (const entry of found) {
+        const f = parseScc(entry);
+
+        if (unknown.some((u) => u.files.some((x) => f.files.includes(x))))
+            delete counts[`edges:${f.files[0]}`];
+    }
+
+    return counts;
+};
+
 export const readBaseline = (): string[] =>
     JSON.parse(fs.readFileSync(path.join(ROOT, BASELINE_FILE), 'utf8'));
 
@@ -240,7 +270,7 @@ function main() {
     if (process.argv.includes('--write')) {
         enforceNoGrowth(
             BASELINE_FILE,
-            cycleFileCounts(found),
+            comparableCounts(found, readBaseline()),
             cycleFileCounts(readBaseline())
         );
 

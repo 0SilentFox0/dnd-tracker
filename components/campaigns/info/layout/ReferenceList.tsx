@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { useRovingIndex } from '@/lib/hooks/common';
-import { clamp } from '@/lib/utils/common/clamp';
 
 interface RowRenderState {
     selected: boolean;
@@ -50,7 +49,10 @@ export function ReferenceList<T>({
 
     const [focus, setFocus] = useState<number | null>(null);
 
-    const active = clamp(cap - 1, 0, focus ?? Math.max(selectedIndex, 0));
+    const active = Math.min(
+        focus ?? Math.max(selectedIndex, 0),
+        Math.max(cap - 1, 0)
+    );
 
     const roving = useRovingIndex({
         count: Math.min(cap, total),

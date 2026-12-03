@@ -22,8 +22,14 @@ const MODE_KEYS = Object.keys(MAP_MODE_REGISTRY);
 
 const MODE_WORD = new RegExp(MODE_KEYS.join('|'), 'gi');
 
-// folders named after a mode (mutations/maze, maze-mark, api .../maze) are mode-owned
-const isModeFolder = (name: string) =>
+// mode-named folders are mode-owned only where mutations and routes are laid out per action
+const MODE_FOLDER_PARENTS = [
+    'lib/server/battles/mutations',
+    'app/api/campaigns/[id]/battles/[battleId]',
+];
+
+const isModeFolder = (parent: string, name: string) =>
+    MODE_FOLDER_PARENTS.includes(parent) &&
     MODE_KEYS.some((k) => name === k || name.startsWith(`${k}-`));
 
 const exempt: Record<string, number> = JSON.parse(
@@ -40,7 +46,7 @@ function collect(dir: string, out: string[]) {
         const rel = `${dir}/${entry.name}`;
 
         if (entry.isDirectory()) {
-            if (!SKIP_SEGMENTS.has(entry.name) && !isModeFolder(entry.name))
+            if (!SKIP_SEGMENTS.has(entry.name) && !isModeFolder(dir, entry.name))
                 collect(rel, out);
         } else if (/\.tsx?$/.test(entry.name)) out.push(rel);
     }

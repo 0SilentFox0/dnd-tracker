@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOT } from './helpers/static-graph';
 
 import {
+    comparableCounts,
     currentCycles,
     cycleFileCounts,
     diffBaseline,
@@ -120,6 +121,38 @@ describe('SCC growth', () => {
             a: 1,
             b: 1,
             'edges:a': 2,
+        });
+    });
+});
+
+describe('diffBaseline with old entries', () => {
+    it('matches an old entry without edges by file set', () => {
+        expect(diffBaseline(['a | b #2'], ['a | b'])).toEqual({
+            added: [],
+            removed: [],
+        });
+    });
+
+    it('still reports a changed file set or changed known edges', () => {
+        expect(diffBaseline(['a | b | c #3'], ['a | b'])).toEqual({
+            added: ['a | b | c #3'],
+            removed: ['a | b'],
+        });
+        expect(diffBaseline(['a | b #3'], ['a | b #2'])).toEqual({
+            added: ['a | b #3'],
+            removed: ['a | b #2'],
+        });
+    });
+});
+
+describe('comparableCounts', () => {
+    it('drops edge keys for SCCs whose baseline has no edges', () => {
+        expect(comparableCounts(['a | b #2', 'x | y #1'], ['a | b'])).toEqual({
+            a: 1,
+            b: 1,
+            x: 1,
+            y: 1,
+            'edges:x': 1,
         });
     });
 });

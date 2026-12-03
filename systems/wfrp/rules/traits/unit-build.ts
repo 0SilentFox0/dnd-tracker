@@ -15,7 +15,6 @@ import {
 import { sizeStep, traitEntries } from './read';
 
 import { type ExtractedAttack, type Ruleset } from '@/lib/utils/battle/kit';
-import { clamp } from '@/lib/utils/common/clamp';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
@@ -104,7 +103,7 @@ export function wfrpUnitBuild(
             case 'wfrpArmour':
                 armoured = true;
                 for (const l of LOCATIONS)
-                    ap[l] = clamp(effect[l], ap[l], AP_CAP);
+                    ap[l] = Math.min(AP_CAP, Math.max(ap[l], effect[l]));
                 break;
             case 'wfrpWard':
                 ward = Math.min(ward ?? effect.value, effect.value);

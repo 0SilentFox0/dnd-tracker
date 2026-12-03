@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
     approvedFiles,
+    chooseBase,
+    isDeletion,
+    parsePushRefs,
     ratchetGrowth,
     ratchetSize,
 } from '@/scripts/shared/ratchet-vs-main';
@@ -46,8 +49,8 @@ describe('ratchetGrowth', () => {
         expect(ratchetGrowth('r.json', { a: 1 }, { a: 4 })).toBeNull();
     });
 
-    it('treats a new file as base 0', () => {
-        expect(ratchetGrowth('r.json', ['x'], null)?.base).toBe(0);
+    it('accepts a ratchet file that is new on the branch', () => {
+        expect(ratchetGrowth('r.json', ['x'], null)).toBeNull();
         expect(ratchetGrowth('r.json', [], null)).toBeNull();
     });
 });
@@ -69,5 +72,62 @@ describe('approvedFiles', () => {
             'ratchets/a.json',
             'ratchets/b.json',
         ]);
+    });
+});
+
+describe('cycles baseline size', () => {
+    const f = 'ratchets/import-cycles-baseline.json';
+
+    it('counts files and edges so a hand-grown entry is caught', () => {
+        expect(ratchetSize(['a | b #2'], f)).toBe(4);
+        expect(ratchetGrowth(f, ['a | b | c #2'], ['a | b #2'])?.current).toBe(
+            5
+        );
+    });
+
+    it('ignores edges when the base is an old format', () => {
+        expect(ratchetGrowth(f, ['a | b #2'], ['a | b'])).toBeNull();
+        expect(ratchetGrowth(f, ['a | b | c #2'], ['a | b'])?.current).toBe(3);
+    });
+});
+
+describe('parsePushRefs', () => {
+    it('parses stdin lines and drops deletions', () => {
+        const z = '0'.repeat(40);
+
+        const refs = parsePushRefs(
+            `refs/heads/main aaa refs/heads/main bbb\n\n(delete) ${z} refs/heads/x ccc\n`
+        );
+
+        expect(refs).toHaveLength(2);
+        expect(refs[0]).toEqual({
+            localRef: 'refs/heads/main',
+            localSha: 'aaa',
+            remoteRef: 'refs/heads/main',
+            remoteSha: 'bbb',
+        });
+        expect(refs.map(isDeletion)).toEqual([false, true]);
+    });
+});
+
+describe('chooseBase', () => {
+    const z = '0'.repeat(40);
+
+    it('prefers the known remote sha', () => {
+        expect(
+            chooseBase({ remoteSha: 'r1', remoteKnownLocally: true, mergeBase: 'm' })
+        ).toBe('r1');
+    });
+
+    it('falls back to the merge-base for a new or unknown remote', () => {
+        expect(
+            chooseBase({ remoteSha: z, remoteKnownLocally: false, mergeBase: 'm' })
+        ).toBe('m');
+        expect(
+            chooseBase({ remoteSha: 'r1', remoteKnownLocally: false, mergeBase: 'm' })
+        ).toBe('m');
+        expect(
+            chooseBase({ remoteSha: z, remoteKnownLocally: false, mergeBase: null })
+        ).toBeNull();
     });
 });

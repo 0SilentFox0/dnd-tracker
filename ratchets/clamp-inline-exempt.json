@@ -121,5 +121,11 @@
   },
   {
     "file": "systems/wfrp/rules/traits/regeneration.ts"
+  },
+  {
+    "file": "components/campaigns/info/layout/ReferenceList.tsx"
+  },
+  {
+    "file": "systems/wfrp/rules/traits/unit-build.ts"
   }
 ]
