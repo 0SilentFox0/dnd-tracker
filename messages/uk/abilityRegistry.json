@@ -1178,7 +1178,7 @@
       "hp": "{hp} HP",
       "acSpellDc": "= СК",
       "summonInline": "викликає {count}× «{name}» ({hp}, КЗ {ac}) на {rounds}{hasUpcast, select, yes {; +1 за кожні {upcastEvery} кола слота} other {}}{hasAura, select, yes {; аура {auraRadius} фт{auraAttack, select, yes { (атака заклинанням)} other {}}} other {}}",
-      "transform": "перетворює ціль на {picks, select, yes {обрану заклиначем форму ({type}, CR до CR або рівня цілі)} other {форму юніта}} на {rounds}; на 0 HP форми — відкат, надлишок шкоди переходить на звичайну форму",
+      "transform": "перетворює ціль на {hasMenu, select, yes {одну з {count} форм} other {{picks, select, yes {форму {type} на вибір заклинача ({capKind, select, fixed {CR до {cap}} casterLevel {CR до рівня заклинача} other {CR до CR або рівня цілі}})} other {форму юніта}}}}{perTarget, select, yes {, окремо для кожної цілі} other {}} на {rounds}; {tempHp, select, yes {форма дає тимчасові HP і закінчується, коли вони вичерпані} other {при 0 HP форми повертається, надлишок шкоди переходить на звичайну форму}}",
       "phantom": "створює двійника цілі на боці кастера (ті ж характеристики й вміння, 1 HP); гине від першої шкоди",
       "interruptCast": "перериває закляття цілі, якщо вона провалила спас",
       "moveSelf": "кастер переміщується до цілі",

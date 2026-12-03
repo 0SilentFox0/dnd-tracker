@@ -6,6 +6,7 @@ import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useSpells } from '@/lib/hooks/spells';
 import { useUnits } from '@/lib/hooks/units';
 import { choiceNeeded, type SpellFlowState } from '@/lib/utils/battle/flows';
+import { formAllowed } from '@/lib/utils/battle/transform/form-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface CastChoice {
@@ -13,10 +14,17 @@ export interface CastChoice {
     label: string;
 }
 
+export interface CastChoices {
+    kind: 'unit' | 'spell';
+    options: CastChoice[];
+    perTarget?: { targetId: string; name: string; options: CastChoice[] }[];
+}
+
 export function useCastChoices(
     state: SpellFlowState,
-    targets: BattleParticipant[]
-): { kind: 'unit' | 'spell'; options: CastChoice[] } | null {
+    targets: BattleParticipant[],
+    caster: BattleParticipant | undefined
+): CastChoices | null {
     const { campaignId } = useBattleSceneData();
 
     const choice = state.pick?.choice;
@@ -53,33 +61,54 @@ export function useCastChoices(
                     })),
             };
 
-        const target = targets.find((t) =>
+        const { effect } = choice;
+
+        const ordered = [...units].sort(
+            (x, y) =>
+                (x.cr ?? 0) - (y.cr ?? 0) || x.name.localeCompare(y.name)
+        );
+
+        const optionsFor = (target: BattleParticipant): CastChoice[] =>
+            !caster
+                ? []
+                : ordered
+                      .filter((u) =>
+                          formAllowed(
+                              effect,
+                              {
+                                  id: u.id,
+                                  cr: u.cr,
+                                  creatureType: u.statblock?.creatureType,
+                              },
+                              caster,
+                              target
+                          )
+                      )
+                      .map((u) => ({
+                          id: u.id,
+                          label: `CR ${u.cr ?? 0} · ${u.name}`,
+                      }));
+
+        const chosen = targets.filter((t) =>
             state.targetIds.includes(t.basicInfo.id)
         );
 
-        const limit = target
-            ? (target.abilities.cr ?? target.abilities.level)
-            : Infinity;
+        if (effect.perTarget)
+            return {
+                kind: 'unit',
+                options: [],
+                perTarget: chosen.map((t) => ({
+                    targetId: t.basicInfo.id,
+                    name: t.basicInfo.name,
+                    options: optionsFor(t),
+                })),
+            };
+
+        const first = chosen[0];
 
         return {
             kind: 'unit',
-            options: units
-                .filter(
-                    (u) =>
-                        (!choice.creatureType ||
-                            u.statblock?.creatureType?.toLowerCase() ===
-                                choice.creatureType.toLowerCase()) &&
-                        (u.cr ?? 0) <= limit
-                )
-                .sort(
-                    (a, b) =>
-                        (a.cr ?? 0) - (b.cr ?? 0) ||
-                        a.name.localeCompare(b.name)
-                )
-                .map((u) => ({
-                    id: u.id,
-                    label: `CR ${u.cr ?? 0} · ${u.name}`,
-                })),
+            options: first ? optionsFor(first) : [],
         };
     }, [
         choice,
@@ -87,6 +116,7 @@ export function useCastChoices(
         spells,
         units,
         targets,
+        caster,
         state.targetIds,
         state.pick?.spellId,
     ]);

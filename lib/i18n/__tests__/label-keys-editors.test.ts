@@ -19,6 +19,20 @@ describe('spell effect editor labels have translations', () => {
     expectLabelKeys('editors', 'spellEffects.fields.transform', [
         'unitId',
         'duration',
+        'options',
+        'pick.creatureType',
+        'maxCr',
+        'perTarget',
+        'hpMode',
+    ]);
+    expectLabelKeys('editors', 'spellEffects.options.maxCr', [
+        'targetLevel',
+        'casterLevel',
+        'fixed',
+    ]);
+    expectLabelKeys('editors', 'spellEffects.options.hpMode', [
+        'pool',
+        'tempHp',
     ]);
     expectLabelKeys('editors', 'spellEffects.options.terrain', [
         'wall',

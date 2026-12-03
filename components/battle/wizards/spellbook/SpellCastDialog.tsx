@@ -237,24 +237,56 @@ function ChoicePicker({ book }: { book: Book }) {
 
     if (!castChoices) return null;
 
+    const label = tw(castChoices.kind === 'unit' ? 'pickForm' : 'pickSpell');
+
+    const select = (
+        options: { id: string; label: string }[],
+        value: string | undefined,
+        onChange: (id: string) => void,
+        aria: string
+    ) => (
+        <SelectField
+            aria-label={aria}
+            value={value ?? ''}
+            onValueChange={onChange}
+            triggerClassName={`${BATTLE_SELECT_TRIGGER_CLASS} w-auto`}
+            options={options.map((o) => ({ value: o.id, label: o.label }))}
+        />
+    );
+
+    if (castChoices.perTarget)
+        return (
+            <div className="mt-3 space-y-2 text-sm">
+                {castChoices.perTarget.map((row) => (
+                    <Label
+                        variant="plain"
+                        key={row.targetId}
+                        className="flex items-center justify-between gap-3"
+                    >
+                        {row.name}
+                        {select(
+                            row.options,
+                            book.state.pickedIds?.[row.targetId],
+                            (id) => book.actions.setPickedFor(row.targetId, id),
+                            `${label}: ${row.name}`
+                        )}
+                    </Label>
+                ))}
+            </div>
+        );
+
     return (
         <Label
             variant="plain"
             className="mt-3 flex items-center justify-between gap-3 text-sm"
         >
-            {tw(castChoices.kind === 'unit' ? 'pickForm' : 'pickSpell')}
-            <SelectField
-                aria-label={tw(
-                    castChoices.kind === 'unit' ? 'pickForm' : 'pickSpell'
-                )}
-                value={book.state.pickedId ?? ''}
-                onValueChange={book.actions.setPicked}
-                triggerClassName={`${BATTLE_SELECT_TRIGGER_CLASS} w-auto`}
-                options={castChoices.options.map((o) => ({
-                    value: o.id,
-                    label: o.label,
-                }))}
-            />
+            {label}
+            {select(
+                castChoices.options,
+                book.state.pickedId,
+                book.actions.setPicked,
+                label
+            )}
         </Label>
     );
 }

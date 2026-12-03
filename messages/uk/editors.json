@@ -31,7 +31,14 @@
       },
       "transform": {
         "unitId": "Юніт-форма",
-        "duration": "Тривалість (раунди)"
+        "duration": "Тривалість (раунди)",
+        "options": "Меню форм (оберіть юнітів)",
+        "maxCr": "Межа CR",
+        "perTarget": "Кожна ціль обирає власну форму",
+        "hpMode": "HP форми",
+        "pick": {
+          "creatureType": "Тип істоти (необов'язково)"
+        }
       },
       "hitRider": {
         "attackKind": "Вид атаки",
@@ -180,6 +187,15 @@
         "no_bonus_action": "Без бонусної дії",
         "no_reaction": "Без реакції",
         "skip_action": "Втрата дії"
+      },
+      "maxCr": {
+        "targetLevel": "CR або рівень цілі",
+        "casterLevel": "Рівень заклинача",
+        "fixed": "Фіксований CR"
+      },
+      "hpMode": {
+        "pool": "Окремий запас HP",
+        "tempHp": "Тимчасові HP"
       }
     },
     "hints": {

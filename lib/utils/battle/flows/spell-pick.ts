@@ -40,6 +40,7 @@ import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { cantripTier } from '@/lib/utils/spells/model/dice';
+import type { TransformEffect } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { BookSpell } from '@/types/spells';
@@ -80,26 +81,24 @@ const AUTO_TARGETING = [
     'everyone',
 ];
 
+const needsForm = (e: { kind: string }): e is TransformEffect =>
+    e.kind === 'transform' &&
+    !(e as TransformEffect).unitId &&
+    !!((e as TransformEffect).pick || (e as TransformEffect).options);
+
 export function choiceOf(
     effects: NonNullable<BookSpell['spellEffects']>
 ): SpellPick['choice'] {
     for (const e of effects) {
-        if (e.kind === 'transform' && e.pick && !e.unitId)
-            return { kind: 'unit', creatureType: e.pick.creatureType };
+        if (needsForm(e)) return { kind: 'unit', effect: e };
 
         if (e.kind === 'chooseOne') {
-            const at = e.options.findIndex(
-                (o) => o.kind === 'transform' && o.pick && !o.unitId
-            );
+            const at = e.options.findIndex(needsForm);
 
             const option = e.options[at];
 
-            if (option?.kind === 'transform' && option.pick)
-                return {
-                    kind: 'unit',
-                    creatureType: option.pick.creatureType,
-                    onOption: at,
-                };
+            if (option?.kind === 'transform')
+                return { kind: 'unit', effect: option, onOption: at };
         }
 
         if (e.kind === 'grantSpell')

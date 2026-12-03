@@ -31,7 +31,14 @@
       },
       "transform": {
         "unitId": "Unit form",
-        "duration": "Duration (rounds)"
+        "duration": "Duration (rounds)",
+        "options": "Form menu (pick units)",
+        "maxCr": "CR limit",
+        "perTarget": "Each target picks its own form",
+        "hpMode": "Form HP",
+        "pick": {
+          "creatureType": "Creature type (optional)"
+        }
       },
       "hitRider": {
         "attackKind": "Attack kind",
@@ -180,6 +187,15 @@
         "no_bonus_action": "No bonus action",
         "no_reaction": "No reaction",
         "skip_action": "Lost action"
+      },
+      "maxCr": {
+        "targetLevel": "Target CR or level",
+        "casterLevel": "Caster level",
+        "fixed": "Fixed CR"
+      },
+      "hpMode": {
+        "pool": "Separate HP pool",
+        "tempHp": "Temporary HP"
       }
     },
     "hints": {

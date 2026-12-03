@@ -175,8 +175,20 @@ export function describeSpellOnly(
             return [
                 seg('summary.spellOnly.transform', {
                     rounds: durationSeg(effect.duration.rounds),
+                    hasMenu: yn(effect.options),
+                    count: effect.options?.length ?? 0,
                     picks: yn(effect.pick),
                     type: effect.pick?.creatureType ?? '',
+                    capKind:
+                        typeof effect.pick?.maxCr === 'number'
+                            ? 'fixed'
+                            : (effect.pick?.maxCr ?? 'targetLevel'),
+                    cap:
+                        typeof effect.pick?.maxCr === 'number'
+                            ? effect.pick.maxCr
+                            : 0,
+                    perTarget: yn(effect.perTarget),
+                    tempHp: yn(effect.hpMode === 'tempHp'),
                 }),
             ];
 

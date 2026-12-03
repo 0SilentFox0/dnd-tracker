@@ -4,7 +4,10 @@ import type {
     SpellChain,
 } from '@/lib/utils/battle/spell/spell-targeting';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
+import type {
+    SpellTargetFilter,
+    TransformEffect,
+} from '@/lib/utils/spells/model/schema';
 import type { GridPoint, SpellTemplate } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
@@ -26,7 +29,7 @@ export interface SpellPick {
     options?: Segment[][];
     /** the caster also picks a unit form or a spell from the library */
     choice?:
-        | { kind: 'unit'; creatureType?: string; onOption?: number }
+        | { kind: 'unit'; effect: TransformEffect; onOption?: number }
         | { kind: 'spell'; maxLevel: number; onOption?: number };
     inputDice?: { label: string; max: number; sides: number };
     inline?: { spellId: string; grantKey: string };
@@ -67,6 +70,7 @@ export interface SpellFlowState {
     castLevel?: number;
     optionIndex?: number;
     pickedId?: string;
+    pickedIds?: Record<string, string>;
     inputCount?: number;
     damage: (number | undefined)[];
     /** casting test: manual roll (and the second one some systems ask for) or the server roll */
@@ -101,6 +105,7 @@ export type SpellFlowAction =
     | { type: 'SET_CAST_LEVEL'; castLevel: number; pick: SpellPick }
     | { type: 'SET_OPTION'; index: number }
     | { type: 'SET_PICKED'; id: string | undefined }
+    | { type: 'PICK_FOR'; targetId: string; id: string | undefined }
     | { type: 'SET_INPUT'; count: number }
     | { type: 'SET_ATTACK'; id: string; value: number | undefined }
     | { type: 'TO_TARGETS' }
