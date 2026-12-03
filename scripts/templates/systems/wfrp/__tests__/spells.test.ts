@@ -335,3 +335,84 @@ describe('listed spell power', () => {
         ).toContain('must be native');
     });
 });
+
+describe('summon and chooseOne', () => {
+    const summon = { kind: 'summon', unitId: 'mire-skeleton', count: 1 };
+
+    const transform = {
+        kind: 'transform',
+        options: ['gaunt-wolf', 'mire-skeleton'],
+        revertAtZero: true,
+        duration: { rounds: 10 },
+    };
+
+    const row = (
+        spellEffects: unknown[],
+        targeting: unknown = { kind: 'self' }
+    ): Row => ({
+        name: 'Fixture Call',
+        level: 1,
+        cost: 'action',
+        description: 'A low call that stirs something in the mire to rise.',
+        casting: { magic: { cn: 6, kind: 'arcane', overcast: null } },
+        targeting,
+        spellEffects,
+        lists: ['School of Embers'],
+    });
+
+    const issuesOf = (r: Row) => spellIssues(r).join('\n');
+
+    it('accepts a unit summon with a wfrp start condition', () => {
+        expect(spellIssues(row([summon]))).toEqual([]);
+        expect(
+            spellIssues(
+                row([
+                    {
+                        ...summon,
+                        startCondition: 'prone',
+                        endsWithCaster: true,
+                    },
+                ])
+            )
+        ).toEqual([]);
+    });
+
+    it('accepts chooseOne of summon and transform options', () => {
+        expect(
+            spellIssues(
+                row([{ kind: 'chooseOne', options: [summon, transform] }])
+            )
+        ).toEqual([]);
+    });
+
+    it('rejects groups, unknown or forbidden start conditions', () => {
+        expect(
+            issuesOf(row([{ kind: 'summon', group: 'Beasts', tier: 1 }]))
+        ).toContain('needs a unitId');
+        expect(
+            issuesOf(row([{ ...summon, startCondition: 'frightened' }]))
+        ).toContain('is not a wfrp condition');
+        expect(
+            issuesOf(row([{ ...summon, startCondition: 'unconscious' }]))
+        ).toContain('is not allowed');
+        expect(issuesOf(row([{ ...summon, scaling: { hp: '1' } }]))).toContain(
+            'field "scaling"'
+        );
+    });
+
+    it('rejects other chooseOne options and non-self targeting', () => {
+        expect(
+            issuesOf(
+                row([
+                    {
+                        kind: 'chooseOne',
+                        options: [summon, { kind: 'note', text: 'x' }],
+                    },
+                ])
+            )
+        ).toContain('is not allowed (summon or transform only)');
+        expect(issuesOf(row([summon], { kind: 'enemy', range: 30 }))).toContain(
+            'does not fit a summon spell'
+        );
+    });
+});

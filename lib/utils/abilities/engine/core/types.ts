@@ -3,7 +3,7 @@ import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { ResolvedScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type {
     AnchoredZoneState,
     BattleMapConfig,
@@ -55,6 +55,12 @@ export interface SummonRequest {
     concentrationOf?: { casterId: string; castId: string };
     castId?: string;
     scaling?: ResolvedScaling;
+    startCondition?: {
+        key: string;
+        source: ActiveEffect['source'];
+        sourceName: LogLine;
+    };
+    endsWithCaster?: true;
 }
 
 export interface AbilityRunResult {

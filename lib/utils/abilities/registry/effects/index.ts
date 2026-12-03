@@ -507,6 +507,8 @@ const BASE_EFFECT_REGISTRY: {
             { name: 'tier', input: 'number', optional: true },
             { name: 'count', input: 'number', optional: true },
             DURATION_FIELD,
+            { name: 'startCondition', input: 'text', optional: true },
+            { name: 'endsWithCaster', input: 'toggle', optional: true },
             { name: 'scaling.hp', input: 'text', optional: true },
             { name: 'scaling.ac', input: 'text', optional: true },
             { name: 'scaling.attackBonus', input: 'text', optional: true },

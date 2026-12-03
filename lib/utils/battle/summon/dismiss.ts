@@ -14,10 +14,22 @@ const expired = (
 ) => {
     const object = p.battleData.summonLife ?? p.battleData.object;
 
+    const casterId = p.battleData.summonLife?.casterId;
+
+    const caster = casterId
+        ? ps.find((c) => c.basicInfo.id === casterId)
+        : undefined;
+
+    const casterGone =
+        !!casterId &&
+        (!caster || !isActive(caster) || caster.combatStats.currentHp <= 0);
+
     return (
         !!object &&
         isActive(p) &&
-        ((object.expiresRound !== undefined && round > object.expiresRound) ||
+        (casterGone ||
+            (object.expiresRound !== undefined &&
+                round > object.expiresRound) ||
             !ruleSystemOf(rules).magic.sustain.anchorLive(
                 ps,
                 object.concentrationOf

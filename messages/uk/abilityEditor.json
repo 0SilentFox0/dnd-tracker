@@ -47,6 +47,8 @@
     "tier": "Tier (рівень юніта 1–7)",
     "hpPercent": "HP, %",
     "includeConditions": "Зняти й стани",
+    "startCondition": "Стан при появі (ключ)",
+    "endsWithCaster": "Зникає, коли кастер повалений",
     "includeBuffs": "Зняти й корисні ефекти",
     "positive": "Корисна мітка",
     "maneuver": "Маневр",

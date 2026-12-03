@@ -11,12 +11,16 @@ import {
     appendToInitiativeEnd,
     nextInstanceNumber,
 } from '@/lib/utils/battle/summon/append-summoned-unit';
-import { buildInlineSummon, lifeOf } from '@/lib/utils/battle/summon/inline-summon';
+import {
+    buildInlineSummon,
+    lifeOf,
+} from '@/lib/utils/battle/summon/inline-summon';
 import {
     buildPhantom,
     dismissPhantoms,
 } from '@/lib/utils/battle/summon/phantom-summon';
 import { applyResolvedScaling } from '@/lib/utils/battle/summon/scaling';
+import { applyStartCondition } from '@/lib/utils/battle/summon/start-condition';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { pickOne } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -236,21 +240,35 @@ export async function applyAbilitySummons(
                 battleData: {
                     ...scaled.battleData,
                     summonedBy: req.ownerId,
-                    ...(req.spellId &&
+                    ...(((req.spellId &&
                         (req.expiresRound !== undefined ||
-                            req.concentrationOf) && {
-                            summonLife: lifeOf(req),
-                        }),
+                            req.concentrationOf)) ||
+                        req.endsWithCaster) && {
+                        summonLife: lifeOf(req),
+                    }),
                 },
             };
 
             const weakened = banish(next, withOwner);
 
+            const started = req.startCondition
+                ? applyStartCondition(
+                      [weakened.participant],
+                      weakened.participant.basicInfo.id,
+                      req.startCondition,
+                      {
+                          round: opts.round ?? 1,
+                          rules: opts.rules,
+                          rng: opts.rng,
+                      }
+                  )[0]
+                : weakened.participant;
+
             if (weakened.message) banished.push(weakened.message);
 
             const { finalOrder, added } = appendToInitiativeEnd(
                 next,
-                weakened.participant,
+                started,
                 opts.rules
             );
 

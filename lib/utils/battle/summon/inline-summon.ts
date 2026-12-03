@@ -74,10 +74,18 @@ export function inlineUnitRow(
 }
 
 export function lifeOf(
-    req: Pick<SummonRequest, 'spellId' | 'expiresRound' | 'concentrationOf'>
+    req: Pick<
+        SummonRequest,
+        | 'spellId'
+        | 'expiresRound'
+        | 'concentrationOf'
+        | 'endsWithCaster'
+        | 'ownerId'
+    >
 ): SummonLife {
     return {
         spellId: req.spellId ?? '',
+        ...(req.endsWithCaster && { casterId: req.ownerId }),
         ...(req.expiresRound !== undefined && {
             expiresRound: req.expiresRound,
         }),

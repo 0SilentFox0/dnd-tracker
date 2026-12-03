@@ -205,6 +205,7 @@ export interface SummonLife {
     spellId: string;
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };
+    casterId?: string;
 }
 
 export interface BattleParticipantBasicInfo {
