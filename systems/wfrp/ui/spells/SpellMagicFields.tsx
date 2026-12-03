@@ -9,6 +9,7 @@ import { ResistTestFields } from './ResistTestFields';
 import { HudSection } from '@/components/hud/form';
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     asMagicSpell,
