@@ -9,7 +9,7 @@ import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
 import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/percentile/difficulty';
 import { SKILL_CATALOG } from '@/systems/wfrp/rules/skills/catalog';
 
-const TEST_OPTIONS = [
+export const TEST_OPTIONS = [
     ...CHARACTERISTIC_KEYS.map((key) => ({
         value: key,
         label: `gameTerms.characteristics.${key}.label`,

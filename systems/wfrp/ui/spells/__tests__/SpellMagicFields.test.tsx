@@ -207,4 +207,50 @@ describe('SpellMagicFields', () => {
         expect(screen.getByText('spellEditor.basic.level')).toBeTruthy();
         expect(spellCostKeysOf(false)).toContain('long');
     });
+
+    it('adds a second attribute row (array) and removes back to one (object)', () => {
+        render(
+            <Harness initial={getDefaultSpellFormData()}>
+                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+            </Harness>
+        );
+
+        const add = () =>
+            fireEvent.click(
+                screen.getByRole('button', {
+                    name: 'wfrpMagic.ui.editor.attributeAdd',
+                })
+            );
+
+        add();
+
+        expect(last().casting?.magic?.attribute).toEqual({
+            condition: 'stunned',
+        });
+
+        add();
+
+        expect(last().casting?.magic?.attribute).toEqual([
+            { condition: 'stunned' },
+            { condition: 'bleeding' },
+        ]);
+
+        fireEvent.click(
+            screen.getAllByRole('button', {
+                name: 'wfrpMagic.ui.editor.attributeRemove',
+            })[1]
+        );
+
+        expect(last().casting?.magic?.attribute).toEqual({
+            condition: 'stunned',
+        });
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'wfrpMagic.ui.editor.attributeRemove',
+            })
+        );
+
+        expect(last().casting?.magic?.attribute).toBeUndefined();
+    });
 });

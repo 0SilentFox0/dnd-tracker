@@ -75,7 +75,7 @@ export const WFRP_META = {
             packs: {
                 battle: 8.6,
                 characterSheet: 9.7,
-                contentLibrary: 9.1,
+                contentLibrary: 9.5,
             },
             pages: { character: 4, dmCharacter: 4, dmCharacters: 2 },
         },

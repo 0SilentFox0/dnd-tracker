@@ -145,6 +145,11 @@
       "onPass_none": "No effect",
       "onPass_half": "Half effect",
       "attributeLevels": "Levels",
+      "attributePerSl": "Per N cast SL (+1 level)",
+      "attributeRounds": "Rounds (0 = default)",
+      "attributeEndTest": "Ends with a test",
+      "attributeAdd": "Add a condition",
+      "attributeRemove": "Remove the condition",
       "condition": {
         "bleeding": "Bleeding",
         "fatigued": "Fatigued",

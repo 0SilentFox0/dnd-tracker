@@ -2,26 +2,19 @@
 
 import { useEffect } from 'react';
 
+import { AttributeRows } from './AttributeRows';
 import { MagicSelects } from './MagicSelects';
 import { ResistTestFields } from './ResistTestFields';
 
 import { HudSection } from '@/components/hud/form';
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
-import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import {
-    attributesOf,
-    withFirstAttribute,
-} from '@/lib/utils/spells/model/attributes';
 import {
     asMagicSpell,
     DEFAULT_SPELL_MAGIC,
     withSpellMagic,
 } from '@/lib/utils/spells/model/form';
-
-const MAX_ATTRIBUTE_LEVELS = 3;
 
 const TARGET_TAGS = ['undead'] as const;
 
@@ -84,12 +77,6 @@ export function SpellMagicFields({
     const set = (patch: Partial<typeof magic>) =>
         setFormData(withSpellMagic(formData, { ...magic, ...patch }));
 
-    const first = attributesOf(magic)[0];
-
-    const condition = conditions.find((c) => c.key === first?.condition);
-
-    const levelCap = Math.min(condition?.maxLevel ?? 1, MAX_ATTRIBUTE_LEVELS);
-
     const { filterable, tags, toggleTag } = useTargetTags(
         formData,
         setFormData
@@ -99,12 +86,7 @@ export function SpellMagicFields({
         <div className="col-span-2">
             <HudSection title={te('title')}>
                 <div className="grid grid-cols-2 gap-4 [&>*]:min-w-0">
-                    <MagicSelects
-                        magic={magic}
-                        set={set}
-                        conditions={conditions}
-                        te={te}
-                    />
+                    <MagicSelects magic={magic} set={set} te={te} />
                     <ResistTestFields
                         formData={formData}
                         setFormData={setFormData}
@@ -143,28 +125,12 @@ export function SpellMagicFields({
                                 {te(`targetTag_${tag}`)}
                             </label>
                         ))}
-                    {first && levelCap > 1 && (
-                        <div>
-                            <Label htmlFor="magic-attribute-levels">
-                                {te('attributeLevels')}
-                            </Label>
-                            <BoundedNumberInput
-                                id="magic-attribute-levels"
-                                min={1}
-                                max={levelCap}
-                                value={first.levels ?? 1}
-                                onCommit={(levels) =>
-                                    set({
-                                        attribute: withFirstAttribute(magic, {
-                                            ...first,
-                                            levels,
-                                        }),
-                                    })
-                                }
-                                className="w-24"
-                            />
-                        </div>
-                    )}
+                    <AttributeRows
+                        magic={magic}
+                        set={set}
+                        conditions={conditions}
+                        te={te}
+                    />
                 </div>
             </HudSection>
         </div>

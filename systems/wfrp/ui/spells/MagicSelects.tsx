@@ -1,14 +1,9 @@
 'use client';
 
-import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import {
-    attributesOf,
-    withFirstAttribute,
-} from '@/lib/utils/spells/model/attributes';
 import type { DEFAULT_SPELL_MAGIC } from '@/lib/utils/spells/model/form';
 import { SPELL_MAGIC_KINDS } from '@/lib/utils/spells/model/schema';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
@@ -24,12 +19,10 @@ type IgnoreKey = (typeof IGNORE_KEYS)[number];
 export function MagicSelects({
     magic,
     set,
-    conditions,
     te,
 }: {
     magic: Magic;
     set(patch: Partial<Magic>): void;
-    conditions: SpellMagicFieldsProps['conditions'];
     te(key: string): string;
 }) {
     const t = useTranslator();
@@ -80,33 +73,6 @@ export function MagicSelects({
                         value: k,
                         label: te(`overcast${k[0].toUpperCase()}${k.slice(1)}`),
                     }))}
-                />
-            </div>
-            <div>
-                <Label htmlFor="magic-attribute">{te('attribute')}</Label>
-                <SelectField
-                    id="magic-attribute"
-                    value={attributesOf(magic)[0]?.condition ?? ''}
-                    onValueChange={(key) =>
-                        set({
-                            attribute: withFirstAttribute(
-                                magic,
-                                key
-                                    ? {
-                                          ...attributesOf(magic)[0],
-                                          condition: key,
-                                      }
-                                    : undefined
-                            ),
-                        })
-                    }
-                    placeholder={te('attribute')}
-                    options={conditions.map((c) => ({
-                        value: c.key,
-                        label: te(`condition.${c.key}`),
-                    }))}
-                    allowNone
-                    noneLabel={te('attributeNone')}
                 />
             </div>
             <div>
