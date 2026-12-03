@@ -67,7 +67,7 @@ describe('PlayerDraftForm required selects', () => {
 
         expect(submit()?.disabled).toBe(true);
         expect(
-            screen.getAllByText(/no races|немає рас/i).length
+            screen.getAllByText('characters.draft.noRaces').length
         ).toBeGreaterThan(0);
     });
 
@@ -77,6 +77,6 @@ describe('PlayerDraftForm required selects', () => {
         render(<PlayerDraftForm campaignId="camp" />);
 
         expect(submit()?.disabled).toBe(true);
-        expect(screen.getAllByText(/class|клас/i).length).toBeGreaterThan(0);
+        expect(screen.getAllByText('characters.draft.classRequired').length).toBeGreaterThan(0);
     });
 });
