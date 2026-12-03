@@ -77,6 +77,8 @@ export function WorldMapView({
 
     const still = useReducedMotion();
 
+    const ready = size.width > 0;
+
     const layout = buildMapLayout({ map, geometry, mode, compact, tool });
 
     return (
@@ -94,18 +96,17 @@ export function WorldMapView({
             )}
             {...gestures.root}
         >
-            {size.width > 0 ? (
+            {ready ? (
                 <MapBackdrop src={map.imageUrl} sizes={layout.sizes} />
             ) : null}
             <div ref={outerRef} className="absolute inset-0">
-                {/* container is always mounted so useViewport can attach its wheel listener on the first commit */}
                 <MapSheet
                     containerRef={viewport.containerRef}
                     box={box}
                     gestureProps={gestures.sheet}
                     layout={layout}
                 >
-                    {size.width > 0 ? (
+                    {ready ? (
                         <MapScene
                             props={{
                                 selectedId,

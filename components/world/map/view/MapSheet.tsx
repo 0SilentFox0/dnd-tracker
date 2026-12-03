@@ -2,13 +2,15 @@
 
 import type { HTMLAttributes, ReactNode, RefObject } from 'react';
 
-import { WorldMapProvider, type buildMapLayout } from './WorldMapContext';
+import { type WorldMapLayout, WorldMapProvider } from './WorldMapContext';
+
+import type { WorldMapGeometry } from '@/lib/hooks/world';
 
 interface MapSheetProps {
     containerRef: RefObject<HTMLDivElement | null>;
-    box: { left: number; top: number; width: number; height: number };
+    box: WorldMapGeometry['box'];
     gestureProps: HTMLAttributes<HTMLDivElement>;
-    layout: ReturnType<typeof buildMapLayout>;
+    layout: WorldMapLayout;
     children: ReactNode;
 }
 
@@ -20,6 +22,7 @@ export function MapSheet({
     children,
 }: MapSheetProps) {
     return (
+        // container is always mounted so useViewport can attach its wheel listener on the first commit
         <div
             ref={containerRef}
             data-testid="world-map-box"

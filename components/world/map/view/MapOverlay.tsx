@@ -4,10 +4,10 @@ import { CursorHint } from './CursorHint';
 import type { WorldMapViewProps } from './types';
 import { ZoomControls } from './ZoomControls';
 
-import type { HintPointer, useWorldMapGeometry } from '@/lib/hooks/world';
+import type { HintPointer, WorldMapGeometry } from '@/lib/hooks/world';
 
 interface MapOverlayProps {
-    geometry: ReturnType<typeof useWorldMapGeometry>;
+    geometry: WorldMapGeometry;
     slots?: WorldMapViewProps['slots'];
     pointer?: HintPointer | null;
 }
