@@ -226,6 +226,7 @@ export function ConditionFields({
                         type="number"
                         min={1}
                         max={CONDITION_LIMITS.rounds}
+                        placeholder={t('permanent')}
                         value={rounds.value}
                         onChange={(e) => rounds.set(e.target.value)}
                     />

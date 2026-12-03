@@ -166,7 +166,7 @@
     "dialog": {
       "title": "Conditions",
       "level": "Levels",
-      "rounds": "Rounds (empty = permanent)",
+      "rounds": "Rounds",
       "permanent": "permanent",
       "apply": "Apply",
       "reduce": "−1",
