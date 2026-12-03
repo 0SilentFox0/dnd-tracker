@@ -617,6 +617,7 @@ const castSpellShape = {
     castLevel: z.number().int().min(0).max(9).optional(),
     targetIds: z.array(z.string()).default([]),
     targetCell: mapCellSchema.optional(),
+    passengerId: z.string().min(1).max(64).optional(),
     diceRolls: z.array(z.number()).default([]),
     saveRolls: z
         .array(

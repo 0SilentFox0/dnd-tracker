@@ -23,7 +23,7 @@ import {
     modeTargetHiddenText,
 } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
-import { inputDiceOf } from '@/lib/utils/battle/spell/cast/state';
+import { cellPushOf, inputDiceOf } from '@/lib/utils/battle/spell/cast/state';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
 import {
@@ -272,6 +272,12 @@ export function buildSpellPick(
           )
         : { count: def.dice, sides: 6 };
 
+    const destination = cellPushOf(s.spellEffects ?? []);
+
+    const passenger = s.spellEffects?.some(
+        (e) => e.kind === 'teleportSelf' && e.passenger
+    );
+
     const choose = s.spellEffects?.find((e) => e.kind === 'chooseOne');
 
     const input = inputDiceOf(s.spellEffects ?? []);
@@ -298,6 +304,9 @@ export function buildSpellPick(
                     castLevel: opts.castLevel,
                 }),
             }),
+        ...(destination &&
+            targetMode === 'single' && { destination: { feet: destination.feet } }),
+        ...(passenger && { passenger: true }),
         ...(choose && { options: choose.options.map(describeEffect) }),
         ...(choice && { choice }),
         needsSaves: def.resolution.kind === 'save' && !auto,

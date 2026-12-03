@@ -576,5 +576,6 @@
   "adminAuthUnavailable": "The auth service is unavailable",
   "battleForcedApproach": "Under compulsion you can only move toward the source",
   "battleForcedFlee": "Under compulsion you can only move away from the source",
-  "teleportOutOfRange": "The teleport destination is beyond the spell's teleport distance"
+  "teleportOutOfRange": "The destination is beyond the spell's movement distance",
+  "passengerInvalid": "The passenger must be an adjacent ally"
 }

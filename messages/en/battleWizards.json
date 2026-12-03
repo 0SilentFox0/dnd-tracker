@@ -150,7 +150,9 @@
       "notSuitable": "Not suitable",
       "pickOption": "Choose an option",
       "pickForm": "Form",
-      "pickSpell": "Spell"
+      "pickSpell": "Spell",
+      "pickPassenger": "Passenger",
+      "noPassenger": "No passenger"
     },
     "saveRoll": "Saving throw",
     "book": {

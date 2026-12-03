@@ -243,6 +243,12 @@ export const hasMoveSelf = (effects: SpellEffect[]) =>
 export const teleportSelfOf = (effects: SpellEffect[]) =>
     effects.find((e) => e.kind === 'teleportSelf');
 
+export const cellPushOf = (effects: SpellEffect[]) => {
+    const found = effects.find((e) => e.kind === 'push' && e.mode === 'toCell');
+
+    return found?.kind === 'push' ? found : undefined;
+};
+
 export const inputDiceOf = (
     effects: SpellEffect[]
 ): { label: string; max: number } | undefined => {

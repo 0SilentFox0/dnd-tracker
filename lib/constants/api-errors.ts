@@ -449,6 +449,7 @@ export const API_ERRORS = {
     BATTLE_SPELL_SOURCE_UNAVAILABLE: 'errors.battleSpellSourceUnavailable',
     BATTLE_TARGET_OUT_OF_SIDE: 'errors.battleTargetOutOfSide',
     BATTLE_TELEPORT_OUT_OF_RANGE: 'errors.teleportOutOfRange',
+    BATTLE_PASSENGER_INVALID: 'errors.passengerInvalid',
     BATTLE_TIME_ONLY_DURATION_CAST: 'errors.battleTimeOnlyDurationCast',
     BATTLE_UNAVAILABLE: 'errors.battleUnavailable',
     BATTLE_UNIT_NOT_FOUND: 'errors.battleUnitNotFound',

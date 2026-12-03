@@ -8,10 +8,17 @@ import type {
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
-import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { cellDistance, gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
 import { feetToCells } from '@/lib/utils/battle/grid/template';
+import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { inputDiceOf, teleportSelfOf } from '@/lib/utils/battle/spell/cast/state';
+import { passengerAdjacent } from '@/lib/utils/battle/spell/cast/move-self';
+import {
+    cellPushOf,
+    inputDiceOf,
+    teleportSelfOf,
+} from '@/lib/utils/battle/spell/cast/state';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import {
     pacifiedBlock,
@@ -102,6 +109,70 @@ function assertTeleportInRange(
         );
 }
 
+function resolveDestination(
+    ctx: BattleMutationContext,
+    data: SpellRequestData,
+    order: BattleParticipant[],
+    effects: Parameters<typeof cellPushOf>[0] | undefined,
+    targetIds: string[]
+): GridPoint | undefined {
+    const push = cellPushOf(effects ?? []);
+
+    const cell = data.targetCell;
+
+    if (!push || !cell) return undefined;
+
+    const grid = gridOf(ctx.meta.map);
+
+    const { map } = ctx.meta;
+
+    const target = targetIds[0] ? findParticipant(order, targetIds[0]) : undefined;
+
+    const from = target?.battleData.position;
+
+    if (
+        !map ||
+        !from ||
+        !inBounds(map, cell) ||
+        cellDistance(from, cell, grid) > feetToCells(push.feet, ctx.meta.rules)
+    )
+        throw new BattleRuleError(
+            'invalid_target',
+            API_ERRORS.BATTLE_TELEPORT_OUT_OF_RANGE
+        );
+
+    return cell;
+}
+
+function resolvePassenger(
+    ctx: BattleMutationContext,
+    data: SpellRequestData,
+    order: BattleParticipant[],
+    caster: BattleParticipant,
+    effects: Parameters<typeof teleportSelfOf>[0] | undefined
+): string | undefined {
+    if (!data.passengerId) return undefined;
+
+    const passenger = findParticipant(order, data.passengerId);
+
+    const valid =
+        !!teleportSelfOf(effects ?? [])?.passenger &&
+        !!passenger &&
+        passenger.basicInfo.id !== caster.basicInfo.id &&
+        canInteract(caster, passenger) &&
+        !isHostile(ctx.meta.map, caster, passenger) &&
+        !!ctx.meta.map &&
+        passengerAdjacent(ctx.meta.map, caster, passenger, gridOf(ctx.meta.map));
+
+    if (!valid)
+        throw new BattleRuleError(
+            'invalid_target',
+            API_ERRORS.BATTLE_PASSENGER_INVALID
+        );
+
+    return data.passengerId;
+}
+
 export function resolveCastTargets(
     ctx: BattleMutationContext,
     data: SpellRequestData,
@@ -157,6 +228,24 @@ export function resolveCastTargets(
 
     assertTeleportInRange(ctx, caster, definition.effects, resolution.centre);
 
+    const destination = resolution.centre
+        ? undefined
+        : resolveDestination(
+              ctx,
+              data,
+              order,
+              definition.effects,
+              resolution.targetIds
+          );
+
+    const passengerId = resolvePassenger(
+        ctx,
+        data,
+        order,
+        caster,
+        definition.effects
+    );
+
     if (definition.perObjectFeet && !data.preview)
         assertObjectsNear(
             ctx,
@@ -195,7 +284,11 @@ export function resolveCastTargets(
             API_ERRORS.BATTLE_ABILITY_CONDITION_UNMET
         );
 
-    return resolution;
+    return {
+        ...resolution,
+        ...(destination && { destination }),
+        ...(passengerId && { passengerId }),
+    };
 }
 
 export function prepareCastDice(

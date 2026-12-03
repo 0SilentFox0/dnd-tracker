@@ -65,6 +65,9 @@ export function applyPush(
             ],
         };
 
+    const eventCell =
+        'targetCell' in input.event ? input.event.targetCell : undefined;
+
     const messages: LogLine[] = [];
 
     const downed: EffectApplyResult['downed'] = [];
@@ -85,7 +88,7 @@ export function applyPush(
         const { position, steps } = forceMove(map, ps, target, {
             mode: effect.mode ?? 'away',
             from: origin,
-            to: ctx.aim,
+            to: ctx.aim ?? eventCell,
             cells: effect.feet / cellFeet,
             teleport: effect.teleport,
             rules: ctx.rules,

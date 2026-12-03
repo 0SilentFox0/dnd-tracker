@@ -14,6 +14,8 @@ import {
     isOnMap,
     occupiedBy,
 } from '@/lib/utils/battle/grid/occupancy';
+import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -201,7 +203,7 @@ export function teleportTo(
     return { participants: next, message: joinLines(messages, ' ') };
 }
 
-function passengerAdjacent(
+export function passengerAdjacent(
     map: BattleMapConfig,
     mover: BattleParticipant,
     passenger: BattleParticipant,
@@ -214,5 +216,22 @@ function passengerAdjacent(
         map,
         cellsOf(mover, grid),
         cellsOf(passenger, grid)
+    );
+}
+
+export function passengerCandidates(
+    map: BattleMapConfig | null | undefined,
+    participants: BattleParticipant[],
+    caster: BattleParticipant
+): BattleParticipant[] {
+    if (!map || !isOnMap(caster)) return [];
+
+    const grid = gridOf(map);
+
+    return participants.filter(
+        (p) =>
+            canInteract(caster, p) &&
+            !isHostile(map, caster, p) &&
+            passengerAdjacent(map, caster, p, grid)
     );
 }

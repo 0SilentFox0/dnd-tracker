@@ -1070,6 +1070,138 @@ describe('spell mutation', () => {
             });
         });
 
+        describe('creature-targeted destination and passenger', () => {
+            const posOf = (out: { participants: BattleParticipant[] }, id: string) =>
+                out.participants.find((p) => p.basicInfo.id === id)?.battleData
+                    .position;
+
+            const pushRow = (feet: number) =>
+                ({
+                    ...spellRow,
+                    spellEffects: [
+                        { kind: 'push', feet, from: 'caster', mode: 'toCell' },
+                    ],
+                }) as unknown as Spell;
+
+            it('toCell push moves a creature-targeted enemy to the chosen cell', async () => {
+                const out = await mutation(pushRow(30))(
+                    onMap(),
+                    body({ targetCell: { x: 9, y: 2 } }) as never
+                );
+
+                expect(posOf(out, 'gob')).toEqual({ x: 9, y: 2 });
+            });
+
+            it('toCell destination beyond the push range is rejected', async () => {
+                await expect(
+                    mutation(pushRow(30))(
+                        onMap(),
+                        body({ targetCell: { x: 12, y: 2 } }) as never
+                    )
+                ).rejects.toMatchObject({
+                    message: API_ERRORS.BATTLE_TELEPORT_OUT_OF_RANGE,
+                });
+            });
+
+            it('toCell destination off the map is rejected', async () => {
+                await expect(
+                    mutation(pushRow(60))(
+                        onMap(),
+                        body({ targetCell: { x: 5, y: 25 } }) as never
+                    )
+                ).rejects.toMatchObject({
+                    message: API_ERRORS.BATTLE_TELEPORT_OUT_OF_RANGE,
+                });
+            });
+
+            const doorRow = {
+                ...withTargeting({
+                    kind: 'template',
+                    shape: 'circle',
+                    size: 5,
+                    side: 'all',
+                    maxTargets: 20,
+                    exact: true,
+                    range: 150,
+                }),
+                spellEffects: [
+                    { kind: 'teleportSelf', feet: 500, passenger: true },
+                ],
+            } as unknown as Spell;
+
+            const buddy = (x: number) =>
+                placed(
+                    participant('buddy', {
+                        side: ParticipantSide.ALLY,
+                        controlledBy: 'user-1',
+                    }),
+                    { x, y: 2 }
+                );
+
+            const withBuddy = (x: number) => {
+                const base = onMap();
+
+                return {
+                    ...base,
+                    participants: [...base.participants, buddy(x)],
+                };
+            };
+
+            it('carries the chosen adjacent ally to the destination', async () => {
+                const out = await mutation(doorRow)(
+                    withBuddy(3),
+                    body({
+                        targetIds: [],
+                        targetCell: { x: 10, y: 8 },
+                        passengerId: 'buddy',
+                    }) as never
+                );
+
+                expect(posOf(out, 'hero')).toEqual({ x: 10, y: 8 });
+
+                const landed = posOf(out, 'buddy') ?? { x: -9, y: -9 };
+
+                expect(
+                    Math.max(Math.abs(landed.x - 10), Math.abs(landed.y - 8))
+                ).toBe(1);
+            });
+
+            it('a non-adjacent passenger is rejected', async () => {
+                await expect(
+                    mutation(doorRow)(
+                        withBuddy(8),
+                        body({
+                            targetIds: [],
+                            targetCell: { x: 10, y: 8 },
+                            passengerId: 'buddy',
+                        }) as never
+                    )
+                ).rejects.toMatchObject({
+                    message: API_ERRORS.BATTLE_PASSENGER_INVALID,
+                });
+            });
+
+            it('an enemy passenger is rejected', async () => {
+                await expect(
+                    mutation(doorRow)(
+                        onMap({
+                            participants: [
+                                placed(caster, { x: 2, y: 2 }),
+                                placed(goblin, { x: 3, y: 2 }),
+                            ],
+                        }),
+                        body({
+                            targetIds: [],
+                            targetCell: { x: 10, y: 8 },
+                            passengerId: 'gob',
+                        }) as never
+                    )
+                ).rejects.toMatchObject({
+                    message: API_ERRORS.BATTLE_PASSENGER_INVALID,
+                });
+            });
+        });
+
         it('конус: aimCell — клітинка шаблону біля його центру, а не точка напрямку', async () => {
             const row = withTargeting({
                 kind: 'template',

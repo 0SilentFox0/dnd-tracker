@@ -265,19 +265,19 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
     const teleport = teleportSelfOf(effects);
 
     if (teleport && !params.dryRun) {
-        const primary = targetIds[0]
-            ? findParticipant(flow.ps, targetIds[0])
-            : undefined;
-
         const caster = findParticipant(flow.ps, casterId);
+
+        const candidate = params.passengerId
+            ? findParticipant(flow.ps, params.passengerId)
+            : undefined;
 
         const passengerId =
             teleport.passenger &&
-            primary &&
+            candidate &&
             caster &&
-            primary.basicInfo.id !== casterId &&
-            !isHostile(flow.ctx.map, caster, primary)
-                ? primary.basicInfo.id
+            candidate.basicInfo.id !== casterId &&
+            !isHostile(flow.ctx.map, caster, candidate)
+                ? candidate.basicInfo.id
                 : undefined;
 
         const teleported = teleportTo(

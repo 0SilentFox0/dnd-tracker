@@ -13,6 +13,7 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { CastResourceGate } from '@/lib/utils/rules/systems/types';
 import type { IngredientPlan } from '@/lib/utils/spells/ingredients/plan';
 import type { BattleParticipant } from '@/types/battle';
+import type { GridPoint } from '@/types/battle-grid';
 
 export interface SpellMutationDeps extends SummonDeps {
     loadSpell(spellId: string, campaignId: string): Promise<Spell | null>;
@@ -30,7 +31,7 @@ export type SpellSource = ReturnType<typeof resolveSpellSource>;
 export type Resolution = Extract<
     ReturnType<typeof resolveSpellTargets>,
     { ok: true }
->;
+> & { destination?: GridPoint; passengerId?: string };
 
 export type ChosenSlot = CastResourceGate | null;
 

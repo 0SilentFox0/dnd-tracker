@@ -103,7 +103,10 @@ export async function executeCast(
         rng,
         crit,
         map: ctx.meta.map,
-        ...(resolution.centre && { aim: resolution.centre }),
+        ...((resolution.centre ?? resolution.destination) && {
+            aim: resolution.centre ?? resolution.destination,
+        }),
+        ...(resolution.passengerId && { passengerId: resolution.passengerId }),
         rules: ctx.meta.rules,
         ...(data.preview && { dryRun: true }),
         ...(plan.ingredients && { ingredientUsed: true }),
