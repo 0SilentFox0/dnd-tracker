@@ -82,10 +82,13 @@ export const config = {
         // the first entry skips these extensions, but they are served by the marketing site
         '/en',
         '/en/blog/:path*',
+        '/en/features/:path*',
         '/sitemap.xml',
         '/robots.txt',
         '/indexnow.txt',
         '/blog/:path*',
         '/uk/blog/:path*',
+        '/features/:path*',
+        '/uk/features/:path*',
     ],
 };
