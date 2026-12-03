@@ -248,6 +248,11 @@ export interface TerrainCell {
     zoneId?: string;
 }
 
+export interface RecordDiff<T> {
+    set?: Record<string, T>;
+    removed?: string[];
+}
+
 export interface TerrainDiff {
     set?: { cell: TerrainCell; keys: string[] }[];
     removed?: string[];

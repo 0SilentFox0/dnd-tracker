@@ -35,7 +35,10 @@ import type {
     BattleMapState,
     MapStateDelta,
     MazeConfig,
+    RecordDiff,
+    SpellZoneRuntime,
     TerrainDiff,
+    WallSegment,
 } from '@/types/battle-grid';
 
 // Skills API
@@ -133,6 +136,8 @@ export interface ClientBattleDelta {
         completedAt?: string | null;
         map?: BattleMapConfig | null;
         terrain?: TerrainDiff;
+        spellZones?: RecordDiff<SpellZoneRuntime>;
+        wallSegments?: RecordDiff<WallSegment>;
         walls?: EdgeDiff;
         bars?: EdgeDiff;
         mapState?: MapStateDelta;

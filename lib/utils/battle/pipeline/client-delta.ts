@@ -2,6 +2,7 @@ import { publicPending } from './public-pending';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { diffEdges, EDGE_DIFF_LIMIT } from '@/lib/utils/battle/grid/edge-diff';
+import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
 import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
 import { diffMapState } from '@/lib/utils/battle/map-storage/effective-map';
 import {
@@ -40,6 +41,7 @@ const baseOf = (map: BattleMapConfig) =>
                 ([k]) =>
                     k !== 'terrain' &&
                     k !== 'spellZones' &&
+                    k !== 'wallSegments' &&
                     k !== 'walls' &&
                     k !== 'bars' &&
                     !isModeMapKey(k)
@@ -52,7 +54,13 @@ function mapChange(
     after: BattleMapConfig | null | undefined
 ): Pick<
     ClientBattleDelta['scene'],
-    'map' | 'terrain' | 'walls' | 'bars' | MapModeKey
+    | 'map'
+    | 'terrain'
+    | 'walls'
+    | 'bars'
+    | 'spellZones'
+    | 'wallSegments'
+    | MapModeKey
 > {
     if (after === undefined || before === after) return {};
 
@@ -75,8 +83,14 @@ function mapChange(
 
     const terrain = diffTerrain(before.terrain, after.terrain);
 
+    const spellZones = diffRecord(before.spellZones, after.spellZones);
+
+    const wallSegments = diffRecord(before.wallSegments, after.wallSegments);
+
     return {
         ...(terrain && { terrain }),
+        ...(spellZones && { spellZones }),
+        ...(wallSegments && { wallSegments }),
         ...(walls && { walls }),
         ...(bars && { bars }),
         ...modes,
