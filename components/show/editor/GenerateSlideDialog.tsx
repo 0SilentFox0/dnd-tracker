@@ -4,9 +4,10 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -87,13 +88,31 @@ export function GenerateSlideDialog({
         onOpenChange(next);
     };
 
+    const add = () => {
+        if (!result) return;
+
+        onAdd(result);
+        setPrompt('');
+        close(false, true);
+    };
+
     return (
-        <ResponsiveDialog
-            hud
-            open={open}
-            onOpenChange={close}
-            title={t('generate.title')}
-            footer={
+        <FormDialog
+            dialog={{
+                open,
+                onOpenChange: close,
+                title: t('generate.title'),
+            }}
+            submit={{
+                label: result
+                    ? t('generate.addSlide')
+                    : t('addSlides.generate'),
+                canSubmit: result ? true : !!prompt.trim() && !!option,
+                pending: result ? false : gen.pending,
+            }}
+            form={{ id: FORM_ID, className: 'flex flex-col gap-3' }}
+            onSubmit={result ? add : run}
+            footerExtra={
                 <>
                     <Button
                         type="button"
@@ -102,122 +121,93 @@ export function GenerateSlideDialog({
                     >
                         {tc('actions.cancel')}
                     </Button>
-                    {result ? (
-                        <>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                disabled={gen.pending}
-                                onClick={() => void run()}
-                            >
-                                {t('generate.again')}
-                            </Button>
-                            <Button
-                                type="button"
-                                onClick={() => {
-                                    onAdd(result);
-                                    setPrompt('');
-                                    close(false, true);
-                                }}
-                            >
-                                {t('generate.addSlide')}
-                            </Button>
-                        </>
-                    ) : (
+                    {result && (
                         <Button
-                            type="submit"
-                            form={FORM_ID}
-                            disabled={!prompt.trim() || gen.pending || !option}
+                            type="button"
+                            variant="outline"
+                            disabled={gen.pending}
+                            onClick={() => void run()}
                         >
-                            {t('addSlides.generate')}
+                            {t('generate.again')}
                         </Button>
                     )}
                 </>
             }
         >
-            <form
-                id={FORM_ID}
-                className="flex flex-col gap-3"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    void run();
-                }}
-            >
-                <Textarea
-                    aria-label={t('generate.prompt')}
-                    placeholder={t('generate.prompt')}
-                    rows={4}
-                    maxLength={AI_IMAGE_PROMPT_MAX}
-                    value={prompt}
+            <Textarea
+                aria-label={t('generate.prompt')}
+                placeholder={t('generate.prompt')}
+                rows={4}
+                maxLength={AI_IMAGE_PROMPT_MAX}
+                value={prompt}
+                disabled={gen.pending}
+                onChange={(e) => setPrompt(e.target.value)}
+            />
+            <Label variant="plain" className="flex items-center gap-2 text-sm">
+                <Checkbox
+                    checked={useCampaignStyle}
                     disabled={gen.pending}
-                    onChange={(e) => setPrompt(e.target.value)}
+                    onCheckedChange={(v) => setStyle(v === true)}
                 />
-                <label className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                        checked={useCampaignStyle}
-                        disabled={gen.pending}
-                        onCheckedChange={(v) => setStyle(v === true)}
-                    />
-                    {t('generate.campaignStyle')}
-                </label>
-                <div className="grid gap-2 sm:grid-cols-3">
-                    <SelectField
-                        aria-label={t('generate.aspect')}
-                        value={aspect}
-                        onValueChange={(v) => setAspect(v as AiImageAspect)}
-                        options={AI_IMAGE_ASPECTS.map((a) => ({
-                            value: a,
-                            label: a,
-                        }))}
-                        disabled={gen.pending}
-                    />
-                    <SelectField
-                        aria-label={t('generate.provider')}
-                        value={option?.provider ?? ''}
-                        onValueChange={(v) =>
-                            setChosen({ provider: v as AiProvider })
-                        }
-                        options={gen.providers.map((p) => ({
-                            value: p.provider,
-                            label: AI_PROVIDER_LABELS[p.provider],
-                        }))}
-                        disabled={gen.pending}
-                    />
-                    <SelectField
-                        aria-label={t('generate.model')}
-                        value={model?.id ?? ''}
-                        onValueChange={(v) =>
-                            setChosen({ provider: option?.provider, model: v })
-                        }
-                        options={(option?.models ?? []).map((m) => ({
-                            value: m.id,
-                            label: m.label,
-                        }))}
-                        disabled={gen.pending}
-                    />
-                </div>
-                {gen.pending && (
-                    <p className="text-sm text-hud-muted">
-                        {t('generate.pending')}
-                    </p>
-                )}
-                {gen.error && !gen.pending && (
-                    <p role="alert" className="text-sm text-destructive">
-                        {gen.error}
-                    </p>
-                )}
-                {result && !gen.pending && (
-                    <Image
-                        src={result}
-                        alt={t('generate.resultAlt')}
-                        width={0}
-                        height={0}
-                        sizes="100vw"
-                        unoptimized
-                        className="h-auto max-h-80 w-full rounded-lg object-contain"
-                    />
-                )}
-            </form>
-        </ResponsiveDialog>
+                {t('generate.campaignStyle')}
+            </Label>
+            <div className="grid gap-2 sm:grid-cols-3">
+                <SelectField
+                    aria-label={t('generate.aspect')}
+                    value={aspect}
+                    onValueChange={(v) => setAspect(v as AiImageAspect)}
+                    options={AI_IMAGE_ASPECTS.map((a) => ({
+                        value: a,
+                        label: a,
+                    }))}
+                    disabled={gen.pending}
+                />
+                <SelectField
+                    aria-label={t('generate.provider')}
+                    value={option?.provider ?? ''}
+                    onValueChange={(v) =>
+                        setChosen({ provider: v as AiProvider })
+                    }
+                    options={gen.providers.map((p) => ({
+                        value: p.provider,
+                        label: AI_PROVIDER_LABELS[p.provider],
+                    }))}
+                    disabled={gen.pending}
+                />
+                <SelectField
+                    aria-label={t('generate.model')}
+                    value={model?.id ?? ''}
+                    onValueChange={(v) =>
+                        setChosen({ provider: option?.provider, model: v })
+                    }
+                    options={(option?.models ?? []).map((m) => ({
+                        value: m.id,
+                        label: m.label,
+                    }))}
+                    disabled={gen.pending}
+                />
+            </div>
+            {gen.pending && (
+                <p className="text-sm text-hud-muted">
+                    {t('generate.pending')}
+                </p>
+            )}
+            {gen.error && !gen.pending && (
+                <p role="alert" className="text-sm text-destructive">
+                    {gen.error}
+                </p>
+            )}
+            {result && !gen.pending && (
+                <Image
+                    src={result}
+                    alt={t('generate.resultAlt')}
+                    width={0}
+                    height={0}
+                    sizes="100vw"
+                    unoptimized
+                    className="h-auto max-h-80 w-full rounded-lg object-contain"
+                />
+            )}
+        </FormDialog>
     );
 }

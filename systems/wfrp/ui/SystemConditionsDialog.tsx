@@ -1,11 +1,10 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import type { SystemConditionsDialogProps } from '@/components/systems/types';
-import { Button } from '@/components/ui/button';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { WFRP_CONDITIONS } from '@/systems/wfrp/rules/conditions';
 import {
@@ -16,8 +15,6 @@ import {
     MountSelect,
 } from '@/systems/wfrp/ui/SystemConditionsParts';
 import type { BattleParticipant } from '@/types/battle';
-
-const FORM_ID = 'system-conditions-form';
 
 const toInt = (v: string): number | undefined => {
     const n = parseInt(v, 10);
@@ -79,9 +76,7 @@ function DialogBody({
             inRange(roundsCount, CONDITION_LIMITS.rounds)) &&
         (maxLevel === null || inRange(levelsCount, maxLevel));
 
-    const apply = (e: FormEvent) => {
-        e.preventDefault();
-
+    const apply = () => {
         if (!valid) return;
 
         onSubmit({
@@ -94,56 +89,43 @@ function DialogBody({
     };
 
     return (
-        <ResponsiveDialog
-            open
-            onOpenChange={(open) => !open && onClose()}
-            size="md"
-            hud
-            title={t('title')}
-            description={participant.basicInfo.name}
-            footer={
+        <FormDialog
+            dialog={{
+                open: true,
+                onOpenChange: (open) => !open && onClose(),
+                size: 'md',
+                title: t('title'),
+                description: participant.basicInfo.name,
+            }}
+            submit={{ label: t('apply'), canSubmit: valid, pending: isPending }}
+            cancel={{ label: tClose('close') }}
+            form={{ noValidate: true, className: 'space-y-3 py-2' }}
+            onSubmit={apply}
+            beforeForm={
                 <>
-                    <Button type="button" variant="outline" onClick={onClose}>
-                        {tClose('close')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={!valid || isPending}
-                    >
-                        {t('apply')}
-                    </Button>
+                    <CurrentConditions
+                        current={current}
+                        participantId={participantId}
+                        isPending={isPending}
+                        onSubmit={onSubmit}
+                    />
+
+                    <MalignantToggle participant={participant} />
+
+                    <MountSelect participant={participant} />
                 </>
             }
         >
-            <CurrentConditions
-                current={current}
-                participantId={participantId}
-                isPending={isPending}
-                onSubmit={onSubmit}
+            <ConditionPicker selected={selected} onSelect={setSelected} />
+
+            <ConditionFields
+                rounds={timed ? { value: rounds, set: setRounds } : null}
+                levels={
+                    maxLevel === null
+                        ? null
+                        : { value: levels, set: setLevels, max: maxLevel }
+                }
             />
-
-            <MalignantToggle participant={participant} />
-
-            <MountSelect participant={participant} />
-
-            <form
-                id={FORM_ID}
-                noValidate
-                onSubmit={apply}
-                className="space-y-3 py-2"
-            >
-                <ConditionPicker selected={selected} onSelect={setSelected} />
-
-                <ConditionFields
-                    rounds={timed ? { value: rounds, set: setRounds } : null}
-                    levels={
-                        maxLevel === null
-                            ? null
-                            : { value: levels, set: setLevels, max: maxLevel }
-                    }
-                />
-            </form>
-        </ResponsiveDialog>
+        </FormDialog>
     );
 }

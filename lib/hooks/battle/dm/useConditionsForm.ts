@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
@@ -63,9 +63,7 @@ export function useConditionsForm({
 
     const showSource = SOURCE_CONDITIONS.includes(selected) && hasSources;
 
-    const apply = (e: FormEvent) => {
-        e.preventDefault();
-
+    const apply = () => {
         if (!valid) return;
 
         onSubmit({

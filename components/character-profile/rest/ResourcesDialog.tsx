@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
@@ -102,12 +102,16 @@ export function ResourcesDialog({
     };
 
     return (
-        <ResponsiveDialog
-            hud
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('title')}
-            footer={
+        <FormDialog
+            dialog={{ open, onOpenChange, title: t('title') }}
+            submit={{
+                label: tc('save'),
+                canSubmit: filled,
+                pending: edit.isPending,
+            }}
+            form={{ id: FORM_ID, className: 'grid grid-cols-3 gap-3' }}
+            onSubmit={save}
+            footerExtra={
                 <>
                     <Button
                         type="button"
@@ -125,70 +129,54 @@ export function ResourcesDialog({
                     >
                         {rest.dead ? t('revive') : t('markDead')}
                     </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={edit.isPending || !filled}
-                    >
-                        {tc('save')}
-                    </Button>
                 </>
             }
         >
-            <form
-                id={FORM_ID}
-                className="grid grid-cols-3 gap-3"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    save();
-                }}
-            >
-                <div>
-                    <Label htmlFor="res-hp">
-                        {t('hp', { max: rest.hp?.max ?? '—' })}
+            <div>
+                <Label htmlFor="res-hp">
+                    {t('hp', { max: rest.hp?.max ?? '—' })}
+                </Label>
+                <Input
+                    id="res-hp"
+                    type="number"
+                    min={0}
+                    value={hp}
+                    onChange={(e) => setHp(e.target.value)}
+                />
+            </div>
+            {Ui.ResourceFields && (
+                <Ui.ResourceFields
+                    sheet={sheet}
+                    values={extra}
+                    onChange={(key, value) =>
+                        setExtra((prev) => ({ ...prev, [key]: value }))
+                    }
+                />
+            )}
+            {itemCharges.map((c) => (
+                <div
+                    key={c.key}
+                    className="col-span-3 grid grid-cols-[1fr_6rem] items-center gap-2"
+                >
+                    <Label htmlFor={`res-charge-${c.key}`}>
+                        {t('charge', { name: c.name, uses: c.uses })}
                     </Label>
                     <Input
-                        id="res-hp"
+                        id={`res-charge-${c.key}`}
+                        aria-label={t('chargeSpent', { name: c.name })}
                         type="number"
                         min={0}
-                        value={hp}
-                        onChange={(e) => setHp(e.target.value)}
-                    />
-                </div>
-                {Ui.ResourceFields && (
-                    <Ui.ResourceFields
-                        sheet={sheet}
-                        values={extra}
-                        onChange={(key, value) =>
-                            setExtra((prev) => ({ ...prev, [key]: value }))
+                        max={c.uses}
+                        value={spent[c.key] ?? ''}
+                        onChange={(e) =>
+                            setSpent((s) => ({
+                                ...s,
+                                [c.key]: e.target.value,
+                            }))
                         }
                     />
-                )}
-                {itemCharges.map((c) => (
-                    <div
-                        key={c.key}
-                        className="col-span-3 grid grid-cols-[1fr_6rem] items-center gap-2"
-                    >
-                        <Label htmlFor={`res-charge-${c.key}`}>
-                            {t('charge', { name: c.name, uses: c.uses })}
-                        </Label>
-                        <Input
-                            id={`res-charge-${c.key}`}
-                            aria-label={t('chargeSpent', { name: c.name })}
-                            type="number"
-                            min={0}
-                            max={c.uses}
-                            value={spent[c.key] ?? ''}
-                            onChange={(e) =>
-                                setSpent((s) => ({
-                                    ...s,
-                                    [c.key]: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                ))}
-            </form>
-        </ResponsiveDialog>
+                </div>
+            ))}
+        </FormDialog>
     );
 }

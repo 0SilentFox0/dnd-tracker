@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 
 import {
     ParticipantSide,
@@ -77,9 +77,7 @@ export function useAddParticipantForm({
     // on error the dialog stays open: Cancel must not wipe the input
     if (isError && submitted) setSubmitted(false);
 
-    const handleSubmit = (e: FormEvent) => {
-        e.preventDefault();
-
+    const handleSubmit = () => {
         if (type === ParticipantSourceType.CHARACTER && characterId) {
             setSubmitted(true);
             onAdd({

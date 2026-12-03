@@ -21,6 +21,7 @@ interface FormDialogProps {
     cancel?: { label: ReactNode; disabled?: boolean };
     form?: { id?: string; className?: string; noValidate?: boolean };
     footerExtra?: ReactNode;
+    beforeForm?: ReactNode;
     onSubmit: () => void | Promise<void>;
     children: ReactNode;
 }
@@ -32,6 +33,7 @@ export function FormDialog({
     cancel,
     form,
     footerExtra,
+    beforeForm,
     onSubmit,
     children,
 }: FormDialogProps) {
@@ -74,6 +76,7 @@ export function FormDialog({
                 </>
             }
         >
+            {beforeForm}
             <form
                 id={formId}
                 noValidate={form?.noValidate}

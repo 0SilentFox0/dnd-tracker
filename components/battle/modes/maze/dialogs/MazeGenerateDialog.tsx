@@ -1,13 +1,12 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { DEFAULT_MAZE_COUNTS, MazeCountsFields } from './MazeCountsFields';
 
-import { Button } from '@/components/ui/button';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Label } from '@/components/ui/label';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
 import { MAZE_DIFFICULTIES } from '@/lib/constants/battle';
 import type { MazeGenerateInput } from '@/lib/hooks/battle/modes/maze';
@@ -72,66 +71,53 @@ export function MazeGenerateDialog({
         });
     };
 
-    const submit = (e: FormEvent) => {
-        e.preventDefault();
+    const submit = () => {
         onSubmit({ difficulty, ...counts, exit });
         onOpenChange(false);
     };
 
     return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            size="sm"
-            hud
-            title={t('generate.title')}
-            description={t('generate.description')}
-            footer={
-                <>
-                    <Button
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                    >
-                        {tActions('cancel')}
-                    </Button>
-                    <Button type="submit" form={FORM_ID}>
-                        {t('generate.submit')}
-                    </Button>
-                </>
-            }
+        <FormDialog
+            dialog={{
+                open,
+                onOpenChange,
+                size: 'sm',
+                title: t('generate.title'),
+                description: t('generate.description'),
+            }}
+            submit={{ label: t('generate.submit') }}
+            cancel={{ label: tActions('cancel') }}
+            form={{ id: FORM_ID, className: 'space-y-4 py-2' }}
+            onSubmit={submit}
         >
-            <form id={FORM_ID} onSubmit={submit} className="space-y-4 py-2">
-                <div className="space-y-1.5">
-                    <Label>{t('generate.preset')}</Label>
-                    <SelectField
-                        value=""
-                        onValueChange={applyPreset}
-                        placeholder={t('generate.choosePreset')}
-                        options={presetOptions}
-                    />
-                </div>
-                <div className="space-y-1.5">
-                    <Label>{t('generate.level')}</Label>
-                    <SelectField
-                        value={difficulty}
-                        onValueChange={(v) =>
-                            setDifficulty(v as MazeDifficulty)
-                        }
-                        options={difficultyOptions}
-                    />
-                </div>
-                <MazeCountsFields value={counts} onChange={setCounts} />
-                <div className="space-y-1.5">
-                    <Label>{t('generate.exit')}</Label>
-                    <SelectField
-                        value={exit}
-                        onValueChange={(v) =>
-                            setExit(v as MazeGenerateInput['exit'])
-                        }
-                        options={exitOptions}
-                    />
-                </div>
-            </form>
-        </ResponsiveDialog>
+            <div className="space-y-1.5">
+                <Label>{t('generate.preset')}</Label>
+                <SelectField
+                    value=""
+                    onValueChange={applyPreset}
+                    placeholder={t('generate.choosePreset')}
+                    options={presetOptions}
+                />
+            </div>
+            <div className="space-y-1.5">
+                <Label>{t('generate.level')}</Label>
+                <SelectField
+                    value={difficulty}
+                    onValueChange={(v) => setDifficulty(v as MazeDifficulty)}
+                    options={difficultyOptions}
+                />
+            </div>
+            <MazeCountsFields value={counts} onChange={setCounts} />
+            <div className="space-y-1.5">
+                <Label>{t('generate.exit')}</Label>
+                <SelectField
+                    value={exit}
+                    onValueChange={(v) =>
+                        setExit(v as MazeGenerateInput['exit'])
+                    }
+                    options={exitOptions}
+                />
+            </div>
+        </FormDialog>
     );
 }
