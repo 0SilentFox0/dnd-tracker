@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OfferCard } from './OfferCard';
+
 import { Button } from '@/components/ui/button';
-import { useAbilityText } from '@/lib/hooks/abilities';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import type { ProgressionNode } from '@/lib/utils/skills/progression';
-import { nodeLabel } from '@/systems/skilltrees/rules/progression/labels';
 import type { CharacterProgressionDto } from '@/types/progression';
 
 export function OfferList({
@@ -24,12 +21,6 @@ export function OfferList({
     onSelect: (node: ProgressionNode) => void;
 }) {
     const t = useTranslations('skillTree.offers');
-
-    const text = useText();
-
-    const tr = useTranslator('skillTree');
-
-    const abilityText = useAbilityText();
 
     const [expanded, setExpanded] = useState(false);
 
@@ -57,70 +48,15 @@ export function OfferList({
                 aria-label={t('listLabel')}
                 className="flex flex-col gap-2 px-4"
             >
-                {shown.map((node, i) => {
-                    const { title, tag } = nodeLabel(node, dto, tr);
-
-                    const skill = node.skillId
-                        ? dto.skills[node.skillId]
-                        : undefined;
-
-                    const icon =
-                        skill?.icon ??
-                        ('branchId' in node
-                            ? dto.branches[node.branchId]?.icon
-                            : null) ??
-                        null;
-
-                    return (
-                        <li key={node.nodeId}>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() => onSelect(node)}
-                                className={`offer-card h-auto justify-start rounded-none p-0 text-left font-normal whitespace-normal hover:bg-transparent dark:hover:bg-transparent ${i === 0 && !filter ? 'top' : ''}`}
-                            >
-                                <span
-                                    className="skill-slot learned"
-                                    style={{ width: 48, height: 48 }}
-                                >
-                                    {icon ? (
-                                        <OptimizedImage
-                                            src={icon}
-                                            alt=""
-                                            width={48}
-                                            height={48}
-                                            className="h-full w-full object-cover"
-                                            fallback={
-                                                <span className="hud-sc">
-                                                    {title[0]}
-                                                </span>
-                                            }
-                                        />
-                                    ) : (
-                                        <span className="hud-sc">
-                                            {title[0]}
-                                        </span>
-                                    )}
-                                </span>
-                                <span className="min-w-0 text-left">
-                                    <span className="hud-sc block text-base text-hud-ink">
-                                        {title}
-                                    </span>
-                                    <span className="block text-xs text-hud-ink">
-                                        {tag}
-                                    </span>
-                                    {skill?.summary[0] && (
-                                        <span className="mt-1 block text-sm leading-snug text-hud-soft">
-                                            {abilityText.flowsText(
-                                                skill.summary
-                                            )}
-                                        </span>
-                                    )}
-                                </span>
-                            </Button>
-                        </li>
-                    );
-                })}
+                {shown.map((node, i) => (
+                    <OfferCard
+                        key={node.nodeId}
+                        node={node}
+                        dto={dto}
+                        top={i === 0 && !filter}
+                        onSelect={onSelect}
+                    />
+                ))}
             </ul>
             {!filter && !expanded && list.length > 3 && (
                 <Button

@@ -1,13 +1,9 @@
 'use client';
 
 import { useSaveSkillTree } from './useSaveSkillTree';
-import { useSkillTrees } from './useSkillTrees';
+import { useSkillTreeTransferData } from './useSkillTreeTransferData';
 
 import { useConfirm, useNotify } from '@/lib/hooks/common';
-import { useRaces } from '@/lib/hooks/races';
-import { useMainSkills } from '@/lib/hooks/skills';
-import { useSkills } from '@/lib/hooks/skills';
-import { useSpellGroups } from '@/lib/hooks/spells';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { downloadText } from '@/lib/utils/common/download-text';
@@ -23,38 +19,15 @@ import {
 } from '@/systems/skilltrees/rules/tree-transfer';
 
 export function useSkillTreeTransfer(campaignId: string) {
-    const trees = useSkillTrees(campaignId);
-
-    const mainSkills = useMainSkills(campaignId);
-
-    const skills = useSkills(campaignId);
-
-    const races = useRaces(campaignId);
+    const data = useSkillTreeTransferData(campaignId);
 
     const save = useSaveSkillTree(campaignId);
-
-    const spellGroups = useSpellGroups(campaignId);
 
     const t = useTranslator();
 
     const notify = useNotify();
 
     const confirm = useConfirm();
-
-    const data =
-        trees.data &&
-        mainSkills.data &&
-        skills.data &&
-        races.data &&
-        spellGroups.data
-            ? {
-                  trees: trees.data,
-                  mainSkills: mainSkills.data,
-                  skills: skills.data,
-                  races: races.data,
-                  spellGroups: spellGroups.data,
-              }
-            : null;
 
     function exportAll() {
         if (!data) return;

@@ -1,23 +1,15 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { type LibrarySkill, SlotPickerOption } from './SlotPickerOption';
+
 import { HUD_SURFACE } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useAbilityText } from '@/lib/hooks/abilities';
-import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import { matchesQuery } from '@/lib/utils/common/text-search';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
-
-type LibrarySkill = {
-    id: string;
-    name: string;
-    icon: string | null;
-    mainSkillId: string | null;
-    summary: AbilityFlowSummary[];
-};
 
 export function SlotPicker({
     target,
@@ -37,8 +29,6 @@ export function SlotPicker({
     const t = useTranslations('skillTree.picker');
 
     const tc = useTranslations('common.actions');
-
-    const abilityText = useAbilityText();
 
     const [query, setQuery] = useState('');
 
@@ -104,42 +94,15 @@ export function SlotPicker({
                 aria-label={t('listLabel')}
                 className="max-h-80 overflow-y-auto"
             >
-                {list.map((s) => {
-                    const used = s.id !== current ? usedAt(s.id) : null;
-
-                    const select = () => !used && setSelected(s.id);
-
-                    return (
-                        <li
-                            key={s.id}
-                            role="option"
-                            aria-selected={selected === s.id}
-                            aria-disabled={used ? 'true' : 'false'}
-                            tabIndex={used ? -1 : 0}
-                            onClick={select}
-                            onKeyDown={(e) => {
-                                if (e.key !== 'Enter' && e.key !== ' ') return;
-
-                                e.preventDefault();
-
-                                select();
-                            }}
-                            className={`picker-item ${selected === s.id ? 'on' : ''} ${used ? 'used' : ''}`}
-                        >
-                            <span className="font-medium">{s.name}</span>
-                            {s.summary.length > 0 && (
-                                <span className="block text-xs opacity-70">
-                                    {abilityText.flowsText(s.summary)}
-                                </span>
-                            )}
-                            {used && (
-                                <span className="text-xs text-[#b07842]">
-                                    {t('usedAt', { where: used })}
-                                </span>
-                            )}
-                        </li>
-                    );
-                })}
+                {list.map((s) => (
+                    <SlotPickerOption
+                        key={s.id}
+                        skill={s}
+                        selected={selected === s.id}
+                        used={s.id !== current ? usedAt(s.id) : null}
+                        onSelect={() => setSelected(s.id)}
+                    />
+                ))}
             </ul>
         </ResponsiveDialog>
     );

@@ -3,14 +3,13 @@
 import { useTranslations } from 'next-intl';
 
 import { SKILL_FORM_TAB, type SkillFormTabId } from './skill-form-tabs';
+import { SkillFormActions } from './SkillFormActions';
 
-import { AbilityListEditor, withAbilityErrors } from '@/components/abilities';
+import { AbilityListEditor } from '@/components/abilities';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudFormMenu } from '@/components/hud';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
-import { Button } from '@/components/ui/button';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import { useSkillForm } from '@/systems/skilltrees/hooks';
 import { SkillBasicInfo } from '@/systems/skilltrees/ui/content/skills/form/basic';
 import { SkillMainSkillSection } from '@/systems/skilltrees/ui/content/skills/form/main-skill';
@@ -35,8 +34,6 @@ export function SkillCreateForm({
     initialData,
 }: SkillCreateFormProps) {
     const t = useTranslations();
-
-    const ta = useTranslator('abilities');
 
     const { form, mainSkills, abilities, status, actions } = useSkillForm(
         campaignId,
@@ -115,33 +112,13 @@ export function SkillCreateForm({
                 ),
             }}
             actions={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={actions.cancel}
-                        disabled={isSaving}
-                    >
-                        {t('common.actions.cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={isSaving || !abilities.valid}
-                    >
-                        {isSaving
-                            ? isEdit
-                                ? t('common.actions.saving')
-                                : t('common.actions.creating')
-                            : withAbilityErrors(
-                                  isEdit
-                                      ? t('skills.form.submitEdit')
-                                      : t('skills.form.submitCreate'),
-                                  abilities.errors,
-                                  ta
-                              )}
-                    </Button>
-                </>
+                <SkillFormActions
+                    formId={FORM_ID}
+                    isEdit={isEdit}
+                    isSaving={isSaving}
+                    abilities={abilities}
+                    onCancel={actions.cancel}
+                />
             }
             side={
                 initialData && hasNotes ? (

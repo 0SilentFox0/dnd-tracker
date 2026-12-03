@@ -1,0 +1,48 @@
+'use client';
+
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
+import { withAbilityErrors } from '@/components/abilities';
+import { Button } from '@/components/ui/button';
+import { useTranslator } from '@/lib/i18n/use-translator';
+import type { useArtifactSetForm } from '@/systems/artifactsets/hooks';
+
+export const FORM_ID = 'artifact-set-form';
+
+export function ArtifactSetFormActions({
+    listHref,
+    setId,
+    editor,
+}: {
+    listHref: string;
+    setId?: string;
+    editor: ReturnType<typeof useArtifactSetForm>;
+}) {
+    const t = useTranslations('artifacts.sets.form');
+
+    const ta = useTranslator('abilities');
+
+    const tCommon = useTranslations('common');
+
+    return (
+        <>
+            <Button type="button" variant="outline" asChild>
+                <Link href={listHref}>{tCommon('actions.cancel')}</Link>
+            </Button>
+            <Button
+                type="submit"
+                form={FORM_ID}
+                disabled={editor.status.isBusy || !editor.abilities.valid}
+            >
+                {editor.status.isBusy
+                    ? t('saving')
+                    : withAbilityErrors(
+                          setId ? t('saveChanges') : t('create'),
+                          editor.abilities.errors,
+                          ta
+                      )}
+            </Button>
+        </>
+    );
+}

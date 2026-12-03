@@ -2,19 +2,18 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Printer, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
-import { DeleteAllButton } from '@/components/common/dialogs/DeleteAllButton';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { EmptyState, LoadingState } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
-import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { useSkillsList } from '@/systems/skilltrees/hooks';
 import { SkillGroupAccordion } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordion';
+import { SkillsListActions } from '@/systems/skilltrees/ui/content/skills/list/SkillsListActions';
 
 export function SkillsList({
     campaignId,
@@ -73,65 +72,11 @@ export function SkillsList({
                 subtitle={t('subtitle')}
                 actions={
                     canEdit && (
-                        <>
-                            {canEdit && (
-                                <ContentTransferButtons
-                                    campaignId={campaignId}
-                                    kind="skills"
-                                />
-                            )}
-                            {canEdit && (
-                                <Button
-                                    variant="outline"
-                                    className="text-xs whitespace-nowrap sm:text-sm"
-                                    asChild
-                                >
-                                    <Link
-                                        href={`/campaigns/${campaignId}/dm/main-skills`}
-                                    >
-                                        {t('newMainSkill')}
-                                    </Link>
-                                </Button>
-                            )}
-                            {canEdit && (
-                                <Button
-                                    className="text-xs whitespace-nowrap sm:text-sm"
-                                    asChild
-                                >
-                                    <Link href={newSkillHref}>
-                                        {t('newSkill')}
-                                    </Link>
-                                </Button>
-                            )}
-                            {skills.length > 0 && (
-                                <Button
-                                    variant="outline"
-                                    className="text-xs whitespace-nowrap sm:text-sm"
-                                    asChild
-                                >
-                                    <Link
-                                        href={`/campaigns/${campaignId}/dm/print/skills`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <Printer className="mr-1 h-4 w-4" />
-                                        {t('print')}
-                                    </Link>
-                                </Button>
-                            )}
-                            {canEdit && (
-                                <DeleteAllButton
-                                    count={skills.length}
-                                    noun={t('deleteAllNouns')}
-                                    confirm={{
-                                        description: t('deleteAllDescription', {
-                                            count: skills.length,
-                                        }),
-                                    }}
-                                    actions={{ onConfirm: actions.removeAll }}
-                                />
-                            )}
-                        </>
+                        <SkillsListActions
+                            campaignId={campaignId}
+                            skillCount={skills.length}
+                            onDeleteAll={actions.removeAll}
+                        />
                     )
                 }
             />

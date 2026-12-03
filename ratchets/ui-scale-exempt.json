@@ -62,8 +62,9 @@
     "systems/skilltrees/ui/progression/BranchRow.tsx": 2,
     "systems/skilltrees/ui/progression/LevelUpOverlay.tsx": 1,
     "systems/skilltrees/ui/progression/NewBranchRow.tsx": 1,
-    "systems/skilltrees/ui/progression/OfferList.tsx": 3,
-    "systems/skilltrees/ui/progression/ProgressionPanel.tsx": 2,
+    "systems/skilltrees/ui/progression/OfferCard.tsx": 1,
+    "systems/skilltrees/ui/progression/OfferList.tsx": 2,
+    "systems/skilltrees/ui/progression/ProgressionManageActions.tsx": 2,
     "systems/skilltrees/ui/progression/SlotButton.tsx": 2,
     "systems/wfrp/ui/battle/DispelPanel.tsx": 1,
     "systems/wfrp/ui/creation/OptionCard.tsx": 1

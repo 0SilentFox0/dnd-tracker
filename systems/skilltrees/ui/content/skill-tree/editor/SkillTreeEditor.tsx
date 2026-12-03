@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { AddBranchSheet } from './AddBranchSheet';
+import { EditorErrorList } from './EditorErrorList';
+import { EditorHeader } from './EditorHeader';
 import { EditorTable } from './EditorTable';
 import { SlotPicker } from './SlotPicker';
 
@@ -15,9 +17,6 @@ import {
     LoadingState,
 } from '@/components/common/states';
 import { HUD_SURFACE } from '@/components/hud';
-import { Button } from '@/components/ui/button';
-import { SelectItem } from '@/components/ui/select';
-import { SelectField } from '@/components/ui/select-field';
 import { useConfirm } from '@/lib/hooks/common';
 import type { Translator } from '@/lib/i18n/translator';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -62,8 +61,6 @@ export function SkillTreeEditor({
 
     const tr = useTranslator('skillTree');
 
-    const tc = useTranslations('common.actions');
-
     const confirm = useConfirm();
 
     const [picking, setPicking] = useState<{
@@ -97,64 +94,13 @@ export function SkillTreeEditor({
 
     return (
         <div className={`${HUD_SURFACE} skill-tree-editor rounded-xl p-4`}>
-            <div className="mb-3 flex flex-wrap items-center gap-3">
-                <span className="hud-sc text-xl text-hud-ink">
-                    {t('editor.title')}
-                </span>
-                <SelectField
-                    value={state.race ?? ''}
-                    onValueChange={(v) => void actions.setRace(v)}
-                    triggerClassName="w-40"
-                    disabled={!canEdit}
-                >
-                    {state.races.map((r) => (
-                        <SelectItem key={r.id} value={r.name}>
-                            {r.name}
-                        </SelectItem>
-                    ))}
-                </SelectField>
-                {canEdit && state.dirty && (
-                    <span className="text-xs text-hud-ink italic">
-                        {t('editor.unsaved')}
-                    </span>
-                )}
-                <span className="flex-1" />
-                {canEdit && (
-                    <>
-                        <Button
-                            variant="outline"
-                            onClick={actions.cancel}
-                            disabled={!state.dirty}
-                        >
-                            {tc('cancel')}
-                        </Button>
-                        <Button
-                            onClick={() => void actions.save()}
-                            disabled={
-                                !state.dirty ||
-                                state.isSaving ||
-                                view.errors.length > 0
-                            }
-                        >
-                            {tc('save')}
-                        </Button>
-                    </>
-                )}
-            </div>
-            {view.errors.length > 0 && (
-                <ul className="mb-3 text-sm text-hud-danger">
-                    {view.errors.map((e) => (
-                        <li key={`${e.code}:${e.ref}`}>
-                            {t(`treeErrors.${e.code}`, {
-                                label:
-                                    e.label ??
-                                    skillsById.get(e.ref)?.name ??
-                                    e.ref,
-                            })}
-                        </li>
-                    ))}
-                </ul>
-            )}
+            <EditorHeader
+                state={state}
+                actions={actions}
+                canEdit={canEdit}
+                hasErrors={view.errors.length > 0}
+            />
+            <EditorErrorList errors={view.errors} skillsById={skillsById} />
             <EditorTable
                 raw={raw}
                 tree={tree}

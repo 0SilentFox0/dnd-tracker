@@ -1,30 +1,23 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ClassBasicsTab } from './ClassBasicsTab';
 import { ClassColumnsEditor } from './ClassColumnsEditor';
 import { ClassFeaturesEditor } from './ClassFeaturesEditor';
+import { ClassFormActions } from './ClassFormActions';
+import { ClassFormSide } from './ClassFormSide';
 import { ClassProgressionMap } from './progression';
 import { SubclassesEditor } from './SubclassesEditor';
+import { useClassFormDerived } from './useClassFormDerived';
+import { type ClassFormTabId, useClassFormTab } from './useClassFormTab';
+import { useClassFormValidity } from './useClassFormValidity';
 
-import { withAbilityErrors } from '@/components/abilities';
-import { ClassReferenceDetail } from '@/components/campaigns/info/detail/ClassReferenceDetail';
-import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
-import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
-import { Button } from '@/components/ui/button';
 import { useClassForm } from '@/lib/hooks/classes';
-import { useErrorTotals } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import { buildClassProgression } from '@/lib/utils/characters/classes';
-import { toClassReferencePreview } from '@/lib/utils/characters/classes/reference-preview';
 import type { GameClassData } from '@/types/classes';
 
 const FORM_ID = 'class-form';
-
-type ClassFormTabId = 'map' | 'basics' | 'table' | 'features' | 'subclasses';
 
 export function ClassForm({
     campaignId,
@@ -35,38 +28,17 @@ export function ClassForm({
 }) {
     const t = useTranslations();
 
-    const ta = useTranslator('abilities');
-
     const { id, ...initial } = gameClass;
 
     const editor = useClassForm(campaignId, id, initial);
 
-    const [invalid, setInvalid] = useState({
-        features: false,
-        subclasses: false,
-    });
-
-    const { setErrors: setTotal } = editor.abilities;
-
-    const { report } = useErrorTotals((_, total) => setTotal(total));
-
-    const track = (key: keyof typeof invalid) => (_: boolean, n: number) => {
-        report(key, n);
-        setInvalid((p) => (p[key] === n > 0 ? p : { ...p, [key]: n > 0 }));
-    };
+    const { invalid, track } = useClassFormValidity(editor.abilities.setErrors);
 
     const { data, set } = editor.form;
 
-    const [tab, setTab] = useState<ClassFormTabId>('basics');
+    const { tab, setTab, openLevel } = useClassFormTab();
 
-    const progression = useMemo(
-        () => buildClassProgression({ id, ...data }),
-        [id, data]
-    );
-
-    const preview = useDeferredValue(
-        useMemo(() => toClassReferencePreview(data, { id }), [data, id])
-    );
+    const { progression, preview } = useClassFormDerived(id, data);
 
     const tabs: HudTab<ClassFormTabId>[] = [
         {
@@ -84,12 +56,7 @@ export function ClassForm({
                 <ClassProgressionMap
                     progression={progression}
                     actions={{
-                        onOpenLevel: (_, column) =>
-                            setTab(
-                                column === 'subclass'
-                                    ? 'subclasses'
-                                    : 'features'
-                            ),
+                        onOpenLevel: openLevel,
                     }}
                 />
             ),
@@ -148,47 +115,13 @@ export function ClassForm({
                     label: t('common.dmSections.classes'),
                 },
             }}
-            actions={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={editor.actions.cancel}
-                    >
-                        {t('common.actions.cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={
-                            editor.status.isSaving || !editor.abilities.valid
-                        }
-                    >
-                        {editor.status.isSaving
-                            ? t('common.actions.saving')
-                            : withAbilityErrors(
-                                  t('common.actions.save'),
-                                  editor.abilities.errors,
-                                  ta
-                              )}
-                    </Button>
-                </>
-            }
+            actions={<ClassFormActions formId={FORM_ID} editor={editor} />}
             side={
-                <>
-                    <FormPreviewPanel>
-                        <ClassReferenceDetail
-                            campaignId={campaignId}
-                            item={preview}
-                            isDM={false}
-                        />
-                    </FormPreviewPanel>
-                    <SourceNotes
-                        campaignId={campaignId}
-                        kind="classes"
-                        targetId={id}
-                    />
-                </>
+                <ClassFormSide
+                    campaignId={campaignId}
+                    classId={id}
+                    preview={preview}
+                />
             }
         >
             <HudForm

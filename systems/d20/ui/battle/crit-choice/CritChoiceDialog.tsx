@@ -1,20 +1,19 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+
+import { CritChoiceFooter } from './CritChoiceFooter';
+import { CritOptionText } from './CritOptionText';
+import { useCritChoiceState } from './useCritChoiceState';
 
 import { Button } from '@/components/ui/button';
 import { Radio } from '@/components/ui/radio';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import { useText } from '@/lib/i18n/use-text';
 import type { CritTrigger } from '@/lib/utils/battle/crit-choice/types';
 import { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoiceDialog';
 import { RiderRows } from '@/systems/d20/ui/battle/rider-choice/RiderRows';
 
 type Dialog = ReturnType<typeof useCritChoiceDialog>;
-
-type Choice = number | 'random';
 
 export function CritChoiceDialog() {
     const dialog = useCritChoiceDialog();
@@ -30,8 +29,6 @@ function CritChoiceForm({
 }) {
     const t = useTranslations('battle.critChoice');
 
-    const text = useText();
-
     const rowTitle = (trigger: CritTrigger, actor: string, target: string) =>
         trigger.source === 'save'
             ? t('saveRow', { target })
@@ -41,21 +38,10 @@ function CritChoiceForm({
                   kind: t(`kinds.${trigger.kind}`),
               });
 
-    const [choices, setChoices] = useState<Record<string, Choice>>({});
-
-    const [spend, setSpend] = useState<Record<string, boolean>>({});
-
     const tRider = useTranslations('battleD20.riderChoice');
 
-    const complete = rows.every((r) => choices[r.trigger.key] !== undefined);
-
-    const randomAll = () =>
-        submit(
-            Object.fromEntries(
-                rows.map((r) => [r.trigger.key, 'random' as const])
-            ),
-            spend
-        );
+    const { choices, setChoices, spend, setSpend, complete, randomAll } =
+        useCritChoiceState({ rows, submit });
 
     return (
         <ResponsiveDialog
@@ -66,29 +52,12 @@ function CritChoiceForm({
             title={t('title')}
             description={t('description')}
             footer={
-                <>
-                    <Button
-                        variant="ghost"
-                        disabled={isSubmitting}
-                        onClick={cancel}
-                    >
-                        {t('cancelAction')}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        disabled={isSubmitting}
-                        onClick={randomAll}
-                    >
-                        {t('randomAll')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="crit-choice-form"
-                        disabled={!complete || isSubmitting}
-                    >
-                        {t('confirm')}
-                    </Button>
-                </>
+                <CritChoiceFooter
+                    isSubmitting={isSubmitting}
+                    complete={complete}
+                    onCancel={cancel}
+                    onRandomAll={randomAll}
+                />
             }
         >
             <form
@@ -139,22 +108,10 @@ function CritChoiceForm({
                                         })
                                     }
                                 />
-                                <span>
-                                    <b>
-                                        {text(
-                                            dynamicTextRef(
-                                                `battleTerms.crits.${trigger.source}.${trigger.kind}.${o.id}.name`
-                                            )
-                                        )}
-                                    </b>
-                                    <span className="block text-[var(--hud-muted)]">
-                                        {text(
-                                            dynamicTextRef(
-                                                `battleTerms.crits.${trigger.source}.${trigger.kind}.${o.id}.description`
-                                            )
-                                        )}
-                                    </span>
-                                </span>
+                                <CritOptionText
+                                    trigger={trigger}
+                                    optionId={o.id}
+                                />
                             </label>
                         ))}
                     </fieldset>

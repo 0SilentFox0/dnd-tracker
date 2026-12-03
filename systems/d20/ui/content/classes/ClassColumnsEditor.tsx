@@ -3,11 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { Plus, Trash2 } from 'lucide-react';
 
-import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
+import { ColumnRestSelect } from './ColumnRestSelect';
+import { useClassColumnsActions } from './useClassColumnsActions';
+
+import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_COLUMNS, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import type { ClassColumn } from '@/types/classes';
 
@@ -82,32 +84,10 @@ export function ClassColumnsEditor({
 }) {
     const t = useTranslations('classes');
 
-    const patch = (i: number, next: Partial<ClassColumn>) =>
-        onChange(value.map((c, j) => (j === i ? { ...c, ...next } : c)));
-
-    const setPool = (i: number, on: boolean) =>
-        onChange(
-            value.map((c, j) => {
-                if (j !== i) return c;
-
-                const { pool: _drop, ...rest } = c;
-
-                return on ? { ...rest, pool: { rest: 'long' as const } } : rest;
-            })
-        );
-
-    const add = () => {
-        const n = value.length + 1;
-
-        onChange([
-            ...value,
-            {
-                key: `column-${n}`,
-                label: t('columns.defaultLabel', { n }),
-                values: Array(MAX_CLASS_LEVEL).fill(''),
-            },
-        ]);
-    };
+    const { patch, setPool, add, remove } = useClassColumnsActions(
+        value,
+        onChange
+    );
 
     return (
         <div className="space-y-4">
@@ -123,9 +103,7 @@ export function ClassColumnsEditor({
                                 variant="ghost"
                                 size="sm"
                                 aria-label={t('columns.remove', { n: i + 1 })}
-                                onClick={() =>
-                                    onChange(value.filter((_, j) => j !== i))
-                                }
+                                onClick={() => remove(i)}
                             >
                                 <Trash2 className="h-4 w-4" />
                             </Button>
@@ -170,29 +148,12 @@ export function ClassColumnsEditor({
                                 {t('columns.pool')}
                             </label>
                             {c.pool && (
-                                <SelectField
-                                    aria-label={t('columns.restLabel', {
-                                        n: i + 1,
-                                    })}
-                                    triggerClassName={`${HUD_SELECT_TRIGGER_CLASS} w-auto`}
+                                <ColumnRestSelect
+                                    index={i}
                                     value={c.pool.rest}
-                                    onValueChange={(rest) =>
-                                        patch(i, {
-                                            pool: {
-                                                rest: rest as 'short' | 'long',
-                                            },
-                                        })
+                                    onChange={(rest) =>
+                                        patch(i, { pool: { rest } })
                                     }
-                                    options={[
-                                        {
-                                            value: 'short',
-                                            label: t('columns.restShort'),
-                                        },
-                                        {
-                                            value: 'long',
-                                            label: t('columns.restLong'),
-                                        },
-                                    ]}
                                 />
                             )}
                         </div>
