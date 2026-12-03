@@ -24,19 +24,6 @@ export function hazardDamage(
         : undefined;
 }
 
-export function isObscured(
-    map: Pick<BattleMapConfig, 'terrain' | 'gridType'> | null | undefined,
-    p: BattleParticipant
-): boolean {
-    const terrain = map?.terrain;
-
-    return (
-        !!terrain &&
-        isOnMap(p) &&
-        cellsOf(p, gridOf(map)).some((c) => terrain[cellKey(c)]?.obscured)
-    );
-}
-
 export const isDamagingCell = (c: TerrainCell) =>
     c.kind === 'hazard' && (!!c.damage || !c.zoneId);
 

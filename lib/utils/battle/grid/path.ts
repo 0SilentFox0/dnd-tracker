@@ -384,7 +384,7 @@ export function directionalMoveBlock(
                 sources.includes(p.basicInfo.id) &&
                 isActive(p) &&
                 isOnMap(p) &&
-                seesFrightSource(map, mover, p) &&
+                seesFrightSource(map, mover, p, participants) &&
                 footprintDistance(destination, cellsOf(p, grid), grid) <
                     footprintDistance(
                         cellsOf(mover, grid),

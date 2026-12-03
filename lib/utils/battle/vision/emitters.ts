@@ -35,3 +35,17 @@ export function lightEmitters(
         );
     });
 }
+
+const mentionsInLight = (condition: unknown) =>
+    JSON.stringify(condition ?? null).includes('"inLight"');
+
+/** Emitters for condition evaluation; computed only when the condition reads light. */
+export function emittersFor(
+    condition: unknown,
+    participants: BattleParticipant[],
+    map: Pick<BattleMapConfig, 'gridType'> | null | undefined
+): { emitters?: LightEmitter[] } {
+    return map && mentionsInLight(condition)
+        ? { emitters: lightEmitters(participants, map) }
+        : {};
+}

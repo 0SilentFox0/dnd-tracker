@@ -4,6 +4,7 @@ import {
     evaluateCondition,
 } from '@/lib/utils/abilities/registry/conditions';
 import type { Effect, NonRandomEffect } from '@/lib/utils/abilities/schema';
+import { emittersFor } from '@/lib/utils/battle/vision/emitters';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -31,6 +32,7 @@ export function whenBranch(
         owner: i.owner,
         participants: i.participants,
         ...i.ctx,
+        ...emittersFor(effect.if, i.participants, i.ctx?.map),
         event: narrowEventTarget(i.event, i.owner.basicInfo.id, i.targetId),
     });
 

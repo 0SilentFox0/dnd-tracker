@@ -31,6 +31,7 @@ import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
+import { emittersFor } from '@/lib/utils/battle/vision/emitters';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -175,6 +176,7 @@ function runOwnerAbilities(
                 participants: ps,
                 sourceId: ability.source.id,
                 adjacent: adjacencyOf(ctx.map),
+                ...lightContext(ability.condition, ps, ctx),
             })
         )
             continue;
@@ -207,6 +209,7 @@ function runOwnerAbilities(
                             participants: ps,
                             sourceId: ability.source.id,
                             adjacent: adjacencyOf(ctx.map),
+                            ...lightContext(ability.condition, ps, ctx),
                         })
                 ),
             }));
@@ -433,4 +436,14 @@ export function resolveDowned(
         survived: false,
         summons: [...summons, ...kill.summons],
     };
+}
+
+function lightContext(
+    condition: unknown,
+    ps: BattleParticipant[],
+    ctx: Pick<AbilityRunContext, 'map' | 'rules'>
+) {
+    const { emitters } = emittersFor(condition, ps, ctx.map);
+
+    return emitters ? { map: ctx.map, rules: ctx.rules, emitters } : {};
 }

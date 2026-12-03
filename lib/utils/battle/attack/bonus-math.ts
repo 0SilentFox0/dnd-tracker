@@ -16,11 +16,7 @@ import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { isAdjacentAttack } from '@/lib/utils/battle/grid/adjacent-attack';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { footprintDistance } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import * as reachCheck from '@/lib/utils/battle/grid/reach-check';
-import { isObscured } from '@/lib/utils/battle/grid/terrain';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import {
@@ -30,6 +26,13 @@ import {
     isWeaponProficient,
 } from '@/lib/utils/battle/proficiency';
 import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
+import {
+    hasSenseOf,
+    isRevealed,
+    seesInvisible,
+    sightBlocked,
+    type SightEnv,
+} from '@/lib/utils/battle/vision/sight';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
@@ -133,8 +136,6 @@ export function rollModeReasonsOf(
 
     const id = attacker.basicInfo.id;
 
-    const grid = gridOf(opts.map);
-
     const abilityKey = () => sys.abilityOf(attacker, attack).key;
 
     const flagEntries = (
@@ -172,31 +173,6 @@ export function rollModeReasonsOf(
         ? findParticipant(ps, opts.targetId)
         : undefined;
 
-    const senses = (
-        viewer: BattleParticipant,
-        other: BattleParticipant | undefined,
-        blindOnly = false
-    ) => {
-        if (!other || !isOnMap(viewer) || !isOnMap(other)) return false;
-
-        const feet =
-            footprintDistance(
-                cellsOf(viewer, grid),
-                cellsOf(other, grid),
-                grid
-            ) * cellFeetOf(opts.rules);
-
-        return collectModifiers(ps, viewer.basicInfo.id, {
-            flag: 'sense',
-        }).flags.some(
-            (f) =>
-                f.flag === 'sense' &&
-                (f.sense === 'blindsight' ||
-                    (!blindOnly && f.sense === 'truesight')) &&
-                f.range >= feet
-        );
-    };
-
     const onlyGrappledBy = (other: BattleParticipant | undefined) => {
         const grapplers = conditionSourceIds(attacker, 'grappled');
 
@@ -207,11 +183,23 @@ export function rollModeReasonsOf(
         );
     };
 
-    const attackerSees = senses(attacker, target);
+    const env: SightEnv = {
+        map: opts.map,
+        participants: ps,
+        cellFeet: cellFeetOf(opts.rules),
+    };
 
-    const attackerBlindSees = senses(attacker, target, true);
+    const attackerBlindSees = hasSenseOf(env, attacker, target, [
+        'blindsight',
+    ]);
 
-    const targetSees = !!target && senses(target, attacker);
+    const attackerSeesInvisible = seesInvisible(env, attacker, target);
+
+    const targetSeesInvisible = !!target && seesInvisible(env, target, attacker);
+
+    const attackerRevealed = isRevealed(ps, attacker);
+
+    const targetRevealed = isRevealed(ps, target);
 
     const proneDefense = target
         ? labels(
@@ -233,15 +221,16 @@ export function rollModeReasonsOf(
                         isActive(p) &&
                         (e.source
                             ? p.basicInfo.id === e.source.participantId &&
-                              seesFrightSource(opts.map, attacker, p)
+                              seesFrightSource(opts.map, attacker, p, ps, env.cellFeet)
                             : p.basicInfo.side !== attacker.basicInfo.side)
                 )
         )
         .map(effectName);
 
-    const attackerBlind = isObscured(opts.map, attacker) && !attackerSees;
+    const attackerBlind = sightBlocked(env, attacker, target, attacker);
 
-    const targetBlind = !!target && isObscured(opts.map, target) && !targetSees;
+    const targetBlind =
+        !!target && sightBlocked(env, target, attacker, target);
 
     const rerollToken = ruleSystemOf(opts.rules).combat.rerollToken;
 
@@ -249,7 +238,10 @@ export function rollModeReasonsOf(
         ...labels(
             flagEntries(id, 'advantage', opts.extra).filter(
                 (e) =>
-                    !(targetSees && e.condition === 'invisible') &&
+                    !(
+                        (targetSeesInvisible || attackerRevealed) &&
+                        e.condition === 'invisible'
+                    ) &&
                     e.flag?.flag === 'advantage' &&
                     (e.flag.attackKind === 'all' ||
                         e.flag.attackKind === kind) &&
@@ -289,7 +281,10 @@ export function rollModeReasonsOf(
                   ).filter(
                       (e) =>
                           forAttacker(e) &&
-                          !(attackerSees && e.condition === 'invisible')
+                          !(
+                              (attackerSeesInvisible || targetRevealed) &&
+                              e.condition === 'invisible'
+                          )
                   )
               )
             : []),

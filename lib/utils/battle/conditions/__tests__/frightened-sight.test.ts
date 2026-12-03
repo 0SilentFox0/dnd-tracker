@@ -125,3 +125,17 @@ describe('frightenedBlocksMove with sight', () => {
         );
     });
 });
+
+describe('frightened sight with light', () => {
+    const dark = (key: string) =>
+        testMap(10, 10, {
+            terrain: { [key]: { kind: 'hazard', light: 'darkness' } },
+        });
+
+    it('a source in magical darkness is not seen', () => {
+        const ps = scene();
+
+        expect(seesFrightSource(dark('0:0'), by(ps, 'bearer'), by(ps, 'src'), ps)).toBe(false);
+        expect(seesFrightSource(testMap(10, 10), by(ps, 'bearer'), by(ps, 'src'), ps)).toBe(true);
+    });
+});
