@@ -3,6 +3,7 @@
 import { useContext } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { BattleSceneDataContext, useBattleSceneData } from '@/lib/hooks/battle';
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
@@ -29,7 +30,7 @@ function Switch() {
     const current = [...(view?.ownIds ?? [])][0] ?? heroes[0].basicInfo.id;
 
     return (
-        <label className="pointer-events-auto absolute top-2 left-2 z-30 flex items-center gap-1 text-xs text-hud-muted">
+        <Label variant="plain" className="pointer-events-auto absolute top-2 left-2 z-30 flex items-center gap-1 text-xs text-hud-muted">
             {t('playerViewHero')}
             <SelectField
                 value={current}
@@ -40,6 +41,6 @@ function Switch() {
                 }))}
                 className="h-7 w-36 px-2 text-xs"
             />
-        </label>
+        </Label>
     );
 }

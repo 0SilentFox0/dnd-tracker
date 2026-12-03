@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { DND_SAVING_THROWS, DND_SKILLS } from '@/lib/constants/skills';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 
@@ -26,7 +27,7 @@ export function CharacterSkillsSection({
             <HudSection panel title={t('savingThrows')}>
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                     {DND_SAVING_THROWS.map((ability) => (
-                        <label
+                        <Label variant="plain"
                             key={ability}
                             className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
                         >
@@ -40,7 +41,7 @@ export function CharacterSkillsSection({
                             <span className="text-sm">
                                 {tg(`abilities.${ability}.label`)}
                             </span>
-                        </label>
+                        </Label>
                     ))}
                 </div>
             </HudSection>
@@ -48,7 +49,7 @@ export function CharacterSkillsSection({
             <HudSection panel title={t('skills')}>
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                     {DND_SKILLS.map((skill) => (
-                        <label
+                        <Label variant="plain"
                             key={skill}
                             className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
                         >
@@ -62,7 +63,7 @@ export function CharacterSkillsSection({
                             <span className="text-sm">
                                 {tg(`dndSkills.${skill}`)}
                             </span>
-                        </label>
+                        </Label>
                     ))}
                 </div>
             </HudSection>

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { DieInput } from '@/components/battle/hud/DiceInput';
+import { Label } from '@/components/ui/label';
 import type { BattleParticipant } from '@/types/battle';
 
 export function SaveRolls({
@@ -22,7 +23,7 @@ export function SaveRolls({
         const id = t.basicInfo.id;
 
         return (
-            <label
+            <Label variant="plain"
                 key={id}
                 className="mt-3 flex items-center justify-between gap-3 text-sm"
             >
@@ -34,7 +35,7 @@ export function SaveRolls({
                     onChange={(v) => onChange(id, v)}
                     className="h-10 w-16 border border-white/20 bg-black/30 text-center text-[var(--ink)]"
                 />
-            </label>
+            </Label>
         );
     });
 }

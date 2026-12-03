@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { useSearch } from '@/lib/hooks/common';
 import type { IdName } from '@/types/common';
 
@@ -59,17 +60,17 @@ export function PickStep({
                     onChange={search.query.set}
                     label={t('search')}
                 />
-                <label className="flex items-center gap-2 text-sm">
+                <Label variant="plain" className="flex items-center gap-2 text-sm">
                     <Checkbox
                         checked={allVisible}
                         onCheckedChange={toggleVisible}
                     />
                     {t('selectAll')}
-                </label>
+                </Label>
                 <ul className="max-h-48 space-y-1 overflow-y-auto">
                     {search.items.map((item) => (
                         <li key={item.id}>
-                            <label className="flex items-center gap-2 py-1 text-sm">
+                            <Label variant="plain" className="flex items-center gap-2 py-1 text-sm">
                                 <Checkbox
                                     checked={selection.itemIds.includes(
                                         item.id
@@ -85,7 +86,7 @@ export function PickStep({
                                     }
                                 />
                                 {item.name}
-                            </label>
+                            </Label>
                         </li>
                     ))}
                 </ul>
@@ -98,7 +99,7 @@ export function PickStep({
             </section>
             <section className="space-y-2">
                 <h3 className="text-sm font-semibold">{t('campaignsTitle')}</h3>
-                <label className="flex items-center gap-2 text-sm font-medium">
+                <Label variant="plain" className="flex items-center gap-2 text-sm font-medium">
                     <Checkbox
                         checked={selection.all}
                         onCheckedChange={(v) =>
@@ -106,11 +107,11 @@ export function PickStep({
                         }
                     />
                     {t('allCampaigns')}
-                </label>
+                </Label>
                 <ul className="max-h-48 space-y-1 overflow-y-auto">
                     {campaigns.map((campaign) => (
                         <li key={campaign.id}>
-                            <label className="flex items-center gap-2 py-1 text-sm">
+                            <Label variant="plain" className="flex items-center gap-2 py-1 text-sm">
                                 <Checkbox
                                     disabled={selection.all}
                                     checked={
@@ -130,7 +131,7 @@ export function PickStep({
                                     }
                                 />
                                 {campaign.name}
-                            </label>
+                            </Label>
                         </li>
                     ))}
                 </ul>

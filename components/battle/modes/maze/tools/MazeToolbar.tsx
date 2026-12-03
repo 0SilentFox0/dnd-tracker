@@ -8,6 +8,7 @@ import { MazeIllusionDialog } from '../dialogs/MazeIllusionDialog';
 import { MazeReshuffleDialog } from '../dialogs/MazeReshuffleDialog';
 
 import { HudButton } from '@/components/hud';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { type MazeTool, type MazeTools } from '@/lib/hooks/battle/modes/maze';
@@ -115,7 +116,7 @@ export function MazeToolbar({
                     {t('toolbar.scatterStarts')}
                 </ToolButton>
             )}
-            <label className="flex shrink-0 items-center gap-1 text-xs text-hud-muted">
+            <Label variant="plain" className="flex shrink-0 items-center gap-1 text-xs text-hud-muted">
                 {t('toolbar.asHero')}
                 <SelectField
                     value={asHero.id ?? NO_HERO}
@@ -126,7 +127,7 @@ export function MazeToolbar({
                     ]}
                     className={cn(tall ? 'h-10' : 'h-8', 'w-32 px-2 text-xs')}
                 />
-            </label>
+            </Label>
             {/* leaving the player view must not depend on whether the list fits under the trigger */}
             {asHero.id && (
                 <ToolButton

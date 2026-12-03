@@ -19,6 +19,7 @@ import { ToolTile } from './ToolTile';
 
 import { SideDot } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import {
@@ -292,7 +293,7 @@ export function ParticipantActions({
             {hp}
             {unitControl?.isAssignable(participant) &&
                 shown.has('pControl') && (
-                    <label className="flex items-center gap-1.5 pl-5 text-xs text-[var(--hud-muted)]">
+                    <Label variant="plain" className="flex items-center gap-1.5 pl-5 text-xs text-[var(--hud-muted)]">
                         {t('controls')}
                         <SelectField
                             value={unitControl.valueOf(participant)}
@@ -302,7 +303,7 @@ export function ParticipantActions({
                             }
                             triggerClassName="h-7 w-28 text-xs"
                         />
-                    </label>
+                    </Label>
                 )}
         </div>
     );

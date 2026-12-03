@@ -5,6 +5,7 @@ import { Counts } from '../report/CompendiumReportCards';
 
 import { HudPanel } from '@/components/hud/page';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import type {
     CompendiumImportController,
     PreviewExpiry,
@@ -56,7 +57,7 @@ export function ConfirmStep({
                 </ul>
             </HudPanel>
             <HudPanel>
-                <label className="flex min-w-0 items-start gap-2 text-sm">
+                <Label variant="plain" className="flex min-w-0 items-start gap-2 text-sm">
                     <Checkbox
                         className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
                         checked={rights}
@@ -66,7 +67,7 @@ export function ConfirmStep({
                         }
                     />{' '}
                     {t('import.rights')}
-                </label>
+                </Label>
             </HudPanel>
         </div>
     );

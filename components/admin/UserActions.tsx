@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useAdminUserActions } from '@/lib/hooks/admin';
 import { useConfirm } from '@/lib/hooks/common';
@@ -192,7 +193,7 @@ export function UserActions({
                 }
             >
                 <div className="flex flex-col gap-3">
-                    <label className="flex flex-col gap-1 text-xs text-hud-muted">
+                    <Label variant="plain" className="flex flex-col gap-1 text-xs text-hud-muted">
                         {t('deleteLabel', { email: user.email })}
                         <Input
                             value={typed}
@@ -201,7 +202,7 @@ export function UserActions({
                             className="min-h-10"
                             onChange={(e) => setTyped(e.target.value)}
                         />
-                    </label>
+                    </Label>
                     {actions.remove.isError &&
                         (actions.blockedTemplateIds.length ? (
                             <div

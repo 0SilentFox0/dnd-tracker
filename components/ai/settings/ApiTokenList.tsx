@@ -10,6 +10,7 @@ import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { type ApiTokenScope, tokenScopeKey } from '@/lib/constants/ai';
 import { useConfirm, useCopyToClipboard } from '@/lib/hooks/common';
@@ -214,12 +215,12 @@ export function ApiTokenList({
                         onSubmit={(e) => void submit(e)}
                         className="space-y-1"
                     >
-                        <label
+                        <Label variant="plain"
                             htmlFor="api-token-name"
                             className="text-sm text-hud-muted"
                         >
                             {t('tokens.dialog.name')}
-                        </label>
+                        </Label>
                         <Input
                             id="api-token-name"
                             value={name}
@@ -232,7 +233,7 @@ export function ApiTokenList({
                                 {t('tokens.dialog.scopes')}
                             </legend>
                             {scopes.map((scope) => (
-                                <label
+                                <Label variant="plain"
                                     key={scope}
                                     className="flex items-center gap-2 text-sm text-hud-ink"
                                 >
@@ -252,7 +253,7 @@ export function ApiTokenList({
                                         )}
                                     />
                                     {t(`tokenScopes.${tokenScopeKey(scope)}`)}
-                                </label>
+                                </Label>
                             ))}
                         </fieldset>
                     </form>

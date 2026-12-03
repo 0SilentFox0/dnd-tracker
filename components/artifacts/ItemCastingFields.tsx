@@ -6,6 +6,7 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ITEM_LIMITS } from '@/lib/constants/artifacts';
 import { MONSTER_CREATURE_TYPES } from '@/lib/constants/monster';
@@ -60,7 +61,7 @@ export function ItemCastingFields({
 
     return (
         <div className="space-y-3">
-            <label className="block text-xs">
+            <Label variant="plain" className="block text-xs">
                 {t('parameter')}
                 <SelectField
                     aria-label={t('parameterAria')}
@@ -84,7 +85,7 @@ export function ItemCastingFields({
                         { value: 'creatureType', label: t('creatureType') },
                     ]}
                 />
-            </label>
+            </Label>
             {value.parameter && (
                 <div className="flex flex-wrap gap-1">
                     {PARAM_OPTIONS[value.parameter.kind].map((key) => (
@@ -158,7 +159,7 @@ export function ItemCastingFields({
                             const label = t(key);
 
                             return (
-                                <label key={key} className="text-xs">
+                                <Label variant="plain" key={key} className="text-xs">
                                     {label}
                                     <Input
                                         aria-label={t('numberAria', { label })}
@@ -177,11 +178,11 @@ export function ItemCastingFields({
                                             })
                                         }
                                     />
-                                </label>
+                                </Label>
                             );
                         })}
                     </div>
-                    <label className="flex items-center gap-2 text-xs">
+                    <Label variant="plain" className="flex items-center gap-2 text-xs">
                         <Checkbox
                             checked={!!spell.upcast}
                             onCheckedChange={(v) =>
@@ -200,10 +201,10 @@ export function ItemCastingFields({
                             }
                         />
                         {t('upcast')}
-                    </label>
+                    </Label>
                     {spell.upcast && (
                         <div className="grid grid-cols-2 gap-2">
-                            <label className="text-xs">
+                            <Label variant="plain" className="text-xs">
                                 {t('maxLevel')}
                                 <Input
                                     aria-label={t('maxLevelAria')}
@@ -224,8 +225,8 @@ export function ItemCastingFields({
                                         })
                                     }
                                 />
-                            </label>
-                            <label className="text-xs">
+                            </Label>
+                            <Label variant="plain" className="text-xs">
                                 {t('extraCost')}
                                 <Input
                                     aria-label={t('extraCost')}
@@ -246,7 +247,7 @@ export function ItemCastingFields({
                                         })
                                     }
                                 />
-                            </label>
+                            </Label>
                         </div>
                     )}
                     <Button

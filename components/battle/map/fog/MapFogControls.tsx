@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { usePreviewSlot } from '../panels/MapToolsSlot';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import type { useBattleMapFog } from '@/lib/hooks/battle';
@@ -81,7 +82,7 @@ export function MapFogControls({
             >
                 {isDM && slot === undefined && preview}
                 {fog.showRemember && (
-                    <label className={CHIP}>
+                    <Label variant="plain" className={CHIP}>
                         <Checkbox
                             checked={fog.memory.remember}
                             onCheckedChange={(checked) =>
@@ -89,10 +90,10 @@ export function MapFogControls({
                             }
                         />
                         {t('remember')}
-                    </label>
+                    </Label>
                 )}
                 {fog.mode === 'vision' && (
-                    <label className={CHIP}>
+                    <Label variant="plain" className={CHIP}>
                         <Checkbox
                             checked={fog.share.on}
                             onCheckedChange={(checked) =>
@@ -100,7 +101,7 @@ export function MapFogControls({
                             }
                         />
                         {t('shareAllies')}
-                    </label>
+                    </Label>
                 )}
             </div>
         </>

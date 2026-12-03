@@ -9,6 +9,7 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CommaListInput } from '@/components/ui/comma-list-input';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS, FEAT_TYPES } from '@/lib/constants/choices';
@@ -40,7 +41,7 @@ export function SkillChoiceFields({ choice, onPatch }: KindFieldsProps) {
             </p>
             <div className="flex flex-wrap gap-3 text-sm">
                 {DND_SKILLS.map((s) => (
-                    <label key={s} className="flex items-center gap-1">
+                    <Label variant="plain" key={s} className="flex items-center gap-1">
                         <Checkbox
                             checked={choice.skills?.includes(s) ?? false}
                             onCheckedChange={() =>
@@ -50,7 +51,7 @@ export function SkillChoiceFields({ choice, onPatch }: KindFieldsProps) {
                             }
                         />
                         {t(`gameTerms.dndSkills.${s}`)}
-                    </label>
+                    </Label>
                 ))}
             </div>
         </div>
@@ -64,7 +65,7 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
 
     return (
         <>
-            <label className="block text-sm">
+            <Label variant="plain" className="block text-sm">
                 {t('fields.maxPerAbility')}
                 <Input
                     type="number"
@@ -80,10 +81,10 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
                         })
                     }
                 />
-            </label>
+            </Label>
             <div className="flex flex-wrap items-end gap-3 text-sm">
                 {ABILITY_KEYS.map((a) => (
-                    <label key={a} className="flex items-center gap-1">
+                    <Label variant="plain" key={a} className="flex items-center gap-1">
                         <Checkbox
                             checked={choice.abilities?.includes(a) ?? false}
                             onCheckedChange={() =>
@@ -93,9 +94,9 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
                             }
                         />
                         {tg(`abilities.${a}.label`)}
-                    </label>
+                    </Label>
                 ))}
-                <label className="flex items-center gap-2">
+                <Label variant="plain" className="flex items-center gap-2">
                     {t('fields.points')}
                     <Input
                         type="number"
@@ -108,8 +109,8 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
                             onPatch({ points: Number(e.target.value) || 1 })
                         }
                     />
-                </label>
-                <label className="flex items-center gap-2">
+                </Label>
+                <Label variant="plain" className="flex items-center gap-2">
                     {t('fields.cap')}
                     <Input
                         type="number"
@@ -125,7 +126,7 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
                             })
                         }
                     />
-                </label>
+                </Label>
             </div>
         </>
     );
@@ -148,7 +149,7 @@ export function SpellChoiceFields({
             />
             {rule && (
                 <div className="flex flex-wrap items-end gap-3 text-sm">
-                    <label className="flex flex-1 items-center gap-2">
+                    <Label variant="plain" className="flex flex-1 items-center gap-2">
                         {t('fields.lists')}
                         <CommaListInput
                             aria-label={t('fields.listsAria')}
@@ -158,8 +159,8 @@ export function SpellChoiceFields({
                                 onPatch({ spells: { ...rule, lists } })
                             }
                         />
-                    </label>
-                    <label className="flex items-center gap-2">
+                    </Label>
+                    <Label variant="plain" className="flex items-center gap-2">
                         {t('fields.minCircle')}
                         <SelectField
                             aria-label={t('fields.minCircleAria')}
@@ -175,8 +176,8 @@ export function SpellChoiceFields({
                                 label: String(c),
                             }))}
                         />
-                    </label>
-                    <label className="flex items-center gap-2">
+                    </Label>
+                    <Label variant="plain" className="flex items-center gap-2">
                         {t('fields.maxCircle')}
                         <SelectField
                             aria-label={t('fields.maxCircleAria')}
@@ -206,7 +207,7 @@ export function SpellChoiceFields({
                                     : []),
                             ]}
                         />
-                    </label>
+                    </Label>
                 </div>
             )}
         </>
@@ -239,7 +240,7 @@ export function OptionChoiceFields({
             {choice.kind === 'feat' && (
                 <div className="flex flex-wrap gap-3 text-sm">
                     {FEAT_TYPES.map((type) => (
-                        <label key={type} className="flex items-center gap-1">
+                        <Label variant="plain" key={type} className="flex items-center gap-1">
                             <Checkbox
                                 checked={
                                     choice.featTypes?.includes(type) ?? false
@@ -254,7 +255,7 @@ export function OptionChoiceFields({
                                 }
                             />
                             {t(`feats.types.${type}`)}
-                        </label>
+                        </Label>
                     ))}
                 </div>
             )}

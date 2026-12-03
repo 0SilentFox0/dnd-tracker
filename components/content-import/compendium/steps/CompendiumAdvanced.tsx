@@ -2,6 +2,7 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { JsonRecord } from '@/lib/constants/compendium-import';
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -60,7 +61,7 @@ export function CompendiumAdvanced({
 
     return (
             <div className="space-y-3 text-sm">
-                <label className="flex items-start gap-2">
+                <Label variant="plain" className="flex items-start gap-2">
                     <Checkbox
                         className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
                         checked={options.allowMixedEdition ?? false}
@@ -73,8 +74,8 @@ export function CompendiumAdvanced({
                         }
                     />{' '}
                     {t('categoriesStep.mixedEdition')}
-                </label>
-                <label className="flex items-start gap-2">
+                </Label>
+                <Label variant="plain" className="flex items-start gap-2">
                     <Checkbox
                         className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
                         checked={!!options.rulesPatch}
@@ -90,7 +91,7 @@ export function CompendiumAdvanced({
                         }
                     />{' '}
                     {t('categoriesStep.enableClasses')}
-                </label>
+                </Label>
                 <p className="text-hud-muted">
                     {t('categoriesStep.rulesChanges', {
                         summary: describeRulesPatch(t, options.rulesPatch),
@@ -112,7 +113,7 @@ export function CompendiumAdvanced({
                         ).map(
                             (row, index) =>
                                 !row.source && (
-                                    <label
+                                    <Label variant="plain"
                                         className="my-2 block"
                                         key={`${kind}:${index}`}
                                     >
@@ -137,7 +138,7 @@ export function CompendiumAdvanced({
                                                 )
                                             }
                                         />
-                                    </label>
+                                    </Label>
                                 )
                         )
                     )}

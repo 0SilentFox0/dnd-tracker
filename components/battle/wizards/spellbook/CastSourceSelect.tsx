@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { BATTLE_SELECT_TRIGGER_CLASS } from '@/lib/constants/battle';
 import type { useSpellBook } from '@/lib/hooks/battle';
@@ -21,7 +22,7 @@ export function CastSourceSelect({ book }: { book: Book }) {
 
     return (
         <div className="mb-3 space-y-2 text-sm">
-            <label className="flex items-center justify-between gap-3">
+            <Label variant="plain" className="flex items-center justify-between gap-3">
                 {tw('label')}
                 <SelectField
                     aria-label={tw('label')}
@@ -35,9 +36,9 @@ export function CastSourceSelect({ book }: { book: Book }) {
                         disabled: option.disabled,
                     }))}
                 />
-            </label>
+            </Label>
             {book.view.castLevelOptions.length > 0 && (
-                <label className="flex items-center justify-between gap-3">
+                <Label variant="plain" className="flex items-center justify-between gap-3">
                     {tw('level')}
                     <SelectField
                         aria-label={tw('level')}
@@ -52,7 +53,7 @@ export function CastSourceSelect({ book }: { book: Book }) {
                             disabled: option.disabled,
                         }))}
                     />
-                </label>
+                </Label>
             )}
         </div>
     );

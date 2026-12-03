@@ -12,6 +12,7 @@ import {
 
 import { HudButton } from '@/components/hud';
 import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { ChoiceRefsView } from '@/lib/hooks/characters';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -93,7 +94,7 @@ export function ChoicesEditor({
         <div className="space-y-4">
             {!only && hero.classMode && (
                 <HudSection title={t('editor.background')}>
-                    <label className="block space-y-2">
+                    <Label variant="plain" className="block space-y-2">
                         {t('editor.background')}
                         <SelectField
                             aria-label={t('editor.background')}
@@ -113,7 +114,7 @@ export function ChoicesEditor({
                                 refs.backgroundsById ?? {}
                             ).map((b) => ({ value: b.id, label: b.name }))}
                         />
-                    </label>
+                    </Label>
                     <p className="text-xs text-hud-muted">
                         {t('editor.backgroundHint')}
                     </p>

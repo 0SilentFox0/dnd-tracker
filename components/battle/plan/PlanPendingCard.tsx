@@ -5,6 +5,7 @@ import { ClipboardList } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { usePlanPendingQueue } from '@/lib/hooks/battles';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -57,12 +58,12 @@ export function PlanPendingCard({
                             disabled={isPending}
                             onCheckedChange={() => toggle(i)}
                         />
-                        <label
+                        <Label variant="plain"
                             htmlFor={`plan-pending-${current.item.id}-${i}`}
                             className="min-w-0 flex-1"
                         >
                             {text(action)}
-                        </label>
+                        </Label>
                     </li>
                 ))}
             </ul>

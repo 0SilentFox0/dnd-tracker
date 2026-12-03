@@ -127,7 +127,7 @@ export function ChoiceOptionsEditor({
                                     )}
                             </div>
                             <div className="flex flex-wrap items-center gap-3 text-sm">
-                                <label className="flex items-center gap-2">
+                                <Label variant="plain" className="flex items-center gap-2">
                                     {t('options.minLevel')}
                                     <Input
                                         type="number"
@@ -144,11 +144,11 @@ export function ChoiceOptionsEditor({
                                             })
                                         }
                                     />
-                                </label>
+                                </Label>
                                 {value
                                     .filter((o) => o.id !== option.id)
                                     .map((o) => (
-                                        <label
+                                        <Label variant="plain"
                                             key={o.id}
                                             className="flex items-center gap-1"
                                         >
@@ -175,7 +175,7 @@ export function ChoiceOptionsEditor({
                                             {t('options.requires', {
                                                 name: o.name,
                                             })}
-                                        </label>
+                                        </Label>
                                     ))}
                             </div>
                             <AbilityListEditor

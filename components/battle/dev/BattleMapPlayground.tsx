@@ -5,6 +5,7 @@ import { BattleMap } from '@/components/battle/map/BattleMap';
 import { HudButton } from '@/components/hud';
 import { HudChipTabs, HudPanel } from '@/components/hud/page';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useBattleMapPlayground } from '@/lib/hooks/battle/dev/useBattleMapPlayground';
@@ -93,7 +94,7 @@ export function BattleMapPlayground() {
                 <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_1fr]">
                     <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
                         <HudPanel className="flex flex-col gap-3">
-                            <label className="flex flex-col gap-1 text-sm">
+                            <Label variant="plain" className="flex flex-col gap-1 text-sm">
                                 Grid opacity: {map.opacity.toFixed(2)}
                                 <Slider
                                     min={0}
@@ -107,9 +108,9 @@ export function BattleMapPlayground() {
                                         })
                                     }
                                 />
-                            </label>
+                            </Label>
                             <div className="grid grid-cols-2 gap-2">
-                                <label className="flex flex-col gap-1 text-sm">
+                                <Label variant="plain" className="flex flex-col gap-1 text-sm">
                                     Columns
                                     <Input
                                         className={FIELD}
@@ -127,8 +128,8 @@ export function BattleMapPlayground() {
                                             })
                                         }
                                     />
-                                </label>
-                                <label className="flex flex-col gap-1 text-sm">
+                                </Label>
+                                <Label variant="plain" className="flex flex-col gap-1 text-sm">
                                     Rows
                                     <Input
                                         className={FIELD}
@@ -146,9 +147,9 @@ export function BattleMapPlayground() {
                                             })
                                         }
                                     />
-                                </label>
+                                </Label>
                             </div>
-                            <label className="flex flex-col gap-1 text-sm">
+                            <Label variant="plain" className="flex flex-col gap-1 text-sm">
                                 Margins (cells)
                                 <Input
                                     className={FIELD}
@@ -160,7 +161,7 @@ export function BattleMapPlayground() {
                                         setMargin(Number(e.target.value))
                                     }
                                 />
-                            </label>
+                            </Label>
                             {modeTabs}
                             <div className="flex gap-2">
                                 <HudButton

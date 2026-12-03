@@ -10,6 +10,7 @@ import { MapMotionPanel } from './MapMotionPanel';
 import { modeUiOf } from '@/components/battle/modes';
 import { HudToolbar } from '@/components/hud';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { HAZARD_DICE_PATTERN } from '@/lib/constants/battle';
@@ -29,7 +30,7 @@ function TerrainFields({ tool }: { tool: MapTerrainTool }) {
 
     if (brush.kind === 'barrier')
         return (
-            <label className="flex items-center gap-1 text-hud-muted">
+            <Label variant="plain" className="flex items-center gap-1 text-hud-muted">
                 {t('rounds')}
                 <NumberInput
                     aria-label={t('rounds')}
@@ -46,7 +47,7 @@ function TerrainFields({ tool }: { tool: MapTerrainTool }) {
                         })
                     }
                 />
-            </label>
+            </Label>
         );
 
     if (brush.kind !== 'hazard') return null;
@@ -73,7 +74,7 @@ function TerrainFields({ tool }: { tool: MapTerrainTool }) {
                 value={brush.dice}
                 onChange={(e) => setBrush({ dice: e.target.value })}
             />
-            <label className="flex items-center gap-1 text-hud-muted">
+            <Label variant="plain" className="flex items-center gap-1 text-hud-muted">
                 {t('type')}
                 <SelectField
                     value={brush.damageType}
@@ -85,7 +86,7 @@ function TerrainFields({ tool }: { tool: MapTerrainTool }) {
                     }))}
                     className="h-7 w-28 px-2 text-xs"
                 />
-            </label>
+            </Label>
         </>
     );
 }

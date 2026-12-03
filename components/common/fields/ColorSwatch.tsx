@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export function ColorSwatch({
     color,
@@ -16,7 +17,7 @@ export function ColorSwatch({
     const t = useTranslations('common.color');
 
     return (
-        <label
+        <Label variant="plain"
             title={t('pick')}
             className="relative size-9 shrink-0 cursor-pointer rounded-lg border border-input focus-within:ring-2 focus-within:ring-ring"
             style={{ background: color }}
@@ -28,6 +29,6 @@ export function ColorSwatch({
                 onChange={(e) => onChange(e.target.value)}
                 className="absolute inset-0 size-full cursor-pointer opacity-0"
             />
-        </label>
+        </Label>
     );
 }

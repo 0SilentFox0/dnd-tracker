@@ -13,6 +13,7 @@ import { HudSection } from '@/components/hud/form';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { syncStatusKey, syncTitleKey } from '@/lib/constants/source-sync';
 import {
@@ -100,7 +101,7 @@ const SyncItemRow = memo(function SyncItemRow({
 
     return (
         <li>
-            <label className="flex cursor-pointer items-start gap-2 py-1">
+            <Label variant="plain" className="flex cursor-pointer items-start gap-2 py-1">
                 <Checkbox
                     className="mt-0.5"
                     checked={checked}
@@ -130,7 +131,7 @@ const SyncItemRow = memo(function SyncItemRow({
                         ))}
                     </span>
                 </span>
-            </label>
+            </Label>
         </li>
     );
 });

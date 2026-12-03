@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { AI_LIMITS } from '@/lib/constants/ai';
 import type { useAssistantContext } from '@/lib/hooks/ai';
@@ -17,7 +18,7 @@ function NotesPicker({ context }: { context: Context }) {
             <legend>{t('context.notesLegend')}</legend>
             <p>{t('context.notesEmpty')}</p>
             {context.notes.map((note) => (
-                <label
+                <Label variant="plain"
                     key={note.canonicalKey}
                     className="flex items-center gap-2"
                 >
@@ -38,7 +39,7 @@ function NotesPicker({ context }: { context: Context }) {
                         }
                     />
                     {note.title}
-                </label>
+                </Label>
             ))}
             {context.nextOffset !== null && (
                 <Button

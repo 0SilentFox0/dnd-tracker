@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { HudToggleChip } from '@/components/hud';
+import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import type { MapFogTool } from '@/lib/hooks/battle';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
@@ -35,7 +36,7 @@ export function MapFogToolbar({ tool }: { tool: MapFogTool }) {
                 ))}
             </div>
             {tool.mode === 'vision' && (
-                <label className="flex items-center gap-1 text-hud-muted">
+                <Label variant="plain" className="flex items-center gap-1 text-hud-muted">
                     {t('radius')}
                     <Slider
                         aria-label={t('radius')}
@@ -47,7 +48,7 @@ export function MapFogToolbar({ tool }: { tool: MapFogTool }) {
                         onKeyUp={tool.commitRadius}
                     />
                     <output>{tool.radius}</output>
-                </label>
+                </Label>
             )}
             <div
                 role="group"

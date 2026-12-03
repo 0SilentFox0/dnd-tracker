@@ -7,6 +7,7 @@ import type { ActionFormProps } from './types';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 export function RevealReserveAction({
@@ -37,19 +38,19 @@ export function RevealReserveAction({
                 <p className="text-sm text-hud-muted">{t('editor.noReserve')}</p>
             )}
             {roster.reserve.map((e) => (
-                <label key={e.ref} className="flex items-center gap-2 text-sm">
+                <Label variant="plain" key={e.ref} className="flex items-center gap-2 text-sm">
                     <Checkbox
                         checked={action.participantIds.includes(e.ref)}
                         onCheckedChange={(v) => toggle(e.ref, v === true)}
                     />
                     {e.name}
-                </label>
+                </Label>
             ))}
             {stale.map((ref) => {
                 const revealed = storedRefs?.has(ref) ?? false;
 
                 return (
-                    <label
+                    <Label variant="plain"
                         key={ref}
                         className={cn(
                             'flex items-center gap-2 text-sm',
@@ -65,7 +66,7 @@ export function RevealReserveAction({
                         ) : (
                             <span role="alert">{t('errors.invalidRef')}</span>
                         )}
-                    </label>
+                    </Label>
                 );
             })}
             {addToReserve && (

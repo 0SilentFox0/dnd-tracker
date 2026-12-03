@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { AI_LIMITS } from '@/lib/constants/ai';
 
@@ -36,9 +37,9 @@ export function AiInstructionsEditor({
 
     return (
         <div className="space-y-2">
-            <label htmlFor="ai-instructions" className="text-sm text-hud-muted">
+            <Label variant="plain" htmlFor="ai-instructions" className="text-sm text-hud-muted">
                 {t('instructions.label')}
-            </label>
+            </Label>
             <Textarea
                 id="ai-instructions"
                 value={draft}

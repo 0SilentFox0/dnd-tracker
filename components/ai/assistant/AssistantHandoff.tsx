@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { isAssistantHandoffHref } from '@/lib/schemas/assistant-handoff';
 import type { HandoffResult } from '@/types/assistant';
 
@@ -38,7 +39,7 @@ function SourceNotePicker({
             <legend>{t('handoff.notesLegend')}</legend>
             <p className="text-sm">{t('handoff.notesHint')}</p>
             {options.map((note) => (
-                <label
+                <Label variant="plain"
                     key={note.canonicalKey}
                     className="flex items-center gap-2"
                 >
@@ -55,7 +56,7 @@ function SourceNotePicker({
                         }
                     />
                     {note.title}
-                </label>
+                </Label>
             ))}
             <HudButton
                 type="button"

@@ -8,6 +8,7 @@ import { MulticlassReasons } from './MulticlassReasons';
 import { SubclassCard } from '@/components/choices/picker/SubclassCard';
 import { FormAlert } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
@@ -112,7 +113,7 @@ export function ClassLevelUpDialog({
             >
                 <fieldset className="space-y-2">
                     {entries.map((entry) => (
-                        <label
+                        <Label variant="plain"
                             key={entry.classId}
                             className="flex items-center gap-2 text-sm"
                         >
@@ -126,17 +127,17 @@ export function ClassLevelUpDialog({
                             {byId[entry.classId]
                                 ? `${byId[entry.classId].name} ${entry.level} → ${entry.level + 1}`
                                 : t('classNotFound')}
-                        </label>
+                        </Label>
                     ))}
                     {available.length > 0 && (
-                        <label className="flex items-center gap-2 text-sm">
+                        <Label variant="plain" className="flex items-center gap-2 text-sm">
                             <Radio
                                 name="class-pick"
                                 checked={choice === NEW_CLASS}
                                 onChange={() => actions.pickClass(NEW_CLASS)}
                             />
                             {t('newClass')}
-                        </label>
+                        </Label>
                     )}
                 </fieldset>
                 {startNew && available.length === 0 && (

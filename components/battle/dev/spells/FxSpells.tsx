@@ -14,6 +14,7 @@ import '@/components/battle/dev/fx-lab.css';
 import { HudChipTabs, HudPage, HudPageHeader } from '@/components/hud/page';
 import { SpellBattlePreview } from '@/components/spells/preview/SpellBattlePreview';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { byName } from '@/lib/utils/common/text';
 
 const ALL = 'all';
@@ -91,7 +92,7 @@ export function FxSpells({ spells }: { spells: SpellCardData[] }) {
                                 <p className="hud-sc text-lg font-bold">
                                     {picked.name}
                                 </p>
-                                <label className="mt-1 flex items-center gap-2 text-sm">
+                                <Label variant="plain" className="mt-1 flex items-center gap-2 text-sm">
                                     <Checkbox
                                         checked={bookLook}
                                         onCheckedChange={(v) =>
@@ -99,7 +100,7 @@ export function FxSpells({ spells }: { spells: SpellCardData[] }) {
                                         }
                                     />
                                     Spellbook look
-                                </label>
+                                </Label>
                                 <SpellBattlePreview
                                     key={`${picked.key}-${bookLook}`}
                                     spell={picked.previewSpell}

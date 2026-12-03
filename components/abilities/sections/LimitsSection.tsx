@@ -11,6 +11,7 @@ import { SectionShell } from './SectionShell';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { LocalizedFieldMeta } from '@/lib/utils/abilities/registry/fields';
 import type { Limits } from '@/lib/utils/abilities/schema';
 import { patchDefined } from '@/lib/utils/common/patch-defined';
@@ -228,7 +229,7 @@ export function LimitsSection({
                 )}
                 {itemCharges && !columns && isButton && (
                     <div className="col-span-3 space-y-1">
-                        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Label variant="plain" className="flex items-center gap-2 text-xs text-muted-foreground">
                             <Checkbox
                                 aria-label={t('itemCharges')}
                                 checked={
@@ -250,7 +251,7 @@ export function LimitsSection({
                                 }
                             />
                             {t('itemCharges')}
-                        </label>
+                        </Label>
                         {ability.limits?.pool?.key === ITEM_CHARGES_KEY && (
                             <Input
                                 aria-label={t('chargesPerUse')}
@@ -280,7 +281,7 @@ export function LimitsSection({
                         ability.trigger.event === 'action'
                 )
                 .map((flag) => (
-                    <label
+                    <Label variant="plain"
                         key={flag.id}
                         className="flex items-center gap-2 text-xs text-muted-foreground"
                     >
@@ -297,7 +298,7 @@ export function LimitsSection({
                             }
                         />
                         {t(flag.id as Parameters<typeof t>[0])}
-                    </label>
+                    </Label>
                 ))}
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                 <FieldRenderer

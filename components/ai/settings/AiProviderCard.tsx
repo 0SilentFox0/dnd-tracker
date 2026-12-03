@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import {
     AI_MODELS,
@@ -54,9 +55,9 @@ export function AiProviderCard({
                 <p className="text-sm text-hud-muted">…{credential.last4}</p>
             )}
             <div className="space-y-1">
-                <label htmlFor={keyId} className="text-sm text-hud-muted">
+                <Label variant="plain" htmlFor={keyId} className="text-sm text-hud-muted">
                     {t('provider.apiKey')}
-                </label>
+                </Label>
                 <Input
                     id={keyId}
                     type="password"
@@ -71,9 +72,9 @@ export function AiProviderCard({
                 />
             </div>
             <div className="space-y-1">
-                <label htmlFor={modelId} className="text-sm text-hud-muted">
+                <Label variant="plain" htmlFor={modelId} className="text-sm text-hud-muted">
                     {t('provider.defaultModel')}
-                </label>
+                </Label>
                 <SelectField
                     id={modelId}
                     value={credential?.defaultModel ?? ''}

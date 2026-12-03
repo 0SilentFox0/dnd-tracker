@@ -226,7 +226,7 @@ export function ChoiceListEditor({
                                     )}
                                 {owner === 'race' &&
                                     choice.kind === 'option' && (
-                                        <label className="flex items-center gap-2 text-sm">
+                                        <Label variant="plain" className="flex items-center gap-2 text-sm">
                                             <Checkbox
                                                 checked={!!choice.lineage}
                                                 onCheckedChange={(on) =>
@@ -238,7 +238,7 @@ export function ChoiceListEditor({
                                                 }
                                             />
                                             {t('list.lineage')}
-                                        </label>
+                                        </Label>
                                     )}
                             </div>
 

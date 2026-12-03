@@ -5,6 +5,7 @@ import { Dices } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { parseDieInput } from '@/lib/utils/battle/flows';
 
@@ -102,7 +103,7 @@ export function DamageDice({
     return (
         <div className="mt-3 grid grid-cols-4 gap-2">
             {slots.map((sides, i) => (
-                <label
+                <Label variant="plain"
                     key={i}
                     className={cn(
                         'flex flex-col gap-1 text-xs',
@@ -124,7 +125,7 @@ export function DamageDice({
                                 : 'border-white/20 bg-black/30 text-[var(--ink)]'
                         )}
                     />
-                </label>
+                </Label>
             ))}
         </div>
     );

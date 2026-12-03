@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { BATTLE_SELECT_TRIGGER_CLASS } from '@/lib/constants/battle';
 import type { useSpellBook } from '@/lib/hooks/battle';
@@ -17,7 +18,7 @@ export function SlotSelect({ book }: { book: Book }) {
     if (options.length === 0) return null;
 
     return (
-        <label className="mb-3 flex items-center justify-between gap-3 text-sm">
+        <Label variant="plain" className="mb-3 flex items-center justify-between gap-3 text-sm">
             {tw('slot')}
             <SelectField
                 aria-label={tw('slot')}
@@ -29,6 +30,6 @@ export function SlotSelect({ book }: { book: Book }) {
                     label: text(o.label),
                 }))}
             />
-        </label>
+        </Label>
     );
 }

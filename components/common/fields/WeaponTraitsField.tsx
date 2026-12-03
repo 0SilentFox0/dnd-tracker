@@ -54,7 +54,7 @@ export function WeaponTraitsField<T extends TraitsValue>({
             </Label>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {WEAPON_TRAITS.map((trait) => (
-                    <label
+                    <Label variant="plain"
                         key={trait}
                         htmlFor={`${idPrefix}-trait-${trait}`}
                         className="flex items-center gap-2 text-sm"
@@ -65,7 +65,7 @@ export function WeaponTraitsField<T extends TraitsValue>({
                             onCheckedChange={(v) => toggle(trait, v === true)}
                         />
                         {t(`traits.${trait}`)}
-                    </label>
+                    </Label>
                 ))}
             </div>
             {traits.includes('versatile') && (

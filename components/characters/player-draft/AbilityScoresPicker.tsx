@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudChipTabs } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import type { usePlayerDraftForm } from '@/lib/hooks/characters';
@@ -91,9 +92,9 @@ export function AbilityScoresPicker({
                             data-rolling={spinning}
                             className={CELL}
                         >
-                            <label htmlFor={`score-${key}`} className="text-sm">
+                            <Label variant="plain" htmlFor={`score-${key}`} className="text-sm">
                                 {tg(`abilities.${key}.label`)}
-                            </label>
+                            </Label>
                             {spinning ? (
                                 <span
                                     aria-hidden

@@ -143,7 +143,7 @@ export function ArtifactArmorFields({
                     />
                 </div>
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <Label variant="plain" className="flex items-center gap-2 text-sm">
                 <Checkbox
                     aria-label={t('stealth')}
                     checked={!!value.stealthDisadvantage}
@@ -152,7 +152,7 @@ export function ArtifactArmorFields({
                     }
                 />
                 {t('stealth')}
-            </label>
+            </Label>
             <Button
                 type="button"
                 variant="ghost"

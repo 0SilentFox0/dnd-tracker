@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CHOICE_LIMITS } from '@/lib/constants/choices';
@@ -28,7 +29,7 @@ export function SpellGrantEditor({
 
     return (
         <fieldset className="space-y-2 rounded-sm border border-hud-line p-2">
-            <label className="flex items-center gap-2 text-sm">
+            <Label variant="plain" className="flex items-center gap-2 text-sm">
                 <Checkbox
                     checked={!!value}
                     onCheckedChange={(v) =>
@@ -40,10 +41,10 @@ export function SpellGrantEditor({
                     }
                 />
                 {t('grant.freeCast')}
-            </label>
+            </Label>
             {value && (
                 <div className="ds-fields">
-                    <label className="text-xs">
+                    <Label variant="plain" className="text-xs">
                         {t('grant.uses')}
                         <Input
                             aria-label={t('grant.usesAria')}
@@ -58,8 +59,8 @@ export function SpellGrantEditor({
                                 set({ uses: Number(e.target.value) || 1 })
                             }
                         />
-                    </label>
-                    <label className="flex items-center gap-2 text-xs">
+                    </Label>
+                    <Label variant="plain" className="flex items-center gap-2 text-xs">
                         <Checkbox
                             checked={value.uses === 'proficiency'}
                             onCheckedChange={(v) =>
@@ -69,8 +70,8 @@ export function SpellGrantEditor({
                             }
                         />
                         {t('grant.proficiency')}
-                    </label>
-                    <label className="text-xs">
+                    </Label>
+                    <Label variant="plain" className="text-xs">
                         {t('grant.rest')}
                         <SelectField
                             aria-label={t('grant.restAria')}
@@ -84,8 +85,8 @@ export function SpellGrantEditor({
                                 { value: 'short', label: t('grant.restShort') },
                             ]}
                         />
-                    </label>
-                    <label className="text-xs">
+                    </Label>
+                    <Label variant="plain" className="text-xs">
                         {t('grant.circle')}
                         <Input
                             aria-label={t('grant.circleAria')}
@@ -102,8 +103,8 @@ export function SpellGrantEditor({
                                 })
                             }
                         />
-                    </label>
-                    <label className="text-xs">
+                    </Label>
+                    <Label variant="plain" className="text-xs">
                         {t('grant.ability')}
                         <SelectField
                             aria-label={t('grant.abilityAria')}
@@ -123,8 +124,8 @@ export function SpellGrantEditor({
                                 label: tg(`abilities.${key}.label`),
                             }))}
                         />
-                    </label>
-                    <label className="flex items-center gap-2 text-xs">
+                    </Label>
+                    <Label variant="plain" className="flex items-center gap-2 text-xs">
                         <Checkbox
                             checked={value.via === 'slotOrGrant'}
                             onCheckedChange={(v) =>
@@ -134,8 +135,8 @@ export function SpellGrantEditor({
                             }
                         />
                         {t('grant.viaSlots')}
-                    </label>
-                    <label className="text-xs sm:col-span-2">
+                    </Label>
+                    <Label variant="plain" className="text-xs sm:col-span-2">
                         {t('grant.sharedPool')}
                         <Input
                             aria-label={t('grant.sharedPoolAria')}
@@ -144,7 +145,7 @@ export function SpellGrantEditor({
                                 set({ sharedPool: e.target.value || undefined })
                             }
                         />
-                    </label>
+                    </Label>
                 </div>
             )}
         </fieldset>

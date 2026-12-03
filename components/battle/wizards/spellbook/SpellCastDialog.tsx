@@ -12,6 +12,7 @@ import { AiRollButton, DamageDice } from '@/components/battle/hud/DiceInput';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
@@ -147,7 +148,7 @@ function RollsStep({ book }: { book: Book }) {
                 </p>
             )}
             {state.pick?.inputDice && (
-                <label className="mt-3 flex items-center justify-between gap-3 text-sm">
+                <Label variant="plain" className="mt-3 flex items-center justify-between gap-3 text-sm">
                     <span className="hud-sc font-bold">
                         {state.pick.inputDice.label}
                     </span>
@@ -162,7 +163,7 @@ function RollsStep({ book }: { book: Book }) {
                         }
                         className="w-20 rounded-sm border border-hud-line bg-transparent px-2 py-1 text-right"
                     />
-                </label>
+                </Label>
             )}
             {state.pick && state.pick.diceSlots.length > 0 && (
                 <>
@@ -208,7 +209,7 @@ function OptionPicker({ book }: { book: Book }) {
                 {tw('pickOption')}
             </legend>
             {text.lines(state.pick.options).map((label, i) => (
-                <label key={i} className="flex items-start gap-2">
+                <Label variant="plain" key={i} className="flex items-start gap-2">
                     <Radio
                         name="spell-option"
                         checked={state.optionIndex === i}
@@ -216,7 +217,7 @@ function OptionPicker({ book }: { book: Book }) {
                         className="mt-1"
                     />
                     {label}
-                </label>
+                </Label>
             ))}
         </fieldset>
     );
@@ -230,7 +231,7 @@ function ChoicePicker({ book }: { book: Book }) {
     if (!castChoices) return null;
 
     return (
-        <label className="mt-3 flex items-center justify-between gap-3 text-sm">
+        <Label variant="plain" className="mt-3 flex items-center justify-between gap-3 text-sm">
             {tw(castChoices.kind === 'unit' ? 'pickForm' : 'pickSpell')}
             <SelectField
                 aria-label={tw(
@@ -244,7 +245,7 @@ function ChoicePicker({ book }: { book: Book }) {
                     label: o.label,
                 }))}
             />
-        </label>
+        </Label>
     );
 }
 

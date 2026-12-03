@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import type { IngredientLine } from '@/lib/hooks/battle';
 
 export function IngredientsLine({
@@ -20,13 +21,13 @@ export function IngredientsLine({
         <div className="mt-2 text-sm" data-testid="ingredients-line">
             <p>{t('need', { list: line.need })}</p>
             {line.optional && (
-                <label className="mt-1 flex items-center gap-2">
+                <Label variant="plain" className="mt-1 flex items-center gap-2">
                     <Checkbox
                         checked={line.use}
                         onCheckedChange={(v) => onUse?.(v === true)}
                     />
                     {t('use')}
-                </label>
+                </Label>
             )}
             {line.blocked && (
                 <p className="text-destructive">

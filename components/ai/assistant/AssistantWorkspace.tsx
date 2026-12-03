@@ -7,6 +7,7 @@ import { AssistantReview } from './AssistantReview';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { focusLabelOf } from '@/lib/utils/ai/focus';
@@ -55,7 +56,7 @@ export function AssistantWorkspace({
                     pick();
                 }}
             >
-                <label>
+                <Label variant="plain">
                     {t('workspace.focusKind')}
                     <SelectField
                         aria-label={t('workspace.focusKind')}
@@ -73,9 +74,9 @@ export function AssistantWorkspace({
                             label: t(`workspace.kinds.${k}`),
                         }))}
                     />
-                </label>
+                </Label>
                 {kind !== 'campaign' && (
-                    <label>
+                    <Label variant="plain">
                         {t('workspace.focusId')}
                         <Input
                             aria-label={t('workspace.focusId')}
@@ -83,7 +84,7 @@ export function AssistantWorkspace({
                             value={id}
                             onChange={(event) => setId(event.target.value)}
                         />
-                    </label>
+                    </Label>
                 )}
                 <Button
                     type="submit"

@@ -7,6 +7,7 @@ import { ActionBar } from '@/components/ui/action-bar';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Disclosure } from '@/components/ui/disclosure';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import {
     COMPENDIUM_PAGE_SIZES,
@@ -219,7 +220,7 @@ export function CompendiumDependencies({
                                         {row.refs
                                             .filter((ref) => !ref.unresolved)
                                             .map(refBlock)}
-                                        <label className="flex items-start gap-2">
+                                        <Label variant="plain" className="flex items-start gap-2">
                                             <Checkbox
                                                 className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
                                                 checked={
@@ -235,7 +236,7 @@ export function CompendiumDependencies({
                                                 }
                                             />{' '}
                                             {t('dependencies.overwrite')}
-                                        </label>
+                                        </Label>
                                         <Button
                                             variant="outline"
                                             size="sm"

@@ -2,6 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Disclosure } from '@/components/ui/disclosure';
+import { Label } from '@/components/ui/label';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { ChapterBlock } from '@/lib/utils/compendium-import/categories';
 import { NOTES_LIMIT_BYTES } from '@/lib/utils/compendium-import/categories';
@@ -74,7 +75,7 @@ export function CompendiumMaterials({
                             </Button>
                         </div>
                         {block.chapters.map((chapter) => (
-                            <label
+                            <Label variant="plain"
                                 className="mt-1 flex items-start gap-2"
                                 key={chapter.path}
                             >
@@ -102,7 +103,7 @@ export function CompendiumMaterials({
                                         </span>
                                     )}
                                 </span>
-                            </label>
+                            </Label>
                         ))}
                     </Disclosure>
                 );

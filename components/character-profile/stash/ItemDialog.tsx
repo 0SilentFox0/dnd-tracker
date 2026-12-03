@@ -8,6 +8,7 @@ import { useProfile } from '../ProfileContext';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
 import { useStashAction } from '@/lib/hooks/characters';
@@ -148,14 +149,14 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
                 onChange={(e) => setIngredient(e.target.value)}
                 className="h-11"
             />
-            <label className="flex min-h-11 items-center gap-2 text-sm text-hud-ink">
+            <Label variant="plain" className="flex min-h-11 items-center gap-2 text-sm text-hud-ink">
                 <Checkbox
                     checked={consumable}
                     onCheckedChange={(v) => setConsumable(v === true)}
                     className="size-4"
                 />
                 {t('itemDialog.consumable')}
-            </label>
+            </Label>
         </FormDialog>
     );
 }
