@@ -430,6 +430,7 @@
     "zoneAttack": "🎯 {target}: «{spell}» — атака {roll}+{bonus}={total} проти КЗ {ac}: {hit, select, true {влучання} other {промах}}",
     "zoneAutoHit": "🎯 {target}: «{spell}» — влучає автоматично (у цій системі немає кидка атаки)",
     "zonePull": "🌀 {name}: «{spell}» тягне назад до центру",
+    "zoneMoved": "🌀 {caster}: пересуває «{spell}»",
     "teleport": "🌀 {mover}: телепортується",
     "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна"
   },

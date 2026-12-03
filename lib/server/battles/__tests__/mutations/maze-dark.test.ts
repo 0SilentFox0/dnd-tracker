@@ -245,6 +245,7 @@ describe('blockedByMode', () => {
             'morale-check',
             'spell',
             'swap-gear',
+            'zone-move',
         ]);
     });
 });

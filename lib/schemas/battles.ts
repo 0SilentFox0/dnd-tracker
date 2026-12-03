@@ -490,6 +490,11 @@ export const auraZoneSchema = z.object({
     targetIds: z.array(z.string()).max(50),
 });
 
+export const zoneMoveSchema = z.object({
+    zoneId: z.string().min(1),
+    to: mapCellSchema,
+});
+
 export const nextTurnSchema = z.object({ auto: z.literal(true).optional() });
 
 export const moveSchema = z.object({

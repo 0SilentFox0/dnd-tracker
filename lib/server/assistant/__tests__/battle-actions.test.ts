@@ -235,6 +235,7 @@ describe('T11 battle adapters', () => {
             'core-action',
             'ability-action',
             'aura-zone',
+            'zone-move',
             'conditions',
             'initiative-reorder',
             'initiative-roll',

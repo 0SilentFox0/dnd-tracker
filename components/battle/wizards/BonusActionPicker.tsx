@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Swords, Zap } from 'lucide-react';
+import { Move, Swords, Zap } from 'lucide-react';
 
 import { HealthLabel } from '@/components/battle/hud';
 import { AbilityAimPanel } from '@/components/battle/wizards/AbilityAimPanel';
@@ -11,7 +11,11 @@ import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useAbilityText } from '@/lib/hooks/abilities';
-import { useAbilityPicker, useBattleSceneData } from '@/lib/hooks/battle';
+import {
+    useAbilityPicker,
+    useBattleSceneData,
+    useZoneMoveAim,
+} from '@/lib/hooks/battle';
 import { useFormatDuration } from '@/lib/i18n/use-duration';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
@@ -45,6 +49,10 @@ export function BonusActionPicker({
     const { abilities, isPending, aiming, mapAim, pick, reset } =
         useAbilityPicker(participant, trigger, { onOpenChange, onDone });
 
+    const zoneAim = useZoneMoveAim(participant, trigger, () =>
+        onOpenChange(false)
+    );
+
     const abilityText = useAbilityText();
 
     const { ability, side, max, candidates, picked } = aiming;
@@ -61,6 +69,12 @@ export function BonusActionPicker({
                 <AbilityAimPanel
                     name={text(abilityLabel(mapAim.ability))}
                     onCancel={mapAim.cancel}
+                />
+            )}
+            {zoneAim.aiming && (
+                <AbilityAimPanel
+                    name={zoneAim.aiming.name}
+                    onCancel={zoneAim.cancel}
                 />
             )}
             <ResponsiveDialog
@@ -98,6 +112,25 @@ export function BonusActionPicker({
                                 </span>
                             </HudButton>
                         )}
+                    {!ability &&
+                        zoneAim.zones.map((zone) => (
+                            <HudButton
+                                key={zone.id}
+                                type="button"
+                                data-ux-tile
+                                disabled={zoneAim.isPending}
+                                onClick={() => zoneAim.start(zone)}
+                                className="flex min-h-14 w-full items-center gap-3 border border-white/15 px-3 py-2.5 text-left disabled:opacity-50"
+                            >
+                                <Move className="size-10 shrink-0 p-2 text-hud-accent-fg" />
+                                <span className="hud-sc block font-bold">
+                                    {t('zones.moveTile', {
+                                        name: zone.name,
+                                        feet: zone.feet,
+                                    })}
+                                </span>
+                            </HudButton>
+                        ))}
                     {!ability &&
                         abilities.map(({ ability: a, cooldownLeft, pool }) => {
                             const icon = a.icon ?? a.source.icon;

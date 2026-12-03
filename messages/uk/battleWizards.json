@@ -193,6 +193,9 @@
     "cooldown": "ще {duration}",
     "confirm": "Підтвердити · {picked}/{max}"
   },
+  "zones": {
+    "moveTile": "Пересунути «{name}» · до {feet} фт"
+  },
   "aura": {
     "title": "Зона аури · {name}",
     "hintEnemies": "Які вороги поруч? {effects} — до вашого наступного ходу.",

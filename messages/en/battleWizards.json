@@ -193,6 +193,9 @@
     "cooldown": "{duration} more",
     "confirm": "Confirm · {picked}/{max}"
   },
+  "zones": {
+    "moveTile": "Move “{name}” · up to {feet} ft"
+  },
   "aura": {
     "title": "Aura zone · {name}",
     "hintEnemies": "Which enemies are nearby? {effects} — until your next turn.",
