@@ -1198,7 +1198,7 @@
         "allies": "союзники",
         "all": "усі"
       },
-      "anchoredZone": "аура {radius} фт на цілі ({side}{excludeBearer, select, yes {, крім носія} other {}}) на {rounds}{hasEnter, select, yes {; вхід: {enter}} other {}}{hasTurnStart, select, yes {; початок ходу: {turnStart}} other {}}{endsOutside, select, yes {; закінчується, якщо хід починається поза аурою} other {}}",
+      "anchoredZone": "аура {radius} фт на цілі ({side}{excludeBearer, select, yes {, крім носія} other {}}) на {rounds}{hasEnter, select, yes {; вхід: {enter}} other {}}{hasTurnStart, select, yes {; початок ходу: {turnStart}} other {}}{endsOutside, select, yes {; закінчується, якщо хід починається поза аурою} other {}}{suppress, select, yes {; придушує магію всередині} other {}}",
       "item": "предмет",
       "hp": "{hp} HP",
       "acSpellDc": "= СК",
@@ -1221,7 +1221,7 @@
         "ring": "кільце навколо точки",
         "dome": "купол над точкою"
       },
-      "createTerrain": "{terrain}: {shape} (до {cells}) на {rounds}",
+      "createTerrain": "{terrain}: {shape} (до {cells}) на {rounds}{hasExtras, select, yes {; {extras}} other {}}",
       "chooseOne": "на вибір: {options}",
       "weaponOverride": "змінює {applies} атаки зброєю {target} на {rounds}",
       "weaponAppliesTo": {
@@ -1229,7 +1229,37 @@
         "ranged": "дальні",
         "all": "усі"
       },
-      "suppressConditions": "призупиняє стани {conditions} на {rounds}"
+      "suppressConditions": "призупиняє стани {conditions} на {rounds}",
+      "terrainTransparent": "прозора",
+      "terrainBlocksFire": "блокує дистанційні атаки",
+      "terrainCover": "укриття: {cover}",
+      "cover": {
+        "half": "половинне",
+        "threeQuarters": "три чверті"
+      },
+      "terrainSegments": "сегменти по {feet} фт (AC {ac}, {hp} HP{hasVulnerable, select, yes {, вразливість: {vulnerable}} other {}}{hasResistant, select, yes {, стійкість: {resistant}} other {}}{hasImmune, select, yes {, імунітет: {immune}} other {}})",
+      "zoneMove": "рухається на {feet} фт ({by})",
+      "zoneMoveBy": {
+        "action": "дія",
+        "bonusAction": "бонусна дія",
+        "drift": "дрейфує сама"
+      },
+      "zoneBarrier": "бар'єр: блокує {blocks} для {who}",
+      "zoneBlocks": {
+        "enter": "вхід",
+        "exit": "вихід",
+        "both": "вхід і вихід"
+      },
+      "zoneWho": {
+        "enemies": "ворогів",
+        "all": "всіх"
+      },
+      "zoneHidden": "прихована до спрацювання",
+      "zoneConsume": "спрацьовує один раз",
+      "zoneSuppress": "придушує магію",
+      "zoneTurnEnd": "у кінці ходу: {effects}",
+      "zoneRound": "раунд {round}: {effects}",
+      "zoneOnMove": "кожні {perFeet} фт руху: {effects}"
     }
   },
   "damageTypes": {

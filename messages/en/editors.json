@@ -31,7 +31,19 @@
         "shape": "Shape",
         "cells": "Cells",
         "rounds": "Rounds",
-        "radiusFeet": "Radius (ft)"
+        "radiusFeet": "Radius (ft)",
+        "blocksSight": "Blocks sight",
+        "blocksFire": "Blocks ranged attacks",
+        "cover": "Cover",
+        "segment": "Wall segments with HP",
+        "segmentFeet": "Segment length (ft)",
+        "segmentAc": "Segment AC",
+        "segmentHp": "Segment HP (formula)",
+        "segmentTypes": {
+          "vulnerable": "Vulnerable to",
+          "resistant": "Resistant to",
+          "immune": "Immune to"
+        }
       },
       "transform": {
         "unitId": "Unit form",
@@ -98,7 +110,8 @@
         "excludeBearer": "Except the bearer",
         "endsWhenStartOutside": "Ends if the turn starts outside the aura",
         "onEnter": "On enter trigger",
-        "onTurnStart": "On turn start trigger"
+        "onTurnStart": "On turn start trigger",
+        "suppress": "Suppresses magic inside"
       },
       "summonInline": {
         "name": "Name",
@@ -251,6 +264,11 @@
         "melee": "Melee",
         "ranged": "Ranged",
         "all": "All"
+      },
+      "cover": {
+        "none": "None",
+        "half": "Half",
+        "threeQuarters": "Three-quarters"
       }
     },
     "hints": {
@@ -279,7 +297,39 @@
       "ability": "Ability",
       "pull": "Pulls to the centre",
       "effects": "Effects",
-      "addEffect": "+ effect"
+      "addEffect": "+ effect",
+      "expires": "Zone expires",
+      "move": "Zone moves",
+      "moveFeet": "Distance (ft)",
+      "moveBy": "Moved by",
+      "moveByOptions": {
+        "action": "Action",
+        "bonusAction": "Bonus action",
+        "drift": "Drifts on its own"
+      },
+      "barrier": "Barrier",
+      "barrierBlocks": "Blocks",
+      "barrierBlocksOptions": {
+        "enter": "Entering",
+        "exit": "Leaving",
+        "both": "Both"
+      },
+      "barrierWho": "Against",
+      "barrierWhoOptions": {
+        "enemies": "Enemies",
+        "all": "Everyone",
+        "tags": "Creature tags"
+      },
+      "barrierTags": "Tags (comma-separated)",
+      "hidden": "Hidden until triggered",
+      "consumeOnFire": "Disappears after triggering",
+      "suppress": "Suppresses magic",
+      "onTurnEnd": "On turn end trigger",
+      "onMove": "Trigger per distance moved",
+      "onMovePerFeet": "Every N ft moved",
+      "onRound": "Round trigger",
+      "onRoundNumber": "Round after casting",
+      "addOnRound": "+ round trigger"
     }
   }
 }

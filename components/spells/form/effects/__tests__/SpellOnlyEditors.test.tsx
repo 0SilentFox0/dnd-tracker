@@ -248,3 +248,52 @@ describe('spell-only editors (hitRider, grantCast, anchoredZone)', () => {
         ).toBeInTheDocument();
     });
 });
+
+describe('createTerrain / anchoredZone p8a editors', () => {
+    afterEach(cleanup);
+
+    it('terrain: segment toggle adds a schema-valid segment, cover select works', () => {
+        const onValue = vi.fn();
+
+        render(
+            <Harness
+                initial={newSpellOnlyEffect('createTerrain')}
+                onValue={onValue}
+            />
+        );
+
+        fireEvent.click(
+            screen.getByLabelText('editors.spellEffects.fields.createTerrain.segment')
+        );
+        pick('editors.spellEffects.fields.createTerrain.cover', 'half');
+
+        const last = onValue.mock.calls.at(-1)![0] as SpellEffect;
+
+        expect(last).toMatchObject({
+            kind: 'createTerrain',
+            cover: 'half',
+            segment: { ac: 15 },
+        });
+        expect(SpellEffectSchema.safeParse(last).success).toBe(true);
+    });
+
+    it('anchoredZone: suppress toggle writes suppress magic', () => {
+        const onValue = vi.fn();
+
+        render(
+            <Harness
+                initial={newSpellOnlyEffect('anchoredZone')}
+                onValue={onValue}
+            />
+        );
+
+        fireEvent.click(
+            screen.getByLabelText('editors.spellEffects.fields.anchoredZone.suppress')
+        );
+
+        const last = onValue.mock.calls.at(-1)![0] as SpellEffect;
+
+        expect(last).toMatchObject({ suppress: 'magic' });
+        expect(SpellEffectSchema.safeParse(last).success).toBe(true);
+    });
+});

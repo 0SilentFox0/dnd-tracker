@@ -1,6 +1,6 @@
 import { describeTrigger } from '@/lib/utils/abilities/registry/triggers';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
-import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+import type { SpellEffect, SpellZone } from '@/lib/utils/spells/model/schema';
 
 type SpellOnly = Extract<
     SpellEffect,
@@ -60,6 +60,104 @@ const list = (
     describe: (e: SpellEffect) => Segment[],
     sep = ', '
 ) => ({ join: sep, items: effects.flatMap(describe) });
+
+type Terrain = Extract<SpellEffect, { kind: 'createTerrain' }>;
+
+const typeList = (types?: string[]) => (types?.length ? types.join('/') : '');
+
+function terrainExtras(t: Terrain): Segment[] {
+    const out: Segment[] = [];
+
+    if (t.blocksSight === false) out.push(seg('summary.spellOnly.terrainTransparent'));
+
+    if (t.blocksFire) out.push(seg('summary.spellOnly.terrainBlocksFire'));
+
+    if (t.cover)
+        out.push(
+            seg('summary.spellOnly.terrainCover', {
+                cover: seg(`summary.spellOnly.cover.${t.cover}`),
+            })
+        );
+
+    if (t.segment)
+        out.push(
+            seg('summary.spellOnly.terrainSegments', {
+                feet: t.segment.feet,
+                ac: t.segment.ac,
+                hp: t.segment.hp.formula,
+                hasVulnerable: yn(t.segment.vulnerable),
+                vulnerable: typeList(t.segment.vulnerable),
+                hasResistant: yn(t.segment.resistant),
+                resistant: typeList(t.segment.resistant),
+                hasImmune: yn(t.segment.immune),
+                immune: typeList(t.segment.immune),
+            })
+        );
+
+    return out;
+}
+
+export function describeZoneExtras(
+    zone: SpellZone,
+    describe: (e: SpellEffect) => Segment[]
+): Segment[] {
+    const out: Segment[] = [];
+
+    if (zone.move)
+        out.push(
+            seg('summary.spellOnly.zoneMove', {
+                feet: zone.move.feet,
+                by: seg(`summary.spellOnly.zoneMoveBy.${zone.move.by}`),
+            })
+        );
+
+    if (zone.barrier) {
+        const { who } = zone.barrier;
+
+        out.push(
+            seg('summary.spellOnly.zoneBarrier', {
+                blocks: seg(
+                    `summary.spellOnly.zoneBlocks.${zone.barrier.blocks}`
+                ),
+                who:
+                    typeof who === 'string'
+                        ? seg(`summary.spellOnly.zoneWho.${who}`)
+                        : who.tags.join('/'),
+            })
+        );
+    }
+
+    if (zone.hidden) out.push(seg('summary.spellOnly.zoneHidden'));
+
+    if (zone.consumeOnFire) out.push(seg('summary.spellOnly.zoneConsume'));
+
+    if (zone.suppress) out.push(seg('summary.spellOnly.zoneSuppress'));
+
+    if (zone.onTurnEnd)
+        out.push(
+            seg('summary.spellOnly.zoneTurnEnd', {
+                effects: list(zone.onTurnEnd.effects, describe),
+            })
+        );
+
+    for (const r of zone.onRound ?? [])
+        out.push(
+            seg('summary.spellOnly.zoneRound', {
+                round: r.round,
+                effects: list(r.effects, describe),
+            })
+        );
+
+    if (zone.onMove)
+        out.push(
+            seg('summary.spellOnly.zoneOnMove', {
+                perFeet: zone.onMove.perFeet,
+                effects: list(zone.onMove.effects, describe),
+            })
+        );
+
+    return out;
+}
 
 export function describeSpellOnly(
     effect: SpellOnly,
@@ -135,6 +233,7 @@ export function describeSpellOnly(
                         ? list(effect.onTurnStart.effects, describe)
                         : '',
                     endsOutside: yn(effect.endsWhenStartOutside),
+                    suppress: yn(effect.suppress),
                 }),
             ];
 
@@ -256,6 +355,8 @@ export function describeSpellOnly(
                     shape: seg(`summary.spellOnly.shape.${effect.shape}`),
                     cells: effect.cells,
                     rounds: durationSeg(effect.rounds),
+                    hasExtras: yn(terrainExtras(effect).length),
+                    extras: { join: '; ', items: terrainExtras(effect) },
                 }),
             ];
 

@@ -1198,7 +1198,7 @@
         "allies": "allies",
         "all": "everyone"
       },
-      "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}",
+      "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}{suppress, select, yes {; suppresses magic inside} other {}}",
       "item": "object",
       "hp": "{hp} HP",
       "acSpellDc": "= spell DC",
@@ -1221,7 +1221,7 @@
         "ring": "ring around the point",
         "dome": "dome over the point"
       },
-      "createTerrain": "{terrain}: {shape} (up to {cells}) for {rounds}",
+      "createTerrain": "{terrain}: {shape} (up to {cells}) for {rounds}{hasExtras, select, yes {; {extras}} other {}}",
       "chooseOne": "choose one: {options}",
       "weaponOverride": "modifies {applies} weapon attacks {target} for {rounds}",
       "weaponAppliesTo": {
@@ -1229,7 +1229,37 @@
         "ranged": "ranged",
         "all": "all"
       },
-      "suppressConditions": "suppresses {conditions} for {rounds}"
+      "suppressConditions": "suppresses {conditions} for {rounds}",
+      "terrainTransparent": "transparent",
+      "terrainBlocksFire": "blocks ranged attacks",
+      "terrainCover": "{cover} cover",
+      "cover": {
+        "half": "half",
+        "threeQuarters": "three-quarters"
+      },
+      "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})",
+      "zoneMove": "moves {feet} ft ({by})",
+      "zoneMoveBy": {
+        "action": "action",
+        "bonusAction": "bonus action",
+        "drift": "drifts on its own"
+      },
+      "zoneBarrier": "barrier: blocks {blocks} of {who}",
+      "zoneBlocks": {
+        "enter": "entering",
+        "exit": "leaving",
+        "both": "entering and leaving"
+      },
+      "zoneWho": {
+        "enemies": "enemies",
+        "all": "everyone"
+      },
+      "zoneHidden": "hidden until triggered",
+      "zoneConsume": "triggers once",
+      "zoneSuppress": "suppresses magic",
+      "zoneTurnEnd": "on turn end: {effects}",
+      "zoneRound": "round {round}: {effects}",
+      "zoneOnMove": "every {perFeet} ft moved: {effects}"
     }
   },
   "damageTypes": {

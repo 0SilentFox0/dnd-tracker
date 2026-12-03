@@ -81,3 +81,39 @@ describe('summonInline describe', () => {
         });
     });
 });
+
+describe('createTerrain / anchoredZone p8a describe', () => {
+    it('terrain extras and anchored suppress', () => {
+        const r = run({
+            kind: 'createTerrain',
+            terrain: 'wall',
+            shape: 'cell',
+            cells: 4,
+            rounds: 10,
+            blocksSight: false,
+            cover: 'half',
+            segment: { feet: 10, ac: 15, hp: { formula: '30' }, immune: ['poison'] },
+        });
+
+        expect(r.params).toMatchObject({ hasExtras: 'yes' });
+        expect(
+            (r.params.extras as { items: { key: string }[] }).items.map(
+                (i) => i.key
+            )
+        ).toEqual([
+            'summary.spellOnly.terrainTransparent',
+            'summary.spellOnly.terrainCover',
+            'summary.spellOnly.terrainSegments',
+        ]);
+
+        const a = run({
+            kind: 'anchoredZone',
+            radiusFeet: 10,
+            side: 'all',
+            suppress: 'magic',
+            duration: { rounds: 10 },
+        });
+
+        expect(a.params).toMatchObject({ suppress: 'yes' });
+    });
+});
