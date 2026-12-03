@@ -6,8 +6,7 @@ import { useTranslations } from 'next-intl';
 import { RaceFormFields } from './RaceFormFields';
 
 import { withAbilityErrors } from '@/components/abilities';
-import { Button } from '@/components/ui/button';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { DEFAULT_SPELL_SLOT_PROGRESSION } from '@/lib/constants/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
@@ -54,67 +53,45 @@ export function CreateRaceDialog({
 
     const abilitiesValid = abilityErrors === 0;
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
+    const handleSubmit = () => {
         if (!abilitiesValid) return;
 
         onCreateRace(formData, () => setFormData(EMPTY_FORM));
     };
 
     return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('create.title')}
-            description={t('create.description')}
-            size="lg"
-            hud
-            footer={
-                <>
-                    {status?.error != null && (
-                        <p
-                            role="alert"
-                            className="w-full text-sm text-destructive"
-                        >
-                            {errorMessage(status.error, t('create.error'))}
-                        </p>
-                    )}
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                    >
-                        {tc('actions.cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="create-race-form"
-                        disabled={!abilitiesValid || status?.isPending}
-                    >
-                        {status?.isPending
-                            ? tc('actions.creating')
-                            : withAbilityErrors(
-                                  t('create.submit'),
-                                  abilityErrors,
-                                  ta
-                              )}
-                    </Button>
-                </>
+        <FormDialog
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('create.title'),
+                description: t('create.description'),
+                size: 'lg',
+            }}
+            submit={{
+                label: status?.isPending
+                    ? tc('actions.creating')
+                    : withAbilityErrors(t('create.submit'), abilityErrors, ta),
+                canSubmit: abilitiesValid,
+                pending: status?.isPending,
+            }}
+            cancel={{ label: tc('actions.cancel') }}
+            form={{ id: 'create-race-form', className: 'space-y-4' }}
+            footerExtra={
+                status?.error != null && (
+                    <p role="alert" className="w-full text-sm text-destructive">
+                        {errorMessage(status.error, t('create.error'))}
+                    </p>
+                )
             }
+            onSubmit={handleSubmit}
         >
-            <form
-                id="create-race-form"
-                onSubmit={handleSubmit}
-                className="space-y-4"
-            >
-                <RaceFormFields
-                    campaignId={campaignId}
-                    form={{ data: formData, set: setFormData }}
-                    compact
-                    onAbilitiesValidityChange={(_, n) => setAbilityErrors(n)}
-                />
-            </form>
-        </ResponsiveDialog>
+            <RaceFormFields
+                campaignId={campaignId}
+                form={{ data: formData, set: setFormData }}
+                compact
+                onAbilitiesValidityChange={(_, n) => setAbilityErrors(n)}
+            />
+        </FormDialog>
     );
 }

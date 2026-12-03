@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells';
 import { useCreateSpellGroup } from '@/lib/hooks/spells';
 
@@ -34,9 +34,7 @@ export function CreateSpellGroupDialog({
 
     const [error, setError] = useState<string | null>(null);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-
+    const handleSubmit = () => {
         if (!name.trim()) return;
 
         setError(null);
@@ -52,6 +50,15 @@ export function CreateSpellGroupDialog({
         });
     };
 
+    const handleOpenChange = (next: boolean) => {
+        setOpen(next);
+
+        if (!next) {
+            setName('');
+            setError(null);
+        }
+    };
+
     return (
         <>
             <Button
@@ -61,56 +68,43 @@ export function CreateSpellGroupDialog({
             >
                 {t('trigger')}
             </Button>
-            <ResponsiveDialog
-                hud
-                open={open}
-                onOpenChange={setOpen}
-                title={t('title')}
-                description={t('description')}
+            <FormDialog
+                dialog={{
+                    open,
+                    onOpenChange: handleOpenChange,
+                    title: t('title'),
+                    description: t('description'),
+                }}
+                submit={{
+                    label: createGroup.isPending ? ta('creating') : t('submit'),
+                    canSubmit: !!name.trim(),
+                    pending: createGroup.isPending,
+                }}
+                cancel={{
+                    label: ta('cancel'),
+                    disabled: createGroup.isPending,
+                }}
+                form={{ className: 'space-y-4' }}
+                onSubmit={handleSubmit}
             >
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="group-name">{t('name')}</Label>
-                        <Input
-                            id="group-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder={t('placeholder')}
-                            required
-                            maxLength={SPELL_NAME_MAX}
-                        />
-                    </div>
+                <div className="space-y-2">
+                    <Label htmlFor="group-name">{t('name')}</Label>
+                    <Input
+                        id="group-name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder={t('placeholder')}
+                        required
+                        maxLength={SPELL_NAME_MAX}
+                    />
+                </div>
 
-                    {error && (
-                        <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                            {error}
-                        </div>
-                    )}
-
-                    <div className="flex justify-end gap-2">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => {
-                                setOpen(false);
-                                setName('');
-                                setError(null);
-                            }}
-                            disabled={createGroup.isPending}
-                        >
-                            {ta('cancel')}
-                        </Button>
-                        <Button
-                            type="submit"
-                            disabled={createGroup.isPending || !name.trim()}
-                        >
-                            {createGroup.isPending
-                                ? ta('creating')
-                                : t('submit')}
-                        </Button>
+                {error && (
+                    <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                        {error}
                     </div>
-                </form>
-            </ResponsiveDialog>
+                )}
+            </FormDialog>
         </>
     );
 }

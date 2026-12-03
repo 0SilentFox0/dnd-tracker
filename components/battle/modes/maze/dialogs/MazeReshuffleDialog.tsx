@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { DEFAULT_MAZE_COUNTS, MazeCountsFields } from './MazeCountsFields';
 
-import { FormDialog } from '@/components/common/FormDialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type {

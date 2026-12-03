@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { GridTypeChoice } from '@/components/battle/setup/map/shared/GridTypeChoice';
-import { FormDialog } from '@/components/common/FormDialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

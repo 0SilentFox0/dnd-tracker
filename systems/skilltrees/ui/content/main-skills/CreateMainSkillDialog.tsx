@@ -6,8 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { MainSkillFormFields } from './MainSkillFormFields';
 
-import { Button } from '@/components/ui/button';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { useNotify } from '@/lib/hooks/common';
 import { useCreateMainSkill } from '@/lib/hooks/skills';
 import { useSpellGroups } from '@/lib/hooks/spells';
@@ -46,9 +45,7 @@ export function CreateMainSkillDialog({
 
     const [formData, setFormData] = useState<MainSkillFormData>(EMPTY);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
+    const handleSubmit = async () => {
         if (!formData.name.trim()) {
             void notify(t('common.form.nameRequired'));
 
@@ -75,47 +72,31 @@ export function CreateMainSkillDialog({
     };
 
     return (
-        <ResponsiveDialog
-            open={open}
-            onOpenChange={onOpenChange}
-            title={t('skills.mainSkills.create.title')}
-            description={t('skills.mainSkills.create.description')}
-            size="sm"
-            hud
-            footer={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                    >
-                        {t('common.actions.cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="create-main-skill-form"
-                        disabled={createMainSkillMutation.isPending}
-                    >
-                        {createMainSkillMutation.isPending
-                            ? t('common.actions.creating')
-                            : t('common.actions.create')}
-                    </Button>
-                </>
-            }
+        <FormDialog
+            dialog={{
+                open,
+                onOpenChange,
+                title: t('skills.mainSkills.create.title'),
+                description: t('skills.mainSkills.create.description'),
+                size: 'sm',
+            }}
+            submit={{
+                label: createMainSkillMutation.isPending
+                    ? t('common.actions.creating')
+                    : t('common.actions.create'),
+                pending: createMainSkillMutation.isPending,
+            }}
+            cancel={{ label: t('common.actions.cancel') }}
+            form={{ id: 'create-main-skill-form', className: 'space-y-4' }}
+            onSubmit={handleSubmit}
         >
-            <form
-                id="create-main-skill-form"
-                onSubmit={handleSubmit}
-                className="space-y-4"
-            >
-                <MainSkillFormFields
-                    form={formData}
-                    onChange={(patch) =>
-                        setFormData((prev) => ({ ...prev, ...patch }))
-                    }
-                    spellGroups={spellGroups}
-                />
-            </form>
-        </ResponsiveDialog>
+            <MainSkillFormFields
+                form={formData}
+                onChange={(patch) =>
+                    setFormData((prev) => ({ ...prev, ...patch }))
+                }
+                spellGroups={spellGroups}
+            />
+        </FormDialog>
     );
 }

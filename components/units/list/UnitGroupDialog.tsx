@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
-import { FormDialog } from '@/components/common/FormDialog';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { useUpdateCampaignRules } from '@/lib/hooks/campaigns';

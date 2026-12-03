@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { CharacterSelect } from '@/components/scenario/chips/CharacterSelect';
 import { LegendColorPicker } from '@/components/scenario/editor/chrome/LegendColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
 import { PAGE_STATUSES, SCENARIO_MAX_LEGEND } from '@/lib/constants/scenario';
 import { useConfirm } from '@/lib/hooks/common';
@@ -107,138 +107,128 @@ export function PagePropertiesDialog({
     };
 
     return (
-        <ResponsiveDialog
-            hud
-            open
-            onOpenChange={(o) => !o && onClose()}
-            title={t('title')}
-            footer={
-                <>
-                    <Button
-                        type="button"
-                        variant="destructive"
-                        disabled={actions.isPending}
-                        onClick={() => void removePage()}
-                    >
-                        {t('deletePage')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form="scenario-props-form"
-                        disabled={actions.isPending || !form.title.trim()}
-                    >
-                        {tActions('save')}
-                    </Button>
-                </>
+        <FormDialog
+            dialog={{
+                open: true,
+                onOpenChange: (o) => !o && onClose(),
+                title: t('title'),
+            }}
+            submit={{
+                label: tActions('save'),
+                canSubmit: !!form.title.trim(),
+                pending: actions.isPending,
+            }}
+            form={{ id: 'scenario-props-form', className: 'space-y-4' }}
+            footerExtra={
+                <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={actions.isPending}
+                    onClick={() => void removePage()}
+                >
+                    {t('deletePage')}
+                </Button>
             }
+            onSubmit={submit}
         >
-            <form
-                id="scenario-props-form"
-                className="space-y-4"
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    void submit();
-                }}
-            >
+            <div className="space-y-1.5">
+                <Label htmlFor="sp-title">{t('name')}</Label>
+                <Input
+                    id="sp-title"
+                    required
+                    value={form.title}
+                    maxLength={200}
+                    onChange={(e) => set('title', e.target.value)}
+                />
+            </div>
+            <div className="space-y-1.5">
+                <Label htmlFor="sp-subtitle">{t('subtitle')}</Label>
+                <Input
+                    id="sp-subtitle"
+                    value={form.subtitle}
+                    maxLength={500}
+                    onChange={(e) => set('subtitle', e.target.value)}
+                />
+            </div>
+            {page.kind === 'scene' && (
                 <div className="space-y-1.5">
-                    <Label htmlFor="sp-title">{t('name')}</Label>
+                    <Label htmlFor="sp-arc">{t('arc')}</Label>
                     <Input
-                        id="sp-title"
-                        required
-                        value={form.title}
-                        maxLength={200}
-                        onChange={(e) => set('title', e.target.value)}
+                        id="sp-arc"
+                        value={form.arc}
+                        maxLength={120}
+                        onChange={(e) => set('arc', e.target.value)}
                     />
                 </div>
+            )}
+            <div className="space-y-1.5">
+                <Label htmlFor="sp-status">{t('status')}</Label>
+                <SelectField
+                    id="sp-status"
+                    value={form.status}
+                    onValueChange={(v) =>
+                        set('status', v as ScenarioPageStatus)
+                    }
+                    options={statusOptions}
+                />
+            </div>
+            {page.kind === 'hero' && (
                 <div className="space-y-1.5">
-                    <Label htmlFor="sp-subtitle">{t('subtitle')}</Label>
-                    <Input
-                        id="sp-subtitle"
-                        value={form.subtitle}
-                        maxLength={500}
-                        onChange={(e) => set('subtitle', e.target.value)}
+                    <Label htmlFor="sp-character">{t('character')}</Label>
+                    <CharacterSelect
+                        campaignId={campaignId}
+                        id="sp-character"
+                        value={form.characterId}
+                        onValueChange={(v) => set('characterId', v)}
                     />
                 </div>
-                {page.kind === 'scene' && (
-                    <div className="space-y-1.5">
-                        <Label htmlFor="sp-arc">{t('arc')}</Label>
+            )}
+            <div className="space-y-2">
+                <Label>{t('legend')}</Label>
+                {items.map((item, i) => (
+                    <div
+                        key={i}
+                        className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+                    >
+                        <LegendColorPicker
+                            entry={item}
+                            onChange={(color) => patchItem(i, { color })}
+                        />
                         <Input
-                            id="sp-arc"
-                            value={form.arc}
-                            maxLength={120}
-                            onChange={(e) => set('arc', e.target.value)}
+                            aria-label={t('legendLabel')}
+                            className="min-w-0 flex-1"
+                            value={item.label}
+                            maxLength={80}
+                            onChange={(e) =>
+                                patchItem(i, { label: e.target.value })
+                            }
                         />
-                    </div>
-                )}
-                <div className="space-y-1.5">
-                    <Label htmlFor="sp-status">{t('status')}</Label>
-                    <SelectField
-                        id="sp-status"
-                        value={form.status}
-                        onValueChange={(v) =>
-                            set('status', v as ScenarioPageStatus)
-                        }
-                        options={statusOptions}
-                    />
-                </div>
-                {page.kind === 'hero' && (
-                    <div className="space-y-1.5">
-                        <Label htmlFor="sp-character">{t('character')}</Label>
-                        <CharacterSelect
-                            campaignId={campaignId}
-                            id="sp-character"
-                            value={form.characterId}
-                            onValueChange={(v) => set('characterId', v)}
-                        />
-                    </div>
-                )}
-                <div className="space-y-2">
-                    <Label>{t('legend')}</Label>
-                    {items.map((item, i) => (
-                        <div
-                            key={i}
-                            className="flex flex-wrap items-center gap-2 sm:flex-nowrap"
-                        >
-                            <LegendColorPicker
-                                entry={item}
-                                onChange={(color) => patchItem(i, { color })}
-                            />
-                            <Input
-                                aria-label={t('legendLabel')}
-                                className="min-w-0 flex-1"
-                                value={item.label}
-                                maxLength={80}
-                                onChange={(e) =>
-                                    patchItem(i, { label: e.target.value })
-                                }
-                            />
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() =>
-                                    setItems((l) => l.filter((_, j) => j !== i))
-                                }
-                            >
-                                {tActions('remove')}
-                            </Button>
-                        </div>
-                    ))}
-                    {items.length < SCENARIO_MAX_LEGEND && (
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() =>
-                                setItems((l) => [
-                                    ...l,
-                                    { kind: 'read', label: tLegend('read') },
-                                ])
+                                setItems((l) => l.filter((_, j) => j !== i))
                             }
                         >
-                            {t('addLegend')}
+                            {tActions('remove')}
                         </Button>
-                    )}
-                </div>
-            </form>
-        </ResponsiveDialog>
+                    </div>
+                ))}
+                {items.length < SCENARIO_MAX_LEGEND && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() =>
+                            setItems((l) => [
+                                ...l,
+                                { kind: 'read', label: tLegend('read') },
+                            ])
+                        }
+                    >
+                        {t('addLegend')}
+                    </Button>
+                )}
+            </div>
+        </FormDialog>
     );
 }

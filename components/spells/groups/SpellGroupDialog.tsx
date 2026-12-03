@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { ColorField } from '@/components/common/fields/ColorField';
-import { FormDialog } from '@/components/common/FormDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';

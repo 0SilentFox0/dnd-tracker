@@ -1,14 +1,13 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 
-import { Button } from '@/components/ui/button';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
 import { useStashAction } from '@/lib/hooks/characters';
@@ -64,9 +63,7 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
         (ingredientKey !== undefined &&
             !INGREDIENT_SLUG_RE.test(ingredientKey));
 
-    const submit = async (e: FormEvent) => {
-        e.preventDefault();
-
+    const submit = async () => {
         const fields = {
             name: name.trim(),
             description: description.trim() || undefined,
@@ -89,81 +86,76 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
     };
 
     return (
-        <ResponsiveDialog
-            hud
-            open={open}
-            onOpenChange={onOpenChange}
-            title={item ? t('itemDialog.editTitle') : t('itemDialog.addTitle')}
-            footer={
-                <Button
-                    type="submit"
-                    form={FORM_ID}
-                    disabled={action.isPending || invalid}
-                >
-                    {tc('save')}
-                </Button>
-            }
+        <FormDialog
+            dialog={{
+                open,
+                onOpenChange,
+                title: item
+                    ? t('itemDialog.editTitle')
+                    : t('itemDialog.addTitle'),
+            }}
+            submit={{
+                label: tc('save'),
+                canSubmit: !invalid,
+                pending: action.isPending,
+            }}
+            form={{ id: FORM_ID }}
+            onSubmit={submit}
         >
-            <form
-                id={FORM_ID}
-                onSubmit={(e) => void submit(e)}
-                className="space-y-3"
-            >
-                <Input
-                    aria-label={t('itemDialog.name')}
-                    placeholder={t('itemDialog.name')}
-                    maxLength={80}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="h-11"
-                    autoFocus
+            <Input
+                aria-label={t('itemDialog.name')}
+                placeholder={t('itemDialog.name')}
+                maxLength={80}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="h-11"
+                autoFocus
+            />
+            <Textarea
+                aria-label={t('itemDialog.description')}
+                placeholder={t('itemDialog.description')}
+                maxLength={500}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+            />
+            <Input
+                type="number"
+                min={1}
+                step={1}
+                inputMode="numeric"
+                aria-label={t('itemDialog.quantity')}
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                className="h-11"
+            />
+            <Input
+                type="number"
+                min={0}
+                step="any"
+                inputMode="decimal"
+                aria-label={t('itemDialog.worthGp')}
+                placeholder={t('itemDialog.worthGp')}
+                value={worthGp}
+                onChange={(e) => setWorthGp(e.target.value)}
+                className="h-11"
+            />
+            <Input
+                aria-label={t('itemDialog.ingredient')}
+                placeholder={t('itemDialog.ingredient')}
+                maxLength={40}
+                value={ingredient}
+                onChange={(e) => setIngredient(e.target.value)}
+                className="h-11"
+            />
+            <label className="flex min-h-11 items-center gap-2 text-sm text-hud-ink">
+                <Checkbox
+                    checked={consumable}
+                    onCheckedChange={(v) => setConsumable(v === true)}
+                    className="size-4"
                 />
-                <Textarea
-                    aria-label={t('itemDialog.description')}
-                    placeholder={t('itemDialog.description')}
-                    maxLength={500}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows={3}
-                />
-                <Input
-                    type="number"
-                    min={1}
-                    step={1}
-                    inputMode="numeric"
-                    aria-label={t('itemDialog.quantity')}
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    className="h-11"
-                />
-                <Input
-                    type="number"
-                    min={0}
-                    step="any"
-                    inputMode="decimal"
-                    aria-label={t('itemDialog.worthGp')}
-                    placeholder={t('itemDialog.worthGp')}
-                    value={worthGp}
-                    onChange={(e) => setWorthGp(e.target.value)}
-                    className="h-11"
-                />
-                <Input
-                    aria-label={t('itemDialog.ingredient')}
-                    placeholder={t('itemDialog.ingredient')}
-                    maxLength={40}
-                    value={ingredient}
-                    onChange={(e) => setIngredient(e.target.value)}
-                    className="h-11"
-                />
-                <label className="flex min-h-11 items-center gap-2 text-sm text-hud-ink">
-                    <Checkbox
-                        checked={consumable}
-                        onCheckedChange={(v) => setConsumable(v === true)}
-                        className="size-4"
-                    />
-                    {t('itemDialog.consumable')}
-                </label>
-            </form>
-        </ResponsiveDialog>
+                {t('itemDialog.consumable')}
+            </label>
+        </FormDialog>
     );
 }

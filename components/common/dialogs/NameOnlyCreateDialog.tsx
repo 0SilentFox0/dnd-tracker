@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { FormDialog } from '@/components/common/FormDialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDraftState } from '@/lib/hooks/common';

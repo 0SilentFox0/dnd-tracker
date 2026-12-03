@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useWorldEditorContext } from '../WorldEditorContext';
 import { MapFileDropzone } from './MapFileDropzone';
 
-import { FormDialog } from '@/components/common/FormDialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
 import { useNotify } from '@/lib/hooks/common';

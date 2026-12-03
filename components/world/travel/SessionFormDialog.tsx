@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { FormDialog } from '@/components/common/FormDialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { HudButton } from '@/components/hud';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { Textarea } from '@/components/ui/textarea';

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { CharacterSelect } from './chips/CharacterSelect';
 
-import { FormDialog } from '@/components/common/FormDialog';
+import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
