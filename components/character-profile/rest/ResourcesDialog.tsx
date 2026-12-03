@@ -110,7 +110,7 @@ export function ResourcesDialog({
                 pending: edit.isPending,
             }}
             form={{ id: FORM_ID, className: 'grid grid-cols-3 gap-3' }}
-            onSubmit={save}
+            onSubmit={() => void save()}
             footerExtra={
                 <>
                     <Button
