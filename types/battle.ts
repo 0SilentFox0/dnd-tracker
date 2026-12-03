@@ -72,6 +72,7 @@ export interface ActiveEffect {
     description?: LogLine;
     icon?: string;
     duration: number;
+    suppressedUntil?: number;
     appliedAt: {
         round: number;
         timestamp: Date;

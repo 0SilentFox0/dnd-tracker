@@ -166,16 +166,54 @@ export type ZoneEffect = ZoneTrigger['effects'][number];
 
 export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 
+const ZoneMoveSchema = z.object({
+    feet: z.number().int().min(5).max(120),
+    by: z.enum(['action', 'bonusAction', 'drift']),
+});
+
+const ZoneBarrierSchema = z.object({
+    blocks: z.enum(['enter', 'exit', 'both']),
+    who: z.union([
+        z.enum(['enemies', 'all']),
+        z.object({
+            tags: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
+        }),
+    ]),
+});
+
 const zoneSchema = <N extends z.ZodType>(rounds: N) =>
-    z.object({
-        rounds,
-        label: z.string().max(60).optional(),
-        terrain: z.array(z.enum(ZONE_TERRAIN)).min(1).max(3).optional(),
-        side: z.enum(['enemies', 'all']).optional(),
-        onEnter: ZoneTriggerSchema.optional(),
-        onTurnStart: ZoneTriggerSchema.optional(),
-        onExit: ZoneTriggerSchema.optional(),
-    });
+    z
+        .object({
+            rounds: rounds.optional(),
+            label: z.string().max(60).optional(),
+            terrain: z.array(z.enum(ZONE_TERRAIN)).min(1).max(3).optional(),
+            side: z.enum(['enemies', 'all']).optional(),
+            onEnter: ZoneTriggerSchema.optional(),
+            onTurnStart: ZoneTriggerSchema.optional(),
+            onExit: ZoneTriggerSchema.optional(),
+            onTurnEnd: ZoneTriggerSchema.optional(),
+            onRound: z
+                .array(
+                    ZoneTriggerSchema.extend({
+                        round: z.number().int().min(1).max(20),
+                    })
+                )
+                .min(1)
+                .max(5)
+                .optional(),
+            onMove: ZoneTriggerSchema.extend({
+                perFeet: z.number().int().min(5).max(30),
+            }).optional(),
+            move: ZoneMoveSchema.optional(),
+            barrier: ZoneBarrierSchema.optional(),
+            hidden: z.literal(true).optional(),
+            consumeOnFire: z.literal(true).optional(),
+            suppress: z.literal('magic').optional(),
+        })
+        .refine((z) => !(z.barrier && z.move), {
+            message: 'spells.zone.barrierMove',
+            path: ['barrier'],
+        });
 
 export const SpellZoneSchema = zoneSchema(orFormula(bounded('zoneRounds')));
 export const CastZoneSchema = zoneSchema(bounded('zoneRounds'));
@@ -480,6 +518,11 @@ export const GrantAbilitySchema = z
         });
     });
 
+const DamageTypeListSchema = z
+    .array(z.string().trim().min(1).max(30))
+    .min(1)
+    .max(13);
+
 const MoveSelfSchema = z.object({
     kind: z.literal('moveSelf'),
     to: z.literal('adjacentToTarget'),
@@ -490,9 +533,32 @@ const TeleportSelfSchema = z.object({ kind: z.literal('teleportSelf') });
 const CreateTerrainSchema = z.object({
     kind: z.literal('createTerrain'),
     terrain: z.enum(['wall', 'difficult']),
-    shape: z.enum(['cell', 'line']),
+    shape: z.enum(['cell', 'line', 'ring', 'dome']),
     cells: z.number().int().min(1).max(20),
     rounds: z.number().int().min(1).max(ZONE_MAX_ROUNDS),
+    radiusFeet: z.number().int().min(5).max(60).optional(),
+    blocksSight: z.boolean().optional(),
+    blocksFire: z.literal(true).optional(),
+    cover: z.enum(['half', 'threeQuarters']).optional(),
+    segment: z
+        .object({
+            feet: z.number().int().min(1).max(60),
+            ac: z.number().int().min(1).max(30),
+            hp: FormulaSchema,
+            vulnerable: DamageTypeListSchema.optional(),
+            resistant: DamageTypeListSchema.optional(),
+            immune: DamageTypeListSchema.optional(),
+        })
+        .optional(),
+}).refine(
+    (t) => !(['ring', 'dome'].includes(t.shape) && t.radiusFeet === undefined),
+    { message: 'spells.terrain.radiusRequired', path: ['radiusFeet'] }
+);
+
+const SuppressConditionsSchema = z.object({
+    kind: z.literal('suppressConditions'),
+    conditions: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
+    rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS),
 });
 
 export const AnchoredZoneSchema = z.object({
@@ -502,6 +568,7 @@ export const AnchoredZoneSchema = z.object({
     excludeBearer: z.boolean().optional(),
     onEnter: ZoneTriggerSchema.optional(),
     onTurnStart: ZoneTriggerSchema.optional(),
+    suppress: z.literal('magic').optional(),
     endsWhenStartOutside: z.boolean().optional(),
     duration: DurationSchema,
 });
@@ -675,6 +742,7 @@ const SPELL_ONLY_EFFECTS = [
     MoveSelfSchema,
     TeleportSelfSchema,
     CreateTerrainSchema,
+    SuppressConditionsSchema,
     AnchoredZoneSchema,
     BurstSchema,
     MoveSummonSchema,
