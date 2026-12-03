@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest';
+
+import { floodRoom } from '../../fog/reveal';
+import { sightBlockingCells } from '../../vision/shadowcast';
+import { coverAcBonus, lineOfFire } from '../line-of-fire';
+import { reachable } from '../path';
+import { ringCells } from '../ring';
+
+import { ParticipantSide } from '@/lib/constants/battle';
+import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { spellTerrainEffects } from '@/lib/utils/battle/spell/zone-hazard';
+import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
+import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
+
+const spell = { id: 'w', name: 'W' } as unknown as CastableSpell;
+
+const run = (effect: Partial<CreateTerrainEffect>, cells = ['5:5']) =>
+    spellTerrainEffects({
+        map: testMap(12, 12),
+        effects: [
+            { kind: 'createTerrain', terrain: 'wall', shape: 'cell', cells: 1, rounds: 10, ...effect } as CreateTerrainEffect,
+        ],
+        spell,
+        caster: placed('x', { at: { x: 0, y: 0 } }),
+        participants: [],
+        targetIds: [],
+        cells,
+        round: 1,
+        cellFeet: 5,
+    });
+
+describe('walls 8a', () => {
+    it('ring r=2 on a square grid has 16 cells', () => {
+        expect(ringCells({ x: 5, y: 5 }, 2, 'square')).toHaveLength(16);
+        expect(ringCells({ x: 5, y: 5 }, 0, 'square')).toHaveLength(1);
+    });
+
+    it('ring r=2 on hex has 12 cells', () => {
+        expect(ringCells({ x: 5, y: 5 }, 2, 'hex')).toHaveLength(12);
+    });
+
+    it('ring wall spell builds a perimeter; dome blocks sight', () => {
+        const map = run({ shape: 'dome', radiusFeet: 10, terrain: 'difficult' });
+
+        expect(Object.keys(map?.terrain ?? {})).toHaveLength(16);
+        expect(sightBlockingCells(map!).size).toBe(16);
+    });
+
+    it('wall with blocksSight:false blocks movement, not sight', () => {
+        const map = run({ blocksSight: false })!;
+
+        const m = placed('m', { at: { x: 4, y: 5 } });
+
+        expect(sightBlockingCells(map).size).toBe(0);
+        expect(reachable(map, [m], m, 3).has('5:5')).toBe(false);
+        expect(map.terrain?.['5:5']?.seeThrough).toBe(true);
+    });
+
+    it('seeThrough wall does not stop the reveal flood', () => {
+        const wall = { kind: 'wall' as const };
+
+        const base = testMap(5, 1, { terrain: { '2:0': wall } });
+
+        const clear = testMap(5, 1, {
+            terrain: { '2:0': { ...wall, seeThrough: true as const } },
+        });
+
+        expect(floodRoom({ map: base, start: { x: 0, y: 0 } }).size).toBeLessThan(
+            floodRoom({ map: clear, start: { x: 0, y: 0 } }).size
+        );
+    });
+
+    it('blocksFire is passable but stops ranged lines', () => {
+        const map = run({ terrain: 'difficult', blocksFire: true })!;
+
+        const a = placed('a', { at: { x: 3, y: 5 } });
+
+        const b = placed('b', { side: ParticipantSide.ALLY, at: { x: 7, y: 5 } });
+
+        expect(lineOfFire(map, [a, b], a, b).wallBlocked).toBe(true);
+        expect(reachable(map, [a], a, 3).get('5:5')).toBe(2);
+    });
+
+    it('threeQuarters cover gives +5 AC through the cell, 0 beside it', () => {
+        const map = run({ terrain: 'difficult', cover: 'threeQuarters' })!;
+
+        expect(coverAcBonus(map, [{ x: 3, y: 5 }], [{ x: 7, y: 5 }])).toBe(5);
+        expect(coverAcBonus(map, [{ x: 3, y: 3 }], [{ x: 7, y: 3 }])).toBe(0);
+        expect(coverAcBonus(map, [{ x: 5, y: 5 }], [{ x: 7, y: 5 }])).toBe(0);
+    });
+});

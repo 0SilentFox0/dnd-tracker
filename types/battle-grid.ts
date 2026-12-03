@@ -240,6 +240,7 @@ export interface TerrainCell {
     difficult?: true;
     obscured?: true;
     blocksSight?: true;
+    seeThrough?: true;
     blocksFire?: true;
     cover?: 'half' | 'threeQuarters';
     segmentId?: string;

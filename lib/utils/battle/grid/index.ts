@@ -24,6 +24,7 @@ export * from './placement';
 export * from './push';
 export * from './region-path';
 export * from './return-to-start';
+export * from './ring';
 export * from './sight';
 export * from './template';
 export * from './terrain';

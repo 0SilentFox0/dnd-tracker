@@ -8,6 +8,7 @@ import {
 } from '@/lib/utils/battle/grid/geometry';
 import { occupiedBy } from '@/lib/utils/battle/grid/occupancy';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { ringCells } from '@/lib/utils/battle/grid/ring';
 import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -230,21 +231,36 @@ interface TerrainEffectInput {
     round: number;
     concentrationOf?: TerrainDamage['concentrationOf'];
     dc?: number;
+    cellFeet?: number;
 }
 
 function createTerrainCells(
     effect: CreateTerrainEffect,
-    {
-        map,
-        caster,
-        participants,
-        targetIds,
-        cells,
-    }: TerrainEffectInput & { map: BattleMapConfig }
+    input: TerrainEffectInput & { map: BattleMapConfig }
 ): string[] {
+    const { map, caster, participants, targetIds, cells } = input;
+
     if (effect.shape === 'cell') return (cells ?? []).slice(0, effect.cells);
 
     const target = participants.find((p) => p.basicInfo.id === targetIds[0]);
+
+    if (effect.shape === 'ring' || effect.shape === 'dome') {
+        const first = cells?.[0];
+
+        const centre = first
+            ? parseCellKey(first)
+            : target && isOnMap(target)
+              ? cellsOf(target, gridOf(map))[0]
+              : undefined;
+
+        if (!centre) return [];
+
+        const radius = Math.round((effect.radiusFeet ?? 0) / (input.cellFeet ?? 5));
+
+        return ringCells(centre, radius, gridOf(map))
+            .filter((c) => inBounds(map, c))
+            .map(cellKey);
+    }
 
     if (!target || !isOnMap(caster) || !isOnMap(target)) return [];
 
@@ -262,6 +278,20 @@ function createTerrainCells(
         .filter((c) => !own.has(cellKey(c)) && inBounds(map, c))
         .map(cellKey)
         .slice(0, effect.cells);
+}
+
+function terrainFlags(effect: CreateTerrainEffect): Partial<TerrainCell> {
+    const opaque =
+        effect.blocksSight ?? (effect.terrain === 'wall' || effect.shape === 'dome');
+
+    return {
+        ...(opaque && { blocksSight: true as const }),
+        ...(effect.blocksSight === false && effect.terrain === 'wall' && {
+            seeThrough: true as const,
+        }),
+        ...(effect.blocksFire && { blocksFire: true as const }),
+        ...(effect.cover && { cover: effect.cover }),
+    };
 }
 
 export function spellTerrainEffects(
@@ -304,10 +334,15 @@ export function spellTerrainEffects(
         );
 
         const cell: TerrainCell = {
-            kind: effect.terrain,
+            kind:
+                effect.terrain === 'difficult' &&
+                (effect.blocksFire || effect.cover)
+                    ? 'hazard'
+                    : effect.terrain,
             label: spell.name,
             untilRound: round + effect.rounds - 1,
             ...(concentrationOf && { zoneId }),
+            ...terrainFlags(effect),
         };
 
         next = applyTerrain(next, keys, cell);
