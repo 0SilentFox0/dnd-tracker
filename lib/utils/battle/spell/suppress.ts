@@ -130,7 +130,7 @@ export function suppressConditionsEffect(
     { conditions, rounds }: { conditions: readonly string[]; rounds: number },
     round: number
 ): BattleParticipant {
-    const until = round + rounds;
+    const until = round + rounds - 1;
 
     let changed = false;
 

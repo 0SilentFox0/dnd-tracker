@@ -4041,7 +4041,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "dexterity"
           },
@@ -4794,26 +4794,15 @@
     },
     "spellEffects": [
       {
-        "kind": "suppressConditions",
-        "conditions": [
-          "charmed",
-          "frightened"
-        ],
-        "rounds": 10
-      },
-      {
         "kind": "chooseOne",
         "options": [
           {
-            "kind": "flag",
-            "flag": "conditionImmunity",
+            "kind": "suppressConditions",
             "conditions": [
               "charmed",
               "frightened"
             ],
-            "duration": {
-              "rounds": 10
-            }
+            "rounds": 10
           },
           {
             "kind": "applyCondition",
@@ -5532,7 +5521,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "constitution"
           },
@@ -15352,7 +15341,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "dexterity"
           },
@@ -18210,7 +18199,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "constitution"
           },

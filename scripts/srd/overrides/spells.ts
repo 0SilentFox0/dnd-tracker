@@ -1503,7 +1503,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             side: 'all',
             move: { feet: 10, by: 'drift' },
             onEnter: areaSave('constitution', 'poison'),
-            onTurnStart: areaSave('constitution', 'poison'),
+            onTurnEnd: areaSave('constitution', 'poison'),
         }),
     },
     'srd-2024_insect-plague': {
@@ -1522,7 +1522,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             side: 'all',
             move: { feet: 10, by: 'drift' },
             onEnter: areaSave('dexterity', 'fire'),
-            onTurnStart: areaSave('dexterity', 'fire'),
+            onTurnEnd: areaSave('dexterity', 'fire'),
         }),
     },
     // after the opening save the wall burns whoever enters or starts a turn in it; the one-sided 10-ft heat is not modelled
@@ -1649,14 +1649,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         ],
     },
 
-    // persistent areas: the cast resolves once, then the zone re-triggers on entry and at the start of a turn
+    // persistent areas: the cast resolves once, then the zone re-triggers on entry and at the end of a turn
     'srd-2024_moonbeam': {
         targeting: sphere(5, 120, {
             rounds: SPELL_DURATION,
             side: 'all',
             move: { feet: 60, by: 'action' },
             onEnter: areaSave('constitution', 'radiant'),
-            onTurnStart: areaSave('constitution', 'radiant'),
+            onTurnEnd: areaSave('constitution', 'radiant'),
         }),
     },
     'srd-2024_stinking-cloud': {
@@ -1714,7 +1714,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             terrain: ['difficult'],
             side: 'all',
             onEnter: areaSave('dexterity', 'force'),
-            onTurnStart: areaSave('dexterity', 'force'),
+            onTurnEnd: areaSave('dexterity', 'force'),
         }),
         spellEffects: [
             strike('force'),

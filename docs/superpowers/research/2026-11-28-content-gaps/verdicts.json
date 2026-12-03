@@ -14,8 +14,10 @@
         "keys": []
       },
       "srd-2024_alarm": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ALARM_DESIGNATE"
+        ]
       },
       "srd-2024_alter-self": {
         "verdict": "PARTIAL",
@@ -194,8 +196,11 @@
         "keys": []
       },
       "srd-2024_calm-emotions": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "INDIFFERENT_APPROX",
+          "SUPPRESS_CONCENTRATION_TIE"
+        ]
       },
       "srd-2024_chain-lightning": {
         "verdict": "FULL",
@@ -283,8 +288,11 @@
         "keys": []
       },
       "srd-2024_conjure-animals": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "AURA_TURN_END",
+          "PACK_STR_ADV"
+        ]
       },
       "srd-2024_conjure-celestial": {
         "verdict": "PARTIAL",
@@ -716,8 +724,11 @@
         ]
       },
       "srd-2024_forcecage": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "CAGE_BOX_SPELL_BLOCK",
+          "CAGE_PUSH_OUT"
+        ]
       },
       "srd-2024_foresight": {
         "verdict": "FULL",
@@ -930,8 +941,10 @@
         ]
       },
       "srd-2024_incendiary-cloud": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "DRIFT_DIRECTION_CHOICE"
+        ]
       },
       "srd-2024_inflict-wounds": {
         "verdict": "FULL",
@@ -2926,8 +2939,10 @@
         ]
       },
       "briar-thicket": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "TEST_TO_AVOID"
+        ]
       },
       "furnace-burst": {
         "verdict": "PARTIAL",

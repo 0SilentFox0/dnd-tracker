@@ -162,13 +162,13 @@ describe('suppressConditions', () => {
             3
         );
 
-        expect(calm.battleData.activeEffects[0].suppressedUntil).toBe(13);
+        expect(calm.battleData.activeEffects[0].suppressedUntil).toBe(12);
         expect(hasCondition(target, 'frightened')).toBe(true);
         expect(hasCondition(calm, 'frightened')).toBe(false);
 
-        expect(liftExpiredSuppression(calm, 13)).toBe(calm);
+        expect(liftExpiredSuppression(calm, 12)).toBe(calm);
 
-        const back = liftExpiredSuppression(calm, 14);
+        const back = liftExpiredSuppression(calm, 13);
 
         expect(back.battleData.activeEffects[0].suppressedUntil).toBeUndefined();
         expect(hasCondition(back, 'frightened')).toBe(true);
