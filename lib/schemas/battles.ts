@@ -43,7 +43,9 @@ export const mapCellSchema = z.object({
 
 export const edgeKeySchema = z.string().regex(/^\d+:\d+:(e|s|n|ne|se)$/);
 
-const squareEdgeKeySchema = edgeKeySchema.refine((k) => edgeOnGrid('square', k));
+const squareEdgeKeySchema = edgeKeySchema.refine((k) =>
+    edgeOnGrid('square', k)
+);
 
 export const doorStateSchema = z.object({
     open: z.boolean(),
@@ -622,6 +624,10 @@ const castSpellShape = {
     free: z.boolean().optional(),
     optionIndex: z.number().int().min(0).max(6).optional(),
     pickedId: z.string().min(1).max(64).optional(),
+    pickedIds: z
+        .record(z.string().min(1).max(64), z.string().min(1).max(64))
+        .refine((r) => Object.keys(r).length <= 12)
+        .optional(),
     inputCount: z.number().int().min(0).max(40).optional(),
     slotKey: z
         .string()

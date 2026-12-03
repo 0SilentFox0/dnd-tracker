@@ -14,6 +14,7 @@ import {
     teleportTo,
 } from '@/lib/utils/battle/spell/cast/move-self';
 import { moveSummon } from '@/lib/utils/battle/spell/cast/move-summon';
+import { applyNaturalWeapons } from '@/lib/utils/battle/spell/cast/natural-weapon';
 import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
 import { phantomRequests } from '@/lib/utils/battle/spell/cast/phantom';
 import {
@@ -21,6 +22,7 @@ import {
     runProjectiles,
 } from '@/lib/utils/battle/spell/cast/projectiles';
 import {
+    chosenSpellOnly,
     hasMoveSelf,
     hasTeleportSelf,
     isPerTarget,
@@ -122,7 +124,7 @@ function applyMainEffects({ state, params }: ResolveEffectsInput): void {
 }
 
 function applyAreaAndMovement(input: ResolveEffectsInput): void {
-    const { state, params, source, before, cast } = input;
+    const { state, params, source, before, cast, castId } = input;
 
     const { flow, targetIds, spell, castLevel } = state;
 
@@ -154,6 +156,18 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         outcomes: state.outcomes,
         ability: state.ability,
         saveDc: state.saveDc,
+        round: params.currentRound,
+        optionIndex: params.optionIndex,
+    });
+
+    applyNaturalWeapons({
+        flow,
+        effects,
+        casterId,
+        targetIds,
+        outcomes: state.outcomes,
+        ability: state.ability,
+        castId,
         round: params.currentRound,
         optionIndex: params.optionIndex,
     });
@@ -246,6 +260,13 @@ function registerFollowUps(input: ResolveEffectsInput): void {
 
     const round = params.currentRound;
 
+    if (tag)
+        state.summons = state.summons.map((s) =>
+            s.spellId === spell.id && !s.concentrationOf
+                ? { ...s, concentrationOf: tag }
+                : s
+        );
+
     applyGrantCasts({
         flow,
         effects,
@@ -270,7 +291,7 @@ function registerFollowUps(input: ResolveEffectsInput): void {
 
     state.summons.push(
         ...inlineSummonRequests({
-            effects,
+            effects: chosenSpellOnly(effects, params.optionIndex),
             caster: readyCaster,
             rules: flow.ctx.rules,
             spell,
@@ -289,11 +310,11 @@ function registerFollowUps(input: ResolveEffectsInput): void {
     state.transforms.push(
         ...transformRequests(
             state,
-            effects,
+            chosenSpellOnly(effects, params.optionIndex),
             round,
             castId,
             tag,
-            params.pickedId
+            { pickedId: params.pickedId, pickedIds: params.pickedIds }
         )
     );
 }

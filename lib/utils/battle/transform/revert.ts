@@ -10,7 +10,7 @@ import type { LogLine } from '@/types/text';
 
 export const transformKey = (castId: string) => `transform:${castId}`;
 
-function restoreSaved(
+export function restoreSaved(
     p: BattleParticipant,
     t: TransformState
 ): BattleParticipant {
@@ -41,11 +41,13 @@ function restoreSaved(
         combatStats: {
             ...p.combatStats,
             maxHp: saved.maxHp,
-            currentHp: saved.currentHp,
-            tempHp: saved.tempHp,
+            ...(t.hpMode !== 'tempHp' && {
+                currentHp: saved.currentHp,
+                tempHp: saved.tempHp,
+                status: saved.status,
+            }),
             armorClass: saved.armorClass,
             speed: saved.speed,
-            status: saved.status,
             ...(saved.gridSize !== undefined
                 ? { gridSize: saved.gridSize }
                 : {}),
@@ -69,7 +71,19 @@ export function revertOnZero(
 } | null {
     const t = before.battleData.transform ?? after.battleData.transform;
 
-    if (!t || after.combatStats.currentHp > 0) return null;
+    if (!t) return null;
+
+    if (t.hpMode === 'tempHp') {
+        if (after.combatStats.tempHp > 0) return null;
+
+        return {
+            before: restoreSaved(before, t),
+            after: restoreSaved(after, t),
+            overflow: 0,
+        };
+    }
+
+    if (after.combatStats.currentHp > 0) return null;
 
     const overflow = Math.max(
         0,
@@ -94,6 +108,7 @@ const expired = (
     return (
         (t.expiresRound !== undefined && round > t.expiresRound) ||
         !ruleSystemOf(rules).magic.sustain.anchorLive(ps, t.concentrationOf) ||
+        (t.hpMode === 'tempHp' && p.combatStats.tempHp <= 0) ||
         !p.battleData.activeEffects.some(
             (e) => e.abilityKey === transformKey(t.castId)
         ) ||

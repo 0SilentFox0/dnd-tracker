@@ -6,6 +6,7 @@ import { placeRevived } from '@/lib/utils/battle/grid/revive-placement';
 import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import { clearFallenEffects, dropAbsentHelp } from '@/lib/utils/battle/participant/fallen';
+import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
@@ -120,44 +121,6 @@ export function withPlacement(
     place: boolean,
     rules: Ruleset
 ): MutationResult {
-    const dismissed = dismissExpiredSummons(
-        result.participants,
-        result.scene?.round ?? scene.round,
-        rules
-    );
-
-    if (dismissed.participants !== result.participants)
-        result = {
-            ...result,
-            participants: dismissed.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(dismissed.messages, '; ')
-                ),
-            ],
-        };
-
-    const reverted = revertExpiredTransforms(
-        result.participants,
-        result.scene?.round ?? scene.round,
-        rules
-    );
-
-    if (reverted.participants !== result.participants)
-        result = {
-            ...result,
-            participants: reverted.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(reverted.messages, '; ')
-                ),
-            ],
-        };
-
     const cleared = dropAbsentHelp(
         clearFallenEffects(result.participants, rules)
     );
@@ -224,6 +187,49 @@ export function withPlacement(
                 ),
             ],
         };
+
+    const dismissed = dismissExpiredSummons(
+        result.participants,
+        result.scene?.round ?? scene.round,
+        rules
+    );
+
+    if (dismissed.participants !== result.participants)
+        result = {
+            ...result,
+            participants: dismissed.participants,
+            events: [
+                ...result.events,
+                systemEvent(
+                    result.scene?.round ?? scene.round,
+                    lineText(dismissed.messages, '; ')
+                ),
+            ],
+        };
+
+    const reverted = revertExpiredTransforms(
+        result.participants,
+        result.scene?.round ?? scene.round,
+        rules
+    );
+
+    if (reverted.participants !== result.participants)
+        result = {
+            ...result,
+            participants: reverted.participants,
+            events: [
+                ...result.events,
+                systemEvent(
+                    result.scene?.round ?? scene.round,
+                    lineText(reverted.messages, '; ')
+                ),
+            ],
+        };
+
+    const synced = syncAllGrantedAttacks(result.participants);
+
+    if (synced !== result.participants)
+        result = { ...result, participants: synced };
 
     if (!map || (result.scene?.status ?? scene.status) !== BattleStatus.ACTIVE)
         return result;

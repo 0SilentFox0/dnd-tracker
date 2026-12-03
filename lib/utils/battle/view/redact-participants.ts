@@ -126,13 +126,18 @@ const withoutConcealed = (effects: ActiveEffect[]) =>
     effects
         .filter((e) => !e.concealed)
         .map((e) =>
-            e.granted
+            e.granted || e.grantedAttacks
                 ? {
                       ...e,
-                      granted: {
-                          ...e.granted,
-                          abilities: redactAbilities(e.granted.abilities),
-                      },
+                      ...(e.granted && {
+                          granted: {
+                              ...e.granted,
+                              abilities: redactAbilities(e.granted.abilities),
+                          },
+                      }),
+                      ...(e.grantedAttacks && {
+                          grantedAttacks: e.grantedAttacks.map(redactAttack),
+                      }),
                   }
                 : e
         );

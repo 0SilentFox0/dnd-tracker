@@ -37,14 +37,27 @@ export const choiceNeeded = (s: SpellFlowState): boolean => {
 
     return (
         !!c &&
-        (c.kind === 'unit' ||
-            c.onOption === undefined ||
-            c.onOption === s.optionIndex)
+        (c.onOption === undefined || c.onOption === s.optionIndex)
     );
 };
 
-export const choiceMissing = (s: SpellFlowState): boolean =>
-    choiceNeeded(s) && !s.pickedId;
+const perTargetChoice = (s: SpellFlowState): boolean => {
+    const c = s.pick?.choice;
+
+    return c?.kind === 'unit' && !!c.effect.perTarget && choiceNeeded(s);
+};
+
+export const choiceMissing = (s: SpellFlowState): boolean => {
+    if (!choiceNeeded(s)) return false;
+
+    if (perTargetChoice(s))
+        return (
+            s.targetIds.length === 0 ||
+            s.targetIds.some((id) => !s.pickedIds?.[id])
+        );
+
+    return !s.pickedId;
+};
 
 export function rollsComplete(s: SpellFlowState): boolean {
     if (!s.pick) return false;
@@ -171,6 +184,7 @@ export function spellFlow(
                 castLevel: a.castLevel,
                 optionIndex: undefined,
                 pickedId: undefined,
+                pickedIds: undefined,
                 inputCount: a.pick.inputDice ? 1 : undefined,
                 targetIds: [],
                 aim: undefined,
@@ -202,10 +216,23 @@ export function spellFlow(
             return s.pick?.options &&
                 a.index >= 0 &&
                 a.index < s.pick.options.length
-                ? { ...s, optionIndex: a.index, pickedId: undefined }
+                ? {
+                      ...s,
+                      optionIndex: a.index,
+                      pickedId: undefined,
+                      pickedIds: undefined,
+                  }
                 : s;
         case 'SET_PICKED':
             return { ...s, pickedId: a.id };
+        case 'PICK_FOR': {
+            const { [a.targetId]: _old, ...rest } = s.pickedIds ?? {};
+
+            return {
+                ...s,
+                pickedIds: a.id ? { ...rest, [a.targetId]: a.id } : rest,
+            };
+        }
         case 'SET_INPUT':
             return s.pick?.inputDice
                 ? reconcileSpellPick(s, s.pick, {
@@ -232,7 +259,7 @@ export function spellFlow(
                 : { ...s, step: 'targets' };
         case 'TOGGLE_TARGET': {
             if (s.pick?.targetMode === 'single')
-                return { ...s, targetIds: [a.id], saves: {} };
+                return { ...s, targetIds: [a.id], saves: {}, pickedIds: undefined };
 
             if (s.targetIds.includes(a.id)) {
                 const { [a.id]: _gone, ...saves } = s.saves;
@@ -241,6 +268,10 @@ export function spellFlow(
                     ...s,
                     targetIds: s.targetIds.filter((id) => id !== a.id),
                     saves,
+                    pickedIds: keepIds(
+                        s.pickedIds,
+                        s.targetIds.filter((id) => id !== a.id)
+                    ),
                 };
             }
 
@@ -271,7 +302,13 @@ export function spellFlow(
                 )
             );
 
-            return { ...s, aim: a.aim, targetIds: a.targetIds, saves };
+            return {
+                ...s,
+                aim: a.aim,
+                targetIds: a.targetIds,
+                saves,
+                pickedIds: keepIds(s.pickedIds, a.targetIds),
+            };
         }
         case 'CONFIRM_TARGETS':
             if (s.step !== 'targets') return s;
@@ -341,6 +378,22 @@ export function spellFlow(
     }
 }
 
+const pickedForTargets = (s: SpellFlowState): Record<string, string> =>
+    Object.fromEntries(
+        s.targetIds.flatMap((id) => {
+            const picked = s.pickedIds?.[id];
+
+            return picked ? [[id, picked]] : [];
+        })
+    );
+
+const keepIds = (
+    picked: Record<string, string> | undefined,
+    ids: string[]
+) =>
+    picked &&
+    Object.fromEntries(Object.entries(picked).filter(([id]) => ids.includes(id)));
+
 function withTargets(s: SpellFlowState, ids: string[]): SpellFlowState {
     if (
         ids.length === s.targetIds.length &&
@@ -354,6 +407,7 @@ function withTargets(s: SpellFlowState, ids: string[]): SpellFlowState {
         saves: Object.fromEntries(
             Object.entries(s.saves).filter(([id]) => ids.includes(id))
         ),
+        pickedIds: keepIds(s.pickedIds, ids),
     };
 }
 
@@ -418,7 +472,10 @@ export function spellPayload(s: SpellFlowState): SpellCastData {
             s.inputCount !== undefined && { inputCount: s.inputCount }),
         ...(s.pick?.options &&
             s.optionIndex !== undefined && { optionIndex: s.optionIndex }),
-        ...(choiceNeeded(s) && s.pickedId && { pickedId: s.pickedId }),
+        ...(choiceNeeded(s) &&
+            !perTargetChoice(s) &&
+            s.pickedId && { pickedId: s.pickedId }),
+        ...(perTargetChoice(s) && { pickedIds: pickedForTargets(s) }),
         ...(s.pick?.castTest && castTestPayload(s)),
         ...(s.useIngredient && { useIngredient: true as const }),
     };

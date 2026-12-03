@@ -99,7 +99,7 @@ describe('buildOpenApi', () => {
             json.match(/"trigger":\{"\$ref":"#\/components\/schemas\/Trigger"/g)
                 ?.length ?? 0
         ).toBeLessThanOrEqual(1);
-        expect(json.length).toBeLessThan(200_000); // 5h-1 trait effects ~1.4 KB, 5h-2 rules.tables ~7.2 KB, 5h-4 downtime actions, 5h-3 mutation slots ~2 KB, 5h-3 corruption actions ~0 KB (total ~193.7 KB)
+        expect(json.length).toBeLessThan(201_000); // 5h-1 trait effects ~1.4 KB, 5h-2 rules.tables ~7.2 KB, 5h-4 downtime actions, 5h-3 mutation slots ~2 KB, 5h-3 corruption actions ~0 KB (total ~193.7 KB)
     });
 
     it('query-параметри spells?ids і skills?mainSkillId', () => {

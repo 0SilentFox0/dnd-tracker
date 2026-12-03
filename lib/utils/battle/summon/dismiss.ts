@@ -12,7 +12,7 @@ const expired = (
     ps: BattleParticipant[],
     rules: Ruleset
 ) => {
-    const object = p.battleData.object;
+    const object = p.battleData.summonLife ?? p.battleData.object;
 
     return (
         !!object &&

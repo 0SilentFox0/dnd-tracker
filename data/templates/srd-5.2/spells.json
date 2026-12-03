@@ -1232,16 +1232,94 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "alter-self",
-        "positive": true,
-        "duration": {
-          "rounds": 600
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "grantAbility",
+            "ability": {
+              "id": "aquatic-adaptation",
+              "name": "Aquatic Adaptation",
+              "description": "You can breathe underwater and have a Swim Speed equal to your Speed.",
+              "trigger": {
+                "event": "passive"
+              },
+              "effects": [
+                {
+                  "kind": "note",
+                  "text": "Aquatic Adaptation"
+                }
+              ]
+            },
+            "target": "self",
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "naturalWeapon",
+            "attack": {
+              "name": "Claws",
+              "attackBonus": 0,
+              "damageDice": "1d6",
+              "damageType": "slashing",
+              "ability": "spellcasting",
+              "magical": true
+            },
+            "target": "self",
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "naturalWeapon",
+            "attack": {
+              "name": "Fangs",
+              "attackBonus": 0,
+              "damageDice": "1d6",
+              "damageType": "piercing",
+              "ability": "spellcasting",
+              "magical": true
+            },
+            "target": "self",
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "naturalWeapon",
+            "attack": {
+              "name": "Horns",
+              "attackBonus": 0,
+              "damageDice": "1d6",
+              "damageType": "piercing",
+              "ability": "spellcasting",
+              "magical": true
+            },
+            "target": "self",
+            "duration": {
+              "rounds": 600
+            }
+          },
+          {
+            "kind": "naturalWeapon",
+            "attack": {
+              "name": "Hooves",
+              "attackBonus": 0,
+              "damageDice": "1d6",
+              "damageType": "bludgeoning",
+              "ability": "spellcasting",
+              "magical": true
+            },
+            "target": "self",
+            "duration": {
+              "rounds": 600
+            }
+          }
+        ]
       },
       {
         "kind": "note",
-        "text": "The caster reshapes the body: aquatic adaptation, a changed appearance or natural weapons."
+        "text": "Change Appearance: the caster decides how the body looks; no statistics change."
       }
     ],
     "lists": [
@@ -2179,16 +2257,17 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "animal-shapes",
-        "positive": true,
+        "kind": "transform",
+        "pick": {
+          "creatureType": "beast",
+          "maxCr": 4
+        },
+        "perTarget": true,
+        "hpMode": "tempHp",
+        "revertAtZero": true,
         "duration": {
           "rounds": 14400
         }
-      },
-      {
-        "kind": "note",
-        "text": "Willing creatures transform into beasts of CR 4 or lower."
       }
     ],
     "lists": [
@@ -2230,24 +2309,108 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Skeleton",
-        "size": "medium",
-        "ac": 14,
-        "hp": 13,
-        "count": 1,
-        "duration": {
-          "rounds": 14400
-        },
-        "upcastEvery": 1,
-        "attacks": [
+        "kind": "chooseOne",
+        "options": [
           {
-            "name": "Shortsword",
-            "attackBonus": 5,
-            "damageDice": "1d6+3",
-            "damageType": "piercing"
+            "kind": "summonInline",
+            "name": "Skeleton",
+            "size": "medium",
+            "ac": 14,
+            "hp": 13,
+            "count": 1,
+            "duration": {
+              "rounds": 14400
+            },
+            "upcastEvery": 1,
+            "attacks": [
+              {
+                "name": "Shortsword",
+                "attackBonus": 5,
+                "damageDice": "1d6+3",
+                "damageType": "piercing"
+              },
+              {
+                "name": "Shortbow",
+                "attackBonus": 5,
+                "damageDice": "1d6+3",
+                "damageType": "piercing",
+                "range": "80 ft"
+              }
+            ],
+            "abilities": [
+              {
+                "id": "poison-immunity",
+                "name": "Poison Immunity",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "poison",
+                    "percent": 100
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "summonInline",
+            "name": "Zombie",
+            "size": "medium",
+            "ac": 8,
+            "hp": 15,
+            "count": 1,
+            "duration": {
+              "rounds": 14400
+            },
+            "upcastEvery": 1,
+            "attacks": [
+              {
+                "name": "Slam",
+                "attackBonus": 3,
+                "damageDice": "1d8+1",
+                "damageType": "bludgeoning"
+              }
+            ],
+            "abilities": [
+              {
+                "id": "poison-immunity",
+                "name": "Poison Immunity",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "poison",
+                    "percent": 100
+                  }
+                ]
+              },
+              {
+                "id": "undead-fortitude",
+                "name": "Undead Fortitude",
+                "description": "At 0 HP: Constitution save (DC 5 + damage) unless the damage is radiant or a critical hit; on success it drops to 1 HP instead.",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "note",
+                    "text": "Undead Fortitude"
+                  }
+                ]
+              }
+            ]
           }
         ]
+      },
+      {
+        "kind": "note",
+        "text": "Skeleton from bones or Zombie from a corpse; the caster commands it for 24 hours."
       }
     ],
     "lists": [
@@ -2282,24 +2445,109 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Animated Object",
-        "size": "small",
-        "ac": 15,
-        "hp": 20,
-        "count": 4,
-        "duration": {
-          "rounds": 10
-        },
-        "upcastEvery": 1,
-        "attacks": [
+        "kind": "chooseOne",
+        "options": [
           {
-            "name": "Slam",
-            "attackBonus": 6,
-            "damageDice": "1d6+3",
-            "damageType": "bludgeoning"
+            "kind": "summonInline",
+            "name": "Animated Object (tiny)",
+            "size": "tiny",
+            "ac": 18,
+            "hp": 20,
+            "count": 4,
+            "duration": {
+              "rounds": 10
+            },
+            "attacks": [
+              {
+                "name": "Slam",
+                "attackBonus": 8,
+                "damageDice": "1d4+4",
+                "damageType": "force"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "attacks": "floor(slotLevel/2)",
+              "damage": "floor(2.5*(slotLevel-5))"
+            }
+          },
+          {
+            "kind": "summonInline",
+            "name": "Animated Object (small)",
+            "size": "small",
+            "ac": 16,
+            "hp": 25,
+            "count": 4,
+            "duration": {
+              "rounds": 10
+            },
+            "attacks": [
+              {
+                "name": "Slam",
+                "attackBonus": 6,
+                "damageDice": "1d8+2",
+                "damageType": "force"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "attacks": "floor(slotLevel/2)",
+              "damage": "floor(2.5*(slotLevel-5))"
+            }
+          },
+          {
+            "kind": "summonInline",
+            "name": "Animated Object (medium)",
+            "size": "medium",
+            "ac": 13,
+            "hp": 40,
+            "count": 4,
+            "duration": {
+              "rounds": 10
+            },
+            "attacks": [
+              {
+                "name": "Slam",
+                "attackBonus": 5,
+                "damageDice": "2d6+1",
+                "damageType": "force"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "attacks": "floor(slotLevel/2)",
+              "damage": "floor(2.5*(slotLevel-5))"
+            }
+          },
+          {
+            "kind": "summonInline",
+            "name": "Animated Object (large)",
+            "size": "large",
+            "ac": 10,
+            "hp": 50,
+            "count": 2,
+            "duration": {
+              "rounds": 10
+            },
+            "attacks": [
+              {
+                "name": "Slam",
+                "attackBonus": 6,
+                "damageDice": "2d10+2",
+                "damageType": "force"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "attacks": "floor(slotLevel/2)",
+              "damage": "floor(3.5*(slotLevel-5))"
+            }
           }
         ]
+      },
+      {
+        "kind": "note",
+        "text": "The size sets the object stat block; Large objects count as two. The object count is capped at four and Huge objects are not modelled."
       }
     ],
     "lists": [
@@ -2606,7 +2854,77 @@
             "damageDice": "5d8",
             "damageType": "force"
           }
+        ],
+        "multiattack": 1,
+        "scaling": {
+          "hp": "casterMaxHp",
+          "attackBonus": "spellAttack",
+          "damage": "floor(9*(slotLevel-5))"
+        },
+        "abilities": [
+          {
+            "id": "forceful-hand",
+            "name": "Forceful Hand",
+            "description": "Strength save or pushed 5 feet plus five times the spellcasting modifier; modelled as a 15-foot push; the DC is your spell save DC.",
+            "trigger": {
+              "event": "bonusAction"
+            },
+            "save": {
+              "ability": "strength",
+              "dc": 15
+            },
+            "effects": [
+              {
+                "kind": "push",
+                "feet": 15,
+                "from": "caster",
+                "target": "eventTarget"
+              }
+            ]
+          },
+          {
+            "id": "grasping-hand",
+            "name": "Grasping Hand",
+            "description": "Dexterity save or Grappled, the DC is your spell save DC.",
+            "trigger": {
+              "event": "bonusAction"
+            },
+            "save": {
+              "ability": "dexterity",
+              "dc": 15
+            },
+            "effects": [
+              {
+                "kind": "applyCondition",
+                "condition": "grappled",
+                "duration": {
+                  "rounds": 10
+                },
+                "target": "eventTarget"
+              }
+            ]
+          },
+          {
+            "id": "crush",
+            "name": "Crush",
+            "description": "While the hand grapples a target: 4d6 plus the spellcasting modifier Bludgeoning; the modifier is not added.",
+            "trigger": {
+              "event": "bonusAction"
+            },
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "4d6",
+                "damageType": "bludgeoning",
+                "target": "eventTarget"
+              }
+            ]
+          }
         ]
+      },
+      {
+        "kind": "note",
+        "text": "Interposing Hand: the hand grants Half Cover and its space is Difficult Terrain; the hand HP is the caster maximum."
       }
     ],
     "lists": [
@@ -5785,47 +6103,138 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Spectral Pack",
-        "size": "large",
-        "ac": 10,
-        "hp": null,
-        "count": 1,
-        "aura": {
-          "radiusFeet": 10,
-          "side": "enemies",
-          "onEnter": {
-            "save": {
-              "ability": "dexterity"
-            },
-            "effects": [
-              {
-                "kind": "dealDamage",
-                "amount": {
-                  "spellRoll": 100
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "summonInline",
+            "name": "Spectral Pack (Wolves)",
+            "size": "large",
+            "ac": 10,
+            "hp": null,
+            "count": 1,
+            "aura": {
+              "radiusFeet": 10,
+              "side": "enemies",
+              "onEnter": {
+                "save": {
+                  "ability": "dexterity"
                 },
-                "damageType": "slashing"
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "slashing"
+                  }
+                ]
+              },
+              "onTurnStart": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "slashing"
+                  }
+                ]
               }
-            ]
+            },
+            "duration": {
+              "rounds": 100
+            }
           },
-          "onTurnStart": {
-            "save": {
-              "ability": "dexterity"
-            },
-            "effects": [
-              {
-                "kind": "dealDamage",
-                "amount": {
-                  "spellRoll": 100
+          {
+            "kind": "summonInline",
+            "name": "Spectral Pack (Serpents)",
+            "size": "large",
+            "ac": 10,
+            "hp": null,
+            "count": 1,
+            "aura": {
+              "radiusFeet": 10,
+              "side": "enemies",
+              "onEnter": {
+                "save": {
+                  "ability": "dexterity"
                 },
-                "damageType": "slashing"
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "slashing"
+                  }
+                ]
+              },
+              "onTurnStart": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "slashing"
+                  }
+                ]
               }
-            ]
+            },
+            "duration": {
+              "rounds": 100
+            }
+          },
+          {
+            "kind": "summonInline",
+            "name": "Spectral Pack (Birds)",
+            "size": "large",
+            "ac": 10,
+            "hp": null,
+            "count": 1,
+            "aura": {
+              "radiusFeet": 10,
+              "side": "enemies",
+              "onEnter": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "slashing"
+                  }
+                ]
+              },
+              "onTurnStart": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "slashing"
+                  }
+                ]
+              }
+            },
+            "duration": {
+              "rounds": 100
+            }
           }
-        },
-        "duration": {
-          "rounds": 100
-        }
+        ]
       }
     ],
     "lists": [
@@ -5912,67 +6321,261 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Elemental Spirit",
-        "size": "large",
-        "ac": 10,
-        "hp": null,
-        "count": 1,
-        "aura": {
-          "radiusFeet": 5,
-          "side": "enemies",
-          "onEnter": {
-            "save": {
-              "ability": "dexterity"
-            },
-            "effects": [
-              {
-                "kind": "dealDamage",
-                "amount": {
-                  "spellRoll": 100
-                },
-                "damageType": "lightning"
-              },
-              {
-                "kind": "applyCondition",
-                "condition": "restrained",
-                "duration": {
-                  "rounds": 100
-                },
-                "saveEnds": {
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "summonInline",
+            "name": "Elemental Spirit (Air)",
+            "size": "large",
+            "ac": 10,
+            "hp": null,
+            "count": 1,
+            "aura": {
+              "radiusFeet": 5,
+              "side": "enemies",
+              "onEnter": {
+                "save": {
                   "ability": "dexterity"
-                }
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "lightning"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
+              },
+              "onTurnStart": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "lightning"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
               }
-            ]
+            },
+            "duration": {
+              "rounds": 100
+            }
           },
-          "onTurnStart": {
-            "save": {
-              "ability": "dexterity"
-            },
-            "effects": [
-              {
-                "kind": "dealDamage",
-                "amount": {
-                  "spellRoll": 100
-                },
-                "damageType": "lightning"
-              },
-              {
-                "kind": "applyCondition",
-                "condition": "restrained",
-                "duration": {
-                  "rounds": 100
-                },
-                "saveEnds": {
+          {
+            "kind": "summonInline",
+            "name": "Elemental Spirit (Earth)",
+            "size": "large",
+            "ac": 10,
+            "hp": null,
+            "count": 1,
+            "aura": {
+              "radiusFeet": 5,
+              "side": "enemies",
+              "onEnter": {
+                "save": {
                   "ability": "dexterity"
-                }
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "thunder"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
+              },
+              "onTurnStart": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "thunder"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
               }
-            ]
+            },
+            "duration": {
+              "rounds": 100
+            }
+          },
+          {
+            "kind": "summonInline",
+            "name": "Elemental Spirit (Fire)",
+            "size": "large",
+            "ac": 10,
+            "hp": null,
+            "count": 1,
+            "aura": {
+              "radiusFeet": 5,
+              "side": "enemies",
+              "onEnter": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "fire"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
+              },
+              "onTurnStart": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "fire"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
+              }
+            },
+            "duration": {
+              "rounds": 100
+            }
+          },
+          {
+            "kind": "summonInline",
+            "name": "Elemental Spirit (Water)",
+            "size": "large",
+            "ac": 10,
+            "hp": null,
+            "count": 1,
+            "aura": {
+              "radiusFeet": 5,
+              "side": "enemies",
+              "onEnter": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "cold"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
+              },
+              "onTurnStart": {
+                "save": {
+                  "ability": "dexterity"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": {
+                      "spellRoll": 100
+                    },
+                    "damageType": "cold"
+                  },
+                  {
+                    "kind": "applyCondition",
+                    "condition": "restrained",
+                    "duration": {
+                      "rounds": 100
+                    },
+                    "saveEnds": {
+                      "ability": "dexterity"
+                    }
+                  }
+                ]
+              }
+            },
+            "duration": {
+              "rounds": 100
+            }
           }
-        },
-        "duration": {
-          "rounds": 100
-        }
+        ]
       }
     ],
     "lists": [
@@ -11910,21 +12513,152 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Giant Spider",
-        "size": "large",
-        "ac": 14,
-        "hp": 26,
-        "count": 1,
-        "duration": {
-          "rounds": 60
-        },
-        "attacks": [
+        "kind": "chooseOne",
+        "options": [
           {
-            "name": "Bite",
-            "attackBonus": 5,
-            "damageDice": "1d8+3",
-            "damageType": "piercing"
+            "kind": "summonInline",
+            "name": "Giant Centipede",
+            "size": "large",
+            "ac": 15,
+            "hp": 40,
+            "count": 1,
+            "duration": {
+              "rounds": 100
+            },
+            "attacks": [
+              {
+                "name": "Poison Jab",
+                "attackBonus": 8,
+                "damageDice": "1d6+3",
+                "damageType": "piercing"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "11+slotLevel",
+              "hp": "30+10*(slotLevel-4)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "poison-jab-rider",
+                "name": "Poison Jab",
+                "trigger": {
+                  "event": "hit",
+                  "role": "attacker",
+                  "attackKind": "melee"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "1d4",
+                    "damageType": "poison",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "summonInline",
+            "name": "Giant Spider",
+            "size": "large",
+            "ac": 15,
+            "hp": 40,
+            "count": 1,
+            "duration": {
+              "rounds": 100
+            },
+            "attacks": [
+              {
+                "name": "Poison Jab",
+                "attackBonus": 8,
+                "damageDice": "1d6+3",
+                "damageType": "piercing"
+              },
+              {
+                "name": "Web Bolt",
+                "attackBonus": 8,
+                "damageDice": "1d10+3",
+                "damageType": "bludgeoning",
+                "range": "60 ft"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "11+slotLevel",
+              "hp": "30+10*(slotLevel-4)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "poison-jab-rider",
+                "name": "Poison Jab",
+                "trigger": {
+                  "event": "hit",
+                  "role": "attacker",
+                  "attackKind": "melee"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "1d4",
+                    "damageType": "poison",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "summonInline",
+            "name": "Giant Wasp",
+            "size": "large",
+            "ac": 15,
+            "hp": 40,
+            "count": 1,
+            "duration": {
+              "rounds": 100
+            },
+            "attacks": [
+              {
+                "name": "Poison Jab",
+                "attackBonus": 8,
+                "damageDice": "1d6+3",
+                "damageType": "piercing"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "11+slotLevel",
+              "hp": "30+10*(slotLevel-4)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "poison-jab-rider",
+                "name": "Poison Jab",
+                "trigger": {
+                  "event": "hit",
+                  "role": "attacker",
+                  "attackKind": "melee"
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "1d4",
+                    "damageType": "poison",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -18318,8 +19052,10 @@
       {
         "kind": "transform",
         "pick": {
-          "creatureType": "beast"
+          "creatureType": "beast",
+          "maxCr": "targetLevel"
         },
+        "hpMode": "tempHp",
         "revertAtZero": true,
         "duration": {
           "rounds": 600
@@ -20844,16 +21580,19 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "shapechange",
-        "positive": true,
+        "kind": "transform",
+        "pick": {
+          "maxCr": "casterLevel"
+        },
+        "hpMode": "tempHp",
+        "revertAtZero": true,
         "duration": {
           "rounds": 600
         }
       },
       {
         "kind": "note",
-        "text": "The caster takes the form of a creature up to CR equal to the caster level."
+        "text": "The form cannot be a Construct or an Undead."
       }
     ],
     "lists": [
@@ -22837,21 +23576,347 @@
     },
     "spellEffects": [
       {
-        "kind": "summonInline",
-        "name": "Draconic Spirit",
-        "size": "large",
-        "ac": 19,
-        "hp": 50,
-        "count": 1,
-        "duration": {
-          "rounds": 60
-        },
-        "attacks": [
+        "kind": "chooseOne",
+        "options": [
           {
-            "name": "Rend",
-            "attackBonus": 8,
-            "damageDice": "1d6+9",
-            "damageType": "piercing"
+            "kind": "summonInline",
+            "name": "Draconic Spirit (acid)",
+            "size": "large",
+            "ac": 14,
+            "hp": 50,
+            "count": 1,
+            "duration": {
+              "rounds": 600
+            },
+            "attacks": [
+              {
+                "name": "Rend",
+                "attackBonus": 8,
+                "damageDice": "1d6+4",
+                "damageType": "piercing"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "14+slotLevel",
+              "hp": "50+10*(slotLevel-5)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "draconic-resistance",
+                "name": "Resistance",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "acid",
+                    "percent": 50
+                  }
+                ]
+              },
+              {
+                "id": "breath-weapon",
+                "name": "Breath Weapon",
+                "description": "30-foot cone, Dexterity save for half; the DC is your spell save DC.",
+                "trigger": {
+                  "event": "action"
+                },
+                "maxTargets": 6,
+                "limits": {
+                  "cooldownRounds": 3
+                },
+                "save": {
+                  "ability": "dexterity",
+                  "dc": 15
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "2d6",
+                    "damageType": "acid",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "summonInline",
+            "name": "Draconic Spirit (cold)",
+            "size": "large",
+            "ac": 14,
+            "hp": 50,
+            "count": 1,
+            "duration": {
+              "rounds": 600
+            },
+            "attacks": [
+              {
+                "name": "Rend",
+                "attackBonus": 8,
+                "damageDice": "1d6+4",
+                "damageType": "piercing"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "14+slotLevel",
+              "hp": "50+10*(slotLevel-5)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "draconic-resistance",
+                "name": "Resistance",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "cold",
+                    "percent": 50
+                  }
+                ]
+              },
+              {
+                "id": "breath-weapon",
+                "name": "Breath Weapon",
+                "description": "30-foot cone, Dexterity save for half; the DC is your spell save DC.",
+                "trigger": {
+                  "event": "action"
+                },
+                "maxTargets": 6,
+                "limits": {
+                  "cooldownRounds": 3
+                },
+                "save": {
+                  "ability": "dexterity",
+                  "dc": 15
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "2d6",
+                    "damageType": "cold",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "summonInline",
+            "name": "Draconic Spirit (fire)",
+            "size": "large",
+            "ac": 14,
+            "hp": 50,
+            "count": 1,
+            "duration": {
+              "rounds": 600
+            },
+            "attacks": [
+              {
+                "name": "Rend",
+                "attackBonus": 8,
+                "damageDice": "1d6+4",
+                "damageType": "piercing"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "14+slotLevel",
+              "hp": "50+10*(slotLevel-5)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "draconic-resistance",
+                "name": "Resistance",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "fire",
+                    "percent": 50
+                  }
+                ]
+              },
+              {
+                "id": "breath-weapon",
+                "name": "Breath Weapon",
+                "description": "30-foot cone, Dexterity save for half; the DC is your spell save DC.",
+                "trigger": {
+                  "event": "action"
+                },
+                "maxTargets": 6,
+                "limits": {
+                  "cooldownRounds": 3
+                },
+                "save": {
+                  "ability": "dexterity",
+                  "dc": 15
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "2d6",
+                    "damageType": "fire",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "summonInline",
+            "name": "Draconic Spirit (lightning)",
+            "size": "large",
+            "ac": 14,
+            "hp": 50,
+            "count": 1,
+            "duration": {
+              "rounds": 600
+            },
+            "attacks": [
+              {
+                "name": "Rend",
+                "attackBonus": 8,
+                "damageDice": "1d6+4",
+                "damageType": "piercing"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "14+slotLevel",
+              "hp": "50+10*(slotLevel-5)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "draconic-resistance",
+                "name": "Resistance",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "lightning",
+                    "percent": 50
+                  }
+                ]
+              },
+              {
+                "id": "breath-weapon",
+                "name": "Breath Weapon",
+                "description": "30-foot cone, Dexterity save for half; the DC is your spell save DC.",
+                "trigger": {
+                  "event": "action"
+                },
+                "maxTargets": 6,
+                "limits": {
+                  "cooldownRounds": 3
+                },
+                "save": {
+                  "ability": "dexterity",
+                  "dc": 15
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "2d6",
+                    "damageType": "lightning",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "summonInline",
+            "name": "Draconic Spirit (poison)",
+            "size": "large",
+            "ac": 14,
+            "hp": 50,
+            "count": 1,
+            "duration": {
+              "rounds": 600
+            },
+            "attacks": [
+              {
+                "name": "Rend",
+                "attackBonus": 8,
+                "damageDice": "1d6+4",
+                "damageType": "piercing"
+              }
+            ],
+            "multiattack": 2,
+            "scaling": {
+              "ac": "14+slotLevel",
+              "hp": "50+10*(slotLevel-5)",
+              "attackBonus": "spellAttack",
+              "damage": "slotLevel",
+              "attacks": "floor(slotLevel/2)"
+            },
+            "abilities": [
+              {
+                "id": "draconic-resistance",
+                "name": "Resistance",
+                "trigger": {
+                  "event": "passive"
+                },
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "flag": "resistance",
+                    "damageType": "poison",
+                    "percent": 50
+                  }
+                ]
+              },
+              {
+                "id": "breath-weapon",
+                "name": "Breath Weapon",
+                "description": "30-foot cone, Dexterity save for half; the DC is your spell save DC.",
+                "trigger": {
+                  "event": "action"
+                },
+                "maxTargets": 6,
+                "limits": {
+                  "cooldownRounds": 3
+                },
+                "save": {
+                  "ability": "dexterity",
+                  "dc": 15
+                },
+                "effects": [
+                  {
+                    "kind": "dealDamage",
+                    "amount": "2d6",
+                    "damageType": "poison",
+                    "target": "eventTarget"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -23800,22 +24865,19 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "disable_spell_casting",
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "disable_ranged_attacks",
+        "kind": "transform",
+        "pick": {
+          "maxCr": "targetLevel"
+        },
+        "hpMode": "tempHp",
+        "revertAtZero": true,
         "duration": {
           "rounds": 600
         }
       },
       {
         "kind": "note",
-        "text": "The target takes a new form; the DM sets the form stats if needed."
+        "text": "Creature into creature only; turning objects into creatures or creatures into objects is resolved by the DM."
       }
     ],
     "lists": [

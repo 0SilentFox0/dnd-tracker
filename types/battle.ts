@@ -126,6 +126,8 @@ export interface ActiveEffect {
         casterId: string;
         consumeOnUse?: true;
     };
+    /** Attacks lent to the bearer while the effect lasts (`granted:*` ids); mirrored into `battleData.attacks` by `syncGrantedAttacks` */
+    grantedAttacks?: BattleAttack[];
     anchoredZone?: AnchoredZoneState;
     anchorOf?: string;
     concentration?: {
@@ -180,6 +182,12 @@ export interface BattleAttack {
     ignoresEngagement?: true;
     /** Damage comes from `damageDice`/`damageBonus` only, without hero level dice */
     noLevelDice?: true;
+}
+
+export interface SummonLife {
+    spellId: string;
+    expiresRound?: number;
+    concentrationOf?: { casterId: string; castId: string };
 }
 
 export interface BattleParticipantBasicInfo {
@@ -305,7 +313,11 @@ export interface LegendaryState {
 
 export type LegendaryOption =
     | { kind: 'attack'; attackIndex: number; targetId: string }
-    | { kind: 'ability' | ModuleVocabId<'legendaryKinds'>; abilityKey: string; targetIds?: string[] };
+    | {
+          kind: 'ability' | ModuleVocabId<'legendaryKinds'>;
+          abilityKey: string;
+          targetIds?: string[];
+      };
 
 export interface AbilityPool {
     label: string;
@@ -317,6 +329,7 @@ export interface AbilityPool {
 
 export interface TransformState {
     unitId: string;
+    hpMode?: 'pool' | 'tempHp';
     castId: string;
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };
@@ -390,11 +403,8 @@ export interface BattleParticipantBattleData {
     dying?: true;
     summonedBy?: string;
     phantomOf?: string;
-    object?: {
-        spellId: string;
-        expiresRound?: number;
-        concentrationOf?: { casterId: string; castId: string };
-    };
+    object?: SummonLife;
+    summonLife?: SummonLife;
     transform?: TransformState;
     dismissed?: boolean;
     extraTurnActive?: boolean;

@@ -24,6 +24,7 @@ import {
     NonRandomEffectSchema,
     RandomOfSchema,
     StaticEffectSchema,
+    SummonScalingSchema,
     WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
@@ -427,7 +428,7 @@ const HitRiderSchema = z.object({
     target: z.enum(['self', 'eventTarget']).optional(),
 });
 
-const GrantAbilitySchema = z
+export const GrantAbilitySchema = z
     .object({
         kind: z.literal('grantAbility'),
         ability: AbilitySchema,
@@ -528,7 +529,20 @@ const InlineAttackSchema = z.object({
     range: z.string().trim().min(1).max(20).optional(),
 });
 
-const SummonInlineSchema = z.object({
+export const NaturalWeaponSchema = z
+    .object({
+        kind: z.literal('naturalWeapon'),
+        attack: InlineAttackSchema.extend({
+            ability: z.enum([...ABILITY_KEYS, 'spellcasting']).optional(),
+            magical: z.boolean().optional(),
+            type: z.enum(['melee', 'ranged']).optional(),
+        }),
+        target: z.enum(['self', 'targets']),
+        duration: DurationSchema,
+    })
+    .strict();
+
+export const SummonInlineSchema = z.object({
     kind: z.literal('summonInline'),
     name: z.string().trim().min(1).max(60),
     size: z.enum(SUMMON_INLINE_SIZES),
@@ -536,7 +550,10 @@ const SummonInlineSchema = z.object({
     hp: z.number().int().min(1).max(500).nullable(),
     count: z.number().int().min(1).max(4),
     upcastEvery: z.number().int().min(1).max(9).optional(),
-    attacks: z.array(InlineAttackSchema).max(2).optional(),
+    attacks: z.array(InlineAttackSchema).max(6).optional(),
+    multiattack: z.number().int().min(1).max(6).optional(),
+    abilities: z.array(AbilitySchema).max(6).optional(),
+    scaling: SummonScalingSchema.optional(),
     aura: z
         .object({
             radiusFeet: z.number().int().min(5).max(60),
@@ -548,15 +565,53 @@ const SummonInlineSchema = z.object({
     duration: DurationSchema,
 });
 
-const TransformSchema = z.object({
-    kind: z.literal('transform'),
-    unitId: z.string().trim().min(1).max(64).optional(),
-    pick: z
-        .object({ creatureType: z.string().trim().min(1).max(40) })
-        .optional(),
-    revertAtZero: z.literal(true),
-    duration: DurationSchema,
-});
+export const TransformSchema = z
+    .object({
+        kind: z.literal('transform'),
+        unitId: z.string().trim().min(1).max(64).optional(),
+        options: z
+            .array(z.string().trim().min(1).max(64))
+            .min(2)
+            .max(12)
+            .optional(),
+        pick: z
+            .object({
+                creatureType: z.string().trim().min(1).max(40).optional(),
+                maxCr: z
+                    .union([
+                        z.number().min(0).max(30),
+                        z.enum(['casterLevel', 'targetLevel']),
+                    ])
+                    .optional(),
+            })
+            .optional(),
+        perTarget: z.literal(true).optional(),
+        hpMode: z.enum(['pool', 'tempHp']).optional(),
+        revertAtZero: z.literal(true),
+        duration: DurationSchema,
+    })
+    .superRefine((e, ctx) => {
+        if (e.options && e.unitId)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['options'],
+                message: 'options and unitId are mutually exclusive',
+            });
+
+        if (e.perTarget && e.unitId)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['perTarget'],
+                message: 'perTarget and unitId are mutually exclusive',
+            });
+
+        if (e.perTarget && !e.options && !e.pick)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['perTarget'],
+                message: 'perTarget requires options or pick',
+            });
+    });
 
 const GrantSpellSchema = z.object({
     kind: z.literal('grantSpell'),
@@ -572,7 +627,15 @@ const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
 const ChooseOneSchema = z.object({
     kind: z.literal('chooseOne'),
     options: z
-        .array(z.union([NonRandomEffectSchema, GrantAbilitySchema]))
+        .array(
+            z.union([
+                NonRandomEffectSchema,
+                GrantAbilitySchema,
+                SummonInlineSchema,
+                TransformSchema,
+                NaturalWeaponSchema,
+            ])
+        )
         .min(2)
         .max(7),
 });
@@ -591,6 +654,7 @@ const SPELL_ONLY_EFFECTS = [
     MoveSummonSchema,
     SummonInlineSchema,
     TransformSchema,
+    NaturalWeaponSchema,
     GrantSpellSchema,
     PhantomSchema,
     InterruptCastSchema,
@@ -622,6 +686,8 @@ export type AnchoredZoneEffect = z.infer<typeof AnchoredZoneSchema>;
 export type SummonInlineEffect = z.infer<typeof SummonInlineSchema>;
 
 export type GrantSpellEffect = z.infer<typeof GrantSpellSchema>;
+
+export type NaturalWeaponEffect = z.infer<typeof NaturalWeaponSchema>;
 
 export type TransformEffect = z.infer<typeof TransformSchema>;
 

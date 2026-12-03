@@ -625,6 +625,18 @@ const GuardSchema = z.object({
     ...target,
 });
 
+export const SummonScalingSchema = z
+    .object({
+        hp: z.string().max(80).optional(),
+        ac: z.string().max(80).optional(),
+        attackBonus: z.string().max(80).optional(),
+        damage: z.string().max(80).optional(),
+        attacks: z.string().max(80).optional(),
+    })
+    .strict();
+
+export type SummonScaling = z.infer<typeof SummonScalingSchema>;
+
 const SummonSchema = z
     .object({
         kind: z.literal('summon'),
@@ -632,6 +644,8 @@ const SummonSchema = z
         tier: z.number().int().min(1).max(7).optional(),
         unitId: z.string().min(1).optional(),
         count: z.number().int().min(1).max(10).optional(),
+        scaling: SummonScalingSchema.optional(),
+        duration: DurationSchema.optional(),
     })
     .refine((e) => !!e.unitId || (!!e.group && e.tier !== undefined), {
         message: 'abilities.validation.needUnitOrGroup',

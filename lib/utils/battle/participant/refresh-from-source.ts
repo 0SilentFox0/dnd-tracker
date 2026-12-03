@@ -1,3 +1,4 @@
+import { syncGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
 import { clamp } from '@/lib/utils/common/clamp';
 import { spellPoolKey } from '@/lib/utils/items/pools';
 import type {
@@ -88,7 +89,7 @@ export function refreshFromSource(
             })
         );
 
-    return {
+    return syncGrantedAttacks({
         ...live,
         abilities: {
             ...live.abilities,
@@ -129,5 +130,5 @@ export function refreshFromSource(
                 fresh.spellcasting.spellSlots
             ),
         },
-    };
+    });
 }

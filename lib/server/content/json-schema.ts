@@ -42,12 +42,16 @@ import { ItemStatsSchema } from '@/lib/utils/items/item-stats';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 import {
+    GrantAbilitySchema,
+    NaturalWeaponSchema,
     SpellCastingTimeSchema,
     SpellCostSchema,
     SpellEffectSchema,
     SpellResolutionSchema,
     SpellTargetFilterSchema,
     SpellTargetingSchema,
+    SummonInlineSchema,
+    TransformSchema,
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/schema';
 
@@ -81,6 +85,10 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [LimitsSchema, 'AbilityLimits'],
     [EffectSchema, 'Effect'],
     [SpellEffectSchema, 'SpellEffect'],
+    [GrantAbilitySchema, 'SpellEffect.grantAbility'],
+    [SummonInlineSchema, 'SpellEffect.summonInline'],
+    [TransformSchema, 'SpellEffect.transform'],
+    [NaturalWeaponSchema, 'SpellEffect.naturalWeapon'],
     [NonRandomEffectSchema, 'NonRandomEffect'],
     ...(NonRandomEffectSchema.options as readonly ZodType[]).map(
         (s): Entry => [s, `Effect.${effectKind(s)}`]

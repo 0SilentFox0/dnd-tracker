@@ -49,7 +49,10 @@ const healsByDefinition = (effects: Parameters<typeof flatEffects>[0]) => {
 };
 
 /** The cast is a system Casting test (not a free, legendary or granted cast) */
-export const runsCastTest = ({ ctx, source }: Pick<CastPlan, 'ctx' | 'source'>) =>
+export const runsCastTest = ({
+    ctx,
+    source,
+}: Pick<CastPlan, 'ctx' | 'source'>) =>
     !source.free &&
     !source.legendaryAbility &&
     !source.grant &&
@@ -93,6 +96,7 @@ export async function executeCast(
         castLevel: plan.castLevel,
         optionIndex: data.optionIndex,
         ...(data.pickedId && { pickedId: data.pickedId }),
+        ...(data.pickedIds && { pickedIds: data.pickedIds }),
         ...(plan.pickedSpell && { pickedSpell: plan.pickedSpell }),
         ...(chosen?.ok && { slotKey: data.slotKey }),
         rng,
@@ -232,11 +236,7 @@ export function spendLegendaryCast(
         );
 
         return ability.limits?.lair
-            ? lairOf(ctx.meta.rules).spend(
-                  used,
-                  ctx.scene.round,
-                  ability.key
-              )
+            ? lairOf(ctx.meta.rules).spend(used, ctx.scene.round, ability.key)
             : spendLegendary(used, legendaryCostOf(ability));
     });
 }

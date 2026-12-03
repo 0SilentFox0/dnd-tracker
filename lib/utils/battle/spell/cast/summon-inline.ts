@@ -1,6 +1,8 @@
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import { withCasterDc } from '@/lib/utils/battle/spell/cast/grant-ability';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
@@ -64,6 +66,16 @@ export function inlineSummonRequests({
                 : {}),
         };
 
+        const scaling = e.scaling
+            ? resolveSummonScaling(e.scaling, {
+                  caster,
+                  slotLevel: castLevel,
+                  spellLevel: spell.level,
+                  spellDc: saveDc ?? 10,
+                  spellAttack: spellAttackBonus(caster, rules),
+              })
+            : undefined;
+
         return {
             ownerId,
             count: e.count + extra,
@@ -71,12 +83,17 @@ export function inlineSummonRequests({
             castId,
             expiresRound: round + rounds,
             ...(concentrationOf && { concentrationOf }),
+            ...(scaling && { scaling }),
             inline: {
                 name: e.name,
                 size: e.size,
                 ac: e.ac === 'spellDc' ? (saveDc ?? 10) : e.ac,
                 hp: e.hp,
                 ...(e.attacks && { attacks: e.attacks }),
+                ...(e.multiattack && { multiattack: e.multiattack }),
+                ...(e.abilities && {
+                    abilities: e.abilities.map((a) => withCasterDc(a, saveDc)),
+                }),
                 ...(zone && { zone, zoneRounds: rounds }),
             },
         };

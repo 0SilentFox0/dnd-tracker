@@ -15,6 +15,7 @@ type SpellOnly = Extract<
             | 'moveSummon'
             | 'summonInline'
             | 'transform'
+            | 'naturalWeapon'
             | 'grantSpell'
             | 'phantom'
             | 'interruptCast'
@@ -35,6 +36,7 @@ const SPELL_ONLY_KINDS = new Set([
     'moveSummon',
     'summonInline',
     'transform',
+    'naturalWeapon',
     'grantSpell',
     'phantom',
     'interruptCast',
@@ -160,6 +162,11 @@ export function describeSpellOnly(
                             ? seg('summary.spellOnly.acSpellDc')
                             : seg('summary.text', { value: effect.ac }),
                     rounds: durationSeg(effect.duration.rounds),
+                    multiattack: effect.multiattack ?? 0,
+                    abilityCount: effect.abilities?.length ?? 0,
+                    hasScaling: yn(
+                        effect.scaling && Object.keys(effect.scaling).length
+                    ),
                     hasUpcast: yn(effect.upcastEvery),
                     upcastEvery: effect.upcastEvery ?? 0,
                     hasAura: yn(effect.aura),
@@ -175,8 +182,33 @@ export function describeSpellOnly(
             return [
                 seg('summary.spellOnly.transform', {
                     rounds: durationSeg(effect.duration.rounds),
+                    hasMenu: yn(effect.options),
+                    count: effect.options?.length ?? 0,
                     picks: yn(effect.pick),
                     type: effect.pick?.creatureType ?? '',
+                    capKind:
+                        typeof effect.pick?.maxCr === 'number'
+                            ? 'fixed'
+                            : (effect.pick?.maxCr ?? 'targetLevel'),
+                    cap:
+                        typeof effect.pick?.maxCr === 'number'
+                            ? effect.pick.maxCr
+                            : 0,
+                    perTarget: yn(effect.perTarget),
+                    tempHp: yn(effect.hpMode === 'tempHp'),
+                }),
+            ];
+
+        case 'naturalWeapon':
+            return [
+                seg('summary.spellOnly.naturalWeapon', {
+                    name: effect.attack.name,
+                    dice: effect.attack.damageDice,
+                    type: effect.attack.damageType,
+                    rounds: durationSeg(effect.duration.rounds),
+                    target: seg(
+                        `summary.spellOnly.grantTarget.${effect.target}`
+                    ),
                 }),
             ];
 
