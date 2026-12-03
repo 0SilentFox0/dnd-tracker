@@ -6,9 +6,28 @@ import { modePlaceAll } from '@/lib/utils/battle/modes/server';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
+const MIN_SIDE_GAP = 4;
+
+const MAX_SIDE_GAP = 8;
+
+export function sideGap(cols: number): number {
+    return Math.min(
+        Math.max(MIN_SIDE_GAP, Math.max(1, Math.round(cols / 3))),
+        MAX_SIDE_GAP,
+        Math.max(1, cols - 1)
+    );
+}
+
 function sideAnchors(map: BattleMapConfig, side: string): GridPoint[] {
-    const cols = Array.from({ length: map.cols }, (_, i) =>
-        side === ParticipantSide.ENEMY ? map.cols - 1 - i : i
+    const front = Math.max(0, Math.floor((map.cols - sideGap(map.cols)) / 2));
+
+    const order = [
+        ...Array.from({ length: front + 1 }, (_, i) => front - i),
+        ...Array.from({ length: map.cols - front - 1 }, (_, i) => front + 1 + i),
+    ];
+
+    const cols = order.map((x) =>
+        side === ParticipantSide.ENEMY ? map.cols - 1 - x : x
     );
 
     const mid = (map.rows - 1) / 2;

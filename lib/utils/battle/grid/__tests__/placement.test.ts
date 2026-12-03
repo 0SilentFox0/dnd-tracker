@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { cellDistance } from '../geometry';
-import { placeParticipants } from '../placement';
+import { placeParticipants, sideGap } from '../placement';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -45,10 +45,10 @@ describe('авторозстановка', () => {
 
         const [a1, a2, e1] = out.map((x) => x.battleData.position as GridPoint);
 
-        expect(a1.x).toBe(0);
-        expect(a2.x).toBe(0);
+        expect(a1.x).toBe(3);
+        expect(a2.x).toBe(3);
         expect(a1.y).not.toBe(a2.y);
-        expect(e1.x).toBe(8);
+        expect(e1.x).toBe(5);
     });
 
     it('одного боку розставляє через рядок, а коли місця мало — заповнює проміжки', () => {
@@ -219,11 +219,11 @@ describe('золотий порядок розстановки', () => {
                 p('a3', A, {}, 2),
             ])
         ).toEqual([
-            { x: 0, y: 2 },
-            { x: 0, y: 0 },
-            { x: 8, y: 2 },
-            { x: 9, y: 0 },
-            { x: 1, y: 1 },
+            { x: 3, y: 2 },
+            { x: 3, y: 0 },
+            { x: 5, y: 2 },
+            { x: 6, y: 0 },
+            { x: 2, y: 3 },
         ]);
     });
 
@@ -256,22 +256,46 @@ describe('золотий порядок розстановки', () => {
                 ),
             ])
         ).toEqual([
-            { x: 0, y: 5 },
-            { x: 0, y: 7 },
-            { x: 0, y: 3 },
-            { x: 0, y: 9 },
-            { x: 0, y: 1 },
-            { x: 0, y: 11 },
-            { x: 1, y: 6 },
-            { x: 1, y: 4 },
-            { x: 17, y: 5 },
-            { x: 19, y: 3 },
-            { x: 19, y: 9 },
-            { x: 19, y: 1 },
-            { x: 19, y: 11 },
-            { x: 18, y: 4 },
-            { x: 18, y: 8 },
-            { x: 18, y: 2 },
+            { x: 6, y: 5 },
+            { x: 6, y: 7 },
+            { x: 6, y: 3 },
+            { x: 6, y: 9 },
+            { x: 6, y: 1 },
+            { x: 6, y: 11 },
+            { x: 5, y: 6 },
+            { x: 5, y: 4 },
+            { x: 11, y: 5 },
+            { x: 13, y: 3 },
+            { x: 13, y: 9 },
+            { x: 13, y: 1 },
+            { x: 13, y: 11 },
+            { x: 14, y: 6 },
+            { x: 14, y: 4 },
+            { x: 14, y: 8 },
         ]);
+    });
+});
+
+describe('відстань між сторонами', () => {
+    const gapBetween = (cols: number) => {
+        const [a, e] = placeParticipants(
+            { cols, rows: 8, background: null, opacity: 0.3 },
+            [p('a', ParticipantSide.ALLY), p('e', ParticipantSide.ENEMY)]
+        ).map((x) => (x.battleData.position as GridPoint).x);
+
+        return e - a;
+    };
+
+    it('масштабується від ширини карти й обмежена зверху', () => {
+        expect(sideGap(6)).toBe(4);
+        expect(sideGap(20)).toBe(7);
+        expect(sideGap(60)).toBe(8);
+        expect(sideGap(2)).toBe(1);
+    });
+
+    it('сторони стартують поруч із центром, а не біля країв', () => {
+        expect(gapBetween(20)).toBe(7);
+        expect(gapBetween(60)).toBeLessThanOrEqual(9);
+        expect(gapBetween(8)).toBeLessThan(8 - 1);
     });
 });
