@@ -275,6 +275,36 @@ const testMod = {
     defaults: { test: 'cool', sl: 1 },
 } as const;
 
+const castMod = {
+    kind: 'wfrpCastMod',
+    row: {
+        kind: 'wfrpCastMod',
+        static: true,
+        fields: [
+            {
+                name: 'direction',
+                input: 'select',
+                options: options(['outgoing', 'incoming', 'dispel']),
+            },
+            num('sl'),
+            {
+                name: 'target',
+                input: 'select',
+                optional: true,
+                options: options(['self', 'allAllies', 'allEnemies']),
+            },
+        ],
+        describe: (e: Of<'wfrpCastMod'>): Segment[] => [
+            seg('summary.effects.wfrpCastMod', {
+                direction: e.direction,
+                sl: e.sl,
+            }),
+        ],
+        apply,
+    },
+    defaults: { direction: 'outgoing', sl: 1 },
+} as const;
+
 export const WFRP_EFFECT_ROWS = [
     armour,
     ward,
@@ -286,4 +316,5 @@ export const WFRP_EFFECT_ROWS = [
     creature,
     regenerate,
     testMod,
+    castMod,
 ] as const satisfies readonly SystemEffectRowInput[];

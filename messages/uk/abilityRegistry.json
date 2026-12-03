@@ -290,6 +290,26 @@
           "addDice": "Додати кістки"
         }
       }
+    },
+    "wfrpCastMod": {
+      "label": "WFRP: Модифікатор касту",
+      "fields": {
+        "direction": "Застосовується до",
+        "sl": "SL",
+        "target": "Кому"
+      },
+      "options": {
+        "direction": {
+          "outgoing": "Власний каст",
+          "incoming": "Касти, спрямовані на носія",
+          "dispel": "Розвіювання"
+        },
+        "target": {
+          "self": "Собі",
+          "allAllies": "Усім союзникам",
+          "allEnemies": "Усім ворогам"
+        }
+      }
     }
   },
   "triggers": {
@@ -974,7 +994,8 @@
         "floor": "{roll}: кожна кістка щонайменше {min}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
         "missToHit": "{roll}: промах до {maxMiss} стає влучанням{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
         "addDice": "{roll}: додати або відняти {dice}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}"
-      }
+      },
+      "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}"
     },
     "flags": {
       "sense": "{sense} {range} фт",

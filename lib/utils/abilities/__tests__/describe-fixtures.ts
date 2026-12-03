@@ -271,6 +271,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpRegenerate' },
     { kind: 'rollModifier', roll: 'damage', mode: 'floor', min: 3 },
     { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
+    { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, target: 'allAllies' },
 ] as const satisfies readonly SystemEffect[];
 
 const MERGED_EFFECTS: Effect[] = [

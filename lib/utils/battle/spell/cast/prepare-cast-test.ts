@@ -76,6 +76,7 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
                       rng,
                       at: castCells[0],
                       targets: castCells,
+                      participants: params.allParticipants,
                   },
                   params.castTest
               )

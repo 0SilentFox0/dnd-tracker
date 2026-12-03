@@ -63,6 +63,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpCreature',
     'wfrpRegenerate',
     'wfrpTestMod',
+    'wfrpCastMod',
 ];
 
 export const isWfrpEffectKind = (kind: string): boolean =>

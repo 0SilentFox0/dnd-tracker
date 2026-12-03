@@ -101,6 +101,7 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-159-rollModifier": "Пасивно (завжди) · Кидок шкоди: кожна кістка щонайменше 3",
   "effect-16-changeMorale": "Основна дія (кнопка) · мораль -1",
   "effect-160-wfrpTestMod": "Пасивно (завжди) · lore:law SL 1, перевага",
+  "effect-161-wfrpCastMod": "Пасивно (завжди) · касти на нього SL -2",
   "effect-17-mark": "Основна дія (кнопка) · мітка × 2 раунди",
   "effect-18-copySpellBuffs": "Основна дія (кнопка) · копіює бафи закляття, накладені на союзника",
   "effect-19-repeatSave": "Основна дія (кнопка) · повторює рятунок від станів цього наданого вміння",
@@ -893,6 +894,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpTestMod",
     "lore:law SL 1, перевага",
+  ],
+  [
+    "wfrpCastMod",
+    "касти на нього SL -2",
   ],
 ]
 `;

@@ -89,6 +89,18 @@ const WfrpRegenerateSchema = z.strictObject({
     kind: z.literal('wfrpRegenerate'),
 });
 
+export const WfrpCastModSchema = z.strictObject({
+    kind: z.literal('wfrpCastMod'),
+    direction: z.enum(['incoming', 'outgoing', 'dispel']),
+    sl: z
+        .number()
+        .int()
+        .min(-6)
+        .max(6)
+        .refine((n) => n !== 0),
+    target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
+});
+
 export const WfrpTestModSchema = z
     .strictObject({
         kind: z.literal('wfrpTestMod'),
@@ -116,6 +128,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCreatureSchema,
     WfrpRegenerateSchema,
     WfrpTestModSchema,
+    WfrpCastModSchema,
 ] as const;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

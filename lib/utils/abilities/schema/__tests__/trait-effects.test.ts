@@ -116,7 +116,7 @@ describe('wfrp trait effects', () => {
             const kinds = allowedEffectKinds(trigger);
 
             for (const k of WFRP_EFFECT_KINDS)
-                if (k !== 'wfrpTestMod') expect(kinds).not.toContain(k);
+                if (k !== 'wfrpTestMod' && k !== 'wfrpCastMod') expect(kinds).not.toContain(k);
         }
     });
 

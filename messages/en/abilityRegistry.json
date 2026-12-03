@@ -290,6 +290,26 @@
           "addDice": "Add dice"
         }
       }
+    },
+    "wfrpCastMod": {
+      "label": "WFRP: Casting modifier",
+      "fields": {
+        "direction": "Applies to",
+        "sl": "SL",
+        "target": "Who gets it"
+      },
+      "options": {
+        "direction": {
+          "outgoing": "Own casting",
+          "incoming": "Casts aimed at the bearer",
+          "dispel": "Dispelling"
+        },
+        "target": {
+          "self": "Self",
+          "allAllies": "All allies",
+          "allEnemies": "All enemies"
+        }
+      }
     }
   },
   "triggers": {
@@ -974,7 +994,8 @@
         "floor": "{roll}: each die at least {min}{hasRange, select, yes { within {rangeFeet} ft} other {}}",
         "missToHit": "{roll}: a miss by up to {maxMiss} becomes a hit{hasRange, select, yes { within {rangeFeet} ft} other {}}",
         "addDice": "{roll}: add or subtract {dice}{hasRange, select, yes { within {rangeFeet} ft} other {}}"
-      }
+      },
+      "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}"
     },
     "flags": {
       "sense": "{sense} {range} ft",
