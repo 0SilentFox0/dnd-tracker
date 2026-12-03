@@ -43,7 +43,7 @@ const tierOf = (dice: TierDice | undefined, level: number) => {
     return picked || undefined;
 };
 
-export function freezeWeaponOverride(
+function freezeWeaponOverride(
     effect: WeaponOverrideEffect,
     input: Pick<WeaponOverrideInput, 'caster' | 'spell' | 'castLevel' | 'rules'>
 ): WeaponOverrideState {
