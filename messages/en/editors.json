@@ -16,7 +16,8 @@
       "createTerrain": "Wall / difficult terrain",
       "anchoredZone": "Aura on the target",
       "summonInline": "Summon from the spell map",
-      "transform": "Transform"
+      "transform": "Transform",
+      "naturalWeapon": "Natural weapon"
     },
     "fields": {
       "inputDice": {
@@ -140,6 +141,12 @@
         "consumeOnUse": "Spent after one use",
         "saveEnds": "Ends on a saving throw",
         "markers": "Restrictions while granted"
+      },
+      "naturalWeapon": {
+        "target": "Granted to",
+        "duration": "Duration (rounds)",
+        "ability": "Attack and damage ability",
+        "magical": "Magical attack"
       }
     },
     "options": {
@@ -205,6 +212,16 @@
       "hpMode": {
         "pool": "Separate HP pool",
         "tempHp": "Temporary HP"
+      },
+      "ability": {
+        "none": "Fixed bonus",
+        "spellcasting": "Spellcasting ability",
+        "strength": "STR",
+        "dexterity": "DEX",
+        "constitution": "CON",
+        "intelligence": "INT",
+        "wisdom": "WIS",
+        "charisma": "CHA"
       }
     },
     "hints": {

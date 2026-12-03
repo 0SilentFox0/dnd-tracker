@@ -1163,6 +1163,7 @@
         "ranged": "ranged"
       },
       "grantAbility": "grants “{name}” {target} for {rounds} ({when}): {effects}",
+      "naturalWeapon": "grants the natural weapon “{name}” ({dice} {type}) {target} for {rounds}",
       "grantTarget": {
         "self": "to the caster",
         "targets": "to the targets"

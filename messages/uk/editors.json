@@ -16,7 +16,8 @@
       "createTerrain": "Стіна / складна місцевість",
       "anchoredZone": "Аура на цілі",
       "summonInline": "Виклик з мапи заклинання",
-      "transform": "Перетворення"
+      "transform": "Перетворення",
+      "naturalWeapon": "Природна зброя"
     },
     "fields": {
       "inputDice": {
@@ -140,6 +141,12 @@
         "consumeOnUse": "Витрачається після одного використання",
         "saveEnds": "Закінчується рятівним кидком",
         "markers": "Обмеження поки надано"
+      },
+      "naturalWeapon": {
+        "target": "Кому надається",
+        "duration": "Тривалість (раунди)",
+        "ability": "Характеристика атаки й шкоди",
+        "magical": "Магічна атака"
       }
     },
     "options": {
@@ -205,6 +212,16 @@
       "hpMode": {
         "pool": "Окремий запас HP",
         "tempHp": "Тимчасові HP"
+      },
+      "ability": {
+        "none": "Фіксований бонус",
+        "spellcasting": "Заклинальна характеристика",
+        "strength": "СИЛ",
+        "dexterity": "СПР",
+        "constitution": "СТА",
+        "intelligence": "ІНТ",
+        "wisdom": "МУД",
+        "charisma": "ХАР"
       }
     },
     "hints": {

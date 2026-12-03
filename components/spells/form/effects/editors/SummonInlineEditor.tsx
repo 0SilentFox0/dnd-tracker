@@ -1,5 +1,6 @@
 'use client';
 
+import { InlineAttackFields } from '../InlineAttackFields';
 import type { SpellOnlyEditorProps } from '../spell-only-types';
 import { SpellOnlyField } from '../SpellOnlyField';
 import { ZoneTriggerEditor } from '../ZoneTriggerEditor';
@@ -173,118 +174,13 @@ export function SummonInlineEditor({
                     {t('spellEffects.fields.summonInline.attacks')}
                 </p>
                 {attacks.map((a, i) => (
-                    <div
+                    <InlineAttackFields
                         key={i}
-                        className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0"
-                        data-testid={`${path}.attacks.${i}`}
-                    >
-                        <div className="col-span-2">
-                            <Label
-                                htmlFor={`${path}.attacks.${i}.name`}
-                                className="text-xs text-muted-foreground"
-                            >
-                                {t(
-                                    'spellEffects.fields.summonInline.attack.name'
-                                )}
-                            </Label>
-                            <Input
-                                id={`${path}.attacks.${i}.name`}
-                                value={a.name}
-                                onChange={(e) =>
-                                    setAttack(i, { name: e.target.value })
-                                }
-                            />
-                        </div>
-                        <div>
-                            <Label
-                                htmlFor={`${path}.attacks.${i}.attackBonus`}
-                                className="text-xs text-muted-foreground"
-                            >
-                                {t(
-                                    'spellEffects.fields.summonInline.attack.attackBonus'
-                                )}
-                            </Label>
-                            <Input
-                                id={`${path}.attacks.${i}.attackBonus`}
-                                type="number"
-                                value={a.attackBonus}
-                                onChange={(e) =>
-                                    setAttack(i, {
-                                        attackBonus: toNumber(
-                                            e.target.value,
-                                            0
-                                        ),
-                                    })
-                                }
-                            />
-                        </div>
-                        <div>
-                            <Label
-                                htmlFor={`${path}.attacks.${i}.damageDice`}
-                                className="text-xs text-muted-foreground"
-                            >
-                                {t(
-                                    'spellEffects.fields.summonInline.attack.damageDice'
-                                )}
-                            </Label>
-                            <Input
-                                id={`${path}.attacks.${i}.damageDice`}
-                                value={a.damageDice}
-                                onChange={(e) =>
-                                    setAttack(i, { damageDice: e.target.value })
-                                }
-                            />
-                        </div>
-                        <div>
-                            <Label
-                                htmlFor={`${path}.attacks.${i}.damageType`}
-                                className="text-xs text-muted-foreground"
-                            >
-                                {t(
-                                    'spellEffects.fields.summonInline.attack.damageType'
-                                )}
-                            </Label>
-                            <Input
-                                id={`${path}.attacks.${i}.damageType`}
-                                value={a.damageType}
-                                onChange={(e) =>
-                                    setAttack(i, { damageType: e.target.value })
-                                }
-                            />
-                        </div>
-                        <div className="flex items-end gap-1">
-                            <div className="min-w-0 flex-1">
-                                <Label
-                                    htmlFor={`${path}.attacks.${i}.range`}
-                                    className="text-xs text-muted-foreground"
-                                >
-                                    {t(
-                                        'spellEffects.fields.summonInline.attack.range'
-                                    )}
-                                </Label>
-                                <Input
-                                    id={`${path}.attacks.${i}.range`}
-                                    value={a.range ?? ''}
-                                    onChange={(e) =>
-                                        setAttack(i, {
-                                            range: e.target.value || undefined,
-                                        })
-                                    }
-                                />
-                            </div>
-                            <Button
-                                type="button"
-                                size="icon"
-                                variant="ghost"
-                                aria-label={t(
-                                    'spellEffects.fields.summonInline.removeAttack'
-                                )}
-                                onClick={() => removeAttack(i)}
-                            >
-                                ×
-                            </Button>
-                        </div>
-                    </div>
+                        attack={a}
+                        path={`${path}.attacks.${i}`}
+                        onPatch={(patch) => setAttack(i, patch)}
+                        onRemove={() => removeAttack(i)}
+                    />
                 ))}
                 {attacks.length < MAX_ATTACKS && (
                     <Button

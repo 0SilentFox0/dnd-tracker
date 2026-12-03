@@ -14,6 +14,7 @@ import {
     teleportTo,
 } from '@/lib/utils/battle/spell/cast/move-self';
 import { moveSummon } from '@/lib/utils/battle/spell/cast/move-summon';
+import { applyNaturalWeapons } from '@/lib/utils/battle/spell/cast/natural-weapon';
 import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
 import { phantomRequests } from '@/lib/utils/battle/spell/cast/phantom';
 import {
@@ -123,7 +124,7 @@ function applyMainEffects({ state, params }: ResolveEffectsInput): void {
 }
 
 function applyAreaAndMovement(input: ResolveEffectsInput): void {
-    const { state, params, source, before, cast } = input;
+    const { state, params, source, before, cast, castId } = input;
 
     const { flow, targetIds, spell, castLevel } = state;
 
@@ -155,6 +156,18 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         outcomes: state.outcomes,
         ability: state.ability,
         saveDc: state.saveDc,
+        round: params.currentRound,
+        optionIndex: params.optionIndex,
+    });
+
+    applyNaturalWeapons({
+        flow,
+        effects,
+        casterId,
+        targetIds,
+        outcomes: state.outcomes,
+        ability: state.ability,
+        castId,
         round: params.currentRound,
         optionIndex: params.optionIndex,
     });

@@ -42,6 +42,16 @@ const DEFAULTS: { [K in SpellOnlyKind]: Omit<SpellOnlyEffect<K>, 'kind'> } = {
     },
     grantSpell: { maxLevel: 3, duration: { rounds: 1 } },
     transform: { unitId: '', revertAtZero: true, duration: { rounds: 10 } },
+    naturalWeapon: {
+        attack: {
+            name: DEFAULT_TEXT,
+            attackBonus: 4,
+            damageDice: '1d6',
+            damageType: 'bludgeoning',
+        },
+        target: 'self',
+        duration: { rounds: 10 },
+    },
     grantCast: {
         label: DEFAULT_TEXT,
         cost: 'action',

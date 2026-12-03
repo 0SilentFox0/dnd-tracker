@@ -6,6 +6,7 @@ import { placeRevived } from '@/lib/utils/battle/grid/revive-placement';
 import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import { clearFallenEffects, dropAbsentHelp } from '@/lib/utils/battle/participant/fallen';
+import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
@@ -157,6 +158,11 @@ export function withPlacement(
                 ),
             ],
         };
+
+    const synced = syncAllGrantedAttacks(result.participants);
+
+    if (synced !== result.participants)
+        result = { ...result, participants: synced };
 
     const cleared = dropAbsentHelp(
         clearFallenEffects(result.participants, rules)

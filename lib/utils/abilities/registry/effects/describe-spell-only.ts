@@ -15,6 +15,7 @@ type SpellOnly = Extract<
             | 'moveSummon'
             | 'summonInline'
             | 'transform'
+            | 'naturalWeapon'
             | 'grantSpell'
             | 'phantom'
             | 'interruptCast'
@@ -35,6 +36,7 @@ const SPELL_ONLY_KINDS = new Set([
     'moveSummon',
     'summonInline',
     'transform',
+    'naturalWeapon',
     'grantSpell',
     'phantom',
     'interruptCast',
@@ -194,6 +196,19 @@ export function describeSpellOnly(
                             : 0,
                     perTarget: yn(effect.perTarget),
                     tempHp: yn(effect.hpMode === 'tempHp'),
+                }),
+            ];
+
+        case 'naturalWeapon':
+            return [
+                seg('summary.spellOnly.naturalWeapon', {
+                    name: effect.attack.name,
+                    dice: effect.attack.damageDice,
+                    type: effect.attack.damageType,
+                    rounds: durationSeg(effect.duration.rounds),
+                    target: seg(
+                        `summary.spellOnly.grantTarget.${effect.target}`
+                    ),
                 }),
             ];
 

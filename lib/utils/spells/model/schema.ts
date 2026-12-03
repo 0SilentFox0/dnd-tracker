@@ -529,6 +529,18 @@ const InlineAttackSchema = z.object({
     range: z.string().trim().min(1).max(20).optional(),
 });
 
+const NaturalWeaponSchema = z
+    .object({
+        kind: z.literal('naturalWeapon'),
+        attack: InlineAttackSchema.extend({
+            ability: z.enum([...ABILITY_KEYS, 'spellcasting']).optional(),
+            magical: z.boolean().optional(),
+        }),
+        target: z.enum(['self', 'targets']),
+        duration: DurationSchema,
+    })
+    .strict();
+
 const SummonInlineSchema = z.object({
     kind: z.literal('summonInline'),
     name: z.string().trim().min(1).max(60),
@@ -613,6 +625,7 @@ const ChooseOneSchema = z.object({
                 GrantAbilitySchema,
                 SummonInlineSchema,
                 TransformSchema,
+                NaturalWeaponSchema,
             ])
         )
         .min(2)
@@ -633,6 +646,7 @@ const SPELL_ONLY_EFFECTS = [
     MoveSummonSchema,
     SummonInlineSchema,
     TransformSchema,
+    NaturalWeaponSchema,
     GrantSpellSchema,
     PhantomSchema,
     InterruptCastSchema,
@@ -664,6 +678,8 @@ export type AnchoredZoneEffect = z.infer<typeof AnchoredZoneSchema>;
 export type SummonInlineEffect = z.infer<typeof SummonInlineSchema>;
 
 export type GrantSpellEffect = z.infer<typeof GrantSpellSchema>;
+
+export type NaturalWeaponEffect = z.infer<typeof NaturalWeaponSchema>;
 
 export type TransformEffect = z.infer<typeof TransformSchema>;
 

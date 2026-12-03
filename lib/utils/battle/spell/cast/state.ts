@@ -140,7 +140,7 @@ export const readsEventDamage = (e: Effect) =>
 
 type ChooseOneSpellOnlyKind = Extract<
     ChooseOneOption,
-    { kind: 'grantAbility' | 'summonInline' | 'transform' }
+    { kind: 'grantAbility' | 'summonInline' | 'transform' | 'naturalWeapon' }
 >['kind'];
 
 export const SPELL_ONLY_KINDS = new Set<string>([
@@ -156,6 +156,7 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'moveSummon',
     'summonInline',
     'transform',
+    'naturalWeapon',
     'grantSpell',
     'phantom',
     'interruptCast',

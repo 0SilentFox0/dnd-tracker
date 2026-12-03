@@ -12,6 +12,7 @@ import { InputDiceEditor } from './editors/InputDiceEditor';
 import { InterruptCastEditor } from './editors/InterruptCastEditor';
 import { MoveSelfEditor } from './editors/MoveSelfEditor';
 import { MoveSummonEditor } from './editors/MoveSummonEditor';
+import { NaturalWeaponEditor } from './editors/NaturalWeaponEditor';
 import { PhantomEditor } from './editors/PhantomEditor';
 import { SummonInlineEditor } from './editors/SummonInlineEditor';
 import { TeleportSelfEditor } from './editors/TeleportSelfEditor';
@@ -41,4 +42,5 @@ export const SPELL_ONLY_EDITORS: EditorMap = {
     grantCast: GrantCastEditor,
     anchoredZone: AnchoredZoneEditor,
     summonInline: SummonInlineEditor,
+    naturalWeapon: NaturalWeaponEditor,
 };

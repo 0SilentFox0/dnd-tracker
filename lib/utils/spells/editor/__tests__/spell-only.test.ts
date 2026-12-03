@@ -28,6 +28,7 @@ describe('spell-only kinds', () => {
             'interruptCast',
             'moveSelf',
             'moveSummon',
+            'naturalWeapon',
             'phantom',
             'summonInline',
             'teleportSelf',

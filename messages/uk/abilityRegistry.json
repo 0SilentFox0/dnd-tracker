@@ -1163,6 +1163,7 @@
         "ranged": "дальню"
       },
       "grantAbility": "надає «{name}» {target} на {rounds} ({when}): {effects}",
+      "naturalWeapon": "надає природну зброю «{name}» ({dice} {type}) {target} на {rounds}",
       "grantTarget": {
         "self": "кастеру",
         "targets": "цілям"

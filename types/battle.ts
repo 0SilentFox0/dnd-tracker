@@ -126,6 +126,8 @@ export interface ActiveEffect {
         casterId: string;
         consumeOnUse?: true;
     };
+    /** Attacks lent to the bearer while the effect lasts (`granted:*` ids); mirrored into `battleData.attacks` by `syncGrantedAttacks` */
+    grantedAttacks?: BattleAttack[];
     anchoredZone?: AnchoredZoneState;
     anchorOf?: string;
     concentration?: {
