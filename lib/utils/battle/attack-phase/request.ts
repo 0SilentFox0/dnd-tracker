@@ -12,6 +12,7 @@ import {
     hasBoundAttack,
     hasPoolAttack,
 } from '@/lib/utils/battle/attack/attacks-left';
+import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import {
     type ActorScope,
@@ -61,6 +62,16 @@ export function requestedTargetIds(
 }
 
 export function findAttack(
+    attacker: BattleParticipant,
+    attackId: string | undefined,
+    offHand?: boolean
+): BattleAttack | undefined {
+    const found = pickAttack(attacker, attackId, offHand);
+
+    return found && effectiveAttack(attacker, found);
+}
+
+function pickAttack(
     attacker: BattleParticipant,
     attackId: string | undefined,
     offHand?: boolean

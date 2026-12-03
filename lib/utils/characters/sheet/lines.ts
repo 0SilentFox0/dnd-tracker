@@ -4,6 +4,7 @@ import {
     attackDamageModifier,
     attackRollModifier,
 } from '@/lib/utils/battle/attack/ability';
+import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
@@ -25,9 +26,11 @@ const HERO_LEVEL_STEP = 'battleLog.damage.steps.heroLevel';
 
 export function attackSheet(
     p: BattleParticipant,
-    attack: BattleAttack,
+    base: BattleAttack,
     rules: Ruleset
 ): SheetAttack {
+    const attack = effectiveAttack(p, base);
+
     const type = attackKindOf(attack.type);
 
     const statMod = attackDamageModifier(p, attack, rules);
