@@ -1237,29 +1237,7 @@
         "half": "half",
         "threeQuarters": "three-quarters"
       },
-      "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})",
-      "zoneMove": "moves {feet} ft ({by})",
-      "zoneMoveBy": {
-        "action": "action",
-        "bonusAction": "bonus action",
-        "drift": "drifts on its own"
-      },
-      "zoneBarrier": "barrier: blocks {blocks} of {who}",
-      "zoneBlocks": {
-        "enter": "entering",
-        "exit": "leaving",
-        "both": "entering and leaving"
-      },
-      "zoneWho": {
-        "enemies": "enemies",
-        "all": "everyone"
-      },
-      "zoneHidden": "hidden until triggered",
-      "zoneConsume": "triggers once",
-      "zoneSuppress": "suppresses magic",
-      "zoneTurnEnd": "on turn end: {effects}",
-      "zoneRound": "round {round}: {effects}",
-      "zoneOnMove": "every {perFeet} ft moved: {effects}"
+      "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})"
     }
   },
   "damageTypes": {

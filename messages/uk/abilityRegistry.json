@@ -1237,29 +1237,7 @@
         "half": "половинне",
         "threeQuarters": "три чверті"
       },
-      "terrainSegments": "сегменти по {feet} фт (AC {ac}, {hp} HP{hasVulnerable, select, yes {, вразливість: {vulnerable}} other {}}{hasResistant, select, yes {, стійкість: {resistant}} other {}}{hasImmune, select, yes {, імунітет: {immune}} other {}})",
-      "zoneMove": "рухається на {feet} фт ({by})",
-      "zoneMoveBy": {
-        "action": "дія",
-        "bonusAction": "бонусна дія",
-        "drift": "дрейфує сама"
-      },
-      "zoneBarrier": "бар'єр: блокує {blocks} для {who}",
-      "zoneBlocks": {
-        "enter": "вхід",
-        "exit": "вихід",
-        "both": "вхід і вихід"
-      },
-      "zoneWho": {
-        "enemies": "ворогів",
-        "all": "всіх"
-      },
-      "zoneHidden": "прихована до спрацювання",
-      "zoneConsume": "спрацьовує один раз",
-      "zoneSuppress": "придушує магію",
-      "zoneTurnEnd": "у кінці ходу: {effects}",
-      "zoneRound": "раунд {round}: {effects}",
-      "zoneOnMove": "кожні {perFeet} фт руху: {effects}"
+      "terrainSegments": "сегменти по {feet} фт (AC {ac}, {hp} HP{hasVulnerable, select, yes {, вразливість: {vulnerable}} other {}}{hasResistant, select, yes {, стійкість: {resistant}} other {}}{hasImmune, select, yes {, імунітет: {immune}} other {}})"
     }
   },
   "damageTypes": {

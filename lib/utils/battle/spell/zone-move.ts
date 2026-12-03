@@ -57,15 +57,11 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     const by = zone.move?.by;
 
-    if (!zone.move || !by || by === 'drift')
+    if (!zone.move || !by || by === 'drift' || !zone.centre || !zone.offsets)
         return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
 
-    if (!zone.centre || !zone.offsets)
-        return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
-
-    if (!isDM && actorId !== zone.casterId) return fail(API_ERRORS.FORBIDDEN);
-
-    if (!isDM && !input.onTurn) return fail(API_ERRORS.FORBIDDEN);
+    if (!isDM && (actorId !== zone.casterId || !input.onTurn))
+        return fail(API_ERRORS.FORBIDDEN);
 
     const actor = findParticipant(input.participants, actorId);
 
@@ -83,7 +79,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (!inBounds(map, to)) return fail(API_ERRORS.ZONE_MOVE_OFF_MAP);
 
     const feet =
-        cellDistance(zone.centre ?? to, to, gridOf(map)) * cellFeetOf(rules);
+        cellDistance(zone.centre, to, gridOf(map)) * cellFeetOf(rules);
 
     if (feet > zone.move.feet) return fail(API_ERRORS.ZONE_MOVE_TOO_FAR);
 

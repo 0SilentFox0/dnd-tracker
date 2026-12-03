@@ -16,7 +16,6 @@ import {
     type ZoneMoveTrigger,
 } from '../zone-fields';
 
-import { describeZoneExtras } from '@/lib/utils/abilities/registry/effects/describe-spell-only';
 import { newSpellOnlyEffect } from '@/lib/utils/spells/editor/spell-only';
 import {
     type SpellEffect,
@@ -99,38 +98,5 @@ describe('zone editor model round-trip', () => {
         expect(roundTrip(SpellEffectSchema, t)).toEqual(t);
         expect(setTerrainCover(t, 'none').cover).toBeUndefined();
         expect(setSegmentTypes(t.segment!, 'vulnerable', []).vulnerable).toBeUndefined();
-    });
-});
-
-describe('describeZoneExtras', () => {
-    it('lists move, barrier, trap flags and nested triggers', () => {
-        const zone: SpellZone = {
-            move: { feet: 30, by: 'drift' },
-            hidden: true,
-            consumeOnFire: true,
-            suppress: 'magic',
-            onTurnEnd: { effects: [] },
-            onRound: [{ round: 2, effects: [] }],
-            onMove: { perFeet: 5, effects: [] },
-        };
-
-        expect(describeZoneExtras(zone, () => []).map((s) => s.key)).toEqual([
-            'summary.spellOnly.zoneMove',
-            'summary.spellOnly.zoneHidden',
-            'summary.spellOnly.zoneConsume',
-            'summary.spellOnly.zoneSuppress',
-            'summary.spellOnly.zoneTurnEnd',
-            'summary.spellOnly.zoneRound',
-            'summary.spellOnly.zoneOnMove',
-        ]);
-    });
-
-    it('barrier keeps the who tags', () => {
-        const [s] = describeZoneExtras(
-            { barrier: { blocks: 'both', who: { tags: ['fiend'] } } },
-            () => []
-        );
-
-        expect(s.params).toMatchObject({ who: 'fiend' });
     });
 });

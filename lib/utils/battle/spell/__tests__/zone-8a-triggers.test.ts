@@ -5,7 +5,6 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { fireZoneTrigger } from '@/lib/utils/battle/spell/zone-fire';
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
 import {
-    driftZone,
     shiftZone,
     zoneCasterTurnStart,
     zoneTurnEnd,
@@ -376,15 +375,16 @@ describe('drift and shiftZone', () => {
 
     const zoneOf = (m: BattleMapConfig) => Object.values(m.spellZones ?? {})[0];
 
-    it('driftZone moves the cloud 10 ft away from the caster', () => {
+    it('drift moves the cloud 10 ft away from the caster', () => {
         const map = cast(cloud, { x: 6, y: 4 });
 
-        const next = driftZone(
+        const next = zoneCasterTurnStart({
             map,
-            zoneOf(map),
-            mageAt({ x: 2, y: 4 }),
-            DEFAULT_RULES
-        );
+            participants: [mageAt({ x: 2, y: 4 })],
+            casterId: 'mage',
+            round: 2,
+            ...env,
+        }).map as BattleMapConfig;
 
         expect(zoneOf(next).centre).toEqual({ x: 8, y: 4 });
         expect(next.terrain?.['8:4']?.zoneId).toBeDefined();
@@ -503,12 +503,13 @@ describe('drift and shiftZone', () => {
             terrain: { ...map.terrain, '8:4': { kind: 'wall' } },
         };
 
-        const next = driftZone(
-            walled,
-            zoneOf(walled),
-            mageAt({ x: 2, y: 4 }),
-            DEFAULT_RULES
-        );
+        const next = zoneCasterTurnStart({
+            map: walled,
+            participants: [mageAt({ x: 2, y: 4 })],
+            casterId: 'mage',
+            round: 2,
+            ...env,
+        }).map as BattleMapConfig;
 
         expect(next.terrain?.['8:4']).toEqual({ kind: 'wall' });
         expect(zoneOf(next).centre).toEqual({ x: 8, y: 4 });

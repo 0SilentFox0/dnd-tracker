@@ -66,7 +66,7 @@ export function shiftZone(
 
     let painted = 0;
 
-    // A moving zone only owns cells that held nothing (it vacates exactly its own cells), so walls, DM terrain and other zones survive.
+    // The zone only claims empty cells, so walls, DM terrain and other zones survive.
     for (const o of zone.offsets) {
         const c = { x: to.x + o.x, y: to.y + o.y };
 
@@ -125,21 +125,6 @@ function driftTarget(
     if (steps <= 0 || (dx === 0 && dy === 0)) return null;
 
     return { x: zone.centre.x + dx * steps, y: zone.centre.y + dy * steps };
-}
-
-export function driftZone(
-    map: BattleMapConfig,
-    zone: SpellZoneRuntime,
-    caster: BattleParticipant,
-    rules: Ruleset
-): BattleMapConfig {
-    const entry = Object.entries(map.spellZones ?? {}).find(
-        ([, z]) => z === zone
-    );
-
-    const to = driftTarget(zone, caster, rules);
-
-    return entry && to ? shiftZone(map, entry[0], to).map : map;
 }
 
 export function zoneTurnEnd(
