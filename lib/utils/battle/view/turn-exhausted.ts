@@ -18,8 +18,7 @@ export function turnExhausted(
     {
         canReturn = false,
         coreActions = false,
-        gear = false,
-    }: { canReturn?: boolean; coreActions?: boolean; gear?: boolean } = {}
+    }: { canReturn?: boolean; coreActions?: boolean } = {}
 ): boolean {
     const bonusLeft =
         resolvedAbilitiesOf(p).some((a) => a.trigger.event === 'bonusAction') &&
@@ -31,7 +30,6 @@ export function turnExhausted(
         !bonusLeft &&
         !canOffHandAttack(p, rules) &&
         !canCastBonusSpell(p, bonusSpells) &&
-        !(gear && !p.actionFlags.hasUsedBonusAction) &&
         !canReturn &&
         !(!!p.battleData.position && remainingMovement(p, rules) >= 1 - MOVE_EPS) &&
         !(coreActions && actionsOf(rules).canStandUp(p, rules))

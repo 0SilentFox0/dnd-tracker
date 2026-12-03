@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
+import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneActions,
     useBattleSceneData,
@@ -42,12 +41,6 @@ export function usePlayerTurn(
     const { actions: sceneActions } = useBattleSceneActions();
 
     const confirm = useConfirm();
-
-    const { actionEconomy } = useBattleRules();
-
-    const gear =
-        actionEconomy.bonusAction &&
-        participant.basicInfo.sourceType === ParticipantSourceType.CHARACTER;
 
     const [state, dispatch] = useReducer(turnFlow, initialTurnFlow, (s) =>
         turnFlow(s, {
@@ -139,7 +132,6 @@ export function usePlayerTurn(
                 turnExhausted(fresh(), bonusSpells, battle.rules, {
                     canReturn: canReturnNow(),
                     coreActions: coreActionsOn(battle.rules),
-                    gear,
                 })
             )
                 dispatch({ type: 'EXHAUSTED' });
@@ -150,14 +142,6 @@ export function usePlayerTurn(
 
     const wasReturnable = useRef(canReturn);
 
-    useEffect(() => {
-        const was = wasReturnable.current;
-
-        wasReturnable.current = canReturn;
-
-        if (was && !canReturn) actions.afterAction();
-    });
-
     const { position } = participant.battleData;
 
     const positionKey = position ? `${position.x},${position.y}` : '';
@@ -165,11 +149,14 @@ export function usePlayerTurn(
     const lastPosition = useRef(positionKey);
 
     useEffect(() => {
-        if (lastPosition.current === positionKey) return;
+        const returned = wasReturnable.current && !canReturn;
 
+        const moved = lastPosition.current !== positionKey;
+
+        wasReturnable.current = canReturn;
         lastPosition.current = positionKey;
 
-        actions.afterAction();
+        if (returned || moved) actions.afterAction();
     });
 
     const strikeAndReturn = { available: canReturn, run: returnToStart };

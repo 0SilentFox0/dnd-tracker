@@ -122,17 +122,13 @@ describe('turnExhausted · дії 5e', () => {
         ).toBe(false);
     });
 
-    it('an unused bonus action with a gear swap keeps the turn open', () => {
+    it('an unused gear-swap bonus action does not keep the turn open', () => {
         const p = {
             ...used(),
             actionFlags: { ...used().actionFlags, hasUsedBonusAction: false },
         };
 
-        expect(turnExhausted(p, [], DEFAULT_RULES, { gear: true })).toBe(false);
-        expect(turnExhausted(p, [], DEFAULT_RULES, { gear: false })).toBe(true);
-        expect(turnExhausted(used(), [], DEFAULT_RULES, { gear: true })).toBe(
-            true
-        );
+        expect(turnExhausted(p, [], DEFAULT_RULES)).toBe(true);
     });
 
     it('дію не витрачено — не вичерпано й при діях 5e', () => {
