@@ -33,16 +33,19 @@ export function withTransientRetry(
 
                         if (signal?.aborted) return reject(error);
 
-                        const timer = setTimeout(resolve, delayMs);
+                        const onAbort = () => {
+                            clearTimeout(timer);
+                            reject(error);
+                        };
 
-                        signal?.addEventListener(
-                            'abort',
-                            () => {
-                                clearTimeout(timer);
-                                reject(error);
-                            },
-                            { once: true }
-                        );
+                        const timer = setTimeout(() => {
+                            signal?.removeEventListener('abort', onAbort);
+                            resolve();
+                        }, delayMs);
+
+                        signal?.addEventListener('abort', onAbort, {
+                            once: true,
+                        });
                     });
 
                     return doStream();

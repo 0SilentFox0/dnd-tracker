@@ -517,7 +517,7 @@ describe('runChat', () => {
         await (
             await runChat(
                 { ...args, abortSignal: controller.signal },
-                { model }
+                { model, retryDelayMs: 0 }
             )
         ).text();
 
@@ -558,7 +558,7 @@ describe('runChat', () => {
 
         const { runChat } = await import('@/lib/ai/chat/run-chat');
 
-        const body = await (await runChat(args, { model })).text();
+        const body = await (await runChat(args, { model, retryDelayMs: 0 })).text();
 
         expect(attempts).toBe(2);
         expect(body).toContain('Відповідь після ретраю');
@@ -576,7 +576,7 @@ describe('runChat', () => {
 
         const { runChat } = await import('@/lib/ai/chat/run-chat');
 
-        const body = await (await runChat(args, { model })).text();
+        const body = await (await runChat(args, { model, retryDelayMs: 0 })).text();
 
         expect(attempts).toBe(2);
         expect(body).toContain(API_ERRORS.AI_PROVIDER_OVERLOADED);
@@ -595,7 +595,7 @@ describe('runChat', () => {
 
         const { runChat } = await import('@/lib/ai/chat/run-chat');
 
-        await (await runChat(args, { model })).text();
+        await (await runChat(args, { model, retryDelayMs: 0 })).text();
 
         expect(attempts).toBe(1);
     });
@@ -621,7 +621,7 @@ describe('runChat', () => {
 
         const { runChat } = await import('@/lib/ai/chat/run-chat');
 
-        await (await runChat(args, { model })).text();
+        await (await runChat(args, { model, retryDelayMs: 0 })).text();
 
         expect(attempts).toBe(1);
     });

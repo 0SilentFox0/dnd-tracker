@@ -206,7 +206,8 @@ async function persistOutcome(
 
 async function streamChat(
     scope: StreamScope,
-    model: LanguageModel
+    model: LanguageModel,
+    retryDelayMs?: number
 ): Promise<Response> {
     const { args, thread, caller, t, runId, toolSignal, cancellation, state } =
         scope;
@@ -254,7 +255,7 @@ async function streamChat(
     ) as UIMessage[];
 
     const result = streamText({
-        model: withTransientRetry(model),
+        model: withTransientRetry(model, retryDelayMs),
         instructions: {
             role: 'system',
             content: instructions,
@@ -321,7 +322,7 @@ async function streamChat(
 
 export async function runChat(
     args: RunChatArgs,
-    deps: { model?: LanguageModel } = {}
+    deps: { model?: LanguageModel; retryDelayMs?: number } = {}
 ): Promise<Response> {
     const { campaignId, userId, threadId, requestId, abortSignal } = args;
 
@@ -395,7 +396,8 @@ export async function runChat(
                 state,
                 dispose,
             },
-            model
+            model,
+            deps.retryDelayMs
         );
     } catch (e) {
         dispose();
