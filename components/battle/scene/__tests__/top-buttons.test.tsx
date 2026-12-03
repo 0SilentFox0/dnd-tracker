@@ -122,6 +122,20 @@ describe('DmReopenButton', () => {
         );
     });
 
+    it('stays reachable while a side sheet covers the tools and reveals them on click', () => {
+        const onReveal = vi.fn();
+
+        const { wrapper } = fakeScene({ isDM: true });
+
+        render(<DmReopenButton covered onReveal={onReveal} />, { wrapper });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Інструменти ДМ' }));
+        expect(onReveal).toHaveBeenCalledOnce();
+        expect(localStorage.getItem('dm-tools-layout')).toContain(
+            '"drawerOpen":true'
+        );
+    });
+
     it('player view hides it and the remembered state returns afterwards', () => {
         localStorage.setItem(
             'dm-tools-layout',

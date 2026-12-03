@@ -221,6 +221,7 @@ export function DesktopBattleLayout({
                             view: { mode: viewMode, set: setViewMode },
                         }}
                         drawers={drawers}
+                        covered={sideOpen}
                     />
                     <DesktopActionColumn
                         bindColumn={bindColumn}

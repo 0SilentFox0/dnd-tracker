@@ -63,18 +63,24 @@ export function SceneTopButtons({
     phone,
     settings,
     drawers,
+    covered = false,
 }: {
     ref: Ref<HTMLDivElement>;
     className: string;
     phone?: boolean;
     settings: Pick<Parameters<typeof BattleSettingsButton>[0], 'view' | 'tabs'>;
-    drawers: Pick<Drawers, 'toggle'>;
+    drawers: Pick<Drawers, 'toggle' | 'active'>;
+    covered?: boolean;
 }) {
     const { log } = useBattleSceneChrome();
 
     return (
         <div ref={ref} className={className}>
-            <DmReopenButton phone={phone} />
+            <DmReopenButton
+                phone={phone}
+                covered={covered}
+                onReveal={() => drawers.active && drawers.toggle(drawers.active)}
+            />
             <BattleSettingsButton
                 {...settings}
                 onOpenReserve={() => drawers.toggle('reserve')}

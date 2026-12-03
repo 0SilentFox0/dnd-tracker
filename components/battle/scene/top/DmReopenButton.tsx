@@ -13,7 +13,15 @@ import { cn } from '@/lib/utils';
 
 const DmIcon = actionIcon.railDm;
 
-export function DmReopenButton({ phone = false }: { phone?: boolean }) {
+export function DmReopenButton({
+    phone = false,
+    covered = false,
+    onReveal,
+}: {
+    phone?: boolean;
+    covered?: boolean;
+    onReveal?: () => void;
+}) {
     const t = useTranslations('battleDm.drawer');
 
     const {
@@ -28,7 +36,7 @@ export function DmReopenButton({ phone = false }: { phone?: boolean }) {
 
     const setDrawerOpen = phone ? phoneDrawer.setOpen : layout.setDrawerOpen;
 
-    if (!isDM || readOnly || drawerOpen) return null;
+    if (!isDM || readOnly || (drawerOpen && !covered)) return null;
 
     return (
         <HudIconButton
@@ -36,7 +44,11 @@ export function DmReopenButton({ phone = false }: { phone?: boolean }) {
             data-tour="battle.dm-open"
             aria-label={t(phone ? 'strip' : 'reopen')}
             title={t(phone ? 'strip' : 'reopen')}
-            onClick={() => setDrawerOpen(true)}
+            onClick={() => {
+                if (covered) onReveal?.();
+
+                setDrawerOpen(true);
+            }}
             className={cn(
                 HUD_GLASS,
                 'pointer-events-auto flex items-center justify-center rounded-xl focus-visible:ring-2 focus-visible:outline-none',
