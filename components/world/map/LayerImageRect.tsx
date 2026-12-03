@@ -1,9 +1,10 @@
 'use client';
 
-import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
+import { useEscape } from '@/lib/hooks/common';
 import { usePinGesture } from '@/lib/hooks/world';
 import {
     moveRect,
@@ -52,20 +53,14 @@ export function LayerImageRect({
         setDraft(null);
     };
 
-    useEffect(() => {
-        if (!draft) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape') return;
-
+    useEscape(
+        !!draft,
+        () => {
             cancelled.current = true;
             reset();
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [draft]);
+        },
+        { target: 'window', preventDefault: false, skipHandled: false }
+    );
 
     const { bind } = usePinGesture<Handle>({
         draggable: true,

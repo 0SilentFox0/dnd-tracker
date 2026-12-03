@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -18,6 +17,7 @@ import {
     useChoiceRefs,
     usePlayerDraftForm,
 } from '@/lib/hooks/characters';
+import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -57,15 +57,11 @@ export function PlayerDraftForm({
 
     const { skip } = reveal;
 
-    useEffect(() => {
-        if (!busy) return;
-
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && skip();
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [busy, skip]);
+    useEscape(busy, skip, {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     const disabledReason = busy
         ? t('waitAnimation')

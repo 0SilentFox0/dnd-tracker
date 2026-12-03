@@ -6,6 +6,7 @@ import { Swords } from 'lucide-react';
 
 import './intro.css';
 import { holdFxQueue, useBattleSceneData } from '@/lib/hooks/battle';
+import { useEscape } from '@/lib/hooks/common';
 
 export const INTRO_TOTAL_MS = 4500;
 
@@ -45,18 +46,17 @@ export function BattleStartIntro({ finish, summary }: BattleStartIntroProps) {
             setTimeout(finish, INTRO_TOTAL_MS),
         ];
 
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') finish();
-        };
-
-        window.addEventListener('keydown', onKey);
-
         return () => {
             timers.forEach(clearTimeout);
-            window.removeEventListener('keydown', onKey);
             scene?.removeAttribute('data-intro');
         };
     }, [finish]);
+
+    useEscape(true, finish, {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     return (
         <div

@@ -10,6 +10,7 @@ import {
     terrainOfBrush,
 } from '@/lib/hooks/battle/map-tools/terrain-brush';
 import { sendEdgeBatches } from '@/lib/hooks/battle/map-tools/terrain-edge-batches';
+import { useEscape } from '@/lib/hooks/common';
 
 export {
     type EdgeBrush,
@@ -195,17 +196,11 @@ export function useMapTerrainTool({
         [drain, syncPending]
     );
 
-    useEffect(() => {
-        if (!active) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setOn(false);
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [active]);
+    useEscape(active, () => setOn(false), {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     const edgeChain = useRef<Promise<unknown>>(Promise.resolve());
 

@@ -2,11 +2,21 @@
 
 import { useEffect, useRef } from 'react';
 
-/** Calls `onEscape` on an unhandled Esc while `active`; `capture` wins over bubble-phase handlers. */
+export interface EscapeOptions {
+    capture?: boolean;
+    /** Defaults to `window` in capture phase, `document` otherwise. */
+    target?: 'document' | 'window';
+    /** Default true. */
+    preventDefault?: boolean;
+    /** Ignore presses already handled (`defaultPrevented`). Default true. */
+    skipHandled?: boolean;
+}
+
+/** Calls `onEscape` on Esc while `active`; `capture` wins over bubble-phase handlers. */
 export function useEscape(
     active: boolean,
-    onEscape: () => void,
-    capture = false
+    onEscape: (e: KeyboardEvent) => void,
+    options: boolean | EscapeOptions = false
 ) {
     const handler = useRef(onEscape);
 
@@ -14,22 +24,34 @@ export function useEscape(
         handler.current = onEscape;
     });
 
+    const opts = typeof options === 'boolean' ? { capture: options } : options;
+
+    const capture = opts.capture ?? false;
+
+    const targetName = opts.target ?? (capture ? 'window' : 'document');
+
+    const preventDefault = opts.preventDefault ?? true;
+
+    const skipHandled = opts.skipHandled ?? true;
+
     useEffect(() => {
         if (!active) return;
 
         const onKey = (e: Event) => {
-            if ((e as KeyboardEvent).key !== 'Escape' || e.defaultPrevented)
+            const ev = e as KeyboardEvent;
+
+            if (ev.key !== 'Escape' || (skipHandled && ev.defaultPrevented))
                 return;
 
-            e.preventDefault();
+            if (preventDefault) ev.preventDefault();
 
-            handler.current();
+            handler.current(ev);
         };
 
-        const target = capture ? window : document;
+        const target = targetName === 'window' ? window : document;
 
         target.addEventListener('keydown', onKey, capture);
 
         return () => target.removeEventListener('keydown', onKey, capture);
-    }, [active, capture]);
+    }, [active, capture, targetName, preventDefault, skipHandled]);
 }

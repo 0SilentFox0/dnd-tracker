@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useEscape } from '@/lib/hooks/common';
 import { closePolygon } from '@/lib/utils/world/geometry';
 import { isTyping } from '@/lib/utils/world/is-typing';
 import type { MapPoint, Polygon } from '@/types/world';
@@ -96,8 +97,6 @@ export function useMapDrawing(
             if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey)
                 return;
 
-            if (e.key === 'Escape' && e.defaultPrevented) return;
-
             if (
                 e.target instanceof Element &&
                 e.target.closest('[role=dialog]')
@@ -108,17 +107,32 @@ export function useMapDrawing(
 
             if (hotkey) {
                 if (allowed.includes(hotkey)) setTool(hotkey);
-            } else if (e.key === 'Escape' && tool === 'zone' && draft.length)
-                cancel();
-            else if (e.key === 'Escape' && tool !== allowed[0])
-                setTool(allowed[0]);
-            else if (e.key === 'Backspace' && tool === 'zone') undoVertex();
+            } else if (e.key === 'Backspace' && tool === 'zone') undoVertex();
         };
 
         window.addEventListener('keydown', onKey);
 
         return () => window.removeEventListener('keydown', onKey);
-    }, [enabled, tool, draft.length, cancel, undoVertex, setTool, allowed]);
+    }, [enabled, tool, undoVertex, setTool, allowed]);
+
+    useEscape(
+        enabled,
+        (e) => {
+            if (
+                isTyping(e.target) ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.altKey ||
+                (e.target instanceof Element &&
+                    e.target.closest('[role=dialog]'))
+            )
+                return;
+
+            if (tool === 'zone' && draft.length) cancel();
+            else if (tool !== allowed[0]) setTool(allowed[0]);
+        },
+        { target: 'window', preventDefault: false }
+    );
 
     const handlers = useMemo<{
         onMapClick(p: MapPoint): void;

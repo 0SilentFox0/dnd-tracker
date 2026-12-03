@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import { useEscape } from '@/lib/hooks/common';
 import {
     buildTrails,
     type Trail,
@@ -81,10 +82,6 @@ export function useTrailView(data: WorldTrailData | undefined, aspect: number) {
     useEffect(() => {
         if (!selectedId) return;
 
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setSelectedId(null);
-        };
-
         const onDown = (e: PointerEvent) => {
             if (
                 e.target instanceof Element &&
@@ -95,14 +92,15 @@ export function useTrailView(data: WorldTrailData | undefined, aspect: number) {
             setSelectedId(null);
         };
 
-        document.addEventListener('keydown', onKey);
         document.addEventListener('pointerdown', onDown);
 
-        return () => {
-            document.removeEventListener('keydown', onKey);
-            document.removeEventListener('pointerdown', onDown);
-        };
+        return () => document.removeEventListener('pointerdown', onDown);
     }, [selectedId]);
+
+    useEscape(!!selectedId, () => setSelectedId(null), {
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     return {
         trails,

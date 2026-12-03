@@ -6,6 +6,7 @@ import { Loader2, Swords, X } from 'lucide-react';
 
 import { HudButton, HudIconButton, HudToggleChip } from '@/components/hud';
 import type { QuickAttackModel } from '@/lib/hooks/battle';
+import { useEscape } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
 
 export function QuickAttackCard({ quick }: { quick: QuickAttackModel }) {
@@ -29,8 +30,6 @@ export function QuickAttackCard({ quick }: { quick: QuickAttackModel }) {
 
             if (el?.closest('input,textarea,select,[contenteditable]')) return;
 
-            if (e.key === 'Escape' && !busy) close();
-
             if (e.key === 'Enter' && canAttack && !el?.closest('button,a')) {
                 e.preventDefault();
                 attack();
@@ -40,7 +39,19 @@ export function QuickAttackCard({ quick }: { quick: QuickAttackModel }) {
         document.addEventListener('keydown', onKey);
 
         return () => document.removeEventListener('keydown', onKey);
-    }, [busy, canAttack, close, attack]);
+    }, [canAttack, attack]);
+
+    useEscape(
+        true,
+        (e) => {
+            const el = e.target as HTMLElement | null;
+
+            if (el?.closest('input,textarea,select,[contenteditable]')) return;
+
+            if (!busy) close();
+        },
+        { target: 'document', preventDefault: false, skipHandled: false }
+    );
 
     return (
         <section

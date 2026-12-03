@@ -8,6 +8,7 @@ import './level-up.css';
 import { HUD_SURFACE } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
+import { useEscape } from '@/lib/hooks/common';
 import { useLevelUpCelebration } from '@/systems/skilltrees/hooks';
 
 export function LevelUpOverlay({
@@ -34,15 +35,7 @@ export function LevelUpOverlay({
         if (open) ctaRef.current?.focus();
     }, [open]);
 
-    useEffect(() => {
-        if (!open) return;
-
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && dismiss();
-
-        document.addEventListener('keydown', onKey);
-
-        return () => document.removeEventListener('keydown', onKey);
-    }, [open, dismiss]);
+    useEscape(open, dismiss, { preventDefault: false, skipHandled: false });
 
     if (!celebration || typeof document === 'undefined') return null;
 

@@ -1,13 +1,8 @@
 'use client';
 
-import {
-    type PointerEvent,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
+import { type PointerEvent, useCallback, useRef, useState } from 'react';
 
+import { useEscape } from '@/lib/hooks/common';
 import { dropIsNoop, exceedsDragThreshold } from '@/lib/utils/world/hero-drag';
 import type { MapPoint } from '@/types/world';
 
@@ -51,20 +46,7 @@ export function useHeroDrag({ toPoint, groupFor, onDrop, positions }: Options) {
 
     const dragging = ghost !== null;
 
-    useEffect(() => {
-        if (!dragging) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape') return;
-
-            e.preventDefault();
-            cancel();
-        };
-
-        window.addEventListener('keydown', onKey, true);
-
-        return () => window.removeEventListener('keydown', onKey, true);
-    }, [dragging, cancel]);
+    useEscape(dragging, cancel, { capture: true, skipHandled: false });
 
     const bind = (clusterIds: string[]): HeroDragHandlers => ({
         onPointerDown: (e) => {

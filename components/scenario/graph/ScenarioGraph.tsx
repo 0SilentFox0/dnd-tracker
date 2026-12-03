@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -19,7 +19,7 @@ import {
 import { ScenarioSummaryPanel } from '@/components/scenario/page/ScenarioSummaryPanel';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
+import { DESKTOP_QUERY, useEscape, useMediaQuery } from '@/lib/hooks/common';
 import { useScenarioGraph } from '@/lib/hooks/scenario';
 import { graphNodeHref } from '@/lib/utils/scenario/graph/href';
 import { defaultFilters } from '@/lib/utils/scenario/graph/model';
@@ -89,20 +89,14 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
 
     const exitEgo = set.ego;
 
-    useEffect(() => {
-        if (!hasSelection && !isEgo) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape') return;
-
+    useEscape(
+        hasSelection || isEgo,
+        () => {
             if (isEgo) exitEgo(false);
             else select(null);
-        };
-
-        document.addEventListener('keydown', onKey);
-
-        return () => document.removeEventListener('keydown', onKey);
-    }, [hasSelection, isEgo, select, exitEgo]);
+        },
+        { preventDefault: false, skipHandled: false }
+    );
 
     if (state.isLoading) return <LoadingState />;
 

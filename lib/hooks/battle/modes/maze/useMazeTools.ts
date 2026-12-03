@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { type MazeEdgeStroke, useMazeEdgeStroke } from './useMazeEdgeStroke';
@@ -17,7 +17,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
 } from '@/lib/hooks/battle/scene/useBattleScene';
-import { useNotify } from '@/lib/hooks/common';
+import { useEscape, useNotify } from '@/lib/hooks/common';
 import { cellKey, samePoint } from '@/lib/utils/battle/grid';
 import { isEdgeCell } from '@/lib/utils/battle/modes/maze';
 import {
@@ -229,17 +229,11 @@ export function useMazeTools(): MazeTools | null {
 
     const tool = enabled ? state.tool : 'none';
 
-    useEffect(() => {
-        if (tool === 'none') return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setTool('none');
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [tool, setTool]);
+    useEscape(tool !== 'none', () => setTool('none'), {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     const order = battle.initiativeOrder;
 

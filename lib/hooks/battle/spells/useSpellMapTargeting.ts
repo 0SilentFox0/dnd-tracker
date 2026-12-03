@@ -2,6 +2,7 @@
 
 import { type Dispatch, useCallback, useEffect, useRef, useState } from 'react';
 
+import { useEscape } from '@/lib/hooks/common';
 import {
     spellAimTargets,
     type SpellFlowAction,
@@ -166,17 +167,11 @@ export function useSpellMapTargeting(
         return () => setMapPick(null);
     }, [picking, casterId, pickSignature, pickedIds, onPick, setMapPick]);
 
-    useEffect(() => {
-        if (!active) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') dispatch({ type: 'CLOSE' });
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [active, dispatch]);
+    useEscape(active, () => dispatch({ type: 'CLOSE' }), {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     return hover;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useLayerVisibility } from './useLayerVisibility';
 import { useMapFocus } from './useMapFocus';
@@ -9,6 +9,7 @@ import { useMapNavigate } from './useMapNavigate';
 import { useOpenMarkerDetails } from './useOpenMarkerDetails';
 import { useWorldView } from './useWorldView';
 
+import { useEscape } from '@/lib/hooks/common';
 import { escapeStep } from '@/lib/utils/world/escape-step';
 import { markerAnchor } from '@/lib/utils/world/geometry';
 import { isTyping } from '@/lib/utils/world/is-typing';
@@ -69,11 +70,10 @@ export function useWorldPlay(
 
     const { full, exit } = fullscreen;
 
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
+    useEscape(
+        true,
+        (e) => {
             if (
-                e.key !== 'Escape' ||
-                e.defaultPrevented ||
                 isTyping(e.target) ||
                 (e.target instanceof Element &&
                     e.target.closest('[role=dialog]'))
@@ -93,12 +93,9 @@ export function useWorldPlay(
             else select(null);
 
             e.preventDefault();
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [detailsOpen, hasSelection, full, exit]);
+        },
+        { target: 'window', preventDefault: false }
+    );
 
     const pickPlace = useCallback(
         (id: string) => {

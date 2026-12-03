@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+
+import { useEscape } from '@/lib/hooks/common';
 
 export function useMapPlacing(isDM: boolean, modeToolActive: boolean) {
     const [placingOn, setPlacingOn] = useState(false);
@@ -14,19 +16,11 @@ export function useMapPlacing(isDM: boolean, modeToolActive: boolean) {
 
     const placing = placingOn && isDM && !modeToolActive;
 
-    useEffect(() => {
-        if (!placing) return;
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key !== 'Escape') return;
-
-            stopPlacing();
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [placing, stopPlacing]);
+    useEscape(placing, stopPlacing, {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     return { placing, placingId, setPlacingOn, setPlacingId, stopPlacing };
 }

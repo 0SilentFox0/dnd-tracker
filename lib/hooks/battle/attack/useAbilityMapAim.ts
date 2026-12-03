@@ -6,6 +6,7 @@ import {
     useBattleSceneData,
     useBattleSceneIntents,
 } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useEscape } from '@/lib/hooks/common';
 import {
     aimInRange,
     cellsOf,
@@ -70,17 +71,14 @@ export function useAbilityMapAim(
             },
         });
 
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setAbility(null);
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => {
-            window.removeEventListener('keydown', onKey);
-            setMapAim(null);
-        };
+        return () => setMapAim(null);
     }, [ability, casterId, size, setMapAim, rules, grid]);
+
+    useEscape(!!ability?.aim, () => setAbility(null), {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     const cancel = useCallback(() => setAbility(null), []);
 

@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
-
+import { useEscape } from '@/lib/hooks/common';
 import { escapeStep } from '@/lib/utils/world/escape-step';
 import { isTyping } from '@/lib/utils/world/is-typing';
 
@@ -23,12 +22,11 @@ export function useWorldEscapeKey({
     state: { details, drawing, full, selection },
     actions: { closeDetails, exitFullscreen, clearSelection },
 }: Options) {
-    useEffect(() => {
-        // capture phase + preventDefault so useMapDrawing skips presses consumed here
-        const onKey = (e: KeyboardEvent) => {
+    // capture phase + preventDefault so useMapDrawing skips presses consumed here
+    useEscape(
+        true,
+        (e) => {
             if (
-                e.key !== 'Escape' ||
-                e.defaultPrevented ||
                 isTyping(e.target) ||
                 (e.target instanceof Element &&
                     e.target.closest('[role=dialog]'))
@@ -48,18 +46,7 @@ export function useWorldEscapeKey({
 
             if (document.activeElement instanceof HTMLElement)
                 document.activeElement.blur();
-        };
-
-        window.addEventListener('keydown', onKey, true);
-
-        return () => window.removeEventListener('keydown', onKey, true);
-    }, [
-        details,
-        drawing,
-        full,
-        selection,
-        closeDetails,
-        exitFullscreen,
-        clearSelection,
-    ]);
+        },
+        { capture: true, preventDefault: false }
+    );
 }

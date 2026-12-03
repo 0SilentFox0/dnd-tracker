@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { CareerStep } from './CareerStep';
@@ -15,6 +14,7 @@ import { StepIndicator } from '@/components/common/shell/StepIndicator';
 import { HudButton } from '@/components/hud';
 import { HudFormPage } from '@/components/hud/form';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
+import { useEscape } from '@/lib/hooks/common';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
 import { useWfrpDraftForm, type WfrpDraftStepId } from '@/systems/wfrp/hooks';
 
@@ -57,15 +57,11 @@ export function WfrpDraftForm({
 
     const { skip } = reveal;
 
-    useEffect(() => {
-        if (!rolling) return;
-
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && skip();
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, [rolling, skip]);
+    useEscape(rolling, skip, {
+        target: 'window',
+        preventDefault: false,
+        skipHandled: false,
+    });
 
     const ids = characterId ? (['identity'] as const) : STEP_ORDER;
 
