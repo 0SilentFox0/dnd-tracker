@@ -42,7 +42,10 @@ function appliesTo(
 
     if (who === 'all') return true;
 
-    if (who === 'enemies') return mover.basicInfo.side !== b.casterSide;
+    if (who === 'enemies')
+        return (
+            b.casterSide !== undefined && mover.basicInfo.side !== b.casterSide
+        );
 
     return who.tags.some((t) => hasTag(mover, t, rules));
 }
@@ -57,7 +60,9 @@ function activeBarriers(
 
     if (zones.length === 0) return [];
 
-    const byZone = new Map<string, Set<string>>(zones.map(([id]) => [id, new Set()]));
+    const byZone = new Map<string, Set<string>>(
+        zones.map(([id]) => [id, new Set()])
+    );
 
     for (const [key, cell] of Object.entries(map.terrain ?? {}))
         if (cell.zoneId) byZone.get(cell.zoneId)?.add(key);

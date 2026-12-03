@@ -198,8 +198,8 @@
       "srd-2024_calm-emotions": {
         "verdict": "PARTIAL",
         "keys": [
-          "INDIFFERENT_APPROX",
-          "SUPPRESS_CONCENTRATION_TIE"
+          "SUPPRESS_OPTION_SCOPE",
+          "INDIFFERENT_APPROX"
         ]
       },
       "srd-2024_chain-lightning": {

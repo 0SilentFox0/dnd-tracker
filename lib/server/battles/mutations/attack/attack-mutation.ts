@@ -194,9 +194,11 @@ function attackSegmentMutation(
 
     if (!attack) throw ruleErrorOf('action_rejected', REJECT.noAttackAvailable);
 
-    const segment = ctx.meta.map?.wallSegments?.[data.targetSegmentId];
+    const { map } = ctx.meta;
 
-    if (!segment)
+    const segment = map?.wallSegments?.[data.targetSegmentId];
+
+    if (!map || !segment)
         throw ruleErrorOf('action_rejected', API_ERRORS.SEGMENT_NOT_FOUND);
 
     if (
@@ -209,7 +211,7 @@ function attackSegmentMutation(
         throw ruleErrorOf('action_rejected', API_ERRORS.ATTACK_HAND_DISABLED);
 
     const reach = segmentReachError(
-        ctx.meta.map ?? null,
+        map,
         attacker,
         attack,
         segment.cells,
@@ -224,7 +226,7 @@ function attackSegmentMutation(
     const rng = rngOf(ctx);
 
     const out = attackSegment({
-        map: ctx.meta.map,
+        map,
         attacker,
         attack,
         segmentId: data.targetSegmentId,

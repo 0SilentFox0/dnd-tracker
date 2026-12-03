@@ -1,4 +1,8 @@
-import { inBounds, parseCellKey } from '@/lib/utils/battle/grid';
+import {
+    inBounds,
+    parseCellKey,
+    replaceTerrain,
+} from '@/lib/utils/battle/grid';
 import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
 import { MODE_MAP_KEYS } from '@/lib/utils/battle/modes/client';
 import { fromJson } from '@/lib/utils/common/json';
@@ -111,7 +115,7 @@ function pruneDoors(map: BattleMapConfig): BattleMapConfig {
         : { ...map, doors: Object.fromEntries(entries) };
 }
 
-/** Terrain cells and doors outside the new bounds go, and zones that lose their last cell with them. */
+/** Terrain cells and doors outside the new bounds go, and zones and wall segments that lose their last cell with them. */
 export function pruneOutOfBounds(source: BattleMapConfig): BattleMapConfig {
     const map = pruneDoors(source);
 
@@ -123,23 +127,5 @@ export function pruneOutOfBounds(source: BattleMapConfig): BattleMapConfig {
 
     if (kept.length === entries.length) return map;
 
-    const alive = new Set(kept.flatMap(([, cell]) => cell.zoneId ?? []));
-
-    const lost = new Set(
-        entries.flatMap(([, cell]) =>
-            cell.zoneId && !alive.has(cell.zoneId) ? [cell.zoneId] : []
-        )
-    );
-
-    const { spellZones } = map;
-
-    return {
-        ...map,
-        terrain: Object.fromEntries(kept),
-        ...(spellZones && {
-            spellZones: Object.fromEntries(
-                Object.entries(spellZones).filter(([id]) => !lost.has(id))
-            ),
-        }),
-    };
+    return replaceTerrain(map, Object.fromEntries(kept));
 }

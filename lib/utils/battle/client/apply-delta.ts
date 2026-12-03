@@ -57,19 +57,18 @@ function mergeParticipantPatch(
     };
 }
 
-function withRecord<K extends 'spellZones' | 'wallSegments'>(
+function withRecord(
     map: NonNullable<BattleScene['map']>,
-    key: K,
-    diff: NonNullable<ClientBattleDelta['scene'][K]>
+    key: 'spellZones' | 'wallSegments',
+    diff: RecordDiff<unknown>
 ): NonNullable<BattleScene['map']> {
     const { [key]: current, ...rest } = map;
 
-    const next = applyRecordDiff(
-        current as Record<string, unknown> | undefined,
-        diff as RecordDiff<unknown>
-    );
+    const next = applyRecordDiff<unknown>(current, diff);
 
-    return next ? { ...rest, [key]: next } : rest;
+    return (next ? { ...rest, [key]: next } : rest) as NonNullable<
+        BattleScene['map']
+    >;
 }
 
 function mergeMapDelta(

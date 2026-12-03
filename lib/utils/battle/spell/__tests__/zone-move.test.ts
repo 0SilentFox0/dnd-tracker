@@ -37,7 +37,11 @@ const foeAt = (position: GridPoint): BattleParticipant => {
 
     return {
         ...base,
-        basicInfo: { ...base.basicInfo, id: 'foe', side: ParticipantSide.ENEMY },
+        basicInfo: {
+            ...base.basicInfo,
+            id: 'foe',
+            side: ParticipantSide.ENEMY,
+        },
         battleData: { ...base.battleData, position },
         combatStats: { ...base.combatStats, currentHp: 50, maxHp: 50 },
     };
@@ -66,12 +70,17 @@ const spell = (zone: SpellZone): CastableSpell => ({
 });
 
 const cells = (x0: number, y0: number) =>
-    Array.from({ length: 9 }, (_, i) => `${x0 + (i % 3)}:${y0 + Math.floor(i / 3)}`);
+    Array.from(
+        { length: 9 },
+        (_, i) => `${x0 + (i % 3)}:${y0 + Math.floor(i / 3)}`
+    );
 
 const zone: SpellZone = {
     rounds: 5,
     move: { feet: 30, by: 'bonusAction' },
-    onEnter: { effects: [{ kind: 'dealDamage', amount: 4, damageType: 'fire' }] },
+    onEnter: {
+        effects: [{ kind: 'dealDamage', amount: 4, damageType: 'fire' }],
+    },
 };
 
 const map = spellZoneHazard({
@@ -115,6 +124,33 @@ describe('moveZone', () => {
         expect(hp(out.participants)).toBe(46);
     });
 
+    it('rejects a zone without centre or offsets and an incapacitated caster', () => {
+        const { centre: _c, ...bare } = map.spellZones?.[
+            zoneId
+        ] as SpellZoneRuntime;
+
+        expect(
+            moveZone({
+                ...base,
+                map: { ...map, spellZones: { [zoneId]: bare } },
+            })
+        ).toEqual({ ok: false, error: API_ERRORS.ZONE_MOVE_NOT_MOVABLE });
+
+        const down = mage();
+
+        expect(
+            moveZone({
+                ...base,
+                participants: [
+                    {
+                        ...down,
+                        combatStats: { ...down.combatStats, status: 'dead' },
+                    },
+                ],
+            })
+        ).toEqual({ ok: false, error: API_ERRORS.ZONE_MOVE_NO_ACTION });
+    });
+
     it('a second move the same turn fails', () => {
         const first = moveZone(base);
 
@@ -138,12 +174,16 @@ describe('moveZone', () => {
             ok: false,
             error: API_ERRORS.FORBIDDEN,
         });
-        expect(moveZone({ ...base, onTurn: false })).toMatchObject({ ok: false });
+        expect(moveZone({ ...base, onTurn: false })).toMatchObject({
+            ok: false,
+        });
         expect(moveZone({ ...base, zoneId: 'nope' })).toEqual({
             ok: false,
             error: API_ERRORS.ZONE_MOVE_NO_ZONE,
         });
-        expect(moveZone({ ...base, isDM: true, onTurn: false, actorId: 'x' })).toMatchObject({
+        expect(
+            moveZone({ ...base, isDM: true, onTurn: false, actorId: 'x' })
+        ).toMatchObject({
             ok: false,
             error: API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE,
         });
@@ -169,7 +209,10 @@ describe('moveZone', () => {
             p.basicInfo.id === 'mage'
                 ? {
                       ...p,
-                      actionFlags: { ...p.actionFlags, hasUsedBonusAction: false },
+                      actionFlags: {
+                          ...p.actionFlags,
+                          hasUsedBonusAction: false,
+                      },
                   }
                 : p
         );
@@ -184,12 +227,19 @@ describe('moveZone', () => {
         const there = moveZone({
             ...base,
             map: (back as { map: BattleMapConfig }).map,
-            participants: (back as { participants: BattleParticipant[] })
-                .participants.map((p) =>
-                    p.basicInfo.id === 'mage'
-                        ? { ...p, actionFlags: { ...p.actionFlags, hasUsedBonusAction: false } }
-                        : p
-                ),
+            participants: (
+                back as { participants: BattleParticipant[] }
+            ).participants.map((p) =>
+                p.basicInfo.id === 'mage'
+                    ? {
+                          ...p,
+                          actionFlags: {
+                              ...p.actionFlags,
+                              hasUsedBonusAction: false,
+                          },
+                      }
+                    : p
+            ),
             to: { x: 10, y: 4 },
         });
 
@@ -203,7 +253,9 @@ describe('moveZone', () => {
             ...map,
             spellZones: {
                 [zoneId]: {
-                    ...(map.spellZones as Record<string, SpellZoneRuntime>)[zoneId],
+                    ...(map.spellZones as Record<string, SpellZoneRuntime>)[
+                        zoneId
+                    ],
                     move: { feet: 10, by: 'drift' as const },
                 },
             },

@@ -18,7 +18,11 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellZone } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    SpellZoneRuntime,
+} from '@/types/battle-grid';
 
 const blank: BattleMapConfig = {
     cols: 20,
@@ -469,7 +473,10 @@ describe('drift and shiftZone', () => {
             },
             spellZones: {
                 ...map.spellZones,
-                other: { ...map.spellZones![id], spellName: 'Other' },
+                other: {
+                    ...(map.spellZones?.[id] as SpellZoneRuntime),
+                    spellName: 'Other',
+                },
             },
         };
 

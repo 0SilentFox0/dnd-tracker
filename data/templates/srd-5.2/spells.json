@@ -4794,15 +4794,26 @@
     },
     "spellEffects": [
       {
+        "kind": "suppressConditions",
+        "conditions": [
+          "charmed",
+          "frightened"
+        ],
+        "rounds": 10
+      },
+      {
         "kind": "chooseOne",
         "options": [
           {
-            "kind": "suppressConditions",
+            "kind": "flag",
+            "flag": "conditionImmunity",
             "conditions": [
               "charmed",
               "frightened"
             ],
-            "rounds": 10
+            "duration": {
+              "rounds": 10
+            }
           },
           {
             "kind": "applyCondition",

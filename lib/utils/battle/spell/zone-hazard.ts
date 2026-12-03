@@ -114,13 +114,13 @@ export function registerZone({
         ...(concentrationOf && { concentrationOf }),
         ...(centre &&
             hasExtendedFields(zone) && {
-            offsets: cells.map((k) => {
-                const c = parseCellKey(k);
+                offsets: cells.map((k) => {
+                    const c = parseCellKey(k);
 
-                return { x: c.x - centre.x, y: c.y - centre.y };
+                    return { x: c.x - centre.x, y: c.y - centre.y };
+                }),
+                castRound: round,
             }),
-            castRound: round,
-        }),
         ...(zone.move && { move: zone.move }),
         ...(zone.onTurnEnd && { onTurnEnd: zone.onTurnEnd }),
         ...(zone.onRound && { onRound: zone.onRound }),
@@ -181,8 +181,7 @@ export function spellZoneHazard({
 
     const hasTriggers = !!(zone.onEnter || zone.onTurnStart || zone.onExit);
 
-    const registers =
-        !!casterId && (zoneHasRuntime(zone) || !!concentrationOf);
+    const registers = !!casterId && (zoneHasRuntime(zone) || !!concentrationOf);
 
     const painted = applyTerrain(map, zoneCells, {
         kind: 'hazard',
@@ -262,7 +261,9 @@ function createTerrainCells(
 
         if (!centre) return [];
 
-        const radius = Math.round((effect.radiusFeet ?? 0) / (input.cellFeet ?? 5));
+        const radius = Math.round(
+            (effect.radiusFeet ?? 0) / (input.cellFeet ?? 5)
+        );
 
         return ringCells(centre, radius, gridOf(map))
             .filter((c) => inBounds(map, c))
@@ -289,13 +290,19 @@ function createTerrainCells(
 
 function terrainFlags(effect: CreateTerrainEffect): Partial<TerrainCell> {
     const opaque =
-        effect.blocksSight ?? (effect.terrain === 'wall' || effect.shape === 'dome');
+        effect.blocksSight ??
+        (effect.terrain === 'wall' || effect.shape === 'dome');
 
     return {
         ...(opaque && { blocksSight: true as const }),
-        ...(effect.blocksSight === false && effect.terrain === 'wall' && {
-            seeThrough: true as const,
-        }),
+        ...(effect.blocksSight === false &&
+            effect.terrain === 'wall' && {
+                seeThrough: true as const,
+            }),
+        ...(effect.terrain === 'difficult' &&
+            (effect.blocksFire || effect.cover) && {
+                difficult: true as const,
+            }),
         ...(effect.blocksFire && { blocksFire: true as const }),
         ...(effect.cover && { cover: effect.cover }),
     };
@@ -393,7 +400,9 @@ export function spellTerrainEffects(
                         hp,
                         maxHp: hp,
                         mods: {
-                            ...(seg.vulnerable && { vulnerable: seg.vulnerable }),
+                            ...(seg.vulnerable && {
+                                vulnerable: seg.vulnerable,
+                            }),
                             ...(seg.resistant && { resistant: seg.resistant }),
                             ...(seg.immune && { immune: seg.immune }),
                         },

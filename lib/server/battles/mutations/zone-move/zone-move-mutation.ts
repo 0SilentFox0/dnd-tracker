@@ -5,6 +5,7 @@ import type { zoneMoveSchema } from '@/lib/schemas/battles';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { controls, currentOf } from '@/lib/utils/battle/common/control';
 import { lineText } from '@/lib/utils/battle/log/lines';
+import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -15,6 +16,8 @@ import {
     BattleRuleError,
     systemEvent,
 } from '@/lib/utils/battle/store';
+import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import { assertCanAct } from '@/lib/utils/battle/turn';
 import { rngOf } from '@/lib/utils/common/rng';
 
 export type ZoneMoveBody = z.infer<typeof zoneMoveSchema>;
@@ -25,7 +28,8 @@ export function zoneMoveMutation(
 ): MutationResult {
     const map = ctx.meta.map;
 
-    if (!map) throw new BattleRuleError('action_rejected', API_ERRORS.BATTLE_NO_MAP);
+    if (!map)
+        throw new BattleRuleError('action_rejected', API_ERRORS.BATTLE_NO_MAP);
 
     const zone = map.spellZones?.[data.zoneId];
 
@@ -37,6 +41,15 @@ export function zoneMoveMutation(
 
     if (!ctx.isDM && !controls(ctx, actor))
         throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
+
+    if (actor) assertCanAct(ctx, actor.basicInfo.id);
+
+    const blocked =
+        actor && zone?.move?.by === 'action'
+            ? restrictedActionBlock(actor, 'spell')
+            : null;
+
+    if (blocked) throw ruleErrorOf('action_rejected', blocked);
 
     const out = moveZone({
         map,

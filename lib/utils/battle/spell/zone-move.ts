@@ -5,11 +5,16 @@ import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     findParticipant,
+    isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { cellDistance, gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellDistance,
+    gridOf,
+    inBounds,
+} from '@/lib/utils/battle/grid/geometry';
 import {
     applyBonusActionUsed,
     applyMainActionUsed,
@@ -55,6 +60,9 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (!zone.move || !by || by === 'drift')
         return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
 
+    if (!zone.centre || !zone.offsets)
+        return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
+
     if (!isDM && actorId !== zone.casterId) return fail(API_ERRORS.FORBIDDEN);
 
     if (!isDM && !input.onTurn) return fail(API_ERRORS.FORBIDDEN);
@@ -62,6 +70,8 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     const actor = findParticipant(input.participants, actorId);
 
     if (!actor) return fail(API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE);
+
+    if (!isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     const used =
         by === 'action'
@@ -77,7 +87,10 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     if (feet > zone.move.feet) return fail(API_ERRORS.ZONE_MOVE_TOO_FAR);
 
-    const spent = by === 'action' ? applyMainActionUsed(actor) : applyBonusActionUsed(actor);
+    const spent =
+        by === 'action'
+            ? applyMainActionUsed(actor)
+            : applyBonusActionUsed(actor);
 
     let ps = replaceParticipant(input.participants, spent);
 
@@ -92,10 +105,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
         }),
     ];
 
-    const fire = (
-        ids: string[],
-        kind: 'onEnter' | 'onExit'
-    ) => {
+    const fire = (ids: string[], kind: 'onEnter' | 'onExit') => {
         for (const id of ids) {
             const live = next.spellZones?.[zoneId];
 
