@@ -279,6 +279,31 @@ describe('onMove', () => {
         expect(hp(out.participants, 'foe')).toBe(48);
     });
 
+    it('a flyer takes no onMove damage', () => {
+        const base = foeAt({ x: 1, y: 4 });
+
+        const mover = {
+            ...base,
+            battleData: { ...base.battleData, movement: { fly: 30 } },
+        };
+
+        const out = zoneMove({
+            map,
+            participants: [mageAt({ x: 0, y: 0 }), mover],
+            moved: mover,
+            from: { x: 1, y: 4 },
+            path: [
+                { x: 2, y: 4 },
+                { x: 3, y: 4 },
+                { x: 4, y: 4 },
+            ],
+            round: 1,
+            ...env,
+        });
+
+        expect(hp(out.participants, 'foe')).toBe(50);
+    });
+
     it('perFeet 10 halves the hits', () => {
         const slow = cast(
             { rounds: 5, onMove: { perFeet: 10, ...hit(1) } },

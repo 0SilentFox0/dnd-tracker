@@ -77,6 +77,7 @@ function passiveEffectIssues(
         if (
             effect.kind !== 'note' &&
             effect.kind !== 'restoreSpellSlotLevels' &&
+            effect.kind !== 'movementMode' &&
             !isSystemEffectKind(effect.kind) &&
             !isStaticEffect(effect)
         ) {

@@ -45,6 +45,8 @@ export type SaveSourceTag = (typeof SAVE_SOURCE_TAGS)[number];
 
 export const CONDITION_ENDS_ON = ['allyHelp'] as const;
 
+export const MOVEMENT_MODES = ['fly', 'climb', 'swim', 'hover'] as const;
+
 export const MANEUVERS = ['dive', 'squall', 'fireBurst'] as const;
 
 export const ABILITY_TARGETS = [

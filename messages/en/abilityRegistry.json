@@ -355,6 +355,21 @@
           "set": "Replace damage"
         }
       }
+    },
+    "movementMode": {
+      "label": "Movement mode",
+      "fields": {
+        "mode": "Mode",
+        "feet": "Feet (default: walking speed)"
+      },
+      "options": {
+        "mode": {
+          "fly": "Fly",
+          "climb": "Climb",
+          "swim": "Swim",
+          "hover": "Hover"
+        }
+      }
     }
   },
   "triggers": {
@@ -1045,7 +1060,19 @@
       },
       "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
-      "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}"
+      "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
+      "movementMode": {
+        "fly": "can fly",
+        "climb": "can climb",
+        "swim": "can swim",
+        "hover": "hovers"
+      },
+      "movementModeFeet": {
+        "fly": "fly speed {feet} ft",
+        "climb": "climb speed {feet} ft",
+        "swim": "swim speed {feet} ft",
+        "hover": "hovers"
+      }
     },
     "flags": {
       "sense": "{sense} {range} ft",

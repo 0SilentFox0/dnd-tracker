@@ -286,6 +286,7 @@ const TRAIT_FIXTURES = [
 const MERGED_EFFECTS: Effect[] = [
     { kind: 'help', target: 'eventTarget' },
     { kind: 'push', feet: 10, from: 'caster', target: 'eventTarget' },
+    { kind: 'movementMode', mode: 'fly', feet: 60 },
     { kind: 'flag', flag: 'damageThreshold', value: 10 },
     {
         kind: 'dot',

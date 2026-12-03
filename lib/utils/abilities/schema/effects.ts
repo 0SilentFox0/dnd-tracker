@@ -20,6 +20,7 @@ import {
     DICE_RE,
     FORCED_ACTIONS,
     MANEUVERS,
+    MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
     ROLL_STATS,
     SAVE_SOURCE_TAGS,
@@ -712,6 +713,13 @@ const ManeuverSchema = z.object({
     percentOfAttack: z.number().int().min(1).max(500),
 });
 
+const MovementModeSchema = z.object({
+    kind: z.literal('movementMode'),
+    mode: z.enum(MOVEMENT_MODES),
+    feet: z.number().int().min(5).max(240).multipleOf(5).optional(),
+    ...timed,
+});
+
 export const BASE_EFFECTS = [
     ModifyStatSchema,
     DamageBonusSchema,
@@ -740,6 +748,7 @@ export const BASE_EFFECTS = [
     ManeuverSchema,
     HelpSchema,
     PushSchema,
+    MovementModeSchema,
     RepeatSaveSchema,
     EndEffectSchema,
     ForcedActionSchema,

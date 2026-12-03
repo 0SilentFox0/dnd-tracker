@@ -42,6 +42,7 @@ import {
 } from './hp';
 import { applyManeuver, describeManeuver } from './maneuver';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
+import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
 import {
@@ -88,6 +89,7 @@ import {
     FORCED_ACTIONS,
     isMechanicalConditionKey,
     MANEUVERS,
+    MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
@@ -582,6 +584,22 @@ const BASE_EFFECT_REGISTRY: {
         ],
         describe: describePush,
         apply: applyPush,
+    },
+    movementMode: {
+        kind: 'movementMode',
+        static: true,
+        fields: [
+            {
+                name: 'mode',
+                input: 'select',
+                options: MOVEMENT_MODES.map((value) => ({ value })),
+            },
+            { name: 'feet', input: 'number', optional: true },
+            TARGET_FIELD,
+            DURATION_FIELD,
+        ],
+        describe: describeMovementMode,
+        apply: (i) => applyStatic(i as never, describeEffectText),
     },
     when: {
         kind: 'when',

@@ -17,6 +17,7 @@ import {
 } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { canFly } from '@/lib/utils/battle/grid/movement-modes';
 import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
 import { replaceTerrain } from '@/lib/utils/battle/grid/terrain';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -305,7 +306,7 @@ function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
         for (const zoneId of cur) {
             const onMove = map.spellZones?.[zoneId]?.onMove;
 
-            if (!onMove || !isActive(moved)) continue;
+            if (!onMove || !isActive(moved) || canFly(moved)) continue;
 
             walkedFeet[zoneId] = (walkedFeet[zoneId] ?? 0) + feetPerCell;
 

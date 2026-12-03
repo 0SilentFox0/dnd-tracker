@@ -15,6 +15,7 @@ import {
 } from './geometry';
 import { hexCenter } from './hex';
 import { cellCenter } from './layout';
+import { canFly, flySpeed } from './movement-modes';
 import {
     cellsOf,
     fits,
@@ -38,16 +39,16 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 export function baseMovement(p: BattleParticipant, rules: Ruleset): number {
     if (hasEffectMarker(p, EffectMarker.IMMOBILIZED)) return 0;
 
+    const walk = statWithModifiers(
+        [p],
+        p.basicInfo.id,
+        'speed',
+        p.combatStats.speed
+    );
+
     return Math.max(
         0,
-        Math.floor(
-            statWithModifiers(
-                [p],
-                p.basicInfo.id,
-                'speed',
-                p.combatStats.speed
-            ) / cellFeetOf(rules)
-        )
+        Math.floor(Math.max(walk, flySpeed(p)) / cellFeetOf(rules))
     );
 }
 
@@ -257,7 +258,7 @@ export function searchPaths(
         );
     };
 
-    const difficult = ignoresDifficultTerrain(mover)
+    const difficult = ignoresDifficultTerrain(mover) || canFly(mover)
         ? new Set<string>()
         : difficultSet(map);
 

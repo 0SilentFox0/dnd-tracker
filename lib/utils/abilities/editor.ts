@@ -149,6 +149,7 @@ const BASE_DEFAULTS: {
     maneuver: { maneuver: 'fireBurst', percentOfAttack: 50 },
     help: { target: 'eventTarget' },
     push: { feet: 10, from: 'caster', target: 'eventTarget' },
+    movementMode: { mode: 'fly' },
     when: {
         if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
         then: [{ kind: 'heal', amount: '1d4' }],
@@ -186,7 +187,12 @@ const baseEffect = (kind: EffectKind, noteText: string): Effect =>
 function fitToTrigger(effect: Effect, trigger: Trigger): Effect {
     if (trigger.event === 'passive') {
         // keep incompatible effects intact so validation names the real problem instead of a missing field
-        if (effect.kind !== 'note' && !isStaticEffect(effect)) return effect;
+        if (
+            effect.kind !== 'note' &&
+            effect.kind !== 'movementMode' &&
+            !isStaticEffect(effect)
+        )
+            return effect;
 
         const next = { ...effect } as Record<string, unknown>;
 

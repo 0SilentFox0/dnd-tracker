@@ -355,6 +355,21 @@
           "set": "Замінити шкоду"
         }
       }
+    },
+    "movementMode": {
+      "label": "Режим руху",
+      "fields": {
+        "mode": "Режим",
+        "feet": "Фути (типово: швидкість пішки)"
+      },
+      "options": {
+        "mode": {
+          "fly": "Політ",
+          "climb": "Лазіння",
+          "swim": "Плавання",
+          "hover": "Ширяння"
+        }
+      }
     }
   },
   "triggers": {
@@ -1045,7 +1060,19 @@
       },
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}",
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}",
-      "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}"
+      "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}",
+      "movementMode": {
+        "fly": "може літати",
+        "climb": "може лазити",
+        "swim": "може плавати",
+        "hover": "ширяє"
+      },
+      "movementModeFeet": {
+        "fly": "швидкість польоту {feet} фт",
+        "climb": "швидкість лазіння {feet} фт",
+        "swim": "швидкість плавання {feet} фт",
+        "hover": "ширяє"
+      }
     },
     "flags": {
       "sense": "{sense} {range} фт",
