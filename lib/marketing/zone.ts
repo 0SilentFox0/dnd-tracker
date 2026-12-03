@@ -1,8 +1,10 @@
+import { LOCALE_COOKIE } from '@/lib/i18n/config';
+
 export const MARKETING_ZONE_HEADER = 'x-critnest-zone';
 
 const EXACT = ['/', '/uk', '/sitemap.xml', '/robots.txt', '/indexnow.txt'];
 
-const PREFIXES = ['/blog', '/uk/blog', '/site-static', '/site-assets'];
+const PREFIXES = ['/blog', '/uk/blog'];
 
 export function isMarketingPath(pathname: string): boolean {
     return (
@@ -27,4 +29,27 @@ export function marketingRewriteTarget(
     if (!isMarketingPath(pathname)) return null;
 
     return new URL(pathname + search, origin);
+}
+
+export function marketingRequestHeaders(
+    incoming: Headers,
+    secret: string
+): Headers {
+    const headers = new Headers(incoming);
+
+    const locale = incoming
+        .get('cookie')
+        ?.split(';')
+        .map((c) => c.trim())
+        .find((c) => c.startsWith(`${LOCALE_COOKIE}=`));
+
+    headers.delete('cookie');
+    headers.delete('authorization');
+    headers.delete('x-forwarded-host');
+
+    if (locale) headers.set('cookie', locale);
+
+    headers.set(MARKETING_ZONE_HEADER, secret);
+
+    return headers;
 }

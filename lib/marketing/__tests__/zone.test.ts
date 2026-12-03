@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
     isAuthFallback,
     isMarketingPath,
+    MARKETING_ZONE_HEADER,
+    marketingRequestHeaders,
     marketingRewriteTarget,
 } from '@/lib/marketing/zone';
+import { config } from '@/proxy';
 
 describe('isMarketingPath', () => {
     it.each([
@@ -17,8 +20,6 @@ describe('isMarketingPath', () => {
         '/blog/post-1',
         '/uk/blog',
         '/uk/blog/post',
-        '/site-static/a/b.js',
-        '/site-assets/x.webp',
     ])('%s is marketing', (p) => expect(isMarketingPath(p)).toBe(true));
 
     it.each([
@@ -31,7 +32,7 @@ describe('isMarketingPath', () => {
         '/campaigns',
         '/sign-in',
         '/api/blog',
-        '/site-staticx',
+        '/site-static/a.js',
     ])('%s stays in the tracker', (p) =>
         expect(isMarketingPath(p)).toBe(false)
     );
@@ -65,5 +66,48 @@ describe('marketingRewriteTarget', () => {
         expect(
             marketingRewriteTarget('/privacy', '', 'https://cms.critnest.com')
         ).toBeNull();
+    });
+});
+
+describe('marketingRequestHeaders', () => {
+    it('strips credentials, keeps only the locale cookie, adds the secret', () => {
+        const h = marketingRequestHeaders(
+            new Headers({
+                cookie: 'sb-token=abc; NEXT_LOCALE=uk; other=1',
+                authorization: 'Bearer x',
+                'x-forwarded-host': 'tracker.example',
+                accept: 'text/html',
+            }),
+            's3'
+        );
+
+        expect(h.get('cookie')).toBe('NEXT_LOCALE=uk');
+        expect(h.has('authorization')).toBe(false);
+        expect(h.has('x-forwarded-host')).toBe(false);
+        expect(h.get('accept')).toBe('text/html');
+        expect(h.get(MARKETING_ZONE_HEADER)).toBe('s3');
+    });
+
+    it('drops the cookie header when there is no locale cookie', () => {
+        const h = marketingRequestHeaders(
+            new Headers({ cookie: 'sb-token=abc' }),
+            's3'
+        );
+
+        expect(h.has('cookie')).toBe(false);
+    });
+});
+
+describe('proxy matcher', () => {
+    it('lists blog and xml entries skipped by the generic regex', () => {
+        expect(config.matcher).toEqual(
+            expect.arrayContaining([
+                '/blog/:path*',
+                '/uk/blog/:path*',
+                '/sitemap.xml',
+                '/robots.txt',
+                '/indexnow.txt',
+            ])
+        );
     });
 });
