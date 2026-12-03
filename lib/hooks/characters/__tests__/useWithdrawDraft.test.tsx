@@ -27,12 +27,15 @@ import { useWithdrawDraft } from '@/lib/hooks/characters';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 
 describe('useWithdrawDraft', () => {
-    it('confirms, deletes the draft, invalidates the sheet and leaves the page', async () => {
+    it('confirms, deletes the draft, invalidates lists, drops the draft caches and leaves the page', async () => {
         api.withdrawDraft.mockResolvedValue({ success: true });
 
         const qc = new QueryClient();
 
         const spy = vi.spyOn(qc, 'invalidateQueries');
+
+        qc.setQueryData(characterKeys.sheet('c', 'ch'), { id: 'ch' });
+        qc.setQueryData(characterKeys.detail('c', 'ch'), { id: 'ch' });
 
         const wrapper = ({ children }: { children: ReactNode }) => (
             <QueryClientProvider client={qc}>{children}</QueryClientProvider>
@@ -47,10 +50,13 @@ describe('useWithdrawDraft', () => {
         expect(ui.confirm).toHaveBeenCalledOnce();
         expect(api.withdrawDraft).toHaveBeenCalledWith('c', 'ch');
         expect(spy).toHaveBeenCalledWith(
-            expect.objectContaining({
-                queryKey: characterKeys.sheet('c'),
-            })
+            expect.objectContaining({ queryKey: characterKeys.lists('c') })
         );
+        expect(spy).not.toHaveBeenCalledWith(
+            expect.objectContaining({ queryKey: characterKeys.sheet('c') })
+        );
+        expect(qc.getQueryData(characterKeys.sheet('c', 'ch'))).toBeUndefined();
+        expect(qc.getQueryData(characterKeys.detail('c', 'ch'))).toBeUndefined();
         expect(nav.push).toHaveBeenCalledWith('/campaigns/c/character');
     });
 });
