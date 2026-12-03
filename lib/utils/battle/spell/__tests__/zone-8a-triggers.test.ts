@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import {
-    spellZoneHazard,
-} from '@/lib/utils/battle/spell/zone-hazard';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
 import {
     driftZone,
     shiftZone,
@@ -193,7 +191,11 @@ describe('onRound', () => {
 });
 
 describe('onMove', () => {
-    const map = cast({ rounds: 5, onMove: { perFeet: 5, ...hit(1) } }, { x: 4, y: 4 }, 5);
+    const map = cast(
+        { rounds: 5, onMove: { perFeet: 5, ...hit(1) } },
+        { x: 4, y: 4 },
+        5
+    );
 
     const walk = (from: GridPoint, path: GridPoint[]) => {
         const mover = foeAt(from);
@@ -237,7 +239,11 @@ describe('onMove', () => {
     });
 
     it('perFeet 10 halves the hits', () => {
-        const slow = cast({ rounds: 5, onMove: { perFeet: 10, ...hit(1) } }, { x: 4, y: 4 }, 5);
+        const slow = cast(
+            { rounds: 5, onMove: { perFeet: 10, ...hit(1) } },
+            { x: 4, y: 4 },
+            5
+        );
 
         const mover = foeAt({ x: 1, y: 4 });
 
@@ -331,7 +337,12 @@ describe('drift and shiftZone', () => {
     it('driftZone moves the cloud 10 ft away from the caster', () => {
         const map = cast(cloud, { x: 6, y: 4 });
 
-        const next = driftZone(map, zoneOf(map), mageAt({ x: 2, y: 4 }), DEFAULT_RULES);
+        const next = driftZone(
+            map,
+            zoneOf(map),
+            mageAt({ x: 2, y: 4 }),
+            DEFAULT_RULES
+        );
 
         expect(zoneOf(next).centre).toEqual({ x: 8, y: 4 });
         expect(next.terrain?.['8:4']?.zoneId).toBeDefined();
@@ -349,7 +360,10 @@ describe('drift and shiftZone', () => {
             ...env,
         });
 
-        expect(zoneOf(out.map as BattleMapConfig).centre).toEqual({ x: 8, y: 4 });
+        expect(zoneOf(out.map as BattleMapConfig).centre).toEqual({
+            x: 8,
+            y: 4,
+        });
         expect(hp(out.participants, 'foe')).toBe(44);
     });
 
@@ -369,7 +383,10 @@ describe('drift and shiftZone', () => {
     });
 
     it('shiftZone drops off-map cells and reports covered/uncovered ids', () => {
-        const map = cast({ rounds: 5, move: { feet: 5, by: 'action' } }, { x: 1, y: 1 });
+        const map = cast(
+            { rounds: 5, move: { feet: 5, by: 'action' } },
+            { x: 1, y: 1 }
+        );
 
         const id = Object.keys(map.spellZones ?? {})[0];
 
@@ -390,6 +407,66 @@ describe('drift and shiftZone', () => {
         expect(shifted.covered).toEqual(['in']);
         expect(shifted.uncovered).toEqual(['out']);
         expect(shifted.map.spellZones?.[id].centre).toEqual({ x: 3, y: 1 });
+    });
+
+    it('a moving zone leaves walls and other zones intact and restores nothing but its own cells', () => {
+        const map = cast(
+            { rounds: 5, move: { feet: 5, by: 'action' } },
+            { x: 2, y: 2 }
+        );
+
+        const id = Object.keys(map.spellZones ?? {})[0];
+
+        const other = {
+            kind: 'hazard' as const,
+            zoneId: 'other',
+        };
+
+        const withObstacles: BattleMapConfig = {
+            ...map,
+            terrain: {
+                ...map.terrain,
+                '5:2': { kind: 'wall' },
+                '5:3': other,
+            },
+            spellZones: {
+                ...map.spellZones,
+                other: { ...map.spellZones![id], spellName: 'Other' },
+            },
+        };
+
+        const moved = shiftZone(withObstacles, id, { x: 5, y: 2 });
+
+        expect(moved.map.terrain?.['5:2']).toEqual({ kind: 'wall' });
+        expect(moved.map.terrain?.['5:3']).toEqual(other);
+        expect(moved.map.spellZones?.other).toBeDefined();
+        expect(moved.map.terrain?.['4:2']?.zoneId).toBe(id);
+
+        const back = shiftZone(moved.map, id, { x: 2, y: 2 });
+
+        expect(back.map.terrain?.['5:2']).toEqual({ kind: 'wall' });
+        expect(back.map.terrain?.['5:3']).toEqual(other);
+        expect(back.map.spellZones?.other).toBeDefined();
+        expect(back.map.terrain?.['4:2']).toBeUndefined();
+    });
+
+    it('drift over a wall keeps the wall', () => {
+        const map = cast(cloud, { x: 6, y: 4 });
+
+        const walled: BattleMapConfig = {
+            ...map,
+            terrain: { ...map.terrain, '8:4': { kind: 'wall' } },
+        };
+
+        const next = driftZone(
+            walled,
+            zoneOf(walled),
+            mageAt({ x: 2, y: 4 }),
+            DEFAULT_RULES
+        );
+
+        expect(next.terrain?.['8:4']).toEqual({ kind: 'wall' });
+        expect(zoneOf(next).centre).toEqual({ x: 8, y: 4 });
     });
 
     it('a classic zone without offsets is unchanged by shiftZone', () => {

@@ -64,18 +64,29 @@ export function shiftZone(
 
     const blocked = new Set(map.blocked ?? []);
 
+    let painted = 0;
+
+    // A moving zone only owns cells that held nothing (it vacates exactly its own cells), so walls, DM terrain and other zones survive.
     for (const o of zone.offsets) {
         const c = { x: to.x + o.x, y: to.y + o.y };
 
         const k = cellKey(c);
 
-        if (inBounds(map, c) && !blocked.has(k)) terrain[k] = { ...template };
+        if (inBounds(map, c) && !blocked.has(k) && !terrain[k]) {
+            terrain[k] = { ...template };
+            painted++;
+        }
     }
+
+    if (painted === 0) return unchanged;
 
     const shifted = replaceTerrain(
         {
             ...map,
-            spellZones: { ...map.spellZones, [zoneId]: { ...zone, centre: to } },
+            spellZones: {
+                ...map.spellZones,
+                [zoneId]: { ...zone, centre: to },
+            },
         },
         terrain
     );
@@ -234,7 +245,8 @@ export function zoneCasterTurnStart(
 
         const caster = findParticipant(ps, casterId);
 
-        const to = zone && caster ? driftTarget(zone, caster, rest.rules) : null;
+        const to =
+            zone && caster ? driftTarget(zone, caster, rest.rules) : null;
 
         if (!map || !zone || !to) continue;
 
