@@ -17,17 +17,49 @@ export function sideGap(cols: number): number {
     return clamp(gap, 1, Math.max(1, cols - 1));
 }
 
-function sideAnchors(map: BattleMapConfig, side: string): GridPoint[] {
-    const front = Math.max(0, Math.floor((map.cols - sideGap(map.cols)) / 2));
+export function sideFronts(cols: number): { ally: number; enemy: number } {
+    const gap = sideGap(cols);
 
-    const order = [
-        ...Array.from({ length: front + 1 }, (_, i) => front - i),
-        ...Array.from({ length: map.cols - front - 1 }, (_, i) => front + 1 + i),
-    ];
-
-    const cols = order.map((x) =>
-        side === ParticipantSide.ENEMY ? map.cols - 1 - x : x
+    const enemy = Math.min(
+        cols - 1,
+        Math.max(0, Math.floor((cols - gap) / 2)) + gap
     );
+
+    return { ally: Math.max(0, enemy - gap), enemy };
+}
+
+function sideColumns(map: BattleMapConfig, side: string, centred: boolean) {
+    const isEnemy = side === ParticipantSide.ENEMY;
+
+    if (!centred) {
+        return Array.from({ length: map.cols }, (_, i) =>
+            isEnemy ? map.cols - 1 - i : i
+        );
+    }
+
+    const { ally, enemy } = sideFronts(map.cols);
+
+    const front = isEnemy ? enemy : ally;
+
+    const inward = Array.from({ length: isEnemy ? enemy : ally }, (_, i) =>
+        isEnemy ? enemy - 1 - i : ally - 1 - i
+    );
+
+    const outward = Array.from({ length: map.cols - 1 - front }, (_, i) =>
+        front + 1 + i
+    );
+
+    return isEnemy
+        ? [front, ...outward, ...inward]
+        : [front, ...inward, ...outward];
+}
+
+function sideAnchors(
+    map: BattleMapConfig,
+    side: string,
+    centred: boolean
+): GridPoint[] {
+    const cols = sideColumns(map, side, centred);
 
     const mid = (map.rows - 1) / 2;
 
@@ -81,13 +113,15 @@ export function placeParticipants(
         positions.set(p.basicInfo.id, position);
     }
 
+    const centred = !participants.some((p) => p.battleData.position);
+
     const anchorsBySide = new Map<string, GridPoint[]>();
 
     const anchorsOf = (side: string): GridPoint[] => {
         let list = anchorsBySide.get(side);
 
         if (!list) {
-            list = sideAnchors(map, side);
+            list = sideAnchors(map, side, centred);
             anchorsBySide.set(side, list);
         }
 

@@ -48,7 +48,7 @@ describe('авторозстановка', () => {
         expect(a1.x).toBe(3);
         expect(a2.x).toBe(3);
         expect(a1.y).not.toBe(a2.y);
-        expect(e1.x).toBe(5);
+        expect(e1.x).toBe(6);
     });
 
     it('одного боку розставляє через рядок, а коли місця мало — заповнює проміжки', () => {
@@ -221,8 +221,8 @@ describe('золотий порядок розстановки', () => {
         ).toEqual([
             { x: 3, y: 2 },
             { x: 3, y: 0 },
-            { x: 5, y: 2 },
-            { x: 6, y: 0 },
+            { x: 6, y: 2 },
+            { x: 7, y: 0 },
             { x: 2, y: 3 },
         ]);
     });
@@ -293,9 +293,34 @@ describe('відстань між сторонами', () => {
         expect(sideGap(2)).toBe(1);
     });
 
+    it('фронти рівно на відстані gap, у т.ч. для непарних ширин', () => {
+        for (const cols of [6, 7, 8, 9, 20, 21, 33, 60]) {
+            expect(gapBetween(cols)).toBe(sideGap(cols));
+        }
+    });
+
     it('сторони стартують поруч із центром, а не біля країв', () => {
         expect(gapBetween(20)).toBe(7);
         expect(gapBetween(60)).toBeLessThanOrEqual(9);
         expect(gapBetween(8)).toBeLessThan(8 - 1);
+    });
+
+    it('посеред бою підкріплення йде від краю, а не в центр', () => {
+        const wide: BattleMapConfig = {
+            cols: 21,
+            rows: 8,
+            background: null,
+            opacity: 0.3,
+        };
+
+        const [placed, ally, enemy] = placeParticipants(wide, [
+            p('placed', ParticipantSide.ALLY, { position: { x: 5, y: 3 } }),
+            p('a', ParticipantSide.ALLY),
+            p('e', ParticipantSide.ENEMY),
+        ]).map((x) => x.battleData.position as GridPoint);
+
+        expect(placed).toEqual({ x: 5, y: 3 });
+        expect(ally.x).toBe(0);
+        expect(enemy.x).toBe(20);
     });
 });
