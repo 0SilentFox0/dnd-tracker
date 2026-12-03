@@ -516,3 +516,12 @@ Spell reducer/payload facade — `flows/spell-flow.ts`; types/costs/selection �
 - **`Outcome.resisted`**: ставиться при пройденому `systemTest`; `affectedIds` пропускає такі цілі, тож атрибут Lore їм не накладається (лише тим, хто провалив тест).
 - **`attribute`**: об'єкт або масив записів `{ condition, levels?, perSl?, rounds? }`; читач — `attributesOf` (`lib/utils/spells/model/attributes.ts`), `perSl` дає `max(1, floor(SL / perSl))` рівнів, `rounds` — число або `{ formula }` (`roundsValue`). `endTest` — лише в схемі, runtime немає (MC-ENDTEST); редактор його не показує.
 - **`CastTestCtx.participants` / `round`**: усі учасники й поточний раунд для тестованого касту (`prepareCastTest`), щоб системи читали аури (`wfrpCastMod`, `wfrpTestBonus`); `occupants` будується з відбитків жетонів (`cellsOf`) або клітинок `templateArea`.
+
+## Призов і перевтілення (Ч9a покриття здібностей)
+
+Повний опис полів — [abilities.md](abilities.md#призов-і-перевтілення-ч9a-покриття-здібностей). Правила для бою:
+
+- **Порядок у `withPlacement`:** спершу `clearFallenEffects`, `releaseInvalidGrapples`, `sweepOrphanedAnchored`, `sustain.dropBarred`, `sustain.dropOrphaned`, і лише потім `dismissExpiredSummons`, `revertExpiredTransforms` та `syncAllGrantedAttacks` — призов, форма й надана атака не переживають своє джерело (концентрацію, що впала в цьому ж проході) ані на мутацію.
+- **Призов:** `battleData.summonLife` (`spellId`, `expiresRound?`, `concentrationOf?`) → `dismissExpiredSummons` (`lib/utils/battle/summon/dismiss.ts`, `summonLife ?? object`). Тег концентрації ставить `resolve-effects.ts` на всі запити цього касту.
+- **Перевтілення:** `TransformState` має `hpMode` (немає = пул HP форми). У режимі `tempHp` форма падає в `revertOnZero` (шкода) і в `revertExpiredTransforms` (tempHp ≤ 0). `restoreSaved` повертає збережені стати відповідно до режиму; повторне перевтілення спершу відновлює стару форму. Форми валідує `transform/form-rules.ts` (спільний для сервера й клієнта), тож `pickedIds` не обходить обмеження.
+- **Природна зброя:** `ActiveEffect.grantedAttacks` — істина, `battleData.attacks` (id `granted:…`) — дзеркало, `syncGrantedAttacks`; атака читається звичайним attack-пайплайном. Для гравця `grantedAttacks` редагуються `redactAttack`.
