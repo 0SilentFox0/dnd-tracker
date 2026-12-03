@@ -20,7 +20,6 @@ export interface AbilityRunContext {
     map?: BattleMapConfig | null;
     rules: Ruleset;
     crit?: CritPicker;
-    slotLevel?: number;
 }
 
 export interface InlineSummon {

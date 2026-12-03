@@ -49,7 +49,7 @@ export function grantedAttackOf(
     rules: Ruleset,
     id: string
 ): BattleAttack {
-    const { range, ability, magical, ...base } = effect.attack;
+    const { range, ability, magical, type, ...base } = effect.attack;
 
     const mod =
         ability === 'spellcasting'
@@ -61,7 +61,7 @@ export function grantedAttackOf(
     return {
         ...base,
         id,
-        type: range && !/^5\s*(\u0444\u0442|ft)/i.test(range) ? 'ranged' : 'melee',
+        type: type ?? 'melee',
         ...(range && { range }),
         ...(ability === 'spellcasting' && {
             attackBonus: spellAttackBonus(caster, rules),

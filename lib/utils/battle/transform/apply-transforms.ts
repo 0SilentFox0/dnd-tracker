@@ -84,7 +84,12 @@ function intoForm(
         combatStats: {
             ...p.combatStats,
             ...(req.hpMode === 'tempHp'
-                ? { tempHp: form.combatStats.maxHp }
+                ? {
+                      tempHp: Math.max(
+                          p.combatStats.tempHp,
+                          form.combatStats.maxHp
+                      ),
+                  }
                 : {
                       maxHp: form.combatStats.maxHp,
                       currentHp: form.combatStats.maxHp,

@@ -108,6 +108,7 @@ const expired = (
     return (
         (t.expiresRound !== undefined && round > t.expiresRound) ||
         !ruleSystemOf(rules).magic.sustain.anchorLive(ps, t.concentrationOf) ||
+        (t.hpMode === 'tempHp' && p.combatStats.tempHp <= 0) ||
         !p.battleData.activeEffects.some(
             (e) => e.abilityKey === transformKey(t.castId)
         ) ||

@@ -12,6 +12,7 @@ import {
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import type { LogLine } from '@/types/text';
 
@@ -34,16 +35,14 @@ export function applySummon(
             ? resolveSummonScaling(effect.scaling, {
                   caster: owner,
                   slotLevel:
-                      input.ctx.slotLevel ??
-                      (input.event.type === 'spellCast'
-                          ? input.event.castLevel
-                          : undefined) ??
-                      0,
+                      input.event.type === 'spellCast'
+                          ? (input.event.castLevel ?? input.event.level ?? 0)
+                          : 0,
                   spellLevel:
                       input.event.type === 'spellCast'
                           ? (input.event.level ?? 0)
                           : 0,
-                  spellDc: owner.spellcasting.spellSaveDC ?? 10,
+                  spellDc: spellSaveDc(input.ctx.rules, owner) ?? 10,
                   spellAttack: spellAttackBonus(owner, input.ctx.rules),
               })
             : undefined;

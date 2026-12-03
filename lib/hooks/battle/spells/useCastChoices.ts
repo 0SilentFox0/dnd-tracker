@@ -6,7 +6,7 @@ import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useSpells } from '@/lib/hooks/spells';
 import { useUnits } from '@/lib/hooks/units';
 import { choiceNeeded, type SpellFlowState } from '@/lib/utils/battle/flows';
-import { formAllowed } from '@/lib/utils/battle/transform/form-rules';
+import { formsAllowedForAll } from '@/lib/utils/battle/transform/form-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface CastChoice {
@@ -68,26 +68,23 @@ export function useCastChoices(
                 (x.cr ?? 0) - (y.cr ?? 0) || x.name.localeCompare(y.name)
         );
 
-        const optionsFor = (target: BattleParticipant): CastChoice[] =>
+        const optionsFor = (forTargets: BattleParticipant[]): CastChoice[] =>
             !caster
                 ? []
-                : ordered
-                      .filter((u) =>
-                          formAllowed(
-                              effect,
-                              {
-                                  id: u.id,
-                                  cr: u.cr,
-                                  creatureType: u.statblock?.creatureType,
-                              },
-                              caster,
-                              target
-                          )
-                      )
-                      .map((u) => ({
+                : formsAllowedForAll(
+                      effect,
+                      ordered.map((u) => ({
                           id: u.id,
-                          label: `CR ${u.cr ?? 0} · ${u.name}`,
-                      }));
+                          cr: u.cr,
+                          creatureType: u.statblock?.creatureType,
+                          name: u.name,
+                      })),
+                      caster,
+                      forTargets
+                  ).map((u) => ({
+                      id: u.id,
+                      label: `CR ${u.cr ?? 0} · ${u.name}`,
+                  }));
 
         const chosen = targets.filter((t) =>
             state.targetIds.includes(t.basicInfo.id)
@@ -100,15 +97,13 @@ export function useCastChoices(
                 perTarget: chosen.map((t) => ({
                     targetId: t.basicInfo.id,
                     name: t.basicInfo.name,
-                    options: optionsFor(t),
+                    options: optionsFor([t]),
                 })),
             };
 
-        const first = chosen[0];
-
         return {
             kind: 'unit',
-            options: first ? optionsFor(first) : [],
+            options: chosen.length ? optionsFor(chosen) : [],
         };
     }, [
         choice,

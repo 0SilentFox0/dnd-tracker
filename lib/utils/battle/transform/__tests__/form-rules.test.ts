@@ -5,6 +5,7 @@ import {
     formAllowed,
     formFor,
     formLimit,
+    formsAllowedForAll,
 } from '@/lib/utils/battle/transform/form-rules';
 import {
     SpellDefinitionSchema,
@@ -139,5 +140,24 @@ describe('transform schema', () => {
             parse({ ...e, perTarget: true, pick: { maxCr: 'casterLevel' } })
         ).toBe(true);
         expect(parse({ ...e, unitId: 'a', hpMode: 'tempHp' })).toBe(true);
+        expect(parse({ ...e, unitId: 'a', perTarget: true })).toBe(false);
+    });
+});
+
+describe('formsAllowedForAll', () => {
+    it('keeps only forms every target may take', () => {
+        const e = fx({ pick: { creatureType: 'beast' } });
+
+        const forms = [
+            { id: 'a', cr: 1, creatureType: 'beast' },
+            { id: 'b', cr: 3, creatureType: 'beast' },
+        ];
+
+        expect(
+            formsAllowedForAll(e, forms, withAbilities(9), [
+                withAbilities(3),
+                withAbilities(1),
+            ]).map((f) => f.id)
+        ).toEqual(['a']);
     });
 });

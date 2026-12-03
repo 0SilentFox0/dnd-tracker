@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyNaturalWeapons } from '../natural-weapon';
+import { applyNaturalWeapons, grantedAttackOf } from '../natural-weapon';
 
 import {
     makeParticipant,
@@ -16,7 +16,12 @@ import {
 } from '@/lib/utils/spells/model/schema';
 
 const spell = resolved(
-    { id: 'as', name: 'Alter Self', trigger: { event: 'spellCast' }, effects: [] } as never,
+    {
+        id: 'as',
+        name: 'Alter Self',
+        trigger: { event: 'spellCast' },
+        effects: [],
+    } as never,
     { type: 'effect', id: 'as1', name: 'Alter Self' }
 );
 
@@ -94,7 +99,9 @@ describe('naturalWeapon', () => {
     it('lends a timed attack to the caster when that option is chosen', () => {
         const p = cast(1);
 
-        const attack = p.battleData.attacks.find((a) => a.id === 'granted:cast1:0');
+        const attack = p.battleData.attacks.find(
+            (a) => a.id === 'granted:cast1:0'
+        );
 
         expect(attack).toMatchObject({
             name: 'Natural Weapon',
@@ -105,10 +112,30 @@ describe('naturalWeapon', () => {
         expect(p.battleData.activeEffects[0].grantedAttacks).toHaveLength(1);
     });
 
+    it('is melee unless the attack says ranged, ignoring the range text', () => {
+        const mk = (type?: 'ranged') =>
+            grantedAttackOf(
+                {
+                    ...naturalWeapon,
+                    attack: {
+                        ...naturalWeapon.attack,
+                        range: '10 ft',
+                        ...(type && { type }),
+                    },
+                },
+                makeParticipant({ id: 'c' }),
+                DEFAULT_RULES,
+                'g'
+            ).type;
+
+        expect(mk()).toBe('melee');
+        expect(mk('ranged')).toBe('ranged');
+    });
+
     it('adds nothing when the other option is chosen', () => {
-        expect(cast(0).battleData.attacks.some((a) => a.id?.startsWith('granted:'))).toBe(
-            false
-        );
+        expect(
+            cast(0).battleData.attacks.some((a) => a.id?.startsWith('granted:'))
+        ).toBe(false);
     });
 
     it('removes the attack with the effect via the pipeline sync', () => {
@@ -118,9 +145,9 @@ describe('naturalWeapon', () => {
             { ...p, battleData: { ...p.battleData, activeEffects: [] } },
         ]);
 
-        expect(gone.battleData.attacks.some((a) => a.id?.startsWith('granted:'))).toBe(
-            false
-        );
+        expect(
+            gone.battleData.attacks.some((a) => a.id?.startsWith('granted:'))
+        ).toBe(false);
     });
 
     it('accepts the effect in the spell schema, top level and in chooseOne', () => {

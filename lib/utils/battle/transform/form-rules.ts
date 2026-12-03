@@ -42,6 +42,17 @@ export function formAllowed(
     return typeOk && (form.cr ?? 0) <= formLimit(effect, caster, target);
 }
 
+export function formsAllowedForAll<T extends FormCandidate>(
+    effect: TransformEffect,
+    forms: readonly T[],
+    caster: BattleParticipant,
+    targets: readonly BattleParticipant[]
+): T[] {
+    return forms.filter((f) =>
+        targets.every((t) => formAllowed(effect, f, caster, t))
+    );
+}
+
 export function formFor(
     effect: TransformEffect,
     targetId: string,

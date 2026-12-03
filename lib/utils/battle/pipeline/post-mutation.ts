@@ -121,44 +121,6 @@ export function withPlacement(
     place: boolean,
     rules: Ruleset
 ): MutationResult {
-    const dismissed = dismissExpiredSummons(
-        result.participants,
-        result.scene?.round ?? scene.round,
-        rules
-    );
-
-    if (dismissed.participants !== result.participants)
-        result = {
-            ...result,
-            participants: dismissed.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(dismissed.messages, '; ')
-                ),
-            ],
-        };
-
-    const reverted = revertExpiredTransforms(
-        result.participants,
-        result.scene?.round ?? scene.round,
-        rules
-    );
-
-    if (reverted.participants !== result.participants)
-        result = {
-            ...result,
-            participants: reverted.participants,
-            events: [
-                ...result.events,
-                systemEvent(
-                    result.scene?.round ?? scene.round,
-                    lineText(reverted.messages, '; ')
-                ),
-            ],
-        };
-
     const cleared = dropAbsentHelp(
         clearFallenEffects(result.participants, rules)
     );
@@ -222,6 +184,44 @@ export function withPlacement(
                 systemEvent(
                     result.scene?.round ?? scene.round,
                     lineText(orphaned.messages, '; ')
+                ),
+            ],
+        };
+
+    const dismissed = dismissExpiredSummons(
+        result.participants,
+        result.scene?.round ?? scene.round,
+        rules
+    );
+
+    if (dismissed.participants !== result.participants)
+        result = {
+            ...result,
+            participants: dismissed.participants,
+            events: [
+                ...result.events,
+                systemEvent(
+                    result.scene?.round ?? scene.round,
+                    lineText(dismissed.messages, '; ')
+                ),
+            ],
+        };
+
+    const reverted = revertExpiredTransforms(
+        result.participants,
+        result.scene?.round ?? scene.round,
+        rules
+    );
+
+    if (reverted.participants !== result.participants)
+        result = {
+            ...result,
+            participants: reverted.participants,
+            events: [
+                ...result.events,
+                systemEvent(
+                    result.scene?.round ?? scene.round,
+                    lineText(reverted.messages, '; ')
                 ),
             ],
         };

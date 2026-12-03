@@ -146,7 +146,8 @@
         "target": "Granted to",
         "duration": "Duration (rounds)",
         "ability": "Attack and damage ability",
-        "magical": "Magical attack"
+        "magical": "Magical attack",
+        "ranged": "Ranged attack"
       }
     },
     "options": {

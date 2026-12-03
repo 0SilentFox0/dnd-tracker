@@ -141,4 +141,39 @@ describe('transform hpMode tempHp', () => {
         expect(participants[0].combatStats.currentHp).toBe(30);
         expect(participants[0].combatStats.tempHp).toBe(15);
     });
+
+    it('drops the form when temp HP vanish outside damage', async () => {
+        const v = await shaped();
+
+        const { participants } = revertExpiredTransforms(
+            [{ ...v, combatStats: { ...v.combatStats, tempHp: 0 } }],
+            2,
+            DEFAULT_RULES
+        );
+
+        expect(participants[0].battleData.transform).toBeUndefined();
+    });
+
+    it('keeps a higher pre-existing temp HP', async () => {
+        const v = makeParticipant({ id: 'v', hp: 30, maxHp: 30 });
+
+        const out = await applyTransforms(
+            [
+                { ...v, combatStats: { ...v.combatStats, tempHp: 50 } },
+                makeParticipant({ id: 'c' }),
+            ],
+            [req],
+            {
+                campaignId: 'c',
+                battleId: 'b',
+                rules: DEFAULT_RULES,
+                deps,
+                round: 1,
+            }
+        );
+
+        expect(
+            out.order.find((p) => p.basicInfo.id === 'v')?.combatStats.tempHp
+        ).toBe(50);
+    });
 });

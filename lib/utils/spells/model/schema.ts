@@ -535,6 +535,7 @@ export const NaturalWeaponSchema = z
         attack: InlineAttackSchema.extend({
             ability: z.enum([...ABILITY_KEYS, 'spellcasting']).optional(),
             magical: z.boolean().optional(),
+            type: z.enum(['melee', 'ranged']).optional(),
         }),
         target: z.enum(['self', 'targets']),
         duration: DurationSchema,
@@ -595,6 +596,13 @@ export const TransformSchema = z
                 code: 'custom',
                 path: ['options'],
                 message: 'options and unitId are mutually exclusive',
+            });
+
+        if (e.perTarget && e.unitId)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['perTarget'],
+                message: 'perTarget and unitId are mutually exclusive',
             });
 
         if (e.perTarget && !e.options && !e.pick)

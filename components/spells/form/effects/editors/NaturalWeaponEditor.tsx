@@ -75,6 +75,24 @@ export function NaturalWeaponEditor({
                     {t('spellEffects.fields.naturalWeapon.magical')}
                 </Label>
             </div>
+            <div className="col-span-3 flex items-center gap-2">
+                <Switch
+                    id={`${path}.attack.ranged`}
+                    checked={attack.type === 'ranged'}
+                    onCheckedChange={(on) =>
+                        onChange({
+                            ...effect,
+                            attack: {
+                                ...attack,
+                                type: on ? 'ranged' : undefined,
+                            },
+                        })
+                    }
+                />
+                <Label htmlFor={`${path}.attack.ranged`}>
+                    {t('spellEffects.fields.naturalWeapon.ranged')}
+                </Label>
+            </div>
             <SpellOnlyField
                 owner={owner}
                 field={{
