@@ -1,5 +1,7 @@
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { feetToCells } from '@/lib/utils/battle/grid/template';
+import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone';
 import type { SustainTag } from '@/lib/utils/battle/spell/cast/begin-sustain';
@@ -24,13 +26,13 @@ import {
 import {
     chosenSpellOnly,
     hasMoveSelf,
-    hasTeleportSelf,
     isPerTarget,
     moveSummonOf,
     readsEventDamage,
     type SpellCastState,
     spellDiceOf,
     targetOf,
+    teleportSelfOf,
 } from '@/lib/utils/battle/spell/cast/state';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
 import { applySuppressConditions } from '@/lib/utils/battle/spell/cast/suppress-conditions';
@@ -260,12 +262,35 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         if (moved.message) flow.messages.push(moved.message);
     }
 
-    if (hasTeleportSelf(effects) && !params.dryRun) {
+    const teleport = teleportSelfOf(effects);
+
+    if (teleport && !params.dryRun) {
+        const primary = targetIds[0]
+            ? findParticipant(flow.ps, targetIds[0])
+            : undefined;
+
+        const caster = findParticipant(flow.ps, casterId);
+
+        const passengerId =
+            teleport.passenger &&
+            primary &&
+            caster &&
+            primary.basicInfo.id !== casterId &&
+            !isHostile(flow.ctx.map, caster, primary)
+                ? primary.basicInfo.id
+                : undefined;
+
         const teleported = teleportTo(
             flow.ctx.map,
             flow.ps,
             casterId,
-            params.aim
+            params.aim,
+            {
+                ...(teleport.feet !== undefined && {
+                    maxCells: feetToCells(teleport.feet, flow.ctx.rules),
+                }),
+                ...(passengerId && { passengerId }),
+            }
         );
 
         flow.ps = teleported.participants;

@@ -437,7 +437,9 @@
     "segmentMiss": "🧱 {name}: wall segment — attack {roll}+{bonus}={total} vs AC {ac}: miss",
     "segmentDestroyed": "🧱 {name} destroys the wall segment",
     "teleport": "🌀 {mover}: teleports",
-    "teleportBlocked": "🌀 {mover}: the destination cell is blocked or out of reach"
+    "teleportBlocked": "🌀 {mover}: the destination cell is blocked or out of reach",
+    "teleportPassenger": "🌀 {mover} carries {passenger} along",
+    "teleportNoPassenger": "🌀 {mover}: no adjacent ally to carry along"
   },
   "transform": {
     "targetMissing": "the transformation target was not found",

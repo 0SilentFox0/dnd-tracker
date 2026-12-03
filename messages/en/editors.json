@@ -182,6 +182,10 @@
       "suppressConditions": {
         "conditions": "Conditions",
         "rounds": "Rounds"
+      },
+      "teleportSelf": {
+        "feet": "Max distance (feet)",
+        "passenger": "Carry adjacent ally"
       }
     },
     "options": {

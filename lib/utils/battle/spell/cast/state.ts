@@ -240,8 +240,8 @@ export const grantSpellsOf = (
 export const hasMoveSelf = (effects: SpellEffect[]) =>
     effects.some((e) => e.kind === 'moveSelf');
 
-export const hasTeleportSelf = (effects: SpellEffect[]) =>
-    effects.some((e) => e.kind === 'teleportSelf');
+export const teleportSelfOf = (effects: SpellEffect[]) =>
+    effects.find((e) => e.kind === 'teleportSelf');
 
 export const inputDiceOf = (
     effects: SpellEffect[]

@@ -528,7 +528,11 @@ const MoveSelfSchema = z.object({
     to: z.literal('adjacentToTarget'),
 });
 
-const TeleportSelfSchema = z.object({ kind: z.literal('teleportSelf') });
+const TeleportSelfSchema = z.object({
+    kind: z.literal('teleportSelf'),
+    feet: z.number().int().min(5).max(1000).multipleOf(5).optional(),
+    passenger: z.literal(true).optional(),
+});
 
 const CreateTerrainSchema = z.object({
     kind: z.literal('createTerrain'),

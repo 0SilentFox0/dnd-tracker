@@ -575,5 +575,6 @@
   "adminSelfAction": "This action cannot be applied to your own account",
   "adminAuthUnavailable": "The auth service is unavailable",
   "battleForcedApproach": "Under compulsion you can only move toward the source",
-  "battleForcedFlee": "Under compulsion you can only move away from the source"
+  "battleForcedFlee": "Under compulsion you can only move away from the source",
+  "teleportOutOfRange": "The teleport destination is beyond the spell's teleport distance"
 }

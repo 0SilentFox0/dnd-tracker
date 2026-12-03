@@ -437,7 +437,9 @@
     "segmentMiss": "🧱 {name}: сегмент стіни — атака {roll}+{bonus}={total} проти КЗ {ac}: промах",
     "segmentDestroyed": "🧱 {name} руйнує сегмент стіни",
     "teleport": "🌀 {mover}: телепортується",
-    "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна"
+    "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна",
+    "teleportPassenger": "🌀 {mover} переносить із собою {passenger}",
+    "teleportNoPassenger": "🌀 {mover}: поруч немає союзника, якого можна перенести"
   },
   "transform": {
     "targetMissing": "ціль перетворення не знайдено",

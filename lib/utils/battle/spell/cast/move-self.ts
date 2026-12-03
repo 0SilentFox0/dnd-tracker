@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { joinLines, textRef } from '@/lib/i18n/text-ref';
 import { cellsAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
@@ -117,13 +117,22 @@ export function teleportTo(
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],
     moverId: string,
-    cell: GridPoint | undefined
+    cell: GridPoint | undefined,
+    opts: { maxCells?: number; passengerId?: string } = {}
 ): { participants: BattleParticipant[]; message: LogLine } {
     const mover = participants.find((p) => p.basicInfo.id === moverId);
 
     if (!mover) return { participants, message: '' };
 
     const grid = gridOf(map);
+
+    const from = mover.battleData.position;
+
+    const tooFar =
+        opts.maxCells !== undefined &&
+        !!cell &&
+        !!from &&
+        cellDistance(from, cell, grid) > opts.maxCells;
 
     const blocked = occupiedBy(
         participants,
@@ -135,6 +144,7 @@ export function teleportTo(
         !map ||
         !cell ||
         !isOnMap(mover) ||
+        tooFar ||
         !fits(map, cell, footprintSizeOf(mover, grid), blocked)
     )
         return {
@@ -144,14 +154,65 @@ export function teleportTo(
             }),
         };
 
-    return {
-        participants: participants.map((p) =>
-            p === mover
-                ? { ...p, battleData: { ...p.battleData, position: cell } }
-                : p
-        ),
-        message: textRef('battleLog.spellFx.teleport', {
-            mover: mover.basicInfo.name,
-        }),
+    const passenger = opts.passengerId
+        ? participants.find((p) => p.basicInfo.id === opts.passengerId)
+        : undefined;
+
+    const carried =
+        passenger && passengerAdjacent(map, mover, passenger, grid)
+            ? passenger
+            : undefined;
+
+    const movedMover = {
+        ...mover,
+        battleData: { ...mover.battleData, position: cell },
     };
+
+    let next = participants.map((p) => (p === mover ? movedMover : p));
+
+    const messages: LogLine[] = [
+        textRef('battleLog.spellFx.teleport', { mover: mover.basicInfo.name }),
+    ];
+
+    if (carried) {
+        const landing = adjacentFreeCell(map, next, carried, movedMover);
+
+        if (landing) {
+            next = next.map((p) =>
+                p.basicInfo.id === carried.basicInfo.id
+                    ? { ...p, battleData: { ...p.battleData, position: landing } }
+                    : p
+            );
+            messages.push(
+                textRef('battleLog.spellFx.teleportPassenger', {
+                    mover: mover.basicInfo.name,
+                    passenger: carried.basicInfo.name,
+                })
+            );
+        }
+    } else if (opts.passengerId) {
+        messages.push(
+            textRef('battleLog.spellFx.teleportNoPassenger', {
+                mover: mover.basicInfo.name,
+            })
+        );
+    }
+
+    return { participants: next, message: joinLines(messages, ' ') };
+}
+
+function passengerAdjacent(
+    map: BattleMapConfig,
+    mover: BattleParticipant,
+    passenger: BattleParticipant,
+    grid: ReturnType<typeof gridOf>
+): boolean {
+    if (!isOnMap(passenger) || passenger.basicInfo.id === mover.basicInfo.id)
+        return false;
+
+    return cellsAdjacentOnMap(
+        map,
+        cellsOf(mover, grid),
+        cellsOf(passenger, grid)
+    );
 }

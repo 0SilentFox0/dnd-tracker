@@ -1247,7 +1247,9 @@
         "half": "половинне",
         "threeQuarters": "три чверті"
       },
-      "terrainSegments": "сегменти по {feet} фт (AC {ac}, {hp} HP{hasVulnerable, select, yes {, вразливість: {vulnerable}} other {}}{hasResistant, select, yes {, стійкість: {resistant}} other {}}{hasImmune, select, yes {, імунітет: {immune}} other {}})"
+      "terrainSegments": "сегменти по {feet} фт (AC {ac}, {hp} HP{hasVulnerable, select, yes {, вразливість: {vulnerable}} other {}}{hasResistant, select, yes {, стійкість: {resistant}} other {}}{hasImmune, select, yes {, імунітет: {immune}} other {}})",
+      "teleportSelfRange": "заклиначка телепортується до {feet} фт в обрану клітинку",
+      "teleportSelfPassenger": "переносить сусіднього союзника"
     }
   },
   "damageTypes": {

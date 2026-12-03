@@ -245,7 +245,16 @@ export function buildSpellPick(
         maxTargets,
     } = pickShape({ caster, s, rules, onMap, base, opts });
 
-    const range = 'range' in targeting ? targeting.range : undefined;
+    const teleportFeet = s.spellEffects?.find(
+        (e) => e.kind === 'teleportSelf'
+    )?.feet;
+
+    const targetRange = 'range' in targeting ? targeting.range : undefined;
+
+    const range =
+        teleportFeet === undefined
+            ? targetRange
+            : Math.min(targetRange ?? teleportFeet, teleportFeet);
 
     const dice = caster
         ? casterSpellDice(

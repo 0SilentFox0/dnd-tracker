@@ -182,6 +182,10 @@
       "suppressConditions": {
         "conditions": "Стани",
         "rounds": "Раунди"
+      },
+      "teleportSelf": {
+        "feet": "Макс. відстань (фути)",
+        "passenger": "Переносить сусіднього союзника"
       }
     },
     "options": {

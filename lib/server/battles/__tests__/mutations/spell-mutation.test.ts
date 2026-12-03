@@ -1036,6 +1036,40 @@ describe('spell mutation', () => {
             ).toBe(1);
         });
 
+        it('teleportSelf feet: aim beyond the teleport range is rejected', async () => {
+            const row = {
+                ...withTargeting({
+                    kind: 'template',
+                    shape: 'circle',
+                    size: 5,
+                    side: 'all',
+                    maxTargets: 20,
+                    exact: true,
+                    range: 150,
+                }),
+                spellEffects: [{ kind: 'teleportSelf', feet: 30 }],
+            } as unknown as Spell;
+
+            const near = await mutation(row)(
+                onMap(),
+                body({ targetIds: [], targetCell: { x: 7, y: 2 } }) as never
+            );
+
+            expect(near.events).toHaveLength(1);
+
+            await expect(
+                mutation(row)(
+                    onMap(),
+                    body({
+                        targetIds: [],
+                        targetCell: { x: 12, y: 2 },
+                    }) as never
+                )
+            ).rejects.toMatchObject({
+                message: API_ERRORS.BATTLE_TELEPORT_OUT_OF_RANGE,
+            });
+        });
+
         it('конус: aimCell — клітинка шаблону біля його центру, а не точка напрямку', async () => {
             const row = withTargeting({
                 kind: 'template',

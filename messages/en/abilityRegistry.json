@@ -1247,7 +1247,9 @@
         "half": "half",
         "threeQuarters": "three-quarters"
       },
-      "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})"
+      "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})",
+      "teleportSelfRange": "the caster teleports up to {feet} ft to the aimed cell",
+      "teleportSelfPassenger": "carries an adjacent ally"
     }
   },
   "damageTypes": {

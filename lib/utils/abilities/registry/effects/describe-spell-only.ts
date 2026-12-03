@@ -284,7 +284,16 @@ export function describeSpellOnly(
             return [seg('summary.spellOnly.moveSelf')];
 
         case 'teleportSelf':
-            return [seg('summary.spellOnly.teleportSelf')];
+            return [
+                effect.feet !== undefined
+                    ? seg('summary.spellOnly.teleportSelfRange', {
+                          feet: effect.feet,
+                      })
+                    : seg('summary.spellOnly.teleportSelf'),
+                ...(effect.passenger
+                    ? [seg('summary.spellOnly.teleportSelfPassenger')]
+                    : []),
+            ];
 
         case 'createTerrain':
             return [

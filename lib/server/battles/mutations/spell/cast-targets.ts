@@ -8,9 +8,10 @@ import type {
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
-import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { feetToCells } from '@/lib/utils/battle/grid/template';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { inputDiceOf } from '@/lib/utils/battle/spell/cast/state';
+import { inputDiceOf, teleportSelfOf } from '@/lib/utils/battle/spell/cast/state';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import {
     pacifiedBlock,
@@ -25,6 +26,7 @@ import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
+import type { GridPoint } from '@/types/battle-grid';
 
 function assertTargetsNotPacified(
     ctx: BattleMutationContext,
@@ -81,6 +83,25 @@ function assertObjectsNear(
         );
 }
 
+function assertTeleportInRange(
+    ctx: BattleMutationContext,
+    caster: BattleParticipant,
+    effects: Parameters<typeof teleportSelfOf>[0] | undefined,
+    aim: GridPoint | undefined
+) {
+    const feet = teleportSelfOf(effects ?? [])?.feet;
+
+    const from = caster.battleData.position;
+
+    if (feet === undefined || !aim || !from) return;
+
+    if (cellDistance(from, aim, gridOf(ctx.meta.map)) > feetToCells(feet, ctx.meta.rules))
+        throw new BattleRuleError(
+            'invalid_target',
+            API_ERRORS.BATTLE_TELEPORT_OUT_OF_RANGE
+        );
+}
+
 export function resolveCastTargets(
     ctx: BattleMutationContext,
     data: SpellRequestData,
@@ -133,6 +154,8 @@ export function resolveCastTargets(
     );
 
     if (!resolution.ok) throw ruleErrorOf('invalid_target', resolution.error);
+
+    assertTeleportInRange(ctx, caster, definition.effects, resolution.centre);
 
     if (definition.perObjectFeet && !data.preview)
         assertObjectsNear(
