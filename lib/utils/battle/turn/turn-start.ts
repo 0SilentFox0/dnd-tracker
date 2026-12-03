@@ -613,7 +613,8 @@ export function processStartOfTurn(
 
     const banished =
         isActive(finalParticipant) &&
-        offMapOf(finalParticipant)?.mode === 'banish';
+        offMapOf(finalParticipant)?.mode === 'banish' &&
+        !offMapOf(finalParticipant)?.escape;
 
     return {
         participant: finalParticipant,

@@ -13,7 +13,7 @@ import {
     isDying,
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/off-map';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
@@ -42,6 +42,16 @@ export function occupiesCells(p: BattleParticipant): boolean {
 
 export function isOnMap(p: BattleParticipant): boolean {
     return p.battleData.position !== undefined && occupiesCells(p);
+}
+
+/** On the grid, or ethereal (off-map but still at its cell): distances can be measured. */
+export function isMeasurable(p: BattleParticipant): boolean {
+    return (
+        isOnMap(p) ||
+        (p.battleData.position !== undefined &&
+            offMapOf(p)?.mode === 'ethereal' &&
+            !p.battleData.reserved)
+    );
 }
 
 export function bothOnMap(

@@ -25,7 +25,10 @@ import {
     applyBonusActionUsed,
     applyMainActionUsed,
 } from '@/lib/utils/battle/participant';
-import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
+import {
+    banishedActionBlock,
+    restrictedActionBlock,
+} from '@/lib/utils/battle/participant/restricted-actions';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -138,10 +141,11 @@ export async function runAbilityUse(
     if (!free && usage.used(participant))
         throw new BattleRuleError(usage.error.code, usage.error.message);
 
-    const restricted =
-        !free && trigger === 'action'
-            ? restrictedActionBlock(participant, 'ability')
-            : null;
+    const restricted = free
+        ? null
+        : trigger === 'action'
+          ? restrictedActionBlock(participant, 'ability')
+          : banishedActionBlock(participant, 'ability');
 
     if (restricted) throw ruleErrorOf('action_rejected', restricted);
 

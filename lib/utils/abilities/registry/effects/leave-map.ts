@@ -54,7 +54,9 @@ export function applyLeaveMap(
     for (const id of input.targetIds) {
         const target = findParticipant(ps, id);
 
-        if (!target || !isActive(target) || id === input.ownerId) continue;
+        if (!target || !isActive(target)) continue;
+
+        if (id === input.ownerId && effect.mode === 'engulfed') continue;
 
         const dmg = effect.dot
             ? resolveAmount(effect.dot.amount, {

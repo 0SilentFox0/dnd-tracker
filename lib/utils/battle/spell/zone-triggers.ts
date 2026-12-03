@@ -20,6 +20,7 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { canFly } from '@/lib/utils/battle/grid/movement-modes';
 import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
 import { replaceTerrain } from '@/lib/utils/battle/grid/terrain';
+import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -33,7 +34,8 @@ export function zonesAt(
 ): Set<string> {
     const anchor = at ?? p.battleData.position;
 
-    if (!map?.spellZones || !map.terrain || !anchor) return new Set();
+    if (!map?.spellZones || !map.terrain || !anchor || isOffMap(p))
+        return new Set();
 
     const ids = footprint(anchor, footprintSizeOf(p, gridOf(map)), gridOf(map)).flatMap((c) => {
         const id = map.terrain?.[cellKey(c)]?.zoneId;

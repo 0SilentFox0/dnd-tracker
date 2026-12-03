@@ -21,6 +21,8 @@ export const REJECT = {
     badSpellTarget: 'battleLog.reject.badSpellTarget',
     targetUnreachable: 'battleLog.reject.targetUnreachable',
     targetOffMap: 'battleLog.reject.targetOffMap',
+    moverOffMap: 'battleLog.reject.moverOffMap',
+    banishedOnlyEscape: 'battleLog.reject.banishedOnlyEscape',
     targetNotNear: 'battleLog.reject.targetNotNear',
     targetBehindWall: 'battleLog.reject.targetBehindWall',
     targetOutOfAttackRange: 'battleLog.reject.targetOutOfAttackRange',

@@ -404,7 +404,9 @@
     "doorNotAdjacent": "Двері надто далеко: підійдіть до них упритул",
     "mapGridChanged": "Бібліотечна карта змінила тип сітки; її не можна застосувати до цього бою",
     "cannotCast": "{name} зараз не може творити закляття (Лють)",
-    "targetOffMap": "Ціль поза мапою — її не можна обрати"
+    "targetOffMap": "Ціль поза мапою — її не можна обрати",
+    "moverOffMap": "Істота поза мапою не може йти",
+    "banishedOnlyEscape": "Вигнано: можна лише спробувати втекти"
   },
   "spellFx": {
     "riderSave": "🎲 {target}: {rider} — рятівний {ability} {total} проти СК {dc}: {success, select, true {успіх} other {провал}}",

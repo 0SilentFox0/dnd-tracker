@@ -717,7 +717,7 @@ const ManeuverSchema = z.object({
 const MovementModeSchema = z.object({
     kind: z.literal('movementMode'),
     mode: z.enum(MOVEMENT_MODES),
-    feet: z.number().int().min(5).max(240).multipleOf(5).optional(),
+    feet: z.number().int().min(5).max(300).multipleOf(5).optional(),
     ...timed,
 });
 

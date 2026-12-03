@@ -9,6 +9,7 @@ import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { isDying } from '@/lib/utils/battle/death-saves';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
+    isMeasurable,
     isOnMap,
     participantDistance,
 } from '@/lib/utils/battle/grid/occupancy';
@@ -396,7 +397,7 @@ export function spellTargetInRange(
     if (
         !map ||
         !caster ||
-        !isOnMap(caster) ||
+        !isMeasurable(caster) ||
         target.battleData.position === undefined
     )
         return true;

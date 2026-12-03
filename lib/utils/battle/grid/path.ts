@@ -39,17 +39,14 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 export function baseMovement(p: BattleParticipant, rules: Ruleset): number {
     if (hasEffectMarker(p, EffectMarker.IMMOBILIZED)) return 0;
 
-    const walk = statWithModifiers(
+    const speed = statWithModifiers(
         [p],
         p.basicInfo.id,
         'speed',
-        p.combatStats.speed
+        Math.max(p.combatStats.speed, flySpeed(p))
     );
 
-    return Math.max(
-        0,
-        Math.floor(Math.max(walk, flySpeed(p)) / cellFeetOf(rules))
-    );
+    return Math.max(0, Math.floor(speed / cellFeetOf(rules)));
 }
 
 export function movementBudget(p: BattleParticipant, rules: Ruleset): number {

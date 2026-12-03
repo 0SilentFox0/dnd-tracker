@@ -6,7 +6,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { isMeasurable } from '@/lib/utils/battle/grid/occupancy';
 import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import {
     isHostile,
@@ -130,6 +130,23 @@ function pickedOrError(
     return picked;
 }
 
+function withoutOffMap(
+    res: SpellTargetResolution,
+    ps: BattleParticipant[],
+    caster: BattleParticipant
+): SpellTargetResolution {
+    if (!res.ok) return res;
+
+    return {
+        ...res,
+        targetIds: res.targetIds.filter((id) => {
+            const p = ps.find((x) => x.basicInfo.id === id);
+
+            return !p || canInteract(caster, p);
+        }),
+    };
+}
+
 function resolveRaw(
     ps: BattleParticipant[],
     caster: BattleParticipant,
@@ -139,7 +156,7 @@ function resolveRaw(
     mapCtx?: SpellMapContext
 ): SpellTargetResolution {
     const live =
-        mapCtx?.map && isOnMap(caster)
+        mapCtx?.map && isMeasurable(caster)
             ? { map: mapCtx.map, rules: mapCtx.rules }
             : null;
 
@@ -154,14 +171,21 @@ function resolveRaw(
     };
 
     if (live && targeting.kind === 'template')
-        return resolveTemplate(targeting, {
+        return withoutOffMap(
+            resolveTemplate(targeting, {
+                ps,
+                caster,
+                map: live.map,
+                aim: mapCtx?.targetCell,
+                level: {
+                    spellLevel: spell.level,
+                    castLevel: mapCtx?.castLevel,
+                },
+                rules: live.rules,
+            }),
             ps,
-            caster,
-            map: live.map,
-            aim: mapCtx?.targetCell,
-            level: { spellLevel: spell.level, castLevel: mapCtx?.castLevel },
-            rules: live.rules,
-        });
+            caster
+        );
 
     const widened = resolveSkillWidened(targeting, base);
 

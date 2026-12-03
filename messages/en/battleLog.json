@@ -404,7 +404,9 @@
     "doorNotAdjacent": "The door is too far: move next to it",
     "mapGridChanged": "The library map changed its grid type; it cannot be applied to this battle",
     "cannotCast": "{name} cannot cast spells right now (Rage)",
-    "targetOffMap": "The target is off the map — it cannot be chosen"
+    "targetOffMap": "The target is off the map — it cannot be chosen",
+    "moverOffMap": "A creature that is off the map cannot walk",
+    "banishedOnlyEscape": "Banished: the only thing you can do is try to escape"
   },
   "spellFx": {
     "riderSave": "🎲 {target}: {rider} — {ability} save {total} vs DC {dc}: {success, select, true {success} other {failure}}",
