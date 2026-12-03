@@ -26,7 +26,7 @@ export interface SpellPick {
     options?: Segment[][];
     /** the caster also picks a unit form or a spell from the library */
     choice?:
-        | { kind: 'unit'; creatureType: string; onOption?: number }
+        | { kind: 'unit'; creatureType?: string; onOption?: number }
         | { kind: 'spell'; maxLevel: number; onOption?: number };
     inputDice?: { label: string; max: number; sides: number };
     inline?: { spellId: string; grantKey: string };

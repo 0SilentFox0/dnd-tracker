@@ -66,8 +66,9 @@ export function useCastChoices(
             options: units
                 .filter(
                     (u) =>
-                        u.statblock?.creatureType?.toLowerCase() ===
-                            choice.creatureType.toLowerCase() &&
+                        (!choice.creatureType ||
+                            u.statblock?.creatureType?.toLowerCase() ===
+                                choice.creatureType.toLowerCase()) &&
                         (u.cr ?? 0) <= limit
                 )
                 .sort(

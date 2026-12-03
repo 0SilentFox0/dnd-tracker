@@ -6,6 +6,7 @@ import {
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
+import { formAllowed } from '@/lib/utils/battle/transform/form-rules';
 import { transformKey } from '@/lib/utils/battle/transform/revert';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
@@ -51,6 +52,7 @@ function intoForm(
 
     const transform: TransformState = {
         unitId: req.unitId,
+        ...(req.hpMode === 'tempHp' && { hpMode: req.hpMode }),
         castId: req.castId,
         expiresRound: req.expiresRound,
         ...(req.concentrationOf && { concentrationOf: req.concentrationOf }),
@@ -77,9 +79,13 @@ function intoForm(
         },
         combatStats: {
             ...p.combatStats,
-            maxHp: form.combatStats.maxHp,
-            currentHp: form.combatStats.maxHp,
-            tempHp: 0,
+            ...(req.hpMode === 'tempHp'
+                ? { tempHp: form.combatStats.maxHp }
+                : {
+                      maxHp: form.combatStats.maxHp,
+                      currentHp: form.combatStats.maxHp,
+                      tempHp: 0,
+                  }),
             armorClass: form.combatStats.armorClass,
             speed: form.combatStats.speed,
             ...(form.combatStats.gridSize !== undefined && {
@@ -112,19 +118,6 @@ function intoForm(
             }),
         },
         round
-    );
-}
-
-export function formAllowed(
-    form: BattleParticipant,
-    target: BattleParticipant,
-    pick: NonNullable<TransformRequest['pick']>
-): boolean {
-    const limit = target.abilities.cr ?? target.abilities.level;
-
-    return (
-        form.abilities.creatureType?.toLowerCase() ===
-            pick.creatureType.toLowerCase() && (form.abilities.cr ?? 0) <= limit
     );
 }
 
@@ -172,7 +165,15 @@ export async function applyTransforms(
             opts.rules
         );
 
-        if (req.pick && !formAllowed(form, target, req.pick)) {
+        const caster = findParticipant(next, req.casterId) ?? target;
+
+        const candidate = {
+            id: unit.id,
+            cr: form.abilities.cr,
+            creatureType: form.abilities.creatureType,
+        };
+
+        if (!formAllowed(req.effect, candidate, caster, target)) {
             messages.push(
                 textRef('battleLog.transform.formInvalid', {
                     name: target.basicInfo.name,

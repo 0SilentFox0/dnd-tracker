@@ -305,7 +305,11 @@ export interface LegendaryState {
 
 export type LegendaryOption =
     | { kind: 'attack'; attackIndex: number; targetId: string }
-    | { kind: 'ability' | ModuleVocabId<'legendaryKinds'>; abilityKey: string; targetIds?: string[] };
+    | {
+          kind: 'ability' | ModuleVocabId<'legendaryKinds'>;
+          abilityKey: string;
+          targetIds?: string[];
+      };
 
 export interface AbilityPool {
     label: string;
@@ -317,6 +321,7 @@ export interface AbilityPool {
 
 export interface TransformState {
     unitId: string;
+    hpMode?: 'pool' | 'tempHp';
     castId: string;
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };

@@ -12,7 +12,11 @@ import type { SpellDice } from '@/lib/utils/spells/model/dice';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, GridPoint, TerrainDamage } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    TerrainDamage,
+} from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export interface CastableSpell {
@@ -44,6 +48,7 @@ export interface CastSpellParams {
     castLevel?: number;
     optionIndex?: number;
     pickedId?: string;
+    pickedIds?: Record<string, string>;
     pickedSpell?: { id: string; name: string; level: number };
     grant?: SpellGrant;
     rng?: () => number;

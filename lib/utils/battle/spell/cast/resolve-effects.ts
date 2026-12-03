@@ -301,7 +301,7 @@ function registerFollowUps(input: ResolveEffectsInput): void {
             round,
             castId,
             tag,
-            params.pickedId
+            { pickedId: params.pickedId, pickedIds: params.pickedIds }
         )
     );
 }

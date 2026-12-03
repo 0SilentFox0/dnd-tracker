@@ -1,5 +1,6 @@
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
+import { formFor } from '@/lib/utils/battle/transform/form-rules';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type {
     SpellEffect,
@@ -15,13 +16,9 @@ export function transformRequests(
     round: number,
     castId: string,
     concentrationOf?: TransformRequest['concentrationOf'],
-    pickedId?: string
+    picked: { pickedId?: string; pickedIds?: Record<string, string> } = {}
 ): TransformRequest[] {
     return effects.filter(isTransform).flatMap((e) => {
-        const unitId = e.unitId ?? pickedId;
-
-        if (!unitId) return [];
-
         const rounds = durationRounds(e.duration, state.caster, state.rng);
 
         return state.targetIds
@@ -30,11 +27,17 @@ export function transformRequests(
 
                 return !!outcome && !outcome.skip && !outcome.negateEffects;
             })
-            .map((targetId) => ({
+            .flatMap((targetId) => {
+                const unitId = formFor(e, targetId, picked);
+
+                return unitId ? [{ targetId, unitId }] : [];
+            })
+            .map(({ targetId, unitId }) => ({
                 targetId,
                 casterId: state.caster.basicInfo.id,
                 unitId,
-                ...(e.pick && { pick: e.pick }),
+                effect: e,
+                ...(e.hpMode && { hpMode: e.hpMode }),
                 spellId: state.spell.id,
                 spellName: state.spell.name,
                 castId,

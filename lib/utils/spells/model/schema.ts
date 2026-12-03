@@ -552,15 +552,46 @@ const SummonInlineSchema = z.object({
     duration: DurationSchema,
 });
 
-const TransformSchema = z.object({
-    kind: z.literal('transform'),
-    unitId: z.string().trim().min(1).max(64).optional(),
-    pick: z
-        .object({ creatureType: z.string().trim().min(1).max(40) })
-        .optional(),
-    revertAtZero: z.literal(true),
-    duration: DurationSchema,
-});
+const TransformSchema = z
+    .object({
+        kind: z.literal('transform'),
+        unitId: z.string().trim().min(1).max(64).optional(),
+        options: z
+            .array(z.string().trim().min(1).max(64))
+            .min(2)
+            .max(12)
+            .optional(),
+        pick: z
+            .object({
+                creatureType: z.string().trim().min(1).max(40).optional(),
+                maxCr: z
+                    .union([
+                        z.number().min(0).max(30),
+                        z.enum(['casterLevel', 'targetLevel']),
+                    ])
+                    .optional(),
+            })
+            .optional(),
+        perTarget: z.literal(true).optional(),
+        hpMode: z.enum(['pool', 'tempHp']).optional(),
+        revertAtZero: z.literal(true),
+        duration: DurationSchema,
+    })
+    .superRefine((e, ctx) => {
+        if (e.options && e.unitId)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['options'],
+                message: 'options and unitId are mutually exclusive',
+            });
+
+        if (e.perTarget && !e.options && !e.pick)
+            ctx.addIssue({
+                code: 'custom',
+                path: ['perTarget'],
+                message: 'perTarget requires options or pick',
+            });
+    });
 
 const GrantSpellSchema = z.object({
     kind: z.literal('grantSpell'),
