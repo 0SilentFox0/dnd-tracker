@@ -92,7 +92,11 @@ export function AbilityScoresPicker({
                             data-rolling={spinning}
                             className={CELL}
                         >
-                            <Label variant="plain" htmlFor={`score-${key}`} className="text-sm">
+                            <Label
+                                variant="plain"
+                                htmlFor={`score-${key}`}
+                                className="text-sm"
+                            >
                                 {tg(`abilities.${key}.label`)}
                             </Label>
                             {spinning ? (

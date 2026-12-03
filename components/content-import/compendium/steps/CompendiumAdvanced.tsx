@@ -60,89 +60,89 @@ export function CompendiumAdvanced({
     };
 
     return (
-            <div className="space-y-3 text-sm">
-                <Label variant="plain" className="flex items-start gap-2">
-                    <Checkbox
-                        className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
-                        checked={options.allowMixedEdition ?? false}
-                        disabled={busy}
-                        onCheckedChange={(v) =>
-                            changeOptions({
-                                ...options,
-                                allowMixedEdition: v === true,
-                            })
-                        }
-                    />{' '}
-                    {t('categoriesStep.mixedEdition')}
-                </Label>
-                <Label variant="plain" className="flex items-start gap-2">
-                    <Checkbox
-                        className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
-                        checked={!!options.rulesPatch}
-                        disabled={busy}
-                        onCheckedChange={(v) =>
-                            changeOptions({
-                                ...options,
-                                rulesPatch:
-                                    v === true
-                                        ? { classes: { enabled: true } }
-                                        : undefined,
-                            })
-                        }
-                    />{' '}
-                    {t('categoriesStep.enableClasses')}
-                </Label>
-                <p className="text-hud-muted">
-                    {t('categoriesStep.rulesChanges', {
-                        summary: describeRulesPatch(t, options.rulesPatch),
-                    })}
-                </p>
-                <Disclosure
-                    chevronClassName="text-hud-muted"
-                    summary={
-                        <span className="text-hud-ink">
-                            {t('categoriesStep.sources')}
-                        </span>
+        <div className="space-y-3 text-sm">
+            <Label variant="plain" className="flex items-start gap-2">
+                <Checkbox
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
+                    checked={options.allowMixedEdition ?? false}
+                    disabled={busy}
+                    onCheckedChange={(v) =>
+                        changeOptions({
+                            ...options,
+                            allowMixedEdition: v === true,
+                        })
                     }
-                >
-                    <MetaSummary meta={root._meta} />
-                    {categories.flatMap((kind) =>
-                        (Array.isArray(root[kind])
-                            ? (root[kind] as SourcedRow[])
-                            : []
-                        ).map(
-                            (row, index) =>
-                                !row.source && (
-                                    <Label variant="plain"
-                                        className="my-2 block"
-                                        key={`${kind}:${index}`}
-                                    >
-                                        {t('categoriesStep.sourceBinding', {
-                                            name:
-                                                row.name ?? `${kind}[${index}]`,
-                                        })}
-                                        <Input
-                                            className="mt-1"
-                                            value={
-                                                options.sourceBindings?.[
-                                                    `${kind}[${index}]`
-                                                ] ?? ''
-                                            }
-                                            placeholder={t(
-                                                'categoriesStep.sourcePlaceholder'
-                                            )}
-                                            onChange={(e) =>
-                                                setBinding(
-                                                    `${kind}[${index}]`,
-                                                    e.target.value
-                                                )
-                                            }
-                                        />
-                                    </Label>
-                                )
-                        )
-                    )}
-                </Disclosure>
-            </div>
+                />{' '}
+                {t('categoriesStep.mixedEdition')}
+            </Label>
+            <Label variant="plain" className="flex items-start gap-2">
+                <Checkbox
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
+                    checked={!!options.rulesPatch}
+                    disabled={busy}
+                    onCheckedChange={(v) =>
+                        changeOptions({
+                            ...options,
+                            rulesPatch:
+                                v === true
+                                    ? { classes: { enabled: true } }
+                                    : undefined,
+                        })
+                    }
+                />{' '}
+                {t('categoriesStep.enableClasses')}
+            </Label>
+            <p className="text-hud-muted">
+                {t('categoriesStep.rulesChanges', {
+                    summary: describeRulesPatch(t, options.rulesPatch),
+                })}
+            </p>
+            <Disclosure
+                chevronClassName="text-hud-muted"
+                summary={
+                    <span className="text-hud-ink">
+                        {t('categoriesStep.sources')}
+                    </span>
+                }
+            >
+                <MetaSummary meta={root._meta} />
+                {categories.flatMap((kind) =>
+                    (Array.isArray(root[kind])
+                        ? (root[kind] as SourcedRow[])
+                        : []
+                    ).map(
+                        (row, index) =>
+                            !row.source && (
+                                <Label
+                                    variant="plain"
+                                    className="my-2 block"
+                                    key={`${kind}:${index}`}
+                                >
+                                    {t('categoriesStep.sourceBinding', {
+                                        name: row.name ?? `${kind}[${index}]`,
+                                    })}
+                                    <Input
+                                        className="mt-1"
+                                        value={
+                                            options.sourceBindings?.[
+                                                `${kind}[${index}]`
+                                            ] ?? ''
+                                        }
+                                        placeholder={t(
+                                            'categoriesStep.sourcePlaceholder'
+                                        )}
+                                        onChange={(e) =>
+                                            setBinding(
+                                                `${kind}[${index}]`,
+                                                e.target.value
+                                            )
+                                        }
+                                    />
+                                </Label>
+                            )
+                    )
+                )}
+            </Disclosure>
+        </div>
     );
 }

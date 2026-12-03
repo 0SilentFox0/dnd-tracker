@@ -35,10 +35,16 @@ export function RevealReserveAction({
     return (
         <div className="grid gap-2">
             {roster.reserve.length === 0 && (
-                <p className="text-sm text-hud-muted">{t('editor.noReserve')}</p>
+                <p className="text-sm text-hud-muted">
+                    {t('editor.noReserve')}
+                </p>
             )}
             {roster.reserve.map((e) => (
-                <Label variant="plain" key={e.ref} className="flex items-center gap-2 text-sm">
+                <Label
+                    variant="plain"
+                    key={e.ref}
+                    className="flex items-center gap-2 text-sm"
+                >
                     <Checkbox
                         checked={action.participantIds.includes(e.ref)}
                         onCheckedChange={(v) => toggle(e.ref, v === true)}
@@ -50,14 +56,20 @@ export function RevealReserveAction({
                 const revealed = storedRefs?.has(ref) ?? false;
 
                 return (
-                    <Label variant="plain"
+                    <Label
+                        variant="plain"
                         key={ref}
                         className={cn(
                             'flex items-center gap-2 text-sm',
-                            !revealed && issues.length > 0 && 'text-hud-crimson-fg'
+                            !revealed &&
+                                issues.length > 0 &&
+                                'text-hud-crimson-fg'
                         )}
                     >
-                        <Checkbox checked onCheckedChange={() => toggle(ref, false)} />
+                        <Checkbox
+                            checked
+                            onCheckedChange={() => toggle(ref, false)}
+                        />
                         {roster.nameOf(ref) || ref}
                         {revealed ? (
                             <span className="text-hud-muted">

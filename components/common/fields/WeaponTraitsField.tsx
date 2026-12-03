@@ -54,7 +54,8 @@ export function WeaponTraitsField<T extends TraitsValue>({
             </Label>
             <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {WEAPON_TRAITS.map((trait) => (
-                    <Label variant="plain"
+                    <Label
+                        variant="plain"
                         key={trait}
                         htmlFor={`${idPrefix}-trait-${trait}`}
                         className="flex items-center gap-2 text-sm"

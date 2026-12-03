@@ -193,7 +193,10 @@ export function UserActions({
                 }
             >
                 <div className="flex flex-col gap-3">
-                    <Label variant="plain" className="flex flex-col gap-1 text-xs text-hud-muted">
+                    <Label
+                        variant="plain"
+                        className="flex flex-col gap-1 text-xs text-hud-muted"
+                    >
                         {t('deleteLabel', { email: user.email })}
                         <Input
                             value={typed}

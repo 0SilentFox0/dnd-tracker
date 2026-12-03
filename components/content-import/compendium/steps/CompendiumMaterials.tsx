@@ -75,7 +75,8 @@ export function CompendiumMaterials({
                             </Button>
                         </div>
                         {block.chapters.map((chapter) => (
-                            <Label variant="plain"
+                            <Label
+                                variant="plain"
                                 className="mt-1 flex items-start gap-2"
                                 key={chapter.path}
                             >

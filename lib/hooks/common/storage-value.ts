@@ -148,6 +148,8 @@ export function createKeyedStorage<T>(
     const stores = new Map<string, StorageValue<T>>();
 
     return (key) => {
+        if (typeof window === 'undefined') return make(key);
+
         let store = stores.get(key);
 
         if (!store) {

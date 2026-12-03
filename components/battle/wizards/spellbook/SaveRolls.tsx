@@ -23,7 +23,8 @@ export function SaveRolls({
         const id = t.basicInfo.id;
 
         return (
-            <Label variant="plain"
+            <Label
+                variant="plain"
                 key={id}
                 className="mt-3 flex items-center justify-between gap-3 text-sm"
             >

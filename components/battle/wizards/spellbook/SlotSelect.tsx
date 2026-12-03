@@ -18,7 +18,10 @@ export function SlotSelect({ book }: { book: Book }) {
     if (options.length === 0) return null;
 
     return (
-        <Label variant="plain" className="mb-3 flex items-center justify-between gap-3 text-sm">
+        <Label
+            variant="plain"
+            className="mb-3 flex items-center justify-between gap-3 text-sm"
+        >
             {tw('slot')}
             <SelectField
                 aria-label={tw('slot')}

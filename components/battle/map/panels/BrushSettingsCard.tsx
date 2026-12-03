@@ -30,7 +30,10 @@ function TerrainFields({ tool }: { tool: MapTerrainTool }) {
 
     if (brush.kind === 'barrier')
         return (
-            <Label variant="plain" className="flex items-center gap-1 text-hud-muted">
+            <Label
+                variant="plain"
+                className="flex items-center gap-1 text-hud-muted"
+            >
                 {t('rounds')}
                 <NumberInput
                     aria-label={t('rounds')}
@@ -74,7 +77,10 @@ function TerrainFields({ tool }: { tool: MapTerrainTool }) {
                 value={brush.dice}
                 onChange={(e) => setBrush({ dice: e.target.value })}
             />
-            <Label variant="plain" className="flex items-center gap-1 text-hud-muted">
+            <Label
+                variant="plain"
+                className="flex items-center gap-1 text-hud-muted"
+            >
                 {t('type')}
                 <SelectField
                     value={brush.damageType}

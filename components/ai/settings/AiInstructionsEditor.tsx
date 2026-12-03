@@ -37,7 +37,11 @@ export function AiInstructionsEditor({
 
     return (
         <div className="space-y-2">
-            <Label variant="plain" htmlFor="ai-instructions" className="text-sm text-hud-muted">
+            <Label
+                variant="plain"
+                htmlFor="ai-instructions"
+                className="text-sm text-hud-muted"
+            >
                 {t('instructions.label')}
             </Label>
             <Textarea

@@ -11,6 +11,7 @@ const ALLOWED = [
     'lib/hooks/world/usePinGesture.ts',
 ];
 
+// Covers only addEventListener('keydown') + an 'Escape' literal in one file; element onKeyDown handlers are out of scope.
 const keydownListener = /addEventListener\(\s*['"]keydown['"]/;
 
 const escapeKey = /['"]Escape['"]/;

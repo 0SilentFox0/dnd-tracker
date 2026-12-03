@@ -103,7 +103,8 @@ export function DamageDice({
     return (
         <div className="mt-3 grid grid-cols-4 gap-2">
             {slots.map((sides, i) => (
-                <Label variant="plain"
+                <Label
+                    variant="plain"
                     key={i}
                     className={cn(
                         'flex flex-col gap-1 text-xs',

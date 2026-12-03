@@ -101,7 +101,10 @@ const SyncItemRow = memo(function SyncItemRow({
 
     return (
         <li>
-            <Label variant="plain" className="flex cursor-pointer items-start gap-2 py-1">
+            <Label
+                variant="plain"
+                className="flex cursor-pointer items-start gap-2 py-1"
+            >
                 <Checkbox
                     className="mt-0.5"
                     checked={checked}

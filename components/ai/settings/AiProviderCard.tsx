@@ -55,7 +55,11 @@ export function AiProviderCard({
                 <p className="text-sm text-hud-muted">…{credential.last4}</p>
             )}
             <div className="space-y-1">
-                <Label variant="plain" htmlFor={keyId} className="text-sm text-hud-muted">
+                <Label
+                    variant="plain"
+                    htmlFor={keyId}
+                    className="text-sm text-hud-muted"
+                >
                     {t('provider.apiKey')}
                 </Label>
                 <Input
@@ -72,7 +76,11 @@ export function AiProviderCard({
                 />
             </div>
             <div className="space-y-1">
-                <Label variant="plain" htmlFor={modelId} className="text-sm text-hud-muted">
+                <Label
+                    variant="plain"
+                    htmlFor={modelId}
+                    className="text-sm text-hud-muted"
+                >
                     {t('provider.defaultModel')}
                 </Label>
                 <SelectField

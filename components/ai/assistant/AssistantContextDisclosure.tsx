@@ -18,7 +18,8 @@ function NotesPicker({ context }: { context: Context }) {
             <legend>{t('context.notesLegend')}</legend>
             <p>{t('context.notesEmpty')}</p>
             {context.notes.map((note) => (
-                <Label variant="plain"
+                <Label
+                    variant="plain"
                     key={note.canonicalKey}
                     className="flex items-center gap-2"
                 >

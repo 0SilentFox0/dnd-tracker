@@ -116,7 +116,10 @@ export function MazeToolbar({
                     {t('toolbar.scatterStarts')}
                 </ToolButton>
             )}
-            <Label variant="plain" className="flex shrink-0 items-center gap-1 text-xs text-hud-muted">
+            <Label
+                variant="plain"
+                className="flex shrink-0 items-center gap-1 text-xs text-hud-muted"
+            >
                 {t('toolbar.asHero')}
                 <SelectField
                     value={asHero.id ?? NO_HERO}

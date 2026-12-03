@@ -17,7 +17,8 @@ export function ColorSwatch({
     const t = useTranslations('common.color');
 
     return (
-        <Label variant="plain"
+        <Label
+            variant="plain"
             title={t('pick')}
             className="relative size-9 shrink-0 cursor-pointer rounded-lg border border-input focus-within:ring-2 focus-within:ring-ring"
             style={{ background: color }}

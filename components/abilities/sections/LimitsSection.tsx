@@ -229,7 +229,10 @@ export function LimitsSection({
                 )}
                 {itemCharges && !columns && isButton && (
                     <div className="col-span-3 space-y-1">
-                        <Label variant="plain" className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Label
+                            variant="plain"
+                            className="flex items-center gap-2 text-xs text-muted-foreground"
+                        >
                             <Checkbox
                                 aria-label={t('itemCharges')}
                                 checked={
@@ -281,7 +284,8 @@ export function LimitsSection({
                         ability.trigger.event === 'action'
                 )
                 .map((flag) => (
-                    <Label variant="plain"
+                    <Label
+                        variant="plain"
                         key={flag.id}
                         className="flex items-center gap-2 text-xs text-muted-foreground"
                     >

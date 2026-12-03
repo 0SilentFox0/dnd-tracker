@@ -149,7 +149,10 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
                 onChange={(e) => setIngredient(e.target.value)}
                 className="h-11"
             />
-            <Label variant="plain" className="flex min-h-11 items-center gap-2 text-sm text-hud-ink">
+            <Label
+                variant="plain"
+                className="flex min-h-11 items-center gap-2 text-sm text-hud-ink"
+            >
                 <Checkbox
                     checked={consumable}
                     onCheckedChange={(v) => setConsumable(v === true)}

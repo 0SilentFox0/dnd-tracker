@@ -57,7 +57,10 @@ export function ConfirmStep({
                 </ul>
             </HudPanel>
             <HudPanel>
-                <Label variant="plain" className="flex min-w-0 items-start gap-2 text-sm">
+                <Label
+                    variant="plain"
+                    className="flex min-w-0 items-start gap-2 text-sm"
+                >
                     <Checkbox
                         className="mt-0.5 h-4 w-4 shrink-0 accent-hud-accent"
                         checked={rights}

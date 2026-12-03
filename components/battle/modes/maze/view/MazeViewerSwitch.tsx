@@ -30,7 +30,10 @@ function Switch() {
     const current = [...(view?.ownIds ?? [])][0] ?? heroes[0].basicInfo.id;
 
     return (
-        <Label variant="plain" className="pointer-events-auto absolute top-2 left-2 z-30 flex items-center gap-1 text-xs text-hud-muted">
+        <Label
+            variant="plain"
+            className="pointer-events-auto absolute top-2 left-2 z-30 flex items-center gap-1 text-xs text-hud-muted"
+        >
             {t('playerViewHero')}
             <SelectField
                 value={current}

@@ -94,7 +94,10 @@ export function BattleMapPlayground() {
                 <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] gap-4 lg:grid-cols-[300px_1fr]">
                     <div className="hidden min-h-0 flex-col gap-3 overflow-y-auto lg:flex">
                         <HudPanel className="flex flex-col gap-3">
-                            <Label variant="plain" className="flex flex-col gap-1 text-sm">
+                            <Label
+                                variant="plain"
+                                className="flex flex-col gap-1 text-sm"
+                            >
                                 Grid opacity: {map.opacity.toFixed(2)}
                                 <Slider
                                     min={0}
@@ -110,7 +113,10 @@ export function BattleMapPlayground() {
                                 />
                             </Label>
                             <div className="grid grid-cols-2 gap-2">
-                                <Label variant="plain" className="flex flex-col gap-1 text-sm">
+                                <Label
+                                    variant="plain"
+                                    className="flex flex-col gap-1 text-sm"
+                                >
                                     Columns
                                     <Input
                                         className={FIELD}
@@ -129,7 +135,10 @@ export function BattleMapPlayground() {
                                         }
                                     />
                                 </Label>
-                                <Label variant="plain" className="flex flex-col gap-1 text-sm">
+                                <Label
+                                    variant="plain"
+                                    className="flex flex-col gap-1 text-sm"
+                                >
                                     Rows
                                     <Input
                                         className={FIELD}
@@ -149,7 +158,10 @@ export function BattleMapPlayground() {
                                     />
                                 </Label>
                             </div>
-                            <Label variant="plain" className="flex flex-col gap-1 text-sm">
+                            <Label
+                                variant="plain"
+                                className="flex flex-col gap-1 text-sm"
+                            >
                                 Margins (cells)
                                 <Input
                                     className={FIELD}

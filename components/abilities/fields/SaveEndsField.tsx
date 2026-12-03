@@ -39,7 +39,8 @@ export function SaveEndsField({
     const tally = value?.tally;
 
     const patchTally = (next: Partial<SaveTally>) =>
-        value && onChange({ ...value, tally: { ...DEFAULT_TALLY, ...tally, ...next } });
+        value &&
+        onChange({ ...value, tally: { ...DEFAULT_TALLY, ...tally, ...next } });
 
     const onFail = tally?.onFail ?? [];
 
@@ -64,14 +65,15 @@ export function SaveEndsField({
                 noneLabel="—"
                 onValueChange={(v) =>
                     onChange(
-                        v === ''
-                            ? undefined
-                            : { ...(value ?? {}), ability: v }
+                        v === '' ? undefined : { ...(value ?? {}), ability: v }
                     )
                 }
             />
             {value && (
-                <Label variant="plain" className="flex items-center gap-2 text-xs">
+                <Label
+                    variant="plain"
+                    className="flex items-center gap-2 text-xs"
+                >
                     <Checkbox
                         checked={!!tally}
                         onCheckedChange={(c) =>
@@ -145,8 +147,9 @@ export function SaveEndsField({
                                             j === i
                                                 ? {
                                                       condition: r.condition,
-                                                      ...(num(e.target.value) !==
-                                                          undefined && {
+                                                      ...(num(
+                                                          e.target.value
+                                                      ) !== undefined && {
                                                           rounds: num(
                                                               e.target.value
                                                           ),

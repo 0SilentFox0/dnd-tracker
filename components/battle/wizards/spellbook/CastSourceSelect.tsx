@@ -22,7 +22,10 @@ export function CastSourceSelect({ book }: { book: Book }) {
 
     return (
         <div className="mb-3 space-y-2 text-sm">
-            <Label variant="plain" className="flex items-center justify-between gap-3">
+            <Label
+                variant="plain"
+                className="flex items-center justify-between gap-3"
+            >
                 {tw('label')}
                 <SelectField
                     aria-label={tw('label')}
@@ -38,7 +41,10 @@ export function CastSourceSelect({ book }: { book: Book }) {
                 />
             </Label>
             {book.view.castLevelOptions.length > 0 && (
-                <Label variant="plain" className="flex items-center justify-between gap-3">
+                <Label
+                    variant="plain"
+                    className="flex items-center justify-between gap-3"
+                >
                     {tw('level')}
                     <SelectField
                         aria-label={tw('level')}

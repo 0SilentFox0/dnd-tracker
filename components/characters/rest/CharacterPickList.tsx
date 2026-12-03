@@ -20,7 +20,10 @@ export function CharacterPickList({
         <ul className="space-y-1">
             {characters.map((c) => (
                 <li key={c.id}>
-                    <Label variant="plain" className="flex min-h-10 items-center gap-3 text-sm">
+                    <Label
+                        variant="plain"
+                        className="flex min-h-10 items-center gap-3 text-sm"
+                    >
                         <Checkbox
                             aria-label={c.name}
                             checked={checked.picked.has(c.id)}

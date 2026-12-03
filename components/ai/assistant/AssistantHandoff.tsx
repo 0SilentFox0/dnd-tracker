@@ -39,7 +39,8 @@ function SourceNotePicker({
             <legend>{t('handoff.notesLegend')}</legend>
             <p className="text-sm">{t('handoff.notesHint')}</p>
             {options.map((note) => (
-                <Label variant="plain"
+                <Label
+                    variant="plain"
                     key={note.canonicalKey}
                     className="flex items-center gap-2"
                 >

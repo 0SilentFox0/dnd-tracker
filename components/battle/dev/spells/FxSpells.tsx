@@ -92,7 +92,10 @@ export function FxSpells({ spells }: { spells: SpellCardData[] }) {
                                 <p className="hud-sc text-lg font-bold">
                                     {picked.name}
                                 </p>
-                                <Label variant="plain" className="mt-1 flex items-center gap-2 text-sm">
+                                <Label
+                                    variant="plain"
+                                    className="mt-1 flex items-center gap-2 text-sm"
+                                >
                                     <Checkbox
                                         checked={bookLook}
                                         onCheckedChange={(v) =>

@@ -60,7 +60,10 @@ export function SpellGrantEditor({
                             }
                         />
                     </Label>
-                    <Label variant="plain" className="flex items-center gap-2 text-xs">
+                    <Label
+                        variant="plain"
+                        className="flex items-center gap-2 text-xs"
+                    >
                         <Checkbox
                             checked={value.uses === 'proficiency'}
                             onCheckedChange={(v) =>
@@ -125,7 +128,10 @@ export function SpellGrantEditor({
                             }))}
                         />
                     </Label>
-                    <Label variant="plain" className="flex items-center gap-2 text-xs">
+                    <Label
+                        variant="plain"
+                        className="flex items-center gap-2 text-xs"
+                    >
                         <Checkbox
                             checked={value.via === 'slotOrGrant'}
                             onCheckedChange={(v) =>

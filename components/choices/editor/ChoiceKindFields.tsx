@@ -41,7 +41,11 @@ export function SkillChoiceFields({ choice, onPatch }: KindFieldsProps) {
             </p>
             <div className="flex flex-wrap gap-3 text-sm">
                 {DND_SKILLS.map((s) => (
-                    <Label variant="plain" key={s} className="flex items-center gap-1">
+                    <Label
+                        variant="plain"
+                        key={s}
+                        className="flex items-center gap-1"
+                    >
                         <Checkbox
                             checked={choice.skills?.includes(s) ?? false}
                             onCheckedChange={() =>
@@ -84,7 +88,11 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
             </Label>
             <div className="flex flex-wrap items-end gap-3 text-sm">
                 {ABILITY_KEYS.map((a) => (
-                    <Label variant="plain" key={a} className="flex items-center gap-1">
+                    <Label
+                        variant="plain"
+                        key={a}
+                        className="flex items-center gap-1"
+                    >
                         <Checkbox
                             checked={choice.abilities?.includes(a) ?? false}
                             onCheckedChange={() =>
@@ -149,7 +157,10 @@ export function SpellChoiceFields({
             />
             {rule && (
                 <div className="flex flex-wrap items-end gap-3 text-sm">
-                    <Label variant="plain" className="flex flex-1 items-center gap-2">
+                    <Label
+                        variant="plain"
+                        className="flex flex-1 items-center gap-2"
+                    >
                         {t('fields.lists')}
                         <CommaListInput
                             aria-label={t('fields.listsAria')}
@@ -240,7 +251,11 @@ export function OptionChoiceFields({
             {choice.kind === 'feat' && (
                 <div className="flex flex-wrap gap-3 text-sm">
                     {FEAT_TYPES.map((type) => (
-                        <Label variant="plain" key={type} className="flex items-center gap-1">
+                        <Label
+                            variant="plain"
+                            key={type}
+                            className="flex items-center gap-1"
+                        >
                             <Checkbox
                                 checked={
                                     choice.featTypes?.includes(type) ?? false

@@ -27,7 +27,8 @@ export function CharacterSkillsSection({
             <HudSection panel title={t('savingThrows')}>
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                     {DND_SAVING_THROWS.map((ability) => (
-                        <Label variant="plain"
+                        <Label
+                            variant="plain"
                             key={ability}
                             className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
                         >
@@ -49,7 +50,8 @@ export function CharacterSkillsSection({
             <HudSection panel title={t('skills')}>
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                     {DND_SKILLS.map((skill) => (
-                        <Label variant="plain"
+                        <Label
+                            variant="plain"
                             key={skill}
                             className="flex h-11 cursor-pointer items-center gap-3 border-b border-hud-line/60"
                         >

@@ -7,43 +7,48 @@ import { HudButton } from '@/components/hud';
 import { useNow } from '@/lib/hooks/common';
 import { clamp } from '@/lib/utils/common/clamp';
 
-export function TurnCountdown({
-    seconds,
-    onElapsed,
-    onStay,
-    onDisable,
-}: {
+interface TurnCountdownProps {
     seconds: number;
     onElapsed: () => void;
     onStay: () => void;
     onDisable: () => void;
-}) {
+}
+
+export function TurnCountdown(props: TurnCountdownProps) {
+    return <TurnCountdownRun key={props.seconds} {...props} />;
+}
+
+function TurnCountdownRun({
+    seconds,
+    onElapsed,
+    onStay,
+    onDisable,
+}: TurnCountdownProps) {
     const t = useTranslations('battle.countdown');
 
-    const [run, setRun] = useState({ seconds, started: 0, stopped: false });
+    const [started] = useState(() => Date.now());
 
     const elapse = useEffectEvent(onElapsed);
 
-    const now = useNow(250, !run.stopped);
+    const [expired, setExpired] = useState(false);
 
-    let cur = run;
-
-    if (run.seconds !== seconds || run.started === 0) {
-        cur = { seconds, started: now, stopped: false };
-        setRun(cur);
-    }
+    const now = useNow(250, !expired);
 
     const left = clamp(
-        seconds - Math.floor((now - cur.started) / 1_000),
+        seconds - Math.floor((now - started) / 1_000),
         0,
         seconds
     );
 
-    if (left <= 0 && !cur.stopped) setRun({ ...cur, stopped: true });
+    const done = left <= 0;
+
+    if (done && !expired) setExpired(true);
 
     useEffect(() => {
-        if (run.stopped) elapse();
-    }, [run.stopped, run.started]);
+        if (!done) return;
+
+        elapse();
+    }, [done]);
 
     return (
         <div className="relative mt-2 flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden border border-[var(--enemy)] bg-[var(--enemy)]/20 px-3.5 py-1.5">

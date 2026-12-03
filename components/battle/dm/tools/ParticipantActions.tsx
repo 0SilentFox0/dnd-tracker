@@ -293,7 +293,10 @@ export function ParticipantActions({
             {hp}
             {unitControl?.isAssignable(participant) &&
                 shown.has('pControl') && (
-                    <Label variant="plain" className="flex items-center gap-1.5 pl-5 text-xs text-[var(--hud-muted)]">
+                    <Label
+                        variant="plain"
+                        className="flex items-center gap-1.5 pl-5 text-xs text-[var(--hud-muted)]"
+                    >
                         {t('controls')}
                         <SelectField
                             value={unitControl.valueOf(participant)}

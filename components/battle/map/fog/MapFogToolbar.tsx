@@ -36,7 +36,10 @@ export function MapFogToolbar({ tool }: { tool: MapFogTool }) {
                 ))}
             </div>
             {tool.mode === 'vision' && (
-                <Label variant="plain" className="flex items-center gap-1 text-hud-muted">
+                <Label
+                    variant="plain"
+                    className="flex items-center gap-1 text-hud-muted"
+                >
                     {t('radius')}
                     <Slider
                         aria-label={t('radius')}

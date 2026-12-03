@@ -148,7 +148,10 @@ function RollsStep({ book }: { book: Book }) {
                 </p>
             )}
             {state.pick?.inputDice && (
-                <Label variant="plain" className="mt-3 flex items-center justify-between gap-3 text-sm">
+                <Label
+                    variant="plain"
+                    className="mt-3 flex items-center justify-between gap-3 text-sm"
+                >
                     <span className="hud-sc font-bold">
                         {state.pick.inputDice.label}
                     </span>
@@ -209,7 +212,11 @@ function OptionPicker({ book }: { book: Book }) {
                 {tw('pickOption')}
             </legend>
             {text.lines(state.pick.options).map((label, i) => (
-                <Label variant="plain" key={i} className="flex items-start gap-2">
+                <Label
+                    variant="plain"
+                    key={i}
+                    className="flex items-start gap-2"
+                >
                     <Radio
                         name="spell-option"
                         checked={state.optionIndex === i}
@@ -231,7 +238,10 @@ function ChoicePicker({ book }: { book: Book }) {
     if (!castChoices) return null;
 
     return (
-        <Label variant="plain" className="mt-3 flex items-center justify-between gap-3 text-sm">
+        <Label
+            variant="plain"
+            className="mt-3 flex items-center justify-between gap-3 text-sm"
+        >
             {tw(castChoices.kind === 'unit' ? 'pickForm' : 'pickSpell')}
             <SelectField
                 aria-label={tw(

@@ -215,7 +215,8 @@ export function ApiTokenList({
                         onSubmit={(e) => void submit(e)}
                         className="space-y-1"
                     >
-                        <Label variant="plain"
+                        <Label
+                            variant="plain"
                             htmlFor="api-token-name"
                             className="text-sm text-hud-muted"
                         >
@@ -233,7 +234,8 @@ export function ApiTokenList({
                                 {t('tokens.dialog.scopes')}
                             </legend>
                             {scopes.map((scope) => (
-                                <Label variant="plain"
+                                <Label
+                                    variant="plain"
                                     key={scope}
                                     className="flex items-center gap-2 text-sm text-hud-ink"
                                 >

@@ -127,7 +127,10 @@ export function ChoiceOptionsEditor({
                                     )}
                             </div>
                             <div className="flex flex-wrap items-center gap-3 text-sm">
-                                <Label variant="plain" className="flex items-center gap-2">
+                                <Label
+                                    variant="plain"
+                                    className="flex items-center gap-2"
+                                >
                                     {t('options.minLevel')}
                                     <Input
                                         type="number"
@@ -148,7 +151,8 @@ export function ChoiceOptionsEditor({
                                 {value
                                     .filter((o) => o.id !== option.id)
                                     .map((o) => (
-                                        <Label variant="plain"
+                                        <Label
+                                            variant="plain"
                                             key={o.id}
                                             className="flex items-center gap-1"
                                         >

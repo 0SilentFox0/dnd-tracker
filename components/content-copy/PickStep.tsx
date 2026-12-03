@@ -60,7 +60,10 @@ export function PickStep({
                     onChange={search.query.set}
                     label={t('search')}
                 />
-                <Label variant="plain" className="flex items-center gap-2 text-sm">
+                <Label
+                    variant="plain"
+                    className="flex items-center gap-2 text-sm"
+                >
                     <Checkbox
                         checked={allVisible}
                         onCheckedChange={toggleVisible}
@@ -70,7 +73,10 @@ export function PickStep({
                 <ul className="max-h-48 space-y-1 overflow-y-auto">
                     {search.items.map((item) => (
                         <li key={item.id}>
-                            <Label variant="plain" className="flex items-center gap-2 py-1 text-sm">
+                            <Label
+                                variant="plain"
+                                className="flex items-center gap-2 py-1 text-sm"
+                            >
                                 <Checkbox
                                     checked={selection.itemIds.includes(
                                         item.id
@@ -99,7 +105,10 @@ export function PickStep({
             </section>
             <section className="space-y-2">
                 <h3 className="text-sm font-semibold">{t('campaignsTitle')}</h3>
-                <Label variant="plain" className="flex items-center gap-2 text-sm font-medium">
+                <Label
+                    variant="plain"
+                    className="flex items-center gap-2 text-sm font-medium"
+                >
                     <Checkbox
                         checked={selection.all}
                         onCheckedChange={(v) =>
@@ -111,7 +120,10 @@ export function PickStep({
                 <ul className="max-h-48 space-y-1 overflow-y-auto">
                     {campaigns.map((campaign) => (
                         <li key={campaign.id}>
-                            <Label variant="plain" className="flex items-center gap-2 py-1 text-sm">
+                            <Label
+                                variant="plain"
+                                className="flex items-center gap-2 py-1 text-sm"
+                            >
                                 <Checkbox
                                     disabled={selection.all}
                                     checked={

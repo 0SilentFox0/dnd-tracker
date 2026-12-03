@@ -58,7 +58,8 @@ export function PlanPendingCard({
                             disabled={isPending}
                             onCheckedChange={() => toggle(i)}
                         />
-                        <Label variant="plain"
+                        <Label
+                            variant="plain"
                             htmlFor={`plan-pending-${current.item.id}-${i}`}
                             className="min-w-0 flex-1"
                         >

@@ -113,7 +113,8 @@ export function ClassLevelUpDialog({
             >
                 <fieldset className="space-y-2">
                     {entries.map((entry) => (
-                        <Label variant="plain"
+                        <Label
+                            variant="plain"
                             key={entry.classId}
                             className="flex items-center gap-2 text-sm"
                         >
@@ -130,7 +131,10 @@ export function ClassLevelUpDialog({
                         </Label>
                     ))}
                     {available.length > 0 && (
-                        <Label variant="plain" className="flex items-center gap-2 text-sm">
+                        <Label
+                            variant="plain"
+                            className="flex items-center gap-2 text-sm"
+                        >
                             <Radio
                                 name="class-pick"
                                 checked={choice === NEW_CLASS}

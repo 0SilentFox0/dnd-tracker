@@ -159,7 +159,11 @@ export function ItemCastingFields({
                             const label = t(key);
 
                             return (
-                                <Label variant="plain" key={key} className="text-xs">
+                                <Label
+                                    variant="plain"
+                                    key={key}
+                                    className="text-xs"
+                                >
                                     {label}
                                     <Input
                                         aria-label={t('numberAria', { label })}
@@ -182,7 +186,10 @@ export function ItemCastingFields({
                             );
                         })}
                     </div>
-                    <Label variant="plain" className="flex items-center gap-2 text-xs">
+                    <Label
+                        variant="plain"
+                        className="flex items-center gap-2 text-xs"
+                    >
                         <Checkbox
                             checked={!!spell.upcast}
                             onCheckedChange={(v) =>
