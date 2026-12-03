@@ -302,6 +302,13 @@
       "pull": "Pulls to the centre",
       "effects": "Effects",
       "addEffect": "+ effect",
+      "light": "Light in the zone",
+      "lightOptions": {
+        "none": "No change",
+        "bright": "Bright light",
+        "dim": "Dim light",
+        "darkness": "Magical darkness"
+      },
       "expires": "Zone expires",
       "move": "Zone moves",
       "moveFeet": "Distance (ft)",

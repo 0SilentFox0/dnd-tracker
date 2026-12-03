@@ -391,6 +391,13 @@
           "engulfed": "Engulfed"
         }
       }
+    },
+    "emitLight": {
+      "label": "Emit light",
+      "fields": {
+        "bright": "Bright light radius (ft)",
+        "dim": "Additional dim light (ft)"
+      }
     }
   },
   "triggers": {
@@ -651,6 +658,12 @@
       "fields": {
         "kind": "Terrain"
       }
+    },
+    "inLight": {
+      "label": "In light level",
+      "fields": {
+        "level": "Light level"
+      }
     }
   },
   "stats": {
@@ -737,7 +750,8 @@
       "darkvision": "Darkvision",
       "blindsight": "Blindsight",
       "tremorsense": "Tremorsense",
-      "truesight": "Truesight"
+      "truesight": "Truesight",
+      "seeInvisible": "Seeing invisible"
     },
     "attackAbility": {
       "strength": "Strength",
@@ -947,6 +961,11 @@
       "large": "Large",
       "huge": "Huge",
       "gargantuan": "Gargantuan"
+    },
+    "level": {
+      "bright": "bright light",
+      "dim": "dim light",
+      "darkness": "darkness"
     }
   },
   "damageFilters": {
@@ -1098,7 +1117,8 @@
         "banish": "banished from the map × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
         "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
         "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round} other {}}"
-      }
+      },
+      "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further"
     },
     "flags": {
       "sense": "{sense} {range} ft",
@@ -1159,7 +1179,8 @@
         "charm": "charm"
       },
       "damageReduction": "reduces damage by {amount}{hasTypes, select, yes { ({types})} other {}} per hit{perTurn, select, yes {, once per turn} other {}}",
-      "damageThreshold": "damage threshold {value}: lower damage is ignored"
+      "damageThreshold": "damage threshold {value}: lower damage is ignored",
+      "revealed": "outlined by light: invisibility grants no benefit"
     },
     "unknownEffect": "unknown effect ({kind})",
     "triggers": {
@@ -1234,6 +1255,12 @@
         "barrier": "a barrier",
         "hazard": "hazardous terrain",
         "difficult": "difficult terrain"
+      },
+      "inLight": "{who} is in {level}",
+      "lightLevels": {
+        "bright": "bright light",
+        "dim": "dim light",
+        "darkness": "darkness"
       }
     },
     "spellOnly": {

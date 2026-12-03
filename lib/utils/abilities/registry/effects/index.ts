@@ -19,6 +19,7 @@ import {
 import { applyCopySpellBuffs } from './copy-buffs';
 import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { matchParams } from './effect-match';
+import { describeEmitLight } from './emit-light';
 import { applyEndEffect, applyRepeatSave } from './end-effects';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
@@ -637,6 +638,18 @@ const BASE_EFFECT_REGISTRY: {
         ],
         describe: describeLeaveMap,
         apply: applyLeaveMap,
+    },
+    emitLight: {
+        kind: 'emitLight',
+        static: true,
+        fields: [
+            { name: 'bright', input: 'number' },
+            { name: 'dim', input: 'number' },
+            TARGET_FIELD,
+            DURATION_FIELD,
+        ],
+        describe: describeEmitLight,
+        apply: (i) => applyStatic(i as never, describeEffectText),
     },
     when: {
         kind: 'when',

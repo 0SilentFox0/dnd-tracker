@@ -2,6 +2,7 @@ import type { FieldMeta } from './fields';
 import { conditionKeysAll, conditionKeySegment } from './labels';
 
 import { AttackType } from '@/lib/constants/battle';
+import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import { MONSTER_SIZES } from '@/lib/constants/monster';
 import {
     eventActorId,
@@ -24,6 +25,7 @@ import {
 import { TERRAIN_CONDITION_KINDS } from '@/lib/utils/abilities/schema/kinds';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isAdjacent } from '@/lib/utils/battle/grid/occupancy';
 import {
@@ -32,6 +34,7 @@ import {
 } from '@/lib/utils/battle/participant/size';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { hpRatio } from '@/lib/utils/battle/view/health';
+import { lightAt,type LightEmitter } from '@/lib/utils/battle/vision/light';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
@@ -47,6 +50,8 @@ export interface ConditionContext {
     adjacent?: (a: BattleParticipant, b: BattleParticipant) => boolean;
     rules?: Pick<Ruleset, 'system'>;
     map?: BattleMapConfig | null;
+    /** Light sources for `inLight`; collected by the caller (conditions cannot import the ability engine). */
+    emitters?: LightEmitter[];
     /** Save of the current target in this cast or zone tick; absent outside a save */
     save?: { success: boolean; margin: number };
 }
@@ -114,6 +119,16 @@ export const CONDITION_REGISTRY: Record<
                 name: 'kind',
                 input: 'select',
                 options: TERRAIN_CONDITION_KINDS.map((value) => ({ value })),
+            },
+        ],
+    },
+    inLight: {
+        fields: [
+            WHO,
+            {
+                name: 'level',
+                input: 'select',
+                options: LIGHT_LEVELS.map((value) => ({ value })),
             },
         ],
     },
@@ -251,6 +266,13 @@ export function describeCondition(c: Condition): Segment[] {
                 seg('summary.conditions.onTerrain', {
                     who: who(c.who),
                     kind: seg(`summary.conditions.terrainKinds.${c.kind}`),
+                }),
+            ];
+        case 'inLight':
+            return [
+                seg('summary.conditions.inLight', {
+                    who: who(c.who),
+                    level: seg(`summary.conditions.lightLevels.${c.level}`),
                 }),
             ];
         case 'hasMark':
@@ -438,6 +460,23 @@ export function evaluateCondition(
             return subjects(c.who, ctx).some((p) =>
                 cellsOf(p, grid).some(
                     (cell) => terrain[cellKey(cell)]?.kind === c.kind
+                )
+            );
+        }
+        case 'inLight': {
+            const map = ctx.map;
+
+            if (!map) return false;
+
+            const grid = gridOf(map);
+
+            const feet = ctx.rules ? cellFeetOf(ctx.rules) : undefined;
+
+            return subjects(c.who, ctx).some((p) =>
+                cellsOf(p, grid).some(
+                    (cell) =>
+                        lightAt(map, ctx.emitters ?? [], cellKey(cell), feet)
+                            .level === c.level
                 )
             );
         }

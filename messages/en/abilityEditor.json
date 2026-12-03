@@ -169,6 +169,9 @@
     "noHealing": {
       "label": "Cannot be healed"
     },
+    "revealed": {
+      "label": "Revealed by light (no invisibility benefit)"
+    },
     "guaranteedHit": {
       "label": "Guaranteed hit"
     },
