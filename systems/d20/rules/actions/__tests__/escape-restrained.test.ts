@@ -112,3 +112,35 @@ describe('escape', () => {
         expect(escapableEffect(me)?.id).toBe('g');
     });
 });
+
+describe('escape from off-map effects', () => {
+    const swallowed = (dc: number) =>
+        withEffects([
+            makeEffect('eng', {
+                type: 'buff',
+                effects: [],
+                offMap: {
+                    mode: 'engulfed',
+                    hostId: 'x',
+                    escape: { ability: 'strength', dc },
+                },
+            }),
+        ]);
+
+    it('is offered as an escapable effect', () => {
+        expect(escapableEffect(swallowed(10))?.id).toBe('eng');
+    });
+
+    it('success removes the off-map effect', () => {
+        const result = run(swallowed(5), HIGH);
+
+        expect(types(result.participants)).toEqual([]);
+    });
+
+    it('failure keeps the effect and checks against its dc', () => {
+        const result = run(swallowed(40), LOW);
+
+        expect(types(result.participants)).toEqual(['eng']);
+        expect(JSON.stringify(result.message)).toContain('escapeFail');
+    });
+});

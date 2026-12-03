@@ -1,4 +1,8 @@
-import { escapeAgainstDc, escapeContest } from './contest';
+import {
+    escapeAgainstDc,
+    escapeContest,
+    escapeWithAbility,
+} from './contest';
 import type { GrappleActionInput, GrappleActionResult } from './types';
 
 import {
@@ -19,6 +23,7 @@ export function escapableEffect(
     );
 
     return (
+        actor.battleData.activeEffects.find((e) => e.offMap?.escape) ??
         conditions.find((e) => e.effects[0]?.type === 'grappled') ??
         conditions.find(
             (e) =>
@@ -46,8 +51,18 @@ export function runEscape(
         ? findParticipant(participants, sourceId)
         : undefined;
 
-    const check =
-        target?.escapeDc !== undefined
+    const offMapEscape = target?.offMap?.escape;
+
+    const check = offMapEscape
+        ? escapeWithAbility({
+              escaper: actor,
+              ability: offMapEscape.ability,
+              dc: offMapEscape.dc,
+              participants,
+              rules,
+              rng: input.rng,
+          })
+        : target?.escapeDc !== undefined
             ? escapeAgainstDc({
                   escaper: actor,
                   dc: target.escapeDc,
@@ -75,6 +90,15 @@ export function runEscape(
                 tail,
             }),
         };
+
+    if (offMapEscape && target) {
+        const { participant } = removeEffects(actor, (e) => e.id === target.id);
+
+        return {
+            participants: replaceParticipant(participants, participant),
+            message: textRef('battleActions.grapple.escapeFree', { name, tail }),
+        };
+    }
 
     const prefix = abilityPrefix(target?.abilityKey);
 

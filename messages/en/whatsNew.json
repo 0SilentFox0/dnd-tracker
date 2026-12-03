@@ -1,4 +1,8 @@
 {
+  "2026-12-03-off-map": {
+    "title": "Banish, ethereal and swallow effects, flying and teleport options",
+    "body": "Abilities can now take a creature off the map: banished, ethereal or swallowed by a host, with an optional escape check and damage each round. Off-map creatures show a badge in the initiative list and a faded token for the DM, and they return to their cell (or the nearest free one) when the effect ends. Movement modes such as flying and push or teleport options are available in the ability editor."
+  },
   "2026-12-03-zones-walls": {
     "title": "Moving zones, barriers, traps and walls with HP",
     "body": "Spell zones can now move (by an action, a bonus action or on their own), act at the end of a turn, on a given round or per distance moved, and block entering or leaving. Traps can stay hidden and vanish after triggering. Walls can be rings and domes, be transparent, stop ranged attacks, give cover and break into segments with AC and HP. Antimagic zones suppress spells inside, and the spell editor has fields for all of it."
