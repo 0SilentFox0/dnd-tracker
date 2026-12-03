@@ -246,6 +246,13 @@ function registerFollowUps(input: ResolveEffectsInput): void {
 
     const round = params.currentRound;
 
+    if (tag)
+        state.summons = state.summons.map((s) =>
+            s.expiresRound !== undefined && !s.concentrationOf
+                ? { ...s, concentrationOf: tag }
+                : s
+        );
+
     applyGrantCasts({
         flow,
         effects,

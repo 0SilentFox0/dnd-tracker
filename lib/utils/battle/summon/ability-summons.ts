@@ -11,7 +11,7 @@ import {
     appendToInitiativeEnd,
     nextInstanceNumber,
 } from '@/lib/utils/battle/summon/append-summoned-unit';
-import { buildInlineSummon } from '@/lib/utils/battle/summon/inline-summon';
+import { buildInlineSummon, lifeOf } from '@/lib/utils/battle/summon/inline-summon';
 import {
     buildPhantom,
     dismissPhantoms,
@@ -233,7 +233,15 @@ export async function applyAbilitySummons(
                     ...scaled.basicInfo,
                     controlledBy: owner.basicInfo.controlledBy,
                 },
-                battleData: { ...scaled.battleData, summonedBy: req.ownerId },
+                battleData: {
+                    ...scaled.battleData,
+                    summonedBy: req.ownerId,
+                    ...(req.spellId &&
+                        (req.expiresRound !== undefined ||
+                            req.concentrationOf) && {
+                            summonLife: lifeOf(req),
+                        }),
+                },
             };
 
             const weakened = banish(next, withOwner);

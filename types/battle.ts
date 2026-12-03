@@ -395,6 +395,11 @@ export interface BattleParticipantBattleData {
         expiresRound?: number;
         concentrationOf?: { casterId: string; castId: string };
     };
+    summonLife?: {
+        spellId: string;
+        expiresRound?: number;
+        concentrationOf?: { casterId: string; castId: string };
+    };
     transform?: TransformState;
     dismissed?: boolean;
     extraTurnActive?: boolean;

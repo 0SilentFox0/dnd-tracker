@@ -3,6 +3,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
     participantNames,
@@ -32,11 +33,25 @@ export function applySummon(
         effect.scaling && owner
             ? resolveSummonScaling(effect.scaling, {
                   caster: owner,
-                  slotLevel: input.ctx.slotLevel ?? 0,
-                  spellLevel: 0,
+                  slotLevel:
+                      input.ctx.slotLevel ??
+                      (input.event.type === 'spellCast'
+                          ? input.event.castLevel
+                          : undefined) ??
+                      0,
+                  spellLevel:
+                      input.event.type === 'spellCast'
+                          ? (input.event.level ?? 0)
+                          : 0,
                   spellDc: owner.spellcasting.spellSaveDC ?? 10,
                   spellAttack: spellAttackBonus(owner, input.ctx.rules),
               })
+            : undefined;
+
+    const expiresRound =
+        effect.duration && spellId
+            ? input.ctx.round +
+              durationRounds(effect.duration, owner, input.ctx.rng)
             : undefined;
 
     return {
@@ -52,6 +67,7 @@ export function applySummon(
                 casterLevel,
                 spellId,
                 ...(scaling && { scaling }),
+                ...(expiresRound !== undefined && { expiresRound }),
             },
         ],
     };

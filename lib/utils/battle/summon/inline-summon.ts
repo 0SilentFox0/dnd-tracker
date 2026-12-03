@@ -22,7 +22,7 @@ const GRID_SIZE: Record<InlineSummon['size'], number> = {
     large: 2,
 };
 
-function inlineUnitRow(
+export function inlineUnitRow(
     inline: InlineSummon,
     id: string,
     campaignId: string
@@ -71,6 +71,18 @@ function inlineUnitRow(
         sourceId: null,
         sourceHash: null,
     });
+}
+
+export function lifeOf(
+    req: Pick<SummonRequest, 'spellId' | 'expiresRound' | 'concentrationOf'>
+): NonNullable<BattleParticipant['battleData']['summonLife']> {
+    return {
+        spellId: req.spellId ?? '',
+        ...(req.expiresRound !== undefined && {
+            expiresRound: req.expiresRound,
+        }),
+        ...(req.concentrationOf && { concentrationOf: req.concentrationOf }),
+    };
 }
 
 interface BuildInput {
@@ -126,17 +138,8 @@ export async function buildInlineSummon({
         battleData: {
             ...scaled.battleData,
             summonedBy: owner.basicInfo.id,
-            ...(inline.hp === null && {
-                object: {
-                    spellId: req.spellId ?? '',
-                    ...(req.expiresRound !== undefined && {
-                        expiresRound: req.expiresRound,
-                    }),
-                    ...(req.concentrationOf && {
-                        concentrationOf: req.concentrationOf,
-                    }),
-                },
-            }),
+            summonLife: lifeOf(req),
+            ...(inline.hp === null && { object: lifeOf(req) }),
         },
     };
 
