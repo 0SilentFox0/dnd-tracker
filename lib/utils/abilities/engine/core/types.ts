@@ -20,6 +20,7 @@ export interface AbilityRunContext {
     map?: BattleMapConfig | null;
     rules: Ruleset;
     crit?: CritPicker;
+    aim?: GridPoint;
 }
 
 export interface InlineSummon {

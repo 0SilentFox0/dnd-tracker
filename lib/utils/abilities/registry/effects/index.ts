@@ -567,6 +567,17 @@ const BASE_EFFECT_REGISTRY: {
         fields: [
             { name: 'feet', input: 'number' },
             { name: 'from', input: 'select', options: [{ value: 'caster' }] },
+            {
+                name: 'mode',
+                input: 'select',
+                optional: true,
+                options: [
+                    { value: 'away' },
+                    { value: 'toward' },
+                    { value: 'toCell' },
+                ],
+            },
+            { name: 'teleport', input: 'toggle', optional: true },
             TARGET_FIELD,
         ],
         describe: describePush,

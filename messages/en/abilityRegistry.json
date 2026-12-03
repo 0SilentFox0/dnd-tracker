@@ -113,11 +113,18 @@
       "label": "Push",
       "fields": {
         "feet": "Feet (5–30)",
-        "from": "From"
+        "from": "From",
+        "mode": "Direction",
+        "teleport": "Teleport"
       },
       "options": {
         "from": {
           "caster": "From the caster"
+        },
+        "mode": {
+          "away": "Away from the caster",
+          "toward": "Toward the caster",
+          "toCell": "To the chosen cell"
         }
       }
     },
@@ -1010,6 +1017,9 @@
       "when": "if {if}: {then}{hasElse, select, yes {; otherwise: {else}} other {}}",
       "help": "advantage for an ally on their next attack",
       "push": "push {feet} ft away from the caster",
+      "pull": "pull {feet} ft toward the caster",
+      "moveTo": "move up to {feet} ft toward the chosen cell",
+      "teleportTo": "teleport up to {feet} ft to the chosen cell",
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
       "wfrpWard": "Ward {value}+",
       "wfrpSize": "Size: {size}",
