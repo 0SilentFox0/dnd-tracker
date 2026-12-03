@@ -23,6 +23,7 @@ import type {
     RuleSystemMagic,
     SpellPowerSource,
 } from '@/lib/utils/rules/systems/types';
+import { attributesOf } from '@/lib/utils/spells/model/attributes';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -100,7 +101,7 @@ const step = (key: string, value: number): MitigateStep => ({
 const totalLabel = textRef('battleWfrp.damage.total');
 
 const isFireSpell = (spell: SpellPowerSource, magic: SpellMagic): boolean =>
-    magic.attribute?.condition === 'ablaze' ||
+    attributesOf(magic).some((a) => a.condition === 'ablaze') ||
     spell.definition.effects.some((e) => e.damageType === 'fire');
 
 function ignoredOf(magic: SpellMagic | undefined) {

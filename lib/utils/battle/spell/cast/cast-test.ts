@@ -43,7 +43,12 @@ export function applyCastAttribute(
         affectedIds(state),
         spellMagic,
         state.flow.ctx.round,
-        state.flow.ctx.rules
+        state.flow.ctx.rules,
+        {
+            sl: state.castMargin,
+            casterId: state.caster.basicInfo.id,
+            rng: state.rng,
+        }
     );
 
     state.flow.ps = r.participants;

@@ -12,6 +12,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
+    attributesOf,
+    withFirstAttribute,
+} from '@/lib/utils/spells/model/attributes';
+import {
     asMagicSpell,
     DEFAULT_SPELL_MAGIC,
     withSpellMagic,
@@ -80,9 +84,9 @@ export function SpellMagicFields({
     const set = (patch: Partial<typeof magic>) =>
         setFormData(withSpellMagic(formData, { ...magic, ...patch }));
 
-    const condition = conditions.find(
-        (c) => c.key === magic.attribute?.condition
-    );
+    const first = attributesOf(magic)[0];
+
+    const condition = conditions.find((c) => c.key === first?.condition);
 
     const levelCap = Math.min(condition?.maxLevel ?? 1, MAX_ATTRIBUTE_LEVELS);
 
@@ -139,7 +143,7 @@ export function SpellMagicFields({
                                 {te(`targetTag_${tag}`)}
                             </label>
                         ))}
-                    {magic.attribute && levelCap > 1 && (
+                    {first && levelCap > 1 && (
                         <div>
                             <Label htmlFor="magic-attribute-levels">
                                 {te('attributeLevels')}
@@ -148,15 +152,13 @@ export function SpellMagicFields({
                                 id="magic-attribute-levels"
                                 min={1}
                                 max={levelCap}
-                                value={magic.attribute.levels}
+                                value={first.levels ?? 1}
                                 onCommit={(levels) =>
                                     set({
-                                        attribute: {
-                                            condition:
-                                                magic.attribute?.condition ??
-                                                '',
+                                        attribute: withFirstAttribute(magic, {
+                                            ...first,
                                             levels,
-                                        },
+                                        }),
                                     })
                                 }
                                 className="w-24"

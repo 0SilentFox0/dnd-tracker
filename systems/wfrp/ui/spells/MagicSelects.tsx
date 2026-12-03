@@ -5,6 +5,10 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import {
+    attributesOf,
+    withFirstAttribute,
+} from '@/lib/utils/spells/model/attributes';
 import type { DEFAULT_SPELL_MAGIC } from '@/lib/utils/spells/model/form';
 import { SPELL_MAGIC_KINDS } from '@/lib/utils/spells/model/schema';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
@@ -82,12 +86,18 @@ export function MagicSelects({
                 <Label htmlFor="magic-attribute">{te('attribute')}</Label>
                 <SelectField
                     id="magic-attribute"
-                    value={magic.attribute?.condition ?? ''}
+                    value={attributesOf(magic)[0]?.condition ?? ''}
                     onValueChange={(key) =>
                         set({
-                            attribute: key
-                                ? { condition: key, levels: 1 }
-                                : undefined,
+                            attribute: withFirstAttribute(
+                                magic,
+                                key
+                                    ? {
+                                          ...attributesOf(magic)[0],
+                                          condition: key,
+                                      }
+                                    : undefined
+                            ),
                         })
                     }
                     placeholder={te('attribute')}

@@ -49,15 +49,32 @@ export const SPELL_MAGIC_KINDS = [
 
 export type SpellMagicKind = (typeof SPELL_MAGIC_KINDS)[number];
 
+export const AttributeEntrySchema = z.object({
+    condition: z.string().min(1).max(40),
+    levels: z.number().int().min(1).max(3).optional(),
+    /** +1 level per N cast SL, at least 1 level */
+    perSl: z.number().int().min(1).max(6).optional(),
+    rounds: z
+        .union([
+            z.number().int().min(1).max(100),
+            z.object({ formula: z.string().max(40) }),
+        ])
+        .optional(),
+    /** Test key the bearer rolls at round end to shed the condition */
+    endTest: z.string().max(40).optional(),
+});
+
+export type AttributeEntry = z.infer<typeof AttributeEntrySchema>;
+
 export const SpellMagicSchema = z.object({
     cn: z.number().int().min(0).max(30),
     kind: z.enum(SPELL_MAGIC_KINDS),
     overcast: z.enum(['dice', 'targets']).nullable().default(null),
     attribute: z
-        .object({
-            condition: z.string().min(1).max(40),
-            levels: z.number().int().min(1).max(3),
-        })
+        .union([
+            AttributeEntrySchema,
+            z.array(AttributeEntrySchema).min(1).max(4),
+        ])
         .optional(),
     /** Damage is a magic missile: the caster's power bonus is added and the cast roll picks the hit location */
     missile: z.boolean().optional(),

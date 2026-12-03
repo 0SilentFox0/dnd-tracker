@@ -191,7 +191,8 @@ export interface RuleSystemTestedMagic {
         targetIds: string[],
         magic: SpellMagic,
         round: number,
-        rules?: Ruleset
+        rules?: Ruleset,
+        cast?: { sl?: number; casterId?: string; rng?: Rng }
     ): SystemConditionResult;
     /** Token badge for banked channelling */
     badge(p: BattleParticipant): ActiveEffect | null;

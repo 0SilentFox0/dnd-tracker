@@ -197,7 +197,8 @@ const GRANT_STATS: readonly string[] = [
 function grantIssues(rec: Record<string, unknown>, issues: string[]) {
     const ability = isRecord(rec.ability) ? rec.ability : null;
 
-    const nested = ability && Array.isArray(ability.effects) ? ability.effects : [];
+    const nested =
+        ability && Array.isArray(ability.effects) ? ability.effects : [];
 
     if (!ability || nested.length === 0)
         return void issues.push('grantAbility needs an ability with effects');
@@ -507,8 +508,11 @@ export function spellIssues(row: Row): string[] {
 
     const dice = typeof row.dice === 'number' ? row.dice : 0;
 
-    const attribute =
-        magic && isRecord(magic.attribute) ? magic.attribute : null;
+    const attributes = magic
+        ? ([] as unknown[]).concat(magic.attribute ?? []).filter(isRecord)
+        : [];
+
+    const attribute = attributes.length > 0 ? attributes : null;
 
     const manual = row.executionMode === 'manual';
 
@@ -548,8 +552,8 @@ export function spellIssues(row: Row): string[] {
             issues.push('spell has neither an effect nor an attribute');
     }
 
-    if (attribute) {
-        const condition = String(attribute.condition);
+    for (const entry of attribute ?? []) {
+        const condition = String(entry.condition);
 
         if (!(WFRP_CONDITION_KEYS as readonly string[]).includes(condition))
             issues.push(
