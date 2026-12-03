@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { MultiSelectField } from '@/components/abilities/fields/MultiSelectField';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Input } from '@/components/ui/input';
@@ -25,7 +27,7 @@ export function TerrainSegmentEditor({
 }: TerrainSegmentEditorProps) {
     const t = useTranslator('editors');
 
-    const tDamage = useTranslator('gameTerms.damageTypes');
+    const tDamage = useTranslations('gameTerms.damageTypes');
 
     const f = (key: string) => t(`spellEffects.fields.createTerrain.${key}`);
 
@@ -78,11 +80,26 @@ export function TerrainSegmentEditor({
                     </Label>
                     <MultiSelectField
                         id={`${path}.${key}`}
-                        value={segment[key]}
-                        meta={{ name: key, input: 'multiselect', options }}
+                        value={
+                            Array.isArray(segment[key])
+                                ? segment[key]
+                                : undefined
+                        }
+                        meta={{
+                            name: key,
+                            label: f(`segmentTypes.${key}`),
+                            input: 'multiselect',
+                            options,
+                        }}
                         onChange={(next) =>
                             onChange(
-                                setSegmentTypes(segment, key, next)
+                                setSegmentTypes(
+                                    segment,
+                                    key,
+                                    next === 'all'
+                                        ? options.map((o) => o.value)
+                                        : next
+                                )
                             )
                         }
                     />

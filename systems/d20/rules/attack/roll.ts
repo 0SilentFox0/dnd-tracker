@@ -17,9 +17,9 @@ import {
     rollDiceBonuses,
     type Ruleset,
     type StaticEffect,
+    suppressionFilter,
     withSelf,
 } from '@/lib/utils/battle/kit';
-import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

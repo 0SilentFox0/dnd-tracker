@@ -16,11 +16,11 @@ import {
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { ammoStatus, spendAmmo } from '@/lib/utils/battle/ammo';
+import { spendAttack } from '@/lib/utils/battle/attack/attacks-left';
 import {
     canUseInspiration,
     spendInspiration,
 } from '@/lib/utils/battle/attack/inspiration';
-import { spendAttack } from '@/lib/utils/battle/attack/off-hand';
 import {
     findAttack,
     requestedTargetIds,
@@ -160,8 +160,7 @@ function attackSegmentMutation(
 ): MutationResult {
     const attacker = findParticipant(ctx.participants, data.attackerId);
 
-    const attack =
-        attacker && findAttack(attacker, data.attackId, data.offHand);
+    const attack = attacker && findAttack(attacker, data.attackId);
 
     if (!attacker || !attack)
         throw ruleErrorOf('action_rejected', REJECT.noSuchAbility);

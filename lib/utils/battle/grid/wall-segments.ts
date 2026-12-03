@@ -5,6 +5,7 @@ import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
 import { rollAttackDamage } from '@/lib/utils/battle/damage/roll-attack';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, WallSegment } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -88,13 +89,15 @@ export function attackSegment({
 
     if (!seg) return { map, log: [], hit: false, damage: 0 };
 
-    const roll = d20 ?? rollDie(20, rng);
+    const sides = ruleSystemOf(rules).combat.dice;
+
+    const roll = d20 ?? rollDie(sides, rng);
 
     const bonus = calculateAttackBonus(attacker, attack, rules);
 
     const total = roll + bonus;
 
-    const hit = roll !== 1 && (roll === 20 || total >= seg.ac);
+    const hit = roll !== 1 && (roll === sides || total >= seg.ac);
 
     const name = attacker.basicInfo.name;
 

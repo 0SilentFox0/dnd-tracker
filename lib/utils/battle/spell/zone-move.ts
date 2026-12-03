@@ -41,22 +41,6 @@ export type MoveZoneResult =
       }
     | { ok: false; error: ApiErrorKey };
 
-export interface MovableZone {
-    id: string;
-    name: string;
-    feet: number;
-}
-
-export function movableZonesOf(
-    map: BattleMapConfig | null | undefined,
-    casterId: string,
-    by: 'action' | 'bonusAction'
-): MovableZone[] {
-    return Object.entries(map?.spellZones ?? {})
-        .filter(([, z]) => z.casterId === casterId && z.move?.by === by)
-        .map(([id, z]) => ({ id, name: z.spellName, feet: z.move?.feet ?? 0 }));
-}
-
 const fail = (error: ApiErrorKey): MoveZoneResult => ({ ok: false, error });
 
 export function moveZone(input: MoveZoneInput): MoveZoneResult {

@@ -43,7 +43,6 @@ export function useSegmentTargets(
                 attackerId: attacker.basicInfo.id,
                 targetSegmentId: segmentId,
                 attackId: attack.id ?? attack.name,
-                offHand: attack.hand === 'off' || undefined,
                 serverRoll: true,
                 damageRolls: [],
             });

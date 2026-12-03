@@ -12,7 +12,7 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     type MovableZone,
     movableZonesOf,
-} from '@/lib/utils/battle/spell/zone-move';
+} from '@/lib/utils/battle/spell/movable-zones';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
 

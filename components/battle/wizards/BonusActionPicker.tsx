@@ -142,7 +142,7 @@ export function BonusActionPicker({
                                     data-ux-tile
                                     disabled={cooldownLeft > 0 || isPending}
                                     onClick={() => pick(a)}
-                                    className="flex min-h-14 w-full items-center gap-3 border border-white/15 px-3 py-2.5 text-left disabled:opacity-50"
+                                    className="flex min-h-12 w-full items-center gap-3 border border-white/15 px-3 py-2.5 text-left disabled:opacity-50"
                                 >
                                     {icon ? (
                                         <OptimizedImage
