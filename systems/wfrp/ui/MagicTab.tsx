@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { KnownSpellsEditor } from './spells/KnownSpellsEditor';
 import { skillLabel } from './skill-label';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
@@ -27,7 +28,7 @@ function targetOf(
 }
 
 export function MagicTab() {
-    const { sheet } = useProfile();
+    const { sheet, campaignId, characterId, canEdit } = useProfile();
 
     const t = useTranslations('wfrpMagic.ui.sheet');
 
@@ -58,6 +59,12 @@ export function MagicTab() {
                     <b className="text-lg text-hud-ink">{channelling ?? '—'}</b>
                 </span>
             </div>
+            {canEdit && sheet.viewer.isDM && (
+                <KnownSpellsEditor
+                    campaignId={campaignId}
+                    characterId={characterId}
+                />
+            )}
             {groups.length === 0 ? (
                 <EmptySpellBook text={t('empty')} />
             ) : (

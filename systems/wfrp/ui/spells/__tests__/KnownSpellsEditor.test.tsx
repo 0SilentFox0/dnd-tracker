@@ -1,0 +1,41 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const mutate = vi.fn();
+
+vi.mock('@/lib/hooks/characters', () => ({
+    useCharacter: () => ({ data: { knownSpells: ['a', 'b'] } }),
+    useUpdateCharacter: () => ({ mutate, isPending: false }),
+}));
+
+vi.mock('@/lib/hooks/spells', () => ({
+    useSpells: () => ({
+        data: [
+            {
+                id: 'a',
+                name: 'Aethyric Armour',
+                level: 0,
+                casting: { magic: {} },
+            },
+            { id: 'b', name: 'Bolt', level: 0, casting: { magic: {} } },
+            { id: 'd20', name: 'Fireball', level: 3 },
+        ],
+    }),
+}));
+
+import { KnownSpellsEditor } from '@/systems/wfrp/ui/spells/KnownSpellsEditor';
+
+afterEach(cleanup);
+
+describe('KnownSpellsEditor', () => {
+    it('lists known spells and removes one through the update path', () => {
+        render(<KnownSpellsEditor campaignId="c" characterId="h" />);
+
+        expect(screen.getByText('Aethyric Armour')).toBeTruthy();
+
+        fireEvent.click(screen.getAllByRole('button')[0]);
+
+        expect(mutate).toHaveBeenCalledWith({ knownSpells: ['b'] });
+    });
+});

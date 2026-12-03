@@ -117,7 +117,13 @@
     "sheet": {
       "empty": "No spells known yet.",
       "noLore": "Other",
-      "cn": "CN {cn}"
+      "cn": "CN {cn}",
+      "known": {
+        "title": "Known spells (DM)",
+        "add": "Add spell",
+        "empty": "No spells assigned directly.",
+        "remove": "Remove spell"
+      }
     },
     "kind": {
       "petty": "Petty",
