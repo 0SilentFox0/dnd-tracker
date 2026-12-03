@@ -128,7 +128,7 @@ export async function updateSession(request: NextRequest) {
             return NextResponse.redirect(url);
         }
 
-        // the landing is static and session-agnostic: no Supabase round trip in front of the CDN
+        // legal pages are static and session-agnostic: no Supabase round trip in front of the CDN
         return NextResponse.next();
     }
 

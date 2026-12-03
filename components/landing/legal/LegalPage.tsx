@@ -96,13 +96,12 @@ export async function LegalPage({
                         );
                     })}
                     <p className="mt-10">
-                        <Link
-                            prefetch={false}
+                        <a
                             href={LANDING_PATH[locale]}
                             className="hud-sc inline-flex min-h-10 items-center px-1 text-sm text-hud-soft hover:text-hud-ink"
                         >
                             {t('page.backToHome')}
-                        </Link>
+                        </a>
                     </p>
                 </article>
             </main>
