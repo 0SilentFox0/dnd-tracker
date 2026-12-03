@@ -93,7 +93,7 @@ app/                  # App Router: сторінки, API routes
   (auth)/             # sign-in, sign-up, forgot/reset-password
   api/                # campaigns/[id]/…, ai, mcp, templates, openapi.json, pusher, cron
   campaigns/[id]/     # сторінки кампанії: dm/…, battles, character, show, world, info
-  help/  settings/  uk/   # довідка, налаштування, українська версія лендінгу
+  help/  settings/  uk/   # довідка, налаштування, українські юридичні сторінки
 components/           # UI за доменами (battle, hud, show, world, ai, …) + ui/ (shadcn)
                       #   у папці до ~10 файлів; далі підпапки за відповідальністю
                       #   (battle/map/{layers,tokens,edges,panels}, common/{fields,entity,dialogs,shell,states})

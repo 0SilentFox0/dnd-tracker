@@ -79,7 +79,6 @@
     "test:ratchets": "vitest run --project=ratchets",
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "migrate:deploy": "bash scripts/db/prisma-migrate-deploy.sh",
-    "landing:screens": "node scripts/landing/capture-screens.mjs",
     "db:local": "docker compose up -d --wait db && pnpm migrate:deploy"
   },
   "dependencies": {
