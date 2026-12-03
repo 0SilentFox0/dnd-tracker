@@ -17,7 +17,10 @@ export async function PATCH(
     }
 }
 
-export async function DELETE(_request: Request, { params }: CharacterRouteContext) {
+export async function DELETE(
+    _request: Request,
+    { params }: CharacterRouteContext
+) {
     try {
         const { id, characterId } = await params;
 

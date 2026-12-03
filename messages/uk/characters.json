@@ -190,6 +190,7 @@
     "biographyPlaceholder": "Розкажіть, хто ваш герой",
     "removeGoal": "Видалити ціль",
     "defaultHeroName": "Герой",
+    "classRequired": "Оберіть клас",
     "raceRequired": "Оберіть расу",
     "choicesIncomplete": "Зробіть усі обов'язкові вибори",
     "backstoryFailed": "Не вдалося згенерувати передісторію",

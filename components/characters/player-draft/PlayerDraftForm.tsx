@@ -44,7 +44,9 @@ export function PlayerDraftForm({
 
     const hasArchetype = !!def && statColumnsOf(def).has('archetype');
 
-    const { data: races = [] } = useRaces(campaignId);
+    const { data: races = [], isSuccess: racesLoaded } = useRaces(campaignId);
+
+    const noRaces = racesLoaded && races.length === 0;
 
     const { form, choices, generate, ai, submit, scoreStatus, reveal } =
         usePlayerDraftForm({ campaignId, characterId, initial });
@@ -64,9 +66,13 @@ export function PlayerDraftForm({
 
     const disabledReason = busy
         ? t('waitAnimation')
-        : !scoreStatus.valid
-          ? t('fixScores')
-          : null;
+        : noRaces
+          ? t('noRaces')
+          : !scoreStatus.valid
+            ? t('fixScores')
+            : !!form.classes && !values.classId
+              ? t('classRequired')
+              : null;
 
     return (
         <HudFormPage
@@ -89,6 +95,7 @@ export function PlayerDraftForm({
                             type="submit"
                             form="player-draft"
                             disabled={
+                                noRaces ||
                                 !scoreStatus.valid ||
                                 (!!form.classes && !values.classId) ||
                                 submit.isPending ||

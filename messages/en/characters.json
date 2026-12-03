@@ -190,6 +190,7 @@
     "biographyPlaceholder": "Tell us who your hero is",
     "removeGoal": "Delete goal",
     "defaultHeroName": "Hero",
+    "classRequired": "Choose a class",
     "raceRequired": "Choose a race",
     "choicesIncomplete": "Make all the required choices",
     "backstoryFailed": "Could not generate the backstory",

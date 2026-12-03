@@ -89,7 +89,6 @@ export function DraftBasicSection({
                             value: r.name,
                             label: r.name,
                         }))}
-                        required
                         triggerClassName="w-full"
                     />
                     {races.length === 0 && (
@@ -116,7 +115,6 @@ export function DraftBasicSection({
                                 value: c.id,
                                 label: c.name,
                             }))}
-                            required
                             triggerClassName="w-full"
                         />
                     </RollingField>
