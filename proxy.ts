@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 
 import {
     isAuthFallback,
-    MARKETING_ZONE_HEADER,
+    marketingRequestHeaders,
     marketingRewriteTarget,
 } from '@/lib/marketing/zone';
 import {
@@ -26,9 +26,7 @@ function rewriteToMarketing(request: NextRequest): NextResponse | null {
 
     if (!target) return null;
 
-    const headers = new Headers(request.headers);
-
-    headers.set(MARKETING_ZONE_HEADER, secret);
+    const headers = marketingRequestHeaders(request.headers, secret);
 
     return NextResponse.rewrite(target, { request: { headers } });
 }
@@ -74,7 +72,7 @@ export const config = {
         '/sitemap.xml',
         '/robots.txt',
         '/indexnow.txt',
-        '/site-static/:path*',
-        '/site-assets/:path*',
+        '/blog/:path*',
+        '/uk/blog/:path*',
     ],
 };

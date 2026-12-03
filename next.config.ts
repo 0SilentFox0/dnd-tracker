@@ -80,6 +80,18 @@ const nextConfig: NextConfig = {
             },
         ];
     },
+    async rewrites() {
+        const origin = process.env.MARKETING_ORIGIN;
+
+        if (!origin) return [];
+
+        return {
+            beforeFiles: ['site-static', 'site-assets'].map((dir) => ({
+                source: `/${dir}/:path*`,
+                destination: `${origin}/${dir}/:path*`,
+            })),
+        };
+    },
     async redirects() {
         return [
             {
