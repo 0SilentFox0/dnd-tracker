@@ -111,6 +111,11 @@ import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
 export type { EffectApplyInput, EffectApplyResult };
 
+// movementMode/emitLight ride the static timed path but sit outside StaticEffect (collectModifiers reads flat/percent)
+const applyTimedStatic = (
+    i: EffectApplyInput<Extract<AnyEffect, { kind: 'movementMode' | 'emitLight' }>>
+) => applyStatic(i as never, describeEffectText);
+
 interface EffectDefinition<K extends EffectKind> {
     kind: K;
     static: boolean;
@@ -603,7 +608,7 @@ const BASE_EFFECT_REGISTRY: {
             DURATION_FIELD,
         ],
         describe: describeMovementMode,
-        apply: (i) => applyStatic(i as never, describeEffectText),
+        apply: applyTimedStatic,
     },
     leaveMap: {
         kind: 'leaveMap',
@@ -649,7 +654,7 @@ const BASE_EFFECT_REGISTRY: {
             DURATION_FIELD,
         ],
         describe: describeEmitLight,
-        apply: (i) => applyStatic(i as never, describeEffectText),
+        apply: applyTimedStatic,
     },
     when: {
         kind: 'when',

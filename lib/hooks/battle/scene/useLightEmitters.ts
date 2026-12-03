@@ -16,11 +16,14 @@ export function useLightEmitters(
 ): LightEmitter[] {
     const dark = !!map.ambientLight && map.ambientLight !== 'bright';
 
+    const { gridType } = map;
+
     const serialized = useMemo(
         () =>
-            JSON.stringify(dark ? lightEmitters(participants, map) : NO_EMITTERS),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [dark, participants, map.gridType]
+            JSON.stringify(
+                dark ? lightEmitters(participants, { gridType }) : NO_EMITTERS
+            ),
+        [dark, participants, gridType]
     );
 
     return useMemo(
