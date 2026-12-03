@@ -7,7 +7,7 @@
 
 | Метрика | Зараз | Ціль хвилі |
 |---|---|---|
-| `as never` | 57 (45 файлів); після L1 + p8b — 31 | ≤45 |
+| `as never` | 57 (45 файлів); після L1 + p8b — 29 | ≤45 |
 | `as unknown as` | 55 (47 файлів) | ratchet, без цілі |
 | `eslint-disable` | 28 (17 `exhaustive-deps`, 4 `set-state-in-effect`, 4 `no-restricted-syntax`, 3 інші) | ≤20 |
 | файли >500 рядків | 28 (29 після p8b) | ≤25 |
@@ -59,4 +59,4 @@
 
 ## Журнал
 
-- **2026-12-03 L1** (`refactor/q8-l1-ratchets`, `../dnd-tracker-q8-l1`): 5/5. Opus-ревʼю 0C/0I/5M → виправлено 3 (file-size вимагає знизити запис, назва тесту, `listIntents` знову типізований `IntentStatus`), 2 без дії (зайвий `orderBy` у `character/new` нешкідливий; docs — у цьому коміті). `system-surface` +3 (назви модульних моделей переїхали зі сторінок у loader-и) — трейлер `Ratchet-growth`. /simplify пропущено (механічна смуга). Гейти: tsc, cycles (0 SCC), `lint:dirs --changed main`, `vitest --changed main` 24605 passed, `test:ratchets` 839 passed. Після злиття main (p8b) baseline перезаписано: файлів >500 — 29 (+`spell-flow.ts`), `as never` 31 (+3 у `registry/effects/index.ts`). Змерджено в локальний main (не запушено).
+- **2026-12-03 L1** (`refactor/q8-l1-ratchets`, `../dnd-tracker-q8-l1`): 5/5. Opus-ревʼю 0C/0I/5M → виправлено 3 (file-size вимагає знизити запис, назва тесту, `listIntents` знову типізований `IntentStatus`), 2 без дії (зайвий `orderBy` у `character/new` нешкідливий; docs — у цьому коміті). `system-surface` +3 (назви модульних моделей переїхали зі сторінок у loader-и) — трейлер `Ratchet-growth`. /simplify пропущено (механічна смуга). Гейти: tsc, cycles (0 SCC), `lint:dirs --changed main`, `vitest --changed main` 24605 passed, `test:ratchets` 839 passed. Після злиття main (p8b) baseline перезаписано: файлів >500 — 29 (+`spell-flow.ts`), `as never` 29 (+1 у `registry/effects/index.ts`). Змерджено в локальний main (не запушено).
