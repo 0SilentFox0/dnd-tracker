@@ -10,6 +10,7 @@ import {
     useSpells,
 } from './useSpells';
 
+import { isUngroupedKey } from '@/lib/constants/ungrouped';
 import { useSearch } from '@/lib/hooks/common';
 import {
     convertGroupedSpellsToArray,
@@ -63,7 +64,11 @@ export function useSpellsList(campaignId: string) {
             .filter((g) => !present.has(g.name))
             .map((g) => [g.name, []] as [string, [number, Spell[]][]]);
 
-        return [...grouped, ...empty];
+        return [...grouped, ...empty].sort(([a], [b]) =>
+            isUngroupedKey(a) || isUngroupedKey(b)
+                ? Number(isUngroupedKey(a)) - Number(isUngroupedKey(b))
+                : a.localeCompare(b)
+        );
     }, [search.items, spellGroups, filtering]);
 
     return {

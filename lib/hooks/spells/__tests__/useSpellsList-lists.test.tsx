@@ -31,6 +31,7 @@ vi.mock('@/lib/hooks/spells/useSpells', () => ({
     useDeleteAllSpells: () => ({ mutateAsync: vi.fn() }),
 }));
 
+import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
 import { useSpellsList } from '@/lib/hooks/spells/useSpellsList';
 
 describe('useSpellsList: list filter', () => {
@@ -65,5 +66,13 @@ describe('useSpellsList: list filter', () => {
         act(() => result.current.listFilter.set('Cleric'));
 
         expect(names()).not.toContain('Empty group');
+    });
+
+    it('sorts empty groups together with the rest, ungrouped last', () => {
+        const { result } = renderHook(() => useSpellsList('c1'));
+
+        const names = result.current.view.groups.map(([n]) => n);
+
+        expect(names).toEqual(['Empty group', UNGROUPED_KEY]);
     });
 });
