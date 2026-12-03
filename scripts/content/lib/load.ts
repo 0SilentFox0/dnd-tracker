@@ -102,6 +102,17 @@ const hasMagicAttribute = (casting: unknown): boolean =>
         (Array.isArray(casting.magic.attribute) &&
             casting.magic.attribute.length > 0));
 
+const ZONE_RUNTIME_KEYS = [
+    'move',
+    'barrier',
+    'hidden',
+    'consumeOnFire',
+    'suppress',
+    'onTurnEnd',
+    'onRound',
+    'onMove',
+];
+
 const SCHOOL_TIER_RE = /-(basic|advanced|expert)$/;
 
 function otherMechanics(
@@ -113,7 +124,10 @@ function otherMechanics(
     if (set === 'spells' || set === 'monsterActions') {
         const zone = targetingZone(raw.targeting);
 
-        const terrain = isObj(zone) && Array.isArray(zone.terrain);
+        const terrain =
+            isObj(zone) &&
+            (Array.isArray(zone.terrain) ||
+                ZONE_RUNTIME_KEYS.some((k) => k in zone));
 
         return terrain || acc.effects.some((e) => e.kind === 'createTerrain');
     }

@@ -31,6 +31,7 @@ import {
     resetSceneState,
     sceneResetPatch,
 } from '@/lib/utils/battle/scene-state';
+import { zoneTurnEnd } from '@/lib/utils/battle/spell/zone-schedule';
 import type { BattleSceneState, ScenePatch } from '@/lib/utils/battle/store';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -103,6 +104,8 @@ function advanceFrom(
     skipEnding: boolean,
     persistedSceneState: SystemSlot | undefined = scene.sceneState
 ): AdvanceTurnOutput {
+    const mapIn = map;
+
     let order = participants;
 
     const actions: BattleAction[] = [];
@@ -158,6 +161,21 @@ function advanceFrom(
 
         if (ended.messages.length > 0)
             actions.push(turnEndAction(ending, scene, ended.messages));
+
+        const zoned = zoneTurnEnd({
+            map,
+            participants: order,
+            actorId: ending.basicInfo.id,
+            round: scene.round,
+            rng: rng ?? Math.random,
+            rules,
+        });
+
+        order = zoned.participants;
+        map = zoned.map;
+
+        if (zoned.messages.length > 0)
+            actions.push(turnEndAction(ending, scene, zoned.messages));
 
         const finished = finishTurnEffects(
             findParticipant(order, ending.basicInfo.id) ?? ending,
@@ -286,6 +304,7 @@ function advanceFrom(
                 round: scene.round,
                 status: scene.status,
                 ...sceneResetPatch(rules, persistedSceneState),
+                ...(map && map !== mapIn && { map }),
             },
             actions: [...actions, extraTurnAction(taker, scene)],
         };
@@ -330,8 +349,14 @@ function advanceFrom(
             : p
     );
 
+    const loopMap = loop.map ?? map;
+
     const prunedMap =
-        newRound && map ? pruneExpiredTerrain(map, loop.nextRound) : null;
+        newRound && loopMap
+            ? pruneExpiredTerrain(loopMap, loop.nextRound)
+            : null;
+
+    const nextMap = prunedMap ?? (loopMap !== mapIn ? loopMap : null);
 
     return {
         participants: participantsAfter,
@@ -342,7 +367,7 @@ function advanceFrom(
             status: victory.finalStatus as BattleSceneState['status'],
             ...(victory.completedAt && { completedAt: victory.completedAt }),
             ...sceneResetPatch(rules, persistedSceneState),
-            ...(prunedMap && { map: prunedMap }),
+            ...(nextMap && { map: nextMap }),
         },
         actions: [...actions, ...newLogEntries],
     };

@@ -24,6 +24,7 @@ import type {
     mazeMarkSchema,
     moveSchema,
     patchParticipantSchema,
+    zoneMoveSchema,
 } from '@/lib/schemas/battles';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -34,7 +35,10 @@ import type {
     BattleMapState,
     MapStateDelta,
     MazeConfig,
+    RecordDiff,
+    SpellZoneRuntime,
     TerrainDiff,
+    WallSegment,
 } from '@/types/battle-grid';
 
 // Skills API
@@ -132,6 +136,8 @@ export interface ClientBattleDelta {
         completedAt?: string | null;
         map?: BattleMapConfig | null;
         terrain?: TerrainDiff;
+        spellZones?: RecordDiff<SpellZoneRuntime>;
+        wallSegments?: RecordDiff<WallSegment>;
         walls?: EdgeDiff;
         bars?: EdgeDiff;
         mapState?: MapStateDelta;
@@ -203,6 +209,8 @@ export type CritChoiceData = z.infer<typeof critChoiceSchema>;
 export type BonusActionData = z.infer<typeof bonusActionSchema>;
 
 export type AuraZoneData = z.infer<typeof auraZoneSchema>;
+
+export type ZoneMoveData = z.infer<typeof zoneMoveSchema>;
 
 export type MoveParticipantData = z.infer<typeof moveSchema>;
 

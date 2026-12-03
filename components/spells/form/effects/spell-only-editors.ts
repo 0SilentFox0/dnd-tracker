@@ -15,6 +15,7 @@ import { MoveSummonEditor } from './editors/MoveSummonEditor';
 import { NaturalWeaponEditor } from './editors/NaturalWeaponEditor';
 import { PhantomEditor } from './editors/PhantomEditor';
 import { SummonInlineEditor } from './editors/SummonInlineEditor';
+import { SuppressConditionsEditor } from './editors/SuppressConditionsEditor';
 import { TeleportSelfEditor } from './editors/TeleportSelfEditor';
 import { TransformEditor } from './editors/TransformEditor';
 import { WeaponOverrideEditor } from './editors/WeaponOverrideEditor';
@@ -45,4 +46,5 @@ export const SPELL_ONLY_EDITORS: EditorMap = {
     summonInline: SummonInlineEditor,
     naturalWeapon: NaturalWeaponEditor,
     weaponOverride: WeaponOverrideEditor,
+    suppressConditions: SuppressConditionsEditor,
 };

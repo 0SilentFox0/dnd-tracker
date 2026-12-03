@@ -5,11 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useMazeDarkAutoSkip } from '../useMazeDarkAutoSkip';
 
+import '@/lib/test/install-systems';
 import {
     fakeScene,
     type FakeSceneOptions,
 } from '@/lib/hooks/battle/__tests__/fake-scene';
-import '@/lib/test/install-systems';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 

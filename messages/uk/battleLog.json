@@ -168,7 +168,8 @@
     "effectsEnded": "ефекти завершилися: {names}",
     "effectsEndedCap": "Ефекти завершилися: {names}",
     "extraTurn": "{name} отримує додатковий хід",
-    "hotTemp": "{name}: тимчасові HP до {heal} від {effect}"
+    "hotTemp": "{name}: тимчасові HP до {heal} від {effect}",
+    "returned": "↩️ {name} повертається на поле бою"
   },
   "round": {
     "start": "🔁 Початок Раунду {round}"
@@ -373,6 +374,7 @@
     "badStrikeRoll": "Некоректний кидок атаки для цілі {target}",
     "rollsRequired": "d20Roll, attackRoll або attackRolls обов'язковий",
     "oneTargetRequired": "Потрібно вказати хоча б одну ціль",
+    "segmentOrParticipant": "Оберіть або істоту, або сегмент стіни, але не обох",
     "fortuneNotFree": "Удача не діє на вільний каст",
     "barrierDuration": "Барʼєру потрібна тривалість у раундах",
     "mapOccupied": "Клітинка зайнята або поза полем",
@@ -401,7 +403,10 @@
     "doorOpenLock": "Замкнути можна лише зачинені двері",
     "doorNotAdjacent": "Двері надто далеко: підійдіть до них упритул",
     "mapGridChanged": "Бібліотечна карта змінила тип сітки; її не можна застосувати до цього бою",
-    "cannotCast": "{name} зараз не може творити закляття (Лють)"
+    "cannotCast": "{name} зараз не може творити закляття (Лють)",
+    "targetOffMap": "Ціль поза мапою — її не можна обрати",
+    "moverOffMap": "Істота поза мапою не може йти",
+    "banishedOnlyEscape": "Вигнано: можна лише спробувати втекти"
   },
   "spellFx": {
     "riderSave": "🎲 {target}: {rider} — рятівний {ability} {total} проти СК {dc}: {success, select, true {успіх} other {провал}}",
@@ -410,6 +415,7 @@
     "riderCharges": "✨ {holder}: {ability} — {charges} {charges, plural, one {заряд} few {заряди} many {зарядів} other {заряду}} (+{dice} {type})",
     "anchoredEnds": "✨ {target}: «{spell}» закінчується (початок ходу поза аурою)",
     "anchoredAura": "✨ {holder}: «{ability}» — аура {radius} фт",
+    "conditionsSuppressed": "🕊️ {target}: стани призупинено на {rounds} раундів",
     "autoReaction": "⚡ {holder}: реакція «{spell}» → {attacker}",
     "delayed": "⏳ {target}: «{spell}» прибуде в раунді {round} ({feet} фт)",
     "pacified": "🕊 {caster}: не завдає шкоди ({spell})",
@@ -430,8 +436,14 @@
     "zoneAttack": "🎯 {target}: «{spell}» — атака {roll}+{bonus}={total} проти КЗ {ac}: {hit, select, true {влучання} other {промах}}",
     "zoneAutoHit": "🎯 {target}: «{spell}» — влучає автоматично (у цій системі немає кидка атаки)",
     "zonePull": "🌀 {name}: «{spell}» тягне назад до центру",
+    "zoneMoved": "🌀 {caster}: пересуває «{spell}»",
+    "segmentHit": "🧱 {name}: сегмент стіни — атака {roll}+{bonus}={total} проти КЗ {ac}: влучання, шкода {damage}",
+    "segmentMiss": "🧱 {name}: сегмент стіни — атака {roll}+{bonus}={total} проти КЗ {ac}: промах",
+    "segmentDestroyed": "🧱 {name} руйнує сегмент стіни",
     "teleport": "🌀 {mover}: телепортується",
-    "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна"
+    "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна",
+    "teleportPassenger": "🌀 {mover} переносить із собою {passenger}",
+    "teleportNoPassenger": "🌀 {mover}: поруч немає союзника, якого можна перенести"
   },
   "transform": {
     "targetMissing": "ціль перетворення не знайдено",

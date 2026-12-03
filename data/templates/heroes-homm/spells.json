@@ -1786,7 +1786,7 @@
     "name": "Teleportation",
     "level": 4,
     "groupId": "Light",
-    "description": "Moves an ally to any free point on the battlefield. There is no mechanic for it in the tracker: it spends a slot and an action, and the DM plays out the movement on the map.",
+    "description": "Teleports an ally up to 60 feet to a free cell.",
     "appearanceDescription": "The ally crumbles into a column of golden sparks that hang in the air for a moment. Elsewhere on the battlefield the sparks gather again, and they are already standing there, swaying slightly from dizziness.",
     "cost": "action",
     "dice": 0,
@@ -1802,8 +1802,11 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "Teleportation: the DM moves the target to any free point on the battlefield."
+        "kind": "push",
+        "feet": 60,
+        "from": "caster",
+        "mode": "toCell",
+        "teleport": true
       }
     ],
     "fx": {

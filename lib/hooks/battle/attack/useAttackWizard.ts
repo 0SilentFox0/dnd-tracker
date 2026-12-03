@@ -7,6 +7,7 @@ import { useAttackActions } from '@/lib/hooks/battle/attack/useAttackActions';
 import { useAttackSteps } from '@/lib/hooks/battle/attack/useAttackSteps';
 import { useAttackSubmit } from '@/lib/hooks/battle/attack/useAttackSubmit';
 import { useAttackTargets } from '@/lib/hooks/battle/attack/useAttackTargets';
+import { useSegmentTargets } from '@/lib/hooks/battle/attack/useSegmentTargets';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
@@ -237,7 +238,10 @@ export function useAttackWizard(
         currentStrike?.outcome === 'crit' &&
         critDoublesDice(scene.battle.rules, true);
 
+    const segments = useSegmentTargets(attacker, attack, onDone);
+
     return {
+        segments,
         state: doubled
             ? { ...state, diceSlots: [...state.diceSlots, ...state.diceSlots] }
             : state,

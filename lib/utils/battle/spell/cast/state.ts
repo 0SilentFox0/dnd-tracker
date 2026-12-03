@@ -161,6 +161,7 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'grantSpell',
     'phantom',
     'interruptCast',
+    'suppressConditions',
 ]);
 
 const isPlainOption = (
@@ -239,8 +240,14 @@ export const grantSpellsOf = (
 export const hasMoveSelf = (effects: SpellEffect[]) =>
     effects.some((e) => e.kind === 'moveSelf');
 
-export const hasTeleportSelf = (effects: SpellEffect[]) =>
-    effects.some((e) => e.kind === 'teleportSelf');
+export const teleportSelfOf = (effects: SpellEffect[]) =>
+    effects.find((e) => e.kind === 'teleportSelf');
+
+export const cellPushOf = (effects: SpellEffect[]) => {
+    const found = effects.find((e) => e.kind === 'push' && e.mode === 'toCell');
+
+    return found?.kind === 'push' ? found : undefined;
+};
 
 export const inputDiceOf = (
     effects: SpellEffect[]

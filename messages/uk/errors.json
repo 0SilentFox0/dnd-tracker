@@ -392,6 +392,12 @@
   "battlePlanItemNotFound": "Пункт плану не знайдено або його вже розв'язано",
   "battleNoParticipants": "Немає учасників для бою",
   "battleNoSuchAura": "У учасника немає такої аури",
+  "zoneMoveNoZone": "Такої зони немає",
+  "zoneMoveNotMovable": "Цю зону не можна пересувати",
+  "zoneMoveNoAction": "Немає дії, щоб пересунути зону",
+  "zoneMoveTooFar": "Зона не сягає так далеко",
+  "zoneMoveOffMap": "Ціль поза картою",
+  "segmentNotFound": "Цього сегмента стіни вже немає",
   "battleNoSuchLegendary": "У учасника немає такої легендарної дії",
   "battleNoSuchLegendarySpell": "У учасника немає такої легендарної дії заклинання",
   "battleOneOnField": "Хоча б один учасник має бути на полі",
@@ -570,5 +576,7 @@
   "adminSelfAction": "Не можна виконати цю дію над власним акаунтом",
   "adminAuthUnavailable": "Сервіс авторизації недоступний",
   "battleForcedApproach": "Під наказом можна лише наближатися до джерела",
-  "battleForcedFlee": "Під примусом можна лише віддалятися від джерела"
+  "battleForcedFlee": "Під примусом можна лише віддалятися від джерела",
+  "teleportOutOfRange": "Клітинка призначення далі, ніж дозволяє переміщення закляття",
+  "passengerInvalid": "Пасажир має бути сусіднім союзником"
 }

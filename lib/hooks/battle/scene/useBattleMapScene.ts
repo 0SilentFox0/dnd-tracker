@@ -15,6 +15,7 @@ import { useMapSceneModel } from '@/lib/hooks/battle/scene/useMapSceneModel';
 import { useMapSceneTools } from '@/lib/hooks/battle/scene/useMapSceneTools';
 import { useMapSceneView } from '@/lib/hooks/battle/scene/useMapSceneView';
 import type { SystemFx } from '@/lib/utils/battle/fx';
+import { withoutHiddenZones } from '@/lib/utils/battle/spell/hidden-zones';
 import type { GridPoint } from '@/types/battle-grid';
 
 export type { BattleMapScene };
@@ -139,14 +140,19 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         commit: terrainTool.commit,
     });
 
-    if (!map || !scene || !view) return null;
+    const shownMap = useMemo(
+        () => (map ? withoutHiddenZones(map, viewer, order) : map),
+        [map, viewer, order]
+    );
+
+    if (!map || !shownMap || !scene || !view) return null;
 
     return {
         battle,
         viewer,
         ...(tileChunks && { tileChunks }),
         ...(tileVersion !== undefined && { tileVersion }),
-        map,
+        map: shownMap,
         participants: scene.participants,
         view,
         followTurn,

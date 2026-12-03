@@ -8,6 +8,10 @@ import { lineText } from '@/lib/utils/battle/log/lines';
 import { clearFallenEffects, dropAbsentHelp } from '@/lib/utils/battle/participant/fallen';
 import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import {
+    dropOrphanedEngulf,
+    settleReturns,
+} from '@/lib/utils/battle/participant/settle-returns';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
@@ -122,7 +126,7 @@ export function withPlacement(
     rules: Ruleset
 ): MutationResult {
     const cleared = dropAbsentHelp(
-        clearFallenEffects(result.participants, rules)
+        dropOrphanedEngulf(clearFallenEffects(result.participants, rules))
     );
 
     if (cleared !== result.participants)
@@ -143,6 +147,25 @@ export function withPlacement(
                     result.scene?.round ?? scene.round,
                     lineText(released.messages, '; ')
                 ),
+            ],
+        };
+
+    const returned = settleReturns(scene.participants, result.participants, map);
+
+    if (returned.participants !== result.participants)
+        result = {
+            ...result,
+            participants: returned.participants,
+            events: [
+                ...result.events,
+                ...(returned.messages.length
+                    ? [
+                          systemEvent(
+                              result.scene?.round ?? scene.round,
+                              lineText(returned.messages, '; ')
+                          ),
+                      ]
+                    : []),
             ],
         };
 

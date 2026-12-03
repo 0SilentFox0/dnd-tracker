@@ -733,6 +733,13 @@
         "damageType": "force"
       },
       {
+        "kind": "leaveMap",
+        "mode": "banish",
+        "duration": {
+          "rounds": 1
+        }
+      },
+      {
         "kind": "applyCondition",
         "condition": "incapacitated",
         "duration": {
@@ -1181,23 +1188,33 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 20,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 30,
+      "zone": {
+        "rounds": 4800,
+        "side": "all",
+        "hidden": true,
+        "onEnter": {
+          "effects": [
+            {
+              "kind": "note",
+              "text": "The alarm sounds: a creature entered the warded area."
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "alarm",
-        "positive": true,
-        "duration": {
-          "rounds": 4800
-        }
-      },
-      {
         "kind": "note",
-        "text": "A ward alerts the caster when a creature enters the warded area."
+        "text": "The caster is alerted when a creature enters the warded area."
       }
     ],
     "lists": [
@@ -1247,6 +1264,10 @@
                 {
                   "kind": "note",
                   "text": "Aquatic Adaptation"
+                },
+                {
+                  "kind": "movementMode",
+                  "mode": "swim"
                 }
               ]
             },
@@ -1802,6 +1823,13 @@
           "spellRoll": 100
         },
         "damageType": "force"
+      },
+      {
+        "kind": "leaveMap",
+        "mode": "banish",
+        "duration": {
+          "rounds": 1
+        }
       },
       {
         "kind": "applyCondition",
@@ -2610,23 +2638,27 @@
     },
     "ingredients": [],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "emanation",
+      "size": 10,
+      "side": "all",
+      "maxTargets": 20,
+      "zone": {
+        "rounds": 600,
+        "side": "all",
+        "barrier": {
+          "blocks": "both",
+          "who": "enemies"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "antilife-shell",
-        "positive": true,
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
         "kind": "note",
-        "text": "Living creatures cannot pass the 10-foot barrier around the caster."
+        "text": "The barrier stays where it was cast and bars the caster’s enemies; Constructs and Undead and reaching attacks across it are not modelled."
       }
     ],
     "lists": [
@@ -2692,6 +2724,7 @@
             }
           ]
         },
+        "suppress": "magic",
         "endsWhenStartOutside": true,
         "duration": {
           "rounds": 600
@@ -3415,8 +3448,8 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "incapacitated",
+        "kind": "leaveMap",
+        "mode": "banish",
         "duration": {
           "rounds": 10
         }
@@ -3713,35 +3746,15 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "6d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "6d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -4026,7 +4039,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "dexterity"
           },
@@ -4055,6 +4068,14 @@
           "spellRoll": 100
         },
         "damageType": "force"
+      },
+      {
+        "kind": "createTerrain",
+        "terrain": "difficult",
+        "shape": "cell",
+        "cells": 20,
+        "rounds": 100,
+        "cover": "threeQuarters"
       }
     ],
     "lists": [
@@ -4268,10 +4289,10 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "disadvantageForAttackers",
+        "kind": "leaveMap",
+        "mode": "ethereal",
         "duration": {
-          "rounds": 10
+          "rounds": 1
         }
       }
     ],
@@ -4771,6 +4792,14 @@
     },
     "spellEffects": [
       {
+        "kind": "suppressConditions",
+        "conditions": [
+          "charmed",
+          "frightened"
+        ],
+        "rounds": 10
+      },
+      {
         "kind": "chooseOne",
         "options": [
           {
@@ -4875,6 +4904,22 @@
         "duration": {
           "rounds": 1
         }
+      },
+      {
+        "kind": "when",
+        "if": {
+          "type": "targetSize",
+          "who": "eventTarget",
+          "max": "large"
+        },
+        "then": [
+          {
+            "kind": "push",
+            "feet": 30,
+            "from": "caster",
+            "mode": "toward"
+          }
+        ]
       }
     ],
     "lists": []
@@ -5482,6 +5527,10 @@
           "obscured"
         ],
         "side": "all",
+        "move": {
+          "feet": 10,
+          "by": "drift"
+        },
         "onEnter": {
           "save": {
             "ability": "constitution"
@@ -5497,7 +5546,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "constitution"
           },
@@ -8092,7 +8141,9 @@
     },
     "spellEffects": [
       {
-        "kind": "teleportSelf"
+        "kind": "teleportSelf",
+        "feet": 500,
+        "passenger": true
       }
     ],
     "lists": [
@@ -8658,7 +8709,41 @@
       "side": "enemy",
       "maxTargets": 20,
       "exact": true,
-      "range": 120
+      "range": 120,
+      "zone": {
+        "rounds": 10,
+        "side": "enemies",
+        "move": {
+          "feet": 20,
+          "by": "drift"
+        },
+        "onEnter": {
+          "save": {
+            "ability": "strength"
+          },
+          "effects": [
+            {
+              "kind": "applyCondition",
+              "condition": "restrained",
+              "duration": {
+                "rounds": 99
+              },
+              "saveEnds": {
+                "ability": "strength"
+              }
+            },
+            {
+              "kind": "dot",
+              "damagePerRound": "6d6",
+              "damageType": "thunder",
+              "duration": {
+                "rounds": 99
+              },
+              "linkedToCondition": true
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -10207,8 +10292,8 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "passesWalls",
+        "kind": "leaveMap",
+        "mode": "ethereal",
         "duration": {
           "rounds": 4800
         }
@@ -11601,9 +11686,16 @@
     },
     "spellEffects": [
       {
-        "kind": "modifyStat",
-        "stat": "speed",
-        "flat": 30,
+        "kind": "movementMode",
+        "mode": "fly",
+        "feet": 60,
+        "duration": {
+          "rounds": 100
+        }
+      },
+      {
+        "kind": "movementMode",
+        "mode": "hover",
         "duration": {
           "rounds": 100
         }
@@ -11746,32 +11838,23 @@
       "size": 20,
       "side": "all",
       "maxTargets": 20,
-      "range": 100
+      "range": 100,
+      "zone": {
+        "rounds": 600,
+        "side": "all",
+        "barrier": {
+          "blocks": "both",
+          "who": "all"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "immobilized",
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "disable_melee_attacks",
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "disable_ranged_attacks",
-        "duration": {
-          "rounds": 600
-        }
+        "kind": "note",
+        "text": "Teleporting or planar travel out of the cage needs a Charisma save; the DM resolves it."
       }
     ],
     "lists": [
@@ -12000,6 +12083,21 @@
     },
     "spellEffects": [
       {
+        "kind": "movementMode",
+        "mode": "fly",
+        "feet": 10,
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
+        "kind": "movementMode",
+        "mode": "hover",
+        "duration": {
+          "rounds": 600
+        }
+      },
+      {
         "kind": "flag",
         "flag": "resistance",
         "damageType": "slashing",
@@ -12227,28 +12325,19 @@
         "damageType": "acid"
       },
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
+        "escape": {
+          "ability": "strength",
+          "dc": 12
+        },
+        "dot": {
+          "amount": "3d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -12953,23 +13042,41 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
+      "range": 5,
+      "zone": {
+        "side": "all",
+        "hidden": true,
+        "consumeOnFire": true,
+        "onEnter": {
+          "save": {
+            "ability": "dexterity"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": {
+                "spellRoll": 100
+              },
+              "damageType": "fire"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "glyph-of-warding",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
         "kind": "note",
-        "text": "A glyph triggers a stored spell or explosive runes when disturbed; the DM resolves the trigger."
+        "text": "The glyph is an explosive rune that fires once on the first creature to enter it; stored spells stay manual."
       }
     ],
     "lists": [
@@ -13618,6 +13725,10 @@
       "zone": {
         "rounds": 10,
         "side": "all",
+        "move": {
+          "feet": 60,
+          "by": "bonusAction"
+        },
         "onTurnStart": {
           "save": {
             "ability": "strength"
@@ -15205,8 +15316,8 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "restrained",
+        "kind": "leaveMap",
+        "mode": "banish",
         "duration": {
           "rounds": 14400
         }
@@ -15251,6 +15362,10 @@
           "obscured"
         ],
         "side": "all",
+        "move": {
+          "feet": 10,
+          "by": "drift"
+        },
         "onEnter": {
           "save": {
             "ability": "dexterity"
@@ -15266,7 +15381,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "dexterity"
           },
@@ -15826,6 +15941,14 @@
       {
         "kind": "note",
         "text": "Jump distance is tripled."
+      },
+      {
+        "kind": "modifyStat",
+        "stat": "speed",
+        "flat": 20,
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -15986,28 +16109,15 @@
         },
         "then": [
           {
-            "kind": "applyCondition",
-            "condition": "grappled",
+            "kind": "leaveMap",
+            "mode": "engulfed",
             "duration": {
               "rounds": 99
             },
-            "escapeDc": true
-          },
-          {
-            "kind": "applyCondition",
-            "condition": "restrained",
-            "duration": {
-              "rounds": 1
+            "dot": {
+              "amount": "7d6",
+              "damageType": "acid"
             }
-          },
-          {
-            "kind": "dot",
-            "damagePerRound": "7d6",
-            "damageType": "acid",
-            "duration": {
-              "rounds": 99
-            },
-            "linkedToCondition": true
           }
         ]
       }
@@ -16237,6 +16347,20 @@
       {
         "kind": "note",
         "text": "The target floats up to 20 feet above the ground."
+      },
+      {
+        "kind": "movementMode",
+        "mode": "hover",
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "movementMode",
+        "mode": "climb",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -16748,23 +16872,37 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 10,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
+      "range": 10,
+      "zone": {
+        "rounds": 600,
+        "side": "all",
+        "barrier": {
+          "blocks": "enter",
+          "who": {
+            "tags": [
+              "celestial",
+              "elemental",
+              "fey",
+              "fiend",
+              "undead"
+            ]
+          }
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "magic-circle",
-        "positive": true,
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
         "kind": "note",
-        "text": "A 10-foot-radius circle bars the chosen creature types from entering or affecting those inside."
+        "text": "Celestials, Elementals, Fey, Fiends and Undead cannot willingly enter; their attack disadvantage and the charm and fear ward are not modelled."
       }
     ],
     "lists": [
@@ -17408,10 +17546,14 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "incapacitated",
+        "kind": "leaveMap",
+        "mode": "banish",
         "duration": {
           "rounds": 10
+        },
+        "escape": {
+          "ability": "intelligence",
+          "dc": 20
         }
       }
     ],
@@ -18001,7 +18143,8 @@
     },
     "spellEffects": [
       {
-        "kind": "teleportSelf"
+        "kind": "teleportSelf",
+        "feet": 30
       }
     ],
     "lists": [
@@ -18091,6 +18234,10 @@
       "zone": {
         "rounds": 10,
         "side": "all",
+        "move": {
+          "feet": 60,
+          "by": "action"
+        },
         "onEnter": {
           "save": {
             "ability": "constitution"
@@ -18106,7 +18253,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "constitution"
           },
@@ -19933,35 +20080,15 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "5d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "5d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -20424,44 +20551,26 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "3d6",
+          "damageType": "acid"
         }
       },
       {
-        "kind": "applyCondition",
-        "condition": "restrained",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
-          "rounds": 1
+          "rounds": 99
+        },
+        "dot": {
+          "amount": "3d6",
+          "damageType": "fire"
         }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "fire",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -21516,35 +21625,19 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "3d6",
-        "damageType": "lightning",
-        "duration": {
-          "rounds": 99
+        "escape": {
+          "ability": "strength",
+          "dc": 14
         },
-        "linkedToCondition": true
+        "dot": {
+          "amount": "3d6",
+          "damageType": "lightning"
+        }
       }
     ],
     "lists": []
@@ -22874,6 +22967,13 @@
       {
         "kind": "note",
         "text": "The target climbs walls and ceilings with a climbing speed equal to its walking speed."
+      },
+      {
+        "kind": "movementMode",
+        "mode": "climb",
+        "duration": {
+          "rounds": 60
+        }
       }
     ],
     "lists": [
@@ -22922,7 +23022,8 @@
           "difficult"
         ],
         "side": "all",
-        "onEnter": {
+        "onMove": {
+          "perFeet": 5,
           "effects": [
             {
               "kind": "dealDamage",
@@ -23432,15 +23533,115 @@
       "kind": "template",
       "shape": "circle",
       "size": 300,
-      "side": "enemy",
+      "side": "all",
       "maxTargets": 20,
       "exact": true,
-      "range": 600
+      "range": 600,
+      "zone": {
+        "rounds": 10,
+        "side": "all",
+        "onRound": [
+          {
+            "round": 2,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "4d6",
+                "damageType": "acid"
+              }
+            ]
+          },
+          {
+            "round": 3,
+            "save": {
+              "ability": "dexterity"
+            },
+            "saveHalf": true,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "10d6",
+                "damageType": "lightning"
+              }
+            ]
+          },
+          {
+            "round": 4,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "2d6",
+                "damageType": "bludgeoning"
+              }
+            ]
+          },
+          {
+            "round": 5,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "1d6",
+                "damageType": "cold"
+              }
+            ]
+          },
+          {
+            "round": 6,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "1d6",
+                "damageType": "cold"
+              }
+            ]
+          },
+          {
+            "round": 7,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "1d6",
+                "damageType": "cold"
+              }
+            ]
+          },
+          {
+            "round": 8,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "1d6",
+                "damageType": "cold"
+              }
+            ]
+          },
+          {
+            "round": 9,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "1d6",
+                "damageType": "cold"
+              }
+            ]
+          },
+          {
+            "round": 10,
+            "effects": [
+              {
+                "kind": "dealDamage",
+                "amount": "1d6",
+                "damageType": "cold"
+              }
+            ]
+          }
+        ]
+      }
     },
     "resolution": {
       "kind": "save",
       "ability": "constitution",
-      "onSuccess": "half"
+      "onSuccess": "none"
     },
     "spellEffects": [
       {
@@ -23449,6 +23650,13 @@
           "spellRoll": 100
         },
         "damageType": "thunder"
+      },
+      {
+        "kind": "applyCondition",
+        "condition": "deafened",
+        "duration": {
+          "rounds": 10
+        }
       }
     ],
     "lists": [
@@ -24178,23 +24386,39 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
+      "range": 5,
+      "zone": {
+        "side": "all",
+        "hidden": true,
+        "consumeOnFire": true,
+        "onEnter": {
+          "save": {
+            "ability": "constitution"
+          },
+          "saveHalf": true,
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": "10d10",
+              "damageType": "necrotic"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "symbol",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
         "kind": "note",
-        "text": "A glyph triggers a magical effect when disturbed; the DM resolves the trigger."
+        "text": "The symbol bears Death and fires once on the first creature to enter it; other symbols and the wide burst stay manual."
       }
     ],
     "lists": [
@@ -24233,35 +24457,15 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "grappled",
+        "kind": "leaveMap",
+        "mode": "engulfed",
         "duration": {
           "rounds": 99
         },
-        "escapeDc": true
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "blinded",
-        "duration": {
-          "rounds": 1
+        "dot": {
+          "amount": "16d6",
+          "damageType": "acid"
         }
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 1
-        }
-      },
-      {
-        "kind": "dot",
-        "damagePerRound": "16d6",
-        "damageType": "acid",
-        "duration": {
-          "rounds": 99
-        },
-        "linkedToCondition": true
       }
     ],
     "lists": []
@@ -24344,11 +24548,10 @@
     },
     "spellEffects": [
       {
-        "kind": "applyCondition",
-        "condition": "restrained",
-        "duration": {
-          "rounds": 100
-        }
+        "kind": "push",
+        "feet": 30,
+        "from": "caster",
+        "mode": "toCell"
       }
     ],
     "lists": [
@@ -24666,23 +24869,27 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "emanation",
+      "size": 10,
+      "side": "all",
+      "maxTargets": 20,
+      "zone": {
+        "rounds": 4800,
+        "side": "all",
+        "barrier": {
+          "blocks": "both",
+          "who": "enemies"
+        }
+      }
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "tiny-hut",
-        "positive": true,
-        "duration": {
-          "rounds": 4800
-        }
-      },
-      {
         "kind": "note",
-        "text": "A 10-foot dome blocks weather and unwanted creatures; the DM resolves entries."
+        "text": "The hut bars the caster’s enemies; weather, opacity and the block on spells of level 3 or lower are not modelled."
       }
     ],
     "lists": [
@@ -25075,9 +25282,29 @@
       "kind": "template",
       "shape": "line",
       "size": 300,
-      "side": "enemy",
+      "side": "all",
       "maxTargets": 20,
-      "range": 600
+      "range": 600,
+      "zone": {
+        "rounds": 6,
+        "side": "all",
+        "move": {
+          "feet": 50,
+          "by": "drift"
+        },
+        "onEnter": {
+          "save": {
+            "ability": "strength"
+          },
+          "effects": [
+            {
+              "kind": "dealDamage",
+              "amount": "5d10",
+              "damageType": "bludgeoning"
+            }
+          ]
+        }
+      }
     },
     "resolution": {
       "kind": "save",
@@ -25743,7 +25970,22 @@
         "terrain": "wall",
         "shape": "cell",
         "cells": 20,
-        "rounds": 100
+        "rounds": 100,
+        "segment": {
+          "feet": 10,
+          "ac": 12,
+          "hp": {
+            "formula": "30"
+          },
+          "vulnerable": [
+            "fire"
+          ],
+          "immune": [
+            "cold",
+            "poison",
+            "psychic"
+          ]
+        }
       }
     ],
     "lists": [
@@ -25793,7 +26035,18 @@
         "terrain": "wall",
         "shape": "cell",
         "cells": 20,
-        "rounds": 100
+        "rounds": 100,
+        "segment": {
+          "feet": 10,
+          "ac": 15,
+          "hp": {
+            "formula": "180"
+          },
+          "immune": [
+            "poison",
+            "psychic"
+          ]
+        }
       }
     ],
     "lists": [
@@ -25859,7 +26112,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "dexterity"
           },
@@ -26081,28 +26334,19 @@
         },
         "then": [
           {
-            "kind": "applyCondition",
-            "condition": "grappled",
+            "kind": "leaveMap",
+            "mode": "engulfed",
             "duration": {
               "rounds": 99
             },
-            "escapeDc": 14
-          },
-          {
-            "kind": "applyCondition",
-            "condition": "restrained",
-            "duration": {
-              "rounds": 1
+            "escape": {
+              "ability": "strength",
+              "dc": 14
+            },
+            "dot": {
+              "amount": "2d8",
+              "damageType": "bludgeoning"
             }
-          },
-          {
-            "kind": "dot",
-            "damagePerRound": "2d8",
-            "damageType": "bludgeoning",
-            "duration": {
-              "rounds": 99
-            },
-            "linkedToCondition": true
           }
         ]
       }
@@ -26449,6 +26693,14 @@
       {
         "kind": "note",
         "text": "The caster and allies become cloud-like with a flying speed of 300 feet."
+      },
+      {
+        "kind": "movementMode",
+        "mode": "fly",
+        "feet": 300,
+        "duration": {
+          "rounds": 4800
+        }
       }
     ],
     "lists": [
@@ -26483,8 +26735,16 @@
       }
     ],
     "targeting": {
-      "kind": "enemy",
-      "range": 120
+      "kind": "template",
+      "shape": "line",
+      "size": 50,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 120,
+      "zone": {
+        "rounds": 10,
+        "side": "all"
+      }
     },
     "resolution": {
       "kind": "save",
@@ -26498,6 +26758,14 @@
           "spellRoll": 100
         },
         "damageType": "bludgeoning"
+      },
+      {
+        "kind": "createTerrain",
+        "terrain": "difficult",
+        "shape": "cell",
+        "cells": 10,
+        "rounds": 10,
+        "blocksFire": true
       }
     ],
     "lists": [

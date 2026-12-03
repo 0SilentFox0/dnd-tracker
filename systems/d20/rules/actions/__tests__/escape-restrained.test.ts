@@ -112,3 +112,61 @@ describe('escape', () => {
         expect(escapableEffect(me)?.id).toBe('g');
     });
 });
+
+describe('escape from off-map effects', () => {
+    const swallowed = (dc: number) =>
+        withEffects([
+            makeEffect('eng', {
+                type: 'buff',
+                effects: [],
+                offMap: {
+                    mode: 'engulfed',
+                    hostId: 'x',
+                    escape: { ability: 'strength', dc },
+                },
+            }),
+        ]);
+
+    it('is offered as an escapable effect', () => {
+        expect(escapableEffect(swallowed(10))?.id).toBe('eng');
+    });
+
+    it('success removes the off-map effect', () => {
+        const result = run(swallowed(5), HIGH);
+
+        expect(types(result.participants)).toEqual([]);
+    });
+
+    it('failure keeps the effect and checks against its dc', () => {
+        const result = run(swallowed(40), LOW);
+
+        expect(types(result.participants)).toEqual(['eng']);
+        expect(JSON.stringify(result.message)).toContain('escapeFail');
+    });
+
+    it('success also removes sibling off-map effects of the same ability and source', () => {
+        const eng = (id: string, index: number, over = {}) =>
+            makeEffect(id, {
+                type: 'buff',
+                effects: [],
+                abilityKey: `maw#${index}@x`,
+                source: { participantId: 'x', name: 'x' },
+                offMap: { mode: 'engulfed', hostId: 'x' },
+                ...over,
+            });
+
+        const me = withEffects([
+            eng('a', 0, {
+                offMap: {
+                    mode: 'engulfed',
+                    hostId: 'x',
+                    escape: { ability: 'strength', dc: 5 },
+                },
+            }),
+            eng('b', 1),
+            eng('other', 0, { abilityKey: 'other#0@x' }),
+        ]);
+
+        expect(types(run(me, HIGH).participants)).toEqual(['other']);
+    });
+});

@@ -15,6 +15,7 @@ import {
 } from './geometry';
 import { hexCenter } from './hex';
 import { cellCenter } from './layout';
+import { canFly, flySpeed } from './movement-modes';
 import {
     cellsOf,
     fits,
@@ -30,6 +31,7 @@ import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import { barrierStepper } from '@/lib/utils/battle/spell/zone-barrier';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
@@ -37,17 +39,14 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 export function baseMovement(p: BattleParticipant, rules: Ruleset): number {
     if (hasEffectMarker(p, EffectMarker.IMMOBILIZED)) return 0;
 
-    return Math.max(
-        0,
-        Math.floor(
-            statWithModifiers(
-                [p],
-                p.basicInfo.id,
-                'speed',
-                p.combatStats.speed
-            ) / cellFeetOf(rules)
-        )
+    const speed = statWithModifiers(
+        [p],
+        p.basicInfo.id,
+        'speed',
+        Math.max(p.combatStats.speed, flySpeed(p))
     );
+
+    return Math.max(0, Math.floor(speed / cellFeetOf(rules)));
 }
 
 export function movementBudget(p: BattleParticipant, rules: Ruleset): number {
@@ -204,7 +203,7 @@ export function searchPaths(
     participants: BattleParticipant[],
     mover: BattleParticipant,
     budget: number,
-    opts: { avoid?: ReadonlySet<string> } = {}
+    opts: { avoid?: ReadonlySet<string>; rules?: Ruleset } = {}
 ): PathSearch {
     const start = mover.battleData.position;
 
@@ -240,7 +239,13 @@ export function searchPaths(
     const hasEdges =
         (wallsOf(map).size > 0 || !!map.bars?.length) && !passesWalls(mover);
 
+    const barrier = map.spellZones
+        ? barrierStepper(map, participants, mover, opts.rules)
+        : null;
+
     const stepBlocked = (cur: GridPoint, next: GridPoint) => {
+        if (barrier?.(cur, next)) return true;
+
         if (!hasEdges) return false;
 
         const to = footprint(next, size, grid);
@@ -250,7 +255,7 @@ export function searchPaths(
         );
     };
 
-    const difficult = ignoresDifficultTerrain(mover)
+    const difficult = ignoresDifficultTerrain(mover) || canFly(mover)
         ? new Set<string>()
         : difficultSet(map);
 

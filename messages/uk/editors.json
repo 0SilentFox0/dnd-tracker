@@ -18,7 +18,8 @@
       "summonInline": "Виклик з мапи заклинання",
       "transform": "Перетворення",
       "naturalWeapon": "Природна зброя",
-      "weaponOverride": "Зміна зброї"
+      "weaponOverride": "Зміна зброї",
+      "suppressConditions": "Призупинити стани"
     },
     "fields": {
       "inputDice": {
@@ -29,7 +30,20 @@
         "terrain": "Вид",
         "shape": "Форма",
         "cells": "Клітинок",
-        "rounds": "Раундів"
+        "rounds": "Раундів",
+        "radiusFeet": "Радіус (фути)",
+        "blocksSight": "Блокує огляд",
+        "blocksFire": "Блокує дистанційні атаки",
+        "cover": "Укриття",
+        "segment": "Сегменти стіни з HP",
+        "segmentFeet": "Довжина сегмента (фт)",
+        "segmentAc": "AC сегмента",
+        "segmentHp": "HP сегмента (формула)",
+        "segmentTypes": {
+          "vulnerable": "Вразливий до",
+          "resistant": "Стійкий до",
+          "immune": "Імунний до"
+        }
       },
       "transform": {
         "unitId": "Юніт-форма",
@@ -96,7 +110,8 @@
         "excludeBearer": "Крім носія",
         "endsWhenStartOutside": "Закінчується, якщо хід починається поза аурою",
         "onEnter": "Тригер входу",
-        "onTurnStart": "Тригер початку ходу"
+        "onTurnStart": "Тригер початку ходу",
+        "suppress": "Придушує магію всередині"
       },
       "summonInline": {
         "name": "Назва",
@@ -163,6 +178,14 @@
         "upcastEvery": "+1 до бонусів за кожні N рівнів комірки",
         "magical": "Вважається магічною",
         "consumeOnUse": "Витрачається на наступну атаку"
+      },
+      "suppressConditions": {
+        "conditions": "Стани",
+        "rounds": "Раунди"
+      },
+      "teleportSelf": {
+        "feet": "Макс. відстань (фути)",
+        "passenger": "Переносить сусіднього союзника"
       }
     },
     "options": {
@@ -172,7 +195,9 @@
       },
       "shape": {
         "cell": "Клітинки області",
-        "line": "Лінія до цілі"
+        "line": "Лінія до цілі",
+        "ring": "Кільце навколо точки",
+        "dome": "Купол над точкою"
       },
       "attackKind": {
         "melee": "Ближня",
@@ -243,6 +268,11 @@
         "melee": "Ближні",
         "ranged": "Дальні",
         "all": "Усі"
+      },
+      "cover": {
+        "none": "Немає",
+        "half": "Половинне",
+        "threeQuarters": "Три чверті"
       }
     },
     "hints": {
@@ -271,7 +301,39 @@
       "ability": "Характеристика",
       "pull": "Тягне до центру",
       "effects": "Ефекти",
-      "addEffect": "+ ефект"
+      "addEffect": "+ ефект",
+      "expires": "Зона має строк",
+      "move": "Зона рухається",
+      "moveFeet": "Відстань (фт)",
+      "moveBy": "Переміщується",
+      "moveByOptions": {
+        "action": "Дією",
+        "bonusAction": "Бонусною дією",
+        "drift": "Дрейфує сама"
+      },
+      "barrier": "Бар'єр",
+      "barrierBlocks": "Блокує",
+      "barrierBlocksOptions": {
+        "enter": "Вхід",
+        "exit": "Вихід",
+        "both": "І те, і інше"
+      },
+      "barrierWho": "Проти",
+      "barrierWhoOptions": {
+        "enemies": "Ворогів",
+        "all": "Всіх",
+        "tags": "Теги істот"
+      },
+      "barrierTags": "Теги (через кому)",
+      "hidden": "Прихована до спрацювання",
+      "consumeOnFire": "Зникає після спрацювання",
+      "suppress": "Придушує магію",
+      "onTurnEnd": "Тригер у кінці ходу",
+      "onMove": "Тригер за пройдену відстань",
+      "onMovePerFeet": "Кожні N фт руху",
+      "onRound": "Тригер раунду",
+      "onRoundNumber": "Раунд після сотворення",
+      "addOnRound": "+ тригер раунду"
     }
   }
 }

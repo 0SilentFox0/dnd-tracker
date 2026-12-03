@@ -33,7 +33,7 @@ import {
     attackDamageParts,
     damageDiceSlots,
 } from '@/lib/utils/battle/damage/attack-parts';
-import { lineOfFire } from '@/lib/utils/battle/grid';
+import { coverBetween, lineOfFire } from '@/lib/utils/battle/grid';
 import { withLines } from '@/lib/utils/battle/log/lines';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -400,7 +400,10 @@ function strikeAt(
 
     const victim = liveOf(st, target);
 
+    const coverAc = coverBetween(input.map, st.attacker, victim);
+
     const obstacle =
+        !coverAc &&
         opts.cover &&
         lineOfFire(input.map, st.order, st.attacker, victim).blocked;
 
@@ -422,6 +425,7 @@ function strikeAt(
         damageMultiplier: opts.multiplier,
         noAbilityMod: opts.noAbilityMod,
         obstacle,
+        coverAc: coverAc || undefined,
         cunningStrike: i === 0 ? data.cunningStrike : undefined,
         system: i === 0 ? data.system : undefined,
         map: input.map,

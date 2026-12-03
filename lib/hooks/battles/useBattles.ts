@@ -124,6 +124,7 @@ export const useAttack = makeBattleHook(battleOps.attack);
 export const useSystemBattleAction = makeBattleHook(battleOps.system);
 export const useAbilityAction = makeBattleHook(battleOps.abilityAction);
 export const useAuraZone = makeBattleHook(battleOps.auraZone);
+export const useZoneMove = makeBattleHook(battleOps.zoneMove);
 export const useMoveParticipant = makeBattleHook(battleOps.move);
 export const useMapTerrain = makeBattleHook(battleOps.mapTerrain);
 export const useMapWalls = makeBattleHook(battleOps.mapWalls);

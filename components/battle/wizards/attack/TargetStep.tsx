@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import type { LogLine } from '@/types/text';
 
 export function TargetStep({
-    wizard: { state, view, actions },
+    wizard: { state, view, actions, segments },
 }: {
     wizard: AttackWizardModel;
 }) {
@@ -56,6 +56,25 @@ export function TargetStep({
                     />
                 ))}
             </div>
+            {segments.list.length > 0 && (
+                <div className="mt-3 space-y-2">
+                    <div className="hud-label">{tw('walls')}</div>
+                    {segments.list.map((s) => (
+                        <HudButton
+                            key={s.id}
+                            type="button"
+                            disabled={segments.busy}
+                            onClick={() => void segments.hit(s.id)}
+                            className={cn(btn, 'w-full justify-between border-white/25')}
+                        >
+                            <span>🧱 {tw('segment', { ac: s.ac })}</span>
+                            <span className="text-hud-hp">
+                                {s.hp}/{s.maxHp}
+                            </span>
+                        </HudButton>
+                    ))}
+                </div>
+            )}
             {view.canSelectAllEnemies && (
                 <HudButton
                     type="button"

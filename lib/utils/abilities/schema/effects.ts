@@ -19,7 +19,9 @@ import {
     DAMAGE_FILTER_KINDS,
     DICE_RE,
     FORCED_ACTIONS,
+    LEAVE_MAP_MODES,
     MANEUVERS,
+    MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
     ROLL_STATS,
     SAVE_SOURCE_TAGS,
@@ -685,6 +687,8 @@ const PushSchema = z.object({
     kind: z.literal('push'),
     feet: z.number().int().min(5).max(60).multipleOf(5),
     from: z.literal('caster'),
+    mode: z.enum(['away', 'toward', 'toCell']).optional(),
+    teleport: z.literal(true).optional(),
     ...target,
 });
 
@@ -708,6 +712,29 @@ const ManeuverSchema = z.object({
     kind: z.literal('maneuver'),
     maneuver: z.enum(MANEUVERS),
     percentOfAttack: z.number().int().min(1).max(500),
+});
+
+const MovementModeSchema = z.object({
+    kind: z.literal('movementMode'),
+    mode: z.enum(MOVEMENT_MODES),
+    feet: z.number().int().min(5).max(300).multipleOf(5).optional(),
+    ...timed,
+});
+
+const LeaveMapSchema = z.object({
+    kind: z.literal('leaveMap'),
+    mode: z.enum(LEAVE_MAP_MODES),
+    duration: DurationSchema,
+    escape: z
+        .object({
+            ability: AbilityKeySchema,
+            dc: z.number().int().min(5).max(30),
+        })
+        .optional(),
+    dot: z
+        .object({ amount: AmountSchema, damageType: z.string().min(1) })
+        .optional(),
+    ...target,
 });
 
 export const BASE_EFFECTS = [
@@ -738,6 +765,8 @@ export const BASE_EFFECTS = [
     ManeuverSchema,
     HelpSchema,
     PushSchema,
+    MovementModeSchema,
+    LeaveMapSchema,
     RepeatSaveSchema,
     EndEffectSchema,
     ForcedActionSchema,

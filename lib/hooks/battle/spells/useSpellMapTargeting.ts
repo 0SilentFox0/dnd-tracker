@@ -11,7 +11,11 @@ import {
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type {
+    BattleMapConfig,
+    GridPoint,
+    SpellTemplate,
+} from '@/types/battle-grid';
 
 export interface MapTargetingContext {
     caster: BattleParticipant | null;
@@ -25,6 +29,8 @@ export interface MapTargetingContext {
     setMapAim(aim: MapAim | null): void;
     setMapPick(pick: MapPick | null): void;
 }
+
+const CELL_TEMPLATE: SpellTemplate = { shape: 'circle', size: 5 };
 
 export interface AimHoverStore {
     get(): GridPoint | null;
@@ -84,6 +90,13 @@ export function useSpellMapTargeting(
         aimAt.current = (cell) => {
             if (!map || !caster || !state.pick) return;
 
+            if (state.pick.destination) {
+                dispatch({ type: 'SET_CELL', cell });
+                dispatch({ type: 'CONFIRM_TARGETS' });
+
+                return;
+            }
+
             const ids = spellAimTargets(
                 { map, participants: order, caster, rules },
                 state.pick,
@@ -106,15 +119,22 @@ export function useSpellMapTargeting(
 
     const onPick = useCallback((id: string) => pickAt.current(id), []);
 
-    const template =
-        active && state.pick?.targetMode === 'template'
-            ? state.pick.template
-            : undefined;
+    const choosingCell =
+        active && !!state.pick?.destination && state.targetIds.length > 0;
+
+    const template = choosingCell
+        ? CELL_TEMPLATE
+        : active && state.pick?.targetMode === 'template'
+          ? state.pick.template
+          : undefined;
 
     const picking =
-        active && !!state.pick && state.pick.targetMode !== 'template';
+        active &&
+        !choosingCell &&
+        !!state.pick &&
+        state.pick.targetMode !== 'template';
 
-    const range = state.pick?.range;
+    const range = choosingCell ? undefined : state.pick?.range;
 
     const casterId = caster?.basicInfo.id;
 
@@ -125,7 +145,7 @@ export function useSpellMapTargeting(
             template,
             casterId,
             ...(range !== undefined && { range }),
-            ...(state.aim && { aim: state.aim }),
+            ...(!choosingCell && state.aim && { aim: state.aim }),
             onAim,
             onHover: hover.set,
         });
@@ -134,7 +154,7 @@ export function useSpellMapTargeting(
             setMapAim(null);
             hover.set(null);
         };
-    }, [template, casterId, range, state.aim, onAim, setMapAim, hover]);
+    }, [template, casterId, range, choosingCell, state.aim, onAim, setMapAim, hover]);
 
     const pickSignature = picking
         ? candidates

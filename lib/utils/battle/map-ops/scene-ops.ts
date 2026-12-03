@@ -64,7 +64,15 @@ export function applyBackground(
 }
 
 export const isSpellCell = (c: TerrainCell | undefined) =>
-    Boolean(c && (c.zoneId || c.obscured || c.blocksSight));
+    Boolean(
+        c &&
+        (c.zoneId ||
+            c.obscured ||
+            c.blocksSight ||
+            c.blocksFire ||
+            c.cover ||
+            c.seeThrough)
+    );
 
 export function applyTerrainCells(
     map: BattleMapConfig,
@@ -108,6 +116,9 @@ export function applyTerrainCells(
             ...(old?.zoneId && { zoneId: old.zoneId }),
             ...(old?.obscured && { obscured: true as const }),
             ...(old?.blocksSight && { blocksSight: true as const }),
+            ...(old?.seeThrough && { seeThrough: true as const }),
+            ...(old?.blocksFire && { blocksFire: true as const }),
+            ...(old?.cover && { cover: old.cover }),
         });
     }
 

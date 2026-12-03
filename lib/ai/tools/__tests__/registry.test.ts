@@ -144,7 +144,7 @@ describe('AI tool registry', () => {
                 {}
             )
         ).toContain('"message":"нема"');
-        expect(clip('a'.repeat(30_000))).toMatch(/…\[truncated\]$/);
+        expect(clip('a'.repeat(31_000))).toMatch(/…\[truncated\]$/);
     });
 
     it('runTool: невідома помилка → загальний текст для будь-якого інструмента', async () => {

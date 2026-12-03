@@ -10,6 +10,7 @@ import {
     hitFlashClass,
     HitFloat,
     HpFigure,
+    OffMapBadge,
     Portrait,
 } from '@/components/battle/hud';
 import { ParticipantModeMark } from '@/components/battle/modes';
@@ -149,6 +150,7 @@ export const ParticipantRow = memo(function ParticipantRow({
                     )}
                 </div>
                 <HealthBar participant={participant} exact={exact} />
+                <OffMapBadge participant={participant} className="mt-1" />
                 <EffectLine effects={effects} hideLevels={!exact} />
                 {badges?.map((Badge, i) => (
                     <Badge key={i} participant={participant} place="row" />

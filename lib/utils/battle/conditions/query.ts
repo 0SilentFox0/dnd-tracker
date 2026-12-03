@@ -13,7 +13,7 @@ import {
     isCustomConditionKey,
     type StandardConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
-import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import { hasEffectMarker, isSuppressedAt } from '@/lib/utils/battle/participant/state';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
@@ -34,11 +34,13 @@ export function conditionSourceIds(
     ps?: readonly BattleParticipant[]
 ): string[] {
     const ids = p.battleData.activeEffects.flatMap((e) =>
-        e.source && carries(e, key) ? [e.source.participantId] : []
+        e.source && !isSuppressedAt(e) && carries(e, key)
+            ? [e.source.participantId]
+            : []
     );
 
     const open = p.battleData.activeEffects.some(
-        (e) => !e.source && carries(e, key)
+        (e) => !e.source && !isSuppressedAt(e) && carries(e, key)
     );
 
     if (!open || !ps) return ids;

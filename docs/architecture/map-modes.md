@@ -29,6 +29,10 @@ Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they
 - Редактор ребер вимкнено, поки активний maze (`REJECT.mapEdgesInMode`) і на touch-пристроях.
 - Руйнування ребер у бою — `map-edge-remove` поверх `battle_map_state` (див. «Зберігання карти» нижче); двері — див. «Двері (B6)» нижче.
 
+## Стіни ring/dome і сегменти (Ч8a)
+
+Спеціальні стіни заклинань — `createTerrain` із формою `cell | line | ring | dome` (`ring`/`dome` вимагають `radiusFeet`; `ringCells` у `grid/ring.ts`, hex-сітка рахується через `cellDistance`) і прапорцями клітинки: `blocksSight: false` (прозора, `seeThrough` — не блокує `sightedTargets`/`rayCells('sight')`), `blocksFire` (блокує `lineOfFire`/шаблони, але не рух), `cover: half | threeQuarters` (AC-бонус цілі за клітинкою через `coverAc` modifyStat, не складається з укриттям істоти — діє краще). `segment { feet, ac, hp, vulnerable?, resistant?, immune? }` ріже стіну на панелі по `feet` у `map.wallSegments` (HP — середнє формули, детерміновано); `terrain.ts` пов'язує клітинку з сегментом через `segmentId`, а `withoutOrphanSegments` (у `replaceTerrain`) чистить сегменти, що втратили клітинки (також при `pruneOutOfBounds`). Знищений сегмент знімає свої клітинки.
+
 ## Map motion («Рух»)
 
 `BattleMapConfig.motion?: { axis: "x" | "y"; speed } | null` — окреме поле конфігу карти за зразком `weather`, **не** запис у `MAP_MODE_REGISTRY` (реєстр — для режимів, що змінюють правила; рух суто візуальний і сумісний із лабіринтом). `speed` — клітинки/с зі знаком, `|speed| ≤ 6`, `0` = зупинено, відсутнє = вимкнено.

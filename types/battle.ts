@@ -72,6 +72,7 @@ export interface ActiveEffect {
     description?: LogLine;
     icon?: string;
     duration: number;
+    suppressedUntil?: number;
     appliedAt: {
         round: number;
         timestamp: Date;
@@ -141,6 +142,12 @@ export interface ActiveEffect {
     /** Max HP taken by this effect; given back when it ends */
     maxHpReduced?: number;
     exhaustionVariant?: RulesEdition;
+    /** The bearer is off the grid (banished, ethereal or swallowed) until this effect ends; `hostId` is the swallower */
+    offMap?: {
+        mode: 'banish' | 'ethereal' | 'engulfed';
+        hostId?: string;
+        escape?: { ability: AbilityKey; dc: number };
+    };
 }
 
 export interface EquippedArtifact {

@@ -1,8 +1,17 @@
 import { edgeBlocks } from './edges';
-import { footprint, gridOf } from './geometry';
+import {
+    cellDistance,
+    cellLine,
+    footprint,
+    footprintDistance,
+    gridOf,
+    samePoint,
+} from './geometry';
 import { hexAwayStep } from './hex';
 import { canStand, footprintSizeOf } from './occupancy';
 
+import { barrierStepper } from '@/lib/utils/battle/spell/zone-barrier';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
 
@@ -18,25 +27,81 @@ export const awayStep = (
               y: at.y + Math.sign(at.y - from.y),
           };
 
-export function pushAway(
+export const towardStep = (
+    to: GridPoint,
+    at: GridPoint,
+    grid: GridKind
+): GridPoint =>
+    grid === 'hex'
+        ? (cellLine(at, to, grid)[1] ?? at)
+        : {
+              x: at.x + Math.sign(to.x - at.x),
+              y: at.y + Math.sign(to.y - at.y),
+          };
+
+export interface ForceMoveOpts {
+    mode: 'away' | 'toward' | 'toCell';
+    from: GridPoint;
+    to?: GridPoint;
+    cells: number;
+    teleport?: boolean;
+    rules?: Ruleset;
+}
+
+export function forceMove(
     map: BattleMapConfig,
     participants: BattleParticipant[],
-    from: GridPoint,
     target: BattleParticipant,
-    cells: number
+    opts: ForceMoveOpts
 ): { position: GridPoint; steps: number } {
     const grid = gridOf(map);
 
     const size = footprintSizeOf(target, grid);
 
-    let position = target.battleData.position as GridPoint;
+    const start = target.battleData.position as GridPoint;
+
+    if (opts.teleport) {
+        const { to } = opts;
+
+        if (!to || samePoint(to, start)) return { position: start, steps: 0 };
+
+        const steps = cellDistance(start, to, grid);
+
+        if (steps > opts.cells || !canStand(map, participants, target, to))
+            return { position: start, steps: 0 };
+
+        return { position: to, steps };
+    }
+
+    const goal = opts.mode === 'toCell' ? opts.to : opts.from;
+
+    if (!goal) return { position: start, steps: 0 };
+
+    const barrier = barrierStepper(map, participants, target, opts.rules);
+
+    let position = start;
 
     let steps = 0;
 
-    while (steps < cells) {
-        const next = awayStep(from, position, grid);
+    while (steps < opts.cells) {
+        if (
+            opts.mode === 'toward' &&
+            footprintDistance(
+                footprint(position, size, grid),
+                [opts.from],
+                grid
+            ) <= 1
+        )
+            break;
 
-        if (next.x === position.x && next.y === position.y) break;
+        if (opts.mode === 'toCell' && samePoint(position, goal)) break;
+
+        const next =
+            opts.mode === 'away'
+                ? awayStep(opts.from, position, grid)
+                : towardStep(goal, position, grid);
+
+        if (samePoint(next, position)) break;
 
         const dx = next.x - position.x;
 
@@ -48,6 +113,8 @@ export function pushAway(
 
         if (crossingBlocked) break;
 
+        if (barrier?.(position, next)) break;
+
         if (!canStand(map, participants, target, next)) break;
 
         position = next;
@@ -56,3 +123,12 @@ export function pushAway(
 
     return { position, steps };
 }
+
+export const pushAway = (
+    map: BattleMapConfig,
+    participants: BattleParticipant[],
+    from: GridPoint,
+    target: BattleParticipant,
+    cells: number,
+    rules?: Ruleset
+) => forceMove(map, participants, target, { mode: 'away', from, cells, rules });

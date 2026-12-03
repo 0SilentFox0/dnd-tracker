@@ -55,6 +55,7 @@ export interface CastSpellParams {
     crit?: CritPicker;
     map?: BattleMapConfig | null;
     aim?: GridPoint;
+    passengerId?: string;
     rules: Ruleset;
     /** an ingredient was spent on this cast (optional-ingredient systems) */
     ingredientUsed?: boolean;

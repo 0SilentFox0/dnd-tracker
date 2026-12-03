@@ -36,7 +36,8 @@ export function moveSearch(
         moveBudget(
             { map, dmUserId: opts.dmUserId ?? null, rules: opts.rules },
             mover
-        )
+        ),
+        { rules: opts.rules }
     );
 }
 

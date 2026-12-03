@@ -30,6 +30,8 @@
       }
     },
     "target": {
+      "walls": "Сегменти стін",
+      "segment": "Сегмент · КЗ {ac}",
       "cover": "Між стрільцем і ціллю є перешкода",
       "allEnemies": "Усі вороги",
       "next": "Далі · кидок"
@@ -148,7 +150,9 @@
       "notSuitable": "Не підходить",
       "pickOption": "Оберіть варіант",
       "pickForm": "Форма",
-      "pickSpell": "Закляття"
+      "pickSpell": "Закляття",
+      "pickPassenger": "Пасажир",
+      "noPassenger": "Без пасажира"
     },
     "saveRoll": "Рятівний кидок",
     "book": {
@@ -192,6 +196,9 @@
     "offHand": "Атака другою рукою",
     "cooldown": "ще {duration}",
     "confirm": "Підтвердити · {picked}/{max}"
+  },
+  "zones": {
+    "moveTile": "Пересунути «{name}» · до {feet} фт"
   },
   "aura": {
     "title": "Зона аури · {name}",

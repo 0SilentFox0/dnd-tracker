@@ -388,6 +388,17 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     },
     'srd-2024_gaseous-form': {
         spellEffects: [
+            {
+                kind: 'movementMode',
+                mode: 'fly',
+                feet: 10,
+                duration: rounds(SPELL_DURATION),
+            },
+            {
+                kind: 'movementMode',
+                mode: 'hover',
+                duration: rounds(SPELL_DURATION),
+            },
             ...(['slashing', 'piercing', 'bludgeoning'] as const).map(
                 (damageType): NonRandomEffect => ({
                     kind: 'flag',
@@ -699,6 +710,11 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
             filter: { creatureTypes: ['humanoid'] },
         },
         spellEffects: [
+            {
+                kind: 'suppressConditions',
+                conditions: ['charmed', 'frightened'],
+                rounds: SPELL_DURATION,
+            },
             {
                 kind: 'chooseOne',
                 options: [

@@ -12,14 +12,34 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { hazardHit, hazardUnder } from '@/lib/utils/battle/grid/hazard';
 import { isOnMap } from '@/lib/utils/battle/grid/occupancy';
-import { pushAway } from '@/lib/utils/battle/grid/push';
+import { forceMove } from '@/lib/utils/battle/grid/push';
 import type { AbilityEvent } from '@/types/abilities';
 import type { LogLine } from '@/types/text';
 
 type PushEffect = Extract<Effect, { kind: 'push' }>;
 
+const logKeyOf = (e: PushEffect) =>
+    e.teleport
+        ? 'teleportTarget'
+        : e.mode === 'toward'
+          ? 'pull'
+          : e.mode === 'toCell'
+            ? 'moveTo'
+            : 'pushed';
+
 export const describePush = (e: PushEffect): Segment[] => [
-    seg('summary.effects.push', { feet: e.feet }),
+    seg(
+        `summary.effects.${
+            e.teleport
+                ? 'teleportTo'
+                : e.mode === 'toward'
+                  ? 'pull'
+                  : e.mode === 'toCell'
+                    ? 'moveTo'
+                    : 'push'
+        }`,
+        { feet: e.feet }
+    ),
 ];
 
 export function applyPush(
@@ -45,6 +65,9 @@ export function applyPush(
             ],
         };
 
+    const eventCell =
+        'targetCell' in input.event ? input.event.targetCell : undefined;
+
     const messages: LogLine[] = [];
 
     const downed: EffectApplyResult['downed'] = [];
@@ -62,13 +85,14 @@ export function applyPush(
         )
             continue;
 
-        const { position, steps } = pushAway(
-            map,
-            ps,
-            origin,
-            target,
-            effect.feet / cellFeet
-        );
+        const { position, steps } = forceMove(map, ps, target, {
+            mode: effect.mode ?? 'away',
+            from: origin,
+            to: ctx.aim ?? eventCell,
+            cells: effect.feet / cellFeet,
+            teleport: effect.teleport,
+            rules: ctx.rules,
+        });
 
         if (steps === 0) {
             messages.push(
@@ -86,7 +110,7 @@ export function applyPush(
 
         ps = replaceParticipant(ps, moved);
         messages.push(
-            textRef('abilityText.log.pushed', {
+            textRef(`abilityText.log.${logKeyOf(effect)}`, {
                 ability: ability.name,
                 target: target.basicInfo.name,
                 feet: steps * cellFeet,

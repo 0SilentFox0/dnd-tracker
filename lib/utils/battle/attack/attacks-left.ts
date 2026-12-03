@@ -5,6 +5,8 @@ import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { restrictedOnly } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import type { Ruleset } from '@/lib/utils/rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export function attacksPerAction(
@@ -157,4 +159,19 @@ export function withAttacksLeft(
     return attacksLeft > 0
         ? { ...p, battleData: { ...p.battleData, attacksLeft } }
         : p;
+}
+
+export function spendAttack(
+    p: BattleParticipant,
+    participants: BattleParticipant[],
+    attack: BattleAttack,
+    rules: Ruleset
+): BattleParticipant {
+    const next = canAttackWithBound(p, attack)
+        ? spendBoundAttack(p, attack)
+        : spendFromPool(p, participants);
+
+    return (
+        ruleSystemOf(rules).combat.secondaryAttack?.arm(next, attack) ?? next
+    );
 }

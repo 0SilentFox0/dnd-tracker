@@ -4,6 +4,7 @@ import {
     diffSize,
     EDGE_DIFF_LIMIT,
 } from '@/lib/utils/battle/grid/edge-diff';
+import { applyRecordDiff } from '@/lib/utils/battle/grid/record-diff';
 import { applyTerrainDiff } from '@/lib/utils/battle/grid/terrain';
 import { applyMapStateDelta } from '@/lib/utils/battle/map-storage/effective-map';
 import {
@@ -17,7 +18,7 @@ import type {
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
-import type { MapStateDelta } from '@/types/battle-grid';
+import type { MapStateDelta, RecordDiff } from '@/types/battle-grid';
 
 function mergeLog(
     previous: BattleAction[],
@@ -56,6 +57,20 @@ function mergeParticipantPatch(
     };
 }
 
+function withRecord(
+    map: NonNullable<BattleScene['map']>,
+    key: 'spellZones' | 'wallSegments',
+    diff: RecordDiff<unknown>
+): NonNullable<BattleScene['map']> {
+    const { [key]: current, ...rest } = map;
+
+    const next = applyRecordDiff<unknown>(current, diff);
+
+    return (next ? { ...rest, [key]: next } : rest) as NonNullable<
+        BattleScene['map']
+    >;
+}
+
 function mergeMapDelta(
     map: BattleScene['map'],
     scene: ClientBattleDelta['scene']
@@ -64,7 +79,16 @@ function mergeMapDelta(
 
     if (!map) return modePatched ? 'refetch' : map;
 
-    let merged = scene.terrain ? applyTerrainDiff(map, scene.terrain) : map;
+    let merged = map;
+
+    // zones and segments first, so the terrain diff's orphan sweep sees them
+    if (scene.spellZones)
+        merged = withRecord(merged, 'spellZones', scene.spellZones);
+
+    if (scene.wallSegments)
+        merged = withRecord(merged, 'wallSegments', scene.wallSegments);
+
+    if (scene.terrain) merged = applyTerrainDiff(merged, scene.terrain);
 
     if (scene.walls) merged = applyEdgeDiff(merged, 'walls', scene.walls);
 
@@ -122,7 +146,14 @@ export function applyBattleDelta(
 
     const { scene } = delta;
 
-    if ((scene.terrain || scene.walls || scene.bars) && !cached.map)
+    if (
+        (scene.terrain ||
+            scene.walls ||
+            scene.bars ||
+            scene.spellZones ||
+            scene.wallSegments) &&
+        !cached.map
+    )
         return 'refetch';
 
     const map =

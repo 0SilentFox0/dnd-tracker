@@ -97,6 +97,7 @@ export interface BattleMapConfig {
     sightBlocked?: string[];
     terrain?: Record<string, TerrainCell>;
     spellZones?: Record<string, SpellZoneRuntime>;
+    wallSegments?: Record<string, WallSegment>;
     backgroundCols?: number;
     backgroundRows?: number;
     artBaked?: boolean;
@@ -164,6 +165,7 @@ export interface AnchoredZoneState {
     onEnter?: ZoneTrigger;
     onTurnStart?: ZoneTrigger;
     endsWhenStartOutside?: boolean;
+    suppress?: 'magic';
     attackBonus?: number;
     dice?: string;
 }
@@ -191,8 +193,35 @@ export interface SpellZoneRuntime {
         onTurnStart?: ZoneTrigger;
         onExit?: ZoneTrigger;
     };
-    untilRound: number;
+    untilRound?: number;
     concentrationOf?: { casterId: string; castId: string };
+    offsets?: GridPoint[];
+    castRound?: number;
+    move?: { feet: number; by: 'action' | 'bonusAction' | 'drift' };
+    onTurnEnd?: ZoneTrigger;
+    onRound?: Array<{ round: number } & ZoneTrigger>;
+    onMove?: { perFeet: number } & ZoneTrigger;
+    barrier?: {
+        blocks: 'enter' | 'exit' | 'both';
+        who: 'enemies' | 'all' | { tags: string[] };
+    };
+    hidden?: true;
+    consumeOnFire?: true;
+    suppress?: 'magic';
+}
+
+export interface WallSegment {
+    ac: number;
+    hp: number;
+    maxHp: number;
+    cells: string[];
+    mods: {
+        vulnerable?: string[];
+        resistant?: string[];
+        immune?: string[];
+    };
+    zoneId?: string;
+    untilRound?: number;
 }
 
 export interface TerrainDamage {
@@ -212,7 +241,16 @@ export interface TerrainCell {
     difficult?: true;
     obscured?: true;
     blocksSight?: true;
+    seeThrough?: true;
+    blocksFire?: true;
+    cover?: 'half' | 'threeQuarters';
+    segmentId?: string;
     zoneId?: string;
+}
+
+export interface RecordDiff<T> {
+    set?: Record<string, T>;
+    removed?: string[];
 }
 
 export interface TerrainDiff {

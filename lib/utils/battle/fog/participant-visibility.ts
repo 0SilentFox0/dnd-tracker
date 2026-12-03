@@ -4,6 +4,7 @@ import { fogView } from './fog-view';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
+import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, FogState } from '@/types/battle-grid';
 
@@ -50,8 +51,17 @@ export function fogHiddenIds(
 ): Set<string> {
     const { map } = ctx;
 
+    const offMapIds = participants
+        .filter(
+            (p) =>
+                p.battleData.position &&
+                isOffMap(p) &&
+                !viewerIds.includes(p.basicInfo.controlledBy)
+        )
+        .map((p) => p.basicInfo.id);
+
     if (!map || fogModeOf(ctx) === 'off' || !viewerIds.length)
-        return new Set();
+        return new Set(offMapIds);
 
     const seen = new Set<string>();
 
@@ -75,16 +85,17 @@ export function fogHiddenIds(
         (viewerIds.includes(p.basicInfo.controlledBy) ||
             viewerSides.has(p.basicInfo.side));
 
-    return new Set(
-        participants
+    return new Set([
+        ...offMapIds,
+        ...participants
             .filter(
                 (p) =>
                     p.battleData.position &&
                     !seen.has(p.basicInfo.id) &&
                     !knownToViewers(p)
             )
-            .map((p) => p.basicInfo.id)
-    );
+            .map((p) => p.basicInfo.id),
+    ]);
 }
 
 /** Players are allies: one visibility union over every player-controlled participant's owner, shared by GET and Pusher paths. */

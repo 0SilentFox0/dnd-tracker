@@ -40,8 +40,10 @@ import {
     describeMaxHpBoost,
     describeTempHp,
 } from './hp';
+import { applyLeaveMap, describeLeaveMap } from './leave-map';
 import { applyManeuver, describeManeuver } from './maneuver';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
+import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
 import { applyPush, describePush } from './push';
 import {
@@ -73,6 +75,7 @@ import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from './system-rows';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 import { applyWhen } from './when';
 
+import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
@@ -87,7 +90,9 @@ import {
     CONDITION_ENDS_ON,
     FORCED_ACTIONS,
     isMechanicalConditionKey,
+    LEAVE_MAP_MODES,
     MANEUVERS,
+    MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
@@ -567,10 +572,71 @@ const BASE_EFFECT_REGISTRY: {
         fields: [
             { name: 'feet', input: 'number' },
             { name: 'from', input: 'select', options: [{ value: 'caster' }] },
+            {
+                name: 'mode',
+                input: 'select',
+                optional: true,
+                options: [
+                    { value: 'away' },
+                    { value: 'toward' },
+                    { value: 'toCell' },
+                ],
+            },
+            { name: 'teleport', input: 'toggle', optional: true },
             TARGET_FIELD,
         ],
         describe: describePush,
         apply: applyPush,
+    },
+    movementMode: {
+        kind: 'movementMode',
+        static: true,
+        fields: [
+            {
+                name: 'mode',
+                input: 'select',
+                options: MOVEMENT_MODES.map((value) => ({ value })),
+            },
+            { name: 'feet', input: 'number', optional: true },
+            TARGET_FIELD,
+            DURATION_FIELD,
+        ],
+        describe: describeMovementMode,
+        apply: (i) => applyStatic(i as never, describeEffectText),
+    },
+    leaveMap: {
+        kind: 'leaveMap',
+        static: false,
+        fields: [
+            {
+                name: 'mode',
+                input: 'select',
+                options: LEAVE_MAP_MODES.map((value) => ({ value })),
+            },
+            {
+                name: 'escape.ability',
+                input: 'select',
+                optional: true,
+                options: ABILITY_KEYS.map((value) => ({ value })),
+            },
+            { name: 'escape.dc', input: 'number', optional: true },
+            {
+                ...AMOUNT,
+                name: 'dot.amount',
+                optional: true,
+                visibleWhen: (v) => v.mode === 'engulfed',
+            },
+            {
+                name: 'dot.damageType',
+                input: 'text',
+                optional: true,
+                visibleWhen: (v) => v.mode === 'engulfed',
+            },
+            TARGET_FIELD,
+            REQUIRED_DURATION,
+        ],
+        describe: describeLeaveMap,
+        apply: applyLeaveMap,
     },
     when: {
         kind: 'when',

@@ -25,6 +25,7 @@ import {
     moveSchema,
     nextTurnSchema,
     patchParticipantSchema,
+    zoneMoveSchema,
 } from '@/lib/schemas/battles';
 import { ContentError } from '@/lib/server/content/errors';
 import {
@@ -195,6 +196,19 @@ const OPERATIONS: Record<string, Loader> = {
             );
 
             return { schema: auraZoneSchema, mutate: auraZoneMutation };
+        },
+    }),
+    'zone-move': operation({
+        access: MEMBER,
+        blockedByMode: true,
+        rateLimitScope: 'abilityAction',
+        respond: 'wrapped',
+        load: async () => {
+            const { zoneMoveMutation } = await import(
+                '@/lib/server/battles/mutations/zone-move/zone-move-mutation'
+            );
+
+            return { schema: zoneMoveSchema, mutate: zoneMoveMutation };
         },
     }),
     'bonus-action': operation({

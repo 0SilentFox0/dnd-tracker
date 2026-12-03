@@ -113,11 +113,18 @@
       "label": "Push",
       "fields": {
         "feet": "Feet (5–30)",
-        "from": "From"
+        "from": "From",
+        "mode": "Direction",
+        "teleport": "Teleport"
       },
       "options": {
         "from": {
           "caster": "From the caster"
+        },
+        "mode": {
+          "away": "Away from the caster",
+          "toward": "Toward the caster",
+          "toCell": "To the chosen cell"
         }
       }
     },
@@ -346,6 +353,42 @@
         "damageMode": {
           "add": "Add to damage",
           "set": "Replace damage"
+        }
+      }
+    },
+    "movementMode": {
+      "label": "Movement mode",
+      "fields": {
+        "mode": "Mode",
+        "feet": "Feet (default: walking speed)"
+      },
+      "options": {
+        "mode": {
+          "fly": "Fly",
+          "climb": "Climb",
+          "swim": "Swim",
+          "hover": "Hover"
+        }
+      }
+    },
+    "leaveMap": {
+      "label": "Leave the map",
+      "fields": {
+        "mode": "Mode",
+        "escape": {
+          "ability": "Escape save ability",
+          "dc": "Escape DC"
+        },
+        "dot": {
+          "amount": "Damage per round",
+          "damageType": "Damage type"
+        }
+      },
+      "options": {
+        "mode": {
+          "banish": "Banish",
+          "ethereal": "Ethereal",
+          "engulfed": "Engulfed"
         }
       }
     }
@@ -1010,6 +1053,9 @@
       "when": "if {if}: {then}{hasElse, select, yes {; otherwise: {else}} other {}}",
       "help": "advantage for an ally on their next attack",
       "push": "push {feet} ft away from the caster",
+      "pull": "pull {feet} ft toward the caster",
+      "moveTo": "move up to {feet} ft toward the chosen cell",
+      "teleportTo": "teleport up to {feet} ft to the chosen cell",
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
       "wfrpWard": "Ward {value}+",
       "wfrpSize": "Size: {size}",
@@ -1035,7 +1081,24 @@
       },
       "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
-      "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}"
+      "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
+      "movementMode": {
+        "fly": "can fly",
+        "climb": "can climb",
+        "swim": "can swim",
+        "hover": "hovers"
+      },
+      "movementModeFeet": {
+        "fly": "fly speed {feet} ft",
+        "climb": "climb speed {feet} ft",
+        "swim": "swim speed {feet} ft",
+        "hover": "hovers"
+      },
+      "leaveMap": {
+        "banish": "banished from the map × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
+        "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
+        "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round} other {}}"
+      }
     },
     "flags": {
       "sense": "{sense} {range} ft",
@@ -1198,7 +1261,7 @@
         "allies": "allies",
         "all": "everyone"
       },
-      "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}",
+      "anchoredZone": "aura {radius} ft on the target ({side}{excludeBearer, select, yes {, except the bearer} other {}}) for {rounds}{hasEnter, select, yes {; on enter: {enter}} other {}}{hasTurnStart, select, yes {; turn start: {turnStart}} other {}}{endsOutside, select, yes {; ends if the turn starts outside the aura} other {}}{suppress, select, yes {; suppresses magic inside} other {}}",
       "item": "object",
       "hp": "{hp} HP",
       "acSpellDc": "= spell DC",
@@ -1217,16 +1280,29 @@
       },
       "shape": {
         "line": "line to the target",
-        "cell": "area cells"
+        "cell": "area cells",
+        "ring": "ring around the point",
+        "dome": "dome over the point"
       },
-      "createTerrain": "{terrain}: {shape} (up to {cells}) for {rounds}",
+      "createTerrain": "{terrain}: {shape} (up to {cells}) for {rounds}{hasExtras, select, yes {; {extras}} other {}}",
       "chooseOne": "choose one: {options}",
       "weaponOverride": "modifies {applies} weapon attacks {target} for {rounds}",
       "weaponAppliesTo": {
         "melee": "melee",
         "ranged": "ranged",
         "all": "all"
-      }
+      },
+      "suppressConditions": "suppresses {conditions} for {rounds}",
+      "terrainTransparent": "transparent",
+      "terrainBlocksFire": "blocks ranged attacks",
+      "terrainCover": "{cover} cover",
+      "cover": {
+        "half": "half",
+        "threeQuarters": "three-quarters"
+      },
+      "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})",
+      "teleportSelfRange": "the caster teleports up to {feet} ft to the aimed cell",
+      "teleportSelfPassenger": "carries an adjacent ally"
     }
   },
   "damageTypes": {

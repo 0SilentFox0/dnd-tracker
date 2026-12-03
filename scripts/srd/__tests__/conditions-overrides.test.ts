@@ -10,6 +10,7 @@ interface Effect {
     kind: string;
     condition?: string;
     escapeDc?: unknown;
+    escape?: { dc: number };
     then?: Effect[];
     breakOnDamageFrom?: string;
     endsOn?: string[];
@@ -96,7 +97,10 @@ describe('part 7a condition data', () => {
         ).toBe(12);
         expect(cond('srd-2024_behir_constrict', 'grappled')?.escapeDc).toBe(16);
         expect(
-            cond('srd-2024_water-elemental_whelm', 'grappled')?.escapeDc
+            flatten(
+                spells.find((r) => r.slug === 'srd-2024_water-elemental_whelm')
+                    ?.spellEffects ?? []
+            ).find((e) => e.kind === 'leaveMap')?.escape?.dc
         ).toBe(14);
         expect(
             cond('srd-2024_erinyes_entangling-rope', 'restrained')?.escapeDc

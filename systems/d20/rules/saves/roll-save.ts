@@ -5,6 +5,7 @@ import {
     type ModifierResult,
     rollDiceBonuses,
     type Ruleset,
+    suppressionFilter,
     textRef,
     uniqueLines,
     withSelf,
@@ -241,10 +242,18 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
 
     const { roll, rolls } = rollD20WithMode(mode, rng, presetRoll);
 
-    const modifiers = collectModifiers(ps, target.basicInfo.id, {
-        stat: 'savingThrow',
-        saveAbility: ability,
-    });
+    const modifiers = collectModifiers(
+        ps,
+        target.basicInfo.id,
+        { stat: 'savingThrow', saveAbility: ability },
+        [],
+        {
+            suppressed: suppressionFilter(
+                { map: input.map, participants: ps, rules },
+                target
+            ),
+        }
+    );
 
     const dice = rollDiceBonuses(modifiers.rolls, rng);
 

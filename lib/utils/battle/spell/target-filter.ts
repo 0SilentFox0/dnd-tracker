@@ -1,5 +1,6 @@
 import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
+import { canFly } from '@/lib/utils/battle/grid/movement-modes';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import {
@@ -87,7 +88,7 @@ export function matchesTargetFilter(
             return false;
     }
 
-    if (movement === 'fly' && !((p.battleData.movement?.fly ?? 0) > 0))
+    if (movement === 'fly' && !canFly(p))
         return false;
 
     return true;

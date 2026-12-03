@@ -38,6 +38,10 @@ export interface SpellPick {
     /** the system rolls a casting test: the rolls step needs a test roll */
     castTest?: boolean;
     diceSlots: number[];
+    /** a creature target is moved to a caster-chosen cell (feet = max distance) */
+    destination?: { feet: number };
+    /** the caster brings one adjacent ally along */
+    passenger?: boolean;
 }
 
 export interface SlotOption {
@@ -63,6 +67,8 @@ export interface SpellFlowState {
     pick?: SpellPick;
     targetIds: string[];
     aim?: GridPoint;
+    cell?: GridPoint;
+    passengerId?: string;
     saves: Record<string, number>;
     attacks: Record<string, number>;
     slotKey?: string;
@@ -112,6 +118,8 @@ export type SpellFlowAction =
     | { type: 'TOGGLE_TARGET'; id: string }
     | { type: 'PICK_TARGET'; id: string }
     | { type: 'SET_AIM'; aim: GridPoint; targetIds: string[] }
+    | { type: 'SET_CELL'; cell: GridPoint }
+    | { type: 'SET_PASSENGER'; id: string | undefined }
     | { type: 'CONFIRM_TARGETS' }
     | { type: 'SET_SAVE'; id: string; value: number | undefined }
     | { type: 'SET_DAMAGE'; index: number; value: number | undefined }

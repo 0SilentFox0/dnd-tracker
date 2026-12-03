@@ -32,6 +32,7 @@ import type {
     MoveParticipantData,
     PatchParticipantData,
     SpellCastData,
+    ZoneMoveData,
 } from '@/types/api';
 import type { LegendaryOption } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
@@ -168,6 +169,7 @@ export const battleOps = {
     }),
     abilityAction: op<AbilityActionData>({ path: '/ability-action' }),
     auraZone: op<AuraZoneData>({ path: '/aura-zone' }),
+    zoneMove: op<ZoneMoveData>({ path: '/zone-move' }),
     move: op<MoveParticipantData>({ path: '/move' }),
     mapTerrain: op<MapTerrainData, MapTerrainResponse>({
         path: '/map-terrain',
