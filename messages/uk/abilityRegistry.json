@@ -1196,7 +1196,13 @@
         "cell": "клітинки області"
       },
       "createTerrain": "{terrain}: {shape} (до {cells}) на {rounds}",
-      "chooseOne": "на вибір: {options}"
+      "chooseOne": "на вибір: {options}",
+      "weaponOverride": "змінює {applies} атаки зброєю {target} на {rounds}",
+      "weaponAppliesTo": {
+        "melee": "ближні",
+        "ranged": "дальні",
+        "all": "усі"
+      }
     }
   },
   "damageTypes": {

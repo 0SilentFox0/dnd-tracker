@@ -542,6 +542,31 @@ export const NaturalWeaponSchema = z
     })
     .strict();
 
+const TIER_DICE_ITEM = z.union([z.string().regex(DICE_RE), z.literal('')]);
+
+export const TierDiceSchema = z.union([
+    z.string().regex(DICE_RE),
+    z.tuple([TIER_DICE_ITEM, TIER_DICE_ITEM, TIER_DICE_ITEM, TIER_DICE_ITEM]),
+]);
+
+export const WeaponOverrideSchema = z
+    .object({
+        kind: z.literal('weaponOverride'),
+        target: z.enum(['self', 'targets']),
+        duration: DurationSchema,
+        appliesTo: z.enum(['melee', 'ranged', 'all']),
+        ability: z.enum([...ABILITY_KEYS, 'spellcasting']).optional(),
+        die: TierDiceSchema.optional(),
+        damageType: z.string().trim().min(1).max(30).optional(),
+        extraDice: TierDiceSchema.optional(),
+        attackBonus: z.number().int().min(-10).max(10).optional(),
+        damageBonus: z.number().int().min(-10).max(10).optional(),
+        upcastEvery: z.number().int().min(1).max(9).optional(),
+        magical: z.literal(true).optional(),
+        consumeOnUse: z.literal(true).optional(),
+    })
+    .strict();
+
 export const SummonInlineSchema = z.object({
     kind: z.literal('summonInline'),
     name: z.string().trim().min(1).max(60),
@@ -634,6 +659,7 @@ const ChooseOneSchema = z.object({
                 SummonInlineSchema,
                 TransformSchema,
                 NaturalWeaponSchema,
+                WeaponOverrideSchema,
             ])
         )
         .min(2)
@@ -655,6 +681,7 @@ const SPELL_ONLY_EFFECTS = [
     SummonInlineSchema,
     TransformSchema,
     NaturalWeaponSchema,
+    WeaponOverrideSchema,
     GrantSpellSchema,
     PhantomSchema,
     InterruptCastSchema,
@@ -688,6 +715,10 @@ export type SummonInlineEffect = z.infer<typeof SummonInlineSchema>;
 export type GrantSpellEffect = z.infer<typeof GrantSpellSchema>;
 
 export type NaturalWeaponEffect = z.infer<typeof NaturalWeaponSchema>;
+
+export type WeaponOverrideEffect = z.infer<typeof WeaponOverrideSchema>;
+
+export type TierDice = z.infer<typeof TierDiceSchema>;
 
 export type TransformEffect = z.infer<typeof TransformSchema>;
 

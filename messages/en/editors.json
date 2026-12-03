@@ -17,7 +17,8 @@
       "anchoredZone": "Aura on the target",
       "summonInline": "Summon from the spell map",
       "transform": "Transform",
-      "naturalWeapon": "Natural weapon"
+      "naturalWeapon": "Natural weapon",
+      "weaponOverride": "Weapon override"
     },
     "fields": {
       "inputDice": {
@@ -148,6 +149,20 @@
         "ability": "Attack and damage ability",
         "magical": "Magical attack",
         "ranged": "Ranged attack"
+      },
+      "weaponOverride": {
+        "target": "Applies to",
+        "duration": "Duration (rounds)",
+        "appliesTo": "Weapon attacks",
+        "ability": "Attack and damage ability",
+        "die": "Damage die (one, or four by caster tier, comma-separated; empty = none)",
+        "damageType": "Damage type",
+        "extraDice": "Extra damage dice (one, or four by tier)",
+        "attackBonus": "Attack bonus",
+        "damageBonus": "Damage bonus",
+        "upcastEvery": "+1 to bonuses per N slot levels",
+        "magical": "Counts as magical",
+        "consumeOnUse": "Spent on the next attack"
       }
     },
     "options": {
@@ -223,6 +238,11 @@
         "intelligence": "INT",
         "wisdom": "WIS",
         "charisma": "CHA"
+      },
+      "appliesTo": {
+        "melee": "Melee",
+        "ranged": "Ranged",
+        "all": "All"
       }
     },
     "hints": {

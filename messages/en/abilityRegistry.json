@@ -1196,7 +1196,13 @@
         "cell": "area cells"
       },
       "createTerrain": "{terrain}: {shape} (up to {cells}) for {rounds}",
-      "chooseOne": "choose one: {options}"
+      "chooseOne": "choose one: {options}",
+      "weaponOverride": "modifies {applies} weapon attacks {target} for {rounds}",
+      "weaponAppliesTo": {
+        "melee": "melee",
+        "ranged": "ranged",
+        "all": "all"
+      }
     }
   },
   "damageTypes": {

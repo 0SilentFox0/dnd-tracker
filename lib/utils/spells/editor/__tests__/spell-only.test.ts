@@ -33,6 +33,7 @@ describe('spell-only kinds', () => {
             'summonInline',
             'teleportSelf',
             'transform',
+            'weaponOverride',
         ]);
     });
 

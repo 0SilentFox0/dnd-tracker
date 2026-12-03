@@ -7,6 +7,7 @@ import { GrantAbilityEditor } from './GrantAbilityEditor';
 import { NaturalWeaponEditor } from './NaturalWeaponEditor';
 import { SummonInlineEditor } from './SummonInlineEditor';
 import { TransformEditor } from './TransformEditor';
+import { WeaponOverrideEditor } from './WeaponOverrideEditor';
 
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { NESTED_KINDS } from '@/components/spells/form/effects/EffectListEditor';
@@ -30,7 +31,11 @@ interface ChooseOneOptionCardProps {
 
 type OptionKind = Extract<
     ChooseOneOption['kind'],
-    'grantAbility' | 'summonInline' | 'transform' | 'naturalWeapon'
+    | 'grantAbility'
+    | 'summonInline'
+    | 'transform'
+    | 'naturalWeapon'
+    | 'weaponOverride'
 > &
     SpellOnlyKind;
 
@@ -45,6 +50,7 @@ const OPTION_EDITORS: {
     summonInline: SummonInlineEditor,
     transform: TransformEditor,
     naturalWeapon: NaturalWeaponEditor,
+    weaponOverride: WeaponOverrideEditor,
 };
 
 const OPTION_KINDS = Object.keys(OPTION_EDITORS) as OptionKind[];
@@ -131,7 +137,11 @@ export function ChooseOneOptionCard({
                 </Button>
             </div>
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
-                <Editor effect={effect} path={path} onChange={actions.onChange} />
+                <Editor
+                    effect={effect}
+                    path={path}
+                    onChange={actions.onChange}
+                />
             </div>
         </div>
     );

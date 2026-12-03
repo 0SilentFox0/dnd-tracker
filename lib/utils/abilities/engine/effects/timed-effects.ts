@@ -28,6 +28,7 @@ export interface TimedEffectInput {
     hitRider?: ActiveEffect['hitRider'];
     granted?: ActiveEffect['granted'];
     grantedAttacks?: ActiveEffect['grantedAttacks'];
+    weaponOverride?: ActiveEffect['weaponOverride'];
     anchoredZone?: ActiveEffect['anchoredZone'];
     exhaustionVariant?: ActiveEffect['exhaustionVariant'];
 }
@@ -110,6 +111,7 @@ export function upsertTimedEffect(
         ...(input.hitRider && { hitRider: input.hitRider }),
         ...(input.granted && { granted: input.granted }),
         ...(input.grantedAttacks && { grantedAttacks: input.grantedAttacks }),
+        ...(input.weaponOverride && { weaponOverride: input.weaponOverride }),
         ...(input.anchoredZone && { anchoredZone: input.anchoredZone }),
         ...(input.exhaustionVariant && {
             exhaustionVariant: input.exhaustionVariant,
