@@ -18,10 +18,7 @@ export function EditorErrorList({
             {errors.map((e) => (
                 <li key={`${e.code}:${e.ref}`}>
                     {t(`treeErrors.${e.code}`, {
-                        label:
-                            e.label ??
-                            skillsById.get(e.ref)?.name ??
-                            e.ref,
+                        label: e.label ?? skillsById.get(e.ref)?.name ?? e.ref,
                     })}
                 </li>
             ))}

@@ -68,8 +68,7 @@ export function ProgressionMobileList({
                                 open(e, () =>
                                     actions?.onOpenLevel?.(
                                         row.level,
-                                        sub.length > 0 &&
-                                            row.base.length === 0
+                                        sub.length > 0 && row.base.length === 0
                                             ? 'subclass'
                                             : 'base'
                                     )
@@ -94,9 +93,7 @@ export function ProgressionMobileList({
                                             accent={color}
                                         />
                                     )}
-                                    {sub.length > 0 && (
-                                        <Items items={sub} />
-                                    )}
+                                    {sub.length > 0 && <Items items={sub} />}
                                     {row.picks.length > 0 && (
                                         <Picks row={row} />
                                     )}

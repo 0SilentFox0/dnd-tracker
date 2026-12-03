@@ -74,6 +74,7 @@ export function SkillsList({
                     canEdit && (
                         <SkillsListActions
                             campaignId={campaignId}
+                            newSkillHref={newSkillHref}
                             skillCount={skills.length}
                             onDeleteAll={actions.removeAll}
                         />

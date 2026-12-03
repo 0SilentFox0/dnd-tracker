@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 
 export function SkillsListActions({
     campaignId,
+    newSkillHref,
     skillCount,
     onDeleteAll,
 }: {
     campaignId: string;
+    newSkillHref: string;
     skillCount: number;
     onDeleteAll: () => Promise<unknown>;
 }) {
@@ -30,9 +32,7 @@ export function SkillsListActions({
                 </Link>
             </Button>
             <Button className="text-xs whitespace-nowrap sm:text-sm" asChild>
-                <Link href={`/campaigns/${campaignId}/dm/skills/new`}>
-                    {t('newSkill')}
-                </Link>
+                <Link href={newSkillHref}>{t('newSkill')}</Link>
             </Button>
             {skillCount > 0 && (
                 <Button

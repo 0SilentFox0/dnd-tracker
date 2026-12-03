@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { FORM_ID } from './artifact-set-form-tabs';
+
 import { withAbilityErrors } from '@/components/abilities';
 import { Button } from '@/components/ui/button';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { useArtifactSetForm } from '@/systems/artifactsets/hooks';
-
-export const FORM_ID = 'artifact-set-form';
 
 export function ArtifactSetFormActions({
     listHref,

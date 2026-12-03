@@ -4,12 +4,12 @@ import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
 import { ClassFeatureLevelSection } from './ClassFeatureLevelSection';
-import { useClassFeaturesEditor } from './useClassFeaturesEditor';
 
 import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { HudChipTabs } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
+import { useClassFeaturesEditor } from '@/systems/d20/hooks/classes/useClassFeaturesEditor';
 import type { ClassColumn, ClassFeature } from '@/types/classes';
 
 interface ClassFeaturesEditorProps {

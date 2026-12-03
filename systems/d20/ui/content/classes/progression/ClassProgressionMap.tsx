@@ -16,7 +16,10 @@ export function ClassProgressionMap({ progression, actions }: Props) {
     return (
         <HudPanel as="div">
             <ProgressionTable progression={progression} actions={actions} />
-            <ProgressionMobileList progression={progression} actions={actions} />
+            <ProgressionMobileList
+                progression={progression}
+                actions={actions}
+            />
         </HudPanel>
     );
 }

@@ -8,9 +8,9 @@ import { PointsHeader } from './PointsHeader';
 import { ProgressionManageActions } from './ProgressionManageActions';
 import { RacialRow } from './RacialRow';
 import { UltimateRow } from './UltimateRow';
-import type { useProgressionPanel } from './useProgressionPanel';
 
 import { canUnlearn } from '@/lib/utils/skills/progression';
+import type { useProgressionPanel } from '@/systems/skilltrees/hooks';
 import type { CharacterProgressionDto } from '@/types/progression';
 
 type Panel = ReturnType<typeof useProgressionPanel>;
@@ -26,7 +26,8 @@ export function ProgressionView({
 }) {
     const t = useTranslations('skillTree.progression');
 
-    const { progression, actions, target, setTarget, filter, setFilter } = panel;
+    const { progression, actions, target, setTarget, filter, setFilter } =
+        panel;
 
     const { select, learn, unlearn, reset } = panel;
 
@@ -60,23 +61,20 @@ export function ProgressionView({
                     onSelect={select}
                 />
             ))}
-            {view.points.free > 0 &&
-                view.untouchedBranchCount > 0 && (
-                    <NewBranchRow
-                        count={view.untouchedBranchCount}
-                        onSelect={() =>
-                            setFilter({
-                                label: t('newBranches'),
-                                match: (n) =>
-                                    n.kind === 'branchLevel' &&
-                                    n.level === 'basic',
-                            })
-                        }
-                    />
-                )}
+            {view.points.free > 0 && view.untouchedBranchCount > 0 && (
+                <NewBranchRow
+                    count={view.untouchedBranchCount}
+                    onSelect={() =>
+                        setFilter({
+                            label: t('newBranches'),
+                            match: (n) =>
+                                n.kind === 'branchLevel' && n.level === 'basic',
+                        })
+                    }
+                />
+            )}
             {view.ultimate &&
-                (view.ultimate.state !== 'locked' ||
-                    canManage) && (
+                (view.ultimate.state !== 'locked' || canManage) && (
                     <UltimateRow
                         state={view.ultimate}
                         dto={dto}
@@ -89,17 +87,13 @@ export function ProgressionView({
                     dto={dto}
                     filter={filter}
                     onClearFilter={() => setFilter(null)}
-                    onSelect={(node) =>
-                        setTarget({ node, state: 'available' })
-                    }
+                    onSelect={(node) => setTarget({ node, state: 'available' })}
                 />
             )}
             {canManage && (
                 <ProgressionManageActions
                     orphanCount={view.orphans.length}
-                    onClearOrphans={() =>
-                        void actions.unlearn(view.orphans)
-                    }
+                    onClearOrphans={() => void actions.unlearn(view.orphans)}
                     onReset={reset}
                 />
             )}
@@ -112,11 +106,7 @@ export function ProgressionView({
                     onUnlearn:
                         canManage &&
                         target &&
-                        canUnlearn(
-                            tree,
-                            dto.unlocked,
-                            target.node.nodeId
-                        ).ok
+                        canUnlearn(tree, dto.unlocked, target.node.nodeId).ok
                             ? unlearn
                             : undefined,
                     pending: actions.pendingNodeId !== null,

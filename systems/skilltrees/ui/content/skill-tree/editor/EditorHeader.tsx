@@ -23,49 +23,45 @@ export function EditorHeader({
     const tc = useTranslations('common.actions');
 
     return (
-            <div className="mb-3 flex flex-wrap items-center gap-3">
-                <span className="hud-sc text-xl text-hud-ink">
-                    {t('editor.title')}
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+            <span className="hud-sc text-xl text-hud-ink">
+                {t('editor.title')}
+            </span>
+            <SelectField
+                value={state.race ?? ''}
+                onValueChange={(v) => void actions.setRace(v)}
+                triggerClassName="w-40"
+                disabled={!canEdit}
+            >
+                {state.races.map((r) => (
+                    <SelectItem key={r.id} value={r.name}>
+                        {r.name}
+                    </SelectItem>
+                ))}
+            </SelectField>
+            {canEdit && state.dirty && (
+                <span className="text-xs text-hud-ink italic">
+                    {t('editor.unsaved')}
                 </span>
-                <SelectField
-                    value={state.race ?? ''}
-                    onValueChange={(v) => void actions.setRace(v)}
-                    triggerClassName="w-40"
-                    disabled={!canEdit}
-                >
-                    {state.races.map((r) => (
-                        <SelectItem key={r.id} value={r.name}>
-                            {r.name}
-                        </SelectItem>
-                    ))}
-                </SelectField>
-                {canEdit && state.dirty && (
-                    <span className="text-xs text-hud-ink italic">
-                        {t('editor.unsaved')}
-                    </span>
-                )}
-                <span className="flex-1" />
-                {canEdit && (
-                    <>
-                        <Button
-                            variant="outline"
-                            onClick={actions.cancel}
-                            disabled={!state.dirty}
-                        >
-                            {tc('cancel')}
-                        </Button>
-                        <Button
-                            onClick={() => void actions.save()}
-                            disabled={
-                                !state.dirty ||
-                                state.isSaving ||
-                                hasErrors
-                            }
-                        >
-                            {tc('save')}
-                        </Button>
-                    </>
-                )}
-            </div>
+            )}
+            <span className="flex-1" />
+            {canEdit && (
+                <>
+                    <Button
+                        variant="outline"
+                        onClick={actions.cancel}
+                        disabled={!state.dirty}
+                    >
+                        {tc('cancel')}
+                    </Button>
+                    <Button
+                        onClick={() => void actions.save()}
+                        disabled={!state.dirty || state.isSaving || hasErrors}
+                    >
+                        {tc('save')}
+                    </Button>
+                </>
+            )}
+        </div>
     );
 }

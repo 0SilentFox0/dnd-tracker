@@ -96,10 +96,7 @@ export function PassivesSection() {
     ] as const;
 
     return (
-        <section
-            style={stagger(2)}
-            className="motion-rise flex flex-col gap-3"
-        >
+        <section style={stagger(2)} className="motion-rise flex flex-col gap-3">
             <HudSheetHeading>{t('passives')}</HudSheetHeading>
             <dl
                 className={cn(
@@ -142,10 +139,7 @@ export function LangsProfsSection() {
     if (notes.length === 0) return null;
 
     return (
-        <section
-            style={stagger(3)}
-            className="motion-rise flex flex-col gap-3"
-        >
+        <section style={stagger(3)} className="motion-rise flex flex-col gap-3">
             <HudSheetHeading>{t('langsProfs')}</HudSheetHeading>
             <div
                 className={cn(

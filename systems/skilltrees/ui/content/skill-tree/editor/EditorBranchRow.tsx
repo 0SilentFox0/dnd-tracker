@@ -2,23 +2,13 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 
+import { columnTitle, EDITOR_COLUMNS, tier } from './columns';
+
 import { BRANCH_LEVEL_METAL, CIRCLE_METAL } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import type { TreeNodes } from '@/lib/utils/skills/progression';
 import { BRANCH_LEVELS } from '@/lib/utils/skills/progression';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
-
-export const EDITOR_COLUMNS: Array<{
-    circle: 'outer' | 'middle' | 'inner';
-    index: number;
-}> = [
-    { circle: 'outer', index: 0 },
-    { circle: 'outer', index: 1 },
-    { circle: 'outer', index: 2 },
-    { circle: 'middle', index: 0 },
-    { circle: 'middle', index: 1 },
-    { circle: 'inner', index: 0 },
-];
 
 export function EditorBranchRow({
     branch: b,
@@ -40,11 +30,6 @@ export function EditorBranchRow({
 }) {
     const t = useTranslations('skillTree');
 
-    const tier = (level: (typeof BRANCH_LEVELS)[number]) => t(`tiers.${level}`);
-
-    const columnTitle = (c: (typeof EDITOR_COLUMNS)[number]) =>
-        t(`editor.columns.${c.circle}`, { n: c.index + 1 });
-
     return (
         <tr>
             <th scope="row" className="editor-branch">
@@ -59,9 +44,7 @@ export function EditorBranchRow({
                                 name: b.name,
                             })}
                             disabled={i === 0}
-                            onClick={() =>
-                                actions.onMove(b.id, -1)
-                            }
+                            onClick={() => actions.onMove(b.id, -1)}
                         >
                             <ArrowUp />
                         </Button>
@@ -72,12 +55,8 @@ export function EditorBranchRow({
                             aria-label={t('editor.moveDown', {
                                 name: b.name,
                             })}
-                            disabled={
-                                i === count - 1
-                            }
-                            onClick={() =>
-                                actions.onMove(b.id, 1)
-                            }
+                            disabled={i === count - 1}
+                            onClick={() => actions.onMove(b.id, 1)}
                         >
                             <ArrowDown />
                         </Button>
@@ -85,13 +64,10 @@ export function EditorBranchRow({
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            aria-label={t(
-                                'editor.removeBranch',
-                                { name: b.name }
-                            )}
-                            onClick={() =>
-                                actions.onRemove(b.id, b.name)
-                            }
+                            aria-label={t('editor.removeBranch', {
+                                name: b.name,
+                            })}
+                            onClick={() => actions.onRemove(b.id, b.name)}
                         >
                             <X />
                         </Button>
@@ -108,14 +84,14 @@ export function EditorBranchRow({
                         },
                         t('cells.level', {
                             branch: b.name,
-                            tier: tier(l),
+                            tier: tier(t, l),
                         }),
                         BRANCH_LEVEL_METAL[l]
                     )}
                 </td>
             ))}
             {EDITOR_COLUMNS.map((c) => (
-                <td key={columnTitle(c)}>
+                <td key={columnTitle(t, c)}>
                     {cell(
                         {
                             kind: 'slot',
@@ -125,7 +101,7 @@ export function EditorBranchRow({
                         },
                         t('cells.column', {
                             branch: b.name,
-                            column: columnTitle(c),
+                            column: columnTitle(t, c),
                         }),
                         CIRCLE_METAL[c.circle]
                     )}

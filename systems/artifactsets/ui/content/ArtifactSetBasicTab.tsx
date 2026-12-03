@@ -47,22 +47,16 @@ export function ArtifactSetBasicTab({
                     label={t('icon')}
                     fallbackText={data.name}
                 />
-                <p className="text-xs text-muted-foreground">
-                    {t('iconHint')}
-                </p>
+                <p className="text-xs text-muted-foreground">{t('iconHint')}</p>
             </div>
 
             <div className="ds-fields">
                 <div className="space-y-2">
-                    <Label htmlFor="set-bonus-name">
-                        {t('bonusName')}
-                    </Label>
+                    <Label htmlFor="set-bonus-name">{t('bonusName')}</Label>
                     <Input
                         id="set-bonus-name"
                         value={data.bonusName}
-                        onChange={(e) =>
-                            set('bonusName', e.target.value)
-                        }
+                        onChange={(e) => set('bonusName', e.target.value)}
                         placeholder={t('bonusNamePlaceholder')}
                     />
                 </div>

@@ -9,12 +9,15 @@ import { ClassFormActions } from './ClassFormActions';
 import { ClassFormSide } from './ClassFormSide';
 import { ClassProgressionMap } from './progression';
 import { SubclassesEditor } from './SubclassesEditor';
-import { useClassFormDerived } from './useClassFormDerived';
-import { type ClassFormTabId, useClassFormTab } from './useClassFormTab';
-import { useClassFormValidity } from './useClassFormValidity';
 
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
 import { useClassForm } from '@/lib/hooks/classes';
+import { useClassFormDerived } from '@/systems/d20/hooks/classes/useClassFormDerived';
+import {
+    type ClassFormTabId,
+    useClassFormTab,
+} from '@/systems/d20/hooks/classes/useClassFormTab';
+import { useClassFormValidity } from '@/systems/d20/hooks/classes/useClassFormValidity';
 import type { GameClassData } from '@/types/classes';
 
 const FORM_ID = 'class-form';

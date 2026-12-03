@@ -4,13 +4,13 @@ import { useTranslations } from 'next-intl';
 import { Plus, Trash2 } from 'lucide-react';
 
 import { ColumnRestSelect } from './ColumnRestSelect';
-import { useClassColumnsActions } from './useClassColumnsActions';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { MAX_CLASS_COLUMNS, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { useClassColumnsActions } from '@/systems/d20/hooks/classes/useClassColumnsActions';
 import type { ClassColumn } from '@/types/classes';
 
 const PASTE_SEPARATORS = /[,\t\n]/;

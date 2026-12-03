@@ -5,9 +5,10 @@ import { useTranslations } from 'next-intl';
 import {
     ARTIFACT_SET_FORM_TAB,
     type ArtifactSetFormTabId,
+    FORM_ID,
 } from './artifact-set-form-tabs';
 import { ArtifactSetBasicTab } from './ArtifactSetBasicTab';
-import { ArtifactSetFormActions, FORM_ID } from './ArtifactSetFormActions';
+import { ArtifactSetFormActions } from './ArtifactSetFormActions';
 import { ArtifactSetMembersPicker } from './ArtifactSetMembersPicker';
 
 import { AbilityListEditor } from '@/components/abilities';
@@ -50,9 +51,7 @@ export function ArtifactSetForm({
         {
             id: ARTIFACT_SET_FORM_TAB.basic,
             label: tCommon('tabs.basic'),
-            content: (
-                <ArtifactSetBasicTab form={editor.form} />
-            ),
+            content: <ArtifactSetBasicTab form={editor.form} />,
         },
         {
             id: ARTIFACT_SET_FORM_TAB.members,

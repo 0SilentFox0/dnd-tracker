@@ -66,10 +66,7 @@ export function ProgressionTable({
                             data-testid={`base-${row.level}`}
                             onClick={(e) =>
                                 open(e, () =>
-                                    actions?.onOpenLevel?.(
-                                        row.level,
-                                        'base'
-                                    )
+                                    actions?.onOpenLevel?.(row.level, 'base')
                                 )
                             }
                         >

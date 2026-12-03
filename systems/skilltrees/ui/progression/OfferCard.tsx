@@ -49,7 +49,9 @@ export function OfferCard({
                             width={48}
                             height={48}
                             className="h-full w-full object-cover"
-                            fallback={<span className="hud-sc">{title[0]}</span>}
+                            fallback={
+                                <span className="hud-sc">{title[0]}</span>
+                            }
                         />
                     ) : (
                         <span className="hud-sc">{title[0]}</span>

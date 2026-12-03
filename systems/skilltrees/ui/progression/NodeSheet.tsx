@@ -4,19 +4,13 @@ import { HUD_SURFACE } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useAbilityText } from '@/lib/hooks/abilities';
-import { useText } from '@/lib/i18n/use-text';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import type { ProgressionNode } from '@/lib/utils/skills/progression';
 import { BRANCH_MIN_LEVEL } from '@/lib/utils/skills/progression';
-import type { NodeState } from '@/systems/skilltrees/rules/progression';
+import type { SheetTarget } from '@/systems/skilltrees/hooks';
 import { nodeLabel } from '@/systems/skilltrees/rules/progression/labels';
 import type { CharacterProgressionDto } from '@/types/progression';
 
-export interface SheetTarget {
-    node: ProgressionNode;
-    state: NodeState['state'];
-    reason?: NodeState['reason'];
-}
+export type { SheetTarget };
 
 export function NodeSheet({
     target,
@@ -33,8 +27,6 @@ export function NodeSheet({
     };
 }) {
     const t = useTranslations('skillTree.node');
-
-    const text = useText();
 
     const tr = useTranslator('skillTree');
 

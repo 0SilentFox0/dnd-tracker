@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { ArmorClassField, intOr } from './ArmorClassField';
+import { ArmorClassField } from './ArmorClassField';
+import { intOr } from './int-or';
 
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { clampHeroInitiative } from '@/lib/constants/characters';

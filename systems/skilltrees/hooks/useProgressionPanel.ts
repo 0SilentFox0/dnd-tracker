@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import type { SheetTarget } from './NodeSheet';
+import { useCharacterProgression } from './useCharacterProgression';
+import { useProgressionActions } from './useProgressionActions';
 
 import { useConfirm } from '@/lib/hooks/common';
 import type { ProgressionNode } from '@/lib/utils/skills/progression';
-import {
-    useCharacterProgression,
-    useProgressionActions,
-} from '@/systems/skilltrees/hooks';
 import type { NodeState } from '@/systems/skilltrees/rules/progression';
+
+export interface SheetTarget {
+    node: ProgressionNode;
+    state: NodeState['state'];
+    reason?: NodeState['reason'];
+}
 
 export type OfferFilter = {
     label: string;

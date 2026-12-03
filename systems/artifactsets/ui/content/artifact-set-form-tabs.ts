@@ -1,3 +1,5 @@
+export const FORM_ID = 'artifact-set-form';
+
 export const ARTIFACT_SET_FORM_TAB = {
     basic: 'basic',
     members: 'members',

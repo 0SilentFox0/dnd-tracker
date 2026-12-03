@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 
-import { EDITOR_COLUMNS as COLUMNS,EditorBranchRow } from './EditorBranchRow';
+import { EDITOR_COLUMNS, tier } from './columns';
+import { EditorBranchRow } from './EditorBranchRow';
 import { EditorCell } from './EditorCell';
 import { EditorTableHead } from './EditorTableHead';
 
@@ -32,8 +33,6 @@ export function EditorTable({
     };
 }) {
     const t = useTranslations('skillTree');
-
-    const tier = (level: (typeof BRANCH_LEVELS)[number]) => t(`tiers.${level}`);
 
     const cell = (ref: CellRef, label: string, metal: string) => {
         const id = cellSkillId(raw, ref);
@@ -67,12 +66,12 @@ export function EditorTable({
                             <td key={l}>
                                 {cell(
                                     { kind: 'racial', level: l },
-                                    t('cells.racial', { tier: tier(l) }),
+                                    t('cells.racial', { tier: tier(t, l) }),
                                     BRANCH_LEVEL_METAL[l]
                                 )}
                             </td>
                         ))}
-                        <td colSpan={COLUMNS.length} />
+                        <td colSpan={EDITOR_COLUMNS.length} />
                     </tr>
                     {tree.branches.map((b, i) => (
                         <EditorBranchRow
@@ -88,7 +87,9 @@ export function EditorTable({
                     <tr>
                         <th
                             scope="row"
-                            colSpan={1 + BRANCH_LEVELS.length + COLUMNS.length}
+                            colSpan={
+                                1 + BRANCH_LEVELS.length + EDITOR_COLUMNS.length
+                            }
                         >
                             {!readOnly && (
                                 <Button

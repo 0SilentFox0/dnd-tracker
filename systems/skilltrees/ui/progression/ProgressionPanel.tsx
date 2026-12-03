@@ -3,12 +3,12 @@
 import { useTranslations } from 'next-intl';
 
 import { ProgressionView } from './ProgressionView';
-import { useProgressionPanel } from './useProgressionPanel';
 
 import '@/components/hud/hud.css';
 import './progression.css';
 import { EmptyState, QueryState } from '@/components/common/states';
 import { HUD_SURFACE } from '@/components/hud';
+import { useProgressionPanel } from '@/systems/skilltrees/hooks';
 
 export function ProgressionPanel({
     campaignId,

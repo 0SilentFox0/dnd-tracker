@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import type { useCritChoiceDialog } from '@/systems/d20/hooks/battle/useCritChoiceDialog';
+import type { useCritChoiceDialog } from './useCritChoiceDialog';
 
 type Dialog = ReturnType<typeof useCritChoiceDialog>;
 

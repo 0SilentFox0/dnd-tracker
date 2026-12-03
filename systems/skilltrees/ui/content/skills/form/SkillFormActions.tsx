@@ -14,7 +14,7 @@ export function SkillFormActions({
     formId: string;
     isEdit: boolean;
     isSaving: boolean;
-    abilities: { valid: boolean; errors: Parameters<typeof withAbilityErrors>[1] };
+    abilities: { valid: boolean; errors: number };
     onCancel: () => void;
 }) {
     const t = useTranslations();
