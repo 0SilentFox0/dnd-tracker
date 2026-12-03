@@ -2,7 +2,7 @@
 
 Епік: `docs/superpowers/plans/2026-11-28-ability-coverage-epic.md` (розділ «Частина 9», глобальні обмеження й фокус рев'ю звідти діють тут повністю). Аудит: `docs/superpowers/research/2026-11-28-content-gaps/` (`gap-srd-al.md`, `gap-srd-mz.md`, `gap-grim.md`, `verdicts.json`).
 
-Поділ (власник 2026-12-03): **9a** — призов і перевтілення d20 (цей spec детально, окремий план, гілка `feat/ability-coverage-p9a`); **9b** — зброя + Grim (розділ «9b» нижче — напрям, деталі уточнює план 9b у наступній сесії).
+Поділ (власник 2026-12-03): **9a** — призов і перевтілення d20 (цей spec детально, окремий план, гілка `feat/ability-coverage-p9a`); **9b** — зброя + Grim (розділ «9b» нижче, план 9b окремо).
 
 ## Наявне (перевикористовуємо)
 
@@ -87,9 +87,65 @@ UI вибору форми: наявний пікер `pick` розширюєт�
 
 ---
 
-## 9b — зброя й Grim (напрям; деталі — план 9b)
 
-- **`weaponOverride`** (timed, на власнику): `{ ability?: AbilityKey | 'spellcasting', die?, magical?, damageType?, attackBonus?, damageBonus?, appliesTo: 'melee' | 'ranged' | 'all', consumeOnUse? }`. Читається через `collectModifiers` (новий запит) у `attackAbilityOf` і `attackDamageParts`. Shillelagh (ability=spellcasting, die), Magic Weapon (+N за слотом, magical), True Strike (одноразово, `consumeOnUse`).
-- **Grim WQ** — WFRP module-effect `wfrpWeaponQuality { qualities[], damage?, onHit? }` (рядок у `systems/wfrp/rules/ability-effect-rows.ts`), WFRP-екстрактор атак вливає якості в `attack.system`; ядро системи не називає.
-- **Grim SM** — `summon` з бестіарію через `chooseOne`, `duration`/`summonLife` з 9a, стартовий стан (`startCondition`, напр. Prone); контрольний тест — оцінити в плані 9b.
-- Закриває WEAPON_STAT_OVERRIDE (2), WEAPON_ENCHANT (1), Grim WQ (10), SM (8, частково).
+## 9b — зброя й Grim
+
+Погоджено власником 2026-12-03. Усі нові поля опційні, міграцій БД немає. Відступи від первісного напряму: (1) `weaponOverride` — spell-only ефект із полем на `ActiveEffect`, а не запит `collectModifiers` (той бачить у timed-ефектах лише `StaticEffect`, а `grantAbility` не знає рівня слота); (2) якості WFRP вливаються **під час розв'язання атаки**, а не в екстракторі (екстрактор працює лише при побудові учасника й не бачить ефектів); (3) Conjured Edge / Reaper Blade відкладено.
+
+### Наявне (перевикористовуємо)
+
+| Що | Де |
+|---|---|
+| Spell-only ефект із заморожуванням значень на касті | `battle/spell/cast/natural-weapon.ts` (`grantedAttackOf`: `spellcasting` → `magic.spellAbilityMod`), `SPELL_ONLY_KINDS` (`cast/state.ts`), touch-list коміту `6631dda66` |
+| Одноразові ефекти «до наступної атаки» | `ActiveEffect.consumeOn: 'ownAttack'` + `consumeAttackEffects` (`battle/attack/consume-effects.ts`) |
+| Апкаст ефекту | `scaleUpcast(effect, steps)` (`battle/spell/cast/effects.ts`), `magic.upcast.steps` |
+| Вибір характеристики атаки | `attackAbilityOf` (`battle/attack/ability.ts`) → `d20AttackAbility` (`systems/d20/rules/attack/ability.ts`) |
+| Пошук атаки в мутації | `findAttack` (`battle/attack-phase/request.ts`) |
+| WFRP системні ефекти через `grantAbility` | рядки `wfrpCastMod`/`wfrpTestMod` (`systems/wfrp/rules/ability-effect{s,-rows}.ts`, `trait-kinds.ts`), дані Mantle Ward (`data/templates/grim-d100/spells.json`) |
+| Ефективні якості зброї WFRP | `canonWeaponUse` (`systems/wfrp/rules/combat/weapon-use.ts`, прецедент `dualWieldParry`), `qualityEffects`/`qualityInflicts` (`equipment/quality-effects.ts`), `baseDamage` (`mitigate.ts`) |
+| Призов бібліотечного юніта (rules-aware) | `applyAbilitySummons` → `createBattleParticipantFromUnit`; `summonLife` з 9a |
+| Grim-валідатор | `scripts/templates/systems/wfrp/spells.ts` (`grantIssues`, `supportKindOf`, `effectIssues`) |
+
+### 1. `weaponOverride` (d20, spell-only)
+
+`{ kind: 'weaponOverride', target: 'self'|'targets', duration, appliesTo: 'melee'|'ranged'|'all', ability?: AbilityKey|'spellcasting', die?: string, damageType?: DamageType, extraDice?: string, attackBonus?: number, damageBonus?: number, upcastEvery?: number, magical?: true, consumeOnUse?: true }`.
+
+- Каст: значення **заморожуються** — `spellcasting` → ключ характеристики кастера (через `magic.spellAbilityMod`), `+floor(steps / upcastEvery)` до `attackBonus`/`damageBonus`; `extraDice`/`die` масштабуються наявним механізмом тирів заговорів, якщо він є (план перевіряє; якщо ні — фіксовані й рядок лишається PARTIAL з ключем). Зберігається як `ActiveEffect.weaponOverride` через `upsertTimedEffect`; `consumeOnUse` → `consumeOn: 'ownAttack'`.
+- Читання: чиста `effectiveAttack(p, attack): BattleAttack` (`lib/utils/battle/attack/effective-attack.ts`) — бере останній активний override, що підходить за `appliesTo` (природні/надані атаки `granted:*` не чіпаються), повертає копію з підміненими `damageDice`, `damageType`, `+attackBonus`/`+damageBonus`, `extraDice` у додаткових частинах, `properties` + `magical`, і `abilityOverride`. `attackAbilityOf` бере `attack.abilityOverride` раніше за системний хук. Виклики: `findAttack`, прев'ю атаки, `view/hero.ts`, `characters/sheet/lines.ts` (план уточнює повний список за викликачами `attackDamageParts`/`attackAbilityOf`).
+- `magical` — лише маркер (`properties`), споживача немає (стійкість до немагічної шкоди не моделюється).
+- Обв'язка spell-only виду: схема + `SPELL_ONLY_EFFECTS`, `spell-only.ts` DEFAULTS, редактор, `describe-spell-only.ts`, `json-schema.ts`, i18n `editors.json`/`spellEffects.kinds.*`, `route-budgets.ts`.
+- Дані (2024): **Shillelagh** — melee, spellcasting, d8 (тири 5/11/17), опц. force через `chooseOne`; **Magic Weapon** — `attackBonus: 1, damageBonus: 1, upcastEvery: 2` (слот 4 → +2, 6 → +3), magical, ціль — союзник; **True Strike** — all, spellcasting, radiant, `extraDice` за тирами, `consumeOnUse`.
+
+### 2. Grim WQ — `wfrpWeaponQuality` (WFRP системний ефект)
+
+`{ kind: 'wfrpWeaponQuality', appliesTo: 'melee'|'ranged'|'all'|'unarmed', qualities?: QualityRef[], damage?: string /* формула */, ignoreAp?: true, magical?: true }`, `static: true`, рядок у `ability-effect-rows.ts` + `WFRP_EFFECT_KINDS` + i18n `abilityRegistry`.
+
+- Доставка — `grantAbility` з пасивною здібністю (як Mantle Ward), тривалість-формула (`wpb`, `fb`).
+- Читання — новий WFRP-хелпер `weaponRefsOf(wielder, attack, participants)` (`systems/wfrp/rules/combat/weapon-refs.ts`): якості атаки + якості з `collectModifiers({ systemKind: 'wfrpWeaponQuality' })` за `appliesTo` (`unarmed` = атака без зброї). Використовують `canonWeaponUse` і всі прямі читачі `slot.qualities` (`defence.ts`, `resolve-attack/result.ts`, `hit-model.ts`, `trap-blade.ts`, `weapon-wear.ts`).
+- `damage` — новий крок у `baseDamage` (сума формул), `ignoreAp` — AP цілі = 0 у поглинанні; on-hit стани — через наявну якість `inflict` (`ablaze`, `bleeding`, `fatigued`…). `magical` — маркер.
+- Grim-валідатор: `grantIssues` приймає `wfrpWeaponQuality`.
+- Дані: Blaze Brand, Blessed Spear, Even-Handed Blade, Frostbite Bolt, Hallowed Edge Boon, Hallowed Hammer, Temper Bands, Claw Bloom (`unarmed`). Наративні частини (злочинці, лазіння по стінах, «+3 SL → якість») лишаються PARTIAL з ключами.
+- **Відкладено:** Conjured Edge, Reaper Blade (створена зброя потребує WFRP-атаки через системний хук у `naturalWeapon`).
+
+### 3. Grim SM — призов з бестіарію
+
+- `summon` отримує опційні `startCondition?: string` (ключ стану системи) і `endsWithCaster?: true`.
+  - `startCondition` накладається на кожного призваного через системний хук накладання стану (план знаходить наявний шлях `applyCondition` для WFRP; якщо хука немає — додає `conditions.apply?` у контракт системи, WFRP реалізує через `applyWfrpConditionTo`). Невідомий ключ стану відхиляє валідатор.
+  - `endsWithCaster` пишеться в `summonLife`; `dismissExpiredSummons` прибирає призваних, коли кастер мертвий/непритомний (визначення «вибув» — через наявний предикат ядра).
+  - Без `duration` — живуть до кінця бою («до світанку»).
+- Grim-валідатор приймає `summon` (лише `unitId`) і `chooseOne` (опції — `summon`/`transform`).
+- Дані: Bone Binding, Grave Rising (скелети, Prone, Grave Rising — `endsWithCaster`), Pack Howl (вовк, `fb` раундів), Wild Ally, Herd Command (`chooseOne` звірів), Wild Shape (`transform` з `options` з 9a — якщо працює для WFRP-учасників; інакше PARTIAL), Crawling Plague, Night Mount — PARTIAL (немає перенаправлення роїв / верхової їзди / юніта).
+- Поза 9b: кількість «+SL», контрольний тест, «не нападе після».
+
+### 4. Дані й метрика
+
+`scripts/srd/overrides/*` (3 SRD-заклинання), `data/templates/grim-d100/spells.json` (прибрати `executionMode: 'manual'`, додати `spellEffects`), `verdicts.json`, `pnpm content:coverage` для `srd-5.2` і `grim-d100` до/після → `docs/STATUS.md`; нові uk-записи офіційних шаблонів перекладені. Шаблони не публікуються.
+
+### Тести (9b)
+
+- Схеми: старі рядки парсяться; нові поля валідуються; Grim-валідатор приймає нові види й відхиляє невідомі стани/юніти.
+- `effectiveAttack`: ability/die/damageType/бонуси; апкаст Magic Weapon (слоти 2/4/6); `appliesTo`; `granted:*` не зачеплені; True Strike знімається після першої атаки.
+- Бій d20: Shillelagh використовує spellcasting для атаки й шкоди; прев'ю = сервер.
+- WFRP: якість з ефекту видно в `canonWeaponUse` і в захисті/зносі; `damage` додається; `ignoreAp` обнуляє AP; `inflict ablaze` на влучання; ефект спадає після тривалості.
+- Призов WFRP-юніта зі `startCondition: prone`; `endsWithCaster` прибирає призваних після смерті кастера.
+- Сервер: невалідні дані → 400.
