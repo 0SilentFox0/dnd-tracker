@@ -8,6 +8,7 @@ import type { SpellFormFieldsProps } from './SpellFormBasicFields';
 import { SpellTargetingFields } from './SpellTargetingFields';
 
 import { HudSection } from '@/components/hud/form';
+import { ZoneExtrasEditor } from '@/components/spells/form/effects/ZoneExtrasEditor';
 import type { SpellMagicFieldsProps } from '@/components/systems';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
@@ -146,6 +147,7 @@ export function SpellFormPowerFields({
                         </div>
                         {zone && (
                             <>
+                                {zone.rounds !== undefined && (
                                 <div>
                                     <Label htmlFor="zone-rounds">
                                         {tp('zoneRounds')}
@@ -173,6 +175,7 @@ export function SpellFormPowerFields({
                                         }
                                     />
                                 </div>
+                                )}
                                 <div>
                                     <Label htmlFor="zone-label">
                                         {tp('zoneLabel')}
@@ -197,6 +200,19 @@ export function SpellFormPowerFields({
                                         }
                                     />
                                 </div>
+                                <ZoneExtrasEditor
+                                    zone={zone}
+                                    path="targeting.zone"
+                                    onChange={(next) =>
+                                        setFormData({
+                                            ...formData,
+                                            targeting: {
+                                                ...targeting,
+                                                zone: next,
+                                            },
+                                        })
+                                    }
+                                />
                             </>
                         )}
                     </>

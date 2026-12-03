@@ -20,6 +20,7 @@ type SpellOnly = Extract<
             | 'grantSpell'
             | 'phantom'
             | 'interruptCast'
+            | 'suppressConditions'
             | 'moveSelf'
             | 'teleportSelf'
             | 'createTerrain'
@@ -42,6 +43,7 @@ const SPELL_ONLY_KINDS = new Set([
     'grantSpell',
     'phantom',
     'interruptCast',
+    'suppressConditions',
     'moveSelf',
     'teleportSelf',
     'createTerrain',
@@ -58,6 +60,42 @@ const list = (
     describe: (e: SpellEffect) => Segment[],
     sep = ', '
 ) => ({ join: sep, items: effects.flatMap(describe) });
+
+type Terrain = Extract<SpellEffect, { kind: 'createTerrain' }>;
+
+const typeList = (types?: string[]) => (types?.length ? types.join('/') : '');
+
+function terrainExtras(t: Terrain): Segment[] {
+    const out: Segment[] = [];
+
+    if (t.blocksSight === false) out.push(seg('summary.spellOnly.terrainTransparent'));
+
+    if (t.blocksFire) out.push(seg('summary.spellOnly.terrainBlocksFire'));
+
+    if (t.cover)
+        out.push(
+            seg('summary.spellOnly.terrainCover', {
+                cover: seg(`summary.spellOnly.cover.${t.cover}`),
+            })
+        );
+
+    if (t.segment)
+        out.push(
+            seg('summary.spellOnly.terrainSegments', {
+                feet: t.segment.feet,
+                ac: t.segment.ac,
+                hp: t.segment.hp.formula,
+                hasVulnerable: yn(t.segment.vulnerable),
+                vulnerable: typeList(t.segment.vulnerable),
+                hasResistant: yn(t.segment.resistant),
+                resistant: typeList(t.segment.resistant),
+                hasImmune: yn(t.segment.immune),
+                immune: typeList(t.segment.immune),
+            })
+        );
+
+    return out;
+}
 
 export function describeSpellOnly(
     effect: SpellOnly,
@@ -133,6 +171,7 @@ export function describeSpellOnly(
                         ? list(effect.onTurnStart.effects, describe)
                         : '',
                     endsOutside: yn(effect.endsWhenStartOutside),
+                    suppress: yn(effect.suppress),
                 }),
             ];
 
@@ -245,7 +284,16 @@ export function describeSpellOnly(
             return [seg('summary.spellOnly.moveSelf')];
 
         case 'teleportSelf':
-            return [seg('summary.spellOnly.teleportSelf')];
+            return [
+                effect.feet !== undefined
+                    ? seg('summary.spellOnly.teleportSelfRange', {
+                          feet: effect.feet,
+                      })
+                    : seg('summary.spellOnly.teleportSelf'),
+                ...(effect.passenger
+                    ? [seg('summary.spellOnly.teleportSelfPassenger')]
+                    : []),
+            ];
 
         case 'createTerrain':
             return [
@@ -253,6 +301,16 @@ export function describeSpellOnly(
                     terrain: seg(`summary.spellOnly.terrain.${effect.terrain}`),
                     shape: seg(`summary.spellOnly.shape.${effect.shape}`),
                     cells: effect.cells,
+                    rounds: durationSeg(effect.rounds),
+                    hasExtras: yn(terrainExtras(effect).length),
+                    extras: { join: '; ', items: terrainExtras(effect) },
+                }),
+            ];
+
+        case 'suppressConditions':
+            return [
+                seg('summary.spellOnly.suppressConditions', {
+                    conditions: effect.conditions.join(', '),
                     rounds: durationSeg(effect.rounds),
                 }),
             ];

@@ -78,7 +78,9 @@
     "addAbilityMod": null,
     "spellEffects": [
       {
-        "kind": "teleportSelf"
+        "kind": "teleportSelf",
+        "feet": 500,
+        "passenger": true
       }
     ]
   },

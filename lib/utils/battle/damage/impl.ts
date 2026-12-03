@@ -19,7 +19,7 @@ import {
     moduleVocab,
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { DamageRow, DamageStep } from '@/types/battle-actions';
 import type { TextRef } from '@/types/text';
 
@@ -63,6 +63,7 @@ export function calculateDamageWithModifiersImpl(
         statKey?: AbilityKey;
         targetId?: string;
         rng?: Rng;
+        suppressed?: (effect: ActiveEffect) => boolean;
     }
 ): DamageCalculationResult {
     const breakdown: DamageRow[] = [];
@@ -118,7 +119,8 @@ export function calculateDamageWithModifiersImpl(
                 ability: context?.statKey,
             },
         },
-        context?.actionModifiers
+        context?.actionModifiers,
+        { suppressed: context?.suppressed }
     );
 
     for (const e of mods.entries) {

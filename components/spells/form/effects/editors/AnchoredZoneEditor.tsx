@@ -4,7 +4,10 @@ import type { SpellOnlyEditorProps } from '../spell-only-types';
 import { SpellOnlyField } from '../SpellOnlyField';
 import { ZoneTriggerEditor } from '../ZoneTriggerEditor';
 
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 
 export function AnchoredZoneEditor({
     effect,
@@ -46,6 +49,23 @@ export function AnchoredZoneEditor({
                 field={{ name: 'endsWhenStartOutside', input: 'toggle' }}
                 onChange={onChange}
             />
+            <div className="col-span-6 flex items-center gap-2">
+                <Switch
+                    id={`${path}.suppress`}
+                    checked={effect.suppress === 'magic'}
+                    onCheckedChange={(on) =>
+                        onChange(
+                            pruneEmpty({
+                                ...effect,
+                                suppress: on ? ('magic' as const) : undefined,
+                            })
+                        )
+                    }
+                />
+                <Label htmlFor={`${path}.suppress`}>
+                    {t('spellEffects.fields.anchoredZone.suppress')}
+                </Label>
+            </div>
             <ZoneTriggerEditor
                 value={effect.onEnter}
                 path={`${path}.onEnter`}

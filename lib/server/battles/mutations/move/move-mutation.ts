@@ -33,6 +33,7 @@ import {
 } from '@/lib/utils/battle/grid';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { activeMapMode, type MapModeKey } from '@/lib/utils/battle/modes';
+import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/off-map';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -46,6 +47,7 @@ import {
     systemEvent,
 } from '@/lib/utils/battle/store';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import { REJECT } from '@/lib/utils/battle/store/reject';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
 import { rngOf } from '@/lib/utils/common/rng';
@@ -130,12 +132,15 @@ function walkMove(
 
     assertCanAct(ctx, mover.basicInfo.id);
 
+    if (isOffMap(mover) && offMapOf(mover)?.mode !== 'ethereal')
+        throw new BattleRuleError('action_rejected', REJECT.moverOffMap);
+
     const budget = moveBudget(
         { map, dmUserId: ctx.isDM ? ctx.userId : null, rules },
         mover
     );
 
-    const search = searchPaths(map, participants, mover, budget);
+    const search = searchPaths(map, participants, mover, budget, { rules });
 
     const cost = search.cost.get(cellKey(data.to));
 
@@ -399,7 +404,9 @@ function finishMove(
                 : []),
         ],
         pending: ctx.pending,
-        ...scene,
+        ...(zones.map
+            ? { scene: { ...scene.scene, map: zones.map } }
+            : scene),
     };
 }
 

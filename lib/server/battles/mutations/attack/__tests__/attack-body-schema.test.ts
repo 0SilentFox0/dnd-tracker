@@ -28,3 +28,20 @@ describe('attackBodySchema cunningStrike', () => {
         ).toBe(false);
     });
 });
+
+describe('attackBodySchema targetSegmentId', () => {
+    const seg = { attackerId: 'r', targetSegmentId: 'z:s0', d20Roll: 15 };
+
+    it('accepts a segment alone', () => {
+        expect(attackBodySchema.safeParse(seg).success).toBe(true);
+    });
+
+    it('rejects a segment together with a participant target', () => {
+        expect(
+            attackBodySchema.safeParse({ ...seg, targetId: 't' }).success
+        ).toBe(false);
+        expect(
+            attackBodySchema.safeParse({ ...seg, targetIds: ['t'] }).success
+        ).toBe(false);
+    });
+});

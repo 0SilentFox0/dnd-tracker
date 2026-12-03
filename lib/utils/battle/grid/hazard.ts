@@ -13,6 +13,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunity';
@@ -69,7 +70,7 @@ export function hazardUnder(
 ): TerrainCell | null {
     const anchor = at ?? p.battleData.position;
 
-    if (!anchor) return null;
+    if (!anchor || isOffMap(p)) return null;
 
     const hazards = damagingHazards(map, live);
 
@@ -90,6 +91,8 @@ export function hazardOnMove(
     cost: number,
     rules: Ruleset
 ): TerrainCell | null {
+    if (isOffMap(mover)) return null;
+
     const hazards = damagingHazards(map, { participants, rules });
 
     const grid = gridOf(map);

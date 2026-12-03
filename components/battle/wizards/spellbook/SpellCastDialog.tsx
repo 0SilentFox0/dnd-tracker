@@ -291,6 +291,39 @@ function ChoicePicker({ book }: { book: Book }) {
     );
 }
 
+function PassengerPicker({ book }: { book: Book }) {
+    const tw = useTranslations('battleWizards.spell.cast');
+
+    const options = book.view.passengerOptions;
+
+    if (!options) return null;
+
+    return (
+        <Label
+            variant="plain"
+            className="mt-3 flex items-center justify-between gap-3 text-sm"
+        >
+            {tw('pickPassenger')}
+            <SelectField
+                aria-label={tw('pickPassenger')}
+                value={book.state.passengerId ?? NO_PASSENGER}
+                onValueChange={(id) =>
+                    book.actions.setPassenger(
+                        id === NO_PASSENGER ? undefined : id
+                    )
+                }
+                triggerClassName={`${BATTLE_SELECT_TRIGGER_CLASS} w-auto`}
+                options={[
+                    { value: NO_PASSENGER, label: tw('noPassenger') },
+                    ...options.map((o) => ({ value: o.id, label: o.label })),
+                ]}
+            />
+        </Label>
+    );
+}
+
+const NO_PASSENGER = '__none';
+
 function SummaryStep({ book }: { book: Book }) {
     const tw = useTranslations('battleWizards.spell.cast');
 
@@ -318,6 +351,7 @@ function SummaryStep({ book }: { book: Book }) {
             />
             <OptionPicker book={book} />
             <ChoicePicker book={book} />
+            <PassengerPicker book={book} />
             <HudButton
                 type="button"
                 disabled={

@@ -17,6 +17,7 @@ import {
     rollDiceBonuses,
     type Ruleset,
     type StaticEffect,
+    suppressionFilter,
     withSelf,
 } from '@/lib/utils/battle/kit';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
@@ -54,16 +55,22 @@ export function calculateAttackRoll(
 
     const participants = withSelf(opts.participants ?? [], attacker);
 
+    const suppressed = suppressionFilter(
+        { map: opts.map, participants, rules: opts.rules },
+        attacker
+    );
+
     const attackBonus = attackBonusOf(
         D20_MATH,
         attacker,
         attack,
         participants,
-        opts.extra
+        opts.extra,
+        suppressed
     );
 
     const dice = rollDiceBonuses(
-        attackDiceOf(attacker, attack, participants, opts.extra),
+        attackDiceOf(attacker, attack, participants, opts.extra, suppressed),
         opts.rng
     );
 

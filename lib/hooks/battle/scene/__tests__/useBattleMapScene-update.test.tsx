@@ -3,10 +3,9 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useBattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
-
-import '@/lib/test/install-systems';
 
 const library = vi.hoisted(() => ({ version: 2 }));
 

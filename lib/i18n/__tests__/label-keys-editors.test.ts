@@ -172,3 +172,52 @@ describe('summonInline editor labels', () => {
     ]);
     expectLabelKeys('editors', 'spellEffects.hints', ['summonScaling']);
 });
+
+describe('p8a zone / terrain editor labels', () => {
+    expectLabelKeys('editors', 'spellEffects.zone', [
+        'expires',
+        'move',
+        'moveFeet',
+        'moveBy',
+        'moveByOptions.action',
+        'moveByOptions.bonusAction',
+        'moveByOptions.drift',
+        'barrier',
+        'barrierBlocks',
+        'barrierBlocksOptions.enter',
+        'barrierBlocksOptions.exit',
+        'barrierBlocksOptions.both',
+        'barrierWho',
+        'barrierWhoOptions.enemies',
+        'barrierWhoOptions.all',
+        'barrierWhoOptions.tags',
+        'barrierTags',
+        'hidden',
+        'consumeOnFire',
+        'suppress',
+        'onTurnEnd',
+        'onMove',
+        'onMovePerFeet',
+        'onRound',
+        'onRoundNumber',
+        'addOnRound',
+    ]);
+    expectLabelKeys('editors', 'spellEffects.fields.createTerrain', [
+        'blocksSight',
+        'blocksFire',
+        'cover',
+        'segment',
+        'segmentFeet',
+        'segmentAc',
+        'segmentHp',
+        'segmentTypes.vulnerable',
+        'segmentTypes.resistant',
+        'segmentTypes.immune',
+    ]);
+    expectLabelKeys('editors', 'spellEffects', [
+        'fields.anchoredZone.suppress',
+        'options.cover.none',
+        'options.cover.half',
+        'options.cover.threeQuarters',
+    ]);
+});

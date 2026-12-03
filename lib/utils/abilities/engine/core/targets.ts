@@ -6,12 +6,10 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { nearestTo } from '@/lib/utils/battle/grid/nearest';
 import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import { modeSees } from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-
-const targetableInPlay = (p: BattleParticipant) =>
-    isTargetable(p) && !isDormant(p);
 
 export function resolveTargetIds(
     target: AbilityTarget | undefined,
@@ -31,6 +29,9 @@ export function resolveTargetIds(
     if (!owner) return [];
 
     const side = owner.basicInfo.side;
+
+    const targetableInPlay = (p: BattleParticipant) =>
+        isTargetable(p) && !isDormant(p) && canInteract(owner, p);
 
     const reachable = (p: BattleParticipant) =>
         targetableInPlay(p) &&

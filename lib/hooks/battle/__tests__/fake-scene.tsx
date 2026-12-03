@@ -189,6 +189,7 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         castSpell: mutation(),
         bonusAction: mutation(),
         abilityAction: mutation(),
+        zoneMove: mutation(),
         nextTurn: mutation(),
         system: mutation(async () => ({
             moraleResult: {

@@ -31,6 +31,7 @@ export interface TimedEffectInput {
     weaponOverride?: ActiveEffect['weaponOverride'];
     anchoredZone?: ActiveEffect['anchoredZone'];
     exhaustionVariant?: ActiveEffect['exhaustionVariant'];
+    offMap?: ActiveEffect['offMap'];
 }
 
 export function effectSource(
@@ -116,6 +117,7 @@ export function upsertTimedEffect(
         ...(input.exhaustionVariant && {
             exhaustionVariant: input.exhaustionVariant,
         }),
+        ...(input.offMap && { offMap: input.offMap }),
     };
 
     const sameKey = current.filter((e) => e.abilityKey === input.timedKey);

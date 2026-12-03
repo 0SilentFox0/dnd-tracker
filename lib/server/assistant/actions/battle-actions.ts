@@ -37,6 +37,7 @@ export const BATTLE_COMMANDS = [
     'start',
     'swap-gear',
     'unit-control',
+    'zone-move',
 ] as const;
 export const BATTLE_RECORD_WRITES = [
     'create',

@@ -28,7 +28,8 @@ export function floodRoom({
         ...Object.entries(map.terrain ?? {})
             .filter(
                 ([, terrain]) =>
-                    terrain.kind === 'wall' || terrain.kind === 'barrier'
+                    (terrain.kind === 'wall' || terrain.kind === 'barrier') &&
+                    !terrain.seeThrough
             )
             .map(([key]) => key),
         ...blocked,

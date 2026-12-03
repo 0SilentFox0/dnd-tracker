@@ -10,7 +10,7 @@ import {
 } from '../constants';
 import { type MapPlacement, routeFrames, tokenBoxStyle } from './token-box';
 
-import { hitFlashClass, Portrait } from '@/components/battle/hud';
+import { hitFlashClass, OffMapBadge, Portrait } from '@/components/battle/hud';
 import { StatusAuras } from '@/components/fx/auras/StatusAuras';
 import { HitFrame } from '@/components/fx/PortraitFx';
 import { useHitFx, useTokenGlide } from '@/lib/hooks/battle';
@@ -18,6 +18,7 @@ import { useIsMobile } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import { isFallen } from '@/lib/utils/battle/grid';
+import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { NO_EFFECTS } from '@/lib/utils/battle/view';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
@@ -74,6 +75,8 @@ function MapTokenImpl({
 
     if (isFallen(participant)) return null;
 
+    const offMap = isOffMap(participant);
+
     const active = !!current && !isDown(participant);
 
     const portraitPx = Math.max(12, Math.round(box.size * pxPerUnit * share));
@@ -82,7 +85,7 @@ function MapTokenImpl({
         <div
             ref={glideRef}
             data-dormant={dormant || undefined}
-            data-dimmed={placement.dimmed || undefined}
+            data-dimmed={placement.dimmed || offMap || undefined}
             data-token=""
             className="pointer-events-none absolute"
             style={
@@ -155,6 +158,12 @@ function MapTokenImpl({
                 </span>
                 <StatusAuras effects={effects} size={portraitPx} />
             </button>
+            {offMap && (
+                <OffMapBadge
+                    participant={participant}
+                    className="absolute top-0 left-1/2 -translate-x-1/2"
+                />
+            )}
             {dormant && (
                 <span
                     aria-hidden

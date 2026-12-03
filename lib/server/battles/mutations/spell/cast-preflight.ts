@@ -14,7 +14,10 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
-import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
+import {
+    banishedActionBlock,
+    restrictedActionBlock,
+} from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type {
     BattleMutationContext,
@@ -257,10 +260,11 @@ function assertActionAvailable(
         );
     }
 
-    const restricted =
-        !free && !noAction && definition.cost === 'action'
-            ? restrictedActionBlock(caster, 'spell')
-            : null;
+    const restricted = free
+        ? null
+        : !noAction && definition.cost === 'action'
+          ? restrictedActionBlock(caster, 'spell')
+          : banishedActionBlock(caster, 'spell');
 
     if (restricted) throw ruleErrorOf('action_rejected', restricted);
 }

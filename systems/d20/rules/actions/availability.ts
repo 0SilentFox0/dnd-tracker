@@ -10,10 +10,10 @@ import type {
     CoreActionDef,
 } from '@/lib/utils/battle/actions/types';
 import { hasPoolAttack } from '@/lib/utils/battle/attack/attacks-left';
-import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { bothOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { isAdjacentInPlay } from '@/lib/utils/battle/grid/adjacency';
 import { baseMovement, remainingMovement } from '@/lib/utils/battle/grid/path';
 import { findFlags, hasCondition, isActive, isAttackable, isHostile, type Ruleset, withSelf } from '@/lib/utils/battle/kit';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -78,7 +78,8 @@ function reachableTargets(
             p.basicInfo.id !== actor.basicInfo.id &&
             !p.battleData.reserved &&
             sideOk(p) &&
-            (!bothOnMap(map, actor, p) || isAdjacentOnMap(map, actor, p))
+            canInteract(actor, p) &&
+            isAdjacentInPlay(map, actor, p)
     );
 }
 

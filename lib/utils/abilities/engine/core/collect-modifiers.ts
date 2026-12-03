@@ -38,7 +38,7 @@ import type {
     AbilitySource,
     ResolvedAbility,
 } from '@/types/abilities';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export type ModifierQuery =
@@ -193,7 +193,8 @@ export function collectModifiers(
     participants: BattleParticipant[],
     participantId: string,
     query: ModifierQuery,
-    extra: StaticEffect[] = []
+    extra: StaticEffect[] = [],
+    opts: { suppressed?: (effect: ActiveEffect) => boolean } = {}
 ): ModifierResult {
     const result: ModifierResult = {
         flat: 0,
@@ -409,6 +410,8 @@ export function collectModifiers(
     }
 
     for (const ae of liveActiveEffects(subject, participants)) {
+        if (ae.suppressedUntil !== undefined || opts.suppressed?.(ae)) continue;
+
         const owner =
             (ae.zone && findParticipant(participants, ae.zone.ownerId)) ||
             subject;

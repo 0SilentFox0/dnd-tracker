@@ -1,10 +1,5 @@
 import { anchorMove, anchorTurnStart } from './anchored-zone';
-import {
-    type Fired,
-    fireTrigger,
-    type TriggerKind,
-    type ZoneCtx,
-} from './zone-fire';
+import { type Fired, fireZoneTrigger, type ZoneCtx } from './zone-fire';
 
 import { textRef } from '@/lib/i18n/text-ref';
 import {
@@ -20,9 +15,12 @@ import {
     movementBudget,
     parseCellKey,
 } from '@/lib/utils/battle/grid';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { canFly } from '@/lib/utils/battle/grid/movement-modes';
 import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
 import { replaceTerrain } from '@/lib/utils/battle/grid/terrain';
+import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -36,7 +34,8 @@ export function zonesAt(
 ): Set<string> {
     const anchor = at ?? p.battleData.position;
 
-    if (!map?.spellZones || !map.terrain || !anchor) return new Set();
+    if (!map?.spellZones || !map.terrain || !anchor || isOffMap(p))
+        return new Set();
 
     const ids = footprint(anchor, footprintSizeOf(p, gridOf(map)), gridOf(map)).flatMap((c) => {
         const id = map.terrain?.[cellKey(c)]?.zoneId;
@@ -81,34 +80,13 @@ export function sweepDeadZones(
 function fire(
     ps: BattleParticipant[],
     zoneId: string,
-    kind: TriggerKind,
+    kind: 'onEnter' | 'onTurnStart' | 'onExit',
     targetId: string,
     ctx: ZoneCtx
 ): Fired {
     const zone = ctx.map?.spellZones?.[zoneId];
 
-    if (!zone) return { participants: ps, messages: [], failed: false };
-
-    const { casterId, spellId, spellName, dc, side, concentrationOf, dice } =
-        zone;
-
-    return fireTrigger(
-        ps,
-        {
-            casterId,
-            spellId,
-            spellName,
-            dc,
-            side,
-            concentrationOf,
-            hitKey: zoneId,
-            ...(dice && { dice }),
-        },
-        zone.triggers[kind],
-        kind,
-        targetId,
-        ctx
-    );
+    return fireZoneTrigger(ps, zoneId, zone?.triggers[kind], kind, targetId, ctx);
 }
 
 export function zoneTurnStart(
@@ -116,27 +94,38 @@ export function zoneTurnStart(
     ps: BattleParticipant[],
     targetId: string,
     ctx: Omit<ZoneCtx, 'map'>
-): { participants: BattleParticipant[]; messages: LogLine[] } {
+): {
+    participants: BattleParticipant[];
+    messages: LogLine[];
+    map?: BattleMapConfig;
+} {
     const target = findParticipant(ps, targetId);
 
     if (!map || !target) return { participants: ps, messages: [] };
 
     let next = ps;
 
+    let current = map;
+
     const messages: LogLine[] = [];
 
     for (const id of zonesAt(map, target)) {
-        const fired = fire(next, id, 'onTurnStart', targetId, { ...ctx, map });
+        const fired = fire(next, id, 'onTurnStart', targetId, {
+            ...ctx,
+            map: current,
+        });
 
         next = fired.participants;
+        current = fired.map ?? current;
         messages.push(...fired.messages);
     }
 
-    const anchored = anchorTurnStart(next, targetId, { ...ctx, map });
+    const anchored = anchorTurnStart(next, targetId, { ...ctx, map: current });
 
     return {
         participants: anchored.participants,
         messages: [...messages, ...anchored.messages],
+        ...(current !== map && { map: current }),
     };
 }
 
@@ -181,6 +170,7 @@ export interface ZoneMoveResult {
     participants: BattleParticipant[];
     moved: BattleParticipant;
     messages: LogLine[];
+    map?: BattleMapConfig;
 }
 
 export function zoneMove(
@@ -209,7 +199,7 @@ export function zoneMove(
         from: args.from,
         path: walked,
         ctx: {
-            map: args.map,
+            map: zones.map ?? args.map,
             round: args.round,
             rng: args.rng,
             rules: args.rules,
@@ -222,11 +212,14 @@ export function zoneMove(
             findParticipant(anchored.participants, args.moved.basicInfo.id) ??
             zones.moved,
         messages: [...zones.messages, ...anchored.messages],
+        ...(zones.map && { map: zones.map }),
     };
 }
 
 function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
-    const { map, from, path, ...ctx } = args;
+    const { from, path, ...ctx } = args;
+
+    let { map } = args;
 
     let ps = args.participants;
 
@@ -238,29 +231,47 @@ function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
 
     if (!map.spellZones) return { participants: ps, moved, messages };
 
-    const at = (p: GridPoint) => zonesAt(map, moved, p);
+    const feetPerCell = cellFeetOf(args.rules);
 
-    let prev = at(from);
+    const walkedFeet: Record<string, number> = {};
+
+    const firedMoves: Record<string, number> = {};
+
+    let prev = zonesAt(map, moved, from);
 
     let last = from;
 
+    const done = (): ZoneMoveResult => ({
+        participants: ps,
+        moved,
+        messages,
+        ...(map !== args.map && { map }),
+    });
+
+    const apply = (fired: Fired) => {
+        ps = fired.participants;
+        map = fired.map ?? map;
+        messages.push(...fired.messages);
+        moved = findParticipant(ps, id) ?? moved;
+    };
+
     for (const step of path) {
-        const cur = at(step);
+        const cur = zonesAt(map, moved, step);
 
         for (const zoneId of [...prev].filter((z) => !cur.has(z))) {
-            const fired = fire(ps, zoneId, 'onExit', id, { ...ctx, map });
+            const zone = map.spellZones?.[zoneId];
 
-            ps = fired.participants;
-            messages.push(...fired.messages);
-            moved = findParticipant(ps, id) ?? moved;
+            const exit = fire(ps, zoneId, 'onExit', id, { ...ctx, map });
 
-            if (fired.failed && map.spellZones[zoneId].triggers.onExit?.pull) {
+            apply(exit);
+
+            if (zone && exit.failed && zone.triggers.onExit?.pull) {
                 const stop = pullTarget(
                     map,
                     ps,
                     moved,
                     zoneId,
-                    map.spellZones[zoneId].centre,
+                    zone.centre,
                     last
                 );
 
@@ -277,13 +288,13 @@ function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
                 };
 
                 return {
+                    ...done(),
                     participants: replaceParticipant(ps, moved),
-                    moved,
                     messages: [
                         ...messages,
                         textRef('battleLog.spellFx.zonePull', {
                             name: moved.basicInfo.name,
-                            spell: map.spellZones[zoneId].spellName,
+                            spell: zone.spellName,
                         }),
                     ],
                 };
@@ -291,11 +302,34 @@ function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
         }
 
         for (const zoneId of [...cur].filter((z) => !prev.has(z))) {
-            const fired = fire(ps, zoneId, 'onEnter', id, { ...ctx, map });
+            apply(fire(ps, zoneId, 'onEnter', id, { ...ctx, map }));
+        }
 
-            ps = fired.participants;
-            messages.push(...fired.messages);
-            moved = findParticipant(ps, id) ?? moved;
+        for (const zoneId of cur) {
+            const onMove = map.spellZones?.[zoneId]?.onMove;
+
+            if (!onMove || !isActive(moved) || canFly(moved)) continue;
+
+            walkedFeet[zoneId] = (walkedFeet[zoneId] ?? 0) + feetPerCell;
+
+            const due =
+                Math.floor(walkedFeet[zoneId] / onMove.perFeet) -
+                (firedMoves[zoneId] ?? 0);
+
+            for (let i = 0; i < due; i++) {
+                firedMoves[zoneId] = (firedMoves[zoneId] ?? 0) + 1;
+                apply(
+                    fireZoneTrigger(
+                        ps,
+                        zoneId,
+                        onMove,
+                        'onMove',
+                        id,
+                        { ...ctx, map },
+                        `${zoneId}:move`
+                    )
+                );
+            }
         }
 
         if (!isActive(moved)) break;
@@ -304,5 +338,5 @@ function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
         last = step;
     }
 
-    return { participants: ps, moved, messages };
+    return done();
 }

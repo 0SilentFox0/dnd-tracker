@@ -35,6 +35,7 @@ export interface ProcessAttackParams {
     cunningStrike?: StrikeRiderEffect[];
     system?: SystemSlot;
     obstacle?: boolean;
+    coverAc?: number;
     rng?: () => number;
     sceneState?: SystemSlot;
     crit?: CritPicker;

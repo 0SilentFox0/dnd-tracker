@@ -11,6 +11,7 @@ import { footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { templateArea } from '@/lib/utils/battle/grid/template';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { isReserved } from '@/lib/utils/battle/participant/reserve';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
 import {
@@ -87,6 +88,7 @@ export function skillAllTargets(
             (p) =>
                 isTargetable(p) &&
                 !isReserved(p) &&
+                canInteract(caster, p) &&
                 !isHostile(map, caster, p) === (side === 'ally')
         )
         .map((p) => p.basicInfo.id);

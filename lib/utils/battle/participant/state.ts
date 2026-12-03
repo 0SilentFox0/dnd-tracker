@@ -51,11 +51,18 @@ export function isDown(p: BattleParticipant): boolean {
     return !isUp(p);
 }
 
+export const isSuppressedAt = (e: ActiveEffect, round?: number): boolean =>
+    e.suppressedUntil !== undefined &&
+    (round === undefined || e.suppressedUntil >= round);
+
 export function findEffectMarker(
     p: BattleParticipant,
-    type: string
+    type: string,
+    round?: number
 ): { effect: ActiveEffect; value: number } | undefined {
     for (const effect of p.battleData.activeEffects) {
+        if (isSuppressedAt(effect, round)) continue;
+
         const marker = effect.effects.find((d) => d.type === type);
 
         if (marker) return { effect, value: marker.value };

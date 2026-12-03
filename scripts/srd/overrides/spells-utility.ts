@@ -33,6 +33,13 @@ const marker = (id: string, n = LONG): SpellEffect => ({
 
 const note = (text: string): SpellEffect => ({ kind: 'note', text });
 
+const flightOf = (feet: number, n: number): SpellEffect => ({
+    kind: 'movementMode',
+    mode: 'fly',
+    feet,
+    duration: rounds(n),
+});
+
 const save = (
     ability: 'strength' | 'dexterity' | 'constitution' | 'wisdom' | 'charisma',
     onSuccess: 'none' | 'half' = 'none'
@@ -357,7 +364,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     exact: true,
                     range: 30,
                 },
-                [{ kind: 'teleportSelf' }]
+                [{ kind: 'teleportSelf', feet: 30 }]
             ),
             'dimension-door': effects(
                 {
@@ -369,7 +376,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     exact: true,
                     range: 500,
                 },
-                [{ kind: 'teleportSelf' }]
+                [{ kind: 'teleportSelf', feet: 500, passenger: true }]
             ),
             teleport: effects(
                 {
@@ -427,14 +434,19 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'Creatures step into a large plant and emerge from a known plant on the same plane; the DM moves them.',
                 MINUTE
             ),
-            'wind-walk': narrative(
-                'wind-walk',
-                'The caster and allies become cloud-like with a flying speed of 300 feet.',
-                LONG,
-                area('ally', 10, 30)
-            ),
+            'wind-walk': effects(area('ally', 10, 30), [
+                marker('wind-walk'),
+                note(
+                    'The caster and allies become cloud-like with a flying speed of 300 feet.'
+                ),
+                flightOf(300, LONG),
+            ]),
             etherealness: effects(SELF, [
-                { kind: 'flag', flag: 'passesWalls', duration: rounds(LONG) },
+                {
+                    kind: 'leaveMap',
+                    mode: 'ethereal',
+                    duration: rounds(LONG),
+                },
                 marker('etherealness'),
                 note(
                     'The caster is on the Ethereal Plane and passes through walls and creatures.'
@@ -530,16 +542,56 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
                 marker('globe-of-invulnerability', MINUTE),
             ]),
-            'antilife-shell': effects(SELF, [
-                marker('antilife-shell', LONG),
-                note(
-                    'Living creatures cannot pass the 10-foot barrier around the caster.'
-                ),
-            ]),
-            'magic-circle': narrative(
-                'magic-circle',
-                'A 10-foot-radius circle bars the chosen creature types from entering or affecting those inside.',
-                LONG
+            'antilife-shell': effects(
+                {
+                    kind: 'template',
+                    shape: 'emanation',
+                    size: 10,
+                    side: 'all',
+                    maxTargets: 20,
+                    zone: {
+                        rounds: LONG,
+                        side: 'all',
+                        barrier: { blocks: 'both', who: 'enemies' },
+                    },
+                },
+                [
+                    note(
+                        'The barrier stays where it was cast and bars the caster’s enemies; Constructs and Undead and reaching attacks across it are not modelled.'
+                    ),
+                ]
+            ),
+            'magic-circle': effects(
+                {
+                    kind: 'template',
+                    shape: 'circle',
+                    size: 10,
+                    side: 'all',
+                    maxTargets: 20,
+                    exact: true,
+                    range: 10,
+                    zone: {
+                        rounds: LONG,
+                        side: 'all',
+                        barrier: {
+                            blocks: 'enter',
+                            who: {
+                                tags: [
+                                    'celestial',
+                                    'elemental',
+                                    'fey',
+                                    'fiend',
+                                    'undead',
+                                ],
+                            },
+                        },
+                    },
+                },
+                [
+                    note(
+                        'Celestials, Elementals, Fey, Fiends and Undead cannot willingly enter; their attack disadvantage and the charm and fear ward are not modelled.'
+                    ),
+                ]
             ),
             forbiddance: narrative(
                 'forbiddance',
@@ -841,6 +893,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                                         kind: 'note',
                                         text: 'Aquatic Adaptation',
                                     },
+                                    { kind: 'movementMode', mode: 'swim' },
                                 ],
                             },
                             target: 'self',
@@ -908,24 +961,41 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'The caster sees invisible creatures and objects.',
                 LONG
             ),
-            'spider-climb': narrative(
-                'spider-climb',
-                'The target climbs walls and ceilings with a climbing speed equal to its walking speed.',
-                MINUTE * 6,
-                touch()
-            ),
-            levitate: narrative(
-                'levitate',
-                'The target floats up to 20 feet above the ground.',
-                MINUTE,
-                touch(60)
-            ),
-            jump: narrative(
-                'jump',
-                'Jump distance is tripled.',
-                MINUTE,
-                touch()
-            ),
+            'spider-climb': effects(touch(), [
+                marker('spider-climb', MINUTE * 6),
+                note(
+                    'The target climbs walls and ceilings with a climbing speed equal to its walking speed.'
+                ),
+                {
+                    kind: 'movementMode',
+                    mode: 'climb',
+                    duration: rounds(MINUTE * 6),
+                },
+            ]),
+            levitate: effects(touch(60), [
+                marker('levitate', MINUTE),
+                note('The target floats up to 20 feet above the ground.'),
+                {
+                    kind: 'movementMode',
+                    mode: 'hover',
+                    duration: rounds(MINUTE),
+                },
+                {
+                    kind: 'movementMode',
+                    mode: 'climb',
+                    duration: rounds(MINUTE),
+                },
+            ]),
+            jump: effects(touch(), [
+                marker('jump', MINUTE),
+                note('Jump distance is tripled.'),
+                {
+                    kind: 'modifyStat',
+                    stat: 'speed',
+                    flat: 20,
+                    duration: rounds(MINUTE),
+                },
+            ]),
             'feather-fall': narrative(
                 'feather-fall',
                 'Falling creatures descend slowly and take no falling damage.',
@@ -1059,11 +1129,16 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     side: 'all',
                     maxTargets: 20,
                     range: 100,
+                    zone: {
+                        rounds: LONG,
+                        side: 'all',
+                        barrier: { blocks: 'both', who: 'all' },
+                    },
                 },
                 [
-                    cond('immobilized', LONG),
-                    cond('disable_melee_attacks', LONG),
-                    cond('disable_ranged_attacks', LONG),
+                    note(
+                        'Teleporting or planar travel out of the cage needs a Charisma save; the DM resolves it.'
+                    ),
                 ]
             ),
             'resilient-sphere': hostileSave(
@@ -1120,6 +1195,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         shape: 'cell',
                         cells: 20,
                         rounds: LONG,
+                        segment: {
+                            feet: 10,
+                            ac: 15,
+                            hp: { formula: '180' },
+                            immune: ['poison', 'psychic'],
+                        },
                     },
                 ]
             ),
@@ -1202,10 +1283,33 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ),
 
             // detection, divination and utility
-            alarm: narrative(
-                'alarm',
-                'A ward alerts the caster when a creature enters the warded area.',
-                LONG
+            alarm: effects(
+                {
+                    kind: 'template',
+                    shape: 'cube',
+                    size: 20,
+                    side: 'all',
+                    maxTargets: 20,
+                    range: 30,
+                    zone: {
+                        rounds: LONG,
+                        side: 'all',
+                        hidden: true,
+                        onEnter: {
+                            effects: [
+                                {
+                                    kind: 'note',
+                                    text: 'The alarm sounds: a creature entered the warded area.',
+                                },
+                            ],
+                        },
+                    },
+                },
+                [
+                    note(
+                        'The caster is alerted when a creature enters the warded area.'
+                    ),
+                ]
             ),
             'animal-messenger': narrative(
                 'animal-messenger',
@@ -1305,10 +1409,38 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'find-traps',
                 'The caster senses the presence of traps within 120 feet.'
             ),
-            'glyph-of-warding': narrative(
-                'glyph-of-warding',
-                'A glyph triggers a stored spell or explosive runes when disturbed; the DM resolves the trigger.',
-                LONG
+            // explosive-rune glyph: the first creature to step on it takes the blast alone (5d8 fire, scaled by slot); the 20-ft burst and stored spells are not modelled
+            'glyph-of-warding': effects(
+                {
+                    kind: 'template',
+                    shape: 'circle',
+                    size: 5,
+                    side: 'all',
+                    maxTargets: 20,
+                    exact: true,
+                    range: 5,
+                    zone: {
+                        side: 'all',
+                        hidden: true,
+                        consumeOnFire: true,
+                        onEnter: {
+                            save: { ability: 'dexterity' },
+                            saveHalf: true,
+                            effects: [
+                                {
+                                    kind: 'dealDamage',
+                                    amount: { spellRoll: 100 },
+                                    damageType: 'fire',
+                                },
+                            ],
+                        },
+                    },
+                },
+                [
+                    note(
+                        'The glyph is an explosive rune that fires once on the first creature to enter it; stored spells stay manual.'
+                    ),
+                ]
             ),
             'guards-and-wards': narrative(
                 'guards-and-wards',
@@ -1487,15 +1619,57 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'The caster merges into a stone object and can hear the surroundings.',
                 LONG
             ),
-            'tiny-hut': narrative(
-                'tiny-hut',
-                'A 10-foot dome blocks weather and unwanted creatures; the DM resolves entries.',
-                LONG
+            'tiny-hut': effects(
+                {
+                    kind: 'template',
+                    shape: 'emanation',
+                    size: 10,
+                    side: 'all',
+                    maxTargets: 20,
+                    zone: {
+                        rounds: LONG,
+                        side: 'all',
+                        barrier: { blocks: 'both', who: 'enemies' },
+                    },
+                },
+                [
+                    note(
+                        'The hut bars the caster’s enemies; weather, opacity and the block on spells of level 3 or lower are not modelled.'
+                    ),
+                ]
             ),
-            symbol: narrative(
-                'symbol',
-                'A glyph triggers a magical effect when disturbed; the DM resolves the trigger.',
-                LONG
+            // Death symbol only: the first creature to step on it takes the necrotic burst alone; the 60-ft sphere and the other five symbols stay manual
+            symbol: effects(
+                {
+                    kind: 'template',
+                    shape: 'circle',
+                    size: 5,
+                    side: 'all',
+                    maxTargets: 20,
+                    exact: true,
+                    range: 5,
+                    zone: {
+                        side: 'all',
+                        hidden: true,
+                        consumeOnFire: true,
+                        onEnter: {
+                            save: { ability: 'constitution' },
+                            saveHalf: true,
+                            effects: [
+                                {
+                                    kind: 'dealDamage',
+                                    amount: '10d10',
+                                    damageType: 'necrotic',
+                                },
+                            ],
+                        },
+                    },
+                },
+                [
+                    note(
+                        'The symbol bears Death and fires once on the first creature to enter it; other symbols and the wide burst stay manual.'
+                    ),
+                ]
             ),
             'zone-of-truth': narrative(
                 'zone-of-truth',

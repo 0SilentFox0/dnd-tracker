@@ -188,6 +188,8 @@ export function spellFlow(
                 inputCount: a.pick.inputDice ? 1 : undefined,
                 targetIds: [],
                 aim: undefined,
+                cell: undefined,
+                passengerId: undefined,
                 saves: {},
                 attacks: {},
                 damage: a.pick.diceSlots.map(() => undefined),
@@ -259,7 +261,13 @@ export function spellFlow(
                 : { ...s, step: 'targets' };
         case 'TOGGLE_TARGET': {
             if (s.pick?.targetMode === 'single')
-                return { ...s, targetIds: [a.id], saves: {}, pickedIds: undefined };
+                return {
+                    ...s,
+                    targetIds: [a.id],
+                    cell: undefined,
+                    saves: {},
+                    pickedIds: undefined,
+                };
 
             if (s.targetIds.includes(a.id)) {
                 const { [a.id]: _gone, ...saves } = s.saves;
@@ -288,7 +296,9 @@ export function spellFlow(
 
             const next = spellFlow(s, { type: 'TOGGLE_TARGET', id: a.id });
 
-            return next.pick?.targetMode === 'single' && !next.pick.chain
+            return next.pick?.targetMode === 'single' &&
+                !next.pick.chain &&
+                !next.pick.destination
                 ? spellFlow(next, { type: 'CONFIRM_TARGETS' })
                 : next;
         }
@@ -310,11 +320,19 @@ export function spellFlow(
                 pickedIds: keepIds(s.pickedIds, a.targetIds),
             };
         }
+        case 'SET_CELL':
+            return s.step === 'targets' && s.pick?.destination
+                ? { ...s, cell: a.cell }
+                : s;
+        case 'SET_PASSENGER':
+            return s.pick?.passenger ? { ...s, passengerId: a.id } : s;
         case 'CONFIRM_TARGETS':
             if (s.step !== 'targets') return s;
 
             if (s.pick?.targetMode === 'template')
                 return s.aim ? afterTargets(s) : s;
+
+            if (s.pick?.destination && !s.cell) return s;
 
             return s.targetIds.length === 0 ? s : afterTargets(s);
         case 'SET_SAVE': {
@@ -460,6 +478,9 @@ export function spellPayload(s: SpellFlowState): SpellCastData {
         ...(s.pick?.targetMode === 'template' &&
             !selfCentered(s.pick) &&
             s.aim && { targetCell: s.aim }),
+        ...(s.pick?.destination && s.cell && { targetCell: s.cell }),
+        ...(s.pick?.passenger &&
+            s.passengerId && { passengerId: s.passengerId }),
         diceRolls: s.damage.filter((v): v is number => typeof v === 'number'),
         ...(saves.length > 0 && { saveRolls: saves }),
         ...(attacks.length > 0 && { attackRolls: attacks }),

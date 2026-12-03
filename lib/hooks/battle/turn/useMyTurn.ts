@@ -16,6 +16,7 @@ import { useMyTurnIntents } from '@/lib/hooks/battle/turn/useMyTurnIntents';
 import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { canOffHandAttack } from '@/lib/utils/battle/attack/off-hand';
 import { turnAllowsAttack } from '@/lib/utils/battle/flows';
+import { movableZonesOf } from '@/lib/utils/battle/spell/movable-zones';
 import { usableAbilities } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -91,8 +92,12 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
         hasMagic,
         hasGear,
         bonusAvailable:
-            bonusAbilities.length > 0 || canOffHandAttack(hero, battle.rules),
-        abilityAvailable: actionAbilities.length > 0,
+            bonusAbilities.length > 0 ||
+            canOffHandAttack(hero, battle.rules) ||
+            movableZonesOf(battle.map, heroId, 'bonusAction').length > 0,
+        abilityAvailable:
+            actionAbilities.length > 0 ||
+            movableZonesOf(battle.map, heroId, 'action').length > 0,
         dialogs,
         run,
     };

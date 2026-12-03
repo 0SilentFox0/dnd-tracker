@@ -3,6 +3,8 @@ import {
     RESTRICTED_ACTION_KINDS,
     type RestrictedActionKind,
 } from '@/lib/utils/abilities/schema/kinds';
+import { offMapOf } from '@/lib/utils/battle/participant/off-map';
+import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -20,10 +22,25 @@ export function restrictedOnly(p: BattleParticipant): boolean {
     return !!r && r.left > 0 && available > 0 && r.left >= available;
 }
 
+export function banishedActionBlock(
+    p: BattleParticipant,
+    use: string
+): LogLine | null {
+    const off = offMapOf(p);
+
+    return off?.mode === 'banish' && off.escape && use !== 'escape'
+        ? textRef(REJECT.banishedOnlyEscape)
+        : null;
+}
+
 export function restrictedActionBlock(
     p: BattleParticipant,
     use: string
 ): LogLine | null {
+    const banished = banishedActionBlock(p, use);
+
+    if (banished) return banished;
+
     const r = p.battleData.restrictedActions;
 
     if (!r || !restrictedOnly(p) || (r.only as string[]).includes(use))

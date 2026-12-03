@@ -54,6 +54,7 @@ export function initCast(
             map: params.map,
             rules: params.rules,
             crit: params.crit,
+            aim: params.aim,
         },
     };
 

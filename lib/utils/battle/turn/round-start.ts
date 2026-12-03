@@ -9,6 +9,7 @@ import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { summonsOf } from '@/lib/utils/battle/participant/reserve';
+import { liftExpiredSuppression } from '@/lib/utils/battle/spell/suppress';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -85,7 +86,9 @@ export function processStartOfRound(
     const sortedOrder = hooked.participants;
 
     return {
-        updatedInitiativeOrder: sortedOrder.map(countDownRoundEffects),
+        updatedInitiativeOrder: sortedOrder.map((p) =>
+            liftExpiredSuppression(countDownRoundEffects(p), currentRound)
+        ),
         message: textRef('battleLog.round.start', { round: currentRound }),
         triggerMessages: messages,
         psychology,

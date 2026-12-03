@@ -16,6 +16,7 @@ import {
     saveResolvedEvent,
 } from '@/lib/utils/battle/common/emit-events';
 import type { ConcentrationTag } from '@/lib/utils/battle/concentration';
+import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -27,7 +28,13 @@ import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
-export type TriggerKind = 'onEnter' | 'onTurnStart' | 'onExit';
+export type TriggerKind =
+    | 'onEnter'
+    | 'onTurnStart'
+    | 'onExit'
+    | 'onTurnEnd'
+    | 'onRound'
+    | 'onMove';
 
 export interface ZoneCtx {
     map?: BattleMapConfig | null;
@@ -48,12 +55,50 @@ export interface FireSource {
     attackBonus?: number;
     anchorId?: string;
     dice?: string;
+    zoneId?: string;
 }
 
 export interface Fired {
     participants: BattleParticipant[];
     messages: LogLine[];
     failed: boolean;
+    map?: BattleMapConfig;
+}
+
+export function fireZoneTrigger(
+    ps: BattleParticipant[],
+    zoneId: string,
+    trigger: ZoneTrigger | undefined,
+    kind: TriggerKind,
+    targetId: string,
+    ctx: ZoneCtx,
+    hitKey: string = zoneId
+): Fired {
+    const zone = ctx.map?.spellZones?.[zoneId];
+
+    if (!zone) return { participants: ps, messages: [], failed: false };
+
+    const { casterId, spellId, spellName, dc, side, concentrationOf, dice } =
+        zone;
+
+    return fireTrigger(
+        ps,
+        {
+            casterId,
+            spellId,
+            spellName,
+            dc,
+            side,
+            concentrationOf,
+            hitKey,
+            zoneId,
+            ...(dice && { dice }),
+        },
+        trigger,
+        kind,
+        targetId,
+        ctx
+    );
 }
 
 const zoneAbility = (src: FireSource): ResolvedAbility =>
@@ -103,8 +148,13 @@ export function fireTrigger(
     )
         return none;
 
-    const once = kind !== 'onTurnStart';
+    const once =
+        kind === 'onEnter' ||
+        kind === 'onExit' ||
+        kind === 'onTurnStart' ||
+        kind === 'onTurnEnd';
 
+    // enter, turn start and turn end share one key: a creature triggers a zone once per turn
     const key = `${src.hitKey}:${kind === 'onExit' ? 'out' : 'in'}`;
 
     if (once && target.battleData.zoneHits?.[key] === ctx.round) return none;
@@ -298,7 +348,37 @@ export function fireTrigger(
 
     if (src.anchorId) next = bindToAnchor(next, targetId, known, src);
 
-    return { participants: next, messages, failed: true };
+    const map = afterFire(ctx.map, src.zoneId);
+
+    return {
+        participants: next,
+        messages,
+        failed: true,
+        ...(map && { map }),
+    };
+}
+
+function afterFire(
+    map: BattleMapConfig | null | undefined,
+    zoneId: string | undefined
+): BattleMapConfig | undefined {
+    const zone = zoneId ? map?.spellZones?.[zoneId] : undefined;
+
+    if (!map || !zoneId || !zone) return undefined;
+
+    if (zone.consumeOnFire)
+        return removeSpellZones(
+            map,
+            Object.entries(map.terrain ?? {})
+                .filter(([, c]) => c.zoneId === zoneId)
+                .map(([k]) => k)
+        );
+
+    if (!zone.hidden) return undefined;
+
+    const { hidden: _h, ...shown } = zone;
+
+    return { ...map, spellZones: { ...map.spellZones, [zoneId]: shown } };
 }
 
 function bindToAnchor(

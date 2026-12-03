@@ -196,7 +196,8 @@ describe('SRD spell effect coverage', () => {
         expect(spell('spike-growth').targeting).toMatchObject({
             zone: {
                 terrain: ['difficult'],
-                onEnter: {
+                onMove: {
+                    perFeet: 5,
                     effects: [
                         {
                             kind: 'dealDamage',

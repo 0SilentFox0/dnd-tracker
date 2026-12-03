@@ -349,8 +349,20 @@ function abortedRoll(run: AttackRun): AttackRollResult {
 function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
     const { flow, attackerId } = run;
 
+    const { coverAc } = run.params;
+
+    const modifiers: Modifiers = coverAc
+        ? {
+              ...actionModifiers,
+              [run.targetId]: [
+                  ...(actionModifiers[run.targetId] ?? []),
+                  { kind: 'modifyStat', stat: 'armor', flat: coverAc },
+              ],
+          }
+        : actionModifiers;
+
     const r = ruleSystemOf(flow.ctx.rules).combat.resolveAttack(
-        attackCtx(run, actionModifiers)
+        attackCtx(run, modifiers)
     );
 
     if (r.scene) flow.sceneState = r.scene;

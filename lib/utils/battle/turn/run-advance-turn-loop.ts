@@ -45,6 +45,7 @@ export interface AdvanceTurnLoopResult {
     nextRound: number;
     newLogEntries: BattleAction[];
     clearedPendingSummons: boolean;
+    map?: BattleMapConfig;
 }
 
 interface LoopState {
@@ -446,6 +447,8 @@ export function runAdvanceTurnLoop(
 
         st.order = turnResult.participants;
 
+        if (turnResult.map) st.map = turnResult.map;
+
         startTurnEntries(st, env, turnResult, nextParticipant);
 
         const beforeAuto = verdict(st.order);
@@ -517,5 +520,6 @@ export function runAdvanceTurnLoop(
         nextRound: st.round,
         newLogEntries: st.log,
         clearedPendingSummons: st.clearedPendingSummons,
+        ...(st.map && st.map !== params.map && { map: st.map }),
     };
 }

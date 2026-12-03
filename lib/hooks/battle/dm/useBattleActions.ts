@@ -42,6 +42,7 @@ import {
     useUnitControl,
     useUpdateBattleParticipant,
     useUpdateBattlePlan,
+    useZoneMove,
 } from '@/lib/hooks/battles';
 
 export function useBattleActions(
@@ -76,6 +77,7 @@ export function useBattleActions(
         bonusAction: useBonusAction(campaignId, battleId, o),
         abilityAction: useAbilityAction(campaignId, battleId, o),
         auraZone: useAuraZone(campaignId, battleId, o),
+        zoneMove: useZoneMove(campaignId, battleId, o),
         castSpell: useCastSpell(campaignId, battleId, o),
         counterWindow: useCounterWindowOp(campaignId, battleId, o),
         start: useStartBattle(campaignId, battleId, o),

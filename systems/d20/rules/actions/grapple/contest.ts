@@ -1,5 +1,6 @@
 import type { RollInput } from './types';
 
+import type { AbilityKey } from '@/lib/constants/abilities';
 import {
     replaceParticipant,
     type Ruleset,
@@ -122,6 +123,32 @@ export function escapeAgainstDc(
     const mine = rollCheck({
         actor: escaper,
         subject: { skill: bestSkill(escaper, participants, rules) },
+        participants,
+        rules,
+        rng,
+    });
+
+    return {
+        success: mine.total >= dc,
+        message: textRef('battleActions.grapple.contestDc', {
+            mine: mine.total,
+            dc,
+        }),
+    };
+}
+
+export function escapeWithAbility(
+    input: {
+        escaper: BattleParticipant;
+        ability: AbilityKey;
+        dc: number;
+    } & RollInput
+): { success: boolean; message: LogLine } {
+    const { escaper, ability, dc, participants, rules, rng } = input;
+
+    const mine = rollCheck({
+        actor: escaper,
+        subject: { ability },
         participants,
         rules,
         rng,

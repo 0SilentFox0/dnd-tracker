@@ -9,6 +9,7 @@ import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { isDying } from '@/lib/utils/battle/death-saves';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
+    isMeasurable,
     isOnMap,
     participantDistance,
 } from '@/lib/utils/battle/grid/occupancy';
@@ -23,7 +24,7 @@ import {
     modeTargetHiddenText,
 } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
-import { inputDiceOf } from '@/lib/utils/battle/spell/cast/state';
+import { cellPushOf, inputDiceOf } from '@/lib/utils/battle/spell/cast/state';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
 import {
@@ -245,7 +246,16 @@ export function buildSpellPick(
         maxTargets,
     } = pickShape({ caster, s, rules, onMap, base, opts });
 
-    const range = 'range' in targeting ? targeting.range : undefined;
+    const teleportFeet = s.spellEffects?.find(
+        (e) => e.kind === 'teleportSelf'
+    )?.feet;
+
+    const targetRange = 'range' in targeting ? targeting.range : undefined;
+
+    const range =
+        teleportFeet === undefined
+            ? targetRange
+            : Math.min(targetRange ?? teleportFeet, teleportFeet);
 
     const dice = caster
         ? casterSpellDice(
@@ -262,6 +272,12 @@ export function buildSpellPick(
               opts.castLevel
           )
         : { count: def.dice, sides: 6 };
+
+    const destination = cellPushOf(s.spellEffects ?? []);
+
+    const passenger = s.spellEffects?.some(
+        (e) => e.kind === 'teleportSelf' && e.passenger
+    );
 
     const choose = s.spellEffects?.find((e) => e.kind === 'chooseOne');
 
@@ -289,6 +305,9 @@ export function buildSpellPick(
                     castLevel: opts.castLevel,
                 }),
             }),
+        ...(destination &&
+            targetMode === 'single' && { destination: { feet: destination.feet } }),
+        ...(passenger && { passenger: true }),
         ...(choose && { options: choose.options.map(describeEffect) }),
         ...(choice && { choice }),
         needsSaves: def.resolution.kind === 'save' && !auto,
@@ -378,7 +397,7 @@ export function spellTargetInRange(
     if (
         !map ||
         !caster ||
-        !isOnMap(caster) ||
+        !isMeasurable(caster) ||
         target.battleData.position === undefined
     )
         return true;

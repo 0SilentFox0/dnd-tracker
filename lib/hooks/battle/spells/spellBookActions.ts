@@ -154,6 +154,8 @@ export function spellBookActions({
                 });
         },
         setOption: (index: number) => dispatch({ type: 'SET_OPTION', index }),
+        setPassenger: (id: string | undefined) =>
+            dispatch({ type: 'SET_PASSENGER', id }),
         setPicked: (id: string | undefined) =>
             dispatch({ type: 'SET_PICKED', id }),
         setPickedFor: (targetId: string, id: string | undefined) =>

@@ -3,9 +3,11 @@ import { cellsOf, isOnMap } from './occupancy';
 import * as check from './reach-check';
 
 import { AttackType } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/text-ref';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -57,6 +59,35 @@ export const attackReachError = (
         rules,
         reachOf(rules)
     );
+
+export function segmentReachError(
+    map: BattleMapConfig | null,
+    attacker: BattleParticipant,
+    attack: BattleAttack,
+    segmentCells: string[],
+    rules: Ruleset
+): LogLine | null {
+    if (!map || !attacker.battleData.position) return null;
+
+    const grid = gridOf(map);
+
+    const cells = segmentCells.map((k) => {
+        const [x, y] = k.split(':').map(Number);
+
+        return { x, y };
+    });
+
+    const distance = footprintDistance(cellsOf(attacker, grid), cells, grid);
+
+    const limit =
+        attackKindOf(attack.type) === AttackType.MELEE
+            ? meleeReachCells(attacker, attack, rules)
+            : check.attackRangeCells(attack.range, rules);
+
+    return limit !== null && distance > limit
+        ? textRef(REJECT.targetOutOfAttackRange)
+        : null;
+}
 
 export function enemiesInReach(
     map: BattleMapConfig | null,

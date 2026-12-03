@@ -30,6 +30,8 @@
       }
     },
     "target": {
+      "walls": "Wall segments",
+      "segment": "Segment · AC {ac}",
       "cover": "There is an obstacle between the attacker and the target",
       "allEnemies": "All enemies",
       "next": "Next · roll"
@@ -148,7 +150,9 @@
       "notSuitable": "Not suitable",
       "pickOption": "Choose an option",
       "pickForm": "Form",
-      "pickSpell": "Spell"
+      "pickSpell": "Spell",
+      "pickPassenger": "Passenger",
+      "noPassenger": "No passenger"
     },
     "saveRoll": "Saving throw",
     "book": {
@@ -192,6 +196,9 @@
     "offHand": "Off-hand attack",
     "cooldown": "{duration} more",
     "confirm": "Confirm · {picked}/{max}"
+  },
+  "zones": {
+    "moveTile": "Move “{name}” · up to {feet} ft"
   },
   "aura": {
     "title": "Aura zone · {name}",

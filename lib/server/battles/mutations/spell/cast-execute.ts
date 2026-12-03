@@ -14,6 +14,7 @@ import {
 } from '@/lib/utils/battle/actions/legendary-options';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { spellDiceRolls } from '@/lib/utils/battle/dice-record';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { withLines, withPrefix } from '@/lib/utils/battle/log/lines';
 import { viewerOf } from '@/lib/utils/battle/pipeline/battle-response';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -102,7 +103,10 @@ export async function executeCast(
         rng,
         crit,
         map: ctx.meta.map,
-        ...(resolution.centre && { aim: resolution.centre }),
+        ...((resolution.centre ?? resolution.destination) && {
+            aim: resolution.centre ?? resolution.destination,
+        }),
+        ...(resolution.passengerId && { passengerId: resolution.passengerId }),
         rules: ctx.meta.rules,
         ...(data.preview && { dryRun: true }),
         ...(plan.ingredients && { ingredientUsed: true }),
@@ -367,6 +371,7 @@ async function finalizeCast(
         round: ctx.scene.round,
         concentrationOf: result.concentration,
         dc,
+        cellFeet: cellFeetOf(ctx.meta.rules),
     });
 
     const map = terrainMap ?? zoneMap;

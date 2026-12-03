@@ -436,6 +436,7 @@ const attackBodyShape = {
     attackerId: z.string(),
     targetId: z.string().optional(),
     targetIds: z.array(z.string()).optional(),
+    targetSegmentId: z.string().max(120).optional(),
     attackId: z.string().optional(),
     d20Roll: z.number().int().min(1).max(100).optional(),
     attackRoll: z.number().int().min(1).max(100).optional(),
@@ -476,11 +477,21 @@ export const attackBodySchema = z
     )
     .refine(
         (d) =>
+            d.targetSegmentId !== undefined ||
             d.targetId !== undefined ||
             (d.targetIds !== undefined && d.targetIds.length > 0),
         {
             message: REJECT.oneTargetRequired,
             path: ['targetIds'],
+        }
+    )
+    .refine(
+        (d) =>
+            d.targetSegmentId === undefined ||
+            (d.targetId === undefined && !d.targetIds?.length),
+        {
+            message: REJECT.segmentOrParticipant,
+            path: ['targetSegmentId'],
         }
     );
 
@@ -488,6 +499,11 @@ export const auraZoneSchema = z.object({
     participantId: z.string(),
     auraId: z.string(),
     targetIds: z.array(z.string()).max(50),
+});
+
+export const zoneMoveSchema = z.object({
+    zoneId: z.string().min(1),
+    to: mapCellSchema,
 });
 
 export const nextTurnSchema = z.object({ auto: z.literal(true).optional() });
@@ -601,6 +617,7 @@ const castSpellShape = {
     castLevel: z.number().int().min(0).max(9).optional(),
     targetIds: z.array(z.string()).default([]),
     targetCell: mapCellSchema.optional(),
+    passengerId: z.string().min(1).max(64).optional(),
     diceRolls: z.array(z.number()).default([]),
     saveRolls: z
         .array(

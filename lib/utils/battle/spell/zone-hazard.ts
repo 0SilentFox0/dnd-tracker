@@ -1,3 +1,5 @@
+import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
+import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     cellKey,
@@ -8,10 +10,19 @@ import {
 } from '@/lib/utils/battle/grid/geometry';
 import { occupiedBy } from '@/lib/utils/battle/grid/occupancy';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { ringCells } from '@/lib/utils/battle/grid/ring';
 import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
+import {
+    paintSegments,
+    sliceSegments,
+} from '@/lib/utils/battle/grid/wall-segments';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
-import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
+import { expandDice } from '@/lib/utils/common/dice';
+import type {
+    CreateTerrainEffect,
+    SpellZone,
+} from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -44,6 +55,82 @@ const withZone = (
     ...map,
     spellZones: { ...map.spellZones, [id]: zone },
 });
+
+const hasExtendedFields = (zone: SpellZone): boolean =>
+    !!(
+        zone.onTurnEnd ||
+        zone.onRound ||
+        zone.onMove ||
+        zone.move ||
+        zone.barrier ||
+        zone.hidden ||
+        zone.consumeOnFire ||
+        zone.suppress
+    );
+
+export const zoneHasRuntime = (zone: SpellZone): boolean =>
+    !!(zone.onEnter || zone.onTurnStart || zone.onExit) ||
+    hasExtendedFields(zone);
+
+interface RegisterZoneInput {
+    zone: SpellZone;
+    casterId: string;
+    spell: CastableSpell;
+    dc?: number;
+    dice?: string;
+    centre?: GridPoint;
+    cells: string[];
+    round: number;
+    untilRound?: number;
+    concentrationOf?: TerrainDamage['concentrationOf'];
+}
+
+export function registerZone({
+    zone,
+    casterId,
+    spell,
+    dc,
+    dice,
+    centre,
+    cells,
+    round,
+    untilRound,
+    concentrationOf,
+}: RegisterZoneInput): SpellZoneRuntime {
+    return {
+        casterId,
+        spellId: spell.id,
+        spellName: spell.name,
+        dc,
+        side: zone.side ?? 'enemies',
+        ...(dice && { dice }),
+        ...(centre && { centre }),
+        triggers: {
+            ...(zone.onEnter && { onEnter: zone.onEnter }),
+            ...(zone.onTurnStart && { onTurnStart: zone.onTurnStart }),
+            ...(zone.onExit && { onExit: zone.onExit }),
+        },
+        ...(untilRound !== undefined && { untilRound }),
+        ...(concentrationOf && { concentrationOf }),
+        ...(centre &&
+            hasExtendedFields(zone) && {
+                offsets: cells.map((k) => {
+                    const c = parseCellKey(k);
+
+                    return { x: c.x - centre.x, y: c.y - centre.y };
+                }),
+                castRound: round,
+            }),
+        ...(zone.move && { move: zone.move }),
+        ...(zone.onTurnEnd && { onTurnEnd: zone.onTurnEnd }),
+        ...(zone.onRound && { onRound: zone.onRound }),
+        ...(zone.onMove && { onMove: zone.onMove }),
+        ...(zone.barrier && { barrier: zone.barrier }),
+        ...(zone.hidden && { hidden: zone.hidden }),
+        ...(zone.consumeOnFire && { consumeOnFire: zone.consumeOnFire }),
+        ...(zone.suppress && { suppress: zone.suppress }),
+    };
+}
 
 const zoneIdOf = (
     casterId: string | undefined,
@@ -87,18 +174,19 @@ export function spellZoneHazard({
 
     if (!zoneCells?.length) return null;
 
-    const untilRound = round + zone.rounds - 1;
+    const untilRound =
+        zone.rounds === undefined ? undefined : round + zone.rounds - 1;
 
     const zoneId = zoneIdOf(casterId, spell, round, castKey);
 
     const hasTriggers = !!(zone.onEnter || zone.onTurnStart || zone.onExit);
 
-    const registers = !!casterId && (hasTriggers || !!concentrationOf);
+    const registers = !!casterId && (zoneHasRuntime(zone) || !!concentrationOf);
 
     const painted = applyTerrain(map, zoneCells, {
         kind: 'hazard',
         label: zone.label ?? spell.name,
-        untilRound,
+        ...(untilRound !== undefined && { untilRound }),
         ...((registers || !spellDamage) && { zoneId }),
         ...(zone.terrain?.includes('difficult') && {
             difficult: true as const,
@@ -120,22 +208,22 @@ export function spellZoneHazard({
 
     if (!registers || !casterId) return painted;
 
-    return withZone(painted, zoneId, {
-        casterId,
-        spellId: spell.id,
-        spellName: spell.name,
-        dc,
-        side: zone.side ?? 'enemies',
-        ...(dice && { dice }),
-        ...(centre && { centre }),
-        triggers: {
-            ...(zone.onEnter && { onEnter: zone.onEnter }),
-            ...(zone.onTurnStart && { onTurnStart: zone.onTurnStart }),
-            ...(zone.onExit && { onExit: zone.onExit }),
-        },
-        untilRound,
-        ...(concentrationOf && { concentrationOf }),
-    });
+    return withZone(
+        painted,
+        zoneId,
+        registerZone({
+            zone,
+            casterId,
+            spell,
+            dc,
+            dice,
+            centre,
+            cells: zoneCells,
+            round,
+            untilRound,
+            concentrationOf,
+        })
+    );
 }
 
 interface TerrainEffectInput {
@@ -149,21 +237,38 @@ interface TerrainEffectInput {
     round: number;
     concentrationOf?: TerrainDamage['concentrationOf'];
     dc?: number;
+    cellFeet?: number;
 }
 
 function createTerrainCells(
     effect: CreateTerrainEffect,
-    {
-        map,
-        caster,
-        participants,
-        targetIds,
-        cells,
-    }: TerrainEffectInput & { map: BattleMapConfig }
+    input: TerrainEffectInput & { map: BattleMapConfig }
 ): string[] {
+    const { map, caster, participants, targetIds, cells } = input;
+
     if (effect.shape === 'cell') return (cells ?? []).slice(0, effect.cells);
 
     const target = participants.find((p) => p.basicInfo.id === targetIds[0]);
+
+    if (effect.shape === 'ring' || effect.shape === 'dome') {
+        const first = cells?.[0];
+
+        const centre = first
+            ? parseCellKey(first)
+            : target && isOnMap(target)
+              ? cellsOf(target, gridOf(map))[0]
+              : undefined;
+
+        if (!centre) return [];
+
+        const radius = Math.round(
+            (effect.radiusFeet ?? 0) / (input.cellFeet ?? 5)
+        );
+
+        return ringCells(centre, radius, gridOf(map))
+            .filter((c) => inBounds(map, c))
+            .map(cellKey);
+    }
 
     if (!target || !isOnMap(caster) || !isOnMap(target)) return [];
 
@@ -181,6 +286,26 @@ function createTerrainCells(
         .filter((c) => !own.has(cellKey(c)) && inBounds(map, c))
         .map(cellKey)
         .slice(0, effect.cells);
+}
+
+function terrainFlags(effect: CreateTerrainEffect): Partial<TerrainCell> {
+    const opaque =
+        effect.blocksSight ??
+        (effect.terrain === 'wall' || effect.shape === 'dome');
+
+    return {
+        ...(opaque && { blocksSight: true as const }),
+        ...(effect.blocksSight === false &&
+            effect.terrain === 'wall' && {
+                seeThrough: true as const,
+            }),
+        ...(effect.terrain === 'difficult' &&
+            (effect.blocksFire || effect.cover) && {
+                difficult: true as const,
+            }),
+        ...(effect.blocksFire && { blocksFire: true as const }),
+        ...(effect.cover && { cover: effect.cover }),
+    };
 }
 
 export function spellTerrainEffects(
@@ -223,14 +348,73 @@ export function spellTerrainEffects(
         );
 
         const cell: TerrainCell = {
-            kind: effect.terrain,
+            kind:
+                effect.terrain === 'difficult' &&
+                (effect.blocksFire || effect.cover)
+                    ? 'hazard'
+                    : effect.terrain,
             label: spell.name,
             untilRound: round + effect.rounds - 1,
             ...(concentrationOf && { zoneId }),
+            ...terrainFlags(effect),
         };
 
-        next = applyTerrain(next, keys, cell);
+        const zoned = keys.filter((k) => next.terrain?.[k]?.zoneId);
+
+        next = applyTerrain(
+            next,
+            keys.filter((k) => !zoned.includes(k)),
+            cell
+        );
+
+        // cells already owned by a zone keep its id and flags so its triggers survive the overlay
+        for (const k of zoned)
+            next = applyTerrain(next, [k], {
+                ...next.terrain?.[k],
+                ...cell,
+                zoneId: next.terrain?.[k]?.zoneId,
+            });
+
         changed = true;
+
+        if (effect.segment) {
+            const seg = effect.segment;
+
+            const hp = Math.max(
+                1,
+                Math.floor(
+                    evaluateFormula(
+                        expandDice(seg.hp.formula, 'average'),
+                        formulaContext(caster)
+                    )
+                )
+            );
+
+            next = paintSegments(
+                next,
+                sliceSegments(
+                    keys,
+                    Math.round(seg.feet / (input.cellFeet ?? 5)),
+                    {
+                        ac: seg.ac,
+                        hp,
+                        maxHp: hp,
+                        mods: {
+                            ...(seg.vulnerable && {
+                                vulnerable: seg.vulnerable,
+                            }),
+                            ...(seg.resistant && { resistant: seg.resistant }),
+                            ...(seg.immune && { immune: seg.immune }),
+                        },
+                        ...(concentrationOf && { zoneId }),
+                        ...(cell.untilRound !== undefined && {
+                            untilRound: cell.untilRound,
+                        }),
+                    },
+                    zoneId
+                )
+            );
+        }
 
         if (concentrationOf)
             next = withZone(next, zoneId, {

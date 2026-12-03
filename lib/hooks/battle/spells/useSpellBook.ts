@@ -32,6 +32,7 @@ import {
     spellSourceModel,
     spellWidening,
 } from '@/lib/utils/battle/flows';
+import { passengerCandidates } from '@/lib/utils/battle/spell/cast/move-self';
 import {
     spellLimitBlock,
     spellLimitLine,
@@ -227,9 +228,18 @@ export function useSpellBook(
 
     const castChoices = useCastChoices(state, targets, caster);
 
+    const passengerOptions =
+        state.pick?.passenger && caster
+            ? passengerCandidates(map, order, caster).map((p) => ({
+                  id: p.basicInfo.id,
+                  label: p.basicInfo.name,
+              }))
+            : null;
+
     const view = {
         rules: scene.battle.rules,
         castChoices,
+        passengerOptions,
         cast: castPreview && {
             ...castPreview,
             cn: selected?.casting?.magic?.cn ?? 0,
