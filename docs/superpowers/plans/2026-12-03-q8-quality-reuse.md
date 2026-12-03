@@ -1,0 +1,60 @@
+# Q8 «якість + reuse до 8» — трекер
+
+Джерело: §5 [звіту міні-аудиту](../research/2026-12-03-mini-reaudit.md), промпт — [2026-12-03-q8-quality-reuse-prompt.md](2026-12-03-q8-quality-reuse-prompt.md).
+Числа нижче — grep на main `6e49b3c6e` (2026-12-03), без `__tests__`/`*.test.*`, теки `lib components app systems`.
+
+## Стартові заміри
+
+| Метрика | Зараз | Ціль хвилі |
+|---|---|---|
+| `as never` | 57 (45 файлів) | ≤45 |
+| `as unknown as` | 55 (47 файлів) | ratchet, без цілі |
+| `eslint-disable` | 28 (17 `exhaustive-deps`, 4 `set-state-in-effect`, 4 `no-restricted-syntax`, 3 інші) | ≤20 |
+| файли >500 рядків | 28 | ≤25 |
+| хуки >300 | 3 (`useSpellBook` 389, `useBattleMapEditor` 350, `useAttackActions` 346) | 0 |
+| `setPointerCapture` (ручний drag) | 11 файлів | ≤3 |
+| prisma у `app/(app)/**/page.tsx` | 18 | ratchet + перенести прості |
+| pan/zoom-стеки | 5 (за звітом S7) | ≤3 |
+
+## L1 — ratchet-и якості (S) · `refactor/q8-l1-ratchets`, `../dnd-tracker-q8-l1`
+
+- [ ] **L1-1 ratchet кастів і suppress-ів.** `ratchets/type-escapes-exempt.json` `{file: {asNever, asUnknownAs, eslintDisable}}` (або три лічильники) + тест у `RATCHET_TESTS`, скрипт `--write`/`--allow-growth` через `scripts/shared/ratchet-growth.ts`; `ratchets:vs-main` бачить новий файл. Приймання: тест падає при рості в будь-якому файлі, `--write` без `--allow-growth` відмовляє при рості суми.
+- [ ] **L1-2 `file-size-exempt`.** Ratchet `{file: lines}` для файлів >500 у `lib components app systems` (без тестів і генерованих); новий файл >500 — падіння, ріст наявного — падіння. Приймання: baseline = 28 файлів.
+- [ ] **L1-3 `page-no-prisma`.** Тест для `app/(app)/**/page.tsx`: без `@/lib/db`/`prisma.`; прості сторінки — у loader-и `lib/server/*`, решта — у `ratchets/page-no-prisma-exempt.json`. Приймання: baseline ≤18, лише зменшується.
+- [ ] **L1-4 чистка `as never` ≤45.** Замінити типізованими хелперами/правильними типами, без зміни поведінки.
+- [ ] **L1-5 чистка `eslint-disable` ≤20.** 17 `exhaustive-deps`: виправити залежності або стабілізувати колбеки (`useEffectEvent`/ref), поведінку не міняти.
+
+## L2 — вершини декомпозиції (M) · `refactor/q8-l2-decomp`
+
+- [ ] **L2-1** `lib/utils/battle/spell/cast/outcome.ts` (752, `resolveSpellAttack` 296) → кроки: функція ≤120, оркестратор ≤80, файл ≤500.
+- [ ] **L2-2** `cast/effects.ts` (587) → те саме.
+- [ ] **L2-3** `useSpellBook` (389), `useAttackActions` (346, разом із клоном `useAttackWizard`), `useBattleMapEditor` (350) → <300.
+
+Правила battle з CLAUDE.md (`removeEffects`, `applyDamageConsequences`, `advanceTurn`, `snapshotHash`) не порушувати.
+
+## L3 — reuse (M, 1–2 сесії) · `refactor/q8-l3-reuse`
+
+- [ ] **L3-1** `usePointerDrag` у `lib/hooks/common` → ≥8 з 11 файлів із ручним `setPointerCapture`.
+- [ ] **L3-2** pan/zoom 5 → ≤3 навколо одного примітива камери (`viewport-math` vs `battle/camera/camera.ts`, wheel-лістенери).
+- [ ] **L3-3** спільний шар Create/Edit-форм (Feat/Race, Unit Create/Edit); `WindowDialog` для Counter/ReactionWindowDialog.
+- [ ] **L3-4** wfrp «зняти N HP» (канон `rules/combat/direct-damage.ts`; `grapple-mutation.ts`, `steps/fumble.ts`, `miscast.ts`).
+- [ ] **L3-5** `RestBadges` d20 ↔ wfrp → компонент core-kit.
+
+## Закриття хвилі
+
+- [ ] Ratchet-и в `RATCHET_TESTS`; `as never` ≤45; `eslint-disable` ≤20; 0 хуків >300; файлів >500 ≤25; pan/zoom ≤3; ручний pointer-drag ≤3.
+- [ ] Повний `pnpm test:run` один раз після злиття всіх смуг.
+- [ ] Opus-перерахування оцінок якості й reuse у §6 звіту.
+
+## Оцінка вартості
+
+| Смуга | Виконавці (Sonnet) | Ревʼю | Відносно |
+|---|---|---|---|
+| L1 | 2 відправлення (L1-1..3 ratchet-и; L1-4..5 чистка) | 1 Opus + 1 Sonnet re-review | S: ≈ 1 сесія, ~10–15% тижневого ліміту |
+| L2 | 2 відправлення | 1 Opus + re-review | M: ≈ 1 сесія, ~15–20% |
+| L3 | 3 відправлення | 1 Opus + re-review | M: 1–2 сесії, ~20–25% |
+| Закриття | повний test:run + 1 Opus-перерахунок | — | ~3–5% |
+
+Разом хвиля ≈ 50–65% тижневого ліміту; перевіряй `/usage` між смугами.
+
+## Журнал
