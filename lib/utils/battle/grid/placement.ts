@@ -12,10 +12,9 @@ const MIN_SIDE_GAP = 4;
 const MAX_SIDE_GAP = 8;
 
 export function sideGap(cols: number): number {
-    return Math.min(
-        clamp(Math.round(cols / 3), MIN_SIDE_GAP, MAX_SIDE_GAP),
-        Math.max(1, cols - 1)
-    );
+    const gap = clamp(Math.round(cols / 3), MIN_SIDE_GAP, MAX_SIDE_GAP);
+
+    return clamp(gap, 1, Math.max(1, cols - 1));
 }
 
 function sideAnchors(map: BattleMapConfig, side: string): GridPoint[] {
