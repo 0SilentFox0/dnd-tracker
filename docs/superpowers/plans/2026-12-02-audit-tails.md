@@ -187,6 +187,7 @@ Live-run: так (редактор класу/підкласу, дерево н�
 Приймання: 16 діалогів на `FormDialog`; `Label` має plain-варіант, baseline `<label>` ≤45; `useCompendiumImport` на reducer, ≤250; 0 ручних `keydown`-Escape поза `useEscape` (або ratchet із залишком); 2 storage-хуки на `createStorageValue` (або won't fix з причиною).
 Live-run: так (діалоги створення контенту, гроші/предмети, учасник бою, імпорт компендіуму, Escape у панелях).
 Оцінка: 1.5 сесії, ~4–5 Sonnet + 1 Opus.
+**Статус (2026-12-03):** виконано й змерджено в локальний main `7668d6d98` (ff, не запушено); worktree і гілку видалено; live-run відкладено (після P).
 
 ### T8 — ratchet-інструменти + шов core↔systems (колишня T2) — 7 пунктів
 Пункти: Q0-M4, Q0-M12, Q4-M3, Q4-M11, Q0-6, Q1-8, Q4-M10.
