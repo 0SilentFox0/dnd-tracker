@@ -15,6 +15,7 @@ import {
 } from '@/components/fx/runtime/stage';
 import { glow, sprite, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const GRAB_MS = ARCHETYPE_FX.netherhands.impactMs;
 
@@ -152,7 +153,7 @@ export const netherhands: FxAnimation = ({ stage, to, targets }) => {
 
         const hands: Hand[] = [-0.55, -0.05, 0.5].map((f, n) => ({
             x: p.x + f * w + rand(-6, 6),
-            size: Math.max(20, Math.min(34, h * 1.05)),
+            size: clamp(h * 1.05, 20, 34),
             lean: f * 0.5 + rand(-0.15, 0.15),
             born: 180 + n * 90,
         }));
@@ -161,7 +162,7 @@ export const netherhands: FxAnimation = ({ stage, to, targets }) => {
             x: p.x + f * w,
             born: GRAB_MS + 150 + n * 260,
             sway: rand(0, 6),
-            size: Math.max(13, Math.min(20, h * 0.6)),
+            size: clamp(h * 0.6, 13, 20),
         }));
 
         return { p, w, h, ground, crack, hands, skulls, delay: i * STAGGER_MS };

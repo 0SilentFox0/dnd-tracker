@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/battle/tiles/edit';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import type { TileLayer } from '@/lib/utils/battle/tiles/types';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { GridPoint } from '@/types/battle-grid';
 
 const HISTORY_LIMIT = 100;
@@ -143,7 +144,7 @@ export function useTileEditor(input: {
         setTool,
         brushSize,
         setBrushSize: (size: number) =>
-            setBrush(Math.max(1, Math.min(3, Math.round(size)))),
+            setBrush(clamp(Math.round(size), 1, 3)),
         dirtyPatches,
         isDirty: dirtyPatches.length > 0,
         canUndo: history.canUndo,

@@ -16,6 +16,8 @@ import {
 } from './math';
 import { createRng } from './rng';
 
+import { clamp } from '@/lib/utils/common/clamp';
+
 export const THROW_MS = 1400;
 
 export const DICE_HOLD_MS = 2350;
@@ -81,7 +83,7 @@ export const dieSizePx = ({
 }: {
     width: number;
     height: number;
-}) => Math.min(96, Math.max(44, 0.09 * Math.min(width, height)));
+}) => clamp(0.09 * Math.min(width, height), 44, 96);
 
 export function computeRig(
     grid: { cols: number; rows: number },
@@ -232,7 +234,7 @@ export function planThrow(
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export function sampleThrow(plan: ThrowPlan, k: number): Pose {
-    const kk = Math.min(1, Math.max(0, k));
+    const kk = clamp(k, 0, 1);
 
     const run = 1 - (1 - Math.min(1, kk / 0.92)) ** 2;
 
@@ -243,7 +245,7 @@ export function sampleThrow(plan: ThrowPlan, k: number): Pose {
     const q = qSlerp(
         qMul(qAxisAngle(plan.axis, angle), plan.q0),
         plan.qFinal,
-        smooth(Math.min(1, Math.max(0, (kk - 0.62) / 0.38)))
+        smooth(clamp((kk - 0.62) / 0.38, 0, 1))
     );
 
     return { x: p[0], z: p[2], height: bounceHeight(kk, plan.drop), q };
@@ -258,4 +260,4 @@ export function lowestY(vertices: Vec3[], q: Quat, radius: number) {
 }
 
 export const settleProgress = (ms: number) =>
-    smooth(Math.min(1, Math.max(0, ms / FADE_MS)));
+    smooth(clamp(ms / FADE_MS, 0, 1));

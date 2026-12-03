@@ -11,6 +11,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { AttackType } from '@/lib/constants/battle';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { UnitAttack as UnitAttackValue } from '@/types/units';
 
 const FIVE_FEET = /^5\s*(\u0444\u0442|ft)/i;
@@ -211,13 +212,7 @@ export function UnitAttack({
                             onChange={(e) =>
                                 onChange({
                                     ...attack,
-                                    maxTargets: Math.min(
-                                        20,
-                                        Math.max(
-                                            1,
-                                            parseInt(e.target.value, 10) || 1
-                                        )
-                                    ),
+                                    maxTargets: clamp(parseInt(e.target.value, 10) || 1, 1, 20),
                                 })
                             }
                         />
@@ -244,16 +239,10 @@ export function UnitAttack({
                                             )
                                         }
                                         onChange={(e) => {
-                                            const val = Math.min(
-                                                100,
-                                                Math.max(
-                                                    0,
-                                                    parseInt(
+                                            const val = clamp(parseInt(
                                                         e.target.value,
                                                         10
-                                                    ) || 0
-                                                )
-                                            );
+                                                    ) || 0, 0, 100);
 
                                             const count =
                                                 attack.maxTargets ?? 3;

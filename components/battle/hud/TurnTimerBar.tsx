@@ -5,6 +5,7 @@ import { Timer } from 'lucide-react';
 
 import { useTurnCountdown } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
+import { clamp } from '@/lib/utils/common/clamp';
 
 export function TurnTimerBar() {
     const t = useTranslations('battle.topBar');
@@ -13,10 +14,7 @@ export function TurnTimerBar() {
 
     if (secondsLeft === null || !totalSeconds) return null;
 
-    const elapsed = Math.min(
-        100,
-        Math.max(0, ((totalSeconds - secondsLeft) / totalSeconds) * 100)
-    );
+    const elapsed = clamp(((totalSeconds - secondsLeft) / totalSeconds) * 100, 0, 100);
 
     return (
         <div

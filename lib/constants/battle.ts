@@ -1,4 +1,5 @@
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const CONDITION_LIMITS = {
@@ -11,10 +12,7 @@ export const TURN_TIMER_RANGE = [10, 600] as const;
 export const DEFAULT_TURN_TIMER_SECONDS = 60;
 
 export const clampTurnTimer = (seconds: number | null): number =>
-    Math.min(
-        TURN_TIMER_RANGE[1],
-        Math.max(TURN_TIMER_RANGE[0], seconds ?? DEFAULT_TURN_TIMER_SECONDS)
-    );
+    clamp(seconds ?? DEFAULT_TURN_TIMER_SECONDS, TURN_TIMER_RANGE[0], TURN_TIMER_RANGE[1]);
 
 export const AttackType = {
     MELEE: 'melee',

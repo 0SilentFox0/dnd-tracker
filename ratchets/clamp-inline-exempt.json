@@ -3,91 +3,22 @@
     "file": "components/abilities/recipes/RecipeForm.tsx"
   },
   {
-    "file": "components/artifacts/ArtifactItemFields.tsx"
-  },
-  {
-    "file": "components/battle/dev/BattleMapPlayground.tsx"
-  },
-  {
     "file": "components/battle/dm/tools/HpInline.tsx"
-  },
-  {
-    "file": "components/battle/hud/TurnTimerBar.tsx"
   },
   {
     "file": "components/battle/map/art/ArtCanvas.tsx"
   },
   {
-    "file": "components/battle/map/bubble/TokenBubble.tsx"
-  },
-  {
-    "file": "components/battle/map/camera/MapMinimap.tsx"
-  },
-  {
     "file": "components/battle/map/fog/FogSurface.tsx"
-  },
-  {
-    "file": "components/battle/map/panels/BrushSettingsCard.tsx"
-  },
-  {
-    "file": "components/battle/map/weather/crypt.ts"
   },
   {
     "file": "components/battle/map/weather/types.ts"
   },
   {
-    "file": "components/battle/plan/PlanConditionsField.tsx"
-  },
-  {
-    "file": "components/battle/plan/PlanWhenField.tsx"
-  },
-  {
-    "file": "components/battle/setup/balance/BalanceMeter.tsx"
-  },
-  {
-    "file": "components/campaigns/dashboard/HeroHp.tsx"
-  },
-  {
-    "file": "components/campaigns/info/layout/ReferenceList.tsx"
-  },
-  {
-    "file": "components/characters/basic/CharacterClassesField.tsx"
-  },
-  {
-    "file": "components/fx/animations/cleanse.ts"
-  },
-  {
-    "file": "components/fx/animations/forestspirit.ts"
-  },
-  {
-    "file": "components/fx/animations/moonbeam.ts"
-  },
-  {
-    "file": "components/fx/animations/netherhands.ts"
-  },
-  {
-    "file": "components/fx/animations/puppet.ts"
-  },
-  {
-    "file": "components/fx/animations/raincloud.ts"
-  },
-  {
-    "file": "components/fx/animations/rebirth.ts"
-  },
-  {
     "file": "components/fx/animations/slow.ts"
   },
   {
-    "file": "components/fx/animations/swarm.ts"
-  },
-  {
-    "file": "components/fx/animations/thornvines.ts"
-  },
-  {
     "file": "components/fx/animations/vampire.ts"
-  },
-  {
-    "file": "components/fx/frames/physical-ranged.ts"
   },
   {
     "file": "components/fx/runtime/badge.ts"
@@ -96,64 +27,25 @@
     "file": "components/fx/runtime/figure.ts"
   },
   {
-    "file": "components/hud/metal.ts"
-  },
-  {
     "file": "components/scenario/editor/rich-text/mention-suggestion.ts"
   },
   {
     "file": "components/spells/form/fields/IngredientRow.tsx"
   },
   {
-    "file": "components/spells/form/fields/SpellFormPowerFields.tsx"
-  },
-  {
-    "file": "components/spells/form/forms/SpellFormEffects.tsx"
-  },
-  {
     "file": "components/ui/bounded-number-input.tsx"
-  },
-  {
-    "file": "components/units/form/UnitAttack.tsx"
   },
   {
     "file": "components/units/form/UnitSpellcastingFields.tsx"
   },
   {
-    "file": "components/units/form/UnitStatblockFields.tsx"
-  },
-  {
-    "file": "components/world/map/ZoneVertexHandles.tsx"
-  },
-  {
-    "file": "lib/api/assistant.ts"
-  },
-  {
     "file": "lib/constants/battle-units.ts"
-  },
-  {
-    "file": "lib/constants/battle.ts"
-  },
-  {
-    "file": "lib/constants/characters.ts"
-  },
-  {
-    "file": "lib/constants/hero-scaling.ts"
   },
   {
     "file": "lib/hooks/ai/useAiPanelWidth.ts"
   },
   {
-    "file": "lib/hooks/battle-maps/useTileEditor.ts"
-  },
-  {
-    "file": "lib/hooks/battle/map-tools/terrain-brush.ts"
-  },
-  {
     "file": "lib/hooks/battle/attack/use-counter-window.ts"
-  },
-  {
-    "file": "lib/hooks/battle/dev/useBattleMapPlayground.ts"
   },
   {
     "file": "lib/hooks/battle/map-tools/useMapFogTool.ts"
@@ -162,34 +54,10 @@
     "file": "lib/hooks/battle/camera/useTokenAnchor.ts"
   },
   {
-    "file": "lib/hooks/battle/camera/useTokenGlide.ts"
-  },
-  {
     "file": "lib/hooks/battles/setup/useBattleParticipants.ts"
   },
   {
-    "file": "lib/hooks/common/useDiceRoller.ts"
-  },
-  {
-    "file": "lib/hooks/common/useExpiry.ts"
-  },
-  {
     "file": "lib/hooks/compendium-import/useCompendiumWizardView.ts"
-  },
-  {
-    "file": "lib/server/compendium-import/adapters/item-effects.ts"
-  },
-  {
-    "file": "lib/server/compendium-import/adapters/monster-traits.ts"
-  },
-  {
-    "file": "lib/server/compendium-import/adapters/spell-patterns/auto-reaction.ts"
-  },
-  {
-    "file": "lib/server/compendium-import/adapters/spell-patterns/grant-cast.ts"
-  },
-  {
-    "file": "lib/server/compendium-import/http.ts"
   },
   {
     "file": "lib/utils/abilities/build/bake.ts"
@@ -198,31 +66,7 @@
     "file": "lib/utils/abilities/build/morale-stat.ts"
   },
   {
-    "file": "lib/utils/abilities/engine/core/amount.ts"
-  },
-  {
     "file": "lib/utils/abilities/engine/effects/hp.ts"
-  },
-  {
-    "file": "lib/utils/abilities/templates/build.ts"
-  },
-  {
-    "file": "lib/utils/battle/attack/process/damage.ts"
-  },
-  {
-    "file": "lib/utils/battle/balance/fair.ts"
-  },
-  {
-    "file": "lib/utils/battle/balance/hit-chance.ts"
-  },
-  {
-    "file": "lib/utils/battle/balance/live-scale.ts"
-  },
-  {
-    "file": "lib/utils/battle/balance/xp-budget.ts"
-  },
-  {
-    "file": "lib/utils/battle/damage/hero-dm-multiplier.ts"
   },
   {
     "file": "lib/utils/battle/flows/spell-pick.ts"
@@ -231,19 +75,7 @@
     "file": "lib/utils/battle/fog/reveal.ts"
   },
   {
-    "file": "lib/utils/battle/fx/dice/throw.ts"
-  },
-  {
-    "file": "lib/utils/battle/grid/layout.ts"
-  },
-  {
-    "file": "lib/utils/battle/grid/occupancy.ts"
-  },
-  {
     "file": "lib/utils/battle/map-art/room.ts"
-  },
-  {
-    "file": "lib/utils/battle/participant/refresh-from-source.ts"
   },
   {
     "file": "lib/utils/battle/resistance/index.ts"
@@ -252,73 +84,16 @@
     "file": "lib/utils/battle/turn/move-id.ts"
   },
   {
-    "file": "lib/utils/battle/view/health.ts"
-  },
-  {
-    "file": "lib/utils/battle/view/hero.ts"
-  },
-  {
     "file": "lib/utils/battle/vision/shadowcast.ts"
-  },
-  {
-    "file": "lib/utils/canvas/fog/cloud-cover.ts"
-  },
-  {
-    "file": "lib/utils/canvas/fog/cloud-texture.ts"
-  },
-  {
-    "file": "lib/utils/canvas/fog/fog-mask.ts"
-  },
-  {
-    "file": "lib/utils/canvas/fog/fog-palette.ts"
-  },
-  {
-    "file": "lib/utils/characters/classes/columns.ts"
-  },
-  {
-    "file": "lib/utils/characters/classes/progression.ts"
-  },
-  {
-    "file": "lib/utils/characters/resources/edit.ts"
-  },
-  {
-    "file": "lib/utils/characters/resources/hp.ts"
-  },
-  {
-    "file": "lib/utils/characters/xp.ts"
   },
   {
     "file": "lib/utils/common/clamp.ts"
   },
   {
-    "file": "lib/utils/puzzle/generate.ts"
-  },
-  {
     "file": "lib/utils/scenario/graph/layout.ts"
   },
   {
-    "file": "lib/utils/scenario/graph/viewport.ts"
-  },
-  {
-    "file": "lib/utils/show/show-command.ts"
-  },
-  {
-    "file": "lib/utils/spells/spell-slots.ts"
-  },
-  {
-    "file": "lib/utils/world/cluster.ts"
-  },
-  {
-    "file": "lib/utils/world/geometry.ts"
-  },
-  {
     "file": "lib/utils/world/hint-position.ts"
-  },
-  {
-    "file": "lib/utils/world/zone-labels.ts"
-  },
-  {
-    "file": "lib/utils/world/zone-snap.ts"
   },
   {
     "file": "scripts/import/legacy-convert/stat-map.ts"
@@ -333,42 +108,18 @@
     "file": "scripts/srd/convert/magic-items.ts"
   },
   {
-    "file": "systems/d20/rules/concentration/check.ts"
-  },
-  {
     "file": "systems/wfrp/hooks/useWfrpCanonPicks.ts"
-  },
-  {
-    "file": "systems/wfrp/rules/combat/hit-model.ts"
-  },
-  {
-    "file": "systems/wfrp/rules/combat/win-chance.ts"
   },
   {
     "file": "systems/wfrp/rules/conditions/apply.ts"
   },
   {
-    "file": "systems/wfrp/rules/corruption/fold.ts"
-  },
-  {
     "file": "systems/wfrp/rules/downtime/heal.ts"
-  },
-  {
-    "file": "systems/wfrp/rules/equipment/burden.ts"
   },
   {
     "file": "systems/wfrp/rules/equipment/encumbrance.ts"
   },
   {
-    "file": "systems/wfrp/rules/magic/cast-test/outcome.ts"
-  },
-  {
     "file": "systems/wfrp/rules/traits/regeneration.ts"
-  },
-  {
-    "file": "systems/wfrp/rules/traits/unit-build.ts"
-  },
-  {
-    "file": "systems/wfrp/ui/CharacteristicsEditor.tsx"
   }
 ]

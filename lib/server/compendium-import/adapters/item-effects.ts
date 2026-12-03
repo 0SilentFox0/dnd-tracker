@@ -9,6 +9,7 @@ import {
 } from '@/lib/constants/duration';
 import type { Translator } from '@/lib/i18n/translator';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const SIGNED = /^([+-]\d+)$/;
 
@@ -47,10 +48,7 @@ export function durationRounds(text: string): number | undefined {
 
     const count = m[1] && /^\d+$/.test(m[1]) ? Number(m[1]) : 1;
 
-    return Math.min(
-        MAX_DURATION_ROUNDS,
-        Math.max(1, count * ROUNDS[m[2].toLowerCase()])
-    );
+    return clamp(count * ROUNDS[m[2].toLowerCase()], 1, MAX_DURATION_ROUNDS);
 }
 
 /** +N bonuses and damage resistances become passive abilities (equipped item) or a timed drink/use ability (consumable); the rest is reported by field name. */

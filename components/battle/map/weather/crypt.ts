@@ -9,6 +9,8 @@ import {
     wrap,
 } from './types';
 
+import { clamp } from '@/lib/utils/common/clamp';
+
 interface Firefly {
     x: number;
     y: number;
@@ -29,7 +31,7 @@ export const FIREFLY_RGB = '150,255,120';
 export const BLACK_SNOW = 'rgba(22,22,26,.85)';
 
 export const fireflyGlow = (phase: number) =>
-    Math.min(1, Math.max(0, (Math.sin(phase) - 0.1) / 0.7));
+    clamp((Math.sin(phase) - 0.1) / 0.7, 0, 1);
 
 export function createCrypt(
     size: WeatherSize,

@@ -15,6 +15,7 @@ import {
 import { cn } from '@/lib/utils';
 import type { FairScaling, PartyPower } from '@/lib/utils/battle/balance';
 import type { XpBudgetResult } from '@/lib/utils/battle/balance/xp-budget';
+import { clamp } from '@/lib/utils/common/clamp';
 import { mult } from '@/lib/utils/common/format';
 
 export type FairBalance = { party: PartyPower; scaling: FairScaling };
@@ -47,7 +48,7 @@ function allyShare({ party, scaling }: FairBalance) {
 
     if (total <= 0) return 50;
 
-    return Math.min(SHARE_MAX, Math.max(SHARE_MIN, (ally / total) * 100));
+    return clamp((ally / total) * 100, SHARE_MIN, SHARE_MAX);
 }
 
 function FairMeter({ fair }: { fair: FairBalance | null }) {

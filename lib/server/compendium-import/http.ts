@@ -30,6 +30,7 @@ import {
     rateLimitResponse,
 } from '@/lib/utils/api/rate-limit';
 import { isSameOriginRequest } from '@/lib/utils/api/same-origin';
+import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { fromJson } from '@/lib/utils/common/json';
 import {
@@ -352,10 +353,7 @@ export function compendiumRoute(mode: Mode) {
                 url,
                 locale,
                 t: await getTranslator(locale, 'compendiumReport'),
-                offset: Math.min(
-                    100_000,
-                    Math.max(0, Number(url.searchParams.get('offset')) || 0)
-                ),
+                offset: clamp(Number(url.searchParams.get('offset')) || 0, 0, 100_000),
             };
 
             if (mode === 'reports') return await reportsResponse(scope);

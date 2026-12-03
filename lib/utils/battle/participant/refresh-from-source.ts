@@ -1,3 +1,4 @@
+import { clamp } from '@/lib/utils/common/clamp';
 import { spellPoolKey } from '@/lib/utils/items/pools';
 import type {
     BattleParticipant,
@@ -27,7 +28,7 @@ function mergeSlots(
 
         out[key] = {
             max,
-            current: Math.min(Math.max(max - spent, 0), max),
+            current: clamp(max - spent, 0, max),
             ...(level !== undefined && { level }),
         };
     }

@@ -6,6 +6,7 @@ import type {
 } from './types';
 
 import { type Ability, AbilitySchema } from '@/lib/utils/abilities/schema';
+import { clamp } from '@/lib/utils/common/clamp';
 import { DICE_PATTERN } from '@/lib/utils/common/dice';
 import { SpellEffectSchema } from '@/lib/utils/spells/model/schema';
 
@@ -57,10 +58,7 @@ function resolveValues(
                           : Number(raw);
 
                 out[p.key] = Number.isFinite(n)
-                    ? Math.min(
-                          p.max ?? Infinity,
-                          Math.max(p.min ?? -Infinity, n)
-                      )
+                    ? clamp(n, p.min ?? -Infinity, p.max ?? Infinity)
                     : p.default;
             } else {
                 out[p.key] =

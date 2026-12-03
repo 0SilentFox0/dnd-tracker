@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { clamp } from '@/lib/utils/common/clamp';
+
 export interface GlideFrame {
     left: string;
     top: string;
@@ -27,10 +29,7 @@ export function useTokenGlide<T extends HTMLElement>(
         el.animate(
             frames.map((f) => ({ ...f })),
             {
-                duration: Math.min(
-                    MAX_MS,
-                    Math.max(MIN_MS, (frames.length - 1) * STEP_MS)
-                ),
+                duration: clamp((frames.length - 1) * STEP_MS, MIN_MS, MAX_MS),
                 easing: 'linear',
             }
         );

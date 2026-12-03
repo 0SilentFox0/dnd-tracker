@@ -1,5 +1,6 @@
 import { textRef } from '@/lib/i18n/text-ref';
 import { isDown } from '@/lib/utils/battle/participant/state';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type { TextRef } from '@/types/text';
 
@@ -16,7 +17,7 @@ export const HEALTH_LABEL: Record<HealthState, TextRef> = {
 export function hpRatio(p: Pick<BattleParticipant, 'combatStats'>): number {
     const { currentHp, maxHp } = p.combatStats;
 
-    return maxHp > 0 ? Math.max(0, Math.min(1, currentHp / maxHp)) : 0;
+    return maxHp > 0 ? clamp(currentHp / maxHp, 0, 1) : 0;
 }
 
 export function healthState(p: BattleParticipant): HealthState {

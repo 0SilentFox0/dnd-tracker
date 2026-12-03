@@ -15,6 +15,7 @@ import { drawLeaf, taperedStroke } from '@/components/fx/runtime/shapes';
 import { animateEl, schedule, timeline } from '@/components/fx/runtime/stage';
 import { HEAL_MOTES } from '@/components/fx/runtime/swatches';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const SEED_MS = 300;
 
@@ -98,7 +99,7 @@ export const rebirth: FxAnimation = ({ stage, from, targets }) =>
 
             const face = faceOf(el, target);
 
-            const n = Math.max(3, Math.min(6, Math.round(w / 22)));
+            const n = clamp(Math.round(w / 22), 3, 6);
 
             const stems: Stem[] = Array.from({ length: n }, (_, k) => {
                 const x =

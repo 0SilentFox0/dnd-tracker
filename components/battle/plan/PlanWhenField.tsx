@@ -9,6 +9,7 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { PlanRosterEntry } from '@/lib/hooks/battles';
 import { newPlanEvent } from '@/lib/hooks/battles';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { PlanEvent } from '@/types/battle-plan';
 
 const GROUPS: {
@@ -22,7 +23,7 @@ const GROUPS: {
 ];
 
 const clampPercent = (v: number | undefined) =>
-    Math.min(99, Math.max(1, v ?? 1));
+    clamp(v ?? 1, 1, 99);
 
 interface PlanWhenFieldProps {
     value: PlanEvent;

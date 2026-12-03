@@ -6,6 +6,7 @@ import {
     type AudioLibraryEntry,
     commandNeedsLibrary,
 } from '@/lib/utils/audio/audio-command';
+import { clamp } from '@/lib/utils/common/clamp';
 import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
 import type { BattleAudioState } from '@/types/audio';
 import type { Result } from '@/types/common';
@@ -65,10 +66,7 @@ function targetIndex(
 
     return at === -1
         ? 0
-        : Math.min(
-              Math.max(at + (cmd.action === 'next' ? 1 : -1), 0),
-              deck.slides.length - 1
-          );
+        : clamp(at + (cmd.action === 'next' ? 1 : -1), 0, deck.slides.length - 1);
 }
 
 export function targetSlideTrack(
@@ -406,13 +404,7 @@ export function refreshShowSlide(
     let at = deck.slides.findIndex((s) => s.id === prev.slide?.id);
 
     if (at === -1)
-        at = Math.min(
-            Math.max(
-                ctx.before.findIndex((s) => s.id === prev.slide?.id),
-                0
-            ),
-            deck.slides.length - 1
-        );
+        at = clamp(ctx.before.findIndex((s) => s.id === prev.slide?.id), 0, deck.slides.length - 1);
 
     const { slide, nextImageUrl } = slideAt(deck, at);
 

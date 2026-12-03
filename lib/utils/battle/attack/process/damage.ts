@@ -3,6 +3,7 @@ import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import type { AttackKind } from '@/lib/utils/abilities/schema';
 import { autoUnconscious } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -13,10 +14,7 @@ export function applyDamageToTarget(
     totalFinalDamage: number,
     rules?: Ruleset
 ): BattleParticipant {
-    const fromTemp = Math.min(
-        target.combatStats.tempHp,
-        Math.max(0, totalFinalDamage)
-    );
+    const fromTemp = clamp(totalFinalDamage, 0, target.combatStats.tempHp);
 
     const currentHp = Math.max(
         BATTLE_CONSTANTS.MIN_DAMAGE,

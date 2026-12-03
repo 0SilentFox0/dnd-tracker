@@ -1,6 +1,7 @@
 import { CombatStatus } from '@/lib/constants/battle';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import { clamp } from '@/lib/utils/common/clamp';
 import {
     concentrationOn,
     dropConcentration,
@@ -38,10 +39,7 @@ export function concentrationCheck(input: {
     )
         return dropConcentration(ps, id, '');
 
-    const dc = Math.min(
-        rules.concentration.dcCap ?? Infinity,
-        Math.max(10, Math.floor(damage / 2))
-    );
+    const dc = clamp(Math.floor(damage / 2), 10, rules.concentration.dcCap ?? Infinity);
 
     const rolled = rollSave({
         target: caster,

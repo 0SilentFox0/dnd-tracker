@@ -75,7 +75,7 @@ export function encounterMultiplier(
     const step = partySize < 3 ? 1 : partySize >= 6 ? -1 : 0;
 
     return ENCOUNTER_MULTIPLIERS[
-        Math.min(ENCOUNTER_MULTIPLIERS.length - 1, Math.max(0, base + step))
+        clamp(base + step, 0, ENCOUNTER_MULTIPLIERS.length - 1)
     ];
 }
 

@@ -1,5 +1,7 @@
 import { DEFAULT_FOG_PALETTE, type FogPalette } from './cloud-texture';
 
+import { clamp } from '@/lib/utils/common/clamp';
+
 const BINS = 128;
 
 const S_MIN = -0.2;
@@ -45,7 +47,7 @@ export function shaderShadeBasis(
         for (let x = 0; x < width; x++) {
             const d = ((x + 0.5) / width) * 0.73 + ((y + 0.5) / height) * 0.56;
 
-            const t = Math.min(1, Math.max(0, (d - 0.12) / 0.88));
+            const t = clamp((d - 0.12) / 0.88, 0, 1);
 
             const moon = (1 - t * t * (3 - 2 * t)) * palette.moon;
 
@@ -71,10 +73,7 @@ const shadeAt = (
         : data[i * 4 + 1] / 255;
 
 const binOf = (s: number) =>
-    Math.min(
-        BINS - 1,
-        Math.max(0, Math.floor(((s - S_MIN) / (S_MAX - S_MIN)) * BINS))
-    );
+    clamp(Math.floor(((s - S_MIN) / (S_MAX - S_MIN)) * BINS), 0, BINS - 1);
 
 /**
  * Turns an opaque cloud frame into cloud masses with gaps: the darkest `gap` share of pixels goes transparent,
@@ -118,7 +117,7 @@ export function coverClouds(
         }
 
     const quantile = (q: number) => {
-        const target = Math.max(0, Math.min(1, q)) * sampled;
+        const target = clamp(q, 0, 1) * sampled;
 
         let seen = 0;
 
@@ -146,10 +145,7 @@ export function coverClouds(
     const scale = 1 / (band.hi - band.lo);
 
     for (let i = 0; i < count; i++) {
-        const t = Math.min(
-            1,
-            Math.max(0, (shadeAt(data, i, basis) - band.lo) * scale)
-        );
+        const t = clamp((shadeAt(data, i, basis) - band.lo) * scale, 0, 1);
 
         data[i * 4 + 3] = t * t * (3 - 2 * t) * 255;
     }

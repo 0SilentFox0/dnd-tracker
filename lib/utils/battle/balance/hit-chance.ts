@@ -14,7 +14,7 @@ import { clamp } from '@/lib/utils/common/clamp';
 
 /** d20 + bonus ≥ AC; natural 1 always misses, natural 20 always hits. */
 export function hitChance(attackBonus: number, ac: number): number {
-    return Math.min(0.95, Math.max(0.05, (21 - (ac - attackBonus)) / 20));
+    return clamp((21 - (ac - attackBonus)) / 20, 0.05, 0.95);
 }
 
 export interface ArmorFactors {

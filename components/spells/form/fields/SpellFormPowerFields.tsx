@@ -259,19 +259,13 @@ export function SpellFormPowerFields({
                                                 damageBonus:
                                                     e.target.value === ''
                                                         ? null
-                                                        : Math.max(
-                                                              -20,
-                                                              Math.min(
-                                                                  40,
-                                                                  Math.trunc(
+                                                        : clamp(Math.trunc(
                                                                       Number(
                                                                           e
                                                                               .target
                                                                               .value
                                                                       )
-                                                                  )
-                                                              )
-                                                          ),
+                                                                  ), -20, 40),
                                             })
                                         }
                                     />

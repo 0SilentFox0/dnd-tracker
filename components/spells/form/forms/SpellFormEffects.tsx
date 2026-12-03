@@ -31,6 +31,7 @@ import {
     allowedEffectKinds,
     newEffect,
 } from '@/lib/utils/abilities/editor';
+import { clamp } from '@/lib/utils/common/clamp';
 import { SPELL_EFFECT_TRIGGER } from '@/lib/utils/spells/editor/spell-only';
 import {
     type SpellEffect,
@@ -267,13 +268,7 @@ export function SpellFormEffects({
                             onChange={(e) =>
                                 setFormData({
                                     ...formData,
-                                    maxStacks: Math.max(
-                                        1,
-                                        Math.min(
-                                            10,
-                                            parseInt(e.target.value) || 1
-                                        )
-                                    ),
+                                    maxStacks: clamp(parseInt(e.target.value) || 1, 1, 10),
                                 })
                             }
                             className="w-20"
@@ -328,17 +323,11 @@ export function SpellFormEffects({
                                                     j === i
                                                         ? {
                                                               ...x,
-                                                              percent: Math.max(
-                                                                  -100,
-                                                                  Math.min(
-                                                                      200,
-                                                                      parseInt(
+                                                              percent: clamp(parseInt(
                                                                           e
                                                                               .target
                                                                               .value
-                                                                      ) || 0
-                                                                  )
-                                                              ),
+                                                                      ) || 0, -100, 200),
                                                           }
                                                         : x
                                             ),

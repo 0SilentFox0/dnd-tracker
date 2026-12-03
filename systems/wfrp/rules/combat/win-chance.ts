@@ -1,6 +1,7 @@
 import type { EditionProfile } from '../edition';
 import { resolvePercentileTest } from '../percentile';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
 
 type Model = Pick<EditionProfile, 'slModel' | 'opposedModel'>;
@@ -45,7 +46,7 @@ const levels = (
         return !passed && failureIsNull ? null : r.sl;
     });
 
-const clampSl = (sl: number) => Math.min(MAX_SL, Math.max(-MAX_SL, sl));
+const clampSl = (sl: number) => clamp(sl, -MAX_SL, MAX_SL);
 
 function build(model: Model, attackerMode: Side): number[][] {
     const legacy = model.opposedModel === 'attackerMustSucceed';
@@ -106,10 +107,7 @@ export function winChanceFor(model: Model, modes: WinChanceModes = {}) {
 
     return (attackerTarget: number, defenderTarget: number): number => {
         const clampTarget = (n: number) =>
-            Math.min(
-                MAX_TARGET,
-                Math.max(0, Math.round(Number.isFinite(n) ? n : 0))
-            );
+            clamp(Math.round(Number.isFinite(n) ? n : 0), 0, MAX_TARGET);
 
         return table[clampTarget(attackerTarget)][clampTarget(defenderTarget)];
     };

@@ -152,10 +152,7 @@ function edgesPiece(id: string, edges: Pt[][]): PuzzlePiece {
 }
 
 function gridSize(count: number, w: number, h: number) {
-    let cols = Math.min(
-        count,
-        Math.max(1, Math.round(Math.sqrt((count * w) / h)))
-    );
+    let cols = clamp(Math.round(Math.sqrt((count * w) / h)), 1, count);
 
     let rows = Math.max(1, Math.round(count / cols));
 

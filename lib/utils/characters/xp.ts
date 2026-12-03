@@ -1,4 +1,5 @@
 import { xpForLevel } from '@/lib/constants/experience';
+import { clamp } from '@/lib/utils/common/clamp';
 
 export function xpProgress(
     experience: number,
@@ -12,10 +13,7 @@ export function xpProgress(
 
     const floor = xpForLevel(level) ?? 0;
 
-    const ratio = Math.min(
-        1,
-        Math.max(0, (current - floor) / Math.max(1, next - floor))
-    );
+    const ratio = clamp((current - floor) / Math.max(1, next - floor), 0, 1);
 
     return { current, next, ratio };
 }

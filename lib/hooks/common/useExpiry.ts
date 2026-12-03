@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { clamp } from '@/lib/utils/common/clamp';
+
 const MAX_TIMEOUT_MS = 2 ** 31 - 1;
 
 /** True once `iso` has passed; one timer instead of a ticking interval. */
@@ -17,7 +19,7 @@ export function useExpiry(iso: string | null | undefined): boolean {
 
         const timer = setTimeout(
             () => setNow(Date.now()),
-            Math.min(Math.max(at - Date.now(), 0), MAX_TIMEOUT_MS)
+            clamp(at - Date.now(), 0, MAX_TIMEOUT_MS)
         );
 
         return () => clearTimeout(timer);

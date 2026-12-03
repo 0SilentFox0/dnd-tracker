@@ -21,6 +21,7 @@ import {
 } from '@/components/fx/runtime/stage';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const FORM_MS = 350;
 
@@ -196,7 +197,7 @@ export const forestspirit: FxAnimation = ({ stage, from, targets }) =>
 
         const face = faceOf(el, target);
 
-        const S = Math.min(Math.max(40, h * 2.1), (ground - 4) / 1.2);
+        const S = clamp(h * 2.1, 40, (ground - 4) / 1.2);
 
         const sx = face.x + S * 0.5;
 

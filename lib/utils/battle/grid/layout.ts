@@ -12,6 +12,7 @@ import { footprintSizeOf } from './occupancy';
 import { formatEdgeKey } from './walls';
 
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
 
@@ -191,10 +192,7 @@ function distToSegment(
 
     const dy = b.y - a.y;
 
-    const t = Math.max(
-        0,
-        Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))
-    );
+    const t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy), 0, 1);
 
     return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }

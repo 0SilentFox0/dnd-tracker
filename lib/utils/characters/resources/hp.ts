@@ -1,7 +1,8 @@
+import { clamp } from '@/lib/utils/common/clamp';
 import type { CharacterResources } from '@/types/characters';
 
 export function currentHp(r: CharacterResources, maxHp: number): number {
-    return Math.min(maxHp, Math.max(0, r.hp ?? maxHp));
+    return clamp(r.hp ?? maxHp, 0, maxHp);
 }
 
 export function withHp(

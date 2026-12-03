@@ -13,11 +13,12 @@ import {
     isDying,
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
 
 export function sizeOf(p: BattleParticipant): number {
-    return Math.min(4, Math.max(1, p.combatStats.gridSize ?? 1));
+    return clamp(p.combatStats.gridSize ?? 1, 1, 4);
 }
 
 export function footprintSizeOf(p: BattleParticipant, grid: GridKind): number {

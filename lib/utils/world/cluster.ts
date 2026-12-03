@@ -1,3 +1,4 @@
+import { clamp } from '@/lib/utils/common/clamp';
 import type { MapPoint } from '@/types/world';
 
 export interface PixelCluster<T> {
@@ -70,10 +71,7 @@ export function clusterZoom(
 
     if (!Number.isFinite(closest)) return null;
 
-    return Math.min(
-        view.maxZoom,
-        Math.max(view.zoom * MIN_STEP, (view.threshold / closest) * SPREAD_MARGIN)
-    );
+    return clamp((view.threshold / closest) * SPREAD_MARGIN, view.zoom * MIN_STEP, view.maxZoom);
 }
 
 export function clusterCenter(points: readonly MapPoint[]): MapPoint {

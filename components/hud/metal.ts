@@ -1,3 +1,4 @@
+import { clamp } from '@/lib/utils/common/clamp';
 type MetalTier =
     | 'iron'
     | 'bronze'
@@ -13,7 +14,7 @@ type MetalTier =
 export const metalClass = (tier: MetalTier) => `metal-${tier}`;
 
 export const spellLevelMetal = (level: number) =>
-    `circle-${Math.max(0, Math.min(9, level))}`;
+    `circle-${clamp(level, 0, 9)}`;
 
 export const BRANCH_LEVEL_METAL = {
     basic: 'metal-bronze',

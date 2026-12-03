@@ -1,3 +1,4 @@
+import { clamp } from '@/lib/utils/common/clamp';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import { bonus } from '@/systems/wfrp/rules/characteristics/derive';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
@@ -101,10 +102,7 @@ export function overcastOf(
                 : magic.missile
                   ? overcastValue('damage', overcastBudget)
                   : 0
-            : Math.min(
-                  MAX_OVERCAST_STEPS,
-                  Math.max(0, Math.floor((test.sl - cn) / OVERCAST_SL_STEP))
-              );
+            : clamp(Math.floor((test.sl - cn) / OVERCAST_SL_STEP), 0, MAX_OVERCAST_STEPS);
 
     return { steps, spread, declaredSl, budget: overcastBudget };
 }

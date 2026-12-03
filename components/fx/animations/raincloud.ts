@@ -21,6 +21,7 @@ import { cloudPath } from '@/components/fx/runtime/shapes';
 import { animateEl, timeline } from '@/components/fx/runtime/stage';
 import { glow, sprite, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const RAIN_MS = ARCHETYPE_FX.raincloud.impactMs;
 
@@ -50,7 +51,7 @@ export const raincloud: FxAnimation = ({ stage, targets, labels }) =>
 
         const face = faceOf(el, target);
 
-        const size = Math.max(40, Math.min(66, w * 0.65));
+        const size = clamp(w * 0.65, 40, 66);
 
         const cloud = {
             x: target.x + (face.x - target.x) * 0.35,

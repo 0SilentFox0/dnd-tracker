@@ -3,6 +3,7 @@ import {
     DEFAULT_HAZARD_DICE,
 } from '@/lib/constants/battle';
 import { type EdgeTool, hazardDamage } from '@/lib/utils/battle/grid';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { MapTerrainData } from '@/types/api';
 import type { TerrainKind } from '@/types/battle-grid';
 
@@ -81,10 +82,7 @@ export function terrainOfBrush(
         : b === 'barrier'
           ? {
                 kind: b,
-                rounds: Math.min(
-                    MAX_BARRIER_ROUNDS,
-                    Math.max(1, Math.trunc(r) || 1)
-                ),
+                rounds: clamp(Math.trunc(r) || 1, 1, MAX_BARRIER_ROUNDS),
             }
           : b === 'hazard'
             ? {

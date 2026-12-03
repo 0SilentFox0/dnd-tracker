@@ -265,10 +265,7 @@ const clampScale = (x: number) => clamp(x, SCALE_MIN, SCALE_MAX);
 function highLevelSteps(heroLevel: number | undefined): number {
     if (heroLevel === undefined) return 0;
 
-    return Math.min(
-        HIGH_LEVEL_MAX_STEPS,
-        Math.max(0, (heroLevel - HIGH_LEVEL_FROM) / HIGH_LEVEL_SPAN)
-    );
+    return clamp((heroLevel - HIGH_LEVEL_FROM) / HIGH_LEVEL_SPAN, 0, HIGH_LEVEL_MAX_STEPS);
 }
 
 export function targetEnemyPower(party: PartyPower): Power {
@@ -327,7 +324,7 @@ function cappedScale(
 ): number {
     if (scale <= 1 || ceilValue === undefined || unitValue <= 0) return scale;
 
-    return Math.min(scale, Math.max(1, ceilValue / unitValue));
+    return clamp(ceilValue / unitValue, 1, scale);
 }
 
 export interface Entry {

@@ -24,6 +24,7 @@ import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
 import { spellNeedsSlot, spellSlotLeft } from '@/lib/utils/battle/spell/slot';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { PACT_KEY } from '@/lib/utils/spells/slot-keys';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -57,7 +58,7 @@ const TIERS: SpellTier[] = [
 ];
 
 export function spellTier(level: number): SpellTier {
-    return TIERS[Math.max(0, Math.min(9, level))];
+    return TIERS[clamp(level, 0, 9)];
 }
 
 export type SlotLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;

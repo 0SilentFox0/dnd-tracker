@@ -1,4 +1,5 @@
 import { WORLD_ZONE_LABEL_HIDE_ZOOM } from '@/lib/constants/world';
+import { clamp } from '@/lib/utils/common/clamp';
 import { polygonArea } from '@/lib/utils/world/geometry';
 import type { Polygon, ZoneLabelMode } from '@/types/world';
 
@@ -13,13 +14,7 @@ const SIZE_PER_EXTENT = 40;
 /** On-screen font size in px: grows with the zone's apparent extent (area and zoom). */
 export const zoneLabelSize = (polygon: Polygon, zoom: number) =>
     Math.round(
-        Math.min(
-            MAX_SIZE,
-            Math.max(
-                MIN_SIZE,
-                SIZE_BASE + Math.sqrt(polygonArea(polygon)) * zoom * SIZE_PER_EXTENT
-            )
-        )
+        clamp(SIZE_BASE + Math.sqrt(polygonArea(polygon)) * zoom * SIZE_PER_EXTENT, MIN_SIZE, MAX_SIZE)
     );
 
 export interface ZoneLabelInput {

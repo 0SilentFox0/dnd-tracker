@@ -1,3 +1,4 @@
+import { clamp } from '@/lib/utils/common/clamp';
 import type { SpellSlotProgression } from '@/types/races';
 
 export interface SpellSlots {
@@ -110,10 +111,7 @@ export function calculateSpellSlotsForLevel(
         const key = String(spellLevel);
 
         if (key in slots)
-            slots[key].max = Math.min(
-                Math.max(0, Math.floor(cap)),
-                curve[spellLevel - 1] ?? 0
-            );
+            slots[key].max = clamp(Math.floor(cap), 0, curve[spellLevel - 1] ?? 0);
     }
 
     return slots;

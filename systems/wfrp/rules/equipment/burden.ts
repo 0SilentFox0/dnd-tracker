@@ -14,6 +14,7 @@ import {
     encumbrance,
 } from './encumbrance';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import type { RuleSystemEquipment } from '@/lib/utils/rules/systems/types';
 
 export const asBurdenTier = (n: number | undefined): BurdenTier =>
@@ -30,7 +31,7 @@ export function applyBurden(
         burdenedAgility(value(c, 'ag'), tier) -
         (modifiersOf(c.corruption).characteristics.ag ?? 0);
 
-    const base = Math.min(100, Math.max(1, target - c.advances.ag));
+    const base = clamp(target - c.advances.ag, 1, 100);
 
     return {
         ...c,

@@ -1,5 +1,7 @@
 import type { PositionedGraph } from './layout';
 
+import { clamp } from '@/lib/utils/common/clamp';
+
 export interface Box {
     x: number;
     y: number;
@@ -55,7 +57,7 @@ export function fitBox(graph: PositionedGraph, aspect: number): Box {
 }
 
 export function zoomBox(box: Box, factor: number, cx: number, cy: number): Box {
-    const w = Math.min(MAX_W, Math.max(MIN_W, box.w * factor));
+    const w = clamp(box.w * factor, MIN_W, MAX_W);
 
     const k = w / box.w;
 

@@ -4,6 +4,7 @@ import type { Rng } from './types';
 import type { Amount } from '@/lib/utils/abilities/schema';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
+import { clamp } from '@/lib/utils/common/clamp';
 import { diceMax, expandDice, rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -76,10 +77,7 @@ export function resolveAmount(
         const percent =
             typeof amount.spellRoll === 'number'
                 ? amount.spellRoll
-                : Math.max(
-                      0,
-                      Math.min(500, resolveFlat(amount.spellRoll, input.owner))
-                  );
+                : clamp(resolveFlat(amount.spellRoll, input.owner), 0, 500);
 
         return Math.floor(((input.spellRoll ?? 0) * percent) / 100);
     }

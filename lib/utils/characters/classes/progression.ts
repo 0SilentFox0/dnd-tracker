@@ -2,6 +2,7 @@ import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { resolveChoiceCount } from '@/lib/utils/characters/choices/count';
 import { resolvedPickCount } from '@/lib/utils/characters/choices/pending';
 import { summarize } from '@/lib/utils/characters/classes/summary';
+import { clamp } from '@/lib/utils/common/clamp';
 import type {
     CharacterClassEntry,
     ClassFeature,
@@ -57,7 +58,7 @@ export function buildClassProgression(
     );
 
     const rowAt = (level: number) =>
-        rows[Math.min(MAX_CLASS_LEVEL, Math.max(1, level)) - 1];
+        rows[clamp(level, 1, MAX_CLASS_LEVEL) - 1];
 
     const statusOf = (
         level: number,

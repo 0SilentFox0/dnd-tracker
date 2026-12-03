@@ -1,4 +1,5 @@
 import { hexMapSize, hexPointToCell } from '@/lib/utils/battle/grid/hex';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { GridKind } from '@/types/battle-grid';
 
 // Clear level per cell: how much of the cloud a destination-out pass removes.
@@ -139,9 +140,9 @@ export function cellsToMask(
                     ((y + 0.5) / height) * unit.height
                 );
 
-                const cx = Math.min(cols - 1, Math.max(0, cell.x));
+                const cx = clamp(cell.x, 0, cols - 1);
 
-                const cy = Math.min(rows - 1, Math.max(0, cell.y));
+                const cy = clamp(cell.y, 0, rows - 1);
 
                 data[(y * width + x) * 4 + 3] = levels[cy * cols + cx];
             }

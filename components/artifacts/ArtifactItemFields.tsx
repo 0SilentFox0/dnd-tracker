@@ -15,6 +15,7 @@ import {
     ITEM_REST_VALUES,
     PROPERTY_SLOTS,
 } from '@/lib/constants/artifacts';
+import { clamp } from '@/lib/utils/common/clamp';
 import { patchDefined } from '@/lib/utils/common/patch-defined';
 import type { ItemKind, ItemStats } from '@/lib/utils/items/item-stats';
 
@@ -120,15 +121,9 @@ export function ArtifactItemFields({
                                     const n =
                                         e.target.value === ''
                                             ? undefined
-                                            : Math.min(
-                                                  MAX_CHARGES,
-                                                  Math.max(
-                                                      MIN_CHARGES,
-                                                      Math.trunc(
+                                            : clamp(Math.trunc(
                                                           Number(e.target.value)
-                                                      )
-                                                  )
-                                              );
+                                                      ), MIN_CHARGES, MAX_CHARGES);
 
                                     set({
                                         charges: n

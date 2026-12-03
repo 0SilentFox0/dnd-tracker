@@ -1,3 +1,5 @@
+import { clamp } from '@/lib/utils/common/clamp';
+
 const TEXTURE_WIDTH = 224;
 
 const TEXTURE_HEIGHT = 144;
@@ -11,7 +13,7 @@ function ease(value: number) {
 }
 
 function smoothStep(from: number, to: number, value: number) {
-    return ease(Math.min(1, Math.max(0, (value - from) / (to - from))));
+    return ease(clamp((value - from) / (to - from), 0, 1));
 }
 
 function grain(x: number, y: number, seed: number) {

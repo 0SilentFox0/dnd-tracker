@@ -1,5 +1,6 @@
 import { campaignGet, campaignPost, campaignPut } from './client';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import type {
     AssistantReviewReceipt,
     IntentDetail,
@@ -19,7 +20,7 @@ export const getAssistantIntents = (
 ) =>
     campaignGet<IntentPage>(
         campaignId,
-        `/assistant/intents?${new URLSearchParams({ limit: String(Math.min(50, Math.max(1, filters.limit ?? 20))), ...(filters.cursor && { cursor: filters.cursor }), ...(filters.status && { status: filters.status }) })}`,
+        `/assistant/intents?${new URLSearchParams({ limit: String(clamp(filters.limit ?? 20, 1, 50)), ...(filters.cursor && { cursor: filters.cursor }), ...(filters.status && { status: filters.status }) })}`,
         { cache: 'no-store' }
     );
 export const getAssistantIntent = (campaignId: string, id: string) =>

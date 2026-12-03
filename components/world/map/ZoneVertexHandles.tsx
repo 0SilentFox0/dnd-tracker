@@ -4,6 +4,7 @@ import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
+import { clamp } from '@/lib/utils/common/clamp';
 import { closePolygon, nudgeStep } from '@/lib/utils/world/geometry';
 import type { MapPoint, Polygon } from '@/types/world';
 
@@ -99,8 +100,8 @@ export function ZoneVertexHandles({
         const next = base.map((p, i) =>
             i === index
                 ? {
-                      x: Math.min(1, Math.max(0, p.x + step.dx)),
-                      y: Math.min(1, Math.max(0, p.y + step.dy)),
+                      x: clamp(p.x + step.dx, 0, 1),
+                      y: clamp(p.y + step.dy, 0, 1),
                   }
                 : p
         );

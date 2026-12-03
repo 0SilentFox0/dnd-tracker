@@ -21,6 +21,7 @@ import { participantChars, participantStats } from './participant';
 import { momentumWinChance, winChance, winChanceFor } from './win-chance';
 
 import { type Ruleset } from '@/lib/utils/battle/kit';
+import { clamp } from '@/lib/utils/common/clamp';
 import { diceAverage } from '@/lib/utils/common/dice';
 import type { RuleSystemHitModel } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
@@ -104,13 +105,7 @@ const hitModelOf = (
                 ap
         );
 
-        return Math.min(
-            MAX_DURABILITY,
-            Math.max(
-                MIN_DURABILITY,
-                BALANCE_REF_INCOMING / incoming / (1 - ward)
-            )
-        );
+        return clamp(BALANCE_REF_INCOMING / incoming / (1 - ward), MIN_DURABILITY, MAX_DURABILITY);
     },
     refHit: chance(BALANCE_REF_TARGET, BALANCE_REF_TARGET),
 });

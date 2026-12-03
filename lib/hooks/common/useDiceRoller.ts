@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { type DiceThrowSpec, THROW_MS } from '@/lib/utils/battle/fx/dice';
+import { clamp } from '@/lib/utils/common/clamp';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 import type { DieSides } from '@/types/battle-actions';
 
@@ -34,10 +35,7 @@ export function useDiceRoller(play: (spec: DiceThrowSpec) => Promise<void>) {
         setPick((p) => ({
             ...p,
             ...patch,
-            count: Math.min(
-                ROLLER_MAX_COUNT,
-                Math.max(1, patch.count ?? p.count)
-            ),
+            count: clamp(patch.count ?? p.count, 1, ROLLER_MAX_COUNT),
         }));
     }, []);
 

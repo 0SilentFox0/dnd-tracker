@@ -1,5 +1,6 @@
 import type { SpellRecognizer } from './index';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import {
     durationRounds,
     spellRange,
@@ -73,7 +74,7 @@ export const grantSpellAttack: SpellRecognizer = ({
             ...(melee
                 ? { range: 5 }
                 : range && {
-                      range: Math.min(600, Math.max(5, Number(range))),
+                      range: clamp(Number(range), 5, 600),
                   }),
         },
         resolution: { kind: 'attack' },

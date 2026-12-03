@@ -4,6 +4,8 @@ import {
     type Rgb,
 } from './cloud-texture';
 
+import { clamp } from '@/lib/utils/common/clamp';
+
 export function parseCssColor(value: string): Rgb | null {
     const text = value.trim().toLowerCase();
 
@@ -38,7 +40,7 @@ export function parseCssColor(value: string): Rgb | null {
     if (parts.length < 3 || parts.some((n) => !Number.isFinite(n))) return null;
 
     const [r, g, b] = parts.map((n) =>
-        Math.min(255, Math.max(0, Math.round(n)))
+        clamp(Math.round(n), 0, 255)
     );
 
     return [r, g, b];

@@ -9,6 +9,7 @@ import { perTarget } from '@/components/fx/runtime/recipes';
 import { timeline } from '@/components/fx/runtime/stage';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const DOTS = 40;
 
@@ -56,10 +57,7 @@ export const swarm: FxAnimation = async ({ stage, from, to, targets }) => {
             const pos = (b: Bug, t: number): FxPoint & { a: number } => {
                 if (t < FLY_MS) {
                     const k =
-                        Math.min(
-                            1,
-                            Math.max(0, (t / FLY_MS - b.delay) / (1 - b.delay))
-                        ) ** 1.2;
+                        clamp((t / FLY_MS - b.delay) / (1 - b.delay), 0, 1) ** 1.2;
 
                     const p = bezier(from, b.ctrl, target, k);
 

@@ -12,6 +12,7 @@ import { useBattleMapPlayground } from '@/lib/hooks/battle/dev/useBattleMapPlayg
 import { cn } from '@/lib/utils';
 import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview-rules';
 import { remainingMovement } from '@/lib/utils/battle/grid';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const FIELD =
     'h-8 w-full rounded-lg border border-hud-rule bg-black/30 px-2 text-sm';
@@ -22,7 +23,7 @@ const BUTTON =
 function clampSize(value: string, fallback: number): number {
     const n = Math.round(Number(value));
 
-    return Number.isFinite(n) ? Math.min(40, Math.max(4, n)) : fallback;
+    return Number.isFinite(n) ? clamp(n, 4, 40) : fallback;
 }
 
 export function BattleMapPlayground() {

@@ -1,6 +1,7 @@
 import { compactResources, withHp } from './hp';
 import { clampPool, resetPools } from './pools';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { AbilityPool } from '@/types/battle';
@@ -60,7 +61,7 @@ export function editResources(
 
             if (max === undefined) continue;
 
-            const n = Math.min(max, Math.max(0, spent));
+            const n = clamp(spent, 0, max);
 
             if (n === 0) delete slotsSpent[key];
             else slotsSpent[key] = n;
@@ -77,7 +78,7 @@ export function editResources(
 
             if (!pool || isConsumablePool(key)) continue;
 
-            const n = Math.min(pool.max, Math.max(0, used));
+            const n = clamp(used, 0, pool.max);
 
             if (n === 0) delete charges[key];
             else

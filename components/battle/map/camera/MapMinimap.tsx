@@ -21,6 +21,7 @@ import {
     showsBackground,
     UNIT,
 } from '@/lib/utils/battle/grid';
+import { clamp } from '@/lib/utils/common/clamp';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -102,8 +103,8 @@ export function MapMinimap({
         if (!rect.width || !rect.height) return;
 
         onPick(
-            Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width)),
-            Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height))
+            clamp((e.clientX - rect.left) / rect.width, 0, 1),
+            clamp((e.clientY - rect.top) / rect.height, 0, 1)
         );
     };
 
@@ -195,14 +196,8 @@ export function MapMinimap({
 
                                 const size = hex
                                     ? 1
-                                    : Math.min(
-                                          3,
-                                          Math.max(
-                                              1,
-                                              participant.combatStats
-                                                  .gridSize ?? 1
-                                          )
-                                      );
+                                    : clamp(participant.combatStats
+                                                  .gridSize ?? 1, 1, 3);
 
                                 const hexCentre = hex
                                     ? cellCenter(point, grid)

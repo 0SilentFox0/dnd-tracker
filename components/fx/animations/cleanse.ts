@@ -33,6 +33,7 @@ import {
 } from '@/components/fx/runtime/stage';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const WASH_AT = ARCHETYPE_FX.cleanse.impactMs;
 
@@ -290,7 +291,7 @@ export const cleanse: FxAnimation = ({ stage, targets }) =>
 
         const shards: Shard[] = [];
 
-        const sky = Math.min(target.y - h - 40, Math.max(-30, target.y - 300));
+        const sky = clamp(target.y - 300, -30, target.y - h - 40);
 
         const halo = glow('#fffbe8');
 

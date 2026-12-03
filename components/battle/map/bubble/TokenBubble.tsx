@@ -25,6 +25,7 @@ import { DESKTOP_QUERY, useEscape, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { isFallen } from '@/lib/utils/battle/grid';
 import { NO_EFFECTS } from '@/lib/utils/battle/view';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const onSelectedToken = (target: EventTarget | null, id: string) =>
     target instanceof Element &&
@@ -37,7 +38,7 @@ const bubbleSide = ({ left, width }: { left: number; width: number }) =>
 
 // leaves the cells next to the token visible
 const bubbleGap = (tokenWidth: number) =>
-    Math.round(Math.min(Math.max(tokenWidth, 0), 96)) + 10;
+    Math.round(clamp(tokenWidth, 0, 96)) + 10;
 
 export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
     const t = useTranslations('battle.bubble');

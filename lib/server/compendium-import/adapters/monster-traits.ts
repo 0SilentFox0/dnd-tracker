@@ -7,6 +7,7 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { type Ability, type Effect } from '@/lib/utils/abilities/schema';
 import { isMechanicalConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
+import { clamp } from '@/lib/utils/common/clamp';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 import type { UnitSpellcasting } from '@/types/units';
 
@@ -242,7 +243,7 @@ export function legendaryAbilities(
             name,
             description: text,
             trigger: { event: 'action' },
-            limits: { legendaryCost: Math.min(3, Math.max(1, cost)) },
+            limits: { legendaryCost: clamp(cost, 1, 3) },
             ...(attack && { perform: { kind: 'attack', attack } }),
             effects: [{ kind: 'note', text: name }],
         });
@@ -338,7 +339,7 @@ export class CastingBuilder {
                     typeof spell === 'string'
                         ? spell
                         : str(object(spell).entry),
-                    { perBattle: Math.min(9, Math.max(1, uses)) }
+                    { perBattle: clamp(uses, 1, 9) }
                 );
         }
 
@@ -360,10 +361,7 @@ export class CastingBuilder {
                         ? {
                               castLevel,
                               ...(num(slots) !== undefined && {
-                                  perBattle: Math.min(
-                                      9,
-                                      Math.max(1, slots as number)
-                                  ),
+                                  perBattle: clamp(slots as number, 1, 9),
                               }),
                           }
                         : {}

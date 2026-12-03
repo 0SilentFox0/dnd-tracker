@@ -4,6 +4,7 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { LIVE_SCALE_STEP } from '@/lib/constants/battle-balance';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 
 export type LiveScaleDirection = 'buff' | 'debuff';
@@ -36,7 +37,7 @@ export function liveScaleEnemyUnits(
         const newCurrent =
             currentHp <= 0
                 ? currentHp
-                : Math.min(newMax, Math.max(1, Math.round(currentHp * factor)));
+                : clamp(Math.round(currentHp * factor), 1, newMax);
 
         return {
             ...p,

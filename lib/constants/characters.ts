@@ -1,3 +1,4 @@
+import { clamp } from '@/lib/utils/common/clamp';
 export const CharacterType = {
     PLAYER: 'player',
     NPC_HERO: 'npc_hero',
@@ -24,10 +25,7 @@ export const clampHeroInitiative = (
     n: number | null | undefined,
     range: { heroMin: number; heroMax: number }
 ) =>
-    Math.min(
-        range.heroMax,
-        Math.max(range.heroMin, Math.round(n ?? range.heroMin))
-    );
+    clamp(Math.round(n ?? range.heroMin), range.heroMin, range.heroMax);
 
 export const GoalAuthor = { DM: 'dm', PLAYER: 'player' } as const;
 

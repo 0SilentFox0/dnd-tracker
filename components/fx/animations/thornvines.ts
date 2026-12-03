@@ -16,6 +16,7 @@ import {
     timeline,
 } from '@/components/fx/runtime/stage';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const SEED_MS = 300;
 
@@ -53,7 +54,7 @@ export const thornvines: FxAnimation = ({ stage, from, targets }) =>
         const span = w * 2 + 12;
 
         // Shoots rise from the ground at either end and coil round the row, each a little differently.
-        const turns = Math.max(1.5, Math.min(3, w / 40));
+        const turns = clamp(w / 40, 1.5, 3);
 
         const vines = [
             { phase: 0, turns, fromLeft: true, width: 1 },

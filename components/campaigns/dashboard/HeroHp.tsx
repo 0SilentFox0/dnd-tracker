@@ -1,4 +1,5 @@
 import { type HpTone,hpTone } from '@/lib/utils/battle/view/health';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { HeroHpValue } from '@/types/campaigns';
 
 const TONE_GRADIENT: Record<HpTone, string> = {
@@ -10,7 +11,7 @@ const TONE_GRADIENT: Record<HpTone, string> = {
 export function HeroHp({ hp }: { hp: HeroHpValue }) {
     const pct =
         hp.max > 0
-            ? Math.min(100, Math.max(0, (hp.current / hp.max) * 100))
+            ? clamp((hp.current / hp.max) * 100, 0, 100)
             : 0;
 
     return (

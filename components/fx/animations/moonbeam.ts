@@ -19,6 +19,7 @@ import {
 import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const MOON_MS = 420;
 
@@ -51,7 +52,7 @@ export const moonbeam: FxAnimation = ({ stage, from, targets }) =>
 
         const moon = { x: target.x, y: Math.max(14, target.y - h - 34) };
 
-        const R = Math.max(9, Math.min(15, h * 0.45));
+        const R = clamp(h * 0.45, 9, 15);
 
         const run = timeline(
             stage,

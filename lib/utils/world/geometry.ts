@@ -144,10 +144,7 @@ function distToSegmentScaled(p: MapPoint, a: MapPoint, b: MapPoint): number {
     const t =
         len2 === 0
             ? 0
-            : Math.min(
-                  1,
-                  Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)
-              );
+            : clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / len2, 0, 1);
 
     return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }

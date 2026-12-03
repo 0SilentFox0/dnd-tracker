@@ -1,6 +1,7 @@
 import { SAVE_HALF } from '../shared';
 import type { SpellRecognizer } from './index';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import {
     durationRounds,
     spellRange,
@@ -46,7 +47,7 @@ export const autoReactionSpell: SpellRecognizer = ({
     const inline: InlineCast = {
         targeting: {
             kind: 'enemy',
-            range: Math.min(600, Math.max(5, Number(reach ?? 60))),
+            range: clamp(Number(reach ?? 60), 5, 600),
         },
         resolution: !attacked
             ? { kind: 'attack' }

@@ -21,6 +21,7 @@ import {
 } from '@/components/fx/runtime/stage';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const BAR_MS = ARCHETYPE_FX.puppet.impactMs;
 
@@ -103,7 +104,7 @@ export const puppet: FxAnimation = ({ stage, from, targets }) =>
 
         const face = faceOf(el, target);
 
-        const len = Math.max(54, Math.min(110, w * 1.1));
+        const len = clamp(w * 1.1, 54, 110);
 
         const bar = {
             x: target.x + (face.x - target.x) * 0.3,

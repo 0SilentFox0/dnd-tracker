@@ -6,6 +6,7 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { SectionBinding } from '@/lib/utils/characters/form/bindings';
+import { clamp } from '@/lib/utils/common/clamp';
 import { value } from '@/systems/wfrp/rules/characteristics';
 import {
     CHARACTERISTIC_KEYS,
@@ -102,15 +103,9 @@ export function CharacteristicsEditor({
                                     'fortune',
                                     e.target.value === ''
                                         ? undefined
-                                        : Math.min(
-                                              9,
-                                              Math.max(
-                                                  0,
-                                                  Math.trunc(
+                                        : clamp(Math.trunc(
                                                       Number(e.target.value)
-                                                  )
-                                              )
-                                          )
+                                                  ), 0, 9)
                                 )
                             }
                         />

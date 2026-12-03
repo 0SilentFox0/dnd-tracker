@@ -1,4 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
+import { clamp } from '@/lib/utils/common/clamp';
 
 export interface HeroScalingOptions {
     meleeDiceByLevel?: Record<number, string>;
@@ -38,7 +39,7 @@ function getDiceForLevel(
             ? opts?.meleeDiceByLevel
             : opts?.rangedDiceByLevel;
 
-    const clamped = Math.max(1, Math.min(20, level));
+    const clamped = clamp(level, 1, 20);
 
     return table?.[clamped] ?? DEFAULT_DICE_BY_LEVEL[clamped] ?? '1d4';
 }

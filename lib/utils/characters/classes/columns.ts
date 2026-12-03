@@ -1,5 +1,6 @@
 import type { ErrorIssue } from '@/lib/constants/api-errors';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { clamp } from '@/lib/utils/common/clamp';
 import { DICE_TERM_PATTERN } from '@/lib/utils/common/dice';
 import type { ClassColumn, ResolvedClassEntry } from '@/types/classes';
 
@@ -28,7 +29,7 @@ export function parseColumnValue(cell: string | undefined): ColumnValue | null {
 }
 
 const cellIndex = (level: number) =>
-    Math.min(Math.max(level, 1), MAX_CLASS_LEVEL) - 1;
+    clamp(level, 1, MAX_CLASS_LEVEL) - 1;
 
 export const columnValueAt = (
     column: ClassColumn,

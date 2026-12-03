@@ -11,6 +11,7 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import type { PlanRosterEntry } from '@/lib/hooks/battles';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { PlanCondition } from '@/types/battle-plan';
 
 type ConditionType = PlanCondition['type'];
@@ -123,10 +124,7 @@ export function PlanConditionsField({
                                     onChange={(v) =>
                                         replace(i, {
                                             ...c,
-                                            percent: Math.min(
-                                                99,
-                                                Math.max(1, v ?? 1)
-                                            ),
+                                            percent: clamp(v ?? 1, 1, 99),
                                         })
                                     }
                                 />

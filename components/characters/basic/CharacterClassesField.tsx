@@ -13,6 +13,7 @@ import {
     classTotalLevel,
     hitDiceLabel,
 } from '@/lib/utils/characters/classes';
+import { clamp } from '@/lib/utils/common/clamp';
 import { resolveClassEntries } from '@/lib/utils/spells/class-slots';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
@@ -112,13 +113,7 @@ export function CharacterClassesField({
                                 value={entry.level}
                                 onChange={(e) =>
                                     patch(i, {
-                                        level: Math.min(
-                                            MAX_CLASS_LEVEL,
-                                            Math.max(
-                                                1,
-                                                parseInt(e.target.value) || 1
-                                            )
-                                        ),
+                                        level: clamp(parseInt(e.target.value) || 1, 1, MAX_CLASS_LEVEL),
                                     })
                                 }
                             />

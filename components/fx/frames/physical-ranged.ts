@@ -5,6 +5,7 @@ import { clamp01, fadeOut, pulse } from '@/components/fx/runtime/easing';
 import { rand } from '@/components/fx/runtime/geometry';
 import { emit, ring } from '@/components/fx/runtime/primitives';
 import { show, tween } from '@/components/fx/runtime/stage';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const SPLINTERS = ['#c89a5a', '#8a5a2b', '#e8d2a8'];
 
@@ -114,7 +115,7 @@ function drawArrow(g: CanvasRenderingContext2D, p: ArrowPose) {
 export const physicalRangedFrame: FrameAnimation = async (s, box) => {
     const tip = { x: box.x + box.w * 0.3, y: box.y + box.h * 0.55 };
 
-    const scale = Math.max(0.9, Math.min(1.4, box.h / 55));
+    const scale = clamp(box.h / 55, 0.9, 1.4);
 
     const len = Math.min(66, (box.w * 0.3) / scale, (box.h * 1.1) / scale);
 
