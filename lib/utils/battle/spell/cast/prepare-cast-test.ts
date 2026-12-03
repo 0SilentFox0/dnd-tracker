@@ -57,6 +57,8 @@ function castOccupants(
 ): string[] {
     const def = spell.definition.targeting;
 
+    const keys = new Set(castCells.map((c) => `${c.x},${c.y}`));
+
     const inArea =
         def.kind === 'template' && params.aim && flow.ctx.map
             ? templateArea(
@@ -67,15 +69,11 @@ function castOccupants(
                   params.aim,
                   params.rules
               ).targets
-            : (() => {
-                  const grid = gridOf(flow.ctx.map);
-
-                  const keys = new Set(castCells.map((c) => `${c.x},${c.y}`));
-
-                  return flow.ps.filter((p) =>
-                      cellsOf(p, grid).some((c) => keys.has(`${c.x},${c.y}`))
-                  );
-              })();
+            : flow.ps.filter((p) =>
+                  cellsOf(p, gridOf(flow.ctx.map)).some((c) =>
+                      keys.has(`${c.x},${c.y}`)
+                  )
+              );
 
     return inArea
         .filter((p) => p.basicInfo.id !== readyCaster.basicInfo.id)

@@ -1,16 +1,18 @@
 import { applyWfrpConditionTo } from '../conditions/apply';
-import type { WfrpConditionKey } from '../conditions/catalog';
-import { isWfrpConditionKey } from '../conditions/catalog';
+import {
+    isWfrpConditionKey,
+    type WfrpConditionKey,
+} from '../conditions/catalog';
 import { editionOf } from '../edition';
 
-import type { SpellMagic } from '@/lib/utils/battle/kit';
-import { roundsValue } from '@/lib/utils/battle/kit';
 import {
+    attributesOf,
     dynamicTextRef,
     replaceParticipant,
+    roundsValue,
     type Ruleset,
+    type SpellMagic,
 } from '@/lib/utils/battle/kit';
-import { attributesOf } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
