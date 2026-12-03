@@ -19,6 +19,7 @@ export function SheetNotices() {
             {sheet.review.pending && (
                 <DraftBanner
                     campaignId={campaignId}
+                    characterId={characterId}
                     note={sheet.review.note}
                     isOwner={isOwner}
                 />

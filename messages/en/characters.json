@@ -140,7 +140,10 @@
   "draftBanner": {
     "pending": "Under DM review",
     "note": "DM comment: {note}",
-    "edit": "Edit draft"
+    "edit": "Edit draft",
+    "withdraw": "Withdraw",
+    "withdrawTitle": "Withdraw the draft?",
+    "withdrawDescription": "The draft will be deleted and you can create a new one."
   },
   "noCharacter": {
     "title": "You don't have a character in this campaign yet",

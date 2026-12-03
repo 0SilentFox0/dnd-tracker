@@ -189,6 +189,12 @@ export const updateDraft = (
         body
     );
 
+export const withdrawDraft = (campaignId: string, characterId: string) =>
+    campaignDelete<{ success: boolean }>(
+        campaignId,
+        `/characters/${characterId}/draft`
+    );
+
 export const getBackstoryAvailability = (campaignId: string) =>
     campaignGet<{ available: boolean; image: boolean }>(
         campaignId,
