@@ -35,7 +35,7 @@ export const SEGMENT_TYPE_KEYS: SegmentTypeKey[] = [
     'immune',
 ];
 
-export const MAX_ZONE_ROUNDS_TRIGGERS = 5;
+export const MAX_ZONE_ROUNDS_TRIGGERS = 10;
 
 const DEFAULT_ZONE_ROUNDS = 3;
 

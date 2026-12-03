@@ -1,5 +1,6 @@
 import { cellKey, footprint, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
+import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -26,7 +27,10 @@ function hasTag(
 
     if (custom?.(p, tag)) return true;
 
-    return p.abilities.race?.trim().toLowerCase() === tag.trim().toLowerCase();
+    return (
+        creatureTypeIn([tag], p.abilities.creatureType) ||
+        p.abilities.race?.trim().toLowerCase() === tag.trim().toLowerCase()
+    );
 }
 
 function appliesTo(

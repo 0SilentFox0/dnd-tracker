@@ -14,11 +14,8 @@
         "keys": []
       },
       "srd-2024_alarm": {
-        "verdict": "NONE",
-        "keys": [
-          "PLACED_TRAP_TRIGGER",
-          "NARRATIVE_UTILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_alter-self": {
         "verdict": "PARTIAL",
@@ -54,15 +51,16 @@
         ]
       },
       "srd-2024_antilife-shell": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "MOVEMENT_BARRIER"
+          "BARRIER_FOLLOW",
+          "BARRIER_REACH"
         ]
       },
       "srd-2024_antimagic-field": {
         "verdict": "PARTIAL",
         "keys": [
-          "SUPPRESS_ONGOING_MAGIC"
+          "SUPPRESS_AC_SPEED"
         ]
       },
       "srd-2024_antipathysympathy": {
@@ -157,10 +155,8 @@
         "keys": []
       },
       "srd-2024_blade-barrier": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "COVER_WALL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_bless": {
         "verdict": "PARTIAL",
@@ -198,10 +194,8 @@
         "keys": []
       },
       "srd-2024_calm-emotions": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SUPPRESS_ONGOING_MAGIC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_chain-lightning": {
         "verdict": "FULL",
@@ -244,10 +238,8 @@
         ]
       },
       "srd-2024_cloudkill": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVING_ZONE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_color-spray": {
         "verdict": "FULL",
@@ -291,10 +283,8 @@
         "keys": []
       },
       "srd-2024_conjure-animals": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVING_ZONE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_conjure-celestial": {
         "verdict": "PARTIAL",
@@ -726,10 +716,8 @@
         ]
       },
       "srd-2024_forcecage": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVEMENT_BARRIER"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_foresight": {
         "verdict": "FULL",
@@ -784,9 +772,10 @@
         ]
       },
       "srd-2024_glyph-of-warding": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "PLACED_TRAP_TRIGGER"
+          "TRAP_AREA_BLAST",
+          "STORED_SPELL"
         ]
       },
       "srd-2024_goodberry": {
@@ -832,7 +821,7 @@
       "srd-2024_gust-of-wind": {
         "verdict": "PARTIAL",
         "keys": [
-          "MOVING_ZONE"
+          "ZONE_ROTATE"
         ]
       },
       "srd-2024_hallow": {
@@ -941,10 +930,8 @@
         ]
       },
       "srd-2024_incendiary-cloud": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVING_ZONE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_inflict-wounds": {
         "verdict": "FULL",
@@ -1045,10 +1032,9 @@
         ]
       },
       "srd-2024_magic-circle": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "BARRIER_ZONE",
-          "ZONE_TYPE_FILTER"
+          "BARRIER_PROTECTIONS"
         ]
       },
       "srd-2024_magic-jar": {
@@ -1183,10 +1169,8 @@
         ]
       },
       "srd-2024_moonbeam": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ZONE_RELOCATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_move-earth": {
         "verdict": "PARTIAL",
@@ -1559,10 +1543,8 @@
         ]
       },
       "srd-2024_spike-growth": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVE_DAMAGE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_spirit-guardians": {
         "verdict": "FULL",
@@ -1597,7 +1579,8 @@
       "srd-2024_storm-of-vengeance": {
         "verdict": "PARTIAL",
         "keys": [
-          "ZONE_SCHEDULED_MULTI"
+          "ZONE_LATE_TERRAIN",
+          "ZONE_PICK_TARGETS"
         ]
       },
       "srd-2024_suggestion": {
@@ -1619,9 +1602,10 @@
         "keys": []
       },
       "srd-2024_symbol": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TRAP_TRIGGER"
+          "TRAP_AREA_BLAST",
+          "SYMBOL_VARIANTS"
         ]
       },
       "srd-2024_telekinesis": {
@@ -1666,9 +1650,9 @@
         ]
       },
       "srd-2024_tiny-hut": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "BARRIER_ZONE"
+          "BARRIER_SPELL_BLOCK"
         ]
       },
       "srd-2024_tongues": {
@@ -1713,7 +1697,7 @@
         "verdict": "PARTIAL",
         "keys": [
           "WALL_OBSTACLE",
-          "ZONE_SCHEDULED_MULTI"
+          "ZONE_DAMAGE_DECAY"
         ]
       },
       "srd-2024_unseen-servant": {
@@ -1745,20 +1729,16 @@
       "srd-2024_wall-of-ice": {
         "verdict": "PARTIAL",
         "keys": [
-          "WALL_OBJECT_HP"
+          "WALL_DESTROYED_ZONE"
         ]
       },
       "srd-2024_wall-of-stone": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "WALL_HP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_wall-of-thorns": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ZONE_TIMING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_warding-bond": {
         "verdict": "FULL",
@@ -1797,8 +1777,7 @@
       "srd-2024_wind-wall": {
         "verdict": "PARTIAL",
         "keys": [
-          "WALL_OBSTACLE",
-          "PROJECTILE_BLOCK"
+          "WALL_OBSTACLE"
         ]
       },
       "srd-2024_wish": {
@@ -2045,7 +2024,6 @@
       "srd-2024_djinni_create-whirlwind": {
         "verdict": "PARTIAL",
         "keys": [
-          "MOVING_ZONE",
           "FORCED_MOVE_PULL_THROW"
         ]
       },
@@ -2937,7 +2915,7 @@
       "murk-bank": {
         "verdict": "PARTIAL",
         "keys": [
-          "ZC"
+          "MC"
         ]
       },
       "howling-skull": {
@@ -2948,15 +2926,12 @@
         ]
       },
       "briar-thicket": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ZC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "furnace-burst": {
         "verdict": "PARTIAL",
         "keys": [
-          "ZC",
           "MC"
         ]
       },

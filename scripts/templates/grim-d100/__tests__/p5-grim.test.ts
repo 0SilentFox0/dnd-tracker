@@ -71,6 +71,9 @@ const FORMULA_ROWS = [
     'claw-bloom',
     'pack-howl',
     'wild-ally',
+    'murk-bank',
+    'briar-thicket',
+    'furnace-burst',
 ];
 
 describe('grim-d100 part 5 formulas', () => {

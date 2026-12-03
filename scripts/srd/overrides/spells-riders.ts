@@ -700,6 +700,11 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         },
         spellEffects: [
             {
+                kind: 'suppressConditions',
+                conditions: ['charmed', 'frightened'],
+                rounds: SPELL_DURATION,
+            },
+            {
                 kind: 'chooseOne',
                 options: [
                     {

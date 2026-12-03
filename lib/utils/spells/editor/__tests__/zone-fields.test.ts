@@ -64,12 +64,12 @@ describe('zone editor model round-trip', () => {
         expect(roundTrip(SpellZoneSchema, zone)).toEqual(zone);
     });
 
-    it('onRound is capped at 5 entries', () => {
+    it('onRound is capped at 10 entries', () => {
         let list: SpellZone['onRound'];
 
-        for (let i = 0; i < 8; i++) list = addRoundTrigger(list);
+        for (let i = 0; i < 12; i++) list = addRoundTrigger(list);
 
-        expect(list).toHaveLength(5);
+        expect(list).toHaveLength(10);
     });
 
     it('asTrigger drops the entry when switched off', () => {

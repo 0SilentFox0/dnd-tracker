@@ -6,6 +6,7 @@ import type {
     SpellEffect,
     SpellResolution,
     SpellTargetFilter,
+    ZoneTrigger,
 } from '@/lib/utils/spells/model/schema';
 
 type SaveExtras = Pick<
@@ -15,7 +16,7 @@ type SaveExtras = Pick<
 
 /** `filter` and `resolution` are merged into the generated row, not replacing it. */
 export type Override = Pick<SpellRow, 'spellEffects'> &
-    Partial<Pick<SpellRow, 'dice' | 'dieSides'>> & {
+    Partial<Pick<SpellRow, 'dice' | 'dieSides' | 'targeting'>> & {
         filter?: SpellTargetFilter;
         resolution?: SaveExtras;
     };
@@ -404,6 +405,27 @@ export const MONSTER_ACTION_OVERRIDES: Record<string, Override> = {
         spellEffects: [strike('necrotic'), dot('3d6', 'necrotic', false)],
     },
     'srd-2024_djinni_create-whirlwind': {
+        targeting: {
+            kind: 'template',
+            shape: 'circle',
+            size: 20,
+            side: 'enemy',
+            maxTargets: 20,
+            exact: true,
+            range: 120,
+            zone: {
+                rounds: 10,
+                side: 'enemies',
+                move: { feet: 20, by: 'drift' },
+                onEnter: {
+                    save: { ability: 'strength' },
+                    effects: [
+                        cond('restrained', 99, { saveEnds: 'strength' }),
+                        dot('6d6', 'thunder'),
+                    ] as ZoneTrigger['effects'],
+                },
+            },
+        },
         spellEffects: [
             cond('restrained', 99, { saveEnds: 'strength' }),
             dot('6d6', 'thunder'),

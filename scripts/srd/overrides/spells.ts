@@ -57,6 +57,9 @@ export const FRIENDLY_FIRE_SPELLS: ReadonlySet<string> = new Set(
         'web',
         'weird',
         'wall-of-fire',
+        'storm-of-vengeance',
+        'tsunami',
+        'wind-wall',
     ].map((slug) => `srd-2024_${slug}`)
 );
 
@@ -1009,26 +1012,87 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
+    // turns 2-10 fire from the caster's turn start; the later turns' difficult terrain and obscuring are not modelled
     'srd-2024_storm-of-vengeance': {
-        targeting: {
-            kind: 'template',
-            shape: 'circle',
-            size: 300,
-            side: 'enemy',
-            maxTargets: 20,
-            exact: true,
-            range: 600,
+        targeting: sphere(300, 600, {
+            rounds: MINUTE,
+            side: 'all',
+            onRound: [
+                {
+                    round: 2,
+                    effects: [
+                        {
+                            kind: 'dealDamage',
+                            amount: '4d6',
+                            damageType: 'acid',
+                        },
+                    ],
+                },
+                {
+                    round: 3,
+                    save: { ability: 'dexterity' },
+                    saveHalf: true,
+                    effects: [
+                        {
+                            kind: 'dealDamage',
+                            amount: '10d6',
+                            damageType: 'lightning',
+                        },
+                    ],
+                },
+                {
+                    round: 4,
+                    effects: [
+                        {
+                            kind: 'dealDamage',
+                            amount: '2d6',
+                            damageType: 'bludgeoning',
+                        },
+                    ],
+                },
+                ...[5, 6, 7, 8, 9, 10].map((round) => ({
+                    round,
+                    effects: [
+                        {
+                            kind: 'dealDamage' as const,
+                            amount: '1d6',
+                            damageType: 'cold',
+                        },
+                    ],
+                })),
+            ],
+        }),
+        resolution: {
+            kind: 'save',
+            ability: 'constitution',
+            onSuccess: 'none',
         },
+        spellEffects: [
+            strike('thunder'),
+            {
+                kind: 'applyCondition',
+                condition: 'deafened',
+                duration: rounds(SPELL_DURATION),
+            },
+        ],
     },
+    // the wall drifts 50 ft away each turn; its fading height, per-round damage decay and swimming rules are not modelled
     'srd-2024_tsunami': {
-        targeting: {
-            kind: 'template',
-            shape: 'line',
-            size: 300,
-            side: 'enemy',
-            maxTargets: 20,
-            range: 600,
-        },
+        targeting: wall(300, 600, {
+            rounds: 6,
+            side: 'all',
+            move: { feet: 50, by: 'drift' },
+            onEnter: {
+                save: { ability: 'strength' },
+                effects: [
+                    {
+                        kind: 'dealDamage',
+                        amount: '5d10',
+                        damageType: 'bludgeoning',
+                    },
+                ],
+            },
+        }),
     },
     'srd-2024_pass-without-trace': {
         targeting: { kind: 'area', side: 'ally', maxTargets: 20, range: 30 },
@@ -1263,7 +1327,8 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: TEN_MINUTES,
             terrain: ['difficult'],
             side: 'all',
-            onEnter: {
+            onMove: {
+                perFeet: 5,
                 effects: [
                     {
                         kind: 'dealDamage',
@@ -1274,11 +1339,30 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         }),
     },
+    // the gale stops arrows and bolts but not creatures; Small flyers, gas and hurled boulders are not modelled
+    'srd-2024_wind-wall': {
+        targeting: wall(50, 120, {
+            rounds: SPELL_DURATION,
+            side: 'all',
+        }),
+        spellEffects: [
+            strike('bludgeoning'),
+            {
+                kind: 'createTerrain',
+                terrain: 'difficult',
+                shape: 'cell',
+                cells: 10,
+                rounds: SPELL_DURATION,
+                blocksFire: true,
+            },
+        ],
+    },
     'srd-2024_gust-of-wind': {
         ...NO_DAMAGE,
         targeting: wall(60, 60, {
             rounds: SPELL_DURATION,
             side: 'all',
+            move: { feet: 60, by: 'bonusAction' },
             onTurnStart: {
                 save: { ability: 'strength' },
                 effects: [{ kind: 'push', feet: 15, from: 'caster' }],
@@ -1417,6 +1501,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: TEN_MINUTES,
             terrain: ['obscured'],
             side: 'all',
+            move: { feet: 10, by: 'drift' },
             onEnter: areaSave('constitution', 'poison'),
             onTurnStart: areaSave('constitution', 'poison'),
         }),
@@ -1435,6 +1520,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: MINUTE,
             terrain: ['obscured'],
             side: 'all',
+            move: { feet: 10, by: 'drift' },
             onEnter: areaSave('dexterity', 'fire'),
             onTurnStart: areaSave('dexterity', 'fire'),
         }),
@@ -1544,7 +1630,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_create-undead': {
         ingredients: [gp('Black onyx stone', 150, false)],
     },
-    // everyone inside, the caster included, loses spellcasting; magic items and area suppression stay manual
+    // everyone inside, the caster included, loses spellcasting and ongoing spell bonuses to attacks, saves and damage; AC and speed buffs, magic items and area suppression stay manual
     'srd-2024_antimagic-field': {
         ...NO_DAMAGE,
         targeting: { kind: 'self' },
@@ -1556,6 +1642,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 side: 'all',
                 onEnter: noCasting,
                 onTurnStart: noCasting,
+                suppress: 'magic',
                 endsWhenStartOutside: true,
                 duration: rounds(SPELL_DURATION),
             },
@@ -1567,6 +1654,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         targeting: sphere(5, 120, {
             rounds: SPELL_DURATION,
             side: 'all',
+            move: { feet: 60, by: 'action' },
             onEnter: areaSave('constitution', 'radiant'),
             onTurnStart: areaSave('constitution', 'radiant'),
         }),
@@ -1628,6 +1716,17 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             onEnter: areaSave('dexterity', 'force'),
             onTurnStart: areaSave('dexterity', 'force'),
         }),
+        spellEffects: [
+            strike('force'),
+            {
+                kind: 'createTerrain',
+                terrain: 'difficult',
+                shape: 'cell',
+                cells: 20,
+                rounds: SPELL_DURATION,
+                cover: 'threeQuarters',
+            },
+        ],
     },
     'srd-2024_wall-of-thorns': {
         targeting: wall(60, 120, {
@@ -1635,11 +1734,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             terrain: ['difficult', 'blocksSight'],
             side: 'all',
             onEnter: areaSave('dexterity', 'slashing'),
-            onTurnStart: areaSave('dexterity', 'slashing'),
+            onTurnEnd: areaSave('dexterity', 'slashing'),
         }),
         spellEffects: [strike('piercing')],
     },
-    // the wall is an obstacle on the map; its hit points and the frigid air left behind are not modelled
+    // 10-ft panels carry AC 12 / 30 hp with SRD vulnerability and immunities; the frigid air left behind is not modelled
     'srd-2024_wall-of-ice': {
         targeting: {
             kind: 'template',
@@ -1657,6 +1756,13 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 shape: 'cell',
                 cells: 20,
                 rounds: SPELL_DURATION,
+                segment: {
+                    feet: 10,
+                    ac: 12,
+                    hp: { formula: '30' },
+                    vulnerable: ['fire'],
+                    immune: ['cold', 'poison', 'psychic'],
+                },
             },
         ],
     },

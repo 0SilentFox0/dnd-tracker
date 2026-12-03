@@ -62,8 +62,8 @@ describe('zone schema 8a', () => {
         );
     });
 
-    it('rejects more than five onRound entries', () => {
-        const onRound = Array.from({ length: 6 }, (_, i) => ({
+    it('rejects more than ten onRound entries', () => {
+        const onRound = Array.from({ length: 11 }, (_, i) => ({
             round: i + 1,
             ...trigger,
         }));

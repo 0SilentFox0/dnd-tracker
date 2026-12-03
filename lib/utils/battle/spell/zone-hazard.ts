@@ -352,7 +352,22 @@ export function spellTerrainEffects(
             ...terrainFlags(effect),
         };
 
-        next = applyTerrain(next, keys, cell);
+        const zoned = keys.filter((k) => next.terrain?.[k]?.zoneId);
+
+        next = applyTerrain(
+            next,
+            keys.filter((k) => !zoned.includes(k)),
+            cell
+        );
+
+        // cells already owned by a zone keep its id and flags so its triggers survive the overlay
+        for (const k of zoned)
+            next = applyTerrain(next, [k], {
+                ...next.terrain?.[k],
+                ...cell,
+                zoneId: next.terrain?.[k]?.zoneId,
+            });
+
         changed = true;
 
         if (effect.segment) {

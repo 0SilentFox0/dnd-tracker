@@ -91,3 +91,18 @@ describe('zone barriers', () => {
         ]);
     });
 });
+
+describe('barrier who tags by creature type', () => {
+    it('matches abilities.creatureType', () => {
+        const map = mapWith({ blocks: 'enter', who: { tags: ['undead'] } }, ['3:0']);
+
+        const undead = placed('u', { at: { x: 0, y: 0 } });
+
+        undead.abilities.creatureType = 'Undead';
+
+        const orc = placed('o', { at: { x: 0, y: 0 } });
+
+        expect(reachable(map, [undead], undead, 7).has('3:0')).toBe(false);
+        expect(reachable(map, [orc], orc, 7).has('3:0')).toBe(true);
+    });
+});

@@ -89,3 +89,45 @@ describe('walls 8a', () => {
         expect(coverAcBonus(map, [{ x: 5, y: 5 }], [{ x: 7, y: 5 }])).toBe(0);
     });
 });
+
+describe('terrain overlay on a zone', () => {
+    it('keeps the zone id and difficult flag, adds cover', () => {
+        const base = testMap(12, 12, {
+            terrain: {
+                '5:5': {
+                    kind: 'hazard',
+                    label: 'Z',
+                    zoneId: 'z1',
+                    difficult: true,
+                },
+            },
+        });
+
+        const map = spellTerrainEffects({
+            map: base,
+            effects: [
+                {
+                    kind: 'createTerrain',
+                    terrain: 'difficult',
+                    shape: 'cell',
+                    cells: 1,
+                    rounds: 10,
+                    cover: 'threeQuarters',
+                },
+            ],
+            spell,
+            caster: placed('x', { at: { x: 0, y: 0 } }),
+            participants: [],
+            targetIds: [],
+            cells: ['5:5', '6:5'],
+            round: 1,
+            cellFeet: 5,
+        });
+
+        expect(map?.terrain?.['5:5']).toMatchObject({
+            zoneId: 'z1',
+            difficult: true,
+            cover: 'threeQuarters',
+        });
+    });
+});

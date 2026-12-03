@@ -199,7 +199,7 @@ const zoneSchema = <N extends z.ZodType>(rounds: N) =>
                     })
                 )
                 .min(1)
-                .max(5)
+                .max(10)
                 .optional(),
             onMove: ZoneTriggerSchema.extend({
                 perFeet: z.number().int().min(5).max(30),
