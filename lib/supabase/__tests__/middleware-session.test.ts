@@ -164,8 +164,8 @@ describe('updateSession', () => {
         signedOut();
 
         for (const path of [
-            '/',
-            '/uk',
+            '/privacy',
+            '/uk/terms',
             '/sign-in',
             '/sign-up',
             '/forgot-password',
@@ -181,7 +181,7 @@ describe('updateSession', () => {
     it('/?code=… (Site URL fallback) — довершує вхід через /auth/callback', async () => {
         signedOut();
 
-        const res = await updateSession(request('/?code=abc&type=recovery'));
+        const res = await updateSession(request('/privacy?code=abc&type=recovery'));
 
         const location = new URL(res.headers.get('location') ?? '');
 

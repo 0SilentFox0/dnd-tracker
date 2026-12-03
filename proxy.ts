@@ -1,7 +1,10 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { LOCALE_COOKIE } from '@/lib/i18n/config';
-import { landingRedirectTarget } from '@/lib/i18n/landing-redirect';
+import {
+    isAuthFallback,
+    MARKETING_ZONE_HEADER,
+    marketingRewriteTarget,
+} from '@/lib/marketing/zone';
 import {
     newNonce,
     nonceCsp,
@@ -10,7 +13,41 @@ import {
 } from '@/lib/security/csp';
 import { updateSession } from '@/lib/supabase/middleware';
 
+function rewriteToMarketing(request: NextRequest): NextResponse | null {
+    const origin = process.env.MARKETING_ORIGIN;
+
+    const secret = process.env.MARKETING_ZONE_SECRET;
+
+    if (!origin || !secret) return null;
+
+    const { pathname, search } = request.nextUrl;
+
+    const target = marketingRewriteTarget(pathname, search, origin);
+
+    if (!target) return null;
+
+    const headers = new Headers(request.headers);
+
+    headers.set(MARKETING_ZONE_HEADER, secret);
+
+    return NextResponse.rewrite(target, { request: { headers } });
+}
+
 export async function proxy(request: NextRequest) {
+    const { pathname, searchParams } = request.nextUrl;
+
+    if (isAuthFallback(pathname, searchParams)) {
+        const url = request.nextUrl.clone();
+
+        url.pathname = '/auth/callback';
+
+        return NextResponse.redirect(url);
+    }
+
+    const rewritten = rewriteToMarketing(request);
+
+    if (rewritten) return rewritten;
+
     const nonce = usesNonce(request.nextUrl.pathname) ? newNonce() : null;
 
     if (nonce) {
@@ -24,20 +61,7 @@ export async function proxy(request: NextRequest) {
         response.headers.set(nonceCspHeaderName(), nonceCsp(nonce));
     }
 
-    const target = landingRedirectTarget({
-        pathname: request.nextUrl.pathname,
-        cookie: request.cookies.get(LOCALE_COOKIE)?.value,
-        acceptLanguage: request.headers.get('accept-language'),
-    });
-
-    if (!target || response.headers.has('location')) return response;
-
-    // a redirect, not a rewrite: `/` must never serve the uk page under the en canonical
-    const redirect = NextResponse.redirect(new URL(target, request.url), 307);
-
-    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
-
-    return redirect;
+    return response;
 }
 
 export const config = {
@@ -46,5 +70,11 @@ export const config = {
         '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|txt|xml|docx?|xlsx?|zip|webmanifest)).*)',
         // API routes: CSRF check only, no auth round trip (see updateSession)
         '/(api|trpc)(.*)',
+        // the first entry skips these extensions, but they are served by the marketing site
+        '/sitemap.xml',
+        '/robots.txt',
+        '/indexnow.txt',
+        '/site-static/:path*',
+        '/site-assets/:path*',
     ],
 };

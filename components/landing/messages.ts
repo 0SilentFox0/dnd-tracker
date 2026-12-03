@@ -5,7 +5,3 @@ export function keysOf(t: Translator, path: string): string[] {
 
     return node && typeof node === 'object' ? Object.keys(node) : [];
 }
-
-export function listOf(t: Translator, path: string): string[] {
-    return keysOf(t, path).map((key) => t(`${path}.${key}`));
-}
