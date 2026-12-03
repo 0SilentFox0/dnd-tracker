@@ -48,6 +48,11 @@ export interface CharacterGoal {
     author: GoalAuthorValue;
 }
 
+/** Flat partial PATCH body (fields outside the nested form shape). */
+export interface CharacterFlatPatch {
+    knownSpells?: string[];
+}
+
 export interface CharacterFormData {
     characteristics?: SystemData | null;
     systemBaseline?: unknown;

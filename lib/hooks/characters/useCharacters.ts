@@ -18,6 +18,7 @@ import { skillKeys } from '@/lib/hooks/skills/keys';
 import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
 import type {
     Character,
+    CharacterFlatPatch,
     CharacterFormData,
     CharacterListItem,
 } from '@/types/characters';
@@ -75,7 +76,7 @@ export function useUpdateCharacter(
 ) {
     return useCrudMutation({
         awaitInvalidation: opts?.awaitInvalidation,
-        mutationFn: (data: CharacterFormData) =>
+        mutationFn: (data: CharacterFormData | CharacterFlatPatch) =>
             updateCharacter(campaignId, characterId, data),
         invalidateKeys: [
             ...characterWriteKeys(campaignId),

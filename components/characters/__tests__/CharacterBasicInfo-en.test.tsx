@@ -9,6 +9,11 @@ import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { defaultCharacterFormData } from '@/lib/utils/characters/form/defaults';
 
 enableRealIntl();
+vi.mock('@/lib/hooks/characters', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/hooks/characters')>()),
+    useWithdrawDraft: () => ({ withdraw: vi.fn(), isPending: false }),
+}));
+
 vi.mock('@/components/common/fields/ImageUpload', () => ({
     ImageUpload: ({ label }: { label: string }) => <span>{label}</span>,
 }));
@@ -110,7 +115,7 @@ describe('characters in en', () => {
 
     it('DraftBanner interpolates the DM comment', async () => {
         await renderWithIntl(
-            <DraftBanner campaignId="c1" note="Add a goal" isOwner={false} />,
+            <DraftBanner campaignId="c1" characterId="ch1" note="Add a goal" isOwner={false} />,
             { locale: 'en', namespaces: ['common', 'characters'] }
         );
 

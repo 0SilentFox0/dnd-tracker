@@ -16,6 +16,7 @@ import { formDataToCharacter } from '@/lib/utils/characters/character-form';
 import type {
     AwardXpBody,
     Character,
+    CharacterFlatPatch,
     CharacterFormData,
     CharacterGoal,
     CharacterListItem,
@@ -130,7 +131,7 @@ export async function createCharacter(
 export async function updateCharacter(
     campaignId: string,
     characterId: string,
-    data: Partial<CharacterFormData>
+    data: Partial<CharacterFormData> | CharacterFlatPatch
 ): Promise<Character> {
     const flatData =
         'basicInfo' in data && data.basicInfo

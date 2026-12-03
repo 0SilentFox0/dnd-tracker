@@ -16,6 +16,7 @@ vi.mock('@/lib/hooks/characters', async (importOriginal) => ({
         returnWithNote,
         isPending: false,
     }),
+    useWithdrawDraft: () => ({ withdraw: vi.fn(), isPending: false }),
 }));
 
 import { ReviewActions } from '@/components/characters/review/ReviewActions';
@@ -24,7 +25,7 @@ describe('characters components render keys', () => {
     afterEach(cleanup);
 
     it('DraftBanner: статус, коментар DM і кнопка власника', () => {
-        render(<DraftBanner campaignId="c1" note="Дописати" isOwner />);
+        render(<DraftBanner campaignId="c1" characterId="ch1" note="Дописати" isOwner />);
 
         expect(screen.getByText('characters.draftBanner.pending')).toBeTruthy();
         expect(
