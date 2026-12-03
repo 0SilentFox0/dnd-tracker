@@ -184,6 +184,12 @@ export interface BattleAttack {
     noLevelDice?: true;
 }
 
+export interface SummonLife {
+    spellId: string;
+    expiresRound?: number;
+    concentrationOf?: { casterId: string; castId: string };
+}
+
 export interface BattleParticipantBasicInfo {
     id: string;
     battleId: string;
@@ -397,16 +403,8 @@ export interface BattleParticipantBattleData {
     dying?: true;
     summonedBy?: string;
     phantomOf?: string;
-    object?: {
-        spellId: string;
-        expiresRound?: number;
-        concentrationOf?: { casterId: string; castId: string };
-    };
-    summonLife?: {
-        spellId: string;
-        expiresRound?: number;
-        concentrationOf?: { casterId: string; castId: string };
-    };
+    object?: SummonLife;
+    summonLife?: SummonLife;
     transform?: TransformState;
     dismissed?: boolean;
     extraTurnActive?: boolean;

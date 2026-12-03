@@ -41,7 +41,7 @@ export const choiceNeeded = (s: SpellFlowState): boolean => {
     );
 };
 
-export const perTargetChoice = (s: SpellFlowState): boolean => {
+const perTargetChoice = (s: SpellFlowState): boolean => {
     const c = s.pick?.choice;
 
     return c?.kind === 'unit' && !!c.effect.perTarget && choiceNeeded(s);

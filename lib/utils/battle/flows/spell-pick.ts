@@ -81,10 +81,13 @@ const AUTO_TARGETING = [
     'everyone',
 ];
 
-const needsForm = (e: { kind: string }): e is TransformEffect =>
-    e.kind === 'transform' &&
-    !(e as TransformEffect).unitId &&
-    !!((e as TransformEffect).pick || (e as TransformEffect).options);
+const needsForm = (e: { kind: string }): e is TransformEffect => {
+    if (e.kind !== 'transform') return false;
+
+    const t = e as TransformEffect;
+
+    return !t.unitId && !!(t.pick || t.options);
+};
 
 export function choiceOf(
     effects: NonNullable<BookSpell['spellEffects']>

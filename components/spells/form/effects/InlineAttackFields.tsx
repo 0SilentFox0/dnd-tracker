@@ -18,7 +18,7 @@ export interface InlineAttackValue {
 interface InlineAttackFieldsProps<A extends InlineAttackValue> {
     attack: A;
     path: string;
-    onPatch: (patch: Partial<A>) => void;
+    onPatch: (patch: Partial<InlineAttackValue>) => void;
     onRemove?: () => void;
     children?: ReactNode;
 }
@@ -50,9 +50,7 @@ export function InlineAttackFields<A extends InlineAttackValue>({
                 <Input
                     id={`${path}.name`}
                     value={attack.name}
-                    onChange={(e) =>
-                        onPatch({ name: e.target.value } as Partial<A>)
-                    }
+                    onChange={(e) => onPatch({ name: e.target.value })}
                 />
             </div>
             <div>
@@ -72,7 +70,7 @@ export function InlineAttackFields<A extends InlineAttackValue>({
                                 e.target.value === ''
                                     ? 0
                                     : Number(e.target.value),
-                        } as Partial<A>)
+                        })
                     }
                 />
             </div>
@@ -86,9 +84,7 @@ export function InlineAttackFields<A extends InlineAttackValue>({
                 <Input
                     id={`${path}.damageDice`}
                     value={attack.damageDice}
-                    onChange={(e) =>
-                        onPatch({ damageDice: e.target.value } as Partial<A>)
-                    }
+                    onChange={(e) => onPatch({ damageDice: e.target.value })}
                 />
             </div>
             <div>
@@ -101,9 +97,7 @@ export function InlineAttackFields<A extends InlineAttackValue>({
                 <Input
                     id={`${path}.damageType`}
                     value={attack.damageType}
-                    onChange={(e) =>
-                        onPatch({ damageType: e.target.value } as Partial<A>)
-                    }
+                    onChange={(e) => onPatch({ damageType: e.target.value })}
                 />
             </div>
             <div className="flex items-end gap-1">
@@ -120,7 +114,7 @@ export function InlineAttackFields<A extends InlineAttackValue>({
                         onChange={(e) =>
                             onPatch({
                                 range: e.target.value || undefined,
-                            } as Partial<A>)
+                            })
                         }
                     />
                 </div>

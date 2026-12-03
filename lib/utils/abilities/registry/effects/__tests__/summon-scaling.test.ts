@@ -15,7 +15,10 @@ const run = (event: Partial<AbilityEvent>) => {
 
     const r = applySummon({
         participants: [owner],
-        ability: resolved({ trigger: { event: 'spellCast' }, effects: [] }),
+        ability: resolved({
+            trigger: { event: 'spellCast', phase: 'after', role: 'caster' },
+            effects: [],
+        }),
         effectIndex: 0,
         ownerId: 'c',
         effect: {

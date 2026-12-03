@@ -12,7 +12,7 @@ import {
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { fromJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleParticipant, SummonLife } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const GRID_SIZE: Record<InlineSummon['size'], number> = {
@@ -75,7 +75,7 @@ export function inlineUnitRow(
 
 export function lifeOf(
     req: Pick<SummonRequest, 'spellId' | 'expiresRound' | 'concentrationOf'>
-): NonNullable<BattleParticipant['battleData']['summonLife']> {
+): SummonLife {
     return {
         spellId: req.spellId ?? '',
         ...(req.expiresRound !== undefined && {
