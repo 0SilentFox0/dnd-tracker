@@ -7,7 +7,7 @@ import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-ef
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
 import { formAllowed } from '@/lib/utils/battle/transform/form-rules';
-import { transformKey } from '@/lib/utils/battle/transform/revert';
+import { restoreSaved, transformKey } from '@/lib/utils/battle/transform/revert';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -41,12 +41,16 @@ function savedForm(p: BattleParticipant): TransformState['saved'] {
 }
 
 function intoForm(
-    p: BattleParticipant,
+    current: BattleParticipant,
     form: BattleParticipant,
     req: TransformRequest,
     round: number
 ): BattleParticipant {
-    const saved = p.battleData.transform?.saved ?? savedForm(p);
+    const { transform: old } = current.battleData;
+
+    const p = old ? restoreSaved(current, old) : current;
+
+    const saved = savedForm(p);
 
     const { strength, dexterity, constitution } = form.abilities;
 

@@ -159,11 +159,6 @@ export function withPlacement(
             ],
         };
 
-    const synced = syncAllGrantedAttacks(result.participants);
-
-    if (synced !== result.participants)
-        result = { ...result, participants: synced };
-
     const cleared = dropAbsentHelp(
         clearFallenEffects(result.participants, rules)
     );
@@ -230,6 +225,11 @@ export function withPlacement(
                 ),
             ],
         };
+
+    const synced = syncAllGrantedAttacks(result.participants);
+
+    if (synced !== result.participants)
+        result = { ...result, participants: synced };
 
     if (!map || (result.scene?.status ?? scene.status) !== BattleStatus.ACTIVE)
         return result;

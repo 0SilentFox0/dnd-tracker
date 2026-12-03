@@ -262,7 +262,7 @@ function registerFollowUps(input: ResolveEffectsInput): void {
 
     if (tag)
         state.summons = state.summons.map((s) =>
-            s.expiresRound !== undefined && !s.concentrationOf
+            s.spellId === spell.id && !s.concentrationOf
                 ? { ...s, concentrationOf: tag }
                 : s
         );

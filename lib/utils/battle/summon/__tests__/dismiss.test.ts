@@ -184,7 +184,10 @@ describe('summonLife', () => {
 });
 
 describe('library summon effect in a spell', () => {
-    const spell = (concentration: boolean): CastableSpell => ({
+    const spell = (
+        concentration: boolean,
+        withDuration = true
+    ): CastableSpell => ({
         id: 'beast',
         name: 'Conjure Beast',
         level: 5,
@@ -200,19 +203,19 @@ describe('library summon effect in a spell', () => {
                     kind: 'summon',
                     unitId: 'wolf-unit',
                     count: 1,
-                    duration: { rounds: 10 },
+                    ...(withDuration && { duration: { rounds: 10 } }),
                 },
             ],
             raceModifiers: [],
         } as never,
     });
 
-    const cast = (concentration: boolean) => {
+    const cast = (concentration: boolean, withDuration = true) => {
         const c = caster();
 
         return castSpell({
             caster: c,
-            spell: spell(concentration),
+            spell: spell(concentration, withDuration),
             targetIds: ['druid'],
             allParticipants: [c],
             currentRound: 2,
@@ -236,5 +239,26 @@ describe('library summon effect in a spell', () => {
 
         expect(req.expiresRound).toBe(12);
         expect(req.concentrationOf).toMatchObject({ casterId: 'druid' });
+    });
+
+    it('concentration library summon without duration vanishes on drop', async () => {
+        const [req] = cast(true, false).summons;
+
+        expect(req.expiresRound).toBeUndefined();
+        expect(req.concentrationOf).toMatchObject({ casterId: 'druid' });
+
+        const { order } = await run([req], [caster()]);
+
+        const dropped = order.map((p) =>
+            p.basicInfo.id === 'druid'
+                ? { ...p, battleData: { ...p.battleData, activeEffects: [] } }
+                : p
+        );
+
+        const [gone] = summoned(
+            dismissExpiredSummons(dropped, 2, rules).participants
+        );
+
+        expect(gone.battleData.dismissed).toBe(true);
     });
 });

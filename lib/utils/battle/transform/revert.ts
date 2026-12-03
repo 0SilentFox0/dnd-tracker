@@ -10,7 +10,7 @@ import type { LogLine } from '@/types/text';
 
 export const transformKey = (castId: string) => `transform:${castId}`;
 
-function restoreSaved(
+export function restoreSaved(
     p: BattleParticipant,
     t: TransformState
 ): BattleParticipant {
