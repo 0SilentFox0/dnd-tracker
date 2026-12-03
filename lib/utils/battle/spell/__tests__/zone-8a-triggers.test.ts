@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { fireZoneTrigger } from '@/lib/utils/battle/spell/zone-fire';
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
 import {
     driftZone,
@@ -119,6 +120,43 @@ describe('onTurnEnd', () => {
         });
 
         expect(hp(again.participants, 'foe')).toBe(46);
+    });
+
+    it('enter then end of the same turn costs one trigger, the next round another', () => {
+        const map = cast({ rounds: 5, onEnter: hit(4), onTurnEnd: hit(4) });
+
+        const id = Object.keys(map.spellZones ?? {})[0];
+
+        const ps = [mageAt({ x: 0, y: 0 }), foeAt({ x: 4, y: 4 })];
+
+        const entered = fireZoneTrigger(
+            ps,
+            id,
+            map.spellZones?.[id].triggers.onEnter,
+            'onEnter',
+            'foe',
+            { ...env, round: 1, map }
+        );
+
+        const ended = zoneTurnEnd({
+            map,
+            participants: entered.participants,
+            actorId: 'foe',
+            round: 1,
+            ...env,
+        });
+
+        expect(hp(ended.participants, 'foe')).toBe(46);
+
+        const next = zoneTurnEnd({
+            map,
+            participants: ended.participants,
+            actorId: 'foe',
+            round: 2,
+            ...env,
+        });
+
+        expect(hp(next.participants, 'foe')).toBe(42);
     });
 
     it('does nothing outside the zone or for a classic zone', () => {

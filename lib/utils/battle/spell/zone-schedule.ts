@@ -166,8 +166,7 @@ export function zoneTurnEnd(
             trigger,
             'onTurnEnd',
             actorId,
-            { ...ctx, map },
-            `${zoneId}:end`
+            { ...ctx, map }
         );
 
         ps = fired.participants;

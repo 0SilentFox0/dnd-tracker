@@ -149,8 +149,12 @@ export function fireTrigger(
         return none;
 
     const once =
-        kind === 'onEnter' || kind === 'onExit' || kind === 'onTurnEnd';
+        kind === 'onEnter' ||
+        kind === 'onExit' ||
+        kind === 'onTurnStart' ||
+        kind === 'onTurnEnd';
 
+    // enter, turn start and turn end share one key: a creature triggers a zone once per turn
     const key = `${src.hitKey}:${kind === 'onExit' ? 'out' : 'in'}`;
 
     if (once && target.battleData.zoneHits?.[key] === ctx.round) return none;
