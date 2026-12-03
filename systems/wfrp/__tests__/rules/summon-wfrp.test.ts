@@ -89,7 +89,10 @@ describe('summon on a wfrp base', () => {
             p.basicInfo.id === order[0].basicInfo.id
                 ? {
                       ...p,
-                      combatStats: { ...p.combatStats, currentHp: 0 },
+                      combatStats: {
+                          ...p.combatStats,
+                          status: CombatStatus.UNCONSCIOUS,
+                      },
                   }
                 : p
         );
