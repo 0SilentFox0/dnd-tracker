@@ -29,6 +29,8 @@ import {
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
+import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
+import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 
 export const SPELL_COSTS = [
     'action',
@@ -54,12 +56,7 @@ export const AttributeEntrySchema = z.object({
     levels: z.number().int().min(1).max(3).optional(),
     /** +1 level per N cast SL, at least 1 level */
     perSl: z.number().int().min(1).max(6).optional(),
-    rounds: z
-        .union([
-            z.number().int().min(1).max(100),
-            z.object({ formula: z.string().max(40) }),
-        ])
-        .optional(),
+    rounds: EntryRoundsSchema.optional(),
     /** Test key the bearer rolls at round end to shed the condition */
     endTest: z.string().max(40).optional(),
 });
@@ -603,8 +600,10 @@ export const SPELL_ONLY_EFFECT_KINDS = SPELL_ONLY_EFFECTS.map(
     (s) => s.shape.kind.value
 );
 
+// system kinds (e.g. a cast-time Fortune gain) are read by the rule system's cast; the static type stays the base union
 export const SpellEffectSchema = z.discriminatedUnion('kind', [
     ...BASE_EFFECTS,
+    ...(SYSTEM_EFFECT_SCHEMAS as unknown as typeof BASE_EFFECTS),
     RandomOfSchema,
     WhenSchema,
     ...SPELL_ONLY_EFFECTS,

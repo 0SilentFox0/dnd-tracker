@@ -305,6 +305,35 @@ const castMod = {
     defaults: { direction: 'outgoing', sl: 1 },
 } as const;
 
+const fortune = {
+    kind: 'wfrpFortune',
+    row: {
+        kind: 'wfrpFortune',
+        static: false,
+        pickable: false,
+        fields: [
+            {
+                name: 'pool',
+                input: 'select',
+                options: options(['fortune', 'fate']),
+            },
+            num('gain'),
+            num('perSl', true),
+            num('rounds', true),
+        ],
+        describe: (e: Of<'wfrpFortune'>): Segment[] => [
+            seg('summary.effects.wfrpFortune', {
+                pool: e.pool,
+                gain: e.gain,
+                hasPerSl: e.perSl ? 'yes' : 'no',
+                perSl: e.perSl ?? 0,
+            }),
+        ],
+        apply,
+    },
+    defaults: { pool: 'fortune', gain: 1 },
+} as const;
+
 export const WFRP_EFFECT_ROWS = [
     armour,
     ward,
@@ -317,4 +346,5 @@ export const WFRP_EFFECT_ROWS = [
     regenerate,
     testMod,
     castMod,
+    fortune,
 ] as const satisfies readonly SystemEffectRowInput[];

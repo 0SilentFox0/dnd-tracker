@@ -6,17 +6,17 @@ import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/keys';
+import { WFRP_SKILL_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_KEYS } from '@/systems/wfrp/rules/percentile/difficulty';
-import { SKILL_CATALOG } from '@/systems/wfrp/rules/skills/catalog';
 
 export const TEST_OPTIONS = [
     ...CHARACTERISTIC_KEYS.map((key) => ({
         value: key,
         label: `gameTerms.characteristics.${key}.label`,
     })),
-    ...SKILL_CATALOG.filter((s) => s.spec === 'none').map((s) => ({
-        value: s.key,
-        label: `gameTerms.wfrpSkills.${s.key}`,
+    ...WFRP_SKILL_TEST_KEYS.map((key) => ({
+        value: key,
+        label: `gameTerms.wfrpSkills.${key}`,
     })),
 ];
 

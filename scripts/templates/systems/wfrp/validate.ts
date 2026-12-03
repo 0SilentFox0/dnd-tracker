@@ -22,7 +22,10 @@ import {
     IMPORT_SPECS,
     nameKey,
 } from '@/lib/utils/content/import';
-import { WfrpTestModSchema } from '@/systems/wfrp/rules/ability-effects';
+import {
+    WfrpCastModSchema,
+    WfrpTestModSchema,
+} from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/keys';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
@@ -256,6 +259,8 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                         FEAT_TRAIT_KINDS.includes(kind)) ||
                     (kind === 'wfrpTestMod' &&
                         WfrpTestModSchema.safeParse(effect).success) ||
+                    (kind === 'wfrpCastMod' &&
+                        WfrpCastModSchema.safeParse(effect).success) ||
                     (kind === 'flag' && flag === 'sense')
                 )
                     continue;
@@ -266,7 +271,7 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                     !FEAT_STATS.includes(stat)
                 )
                     issues.push(
-                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod or a sense flag acts on a wfrp hero`
+                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod/wfrpCastMod or a sense flag acts on a wfrp hero`
                     );
             }
         });

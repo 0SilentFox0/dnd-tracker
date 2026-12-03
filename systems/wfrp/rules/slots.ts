@@ -143,6 +143,8 @@ export interface WfrpParticipantState {
     lastHand?: WfrpHand | 'cast';
     /** A melee attack hit this turn: the Parry weapon's second attack is then unopposed (p304), canon gear */
     meleeHit?: true;
+    /** Spell-granted Fortune/Fate that falls away at `untilRound`; only what is still unspent is taken back */
+    fortuneTemp?: { pool: 'fortune' | 'fate'; n: number; untilRound: number }[];
     channelledSl?: number;
     /** Channelled this turn, so the pool needs no upkeep test (canon5e, p236) */
     channelledNow?: true;
@@ -237,6 +239,16 @@ const readFlags = (
     return {
         ...(finite(raw.fortune) && { fortune: raw.fortune }),
         ...(finite(raw.fate) && { fate: raw.fate }),
+        ...(Array.isArray(raw.fortuneTemp) && {
+            fortuneTemp: raw.fortuneTemp.flatMap((t: unknown) =>
+                isRecord(t) &&
+                (t.pool === 'fortune' || t.pool === 'fate') &&
+                finite(t.n) &&
+                finite(t.untilRound)
+                    ? [{ pool: t.pool, n: t.n, untilRound: t.untilRound }]
+                    : []
+            ),
+        }),
         ...(raw.momentum === true && { momentum: true as const }),
         ...(raw.outOfFight === true && { outOfFight: true as const }),
         ...(raw.momentumAttack === true && {

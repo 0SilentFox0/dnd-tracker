@@ -29,6 +29,8 @@ export interface CastTestCtx {
     at?: GridPoint;
     /** Every target's cell (or the aimed cell); `at` is the first of them */
     targets?: readonly GridPoint[];
+    /** Current battle round */
+    round?: number;
     /** Everyone in the battle, so auras on others reach the cast */
     participants?: readonly BattleParticipant[];
     /** The system's own input of the request, parsed by `SystemServer.schemas.castInput` */

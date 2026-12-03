@@ -310,6 +310,21 @@
           "allEnemies": "All enemies"
         }
       }
+    },
+    "wfrpFortune": {
+      "label": "WFRP: Temporary Fortune",
+      "fields": {
+        "pool": "Pool",
+        "gain": "Points",
+        "perSl": "Extra point per N SL",
+        "rounds": "Rounds"
+      },
+      "options": {
+        "pool": {
+          "fortune": "Fortune",
+          "fate": "Fate"
+        }
+      }
     }
   },
   "triggers": {
@@ -995,7 +1010,8 @@
         "missToHit": "{roll}: a miss by up to {maxMiss} becomes a hit{hasRange, select, yes { within {rangeFeet} ft} other {}}",
         "addDice": "{roll}: add or subtract {dice}{hasRange, select, yes { within {rangeFeet} ft} other {}}"
       },
-      "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}"
+      "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
+      "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}"
     },
     "flags": {
       "sense": "{sense} {range} ft",
