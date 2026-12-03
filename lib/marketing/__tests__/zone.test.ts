@@ -110,4 +110,12 @@ describe('proxy matcher', () => {
             ])
         );
     });
+
+    it('never runs on marketing assets, including the extensionless image optimizer', () => {
+        const generic = new RegExp(`^${config.matcher[0]}$`);
+
+        expect(generic.test('/site-static/_next/image?url=%2Fx.png')).toBe(false);
+        expect(generic.test('/site-assets/brand/logo')).toBe(false);
+        expect(generic.test('/campaigns')).toBe(true);
+    });
 });
