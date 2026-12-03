@@ -23,6 +23,7 @@ import {
 } from '@/lib/utils/battle/attack/inspiration';
 import {
     assertMainHandAvailable,
+    assertMainHandWeapon,
     findAttack,
     requestedTargetIds,
 } from '@/lib/utils/battle/attack-phase/request';
@@ -61,6 +62,9 @@ import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export type AttackBody = z.infer<typeof attackBodyInputSchema>;
 
+const attackOf = (p: BattleParticipant, data: Omit<AttackBody, 'endTurn'>) =>
+    findAttack(p, data.attackId, data.offHand);
+
 export function assertAmmo(
     attacker: BattleParticipant,
     attack: BattleAttack
@@ -82,8 +86,7 @@ function assertAttackInput(
 ): void {
     const attacker = findParticipant(ctx.participants, data.attackerId);
 
-    const attack =
-        attacker && findAttack(attacker, data.attackId, data.offHand);
+    const attack = attacker && attackOf(attacker, data);
 
     // without attacker or attack the attack phase reports the error itself
     if (!attacker || !attack) return;
@@ -185,14 +188,13 @@ function attackSegmentMutation(
         }
     );
 
-    if (data.offHand)
-        throw ruleErrorOf('action_rejected', API_ERRORS.OFF_HAND_NOT_ALLOWED);
-
-    const attack = findAttack(attacker, data.attackId);
+    const attack = attackOf(attacker, data);
 
     assertMainHandAvailable(attacker, attack);
 
     if (!attack) throw ruleErrorOf('action_rejected', REJECT.noAttackAvailable);
+
+    assertMainHandWeapon(attack);
 
     const { map } = ctx.meta;
 
@@ -377,8 +379,7 @@ export function createAttackMutation(
 
                 const spent = findParticipant(summoned.order, data.attackerId);
 
-                const spentAttack =
-                    spent && findAttack(spent, data.attackId, data.offHand);
+                const spentAttack = spent && attackOf(spent, data);
 
                 const order =
                     spent && spentAttack

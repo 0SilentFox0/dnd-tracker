@@ -134,6 +134,14 @@ function assertOffHand(
         );
 }
 
+export function assertMainHandWeapon(attack: BattleAttack): void {
+    if (attack.hand === 'off')
+        throw new BattleRuleError(
+            'action_rejected',
+            API_ERRORS.OFF_HAND_NEEDS_ATTACK
+        );
+}
+
 export function assertMainHandAvailable(
     attacker: BattleParticipant,
     attack: BattleAttack | undefined
@@ -254,11 +262,7 @@ export function validateAttackRequest(
         );
 
     if (data.offHand) assertOffHand(attacker, attack, rules);
-    else if (attack.hand === 'off')
-        throw new BattleRuleError(
-            'action_rejected',
-            API_ERRORS.OFF_HAND_NEEDS_ATTACK
-        );
+    else assertMainHandWeapon(attack);
 
     assertAttackAllowed(attacker, attack, chosenTargets);
 

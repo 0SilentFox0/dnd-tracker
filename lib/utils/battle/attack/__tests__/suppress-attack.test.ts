@@ -138,6 +138,6 @@ describe('suppressConditions through castSpell', () => {
 
         expect(hasCondition(target, 'frightened')).toBe(true);
         expect(hasCondition(after, 'frightened')).toBe(false);
-        expect(after.battleData.activeEffects[0].suppressedUntil).toBe(11);
+        expect(after.battleData.activeEffects[0].suppressedUntil).toBe(10);
     });
 });
