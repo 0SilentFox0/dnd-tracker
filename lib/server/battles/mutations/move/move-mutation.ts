@@ -135,7 +135,7 @@ function walkMove(
         mover
     );
 
-    const search = searchPaths(map, participants, mover, budget);
+    const search = searchPaths(map, participants, mover, budget, { rules });
 
     const cost = search.cost.get(cellKey(data.to));
 
