@@ -9,7 +9,7 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const grant = (effect: Effect) =>
     resolved({
@@ -69,7 +69,7 @@ describe('movementModes', () => {
                     makeEffect('fly', {
                         abilityEffects: [
                             { kind: 'movementMode', mode: 'swim', feet: 40 },
-                        ],
+                        ] as unknown as ActiveEffect['abilityEffects'],
                     }),
                 ],
             },

@@ -92,7 +92,17 @@ export function runEscape(
         };
 
     if (offMapEscape && target) {
-        const { participant } = removeEffects(actor, (e) => e.id === target.id);
+        const key = abilityPrefix(target.abilityKey);
+
+        const { participant } = removeEffects(
+            actor,
+            (e) =>
+                e.id === target.id ||
+                (!!e.offMap &&
+                    !!key &&
+                    abilityPrefix(e.abilityKey) === key &&
+                    e.source?.participantId === target.source?.participantId)
+        );
 
         return {
             participants: replaceParticipant(participants, participant),

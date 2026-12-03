@@ -81,6 +81,8 @@ const BASE_EFFECTS: Record<
         kind: 'breakConcentration',
         save: { ability: 'constitution' },
     },
+    movementMode: { kind: 'movementMode', mode: 'fly', feet: 30 },
+    leaveMap: { kind: 'leaveMap', mode: 'banish', duration },
 };
 
 const FLAG_OVERRIDES: Partial<Record<FlagKey, Record<string, unknown>>> = {
