@@ -3,8 +3,12 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AwaitingDmBanner } from '@/components/battle/scene/banners/AwaitingDmBanner';
-import { BattleSceneContext, BattleSceneDataContext } from '@/lib/hooks/battle';
-import type { BattleSceneValue } from '@/lib/hooks/battle/types';
+import {
+    BattleSceneChromeContext,
+    BattleSceneContext,
+    BattleSceneDataContext,
+} from '@/lib/hooks/battle';
+import type { BattleSceneChrome, BattleSceneValue } from '@/lib/hooks/battle/types';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -22,9 +26,13 @@ function renderBanner(isDM: boolean, open: boolean) {
 
     render(
         <BattleSceneDataContext.Provider value={value}>
-            <BattleSceneContext.Provider value={value}>
-                <AwaitingDmBanner />
-            </BattleSceneContext.Provider>
+            <BattleSceneChromeContext.Provider
+                value={value as unknown as BattleSceneChrome}
+            >
+                <BattleSceneContext.Provider value={value}>
+                    <AwaitingDmBanner />
+                </BattleSceneContext.Provider>
+            </BattleSceneChromeContext.Provider>
         </BattleSceneDataContext.Provider>
     );
 

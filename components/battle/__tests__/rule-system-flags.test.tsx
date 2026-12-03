@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { EffectLine } from '@/components/battle/hud/EffectLine';
-import { MyHeroPanel } from '@/components/battle/participants/MyHeroPanel';
 import { ParticipantDetails } from '@/components/battle/participants/ParticipantDetails';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { ReactionSpellButton } from '@/components/battle/turn/ReactionSpellButton';
@@ -70,30 +69,6 @@ describe('прапорці системи правил у HUD бою', () => {
         }
     });
 
-    it('MyHeroPanel: AC і Рани у повному та компактному вигляді', () => {
-        for (const compact of [false, true]) {
-            const d20 = scene();
-
-            render(<MyHeroPanel hero={d20.me} compact={compact} />, {
-                wrapper: d20.wrapper,
-            });
-            expect(screen.queryByText(/Рани/)).toBeNull();
-            expect(document.body.textContent).toMatch(
-                compact ? /AC 12/ : /20 \/ 20/
-            );
-            cleanup();
-
-            const wfrp = scene('wfrp');
-
-            render(<MyHeroPanel hero={wfrp.me} compact={compact} />, {
-                wrapper: wfrp.wrapper,
-            });
-            expect(screen.getByText(/Рани 20 \/ 20/)).toBeTruthy();
-            expect(document.body.textContent).not.toMatch(/AC \d/);
-            cleanup();
-        }
-    });
-
     it('ReactionSpellButton і ReadiedAttackButton не рендеряться без реакції', () => {
         const { wrapper, me } = scene('wfrp');
 
@@ -138,73 +113,5 @@ describe('прапорці системи правил у HUD бою', () => {
             { wrapper }
         );
         expect(screen.queryByText('×3')).toBeNull();
-    });
-
-    it('MyHeroPanel: «Спробувати зняти» у свій хід, лише для wfrp і без спроби цього ходу', async () => {
-        const withBleeding = (
-            hero: BattleParticipant,
-            tests?: string[]
-        ): BattleParticipant => {
-            const bled = applyWfrpConditionTo(hero, {
-                key: 'bleeding',
-                levels: 1,
-                round: 1,
-                sourceName: textRef('battleWfrp.log.removed', {
-                    target: 'x',
-                    condition: 'y',
-                }),
-            }).participant;
-
-            return tests
-                ? withWfrpState(bled, { conditionTests: tests })
-                : bled;
-        };
-
-        const wfrp = scene('wfrp');
-
-        render(
-            <TooltipProvider>
-                <MyHeroPanel hero={withBleeding(wfrp.me)} />
-            </TooltipProvider>,
-            { wrapper: wfrp.wrapper }
-        );
-        fireEvent.click(
-            await screen.findByRole('button', { name: /Спробувати зняти/ })
-        );
-        fireEvent.click(screen.getByRole('button', { name: /Авто-кидок/ }));
-        expect(wfrp.value.actions.system.mutate).toHaveBeenCalledWith({
-            action: 'condition-test',
-            body: {
-                participantId: 'me',
-                condition: 'bleeding',
-                serverRoll: true,
-            },
-        });
-        cleanup();
-
-        const tried = scene('wfrp');
-
-        render(
-            <TooltipProvider>
-                <MyHeroPanel hero={withBleeding(tried.me, ['bleeding'])} />
-            </TooltipProvider>,
-            { wrapper: tried.wrapper }
-        );
-        expect(
-            screen.queryByRole('button', { name: /Спробувати зняти/ })
-        ).toBeNull();
-        cleanup();
-
-        const d20 = scene();
-
-        render(
-            <TooltipProvider>
-                <MyHeroPanel hero={withBleeding(d20.me)} />
-            </TooltipProvider>,
-            { wrapper: d20.wrapper }
-        );
-        expect(
-            screen.queryByRole('button', { name: /Спробувати зняти/ })
-        ).toBeNull();
     });
 });

@@ -8,8 +8,14 @@ import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { battleOps, callBattleOp } from '@/lib/api/battle-ops';
 import type { BattleSceneValue } from '@/lib/hooks/battle';
+import type {
+    BattleSceneActionsSlice,
+    BattleSceneChrome,
+} from '@/lib/hooks/battle';
 import { useAttackWizard } from '@/lib/hooks/battle';
 import {
+    BattleSceneActionsContext,
+    BattleSceneChromeContext,
     BattleSceneContext,
     BattleSceneDataContext,
 } from '@/lib/hooks/battle';
@@ -139,9 +145,17 @@ function AttackSelection() {
 function AttackCheck() {
     return (
         <BattleSceneDataContext.Provider value={attackScene}>
-            <BattleSceneContext.Provider value={attackScene}>
-                <AttackSelection />
-            </BattleSceneContext.Provider>
+            <BattleSceneActionsContext.Provider
+                value={attackScene as unknown as BattleSceneActionsSlice}
+            >
+                <BattleSceneChromeContext.Provider
+                    value={attackScene as unknown as BattleSceneChrome}
+                >
+                    <BattleSceneContext.Provider value={attackScene}>
+                        <AttackSelection />
+                    </BattleSceneContext.Provider>
+                </BattleSceneChromeContext.Provider>
+            </BattleSceneActionsContext.Provider>
         </BattleSceneDataContext.Provider>
     );
 }

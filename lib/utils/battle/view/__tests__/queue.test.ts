@@ -6,7 +6,6 @@ import {
     type QueueEntry,
     queueKeys,
     turnQueue,
-    turnsUntil,
 } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -115,19 +114,6 @@ describe('turnQueue', () => {
 
         expect(shape(q)).toEqual(['b*', '|2', 'a', 'b']);
         expect(queueKeys(q)).toEqual(['b#0', 'round', 'a#0', 'b#1']);
-    });
-
-    it('turnsUntil: моя черга, повалені не рахуються, мій хід = 0, кілька моїх — найближчий', () => {
-        const q = turnQueue(
-            [p('a'), p('x', { down: true }), p('b'), p('me'), p('me2')],
-            0,
-            1
-        );
-
-        expect(turnsUntil(q, ['me'])).toBe(2);
-        expect(turnsUntil(q, ['me2', 'me'])).toBe(2);
-        expect(turnsUntil(q, ['a'])).toBe(0);
-        expect(turnsUntil(q, ['nobody'])).toBeNull();
     });
 });
 

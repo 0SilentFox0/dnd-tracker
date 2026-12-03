@@ -21,6 +21,8 @@ export function useBattleSceneDataValue(
         select,
         clickParticipant,
         readBattle,
+        tileChunks,
+        tileVersion,
     } = value;
 
     return useMemo(
@@ -37,6 +39,8 @@ export function useBattleSceneDataValue(
             select,
             clickParticipant,
             readBattle,
+            tileChunks,
+            tileVersion,
         }),
         [
             campaignId,
@@ -51,6 +55,8 @@ export function useBattleSceneDataValue(
             select,
             clickParticipant,
             readBattle,
+            tileChunks,
+            tileVersion,
         ]
     );
 }

@@ -3,12 +3,12 @@
 import { useTranslations } from 'next-intl';
 
 import { PlayerViewToggle } from '@/components/common/shell/PlayerViewToggle';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneChrome } from '@/lib/hooks/battle';
 
 export function BattlePlayerViewToggle({ className }: { className?: string }) {
     const t = useTranslations('battle.topBar');
 
-    const { playerView } = useBattleScene();
+    const { playerView } = useBattleSceneChrome();
 
     if (!playerView.available) return null;
 

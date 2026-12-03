@@ -5,7 +5,10 @@ import { useTranslations } from 'next-intl';
 
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { turnStartDue, turnStartOutcome } from '@/lib/hooks/battle/turn/turn-start-check';
 import { readAutoEndTurn } from '@/lib/hooks/battle/turn/useAutoEndTurnSetting';
 import type { TurnGateControls } from '@/lib/hooks/battle/types';
@@ -34,7 +37,9 @@ export function usePlayerTurn(
 ) {
     const t = useTranslations('battle.notify');
 
-    const scene = useBattleScene();
+    const { battle, readBattle } = useBattleSceneData();
+
+    const { actions: sceneActions } = useBattleSceneActions();
 
     const confirm = useConfirm();
 
@@ -47,13 +52,13 @@ export function usePlayerTurn(
     const [state, dispatch] = useReducer(turnFlow, initialTurnFlow, (s) =>
         turnFlow(s, {
             type: 'BEGIN',
-            gated: turnStartDue(scene.battle, participant.basicInfo.id),
+            gated: turnStartDue(battle, participant.basicInfo.id),
         })
     );
 
     const id = participant.basicInfo.id;
 
-    const gateResult = state.gateResult ?? turnStartOutcome(scene.battle, id);
+    const gateResult = state.gateResult ?? turnStartOutcome(battle, id);
 
     const skipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -71,7 +76,7 @@ export function usePlayerTurn(
         };
     }, []);
 
-    const { map, initiativeOrder } = scene.battle;
+    const { map, initiativeOrder } = battle;
 
     const canReturn =
         !!map &&
@@ -79,7 +84,7 @@ export function usePlayerTurn(
         checkReturnToStart(map, initiativeOrder, participant).ok;
 
     const canReturnNow = () => {
-        const latest = scene.readBattle();
+        const latest = readBattle();
 
         const me = latest?.initiativeOrder.find((p) => p.basicInfo.id === id);
 
@@ -92,11 +97,10 @@ export function usePlayerTurn(
     };
 
     const fresh = () =>
-        scene
-            .readBattle()
+        readBattle()
             ?.initiativeOrder.find((p) => p.basicInfo.id === id) ?? participant;
 
-    const { mutate: move } = scene.actions.move;
+    const { mutate: move } = sceneActions.move;
 
     const returnToStart = () => {
         const to = participant.battleData.turnStartPosition;
@@ -117,7 +121,7 @@ export function usePlayerTurn(
         }
 
         try {
-            await scene.actions.nextTurn.mutateAsync({});
+            await sceneActions.nextTurn.mutateAsync({});
         } catch {
             return;
         }
@@ -127,14 +131,14 @@ export function usePlayerTurn(
 
     const actions = {
         afterAction: () => {
-            if (scene.readBattle()?.status !== BattleStatus.ACTIVE) return;
+            if (readBattle()?.status !== BattleStatus.ACTIVE) return;
 
             if (!readAutoEndTurn()) return;
 
             if (
-                turnExhausted(fresh(), bonusSpells, scene.battle.rules, {
+                turnExhausted(fresh(), bonusSpells, battle.rules, {
                     canReturn: canReturnNow(),
-                    coreActions: coreActionsOn(scene.battle.rules),
+                    coreActions: coreActionsOn(battle.rules),
                     gear,
                 })
             )
@@ -156,9 +160,9 @@ export function usePlayerTurn(
 
     const strikeAndReturn = { available: canReturn, run: returnToStart };
 
-    const sceneRef = useRef(scene);
+    const sceneRef = useRef({ readBattle, actions: sceneActions });
 
-    sceneRef.current = scene;
+    sceneRef.current = { readBattle, actions: sceneActions };
 
     const gate = useMemo<TurnGateControls>(
         () => ({
@@ -188,7 +192,7 @@ export function usePlayerTurn(
 
     const restrictions = turnRestrictionLines(
         participant,
-        scene.battle.initiativeOrder
+        battle.initiativeOrder
     );
 
     return {

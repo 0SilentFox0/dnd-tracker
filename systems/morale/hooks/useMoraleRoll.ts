@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 
 import {
     type TurnGateControls,
-    useBattleScene,
+    useBattleSceneActions,
+    useBattleSceneChrome,
+    useBattleSceneData,
     useFxEnabled,
 } from '@/lib/hooks/battle';
 import { usePageHidden } from '@/lib/hooks/common';
@@ -24,7 +26,11 @@ export function useMoraleRoll(
 ) {
     const t = useTranslations('battleMorale');
 
-    const scene = useBattleScene();
+    const { readBattle } = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { result: resultFx, toast } = useBattleSceneChrome();
 
     const fx = useFxEnabled();
 
@@ -36,7 +42,7 @@ export function useMoraleRoll(
         let res;
 
         try {
-            res = (await scene.actions.system.mutateAsync(
+            res = (await actions.system.mutateAsync(
                 moraleCheckOp({
                     participantId: participant.basicInfo.id,
                     d10Roll: d10,
@@ -55,7 +61,7 @@ export function useMoraleRoll(
             d10,
             morale: effectiveMorale(
                 participant,
-                scene.readBattle()?.initiativeOrder ?? []
+                readBattle()?.initiativeOrder ?? []
             ).value,
         };
 
@@ -68,13 +74,13 @@ export function useMoraleRoll(
         }
 
         if (result === 'extra')
-            scene.result.show(moraleResultFx({ outcome: result, ...base }));
+            resultFx.show(moraleResultFx({ outcome: result, ...base }));
         else if (result === 'skip') {
-            scene.result.show(moraleResultFx({ outcome: result, ...base }));
+            resultFx.show(moraleResultFx({ outcome: result, ...base }));
 
             gate.skipTurn();
         } else
-            scene.toast.show(
+            toast.show(
                 t('unchanged', { name: participant.basicInfo.name, d10 })
             );
     };

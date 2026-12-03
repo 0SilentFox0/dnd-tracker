@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import type { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import type { AttackFlowState } from '@/lib/utils/battle/flows';
 import { strikeDamageSteps } from '@/lib/utils/battle/view';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -17,7 +17,7 @@ export function useAttackSteps({
     attack: BattleAttack | null;
     state: AttackFlowState;
     cover: Set<string>;
-    scene: ReturnType<typeof useBattleScene>;
+    scene: Pick<BattleSceneData, 'battle' | 'viewer'>;
 }) {
     const order = scene.battle.initiativeOrder;
 

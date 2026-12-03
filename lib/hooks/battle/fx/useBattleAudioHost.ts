@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { getBattleAudio, sendBattleAudio } from '@/lib/api/battle-audio';
 import type { AudioHost } from '@/lib/hooks/audio';
 import {
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { battleKeys } from '@/lib/hooks/battles';
@@ -21,7 +21,7 @@ export function useBattleAudioHost(): AudioHost {
 
     const {
         toast: { show },
-    } = useBattleScene();
+    } = useBattleSceneChrome();
 
     return useMemo(
         () => ({

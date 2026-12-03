@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 
 import { cleanup, fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MapCameraControls } from '../../map/camera/MapCameraControls';
 import { ActionDock } from '../../turn/dock/ActionDock';
 
 import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { resetHudVisibility } from '@/lib/hooks/battle/scene/useHudVisibility';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render as renderUk } from '@/lib/i18n/test/render-uk';
 
@@ -28,7 +29,12 @@ const props = {
 };
 
 describe('dock click-through', () => {
-    afterEach(cleanup);
+    beforeEach(resetHudVisibility);
+
+    afterEach(() => {
+        cleanup();
+        resetHudVisibility();
+    });
 
     it('action button fires its handler', () => {
         render(<ActionDock {...props} />);

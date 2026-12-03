@@ -4,7 +4,11 @@ import { type Dispatch, useEffect, useEffectEvent } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useCritPause } from '@/lib/hooks/battle/attack/useCritPause';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneChrome,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     type SpellFlowAction,
@@ -36,13 +40,17 @@ export function useSpellCastSubmit({
     cast,
     onDone,
 }: SpellCastSubmitInput) {
-    const scene = useBattleScene();
+    const scene = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { result } = useBattleSceneChrome();
 
     const t = useTranslations('battleWizards.spell');
 
     const finish = (changes: HpChanges, seen: Set<number>) => {
         dispatch({ type: 'SUCCESS' });
-        scene.result.show(
+        result.show(
             buildSpellResultFx(
                 selected?.name ?? t('fallbackName'),
                 changes,
@@ -97,7 +105,7 @@ export function useSpellCastSubmit({
         );
 
         try {
-            const res = await scene.actions.castSpell.mutateAsync({
+            const res = await actions.castSpell.mutateAsync({
                 ...spellPayload(state),
                 ...(cast.free && { free: true }),
                 ...(cast.legendaryKey !== undefined && {

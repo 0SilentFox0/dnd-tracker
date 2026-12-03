@@ -9,7 +9,7 @@ import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import {
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
     useFxBusy,
 } from '@/lib/hooks/battle';
@@ -86,7 +86,7 @@ export function BattleResultScreen() {
 
     const {
         dialogs: { resultScreen },
-    } = useBattleScene();
+    } = useBattleSceneChrome();
 
     const summary = useBattleSummary(campaignId, battleId, resultScreen.open);
 

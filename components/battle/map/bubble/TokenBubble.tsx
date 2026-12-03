@@ -16,7 +16,7 @@ import {
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
     revealToken,
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
     useTokenAnchor,
@@ -52,7 +52,7 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
 
     const { intents } = useBattleSceneIntents();
 
-    const { selectedId } = useBattleScene();
+    const { selectedId } = useBattleSceneChrome();
 
     const desktop = useMediaQuery(DESKTOP_QUERY);
 

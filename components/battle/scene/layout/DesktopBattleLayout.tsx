@@ -24,7 +24,7 @@ import { ParticipantList } from '@/components/battle/participants/ParticipantLis
 import { TurnDock } from '@/components/battle/turn/dock/TurnDock';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
     useBattleViewMode,
@@ -137,7 +137,7 @@ export function DesktopBattleLayout({
 
     const { intents } = useBattleSceneIntents();
 
-    const { log } = useBattleScene();
+    const { log } = useBattleSceneChrome();
 
     const onReorder = useTrackReorder();
 
@@ -194,7 +194,7 @@ export function DesktopBattleLayout({
                         block="initiative"
                         edge="top"
                         align="center"
-                        className="pointer-events-none absolute top-2 left-1/2 z-20 w-[min(560px,calc(100%-2*max(240px,var(--hud-side-w,0px))))] -translate-x-1/2"
+                        className="pointer-events-none absolute top-2 left-1/2 z-20 w-[min(560px,max(280px,calc(100%-2*max(240px,calc(var(--hud-side-w,0px)+9.5rem),calc(var(--hud-top-w,0px)+13rem)))))] -translate-x-1/2"
                     >
                         <div className="pointer-events-auto mx-auto w-fit max-w-full">
                             <InitiativeTrack onReorder={onReorder} />

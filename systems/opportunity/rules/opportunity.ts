@@ -53,6 +53,34 @@ const canProvoke = (
     isOnMap(e) &&
     !conditionSourceIds(e, 'charmed', ps).includes(moverId);
 
+type MeleeEntry = { attack: ReturnType<typeof pickMeleeAttack>; range: number };
+
+const meleeCache = () => {
+    const cache = new Map<string, MeleeEntry>();
+
+    return {
+        of(e: BattleParticipant): MeleeEntry {
+            const cached = cache.get(e.basicInfo.id);
+
+            if (cached) return cached;
+
+            const attack = pickMeleeAttack(e);
+
+            const entry = {
+                attack,
+                range: attack
+                    ? attack.reachCells || D20_REACH.meleeCells(e, attack)
+                    : 0,
+            };
+
+            cache.set(e.basicInfo.id, entry);
+
+            return entry;
+        },
+        drop: (id: string) => cache.delete(id),
+    };
+};
+
 export function resolveOpportunityAttacks(
     input: OpportunityInput
 ): OpportunityResult {
@@ -70,17 +98,19 @@ export function resolveOpportunityAttacks(
 
     const messages: LogLine[] = [];
 
+    const finish = (stopAt: GridPoint | null, cost: number) => ({
+        participants: flow.ps,
+        stopAt,
+        cost,
+        actions,
+        messages,
+        sceneState: flow.sceneState,
+    });
+
     const mover0 = findParticipant(flow.ps, moverId);
 
     if (!mover0 || hasEffectMarker(mover0, EffectMarker.DISENGAGED))
-        return {
-            participants: flow.ps,
-            stopAt: null,
-            cost: path.length,
-            actions,
-            messages,
-            sceneState: flow.sceneState,
-        };
+        return finish(null, path.length);
 
     const grid = gridOf(input.map);
 
@@ -90,29 +120,7 @@ export function resolveOpportunityAttacks(
         .filter((p) => isHostile(input.map, mover0, p) && isOnMap(p))
         .map((p) => ({ id: p.basicInfo.id, reach: cellsOf(p, grid) }));
 
-    const melee = new Map<
-        string,
-        { attack: ReturnType<typeof pickMeleeAttack>; range: number }
-    >();
-
-    const meleeOf = (e: BattleParticipant) => {
-        const cached = melee.get(e.basicInfo.id);
-
-        if (cached) return cached;
-
-        const attack = pickMeleeAttack(e);
-
-        const entry = {
-            attack,
-            range: attack
-                ? attack.reachCells || D20_REACH.meleeCells(e, attack)
-                : 0,
-        };
-
-        melee.set(e.basicInfo.id, entry);
-
-        return entry;
-    };
+    const melee = meleeCache();
 
     let fromCells = footprint(start, size, grid);
 
@@ -126,11 +134,10 @@ export function resolveOpportunityAttacks(
 
             if (!e || !canProvoke(e, moverId, input.participants)) continue;
 
-            const { attack, range } = meleeOf(e);
-
-            if (!attack) continue;
+            const { attack, range } = melee.of(e);
 
             if (
+                !attack ||
                 footprintDistance(fromCells, reach, grid) > range ||
                 footprintDistance(toCells, reach, grid) <= range ||
                 !cellsConnected(input.map, 'sight', fromCells, reach)
@@ -168,21 +175,17 @@ export function resolveOpportunityAttacks(
 
             actions.push(battleAction);
 
-            melee.delete(id);
+            melee.drop(id);
 
             const after = findParticipant(flow.ps, moverId);
 
             if (!after || !isActive(after)) {
                 messages.push(...flow.messages);
 
-                return {
-                    participants: flow.ps,
-                    stopAt: from,
-                    cost: Math.hypot(from.x - start.x, from.y - start.y),
-                    actions,
-                    messages,
-                    sceneState: flow.sceneState,
-                };
+                return finish(
+                    from,
+                    Math.hypot(from.x - start.x, from.y - start.y)
+                );
             }
         }
 
@@ -191,12 +194,5 @@ export function resolveOpportunityAttacks(
 
     messages.push(...flow.messages);
 
-    return {
-        participants: flow.ps,
-        stopAt: null,
-        cost: path.length,
-        actions,
-        messages,
-        sceneState: flow.sceneState,
-    };
+    return finish(null, path.length);
 }

@@ -297,10 +297,6 @@
     "immunity": "імунітет"
   },
   "hero": {
-    "yourTurn": "твій хід",
-    "systemActions": "Дії системи",
-    "acting": "ходить",
-    "turnIn": "хід через {count}",
     "cooldown": "перезарядка: {duration}",
     "pendingCast": "⏳ {spell}: ще {rounds} раундів · концентрація",
     "slots": {

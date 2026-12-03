@@ -36,9 +36,11 @@ import { SpellBook } from '@/components/battle/wizards/SpellBook';
 import {
     BattleSceneContext,
     useAttackWizard,
+    useBattleSceneChrome,
     useSpellBook,
 } from '@/lib/hooks/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { BattleSceneChromeContext } from '@/lib/hooks/battle/scene/useBattleScene';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { render } from '@/lib/i18n/test/render-uk';
 import type { BattleParticipant } from '@/types/battle';
@@ -57,11 +59,19 @@ function Stage({
 }) {
     const [fx, show] = useState<ResultApi['fx']>(null);
 
+    const chrome = useBattleSceneChrome();
+
     return (
-        <BattleSceneContext.Provider value={{ ...value, result: { fx, show } }}>
-            {children}
-            <ActionResultCard />
-        </BattleSceneContext.Provider>
+        <BattleSceneChromeContext.Provider
+            value={{ ...chrome, result: { fx, show } }}
+        >
+            <BattleSceneContext.Provider
+                value={{ ...value, result: { fx, show } }}
+            >
+                {children}
+                <ActionResultCard />
+            </BattleSceneContext.Provider>
+        </BattleSceneChromeContext.Provider>
     );
 }
 

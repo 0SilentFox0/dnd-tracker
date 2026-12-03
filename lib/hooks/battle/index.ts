@@ -124,16 +124,19 @@ export {
 export { useBattleRules } from './scene/useBattleRules';
 export {
     BattleSceneActionsContext,
+    BattleSceneChromeContext,
     BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
     useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneDataValue,
     useBattleSceneIntents,
     useBattleSceneValue,
 } from './scene/useBattleScene';
+export type { BattleSceneActionsSlice } from './scene/useBattleSceneSlices';
 export {
     useBattleSceneActionsValue,
     useBattleSceneIntentsValue,
@@ -189,4 +192,4 @@ export { usePlayerTurn } from './turn/usePlayerTurn';
 export { useScrollToCurrent } from './turn/useScrollToCurrent';
 export { useTurnCountdown, useTurnTimer } from './turn/useTurnTimer';
 export type { TurnGateControls } from './types';
-export type { BattleSceneValue } from './types';
+export type { BattleSceneChrome, BattleSceneValue } from './types';

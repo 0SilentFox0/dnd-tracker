@@ -62,6 +62,8 @@ export interface BattleSceneData {
     select(id: string | null): void;
     clickParticipant(id: string): void;
     readBattle(): BattleScene | undefined;
+    tileChunks?: TileLayerChunks;
+    tileVersion?: number;
 }
 
 export interface BattleSceneDialogs {
@@ -69,18 +71,19 @@ export interface BattleSceneDialogs {
     resultScreen: DialogState;
 }
 
-export interface BattleSceneValue extends BattleSceneData {
-    tileChunks?: TileLayerChunks;
-    tileVersion?: number;
+export interface BattleSceneChrome {
     dialogs: BattleSceneDialogs;
     connection: PusherConnectionState;
     playerView: { available: boolean; enabled: boolean; toggle(): void };
     selectedId: string | null;
-    intents: BattleSceneIntents;
     toast: BattleToastApi;
     result: BattleSceneResult;
     log: BattleLogPanel;
     logHistory: BattleLogHistory;
+}
+
+export interface BattleSceneValue extends BattleSceneData, BattleSceneChrome {
+    intents: BattleSceneIntents;
     actions: BattleSceneActions;
     anyPending: boolean;
 }

@@ -23,8 +23,8 @@ import { hudFontClassName } from '@/components/hud';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import {
-    useBattleScene,
     useBattleSceneActions,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleStartIntro,
     useFxEnabled,
@@ -139,7 +139,7 @@ export function BattleScreen() {
 
     const { actions } = useBattleSceneActions();
 
-    const { playerView } = useBattleScene();
+    const { playerView } = useBattleSceneChrome();
 
     usePlayerViewKey(playerView.toggle, playerView.available);
 

@@ -1,10 +1,10 @@
 'use client';
 
 import { HudButton } from '@/components/hud';
-import { useBattleScene } from '@/lib/hooks/battle';
+import { useBattleSceneChrome } from '@/lib/hooks/battle';
 
 export function BattleToast() {
-    const { toast } = useBattleScene();
+    const { toast } = useBattleSceneChrome();
 
     if (!toast.message) return null;
 

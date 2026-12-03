@@ -3,7 +3,10 @@
 import { useMemo, useReducer, useState } from 'react';
 
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { slotCostLabelOf } from '@/lib/hooks/battle/spells/spell-book-labels';
 import { spellBookActions } from '@/lib/hooks/battle/spells/spellBookActions';
 import { useBattleSpellLibrary } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
@@ -82,7 +85,9 @@ export function useSpellBook(
         legendary?: { abilityKey: string; spellId: string };
     } = {}
 ) {
-    const scene = useBattleScene();
+    const scene = useBattleSceneData();
+
+    const { actions: ops } = useBattleSceneActions();
 
     const { tested: magic, attackDice, saveDice } = useBattleRules();
 
@@ -336,6 +341,7 @@ export function useSpellBook(
         flow: { state, dispatch },
         root: flow,
         scene,
+        ops,
         source: { grantsOf, canSlot, slotChoices, selectedGrant },
         build,
         inRange,

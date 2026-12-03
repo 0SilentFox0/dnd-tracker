@@ -3,7 +3,11 @@
 import { type Dispatch, useEffect, useEffectEvent } from 'react';
 
 import { useCritPause } from '@/lib/hooks/battle/attack/useCritPause';
-import { useBattleScene } from '@/lib/hooks/battle/scene/useBattleScene';
+import {
+    useBattleSceneActions,
+    useBattleSceneChrome,
+    useBattleSceneData,
+} from '@/lib/hooks/battle/scene/useBattleScene';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     type AttackFlowAction,
@@ -34,7 +38,11 @@ export function useAttackSubmit({
     flow: { state, dispatch },
     onDone,
 }: AttackSubmitInput) {
-    const scene = useBattleScene();
+    const scene = useBattleSceneData();
+
+    const { actions } = useBattleSceneActions();
+
+    const { result } = useBattleSceneChrome();
 
     const order = scene.battle.initiativeOrder;
 
@@ -55,7 +63,7 @@ export function useAttackSubmit({
 
         const strike = state.strikes[0];
 
-        scene.result.show(
+        result.show(
             buildAttackResultFx({
                 results,
                 log,
@@ -109,10 +117,10 @@ export function useAttackSubmit({
             (scene.battle.battleLog ?? []).map((e) => e.actionIndex)
         );
 
-        let res: Awaited<ReturnType<typeof scene.actions.attack.mutateAsync>>;
+        let res: Awaited<ReturnType<typeof actions.attack.mutateAsync>>;
 
         try {
-            res = await scene.actions.attack.mutateAsync(
+            res = await actions.attack.mutateAsync(
                 attackPayload(state, attacker.basicInfo.id)
             );
         } catch (e) {

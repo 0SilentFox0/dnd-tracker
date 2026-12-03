@@ -17,6 +17,7 @@ export {
     D20_STATE,
     d20State,
     d20StateData,
+    readTrueFlag,
     registerD20Ext,
     withD20State,
 } from '@/systems/d20/rules/state';

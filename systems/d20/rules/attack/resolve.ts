@@ -83,6 +83,88 @@ function resolveOffTurn(ctx: ResolveAttackCtx, noun: TextRef): ResolvedAttack {
     };
 }
 
+const secondRollLine = (rolled: AttackRollResult): LogLine[] => {
+    const second = rolled.secondRoll;
+
+    if (!second) return [];
+
+    return [
+        textRef('battleLog.roll.second', {
+            mode: rollMode(second),
+            manual: second.manual ? textRef('battleLog.roll.manualTag') : '',
+            value: second.value,
+            server: second.serverRolled
+                ? textRef('battleLog.roll.serverTag')
+                : '',
+            chosen: rolled.chosenD20,
+        }),
+    ];
+};
+
+function spendRider(
+    ctx: ResolveAttackCtx,
+    rolled: AttackRollResult,
+    targetAC: number
+): LogLine[] {
+    const rider = ctx.crit?.rider?.({
+        holder: ctx.attacker,
+        kind: 'attack',
+        total: rolled.totalAttackValue,
+        needed: targetAC,
+        targetId: ctx.target.basicInfo.id,
+    });
+
+    if (!rider) return [];
+
+    rolled.totalAttackValue += rider.bonus;
+    rolled.riderBonus = rider.bonus;
+
+    return [
+        textRef('battleD20.rider.spent', {
+            die: rider.die,
+            bonus: rider.bonus,
+            total: rolled.totalAttackValue,
+        }),
+    ];
+}
+
+function applyCritRules(
+    ctx: ResolveAttackCtx,
+    rolled: AttackRollResult
+): { roll: AttackRollResult; lines: LogLine[] } {
+    const { attacker, target, attack, participants, modifiers = {} } = ctx;
+
+    const targetId = target.basicInfo.id;
+
+    const lines: LogLine[] = [];
+
+    const adjacentCrit =
+        !rolled.isCritical &&
+        autoCritsAdjacent({
+            participants,
+            attacker,
+            target,
+            attack,
+            map: ctx.map,
+            targetExtra: modifiers[targetId],
+        });
+
+    const critRoll = adjacentCrit ? { ...rolled, isCritical: true } : rolled;
+
+    if (adjacentCrit) lines.push(textRef('battleLog.crit.adjacent'));
+
+    const immune = cancelCritIfImmune(
+        critRoll,
+        participants,
+        targetId,
+        modifiers[targetId]
+    );
+
+    if (immune.cancelled) lines.push(textRef('battleLog.crit.cancelled'));
+
+    return { roll: immune.roll, lines };
+}
+
 export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
     if (ctx.offTurn) return resolveOffTurn(ctx, ctx.offTurn.noun);
 
@@ -112,25 +194,7 @@ export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
         }
     );
 
-    const lines: LogLine[] = [];
-
-    const second = rolled.secondRoll;
-
-    if (second) {
-        lines.push(
-            textRef('battleLog.roll.second', {
-                mode: rollMode(second),
-                manual: second.manual
-                    ? textRef('battleLog.roll.manualTag')
-                    : '',
-                value: second.value,
-                server: second.serverRolled
-                    ? textRef('battleLog.roll.serverTag')
-                    : '',
-                chosen: rolled.chosenD20,
-            })
-        );
-    }
+    const lines = secondRollLine(rolled);
 
     const targetAC = getEffectiveArmorClass(
         target,
@@ -152,27 +216,7 @@ export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
         !guaranteedHit &&
         rolled.totalAttackValue < targetAC;
 
-    const rider = missed
-        ? ctx.crit?.rider?.({
-              holder: attacker,
-              kind: 'attack',
-              total: rolled.totalAttackValue,
-              needed: targetAC,
-              targetId,
-          })
-        : undefined;
-
-    if (rider) {
-        rolled.totalAttackValue += rider.bonus;
-        rolled.riderBonus = rider.bonus;
-        lines.push(
-            textRef('battleD20.rider.spent', {
-                die: rider.die,
-                bonus: rider.bonus,
-                total: rolled.totalAttackValue,
-            })
-        );
-    }
+    if (missed) lines.push(...spendRider(ctx, rolled, targetAC));
 
     const adjusted = adjustAttackRoll({
         participants,
@@ -196,38 +240,22 @@ export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
         !rolled.isCriticalFail &&
         (rolled.isCritical || guaranteedHit || adjusted.success);
 
-    const adjacentCrit =
-        isHit &&
-        !rolled.isCritical &&
-        autoCritsAdjacent({
-            participants,
-            attacker,
-            target,
-            attack,
-            map: ctx.map,
-            targetExtra: modifiers[targetId],
-        });
+    if (!isHit)
+        return {
+            isHit,
+            attackRoll: rolled,
+            defenseValue: targetAC,
+            lines,
+            uses: adjusted.uses,
+        };
 
-    const critRoll = adjacentCrit ? { ...rolled, isCritical: true } : rolled;
-
-    if (adjacentCrit) lines.push(textRef('battleLog.crit.adjacent'));
-
-    const immune = isHit
-        ? cancelCritIfImmune(
-              critRoll,
-              participants,
-              targetId,
-              modifiers[targetId]
-          )
-        : { roll: critRoll, cancelled: false };
-
-    if (immune.cancelled) lines.push(textRef('battleLog.crit.cancelled'));
+    const crit = applyCritRules(ctx, rolled);
 
     return {
         isHit,
-        attackRoll: immune.roll,
+        attackRoll: crit.roll,
         defenseValue: targetAC,
-        lines,
+        lines: [...lines, ...crit.lines],
         uses: adjusted.uses,
     };
 }

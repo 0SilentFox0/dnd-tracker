@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import type {
     BattleSceneActions,
@@ -15,47 +15,12 @@ export interface BattleSceneActionsSlice {
     anyPending: boolean;
 }
 
-function shallowEqual(a: object, b: object) {
-    const ka = Object.keys(a);
-
-    return (
-        ka.length === Object.keys(b).length &&
-        ka.every((k) =>
-            Object.is(
-                (a as Record<string, unknown>)[k],
-                (b as Record<string, unknown>)[k]
-            )
-        )
-    );
-}
-
-function stabilize(
-    last: BattleSceneActions,
-    actions: BattleSceneActions
-): BattleSceneActions {
-    const old = last as unknown as Record<string, object>;
-
-    const entries = Object.entries(actions).map(([k, v]) => [
-        k,
-        old[k] && shallowEqual(old[k], v) ? old[k] : v,
-    ]);
-
-    const same =
-        entries.length === Object.keys(old).length &&
-        entries.every(([k, v]) => old[k as string] === v);
-
-    return same ? last : (Object.fromEntries(entries) as BattleSceneActions);
-}
-
-// useMutation returns a fresh result object each render; keep the previous one while its fields are unchanged
+// useMutation returns a fresh result object each render; keep the previous actions while every field of every mutation is unchanged
 function useStableActions(actions: BattleSceneActions) {
-    const [stable, setStable] = useState(actions);
+    const fields = Object.values(actions).flatMap((m) => Object.values(m));
 
-    const next = stabilize(stable, actions);
-
-    if (next !== stable) setStable(next);
-
-    return next;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the mutation set and result shape are fixed, so the deps length is constant
+    return useMemo(() => actions, fields);
 }
 
 export function useBattleSceneActionsValue(

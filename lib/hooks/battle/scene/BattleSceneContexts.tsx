@@ -2,10 +2,12 @@ import type { ReactNode } from 'react';
 
 import {
     BattleSceneActionsContext,
+    BattleSceneChromeContext,
     BattleSceneContext,
     BattleSceneDataContext,
     BattleSceneIntentsContext,
 } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneChromeValue } from '@/lib/hooks/battle/scene/useBattleSceneChromeValue';
 import { useBattleSceneDataValue } from '@/lib/hooks/battle/scene/useBattleSceneDataValue';
 import {
     useBattleSceneActionsValue,
@@ -26,13 +28,17 @@ export function BattleSceneContexts({
 
     const actions = useBattleSceneActionsValue(value);
 
+    const chrome = useBattleSceneChromeValue(value);
+
     return (
         <BattleSceneDataContext.Provider value={data}>
             <BattleSceneIntentsContext.Provider value={intents}>
                 <BattleSceneActionsContext.Provider value={actions}>
-                    <BattleSceneContext.Provider value={value}>
-                        {children}
-                    </BattleSceneContext.Provider>
+                    <BattleSceneChromeContext.Provider value={chrome}>
+                        <BattleSceneContext.Provider value={value}>
+                            {children}
+                        </BattleSceneContext.Provider>
+                    </BattleSceneChromeContext.Provider>
                 </BattleSceneActionsContext.Provider>
             </BattleSceneIntentsContext.Provider>
         </BattleSceneDataContext.Provider>

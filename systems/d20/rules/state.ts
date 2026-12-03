@@ -25,6 +25,9 @@ export const registerD20Ext = (codec: D20ExtCodec): void => {
     codecs.set(codec.key, codec);
 };
 
+export const readTrueFlag = (raw: unknown): true | undefined =>
+    raw === true ? true : undefined;
+
 /** Module state sits in `ext`; the flat fields are the pre-ext shape, read as a fallback and dropped on the next write */
 const parseState = (raw: unknown): D20ParticipantState | undefined => {
     if (!isRecord(raw)) return undefined;

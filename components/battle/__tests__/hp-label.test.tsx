@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/components/systems/registry';
@@ -8,8 +8,10 @@ import { ParticipantDetails } from '@/components/battle/participants/Participant
 import { DockHp } from '@/components/battle/turn/dock/DockHp';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import { textRef } from '@/lib/i18n/text-ref';
 
 enableRealIntl();
 
@@ -50,4 +52,50 @@ describe('hpLabel: підпис HP за системою', () => {
             cleanup();
         }
     });
+
+    it.each([
+        [
+            'd20',
+            undefined,
+            {
+                prefix: null,
+                chip: 'HP',
+                scale: textRef('battleDm.row.scaleHp'),
+                logChange: textRef('battleLog.details.hpChange'),
+                buffHint: textRef('battleDm.panel.buffHint'),
+                debuffHint: textRef('battleDm.panel.debuffHint'),
+                revive: textRef('battleDm.revive.message'),
+            },
+        ],
+        [
+            'wfrp',
+            'wfrp',
+            {
+                prefix: textRef('battle.hud.wounds'),
+                chip: textRef('characters.card.wounds'),
+                scale: textRef('battleDm.row.scaleWounds'),
+                logChange: textRef('battleLog.details.woundsChange'),
+                buffHint: textRef('battleDm.panel.buffHintWounds'),
+                debuffHint: textRef('battleDm.panel.debuffHintWounds'),
+                revive: textRef('battleDm.revive.messageWounds'),
+            },
+        ],
+    ] as const)(
+        'useBattleRules: усі 7 ролей hpLabel для %s',
+        (_name, system, expected) => {
+            const { wrapper } = fakeScene({ system });
+
+            const { result } = renderHook(() => useBattleRules(), { wrapper });
+
+            expect(Object.keys(result.current.hpLabel).sort()).toEqual(
+                Object.keys(expected).sort()
+            );
+
+            for (const [role, value] of Object.entries(expected))
+                expect(
+                    result.current.hpLabel[role as keyof typeof expected],
+                    role
+                ).toEqual(value);
+        }
+    );
 });

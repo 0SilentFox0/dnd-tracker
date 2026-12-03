@@ -18,7 +18,7 @@ import { MapToolsProvider } from '@/components/battle/map/panels/MapToolsContext
 import { ReserveGroup } from '@/components/battle/participants/ReservePanel';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
     useSceneDrawers,
 } from '@/lib/hooks/battle';
@@ -70,7 +70,7 @@ export function SceneTopButtons({
     settings: Pick<Parameters<typeof BattleSettingsButton>[0], 'view' | 'tabs'>;
     drawers: Pick<Drawers, 'toggle'>;
 }) {
-    const { log } = useBattleScene();
+    const { log } = useBattleSceneChrome();
 
     return (
         <div ref={ref} className={className}>
@@ -99,7 +99,7 @@ export function SceneDrawers({
         roster: { reserve },
     } = useBattleSceneData();
 
-    const { log } = useBattleScene();
+    const { log } = useBattleSceneChrome();
 
     return (
         <>

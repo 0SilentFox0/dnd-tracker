@@ -8,7 +8,7 @@ import { ToolTile } from './ToolTile';
 
 import { useMapTools } from '@/components/battle/map/panels/MapToolsContext';
 import { MapWeatherPicker } from '@/components/battle/map/panels/MapWeatherPicker';
-import { useBattleScene, useFxEnabled } from '@/lib/hooks/battle';
+import { useBattleSceneChrome, useFxEnabled } from '@/lib/hooks/battle';
 import { visibleTools } from '@/lib/utils/battle/dm-tools';
 
 interface AtmosphereBlockProps extends DmBlockToolsProps {
@@ -22,7 +22,7 @@ export function AtmosphereBlock({
 }: AtmosphereBlockProps) {
     const tTop = useTranslations('battle.topBar');
 
-    const { playerView } = useBattleScene();
+    const { playerView } = useBattleSceneChrome();
 
     const mapTools = useMapTools();
 

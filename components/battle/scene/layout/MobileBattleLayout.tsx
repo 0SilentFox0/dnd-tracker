@@ -21,7 +21,7 @@ import { TurnDock } from '@/components/battle/turn/dock/TurnDock';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     MAP_TAB,
-    useBattleScene,
+    useBattleSceneChrome,
     useBattleSceneData,
     useBattleSceneIntents,
     useMobileBattleTabs,
@@ -59,7 +59,7 @@ export function MobileBattleLayout({
 
     const { intents } = useBattleSceneIntents();
 
-    const { log } = useBattleScene();
+    const { log } = useBattleSceneChrome();
 
     const onReorder = useTrackReorder();
 
