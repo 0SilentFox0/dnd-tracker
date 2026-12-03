@@ -9,6 +9,7 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { FormField } from '@/components/ui/labeled-input';
 import { Textarea } from '@/components/ui/textarea';
 import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
 import { useStashAction } from '@/lib/hooks/characters';
@@ -103,52 +104,64 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
             form={{ id: FORM_ID }}
             onSubmit={submit}
         >
-            <Input
-                aria-label={t('itemDialog.name')}
-                placeholder={t('itemDialog.name')}
-                maxLength={80}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="h-11"
-                autoFocus
-            />
-            <Textarea
-                aria-label={t('itemDialog.description')}
-                placeholder={t('itemDialog.description')}
-                maxLength={500}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-            />
-            <Input
-                type="number"
-                min={1}
-                step={1}
-                inputMode="numeric"
-                aria-label={t('itemDialog.quantity')}
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="h-11"
-            />
-            <Input
-                type="number"
-                min={0}
-                step="any"
-                inputMode="decimal"
-                aria-label={t('itemDialog.worthGp')}
-                placeholder={t('itemDialog.worthGp')}
-                value={worthGp}
-                onChange={(e) => setWorthGp(e.target.value)}
-                className="h-11"
-            />
-            <Input
-                aria-label={t('itemDialog.ingredient')}
-                placeholder={t('itemDialog.ingredient')}
-                maxLength={40}
-                value={ingredient}
-                onChange={(e) => setIngredient(e.target.value)}
-                className="h-11"
-            />
+            <FormField label={t('itemDialog.name')} htmlFor="item-name">
+                <Input
+                    id="item-name"
+                    maxLength={80}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="h-11"
+                    autoFocus
+                />
+            </FormField>
+            <FormField
+                label={t('itemDialog.description')}
+                htmlFor="item-description"
+            >
+                <Textarea
+                    id="item-description"
+                    maxLength={500}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={3}
+                />
+            </FormField>
+            <FormField label={t('itemDialog.quantity')} htmlFor="item-quantity">
+                <Input
+                    type="number"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    id="item-quantity"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                    className="h-11"
+                />
+            </FormField>
+            <FormField label={t('itemDialog.worthGp')} htmlFor="item-worthGp">
+                <Input
+                    type="number"
+                    min={0}
+                    step="any"
+                    inputMode="decimal"
+                    id="item-worthGp"
+                    value={worthGp}
+                    onChange={(e) => setWorthGp(e.target.value)}
+                    className="h-11"
+                />
+            </FormField>
+            <FormField
+                label={t('itemDialog.ingredient')}
+                htmlFor="item-ingredient"
+            >
+                <Input
+                    id="item-ingredient"
+                    maxLength={40}
+                    value={ingredient}
+                    onChange={(e) => setIngredient(e.target.value)}
+                    className="h-11"
+                />
+            </FormField>
             <Label
                 variant="plain"
                 className="flex min-h-11 items-center gap-2 text-sm text-hud-ink"

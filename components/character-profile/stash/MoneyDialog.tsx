@@ -7,6 +7,7 @@ import { useProfile } from '../ProfileContext';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
+import { FormField } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { type Coin, COINS } from '@/lib/constants/inventory';
 import { useStashAction } from '@/lib/hooks/characters';
@@ -106,59 +107,77 @@ export function MoneyDialog({
             {mode === 'set' ? (
                 <div className="grid grid-cols-3 gap-2">
                     {COINS.map((c) => (
-                        <Input
+                        <FormField
                             key={c}
-                            type="number"
-                            min={0}
-                            step={1}
-                            inputMode="numeric"
-                            aria-label={label(c)}
-                            value={set[c]}
-                            onChange={(e) =>
-                                setSet({ ...set, [c]: e.target.value })
-                            }
-                            className="h-11"
-                        />
+                            label={label(c)}
+                            htmlFor={`money-set-${c}`}
+                        >
+                            <Input
+                                id={`money-set-${c}`}
+                                type="number"
+                                min={0}
+                                step={1}
+                                inputMode="numeric"
+                                value={set[c]}
+                                onChange={(e) =>
+                                    setSet({ ...set, [c]: e.target.value })
+                                }
+                                className="h-11"
+                            />
+                        </FormField>
                     ))}
                 </div>
             ) : (
                 <>
-                    <div className="flex gap-2">
-                        <Input
-                            type="number"
-                            min={1}
-                            step={1}
-                            inputMode="numeric"
-                            aria-label={t('money.amount')}
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
-                            className="h-11 min-w-0 flex-1"
-                            autoFocus
-                        />
-                        <SelectField
-                            aria-label={t('money.coin')}
-                            value={coin}
-                            onValueChange={(v) => setCoin(v as Coin)}
-                            triggerClassName="h-11 w-auto border-hud-line bg-hud-field text-hud-ink"
-                            options={COINS.map((c) => ({
-                                value: c,
-                                label: label(c),
-                            }))}
-                        />
+                    <div className="flex items-end gap-2">
+                        <FormField
+                            label={t('money.amount')}
+                            htmlFor="money-amount"
+                            className="min-w-0 flex-1"
+                        >
+                            <Input
+                                id="money-amount"
+                                type="number"
+                                min={1}
+                                step={1}
+                                inputMode="numeric"
+                                value={amount}
+                                onChange={(e) => setAmount(e.target.value)}
+                                className="h-11 min-w-0"
+                                autoFocus
+                            />
+                        </FormField>
+                        <FormField label={t('money.coin')}>
+                            <SelectField
+                                aria-label={t('money.coin')}
+                                value={coin}
+                                onValueChange={(v) => setCoin(v as Coin)}
+                                triggerClassName="h-11 w-auto border-hud-line bg-hud-field text-hud-ink"
+                                options={COINS.map((c) => ({
+                                    value: c,
+                                    label: label(c),
+                                }))}
+                            />
+                        </FormField>
                     </div>
-                    <Input
-                        aria-label={t('money.noteSpend')}
-                        placeholder={
+                    <FormField
+                        label={
                             mode === 'spend'
                                 ? t('money.noteSpend')
                                 : t('money.noteGain')
                         }
+                        htmlFor="money-note"
                         required={mode === 'spend'}
-                        maxLength={200}
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        className="h-11"
-                    />
+                    >
+                        <Input
+                            id="money-note"
+                            required={mode === 'spend'}
+                            maxLength={200}
+                            value={note}
+                            onChange={(e) => setNote(e.target.value)}
+                            className="h-11"
+                        />
+                    </FormField>
                 </>
             )}
         </FormDialog>

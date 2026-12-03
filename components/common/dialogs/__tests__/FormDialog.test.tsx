@@ -83,4 +83,23 @@ describe('FormDialog', () => {
 
         expect(screen.getByText('extra')).toBeTruthy();
     });
+
+    it('shows a hint linked to the disabled submit button', () => {
+        renderDialog({
+            submit: { label: 'Go', canSubmit: false, hint: 'Need name' },
+        });
+
+        const button = screen.getByText('Go').closest('button') as HTMLElement;
+
+        expect(button.hasAttribute('disabled')).toBe(true);
+        expect(screen.getByText('Need name').id).toBe(
+            button.getAttribute('aria-describedby')
+        );
+    });
+
+    it('shows no hint when the form can be submitted', () => {
+        renderDialog({ submit: { label: 'Go', hint: 'Need name' } });
+
+        expect(screen.queryByText('Need name')).toBeNull();
+    });
 });

@@ -15,3 +15,13 @@ export async function PATCH(
         return handleApiError(error, { action: 'update character draft' });
     }
 }
+
+export async function DELETE(_request: Request, { params }: CharacterRouteContext) {
+    try {
+        const { id, characterId } = await params;
+
+        return await withdrawDraft(id, characterId);
+    } catch (error) {
+        return handleApiError(error, { action: 'withdraw character draft' });
+    }
+}

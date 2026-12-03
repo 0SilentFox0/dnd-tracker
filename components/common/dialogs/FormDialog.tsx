@@ -1,6 +1,7 @@
 'use client';
 
 import { type FormEvent, type ReactNode, useId } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +18,7 @@ interface FormDialogProps {
         label: ReactNode;
         canSubmit?: boolean;
         pending?: boolean;
+        hint?: ReactNode;
     };
     cancel?: { label: ReactNode; disabled?: boolean };
     form?: { id?: string; className?: string; noValidate?: boolean };
@@ -35,11 +37,17 @@ export function FormDialog({
     onSubmit,
     children,
 }: FormDialogProps) {
+    const t = useTranslations('common.form');
+
     const generatedId = useId();
+
+    const hintId = `${generatedId}-hint`;
 
     const formId = form?.id ?? generatedId;
 
     const { canSubmit = true, pending = false } = submit;
+
+    const showHint = !canSubmit && !pending;
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -64,9 +72,18 @@ export function FormDialog({
                             {cancel.label}
                         </Button>
                     )}
+                    {showHint && (
+                        <p
+                            id={hintId}
+                            className="mr-auto text-sm text-hud-muted"
+                        >
+                            {submit.hint ?? t('fillRequired')}
+                        </p>
+                    )}
                     <Button
                         type="submit"
                         form={formId}
+                        aria-describedby={showHint ? hintId : undefined}
                         disabled={!canSubmit || pending}
                     >
                         {submit.label}
