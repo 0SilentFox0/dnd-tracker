@@ -24,7 +24,9 @@ export function KnownSpellsEditor({
 
     const { data: spells = [] } = useSpells(campaignId);
 
-    const update = useUpdateCharacter(campaignId, characterId);
+    const update = useUpdateCharacter(campaignId, characterId, {
+        awaitInvalidation: true,
+    });
 
     if (!character) return null;
 
@@ -34,7 +36,7 @@ export function KnownSpellsEditor({
 
     const byId = new Map(spells.map((s) => [s.id, s]));
 
-    const save = (next: string[]) => update.mutate({ knownSpells: next });
+    const save = (next: string[]) => void update.mutateAsync({ knownSpells: next }).catch(() => undefined);
 
     const available = wfrpSpells.filter((s) => !known.includes(s.id));
 

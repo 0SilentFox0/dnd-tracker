@@ -2,11 +2,13 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const mutate = vi.fn();
+const mutate = vi.fn(() => Promise.resolve());
+
+let pending = false;
 
 vi.mock('@/lib/hooks/characters', () => ({
     useCharacter: () => ({ data: { knownSpells: ['a', 'b'] } }),
-    useUpdateCharacter: () => ({ mutate, isPending: false }),
+    useUpdateCharacter: () => ({ mutateAsync: mutate, get isPending() { return pending; } }),
 }));
 
 vi.mock('@/lib/hooks/spells', () => ({
@@ -26,7 +28,11 @@ vi.mock('@/lib/hooks/spells', () => ({
 
 import { KnownSpellsEditor } from '@/systems/wfrp/ui/spells/KnownSpellsEditor';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    pending = false;
+    mutate.mockClear();
+});
 
 describe('KnownSpellsEditor', () => {
     it('lists known spells and removes one through the update path', () => {
@@ -37,5 +43,19 @@ describe('KnownSpellsEditor', () => {
         fireEvent.click(screen.getAllByRole('button')[0]);
 
         expect(mutate).toHaveBeenCalledWith({ knownSpells: ['b'] });
+    });
+
+    it('disables remove buttons while a save is pending, so a quick second edit cannot overwrite the first', () => {
+        pending = true;
+
+        render(<KnownSpellsEditor campaignId="c" characterId="h" />);
+
+        for (const b of screen.getAllByRole('button'))
+            if (b.getAttribute('aria-label') != null)
+                expect((b as HTMLButtonElement).disabled).toBe(true);
+
+        fireEvent.click(screen.getAllByRole('button')[0]);
+
+        expect(mutate).not.toHaveBeenCalled();
     });
 });

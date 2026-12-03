@@ -68,8 +68,13 @@ export function useCreateCharacter(campaignId: string) {
     });
 }
 
-export function useUpdateCharacter(campaignId: string, characterId: string) {
+export function useUpdateCharacter(
+    campaignId: string,
+    characterId: string,
+    opts?: { awaitInvalidation?: boolean }
+) {
     return useCrudMutation({
+        awaitInvalidation: opts?.awaitInvalidation,
         mutationFn: (data: CharacterFormData) =>
             updateCharacter(campaignId, characterId, data),
         invalidateKeys: [
