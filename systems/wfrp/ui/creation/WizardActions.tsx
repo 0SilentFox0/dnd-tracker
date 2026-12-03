@@ -8,6 +8,7 @@ import type { WfrpDraftFormState } from './types';
 import { ActionBar } from '@/components/ui/action-bar';
 import { Button } from '@/components/ui/button';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
 
 export function WizardActions({
@@ -23,7 +24,7 @@ export function WizardActions({
 }) {
     const t = useTranslations('wfrpCreation.wizard');
 
-    const te = useTranslations('wfrpCreation.errors');
+    const te = useTranslator('wfrpCreation');
 
     const tc = useTranslations('common');
 
@@ -34,8 +35,8 @@ export function WizardActions({
     const last = step.index === step.total - 1;
 
     const issueTexts = submit.issueCodes
-        .filter((code) => te.has(code as never))
-        .map((code) => te(code as never));
+        .filter((code) => te.has(`errors.${code}`))
+        .map((code) => te(`errors.${code}`));
 
     return (
         <ActionBar

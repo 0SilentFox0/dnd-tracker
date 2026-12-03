@@ -10,6 +10,7 @@ import {
     CREATURE_TRAITS,
     GROUP_PASSIONS,
     PASSION_KINDS,
+    type PassionKind,
     PSYCHOLOGY_KINDS,
     TALENT_KINDS,
     TRAIT_ATTACKS,
@@ -128,7 +129,7 @@ const passion = {
                 input: 'text',
                 optional: true,
                 visibleWhen: (v: Record<string, unknown>) =>
-                    GROUP_PASSIONS.includes(v.passion as never),
+                    GROUP_PASSIONS.includes(v.passion as PassionKind),
             },
         ],
         describe: (e: Of<'wfrpPassion'>): Segment[] => [

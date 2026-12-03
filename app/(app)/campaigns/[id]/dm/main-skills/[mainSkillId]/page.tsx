@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { findMainSkillRow } from '@/lib/server/skills/page-loaders';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function EditMainSkillPage({
@@ -14,9 +14,7 @@ export default async function EditMainSkillPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    const mainSkill = await prisma.mainSkill.findFirst({
-        where: { id: mainSkillId, campaignId: id },
-    });
+    const mainSkill = await findMainSkillRow(id, mainSkillId);
 
     if (!mainSkill) {
         notFound();

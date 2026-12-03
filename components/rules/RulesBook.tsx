@@ -90,10 +90,11 @@ export function RulesBook({
         (key) => active[key].mechanic && editors[key]
     );
 
+    const mechanicKey = mechanicKeys.join(',');
+
     const keys = useMemo(
-        () => ['system', ...mechanicKeys],
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [mechanicKeys.join(',')]
+        () => ['system', ...(mechanicKey ? mechanicKey.split(',') : [])],
+        [mechanicKey]
     );
 
     const { section, setSection } = useRulesSection(keys);

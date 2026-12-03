@@ -1,6 +1,6 @@
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { listMainSkillRows } from '@/lib/server/skills/page-loaders';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function DMMainSkillsPage({
@@ -12,10 +12,7 @@ export default async function DMMainSkillsPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    const mainSkills = await prisma.mainSkill.findMany({
-        where: { campaignId: id },
-        orderBy: { createdAt: 'asc' },
-    });
+    const mainSkills = await listMainSkillRows(id);
 
     return (
         <SystemDmPage

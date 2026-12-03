@@ -10,7 +10,7 @@ export const sectionItems = (
     keys?: readonly string[]
 ) =>
     itemsFromShape(
-        sectionSchemas[name].shape as never,
+        sectionSchemas[name].shape,
         asRecord(asRecord(SECTION_DEFAULTS)[name]),
         keys
     );

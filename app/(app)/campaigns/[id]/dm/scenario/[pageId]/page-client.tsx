@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronsUpDown, History, Moon, Sun } from 'lucide-react';
@@ -106,9 +106,12 @@ function ScenarioPageBody({
 
     const { start: startEdit } = edit;
 
-    useEffect(() => {
+    const openOnArrival = useEffectEvent(() => {
         if (startEditing && canEdit) startEdit(page);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- open once on arrival
+    });
+
+    useEffect(() => {
+        openOnArrival();
     }, []);
 
     const [hideNotes, setHideNotes] = useState(false);

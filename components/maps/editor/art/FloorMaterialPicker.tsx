@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import { useSearch } from '@/lib/hooks/common';
+import { useTranslator } from '@/lib/i18n/use-translator';
 
 const FLOORS = FLOOR_MATERIALS.flatMap((material) => {
     const tile = TILE_CATALOG.find((def) => def.id === material.code);
@@ -26,11 +27,11 @@ export function FloorMaterialPicker({
 }) {
     const t = useTranslations('maps.editor.tiles');
 
-    const labels = useTranslations('tileLabels');
+    const labels = useTranslator('tileLabels');
 
     const label = useCallback(
         (key: string) =>
-            labels.has(key as never) ? labels(key as never) : key,
+            labels.has(key) ? labels(key) : key,
         [labels]
     );
 

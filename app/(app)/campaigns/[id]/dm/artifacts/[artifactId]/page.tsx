@@ -1,7 +1,10 @@
 import { redirect } from 'next/navigation';
 
 import { ArtifactEditForm } from '@/components/artifacts/ArtifactEditForm';
-import { prisma } from '@/lib/db';
+import {
+    findArtifactRow,
+    listArtifactSetOptions,
+} from '@/lib/server/artifacts/page-loaders';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { readAbilities } from '@/lib/utils/abilities/read';
 import { armorStatsFromRow } from '@/lib/utils/artifacts/armor-stats';
@@ -17,19 +20,13 @@ export default async function EditArtifactPage({
 
     await requireCampaignDM(id);
 
-    const artifact = await prisma.artifact.findFirst({
-        where: { id: artifactId, campaignId: id },
-    });
+    const artifact = await findArtifactRow(id, artifactId);
 
     if (!artifact) {
         redirect(`/campaigns/${id}/dm/artifacts`);
     }
 
-    const artifactSets = await prisma.artifactSet.findMany({
-        where: { campaignId: id },
-        select: { id: true, name: true },
-        orderBy: { createdAt: 'desc' },
-    });
+    const artifactSets = await listArtifactSetOptions(id);
 
     const { abilities, issues } = readAbilities('artifact', artifact);
 

@@ -1,8 +1,7 @@
 import { redirect } from 'next/navigation';
 
-import { CharacterType } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
+import { findPlayerCharacterId } from '@/lib/server/characters/core/find-player-character';
 
 export default async function PlayerCharacterEditPage({
     params,
@@ -13,17 +12,7 @@ export default async function PlayerCharacterEditPage({
 
     const { userId, isDM } = await requireCampaignMember(id);
 
-    const character = isDM
-        ? await prisma.character.findFirst({
-              where: {
-                  campaignId: id,
-                  controlledBy: userId,
-                  type: CharacterType.PLAYER,
-              },
-              orderBy: { createdAt: 'desc' },
-              select: { id: true },
-          })
-        : null;
+    const character = isDM ? await findPlayerCharacterId(id, userId) : null;
 
     redirect(
         character

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { STAMP_BIOMES } from '@/lib/constants/map-art/stamps';
 import { ALL_CATEGORIES, useStampPalette } from '@/lib/hooks/battle-maps';
+import { useTranslator } from '@/lib/i18n/use-translator';
 
 const THUMB_PX = 64;
 
@@ -21,15 +22,15 @@ export function StampPalette({
 }) {
     const t = useTranslations('maps.editor.stamps');
 
-    const names = useTranslations();
+    const names = useTranslator();
 
-    const palette = useStampPalette((key) => names(key as never));
+    const palette = useStampPalette((key) => names(key));
 
     const categories = [
         { value: ALL_CATEGORIES, label: t('categoryAll') },
         ...palette.categories.map((c) => ({
             value: c,
-            label: names(`mapStamps.category.${c}` as never),
+            label: names(`mapStamps.category.${c}`),
         })),
     ];
 
@@ -61,7 +62,7 @@ export function StampPalette({
             />
             <div className="grid grid-cols-3 gap-1">
                 {palette.items.map((def) => {
-                    const name = names(def.nameKey as never);
+                    const name = names(def.nameKey);
 
                     return (
                         <Button

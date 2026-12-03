@@ -189,7 +189,7 @@ export async function getIntent(
 
 export async function listIntents(
     caller: AssistantCaller,
-    input: { cursor?: string; limit?: number; status?: IntentStatus } = {},
+    input: { cursor?: string; limit?: number; status?: IntentStatus | (string & {}) } = {},
     db: IntentDb = prisma
 ): Promise<IntentPage> {
     const { cursor, limit, status } = parseInput(intentPageSchema, input);

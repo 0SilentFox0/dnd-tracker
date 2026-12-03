@@ -2,9 +2,8 @@ import { notFound } from 'next/navigation';
 
 import { DeckEditorPageClient } from './page-client';
 
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
-import { toSlideDeck } from '@/lib/server/show/deck-store';
+import { getDeck } from '@/lib/server/show/deck-store';
 
 export default async function DeckEditorPage({
     params,
@@ -15,11 +14,9 @@ export default async function DeckEditorPage({
 
     await requireCampaignDM(id);
 
-    const row = await prisma.slideDeck.findFirst({
-        where: { id: deckId, campaignId: id },
-    });
+    const deck = await getDeck(id, deckId);
 
-    if (!row) notFound();
+    if (!deck) notFound();
 
-    return <DeckEditorPageClient campaignId={id} deck={toSlideDeck(row)} />;
+    return <DeckEditorPageClient campaignId={id} deck={deck} />;
 }

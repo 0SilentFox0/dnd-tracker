@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 import {
     ARMOUR_SLOTS,
@@ -68,9 +68,10 @@ export function useArtifactStatsDraft({
 
     const stale = value != null && parsed?.type !== kind;
 
+    const dropStale = useEffectEvent(() => onChange(null));
+
     useEffect(() => {
-        if (stale) onChange(null);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        if (stale) dropStale();
     }, [stale]);
 
     const update = (next: WfrpItemStats) => {

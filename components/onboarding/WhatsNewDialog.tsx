@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import Link from 'next/link';
 
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -20,13 +20,14 @@ export function WhatsNewDialog({
 
     const [newIds, setNewIds] = useState<Set<string>>(() => new Set());
 
-    useEffect(() => {
-        if (!open) return;
-
+    // snapshot once per open: markSeen empties `unseen`
+    const snapshot = useEffectEvent(() => {
         setNewIds(new Set(unseen.map((e) => e.id)));
         markSeen();
-        // snapshot once per open: markSeen empties `unseen`
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+    });
+
+    useEffect(() => {
+        if (open) snapshot();
     }, [open]);
 
     return (

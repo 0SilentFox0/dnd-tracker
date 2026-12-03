@@ -21,9 +21,9 @@ export function useAttackSteps({
 }) {
     const order = scene.battle.initiativeOrder;
 
-    const byId = (id: string) => order.find((p) => p.basicInfo.id === id);
-
     const steps = useMemo<DamageStep[][]>(() => {
+        const byId = (id: string) => order.find((p) => p.basicInfo.id === id);
+
         if (!attacker || !attack || state.step !== 'summary') return [];
 
         return state.strikes
@@ -49,8 +49,6 @@ export function useAttackSteps({
                     viewer: scene.viewer,
                 });
             });
-        // byId reads order, which is already in deps
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         attacker,
         attack,

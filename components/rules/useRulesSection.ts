@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { useIsCompact } from '@/lib/hooks/common';
@@ -25,11 +25,15 @@ export function useRulesSection(keys: readonly string[]) {
 
     const [section, setLocal] = useState(() => fromUrl(urlValue));
 
+    const keysKey = keys.join(',');
+
+    const resolve = useEffectEvent((raw: string | null | undefined) =>
+        setLocal(fromUrl(raw))
+    );
+
     useEffect(() => {
-        setLocal(fromUrl(urlValue));
-        // keys settle after the first render; re-resolve only when the URL moves
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [urlValue, keys.join(',')]);
+        resolve(urlValue);
+    }, [urlValue, keysKey]);
 
     const urlFor = (key: string | null) => {
         const next = new URLSearchParams(params?.toString());

@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { findBackgroundRow } from '@/lib/server/content/page-rows';
 import { toBackgroundData } from '@/lib/utils/backgrounds/row';
 import { parseRules } from '@/lib/utils/rules/schema';
 
@@ -26,9 +26,7 @@ export default async function EditBackgroundPage({
             </p>
         );
 
-    const row = await prisma.background.findFirst({
-        where: { id: backgroundId, campaignId: id },
-    });
+    const row = await findBackgroundRow(id, backgroundId);
 
     if (!row) redirect(`/campaigns/${id}/dm/backgrounds`);
 

@@ -5,9 +5,8 @@ import '@/lib/server/systems/registry';
 import { PlayerDraftForm } from '@/components/characters/player-draft/PlayerDraftForm';
 import { systemUiOf } from '@/components/systems';
 import { SystemGate } from '@/components/systems/SystemGate';
-import { CharacterType } from '@/lib/constants/characters';
-import { prisma } from '@/lib/db';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
+import { findPlayerCharacterId } from '@/lib/server/characters/core/find-player-character';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function NewPlayerCharacterPage({
@@ -23,14 +22,7 @@ export default async function NewPlayerCharacterPage({
 
     if (isDM) redirect(`/campaigns/${id}/dm/characters/new?type=player`);
 
-    const existing = await prisma.character.findFirst({
-        where: {
-            campaignId: id,
-            controlledBy: userId,
-            type: CharacterType.PLAYER,
-        },
-        select: { id: true },
-    });
+    const existing = await findPlayerCharacterId(id, userId);
 
     if (existing) redirect(`/campaigns/${id}/character`);
 

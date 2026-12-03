@@ -18,11 +18,14 @@ type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 
 const CARDINALS: readonly Direction8[] = ['n', 'e', 's', 'w'];
 
-export const FORCED_SKIPS_TURN: ReadonlySet<ForcedActionKind> = new Set([
+const FORCED_SKIPS_TURN: ReadonlySet<ForcedActionKind> = new Set([
     'halt',
     'drop',
     'prone',
 ]);
+
+export const forcedSkipsTurn = (a: ForcedActionKind | undefined): boolean =>
+    a !== undefined && FORCED_SKIPS_TURN.has(a);
 
 export const FORCED_BLOCKS_ACTIONS = (a: ForcedActionKind): boolean =>
     a !== 'normal';

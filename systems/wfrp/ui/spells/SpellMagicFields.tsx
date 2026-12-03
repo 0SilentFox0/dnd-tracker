@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 
 import { AttributeRows } from './AttributeRows';
 import { MagicSelects } from './MagicSelects';
@@ -68,9 +68,10 @@ export function SpellMagicFields({
         !['auto', 'systemTest'].includes(formData.resolution.kind) ||
         formData.cost === 'long';
 
+    const normalise = useEffectEvent(() => setFormData(asMagicSpell(formData)));
+
     useEffect(() => {
-        if (needsNormalising) setFormData(asMagicSpell(formData));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        if (needsNormalising) normalise();
     }, [needsNormalising]);
 
     const te = (key: string) => t(`wfrpMagic.ui.editor.${key}`);

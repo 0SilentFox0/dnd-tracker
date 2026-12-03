@@ -1,5 +1,5 @@
 import { ArtifactCreateForm } from '@/components/artifacts/ArtifactCreateForm';
-import { prisma } from '@/lib/db';
+import { listArtifactSetOptions } from '@/lib/server/artifacts/page-loaders';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function NewArtifactPage({
@@ -11,11 +11,7 @@ export default async function NewArtifactPage({
 
     await requireCampaignDM(id);
 
-    const artifactSets = await prisma.artifactSet.findMany({
-        where: { campaignId: id },
-        select: { id: true, name: true },
-        orderBy: { createdAt: 'desc' },
-    });
+    const artifactSets = await listArtifactSetOptions(id);
 
     return <ArtifactCreateForm campaignId={id} artifactSets={artifactSets} />;
 }

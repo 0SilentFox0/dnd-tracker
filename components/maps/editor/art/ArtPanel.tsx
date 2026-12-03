@@ -23,6 +23,7 @@ import {
     type useMapArtSave,
 } from '@/lib/hooks/battle-maps';
 import { useConfirm } from '@/lib/hooks/common';
+import { useTranslator } from '@/lib/i18n/use-translator';
 
 type Art = ReturnType<typeof useMapArtEditor>;
 
@@ -43,11 +44,13 @@ const NO_ART = {
 function BlockedMaterialPicker({ materials }: { materials: Art['materials'] }) {
     const t = useTranslations('maps.editor.art');
 
+    const tm = useTranslator('maps');
+
     const options = [
         { id: null, label: t('blockedMaterials.none') },
         ...BLOCKED_MATERIALS.map(({ id }) => ({
             id,
-            label: t(`blockedMaterials.${id}` as never),
+            label: tm(`editor.art.blockedMaterials.${id}`),
         })),
     ];
 

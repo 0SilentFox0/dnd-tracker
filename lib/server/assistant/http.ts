@@ -88,7 +88,7 @@ async function listResponse(
             cursor,
             limit,
             ...(url.searchParams.has('status') && {
-                status: url.searchParams.get('status') as never,
+                status: url.searchParams.get('status') ?? undefined,
             }),
         })
     );

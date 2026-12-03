@@ -1,9 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-
 import { HudToggleChip } from '@/components/hud';
 import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
+import { useTranslator } from '@/lib/i18n/use-translator';
 
 export function WallMaterialPicker({
     selected,
@@ -12,7 +11,7 @@ export function WallMaterialPicker({
     selected: string;
     onSelect: (id: string) => void;
 }) {
-    const t = useTranslations('maps.editor.art.wallMaterial');
+    const t = useTranslator('maps');
 
     return (
         <div className="flex flex-wrap gap-1.5">
@@ -22,7 +21,7 @@ export function WallMaterialPicker({
                     active={selected === id}
                     onClick={() => onSelect(id)}
                 >
-                    {t(id as never)}
+                    {t(`editor.art.wallMaterial.${id}`)}
                 </HudToggleChip>
             ))}
         </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { useIsCompact } from '@/lib/hooks/common';
@@ -41,12 +41,14 @@ export function useReferenceSelection({
 
     const urlSection = params.get('s');
 
-    useEffect(() => {
+    const applyUrlSection = useEffectEvent(() => {
         const s = SECTIONS.find((v) => v === urlSection);
 
         if (s && s !== section.value) section.set(s);
-        // initial URL only
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+    });
+
+    useEffect(() => {
+        applyUrlSection();
     }, []);
 
     const urlFor = (key: RefKey | null) => {
