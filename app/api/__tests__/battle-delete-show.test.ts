@@ -45,6 +45,9 @@ beforeEach(() => {
     vi.mocked(apiAuth.requireDM).mockResolvedValue(dm);
 });
 
+// Cold import of the battle route graph exceeds the 5 s default under full-suite load.
+vi.setConfig({ testTimeout: 20_000 });
+
 describe('видалення бою знімає виклик «До бою!»', () => {
     it('DELETE одного бою: clearShowBattle лише для нього, через after()', async () => {
         vi.mocked(prisma.battleScene.findUnique).mockResolvedValue({

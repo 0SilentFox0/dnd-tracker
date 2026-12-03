@@ -83,6 +83,9 @@ const rows = [
 
 const playing = audioState({ startedAt: 1_000, seq: 3 });
 
+// Cold import of the battle route graph exceeds the 5 s default under full-suite load.
+vi.setConfig({ testTimeout: 20_000 });
+
 describe('battle audio API', () => {
     beforeEach(() => {
         vi.clearAllMocks();

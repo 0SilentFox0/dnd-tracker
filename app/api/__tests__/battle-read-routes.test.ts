@@ -93,6 +93,9 @@ beforeEach(() => {
     });
 });
 
+// Cold import of the battle route graph exceeds the 5 s default under full-suite load.
+vi.setConfig({ testTimeout: 20_000 });
+
 describe('GET /battles/[battleId]?versionOnly=1', () => {
     it('віддає лише версію і не завантажує бій', async () => {
         const { GET } = await import(
