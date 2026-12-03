@@ -165,6 +165,7 @@ export interface AnchoredZoneState {
     onEnter?: ZoneTrigger;
     onTurnStart?: ZoneTrigger;
     endsWhenStartOutside?: boolean;
+    suppress?: 'magic';
     attackBonus?: number;
     dice?: string;
 }

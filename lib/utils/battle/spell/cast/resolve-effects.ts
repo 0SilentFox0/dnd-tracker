@@ -33,6 +33,7 @@ import {
     targetOf,
 } from '@/lib/utils/battle/spell/cast/state';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
+import { applySuppressConditions } from '@/lib/utils/battle/spell/cast/suppress-conditions';
 import { transformRequests } from '@/lib/utils/battle/spell/cast/transform';
 import {
     applyWeaponOverrides,
@@ -201,6 +202,17 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         flow.ps = applied.participants;
         flow.messages.push(...applied.messages);
     }
+
+    applySuppressConditions({
+        flow,
+        effects: chosenSpellOnly(effects, params.optionIndex),
+        targetIds: targetIds.filter((id) => {
+            const o = state.outcomes?.get(id);
+
+            return !o || (!o.skip && !o.negateEffects);
+        }),
+        round: params.currentRound,
+    });
 
     applyAnchoredZones({
         flow,

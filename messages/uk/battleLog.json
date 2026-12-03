@@ -411,6 +411,7 @@
     "riderCharges": "✨ {holder}: {ability} — {charges} {charges, plural, one {заряд} few {заряди} many {зарядів} other {заряду}} (+{dice} {type})",
     "anchoredEnds": "✨ {target}: «{spell}» закінчується (початок ходу поза аурою)",
     "anchoredAura": "✨ {holder}: «{ability}» — аура {radius} фт",
+    "conditionsSuppressed": "🕊️ {target}: стани призупинено на {rounds} раундів",
     "autoReaction": "⚡ {holder}: реакція «{spell}» → {attacker}",
     "delayed": "⏳ {target}: «{spell}» прибуде в раунді {round} ({feet} фт)",
     "pacified": "🕊 {caster}: не завдає шкоди ({spell})",

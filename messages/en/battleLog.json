@@ -411,6 +411,7 @@
     "riderCharges": "✨ {holder}: {ability} — {charges} {charges, plural, one {charge} other {charges}} (+{dice} {type})",
     "anchoredEnds": "✨ {target}: “{spell}” ends (the turn started outside the aura)",
     "anchoredAura": "✨ {holder}: “{ability}” — {radius} ft aura",
+    "conditionsSuppressed": "🕊️ {target}: conditions suppressed for {rounds} rounds",
     "autoReaction": "⚡ {holder}: reaction “{spell}” → {attacker}",
     "delayed": "⏳ {target}: “{spell}” arrives in round {round} ({feet} ft)",
     "pacified": "🕊 {caster}: deals no damage ({spell})",
