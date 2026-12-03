@@ -373,6 +373,7 @@
     "badStrikeRoll": "Некоректний кидок атаки для цілі {target}",
     "rollsRequired": "d20Roll, attackRoll або attackRolls обов'язковий",
     "oneTargetRequired": "Потрібно вказати хоча б одну ціль",
+    "segmentOrParticipant": "Оберіть або істоту, або сегмент стіни, але не обох",
     "fortuneNotFree": "Удача не діє на вільний каст",
     "barrierDuration": "Барʼєру потрібна тривалість у раундах",
     "mapOccupied": "Клітинка зайнята або поза полем",
@@ -431,6 +432,9 @@
     "zoneAutoHit": "🎯 {target}: «{spell}» — влучає автоматично (у цій системі немає кидка атаки)",
     "zonePull": "🌀 {name}: «{spell}» тягне назад до центру",
     "zoneMoved": "🌀 {caster}: пересуває «{spell}»",
+    "segmentHit": "🧱 {name}: сегмент стіни — атака {roll}+{bonus}={total} проти КЗ {ac}: влучання, шкода {damage}",
+    "segmentMiss": "🧱 {name}: сегмент стіни — атака {roll}+{bonus}={total} проти КЗ {ac}: промах",
+    "segmentDestroyed": "🧱 {name} руйнує сегмент стіни",
     "teleport": "🌀 {mover}: телепортується",
     "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна"
   },

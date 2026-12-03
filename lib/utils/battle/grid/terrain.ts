@@ -117,14 +117,36 @@ function withoutOrphanZones(map: BattleMapConfig): BattleMapConfig {
     return Object.keys(kept).length > 0 ? { ...rest, spellZones: kept } : rest;
 }
 
+function withoutOrphanSegments(map: BattleMapConfig): BattleMapConfig {
+    const { wallSegments, ...rest } = map;
+
+    if (!wallSegments) return map;
+
+    const kept = Object.fromEntries(
+        Object.entries(wallSegments).flatMap(([id, seg]) => {
+            const cells = seg.cells.filter(
+                (k) => map.terrain?.[k]?.segmentId === id
+            );
+
+            return cells.length > 0 ? [[id, { ...seg, cells }] as const] : [];
+        })
+    );
+
+    return Object.keys(kept).length > 0
+        ? { ...rest, wallSegments: kept }
+        : rest;
+}
+
 export function replaceTerrain(
     map: BattleMapConfig,
     terrain: Record<string, TerrainCell> | null | undefined
 ): BattleMapConfig {
     const { terrain: _old, ...rest } = map;
 
-    return withoutOrphanZones(
-        terrain && Object.keys(terrain).length > 0 ? { ...rest, terrain } : rest
+    return withoutOrphanSegments(
+        withoutOrphanZones(
+            terrain && Object.keys(terrain).length > 0 ? { ...rest, terrain } : rest
+        )
     );
 }
 
@@ -192,7 +214,7 @@ export function removeSpellZones(
 }
 
 const terrainId = (c: TerrainCell) =>
-    `${c.kind}|${c.label ?? ''}|${c.untilRound ?? ''}|${c.damage ? JSON.stringify(c.damage) : ''}|${c.difficult ? 1 : 0}${c.obscured ? 1 : 0}${c.blocksSight ? 1 : 0}|${c.zoneId ?? ''}`;
+    `${c.kind}|${c.label ?? ''}|${c.untilRound ?? ''}|${c.damage ? JSON.stringify(c.damage) : ''}|${c.difficult ? 1 : 0}${c.obscured ? 1 : 0}${c.blocksSight ? 1 : 0}|${c.zoneId ?? ''}|${c.segmentId ?? ''}|${c.seeThrough ? 1 : 0}${c.blocksFire ? 1 : 0}${c.cover ?? ''}`;
 
 export function diffTerrain(
     before: BattleMapConfig['terrain'],

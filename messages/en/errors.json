@@ -396,6 +396,7 @@
   "zoneMoveNoAction": "No action left to move the zone",
   "zoneMoveTooFar": "The zone cannot reach that far",
   "zoneMoveOffMap": "Target is off the map",
+  "segmentNotFound": "That wall segment no longer exists",
   "battleNoSuchLegendary": "The participant has no such legendary action",
   "battleNoSuchLegendarySpell": "The participant has no such legendary spell action",
   "battleOneOnField": "At least one participant must be on the field",

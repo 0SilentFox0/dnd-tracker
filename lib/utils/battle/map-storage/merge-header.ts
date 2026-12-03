@@ -6,6 +6,7 @@ import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
 
 const BATTLE_KEYS: ReadonlySet<string> = new Set([
     'spellZones',
+    'wallSegments',
     'weather',
     'motion',
     ...MODE_MAP_KEYS,

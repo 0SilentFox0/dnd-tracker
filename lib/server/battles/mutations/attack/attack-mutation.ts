@@ -20,6 +20,7 @@ import {
     canUseInspiration,
     spendInspiration,
 } from '@/lib/utils/battle/attack/inspiration';
+import { spendAttack } from '@/lib/utils/battle/attack/off-hand';
 import {
     findAttack,
     requestedTargetIds,
@@ -29,15 +30,21 @@ import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { attackReachError } from '@/lib/utils/battle/grid';
-import { withLines } from '@/lib/utils/battle/log/lines';
+import { attackSegment } from '@/lib/utils/battle/grid/wall-segments';
+import { lineText, withLines } from '@/lib/utils/battle/log/lines';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    battleActionToEvent,
+    BattleRuleError,
+    systemEvent,
+} from '@/lib/utils/battle/store';
 import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
+import { REJECT } from '@/lib/utils/battle/store/reject';
 import {
     applyAbilitySummons,
     type SummonDeps,
@@ -46,6 +53,7 @@ import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
 import { planHolds } from '@/lib/utils/battle/turn/victory';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { assertAttackRolls } from '@/lib/utils/battle/validation/dice-checks';
+import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 export type AttackBody = z.infer<typeof attackBodyInputSchema>;
@@ -142,6 +150,76 @@ async function loadHitSpells(
     return new Map(rows.map((r) => [r.id, toCastableSpell(r)]));
 }
 
+function attackSegmentMutation(
+    ctx: BattleMutationContext,
+    data: Omit<AttackBody, 'endTurn' | 'targetSegmentId'> & {
+        targetSegmentId: string;
+    },
+    endTurn: boolean,
+    serverRolls: boolean | undefined
+): MutationResult {
+    const attacker = findParticipant(ctx.participants, data.attackerId);
+
+    const attack =
+        attacker && findAttack(attacker, data.attackId, data.offHand);
+
+    if (!attacker || !attack)
+        throw ruleErrorOf('action_rejected', REJECT.noSuchAbility);
+
+    if (!ctx.meta.map?.wallSegments?.[data.targetSegmentId])
+        throw ruleErrorOf('action_rejected', API_ERRORS.SEGMENT_NOT_FOUND);
+
+    assertAmmo(attacker, attack);
+    assertCanAct(ctx, data.attackerId);
+
+    const rng = rngOf(ctx);
+
+    const out = attackSegment({
+        map: ctx.meta.map,
+        attacker,
+        attack,
+        segmentId: data.targetSegmentId,
+        rng,
+        rules: ctx.meta.rules,
+        d20: serverRolls || data.serverRoll ? undefined : data.d20Roll,
+    });
+
+    const order = replaceParticipant(
+        ctx.participants,
+        spendAmmo(
+            spendAttack(attacker, ctx.participants, attack, ctx.meta.rules),
+            attack
+        )
+    );
+
+    const events = [systemEvent(ctx.scene.round, lineText(out.log, ' | '))];
+
+    if (!endTurn)
+        return {
+            participants: order,
+            pending: ctx.pending,
+            events,
+            scene: { map: out.map },
+        };
+
+    const advanced = advanceTurn({
+        participants: order,
+        pending: ctx.pending,
+        scene: ctx.scene,
+        rng,
+        map: out.map,
+        rules: ctx.meta.rules,
+        hold: planHolds(ctx.meta.plan),
+    });
+
+    return {
+        participants: advanced.participants,
+        pending: advanced.pending,
+        scene: { map: out.map, ...advanced.scene },
+        events: [...events, ...advanced.actions.map(battleActionToEvent)],
+    };
+}
+
 export function createAttackMutation(
     deps: AttackMutationDeps = defaultDeps,
     options: { serverRolls?: boolean } = {}
@@ -155,6 +233,14 @@ export function createAttackMutation(
         const serverRolls = replay.serverRolls ?? options.serverRolls;
 
         const { endTurn, ...rest } = body;
+
+        if (rest.targetSegmentId)
+            return attackSegmentMutation(
+                ctx,
+                { ...rest, targetSegmentId: rest.targetSegmentId },
+                endTurn,
+                serverRolls
+            );
 
         const data = {
             ...rest,

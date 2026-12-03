@@ -373,6 +373,7 @@
     "badStrikeRoll": "Invalid attack roll for target {target}",
     "rollsRequired": "d20Roll, attackRoll or attackRolls is required",
     "oneTargetRequired": "At least one target is required",
+    "segmentOrParticipant": "Choose either a creature or a wall segment, not both",
     "fortuneNotFree": "Fortune does not apply to a free cast",
     "barrierDuration": "A barrier needs a duration in rounds",
     "mapOccupied": "The cell is occupied or outside the field",
@@ -431,6 +432,9 @@
     "zoneAutoHit": "🎯 {target}: “{spell}” — hits automatically (this system has no attack roll)",
     "zonePull": "🌀 {name}: “{spell}” pulls back to the centre",
     "zoneMoved": "🌀 {caster} moves “{spell}”",
+    "segmentHit": "🧱 {name}: wall segment — attack {roll}+{bonus}={total} vs AC {ac}: hit, {damage} damage",
+    "segmentMiss": "🧱 {name}: wall segment — attack {roll}+{bonus}={total} vs AC {ac}: miss",
+    "segmentDestroyed": "🧱 {name} destroys the wall segment",
     "teleport": "🌀 {mover}: teleports",
     "teleportBlocked": "🌀 {mover}: the destination cell is blocked or out of reach"
   },

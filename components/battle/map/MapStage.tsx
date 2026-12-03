@@ -13,6 +13,7 @@ import { type GridCellActions, GridLayer } from './grid/GridLayer';
 import { MapPathPreview } from './grid/MapPathPreview';
 import { HazardFxCanvas } from './hazard-fx/HazardFxCanvas';
 import { HazardTags } from './hazard-fx/HazardTags';
+import { SegmentBars } from './hazard-fx/SegmentBars';
 import { DoorsLayer } from './layers/DoorsLayer';
 import { MapBackground } from './layers/MapBackground';
 import { StrokeLayer, TemplateLayer } from './layers/MapLayers';
@@ -281,6 +282,7 @@ function MapStageImpl({
             {fxLive && dmView && !phone && !rotated && round !== undefined && (
                 <HazardTags map={map} round={round} cellPx={cellPx} />
             )}
+            <SegmentBars map={map} cellPx={cellPx} />
             {fog && (
                 <FogWindowContext.Provider value={gridWindow}>
                     <MapFogLayer map={map} cellPx={cellPx} {...fog} />

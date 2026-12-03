@@ -396,6 +396,7 @@
   "zoneMoveNoAction": "Немає дії, щоб пересунути зону",
   "zoneMoveTooFar": "Зона не сягає так далеко",
   "zoneMoveOffMap": "Ціль поза картою",
+  "segmentNotFound": "Цього сегмента стіни вже немає",
   "battleNoSuchLegendary": "У учасника немає такої легендарної дії",
   "battleNoSuchLegendarySpell": "У учасника немає такої легендарної дії заклинання",
   "battleOneOnField": "Хоча б один учасник має бути на полі",

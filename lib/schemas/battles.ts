@@ -436,6 +436,7 @@ const attackBodyShape = {
     attackerId: z.string(),
     targetId: z.string().optional(),
     targetIds: z.array(z.string()).optional(),
+    targetSegmentId: z.string().max(120).optional(),
     attackId: z.string().optional(),
     d20Roll: z.number().int().min(1).max(100).optional(),
     attackRoll: z.number().int().min(1).max(100).optional(),
@@ -476,11 +477,21 @@ export const attackBodySchema = z
     )
     .refine(
         (d) =>
+            d.targetSegmentId !== undefined ||
             d.targetId !== undefined ||
             (d.targetIds !== undefined && d.targetIds.length > 0),
         {
             message: REJECT.oneTargetRequired,
             path: ['targetIds'],
+        }
+    )
+    .refine(
+        (d) =>
+            d.targetSegmentId === undefined ||
+            (d.targetId === undefined && !d.targetIds?.length),
+        {
+            message: REJECT.segmentOrParticipant,
+            path: ['targetSegmentId'],
         }
     );
 

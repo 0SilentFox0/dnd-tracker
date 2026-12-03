@@ -430,6 +430,7 @@ export const API_ERRORS = {
     ZONE_MOVE_NO_ACTION: 'errors.zoneMoveNoAction',
     ZONE_MOVE_TOO_FAR: 'errors.zoneMoveTooFar',
     ZONE_MOVE_OFF_MAP: 'errors.zoneMoveOffMap',
+    SEGMENT_NOT_FOUND: 'errors.segmentNotFound',
     BATTLE_NO_SUCH_LEGENDARY: 'errors.battleNoSuchLegendary',
     BATTLE_NO_SUCH_LEGENDARY_SPELL: 'errors.battleNoSuchLegendarySpell',
     BATTLE_ONE_ON_FIELD: 'errors.battleOneOnField',

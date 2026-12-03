@@ -30,6 +30,8 @@
       }
     },
     "target": {
+      "walls": "Wall segments",
+      "segment": "Segment · AC {ac}",
       "cover": "There is an obstacle between the attacker and the target",
       "allEnemies": "All enemies",
       "next": "Next · roll"

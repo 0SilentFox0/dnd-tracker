@@ -1,3 +1,5 @@
+import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
+import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     cellKey,
@@ -10,8 +12,13 @@ import { occupiedBy } from '@/lib/utils/battle/grid/occupancy';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import { ringCells } from '@/lib/utils/battle/grid/ring';
 import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
+import {
+    paintSegments,
+    sliceSegments,
+} from '@/lib/utils/battle/grid/wall-segments';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
+import { expandDice } from '@/lib/utils/common/dice';
 import type {
     CreateTerrainEffect,
     SpellZone,
@@ -347,6 +354,43 @@ export function spellTerrainEffects(
 
         next = applyTerrain(next, keys, cell);
         changed = true;
+
+        if (effect.segment) {
+            const seg = effect.segment;
+
+            const hp = Math.max(
+                1,
+                Math.floor(
+                    evaluateFormula(
+                        expandDice(seg.hp.formula, 'average'),
+                        formulaContext(caster)
+                    )
+                )
+            );
+
+            next = paintSegments(
+                next,
+                sliceSegments(
+                    keys,
+                    Math.round(seg.feet / (input.cellFeet ?? 5)),
+                    {
+                        ac: seg.ac,
+                        hp,
+                        maxHp: hp,
+                        mods: {
+                            ...(seg.vulnerable && { vulnerable: seg.vulnerable }),
+                            ...(seg.resistant && { resistant: seg.resistant }),
+                            ...(seg.immune && { immune: seg.immune }),
+                        },
+                        ...(concentrationOf && { zoneId }),
+                        ...(cell.untilRound !== undefined && {
+                            untilRound: cell.untilRound,
+                        }),
+                    },
+                    zoneId
+                )
+            );
+        }
 
         if (concentrationOf)
             next = withZone(next, zoneId, {
