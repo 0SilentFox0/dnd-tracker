@@ -205,7 +205,9 @@
 
 ---
 
-## Частина 8b — Переміщення й зникнення з мапи
+## Частина 8b — Переміщення й зникнення з мапи (готово на `feat/ability-coverage-p8b`, не змерджено)
+
+Зроблено: режими `push` (away/toward/toCell/teleport), `teleportSelf` з пасажиром, `movementMode`, `leaveMap` + `offMap` з поверненням і втечею. Покриття SRD заклинань 131/113/96 → 140/108/92, monsterActions 126/33/0 → 132/27/0, HOMM заклинання 53/0/1 → 54/0/0; `objectHp`, Grim DT, Blink — відкладено (STATUS).
 
 **Рішення:**
 - `forcedMove { mode: push|pull|toCell; feet: Amount; who }` (pull до кастера, Telekinesis, Thunderwave), ability-ефект `teleport { target: self|eventTarget|ally; feet }` (Телепортація HOMM, Misty Step для інших, Blink Steps).
