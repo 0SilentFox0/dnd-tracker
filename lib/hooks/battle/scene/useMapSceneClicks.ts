@@ -9,11 +9,8 @@ import { useMapCellActions } from '@/lib/hooks/battle/map-tools/useMapCellAction
 import { useModeTools } from '@/lib/hooks/battle/modes/tools';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { useText } from '@/lib/i18n/use-text';
-import {
-    dispatchMapClick,
-    type MapClick,
-    mapClickHandlers,
-} from '@/lib/utils/battle/grid';
+import { dispatchMapClick, mapClickHandlers } from '@/lib/utils/battle/grid';
+import { type MapClick } from '@/lib/utils/battle/interaction';
 import type { GridPoint } from '@/types/battle-grid';
 
 type Input = Pick<

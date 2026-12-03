@@ -10,7 +10,7 @@ import {
     useReactionSpells,
     useSpellBook,
 } from '@/lib/hooks/battle/spells/useSpellBook';
-import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
+import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import type { GridPoint } from '@/types/battle-grid';
 import type { BookSpell } from '@/types/spells';
 

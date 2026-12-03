@@ -150,7 +150,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useSpells, useSpellsByIds } from '@/lib/hooks/spells';
 import { render } from '@/lib/i18n/test/render-uk';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
+import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import type { ResolvedAbility } from '@/types/abilities';
 
 enableRealIntl();

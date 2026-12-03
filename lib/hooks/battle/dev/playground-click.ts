@@ -8,14 +8,8 @@ import {
     DEMO_TEMPLATE,
 } from '@/lib/hooks/battle/dev/playground-demo';
 import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview-rules';
-import {
-    aimView,
-    cellKey,
-    cellsOf,
-    gridOf,
-    type MapAim,
-    templateArea,
-} from '@/lib/utils/battle/grid';
+import { cellKey, cellsOf, gridOf, templateArea } from '@/lib/utils/battle/grid';
+import { aimView, type MapAim } from '@/lib/utils/battle/interaction';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,

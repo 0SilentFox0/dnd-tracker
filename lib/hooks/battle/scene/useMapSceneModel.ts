@@ -3,11 +3,7 @@ import { useMemo } from 'react';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
 import { turnStartDue } from '@/lib/hooks/battle/turn/turn-start-check';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
-import {
-    deriveMapScene,
-    type MapSceneActor,
-    type MapSceneMode,
-} from '@/lib/utils/battle/grid';
+import { deriveMapScene, type MapSceneActor, type MapSceneMode } from '@/lib/utils/battle/interaction';
 import { NO_ORDER } from '@/lib/utils/battle/view';
 
 type Input = Pick<

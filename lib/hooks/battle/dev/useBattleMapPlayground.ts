@@ -27,16 +27,9 @@ import {
     MAZE_MARK_SYMBOLS,
 } from '@/lib/constants/battle';
 import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview-rules';
-import {
-    aimView,
-    deriveTrajectory,
-    type MapAim,
-    marginCells,
-    moveMarks,
-    moveZoneMarks,
-    placeParticipants,
-    targetMarks,
-} from '@/lib/utils/battle/grid';
+import { marginCells, moveMarks, moveZoneMarks, placeParticipants, targetMarks } from '@/lib/utils/battle/grid';
+import { aimView, deriveTrajectory, type MapAim } from '@/lib/utils/battle/interaction';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapActions,
@@ -193,7 +186,7 @@ export function useBattleMapPlayground(
 
     const setMargin = useCallback(
         (n: number) => {
-            const value = Math.min(5, Math.max(0, Math.round(n) || 0));
+            const value = clamp(Math.round(n) || 0, 0, 5);
 
             const next = { ...map, blocked: marginCells(map, value) };
 

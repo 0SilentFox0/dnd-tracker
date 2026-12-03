@@ -2,13 +2,8 @@ import { useEffect, useMemo } from 'react';
 
 import { useFxImpacts } from '@/lib/hooks/battle/fx/useFxImpacts';
 import type { SystemFx } from '@/lib/utils/battle/fx';
-import {
-    aimView,
-    checkReturnToStart,
-    composeMapView,
-    type deriveMapScene,
-    type MapAim,
-} from '@/lib/utils/battle/grid';
+import { checkReturnToStart, composeMapView } from '@/lib/utils/battle/grid';
+import { aimView, type deriveMapScene, type MapAim } from '@/lib/utils/battle/interaction';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 

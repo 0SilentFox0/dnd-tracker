@@ -12,7 +12,7 @@ import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { ConfirmContext } from '@/lib/hooks/common';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
+import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import {
     buildDisplayEffects,
     deriveScene,

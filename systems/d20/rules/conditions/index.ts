@@ -2,10 +2,16 @@ import { applyCondition5e } from './apply';
 import { CONDITION_5E_KEYS } from './keys';
 import { conditionEffectInput } from './registry';
 
+import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
 import type { RuleSystemConditionSet } from '@/lib/utils/rules/systems/types';
 
 export const D20_CONDITION_SET: RuleSystemConditionSet = {
     keys: CONDITION_5E_KEYS,
+    form: {
+        sourced: ['frightened', 'charmed'],
+        maxLevels: (key) => (key === 'exhaustion' ? MAX_EXHAUSTION : undefined),
+        saveAbility: 'constitution',
+    },
     labelKey: (key) => `battleCommon.conditions.${key}`,
     enabled: (rules) => rules.conditions.enabled,
     custom: (rules) => rules.conditions.custom,

@@ -139,6 +139,16 @@ describe('system exhaustiveness', () => {
         expect(typeof set?.effectInput).toBe('function');
     });
 
+    it.each(keys)(
+        '%s conditionSet form vocabulary names its sourced and leveled keys',
+        (key) => {
+            const set = RULE_SYSTEM_REGISTRY[key].conditionSet;
+
+            for (const k of set?.form?.sourced ?? [])
+                expect(set?.keys, `${key}.${k}`).toContain(k);
+        }
+    );
+
     it.each(keys)('%s passes the system contract', (key) => {
         const meta = metaOf(key);
 

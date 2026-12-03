@@ -7,7 +7,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useBattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
+import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import type { MapTerrainData } from '@/types/api';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

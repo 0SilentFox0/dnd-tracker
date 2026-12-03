@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
-import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
 import type { useConditionsForm } from '@/lib/hooks/battle';
 import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { useFormatDuration } from '@/lib/i18n/use-duration';
@@ -135,7 +134,11 @@ export function ConditionPicker({
     );
 }
 
-export function DurationFields({ values, set }: FieldsProps) {
+export function DurationFields({
+    values,
+    set,
+    levelsMax,
+}: FieldsProps & { levelsMax?: number }) {
     const t = useTranslations('battleDm.conditions');
 
     return (
@@ -151,14 +154,14 @@ export function DurationFields({ values, set }: FieldsProps) {
                     onChange={(e) => set.rounds(e.target.value)}
                 />
             </div>
-            {values.selected === 'exhaustion' && (
+            {levelsMax !== undefined && (
                 <div className="space-y-1">
                     <Label htmlFor="condition-levels">{t('levels')}</Label>
                     <Input
                         id="condition-levels"
                         type="number"
                         min={1}
-                        max={MAX_EXHAUSTION}
+                        max={levelsMax}
                         value={values.levels}
                         onChange={(e) => set.levels(e.target.value)}
                     />

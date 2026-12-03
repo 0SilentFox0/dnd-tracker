@@ -23,7 +23,7 @@ interface ConditionsDialogProps {
     onClose: () => void;
     onSubmit: (body: BattleConditionsBody) => void;
     isPending?: boolean;
-    standard: Pick<RuleSystemConditionSet, 'keys' | 'labelKey'>;
+    standard: Pick<RuleSystemConditionSet, 'keys' | 'labelKey' | 'form'>;
     custom?: Ruleset['conditions']['custom'];
     sources?: { id: string; name: string }[];
 }
@@ -54,14 +54,14 @@ function ConditionsDialogBody({
 }: ConditionsDialogProps & { participant: BattleParticipant }) {
     const t = useTranslations('battleDm.conditions');
 
-    const { values, set, valid, showSource, apply, remove } = useConditionsForm(
-        {
+    const { values, set, valid, levelsMax, showSource, apply, remove } =
+        useConditionsForm({
             participant,
             firstKey: standard.keys[0] ?? '',
             hasSources: sources.length > 0,
+            vocab: standard.form,
             onSubmit,
-        }
-    );
+        });
 
     const sourceOptions = [
         { value: AUTO_SOURCE, label: t('sourceAll') },
@@ -98,7 +98,7 @@ function ConditionsDialogBody({
                 onSelect={set.selected}
             />
 
-            <DurationFields values={values} set={set} />
+            <DurationFields values={values} set={set} levelsMax={levelsMax} />
 
             {showSource && (
                 <div className="space-y-1">

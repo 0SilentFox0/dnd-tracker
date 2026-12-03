@@ -8,7 +8,7 @@ import {
     type SpellFlowAction,
     type SpellFlowState,
 } from '@/lib/utils/battle/flows';
-import type { MapAim, MapPick } from '@/lib/utils/battle/grid';
+import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';

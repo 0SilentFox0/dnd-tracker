@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import type { LabeledEffectInput } from '@/lib/utils/battle/actions/effects';
 import type {
     ApplyConditionOptions,
@@ -75,10 +76,21 @@ export interface RuleSystemConditions {
     ): SystemConditionResult & { success: boolean };
 }
 
+/** What the DM conditions form needs to know about a base's standard conditions */
+export interface ConditionFormVocabulary {
+    /** Conditions that take a source participant */
+    sourced?: readonly string[];
+    /** Max levels of a leveled condition; undefined for non-leveled ones */
+    maxLevels?(key: string): number | undefined;
+    /** Default ability of a "save ends" test */
+    saveAbility: AbilityKey;
+}
+
 /** Standard conditions (blinded, prone, exhaustion…) that core rules apply; unlike `conditions`, every base provides it */
 export interface RuleSystemConditionSet {
     /** The base's standard condition vocabulary; stored keys never change */
     keys: readonly string[];
+    form?: ConditionFormVocabulary;
     /** i18n namespace path of a standard condition (`<path>.label`, `<path>.description`) */
     labelKey(key: string): string;
     /** Whether the campaign rules switch standard conditions on; absent means never */

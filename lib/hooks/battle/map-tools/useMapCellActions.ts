@@ -8,12 +8,8 @@ import {
     useRef,
 } from 'react';
 
-import {
-    cellKey,
-    type MapClick,
-    type MapScene,
-    sameCell,
-} from '@/lib/utils/battle/grid';
+import { cellKey, sameCell } from '@/lib/utils/battle/grid';
+import { type MapClick, type MapScene } from '@/lib/utils/battle/interaction';
 import type { BattleMapActions, GridPoint } from '@/types/battle-grid';
 
 interface MapCellActionsInput {
