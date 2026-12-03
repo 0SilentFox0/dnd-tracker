@@ -21,6 +21,7 @@ import {
     runProjectiles,
 } from '@/lib/utils/battle/spell/cast/projectiles';
 import {
+    chosenSpellOnly,
     hasMoveSelf,
     hasTeleportSelf,
     isPerTarget,
@@ -277,7 +278,7 @@ function registerFollowUps(input: ResolveEffectsInput): void {
 
     state.summons.push(
         ...inlineSummonRequests({
-            effects,
+            effects: chosenSpellOnly(effects, params.optionIndex),
             caster: readyCaster,
             rules: flow.ctx.rules,
             spell,
@@ -296,7 +297,7 @@ function registerFollowUps(input: ResolveEffectsInput): void {
     state.transforms.push(
         ...transformRequests(
             state,
-            effects,
+            chosenSpellOnly(effects, params.optionIndex),
             round,
             castId,
             tag,

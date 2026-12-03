@@ -7,6 +7,7 @@ import type {
 } from '@/lib/server/battles/mutations/spell/cast-types';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { chosenSpellOnly } from '@/lib/utils/battle/spell/cast/state';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 
@@ -20,7 +21,10 @@ export async function resolvePicks(
     definition: SpellDefinition,
     resolution: Resolution
 ): Promise<Pick<CastSpellParams, 'pickedSpell'>> {
-    const transform = definition.effects.find(
+    const transform = chosenSpellOnly(
+        definition.effects,
+        data.optionIndex
+    ).find(
         (e) => e.kind === 'transform' && e.pick && !e.unitId
     );
 

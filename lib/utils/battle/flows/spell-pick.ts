@@ -80,12 +80,27 @@ const AUTO_TARGETING = [
     'everyone',
 ];
 
-function choiceOf(
+export function choiceOf(
     effects: NonNullable<BookSpell['spellEffects']>
 ): SpellPick['choice'] {
     for (const e of effects) {
         if (e.kind === 'transform' && e.pick && !e.unitId)
             return { kind: 'unit', creatureType: e.pick.creatureType };
+
+        if (e.kind === 'chooseOne') {
+            const at = e.options.findIndex(
+                (o) => o.kind === 'transform' && o.pick && !o.unitId
+            );
+
+            const option = e.options[at];
+
+            if (option?.kind === 'transform' && option.pick)
+                return {
+                    kind: 'unit',
+                    creatureType: option.pick.creatureType,
+                    onOption: at,
+                };
+        }
 
         if (e.kind === 'grantSpell')
             return {

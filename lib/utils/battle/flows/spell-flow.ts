@@ -37,9 +37,7 @@ export const choiceNeeded = (s: SpellFlowState): boolean => {
 
     return (
         !!c &&
-        (c.kind === 'unit' ||
-            c.onOption === undefined ||
-            c.onOption === s.optionIndex)
+        (c.onOption === undefined || c.onOption === s.optionIndex)
     );
 };
 

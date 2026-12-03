@@ -576,7 +576,14 @@ const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
 const ChooseOneSchema = z.object({
     kind: z.literal('chooseOne'),
     options: z
-        .array(z.union([NonRandomEffectSchema, GrantAbilitySchema]))
+        .array(
+            z.union([
+                NonRandomEffectSchema,
+                GrantAbilitySchema,
+                SummonInlineSchema,
+                TransformSchema,
+            ])
+        )
         .min(2)
         .max(7),
 });

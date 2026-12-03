@@ -138,6 +138,11 @@ export const readsEventDamage = (e: Effect) =>
     'percentOf' in e.amount &&
     e.amount.percentOf === 'eventDamage';
 
+type ChooseOneSpellOnlyKind = Extract<
+    ChooseOneOption,
+    { kind: 'grantAbility' | 'summonInline' | 'transform' }
+>['kind'];
+
 export const SPELL_ONLY_KINDS = new Set<string>([
     'inputDice',
     'grantCast',
@@ -158,8 +163,8 @@ export const SPELL_ONLY_KINDS = new Set<string>([
 
 const isPlainOption = (
     o: ChooseOneOption
-): o is Exclude<ChooseOneOption, { kind: 'grantAbility' }> =>
-    o.kind !== 'grantAbility';
+): o is Exclude<ChooseOneOption, { kind: ChooseOneSpellOnlyKind }> =>
+    !SPELL_ONLY_KINDS.has(o.kind);
 
 export const flatEffects = (effects: Array<Effect | SpellEffect>): Effect[] =>
     effects.flatMap((e) =>
@@ -260,6 +265,19 @@ export const optionInRange = (
                 index >= 0 &&
                 index < e.options.length)
     );
+
+export const chosenSpellOnly = (
+    effects: SpellEffect[],
+    optionIndex: number | undefined
+): SpellEffect[] =>
+    effects.flatMap((e) => {
+        if (e.kind !== 'chooseOne')
+            return SPELL_ONLY_KINDS.has(e.kind) ? [e] : [];
+
+        const option = e.options[optionIndex ?? 0] ?? e.options[0];
+
+        return SPELL_ONLY_KINDS.has(option.kind) ? [option] : [];
+    });
 
 export const expandChosen = (effects: SpellEffect[], index = 0): Effect[] =>
     effects.flatMap((e) =>
