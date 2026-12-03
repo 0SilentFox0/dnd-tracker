@@ -20,7 +20,6 @@ const blessFrom = (casterId: string): ActiveEffect => ({
     duration: 10,
     appliedAt: { round: 1, timestamp: new Date(0) },
     effects: [],
-    triggers: {},
     abilityKey: 'spell:bless#0@x',
     source: { participantId: casterId, name: casterId },
     abilityEffects: [{ kind: 'modifyStat', stat: 'attackBonus', flat: 4 }],
@@ -56,7 +55,7 @@ const bonus = (
     ps: BattleParticipant[],
     id: string
 ): number => {
-    const subject = ps.find((p) => p.basicInfo.id === id)!;
+    const subject = ps.find((p) => p.basicInfo.id === id) as BattleParticipant;
 
     return collectModifiers(
         ps,
@@ -152,7 +151,6 @@ describe('suppressConditions', () => {
         duration: 20,
         appliedAt: { round: 1, timestamp: new Date(0) },
         effects: [{ type: 'frightened', value: 0 }],
-        triggers: {},
     };
 
     it('hides the condition for N rounds, then it returns', () => {
