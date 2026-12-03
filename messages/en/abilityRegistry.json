@@ -370,6 +370,27 @@
           "hover": "Hover"
         }
       }
+    },
+    "leaveMap": {
+      "label": "Leave the map",
+      "fields": {
+        "mode": "Mode",
+        "escape": {
+          "ability": "Escape save ability",
+          "dc": "Escape DC"
+        },
+        "dot": {
+          "amount": "Damage per round",
+          "damageType": "Damage type"
+        }
+      },
+      "options": {
+        "mode": {
+          "banish": "Banish",
+          "ethereal": "Ethereal",
+          "engulfed": "Engulfed"
+        }
+      }
     }
   },
   "triggers": {
@@ -1072,6 +1093,11 @@
         "climb": "climb speed {feet} ft",
         "swim": "swim speed {feet} ft",
         "hover": "hovers"
+      },
+      "leaveMap": {
+        "banish": "banished from the map × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
+        "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
+        "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round} other {}}"
       }
     },
     "flags": {

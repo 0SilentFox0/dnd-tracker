@@ -287,6 +287,14 @@ const MERGED_EFFECTS: Effect[] = [
     { kind: 'help', target: 'eventTarget' },
     { kind: 'push', feet: 10, from: 'caster', target: 'eventTarget' },
     { kind: 'movementMode', mode: 'fly', feet: 60 },
+    { kind: 'leaveMap', mode: 'banish', duration: { rounds: 2 } },
+    {
+        kind: 'leaveMap',
+        mode: 'engulfed',
+        duration: { rounds: 3 },
+        escape: { ability: 'strength', dc: 14 },
+        dot: { amount: '2d6', damageType: 'acid' },
+    },
     { kind: 'flag', flag: 'damageThreshold', value: 10 },
     {
         kind: 'dot',

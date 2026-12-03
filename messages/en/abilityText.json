@@ -48,7 +48,12 @@
     "forcedActionAlready": "{target} is already compelled this turn",
     "randomOfRoll": "🎲 {ability}: rolled {roll}/{sides}",
     "stabilize": "💚 {ability}: {target} is stabilized",
-    "concentrationBroken": "{ability} breaks it"
+    "concentrationBroken": "{ability} breaks it",
+    "leaveMap": {
+      "banish": "🌀 {ability}: {target} is banished from the battlefield ({rounds})",
+      "ethereal": "👻 {ability}: {target} slips into the Ethereal Plane ({rounds})",
+      "engulfed": "🫧 {ability}: {target} is swallowed ({rounds})"
+    }
   },
   "derived": {
     "multiattack": "Multiattack ×{count}",

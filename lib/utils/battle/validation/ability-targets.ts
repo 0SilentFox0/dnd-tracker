@@ -10,7 +10,9 @@ import {
     isEligibleDeadTarget,
 } from '@/lib/utils/abilities/target-rules';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
+import { REJECT } from '@/lib/utils/battle/store/reject';
 import { bonusTargetSide, needsBonusTarget } from '@/lib/utils/battle/view';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
@@ -46,6 +48,9 @@ export function assertAbilityTargets(
 
     if (targets.some((t) => t && isAirborne(t)))
         throw new BattleRuleError('invalid_target', API_ERRORS.TARGET_AIRBORNE);
+
+    if (owner && targets.some((t) => t && !canInteract(owner, t)))
+        throw new BattleRuleError('invalid_target', REJECT.targetOffMap);
 
     if (targets.length === 0 && needsBonusTarget(ability, onMap)) {
         throw new BattleRuleError(

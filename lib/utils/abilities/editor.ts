@@ -150,6 +150,7 @@ const BASE_DEFAULTS: {
     help: { target: 'eventTarget' },
     push: { feet: 10, from: 'caster', target: 'eventTarget' },
     movementMode: { mode: 'fly' },
+    leaveMap: { mode: 'banish', duration: { rounds: 1 } },
     when: {
         if: { type: 'hpAtMost', who: 'eventTarget', amount: 20 },
         then: [{ kind: 'heal', amount: '1d4' }],

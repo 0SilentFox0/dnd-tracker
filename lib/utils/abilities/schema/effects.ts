@@ -19,6 +19,7 @@ import {
     DAMAGE_FILTER_KINDS,
     DICE_RE,
     FORCED_ACTIONS,
+    LEAVE_MAP_MODES,
     MANEUVERS,
     MOVEMENT_MODES,
     RESTRICTED_ACTION_KINDS,
@@ -720,6 +721,22 @@ const MovementModeSchema = z.object({
     ...timed,
 });
 
+const LeaveMapSchema = z.object({
+    kind: z.literal('leaveMap'),
+    mode: z.enum(LEAVE_MAP_MODES),
+    duration: DurationSchema,
+    escape: z
+        .object({
+            ability: AbilityKeySchema,
+            dc: z.number().int().min(5).max(30),
+        })
+        .optional(),
+    dot: z
+        .object({ amount: AmountSchema, damageType: z.string().min(1) })
+        .optional(),
+    ...target,
+});
+
 export const BASE_EFFECTS = [
     ModifyStatSchema,
     DamageBonusSchema,
@@ -749,6 +766,7 @@ export const BASE_EFFECTS = [
     HelpSchema,
     PushSchema,
     MovementModeSchema,
+    LeaveMapSchema,
     RepeatSaveSchema,
     EndEffectSchema,
     ForcedActionSchema,

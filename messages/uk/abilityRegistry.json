@@ -370,6 +370,27 @@
           "hover": "Ширяння"
         }
       }
+    },
+    "leaveMap": {
+      "label": "Покинути мапу",
+      "fields": {
+        "mode": "Режим",
+        "escape": {
+          "ability": "Здібність для втечі",
+          "dc": "СК втечі"
+        },
+        "dot": {
+          "amount": "Шкода за раунд",
+          "damageType": "Тип шкоди"
+        }
+      },
+      "options": {
+        "mode": {
+          "banish": "Вигнання",
+          "ethereal": "Ефірний план",
+          "engulfed": "Проковтнуто"
+        }
+      }
     }
   },
   "triggers": {
@@ -1072,6 +1093,11 @@
         "climb": "швидкість лазіння {feet} фт",
         "swim": "швидкість плавання {feet} фт",
         "hover": "ширяє"
+      },
+      "leaveMap": {
+        "banish": "вигнано з мапи × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
+        "ethereal": "переходить в Ефірний план × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
+        "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд} other {}}"
       }
     },
     "flags": {

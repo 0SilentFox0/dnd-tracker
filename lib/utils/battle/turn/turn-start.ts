@@ -43,6 +43,7 @@ import {
     actionsPerTurnPool,
     setExtraActionPool,
 } from '@/lib/utils/battle/participant/helpers';
+import { offMapOf } from '@/lib/utils/battle/participant/off-map';
 import {
     autoUnconscious,
     hasEffectMarker,
@@ -610,6 +611,10 @@ export function processStartOfTurn(
             finalParticipant.battleData.forcedAction?.action as never
         );
 
+    const banished =
+        isActive(finalParticipant) &&
+        offMapOf(finalParticipant)?.mode === 'banish';
+
     return {
         participant: finalParticipant,
         participants,
@@ -619,7 +624,10 @@ export function processStartOfTurn(
         rechargeMessages,
         statusChanged,
         ...(damage.hazard && { hazard: damage.hazard }),
-        ...((damage.systemSkip || unableToUseAnyAttackOrSpell || forcedSkip) && {
+        ...((damage.systemSkip ||
+            unableToUseAnyAttackOrSpell ||
+            forcedSkip ||
+            banished) && {
             skipTurn: true as const,
         }),
         ...(damage.systemPending && { pending: true as const }),

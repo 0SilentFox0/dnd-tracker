@@ -20,6 +20,7 @@ export const REJECT = {
     pickDirection: 'battleLog.reject.pickDirection',
     badSpellTarget: 'battleLog.reject.badSpellTarget',
     targetUnreachable: 'battleLog.reject.targetUnreachable',
+    targetOffMap: 'battleLog.reject.targetOffMap',
     targetNotNear: 'battleLog.reject.targetNotNear',
     targetBehindWall: 'battleLog.reject.targetBehindWall',
     targetOutOfAttackRange: 'battleLog.reject.targetOutOfAttackRange',

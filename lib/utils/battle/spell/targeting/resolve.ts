@@ -12,6 +12,7 @@ import {
     isHostile,
     modeTargetHiddenText,
 } from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { TOUCH_FEET } from '@/lib/utils/battle/spell/attack-type';
 import {
@@ -95,6 +96,9 @@ function pickedOrError(
 
     if (picked.some(isAirborne))
         return fail(textRef(API_ERRORS.TARGET_AIRBORNE));
+
+    if (picked.some((p) => !canInteract(caster, p)))
+        return fail(textRef(REJECT.targetOffMap));
 
     if (
         live &&

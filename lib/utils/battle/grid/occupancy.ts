@@ -13,6 +13,7 @@ import {
     isDying,
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
@@ -34,6 +35,7 @@ export function occupiesCells(p: BattleParticipant): boolean {
         !p.battleData.reserved &&
         !isEscaped(p) &&
         !isAirborne(p) &&
+        !isOffMap(p) &&
         !isFallen(p)
     );
 }

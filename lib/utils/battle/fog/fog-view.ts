@@ -4,6 +4,7 @@ import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
+import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -91,7 +92,8 @@ export function fogView({
         if (
             battleData.reserved ||
             isEscaped(participant) ||
-            isFallen(participant)
+            isFallen(participant) ||
+            (isOffMap(participant) && basicInfo.controlledBy !== viewerId)
         )
             continue;
 

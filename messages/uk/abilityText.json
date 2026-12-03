@@ -48,7 +48,12 @@
     "forcedActionAlready": "{target} уже під примусом цього ходу",
     "randomOfRoll": "🎲 {ability}: кидок {roll}/{sides}",
     "stabilize": "💚 {ability}: {target} стабілізовано",
-    "concentrationBroken": "{ability} ламає її"
+    "concentrationBroken": "{ability} ламає її",
+    "leaveMap": {
+      "banish": "🌀 {ability}: {target} вигнано з поля бою ({rounds})",
+      "ethereal": "👻 {ability}: {target} йде в Ефірний план ({rounds})",
+      "engulfed": "🫧 {ability}: {target} проковтнуто ({rounds})"
+    }
   },
   "derived": {
     "multiattack": "Мультиатака ×{count}",

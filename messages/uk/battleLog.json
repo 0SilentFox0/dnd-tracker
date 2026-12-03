@@ -168,7 +168,8 @@
     "effectsEnded": "ефекти завершилися: {names}",
     "effectsEndedCap": "Ефекти завершилися: {names}",
     "extraTurn": "{name} отримує додатковий хід",
-    "hotTemp": "{name}: тимчасові HP до {heal} від {effect}"
+    "hotTemp": "{name}: тимчасові HP до {heal} від {effect}",
+    "returned": "↩️ {name} повертається на поле бою"
   },
   "round": {
     "start": "🔁 Початок Раунду {round}"
@@ -402,7 +403,8 @@
     "doorOpenLock": "Замкнути можна лише зачинені двері",
     "doorNotAdjacent": "Двері надто далеко: підійдіть до них упритул",
     "mapGridChanged": "Бібліотечна карта змінила тип сітки; її не можна застосувати до цього бою",
-    "cannotCast": "{name} зараз не може творити закляття (Лють)"
+    "cannotCast": "{name} зараз не може творити закляття (Лють)",
+    "targetOffMap": "Ціль поза мапою — її не можна обрати"
   },
   "spellFx": {
     "riderSave": "🎲 {target}: {rider} — рятівний {ability} {total} проти СК {dc}: {success, select, true {успіх} other {провал}}",
