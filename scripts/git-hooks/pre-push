@@ -7,6 +7,9 @@ cd "$(git rev-parse --show-toplevel)"
 echo "pre-push: import cycles"
 pnpm -s cycles
 
+echo "pre-push: ratchet growth vs main"
+pnpm -s ratchets:vs-main
+
 echo "pre-push: ratchet tests (vitest project ratchets, see vitest.projects.ts)"
 pnpm -s test:ratchets
 

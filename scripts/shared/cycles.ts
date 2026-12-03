@@ -140,7 +140,73 @@ export function findSccs(graph: Graph): string[][] {
 export const formatSccs = (sccs: string[][]) =>
     sccs.map((scc) => scc.join(' | ')).sort();
 
-export const currentCycles = () => formatSccs(findSccs(scanGraph()));
+export function sccEdgeCount(graph: Graph, scc: string[]): number {
+    const members = new Set(scc);
+
+    return scc.reduce(
+        (sum, f) =>
+            sum + (graph.get(f) ?? []).filter((t) => members.has(t)).length,
+        0
+    );
+}
+
+/** Baseline entry: "a | b | c #<intra-SCC edges>"; the suffix is optional for old baselines. */
+export const formatSccsWithEdges = (graph: Graph, sccs: string[][]) =>
+    sccs.map((scc) => `${scc.join(' | ')} #${sccEdgeCount(graph, scc)}`).sort();
+
+export type ParsedScc = { files: string[]; edges: number | null };
+
+export function parseScc(entry: string): ParsedScc {
+    const m = /^(.*) #(\d+)$/.exec(entry);
+
+    return {
+        files: (m ? m[1] : entry).split(' | '),
+        edges: m ? Number(m[2]) : null,
+    };
+}
+
+/** Growth of found SCCs versus the baseline: new SCCs, gained files, more edges. */
+export function sccGrowth(found: string[], baseline: string[]): string[] {
+    const base = baseline.map(parseScc);
+
+    return found.flatMap((entry) => {
+        const scc = parseScc(entry);
+
+        const overlap = base.filter((b) =>
+            b.files.some((f) => scc.files.includes(f))
+        );
+
+        if (!overlap.length) return [`new cycle: ${scc.files.join(' | ')}`];
+
+        const known = new Set(overlap.flatMap((b) => b.files));
+
+        const gained = scc.files.filter((f) => !known.has(f));
+
+        const out: string[] = [];
+
+        if (gained.length)
+            out.push(
+                `cycle gained files: ${gained.join(', ')} (in ${scc.files[0]} ...)`
+            );
+
+        const baseEdges = overlap.every((b) => b.edges !== null)
+            ? overlap.reduce((sum, b) => sum + (b.edges as number), 0)
+            : null;
+
+        if (baseEdges !== null && scc.edges !== null && scc.edges > baseEdges)
+            out.push(
+                `cycle gained edges: ${baseEdges} -> ${scc.edges} (${scc.files[0]} ...)`
+            );
+
+        return out;
+    });
+}
+
+export const currentCycles = () => {
+    const graph = scanGraph();
+
+    return formatSccsWithEdges(graph, findSccs(graph));
+};
 
 export function diffBaseline(found: string[], baseline: string[]) {
     return {
@@ -151,7 +217,14 @@ export function diffBaseline(found: string[], baseline: string[]) {
 
 export const cycleFileCounts = (sccs: string[]): Record<string, number> =>
     Object.fromEntries(
-        sccs.flatMap((scc) => scc.split(' | ')).map((f) => [f, 1])
+        sccs.flatMap((entry) => {
+            const { files, edges } = parseScc(entry);
+
+            return [
+                ...files.map((f) => [f, 1] as const),
+                ...(edges === null ? [] : [[`edges:${files[0]}`, edges]]),
+            ];
+        })
     );
 
 export const readBaseline = (): string[] =>
@@ -184,7 +257,14 @@ function main() {
 
     console.log(`${found.length} SCC (${secs}s)`);
 
-    if (added.length) console.error('new/changed cycles:\n' + added.join('\n'));
+    if (added.length) {
+        const growth = sccGrowth(added, readBaseline());
+
+        console.error('new/changed cycles:\n' + added.join('\n'));
+
+        if (growth.length)
+            console.error('cycle growth:\n' + growth.join('\n'));
+    }
 
     if (removed.length)
         console.error(

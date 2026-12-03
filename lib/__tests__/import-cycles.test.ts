@@ -5,11 +5,14 @@ import { ROOT } from './helpers/static-graph';
 
 import {
     currentCycles,
+    cycleFileCounts,
     diffBaseline,
     findSccs,
+    formatSccsWithEdges,
     type Graph,
     importsOf,
     readBaseline,
+    sccGrowth,
 } from '@/scripts/shared/cycles';
 
 describe('import cycles ratchet', () => {
@@ -68,5 +71,55 @@ describe('importsOf', () => {
                 `import type { A } from '@/lib/db';\nimport { type B } from '@/lib/db';`
             )
         ).toEqual([]);
+    });
+});
+
+describe('SCC growth', () => {
+    const base = ['a | b | c #3'];
+
+    it('flags a new SCC', () => {
+        expect(sccGrowth(['x | y #2'], base)).toEqual(['new cycle: x | y']);
+    });
+
+    it('flags an SCC gaining a file', () => {
+        expect(sccGrowth(['a | b | c | d #4'], base)[0]).toContain(
+            'gained files: d'
+        );
+    });
+
+    it('flags the same files with an extra edge', () => {
+        expect(sccGrowth(['a | b | c #4'], base)).toEqual([
+            'cycle gained edges: 3 -> 4 (a ...)',
+        ]);
+    });
+
+    it('passes a shrink and an unchanged SCC', () => {
+        expect(sccGrowth(['a | b #2'], base)).toEqual([]);
+        expect(sccGrowth(['a | b | c #3'], base)).toEqual([]);
+        expect(sccGrowth(['a | b | c #2'], base)).toEqual([]);
+    });
+
+    it('reads old baseline entries without edges', () => {
+        expect(sccGrowth(['a | b | c #9'], ['a | b | c'])).toEqual([]);
+    });
+
+    it('counts intra-SCC edges only', () => {
+        const graph: Graph = new Map([
+            ['a', ['b', 'd']],
+            ['b', ['a']],
+            ['d', []],
+        ]);
+
+        expect(formatSccsWithEdges(graph, findSccs(graph))).toEqual([
+            'a | b #2',
+        ]);
+    });
+
+    it('counts files and edges in the write-time sizes', () => {
+        expect(cycleFileCounts(['a | b #2'])).toEqual({
+            a: 1,
+            b: 1,
+            'edges:a': 2,
+        });
     });
 });

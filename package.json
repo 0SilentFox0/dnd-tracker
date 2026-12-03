@@ -17,6 +17,7 @@
     "hooks:install": "git config core.hooksPath scripts/git-hooks",
     "ratchet:cyrillic-comments": "tsx scripts/shared/cyrillic-comments.ts",
     "ratchet:raw-controls": "tsx scripts/shared/raw-controls-baseline.mjs",
+    "ratchets:vs-main": "tsx scripts/shared/ratchet-vs-main.ts",
     "ratchet:ui-scale": "tsx scripts/shared/ui-scale.ts",
     "knip": "knip",
     "postinstall": "node scripts/postinstall.mjs",
