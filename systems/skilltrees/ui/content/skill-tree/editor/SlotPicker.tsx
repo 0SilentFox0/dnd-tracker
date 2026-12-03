@@ -7,6 +7,7 @@ import { HUD_SURFACE } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { matchesQuery } from '@/lib/utils/common/text-search';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
@@ -82,13 +83,16 @@ export function SlotPicker({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
             />
-            <label className="mb-2 flex items-center gap-2 text-xs">
+            <Label
+                variant="plain"
+                className="mb-2 flex items-center gap-2 text-xs"
+            >
                 <Checkbox
                     checked={all}
                     onCheckedChange={(v) => setAll(v === true)}
                 />{' '}
                 {t('all')}
-            </label>
+            </Label>
             <ul
                 role="listbox"
                 aria-label={t('listLabel')}

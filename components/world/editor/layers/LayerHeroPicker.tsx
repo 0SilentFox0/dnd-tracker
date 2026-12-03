@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import type { RosterHero } from '@/types/characters';
 
 interface LayerHeroPickerProps {
@@ -27,13 +28,17 @@ export function LayerHeroPicker({
                 {t('heroes')}
             </legend>
             {heroes.map((hero) => (
-                <label key={hero.id} className="flex items-center gap-2 text-sm">
+                <Label
+                    variant="plain"
+                    key={hero.id}
+                    className="flex items-center gap-2 text-sm"
+                >
                     <Checkbox
                         checked={selected.includes(hero.id)}
                         onCheckedChange={(v) => onToggle(hero.id, v === true)}
                     />
                     {hero.name}
-                </label>
+                </Label>
             ))}
         </fieldset>
     );

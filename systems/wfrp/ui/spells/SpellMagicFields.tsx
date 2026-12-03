@@ -100,7 +100,10 @@ export function SpellMagicFields({
                         conditions={conditions}
                         te={te}
                     />
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
+                    <Label
+                        variant="plain"
+                        className="flex min-h-11 items-center gap-2 text-sm"
+                    >
                         <Checkbox
                             checked={magic.missile === true}
                             onCheckedChange={(c) =>
@@ -108,8 +111,11 @@ export function SpellMagicFields({
                             }
                         />
                         {te('missile')}
-                    </label>
-                    <label className="flex min-h-11 items-center gap-2 text-sm">
+                    </Label>
+                    <Label
+                        variant="plain"
+                        className="flex min-h-11 items-center gap-2 text-sm"
+                    >
                         <Checkbox
                             checked={magic.slBonus === true}
                             onCheckedChange={(c) =>
@@ -117,10 +123,11 @@ export function SpellMagicFields({
                             }
                         />
                         {te('slBonus')}
-                    </label>
+                    </Label>
                     {filterable &&
                         TARGET_TAGS.map((tag) => (
-                            <label
+                            <Label
+                                variant="plain"
                                 key={tag}
                                 className="flex min-h-11 items-center gap-2 text-sm"
                             >
@@ -131,7 +138,7 @@ export function SpellMagicFields({
                                     }
                                 />
                                 {te(`targetTag_${tag}`)}
-                            </label>
+                            </Label>
                         ))}
                     {magic.attribute && levelCap > 1 && (
                         <div>

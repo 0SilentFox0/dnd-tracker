@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { NumberField } from '@/components/rules/NumberField';
 import { RulesSection } from '@/components/rules/RulesSection';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 
@@ -13,9 +14,13 @@ export function InitiativeSection({ form }: { form: RulesFormState }) {
     return (
         <RulesSection mechanic="initiative">
             <div className="mb-3 grid gap-1">
-                <label htmlFor="rules-initiative-mode" className="text-sm">
+                <Label
+                    variant="plain"
+                    htmlFor="rules-initiative-mode"
+                    className="text-sm"
+                >
                     {t('sections.initiative.mode')}
-                </label>
+                </Label>
                 <SelectField
                     id="rules-initiative-mode"
                     value={i.mode}

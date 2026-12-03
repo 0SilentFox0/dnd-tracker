@@ -6,6 +6,7 @@ import type {
     RerollTokenControlProps,
     RerollTokenDmProps,
 } from '@/components/systems/types';
+import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useInspiration } from '@/systems/inspiration/hooks';
@@ -47,14 +48,17 @@ export function InspirationAttackOption({
     const t = useTranslations('inspiration');
 
     return (
-        <label className="mt-2 flex items-center gap-2 text-sm text-hud-ink">
+        <Label
+            variant="plain"
+            className="mt-2 flex items-center gap-2 text-sm text-hud-ink"
+        >
             <Switch
                 checked={checked}
                 onCheckedChange={onChange}
                 aria-label={t('label')}
             />
             {t('attackNote')}
-        </label>
+        </Label>
     );
 }
 

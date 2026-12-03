@@ -11,6 +11,7 @@ import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { EffectListEditor } from '@/components/spells/form/effects/EffectListEditor';
 import { SpellTargetingFields } from '@/components/spells/form/fields/SpellTargetingFields';
 import { Disclosure } from '@/components/ui/disclosure';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -77,12 +78,13 @@ export function GrantCastEditor({
             </div>
             {field('cast.dice', 'number')}
             <div className="col-span-2 space-y-1">
-                <label
+                <Label
+                    variant="plain"
                     htmlFor={`${castPath}.dieSides`}
                     className="text-xs text-muted-foreground"
                 >
                     {t('spellEffects.fields.grantCast.cast.dieSides')}
-                </label>
+                </Label>
                 <SelectField
                     id={`${castPath}.dieSides`}
                     value={cast.dieSides ? String(cast.dieSides) : ''}

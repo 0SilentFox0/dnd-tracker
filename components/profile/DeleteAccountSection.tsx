@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { LEGAL } from '@/lib/constants/site';
 import { useDeleteAccount } from '@/lib/hooks/account';
@@ -77,7 +78,10 @@ export function DeleteAccountSection({ email }: { email: string }) {
                 }
             >
                 <div className="flex flex-col gap-3">
-                    <label className="flex flex-col gap-1 text-xs text-hud-muted">
+                    <Label
+                        variant="plain"
+                        className="flex flex-col gap-1 text-xs text-hud-muted"
+                    >
                         {t('confirmLabel', { email })}
                         <Input
                             value={typed}
@@ -86,7 +90,7 @@ export function DeleteAccountSection({ email }: { email: string }) {
                             className="min-h-10"
                             onChange={(e) => setTyped(e.target.value)}
                         />
-                    </label>
+                    </Label>
                     {error ? (
                         <p role="alert" className="text-sm text-destructive">
                             {isBlocked

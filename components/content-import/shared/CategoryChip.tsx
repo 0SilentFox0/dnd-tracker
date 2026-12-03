@@ -1,5 +1,6 @@
 'use client';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
 export function CategoryChip({
@@ -16,7 +17,8 @@ export function CategoryChip({
     onChange: (on: boolean) => void;
 }) {
     return (
-        <label
+        <Label
+            variant="plain"
             className={cn(
                 'inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-sm transition-colors has-[:focus-visible]:ring-2',
                 checked
@@ -32,6 +34,6 @@ export function CategoryChip({
                 onCheckedChange={(v) => onChange(v === true)}
             />
             {`${label} (${count})`}
-        </label>
+        </Label>
     );
 }

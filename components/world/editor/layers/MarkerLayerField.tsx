@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useWorldEditorContext } from '../WorldEditorContext';
 
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 
 interface MarkerLayerFieldProps {
@@ -19,7 +20,10 @@ export function MarkerLayerField({ value, onChange }: MarkerLayerFieldProps) {
     if (layers.length === 0) return null;
 
     return (
-        <label className="flex items-center justify-between gap-2 text-xs">
+        <Label
+            variant="plain"
+            className="flex items-center justify-between gap-2 text-xs"
+        >
             {t('markerLayer')}
             <SelectField
                 aria-label={t('markerLayer')}
@@ -30,6 +34,6 @@ export function MarkerLayerField({ value, onChange }: MarkerLayerFieldProps) {
                 options={layers.map((l) => ({ value: l.id, label: l.name }))}
                 triggerClassName="w-40"
             />
-        </label>
+        </Label>
     );
 }

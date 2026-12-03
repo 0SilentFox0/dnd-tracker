@@ -136,7 +136,10 @@ export function FeatBasicsTab({
                 </legend>
                 {!advancement && (
                     <>
-                        <label className="flex items-center gap-2 text-sm">
+                        <Label
+                            variant="plain"
+                            className="flex items-center gap-2 text-sm"
+                        >
                             {t('form.minLevel')}
                             <Input
                                 type="number"
@@ -153,7 +156,7 @@ export function FeatBasicsTab({
                                     })
                                 }
                             />
-                        </label>
+                        </Label>
                         <div className="flex flex-wrap items-center gap-3 text-sm">
                             <span>{t('form.scoreMin')}</span>
                             <Input
@@ -176,7 +179,8 @@ export function FeatBasicsTab({
                                 }
                             />
                             {ABILITY_KEYS.map((a) => (
-                                <label
+                                <Label
+                                    variant="plain"
                                     key={a}
                                     className="flex items-center gap-1"
                                 >
@@ -185,7 +189,7 @@ export function FeatBasicsTab({
                                         onCheckedChange={() => toggleAbility(a)}
                                     />
                                     {tg(`abilities.${a}.label`)}
-                                </label>
+                                </Label>
                             ))}
                         </div>
                     </>
@@ -202,13 +206,16 @@ export function FeatBasicsTab({
                     }
                 />
             </fieldset>
-            <label className="ds-span flex items-center gap-2 text-sm">
+            <Label
+                variant="plain"
+                className="ds-span flex items-center gap-2 text-sm"
+            >
                 <Checkbox
                     checked={data.repeatable}
                     onCheckedChange={(on) => patch({ repeatable: on === true })}
                 />
                 {t('form.repeatable')}
-            </label>
+            </Label>
             <div className="ds-span space-y-2">
                 <Label htmlFor="feat-description">
                     {t('form.description')}

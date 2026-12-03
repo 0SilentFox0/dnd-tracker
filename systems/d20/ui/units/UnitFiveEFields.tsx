@@ -99,7 +99,8 @@ export function UnitFiveEFields({ formData, onChange }: UnitFiveEFieldsProps) {
                 </Label>
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                     {ABILITY_KEYS.map((key) => (
-                        <label
+                        <Label
+                            variant="plain"
                             key={key}
                             htmlFor={`save-${key}`}
                             className="flex items-center gap-2 text-sm"
@@ -112,7 +113,7 @@ export function UnitFiveEFields({ formData, onChange }: UnitFiveEFieldsProps) {
                                 }
                             />
                             {tAbilities(`${key}.label`)}
-                        </label>
+                        </Label>
                     ))}
                 </div>
             </div>

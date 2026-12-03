@@ -8,6 +8,7 @@ import { SoundIconPicker } from './SoundIconPicker';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MAX_SOUND_SECONDS, SOUND_NAME_MAX } from '@/lib/constants/soundboard';
 import { useNotify } from '@/lib/hooks/common';
@@ -132,14 +133,17 @@ function RecordForm({ onClose }: { onClose: () => void }) {
                 )}
                 {result && (
                     <>
-                        <label className="flex flex-col gap-1 text-xs text-hud-muted">
+                        <Label
+                            variant="plain"
+                            className="flex flex-col gap-1 text-xs text-hud-muted"
+                        >
                             {t('record.name')}
                             <Input
                                 value={name}
                                 maxLength={SOUND_NAME_MAX}
                                 onChange={(e) => setName(e.target.value)}
                             />
-                        </label>
+                        </Label>
                         <SoundIconPicker
                             value={icon}
                             onChange={setIcon}

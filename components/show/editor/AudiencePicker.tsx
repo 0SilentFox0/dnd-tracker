@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCharacterRoster } from '@/lib/hooks/characters';
 
@@ -59,7 +60,8 @@ export function AudiencePicker({
             {value && (
                 <div className="space-y-1">
                     {heroes.map((hero) => (
-                        <label
+                        <Label
+                            variant="plain"
                             key={hero.id}
                             className="flex items-center gap-2 text-sm text-hud-bone"
                         >
@@ -68,7 +70,7 @@ export function AudiencePicker({
                                 onCheckedChange={() => toggle(hero.id)}
                             />
                             {hero.name}
-                        </label>
+                        </Label>
                     ))}
                     {value.length === 0 && (
                         <p className="text-xs text-hud-muted">

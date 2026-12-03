@@ -42,32 +42,33 @@ export function SavingThrowsField({ data, patch }: Props) {
     const tg = useTranslator('gameTerms');
 
     return (
-    <fieldset className="ds-span space-y-2">
-        <legend className="text-sm font-medium">
-            {t('classes.basics.savingThrows')}
-        </legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {ABILITY_KEYS.map((key) => (
-                <label
-                    key={key}
-                    className="flex items-center gap-2 text-sm"
-                >
-                    <Checkbox
-                        checked={data.savingThrows.includes(key)}
-                        onCheckedChange={() =>
-                            patch({
-                                savingThrows: toggleItem(
-                                    data.savingThrows,
-                                    key
-                                ),
-                            })
-                        }
-                    />
-                    {tg(`abilities.${key}.label`)}
-                </label>
-            ))}
-        </div>
-    </fieldset>
+        <fieldset className="ds-span space-y-2">
+            <legend className="text-sm font-medium">
+                {t('classes.basics.savingThrows')}
+            </legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {ABILITY_KEYS.map((key) => (
+                    <Label
+                        variant="plain"
+                        key={key}
+                        className="flex items-center gap-2 text-sm"
+                    >
+                        <Checkbox
+                            checked={data.savingThrows.includes(key)}
+                            onCheckedChange={() =>
+                                patch({
+                                    savingThrows: toggleItem(
+                                        data.savingThrows,
+                                        key
+                                    ),
+                                })
+                            }
+                        />
+                        {tg(`abilities.${key}.label`)}
+                    </Label>
+                ))}
+            </div>
+        </fieldset>
     );
 }
 
@@ -137,7 +138,8 @@ export function SkillChoicesFields({ data, patch }: Props) {
                 </legend>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {DND_SKILLS.map((skill) => (
-                        <label
+                        <Label
+                            variant="plain"
                             key={skill}
                             className="flex items-center gap-2 text-sm"
                         >
@@ -156,7 +158,7 @@ export function SkillChoicesFields({ data, patch }: Props) {
                                 }
                             />
                             {t(`gameTerms.dndSkills.${skill}`)}
-                        </label>
+                        </Label>
                     ))}
                 </div>
             </fieldset>

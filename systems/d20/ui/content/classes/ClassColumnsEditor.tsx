@@ -9,6 +9,7 @@ import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { MAX_CLASS_COLUMNS, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useClassColumnsActions } from '@/systems/d20/hooks/classes/useClassColumnsActions';
 import type { ClassColumn } from '@/types/classes';
@@ -47,7 +48,8 @@ function ColumnValuesGrid({
     return (
         <div className="mt-2 grid grid-cols-5 gap-x-1.5 gap-y-2 sm:grid-cols-10">
             {cells.map((value, level) => (
-                <label
+                <Label
+                    variant="plain"
                     key={level}
                     className="flex flex-col items-center gap-0.5"
                 >
@@ -69,7 +71,7 @@ function ColumnValuesGrid({
                             paste(level, text);
                         }}
                     />
-                </label>
+                </Label>
             ))}
         </div>
     );
@@ -135,7 +137,10 @@ export function ClassColumnsEditor({
                             onChange={(values) => patch(i, { values })}
                         />
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                            <label className="flex items-center gap-2">
+                            <Label
+                                variant="plain"
+                                className="flex items-center gap-2"
+                            >
                                 <Checkbox
                                     aria-label={t('columns.poolLabel', {
                                         n: i + 1,
@@ -146,7 +151,7 @@ export function ClassColumnsEditor({
                                     }
                                 />
                                 {t('columns.pool')}
-                            </label>
+                            </Label>
                             {c.pool && (
                                 <ColumnRestSelect
                                     index={i}

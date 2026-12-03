@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MAX_SOUND_SECONDS } from '@/lib/constants/soundboard';
 import { useImportSoundLink } from '@/lib/hooks/soundboard';
@@ -70,7 +71,10 @@ function LinkForm({ onClose }: { onClose: () => void }) {
             }
         >
             <div className="flex flex-col gap-2">
-                <label className="flex flex-col gap-1 text-xs text-hud-muted">
+                <Label
+                    variant="plain"
+                    className="flex flex-col gap-1 text-xs text-hud-muted"
+                >
                     {t('link.url')}
                     <Input
                         type="url"
@@ -78,7 +82,7 @@ function LinkForm({ onClose }: { onClose: () => void }) {
                         placeholder="https://"
                         onChange={(e) => setUrl(e.target.value)}
                     />
-                </label>
+                </Label>
                 {error && (
                     <p role="alert" className="text-sm text-destructive">
                         {error}

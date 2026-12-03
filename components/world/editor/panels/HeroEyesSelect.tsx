@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Eye } from 'lucide-react';
 
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import type { RosterHero } from '@/lib/hooks/world';
 
@@ -20,7 +21,8 @@ export function HeroEyesSelect({
     const t = useTranslations('world.eyes');
 
     return (
-        <label
+        <Label
+            variant="plain"
             data-slot="world-hero-eyes"
             className="flex h-10 w-full max-w-full min-w-0 shrink-0 items-center gap-1.5 rounded-lg border border-hud-rule bg-black/40 px-2 text-xs text-hud-muted lg:w-auto"
         >
@@ -35,6 +37,6 @@ export function HeroEyesSelect({
                 options={heroes.map((h) => ({ value: h.id, label: h.name }))}
                 triggerClassName="h-auto min-w-0 border-0 bg-transparent px-0 py-0 text-sm text-hud-ink shadow-none data-[size=default]:h-auto max-lg:flex-1 lg:max-w-36 dark:bg-transparent"
             />
-        </label>
+        </Label>
     );
 }

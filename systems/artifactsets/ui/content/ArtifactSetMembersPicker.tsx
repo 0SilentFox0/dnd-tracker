@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import {
     ARTIFACT_SLOT_VALUES,
     type ArtifactSlot,
@@ -35,7 +36,8 @@ export function ArtifactSetMembersPicker({
                     </p>
                 ) : (
                     artifacts.map((a) => (
-                        <label
+                        <Label
+                            variant="plain"
                             key={a.id}
                             className="ds-interactive flex cursor-pointer items-center gap-3 rounded-lg border border-hud-rule p-3 hover:bg-hud-raised"
                         >
@@ -55,7 +57,7 @@ export function ArtifactSetMembersPicker({
                                         : a.slot}
                                 </span>
                             </span>
-                        </label>
+                        </Label>
                     ))
                 )}
             </div>

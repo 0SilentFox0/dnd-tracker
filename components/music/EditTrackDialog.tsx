@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { TRACK_TITLE_MAX } from '@/lib/constants/music';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -66,7 +67,10 @@ function EditTrackForm({
                     onClose();
             }}
         >
-            <label className="flex flex-col gap-1 text-xs text-hud-muted">
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
                 {tr('music.edit.group')}
                 <Input
                     aria-label={tr('music.edit.group')}
@@ -84,8 +88,11 @@ function EditTrackForm({
                     ))}
                 </datalist>
                 <span>{tr('music.edit.groupHint', { other, battle })}</span>
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-hud-muted">
+            </Label>
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
                 {tr('music.edit.name')}
                 <Input
                     aria-label={tr('music.edit.name')}
@@ -100,8 +107,11 @@ function EditTrackForm({
                         {translateIssue(t, { message: built.error.title })}
                     </span>
                 )}
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-hud-muted">
+            </Label>
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
                 {tr('music.edit.link')}
                 {track.kind === 'youtube' ? (
                     <Input
@@ -123,8 +133,11 @@ function EditTrackForm({
                         {translateIssue(t, { message: built.error.url })}
                     </span>
                 )}
-            </label>
-            <label className="flex flex-col gap-1 text-xs text-hud-muted">
+            </Label>
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
                 {tr('music.edit.duration')}
                 <Input
                     aria-label={tr('music.edit.duration')}
@@ -141,7 +154,7 @@ function EditTrackForm({
                         })}
                     </span>
                 )}
-            </label>
+            </Label>
         </FormDialog>
     );
 }

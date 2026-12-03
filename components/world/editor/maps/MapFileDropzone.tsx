@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ImagePlus } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
 import { cn } from '@/lib/utils';
 
@@ -61,7 +62,8 @@ export function MapFileDropzone({
 
     return (
         <div className="space-y-1">
-            <label
+            <Label
+                variant="plain"
                 onDragOver={(e) => {
                     e.preventDefault();
                     setOver(true);
@@ -101,7 +103,7 @@ export function MapFileDropzone({
                 <span className="text-xs">
                     {t('formats', { px: WORLD_MAP_MAX_EDGE_PX })}
                 </span>
-            </label>
+            </Label>
             {rejected ? (
                 <p className="text-xs text-destructive">{t('rejected')}</p>
             ) : null}

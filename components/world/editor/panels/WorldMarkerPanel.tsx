@@ -17,6 +17,7 @@ import { QuietDeleteButton, WorldPanelHeader } from './WorldPanelHeader';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -85,7 +86,7 @@ function MarkerForm({ marker }: { marker: WorldMarker }) {
                         onChange={(e) => m.setName(e.target.value)}
                         onBlur={m.commitName}
                     />
-                    <label className="block space-y-1 text-sm">
+                    <Label variant="plain" className="block space-y-1 text-sm">
                         {t('editor.description')}
                         <Textarea
                             value={m.description}
@@ -93,7 +94,7 @@ function MarkerForm({ marker }: { marker: WorldMarker }) {
                             onChange={(e) => m.setDescription(e.target.value)}
                             onBlur={m.commitDescription}
                         />
-                    </label>
+                    </Label>
                     {marker.kind === 'point' ? (
                         <MarkerIconGrid
                             aria-label={t('editor.icon')}
@@ -128,7 +129,7 @@ function MarkerForm({ marker }: { marker: WorldMarker }) {
             </HudSection>
             <HudSection title={t('editor.forDm')}>
                 <div className="space-y-3">
-                    <label className="block space-y-1 text-sm">
+                    <Label variant="plain" className="block space-y-1 text-sm">
                         {t('editor.dmNote')}
                         <Textarea
                             value={m.note}
@@ -136,12 +137,15 @@ function MarkerForm({ marker }: { marker: WorldMarker }) {
                             onChange={(e) => m.setNote(e.target.value)}
                             onBlur={m.commitNote}
                         />
-                    </label>
+                    </Label>
                     <MarkerLayerField
                         value={marker.layerId}
                         onChange={(id) => void m.setLayer(id)}
                     />
-                    <label className="flex items-center justify-between gap-3 text-sm">
+                    <Label
+                        variant="plain"
+                        className="flex items-center justify-between gap-3 text-sm"
+                    >
                         <span>
                             {t('editor.knownLocation')}
                             <span className="block text-xs text-hud-muted">
@@ -154,7 +158,7 @@ function MarkerForm({ marker }: { marker: WorldMarker }) {
                                 void m.save({ alwaysVisible: v })
                             }
                         />
-                    </label>
+                    </Label>
                 </div>
             </HudSection>
             {detail ? (

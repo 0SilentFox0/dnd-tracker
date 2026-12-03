@@ -8,6 +8,7 @@ import { SoundIconPicker } from './SoundIconPicker';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Slider } from '@/components/ui/slider';
 import { SOUND_NAME_MAX } from '@/lib/constants/soundboard';
@@ -98,20 +99,26 @@ function EditForm({
             }
         >
             <div className="flex flex-col gap-3">
-                <label className="flex flex-col gap-1 text-xs text-hud-muted">
+                <Label
+                    variant="plain"
+                    className="flex flex-col gap-1 text-xs text-hud-muted"
+                >
                     {t('edit.name')}
                     <Input
                         value={name}
                         maxLength={SOUND_NAME_MAX}
                         onChange={(e) => setName(e.target.value)}
                     />
-                </label>
+                </Label>
                 <SoundIconPicker
                     value={icon}
                     onChange={setIcon}
                     label={t('edit.icon')}
                 />
-                <label className="flex flex-col gap-1 text-xs text-hud-muted">
+                <Label
+                    variant="plain"
+                    className="flex flex-col gap-1 text-xs text-hud-muted"
+                >
                     {t('edit.volume')}
                     <Slider
                         value={volume}
@@ -120,8 +127,11 @@ function EditForm({
                         step={0.05}
                         onValueChange={setVolume}
                     />
-                </label>
-                <label className="flex flex-col gap-1 text-xs text-hud-muted">
+                </Label>
+                <Label
+                    variant="plain"
+                    className="flex flex-col gap-1 text-xs text-hud-muted"
+                >
                     {t('edit.color')}
                     <Input
                         type="color"
@@ -129,7 +139,7 @@ function EditForm({
                         className="h-9 w-16 p-1"
                         onChange={(e) => setColor(e.target.value)}
                     />
-                </label>
+                </Label>
             </div>
         </ResponsiveDialog>
     );

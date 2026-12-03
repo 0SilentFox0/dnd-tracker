@@ -14,6 +14,7 @@ import { useWorldEditorContext } from './WorldEditorContext';
 
 import { HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -25,11 +26,7 @@ import {
     WORLD_MARKER_DESCRIPTION_MAX,
     WORLD_NAME_MAX,
 } from '@/lib/constants/world';
-import {
-    DESKTOP_QUERY,
-    useIsMobile,
-    useMediaQuery,
-} from '@/lib/hooks/common';
+import { DESKTOP_QUERY, useIsMobile, useMediaQuery } from '@/lib/hooks/common';
 import type { WorldMarker } from '@/types/world';
 
 interface DmMarkerBubbleProps {
@@ -111,7 +108,10 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
                     value={marker.layerId}
                     onChange={(id) => void m.setLayer(id)}
                 />
-                <label className="flex items-center justify-between gap-2 text-xs">
+                <Label
+                    variant="plain"
+                    className="flex items-center justify-between gap-2 text-xs"
+                >
                     {t('editor.knownLocation')}
                     <Switch
                         checked={marker.alwaysVisible}
@@ -119,7 +119,7 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
                             void m.save({ alwaysVisible: v })
                         }
                     />
-                </label>
+                </Label>
                 <div
                     role="group"
                     aria-label={t('bubble.mapBlock')}

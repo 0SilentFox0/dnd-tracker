@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { NumberField } from './NumberField';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import type { WfrpWeaponStats } from '@/systems/wfrp/rules/equipment/stats';
 
 export function WeaponDamageFields({
@@ -31,7 +32,10 @@ export function WeaponDamageFields({
                     })
                 }
             />
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Label
+                variant="plain"
+                className="flex min-h-11 items-center gap-2 text-sm"
+            >
                 <Checkbox
                     checked={value.damage.addSb}
                     onCheckedChange={(c) =>
@@ -42,8 +46,11 @@ export function WeaponDamageFields({
                     }
                 />
                 {t('addSb')}
-            </label>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            </Label>
+            <Label
+                variant="plain"
+                className="flex min-h-11 items-center gap-2 text-sm"
+            >
                 <Checkbox
                     checked={value.twoHanded}
                     onCheckedChange={(c) =>
@@ -51,8 +58,11 @@ export function WeaponDamageFields({
                     }
                 />
                 {t('twoHanded')}
-            </label>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            </Label>
+            <Label
+                variant="plain"
+                className="flex min-h-11 items-center gap-2 text-sm"
+            >
                 <Checkbox
                     checked={value.bladed === true}
                     onCheckedChange={(c) =>
@@ -63,7 +73,7 @@ export function WeaponDamageFields({
                     }
                 />
                 {t('bladed')}
-            </label>
+            </Label>
         </>
     );
 }

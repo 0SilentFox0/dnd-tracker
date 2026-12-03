@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useScenarioPages } from '@/lib/hooks/scenario';
 import { useDeckScene } from '@/lib/hooks/show';
@@ -21,7 +22,10 @@ export function DeckSceneSelect({
     const scene = useDeckScene(campaignId, deck.id);
 
     return (
-        <label className="flex items-center gap-2 text-sm text-hud-muted">
+        <Label
+            variant="plain"
+            className="flex items-center gap-2 text-sm text-hud-muted"
+        >
             {t('sceneSelect.label')}
             <SelectField
                 aria-label={t('sceneSelect.label')}
@@ -35,6 +39,6 @@ export function DeckSceneSelect({
                     .map((p) => ({ value: p.id, label: p.title }))}
                 triggerClassName="h-9 w-auto rounded-sm border-hud-rule bg-black/70 px-2 text-sm text-hud-bone data-[size=default]:h-9 dark:bg-black/70"
             />
-        </label>
+        </Label>
     );
 }

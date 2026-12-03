@@ -79,7 +79,7 @@ export function SpellFormPowerFields({
                 </p>
             </div>
             <div className="ds-span">
-                <label className="flex items-center gap-2">
+                <Label variant="plain" className="flex items-center gap-2">
                     <Checkbox
                         id="exploding-on"
                         checked={!!formData.casting?.exploding}
@@ -88,7 +88,7 @@ export function SpellFormPowerFields({
                         }
                     />
                     {tp('exploding')}
-                </label>
+                </Label>
                 <p className="mt-1 text-sm text-muted-foreground">
                     {tp('explodingHint')}
                 </p>
@@ -227,7 +227,10 @@ export function SpellFormPowerFields({
                     <div className="ds-span" id="spell-power-advanced">
                         <HudSection title="5e">
                             <div className="ds-fields [&>*]:min-w-0">
-                                <label className="ds-span flex items-center gap-2">
+                                <Label
+                                    variant="plain"
+                                    className="ds-span flex items-center gap-2"
+                                >
                                     <Checkbox
                                         id="fixed-dice"
                                         checked={!!formData.fixedDice}
@@ -239,7 +242,7 @@ export function SpellFormPowerFields({
                                         }
                                     />
                                     {tp('fixedDice')}
-                                </label>
+                                </Label>
                                 <div>
                                     <Label htmlFor="damage-bonus">
                                         {tp('damageBonus')}

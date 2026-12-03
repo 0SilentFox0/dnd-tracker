@@ -6,6 +6,7 @@ import { CritChoiceFooter } from './CritChoiceFooter';
 import { CritOptionText } from './CritOptionText';
 
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Radio } from '@/components/ui/radio';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { CritTrigger } from '@/lib/utils/battle/crit-choice/types';
@@ -93,7 +94,8 @@ function CritChoiceForm({
                             </Button>
                         </legend>
                         {options.map((o) => (
-                            <label
+                            <Label
+                                variant="plain"
                                 key={o.id}
                                 className="flex cursor-pointer items-start gap-2 rounded-sm px-2 py-1 text-sm hover:bg-white/5"
                             >
@@ -112,7 +114,7 @@ function CritChoiceForm({
                                     trigger={trigger}
                                     optionId={o.id}
                                 />
-                            </label>
+                            </Label>
                         ))}
                     </fieldset>
                 ))}

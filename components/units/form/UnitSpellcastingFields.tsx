@@ -251,7 +251,10 @@ export function UnitSpellcastingFields({
                                 20
                             )}
                         </div>
-                        <label className="flex items-center gap-2">
+                        <Label
+                            variant="plain"
+                            className="flex items-center gap-2"
+                        >
                             <Checkbox
                                 checked={!!grant.legendaryOnly}
                                 onCheckedChange={(v) =>
@@ -261,7 +264,7 @@ export function UnitSpellcastingFields({
                                 }
                             />
                             {t('legendaryOnly')}
-                        </label>
+                        </Label>
                     </section>
                 );
             })}

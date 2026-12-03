@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import {
     INGREDIENT_MIN_GP_MAX,
@@ -88,7 +89,10 @@ export function IngredientRow({
                     }
                 />
             </div>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <Label
+                variant="plain"
+                className="flex min-h-11 items-center gap-2 text-sm"
+            >
                 <Checkbox
                     checked={ingredient.consumed}
                     onCheckedChange={(on) =>
@@ -96,14 +100,17 @@ export function IngredientRow({
                     }
                 />
                 {t('consumed')}
-            </label>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            </Label>
+            <Label
+                variant="plain"
+                className="flex min-h-11 items-center gap-2 text-sm"
+            >
                 <Checkbox
                     checked={ingredient.focus}
                     onCheckedChange={(on) => onChange({ focus: on === true })}
                 />
                 {t('focus')}
-            </label>
+            </Label>
             <Button
                 type="button"
                 variant="outline"

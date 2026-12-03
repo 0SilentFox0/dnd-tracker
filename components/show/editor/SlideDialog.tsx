@@ -10,6 +10,7 @@ import { TrackPicker } from './TrackPicker';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
@@ -93,7 +94,10 @@ function SlideForm({
                 </div>
             ) : puzzle ? (
                 <>
-                    <PuzzlePreview spec={puzzle} imageUrl={slide.imageUrl ?? ''} />
+                    <PuzzlePreview
+                        spec={puzzle}
+                        imageUrl={slide.imageUrl ?? ''}
+                    />
                     <div className="flex flex-wrap items-center gap-2">
                         {CUTS.map((cut) => (
                             <Button
@@ -123,7 +127,10 @@ function SlideForm({
                             {t('slideDialog.shuffle')}
                         </Button>
                     </div>
-                    <label className="flex items-center gap-3 text-sm text-hud-bone">
+                    <Label
+                        variant="plain"
+                        className="flex items-center gap-3 text-sm text-hud-bone"
+                    >
                         {t('slideDialog.pieces', { count: puzzle.count })}
                         <Slider
                             aria-label={t('slideDialog.piecesLabel')}
@@ -138,7 +145,7 @@ function SlideForm({
                             }
                             className="flex-1"
                         />
-                    </label>
+                    </Label>
                 </>
             ) : (
                 <div className="aspect-video w-full overflow-hidden rounded-sm bg-black">
@@ -191,7 +198,9 @@ function SlideForm({
                 <Button
                     type="button"
                     onClick={done}
-                    disabled={audience?.length === 0 || (isText && !text.trim())}
+                    disabled={
+                        audience?.length === 0 || (isText && !text.trim())
+                    }
                 >
                     {t('slideDialog.done')}
                 </Button>

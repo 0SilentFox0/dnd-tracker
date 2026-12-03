@@ -9,6 +9,7 @@ import { CharacterPickList } from '@/components/characters/rest/CharacterPickLis
 import { UndoableResultDialog } from '@/components/common/dialogs/UndoableResultDialog';
 import type { DowntimePeriodPanelProps } from '@/components/systems/types';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useCheckedIds } from '@/lib/hooks/common';
 import { useDowntimePeriod, useDowntimePeriodUndo } from '@/systems/wfrp/hooks';
 import { MAX_DAYS } from '@/systems/wfrp/rules/downtime/constants';
@@ -106,7 +107,7 @@ export function DowntimePeriodPanel({
             }}
             onClosed={reset}
         >
-            <label className="block text-sm">
+            <Label variant="plain" className="block text-sm">
                 {t('days')}
                 <Input
                     className="mt-1 min-h-11"
@@ -121,7 +122,7 @@ export function DowntimePeriodPanel({
                 <span className="text-xs text-hud-muted">
                     {t('daysHint', { max: maxDays })}
                 </span>
-            </label>
+            </Label>
             <h3 className="hud-sc text-sm text-hud-ink">{t('heroes')}</h3>
             <CharacterPickList characters={characters} checked={checked} />
         </UndoableResultDialog>

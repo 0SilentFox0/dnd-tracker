@@ -12,6 +12,7 @@ import { SpellFormEffects } from './SpellFormEffects';
 import { HudForm, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
@@ -104,7 +105,10 @@ export function SpellFormBody({
                 {formData.executionMode === 'manual' && (
                     <p role="status">{t('spellEditor.body.manualNotice')}</p>
                 )}
-                <label className="mx-4 my-3 flex items-center gap-2">
+                <Label
+                    variant="plain"
+                    className="mx-4 my-3 flex items-center gap-2"
+                >
                     <Checkbox
                         checked={formData.executionMode !== 'manual'}
                         onCheckedChange={(v) =>
@@ -115,7 +119,7 @@ export function SpellFormBody({
                         }
                     />{' '}
                     {t('spellEditor.body.verified')}
-                </label>
+                </Label>
             </div>
             <HudForm
                 id={submit.id}

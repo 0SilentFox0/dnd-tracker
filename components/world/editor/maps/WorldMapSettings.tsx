@@ -14,6 +14,7 @@ import { ChildMapList, ImageFileInput, RadiusRange } from './MapFieldParts';
 
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Switch } from '@/components/ui/switch';
 import { WORLD_NAME_MAX } from '@/lib/constants/world';
@@ -57,7 +58,10 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
             </HudSection>
             <HudSection title={t('editor.fog')}>
                 <div className="space-y-2">
-                    <label className="flex items-center justify-between gap-3 text-sm">
+                    <Label
+                        variant="plain"
+                        className="flex items-center justify-between gap-3 text-sm"
+                    >
                         {t('editor.fogHide')}
                         <Switch
                             checked={m.map.fogEnabled}
@@ -65,8 +69,8 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                                 void m.save({ fogEnabled: v })
                             }
                         />
-                    </label>
-                    <label className="block space-y-1 text-sm">
+                    </Label>
+                    <Label variant="plain" className="block space-y-1 text-sm">
                         <span className="flex items-center justify-between">
                             {t('editor.radiusView')}
                             <span className="font-mono text-hud-ink">
@@ -79,7 +83,7 @@ function MapForm({ detail }: { detail: WorldMapDetail }) {
                             setRadius={m.setRadius}
                             commit={m.commitRadius}
                         />
-                    </label>
+                    </Label>
                 </div>
             </HudSection>
             <HudSection title={t('editor.entry')}>

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { RollResultView } from '@/components/character-profile/combat/RollResultView';
 import type { RollDialogBodyProps } from '@/components/systems/types';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { signed } from '@/lib/utils/common/format';
 
 export function RollDialogBody({
@@ -35,7 +36,7 @@ export function RollDialogBody({
 
     if (!result && request.subject.kind === 'damage')
         return (
-            <label className="flex items-center gap-2 text-sm">
+            <Label variant="plain" className="flex items-center gap-2 text-sm">
                 <Checkbox
                     checked={!!extra.critical}
                     onCheckedChange={(v) =>
@@ -43,7 +44,7 @@ export function RollDialogBody({
                     }
                 />
                 {td('crit')}
-            </label>
+            </Label>
         );
 
     if (result?.kind !== 'check') return null;

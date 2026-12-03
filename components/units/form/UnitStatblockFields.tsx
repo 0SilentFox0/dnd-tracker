@@ -128,7 +128,7 @@ export function UnitStatblockFields({
                     (v) => set({ movement: { ...block.movement, [key]: v } })
                 )
             )}
-            <label className="flex items-center gap-2">
+            <Label variant="plain" className="flex items-center gap-2">
                 <Checkbox
                     checked={!!block.movement?.hover}
                     onCheckedChange={(v) =>
@@ -141,7 +141,7 @@ export function UnitStatblockFields({
                     }
                 />
                 {tMonster('hover')}
-            </label>
+            </Label>
             <div className="ds-span">
                 <Label htmlFor="creature-languages">{t('languages')}</Label>
                 <Input

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { AttackType } from '@/lib/constants/battle';
 import { getHeroDamageDiceForLevel } from '@/lib/constants/hero-scaling';
 import { HERO_LEVELS } from '@/lib/hooks/campaigns';
@@ -39,7 +40,8 @@ export function DiceTableEditor({
             </div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 sm:grid-cols-4">
                 {HERO_LEVELS.map((level) => (
-                    <label
+                    <Label
+                        variant="plain"
                         key={level}
                         className="flex items-center gap-2 text-xs text-hud-muted"
                     >
@@ -56,7 +58,7 @@ export function DiceTableEditor({
                                 onChange({ ...table, [level]: e.target.value })
                             }
                         />
-                    </label>
+                    </Label>
                 ))}
             </div>
         </div>

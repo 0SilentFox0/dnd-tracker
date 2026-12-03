@@ -8,6 +8,7 @@ import type { SpellFormFieldsProps } from './SpellFormBasicFields';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import {
     INGREDIENT_PRESETS,
@@ -29,7 +30,8 @@ export function SpellComponentsFields({
         <HudSection title={t('title')}>
             <div className="flex flex-wrap gap-x-6">
                 {FLAG_KEYS.map((key) => (
-                    <label
+                    <Label
+                        variant="plain"
                         key={key}
                         className="flex min-h-11 items-center gap-2 text-sm"
                     >
@@ -40,7 +42,7 @@ export function SpellComponentsFields({
                             }
                         />
                         {t(`flags.${key}`)}
-                    </label>
+                    </Label>
                 ))}
             </div>
             {formData.components && !formData.componentFlags && (

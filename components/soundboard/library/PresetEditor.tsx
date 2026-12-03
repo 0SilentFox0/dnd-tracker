@@ -10,6 +10,7 @@ import { SoundSlotDialog } from '../SoundSlotDialog';
 
 import { HudButton, HudIconButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { PRESET_NAME_MAX, PRESET_SLOTS } from '@/lib/constants/soundboard';
 import { usePresetMutations, useSoundLibrary } from '@/lib/hooks/soundboard';
 import type { LibrarySound, SoundPreset } from '@/types/soundboard';
@@ -102,7 +103,10 @@ export function PresetEditor({ preset }: { preset: SoundPreset }) {
 
     return (
         <div className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-xs text-hud-muted">
+            <Label
+                variant="plain"
+                className="flex flex-col gap-1 text-xs text-hud-muted"
+            >
                 {t('preset.rename')}
                 <Input
                     value={shown}
@@ -110,7 +114,7 @@ export function PresetEditor({ preset }: { preset: SoundPreset }) {
                     onChange={(e) => setDraft(e.target.value)}
                     onBlur={commitName}
                 />
-            </label>
+            </Label>
             <div className="grid grid-cols-3 gap-2">
                 {Array.from({ length: PRESET_SLOTS }, (_, index) => {
                     const id = preset.slots[index];

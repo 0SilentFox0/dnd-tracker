@@ -6,6 +6,7 @@ import { List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { MENTION_TYPES } from '@/lib/constants/scenario';
 import { GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
 import type { GraphFilters } from '@/lib/utils/scenario/graph/types';
@@ -104,7 +105,11 @@ export function GraphToolbar({ data, actions }: GraphToolbarProps) {
                     const Icon = GRAPH_TYPE_STYLE[type].icon;
 
                     return (
-                        <label key={type} className={checkClass}>
+                        <Label
+                            variant="plain"
+                            key={type}
+                            className={checkClass}
+                        >
                             <Checkbox
                                 checked={filters.types.has(type)}
                                 onCheckedChange={() => toggleType(type)}
@@ -115,25 +120,25 @@ export function GraphToolbar({ data, actions }: GraphToolbarProps) {
                                 aria-hidden
                             />
                             {tType(type)} ({counts[type] ?? 0})
-                        </label>
+                        </Label>
                     );
                 })}
             </fieldset>
-            <label className={checkClass}>
+            <Label variant="plain" className={checkClass}>
                 <Checkbox
                     checked={timeline}
                     onCheckedChange={(v) => onTimeline(v === true)}
                 />
                 {t('timeline')}
-            </label>
-            <label className={checkClass}>
+            </Label>
+            <Label variant="plain" className={checkClass}>
                 <Checkbox
                     checked={showSequence}
                     onCheckedChange={(v) => onShowSequence(v === true)}
                 />
                 {t('showSequence')}
-            </label>
-            <label className={checkClass}>
+            </Label>
+            <Label variant="plain" className={checkClass}>
                 <Checkbox
                     checked={filters.onlyMissing}
                     onCheckedChange={(v) =>
@@ -141,8 +146,8 @@ export function GraphToolbar({ data, actions }: GraphToolbarProps) {
                     }
                 />
                 {t('onlyMissing')}
-            </label>
-            <label className={checkClass}>
+            </Label>
+            <Label variant="plain" className={checkClass}>
                 <Checkbox
                     checked={filters.showLeaves}
                     onCheckedChange={(v) =>
@@ -150,14 +155,14 @@ export function GraphToolbar({ data, actions }: GraphToolbarProps) {
                     }
                 />
                 {t('showLeaves')}
-            </label>
-            <label className={checkClass}>
+            </Label>
+            <Label variant="plain" className={checkClass}>
                 <Checkbox
                     checked={filters.showAll}
                     onCheckedChange={(v) => onFilters({ showAll: v === true })}
                 />
                 {t('showAll')}
-            </label>
+            </Label>
         </div>
     );
 }

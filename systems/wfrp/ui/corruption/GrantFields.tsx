@@ -87,7 +87,7 @@ export function GrantFields({
                 </>
             )}
             {!exposureMode && !rulesLoading && (
-                <label className="block text-sm">
+                <Label variant="plain" className="block text-sm">
                     {t('points')}
                     <Input
                         className="mt-1 min-h-11"
@@ -110,9 +110,9 @@ export function GrantFields({
                     >
                         {t('pointsHint', { max: GRANT_MAX })}
                     </span>
-                </label>
+                </Label>
             )}
-            <label className="block text-sm">
+            <Label variant="plain" className="block text-sm">
                 {t('reason')}
                 <Input
                     className="mt-1 min-h-11"
@@ -126,7 +126,7 @@ export function GrantFields({
                         {t('reasonRequired')}
                     </span>
                 )}
-            </label>
+            </Label>
         </>
     );
 }
