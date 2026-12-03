@@ -3,6 +3,7 @@ import { fits, footprintSizeOf, occupiesCells } from './occupancy';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { modePlaceAll } from '@/lib/utils/battle/modes/server';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
@@ -12,8 +13,7 @@ const MAX_SIDE_GAP = 8;
 
 export function sideGap(cols: number): number {
     return Math.min(
-        Math.max(MIN_SIDE_GAP, Math.max(1, Math.round(cols / 3))),
-        MAX_SIDE_GAP,
+        clamp(Math.round(cols / 3), MIN_SIDE_GAP, MAX_SIDE_GAP),
         Math.max(1, cols - 1)
     );
 }
