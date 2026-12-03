@@ -848,7 +848,10 @@ const eslintConfig = defineConfig([
         },
     },
     {
-        files: ['components/battle/**/*.{ts,tsx}', 'lib/hooks/battle/**/*.{ts,tsx}'],
+        files: [
+            'components/battle/**/*.{ts,tsx}',
+            'lib/hooks/battle/**/*.{ts,tsx}',
+        ],
         ignores: [
             'components/battle/dev/**',
             'lib/hooks/battle/dev/**',
