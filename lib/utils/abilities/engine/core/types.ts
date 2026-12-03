@@ -1,5 +1,6 @@
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
+import type { ResolvedScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -19,6 +20,7 @@ export interface AbilityRunContext {
     map?: BattleMapConfig | null;
     rules: Ruleset;
     crit?: CritPicker;
+    slotLevel?: number;
 }
 
 export interface InlineSummon {
@@ -33,6 +35,8 @@ export interface InlineSummon {
         damageType: string;
         range?: string;
     }>;
+    multiattack?: number;
+    abilities?: Ability[];
     zone?: AnchoredZoneState;
     zoneRounds?: number;
 }
@@ -51,6 +55,7 @@ export interface SummonRequest {
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };
     castId?: string;
+    scaling?: ResolvedScaling;
 }
 
 export interface AbilityRunResult {

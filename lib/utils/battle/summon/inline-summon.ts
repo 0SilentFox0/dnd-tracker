@@ -5,6 +5,10 @@ import type {
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
+import {
+    applyResolvedScaling,
+    withMultiattack,
+} from '@/lib/utils/battle/summon/scaling';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { fromJson } from '@/lib/utils/common/json';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -54,11 +58,11 @@ function inlineUnitRow(
         morale: 0,
         maxTargets: 1,
         minTargets: 1,
-        abilities: [],
+        abilities: inline.abilities ?? [],
         levelScaling: null,
         cr: null,
         xp: null,
-        multiattack: 1,
+        multiattack: inline.multiattack ?? 1,
         legendaryActions: 0,
         legendaryResistances: 0,
         saveProficiencies: [],
@@ -103,16 +107,24 @@ export async function buildInlineSummon({
         opts.rules
     );
 
+    const withAttacks =
+        (inline.multiattack ?? 1) > 1 &&
+        !built.battleData.resolvedAbilities.some((a) => a.id === 'multiattack')
+            ? withMultiattack(built, inline.multiattack ?? 1)
+            : built;
+
+    const scaled = applyResolvedScaling(withAttacks, req.scaling ?? {});
+
     const base: BattleParticipant = {
-        ...built,
+        ...scaled,
         basicInfo: {
-            ...built.basicInfo,
+            ...scaled.basicInfo,
             id: `${unitId}:${number}`,
             name: req.count > 1 ? `${inline.name} ${number}` : inline.name,
             controlledBy: owner.basicInfo.controlledBy,
         },
         battleData: {
-            ...built.battleData,
+            ...scaled.battleData,
             summonedBy: owner.basicInfo.id,
             ...(inline.hp === null && {
                 object: {

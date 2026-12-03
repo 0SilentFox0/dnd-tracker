@@ -67,6 +67,8 @@ describe('fields contract', () => {
                 ...topLevel(EFFECT_REGISTRY[kind].fields),
                 'kind',
                 ...(kind === 'randomOf' ? ['options'] : []),
+                // formulas object: no generic field input yet
+                ...(kind === 'summon' ? ['scaling'] : []),
             ]);
 
             for (const key of keysOf(option))

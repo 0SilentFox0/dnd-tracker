@@ -16,6 +16,7 @@ import {
     buildPhantom,
     dismissPhantoms,
 } from '@/lib/utils/battle/summon/phantom-summon';
+import { applyResolvedScaling } from '@/lib/utils/battle/summon/scaling';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { pickOne } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -221,10 +222,9 @@ export async function applyAbilitySummons(
                 opts.rules
             );
 
-            const scaled = scaleSummon(
-                built,
-                unit.levelScaling,
-                req.casterLevel
+            const scaled = applyResolvedScaling(
+                scaleSummon(built, unit.levelScaling, req.casterLevel),
+                req.scaling ?? {}
             );
 
             const withOwner = {

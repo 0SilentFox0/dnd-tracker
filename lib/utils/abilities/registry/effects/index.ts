@@ -506,6 +506,7 @@ const BASE_EFFECT_REGISTRY: {
             { name: 'group', input: 'text', optional: true },
             { name: 'tier', input: 'number', optional: true },
             { name: 'count', input: 'number', optional: true },
+            DURATION_FIELD,
         ],
         describe: describeSummon,
         apply: applySummon,

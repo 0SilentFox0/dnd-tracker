@@ -6,10 +6,10 @@
  *
  * Example: "3 * floor(lost_hp_percent / 10)"
  */
-export function evaluateFormula(
+export function tryEvaluateFormula(
     formula: string,
     context: Record<string, number>
-): number {
+): number | null {
     try {
         // 1. Replace variables with values from context
         let parsedFormula = formula;
@@ -68,7 +68,7 @@ export function evaluateFormula(
                 `Unsafe characters in formula: ${formula} -> ${parsedFormula} (Validation remnant: ${validationString})`
             );
 
-            return 0;
+            return null;
         }
 
         // 4. Evaluate safely
@@ -83,13 +83,20 @@ export function evaluateFormula(
                 `Formula result is not a valid number: ${formula} -> ${result}`
             );
 
-            return 0;
+            return null;
         }
 
         return result;
     } catch (error) {
         console.error(`Error evaluating formula: ${formula}`, error);
 
-        return 0;
+        return null;
     }
+}
+
+export function evaluateFormula(
+    formula: string,
+    context: Record<string, number>
+): number {
+    return tryEvaluateFormula(formula, context) ?? 0;
 }

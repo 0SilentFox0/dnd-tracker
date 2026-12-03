@@ -492,3 +492,66 @@ describe('perObjectFeet: бонусна атака кущів', () => {
         expect(30 - strike(order)).toBe(0);
     });
 });
+
+describe('summonInline: статблок', () => {
+    const atk = (name: string) => ({
+        name,
+        attackBonus: 5,
+        damageDice: '1d6',
+        damageType: 'slashing',
+    });
+
+    const fireResist = {
+        id: 'fr',
+        name: 'Fire resistance',
+        trigger: { event: 'passive' as const },
+        effects: [
+            {
+                kind: 'flag' as const,
+                flag: 'resistance' as const,
+                damageType: 'fire',
+                percent: 50,
+            },
+        ],
+    };
+
+    const statblock = (over: Partial<SummonInlineEffect> = {}) =>
+        bush({
+            aura: undefined,
+            hp: 20,
+            attacks: [atk('A'), atk('B'), atk('C')],
+            multiattack: 2,
+            abilities: [fireResist as never],
+            scaling: { ac: '10+slotLevel', hp: '5*slotLevel' },
+            ...over,
+        });
+
+    it('має 3 атаки, multiattack 2, здібність і масштабування за слотом', async () => {
+        const { order } = await summon(statblock(), 3);
+
+        const m = order.find((p) => p.battleData.summonedBy === 'druid');
+
+        expect(m?.battleData.attacks).toHaveLength(3);
+        expect(
+            m?.battleData.resolvedAbilities.filter(
+                (a) => a.id === 'multiattack'
+            )
+        ).toHaveLength(1);
+        expect(m?.battleData.resolvedAbilities.some((a) => a.id === 'fr')).toBe(
+            true
+        );
+        expect(m?.combatStats).toMatchObject({ armorClass: 13, maxHp: 15 });
+    });
+
+    it('старий рядок без нових полів не змінюється', async () => {
+        const { order } = await summon(bush({ upcastEvery: undefined }), 1);
+
+        const m = bushes(order)[0];
+
+        expect(m.battleData.attacks).toHaveLength(0);
+        expect(
+            m.battleData.resolvedAbilities.some((a) => a.id === 'multiattack')
+        ).toBe(false);
+        expect(m.combatStats.armorClass).toBe(14);
+    });
+});

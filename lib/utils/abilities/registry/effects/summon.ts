@@ -10,6 +10,8 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import type { LogLine } from '@/types/text';
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
@@ -19,11 +21,23 @@ export function applySummon(
 ): EffectApplyResult {
     const { effect, ownerId } = input;
 
-    const casterLevel = findParticipant(input.participants, ownerId)?.abilities
-        .level;
+    const owner = findParticipant(input.participants, ownerId);
+
+    const casterLevel = owner?.abilities.level;
 
     const spellId =
         input.event.type === 'spellCast' ? input.event.spellId : undefined;
+
+    const scaling =
+        effect.scaling && owner
+            ? resolveSummonScaling(effect.scaling, {
+                  caster: owner,
+                  slotLevel: input.ctx.slotLevel ?? 0,
+                  spellLevel: 0,
+                  spellDc: owner.spellcasting.spellSaveDC ?? 10,
+                  spellAttack: spellAttackBonus(owner, input.ctx.rules),
+              })
+            : undefined;
 
     return {
         participants: input.participants,
@@ -37,6 +51,7 @@ export function applySummon(
                 count: effect.count ?? 1,
                 casterLevel,
                 spellId,
+                ...(scaling && { scaling }),
             },
         ],
     };

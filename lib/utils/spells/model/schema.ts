@@ -24,6 +24,7 @@ import {
     NonRandomEffectSchema,
     RandomOfSchema,
     StaticEffectSchema,
+    SummonScalingSchema,
     WhenSchema,
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
@@ -536,7 +537,10 @@ const SummonInlineSchema = z.object({
     hp: z.number().int().min(1).max(500).nullable(),
     count: z.number().int().min(1).max(4),
     upcastEvery: z.number().int().min(1).max(9).optional(),
-    attacks: z.array(InlineAttackSchema).max(2).optional(),
+    attacks: z.array(InlineAttackSchema).max(6).optional(),
+    multiattack: z.number().int().min(1).max(6).optional(),
+    abilities: z.array(AbilitySchema).max(6).optional(),
+    scaling: SummonScalingSchema.optional(),
     aura: z
         .object({
             radiusFeet: z.number().int().min(5).max(60),
