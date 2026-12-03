@@ -26,7 +26,7 @@ export function CreateTerrainEditor({
                 field={{
                     name: 'shape',
                     input: 'select',
-                    options: ['cell', 'line'],
+                    options: ['cell', 'line', 'ring', 'dome'],
                 }}
                 onChange={onChange}
             />
@@ -40,6 +40,13 @@ export function CreateTerrainEditor({
                 field={{ name: 'rounds', input: 'number' }}
                 onChange={onChange}
             />
+            {(effect.shape === 'ring' || effect.shape === 'dome') && (
+                <SpellOnlyField
+                    owner={owner}
+                    field={{ name: 'radiusFeet', input: 'number' }}
+                    onChange={onChange}
+                />
+            )}
         </>
     );
 }

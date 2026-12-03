@@ -1217,7 +1217,9 @@
       },
       "shape": {
         "line": "line to the target",
-        "cell": "area cells"
+        "cell": "area cells",
+        "ring": "ring around the point",
+        "dome": "dome over the point"
       },
       "createTerrain": "{terrain}: {shape} (up to {cells}) for {rounds}",
       "chooseOne": "choose one: {options}",
@@ -1226,7 +1228,8 @@
         "melee": "melee",
         "ranged": "ranged",
         "all": "all"
-      }
+      },
+      "suppressConditions": "suppresses {conditions} for {rounds}"
     }
   },
   "damageTypes": {

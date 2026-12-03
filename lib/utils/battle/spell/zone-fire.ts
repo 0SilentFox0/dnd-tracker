@@ -16,6 +16,7 @@ import {
     saveResolvedEvent,
 } from '@/lib/utils/battle/common/emit-events';
 import type { ConcentrationTag } from '@/lib/utils/battle/concentration';
+import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -48,12 +49,14 @@ export interface FireSource {
     attackBonus?: number;
     anchorId?: string;
     dice?: string;
+    zoneId?: string;
 }
 
 export interface Fired {
     participants: BattleParticipant[];
     messages: LogLine[];
     failed: boolean;
+    map?: BattleMapConfig;
 }
 
 const zoneAbility = (src: FireSource): ResolvedAbility =>
@@ -298,7 +301,37 @@ export function fireTrigger(
 
     if (src.anchorId) next = bindToAnchor(next, targetId, known, src);
 
-    return { participants: next, messages, failed: true };
+    const map = afterFire(ctx.map, src.zoneId);
+
+    return {
+        participants: next,
+        messages,
+        failed: true,
+        ...(map && { map }),
+    };
+}
+
+function afterFire(
+    map: BattleMapConfig | null | undefined,
+    zoneId: string | undefined
+): BattleMapConfig | undefined {
+    const zone = zoneId ? map?.spellZones?.[zoneId] : undefined;
+
+    if (!map || !zoneId || !zone) return undefined;
+
+    if (zone.consumeOnFire)
+        return removeSpellZones(
+            map,
+            Object.entries(map.terrain ?? {})
+                .filter(([, c]) => c.zoneId === zoneId)
+                .map(([k]) => k)
+        );
+
+    if (!zone.hidden) return undefined;
+
+    const { hidden: _h, ...shown } = zone;
+
+    return { ...map, spellZones: { ...map.spellZones, [zoneId]: shown } };
 }
 
 function bindToAnchor(

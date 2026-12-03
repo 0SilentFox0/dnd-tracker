@@ -51,6 +51,7 @@ import {
     SpellTargetFilterSchema,
     SpellTargetingSchema,
     SummonInlineSchema,
+    SuppressConditionsSchema,
     TransformSchema,
     WeaponOverrideSchema,
     ZoneTriggerSchema,
@@ -91,6 +92,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [TransformSchema, 'SpellEffect.transform'],
     [NaturalWeaponSchema, 'SpellEffect.naturalWeapon'],
     [WeaponOverrideSchema, 'SpellEffect.weaponOverride'],
+    [SuppressConditionsSchema, 'SpellEffect.suppressConditions'],
     [NonRandomEffectSchema, 'NonRandomEffect'],
     ...(NonRandomEffectSchema.options as readonly ZodType[]).map(
         (s): Entry => [s, `Effect.${effectKind(s)}`]

@@ -130,7 +130,9 @@ export function replaceTerrain(
 
 function isExpired(c: TerrainCell, round: number): boolean {
     if (c.kind === 'barrier')
-        return c.untilRound === undefined || c.untilRound < round;
+        return c.untilRound === undefined
+            ? !c.zoneId
+            : c.untilRound < round;
 
     return c.untilRound !== undefined && c.untilRound < round;
 }

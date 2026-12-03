@@ -20,6 +20,7 @@ type SpellOnly = Extract<
             | 'grantSpell'
             | 'phantom'
             | 'interruptCast'
+            | 'suppressConditions'
             | 'moveSelf'
             | 'teleportSelf'
             | 'createTerrain'
@@ -42,6 +43,7 @@ const SPELL_ONLY_KINDS = new Set([
     'grantSpell',
     'phantom',
     'interruptCast',
+    'suppressConditions',
     'moveSelf',
     'teleportSelf',
     'createTerrain',
@@ -253,6 +255,14 @@ export function describeSpellOnly(
                     terrain: seg(`summary.spellOnly.terrain.${effect.terrain}`),
                     shape: seg(`summary.spellOnly.shape.${effect.shape}`),
                     cells: effect.cells,
+                    rounds: durationSeg(effect.rounds),
+                }),
+            ];
+
+        case 'suppressConditions':
+            return [
+                seg('summary.spellOnly.suppressConditions', {
+                    conditions: effect.conditions.join(', '),
                     rounds: durationSeg(effect.rounds),
                 }),
             ];

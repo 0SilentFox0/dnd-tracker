@@ -226,6 +226,13 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
     },
     phantom: { effect: { kind: 'phantom' } },
     interruptCast: { effect: { kind: 'interruptCast' } },
+    suppressConditions: {
+        effect: {
+            kind: 'suppressConditions',
+            conditions: ['charmed'],
+            rounds: 10,
+        },
+    },
     moveSelf: { effect: { kind: 'moveSelf', to: 'adjacentToTarget' } },
     teleportSelf: { effect: { kind: 'teleportSelf' } },
     chooseOne: {

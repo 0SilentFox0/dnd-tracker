@@ -555,7 +555,7 @@ const CreateTerrainSchema = z.object({
     { message: 'spells.terrain.radiusRequired', path: ['radiusFeet'] }
 );
 
-const SuppressConditionsSchema = z.object({
+export const SuppressConditionsSchema = z.object({
     kind: z.literal('suppressConditions'),
     conditions: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
     rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS),

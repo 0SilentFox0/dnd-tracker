@@ -31,6 +31,7 @@ describe('spell-only kinds', () => {
             'naturalWeapon',
             'phantom',
             'summonInline',
+            'suppressConditions',
             'teleportSelf',
             'transform',
             'weaponOverride',

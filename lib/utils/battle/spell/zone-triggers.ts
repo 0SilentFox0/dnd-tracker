@@ -102,6 +102,7 @@ function fire(
             side,
             concentrationOf,
             hitKey: zoneId,
+            zoneId,
             ...(dice && { dice }),
         },
         zone.triggers[kind],

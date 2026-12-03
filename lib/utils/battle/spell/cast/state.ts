@@ -161,6 +161,7 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'grantSpell',
     'phantom',
     'interruptCast',
+    'suppressConditions',
 ]);
 
 const isPlainOption = (

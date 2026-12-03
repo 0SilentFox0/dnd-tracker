@@ -18,7 +18,8 @@
       "summonInline": "Summon from the spell map",
       "transform": "Transform",
       "naturalWeapon": "Natural weapon",
-      "weaponOverride": "Weapon override"
+      "weaponOverride": "Weapon override",
+      "suppressConditions": "Suppress conditions"
     },
     "fields": {
       "inputDice": {
@@ -29,7 +30,8 @@
         "terrain": "Kind",
         "shape": "Shape",
         "cells": "Cells",
-        "rounds": "Rounds"
+        "rounds": "Rounds",
+        "radiusFeet": "Radius (ft)"
       },
       "transform": {
         "unitId": "Unit form",
@@ -163,6 +165,10 @@
         "upcastEvery": "+1 to bonuses per N slot levels",
         "magical": "Counts as magical",
         "consumeOnUse": "Spent on the next attack"
+      },
+      "suppressConditions": {
+        "conditions": "Conditions",
+        "rounds": "Rounds"
       }
     },
     "options": {
@@ -172,7 +178,9 @@
       },
       "shape": {
         "cell": "Area cells",
-        "line": "Line to the target"
+        "line": "Line to the target",
+        "ring": "Ring around the point",
+        "dome": "Dome over the point"
       },
       "attackKind": {
         "melee": "Melee",

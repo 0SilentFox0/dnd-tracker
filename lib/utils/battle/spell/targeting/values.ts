@@ -74,7 +74,7 @@ export function resolveTargeting(
                 ),
                 zone: t.zone && {
                     ...t.zone,
-                    rounds: targetingNumber(
+                    rounds: opt(
                         t.zone.rounds,
                         caster,
                         TARGETING_BOUNDS.zoneRounds

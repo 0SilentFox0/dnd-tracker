@@ -18,7 +18,8 @@
       "summonInline": "Виклик з мапи заклинання",
       "transform": "Перетворення",
       "naturalWeapon": "Природна зброя",
-      "weaponOverride": "Зміна зброї"
+      "weaponOverride": "Зміна зброї",
+      "suppressConditions": "Призупинити стани"
     },
     "fields": {
       "inputDice": {
@@ -29,7 +30,8 @@
         "terrain": "Вид",
         "shape": "Форма",
         "cells": "Клітинок",
-        "rounds": "Раундів"
+        "rounds": "Раундів",
+        "radiusFeet": "Радіус (фути)"
       },
       "transform": {
         "unitId": "Юніт-форма",
@@ -163,6 +165,10 @@
         "upcastEvery": "+1 до бонусів за кожні N рівнів комірки",
         "magical": "Вважається магічною",
         "consumeOnUse": "Витрачається на наступну атаку"
+      },
+      "suppressConditions": {
+        "conditions": "Стани",
+        "rounds": "Раунди"
       }
     },
     "options": {
@@ -172,7 +178,9 @@
       },
       "shape": {
         "cell": "Клітинки області",
-        "line": "Лінія до цілі"
+        "line": "Лінія до цілі",
+        "ring": "Кільце навколо точки",
+        "dome": "Купол над точкою"
       },
       "attackKind": {
         "melee": "Ближня",

@@ -52,6 +52,7 @@ const DEFAULTS: { [K in SpellOnlyKind]: Omit<SpellOnlyEffect<K>, 'kind'> } = {
         target: 'self',
         duration: { rounds: 10 },
     },
+    suppressConditions: { conditions: ['charmed'], rounds: 10 },
     weaponOverride: {
         appliesTo: 'all',
         target: 'targets',

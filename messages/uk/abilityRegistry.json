@@ -1217,7 +1217,9 @@
       },
       "shape": {
         "line": "лінія до цілі",
-        "cell": "клітинки області"
+        "cell": "клітинки області",
+        "ring": "кільце навколо точки",
+        "dome": "купол над точкою"
       },
       "createTerrain": "{terrain}: {shape} (до {cells}) на {rounds}",
       "chooseOne": "на вибір: {options}",
@@ -1226,7 +1228,8 @@
         "melee": "ближні",
         "ranged": "дальні",
         "all": "усі"
-      }
+      },
+      "suppressConditions": "призупиняє стани {conditions} на {rounds}"
     }
   },
   "damageTypes": {
