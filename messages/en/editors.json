@@ -106,7 +106,7 @@
         "count": "Count",
         "upcastEvery": "+1 per N levels",
         "duration": "Duration (rounds)",
-        "attacks": "Attacks (up to 2)",
+        "attacks": "Attacks (up to 6)",
         "addAttack": "+ attack",
         "removeAttack": "Remove attack",
         "auraToggle": "Aura around",
@@ -122,6 +122,15 @@
           "side": "Affects",
           "onEnter": "On enter trigger",
           "onTurnStart": "On turn start trigger"
+        },
+        "multiattack": "Attacks per action",
+        "scalingHeading": "Scaling with the slot (formulas)",
+        "scaling": {
+          "hp": "HP",
+          "ac": "AC",
+          "attackBonus": "Attack bonus",
+          "damage": "Damage (extra dice or bonus)",
+          "attacks": "Attack count"
         }
       },
       "grantAbility": {
@@ -206,7 +215,8 @@
       "teleportSelf": "The caster teleports to the aimed free cell within the spell range.",
       "burst": "Hit or miss, everyone within the radius of the first target makes the save (the trigger below) against one shared dice roll.",
       "moveSummon": "Moves the object this caster summoned with the spell toward the aimed cell, stopping at the first blocked cell.",
-      "revertAtZero": "At 0 HP of the form it reverts; excess damage carries over to the normal form."
+      "revertAtZero": "At 0 HP of the form it reverts; excess damage carries over to the normal form.",
+      "summonScaling": "Formulas may use slotLevel, spellLevel, spellDc, spellAttack and the caster's formula variables, e.g. 10 * (slotLevel - 2)."
     },
     "delete": "Remove effect",
     "nested": {

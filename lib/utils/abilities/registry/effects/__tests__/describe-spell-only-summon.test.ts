@@ -46,3 +46,38 @@ describe('transform describe', () => {
         });
     });
 });
+
+describe('summonInline describe', () => {
+    const base = {
+        kind: 'summonInline',
+        name: 'Wolf',
+        size: 'medium',
+        ac: 12,
+        hp: 20,
+        count: 1,
+        duration: { rounds: 10 },
+    };
+
+    it('multiattack, abilities and scaling surface in the params', () => {
+        const r = run({
+            ...base,
+            multiattack: 2,
+            abilities: [{ id: 'a' }, { id: 'b' }],
+            scaling: { hp: '10 * slotLevel' },
+        });
+
+        expect(r.params).toMatchObject({
+            multiattack: 2,
+            abilityCount: 2,
+            hasScaling: 'yes',
+        });
+    });
+
+    it('a legacy inline stays plain', () => {
+        expect(run(base).params).toMatchObject({
+            multiattack: 0,
+            abilityCount: 0,
+            hasScaling: 'no',
+        });
+    });
+});

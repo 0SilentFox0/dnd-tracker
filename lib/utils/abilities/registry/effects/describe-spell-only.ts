@@ -160,6 +160,11 @@ export function describeSpellOnly(
                             ? seg('summary.spellOnly.acSpellDc')
                             : seg('summary.text', { value: effect.ac }),
                     rounds: durationSeg(effect.duration.rounds),
+                    multiattack: effect.multiattack ?? 0,
+                    abilityCount: effect.abilities?.length ?? 0,
+                    hasScaling: yn(
+                        effect.scaling && Object.keys(effect.scaling).length
+                    ),
                     hasUpcast: yn(effect.upcastEvery),
                     upcastEvery: effect.upcastEvery ?? 0,
                     hasAura: yn(effect.aura),

@@ -10,7 +10,7 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import type { LogLine } from '@/types/text';
@@ -73,15 +73,27 @@ export function applySummon(
     };
 }
 
-export const describeSummon = (e: Of<'summon'>): Segment[] => [
-    e.unitId
-        ? seg('summary.effects.summonUnit', { count: e.count ?? 1 })
-        : seg('summary.effects.summonGroup', {
-              count: e.count ?? 1,
-              group: e.group ?? '',
-              tier: e.tier ?? '',
-          }),
-];
+export const describeSummon = (e: Of<'summon'>): Segment[] => {
+    const extra = {
+        hasDuration: e.duration ? 'yes' : 'no',
+        rounds: e.duration ? durationSeg(e.duration.rounds) : '',
+        hasScaling: e.scaling && Object.keys(e.scaling).length ? 'yes' : 'no',
+    };
+
+    return [
+        e.unitId
+            ? seg('summary.effects.summonUnit', {
+                  count: e.count ?? 1,
+                  ...extra,
+              })
+            : seg('summary.effects.summonGroup', {
+                  count: e.count ?? 1,
+                  group: e.group ?? '',
+                  tier: e.tier ?? '',
+                  ...extra,
+              }),
+    ];
+};
 
 export function applyRaiseDead(
     input: EffectApplyInput<Of<'raiseDead'>>

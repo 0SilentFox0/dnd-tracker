@@ -4,11 +4,14 @@ import type { SpellOnlyEditorProps } from '../spell-only-types';
 import { SpellOnlyField } from '../SpellOnlyField';
 import { ZoneTriggerEditor } from '../ZoneTriggerEditor';
 
+import { AbilityListEditor } from '@/components/abilities/editor/AbilityListEditor';
+import { useAbilityEditor } from '@/components/abilities/editor/editor-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 import { SUMMON_INLINE_SIZES } from '@/lib/utils/spells/model/schema';
 
 type SummonInline = SpellOnlyEditorProps<'summonInline'>['effect'];
@@ -22,6 +25,16 @@ const NEW_ATTACK: InlineAttack = {
     damageType: 'bludgeoning',
 };
 
+const MAX_ATTACKS = 6;
+
+const SCALING_FIELDS = [
+    'hp',
+    'ac',
+    'attackBonus',
+    'damage',
+    'attacks',
+] as const;
+
 const toNumber = (v: string, fallback: number) =>
     v === '' ? fallback : Number(v);
 
@@ -31,6 +44,8 @@ export function SummonInlineEditor({
     onChange,
 }: SpellOnlyEditorProps<'summonInline'>) {
     const t = useTranslator('editors');
+
+    const { campaignId } = useAbilityEditor();
 
     const { attacks = [], aura } = effect;
 
@@ -271,7 +286,7 @@ export function SummonInlineEditor({
                         </div>
                     </div>
                 ))}
-                {attacks.length < 2 && (
+                {attacks.length < MAX_ATTACKS && (
                     <Button
                         type="button"
                         size="sm"
@@ -287,6 +302,45 @@ export function SummonInlineEditor({
                     </Button>
                 )}
             </div>
+            <SpellOnlyField
+                owner={owner}
+                field={{ name: 'multiattack', input: 'number', optional: true }}
+                onChange={onChange}
+            />
+            <div className="col-span-6">
+                <AbilityListEditor
+                    campaignId={campaignId}
+                    value={effect.abilities ?? []}
+                    onChange={(list) =>
+                        onChange(
+                            pruneEmpty({
+                                ...effect,
+                                abilities: list.length ? list : undefined,
+                            })
+                        )
+                    }
+                />
+            </div>
+            <div className="col-span-6 space-y-1">
+                <p className="text-xs font-medium">
+                    {t('spellEffects.fields.summonInline.scalingHeading')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                    {t('spellEffects.hints.summonScaling')}
+                </p>
+            </div>
+            {SCALING_FIELDS.map((name) => (
+                <SpellOnlyField
+                    key={name}
+                    owner={owner}
+                    field={{
+                        name: `scaling.${name}`,
+                        input: 'text',
+                        optional: true,
+                    }}
+                    onChange={onChange}
+                />
+            ))}
             <div className="col-span-6 flex items-center gap-2">
                 <Switch
                     id={`${path}.aura.on`}

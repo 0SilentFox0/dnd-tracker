@@ -127,7 +127,14 @@
     "only": "Only",
     "actions": "Only these actions",
     "saveAbilityNone": "No save (breaks)",
-    "save": "Save to keep concentration"
+    "save": "Save to keep concentration",
+    "scaling": {
+      "hp": "HP formula",
+      "ac": "AC formula",
+      "attackBonus": "Attack bonus formula",
+      "damage": "Damage formula",
+      "attacks": "Attack count formula"
+    }
   },
   "flags": {
     "sense": {

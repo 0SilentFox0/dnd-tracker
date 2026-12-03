@@ -159,3 +159,16 @@ describe('spell effect editor T6.4 labels', () => {
         'aura.side.all',
     ]);
 });
+
+describe('summonInline editor labels', () => {
+    expectLabelKeys('editors', 'spellEffects.fields.summonInline', [
+        'multiattack',
+        'scalingHeading',
+        'scaling.hp',
+        'scaling.ac',
+        'scaling.attackBonus',
+        'scaling.damage',
+        'scaling.attacks',
+    ]);
+    expectLabelKeys('editors', 'spellEffects.hints', ['summonScaling']);
+});
