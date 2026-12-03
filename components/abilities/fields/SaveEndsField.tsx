@@ -7,6 +7,7 @@ import type { FieldProps } from './FieldRenderer';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -70,7 +71,7 @@ export function SaveEndsField({
                 }
             />
             {value && (
-                <label className="flex items-center gap-2 text-xs">
+                <Label variant="plain" className="flex items-center gap-2 text-xs">
                     <Checkbox
                         checked={!!tally}
                         onCheckedChange={(c) =>
@@ -82,7 +83,7 @@ export function SaveEndsField({
                         }
                     />
                     {te('saveTally')}
-                </label>
+                </Label>
             )}
             {tally && (
                 <div className="space-y-2">
