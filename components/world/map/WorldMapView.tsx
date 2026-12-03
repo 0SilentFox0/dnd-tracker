@@ -1,12 +1,12 @@
 'use client';
 
-import { CursorHint } from './view/CursorHint';
 import { MapBackdrop } from './view/MapBackdrop';
+import { MapOverlay } from './view/MapOverlay';
 import { MapScene } from './view/MapScene';
+import { MapSheet } from './view/MapSheet';
 import type { WorldMapViewProps } from './view/types';
 import { buildVertexEdit } from './view/vertex-edit';
-import { buildMapLayout, WorldMapProvider } from './view/WorldMapContext';
-import { ZoomControls } from './view/ZoomControls';
+import { buildMapLayout } from './view/WorldMapContext';
 
 import '../world-atlas.css';
 import { useReducedMotion } from '@/lib/hooks/common';
@@ -37,7 +37,7 @@ export function WorldMapView({
 
     const { tool = 'select', draft, snap } = edit ?? {};
 
-    const { hint, fullscreen, mode } = slots ?? {};
+    const mode = slots?.mode;
 
     const geometry = useWorldMapGeometry({
         aspect: map.width / map.height,
@@ -47,16 +47,14 @@ export function WorldMapView({
         focus,
     });
 
-    const { outerRef, size, box, minZoom, viewport } = geometry;
-
-    const { zoom, containerRef, reset, zoomBy } = viewport;
+    const { outerRef, size, box, viewport } = geometry;
 
     const gestures = useWorldMapGestures({
         geometry,
         tool,
         draft,
         mode,
-        hasHint: !!hint,
+        hasHint: !!slots?.hint,
         handlers,
     });
 
@@ -81,8 +79,6 @@ export function WorldMapView({
 
     const layout = buildMapLayout({ map, geometry, mode, compact, tool });
 
-    const ready = size.width > 0;
-
     return (
         <div
             data-tool={tool}
@@ -98,58 +94,45 @@ export function WorldMapView({
             )}
             {...gestures.root}
         >
-            {ready ? (
+            {size.width > 0 ? (
                 <MapBackdrop src={map.imageUrl} sizes={layout.sizes} />
             ) : null}
             <div ref={outerRef} className="absolute inset-0">
                 {/* container is always mounted so useViewport can attach its wheel listener on the first commit */}
-                <div
-                    ref={containerRef}
-                    data-testid="world-map-box"
-                    className="atlas-sheet absolute overflow-hidden"
-                    style={{
-                        left: box.left,
-                        top: box.top,
-                        width: box.width,
-                        height: box.height,
-                        touchAction: 'none',
-                    }}
-                    {...gestures.sheet}
+                <MapSheet
+                    containerRef={viewport.containerRef}
+                    box={box}
+                    gestureProps={gestures.sheet}
+                    layout={layout}
                 >
-                    <WorldMapProvider value={layout}>
-                        {ready ? (
-                            <MapScene
-                                props={{
-                                    selectedId,
-                                    layers,
-                                    fog,
-                                    units,
-                                    trails,
-                                    ...edit,
-                                    ...slots,
-                                    handlers,
-                                }}
-                                state={{
-                                    still,
-                                    visibleMarkers,
-                                    shownMarkers,
-                                    vertex,
-                                    editingLayer,
-                                    gestures,
-                                }}
-                            />
-                        ) : null}
-                    </WorldMapProvider>
-                </div>
+                    {size.width > 0 ? (
+                        <MapScene
+                            props={{
+                                selectedId,
+                                layers,
+                                fog,
+                                units,
+                                trails,
+                                ...edit,
+                                ...slots,
+                                handlers,
+                            }}
+                            state={{
+                                still,
+                                visibleMarkers,
+                                shownMarkers,
+                                vertex,
+                                editingLayer,
+                                gestures,
+                            }}
+                        />
+                    ) : null}
+                </MapSheet>
             </div>
-            {hint && gestures.pointer ? (
-                <CursorHint pointer={gestures.pointer}>{hint}</CursorHint>
-            ) : null}
-            <ZoomControls
-                zoom={{ value: zoom, min: minZoom }}
-                actions={{ zoomBy, reset }}
-                cover={!!mode}
-                fullscreen={fullscreen}
+            <MapOverlay
+                geometry={geometry}
+                slots={slots}
+                pointer={gestures.pointer}
             />
         </div>
     );
