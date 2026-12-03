@@ -1,4 +1,8 @@
 {
+  "2026-12-03-weapon-spells": {
+    "title": "Weapon spells and summon conditions",
+    "body": "Spells such as Shillelagh, True Strike and Magic Weapon now change a real weapon attack: die, ability, bonuses and magical damage, and the spell form has a weapon override editor. Grim weapon boons grant qualities, and summons can start with a condition or vanish with their caster."
+  },
   "2026-12-03-summons-forms": {
     "title": "Summons, forms and natural weapons",
     "body": "Summoned creatures scale with the slot level and spell DC and vanish with concentration or when their duration ends. Transformations offer a form menu (a separate form per target, CR limit), and a form can grant temporary HP. Alter Self and similar spells grant a natural weapon as a real attack."
