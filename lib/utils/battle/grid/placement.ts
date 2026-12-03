@@ -17,7 +17,7 @@ export function sideGap(cols: number): number {
     return clamp(gap, 1, Math.max(1, cols - 1));
 }
 
-export function sideFronts(cols: number): { ally: number; enemy: number } {
+function sideFronts(cols: number): { ally: number; enemy: number } {
     const gap = sideGap(cols);
 
     const enemy = Math.min(

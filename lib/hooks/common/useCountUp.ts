@@ -12,10 +12,14 @@ interface CountUpOptions {
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-/** Counts 0 → target once on mount (SSR/first paint shows the real value), (skipped with `animateOnMount: false`), then tweens between later targets; instant under reduced motion. */
+/** Counts 0 → target once on mount (SSR/first paint shows the real value; skip with `animateOnMount: false`), then tweens between later targets; instant under reduced motion. */
 export function useCountUp(
     target: number,
-    { duration = 700, enabled = true, animateOnMount = true }: CountUpOptions = {}
+    {
+        duration = 700,
+        enabled = true,
+        animateOnMount = true,
+    }: CountUpOptions = {}
 ): number {
     const [value, setValue] = useState(target);
 

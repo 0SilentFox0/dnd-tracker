@@ -6,7 +6,7 @@ const TRANSIENT = new Set([502, 503, 504, 529]);
 
 const RETRY_DELAY_MS = 1500;
 
-export const isTransientUpstream = (error: unknown) =>
+const isTransientUpstream = (error: unknown) =>
     APICallError.isInstance(error) &&
     error.statusCode !== undefined &&
     TRANSIENT.has(error.statusCode);

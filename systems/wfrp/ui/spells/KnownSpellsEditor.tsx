@@ -36,7 +36,8 @@ export function KnownSpellsEditor({
 
     const byId = new Map(spells.map((s) => [s.id, s]));
 
-    const save = (next: string[]) => void update.mutateAsync({ knownSpells: next }).catch(() => undefined);
+    const save = (next: string[]) =>
+        void update.mutateAsync({ knownSpells: next }).catch(() => undefined);
 
     const available = wfrpSpells.filter((s) => !known.includes(s.id));
 
