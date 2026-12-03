@@ -38,4 +38,7 @@ export const fileSizeProblems = (
     ...Object.keys(exempt)
         .filter((file) => !(file in found))
         .map((file) => `stale entry (now small or gone): ${file}`),
+    ...Object.entries(found)
+        .filter(([file, n]) => file in exempt && n < exempt[file])
+        .map(([file, n]) => `lower the entry: ${file} has ${n}, exempt ${exempt[file]}`),
 ];

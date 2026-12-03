@@ -20,13 +20,13 @@ describe('file-size', () => {
         expect(fileSizeProblems(collectOversize(), exempt)).toEqual([]);
     });
 
-    it('counts lines like wc -l', () => {
+    it('counts lines, ignoring a trailing newline', () => {
         expect(countLines('a\nb\n')).toBe(2);
         expect(countLines('a\nb')).toBe(2);
         expect(countLines('')).toBe(0);
     });
 
-    it('reports new, grown and stale files', () => {
+    it('reports new, grown, shrunk and stale files', () => {
         expect(
             fileSizeProblems(
                 { 'new.ts': 501, 'grown.ts': 620 },
@@ -34,6 +34,9 @@ describe('file-size', () => {
             )
         ).toHaveLength(3);
 
-        expect(fileSizeProblems({ 'a.ts': 590 }, { 'a.ts': 600 })).toEqual([]);
+        expect(fileSizeProblems({ 'a.ts': 590 }, { 'a.ts': 600 })).toEqual([
+            'lower the entry: a.ts has 590, exempt 600',
+        ]);
+        expect(fileSizeProblems({ 'a.ts': 600 }, { 'a.ts': 600 })).toEqual([]);
     });
 });

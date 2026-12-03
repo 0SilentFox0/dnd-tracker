@@ -18,11 +18,11 @@
 
 ## L1 — ratchet-и якості (S) · `refactor/q8-l1-ratchets`, `../dnd-tracker-q8-l1`
 
-- [ ] **L1-1 ratchet кастів і suppress-ів.** `ratchets/type-escapes-exempt.json` `{file: {asNever, asUnknownAs, eslintDisable}}` (або три лічильники) + тест у `RATCHET_TESTS`, скрипт `--write`/`--allow-growth` через `scripts/shared/ratchet-growth.ts`; `ratchets:vs-main` бачить новий файл. Приймання: тест падає при рості в будь-якому файлі, `--write` без `--allow-growth` відмовляє при рості суми.
-- [ ] **L1-2 `file-size-exempt`.** Ratchet `{file: lines}` для файлів >500 у `lib components app systems` (без тестів і генерованих); новий файл >500 — падіння, ріст наявного — падіння. Приймання: baseline = 28 файлів.
-- [ ] **L1-3 `page-no-prisma`.** Тест для `app/(app)/**/page.tsx`: без `@/lib/db`/`prisma.`; прості сторінки — у loader-и `lib/server/*`, решта — у `ratchets/page-no-prisma-exempt.json`. Приймання: baseline ≤18, лише зменшується.
-- [ ] **L1-4 чистка `as never` ≤45.** Замінити типізованими хелперами/правильними типами, без зміни поведінки.
-- [ ] **L1-5 чистка `eslint-disable` ≤20.** 17 `exhaustive-deps`: виправити залежності або стабілізувати колбеки (`useEffectEvent`/ref), поведінку не міняти.
+- [x] **L1-1 ratchet кастів і suppress-ів.** _(`ecbf73bc1`)_ `ratchets/type-escapes-exempt.json` `{file: {asNever, asUnknownAs, eslintDisable}}` (або три лічильники) + тест у `RATCHET_TESTS`, скрипт `--write`/`--allow-growth` через `scripts/shared/ratchet-growth.ts`; `ratchets:vs-main` бачить новий файл. Приймання: тест падає при рості в будь-якому файлі, `--write` без `--allow-growth` відмовляє при рості суми.
+- [x] **L1-2 `file-size-exempt`.** _(`ecbf73bc1`, 28 файлів)_ Ratchet `{file: lines}` для файлів >500 у `lib components app systems` (без тестів і генерованих); новий файл >500 — падіння, ріст наявного — падіння. Приймання: baseline = 28 файлів.
+- [x] **L1-3 `page-no-prisma`.** Тест для `app/(app)/**/page.tsx`: без `@/lib/db`/`prisma.`; прості сторінки — у loader-и `lib/server/*`, решта — у `ratchets/page-no-prisma-exempt.json`. Приймання: baseline ≤18, лише зменшується.
+- [x] **L1-4 чистка `as never` ≤45.** _(`b947647b9`: 57 → 28)_ Замінити типізованими хелперами/правильними типами, без зміни поведінки.
+- [x] **L1-5 чистка `eslint-disable` ≤20.** _(`b947647b9`: 28 → 18; 10 `exhaustive-deps` через `useEffectEvent`; лишились 7 із динамічними deps і 4 `set-state-in-effect` з причинами)_ 17 `exhaustive-deps`: виправити залежності або стабілізувати колбеки (`useEffectEvent`/ref), поведінку не міняти.
 
 ## L2 — вершини декомпозиції (M) · `refactor/q8-l2-decomp`
 
@@ -58,3 +58,5 @@
 Разом хвиля ≈ 50–65% тижневого ліміту; перевіряй `/usage` між смугами.
 
 ## Журнал
+
+- **2026-12-03 L1** (`refactor/q8-l1-ratchets`, `../dnd-tracker-q8-l1`): 5/5. Opus-ревʼю 0C/0I/5M → виправлено 3 (file-size вимагає знизити запис, назва тесту, `listIntents` знову типізований `IntentStatus`), 2 без дії (зайвий `orderBy` у `character/new` нешкідливий; docs — у цьому коміті). `system-surface` +3 (назви модульних моделей переїхали зі сторінок у loader-и) — трейлер `Ratchet-growth`. /simplify пропущено (механічна смуга). Гейти: tsc, cycles (0 SCC), `lint:dirs --changed main`, `vitest --changed main` 24605 passed, `test:ratchets` 839 passed. Чекає «так» на мердж.
