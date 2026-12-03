@@ -219,7 +219,9 @@
 
 ---
 
-## Частина 8c — Світло
+## Частина 8c — Світло (готово на `feat/ability-coverage-p8c`, не змерджено)
+
+Зроблено: `zone.light` з перекриттям за рівнем, `ambientLight` мапи, `emitLight`, `seeInvisible`, `revealed`, `inLight`, затінення й туман. Покриття SRD заклинань 140/108/92 → 143/110/87; Shining Smite і Grim Scale Mirage — PARTIAL (STATUS).
 
 **Рішення:**
 - `zone.light: bright|dim|darkness` поверх `obscured` + умова `inLight` (Daylight, Darkness, Light, Dancing Lights, Continual Flame, See Invisibility, Produce Flame, Shining Smite, Starry Wisp, Grim Scale Mirage); ключі LIGHT_LEVELS/LIGHT_VISION.
