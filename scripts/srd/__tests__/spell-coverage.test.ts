@@ -191,7 +191,7 @@ describe('SRD spell effect coverage', () => {
         });
         expect(spell('darkness').targeting).toMatchObject({
             size: 15,
-            zone: { terrain: ['obscured'] },
+            zone: { light: 'darkness' },
         });
         expect(spell('spike-growth').targeting).toMatchObject({
             zone: {
