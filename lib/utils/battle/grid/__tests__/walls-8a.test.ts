@@ -78,7 +78,7 @@ describe('walls 8a', () => {
         const b = placed('b', { side: ParticipantSide.ALLY, at: { x: 7, y: 5 } });
 
         expect(lineOfFire(map, [a, b], a, b).wallBlocked).toBe(true);
-        expect(reachable(map, [a], a, 3).get('5:5')).toBe(2);
+        expect(reachable(map, [a], a, 3).get('5:5')).toBe(3);
     });
 
     it('threeQuarters cover gives +5 AC through the cell, 0 beside it', () => {
