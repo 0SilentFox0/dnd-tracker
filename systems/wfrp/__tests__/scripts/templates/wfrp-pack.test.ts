@@ -794,8 +794,8 @@ describe('validatePack: wfrp spells', () => {
         ],
         [
             'a resolution column',
-            (d) => (d.spells[0].resolution = { kind: 'auto' }),
-            'column "resolution" is not used by Grim spells',
+            (d) => (d.spells[0].resolution = { kind: 'save' }),
+            'resolution kind "save" is not used by Grim spells (auto or systemTest)',
         ],
         [
             'a 5e condition effect',

@@ -2232,7 +2232,23 @@
     "type": "general",
     "description": "Reduce the SL of spells affecting you by 3; you cannot cast spells yourself.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Spell Ward",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpCastMod",
+            "direction": "incoming",
+            "sl": -3
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "weave-sense",

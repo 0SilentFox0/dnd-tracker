@@ -96,7 +96,11 @@ function targetingZone(targeting: unknown): unknown {
 }
 
 const hasMagicAttribute = (casting: unknown): boolean =>
-    isObj(casting) && isObj(casting.magic) && isObj(casting.magic.attribute);
+    isObj(casting) &&
+    isObj(casting.magic) &&
+    (isObj(casting.magic.attribute) ||
+        (Array.isArray(casting.magic.attribute) &&
+            casting.magic.attribute.length > 0));
 
 const SCHOOL_TIER_RE = /-(basic|advanced|expert)$/;
 

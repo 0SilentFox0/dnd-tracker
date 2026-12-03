@@ -97,6 +97,7 @@
     "resolution": {
       "auto": "Automatic",
       "save": "Target's saving throw",
+      "systemTest": "Target's test",
       "attack": "Spell attack"
     },
     "sides": {

@@ -4,6 +4,7 @@ import { participantChars } from '../combat/participant';
 import { editionOf } from '../edition';
 import { DIFFICULTY_SL, resolvePercentileTest } from '../percentile';
 import type { CritBonus } from '../percentile/fortune';
+import { wfrpCastModSl } from './cast-mod';
 import { castTargetOf } from './cast-test';
 import { CAST_SKILL, DISPEL_PERSISTENT_SL_OWN } from './constants';
 
@@ -72,7 +73,9 @@ export function wfrpDispel(ctx: DispelCtx): DispelResult {
 
     const test = resolvePercentileTest({
         target: castTargetOf(dispeller, ctx.rules),
-        slModifier: defensiveSkillOf(dispeller) === 'magick' ? DEFENSIVE_SL : 0,
+        slModifier:
+            (defensiveSkillOf(dispeller) === 'magick' ? DEFENSIVE_SL : 0) +
+            wfrpCastModSl([dispeller], dispeller.basicInfo.id, 'dispel'),
         slModel: editionOf(ctx.rules).slModel,
         doubles: false,
         rng: ctx.rng,

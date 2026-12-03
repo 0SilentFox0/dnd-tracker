@@ -5,12 +5,18 @@ import { unitTraits } from './units';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
-import { WfrpTestModSchema } from '@/systems/wfrp/rules/ability-effects';
+import {
+    WfrpCastModSchema,
+    WfrpFortuneSchema,
+    WfrpTestModSchema,
+} from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
 } from '@/systems/wfrp/rules/magic/constants';
+import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
+import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 
 export const GRIM_SPELL_KINDS = [
@@ -93,6 +99,7 @@ export const SPELL_KEYS: readonly string[] = [
     'description',
     'casting',
     'targeting',
+    'resolution',
     'dice',
     'damageBonus',
     'upcastDice',
@@ -146,7 +153,13 @@ export function spellMagicOf(row: Row): { cn: number; kind: string } | null {
 
 const SPELL_ROLL = { spellRoll: 100 };
 
-export type SupportEffect = 'sense' | 'speed' | 'charm' | 'grant' | 'stat';
+export type SupportEffect =
+    | 'sense'
+    | 'speed'
+    | 'charm'
+    | 'grant'
+    | 'stat'
+    | 'fortune';
 
 const CHAR_STAT_KEYS: readonly string[] = Object.values(CHAR_STATS);
 
@@ -173,6 +186,9 @@ function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
 
     if (e.kind === 'grantAbility') return 'grant';
 
+    if (e.kind === 'wfrpFortune' && WfrpFortuneSchema.safeParse(e).success)
+        return 'fortune';
+
     return e.kind === 'charm' ? 'charm' : null;
 }
 
@@ -197,7 +213,8 @@ const GRANT_STATS: readonly string[] = [
 function grantIssues(rec: Record<string, unknown>, issues: string[]) {
     const ability = isRecord(rec.ability) ? rec.ability : null;
 
-    const nested = ability && Array.isArray(ability.effects) ? ability.effects : [];
+    const nested =
+        ability && Array.isArray(ability.effects) ? ability.effects : [];
 
     if (!ability || nested.length === 0)
         return void issues.push('grantAbility needs an ability with effects');
@@ -212,6 +229,8 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 GRANT_TRAIT_KINDS.includes(e.kind)) ||
             (e.kind === 'wfrpTestMod' &&
                 WfrpTestModSchema.safeParse(e).success) ||
+            (e.kind === 'wfrpCastMod' &&
+                WfrpCastModSchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
             (e.kind === 'modifyStat' &&
                 typeof e.stat === 'string' &&
@@ -262,7 +281,7 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
         if (support) {
             found.supports.push(support);
 
-            if (!isRecord(rec.duration))
+            if (support !== 'fortune' && !isRecord(rec.duration))
                 issues.push(`${support} effect needs a duration`);
 
             if (support === 'grant') grantIssues(rec, issues);
@@ -342,7 +361,9 @@ function targetingIssues(
             const fits =
                 support === 'charm'
                     ? kind === 'enemy'
-                    : kind === 'self' || kind === 'ally' || alliedArea;
+                    : support === 'fortune'
+                      ? kind === 'self'
+                      : kind === 'self' || kind === 'ally' || alliedArea;
 
             if (!fits)
                 issues.push(
@@ -432,6 +453,35 @@ function ingredientIssues(
         );
 }
 
+const RESOLUTION_KINDS: readonly unknown[] = ['auto', 'systemTest'];
+
+function resolutionIssues(resolution: unknown, issues: string[]) {
+    if (resolution === undefined) return;
+
+    const r = isRecord(resolution) ? resolution : {};
+
+    if (!RESOLUTION_KINDS.includes(r.kind))
+        return void issues.push(
+            `resolution kind "${String(r.kind)}" is not used by Grim spells (auto or systemTest)`
+        );
+
+    if (r.kind !== 'systemTest') return;
+
+    if (typeof r.test !== 'string' || !WFRP_TEST_KEYS.includes(r.test))
+        issues.push(`systemTest test "${String(r.test)}" is not a wfrp test`);
+
+    if (
+        r.difficulty !== undefined &&
+        !(typeof r.difficulty === 'string' && r.difficulty in DIFFICULTY_SL)
+    )
+        issues.push(
+            `systemTest difficulty "${String(r.difficulty)}" is not a wfrp difficulty`
+        );
+
+    if (r.onPass !== undefined && r.onPass !== 'none' && r.onPass !== 'half')
+        issues.push(`systemTest onPass "${String(r.onPass)}" is not allowed`);
+}
+
 /** Grim-specific checks of one spells.json row; the resource schema is checked by validateRows. */
 export function spellIssues(row: Row): string[] {
     const issues: string[] = [];
@@ -499,6 +549,8 @@ export function spellIssues(row: Row): string[] {
             );
     }
 
+    resolutionIssues(row.resolution, issues);
+
     const effects = Array.isArray(row.spellEffects) ? row.spellEffects : [];
 
     const effect = effectIssues(effects, issues);
@@ -507,8 +559,11 @@ export function spellIssues(row: Row): string[] {
 
     const dice = typeof row.dice === 'number' ? row.dice : 0;
 
-    const attribute =
-        magic && isRecord(magic.attribute) ? magic.attribute : null;
+    const attributes = magic
+        ? ([] as unknown[]).concat(magic.attribute ?? []).filter(isRecord)
+        : [];
+
+    const attribute = attributes.length > 0 ? attributes : null;
 
     const manual = row.executionMode === 'manual';
 
@@ -548,8 +603,8 @@ export function spellIssues(row: Row): string[] {
             issues.push('spell has neither an effect nor an attribute');
     }
 
-    if (attribute) {
-        const condition = String(attribute.condition);
+    for (const entry of attribute ?? []) {
+        const condition = String(entry.condition);
 
         if (!(WFRP_CONDITION_KEYS as readonly string[]).includes(condition))
             issues.push(

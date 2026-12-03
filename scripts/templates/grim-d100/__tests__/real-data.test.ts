@@ -162,6 +162,7 @@ describe('grim-d100 catalog', () => {
                             'wfrpPassion',
                             'wfrpPsychology',
                             'wfrpTestMod',
+                            'wfrpCastMod',
                         ].includes(effect.kind)
                     )
                         continue;

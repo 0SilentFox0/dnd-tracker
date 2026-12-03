@@ -691,6 +691,39 @@ export function resolveOutcome(
         };
     }
 
+    if (withSave && def.resolution.kind === 'systemTest') {
+        const { test, difficulty, opposed, onPass } = def.resolution;
+
+        const resist = ruleSystemOf(flow.ctx.rules).magic.tested?.resistTest;
+
+        if (resist) {
+            const r = resist({
+                target,
+                caster: state.caster,
+                participants: flow.ps,
+                test,
+                difficulty,
+                opposed,
+                castSl: state.castMargin ?? 0,
+                rules: flow.ctx.rules,
+                rng: state.rng,
+                presetRoll: state.saveRolls.find((s) => s.participantId === id)
+                    ?.roll,
+            });
+
+            flow.messages.push(...r.lines);
+
+            if (r.passed && onPass === 'none') return SKIPPED;
+
+            return {
+                skip: false,
+                factor: r.passed ? 0.5 : 1,
+                raceMultiplier: race.multiplier,
+                ...(r.passed && { resisted: true as const }),
+            };
+        }
+    }
+
     if (
         withSave &&
         def.resolution.kind === 'attack' &&

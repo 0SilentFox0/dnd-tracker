@@ -2,6 +2,7 @@ import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import { selfSlMod } from '@/systems/wfrp/rules/conditions/test-mod';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { armourSl } from '@/systems/wfrp/rules/magic/armour';
+import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrp/rules/magic/cast-mod';
 import {
     castTargetOf,
     isPrayerKind,
@@ -46,9 +47,13 @@ export function castSetup(ctx: CastTestCtx) {
 
     const edge = fortuneInput?.kind === 'sl';
 
+    const ps = ctx.participants ?? [caster];
+
+    const casterId = caster.basicInfo.id;
+
     const bonus = wfrpTestBonus(
-        [caster],
-        caster.basicInfo.id,
+        [...ps],
+        casterId,
         prayer
             ? { skill: PRAY_SKILL.key, characteristic: 'fel' }
             : {
@@ -70,7 +75,9 @@ export function castSetup(ctx: CastTestCtx) {
         selfSlMod(caster, edition) +
         (edge && !reverse ? 1 : 0) +
         modeOf.slMod +
-        bonus.sl;
+        bonus.sl +
+        wfrpCastModSl(ps, casterId, 'outgoing') +
+        incomingCastSl(ps, ctx);
 
     return {
         prayer,

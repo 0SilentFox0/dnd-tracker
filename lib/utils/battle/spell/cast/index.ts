@@ -14,6 +14,7 @@ import {
     type ChosenSpell,
     expandChosen,
 } from '@/lib/utils/battle/spell/cast/state';
+import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/tested-resolution';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
     CastSpellParams,
@@ -58,7 +59,7 @@ export function castSpell(params: CastSpellParams): CastSpellResult {
     if (
         testRoll &&
         (!spell.definition.casting?.magic ||
-            spell.definition.resolution.kind !== 'auto')
+            !testedResolutionOk(testRoll, spell.definition.resolution.kind))
     )
         return refuseSystemMismatch({
             params,
