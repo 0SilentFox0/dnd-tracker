@@ -64,8 +64,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
     matcher: [
-        // Skip Next.js internals and all static files, unless found in search params
-        '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|txt|xml|docx?|xlsx?|zip|webmanifest)).*)',
+        // Skip Next.js internals, marketing assets (next.config rewrites) and static files, unless found in search params
+        '/((?!_next|site-static/|site-assets/|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|txt|xml|docx?|xlsx?|zip|webmanifest)).*)',
         // API routes: CSRF check only, no auth round trip (see updateSession)
         '/(api|trpc)(.*)',
         // the first entry skips these extensions, but they are served by the marketing site
