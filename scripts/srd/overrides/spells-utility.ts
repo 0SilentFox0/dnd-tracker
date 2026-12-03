@@ -4,6 +4,7 @@ import { endsOnOwnAction } from './grants';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import type {
+    NaturalWeaponEffect,
     SpellEffect,
     SpellTargeting,
     SpellZone,
@@ -144,7 +145,7 @@ const unit = (
     ac: number,
     hp: number | null,
     over: Partial<SummonInlineEffect> = {}
-): SpellEffect => ({
+): SummonInlineEffect => ({
     kind: 'summonInline',
     name,
     size,
@@ -171,6 +172,175 @@ const breath = (damageType: string): NonRandomEffect => ({
     kind: 'dealDamage',
     amount: { spellRoll: 100 },
     damageType,
+});
+
+const DRACONIC_TYPES = ['acid', 'cold', 'fire', 'lightning', 'poison'] as const;
+
+const draconicSpirit = (damageType: string): SummonInlineEffect =>
+    unit(`Draconic Spirit (${damageType})`, 'large', 14, 50, {
+        attacks: [
+            {
+                name: 'Rend',
+                attackBonus: 8,
+                damageDice: '1d6+4',
+                damageType: 'piercing',
+            },
+        ],
+        multiattack: 2,
+        scaling: {
+            ac: '14+slotLevel',
+            hp: '50+10*(slotLevel-5)',
+            attackBonus: 'spellAttack',
+            damage: 'slotLevel',
+            attacks: 'floor(slotLevel/2)',
+        },
+        abilities: [
+            {
+                id: 'draconic-resistance',
+                name: 'Resistance',
+                trigger: { event: 'passive' },
+                effects: [
+                    {
+                        kind: 'flag',
+                        flag: 'resistance',
+                        damageType,
+                        percent: 50,
+                    },
+                ],
+            },
+            {
+                id: 'breath-weapon',
+                name: 'Breath Weapon',
+                description:
+                    '30-foot cone, Dexterity save for half. The DC is fixed; the spell save DC is not readable from a summoned creature.',
+                trigger: { event: 'action' },
+                maxTargets: 6,
+                limits: { cooldownRounds: 3 },
+                save: { ability: 'dexterity', dc: 15 },
+                effects: [
+                    {
+                        kind: 'dealDamage',
+                        amount: '2d6',
+                        damageType,
+                        target: 'eventTarget',
+                    },
+                ],
+            },
+        ],
+    });
+
+const objectForm = (
+    size: SummonInlineEffect['size'],
+    ac: number,
+    hp: number,
+    attackBonus: number,
+    damageDice: string,
+    count: number,
+    perLevel: string
+): SummonInlineEffect =>
+    unit(`Animated Object (${size})`, size, ac, hp, {
+        count,
+        attacks: [
+            {
+                name: 'Slam',
+                attackBonus,
+                damageDice,
+                damageType: 'force',
+            },
+        ],
+        multiattack: 2,
+        scaling: {
+            attacks: 'floor(slotLevel/2)',
+            damage: perLevel,
+        },
+    });
+
+const undeadForm = (
+    name: string,
+    ac: number,
+    hp: number,
+    attacks: NonNullable<SummonInlineEffect['attacks']>,
+    abilities: NonNullable<SummonInlineEffect['abilities']> = []
+): SummonInlineEffect =>
+    unit(name, 'medium', ac, hp, {
+        upcastEvery: 1,
+        attacks,
+        abilities: [
+            {
+                id: 'poison-immunity',
+                name: 'Poison Immunity',
+                trigger: { event: 'passive' },
+                effects: [
+                    {
+                        kind: 'flag',
+                        flag: 'resistance',
+                        damageType: 'poison',
+                        percent: 100,
+                    },
+                ],
+            },
+            ...abilities,
+        ],
+    });
+
+const insectForm = (
+    name: string,
+    extra: NonNullable<SummonInlineEffect['attacks']> = []
+): SummonInlineEffect =>
+    unit(name, 'large', 15, 40, {
+        attacks: [
+            {
+                name: 'Poison Jab',
+                attackBonus: 8,
+                damageDice: '1d6+3',
+                damageType: 'piercing',
+            },
+            ...extra,
+        ],
+        multiattack: 2,
+        scaling: {
+            ac: '11+slotLevel',
+            hp: '30+10*(slotLevel-4)',
+            attackBonus: 'spellAttack',
+            damage: 'slotLevel',
+            attacks: 'floor(slotLevel/2)',
+        },
+        abilities: [
+            {
+                id: 'poison-jab-rider',
+                name: 'Poison Jab',
+                trigger: {
+                    event: 'hit',
+                    role: 'attacker',
+                    attackKind: 'melee',
+                },
+                effects: [
+                    {
+                        kind: 'dealDamage',
+                        amount: '1d4',
+                        damageType: 'poison',
+                        target: 'eventTarget',
+                    },
+                ],
+            },
+        ],
+    });
+
+const naturalWeapon = (
+    name: string,
+    damageType: string
+): NaturalWeaponEffect => ({
+    kind: 'naturalWeapon',
+    attack: {
+        name,
+        attackBonus: 0,
+        damageDice: '1d6',
+        damageType,
+        ability: 'spellcasting',
+        magical: true,
+    },
+    target: 'self',
+    duration: rounds(LONG),
 });
 
 export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
@@ -401,17 +571,57 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 }),
             ]),
             'animate-dead': effects(SELF, [
-                unit('Skeleton', 'medium', 14, 13, {
-                    upcastEvery: 1,
-                    attacks: [
-                        {
-                            name: 'Shortsword',
-                            attackBonus: 5,
-                            damageDice: '1d6+3',
-                            damageType: 'piercing',
-                        },
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        undeadForm('Skeleton', 14, 13, [
+                            {
+                                name: 'Shortsword',
+                                attackBonus: 5,
+                                damageDice: '1d6+3',
+                                damageType: 'piercing',
+                            },
+                            {
+                                name: 'Shortbow',
+                                attackBonus: 5,
+                                damageDice: '1d6+3',
+                                damageType: 'piercing',
+                                range: '80 ft',
+                            },
+                        ]),
+                        undeadForm(
+                            'Zombie',
+                            8,
+                            15,
+                            [
+                                {
+                                    name: 'Slam',
+                                    attackBonus: 3,
+                                    damageDice: '1d8+1',
+                                    damageType: 'bludgeoning',
+                                },
+                            ],
+                            [
+                                {
+                                    id: 'undead-fortitude',
+                                    name: 'Undead Fortitude',
+                                    description:
+                                        'At 0 HP: Constitution save (DC 5 + damage) unless the damage is radiant or a critical hit; on success it drops to 1 HP instead.',
+                                    trigger: { event: 'passive' },
+                                    effects: [
+                                        {
+                                            kind: 'note',
+                                            text: 'Undead Fortitude',
+                                        },
+                                    ],
+                                },
+                            ]
+                        ),
                     ],
-                }),
+                },
+                note(
+                    'Skeleton from bones or Zombie from a corpse; the caster commands it for 24 hours.'
+                ),
             ]),
             'create-undead': effects(SELF, [
                 unit('Ghoul', 'medium', 12, 22, {
@@ -427,19 +637,50 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 }),
             ]),
             'animate-objects': effects(SELF, [
-                unit('Animated Object', 'small', 15, 20, {
-                    count: 4,
-                    upcastEvery: 1,
-                    duration: rounds(MINUTE),
-                    attacks: [
-                        {
-                            name: 'Slam',
-                            attackBonus: 6,
-                            damageDice: '1d6+3',
-                            damageType: 'bludgeoning',
-                        },
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        objectForm(
+                            'tiny',
+                            18,
+                            20,
+                            8,
+                            '1d4+4',
+                            4,
+                            'floor(2.5*(slotLevel-5))'
+                        ),
+                        objectForm(
+                            'small',
+                            16,
+                            25,
+                            6,
+                            '1d8+2',
+                            4,
+                            'floor(2.5*(slotLevel-5))'
+                        ),
+                        objectForm(
+                            'medium',
+                            13,
+                            40,
+                            5,
+                            '2d6+1',
+                            4,
+                            'floor(2.5*(slotLevel-5))'
+                        ),
+                        objectForm(
+                            'large',
+                            10,
+                            50,
+                            6,
+                            '2d10+2',
+                            2,
+                            'floor(3.5*(slotLevel-5))'
+                        ),
                     ],
-                }),
+                },
+                note(
+                    'The size sets the object stat block; Large objects count as two. The object count is capped at four and Huge objects are not modelled.'
+                ),
             ]),
             'arcane-hand': effects(SELF, [
                 unit('Arcane Hand', 'large', 18, 40, {
@@ -470,17 +711,22 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 }),
             ]),
             'giant-insect': effects(SELF, [
-                unit('Giant Spider', 'large', 14, 26, {
-                    duration: rounds(MINUTE * 6),
-                    attacks: [
-                        {
-                            name: 'Bite',
-                            attackBonus: 5,
-                            damageDice: '1d8+3',
-                            damageType: 'piercing',
-                        },
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        insectForm('Giant Centipede'),
+                        insectForm('Giant Spider', [
+                            {
+                                name: 'Web Bolt',
+                                attackBonus: 8,
+                                damageDice: '1d10+3',
+                                damageType: 'bludgeoning',
+                                range: '60 ft',
+                            },
+                        ]),
+                        insectForm('Giant Wasp'),
                     ],
-                }),
+                },
             ]),
             'phantom-steed': effects(SELF, [
                 unit('Phantom Steed', 'large', 11, 13, {
@@ -501,17 +747,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 note('The DM negotiates the ally service and payment.'),
             ]),
             'summon-dragon': effects(SELF, [
-                unit('Draconic Spirit', 'large', 19, 50, {
-                    duration: rounds(MINUTE * 6),
-                    attacks: [
-                        {
-                            name: 'Rend',
-                            attackBonus: 8,
-                            damageDice: '1d6+9',
-                            damageType: 'piercing',
-                        },
-                    ],
-                }),
+                {
+                    kind: 'chooseOne',
+                    options: DRACONIC_TYPES.map(draconicSpirit),
+                },
             ]),
             'unseen-servant': effects(SELF, [
                 unit('Unseen Servant', 'medium', 10, 1, {
@@ -559,12 +798,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 LONG
             ),
 
-            // transformations: the target keeps its own token, so the beast form is modelled by its limits
-            // the caster picks a beast (CR up to the target's CR or level); its stats, HP and attacks replace the target's
+            // transformations: the target keeps its HP, takes the form stat block and gains its HP as temporary HP
             polymorph: hostileSave({ kind: 'enemy', range: 60 }, 'wisdom', [
                 {
                     kind: 'transform',
-                    pick: { creatureType: 'beast' },
+                    pick: { creatureType: 'beast', maxCr: 'targetLevel' },
+                    hpMode: 'tempHp',
                     revertAtZero: true,
                     duration: rounds(LONG),
                 },
@@ -573,29 +812,70 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 { kind: 'enemy', range: 30 },
                 'wisdom',
                 [
-                    cond('disable_spell_casting', LONG),
-                    cond('disable_ranged_attacks', LONG),
+                    {
+                        kind: 'transform',
+                        pick: { maxCr: 'targetLevel' },
+                        hpMode: 'tempHp',
+                        revertAtZero: true,
+                        duration: rounds(LONG),
+                    },
                     note(
-                        'The target takes a new form; the DM sets the form stats if needed.'
+                        'Creature into creature only; turning objects into creatures or creatures into objects is resolved by the DM.'
                     ),
                 ]
             ),
-            'alter-self': narrative(
-                'alter-self',
-                'The caster reshapes the body: aquatic adaptation, a changed appearance or natural weapons.',
-                LONG
-            ),
-            'animal-shapes': narrative(
-                'animal-shapes',
-                'Willing creatures transform into beasts of CR 4 or lower.',
-                LONG,
-                area('ally', 10, 30)
-            ),
-            shapechange: narrative(
-                'shapechange',
-                'The caster takes the form of a creature up to CR equal to the caster level.',
-                LONG
-            ),
+            'alter-self': effects(SELF, [
+                {
+                    kind: 'chooseOne',
+                    options: [
+                        {
+                            kind: 'grantAbility',
+                            ability: {
+                                id: 'aquatic-adaptation',
+                                name: 'Aquatic Adaptation',
+                                description:
+                                    'You can breathe underwater and have a Swim Speed equal to your Speed.',
+                                trigger: { event: 'passive' },
+                                effects: [
+                                    {
+                                        kind: 'note',
+                                        text: 'Aquatic Adaptation',
+                                    },
+                                ],
+                            },
+                            target: 'self',
+                            duration: rounds(LONG),
+                        },
+                        naturalWeapon('Claws', 'slashing'),
+                        naturalWeapon('Fangs', 'piercing'),
+                        naturalWeapon('Horns', 'piercing'),
+                        naturalWeapon('Hooves', 'bludgeoning'),
+                    ],
+                },
+                note(
+                    'Change Appearance: the caster decides how the body looks; no statistics change.'
+                ),
+            ]),
+            'animal-shapes': effects(area('ally', 10, 30), [
+                {
+                    kind: 'transform',
+                    pick: { creatureType: 'beast', maxCr: 4 },
+                    perTarget: true,
+                    hpMode: 'tempHp',
+                    revertAtZero: true,
+                    duration: rounds(LONG),
+                },
+            ]),
+            shapechange: effects(SELF, [
+                {
+                    kind: 'transform',
+                    pick: { maxCr: 'casterLevel' },
+                    hpMode: 'tempHp',
+                    revertAtZero: true,
+                    duration: rounds(LONG),
+                },
+                note('The form cannot be a Construct or an Undead.'),
+            ]),
             'gaseous-form': effects(touch(), [
                 resist('slashing'),
                 resist('piercing'),

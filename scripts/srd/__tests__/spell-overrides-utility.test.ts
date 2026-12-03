@@ -51,10 +51,20 @@ describe('utility spell overrides', () => {
     });
 
     it('summon spells use inline statblocks', () => {
-        for (const slug of ['find-familiar', 'animate-dead', 'summon-dragon'])
+        expect(
+            SPELL_OVERRIDES['srd-2024_find-familiar'].spellEffects?.[0].kind
+        ).toBe('summonInline');
+
+        for (const slug of ['animate-dead', 'summon-dragon']) {
+            const first = SPELL_OVERRIDES[`srd-2024_${slug}`].spellEffects?.[0];
+
+            expect(first).toMatchObject({ kind: 'chooseOne' });
             expect(
-                SPELL_OVERRIDES[`srd-2024_${slug}`].spellEffects?.[0].kind
-            ).toBe('summonInline');
+                (first as { options: { kind: string }[] }).options.every(
+                    (o) => o.kind === 'summonInline'
+                )
+            ).toBe(true);
+        }
     });
 
     it('counterspell is a CON save that interrupts the cast', () => {

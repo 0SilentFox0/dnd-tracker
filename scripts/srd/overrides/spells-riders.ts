@@ -6,6 +6,7 @@ import type {
     ChooseOneOption,
     InlineCast,
     SpellEffect,
+    SummonInlineEffect,
     ZoneTrigger,
 } from '@/lib/utils/spells/model/schema';
 
@@ -457,6 +458,64 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                         damageType: 'force',
                     },
                 ],
+                multiattack: 1,
+                scaling: {
+                    attackBonus: 'spellAttack',
+                    damage: 'floor(9*(slotLevel-5))',
+                },
+                abilities: [
+                    {
+                        id: 'forceful-hand',
+                        name: 'Forceful Hand',
+                        description:
+                            'Strength save or pushed 5 feet plus five times the spellcasting modifier; modelled as a 15-foot push with a fixed DC.',
+                        trigger: { event: 'bonusAction' },
+                        save: { ability: 'strength', dc: 15 },
+                        effects: [
+                            {
+                                kind: 'push',
+                                feet: 15,
+                                from: 'caster',
+                                target: 'eventTarget',
+                            },
+                        ],
+                    },
+                    {
+                        id: 'grasping-hand',
+                        name: 'Grasping Hand',
+                        description:
+                            'Dexterity save or Grappled, escape DC equal to your spell save DC; the DC is fixed here.',
+                        trigger: { event: 'bonusAction' },
+                        save: { ability: 'dexterity', dc: 15 },
+                        effects: [
+                            {
+                                kind: 'applyCondition',
+                                condition: 'grappled',
+                                duration: rounds(SPELL_DURATION),
+                                target: 'eventTarget',
+                            },
+                        ],
+                    },
+                    {
+                        id: 'crush',
+                        name: 'Crush',
+                        description:
+                            'While the hand grapples a target: 4d6 plus the spellcasting modifier Bludgeoning; the modifier is not added.',
+                        trigger: { event: 'bonusAction' },
+                        effects: [
+                            {
+                                kind: 'dealDamage',
+                                amount: '4d6',
+                                damageType: 'bludgeoning',
+                                target: 'eventTarget',
+                            },
+                        ],
+                    },
+                ],
+            },
+            {
+                kind: 'note',
+                text: 'Interposing Hand: the hand grants Half Cover and its space is Difficult Terrain; the hand HP is fixed at 40 rather than the caster maximum.',
             },
         ],
     },
@@ -740,19 +799,24 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'summonInline',
-                name: 'Spectral Pack',
-                size: 'large',
-                ac: 10,
-                hp: null,
-                count: 1,
-                aura: {
-                    radiusFeet: 10,
-                    side: 'enemies',
-                    onEnter: strikeZone('dexterity'),
-                    onTurnStart: strikeZone('dexterity'),
-                },
-                duration: rounds(SPELL_DURATION),
+                kind: 'chooseOne',
+                options: ['Wolves', 'Serpents', 'Birds'].map(
+                    (form): SummonInlineEffect => ({
+                        kind: 'summonInline',
+                        name: `Spectral Pack (${form})`,
+                        size: 'large',
+                        ac: 10,
+                        hp: null,
+                        count: 1,
+                        aura: {
+                            radiusFeet: 10,
+                            side: 'enemies',
+                            onEnter: strikeZone('dexterity'),
+                            onTurnStart: strikeZone('dexterity'),
+                        },
+                        duration: rounds(SPELL_DURATION),
+                    })
+                ),
             },
         ],
     },
@@ -772,19 +836,29 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             {
-                kind: 'summonInline',
-                name: 'Elemental Spirit',
-                size: 'large',
-                ac: 10,
-                hp: null,
-                count: 1,
-                aura: {
-                    radiusFeet: 5,
-                    side: 'enemies',
-                    onEnter: elementalGrasp(),
-                    onTurnStart: elementalGrasp(),
-                },
-                duration: rounds(SPELL_DURATION),
+                kind: 'chooseOne',
+                options: [
+                    ['Air', 'lightning'],
+                    ['Earth', 'thunder'],
+                    ['Fire', 'fire'],
+                    ['Water', 'cold'],
+                ].map(
+                    ([element, damageType]): SummonInlineEffect => ({
+                        kind: 'summonInline',
+                        name: `Elemental Spirit (${element})`,
+                        size: 'large',
+                        ac: 10,
+                        hp: null,
+                        count: 1,
+                        aura: {
+                            radiusFeet: 5,
+                            side: 'enemies',
+                            onEnter: elementalGrasp(damageType),
+                            onTurnStart: elementalGrasp(damageType),
+                        },
+                        duration: rounds(SPELL_DURATION),
+                    })
+                ),
             },
         ],
     },
@@ -805,11 +879,11 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
     },
 };
 
-function elementalGrasp(): ZoneTrigger {
+function elementalGrasp(damageType: string): ZoneTrigger {
     return {
         save: { ability: 'dexterity' },
         effects: [
-            strike('lightning'),
+            strike(damageType),
             {
                 kind: 'applyCondition',
                 condition: 'restrained',
