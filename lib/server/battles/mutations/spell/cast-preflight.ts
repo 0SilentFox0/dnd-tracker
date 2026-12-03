@@ -22,6 +22,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { armorPenalty } from '@/lib/utils/battle/proficiency';
 import { optionInRange } from '@/lib/utils/battle/spell/cast/state';
+import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/tested-resolution';
 import {
     peekInlineGrant,
     withInlineDefinition,
@@ -125,7 +126,10 @@ export async function assertCasterMayCast(
     if (
         tested &&
         (!definition.casting?.magic ||
-            definition.resolution.kind !== 'auto' ||
+            !testedResolutionOk(
+                ruleSystemOf(ctx.meta.rules).magic.tested,
+                definition.resolution.kind
+            ) ||
             definition.cost === 'long')
     )
         throw new BattleRuleError(

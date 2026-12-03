@@ -29,6 +29,12 @@ export interface CastTestCtx {
     at?: GridPoint;
     /** Every target's cell (or the aimed cell); `at` is the first of them */
     targets?: readonly GridPoint[];
+    /** Ids of everyone standing in the area the cast lands on (token footprints, template cells), the caster excluded */
+    occupants?: readonly string[];
+    /** Current battle round */
+    round?: number;
+    /** Everyone in the battle, so auras on others reach the cast */
+    participants?: readonly BattleParticipant[];
     /** The system's own input of the request, parsed by `SystemServer.schemas.castInput` */
     system?: SystemSlot;
 }
@@ -124,6 +130,24 @@ export interface RuleSystemCastReaction {
     };
 }
 
+export interface ResistTestCtx {
+    target: BattleParticipant;
+    caster: BattleParticipant;
+    participants: readonly BattleParticipant[];
+    test: string;
+    difficulty?: string;
+    opposed?: boolean;
+    castSl: number;
+    rules: Ruleset;
+    rng: Rng;
+    presetRoll?: number;
+}
+
+export interface ResistTestResult {
+    passed: boolean;
+    lines: LogLine[];
+}
+
 /** Casting-test magic: the cast is a roll with a miscast, not a spent resource */
 export interface RuleSystemTestedMagic {
     /** Ingredients are optional: spending one cancels the miscast instead of gating the cast */
@@ -171,11 +195,14 @@ export interface RuleSystemTestedMagic {
         targetIds: string[],
         magic: SpellMagic,
         round: number,
-        rules?: Ruleset
+        rules?: Ruleset,
+        cast?: { sl?: number; casterId?: string; rng?: Rng }
     ): SystemConditionResult;
     /** Token badge for banked channelling */
     badge(p: BattleParticipant): ActiveEffect | null;
     reaction?: RuleSystemCastReaction;
+    /** Resolves a spell's `systemTest` resolution for one target */
+    resistTest?(ctx: ResistTestCtx): ResistTestResult;
 }
 
 export interface SustainResult {

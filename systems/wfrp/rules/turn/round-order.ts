@@ -1,3 +1,4 @@
+import { expireFortune } from '../magic/fortune-spell';
 import { wfrpState, withWfrpState } from '../state';
 
 import type { TurnHook, TurnHookCtx } from '@/lib/utils/rules/systems/types';
@@ -20,7 +21,9 @@ export const wfrpRoundOrder: TurnHook<TurnHookCtx> = (ctx) => {
         ctx.participants.map((p, i) => [p.basicInfo.id, i] as const)
     );
 
-    const stepped = ctx.participants.map((p) => {
+    const stepped = ctx.participants.map((p0) => {
+        const p = expireFortune(p0, ctx.round) ?? p0;
+
         const { actLastNext, actLastSlot, oopsPenalty } = wfrpState(p);
 
         if (!actLastNext && actLastSlot === undefined && !oopsPenalty) return p;

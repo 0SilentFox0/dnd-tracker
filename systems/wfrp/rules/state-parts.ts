@@ -1,4 +1,5 @@
 import { fortuneMax } from './characteristics/keys';
+import { expireFortune } from './magic/fortune-spell';
 import { isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
@@ -36,15 +37,20 @@ export const wfrpFromStored: StoredPart = (p, { stored }) => {
     });
 };
 
-export const wfrpPersist: PersistPart = ({ participant }, acc) => ({
-    resources: {
-        ...acc.resources,
-        fortune:
-            wfrpState(participant).fortune ??
-            poolValue(acc.resources, 'fortune'),
-        fate: wfrpState(participant).fate ?? poolValue(acc.resources, 'fate'),
-    },
-});
+export const wfrpPersist: PersistPart = ({ participant }, acc) => {
+    const settled =
+        expireFortune(participant, Number.POSITIVE_INFINITY) ?? participant;
+
+    return {
+        resources: {
+            ...acc.resources,
+            fortune:
+                wfrpState(settled).fortune ??
+                poolValue(acc.resources, 'fortune'),
+            fate: wfrpState(settled).fate ?? poolValue(acc.resources, 'fate'),
+        },
+    };
+};
 
 export const wfrpResetState: TurnStateReset = (p, scope) => {
     if (scope !== 'turn') return p;

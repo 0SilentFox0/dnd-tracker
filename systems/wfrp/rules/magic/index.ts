@@ -17,6 +17,7 @@ import {
 import { channelTargetOf, wfrpChannel } from './channel';
 import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
+import { wfrpResistTest } from './resist-test';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
 
 import type { CreatureSize } from '@/lib/constants/monster';
@@ -91,6 +92,7 @@ export const WFRP_TESTED_MAGIC: RuleSystemTestedMagic = {
     attribute: wfrpLoreAttribute,
     badge: channelBadge,
     reaction: wfrpCastReaction,
+    resistTest: wfrpResistTest,
 };
 
 const WFRP_TO_5E: Record<CanonSize, CreatureSize> = {

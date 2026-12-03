@@ -290,6 +290,41 @@
           "addDice": "Додати кістки"
         }
       }
+    },
+    "wfrpCastMod": {
+      "label": "WFRP: Модифікатор касту",
+      "fields": {
+        "direction": "Застосовується до",
+        "sl": "SL",
+        "target": "Кому"
+      },
+      "options": {
+        "direction": {
+          "outgoing": "Власний каст",
+          "incoming": "Касти, спрямовані на носія",
+          "dispel": "Розвіювання"
+        },
+        "target": {
+          "self": "Собі",
+          "allAllies": "Усім союзникам",
+          "allEnemies": "Усім ворогам"
+        }
+      }
+    },
+    "wfrpFortune": {
+      "label": "WFRP: Тимчасова Фортуна",
+      "fields": {
+        "pool": "Пул",
+        "gain": "Очки",
+        "perSl": "Додатково за кожні N SL",
+        "rounds": "Раундів"
+      },
+      "options": {
+        "pool": {
+          "fortune": "Фортуна",
+          "fate": "Доля"
+        }
+      }
     }
   },
   "triggers": {
@@ -974,7 +1009,9 @@
         "floor": "{roll}: кожна кістка щонайменше {min}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
         "missToHit": "{roll}: промах до {maxMiss} стає влучанням{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
         "addDice": "{roll}: додати або відняти {dice}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}"
-      }
+      },
+      "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}",
+      "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}"
     },
     "flags": {
       "sense": "{sense} {range} фт",

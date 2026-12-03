@@ -3,6 +3,10 @@ import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { CastOvercast } from '@/systems/wfrp/rules/magic/cast-test/outcome';
 import type { CastRoll } from '@/systems/wfrp/rules/magic/cast-test/roll';
 import type { CastSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
+import {
+    applyFortuneGains,
+    fortuneGainsOf,
+} from '@/systems/wfrp/rules/magic/fortune-spell';
 import type { CritBonus } from '@/systems/wfrp/rules/percentile/fortune';
 import { spentFor } from '@/systems/wfrp/rules/percentile/fortune';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
@@ -89,12 +93,30 @@ export function casterUpdateOf(
 
     const remember = canon && success;
 
-    return spendFortune || dropChannelled || markCast || remember || canon
+    const gains = success
+        ? fortuneGainsOf(ctx.spell.definition?.effects, ctx.caster, {
+              sl: test.sl,
+              round: ctx.round,
+              rules: ctx.rules,
+              rng: ctx.rng,
+          })
+        : [];
+
+    return spendFortune ||
+        dropChannelled ||
+        markCast ||
+        remember ||
+        canon ||
+        gains.length > 0
         ? (p: BattleParticipant, final?: { targets: readonly GridPoint[] }) => {
               const landed = final?.targets ?? ctx.targets;
 
+              const spent = fortune
+                  ? spentFor(p, fortune.kind, fortune.spent)
+                  : {};
+
               return withWfrpState(p, {
-                  ...(fortune && spentFor(p, fortune.kind, fortune.spent)),
+                  ...applyFortuneGains(p, spent, gains),
                   ...(dropChannelled && { channelledSl: undefined }),
                   ...(canon && { aim: undefined }),
                   ...(markCast && { lastHand: 'cast' as const }),

@@ -30,7 +30,7 @@ export function rollCastTest(
 }
 
 export function affectedIds(state: SpellCastState): string[] {
-    return [...state.outcomes].filter(([, o]) => !o.skip).map(([id]) => id);
+    return [...state.outcomes].filter(([, o]) => !o.skip && !o.resisted).map(([id]) => id);
 }
 
 /** Lore attribute on the affected targets; only a successful cast reaches it. */
@@ -43,7 +43,12 @@ export function applyCastAttribute(
         affectedIds(state),
         spellMagic,
         state.flow.ctx.round,
-        state.flow.ctx.rules
+        state.flow.ctx.rules,
+        {
+            sl: state.castMargin,
+            casterId: state.caster.basicInfo.id,
+            rng: state.rng,
+        }
     );
 
     state.flow.ps = r.participants;

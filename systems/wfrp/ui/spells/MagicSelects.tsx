@@ -1,6 +1,5 @@
 'use client';
 
-import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
@@ -20,12 +19,10 @@ type IgnoreKey = (typeof IGNORE_KEYS)[number];
 export function MagicSelects({
     magic,
     set,
-    conditions,
     te,
 }: {
     magic: Magic;
     set(patch: Partial<Magic>): void;
-    conditions: SpellMagicFieldsProps['conditions'];
     te(key: string): string;
 }) {
     const t = useTranslator();
@@ -76,27 +73,6 @@ export function MagicSelects({
                         value: k,
                         label: te(`overcast${k[0].toUpperCase()}${k.slice(1)}`),
                     }))}
-                />
-            </div>
-            <div>
-                <Label htmlFor="magic-attribute">{te('attribute')}</Label>
-                <SelectField
-                    id="magic-attribute"
-                    value={magic.attribute?.condition ?? ''}
-                    onValueChange={(key) =>
-                        set({
-                            attribute: key
-                                ? { condition: key, levels: 1 }
-                                : undefined,
-                        })
-                    }
-                    placeholder={te('attribute')}
-                    options={conditions.map((c) => ({
-                        value: c.key,
-                        label: te(`condition.${c.key}`),
-                    }))}
-                    allowNone
-                    noneLabel={te('attributeNone')}
                 />
             </div>
             <div>

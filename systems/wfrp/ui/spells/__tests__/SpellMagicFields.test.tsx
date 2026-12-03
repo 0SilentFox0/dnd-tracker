@@ -158,7 +158,7 @@ describe('SpellMagicFields', () => {
         expect(last().targeting.kind).toBe('enemy');
     });
 
-    it('magic power tab offers only auto resolution', () => {
+    it('magic power tab offers auto and system test resolution', () => {
         render(
             <Harness initial={getDefaultSpellFormData()}>
                 {(p) => (
@@ -174,7 +174,7 @@ describe('SpellMagicFields', () => {
         expect(
             screen.getByRole('combobox', { name: 'spellEditor.power.check' })
         ).toHaveTextContent('spellEditor.power.resolution.auto');
-        expect(resolutionKeysOf(true)).toEqual(['auto']);
+        expect(resolutionKeysOf(true)).toEqual(['auto', 'systemTest']);
         expect(resolutionKeysOf(false)).toEqual(['auto', 'save', 'attack']);
     });
 
@@ -206,5 +206,51 @@ describe('SpellMagicFields', () => {
         );
         expect(screen.getByText('spellEditor.basic.level')).toBeTruthy();
         expect(spellCostKeysOf(false)).toContain('long');
+    });
+
+    it('adds a second attribute row (array) and removes back to one (object)', () => {
+        render(
+            <Harness initial={getDefaultSpellFormData()}>
+                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+            </Harness>
+        );
+
+        const add = () =>
+            fireEvent.click(
+                screen.getByRole('button', {
+                    name: 'wfrpMagic.ui.editor.attributeAdd',
+                })
+            );
+
+        add();
+
+        expect(last().casting?.magic?.attribute).toEqual({
+            condition: 'stunned',
+        });
+
+        add();
+
+        expect(last().casting?.magic?.attribute).toEqual([
+            { condition: 'stunned' },
+            { condition: 'bleeding' },
+        ]);
+
+        fireEvent.click(
+            screen.getAllByRole('button', {
+                name: 'wfrpMagic.ui.editor.attributeRemove',
+            })[1]
+        );
+
+        expect(last().casting?.magic?.attribute).toEqual({
+            condition: 'stunned',
+        });
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'wfrpMagic.ui.editor.attributeRemove',
+            })
+        );
+
+        expect(last().casting?.magic?.attribute).toBeUndefined();
     });
 });

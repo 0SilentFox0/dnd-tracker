@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import {
     BREATH_KINDS,
@@ -89,6 +90,26 @@ const WfrpRegenerateSchema = z.strictObject({
     kind: z.literal('wfrpRegenerate'),
 });
 
+export const WfrpCastModSchema = z.strictObject({
+    kind: z.literal('wfrpCastMod'),
+    direction: z.enum(['incoming', 'outgoing', 'dispel']),
+    sl: z
+        .number()
+        .int()
+        .min(-6)
+        .max(6)
+        .refine((n) => n !== 0),
+    target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
+});
+
+export const WfrpFortuneSchema = z.strictObject({
+    kind: z.literal('wfrpFortune'),
+    pool: z.enum(['fortune', 'fate']),
+    gain: z.number().int().min(1).max(5),
+    perSl: z.number().int().min(1).max(6).optional(),
+    rounds: EntryRoundsSchema.optional(),
+});
+
 export const WfrpTestModSchema = z
     .strictObject({
         kind: z.literal('wfrpTestMod'),
@@ -116,6 +137,8 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCreatureSchema,
     WfrpRegenerateSchema,
     WfrpTestModSchema,
+    WfrpCastModSchema,
+    WfrpFortuneSchema,
 ] as const;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

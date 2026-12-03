@@ -2905,19 +2905,20 @@
       "binding-wrap": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "ENTSTR"
         ]
       },
       "brine-lungs": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "STAGED"
         ]
       },
       "lattice-snare": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "MOVE",
+          "IMM"
         ]
       },
       "mending-surge": {
@@ -2941,13 +2942,12 @@
       "throttling-dark": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "NARR"
         ]
       },
       "ore-wrench": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC",
           "AR"
         ]
       },
@@ -2961,7 +2961,6 @@
       "murk-bank": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC",
           "ZC"
         ]
       },
@@ -3155,38 +3154,32 @@
       "fickle-omen": {
         "verdict": "NONE",
         "keys": [
-          "FP"
+          "FP-SHARE"
         ]
       },
       "ill-starred-mark": {
         "verdict": "NONE",
         "keys": [
-          "FP"
+          "FP-REROLL"
         ]
       },
       "loaded-fate": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "FP"
+          "FP-GATE"
         ]
       },
       "omen-glance": {
-        "verdict": "NONE",
-        "keys": [
-          "FP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "omen-of-ruin": {
-        "verdict": "NONE",
-        "keys": [
-          "FP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "omen-reading": {
-        "verdict": "NONE",
-        "keys": [
-          "FP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "cloak-of-nothing": {
         "verdict": "NONE",
@@ -3197,7 +3190,7 @@
       "deck-heave": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "NARR"
         ]
       },
       "drowse-touch": {
@@ -3666,13 +3659,13 @@
       "honest-tongue": {
         "verdict": "NONE",
         "keys": [
-          "RT"
+          "NARR"
         ]
       },
       "honeyed-surrender": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "RT"
+          "MC-ENDTEST"
         ]
       },
       "pain-turned-sweet": {
@@ -3690,56 +3683,56 @@
       "rend-the-veil": {
         "verdict": "NONE",
         "keys": [
-          "RT"
+          "SM"
         ]
       },
       "slip-grip": {
         "verdict": "NONE",
         "keys": [
-          "RT"
+          "NARR"
         ]
       },
       "threshold-line": {
         "verdict": "NONE",
         "keys": [
-          "RT"
+          "NARR"
         ]
       },
       "truth-bind": {
         "verdict": "NONE",
         "keys": [
-          "RT"
+          "NARR"
         ]
       },
       "warping-coil": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "RT"
+          "MC-ENDTEST",
+          "CRIT"
         ]
       },
       "unmake-minor-fiend": {
         "verdict": "NONE",
         "keys": [
-          "RT",
-          "CM"
+          "SM"
         ]
       },
       "ribbon-guard": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "SD"
+          "SD-SCALE"
         ]
       },
       "shame-ward-boon": {
         "verdict": "NONE",
         "keys": [
-          "SD"
+          "NARR"
         ]
       },
       "spellward-shout": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "SD"
+          "SD-RANGE"
         ]
       },
       "bone-binding": {
@@ -4989,9 +4982,9 @@
         ]
       },
       "spell-ward": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "SD"
+          "GATE"
         ]
       },
       "accent-mimic": {

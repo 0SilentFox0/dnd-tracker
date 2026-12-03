@@ -1,5 +1,8 @@
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
+import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
+import { templateArea } from '@/lib/utils/battle/grid/template';
 import { rollCastTest } from '@/lib/utils/battle/spell/cast/cast-test';
 import { applyCastExtension } from '@/lib/utils/battle/spell/cast/extension';
 import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
@@ -48,6 +51,35 @@ export interface PrepareCastTestInput {
     testRoll?: RuleSystemTestedMagic;
 }
 
+function castOccupants(
+    { params, flow, readyCaster, spell }: PrepareCastTestInput,
+    castCells: readonly GridPoint[]
+): string[] {
+    const def = spell.definition.targeting;
+
+    const keys = new Set(castCells.map((c) => `${c.x},${c.y}`));
+
+    const inArea =
+        def.kind === 'template' && params.aim && flow.ctx.map
+            ? templateArea(
+                  flow.ctx.map,
+                  flow.ps,
+                  readyCaster,
+                  def,
+                  params.aim,
+                  params.rules
+              ).targets
+            : flow.ps.filter((p) =>
+                  cellsOf(p, gridOf(flow.ctx.map)).some((c) =>
+                      keys.has(`${c.x},${c.y}`)
+                  )
+              );
+
+    return inArea
+        .filter((p) => p.basicInfo.id !== readyCaster.basicInfo.id)
+        .map((p) => p.basicInfo.id);
+}
+
 export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
     const { params, source, flow, readyCaster, rng, chosenLevel, testRoll } =
         input;
@@ -64,6 +96,8 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
               return at ? [at] : [];
           });
 
+    const occupants = castOccupants(input, castCells);
+
     const rolled =
         testRoll && spellMagic && !params.dryRun
             ? rollCastTest(
@@ -76,6 +110,9 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
                       rng,
                       at: castCells[0],
                       targets: castCells,
+                      occupants,
+                      participants: params.allParticipants,
+                      round: params.currentRound,
                   },
                   params.castTest
               )

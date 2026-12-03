@@ -57,6 +57,11 @@ const FORMULA_ROWS = [
     'snare-roots',
     'winter-glare',
     'pack-frenzy',
+    'ribbon-guard',
+    'spellward-shout',
+    'omen-glance',
+    'omen-reading',
+    'omen-of-ruin',
 ];
 
 describe('grim-d100 part 5 formulas', () => {

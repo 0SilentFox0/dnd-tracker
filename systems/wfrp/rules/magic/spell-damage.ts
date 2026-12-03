@@ -14,8 +14,10 @@ import { ACTION_SLOT } from '../slots';
 import { withFireWounds } from '../traits/regeneration';
 import { wardRoll } from '../traits/size';
 
-import { stepRow } from '@/lib/utils/battle/damage/rows';
+import type { SpellMagic } from '@/lib/utils/battle/kit';
+import { stepRow } from '@/lib/utils/battle/kit';
 import { dynamicTextRef, textRef } from '@/lib/utils/battle/kit';
+import { attributesOf } from '@/lib/utils/battle/kit';
 import { signed } from '@/lib/utils/common/format';
 import type {
     MitigateResult,
@@ -23,7 +25,6 @@ import type {
     RuleSystemMagic,
     SpellPowerSource,
 } from '@/lib/utils/rules/systems/types';
-import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 type Ctx<K extends 'spellPower' | 'soakSpellDamage'> = Parameters<
@@ -100,7 +101,7 @@ const step = (key: string, value: number): MitigateStep => ({
 const totalLabel = textRef('battleWfrp.damage.total');
 
 const isFireSpell = (spell: SpellPowerSource, magic: SpellMagic): boolean =>
-    magic.attribute?.condition === 'ablaze' ||
+    attributesOf(magic).some((a) => a.condition === 'ablaze') ||
     spell.definition.effects.some((e) => e.damageType === 'fire');
 
 function ignoredOf(magic: SpellMagic | undefined) {

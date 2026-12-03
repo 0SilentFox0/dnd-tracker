@@ -60,7 +60,9 @@ export function SpellResolutionFields({
                                       }
                                     : kind === 'attack'
                                       ? { kind }
-                                      : { kind: 'auto' },
+                                      : kind === 'systemTest'
+                                        ? { kind, test: '', onPass: 'none' }
+                                        : { kind: 'auto' },
                         })
                     }
                     placeholder={tp('check')}

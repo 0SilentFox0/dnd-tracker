@@ -92,6 +92,7 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
         attackBonus: params.grant?.attackBonus,
         extensionDamage,
         castDetails: phase.test?.details,
+        castMargin: phase.test?.margin,
         finalTargets: phase.finalTargets,
         battleId: params.battleId,
         actionModifiers: input.actionModifiers,

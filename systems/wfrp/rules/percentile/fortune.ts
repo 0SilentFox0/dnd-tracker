@@ -1,6 +1,7 @@
 import { ACCEPTED_SPOTS, type HitSpot } from '../combat/constants';
 import { fateLeftOf } from '../combat/fate';
 import type { BlessingDimension } from '../magic/constants';
+import type { WfrpParticipantState } from '../slots';
 import { wfrpState } from '../state';
 import type { ForcedResult } from './resolve';
 
@@ -157,15 +158,49 @@ export const FORTUNE_INPUT = defineSlot<FortuneInput>('wfrp', (raw) => {
     };
 });
 
+type TempPool = NonNullable<WfrpParticipantState['fortuneTemp']>;
+
+/** Spells' temporary points go first, earliest expiry first, so expiry never eats the permanent pool */
+const spendTemp = (
+    p: BattleParticipant,
+    pool: TempPool[number]['pool'],
+    n: number
+): { fortuneTemp?: TempPool } => {
+    const temp = wfrpState(p).fortuneTemp;
+
+    if (!temp?.length) return {};
+
+    let left = n;
+
+    const next = [...temp]
+        .sort((a, b) => a.untilRound - b.untilRound)
+        .map((t) => {
+            if (t.pool !== pool || left <= 0) return t;
+
+            const take = Math.min(t.n, left);
+
+            left -= take;
+
+            return { ...t, n: t.n - take };
+        })
+        .filter((t) => t.n > 0);
+
+    return { fortuneTemp: next.length ? next : undefined };
+};
+
 export const spentFortune = (
     p: BattleParticipant,
     n = 1
-): { fortune: number } => ({
+): { fortune: number; fortuneTemp?: TempPool } => ({
     fortune: Math.max(0, (wfrpState(p).fortune ?? 0) - n),
+    ...spendTemp(p, 'fortune', n),
 });
 
-export const spentFate = (p: BattleParticipant): { fate: number } => ({
+export const spentFate = (
+    p: BattleParticipant
+): { fate: number; fortuneTemp?: TempPool } => ({
     fate: Math.max(0, fateLeftOf(p) - 1),
+    ...spendTemp(p, 'fate', 1),
 });
 
 /** What the spend costs: Fate for `notFail`, `n` Fortune otherwise */

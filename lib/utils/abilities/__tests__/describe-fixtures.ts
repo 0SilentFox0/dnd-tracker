@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 import { CONDITION_REGISTRY } from '../registry/conditions';
 import { EFFECT_REGISTRY } from '../registry/effects';
 import { FLAG_REGISTRY } from '../registry/effects/flags';
+import { isSystemEffectKind } from '../registry/effects/system-rows';
 import { TRIGGER_REGISTRY } from '../registry/triggers';
 import type {
     Ability,
@@ -271,6 +272,8 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpRegenerate' },
     { kind: 'rollModifier', roll: 'damage', mode: 'floor', min: 3 },
     { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
+    { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, target: 'allAllies' },
+    { kind: 'wfrpFortune', pool: 'fortune', gain: 1, perSl: 2, rounds: 3 },
 ] as const satisfies readonly SystemEffect[];
 
 const MERGED_EFFECTS: Effect[] = [
@@ -517,7 +520,9 @@ const SPECIAL_ABILITIES: Ability[] = [
 ];
 
 export const ABILITY_FIXTURES: Ability[] = [
-    ...EFFECT_FIXTURES.map(effectAbility),
+    ...EFFECT_FIXTURES.filter(
+        (e) => !isSystemEffectKind(e.kind) || isStatic(e)
+    ).map(effectAbility),
     ...[...Object.values(TRIGGER_BASES), ...TRIGGER_VARIANTS].map(
         triggerAbility
     ),
