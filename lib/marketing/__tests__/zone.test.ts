@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    defaultLocaleRedirect,
     isAuthFallback,
     isMarketingPath,
     MARKETING_ZONE_HEADER,
@@ -118,4 +119,17 @@ describe('proxy matcher', () => {
         expect(generic.test('/site-assets/brand/logo')).toBe(false);
         expect(generic.test('/campaigns')).toBe(true);
     });
+});
+
+describe('defaultLocaleRedirect', () => {
+    it.each([
+        ['/en', '/'],
+        ['/en/blog', '/blog'],
+        ['/en/blog/post-1', '/blog/post-1'],
+    ])('%s -> %s', (from, to) => expect(defaultLocaleRedirect(from)).toBe(to));
+
+    it.each(['/', '/uk', '/blog', '/english', '/en/campaigns', '/sign-in'])(
+        '%s is left alone',
+        (p) => expect(defaultLocaleRedirect(p)).toBeNull()
+    );
 });

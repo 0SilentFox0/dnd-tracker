@@ -1,9 +1,19 @@
 import type { Metadata } from 'next';
 
+import { SITE_URL } from '@/lib/constants/site';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 
-export async function authMetadata(titleKey: string): Promise<Metadata> {
+interface AuthMetadataOptions {
+    withDescription?: boolean;
+    canonical?: string;
+    noindex?: boolean;
+}
+
+export async function authMetadata(
+    section: string,
+    { withDescription, canonical, noindex }: AuthMetadataOptions = {}
+): Promise<Metadata> {
     const locale = await getRequestLocale();
 
     const [t, common] = await Promise.all([
@@ -11,5 +21,10 @@ export async function authMetadata(titleKey: string): Promise<Metadata> {
         getTranslator(locale, 'common'),
     ]);
 
-    return { title: `${t(titleKey)} — ${common('app.name')}` };
+    return {
+        title: `${t(`${section}.title`)} — ${common('app.name')}`,
+        ...(withDescription && { description: t(`${section}.description`) }),
+        ...(canonical && { alternates: { canonical: SITE_URL + canonical } }),
+        ...(noindex && { robots: { index: false, follow: false } }),
+    };
 }

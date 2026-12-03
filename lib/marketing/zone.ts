@@ -13,6 +13,15 @@ export function isMarketingPath(pathname: string): boolean {
     );
 }
 
+/** `/en` is the default-locale duplicate of `/`: the marketing site never serves it, so redirect before auth does. */
+export function defaultLocaleRedirect(pathname: string): string | null {
+    if (pathname === '/en') return '/';
+
+    if (pathname.startsWith('/en/blog')) return pathname.slice(3);
+
+    return null;
+}
+
 /** Supabase falls back to the Site URL for an unlisted redirectTo, so an auth link can land on the landing. */
 export function isAuthFallback(pathname: string, params: URLSearchParams) {
     return (
