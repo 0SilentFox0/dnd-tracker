@@ -324,6 +324,9 @@ const weaponQuality = {
                 optional: true,
                 options: options(['add', 'set']),
             },
+            { name: 'qualities', input: 'strings', optional: true },
+            { name: 'ignoreAp', input: 'toggle', optional: true },
+            { name: 'magical', input: 'toggle', optional: true },
         ],
         describe: (e: Of<'wfrpWeaponQuality'>): Segment[] => [
             seg('summary.effects.wfrpWeaponQuality', {
