@@ -439,10 +439,14 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 note(
                     'The caster and allies become cloud-like with a flying speed of 300 feet.'
                 ),
-                flightOf(240, LONG),
+                flightOf(300, LONG),
             ]),
             etherealness: effects(SELF, [
-                { kind: 'flag', flag: 'passesWalls', duration: rounds(LONG) },
+                {
+                    kind: 'leaveMap',
+                    mode: 'ethereal',
+                    duration: rounds(LONG),
+                },
                 marker('etherealness'),
                 note(
                     'The caster is on the Ethereal Plane and passes through walls and creatures.'

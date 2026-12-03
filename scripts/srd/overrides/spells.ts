@@ -1153,12 +1153,13 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             },
         ],
     },
+    // the per-turn d6 is not modelled: one blink (ethereal until the next turn) per cast
     'srd-2024_blink': {
         spellEffects: [
             {
-                kind: 'flag',
-                flag: 'disadvantageForAttackers',
-                duration: rounds(10),
+                kind: 'leaveMap',
+                mode: 'ethereal',
+                duration: rounds(1),
             },
         ],
     },

@@ -176,7 +176,6 @@
       "srd-2024_blink": {
         "verdict": "PARTIAL",
         "keys": [
-          "PHASE_OUT",
           "TIMED_TRIGGERED_ABILITY"
         ]
       },
@@ -582,11 +581,8 @@
         ]
       },
       "srd-2024_etherealness": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "PHASE_OUT",
-          "TRAVEL_PLANAR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_expeditious-retreat": {
         "verdict": "FULL",
@@ -985,8 +981,10 @@
         ]
       },
       "srd-2024_levitate": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "UNWILLING_TARGET"
+        ]
       },
       "srd-2024_light": {
         "verdict": "NONE",

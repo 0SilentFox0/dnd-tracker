@@ -4289,10 +4289,10 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "disadvantageForAttackers",
+        "kind": "leaveMap",
+        "mode": "ethereal",
         "duration": {
-          "rounds": 10
+          "rounds": 1
         }
       }
     ],
@@ -10292,8 +10292,8 @@
     },
     "spellEffects": [
       {
-        "kind": "flag",
-        "flag": "passesWalls",
+        "kind": "leaveMap",
+        "mode": "ethereal",
         "duration": {
           "rounds": 4800
         }
@@ -26697,7 +26697,7 @@
       {
         "kind": "movementMode",
         "mode": "fly",
-        "feet": 240,
+        "feet": 300,
         "duration": {
           "rounds": 4800
         }
