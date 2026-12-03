@@ -62,13 +62,11 @@ export function requestedTargetIds(
 }
 
 export function findAttack(
-    attacker: BattleParticipant,
-    attackId: string | undefined,
-    offHand?: boolean
+    ...args: Parameters<typeof pickAttack>
 ): BattleAttack | undefined {
-    const found = pickAttack(attacker, attackId, offHand);
+    const found = pickAttack(...args);
 
-    return found && effectiveAttack(attacker, found);
+    return found && effectiveAttack(args[0], found);
 }
 
 function pickAttack(

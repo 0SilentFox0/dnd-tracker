@@ -19,6 +19,8 @@ export function effectiveAttack(
     p: BattleParticipant,
     attack: BattleAttack
 ): BattleAttack {
+    if (attack.overridden) return attack;
+
     const o = overrideOf(p, attack);
 
     if (!o) return attack;
@@ -27,6 +29,7 @@ export function effectiveAttack(
 
     return {
         ...attack,
+        overridden: true,
         damageDice: o.die ?? attack.damageDice,
         damageType,
         attackBonus: attack.attackBonus + (o.attackBonus ?? 0),

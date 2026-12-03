@@ -92,6 +92,7 @@ describe('effectiveAttack', () => {
             extraDamage: { dice: '1d6', type: 'radiant' },
             properties: 'magical',
             abilityOverride: 'wisdom',
+            overridden: true,
         });
         expect(MELEE.attackBonus).toBe(2);
     });

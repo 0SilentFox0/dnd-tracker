@@ -9,6 +9,7 @@ import {
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { processAttack } from '@/lib/utils/battle/attack';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
+import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { meleeReachCells } from '@/lib/utils/battle/grid/attack-reach';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
@@ -187,9 +188,11 @@ export function runBerserkTurn(params: BerserkTurnParams): {
         (a) => a.hand !== 'off'
     );
 
-    const attack = forced
+    const picked = forced
         ? mainHand.find((a) => a.type === AttackType.MELEE)
         : mainHand[0];
+
+    const attack = picked && effectiveAttack(berserker, picked);
 
     const victims =
         forced && attack
@@ -273,7 +276,11 @@ export function runBerserkTurn(params: BerserkTurnParams): {
             {
                 ...withPrefix(
                     result.battleAction,
-                    textRef(forced ? 'battleLog.forced.prefix' : 'battleLog.berserk.prefix')
+                    textRef(
+                        forced
+                            ? 'battleLog.forced.prefix'
+                            : 'battleLog.berserk.prefix'
+                    )
                 ),
                 actionIndex: params.actionIndex,
             },

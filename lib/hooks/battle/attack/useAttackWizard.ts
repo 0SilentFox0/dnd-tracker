@@ -13,6 +13,7 @@ import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import { ammoStatus } from '@/lib/utils/battle/ammo';
 import { attackCounter } from '@/lib/utils/battle/attack/attacks-left';
 import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
+import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { canUseInspiration } from '@/lib/utils/battle/attack/inspiration';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import {
@@ -42,9 +43,9 @@ export function useAttackWizard(
     const attackPools = useMemo(() => {
         const blocked = ruleSystemOf(rules).combat.attackBlocked;
 
-        const all = (attacker?.battleData.attacks ?? []).filter(
-            (a) => !attacker || !blocked?.(attacker, a, rules)
-        );
+        const all = (attacker?.battleData.attacks ?? [])
+            .filter((a) => !attacker || !blocked?.(attacker, a, rules))
+            .map((a) => (attacker ? effectiveAttack(attacker, a) : a));
 
         return {
             main: all.filter((a) => a.hand !== 'off'),

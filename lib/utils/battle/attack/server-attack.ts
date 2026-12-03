@@ -9,6 +9,7 @@ import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import type { ServerLabelType } from '@/lib/utils/battle/action-types';
+import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import {
     type ActionFlow,
     appendHpChanges,
@@ -114,16 +115,19 @@ function judgeServer(
     };
 }
 
-export function resolveServerAttack(input: ServerAttackInput): {
+export function resolveServerAttack(raw: ServerAttackInput): {
     battleAction: BattleAction;
     hit: boolean;
     downed: boolean;
 } {
+    const attack = effectiveAttack(getP(raw.flow, raw.attackerId), raw.attack);
+
+    const input = { ...raw, attack };
+
     const {
         flow,
         attackerId,
         targetId,
-        attack,
         currentRound: round,
         battleId,
         rng,

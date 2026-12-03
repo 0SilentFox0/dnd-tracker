@@ -199,6 +199,8 @@ export interface BattleAttack {
     abilityOverride?: string;
     /** Set by `effectiveAttack`: dice added on top of the weapon dice */
     extraDamage?: { dice: string; type: string };
+    /** Set by `effectiveAttack` so a second application is a no-op */
+    overridden?: true;
 }
 
 export interface SummonLife {
