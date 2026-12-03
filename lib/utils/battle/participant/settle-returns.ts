@@ -23,26 +23,19 @@ const hostGone = (host: BattleParticipant | undefined) =>
 export function dropOrphanedEngulf(
     participants: BattleParticipant[]
 ): BattleParticipant[] {
+    const orphanedEffect = (
+        e: BattleParticipant['battleData']['activeEffects'][number]
+    ) =>
+        e.offMap?.mode === 'engulfed' &&
+        hostGone(findParticipant(participants, e.offMap.hostId ?? ''));
+
     const orphaned = (p: BattleParticipant) =>
-        p.battleData.activeEffects.some(
-            (e) =>
-                e.offMap?.mode === 'engulfed' &&
-                hostGone(findParticipant(participants, e.offMap.hostId ?? ''))
-        );
+        p.battleData.activeEffects.some(orphanedEffect);
 
     if (!participants.some(orphaned)) return participants;
 
     return participants.map((p) =>
-        orphaned(p)
-            ? removeEffects(
-                  p,
-                  (e) =>
-                      e.offMap?.mode === 'engulfed' &&
-                      hostGone(
-                          findParticipant(participants, e.offMap.hostId ?? '')
-                      )
-              ).participant
-            : p
+        orphaned(p) ? removeEffects(p, orphanedEffect).participant : p
     );
 }
 
