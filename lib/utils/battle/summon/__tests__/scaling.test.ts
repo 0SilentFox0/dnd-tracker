@@ -54,6 +54,7 @@ describe('resolveSummonScaling', () => {
 describe('applyResolvedScaling', () => {
     const attack = {
         name: 'Bite',
+        type: 'melee' as const,
         attackBonus: 4,
         damageDice: '1d6',
         damageType: 'piercing',
