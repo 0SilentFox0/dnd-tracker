@@ -62,13 +62,15 @@ const UNARMED_STATS = {
     price: 0,
 };
 
+export const UNARMED_ID = 'unarmed';
+
 /** Without a melee weapon a canon fighter strikes Unarmed (p301) */
 function unarmedAttack(): ExtractedAttack[] {
     const profile = weaponProfile(UNARMED_STATS);
 
     return profile
         ? [
-              wfrpAttackFromProfile('unarmed', 'Unarmed Strike', profile, {
+              wfrpAttackFromProfile(UNARMED_ID, 'Unarmed Strike', profile, {
                   hand: 'main',
                   reach: 'personal',
                   canon: true,

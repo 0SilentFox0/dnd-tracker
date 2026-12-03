@@ -144,7 +144,7 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
 
     const use = gear === 'canon' ? canonWeaponUse(attacker, attack) : undefined;
 
-    const refs = refsOf(attack, use);
+    const refs = refsOf(attacker, attack, use);
 
     const fumbleFrom = qualityFumbleFrom(refs, gear);
 

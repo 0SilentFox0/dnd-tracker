@@ -30,6 +30,7 @@ import {
     withArmourWear,
 } from './participant';
 import { pointBlankBetween } from './range-band';
+import { weaponDamageOf, weaponRefsOf } from './weapon-refs';
 import { canonWeaponUse } from './weapon-use';
 import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
 
@@ -201,7 +202,15 @@ function baseDamage(
     const refs =
         gear === 'canon'
             ? canonWeaponUse(attacker, ctx.attack).refs
-            : { qualities: slot?.qualities ?? [], flaws: slot?.flaws ?? [] };
+            : weaponRefsOf(attacker, ctx.attack);
+
+    const effectDamage = weaponDamageOf(
+        attacker,
+        ctx.attack,
+        gear === 'canon'
+            ? wornWeaponDamage(ctx.weapon, attacker, ctx.attack)
+            : ctx.weapon
+    );
 
     const stats = participantStats(target);
 
@@ -217,12 +226,14 @@ function baseDamage(
               )
             : 0;
 
-    const ap = Math.max(
-        0,
-        (breath === 'electricity'
-            ? nonMetalApAt(stats, location)
-            : apAt(stats, location)) - ignoredAp
-    );
+    const ap = effectDamage.ignoreAp
+        ? 0
+        : Math.max(
+              0,
+              (breath === 'electricity'
+                  ? nonMetalApAt(stats, location)
+                  : apAt(stats, location)) - ignoredAp
+          );
 
     const { effect, steps: qualitySteps } = qualityEffects(
         refs,
@@ -246,7 +257,7 @@ function baseDamage(
             : sizeDamageBonus(
                   attacker,
                   target,
-                  ctx.weapon + appliedSb + margin
+                  effectDamage.weapon + appliedSb + margin
               );
 
     const frenzyBonus =
@@ -261,9 +272,7 @@ function baseDamage(
                   sb: participantStats(attacker)?.sb ?? 0,
                   tb: participantStats(attacker)?.tb ?? 0,
               })
-            : gear === 'canon'
-              ? wornWeaponDamage(ctx.weapon, attacker, ctx.attack)
-              : ctx.weapon,
+            : effectDamage.weapon,
         sb: appliedSb,
         netSl: margin,
         size,

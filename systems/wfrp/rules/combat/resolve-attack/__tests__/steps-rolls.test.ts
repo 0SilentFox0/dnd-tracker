@@ -40,7 +40,7 @@ describe('withBlackpowder', () => {
             out: withBlackpowder(
                 ctx,
                 edition,
-                refsOf(ctx.attack),
+                refsOf(ctx.attacker, ctx.attack),
                 baseResult({ lines: ['shot' as never] })
             ),
         };
@@ -73,7 +73,7 @@ describe('withBlackpowder', () => {
             withBlackpowder(
                 plain,
                 editionOf(plain.rules),
-                refsOf(plain.attack),
+                refsOf(plain.attacker, plain.attack),
                 r
             )
         ).toBe(r);

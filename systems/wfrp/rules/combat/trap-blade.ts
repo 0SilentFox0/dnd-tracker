@@ -6,6 +6,7 @@ import { ATTACK_SLOT } from '../slots';
 import { parryVsBiggerSl } from '../traits/size';
 import { sidedMarker } from './location';
 import { participantChars } from './participant';
+import { weaponRefsOf } from './weapon-refs';
 import { canonWeaponUse } from './weapon-use';
 import { attackWearKey, breakWeapon } from './weapon-wear';
 
@@ -75,7 +76,11 @@ export function trapBladeResult(input: {
             );
 
             return broken
-                ? breakWeapon(dropped, attackWearKey(incoming), slot?.qualities)
+                ? breakWeapon(
+                      dropped,
+                      attackWearKey(incoming),
+                      weaponRefsOf(attacker, incoming).qualities
+                  )
                 : dropped;
         },
         line: textRef(

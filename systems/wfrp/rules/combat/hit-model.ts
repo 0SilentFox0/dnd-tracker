@@ -18,6 +18,7 @@ import {
 } from './constants';
 import { LOCATION_WEIGHTS } from './location';
 import { participantChars, participantStats } from './participant';
+import { weaponRefsOf } from './weapon-refs';
 import { momentumWinChance, winChance, winChanceFor } from './win-chance';
 
 import { type Ruleset } from '@/lib/utils/battle/kit';
@@ -37,7 +38,7 @@ const HACK_WEAR_AP = 0.5;
 
 const hasHack = (p: BattleParticipant) =>
     (p.battleData.attacks ?? []).some((a) =>
-        ATTACK_SLOT.read(a.system)?.qualities.some((q) => q.key === 'hack')
+        weaponRefsOf(p, a).qualities.some((q) => q.key === 'hack')
     );
 
 const sizeSteps = (p: BattleParticipant) =>

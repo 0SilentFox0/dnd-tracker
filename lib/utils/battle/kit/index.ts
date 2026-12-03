@@ -15,6 +15,7 @@ export {
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 export { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
 export { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
+export { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
 export {
     findParticipant,
     inPlay,

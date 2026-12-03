@@ -1,0 +1,99 @@
+import type { QualityRef } from '../equipment/qualities';
+import { ATTACK_SLOT } from '../slots';
+import { UNARMED_ID } from './extract-attacks';
+
+import { AttackType } from '@/lib/constants/battle';
+import { attackKindOf, collectModifiers, resolveFlat } from '@/lib/utils/battle/kit';
+import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
+
+export type WeaponQualityEffect = Extract<
+    WfrpEffect,
+    { kind: 'wfrpWeaponQuality' }
+>;
+
+const covers = (e: WeaponQualityEffect, attack: BattleAttack): boolean => {
+    if (e.appliesTo === 'all') return true;
+
+    if (e.appliesTo === 'unarmed') return attack.id === UNARMED_ID;
+
+    return attackKindOf(attack.type) ===
+        (e.appliesTo === 'ranged' ? AttackType.RANGED : AttackType.MELEE);
+};
+
+/** Active `wfrpWeaponQuality` effects of the wielder that cover this attack */
+export function weaponEffectsOf(
+    wielder: BattleParticipant,
+    attack: BattleAttack,
+    participants: readonly BattleParticipant[] = [wielder]
+): WeaponQualityEffect[] {
+    const { entries } = collectModifiers([...participants], wielder.basicInfo.id, {
+        systemKind: 'wfrpWeaponQuality',
+    });
+
+    return entries.flatMap((e) => {
+        const effect = e.effect as WeaponQualityEffect | undefined;
+
+        return effect && covers(effect, attack) ? [effect] : [];
+    });
+}
+
+export function withEffectQualities(
+    qualities: readonly QualityRef[],
+    effects: readonly WeaponQualityEffect[]
+): QualityRef[] {
+    const granted = effects.flatMap((e) => e.qualities ?? []);
+
+    if (!granted.length) return [...qualities];
+
+    return [
+        ...qualities.filter((q) => !granted.some((g) => g.key === q.key)),
+        ...granted.filter(
+            (g, i) => granted.findIndex((o) => o.key === g.key) === i
+        ),
+    ];
+}
+
+/** Slot qualities and flaws plus qualities granted by active effects (effect wins per key) */
+export function weaponRefsOf(
+    wielder: BattleParticipant,
+    attack: BattleAttack,
+    participants: readonly BattleParticipant[] = [wielder]
+): { qualities: QualityRef[]; flaws: QualityRef[] } {
+    const slot = ATTACK_SLOT.read(attack.system);
+
+    return {
+        qualities: withEffectQualities(
+            slot?.qualities ?? [],
+            weaponEffectsOf(wielder, attack, participants)
+        ),
+        flaws: slot?.flaws ?? [],
+    };
+}
+
+export function weaponDamageOf(
+    wielder: BattleParticipant,
+    attack: BattleAttack,
+    weapon: number,
+    participants: readonly BattleParticipant[] = [wielder]
+): { weapon: number; ignoreAp: boolean } {
+    const effects = weaponEffectsOf(wielder, attack, participants);
+
+    const formula = (e: WeaponQualityEffect) =>
+        e.damage ? resolveFlat({ formula: e.damage }, wielder) : 0;
+
+    const set = effects.filter((e) => e.damageMode === 'set');
+
+    const base = set.length
+        ? Math.max(...set.map((e) => formula(e)))
+        : weapon;
+
+    const added = effects
+        .filter((e) => e.damageMode !== 'set')
+        .reduce((sum, e) => sum + formula(e), 0);
+
+    return {
+        weapon: base + added,
+        ignoreAp: effects.some((e) => e.ignoreAp),
+    };
+}

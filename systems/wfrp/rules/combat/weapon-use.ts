@@ -3,6 +3,7 @@ import type { QualityRef } from '../equipment/qualities';
 import { ATTACK_SLOT } from '../slots';
 import { hasTalent } from '../traits/talents';
 import { participantChars } from './participant';
+import { weaponEffectsOf, withEffectQualities } from './weapon-refs';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf } from '@/lib/utils/battle/kit';
@@ -40,7 +41,8 @@ export type WeaponUse = GroupUse & {
 /** Canon gear: qualities and flaws a wielder can actually use, given their Advances in the weapon group (p300) */
 export function canonWeaponUse(
     wielder: BattleParticipant,
-    attack: BattleAttack
+    attack: BattleAttack,
+    participants?: readonly BattleParticipant[]
 ): WeaponUse {
     const slot = ATTACK_SLOT.read(attack.system);
 
@@ -52,7 +54,10 @@ export function canonWeaponUse(
 
     const flaws = slot?.flaws ?? [];
 
-    const qualities = use.noQualities ? [] : (slot?.qualities ?? []);
+    const qualities = withEffectQualities(
+        use.noQualities ? [] : (slot?.qualities ?? []),
+        weaponEffectsOf(wielder, attack, participants)
+    );
 
     return {
         ...use,
