@@ -1,4 +1,4 @@
-import { lightAt,type LightEmitter } from './light';
+import { lightAt, type LightEmitter } from './light';
 
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { GridWindow } from '@/lib/utils/battle/grid/layout';

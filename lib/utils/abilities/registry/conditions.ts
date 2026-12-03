@@ -34,7 +34,7 @@ import {
 } from '@/lib/utils/battle/participant/size';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { hpRatio } from '@/lib/utils/battle/view/health';
-import { lightAt,type LightEmitter } from '@/lib/utils/battle/vision/light';
+import { lightAt, type LightEmitter } from '@/lib/utils/battle/vision/light';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';

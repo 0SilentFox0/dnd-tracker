@@ -1,6 +1,9 @@
 import type { LightLevel } from '@/lib/constants/battle-light';
-import { footprintDistance, parseCellKey } from '@/lib/utils/battle/grid/geometry';
-import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import {
+    footprintDistance,
+    gridOf,
+    parseCellKey,
+} from '@/lib/utils/battle/grid/geometry';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 
 export interface LightEmitter {
