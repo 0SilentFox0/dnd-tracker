@@ -118,11 +118,11 @@ UI вибору форми: наявний пікер `pick` розширюєт�
 
 ### 2. Grim WQ — `wfrpWeaponQuality` (WFRP системний ефект)
 
-`{ kind: 'wfrpWeaponQuality', appliesTo: 'melee'|'ranged'|'all'|'unarmed', qualities?: QualityRef[], damage?: string /* формула */, ignoreAp?: true, magical?: true }`, `static: true`, рядок у `ability-effect-rows.ts` + `WFRP_EFFECT_KINDS` + i18n `abilityRegistry`.
+`{ kind: 'wfrpWeaponQuality', appliesTo: 'melee'|'ranged'|'all'|'unarmed', qualities?: QualityRef[], damage?: string /* формула */, damageMode?: 'add'|'set', ignoreAp?: true, magical?: true }`, `static: true`, рядок у `ability-effect-rows.ts` + `WFRP_EFFECT_KINDS` + i18n `abilityRegistry`.
 
 - Доставка — `grantAbility` з пасивною здібністю (як Mantle Ward), тривалість-формула (`wpb`, `fb`).
 - Читання — новий WFRP-хелпер `weaponRefsOf(wielder, attack, participants)` (`systems/wfrp/rules/combat/weapon-refs.ts`): якості атаки + якості з `collectModifiers({ systemKind: 'wfrpWeaponQuality' })` за `appliesTo` (`unarmed` = атака без зброї). Використовують `canonWeaponUse` і всі прямі читачі `slot.qualities` (`defence.ts`, `resolve-attack/result.ts`, `hit-model.ts`, `trap-blade.ts`, `weapon-wear.ts`).
-- `damage` — новий крок у `baseDamage` (сума формул), `ignoreAp` — AP цілі = 0 у поглинанні; on-hit стани — через наявну якість `inflict` (`ablaze`, `bleeding`, `fatigued`…). `magical` — маркер.
+- `damage` — новий крок у `baseDamage` (`add` — сума формул, `set` — замінює плоску шкоду зброї), `ignoreAp` — AP цілі = 0 у поглинанні; on-hit стани — через наявну якість `inflict` (`ablaze`, `bleeding`, `fatigued`…). `magical` — маркер.
 - Grim-валідатор: `grantIssues` приймає `wfrpWeaponQuality`.
 - Дані: Blaze Brand, Blessed Spear, Even-Handed Blade, Frostbite Bolt, Hallowed Edge Boon, Hallowed Hammer, Temper Bands, Claw Bloom (`unarmed`). Наративні частини (злочинці, лазіння по стінах, «+3 SL → якість») лишаються PARTIAL з ключами.
 - **Відкладено:** Conjured Edge, Reaper Blade (створена зброя потребує WFRP-атаки через системний хук у `naturalWeapon`).
