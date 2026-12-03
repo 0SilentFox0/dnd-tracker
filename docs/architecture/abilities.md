@@ -256,3 +256,7 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **`wfrpWeaponQuality`** (системний ефект WFRP через `grantAbility`, `pickable: false`): `appliesTo: melee|ranged|all|unarmed`, `qualities?` (`QualityRef[]`), `damage?` + `damageMode: add|set`, `ignoreAp?`, `magical?`; порожній ефект відхиляє схема. Читає лише `weaponRefsOf`/`weaponDamageOf` (`systems/wfrp/rules/combat/weapon-refs.ts`): `add` складається, `set` бере максимум і замінює зброю.
 - **`summon.startCondition`** (`{ key, source, sourceName }`): `applyStartCondition` (`lib/utils/battle/summon/start-condition.ts`) спершу шукає ключ у `system.conditions.catalog`, інакше `conditionSet` (безстроково, `timedKey: summon-start:<key>`); невідомий ключ тихо пропускається.
 - **`summon.endsWithCaster`**: `lifeOf` пише `SummonLife.casterId = ownerId`; `dismissExpiredSummons` прибирає призваного, коли кастер зник або неактивний.
+
+### Придушення (Ч8a покриття здібностей)
+
+`collectModifiers(participants, ..., extra, { suppressed })` пропускає ефекти, для яких `opts.suppressed(effect)` істинний або `suppressedUntil` ще діє. Предикат будує `suppressionFilter` (`lib/utils/battle/spell/suppress.ts`) з `SuppressCtx` (мапа, раунд, правила): `undefined`, коли нічого не придушує `p`, тож звичайні виклики нічого не платять. Джерела: зона `suppress: 'magic'` (Antimagic Field) і ефект `suppressConditions` (`suppressedUntil`, знімається `liftExpiredSuppression`). Фільтр передають лише виклики з мапою (атака, сейв, шкода); AC цілі, швидкість, ініціатива й аркуші не фільтруються.

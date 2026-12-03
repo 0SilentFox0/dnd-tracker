@@ -188,7 +188,9 @@
 
 ---
 
-## Частина 8a — Зони, стіни, пастки, світло
+## Частина 8a — Зони, стіни, пастки (готово на `feat/ability-coverage-p8a`, не змерджено)
+
+Зроблено: рухомі зони, `onRound`/`onTurnEnd`/`onMove`, бар'єри, стіни ring/dome із сегментами й укриттям, пастки (`hidden`, `consumeOnFire`), придушення. Світло — у Частині 8c, `storedSpell` відкладено.
 
 **Рішення:**
 - Рухомі зони: `zone.move { perTurn?: feet; byAction?: action|bonusAction }` (Cloudkill, Moonbeam, Sunbeam, Incendiary Cloud); `onRound[n]` для розкладу (Storm of Vengeance, Tsunami).
@@ -196,7 +198,7 @@
 - Стіни: `createTerrain.wall` отримує `shape: line|ring|dome`, `blocksSight`, `blocksProjectiles`, `hp?`, `damageOnCross?` (Wall of Fire/Ice/Thorns, Blade Barrier, Prismatic Wall).
 - Шкода за рух у зоні: `zone.onMove { perFeet: 5, effects }` (Spike Growth).
 - Пастки: `zone.hidden`, `zone.armed`, `consumeOnFire`, без ліміту 600 раундів, `storedSpell` (Glyph of Warding, Alarm, Symbol, Programmed Illusion).
-- Світло: `zone.light: bright|dim|darkness` поверх `obscured` + умова `inLight` (Daylight, Darkness, Light, Night Spirit).
+- Світло: перенесено в Частину 8c.
 - Придушення магії в зоні: `suppressEffects` (Antimagic Field).
 
 **Закриває:** MOVING_ZONE (5) + ZONE_RELOCATE (2), ZONE_SCHEDULED_MULTI (2), BARRIER_ZONE + MOVEMENT_BARRIER (8), WALL_OBSTACLE + COVER_WALL (5), MOVE_DAMAGE, PLACED_TRAP/TRAP_TRIGGER (6), LIGHT_LEVELS/LIGHT_VISION (8), SUPPRESS_ONGOING_MAGIC, Grim ZC (3).
@@ -212,6 +214,13 @@
 - `restraint.objectHp` (Web, Entangling Rope).
 
 **Закриває:** FORCED_MOVE_* (4), no-teleport-effect (2), GRANT_MOVEMENT_MODE/MOVEMENT_MODE (7), TEMP_REMOVE_FROM_MAP/BANISH (5), PHASE_OUT (2), ENGULF_SWALLOW/CARRY (8), BREAKABLE_RESTRAINT (2), Grim DT (3).
+
+---
+
+## Частина 8c — Світло
+
+**Рішення:**
+- `zone.light: bright|dim|darkness` поверх `obscured` + умова `inLight` (Daylight, Darkness, Light, Dancing Lights, Continual Flame, See Invisibility, Produce Flame, Shining Smite, Starry Wisp, Grim Scale Mirage); ключі LIGHT_LEVELS/LIGHT_VISION.
 
 ---
 
@@ -260,9 +269,10 @@
 | 6 | Кидки й перевірки систем | ~150 (переважно Grim) | L |
 | 9 | Призов/перевтілення | ~40 | M |
 | 8a / 8b | Зони / переміщення | ~45 / ~35 | L / M |
+| 8c | Світло | ~8 | S |
 | 10 | Поза боєм | ~220 | XL (окремий spec) |
 
-Порядок виконання: **0 → 1 → 5 → 4 → 2 → 3 → 7 → 6 → 9 → 8a → 8b → 10**. Частини 4/5 та 8a/9 незалежні — можна паралельно в окремих worktree.
+Порядок виконання: **0 → 1 → 5 → 4 → 2 → 3 → 7 → 6 → 9 → 8a → 8b → 8c → 10**. Частини 4/5 та 8a/9 незалежні — можна паралельно в окремих worktree.
 
 - Кожна частина закінчується: оновлення джерел шаблонів для закритих ключів → `pnpm content:coverage` (приріст фіксується в `docs/STATUS.md`) → оновлення `docs/architecture/abilities.md`/`battle.md` → живий прогін на stage (каст 3–5 заклинань, що їх розблокувала частина, проти реального бекенду).
 - Оцінка вартості: 12 сесій; L/XL-частини — 1–2 сесії кожна. Перед стартом довгого ланцюжка — перевірити `/usage`.
