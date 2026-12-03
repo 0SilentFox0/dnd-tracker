@@ -6,8 +6,10 @@ import { caster } from './fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
+import { spentFortune } from '@/systems/wfrp/rules/percentile/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
+import { wfrpPersist } from '@/systems/wfrp/rules/state-parts';
 import { wfrpRoundOrder } from '@/systems/wfrp/rules/turn/round-order';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -126,5 +128,47 @@ describe('wfrpFortune', () => {
 
         expect(wfrpState(merged).fortune).toBe(1);
         expect(wfrpState(merged).fate).toBe(2);
+    });
+
+    it('spent points come out of the temporary grant first, so expiry leaves the permanent pool', () => {
+        const me = withWfrpState(caster(), {
+            fortune: 5,
+            fortuneTemp: [{ pool: 'fortune', n: 3, untilRound: 2 }],
+        });
+
+        const spent = withWfrpState(me, spentFortune(me, 3));
+
+        expect(wfrpState(spent).fortune).toBe(2);
+        expect(wfrpState(spent).fortuneTemp).toBeUndefined();
+        expect(wfrpState(hook(spent, 2)).fortune).toBe(2);
+    });
+
+    it('a partial spend leaves the unspent temporary remainder to expire', () => {
+        const me = withWfrpState(caster(), {
+            fortune: 5,
+            fortuneTemp: [{ pool: 'fortune', n: 3, untilRound: 2 }],
+        });
+
+        const spent = withWfrpState(me, spentFortune(me, 1));
+
+        expect(wfrpState(spent).fortuneTemp).toEqual([
+            { pool: 'fortune', n: 2, untilRound: 2 },
+        ]);
+        expect(wfrpState(hook(spent, 2)).fortune).toBe(2);
+    });
+
+    it('battle end persists the pool without the unexpired temporary grant', () => {
+        const { after } = cast(
+            withWfrpState(caster(), { fortune: 1 }),
+            omen({ rounds: 30 })
+        );
+
+        expect(wfrpState(after).fortune).toBeGreaterThan(1);
+
+        const saved = wfrpPersist({ participant: after } as never, {
+            resources: {},
+        } as never);
+
+        expect(saved.resources?.fortune).toBe(1);
     });
 });

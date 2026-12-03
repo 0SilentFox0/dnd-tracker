@@ -3,16 +3,16 @@ import type { WfrpConditionKey } from '../conditions/catalog';
 import { isWfrpConditionKey } from '../conditions/catalog';
 import { editionOf } from '../edition';
 
-import { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
+import type { SpellMagic } from '@/lib/utils/battle/kit';
+import { roundsValue } from '@/lib/utils/battle/kit';
 import {
     dynamicTextRef,
     replaceParticipant,
     type Ruleset,
 } from '@/lib/utils/battle/kit';
+import { attributesOf } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import { attributesOf } from '@/lib/utils/spells/model/attributes';
-import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

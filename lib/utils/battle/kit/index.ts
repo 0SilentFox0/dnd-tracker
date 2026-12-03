@@ -14,6 +14,7 @@ export {
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 export { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
+export { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
 export {
     findParticipant,
     inPlay,
@@ -104,6 +105,7 @@ export {
     applyDamageConsequences,
     type DamageConsequencesResult,
 } from '@/lib/utils/battle/damage/consequences';
+export { stepRow } from '@/lib/utils/battle/damage/rows';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -137,3 +139,5 @@ export {
 } from '@/lib/utils/content/import/fields/common';
 export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 export type { SectionsContribution } from '@/lib/utils/rules/sections';
+export { attributesOf } from '@/lib/utils/spells/model/attributes';
+export type { SpellMagic } from '@/lib/utils/spells/model/schema';

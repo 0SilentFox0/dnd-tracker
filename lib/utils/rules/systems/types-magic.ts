@@ -29,6 +29,8 @@ export interface CastTestCtx {
     at?: GridPoint;
     /** Every target's cell (or the aimed cell); `at` is the first of them */
     targets?: readonly GridPoint[];
+    /** Ids of everyone standing in the area the cast lands on (token footprints, template cells), the caster excluded */
+    occupants?: readonly string[];
     /** Current battle round */
     round?: number;
     /** Everyone in the battle, so auras on others reach the cast */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { attributesOf, withFirstAttribute } from '../attributes';
+import { attributesOf } from '../attributes';
 import { SpellMagicSchema } from '../schema';
 
 const base = { cn: 4, kind: 'arcane' as const };
@@ -33,19 +33,5 @@ describe('attributesOf', () => {
         expect(
             SpellMagicSchema.parse(JSON.parse(JSON.stringify(list)))
         ).toMatchObject(list);
-    });
-
-    it('keeps the shape when the first entry is replaced', () => {
-        const e = { condition: 'ablaze' };
-
-        expect(
-            withFirstAttribute({ attribute: e }, { condition: 'x' })
-        ).toEqual({ condition: 'x' });
-        expect(
-            withFirstAttribute(
-                { attribute: [e, { condition: 'y' }] },
-                undefined
-            )
-        ).toEqual([{ condition: 'y' }]);
     });
 });

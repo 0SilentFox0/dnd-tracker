@@ -719,6 +719,7 @@ export function resolveOutcome(
                 skip: false,
                 factor: r.passed ? 0.5 : 1,
                 raceMultiplier: race.multiplier,
+                ...(r.passed && { resisted: true as const }),
             };
         }
     }

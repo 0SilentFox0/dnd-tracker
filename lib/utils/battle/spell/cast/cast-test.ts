@@ -30,7 +30,7 @@ export function rollCastTest(
 }
 
 export function affectedIds(state: SpellCastState): string[] {
-    return [...state.outcomes].filter(([, o]) => !o.skip).map(([id]) => id);
+    return [...state.outcomes].filter(([, o]) => !o.skip && !o.resisted).map(([id]) => id);
 }
 
 /** Lore attribute on the affected targets; only a successful cast reaches it. */

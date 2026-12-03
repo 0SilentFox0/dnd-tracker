@@ -147,7 +147,6 @@
       "attributeLevels": "Рівні",
       "attributePerSl": "За кожні N SL (+1 рівень)",
       "attributeRounds": "Раунди (0 = типово)",
-      "attributeEndTest": "Закінчується тестом",
       "attributeAdd": "Додати стан",
       "attributeRemove": "Прибрати стан",
       "condition": {

@@ -84,6 +84,41 @@ describe('wfrpCastMod', () => {
         expect(castSl(base, ctx({ x: 4, y: 3 }))).toBe(castSl(base));
     });
 
+    it('wards in the area do not stack: the strongest incoming applies once', () => {
+        const wards = [
+            withEffects(caster(), 'w1', { x: 3, y: 3 }, cast(-2, 'incoming')),
+            withEffects(caster(), 'w2', { x: 4, y: 3 }, cast(-2, 'incoming')),
+        ];
+
+        const ctx = {
+            participants: [base, ...wards],
+            targets: [
+                { x: 3, y: 3 },
+                { x: 4, y: 3 },
+            ],
+        };
+
+        expect(castSl(base, ctx)).toBe(castSl(base) - 2);
+    });
+
+    it('occupants (token footprints, template cells) decide the ward, not the aimed cell', () => {
+        const ward = withEffects(
+            caster(),
+            'w',
+            { x: 3, y: 3 },
+            cast(-2, 'incoming')
+        );
+
+        const ctx = (occupants: string[]) => ({
+            participants: [base, ward],
+            targets: [{ x: 9, y: 9 }],
+            occupants,
+        });
+
+        expect(castSl(base, ctx(['w']))).toBe(castSl(base) - 2);
+        expect(castSl(base, ctx([]))).toBe(castSl(base));
+    });
+
     it('an ally aura test mod is seen once participants are passed', () => {
         const ally = withEffects(caster(), 'a', undefined, {
             kind: 'wfrpTestMod',

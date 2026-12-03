@@ -45,6 +45,8 @@ export interface Outcome {
     critExtra?: number;
     negateEffects?: boolean;
     halfMiss?: boolean;
+    /** Passed the spell's tested resolution and takes only the reduced damage: no rider effects */
+    resisted?: true;
     attack?: { kind: AttackType; crit: boolean };
     save?: { success: boolean; margin: number };
 }

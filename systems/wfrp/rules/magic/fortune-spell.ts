@@ -1,6 +1,6 @@
-import { roundsValue } from '@/lib/utils/abilities/engine/core/duration';
+import type { Ruleset } from '@/lib/utils/battle/kit';
+import { roundsValue } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import { fateLeftOf,fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
 import type { WfrpParticipantState } from '@/systems/wfrp/rules/slots';

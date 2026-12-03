@@ -2,14 +2,11 @@
 
 import { Plus, X } from 'lucide-react';
 
-import { TEST_OPTIONS } from './ResistTestFields';
-
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import { attributesOf } from '@/lib/utils/spells/model/attributes';
 import type {
     AttributeEntry,
@@ -35,8 +32,6 @@ export function AttributeRows({
     conditions: SpellMagicFieldsProps['conditions'];
     te(key: string): string;
 }) {
-    const t = useTranslator();
-
     const list = attributesOf(magic);
 
     const save = (next: AttributeEntry[]) =>
@@ -70,7 +65,7 @@ export function AttributeRows({
                 return (
                     <div
                         key={i}
-                        className="grid grid-cols-2 gap-3 rounded border p-2 [&>*]:min-w-0"
+                        className="grid grid-cols-2 gap-3 rounded-lg border p-2 [&>*]:min-w-0"
                     >
                         <div>
                             <Label htmlFor={`magic-attribute-${i}`}>
@@ -146,25 +141,6 @@ export function AttributeRows({
                                     className="w-24"
                                 />
                             )}
-                        </div>
-                        <div>
-                            <Label htmlFor={`magic-attribute-endtest-${i}`}>
-                                {te('attributeEndTest')}
-                            </Label>
-                            <SelectField
-                                id={`magic-attribute-endtest-${i}`}
-                                value={entry.endTest ?? ''}
-                                onValueChange={(v) =>
-                                    patch(i, { endTest: v || undefined })
-                                }
-                                placeholder={te('attributeEndTest')}
-                                options={TEST_OPTIONS.map((o) => ({
-                                    value: o.value,
-                                    label: t(o.label),
-                                }))}
-                                allowNone
-                                noneLabel={te('attributeNone')}
-                            />
                         </div>
                         <div className="flex items-end">
                             <Button

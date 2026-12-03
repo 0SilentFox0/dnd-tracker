@@ -25,21 +25,33 @@ export function wfrpCastModSl(
     return sl;
 }
 
-/** Sum of `incoming` SL over every occupant of the target cells */
+/** The strongest `incoming` SL among the occupants of the cast area (a ward stacks neither per bearer nor per cell) */
 export function incomingCastSl(
     ps: readonly BattleParticipant[],
-    targets: readonly GridPoint[] | undefined
+    area: {
+        occupants?: readonly string[];
+        targets?: readonly GridPoint[];
+    }
 ): number {
-    if (!targets?.length) return 0;
+    const { occupants, targets } = area;
 
-    let sl = 0;
+    const inside = occupants
+        ? ps.filter((p) => occupants.includes(p.basicInfo.id))
+        : ps.filter((p) => {
+              const at = p.battleData.position;
 
-    for (const p of ps) {
-        const at = p.battleData.position;
+              return (
+                  at && targets?.some((t) => t.x === at.x && t.y === at.y)
+              );
+          });
 
-        if (at && targets.some((t) => t.x === at.x && t.y === at.y))
-            sl += wfrpCastModSl(ps, p.basicInfo.id, 'incoming');
+    let strongest = 0;
+
+    for (const p of inside) {
+        const sl = wfrpCastModSl(ps, p.basicInfo.id, 'incoming');
+
+        if (Math.abs(sl) > Math.abs(strongest)) strongest = sl;
     }
 
-    return sl;
+    return strongest;
 }
