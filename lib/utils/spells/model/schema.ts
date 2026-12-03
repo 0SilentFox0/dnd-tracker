@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { EffectMarker } from '@/lib/constants/battle';
+import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { MONSTER_SIZES } from '@/lib/constants/monster';
 import {
@@ -187,6 +188,7 @@ const zoneSchema = <N extends z.ZodType>(rounds: N) =>
             rounds: rounds.optional(),
             label: z.string().max(60).optional(),
             terrain: z.array(z.enum(ZONE_TERRAIN)).min(1).max(3).optional(),
+            light: z.enum(LIGHT_LEVELS).optional(),
             side: z.enum(['enemies', 'all']).optional(),
             onEnter: ZoneTriggerSchema.optional(),
             onTurnStart: ZoneTriggerSchema.optional(),

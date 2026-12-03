@@ -68,6 +68,7 @@ export const isSpellCell = (c: TerrainCell | undefined) =>
         c &&
         (c.zoneId ||
             c.obscured ||
+            c.light ||
             c.blocksSight ||
             c.blocksFire ||
             c.cover ||
@@ -115,6 +116,10 @@ export function applyTerrainCells(
             ...value,
             ...(old?.zoneId && { zoneId: old.zoneId }),
             ...(old?.obscured && { obscured: true as const }),
+            ...(old?.light && {
+                light: old.light,
+                ...(old.lightTier !== undefined && { lightTier: old.lightTier }),
+            }),
             ...(old?.blocksSight && { blocksSight: true as const }),
             ...(old?.seeThrough && { seeThrough: true as const }),
             ...(old?.blocksFire && { blocksFire: true as const }),

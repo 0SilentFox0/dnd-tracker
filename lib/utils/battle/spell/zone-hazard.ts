@@ -47,6 +47,15 @@ interface ZoneHazardInput {
     castKey?: string;
 }
 
+const outranked = (
+    old: TerrainCell | undefined,
+    light: TerrainCell['light'],
+    tier: number
+): boolean =>
+    ((old?.light === 'bright' && light === 'darkness') ||
+        (old?.light === 'darkness' && light === 'bright')) &&
+    (old.lightTier ?? 0) > tier;
+
 const withZone = (
     map: BattleMapConfig,
     id: string,
@@ -169,7 +178,7 @@ export function spellZoneHazard({
             !(
                 map.terrain?.[k]?.kind === 'hazard' &&
                 map.terrain[k].untilRound === undefined
-            )
+            ) && !outranked(map.terrain?.[k], zone.light, spell.level)
     );
 
     if (!zoneCells?.length) return null;
@@ -192,6 +201,7 @@ export function spellZoneHazard({
             difficult: true as const,
         }),
         ...(zone.terrain?.includes('obscured') && { obscured: true as const }),
+        ...(zone.light && { light: zone.light, lightTier: spell.level }),
         ...(zone.terrain?.includes('blocksSight') && {
             blocksSight: true as const,
         }),

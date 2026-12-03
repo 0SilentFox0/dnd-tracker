@@ -214,7 +214,7 @@ export function removeSpellZones(
 }
 
 const terrainId = (c: TerrainCell) =>
-    `${c.kind}|${c.label ?? ''}|${c.untilRound ?? ''}|${c.damage ? JSON.stringify(c.damage) : ''}|${c.difficult ? 1 : 0}${c.obscured ? 1 : 0}${c.blocksSight ? 1 : 0}|${c.zoneId ?? ''}|${c.segmentId ?? ''}|${c.seeThrough ? 1 : 0}${c.blocksFire ? 1 : 0}${c.cover ?? ''}`;
+    `${c.kind}|${c.label ?? ''}|${c.untilRound ?? ''}|${c.damage ? JSON.stringify(c.damage) : ''}|${c.difficult ? 1 : 0}${c.obscured ? 1 : 0}${c.blocksSight ? 1 : 0}|${c.zoneId ?? ''}|${c.segmentId ?? ''}|${c.seeThrough ? 1 : 0}${c.blocksFire ? 1 : 0}${c.cover ?? ''}|${c.light ?? ''}${c.lightTier ?? ''}`;
 
 export function diffTerrain(
     before: BattleMapConfig['terrain'],
