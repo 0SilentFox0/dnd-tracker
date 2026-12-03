@@ -23,7 +23,7 @@ export interface CastChoices {
 export function useCastChoices(
     state: SpellFlowState,
     targets: BattleParticipant[],
-    caster: BattleParticipant | undefined
+    caster: BattleParticipant | null | undefined
 ): CastChoices | null {
     const { campaignId } = useBattleSceneData();
 
