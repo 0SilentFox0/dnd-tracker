@@ -19,7 +19,7 @@ function Counted({
     value: number;
     format?: (n: number) => string;
 }) {
-    return <>{format(useCountUp(value))}</>;
+    return <>{format(useCountUp(value, { animateOnMount: false }))}</>;
 }
 
 function KeyStat({

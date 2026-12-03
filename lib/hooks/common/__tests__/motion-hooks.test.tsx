@@ -71,6 +71,21 @@ describe('useCountUp', () => {
         expect(result.current).toBe(25);
     });
 
+    it('shows the final value on mount with animateOnMount false and tweens later changes', () => {
+        const { result, rerender } = renderHook(
+            ({ n }) => useCountUp(n, { duration: 200, animateOnMount: false }),
+            { initialProps: { n: 12 } }
+        );
+
+        expect(result.current).toBe(12);
+        act(() => void vi.advanceTimersByTime(300));
+        expect(result.current).toBe(12);
+
+        rerender({ n: 20 });
+        act(() => void vi.advanceTimersByTime(400));
+        expect(result.current).toBe(20);
+    });
+
     it('returns the target at once when disabled', () => {
         const { result } = renderHook(() => useCountUp(9, { enabled: false }));
 

@@ -7,21 +7,22 @@ import { prefersReducedMotion } from './media-query';
 interface CountUpOptions {
     duration?: number;
     enabled?: boolean;
+    animateOnMount?: boolean;
 }
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-/** Counts 0 → target once on mount (SSR/first paint shows the real value), then tweens between later targets; instant under reduced motion. */
+/** Counts 0 → target once on mount (SSR/first paint shows the real value), (skipped with `animateOnMount: false`), then tweens between later targets; instant under reduced motion. */
 export function useCountUp(
     target: number,
-    { duration = 700, enabled = true }: CountUpOptions = {}
+    { duration = 700, enabled = true, animateOnMount = true }: CountUpOptions = {}
 ): number {
     const [value, setValue] = useState(target);
 
     const shown = useRef(target);
 
     useLayoutEffect(() => {
-        if (!enabled || prefersReducedMotion()) return;
+        if (!enabled || !animateOnMount || prefersReducedMotion()) return;
 
         shown.current = 0;
         setValue(0);
