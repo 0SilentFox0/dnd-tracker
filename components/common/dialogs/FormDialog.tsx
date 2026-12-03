@@ -1,7 +1,6 @@
 'use client';
 
 import { type FormEvent, type ReactNode, useId } from 'react';
-import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -37,8 +36,6 @@ export function FormDialog({
     onSubmit,
     children,
 }: FormDialogProps) {
-    const t = useTranslations('common.form');
-
     const generatedId = useId();
 
     const hintId = `${generatedId}-hint`;
@@ -47,7 +44,7 @@ export function FormDialog({
 
     const { canSubmit = true, pending = false } = submit;
 
-    const showHint = !canSubmit && !pending;
+    const showHint = !canSubmit && !pending && submit.hint != null;
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
@@ -77,7 +74,7 @@ export function FormDialog({
                             id={hintId}
                             className="mr-auto text-sm text-hud-muted"
                         >
-                            {submit.hint ?? t('fillRequired')}
+                            {submit.hint}
                         </p>
                     )}
                     <Button

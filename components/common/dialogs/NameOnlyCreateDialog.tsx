@@ -28,6 +28,8 @@ export function NameOnlyCreateDialog({
     texts,
     onSubmit,
 }: NameOnlyCreateDialogProps) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('common.actions');
 
     const { draft, set, reset } = useDraftState({ name: '' });
@@ -40,7 +42,11 @@ export function NameOnlyCreateDialog({
                 title: texts.title,
                 description: texts.description,
             }}
-            submit={{ label: texts.submit, canSubmit: !!draft.name.trim() }}
+            submit={{
+                label: texts.submit,
+                canSubmit: !!draft.name.trim(),
+                hint: tf('nameRequired'),
+            }}
             cancel={{ label: t('cancel') }}
             form={{ id: formId, className: 'space-y-2' }}
             onSubmit={() => {

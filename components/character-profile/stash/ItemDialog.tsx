@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
@@ -23,14 +23,16 @@ interface ItemDialogProps {
     onOpenChange: (open: boolean) => void;
 }
 
-const FORM_ID = 'stash-item-form';
-
 export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
     const { campaignId, characterId } = useProfile();
 
     const t = useTranslations('inventory');
 
     const tc = useTranslations('common.actions');
+
+    const tf = useTranslations('common.form');
+
+    const uid = useId();
 
     const action = useStashAction(campaignId, characterId);
 
@@ -58,12 +60,17 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
         ? ingredientSlug(ingredient)
         : undefined;
 
-    const invalid =
-        !name.trim() ||
-        !(qty >= 1) ||
-        (worth !== undefined && !(worth >= 0)) ||
-        (ingredientKey !== undefined &&
-            !INGREDIENT_SLUG_RE.test(ingredientKey));
+    const hint = !name.trim()
+        ? tf('nameRequired')
+        : !(qty >= 1)
+          ? tf('quantityMin')
+          : (worth !== undefined && !(worth >= 0)) ||
+              (ingredientKey !== undefined &&
+                  !INGREDIENT_SLUG_RE.test(ingredientKey))
+            ? tf('checkValues')
+            : undefined;
+
+    const invalid = hint !== undefined;
 
     const submit = async () => {
         const fields = {
@@ -99,14 +106,15 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
             submit={{
                 label: tc('save'),
                 canSubmit: !invalid,
+                hint,
                 pending: action.isPending,
             }}
-            form={{ id: FORM_ID }}
+            form={{ id: `${uid}-form` }}
             onSubmit={submit}
         >
-            <FormField label={t('itemDialog.name')} htmlFor="item-name">
+            <FormField label={t('itemDialog.name')} htmlFor={`${uid}-name`}>
                 <Input
-                    id="item-name"
+                    id={`${uid}-name`}
                     maxLength={80}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -116,35 +124,35 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
             </FormField>
             <FormField
                 label={t('itemDialog.description')}
-                htmlFor="item-description"
+                htmlFor={`${uid}-description`}
             >
                 <Textarea
-                    id="item-description"
+                    id={`${uid}-description`}
                     maxLength={500}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
                 />
             </FormField>
-            <FormField label={t('itemDialog.quantity')} htmlFor="item-quantity">
+            <FormField label={t('itemDialog.quantity')} htmlFor={`${uid}-quantity`}>
                 <Input
                     type="number"
                     min={1}
                     step={1}
                     inputMode="numeric"
-                    id="item-quantity"
+                    id={`${uid}-quantity`}
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     className="h-11"
                 />
             </FormField>
-            <FormField label={t('itemDialog.worthGp')} htmlFor="item-worthGp">
+            <FormField label={t('itemDialog.worthGp')} htmlFor={`${uid}-worthGp`}>
                 <Input
                     type="number"
                     min={0}
                     step="any"
                     inputMode="decimal"
-                    id="item-worthGp"
+                    id={`${uid}-worthGp`}
                     value={worthGp}
                     onChange={(e) => setWorthGp(e.target.value)}
                     className="h-11"
@@ -152,10 +160,10 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
             </FormField>
             <FormField
                 label={t('itemDialog.ingredient')}
-                htmlFor="item-ingredient"
+                htmlFor={`${uid}-ingredient`}
             >
                 <Input
-                    id="item-ingredient"
+                    id={`${uid}-ingredient`}
                     maxLength={40}
                     value={ingredient}
                     onChange={(e) => setIngredient(e.target.value)}

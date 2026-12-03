@@ -32,6 +32,8 @@ export function CreateMapDialog({
     pending: boolean;
     onSubmit: (form: NewMapForm) => void;
 }) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('maps.create');
 
     const tActions = useTranslations('common.actions');
@@ -49,6 +51,7 @@ export function CreateMapDialog({
             submit={{
                 label: t('submit'),
                 canSubmit: !!draft.name.trim(),
+                hint: tf('nameRequired'),
                 pending,
             }}
             cancel={{ label: tActions('cancel') }}

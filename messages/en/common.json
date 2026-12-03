@@ -205,7 +205,6 @@
     "more": "More actions"
   },
   "form": {
-    "fillRequired": "Fill in the required fields to continue",
     "nameRequired": "Enter a name",
     "createFailed": "Failed to create",
     "updateFailed": "Failed to update",
@@ -213,7 +212,13 @@
     "preview": "Preview",
     "previewTitle": "As players see it",
     "more": "More actions",
-    "playerView": "How players see it"
+    "playerView": "How players see it",
+    "titleRequired": "Enter a title",
+    "amountMin": "Amount must be at least 1",
+    "noteRequired": "Add a note",
+    "quantityMin": "Quantity must be at least 1",
+    "checkValues": "Check the entered values",
+    "hpInvalid": "Enter a number of 0 or more"
   },
   "dmSections": {
     "scenario": "Scenario",

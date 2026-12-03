@@ -37,6 +37,8 @@ export function CreateScenarioPageDialog({
     pending,
     onSubmit,
 }: Props) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('scenario.create');
 
     const tKinds = useTranslations('scenario.pageKinds');
@@ -57,6 +59,7 @@ export function CreateScenarioPageDialog({
             submit={{
                 label: t('submit'),
                 canSubmit: !!title.trim(),
+                hint: tf('titleRequired'),
                 pending,
             }}
             form={{ id: 'scenario-create-form', className: 'space-y-4' }}

@@ -18,6 +18,8 @@ export function NewDeckDialog({
     onCreate(title: string): Promise<boolean>;
     pending: boolean;
 }) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('show');
 
     const tc = useTranslations('common');
@@ -36,6 +38,7 @@ export function NewDeckDialog({
             submit={{
                 label: tc('actions.create'),
                 canSubmit: !!trimmed,
+                hint: tf('titleRequired'),
                 pending,
             }}
             form={{ id: 'new-deck-form', className: '' }}

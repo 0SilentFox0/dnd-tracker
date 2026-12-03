@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
@@ -16,8 +16,6 @@ import type { CurrencyView } from '@/lib/hooks/systems';
 import type { Purse } from '@/types/inventory';
 
 export type MoneyMode = 'spend' | 'gain' | 'set';
-
-const FORM_ID = 'money-form';
 
 interface MoneyDialogProps {
     mode: MoneyMode;
@@ -37,6 +35,10 @@ export function MoneyDialog({
     const { campaignId, characterId } = useProfile();
 
     const t = useTranslations('inventory');
+
+    const tf = useTranslations('common.form');
+
+    const uid = useId();
 
     const action = useStashAction(campaignId, characterId);
 
@@ -88,10 +90,18 @@ export function MoneyDialog({
         }
     };
 
-    const invalid =
+    const hint =
         mode === 'set'
             ? COINS.some((c) => !(Number(set[c]) >= 0))
-            : !(Number(amount) >= 1) || (mode === 'spend' && !note.trim());
+                ? tf('checkValues')
+                : undefined
+            : !(Number(amount) >= 1)
+              ? tf('amountMin')
+              : mode === 'spend' && !note.trim()
+                ? tf('noteRequired')
+                : undefined;
+
+    const invalid = hint !== undefined;
 
     return (
         <FormDialog
@@ -99,9 +109,10 @@ export function MoneyDialog({
             submit={{
                 label: t('money.confirm'),
                 canSubmit: !invalid,
+                hint,
                 pending: action.isPending,
             }}
-            form={{ id: FORM_ID }}
+            form={{ id: `${uid}-form` }}
             onSubmit={submit}
         >
             {mode === 'set' ? (
@@ -110,10 +121,10 @@ export function MoneyDialog({
                         <FormField
                             key={c}
                             label={label(c)}
-                            htmlFor={`money-set-${c}`}
+                            htmlFor={`${uid}-set-${c}`}
                         >
                             <Input
-                                id={`money-set-${c}`}
+                                id={`${uid}-set-${c}`}
                                 type="number"
                                 min={0}
                                 step={1}
@@ -132,11 +143,11 @@ export function MoneyDialog({
                     <div className="flex items-end gap-2">
                         <FormField
                             label={t('money.amount')}
-                            htmlFor="money-amount"
+                            htmlFor={`${uid}-amount`}
                             className="min-w-0 flex-1"
                         >
                             <Input
-                                id="money-amount"
+                                id={`${uid}-amount`}
                                 type="number"
                                 min={1}
                                 step={1}
@@ -147,8 +158,12 @@ export function MoneyDialog({
                                 autoFocus
                             />
                         </FormField>
-                        <FormField label={t('money.coin')}>
+                        <FormField
+                            label={t('money.coin')}
+                            htmlFor={`${uid}-coin`}
+                        >
                             <SelectField
+                                id={`${uid}-coin`}
                                 aria-label={t('money.coin')}
                                 value={coin}
                                 onValueChange={(v) => setCoin(v as Coin)}
@@ -166,11 +181,11 @@ export function MoneyDialog({
                                 ? t('money.noteSpend')
                                 : t('money.noteGain')
                         }
-                        htmlFor="money-note"
+                        htmlFor={`${uid}-note`}
                         required={mode === 'spend'}
                     >
                         <Input
-                            id="money-note"
+                            id={`${uid}-note`}
                             required={mode === 'spend'}
                             maxLength={200}
                             value={note}

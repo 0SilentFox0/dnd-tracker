@@ -102,4 +102,15 @@ describe('FormDialog', () => {
 
         expect(screen.queryByText('Need name')).toBeNull();
     });
+
+    it('shows no hint when none is passed even if not submittable', () => {
+        renderDialog({ submit: { label: 'Go', canSubmit: false } });
+
+        expect(
+            screen
+                .getByText('Go')
+                .closest('button')
+                ?.hasAttribute('aria-describedby')
+        ).toBe(false);
+    });
 });

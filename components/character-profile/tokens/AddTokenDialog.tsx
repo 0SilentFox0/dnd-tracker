@@ -31,6 +31,8 @@ export function AddTokenDialog({
     onSubmit,
     isPending,
 }: AddTokenDialogProps) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('characterProfile.tokens');
 
     const { draft, set } = useDraftState(INITIAL);
@@ -47,6 +49,7 @@ export function AddTokenDialog({
             submit={{
                 label: t('give'),
                 canSubmit: !!label.trim(),
+                hint: tf('nameRequired'),
                 pending: isPending,
             }}
             form={{ id: 'add-token-form' }}

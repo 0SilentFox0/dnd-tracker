@@ -38,6 +38,8 @@ function SessionFormDialogBody({
     onOpenChange,
     session,
 }: Props) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('world.sessions');
 
     const tc = useTranslations('common.actions');
@@ -59,6 +61,7 @@ function SessionFormDialogBody({
             submit={{
                 label: session ? tc('save') : tc('create'),
                 canSubmit,
+                hint: tf('nameRequired'),
             }}
             cancel={{ label: tc('cancel') }}
             form={{ id: 'world-session-form' }}

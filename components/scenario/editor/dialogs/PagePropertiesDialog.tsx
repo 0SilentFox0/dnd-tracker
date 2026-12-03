@@ -33,6 +33,8 @@ export function PagePropertiesDialog({
     onLegend: (legend: LegendEntry[]) => void;
     onClose: () => void;
 }) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('scenario.props');
 
     const tActions = useTranslations('common.actions');
@@ -116,6 +118,7 @@ export function PagePropertiesDialog({
             submit={{
                 label: tActions('save'),
                 canSubmit: !!form.title.trim(),
+                hint: tf('titleRequired'),
                 pending: actions.isPending,
             }}
             form={{ id: 'scenario-props-form', className: 'space-y-4' }}

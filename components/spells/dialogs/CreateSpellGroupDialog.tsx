@@ -20,6 +20,8 @@ export function CreateSpellGroupDialog({
     campaignId,
     onGroupCreated,
 }: CreateSpellGroupDialogProps) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('spells.createGroup');
 
     const ta = useTranslations('common.actions');
@@ -78,6 +80,7 @@ export function CreateSpellGroupDialog({
                 submit={{
                     label: createGroup.isPending ? ta('creating') : t('submit'),
                     canSubmit: !!name.trim(),
+                    hint: tf('nameRequired'),
                     pending: createGroup.isPending,
                 }}
                 cancel={{

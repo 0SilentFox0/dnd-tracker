@@ -38,6 +38,8 @@ function ChangeHpDialogBody({
 
     const tActions = useTranslations('common.actions');
 
+    const tf = useTranslations('common.form');
+
     const { currentHp, maxHp } = participant.combatStats;
 
     const [value, setValue] = useState(() => String(currentHp));
@@ -66,6 +68,7 @@ function ChangeHpDialogBody({
             submit={{
                 label: isPending ? t('saving') : tActions('save'),
                 canSubmit: isValid,
+                hint: tf('hpInvalid'),
                 pending: isPending,
             }}
             cancel={{ label: tActions('cancel') }}

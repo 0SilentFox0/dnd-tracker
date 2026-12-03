@@ -28,6 +28,8 @@ export function SpellGroupDialog({
     group,
     onOpenChange,
 }: SpellGroupDialogProps) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('spells.groupDialog');
 
     const ta = useTranslations('common.actions');
@@ -73,6 +75,7 @@ export function SpellGroupDialog({
             submit={{
                 label: update.isPending ? ta('saving') : ta('save'),
                 canSubmit: !!name.trim(),
+                hint: tf('nameRequired'),
                 pending: update.isPending,
             }}
             cancel={{ label: ta('cancel') }}

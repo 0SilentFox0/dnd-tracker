@@ -25,6 +25,8 @@ export function SaveAsTemplateDialog({
     open,
     onOpenChange,
 }: SaveAsTemplateDialogProps) {
+    const tf = useTranslations('common.form');
+
     const t = useTranslations('campaigns');
 
     const tc = useTranslations('common');
@@ -81,6 +83,7 @@ export function SaveAsTemplateDialog({
                     ? tc('actions.saving')
                     : t('saveAsTemplate.submit'),
                 canSubmit: !!name.trim(),
+                hint: tf('nameRequired'),
                 pending: save.isPending,
             }}
             cancel={{ label: tc('actions.cancel'), disabled: save.isPending }}
