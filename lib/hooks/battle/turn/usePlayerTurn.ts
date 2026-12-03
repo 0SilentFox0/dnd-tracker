@@ -158,6 +158,20 @@ export function usePlayerTurn(
         if (was && !canReturn) actions.afterAction();
     });
 
+    const { position } = participant.battleData;
+
+    const positionKey = position ? `${position.x},${position.y}` : '';
+
+    const lastPosition = useRef(positionKey);
+
+    useEffect(() => {
+        if (lastPosition.current === positionKey) return;
+
+        lastPosition.current = positionKey;
+
+        actions.afterAction();
+    });
+
     const strikeAndReturn = { available: canReturn, run: returnToStart };
 
     const sceneRef = useRef({ readBattle, actions: sceneActions });

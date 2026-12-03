@@ -19,6 +19,26 @@ describe('usePlayerTurn', () => {
         expect(result.current.phase).toBe('acting');
     });
 
+    it('рух як останній крок ходу запускає перевірку вичерпаності без afterAction', () => {
+        const { me, wrapper } = fakeScene();
+
+        const at = (x: number) => ({
+            ...me,
+            battleData: { ...me.battleData, position: { x, y: 0 } },
+        });
+
+        const { result, rerender } = renderHook(
+            ({ p }) => usePlayerTurn(p),
+            { wrapper, initialProps: { p: at(1) } }
+        );
+
+        expect(result.current.phase).toBe('acting');
+
+        rerender({ p: at(2) });
+
+        expect(result.current.phase).toBe('countdown');
+    });
+
     it('«Завершити хід» з невикористаною дією питає підтвердження; «ні» — хід триває', async () => {
         const { me, wrapper, nextTurn, confirm } = fakeScene({
             confirmAnswer: false,
