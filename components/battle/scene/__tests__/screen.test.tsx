@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { renderToString } from 'react-dom/server';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -65,7 +65,20 @@ const openTools = () =>
     fireEvent.click(screen.getByRole('button', { name: 'Налаштування' }));
 
 describe('BattleScreen', () => {
-    afterEach(cleanup);
+    function syncStorage(entries: Record<string, string> = {}) {
+    window.localStorage.clear();
+
+    for (const [k, v] of Object.entries(entries))
+        window.localStorage.setItem(k, v);
+
+    act(() => {
+        window.dispatchEvent(
+            new StorageEvent('storage', { storageArea: window.localStorage })
+        );
+    });
+}
+
+afterEach(cleanup);
 
     it('no longer exposes the retired scene tour target on the prepared screen', () => {
         const { wrapper } = fakeScene({ status: 'prepared', isDM: false });
@@ -94,11 +107,12 @@ describe('BattleScreen', () => {
 
     it('десктоп з картою: перемикач «Колонки» показує списки без карти', async () => {
         media.wide = true;
-        window.localStorage.clear();
 
         const { wrapper } = fakeScene({ isMyTurn: false, map: MAP });
 
         const { container } = render(<BattleScreen />, { wrapper });
+
+        syncStorage();
 
         await screen.findByRole('button', { name: 'Журнал' });
         openTools();
@@ -113,7 +127,6 @@ describe('BattleScreen', () => {
 
     it('десктоп, вигляд «Карта»: резерв у шторці з кнопкою введення; у «Колонках» ще й у списку', async () => {
         media.wide = true;
-        window.localStorage.clear();
 
         const { wrapper, value } = fakeScene({
             isMyTurn: false,
@@ -124,6 +137,7 @@ describe('BattleScreen', () => {
 
         render(<BattleScreen />, { wrapper });
 
+        syncStorage();
         openTools();
         fireEvent.click(await screen.findByRole('button', { name: /Резерв/ }));
 
@@ -220,18 +234,18 @@ describe('BattleScreen', () => {
         };
 
         media.wide = true;
-        window.localStorage.setItem('battle-view-mode:b1', 'columns');
 
         const desk = render(<BattleScreen />, {
             wrapper: fakeScene({ isMyTurn: false, map: MAP, mapAim }).wrapper,
         });
+
+        syncStorage({ 'battle-view-mode:b1': 'columns' });
 
         expect(desk.container.querySelector('[data-fx-clip]')).not.toBeNull();
         expect(window.localStorage.getItem('battle-view-mode:b1')).toBe(
             'columns'
         );
         desk.unmount();
-        window.localStorage.clear();
 
         media.wide = false;
 
@@ -239,6 +253,7 @@ describe('BattleScreen', () => {
             wrapper: fakeScene({ isMyTurn: false, map: MAP, mapAim }).wrapper,
         });
 
+        syncStorage();
         openTools();
         fireEvent.click(screen.getByRole('button', { name: /Вороги/ }));
         expect(
@@ -348,19 +363,16 @@ describe('BattleScreen', () => {
             status: 'completed',
         });
 
-        // storage-backed stores cache module-wide (shared worker): seed before the first subscribe, not after render
-        window.localStorage.clear();
-        window.localStorage.setItem('dm-tools-mode', 'advanced');
-        window.localStorage.setItem(
-            'dm-tools-layout',
-            JSON.stringify({
+        render(<BattleScreen />, { wrapper });
+
+        syncStorage({
+            'dm-tools-mode': 'advanced',
+            'dm-tools-layout': JSON.stringify({
                 drawerOpen: true,
                 paletteOpen: true,
                 blocks: { battle: true, party: true },
-            })
-        );
-
-        render(<BattleScreen />, { wrapper });
+            }),
+        });
 
         expect(
             await screen.findByRole('button', { name: 'Скинути бій' })

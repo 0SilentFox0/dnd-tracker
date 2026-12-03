@@ -1,15 +1,19 @@
 // @vitest-environment happy-dom
-import { fireEvent } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapCameraControls } from '../MapCameraControls';
 
+import {
+    CAMERA_CONTROLS_RESERVE_REM,
+    INITIATIVE_WIDTH_CLASS,
+} from '@/components/battle/scene/layout/initiative-width';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
 enableRealIntl();
+
+afterEach(cleanup);
 
 describe('MapCameraControls', () => {
     it('labels zoom buttons, calls controls, and hides recenter without a target', () => {
@@ -56,16 +60,11 @@ describe('MapCameraControls', () => {
 
         expect(buttons).toHaveLength(3);
 
-        const layout = readFileSync(
-            join(
-                process.cwd(),
-                'components/battle/scene/layout/DesktopBattleLayout.tsx'
-            ),
-            'utf8'
+        // 12px gap + 3 buttons (40px) + 48px zoom label = 180px = 11.25rem
+        expect(CAMERA_CONTROLS_RESERVE_REM).toBeGreaterThanOrEqual(11.25);
+        expect(INITIATIVE_WIDTH_CLASS).toContain(
+            `--hud-side-w,0px)+${CAMERA_CONTROLS_RESERVE_REM}rem`
         );
-
-        // 12px gap + 3 buttons (40px) + 48px zoom label = 180px = 11.25rem <= reserve
-        expect(layout).toContain('--hud-side-w,0px)+11.5rem');
         expect(container.firstElementChild).not.toBeNull();
     });
 });

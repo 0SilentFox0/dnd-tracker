@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock, HudRestoreButton } from './HudBlock';
+import { INITIATIVE_WIDTH_CLASS } from './initiative-width';
 import {
     SceneDrawers,
     SceneNotices,
@@ -194,7 +195,7 @@ export function DesktopBattleLayout({
                         block="initiative"
                         edge="top"
                         align="center"
-                        className="pointer-events-none absolute top-2 left-1/2 z-20 w-[min(560px,max(280px,calc(100%-2*max(240px,calc(var(--hud-side-w,0px)+11.5rem),calc(var(--hud-top-w,0px)+13rem)))))] -translate-x-1/2"
+                        className={`pointer-events-none absolute top-2 left-1/2 z-20 ${INITIATIVE_WIDTH_CLASS} -translate-x-1/2`}
                     >
                         <div className="pointer-events-auto mx-auto w-fit max-w-full">
                             <InitiativeTrack onReorder={onReorder} />
