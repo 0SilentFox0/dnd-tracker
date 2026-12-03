@@ -19,6 +19,7 @@ import {
     type StaticEffect,
     withSelf,
 } from '@/lib/utils/battle/kit';
+import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -54,16 +55,22 @@ export function calculateAttackRoll(
 
     const participants = withSelf(opts.participants ?? [], attacker);
 
+    const suppressed = suppressionFilter(
+        { map: opts.map, participants, rules: opts.rules },
+        attacker
+    );
+
     const attackBonus = attackBonusOf(
         D20_MATH,
         attacker,
         attack,
         participants,
-        opts.extra
+        opts.extra,
+        suppressed
     );
 
     const dice = rollDiceBonuses(
-        attackDiceOf(attacker, attack, participants, opts.extra),
+        attackDiceOf(attacker, attack, participants, opts.extra, suppressed),
         opts.rng
     );
 

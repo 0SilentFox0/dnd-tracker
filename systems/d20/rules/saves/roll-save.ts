@@ -20,6 +20,7 @@ import type {
     SaveRollResult,
     SaveSource,
 } from '@/lib/utils/battle/saves/types';
+import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
 import { applyD20RollMods, rollModsFor } from '@/systems/d20/rules/dice/roll-mods';
 import type { BattleParticipant } from '@/types/battle';
@@ -241,10 +242,18 @@ export function rollSave(input: SaveRollInput): SaveRollResult {
 
     const { roll, rolls } = rollD20WithMode(mode, rng, presetRoll);
 
-    const modifiers = collectModifiers(ps, target.basicInfo.id, {
-        stat: 'savingThrow',
-        saveAbility: ability,
-    });
+    const modifiers = collectModifiers(
+        ps,
+        target.basicInfo.id,
+        { stat: 'savingThrow', saveAbility: ability },
+        [],
+        {
+            suppressed: suppressionFilter(
+                { map: input.map, participants: ps, rules },
+                target
+            ),
+        }
+    );
 
     const dice = rollDiceBonuses(modifiers.rolls, rng);
 

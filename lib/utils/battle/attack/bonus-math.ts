@@ -29,13 +29,18 @@ import {
     armorPenaltyAffects,
     isWeaponProficient,
 } from '@/lib/utils/battle/proficiency';
+import { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
     AttackAbilityResult,
     ReachRules,
 } from '@/lib/utils/rules/systems/types';
-import type { BattleAttack, BattleParticipant } from '@/types/battle';
+import type {
+    ActiveEffect,
+    BattleAttack,
+    BattleParticipant,
+} from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
@@ -51,6 +56,8 @@ export interface AttackMathSystem {
 }
 
 export type RollMode = 'advantage' | 'disadvantage' | 'normal';
+
+type EffectFilter = (effect: ActiveEffect) => boolean;
 
 export type RollModeReasons = { advantage: LogLine[]; disadvantage: LogLine[] };
 
@@ -68,7 +75,8 @@ export function attackBonusOf(
     attacker: BattleParticipant,
     attack: BattleAttack,
     participants: BattleParticipant[] = [attacker],
-    extra?: StaticEffect[]
+    extra?: StaticEffect[],
+    suppressed?: EffectFilter
 ): number {
     const statModifier = sys.abilityOf(attacker, attack).roll;
 
@@ -85,7 +93,8 @@ export function attackBonusOf(
             withSelf(participants, attacker),
             attacker.basicInfo.id,
             { stat: 'attackBonus', attackKind: attackKindOf(attack.type) },
-            extra
+            extra,
+            { suppressed }
         ).flat
     );
 }
@@ -94,13 +103,15 @@ export const attackDiceOf = (
     attacker: BattleParticipant,
     attack: BattleAttack,
     participants: BattleParticipant[] = [attacker],
-    extra?: StaticEffect[]
+    extra?: StaticEffect[],
+    suppressed?: EffectFilter
 ): DiceBonus[] =>
     collectModifiers(
         withSelf(participants, attacker),
         attacker.basicInfo.id,
         { stat: 'attackBonus', attackKind: attackKindOf(attack.type) },
-        extra
+        extra,
+        { suppressed }
     ).rolls;
 
 const OBSCURED_ATTACKER_LABEL = textRef('battleLog.rollMode.obscuredAttacker');
@@ -135,7 +146,18 @@ export function rollModeReasonsOf(
             | 'disadvantageForAttackers'
             | 'proneDefense',
         extra?: StaticEffect[]
-    ) => collectModifiers(ps, pid, { flag }, extra).entries;
+    ) => {
+        const subject = ps.find((p) => p.basicInfo.id === pid);
+
+        return collectModifiers(ps, pid, { flag }, extra, {
+            suppressed:
+                subject &&
+                suppressionFilter(
+                    { map: opts.map, participants: ps, rules: opts.rules },
+                    subject
+                ),
+        }).entries;
+    };
 
     const forAttacker = (e: { flag?: FlagEffect }) => {
         const types =

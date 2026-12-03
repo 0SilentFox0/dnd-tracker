@@ -12,6 +12,7 @@ import { applyObstacle, obstacleStep } from '../../damage/obstacle';
 import { multiplierRow, ruleRow, stepRow, totalRow } from '../../damage/rows';
 import { applyWeaponFlat } from '../../damage/weapon-flat';
 import { applyResistance } from '../../resistance';
+import { suppressionFilter } from '../../spell/suppress';
 import type { DamageCalculationResult } from '../../types/damage-calculations';
 import { applyCriticalEffect } from '../critical';
 import { applyResistanceForAdditional } from './damage';
@@ -146,6 +147,14 @@ export function computeHitDamage(
             actionModifiers: params.actionModifiers,
             statKey: attackAbilityFor(updatedAttacker, attack, params.rules),
             rng: params.rng,
+            suppressed: suppressionFilter(
+                {
+                    map: params.map,
+                    participants: allParticipants,
+                    rules: params.rules,
+                },
+                updatedAttacker
+            ),
         }
     );
 
