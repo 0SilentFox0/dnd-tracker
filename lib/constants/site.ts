@@ -13,12 +13,11 @@ export const BRAND = {
     short: 'CN',
 } as const;
 
+// the landing itself is served by the marketing site (see lib/marketing/zone.ts)
 export const LANDING_PATH = { en: '/', uk: '/uk' } as const satisfies Record<
     Locale,
     string
 >;
-
-export const LANDING_PATHS: string[] = Object.values(LANDING_PATH);
 
 // operator data is a placeholder until the owner fills it in: grep TODO-operator
 export const LEGAL = {
@@ -43,7 +42,7 @@ export const LEGAL_PATHS: string[] = Object.values(LEGAL_PATH).flatMap((p) =>
 );
 
 /** Statically rendered public pages: the proxy skips the Supabase round trip and the app header stays hidden. */
-export const STATIC_PUBLIC_PATHS: string[] = [...LANDING_PATHS, ...LEGAL_PATHS];
+export const STATIC_PUBLIC_PATHS: string[] = LEGAL_PATHS;
 
 export const AUTH_SCREENS = [
     '/sign-in',

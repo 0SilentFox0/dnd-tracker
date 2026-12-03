@@ -28,7 +28,6 @@
     "components/content-import/compendium/CompendiumDependencies.tsx": 1,
     "components/content-import/compendium/report/CompendiumReportTabs.tsx": 1,
     "components/dice/DiceRoller.tsx": 2,
-    "components/landing/sections/Players.tsx": 1,
     "components/layout/PaletteCard.tsx": 1,
     "components/maps/editor/art/FloorMaterialPicker.tsx": 1,
     "components/maps/editor/art/StampPalette.tsx": 1,

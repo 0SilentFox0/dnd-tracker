@@ -17,7 +17,6 @@ const permanentRedirect = vi.hoisted(() =>
 vi.mock('next/navigation', () => ({ notFound, permanentRedirect }));
 vi.mock('@/lib/auth', () => ({ getAuthUserOptional }));
 
-import robots from '@/app/robots';
 import { assertAdmin } from '@/lib/server/admin/page-guard';
 
 describe('assertAdmin', () => {
@@ -47,24 +46,6 @@ describe('assertAdmin', () => {
         getAuthUserOptional.mockResolvedValue({ id: 'x', email: 'OK@x.com' });
         await expect(assertAdmin()).resolves.toBeUndefined();
         expect(notFound).not.toHaveBeenCalled();
-    });
-});
-
-describe('robots', () => {
-    it('disallows /ops and /admin when indexing is on', async () => {
-        vi.resetModules();
-        vi.doMock('@/lib/constants/site', () => ({
-            SITE_INDEXING: true,
-            SITE_URL: 'https://example.test',
-        }));
-
-        const mod = await import('@/app/robots');
-
-        const rules = mod.default().rules as { disallow: string[] };
-
-        expect(rules.disallow).toContain('/ops');
-        expect(rules.disallow).toContain('/admin');
-        expect(robots).toBeTypeOf('function');
     });
 });
 

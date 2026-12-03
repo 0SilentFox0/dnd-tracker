@@ -1,0 +1,55 @@
+import { LOCALE_COOKIE } from '@/lib/i18n/config';
+
+export const MARKETING_ZONE_HEADER = 'x-critnest-zone';
+
+const EXACT = ['/', '/uk', '/sitemap.xml', '/robots.txt', '/indexnow.txt'];
+
+const PREFIXES = ['/blog', '/uk/blog'];
+
+export function isMarketingPath(pathname: string): boolean {
+    return (
+        EXACT.includes(pathname) ||
+        PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+    );
+}
+
+/** Supabase falls back to the Site URL for an unlisted redirectTo, so an auth link can land on the landing. */
+export function isAuthFallback(pathname: string, params: URLSearchParams) {
+    return (
+        (pathname === '/' || pathname === '/uk') &&
+        (params.has('code') || params.has('token_hash'))
+    );
+}
+
+export function marketingRewriteTarget(
+    pathname: string,
+    search: string,
+    origin: string
+): URL | null {
+    if (!isMarketingPath(pathname)) return null;
+
+    return new URL(pathname + search, origin);
+}
+
+export function marketingRequestHeaders(
+    incoming: Headers,
+    secret: string
+): Headers {
+    const headers = new Headers(incoming);
+
+    const locale = incoming
+        .get('cookie')
+        ?.split(';')
+        .map((c) => c.trim())
+        .find((c) => c.startsWith(`${LOCALE_COOKIE}=`));
+
+    headers.delete('cookie');
+    headers.delete('authorization');
+    headers.delete('x-forwarded-host');
+
+    if (locale) headers.set('cookie', locale);
+
+    headers.set(MARKETING_ZONE_HEADER, secret);
+
+    return headers;
+}
