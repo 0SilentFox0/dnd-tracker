@@ -132,7 +132,7 @@
 ## Структура після Q3 (2026-12)
 
 - **Сторінка редактора ДМ:** `lib/hooks/world/editor-page/` — `useWorldEditorPage`-композиція з окремих хуків: `useWorldSelection` (вибір), `useWorldEditorHandlers`/`useWorldEditorActions` (обробники, мутації), `useWorldEditorCards` (картки панелі), `useWorldEditorTools` (інструменти), `useWorldLayerState`, `useWorldMarkerOps`, `useWorldDialogs`, `useWorldEscapeKey`; імпорт через `index.ts`.
-- **`WorldMapView`:** `lib/hooks/world/map-view/` — `useWorldMapGeometry` (розмір, вьюпорт, перерахунок масштабу при зміні ширини чи `mode`), `useWorldMapGestures`, `useWorldMapMarkers`.
+- **`WorldMapView`:** `lib/hooks/world/map-view/` — `useWorldMapGeometry` (розмір, вьюпорт, перерахунок масштабу при зміні ширини чи `mode`), `useWorldMapGestures`, `useWorldMapMarkers`; розмітка — `components/world/map/view/` (`MapBackdrop`, `MapSheet` — контейнер вьюпорта з жестами й `WorldMapProvider`, `MapScene`, `MapOverlay` — підказка курсора й зум).
 - **Арт-редактор бойових карт:** `lib/hooks/battle-maps/map-art-editor/` — `useArtHistory` (док + undo/redo, залежності лише від стабільних функцій стеку), `useArtStamps`, `useArtTools`, `useArtLights`, `scene-helpers.ts`.
 - **Сервіс бібліотеки карт:** `lib/server/battle-maps/library-service/` розбитий на `read`/`create`/`save`/`copy`/`delete`/`backgrounds`/`shared`; `index.ts` реекспортує той самий публічний API.
 - **Спільний туман:** `useFogCanvas` (`lib/hooks/common`) + `lib/utils/canvas/fog` обслуговують і світ (`WorldFog`), і бій (`FogSurface`). `offscreen: 'skip'` зберігає життєвий цикл бою (лише пропускає кадри поза екраном); світ за замовчуванням зупиняє й відновлює малювання при offscreen/hidden.
