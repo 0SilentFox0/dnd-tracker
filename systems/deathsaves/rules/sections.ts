@@ -27,7 +27,7 @@ export const DEATHSAVES_SECTIONS: SectionsContribution = {
             mechanic: true,
             labels: 'rulesDeathSaves',
             items: itemsFromShape(
-                DeathSavesRulesSchema.shape as never,
+                DeathSavesRulesSchema.shape,
                 DEFAULT_DEATH_SAVES_RULES
             ),
         },

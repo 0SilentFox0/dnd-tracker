@@ -26,6 +26,8 @@ const CONSUMABLE_TYPE_NAME =
 
 const UNIQUE_RARITIES = new Set(['artifact', 'unknown', 'unknown (magic)']);
 
+const EFFECT_FIELD_SET: ReadonlySet<string> = new Set(EFFECT_FIELDS);
+
 const OTHER_EFFECT_FIELDS =
     /^(?:bonus|modifySpeed$|attachedSpells$|charges$|recharge|grantsProficiency$|conditionImmune$|immune$|vulnerable$|ability$|crit)/;
 
@@ -117,7 +119,7 @@ export const item: Adapter = (row, ctx) => {
             ...Object.keys(row).filter(
                 (f) =>
                     OTHER_EFFECT_FIELDS.test(f) &&
-                    !EFFECT_FIELDS.includes(f as never)
+                    !EFFECT_FIELD_SET.has(f)
             ),
         ]),
     ];

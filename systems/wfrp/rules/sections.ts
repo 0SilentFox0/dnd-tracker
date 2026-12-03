@@ -24,7 +24,7 @@ export const WFRP_SECTIONS: SectionsContribution = {
             group: 'characters',
             mechanic: true,
             items: itemsFromShape(
-                AdvancementRulesSchema.shape as never,
+                AdvancementRulesSchema.shape,
                 DEFAULT_ADVANCEMENT_RULES
             ),
         },
@@ -32,7 +32,7 @@ export const WFRP_SECTIONS: SectionsContribution = {
             owner: 'wfrp',
             group: 'world',
             mechanic: true,
-            items: itemsFromShape(EditionRulesSchema.shape as never, {
+            items: itemsFromShape(EditionRulesSchema.shape, {
                 preset: 'legacy',
             }),
         },
@@ -41,7 +41,7 @@ export const WFRP_SECTIONS: SectionsContribution = {
             group: 'world',
             mechanic: true,
             playerHidden: true,
-            items: itemsFromShape(TablesRulesSchema.shape as never, {}),
+            items: itemsFromShape(TablesRulesSchema.shape, {}),
             merge: (current, patch) => ({
                 next: Object.fromEntries(
                     Object.entries({ ...current, ...patch }).filter(

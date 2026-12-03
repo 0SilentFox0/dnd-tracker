@@ -222,7 +222,7 @@ async function persistDraft(args: PersistArgs) {
                     : CharacterStatus.PENDING,
                 controlledBy: dmOwner?.controlledBy ?? userId,
                 level: 1,
-                characteristics: plan.characteristics as never,
+                characteristics: plan.characteristics as Prisma.InputJsonValue,
                 experience: plan.experience,
                 initiative: heroInitiativeRange(campaign.rules).min,
                 avatar: avatar ?? undefined,

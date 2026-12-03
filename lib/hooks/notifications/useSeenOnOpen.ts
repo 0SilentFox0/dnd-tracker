@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { useMarkRead } from './useMarkRead';
 import { useNotifications } from './useNotifications';
@@ -27,18 +27,20 @@ export function useSeenOnOpen(
 
     const typesKey = types.join(',');
 
-    useEffect(() => {
-        if (!enabled || !data || handled.current === data) return;
-
-        handled.current = data;
-
-        const unread = unreadOfTypes(data, types);
+    const handle = useEffectEvent((fresh: NonNullable<typeof data>) => {
+        const unread = unreadOfTypes(fresh, types);
 
         if (!unread.length) return;
 
         setSeen((prev) => new Set([...prev, ...unread.map((n) => n.refId)]));
         void markRead({ types: [...types] });
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- types are keyed by typesKey
+    });
+
+    useEffect(() => {
+        if (!enabled || !data || handled.current === data) return;
+
+        handled.current = data;
+        handle(data);
     }, [enabled, data, typesKey]);
 
     return seen;

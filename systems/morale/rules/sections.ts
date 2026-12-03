@@ -29,7 +29,7 @@ export const MORALE_SECTIONS: SectionsContribution = {
             mechanic: true,
             labels: 'rulesMorale',
             items: itemsFromShape(
-                MoraleRulesSchema.shape as never,
+                MoraleRulesSchema.shape,
                 DEFAULT_MORALE_RULES
             ),
         },

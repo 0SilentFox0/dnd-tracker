@@ -69,7 +69,7 @@ function operation<T>({
 export const mutateSystemOperation =
     (name: string, missing: string) =>
     async (ctx: BattleMutationContext, body: unknown) =>
-        (await loadSystemOperation(name, missing)).mutate(ctx, body as never);
+        (await loadSystemOperation(name, missing)).mutate(ctx, body);
 
 async function loadSystemOperation(
     name: string,

@@ -13,12 +13,13 @@ import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 
 export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
     const t = useTranslations('wfrpCreation.identity');
 
-    const te = useTranslations('wfrpCreation.errors');
+    const te = useTranslator('wfrpCreation');
 
     const alignmentLabel = useAlignmentLabel();
 
@@ -46,7 +47,7 @@ export function IdentityStep({ form }: { form: WfrpDraftFormState }) {
                     className="list-disc pl-5 text-sm text-destructive"
                 >
                     {preview.errors.map((code) => (
-                        <li key={code}>{te(code as never)}</li>
+                        <li key={code}>{te(`errors.${code}`)}</li>
                     ))}
                 </ul>
             )}

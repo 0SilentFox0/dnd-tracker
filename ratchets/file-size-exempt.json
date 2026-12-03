@@ -24,7 +24,7 @@
     "lib/utils/battle/spell/cast/effects.ts": 587,
     "lib/utils/battle/spell/cast/outcome.ts": 752,
     "lib/utils/battle/turn/run-advance-turn-loop.ts": 521,
-    "lib/utils/battle/turn/turn-start.ts": 610,
+    "lib/utils/battle/turn/turn-start.ts": 608,
     "lib/utils/rules/systems/types-combat.ts": 538,
     "lib/utils/spells/model/schema.ts": 772
 }

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
 
 import type { useRollReveal } from '@/lib/hooks/characters';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SpeciesProfile } from '@/systems/wfrp/rules/creation';
 import { rollAppearance } from '@/systems/wfrp/rules/creation/story/appearance';
@@ -32,9 +32,9 @@ export function useStoryQuiz({
     appearance?: Appearance;
     reveal?: Reveal;
 }) {
-    const t = useTranslations('wfrpStory');
+    const t = useTranslator('wfrpStory');
 
-    const tc = useTranslations('wfrpCreation');
+    const tc = useTranslator('wfrpCreation');
 
     const [answers, setAnswers] = useState<StoryAnswers>({});
 
@@ -66,14 +66,14 @@ export function useStoryQuiz({
 
     const textFor = useCallback(
         (id: StoryQuestionId): string | undefined => {
-            if (isRolled(id)) return t(rollStory(id, rng).key as never);
+            if (isRolled(id)) return t(rollStory(id, rng).key);
 
             if (!appearance) return undefined;
 
             const { value } = rollAppearance(appearance, id, rng);
 
             return id === 'eyes' || id === 'hair'
-                ? tc(`story.colours.${value}` as never)
+                ? tc(`story.colours.${value}`)
                 : value;
         },
         [t, tc, rng, appearance]
@@ -134,7 +134,7 @@ export function useStoryQuiz({
                 )
             ),
             (id, answer) =>
-                t(`sentences.${id}` as 'sentences.origin', { answer })
+                t(`sentences.${id}`, { answer })
         );
     }, [answers, blocks, t]);
 

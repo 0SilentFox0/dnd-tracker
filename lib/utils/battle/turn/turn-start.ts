@@ -22,7 +22,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import { FORCED_SKIPS_TURN } from '@/lib/utils/abilities/registry/effects/forced';
+import { forcedSkipsTurn } from '@/lib/utils/abilities/registry/effects/forced';
 import { dropHelpFrom } from '@/lib/utils/battle/actions/effects';
 import {
     damageTakenEvent,
@@ -589,9 +589,7 @@ export function processStartOfTurn(
 
     const forcedSkip =
         isActive(finalParticipant) &&
-        FORCED_SKIPS_TURN.has(
-            finalParticipant.battleData.forcedAction?.action as never
-        );
+        forcedSkipsTurn(finalParticipant.battleData.forcedAction?.action);
 
     return {
         participant: finalParticipant,

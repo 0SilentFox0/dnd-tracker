@@ -13,6 +13,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import type { useMapEditorWorkspace } from '@/lib/hooks/battle-maps';
 import { useSearch } from '@/lib/hooks/common';
+import { useTranslator } from '@/lib/i18n/use-translator';
 
 type Workspace = ReturnType<typeof useMapEditorWorkspace>;
 
@@ -34,11 +35,11 @@ export function TilePalettePanel({
 
     const t = useTranslations('maps.editor.tiles');
 
-    const labels = useTranslations('tileLabels');
+    const labels = useTranslator('tileLabels');
 
     const tileLabel = useCallback(
         (key: string) =>
-            labels.has(key as never) ? labels(key as never) : key,
+            labels.has(key) ? labels(key) : key,
         [labels]
     );
 

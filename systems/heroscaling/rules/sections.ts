@@ -56,7 +56,7 @@ export const HEROSCALING_SECTIONS: SectionsContribution = {
             mechanic: true,
             labels: 'rulesHeroScaling',
             items: itemsFromShape(
-                HeroScalingRulesSchema.shape as never,
+                HeroScalingRulesSchema.shape,
                 DEFAULT_HERO_SCALING_RULES
             ),
             prepareSave: (value) => ({

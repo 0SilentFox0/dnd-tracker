@@ -3,6 +3,7 @@
 import {
     type ReactNode,
     useEffect,
+    useEffectEvent,
     useState,
     useSyncExternalStore,
 } from 'react';
@@ -70,10 +71,14 @@ export function SystemGate({
         NEVER
     );
 
+    const load = useEffectEvent(() =>
+        loadSystems({ key: system.key, modules: system.modules })
+    );
+
     useEffect(() => {
         let current = true;
 
-        loadSystems({ key: system.key, modules: system.modules }).then(
+        load().then(
             () => clearReloadFlag(),
             (error) => {
                 if (current && !reloadOnStaleChunk(error))
@@ -84,7 +89,6 @@ export function SystemGate({
         return () => {
             current = false;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selection]);
 
     if (failure?.selection === selection) throw failure.error;

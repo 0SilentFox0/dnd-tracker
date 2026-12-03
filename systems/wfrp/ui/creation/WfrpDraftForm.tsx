@@ -15,6 +15,7 @@ import { HudButton } from '@/components/hud';
 import { HudFormPage } from '@/components/hud/form';
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useEscape } from '@/lib/hooks/common';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrp/api/types';
 import { useWfrpDraftForm, type WfrpDraftStepId } from '@/systems/wfrp/hooks';
 
@@ -42,7 +43,7 @@ export function WfrpDraftForm({
 }: WfrpDraftFormProps) {
     const t = useTranslations('wfrpCreation.wizard');
 
-    const te = useTranslations('wfrpCreation.errors');
+    const te = useTranslator('wfrpCreation');
 
     const form = useWfrpDraftForm({
         campaignId,
@@ -100,7 +101,7 @@ export function WfrpDraftForm({
                                 className="mt-4 list-disc pl-5 text-sm text-destructive"
                             >
                                 {form.stepErrors(step.id).map((code) => (
-                                    <li key={code}>{te(code as never)}</li>
+                                    <li key={code}>{te(`errors.${code}`)}</li>
                                 ))}
                             </ul>
                         )}
