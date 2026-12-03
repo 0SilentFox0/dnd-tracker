@@ -7,6 +7,7 @@ export {
 } from '@/lib/i18n/text-ref';
 export {
     collectModifiers,
+    collectStatDeltas,
     findFlags,
     findFlagsMany,
     type ModifierResult,
@@ -25,6 +26,11 @@ export {
     withActiveEffects,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+export {
+    applyRollUses,
+    type RollModUse,
+    withinLimits,
+} from '@/lib/utils/abilities/engine/core/usage';
 export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
 export {
     ABILITY_OPTIONS,
@@ -64,6 +70,7 @@ export {
     type LabeledEffectInput,
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
+export { attackSourceOf } from '@/lib/utils/battle/attack/source';
 export {
     hitModelHeroStats,
     hitModelUnitStats,
@@ -104,6 +111,7 @@ export type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+export { feetBetween } from '@/lib/utils/battle/reaction/offers';
 export {
     BattleAccessError,
     battleActionToEvent,

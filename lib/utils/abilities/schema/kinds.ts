@@ -100,6 +100,13 @@ export const CONDITION_SUBJECTS = [
     'anyEnemy',
 ] as const;
 
+type StatVocabFlag = 'baked' | 'timed' | 'dynamic';
+
+const moduleStats = (flag: StatVocabFlag) =>
+    moduleVocab('abilityStats')
+        .filter((e) => e[flag])
+        .map((e) => e.id as ModuleVocabId<'abilityStats'>);
+
 export const DYNAMIC_STATS = [
     'armor',
     'attackBonus',
@@ -108,14 +115,8 @@ export const DYNAMIC_STATS = [
     'savingThrow',
     'attacksPerAction',
     'checkBonus',
+    ...moduleStats('dynamic'),
 ] as const;
-
-type StatVocabFlag = 'baked' | 'timed';
-
-const moduleStats = (flag: StatVocabFlag) =>
-    moduleVocab('abilityStats')
-        .filter((e) => e[flag])
-        .map((e) => e.id as ModuleVocabId<'abilityStats'>);
 
 export const BAKED_STATS = [
     'initiative',

@@ -10,6 +10,7 @@ import type {
     ResolveAttackCtx,
     ResolvedAttack,
 } from '@/lib/utils/rules/systems/types';
+import { adjustAttackRoll } from '@/systems/d20/rules/dice/roll-mods';
 import type { LogLine, TextRef } from '@/types/text';
 
 const rollMode = (second: NonNullable<AttackRollResult['secondRoll']>) =>
@@ -51,11 +52,35 @@ function resolveOffTurn(ctx: ResolveAttackCtx, noun: TextRef): ResolvedAttack {
         findFlags(participants, attacker.basicInfo.id, 'guaranteedHit').length >
         0;
 
+    const adjusted = adjustAttackRoll({
+        participants,
+        holder: attacker,
+        targetId: target.basicInfo.id,
+        attack,
+        natural: roll.chosenD20,
+        total: roll.totalAttackValue,
+        needed: targetAC,
+        locked: roll.isCritical || roll.isCriticalFail || guaranteedHit,
+        rng,
+        round: ctx.round,
+        map: ctx.map,
+        rules: ctx.rules,
+    });
+
+    roll.totalAttackValue = adjusted.total;
+    lines.push(...adjusted.lines);
+
     const isHit =
         !roll.isCriticalFail &&
-        (roll.isCritical || guaranteedHit || roll.totalAttackValue >= targetAC);
+        (roll.isCritical || guaranteedHit || adjusted.success);
 
-    return { isHit, attackRoll: roll, defenseValue: targetAC, lines };
+    return {
+        isHit,
+        attackRoll: roll,
+        defenseValue: targetAC,
+        lines,
+        uses: adjusted.uses,
+    };
 }
 
 const secondRollLine = (rolled: AttackRollResult): LogLine[] => {
@@ -193,14 +218,36 @@ export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
 
     if (missed) lines.push(...spendRider(ctx, rolled, targetAC));
 
+    const adjusted = adjustAttackRoll({
+        participants,
+        holder: attacker,
+        targetId,
+        attack,
+        natural: rolled.chosenD20,
+        total: rolled.totalAttackValue,
+        needed: targetAC,
+        locked: rolled.isCritical || rolled.isCriticalFail || guaranteedHit,
+        rng,
+        round: ctx.round,
+        map: ctx.map,
+        rules: ctx.rules,
+    });
+
+    rolled.totalAttackValue = adjusted.total;
+    lines.push(...adjusted.lines);
+
     const isHit =
         !rolled.isCriticalFail &&
-        (rolled.isCritical ||
-            guaranteedHit ||
-            rolled.totalAttackValue >= targetAC);
+        (rolled.isCritical || guaranteedHit || adjusted.success);
 
     if (!isHit)
-        return { isHit, attackRoll: rolled, defenseValue: targetAC, lines };
+        return {
+            isHit,
+            attackRoll: rolled,
+            defenseValue: targetAC,
+            lines,
+            uses: adjusted.uses,
+        };
 
     const crit = applyCritRules(ctx, rolled);
 
@@ -209,6 +256,7 @@ export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
         attackRoll: crit.roll,
         defenseValue: targetAC,
         lines: [...lines, ...crit.lines],
+        uses: adjusted.uses,
     };
 }
 

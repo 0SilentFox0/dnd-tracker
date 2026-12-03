@@ -20,6 +20,7 @@ import {
     hasCreatureTypeCondition,
 } from '@/lib/utils/abilities/registry/conditions';
 import type {
+    AnyEffect,
     AttackKind,
     DamageKind,
     FlagEffect,
@@ -32,7 +33,11 @@ import {
     isStaticEffect,
 } from '@/lib/utils/abilities/schema/kinds';
 import { effectName } from '@/lib/utils/battle/common/terms';
-import type { AbilitySource, ResolvedAbility } from '@/types/abilities';
+import type {
+    AbilityEvent,
+    AbilitySource,
+    ResolvedAbility,
+} from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -44,6 +49,7 @@ export type ModifierQuery =
           skill?: DndSkill;
           checkAbility?: AbilityKey;
       }
+    | { stats: readonly StatKey[] }
     | {
           damage: {
               kind: DamageKind;
@@ -53,7 +59,8 @@ export type ModifierQuery =
           };
       }
     | { flag: FlagKey }
-    | { flags: readonly FlagKey[] };
+    | { flags: readonly FlagKey[] }
+    | { systemKind: string; event?: AbilityEvent | null };
 
 export interface ModifierEntry {
     label: LogLine;
@@ -67,11 +74,15 @@ export interface ModifierEntry {
     icon?: string | null;
     source?: LogLine;
     condition?: string;
+    effect?: AnyEffect;
+    stat?: StatKey;
+    ownerId?: string;
+    ability?: Pick<ResolvedAbility, 'key' | 'limits'>;
 }
 
 type EntryMeta = Pick<
     ModifierEntry,
-    'label' | 'sourceType' | 'icon' | 'source' | 'condition'
+    'label' | 'sourceType' | 'icon' | 'source' | 'condition' | 'ability'
 >;
 
 export interface DiceBonus {
@@ -89,7 +100,19 @@ export interface ModifierResult {
     rolls: DiceBonus[];
 }
 
-function matchesQuery(effect: StaticEffect, query: ModifierQuery): boolean {
+function matchesQuery(effect: AnyEffect, query: ModifierQuery): boolean {
+    if ('systemKind' in query) return effect.kind === query.systemKind;
+
+    if ('stats' in query)
+        return (
+            effect.kind === 'modifyStat' &&
+            query.stats.includes(effect.stat) &&
+            !effect.saveAbility &&
+            !effect.skill &&
+            !effect.checkAbility &&
+            !effect.attackKind
+        );
+
     if ('stat' in query) {
         return (
             effect.kind === 'modifyStat' &&
@@ -204,25 +227,40 @@ export function collectModifiers(
     };
 
     const entryOf = (
-        effect: StaticEffect,
+        effect: AnyEffect,
         owner: BattleParticipant,
         meta: EntryMeta
     ): ModifierEntry | null => {
         if (!matchesQuery(effect, query)) return null;
 
-        if (effect.kind === 'flag')
-            return { ...meta, flat: 0, percent: 0, flag: effect };
+        if ('systemKind' in query) {
+            const { ability, ...rest } = meta;
+
+            return {
+                ...rest,
+                flat: 0,
+                percent: 0,
+                effect,
+                ownerId: owner.basicInfo.id,
+                ...(ability && { ability }),
+            };
+        }
+
+        const staticEffect = effect as StaticEffect;
+
+        if (staticEffect.kind === 'flag')
+            return { ...meta, flat: 0, percent: 0, flag: staticEffect };
 
         let multiplier = 1;
 
-        if (effect.kind === 'damageBonus' && effect.perMark) {
+        if (staticEffect.kind === 'damageBonus' && staticEffect.perMark) {
             const targetId =
                 'damage' in query ? query.damage.targetId : undefined;
 
             multiplier = targetId
                 ? countMarks(
                       findParticipant(participants, targetId),
-                      effect.perMark,
+                      staticEffect.perMark,
                       owner.basicInfo.id
                   )
                 : 0;
@@ -231,29 +269,31 @@ export function collectModifiers(
         }
 
         const flat =
-            (effect.flat !== undefined ? resolveFlat(effect.flat, owner) : 0) *
+            (staticEffect.flat !== undefined ? resolveFlat(staticEffect.flat, owner) : 0) *
             multiplier;
 
         const percent =
-            (effect.percent !== undefined
-                ? resolveFlat(effect.percent, owner)
+            (staticEffect.percent !== undefined
+                ? resolveFlat(staticEffect.percent, owner)
                 : 0) * multiplier;
 
         return {
             ...meta,
             flat,
             percent,
-            ...(effect.kind === 'modifyStat' &&
-                effect.atLeast !== undefined && { atLeast: effect.atLeast }),
-            ...(effect.roll !== undefined && {
-                roll: effect.roll,
+            ...(staticEffect.kind === 'modifyStat' &&
+                'stats' in query && { stat: staticEffect.stat }),
+            ...(staticEffect.kind === 'modifyStat' &&
+                staticEffect.atLeast !== undefined && { atLeast: staticEffect.atLeast }),
+            ...(staticEffect.roll !== undefined && {
+                roll: staticEffect.roll,
                 times: multiplier,
             }),
         };
     };
 
     const add = (
-        effect: StaticEffect,
+        effect: AnyEffect,
         owner: BattleParticipant,
         meta: EntryMeta
     ) => {
@@ -261,6 +301,8 @@ export function collectModifiers(
 
         if (entry) push(entry);
     };
+
+    const isSystemQuery = 'systemKind' in query;
 
     const skipPassive = 'stat' in query && isBakedStat(query.stat);
 
@@ -279,15 +321,18 @@ export function collectModifiers(
                 const targetId =
                     'damage' in query ? query.damage.targetId : undefined;
 
-                const event =
-                    hasCreatureTypeCondition(ability.condition) && targetId
-                        ? {
-                              type: 'spellCast' as const,
-                              phase: 'before' as const,
-                              actorId: source.basicInfo.id,
-                              targetIds: [targetId],
-                          }
-                        : null;
+                const event: AbilityEvent | null =
+                    isSystemQuery && query.event
+                        ? query.event
+                        : hasCreatureTypeCondition(ability.condition) &&
+                            targetId
+                          ? {
+                                type: 'spellCast' as const,
+                                phase: 'before' as const,
+                                actorId: source.basicInfo.id,
+                                targetIds: [targetId],
+                            }
+                          : null;
 
                 if (
                     ability.condition &&
@@ -304,9 +349,18 @@ export function collectModifiers(
                 let auraStrength = 0;
 
                 for (const effect of ability.effects) {
+                    if (!isSystemQuery && !isStaticEffect(effect)) continue;
+
+                    if (isSystemQuery && effect.kind !== query.systemKind)
+                        continue;
+
                     if (
-                        !isStaticEffect(effect) ||
-                        !appliesTo(effect.target, source, subject)
+                        !appliesTo(
+                            (effect as { target?: StaticEffect['target'] })
+                                .target,
+                            source,
+                            subject
+                        )
                     )
                         continue;
 
@@ -315,13 +369,23 @@ export function collectModifiers(
                         sourceType: ability.source.type,
                         icon: ability.source.icon,
                         source: ability.source.label ?? ability.source.name,
+                        ...(isSystemQuery && {
+                            ability: { key: ability.key, limits: ability.limits },
+                        }),
                     });
 
                     if (!entry) continue;
 
-                    if (isAuraTarget(effect.target)) {
+                    if (isSystemQuery) {
+                        push(entry);
+                    } else if (
+                        isAuraTarget((effect as StaticEffect).target)
+                    ) {
                         auraEntries.push(entry);
-                        auraStrength += staticEffectStrength(effect, source);
+                        auraStrength += staticEffectStrength(
+                            effect as StaticEffect,
+                            source
+                        );
                     } else {
                         push(entry);
                     }
@@ -393,6 +457,37 @@ export function statWithModifiers(
     const value = Math.floor(base + m.flat + (base * m.percent) / 100);
 
     return m.atLeast === undefined ? value : Math.max(value, m.atLeast);
+}
+
+export interface StatDelta {
+    flat: number;
+    percent: number;
+    atLeast?: number;
+}
+
+/** One pass for several plain stats; stats without any effect are absent from the map */
+export function collectStatDeltas(
+    participants: BattleParticipant[],
+    id: string,
+    stats: readonly StatKey[]
+): Map<StatKey, StatDelta> {
+    const out = new Map<StatKey, StatDelta>();
+
+    for (const e of collectModifiers(participants, id, { stats }).entries) {
+        if (!e.stat) continue;
+
+        const d = out.get(e.stat) ?? { flat: 0, percent: 0 };
+
+        d.flat += e.flat;
+        d.percent += e.percent;
+
+        if (e.atLeast !== undefined)
+            d.atLeast = Math.max(d.atLeast ?? 0, e.atLeast);
+
+        out.set(e.stat, d);
+    }
+
+    return out;
 }
 
 export function findFlags<F extends FlagKey>(

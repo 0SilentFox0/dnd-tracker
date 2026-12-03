@@ -3,6 +3,8 @@ import { participantChars } from '../combat/participant';
 import { selfSlMod, selfTestMod } from '../conditions/test-mod';
 import { editionOf } from '../edition';
 import { resolvePercentileTest } from '../percentile';
+import { resolveModeSources } from '../percentile/advantage';
+import { WFRP_TEST_GROUPS, wfrpTestBonus } from '../percentile/test-bonus';
 import { wfrpState, withWfrpState } from '../state';
 import { CHANNEL_LOSS_DIE, CHANNEL_MAX_SL, WORST_ROLL } from './constants';
 
@@ -33,9 +35,18 @@ export function wfrpChannel(
 
     const canon = editionOf(ctx.rules).magicModel === 'canon5e';
 
+    const bonus = wfrpTestBonus([p], p.basicInfo.id, {
+        skill: 'channelling',
+        characteristic: 'wp',
+        groups: [WFRP_TEST_GROUPS.magick],
+    });
+
+    const modeOf = resolveModeSources(bonus.modes);
+
     const test = resolvePercentileTest({
         target,
-        slModifier: selfSlMod(p, editionOf(ctx.rules)),
+        slModifier: selfSlMod(p, editionOf(ctx.rules)) + bonus.sl + modeOf.slMod,
+        mode: modeOf.mode,
         slModel: editionOf(ctx.rules).slModel,
         doubles: canon,
         rng: ctx.rng,

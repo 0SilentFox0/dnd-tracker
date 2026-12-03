@@ -5,6 +5,8 @@ import { unitTraits } from './units';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
+import { WfrpTestModSchema } from '@/systems/wfrp/rules/ability-effects';
+import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
@@ -144,7 +146,9 @@ export function spellMagicOf(row: Row): { cn: number; kind: string } | null {
 
 const SPELL_ROLL = { spellRoll: 100 };
 
-export type SupportEffect = 'sense' | 'speed' | 'charm' | 'grant';
+export type SupportEffect = 'sense' | 'speed' | 'charm' | 'grant' | 'stat';
+
+const CHAR_STAT_KEYS: readonly string[] = Object.values(CHAR_STATS);
 
 /** Non-damage effects the wfrp engine honours: sense flag and speed modifier (timed, on self or an ally), charm (on an enemy) */
 function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
@@ -157,6 +161,15 @@ function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
         e.flat > 0
     )
         return 'speed';
+
+    if (
+        e.kind === 'modifyStat' &&
+        typeof e.stat === 'string' &&
+        (CHAR_STAT_KEYS.includes(e.stat) || e.stat === 'initiative') &&
+        typeof e.flat === 'number' &&
+        e.flat !== 0
+    )
+        return 'stat';
 
     if (e.kind === 'grantAbility') return 'grant';
 
@@ -178,6 +191,7 @@ const GRANT_STATS: readonly string[] = [
     'maxHp',
     'initiative',
     'speed',
+    ...CHAR_STAT_KEYS,
 ];
 
 function grantIssues(rec: Record<string, unknown>, issues: string[]) {
@@ -196,6 +210,8 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 (TALENT_KINDS as readonly unknown[]).includes(e.talent)) ||
             (typeof e.kind === 'string' &&
                 GRANT_TRAIT_KINDS.includes(e.kind)) ||
+            (e.kind === 'wfrpTestMod' &&
+                WfrpTestModSchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
             (e.kind === 'modifyStat' &&
                 typeof e.stat === 'string' &&
@@ -210,13 +226,31 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
 
 interface EffectKinds {
     power: string | null;
-    support: SupportEffect | null;
+    supports: SupportEffect[];
+}
+
+const isPercentOfDamage = (amount: unknown) =>
+    isRecord(amount) && amount.percentOf === 'eventDamage';
+
+/** A rider rides on the power of the same spell and has no duration: drain max HP from the damage dealt, or heal the caster for a share of it */
+function riderKindOf(e: Record<string, unknown>): string | null {
+    if (
+        e.kind === 'maxHpBoost' &&
+        e.reduce === true &&
+        e.fromDamageDealt === true &&
+        isPercentOfDamage(e.amount)
+    )
+        return 'maxHpBoost';
+
+    return e.kind === 'heal' && isPercentOfDamage(e.amount) ? 'heal' : null;
 }
 
 function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
-    if (effects.length > 1) issues.push('a spell may have at most one effect');
+    const found: EffectKinds = { power: null, supports: [] };
 
-    const found: EffectKinds = { power: null, support: null };
+    let powers = 0;
+
+    let riders = 0;
 
     for (const e of effects) {
         const rec = isRecord(e) ? e : {};
@@ -226,7 +260,7 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
         const support = supportKindOf(rec);
 
         if (support) {
-            found.support ??= support;
+            found.supports.push(support);
 
             if (!isRecord(rec.duration))
                 issues.push(`${support} effect needs a duration`);
@@ -236,13 +270,29 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
             continue;
         }
 
+        const rider = riderKindOf(rec);
+
+        if (rider) {
+            riders += 1;
+
+            if (rec.duration !== undefined)
+                issues.push(`${rider} rider takes no duration`);
+
+            if (rider === 'heal' && rec.target !== 'self')
+                issues.push('heal rider must target "self"');
+
+            continue;
+        }
+
         if (k !== 'dealDamage' && k !== 'heal') {
             issues.push(
-                `effect "${String(k)}" is not allowed (dealDamage, heal, flag sense, modifyStat speed, charm or grantAbility only)`
+                `effect "${String(k)}" is not allowed (dealDamage, heal, flag sense, modifyStat speed/initiative/characteristic, charm, grantAbility or a damage rider only)`
             );
 
             continue;
         }
+
+        powers += 1;
 
         found.power ??= k;
 
@@ -252,6 +302,11 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
         if (k === 'dealDamage' && rec.damageType !== 'magic')
             issues.push('dealDamage needs damageType "magic"');
     }
+
+    if (powers > 1) issues.push('a spell may have at most one power effect');
+
+    if (riders > 0 && powers === 0)
+        issues.push('a rider needs a damage or heal power in the same spell');
 
     return found;
 }
@@ -274,24 +329,26 @@ function targetingIssues(
     if (kind === 'template' && shape !== 'circle')
         issues.push('template targeting must be a "circle"');
 
-    if (effect.support) {
+    if (effect.supports.length > 0) {
         if (hasAttribute)
             issues.push('a support spell cannot carry an attribute');
 
-        const alliedArea =
-            effect.support === 'grant' &&
-            (kind === 'area' || kind === 'template') &&
-            side === 'ally';
+        for (const support of new Set(effect.supports)) {
+            const alliedArea =
+                support === 'grant' &&
+                (kind === 'area' || kind === 'template') &&
+                side === 'ally';
 
-        const fits =
-            effect.support === 'charm'
-                ? kind === 'enemy'
-                : kind === 'self' || kind === 'ally' || alliedArea;
+            const fits =
+                support === 'charm'
+                    ? kind === 'enemy'
+                    : kind === 'self' || kind === 'ally' || alliedArea;
 
-        if (!fits)
-            issues.push(
-                `targeting "${kind}" does not fit a ${effect.support} spell`
-            );
+            if (!fits)
+                issues.push(
+                    `targeting "${kind}" does not fit a ${support} spell`
+                );
+        }
 
         return;
     }

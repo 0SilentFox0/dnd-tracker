@@ -66,5 +66,14 @@ export function moduleVocab<K extends VocabKind>(
     return out;
 }
 
+/** Module id owning the first entry of `kind` with this id */
+export function vocabOwner(kind: VocabKind, id: string): string | undefined {
+    return (SYSTEM_META as readonly SystemMeta[]).find((meta) =>
+        (meta.vocab?.[kind] as readonly { id: string }[] | undefined)?.some(
+            (e) => e.id === id
+        )
+    )?.module;
+}
+
 export const vocabIds = (kind: VocabKind): ReadonlySet<string> =>
     new Set(moduleVocab(kind).map((e) => e.id));

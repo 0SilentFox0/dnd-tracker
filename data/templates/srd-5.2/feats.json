@@ -145,7 +145,27 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Peerless Aim.** When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn.",
-    "abilities": [],
+    "abilities": [
+      {
+        "id": "peerless-aim",
+        "name": "Peerless Aim",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Peerless Aim.** When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn.",
+        "trigger": {
+          "event": "passive"
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "roll": "attack",
+            "mode": "missToHit",
+            "maxMiss": 20
+          }
+        ]
+      }
+    ],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -189,7 +209,37 @@
     },
     "repeatable": false,
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Improve Fate.** When you or another creature within 60 feet of you succeeds on or fails a D20 Test, you can roll 2d4 and apply the total rolled as a bonus or penalty to the d20 roll. Once you use this benefit, you can't use it again until you roll Initiative or finish a Short or Long Rest.",
-    "abilities": [],
+    "abilities": [
+      {
+        "id": "improve-fate",
+        "name": "Improve Fate",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Improve Fate.** When you or another creature within 60 feet of you succeeds on or fails a D20 Test, you can roll 2d4 and apply the total rolled as a bonus or penalty to the d20 roll. Once you use this benefit, you can't use it again until you roll Initiative or finish a Short or Long Rest.",
+        "trigger": {
+          "event": "passive"
+        },
+        "limits": {
+          "perBattle": 1
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "roll": "d20",
+            "mode": "addDice",
+            "dice": "2d4",
+            "rangeFeet": 60,
+            "target": "allAllies"
+          },
+          {
+            "kind": "rollModifier",
+            "roll": "d20",
+            "mode": "addDice",
+            "dice": "2d4",
+            "rangeFeet": 60,
+            "target": "allEnemies"
+          }
+        ]
+      }
+    ],
     "choices": [
       {
         "id": "ability-score-increase",
@@ -436,7 +486,40 @@
     },
     "repeatable": false,
     "description": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit.",
-    "abilities": [],
+    "abilities": [
+      {
+        "id": "great-weapon-fighting",
+        "name": "Great Weapon Fighting",
+        "description": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit.",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "attackKind",
+              "kind": "melee"
+            },
+            {
+              "type": "weaponTrait",
+              "traits": [
+                "twoHanded",
+                "versatile"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "roll": "damage",
+            "mode": "floor",
+            "min": 3
+          }
+        ]
+      }
+    ],
     "choices": []
   },
   {
@@ -630,7 +713,33 @@
     "prerequisite": {},
     "repeatable": false,
     "description": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target.",
-    "abilities": [],
+    "abilities": [
+      {
+        "id": "savage-attacker",
+        "name": "Savage Attacker",
+        "description": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target.",
+        "trigger": {
+          "event": "passive"
+        },
+        "condition": {
+          "type": "not",
+          "condition": {
+            "type": "attackKind",
+            "kind": "magic"
+          }
+        },
+        "limits": {
+          "perTurn": 1
+        },
+        "effects": [
+          {
+            "kind": "rollModifier",
+            "roll": "damage",
+            "mode": "keepHigher"
+          }
+        ]
+      }
+    ],
     "choices": []
   },
   {

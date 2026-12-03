@@ -24,6 +24,7 @@ import {
     ROLL_STATS,
     SAVE_SOURCE_TAGS,
     STAT_KEYS,
+    statFlag,
     type StatKey,
 } from './kinds';
 import { MODULE_EFFECT_SCHEMAS } from './module-effects';
@@ -106,6 +107,13 @@ const ModifyStatSchema = z
         message: 'abilities.validation.atLeastScope',
         path: ['atLeast'],
     })
+    .refine(
+        (e) =>
+            !statFlag(e.stat, 'numericOnly') ||
+            ((e.flat === undefined || typeof e.flat === 'number') &&
+                (e.percent === undefined || typeof e.percent === 'number')),
+        { message: 'abilities.validation.numericStatOnly', path: ['flat'] }
+    )
     .refine(
         (e) =>
             e.roll === undefined ||

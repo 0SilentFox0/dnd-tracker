@@ -87,7 +87,7 @@ describe('ability schema with module vocab', () => {
             'morale',
             'minTargets',
         ]);
-        expect(TIMED_STATS).toEqual([
+        expect(TIMED_STATS.filter((k) => !k.startsWith('wfrp'))).toEqual([
             'armor',
             'attackBonus',
             'critThreshold',
@@ -98,6 +98,7 @@ describe('ability schema with module vocab', () => {
             'savingThrow',
             'checkBonus',
         ]);
+        expect(TIMED_STATS).toContain('wfrpWs');
         expect(STAT_KEYS).toContain('morale');
     });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import '@/lib/test/install-systems';
 import { stubImportDeps } from '@/lib/server/content/__tests__/stub-import-deps';
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
@@ -188,7 +189,7 @@ describe('shared overlay compatibility', () => {
             fs.readFileSync(path.join(SRD_DATA_DIR, 'i18n', 'uk.json'), 'utf8')
         ) as TranslationsV2;
 
-        expect(Object.keys(translations)).toHaveLength(9317);
+        expect(Object.keys(translations)).toHaveLength(9325);
         expect(
             Object.keys(translations).filter((key) => !entries.has(key))
         ).toEqual([]);
