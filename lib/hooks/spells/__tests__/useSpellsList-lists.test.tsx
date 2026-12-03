@@ -23,7 +23,9 @@ vi.mock('@/lib/hooks/spells/useSpells', () => ({
         ],
         isLoading: false,
     }),
-    useSpellGroups: () => ({ data: [] }),
+    useSpellGroups: () => ({
+        data: [{ id: 'g1', name: 'Empty group' }],
+    }),
     useRemoveSpellFromGroup: () => ({ mutate: vi.fn() }),
     useMoveSpellToGroup: () => ({ mutate: vi.fn() }),
     useDeleteAllSpells: () => ({ mutateAsync: vi.fn() }),
@@ -51,5 +53,17 @@ describe('useSpellsList: list filter', () => {
         act(() => result.current.listFilter.set('Cleric'));
 
         expect(count()).toBe(1);
+    });
+
+    it('keeps empty spell groups visible unless a filter is active', () => {
+        const { result } = renderHook(() => useSpellsList('c1'));
+
+        const names = () => result.current.view.groups.map(([n]) => n);
+
+        expect(names()).toContain('Empty group');
+
+        act(() => result.current.listFilter.set('Cleric'));
+
+        expect(names()).not.toContain('Empty group');
     });
 });

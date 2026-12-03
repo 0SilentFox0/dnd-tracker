@@ -48,13 +48,23 @@ export function useSpellsList(campaignId: string) {
 
     const search = useSearch(tagged, spellFields);
 
-    const groups = useMemo(
-        () =>
-            convertGroupedSpellsToArray(
-                groupSpellsByGroupAndLevel(search.items)
-            ),
-        [search.items]
-    );
+    const filtering = search.isActive || listTag !== null;
+
+    const groups = useMemo(() => {
+        const grouped = convertGroupedSpellsToArray(
+            groupSpellsByGroupAndLevel(search.items)
+        );
+
+        if (filtering) return grouped;
+
+        const present = new Set(grouped.map(([name]) => name));
+
+        const empty = spellGroups
+            .filter((g) => !present.has(g.name))
+            .map((g) => [g.name, []] as [string, [number, Spell[]][]]);
+
+        return [...grouped, ...empty];
+    }, [search.items, spellGroups, filtering]);
 
     return {
         spells,

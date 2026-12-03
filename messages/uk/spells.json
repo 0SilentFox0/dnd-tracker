@@ -45,6 +45,7 @@
     "removeAllConfirm": "Видалити всі з групи"
   },
   "list": {
+    "emptyGroup": "У цій групі ще немає заклинань",
     "count": "{count, plural, one {# заклинання} few {# заклинання} many {# заклинань} other {# заклинання}}",
     "deleteLevel": {
       "title": "Видалити всі заклинання рівня?",

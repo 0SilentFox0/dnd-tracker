@@ -96,6 +96,11 @@ export function SpellGroupAccordion({
                     defaultValue={levels.map(([level]) => String(level))}
                     className="space-y-2"
                 >
+                    {levels.length === 0 && (
+                        <p className="px-3 py-2 text-sm text-hud-muted">
+                            {t('list.emptyGroup')}
+                        </p>
+                    )}
                     {levels.map(([level, levelSpells], levelIndex) => {
                         return (
                             <SpellLevelAccordion

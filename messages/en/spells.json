@@ -45,6 +45,7 @@
     "removeAllConfirm": "Remove all from group"
   },
   "list": {
+    "emptyGroup": "No spells in this group yet",
     "count": "{count, plural, one {# spell} other {# spells}}",
     "deleteLevel": {
       "title": "Delete all spells of this level?",
