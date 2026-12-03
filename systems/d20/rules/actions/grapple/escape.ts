@@ -1,7 +1,13 @@
 import { escapeAgainstDc, escapeContest } from './contest';
 import type { GrappleActionInput, GrappleActionResult } from './types';
 
-import { findParticipant, joinLines, removeEffects, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
+import {
+    findParticipant,
+    joinLines,
+    removeEffects,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

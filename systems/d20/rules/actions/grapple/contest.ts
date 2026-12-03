@@ -1,6 +1,10 @@
 import type { RollInput } from './types';
 
-import { replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import {
+    replaceParticipant,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { getSpellSaveDC } from '@/lib/utils/common/calculations';
 import { checkBonus, rollCheck } from '@/systems/d20/rules/checks/roll-check';
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';

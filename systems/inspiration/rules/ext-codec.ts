@@ -1,5 +1,5 @@
 import { isRecord } from '@/lib/utils/common/is-record';
-import { flag, registerD20Ext } from '@/systems/d20/rules/public';
+import { readTrueFlag, registerD20Ext } from '@/systems/d20/rules/public';
 
 declare module '@/systems/d20/rules/public' {
     interface D20ParticipantState {
@@ -14,9 +14,13 @@ registerD20Ext({
     read: (ext, raw) => {
         const own = isRecord(ext) ? ext : undefined;
 
-        const available = own ? flag(own.available) : flag(raw.inspiration);
+        const available = own
+            ? readTrueFlag(own.available)
+            : readTrueFlag(raw.inspiration);
 
-        const spent = own ? flag(own.spent) : flag(raw.inspirationSpent);
+        const spent = own
+            ? readTrueFlag(own.spent)
+            : readTrueFlag(raw.inspirationSpent);
 
         return {
             ...(available && { inspiration: true as const }),

@@ -9,7 +9,23 @@ import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
 import { MAX_EXHAUSTION } from '@/lib/constants/exhaustion';
 import { isCustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
 import { releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
-import { type ApplyConditionOptions, type ApplyConditionResult, type ConditionKey, dynamicTextRef, exhaustionLevel, findFlags, findParticipant, hasCondition, hasEffectMarker, removeEffects, syncExhaustion, textRef, updateParticipant, upsertLabeled, withActiveEffects } from '@/lib/utils/battle/kit';
+import {
+    type ApplyConditionOptions,
+    type ApplyConditionResult,
+    type ConditionKey,
+    dynamicTextRef,
+    exhaustionLevel,
+    findFlags,
+    findParticipant,
+    hasCondition,
+    hasEffectMarker,
+    removeEffects,
+    syncExhaustion,
+    textRef,
+    updateParticipant,
+    upsertLabeled,
+    withActiveEffects,
+} from '@/lib/utils/battle/kit';
 import { durationRef } from '@/lib/utils/duration/format';
 import {
     concentrationBroken,
@@ -96,13 +112,17 @@ const exhaustionEffects = (
                     status: CombatStatus.DEAD,
                 },
             },
-            messages: [textRef('battleActions.condition.exhaustionDeath', { name })],
+            messages: [
+                textRef('battleActions.condition.exhaustionDeath', { name }),
+            ],
         };
 
     if (variant === '2014' && level >= 4 && !hadHalved)
         return {
             next: halveMaxHp(next, timedKey),
-            messages: [textRef('battleActions.condition.exhaustionHalved', { name })],
+            messages: [
+                textRef('battleActions.condition.exhaustionHalved', { name }),
+            ],
         };
 
     return { next, messages: [] };
@@ -192,7 +212,12 @@ export function applyCondition5e(
         };
 
     if (opts.key === 'exhaustion') {
-        const exhausted = exhaustionEffects(next, variant, hadHalved, opts.timedKey);
+        const exhausted = exhaustionEffects(
+            next,
+            variant,
+            hadHalved,
+            opts.timedKey
+        );
 
         next = exhausted.next;
 

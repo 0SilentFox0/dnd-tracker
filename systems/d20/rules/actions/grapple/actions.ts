@@ -1,13 +1,22 @@
-import { D20_CONDITION_SET } from '../../conditions';
-import { tooBigToHold } from '../size-limit';
 import { contest } from './contest';
-import { grappleTimedKey } from './links';
+import { grappleKey } from './links';
 import type { GrappleActionInput, GrappleActionResult } from './types';
 
 import { reject } from '@/lib/utils/battle/actions/errors';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import { pushAway } from '@/lib/utils/battle/grid/push';
-import { conditionSourceIds, coreTimedKey, findParticipant, hasCondition, joinLines, PERMANENT_ROUNDS, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
+import {
+    conditionSourceIds,
+    coreTimedKey,
+    findParticipant,
+    hasCondition,
+    joinLines,
+    PERMANENT_ROUNDS,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
+import { tooBigToHold } from '@/systems/d20/rules/actions/size-limit';
+import { D20_CONDITION_SET } from '@/systems/d20/rules/conditions';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -76,7 +85,7 @@ export function runGrapple(input: GrappleActionInput): GrappleActionResult {
         input,
         target,
         'grappled',
-        grappleTimedKey(actor.basicInfo.id)
+        grappleKey(actor.basicInfo.id)
     );
 
     return {

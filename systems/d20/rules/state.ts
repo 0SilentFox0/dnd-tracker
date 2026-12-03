@@ -5,7 +5,7 @@ import type { BattleParticipant } from '@/types/battle';
 type BattleData = BattleParticipant['battleData'];
 
 /** Addons add their own fields through module augmentation and register an ext codec */
- 
+
 export interface D20ParticipantState {}
 
 export interface D20ExtCodec {
@@ -22,17 +22,10 @@ export interface D20ExtCodec {
 const codecs = new Map<string, D20ExtCodec>();
 
 export const registerD20Ext = (codec: D20ExtCodec): void => {
-    const existing = codecs.get(codec.key);
-
-    if (existing === codec) return;
-
-    if (existing)
-        throw new Error(`d20 ext codec already registered: ${codec.key}`);
-
     codecs.set(codec.key, codec);
 };
 
-export const flag = (raw: unknown): true | undefined =>
+export const readTrueFlag = (raw: unknown): true | undefined =>
     raw === true ? true : undefined;
 
 /** Module state sits in `ext`; the flat fields are the pre-ext shape, read as a fallback and dropped on the next write */

@@ -1,12 +1,22 @@
-import { GRAPPLE_KEY_PREFIX, grappledBy, grappleKey, releaseGrapples } from '@/lib/utils/battle/conditions/grapple-links';
+import {
+    GRAPPLE_KEY_PREFIX,
+    grappledBy,
+    grappleKey,
+    releaseGrapples,
+} from '@/lib/utils/battle/conditions/grapple-links';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
-import { hasCondition, isActive, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
+import {
+    hasCondition,
+    isActive,
+    replaceParticipant,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
-export const grappleTimedKey = (grapplerId: string) => grappleKey(grapplerId);
+export { grappleKey };
 
 const isGrappleEffect = (
     e: BattleParticipant['battleData']['activeEffects'][number]
