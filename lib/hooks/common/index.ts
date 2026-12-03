@@ -3,6 +3,7 @@ export { ConfirmContext, type ConfirmFn } from './confirm-context';
 export { prefersReducedMotion } from './media-query';
 export { shortcutBlocked } from './shortcut-guard';
 export {
+    createKeyedStorage,
     createSessionFlag,
     createStorageFlag,
     createStorageNumber,

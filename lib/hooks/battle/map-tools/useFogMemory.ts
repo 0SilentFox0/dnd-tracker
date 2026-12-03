@@ -1,15 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-import { decodeFogMemory, encodeFogMemory } from '@/lib/utils/battle/fog/memory';
+import {
+    createKeyedStorage,
+    createStorageValue,
+    useStorageValue,
+} from '@/lib/hooks/common';
+import {
+    decodeFogMemory,
+    encodeFogMemory,
+} from '@/lib/utils/battle/fog/memory';
 import { normalizeRevealedRuns } from '@/lib/utils/battle/fog/revealed-runs';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 
 const keyOf = (battleId: string, viewerId: string) =>
     `dnd-tracker:fog:v1:${battleId}:${viewerId}`;
 
-const getServerSnapshot = () => null;
+const storeOf = createKeyedStorage((key) =>
+    createStorageValue<string | null>(key, null, {
+        parse: (raw) => raw,
+        serialize: (raw) => raw,
+    })
+);
 
 export function useFogMemory({
     battleId,
@@ -28,40 +41,9 @@ export function useFogMemory({
 
     const [remember, setRemember] = useState(true);
 
-    const storageKey = keyOf(battleId, viewerId);
+    const store = storeOf(keyOf(battleId, viewerId));
 
-    const getSnapshot = useCallback(() => {
-        try {
-            return window.localStorage.getItem(storageKey);
-        } catch {
-            return null;
-        }
-    }, [storageKey]);
-
-    const subscribe = useCallback(
-        (notify: () => void) => {
-            const onStorage = (event: StorageEvent) => {
-                if (event.key === storageKey) notify();
-            };
-
-            const onLocalChange = () => notify();
-
-            window.addEventListener('storage', onStorage);
-            window.addEventListener('fog-memory-change', onLocalChange);
-
-            return () => {
-                window.removeEventListener('storage', onStorage);
-                window.removeEventListener('fog-memory-change', onLocalChange);
-            };
-        },
-        [storageKey]
-    );
-
-    const rawMemory = useSyncExternalStore(
-        subscribe,
-        getSnapshot,
-        getServerSnapshot
-    );
+    const rawMemory = useStorageValue(store, null);
 
     const storedRuns = useMemo(
         () => decodeFogMemory(rawMemory, { cols, rows }),
@@ -95,19 +77,10 @@ export function useFogMemory({
     useEffect(() => {
         if (!enabled) return;
 
-        try {
-            if (remember)
-                window.localStorage.setItem(
-                    storageKey,
-                    encodeFogMemory(exploredRuns, { cols, rows })
-                );
-            else window.localStorage.removeItem(storageKey);
-
-            window.dispatchEvent(new Event('fog-memory-change'));
-        } catch {
-            // Private browsing or storage quota: in-memory exploration still works.
-        }
-    }, [enabled, remember, storageKey, exploredRuns, cols, rows]);
+        store.set(
+            remember ? encodeFogMemory(exploredRuns, { cols, rows }) : null
+        );
+    }, [enabled, remember, store, exploredRuns, cols, rows]);
 
     const explored = useMemo(() => {
         const cells = new Set<string>();

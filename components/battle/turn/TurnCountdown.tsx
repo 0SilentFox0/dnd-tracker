@@ -4,6 +4,8 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
+import { useNow } from '@/lib/hooks/common';
+import { clamp } from '@/lib/utils/common/clamp';
 
 export function TurnCountdown({
     seconds,
@@ -18,27 +20,30 @@ export function TurnCountdown({
 }) {
     const t = useTranslations('battle.countdown');
 
-    const [left, setLeft] = useState(seconds);
+    const [run, setRun] = useState({ seconds, started: 0, stopped: false });
 
     const elapse = useEffectEvent(onElapsed);
 
+    const now = useNow(250, !run.stopped);
+
+    let cur = run;
+
+    if (run.seconds !== seconds || run.started === 0) {
+        cur = { seconds, started: now, stopped: false };
+        setRun(cur);
+    }
+
+    const left = clamp(
+        seconds - Math.floor((now - cur.started) / 1_000),
+        0,
+        seconds
+    );
+
+    if (left <= 0 && !cur.stopped) setRun({ ...cur, stopped: true });
+
     useEffect(() => {
-        const started = Date.now();
-
-        const id = setInterval(() => {
-            const remaining =
-                seconds - Math.floor((Date.now() - started) / 1_000);
-
-            setLeft(Math.max(0, remaining));
-
-            if (remaining <= 0) {
-                clearInterval(id);
-                elapse();
-            }
-        }, 250);
-
-        return () => clearInterval(id);
-    }, [seconds]);
+        if (run.stopped) elapse();
+    }, [run.stopped, run.started]);
 
     return (
         <div className="relative mt-2 flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 overflow-hidden border border-[var(--enemy)] bg-[var(--enemy)]/20 px-3.5 py-1.5">

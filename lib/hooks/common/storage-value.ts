@@ -10,7 +10,8 @@ export interface StorageValue<T> {
 
 export interface StorageCodec<T> {
     parse(raw: string | null): T;
-    serialize(value: T): string;
+    /** `null` removes the key. */
+    serialize(value: T): string | null;
 }
 
 /**
@@ -29,6 +30,8 @@ export function createStorageValue<T>(
     const listeners = new Set<() => void>();
 
     let cached: T | undefined;
+
+    let loaded = false;
 
     let unheard = false;
 
@@ -50,17 +53,29 @@ export function createStorageValue<T>(
             return;
 
         cached = read();
+        loaded = true;
         notify();
     };
 
     return {
-        get: () => (cached ??= read()),
+        get() {
+            if (!loaded) {
+                cached = read();
+                loaded = true;
+            }
+
+            return cached as T;
+        },
         set(value) {
             // via parse, so the cache and storage hold the same normalized (clamped) value another tab will read
             cached = codec.parse(codec.serialize(value));
+            loaded = true;
 
             try {
-                area().setItem(key, codec.serialize(cached));
+                const raw = codec.serialize(cached);
+
+                if (raw === null) area().removeItem(key);
+                else area().setItem(key, raw);
             } catch {
                 // private mode: the value just won't persist
             }
@@ -70,7 +85,7 @@ export function createStorageValue<T>(
         subscribe(onChange) {
             if (!listeners.size) {
                 // Another tab may have changed the value while nobody listened for `storage` events.
-                if (unheard) cached = undefined;
+                if (unheard) loaded = false;
 
                 if (storage === 'local')
                     window.addEventListener('storage', onStorage);
@@ -124,6 +139,24 @@ export function createStorageNumber(
         },
         serialize: String,
     });
+}
+
+/** One cached store per dynamic key (per battle, per map): `store(key)` returns the same instance each time. */
+export function createKeyedStorage<T>(
+    make: (key: string) => StorageValue<T>
+): (key: string) => StorageValue<T> {
+    const stores = new Map<string, StorageValue<T>>();
+
+    return (key) => {
+        let store = stores.get(key);
+
+        if (!store) {
+            store = make(key);
+            stores.set(key, store);
+        }
+
+        return store;
+    };
 }
 
 export function useStorageValue<T>(store: StorageValue<T>, serverValue: T): T {

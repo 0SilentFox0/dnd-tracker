@@ -1,30 +1,28 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer } from 'react';
 
+import {
+    compendiumImportReducer,
+    initialCompendiumImportState,
+    withExcludedKey,
+} from './compendium-import-state';
 import { type CompendiumPhase, compendiumPhaseOf } from './compendium-phase';
 import { compendiumRunOpener } from './compendiumRunOpener';
 import { compendiumKeys } from './keys';
+import { useCompendiumFileSelect } from './useCompendiumFileSelect';
 import { useCompendiumMedia } from './useCompendiumMedia';
 import { useCompendiumRequests } from './useCompendiumRequests';
 import { useCompendiumSelection } from './useCompendiumSelection';
 
-import type { JsonRecord } from '@/lib/constants/compendium-import';
 import { useImportCore } from '@/lib/hooks/content-import';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { readCompendiumFile } from '@/lib/utils/compendium-import/file';
 import {
-    categoryInventory,
     compendiumErrorMessage,
     excludeAllBlocked,
     projectInput,
 } from '@/lib/utils/compendium-import/flow';
 import { reportMediaProgress } from '@/lib/utils/compendium-import/media-loop';
-import type {
-    CompendiumOptions,
-    CompendiumPreview,
-    CompendiumReport,
-    ImportInput,
-} from '@/types/compendium-import';
+import type { CompendiumOptions } from '@/types/compendium-import';
 
 export type { CompendiumPhase };
 
@@ -35,22 +33,12 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
 
     const t = useTranslator('compendium');
 
-    const [root, setRoot] = useState<JsonRecord | null>(null),
-        [file, setFile] = useState<{ name: string; size: number } | null>(null),
-        [options, setOptions] = useState<CompendiumOptions>({});
+    const [state, dispatch] = useReducer(
+        compendiumImportReducer,
+        initialCompendiumImportState
+    );
 
-    const [preview, setPreview] = useState<CompendiumPreview | null>(null),
-        [input, setInput] = useState<ImportInput | null>(null),
-        [result, setResult] = useState<CompendiumReport | null>(null);
-
-    const [rights, setRights] = useState(false),
-        [reading, setReading] = useState(false),
-        [failure, setFailure] = useState<{
-            error?: unknown;
-            key: string;
-        } | null>(null);
-
-    const key = useRef('');
+    const { root, options, preview, input, rights, reading, failure } = state;
 
     const media = useCompendiumMedia(campaignId);
 
@@ -63,11 +51,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         requests.openRun.isPending;
 
     const invalidate = useCallback(() => {
-        setPreview(null);
-        setInput(null);
-        setResult(null);
-        setRights(false);
-        key.current = '';
+        dispatch({ type: 'invalidate' });
     }, []);
 
     const {
@@ -81,44 +65,20 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
         setChapterExclusions,
     } = useCompendiumSelection(invalidate);
 
+    const fail = (error: unknown, failureKey: string) =>
+        dispatch({ type: 'failure', failure: { error, key: failureKey } });
+
     const changeOptions = (value: CompendiumOptions) => {
-        setOptions(value);
-        invalidate();
+        dispatch({ type: 'options', options: value, invalidate: true });
     };
 
-    const selectFile = useCallback(
-        async (picked: File) => {
-            const abort = startRequest();
-
-            setReading(true);
-            setFailure(null);
-            setFile({ name: picked.name, size: picked.size });
-            setRoot(null);
-            invalidate();
-            setOptions({});
-            setExcludedChapters([]);
-            try {
-                const parsed = await readCompendiumFile(picked, abort.signal);
-
-                if (abort.signal.aborted) return;
-
-                setRoot(parsed);
-                setCategories(
-                    categoryInventory(parsed)
-                        .filter((row) => row.selected)
-                        .map((row) => row.kind)
-                );
-            } catch (e) {
-                if (!abort.signal.aborted) {
-                    setFile(null);
-                    setFailure({ error: e, key: 'errors.readFailed' });
-                }
-            } finally {
-                if (!abort.signal.aborted) setReading(false);
-            }
-        },
-        [invalidate, setCategories, setExcludedChapters, startRequest]
-    );
+    const selectFile = useCompendiumFileSelect({
+        dispatch,
+        invalidate,
+        startRequest,
+        setCategories,
+        setExcludedChapters,
+    });
 
     useEffect(() => {
         if (initialFile) void selectFile(initialFile);
@@ -127,8 +87,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
     async function runPreview(nextOptions = options) {
         if (!root) return;
 
-        setFailure(null);
-        invalidate();
+        dispatch({ type: 'previewStarted' });
 
         const abort = startRequest();
 
@@ -147,19 +106,21 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
 
             if (abort.signal.aborted) return;
 
-            setPreview(data);
-            setInput(next);
-            key.current = crypto.randomUUID();
+            dispatch({
+                type: 'previewed',
+                preview: data,
+                input: next,
+                idempotencyKey: crypto.randomUUID(),
+            });
         } catch (e) {
-            if (!abort.signal.aborted)
-                setFailure({ error: e, key: 'errors.previewFailed' });
+            if (!abort.signal.aborted) fail(e, 'errors.previewFailed');
         }
     }
 
     async function confirm() {
         if (!preview || !input || !rights || busy) return;
 
-        setFailure(null);
+        dispatch({ type: 'failure', failure: null });
 
         const abort = startRequest();
 
@@ -168,7 +129,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
                 body: {
                     input,
                     token: preview.token,
-                    idempotencyKey: key.current,
+                    idempotencyKey: state.idempotencyKey,
                     rightsConfirmed: rights,
                 },
                 signal: abort.signal,
@@ -176,12 +137,7 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
 
             if (abort.signal.aborted) return;
 
-            setResult(report);
-            setPreview(null);
-            setInput(null);
-            setRoot(null);
-            setFile(null);
-            setOptions({});
+            dispatch({ type: 'confirmed', result: report });
 
             const queued = reportMediaProgress(report);
 
@@ -189,13 +145,12 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
 
             void core.invalidate([compendiumKeys.all(campaignId)]);
         } catch (e) {
-            if (!abort.signal.aborted)
-                setFailure({ error: e, key: 'errors.confirmFailed' });
+            if (!abort.signal.aborted) fail(e, 'errors.confirmFailed');
         }
     }
 
     function applyExclusion(next: CompendiumOptions) {
-        setOptions(next);
+        dispatch({ type: 'options', options: next });
         void runPreview(next);
     }
 
@@ -211,33 +166,22 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
     };
 
     const excludeRow = (rowKey: string) =>
-        applyExclusion({
-            ...options,
-            excludedKeys: [...(options.excludedKeys ?? []), rowKey],
-        });
+        applyExclusion(withExcludedKey(options, rowKey));
 
     const openRun = compendiumRunOpener({
         media,
         invalidate,
-        reset: () => {
-            setRoot(null);
-            setFile(null);
-        },
-        setResult,
-        setFailure,
+        reset: () => dispatch({ type: 'sourceCleared' }),
+        setResult: (report) => dispatch({ type: 'result', result: report }),
+        setFailure: (next) => dispatch({ type: 'failure', failure: next }),
         load: requests.openRun.mutateAsync,
     });
 
     const close = () => {
         core.abort();
         media.stop();
-        setReading(false);
-        setFailure(null);
-        setRoot(null);
-        setFile(null);
+        dispatch({ type: 'closed' });
         setCategories([]);
-        setOptions({});
-        invalidate();
     };
 
     const phase = compendiumPhaseOf({
@@ -251,13 +195,13 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
     return {
         state: {
             root,
-            file,
+            file: state.file,
             categories,
             excludedChapters,
             options,
             preview,
             input,
-            result,
+            result: state.result,
             rights,
             targets: requests.targetList,
             busy,
@@ -274,12 +218,14 @@ export function useCompendiumImport(campaignId: string, initialFile?: File) {
             selectFile,
             changeOptions,
             applyOptions: applyExclusion,
-            setOptions,
+            setOptions: (value: CompendiumOptions) =>
+                dispatch({ type: 'options', options: value }),
             toggleCategory,
             selectCategories,
             toggleChapter,
             setChapterExclusions,
-            setRights,
+            setRights: (value: boolean) =>
+                dispatch({ type: 'rights', rights: value }),
             runPreview,
             confirm,
             excludeBlockedRows,
