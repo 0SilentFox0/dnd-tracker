@@ -42,6 +42,7 @@ export type DmToolId =
     | 'motion'
     | 'modeTools'
     | 'weather'
+    | 'light'
     | 'playerView'
     | 'fx'
     | 'followTurn';
@@ -99,6 +100,6 @@ export const DM_TOOLS: readonly DmToolDef[] = [
         'motion',
         'modeTools',
     ]),
-    ...def('atmosphere', 'simple', ['weather', 'playerView']),
+    ...def('atmosphere', 'simple', ['weather', 'light', 'playerView']),
     ...def('atmosphere', 'advanced', ['fx', 'followTurn']),
 ].map((tool) => (tool.id === 'playerView' ? { ...tool, hotkey: 'P' } : tool));

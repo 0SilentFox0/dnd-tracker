@@ -26,6 +26,7 @@ import { useMapStageTokens } from './tokens/useMapStageTokens';
 import type { MapStageProps } from './map-stage-types';
 
 import { modeUiOf } from '@/components/battle/modes';
+import { useLightEmitters } from '@/lib/hooks/battle';
 import {
     cellKey,
     cellsOf,
@@ -126,6 +127,8 @@ function MapStageImpl({
         [round, rotated, clickableBlocked, showBlocked, gridWindow, through]
     );
 
+    const emitters = useLightEmitters(participants, map);
+
     const { placed, onTokenClick, onTokenHover, movingId, from } =
         useMapStageTokens({
             map,
@@ -222,6 +225,7 @@ function MapStageImpl({
                     onStrokeStart={painting ? onStrokeStart : undefined}
                     scene={gridScene}
                     hazardFx={fxLive}
+                    emitters={emitters}
                 />
                 <WallsLayer map={map} ghost={edges?.ghost} />
                 {map.doors && Object.keys(map.doors).length > 0 && (

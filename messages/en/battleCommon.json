@@ -104,6 +104,11 @@
     "crypt": "Crypt",
     "clear": "Clear"
   },
+  "light": {
+    "bright": "Bright",
+    "dim": "Dim",
+    "darkness": "Darkness"
+  },
   "actors": {
     "system": "System",
     "dm": "DM"

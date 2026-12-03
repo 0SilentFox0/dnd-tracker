@@ -25,6 +25,8 @@ import {
     regionOutlinePath,
     unitOf,
 } from '@/lib/utils/battle/grid';
+import type { LightEmitter } from '@/lib/utils/battle/vision/light';
+import { lightShade } from '@/lib/utils/battle/vision/shade';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const NO_KEYS: string[] = [];
@@ -147,7 +149,10 @@ interface GridStaticProps {
     rotated: boolean;
     showBlocked?: boolean;
     hazardFx?: boolean;
+    emitters?: readonly LightEmitter[];
 }
+
+const NO_EMITTERS: readonly LightEmitter[] = [];
 
 export const GridStatic = memo(function GridStatic({
     map,
@@ -156,10 +161,35 @@ export const GridStatic = memo(function GridStatic({
     rotated,
     showBlocked,
     hazardFx,
+    emitters = NO_EMITTERS,
 }: GridStaticProps) {
     const g = useMemo(
         () => groupTerrain(map.terrain, blocked),
         [map.terrain, blocked]
+    );
+
+    const shade = useMemo(
+        () =>
+            lightShade(
+                {
+                    cols: map.cols,
+                    rows: map.rows,
+                    terrain: map.terrain,
+                    gridType: map.gridType,
+                    ambientLight: map.ambientLight,
+                },
+                emitters,
+                window
+            ),
+        [
+            map.cols,
+            map.rows,
+            map.terrain,
+            map.gridType,
+            map.ambientLight,
+            emitters,
+            window,
+        ]
     );
 
     const grid = gridOf(map);
@@ -175,6 +205,8 @@ export const GridStatic = memo(function GridStatic({
             difficultKind: regionFillPath(g.difficultKind, grid),
             difficult: regionFillPath(g.difficult, grid),
             obscured: regionFillPath(g.obscured, grid),
+            dark: regionFillPath(shade.dark, grid),
+            dim: regionFillPath(shade.dim, grid),
             zone: regionFillPath(g.zone, grid),
             damaging: regionFillPath(g.damaging, grid),
             timed: regionFillPath(g.timed, grid),
@@ -182,7 +214,7 @@ export const GridStatic = memo(function GridStatic({
             hazardOutline: regionOutlinePath(hazardKeys, grid),
             blocked: showBlocked ? regionFillPath(blocked, grid) : '',
         }),
-        [g, hazardKeys, blocked, showBlocked, grid]
+        [g, shade, hazardKeys, blocked, showBlocked, grid]
     );
 
     const flames = useMemo(
@@ -252,6 +284,16 @@ export const GridStatic = memo(function GridStatic({
                     data-obscured=""
                     d={paths.obscured}
                     fill={GRID_COLORS.obscured}
+                />
+            )}
+            {shade.dim.length > 0 && (
+                <path data-light="dim" d={paths.dim} fill={GRID_COLORS.dim} />
+            )}
+            {shade.dark.length > 0 && (
+                <path
+                    data-light="darkness"
+                    d={paths.dark}
+                    fill={GRID_COLORS.darkness}
                 />
             )}
             {layerKeys.length > 0 && (

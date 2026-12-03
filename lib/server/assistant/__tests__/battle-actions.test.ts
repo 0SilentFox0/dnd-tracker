@@ -246,6 +246,7 @@ describe('T11 battle adapters', () => {
             'map-door-toggle',
             'map-edge-remove',
             'map-fog',
+            'map-light',
             'map-update',
             'map-motion',
             'map-weather',

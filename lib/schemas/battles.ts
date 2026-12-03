@@ -607,6 +607,10 @@ export const mapWeatherSchema = z.object({
     weather: weatherKindSchema.nullable(),
 });
 
+export const mapLightSchema = z.object({
+    ambientLight: lightLevelSchema.nullable(),
+});
+
 export const mapBackgroundBodySchema = z.object({
     background: mapBackgroundSchema,
 });

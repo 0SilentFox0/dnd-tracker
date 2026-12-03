@@ -1,4 +1,8 @@
 {
+  "2026-12-03-light": {
+    "title": "Light, darkness and invisibility",
+    "body": "The map now has light: the DM sets ambient lighting (bright, dim, darkness), zones can be lit or dark, and light carriers (a torch, the Light spell) illuminate nearby cells. An attacker in darkness without darkvision, truesight or blindsight has disadvantage, and magical darkness is not pierced even by darkvision. New effects: See Invisible, Revealed (cancels the benefits of invisibility) and an In light condition. Dark and dim cells are marked on the map."
+  },
   "2026-12-03-off-map": {
     "title": "Banish, ethereal and swallow effects, flying and teleport options",
     "body": "Abilities can now take a creature off the map: banished, ethereal or swallowed by a host, with an optional escape check and damage each round. Off-map creatures show a badge in the initiative list and a faded token for the DM, and they return to their cell (or the nearest free one) when the effect ends. Movement modes such as flying and push or teleport options are available in the ability editor."

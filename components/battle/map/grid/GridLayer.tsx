@@ -7,6 +7,7 @@ import { GridMarks } from './GridMarks';
 import { GridDefs, GridStatic } from './GridStatic';
 
 import { blockedSet, type GridWindow } from '@/lib/utils/battle/grid';
+import type { LightEmitter } from '@/lib/utils/battle/vision/light';
 import type {
     BattleMapConfig,
     BattleMapView,
@@ -32,6 +33,7 @@ interface GridLayerProps {
     onStrokeStart?: (p: GridPoint, e: PointerEvent) => void;
     scene: GridScene;
     hazardFx?: boolean;
+    emitters?: readonly LightEmitter[];
 }
 
 export const GridLayer = memo(function GridLayer({
@@ -42,6 +44,7 @@ export const GridLayer = memo(function GridLayer({
     onStrokeStart,
     scene,
     hazardFx,
+    emitters,
 }: GridLayerProps) {
     const maskId = `battle-map-mask-${useId().replace(/:/g, '')}`;
 
@@ -60,6 +63,7 @@ export const GridLayer = memo(function GridLayer({
                 rotated={scene.rotated}
                 showBlocked={scene.showBlocked}
                 hazardFx={hazardFx}
+                emitters={emitters}
             />
             <GridMarks
                 map={map}

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import type { LightLevel } from '@/lib/constants/battle-light';
 import type { mapTerrainSchema } from '@/lib/schemas/battles';
 import {
     applyTerrain,
@@ -37,6 +38,15 @@ export function applyWeather(
     const { weather: _previous, ...rest } = map;
 
     return weather ? { ...rest, weather } : rest;
+}
+
+export function applyAmbientLight(
+    map: BattleMapConfig,
+    ambientLight: LightLevel | null
+): BattleMapConfig {
+    const { ambientLight: _previous, ...rest } = map;
+
+    return ambientLight ? { ...rest, ambientLight } : rest;
 }
 
 export function applyMotion(
