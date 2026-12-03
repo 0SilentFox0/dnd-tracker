@@ -1,6 +1,6 @@
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { listSpellOptions } from '@/lib/server/skills/page-loaders';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function NewSkillPage({
@@ -12,11 +12,7 @@ export default async function NewSkillPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    const spells = await prisma.spell.findMany({
-        where: { campaignId: id },
-        select: { id: true, name: true },
-        orderBy: { createdAt: 'desc' },
-    });
+    const spells = await listSpellOptions(id);
 
     return (
         <SystemDmPage

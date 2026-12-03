@@ -1,0 +1,39 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+import {
+    collectOversize,
+    countLines,
+    fileSizeProblems,
+} from './helpers/file-size';
+
+const exempt: Record<string, number> = JSON.parse(
+    fs.readFileSync(
+        path.resolve(__dirname, '../../ratchets/file-size-exempt.json'),
+        'utf8'
+    )
+);
+
+describe('file-size', () => {
+    it('no file passes 500 lines unless exempt, none grows, no entry is stale', () => {
+        expect(fileSizeProblems(collectOversize(), exempt)).toEqual([]);
+    });
+
+    it('counts lines like wc -l', () => {
+        expect(countLines('a\nb\n')).toBe(2);
+        expect(countLines('a\nb')).toBe(2);
+        expect(countLines('')).toBe(0);
+    });
+
+    it('reports new, grown and stale files', () => {
+        expect(
+            fileSizeProblems(
+                { 'new.ts': 501, 'grown.ts': 620 },
+                { 'grown.ts': 600, 'gone.ts': 510 }
+            )
+        ).toHaveLength(3);
+
+        expect(fileSizeProblems({ 'a.ts': 590 }, { 'a.ts': 600 })).toEqual([]);
+    });
+});

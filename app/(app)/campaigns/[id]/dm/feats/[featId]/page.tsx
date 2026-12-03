@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 
 import { FeatForm } from '@/components/feats/FeatForm';
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { findFeatRow } from '@/lib/server/content/page-rows';
 import { toFeatData } from '@/lib/utils/feats/row';
 
 export default async function EditFeatPage({
@@ -14,9 +14,7 @@ export default async function EditFeatPage({
 
     await requireCampaignDM(id);
 
-    const row = await prisma.feat.findFirst({
-        where: { id: featId, campaignId: id },
-    });
+    const row = await findFeatRow(id, featId);
 
     if (!row) redirect(`/campaigns/${id}/dm/feats`);
 

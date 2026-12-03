@@ -1,0 +1,5 @@
+[
+    "app/(app)/campaigns/[id]/dm/print/skills/page.tsx",
+    "app/(app)/campaigns/[id]/dm/skills/[skillId]/page.tsx",
+    "app/(app)/campaigns/[id]/dm/world/page.tsx"
+]

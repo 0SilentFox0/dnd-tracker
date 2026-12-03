@@ -1,0 +1,41 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { listSourceFiles } from './type-escapes';
+
+const ROOT = path.resolve(__dirname, '../../..');
+
+export const FILE_SIZE_LIMIT = 500;
+
+export const countLines = (text: string): number =>
+    text.length === 0
+        ? 0
+        : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+
+export const collectOversize = (): Record<string, number> => {
+    const found: Record<string, number> = {};
+
+    for (const file of listSourceFiles()) {
+        const n = countLines(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+
+        if (n > FILE_SIZE_LIMIT) found[file] = n;
+    }
+
+    return found;
+};
+
+export const fileSizeProblems = (
+    found: Record<string, number>,
+    exempt: Record<string, number>
+): string[] => [
+    ...Object.entries(found)
+        .filter(([file, n]) => n > (exempt[file] ?? FILE_SIZE_LIMIT))
+        .map(([file, n]) =>
+            file in exempt
+                ? `file grew: ${file} has ${n} lines, exempt ${exempt[file]}`
+                : `file over ${FILE_SIZE_LIMIT} lines: ${file} has ${n}`
+        ),
+    ...Object.keys(exempt)
+        .filter((file) => !(file in found))
+        .map((file) => `stale entry (now small or gone): ${file}`),
+];

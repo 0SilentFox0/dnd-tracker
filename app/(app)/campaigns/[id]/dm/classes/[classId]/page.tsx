@@ -2,8 +2,8 @@ import { redirect } from 'next/navigation';
 
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { findClassRow } from '@/lib/server/content/page-rows';
 import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import { parseRules } from '@/lib/utils/rules/schema';
 
@@ -16,9 +16,7 @@ export default async function EditClassPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    const row = await prisma.gameClass.findFirst({
-        where: { id: classId, campaignId: id },
-    });
+    const row = await findClassRow(id, classId);
 
     if (!row) redirect(`/campaigns/${id}/dm/classes`);
 

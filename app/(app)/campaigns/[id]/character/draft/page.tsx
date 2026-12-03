@@ -5,15 +5,11 @@ import '@/lib/server/systems/registry';
 import { PlayerDraftForm } from '@/components/characters/player-draft/PlayerDraftForm';
 import { systemUiOf } from '@/components/systems';
 import { SystemGate } from '@/components/systems/SystemGate';
-import {
-    CharacterStatus,
-    CharacterType,
-    type GoalKind,
-} from '@/lib/constants/characters';
+import type { GoalKind } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
-import { prisma } from '@/lib/db';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { draftEditInitial } from '@/lib/server/characters/choices/draft-initial';
+import { findPendingDraft } from '@/lib/server/characters/core/find-player-character';
 import { validateAbilityScores } from '@/lib/utils/characters/generate';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
@@ -28,40 +24,7 @@ export default async function PlayerDraftPage({
 
     const { userId, campaign } = await requireCampaignMember(id);
 
-    const stored = await prisma.character.findFirst({
-        where: {
-            campaignId: id,
-            controlledBy: userId,
-            type: CharacterType.PLAYER,
-            status: CharacterStatus.PENDING,
-        },
-        select: {
-            id: true,
-            name: true,
-            race: true,
-            class: true,
-            classes: true,
-            archetype: true,
-            alignment: true,
-            background: true,
-            avatar: true,
-            strength: true,
-            dexterity: true,
-            constitution: true,
-            intelligence: true,
-            wisdom: true,
-            charisma: true,
-            characteristics: true,
-            primaryAbility: true,
-            goals: true,
-            campaignId: true,
-            backgroundId: true,
-            backgroundChoices: true,
-            backgroundFeatPicks: true,
-            raceChoices: true,
-            feats: true,
-        },
-    });
+    const stored = await findPendingDraft(id, userId);
 
     if (!stored) redirect(`/campaigns/${id}/character`);
 

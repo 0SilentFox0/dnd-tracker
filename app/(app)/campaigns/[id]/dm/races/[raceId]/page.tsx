@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 
 import { RaceEditForm } from '@/components/races/RaceEditForm';
-import { prisma } from '@/lib/db';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { findRaceRow } from '@/lib/server/content/page-rows';
 import { readAbilities } from '@/lib/utils/abilities/read';
 import { toRace } from '@/lib/utils/races/to-race';
 
@@ -15,12 +15,7 @@ export default async function EditRacePage({
 
     await requireCampaignDM(id);
 
-    const raceData = await prisma.race.findFirst({
-        where: {
-            id: raceId,
-            campaignId: id,
-        },
-    });
+    const raceData = await findRaceRow(id, raceId);
 
     if (!raceData) {
         redirect(`/campaigns/${id}/dm/races`);
