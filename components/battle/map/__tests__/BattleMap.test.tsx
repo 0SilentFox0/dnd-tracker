@@ -914,15 +914,15 @@ describe('BattleMap — поворот у портреті', () => {
         );
 
         expect(clip(container).style.width).toBe('300px');
-        expect(clip(container).style.height).toBe('536px');
+        expect(clip(container).style.height).toBe('600px');
 
         const layer = container.querySelector(
             '[data-map-rotated]'
         ) as HTMLElement;
 
-        expect(layer.style.width).toBe('536px');
-        expect(layer.style.height).toBe('268px');
-        expect(layer.style.transform).toBe('translateX(268px) rotate(90deg)');
+        expect(layer.style.width).toBe('600px');
+        expect(layer.style.height).toBe('300px');
+        expect(layer.style.transform).toBe('translateX(300px) rotate(90deg)');
         expect(
             container.querySelector('[data-map-tokens]')?.className
         ).toContain('*:-rotate-90');
@@ -1001,16 +1001,16 @@ describe('BattleMap — поворот у портреті', () => {
 
         expect(clip(container).style.width).toBe('600px');
         expect(parseFloat(clip(container).style.height)).toBeCloseTo(
-            (3 * 568) / 7,
+            (3 * 600) / 7,
             3
         );
 
         const cropped = container.querySelector('[data-fx-clip] svg')
             ?.parentElement as HTMLElement;
 
-        expect(parseFloat(cropped.style.left)).toBeCloseTo(-568 / 7, 3);
-        expect(parseFloat(cropped.style.top)).toBeCloseTo(-568 / 7, 3);
-        expect(parseFloat(cropped.style.width)).toBeCloseTo((8 * 568) / 7, 3);
+        expect(parseFloat(cropped.style.left)).toBeCloseTo(-600 / 7, 3);
+        expect(parseFloat(cropped.style.top)).toBeCloseTo(-600 / 7, 3);
+        expect(parseFloat(cropped.style.width)).toBeCloseTo((8 * 600) / 7, 3);
     });
 });
 

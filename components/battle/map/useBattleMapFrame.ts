@@ -22,6 +22,8 @@ const FIT_ZOOM_BOUNDS = { min: 1, max: 3 };
 
 export const MAP_EDGE_PAD = 16;
 
+const PHONE_EDGE_PAD = 0;
+
 export function useBattleMapFrame(
     map: BattleMapConfig,
     avail: { width: number; height: number },
@@ -29,6 +31,8 @@ export function useBattleMapFrame(
     grid: GridKind
 ) {
     const { cols, rows } = map;
+
+    const edge = phone ? PHONE_EDGE_PAD : MAP_EDGE_PAD;
 
     const win = useMemo(
         () =>
@@ -40,10 +44,10 @@ export function useBattleMapFrame(
 
     const inner = useMemo(
         () => ({
-            width: Math.max(0, avail.width - 2 * MAP_EDGE_PAD),
+            width: Math.max(0, avail.width - 2 * edge),
             height: avail.height,
         }),
-        [avail.width, avail.height]
+        [avail.width, avail.height, edge]
     );
 
     const fit = useMemo(
@@ -91,8 +95,8 @@ export function useBattleMapFrame(
         () =>
             cameraMode
                 ? avail
-                : { width: fit.width + 2 * MAP_EDGE_PAD, height: fit.height },
-        [cameraMode, avail, fit.width, fit.height]
+                : { width: fit.width + 2 * edge, height: fit.height },
+        [cameraMode, avail, fit.width, fit.height, edge]
     );
 
     const scrolls = scrollsX || scrollsY;
@@ -122,7 +126,7 @@ export function useBattleMapFrame(
                           width: Math.max(0, (box.width - avail.width) / 2),
                           height: Math.max(0, (fit.height - avail.height) / 2),
                       },
-                pad: MAP_EDGE_PAD,
+                pad: edge,
             };
 
         const focusPx = focusCellPx(
@@ -135,7 +139,7 @@ export function useBattleMapFrame(
             content: { width: fitAll.width, height: fitAll.height },
             bounds: cameraBounds(fitCell, focusPx),
             focusZoom: Math.max(1, focusPx / fitCell),
-            pad: MAP_EDGE_PAD,
+            pad: edge,
             snapPx: focusPx,
         };
     }, [
@@ -148,6 +152,7 @@ export function useBattleMapFrame(
         fitAll.width,
         fitAll.height,
         fitCell,
+        edge,
     ]);
 
     return {

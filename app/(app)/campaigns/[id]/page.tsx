@@ -87,9 +87,8 @@ export default async function CampaignDetailPage({
     const heroItems = navItems.filter(
         (item) =>
             !isDemo &&
-            (isDM
-                ? ['battle', 'world', 'scenario'].includes(item.id)
-                : ['battle', 'world', 'character'].includes(item.id))
+            !isDM &&
+            ['battle', 'world', 'character'].includes(item.id)
     );
 
     const quickSectionKeys = dmDashboardSectionsFor(context)
