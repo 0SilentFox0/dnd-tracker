@@ -231,8 +231,7 @@ export function useMazeTools(): MazeTools | null {
 
     useEscape(tool !== 'none', () => setTool('none'), {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     const order = battle.initiativeOrder;

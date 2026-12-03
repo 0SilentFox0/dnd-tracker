@@ -10,6 +10,8 @@ export interface EscapeOptions {
     preventDefault?: boolean;
     /** Ignore presses already handled (`defaultPrevented`). Default true. */
     skipHandled?: boolean;
+    /** Shorthand for `preventDefault: false, skipHandled: false`. */
+    observe?: boolean;
 }
 
 /** Calls `onEscape` on Esc while `active`; `capture` wins over bubble-phase handlers. */
@@ -30,9 +32,9 @@ export function useEscape(
 
     const targetName = opts.target ?? (capture ? 'window' : 'document');
 
-    const preventDefault = opts.preventDefault ?? true;
+    const preventDefault = opts.preventDefault ?? !opts.observe;
 
-    const skipHandled = opts.skipHandled ?? true;
+    const skipHandled = opts.skipHandled ?? !opts.observe;
 
     useEffect(() => {
         if (!active) return;

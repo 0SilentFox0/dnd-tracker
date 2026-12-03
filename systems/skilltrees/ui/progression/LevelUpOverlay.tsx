@@ -35,7 +35,7 @@ export function LevelUpOverlay({
         if (open) ctaRef.current?.focus();
     }, [open]);
 
-    useEscape(open, dismiss, { preventDefault: false, skipHandled: false });
+    useEscape(open, dismiss, { observe: true });
 
     if (!celebration || typeof document === 'undefined') return null;
 

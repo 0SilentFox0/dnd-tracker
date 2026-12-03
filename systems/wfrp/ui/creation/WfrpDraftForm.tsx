@@ -59,8 +59,7 @@ export function WfrpDraftForm({
 
     useEscape(rolling, skip, {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     const ids = characterId ? (['identity'] as const) : STEP_ORDER;

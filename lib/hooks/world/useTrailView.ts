@@ -98,8 +98,7 @@ export function useTrailView(data: WorldTrailData | undefined, aspect: number) {
     }, [selectedId]);
 
     useEscape(!!selectedId, () => setSelectedId(null), {
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     return {

@@ -169,8 +169,7 @@ export function useSpellMapTargeting(
 
     useEscape(active, () => dispatch({ type: 'CLOSE' }), {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     return hover;

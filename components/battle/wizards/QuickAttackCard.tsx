@@ -50,7 +50,7 @@ export function QuickAttackCard({ quick }: { quick: QuickAttackModel }) {
 
             if (!busy) close();
         },
-        { target: 'document', preventDefault: false, skipHandled: false }
+        { observe: true }
     );
 
     return (

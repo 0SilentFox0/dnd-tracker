@@ -59,7 +59,7 @@ export function LayerImageRect({
             cancelled.current = true;
             reset();
         },
-        { target: 'window', preventDefault: false, skipHandled: false }
+        { target: 'window', observe: true }
     );
 
     const { bind } = usePinGesture<Handle>({

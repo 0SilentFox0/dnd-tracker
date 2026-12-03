@@ -198,8 +198,7 @@ export function useMapTerrainTool({
 
     useEscape(active, () => setOn(false), {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     const edgeChain = useRef<Promise<unknown>>(Promise.resolve());

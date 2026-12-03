@@ -59,8 +59,7 @@ export function PlayerDraftForm({
 
     useEscape(busy, skip, {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     const disabledReason = busy

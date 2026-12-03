@@ -18,8 +18,7 @@ export function useMapPlacing(isDM: boolean, modeToolActive: boolean) {
 
     useEscape(placing, stopPlacing, {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     return { placing, placingId, setPlacingOn, setPlacingId, stopPlacing };

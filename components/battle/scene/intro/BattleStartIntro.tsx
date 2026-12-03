@@ -54,8 +54,7 @@ export function BattleStartIntro({ finish, summary }: BattleStartIntroProps) {
 
     useEscape(true, finish, {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     return (

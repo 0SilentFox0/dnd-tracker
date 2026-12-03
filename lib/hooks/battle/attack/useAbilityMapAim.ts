@@ -76,8 +76,7 @@ export function useAbilityMapAim(
 
     useEscape(!!ability?.aim, () => setAbility(null), {
         target: 'window',
-        preventDefault: false,
-        skipHandled: false,
+        observe: true,
     });
 
     const cancel = useCallback(() => setAbility(null), []);

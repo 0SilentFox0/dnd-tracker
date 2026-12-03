@@ -95,7 +95,7 @@ export function ScenarioGraph({ campaignId }: { campaignId: string }) {
             if (isEgo) exitEgo(false);
             else select(null);
         },
-        { preventDefault: false, skipHandled: false }
+        { observe: true }
     );
 
     if (state.isLoading) return <LoadingState />;
