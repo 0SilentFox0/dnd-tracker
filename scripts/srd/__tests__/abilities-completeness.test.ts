@@ -102,7 +102,9 @@ describe('SRD 5.2 abilities: completeness (parts 3 and 4)', () => {
 
         expect(feat.repeatable).toBe(true);
         expect(
-            feat.choices.every((c) => c.spells?.lists.join() === 'Druid')
+            feat.choices
+                .filter((c) => c.spells)
+                .every((c) => c.spells?.lists.join() === 'Druid')
         ).toBe(true);
     });
 

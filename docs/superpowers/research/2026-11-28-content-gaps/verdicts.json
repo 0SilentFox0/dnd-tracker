@@ -2390,7 +2390,7 @@
         "keys": []
       },
       "srd-2024_alert": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_archery": {
@@ -2410,17 +2410,12 @@
         "keys": []
       },
       "srd-2024_boon-of-irresistible-offense": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "IGNORE_RESISTANCE",
-          "CHOICE_BOUND_ABILITY_VAR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_boon-of-spell-recall": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "RESTORE_SLOT_LOWEST_NOT_SAME_LEVEL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_boon-of-the-night-spirit": {
         "verdict": "NONE",
@@ -2443,23 +2438,23 @@
         "keys": []
       },
       "extra_inspiring-leader": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_magic-initiate": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_magic-initiate-cleric": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_magic-initiate-druid": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_magic-initiate-wizard": {
-        "verdict": "PARTIAL",
+        "verdict": "FULL",
         "keys": []
       },
       "srd-2024_savage-attacker": {
@@ -4094,316 +4089,242 @@
         ]
       },
       "artist-s-gift-calligraphy": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "artist-s-gift-painting": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "artist-s-gift-sculpture": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "artist-s-gift-weaving": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "deep-pockets": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "dose-maker": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "double-life": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "dutiful-aide": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "game-finder": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "gentle-birth": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "gifted-craftsman-carpenter": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "gifted-craftsman-cook": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "gifted-craftsman-mason": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "gifted-craftsman-smith": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "gifted-craftsman-tanner": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "gifted-craftsman-weaver": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "ADVANCE_FREE"
         ]
       },
       "jack-of-repairs": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "lawless-earner": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "line-and-net": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "masterwork-maker": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "respected-rogue": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "seasoned-tradesman-brewer": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "TRADE_TEST_OUTSIDE_DOWNTIME"
         ]
       },
       "seasoned-tradesman-carpenter": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "TRADE_TEST_OUTSIDE_DOWNTIME"
         ]
       },
       "seasoned-tradesman-smith": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "ECON"
+          "TRADE_TEST_OUTSIDE_DOWNTIME"
         ]
       },
       "skim-the-till": {
-        "verdict": "NONE",
-        "keys": [
-          "ECON"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "dark-weave-grave": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "dark-weave-pact": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-alloy": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-dusk": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-embers": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-firmament": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-gloam": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-radiance": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-verdance": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lore-casting-wilds": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "minor-gift": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": [],
+        "reason": "talents cannot store picked spells (no choices on WFRP talents, no pick step in advancement); needs storage, purchase UI and loader read"
       },
       "patron-s-boon-banner": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-deep-wood": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-forge-fathers": {
         "verdict": "NONE",
         "keys": [
-          "GATE"
+          "GATE_NO_LIST"
         ]
       },
       "patron-s-boon-forged-crown": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-gambler": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-green-cradle": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-hearth": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-mercy": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-scales": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-still-hour": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-tide": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-winter-wolf": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "rite-keeper-banner": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "rite-keeper-mercy": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "rite-keeper-tide": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "wild-spark": {
-        "verdict": "NONE",
-        "keys": [
-          "GATE"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": [],
+        "reason": "talents cannot store picked spells (no choices on WFRP talents, no pick step in advancement); needs storage, purchase UI and loader read"
       },
       "fast-mender": {
         "verdict": "NONE",

@@ -38,14 +38,14 @@ describe('non-SRD extras', () => {
             prerequisite: { level: 4 },
         });
         expect(feat?.abilities[0]).toMatchObject({
-            trigger: { event: 'action' },
+            trigger: { event: 'rest', kind: 'any' },
             maxTargets: 6,
-            limits: { perRest: { rest: 'short', uses: 1 } },
-            effects: [{ kind: 'tempHp', target: 'eventTarget' }],
+            effects: [{ kind: 'tempHp', target: 'allAllies' }],
         });
         expect(feat?.choices[0]).toMatchObject({
             kind: 'abilityScore',
             abilities: ['wisdom', 'charisma'],
+            bindsAbility: true,
         });
     });
 });

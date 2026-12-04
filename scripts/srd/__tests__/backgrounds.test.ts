@@ -101,9 +101,11 @@ describe('pinned SRD backgrounds', () => {
             'Magic Initiate (Wizard)',
         ]);
         for (const f of variants)
-            expect(f.choices.every((c) => c.spells?.lists.length === 1)).toBe(
-                true
-            );
+            expect(
+                f.choices
+                    .filter((c) => c.spells)
+                    .every((c) => c.spells?.lists.length === 1)
+            ).toBe(true);
 
         const all = [...convertFeats(data), ...variants];
 

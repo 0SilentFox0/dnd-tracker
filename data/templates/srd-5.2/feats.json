@@ -21,22 +21,17 @@
         "name": "Bolstering Performance",
         "description": "You can spend 10 minutes inspiring your companions, shoring up their resolve to fight.\n\n**Ability Score Increase.** Increase your Wisdom or Charisma score by 1, to a maximum of 20.\n\n**Bolstering Performance.** When you finish a Short or Long Rest, you can give a performance of up to 10 minutes. Choose up to six allies (which can include yourself) who witness it. Each gains Temporary Hit Points equal to your character level plus the modifier of the ability score you increased with this feat.",
         "trigger": {
-          "event": "action"
-        },
-        "limits": {
-          "perRest": {
-            "rest": "short",
-            "uses": 1
-          }
+          "event": "rest",
+          "kind": "any"
         },
         "maxTargets": 6,
         "effects": [
           {
             "kind": "tempHp",
             "amount": {
-              "formula": "hero_level + max(wis_mod, cha_mod)"
+              "formula": "hero_level + chosen_mod"
             },
-            "target": "eventTarget"
+            "target": "allAllies"
           }
         ]
       }
@@ -53,7 +48,8 @@
         "abilities": [
           "wisdom",
           "charisma"
-        ]
+        ],
+        "bindsAbility": true
       }
     ]
   },
@@ -101,6 +97,20 @@
             "flat": {
               "formula": "prof"
             }
+          }
+        ]
+      },
+      {
+        "id": "initiative-swap",
+        "name": "Initiative Swap",
+        "description": "You gain the following benefits.\n\n**Initiative Proficiency.** When you roll Initiative, you can add your Proficiency Bonus to the roll.\n\n**Initiative Swap.** Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "initiativeSwap"
           }
         ]
       }
@@ -263,6 +273,25 @@
     "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Overcome Defenses.** The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\n**Overwhelming Strike.** When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.",
     "abilities": [
       {
+        "id": "overcome-defenses",
+        "name": "Overcome Defenses",
+        "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Overcome Defenses.** The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\n**Overwhelming Strike.** When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "flag",
+            "flag": "ignoreResistance",
+            "damageTypes": [
+              "bludgeoning",
+              "piercing",
+              "slashing"
+            ]
+          }
+        ]
+      },
+      {
         "id": "overwhelming-strike",
         "name": "Overwhelming Strike",
         "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase one ability score of your choice by 1, to a maximum of 30.\n\n**Overcome Defenses.** The Bludgeoning, Piercing, and Slashing damage you deal always ignores Resistance.\n\n**Overwhelming Strike.** When you roll a 20 on the d20 for an attack roll, you can deal extra damage to the target equal to the ability score increased by this feat. The extra damage's type is the same as the attack's type.",
@@ -277,7 +306,7 @@
           {
             "kind": "dealDamage",
             "amount": {
-              "formula": "10 + 2 * max(max(max(str_mod, dex_mod), max(con_mod, int_mod)), max(wis_mod, cha_mod))"
+              "formula": "chosen_score"
             },
             "target": "eventTarget"
           }
@@ -292,7 +321,12 @@
         "count": 1,
         "kind": "abilityScore",
         "points": 1,
-        "max": 30
+        "max": 30,
+        "abilities": [
+          "strength",
+          "dexterity"
+        ],
+        "bindsAbility": true
       }
     ]
   },
@@ -315,13 +349,7 @@
           "event": "spellCast",
           "phase": "after",
           "role": "caster",
-          "whose": "self",
-          "spellLevels": [
-            1,
-            2,
-            3,
-            4
-          ]
+          "whose": "self"
         },
         "limits": {
           "chance": 25
@@ -330,6 +358,8 @@
           {
             "kind": "restoreSpellSlot",
             "count": 1,
+            "level": "cast",
+            "maxSlotLevel": 4,
             "target": "self"
           }
         ]
@@ -532,6 +562,31 @@
     "abilities": [],
     "choices": [
       {
+        "id": "spellcasting-ability",
+        "label": "Spellcasting Ability",
+        "level": 1,
+        "count": 1,
+        "kind": "option",
+        "bindsAbility": true,
+        "options": [
+          {
+            "id": "intelligence",
+            "name": "Intelligence",
+            "abilities": []
+          },
+          {
+            "id": "wisdom",
+            "name": "Wisdom",
+            "abilities": []
+          },
+          {
+            "id": "charisma",
+            "name": "Charisma",
+            "abilities": []
+          }
+        ]
+      },
+      {
         "id": "cantrips",
         "label": "Two Cantrips",
         "level": 1,
@@ -545,7 +600,8 @@
           ],
           "minLevel": 0,
           "maxLevel": 0
-        }
+        },
+        "castWithBound": true
       },
       {
         "id": "level-one-spell",
@@ -562,6 +618,7 @@
           "minLevel": 1,
           "maxLevel": 1
         },
+        "castWithBound": true,
         "grant": {
           "uses": 1,
           "rest": "long",
@@ -581,6 +638,31 @@
     "abilities": [],
     "choices": [
       {
+        "id": "spellcasting-ability",
+        "label": "Spellcasting Ability",
+        "level": 1,
+        "count": 1,
+        "kind": "option",
+        "bindsAbility": true,
+        "options": [
+          {
+            "id": "intelligence",
+            "name": "Intelligence",
+            "abilities": []
+          },
+          {
+            "id": "wisdom",
+            "name": "Wisdom",
+            "abilities": []
+          },
+          {
+            "id": "charisma",
+            "name": "Charisma",
+            "abilities": []
+          }
+        ]
+      },
+      {
         "id": "cantrips",
         "label": "Two Cantrips",
         "level": 1,
@@ -592,7 +674,8 @@
           ],
           "minLevel": 0,
           "maxLevel": 0
-        }
+        },
+        "castWithBound": true
       },
       {
         "id": "level-one-spell",
@@ -607,6 +690,7 @@
           "minLevel": 1,
           "maxLevel": 1
         },
+        "castWithBound": true,
         "grant": {
           "uses": 1,
           "rest": "long",
@@ -626,6 +710,31 @@
     "abilities": [],
     "choices": [
       {
+        "id": "spellcasting-ability",
+        "label": "Spellcasting Ability",
+        "level": 1,
+        "count": 1,
+        "kind": "option",
+        "bindsAbility": true,
+        "options": [
+          {
+            "id": "intelligence",
+            "name": "Intelligence",
+            "abilities": []
+          },
+          {
+            "id": "wisdom",
+            "name": "Wisdom",
+            "abilities": []
+          },
+          {
+            "id": "charisma",
+            "name": "Charisma",
+            "abilities": []
+          }
+        ]
+      },
+      {
         "id": "cantrips",
         "label": "Two Cantrips",
         "level": 1,
@@ -637,7 +746,8 @@
           ],
           "minLevel": 0,
           "maxLevel": 0
-        }
+        },
+        "castWithBound": true
       },
       {
         "id": "level-one-spell",
@@ -652,6 +762,7 @@
           "minLevel": 1,
           "maxLevel": 1
         },
+        "castWithBound": true,
         "grant": {
           "uses": 1,
           "rest": "long",
@@ -671,6 +782,31 @@
     "abilities": [],
     "choices": [
       {
+        "id": "spellcasting-ability",
+        "label": "Spellcasting Ability",
+        "level": 1,
+        "count": 1,
+        "kind": "option",
+        "bindsAbility": true,
+        "options": [
+          {
+            "id": "intelligence",
+            "name": "Intelligence",
+            "abilities": []
+          },
+          {
+            "id": "wisdom",
+            "name": "Wisdom",
+            "abilities": []
+          },
+          {
+            "id": "charisma",
+            "name": "Charisma",
+            "abilities": []
+          }
+        ]
+      },
+      {
         "id": "cantrips",
         "label": "Two Cantrips",
         "level": 1,
@@ -682,7 +818,8 @@
           ],
           "minLevel": 0,
           "maxLevel": 0
-        }
+        },
+        "castWithBound": true
       },
       {
         "id": "level-one-spell",
@@ -697,6 +834,7 @@
           "minLevel": 1,
           "maxLevel": 1
         },
+        "castWithBound": true,
         "grant": {
           "uses": 1,
           "rest": "long",

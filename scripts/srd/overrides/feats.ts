@@ -22,6 +22,8 @@ const asi = (
     ...(abilities && { abilities }),
 });
 
+const bound = (c: Choice): Choice => ({ ...c, bindsAbility: true });
+
 const MI_LISTS = ['Cleric', 'Druid', 'Wizard'];
 
 // no SRD background grants these, but the feat text allows them
@@ -30,6 +32,14 @@ export const EXTRA_MAGIC_INITIATE_LISTS = ['Druid'];
 // system effects are outside the core effect union; AbilitySchema validates them at build
 const rollMod = (e: object): AbilityCore['effects'][number] =>
     ({ kind: 'rollModifier', ...e }) as unknown as AbilityCore['effects'][number];
+
+const ABILITY_OPTIONS: Choice['options'] = (
+    ['intelligence', 'wisdom', 'charisma'] as const
+).map((id) => ({
+    id,
+    name: id[0].toUpperCase() + id.slice(1),
+    abilities: [],
+}));
 
 const boon: FeatMechanics = { abilities: [], choices: [asi(1, 30)] };
 
@@ -50,11 +60,28 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     ],
                 },
             },
+            {
+                id: 'initiative-swap',
+                name: 'Initiative Swap',
+                core: {
+                    trigger: { event: 'passive' },
+                    effects: [{ kind: 'flag', flag: 'initiativeSwap' }],
+                },
+            },
         ],
     },
     'srd-2024_magic-initiate': {
         abilities: [],
         choices: [
+            {
+                id: 'spellcasting-ability',
+                label: 'Spellcasting Ability',
+                level: 1,
+                count: 1,
+                kind: 'option',
+                bindsAbility: true,
+                options: ABILITY_OPTIONS,
+            },
             {
                 id: 'cantrips',
                 label: 'Two Cantrips',
@@ -62,6 +89,7 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                 count: 2,
                 kind: 'spell',
                 spells: { lists: MI_LISTS, minLevel: 0, maxLevel: 0 },
+                castWithBound: true,
             },
             {
                 id: 'level-one-spell',
@@ -70,6 +98,7 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                 count: 1,
                 kind: 'spell',
                 spells: { lists: MI_LISTS, minLevel: 1, maxLevel: 1 },
+                castWithBound: true,
                 grant: {
                     uses: 1,
                     rest: 'long',
@@ -152,22 +181,19 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                 id: 'bolstering-performance',
                 name: 'Bolstering Performance',
                 core: {
-                    trigger: { event: 'action' },
-                    limits: { perRest: { rest: 'short', uses: 1 } },
+                    trigger: { event: 'rest', kind: 'any' },
                     maxTargets: 6,
                     effects: [
                         {
                             kind: 'tempHp',
-                            amount: {
-                                formula: 'hero_level + max(wis_mod, cha_mod)',
-                            },
-                            target: 'eventTarget',
+                            amount: { formula: 'hero_level + chosen_mod' },
+                            target: 'allAllies',
                         },
                     ],
                 },
             },
         ],
-        choices: [asi(1, 20, ['wisdom', 'charisma'])],
+        choices: [bound(asi(1, 20, ['wisdom', 'charisma']))],
     },
     'srd-2024_boon-of-combat-prowess': {
         ...boon,
@@ -270,8 +296,22 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
         ],
     },
     'srd-2024_boon-of-irresistible-offense': {
-        ...boon,
+        choices: [bound(asi(1, 30, ['strength', 'dexterity']))],
         abilities: [
+            {
+                id: 'overcome-defenses',
+                name: 'Overcome Defenses',
+                core: {
+                    trigger: { event: 'passive' },
+                    effects: [
+                        {
+                            kind: 'flag',
+                            flag: 'ignoreResistance',
+                            damageTypes: ['bludgeoning', 'piercing', 'slashing'],
+                        },
+                    ],
+                },
+            },
             {
                 id: 'overwhelming-strike',
                 name: 'Overwhelming Strike',
@@ -281,10 +321,7 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     effects: [
                         {
                             kind: 'dealDamage',
-                            amount: {
-                                formula:
-                                    '10 + 2 * max(max(max(str_mod, dex_mod), max(con_mod, int_mod)), max(wis_mod, cha_mod))',
-                            },
+                            amount: { formula: 'chosen_score' },
                             target: 'eventTarget',
                         },
                     ],
@@ -304,11 +341,16 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                         phase: 'after',
                         role: 'caster',
                         whose: 'self',
-                        spellLevels: [1, 2, 3, 4],
                     },
                     limits: { chance: 25 },
                     effects: [
-                        { kind: 'restoreSpellSlot', count: 1, target: 'self' },
+                        {
+                            kind: 'restoreSpellSlot',
+                            count: 1,
+                            level: 'cast',
+                            maxSlotLevel: 4,
+                            target: 'self',
+                        },
                     ],
                 },
             },

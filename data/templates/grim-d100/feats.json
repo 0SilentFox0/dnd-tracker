@@ -1336,7 +1336,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Embers.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Embers)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Embers"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-gloam",
@@ -1344,7 +1361,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Gloam.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Gloam)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Gloam"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-radiance",
@@ -1352,7 +1386,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Radiance.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Radiance)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Radiance"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-alloy",
@@ -1360,7 +1411,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Alloy.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Alloy)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Alloy"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-verdance",
@@ -1368,7 +1436,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Verdance.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Verdance)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Verdance"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-firmament",
@@ -1376,7 +1461,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Firmament.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Firmament)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Firmament"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-dusk",
@@ -1384,7 +1486,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Dusk.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Dusk)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Dusk"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lore-casting-wilds",
@@ -1392,7 +1511,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the School of Wilds.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lore Casting (Wilds)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "School of Wilds"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quibbler",
@@ -1408,7 +1544,23 @@
     "type": "general",
     "description": "Art can always be advanced; gains a bonus when working in painting.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Artist's Gift (Painting)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "art:painting",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "artist-s-gift-sculpture",
@@ -1416,7 +1568,23 @@
     "type": "general",
     "description": "Art can always be advanced; gains a bonus when working in sculpture.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Artist's Gift (Sculpture)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "art:sculpture",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "artist-s-gift-weaving",
@@ -1424,7 +1592,23 @@
     "type": "general",
     "description": "Art can always be advanced; gains a bonus when working in weaving.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Artist's Gift (Weaving)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "art:weaving",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "artist-s-gift-calligraphy",
@@ -1432,7 +1616,23 @@
     "type": "general",
     "description": "Art can always be advanced; gains a bonus when working in calligraphy.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Artist's Gift (Calligraphy)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "art:calligraphy",
+            "sl": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "striking-looks",
@@ -1510,7 +1710,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Hearth Rites.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Hearth)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Hearth Rites"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-tide",
@@ -1518,7 +1735,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Tide.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Tide)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Tide"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-still-hour",
@@ -1526,7 +1760,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Still Hour.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Still Hour)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Still Hour"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-banner",
@@ -1534,7 +1785,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Banner.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Banner)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Banner"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-gambler",
@@ -1542,7 +1810,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Gambler.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Gambler)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Gambler"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-green-cradle",
@@ -1550,7 +1835,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Green Cradle.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Green Cradle)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Green Cradle"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-mercy",
@@ -1558,7 +1860,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of Mercy.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Mercy)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of Mercy"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-forged-crown",
@@ -1566,7 +1885,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Forged Crown.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Forged Crown)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Forged Crown"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-deep-wood",
@@ -1574,7 +1910,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Deep Wood.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Deep Wood)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Deep Wood"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-winter-wolf",
@@ -1582,7 +1935,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Winter Wolf.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Winter Wolf)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Winter Wolf"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-scales",
@@ -1590,7 +1960,24 @@
     "type": "general",
     "description": "Grants the faithful every blessing of the Rites of the Scales.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Patron's Boon (Scales)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Scales"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-forge-fathers",
@@ -1662,7 +2049,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the Pact Rites at a cost to the soul.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Dark Weave (Pact)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Pact Rites"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dark-weave-grave",
@@ -1670,7 +2074,24 @@
     "type": "general",
     "description": "Lets the hero cast spells from the Grave Rites at a cost to the soul.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Dark Weave (Grave)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Grave Rites"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "battle-press",
@@ -1694,7 +2115,23 @@
     "type": "general",
     "description": "Advantage on the Smith trade; may advance it freely.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gifted Craftsman (Smith)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade:smith",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "gifted-craftsman-carpenter",
@@ -1702,7 +2139,23 @@
     "type": "general",
     "description": "Advantage on the Carpenter trade; may advance it freely.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gifted Craftsman (Carpenter)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade:carpenter",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "gifted-craftsman-tanner",
@@ -1710,7 +2163,23 @@
     "type": "general",
     "description": "Advantage on the Tanner trade; may advance it freely.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gifted Craftsman (Tanner)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade:tanner",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "gifted-craftsman-cook",
@@ -1718,7 +2187,23 @@
     "type": "general",
     "description": "Advantage on the Cook trade; may advance it freely.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gifted Craftsman (Cook)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade:cook",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "gifted-craftsman-mason",
@@ -1726,7 +2211,23 @@
     "type": "general",
     "description": "Advantage on the Mason trade; may advance it freely.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gifted Craftsman (Mason)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade:mason",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "gifted-craftsman-weaver",
@@ -1734,7 +2235,23 @@
     "type": "general",
     "description": "Advantage on the Weaver trade; may advance it freely.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gifted Craftsman (Weaver)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade:weaver",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "lawless-earner",
@@ -1742,7 +2259,22 @@
     "type": "general",
     "description": "Doubles income from criminal enterprise.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lawless Earner",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Doubles income from criminal enterprise."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "supple-frame",
@@ -1906,7 +2438,26 @@
     "type": "general",
     "description": "Earn income through Bribery or Evaluate instead.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Skim the Till",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "earn",
+            "altSkills": [
+              "bribery",
+              "evaluate"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "tight-quarters-fighter",
@@ -1994,7 +2545,22 @@
     "type": "general",
     "description": "Feed the party by fishing.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Line and Net",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Feed the party by fishing."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "penance-bearer",
@@ -2177,7 +2743,22 @@
     "type": "general",
     "description": "Hunting feeds you automatically, plus as many others as your Initiative Bonus.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Game Finder",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Hunting feeds you automatically, plus as many others as your Initiative Bonus."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "flurry-strike",
@@ -2377,7 +2958,24 @@
     "type": "general",
     "description": "Learn and memorise the miracles of the Rites of Tide; unlocks them.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Rite Keeper (Tide)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Tide"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "rite-keeper-banner",
@@ -2385,7 +2983,24 @@
     "type": "general",
     "description": "Learn and memorise the miracles of the Rites of Banner; unlocks them.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Rite Keeper (Banner)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of the Banner"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "rite-keeper-mercy",
@@ -2393,7 +3008,24 @@
     "type": "general",
     "description": "Learn and memorise the miracles of the Rites of Mercy; unlocks them.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Rite Keeper (Mercy)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpSpellList",
+            "spellLists": [
+              "Rites of Mercy"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "respected-rogue",
@@ -2401,7 +3033,22 @@
     "type": "general",
     "description": "Your dubious past no longer draws suspicion from others.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Respected Rogue",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Your dubious past no longer draws suspicion from others."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quick-feet",
@@ -2449,7 +3096,22 @@
     "type": "general",
     "description": "Create one extraordinary work with a craft art you know; take again for each new work.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Masterwork Maker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Create one extraordinary work with a craft art you know; take again for each new work."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "spell-ward",
@@ -2559,7 +3221,24 @@
     "type": "general",
     "description": "On smith trade tests, use the rolled SL or the unit die, whichever is better.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Seasoned Tradesman (Smith)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "earn",
+            "skill": "trade:smith",
+            "unitsSl": true
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "seasoned-tradesman-carpenter",
@@ -2567,7 +3246,24 @@
     "type": "general",
     "description": "On carpenter trade tests, use the rolled SL or the unit die, whichever is better.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Seasoned Tradesman (Carpenter)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "earn",
+            "skill": "trade:carpenter",
+            "unitsSl": true
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "seasoned-tradesman-brewer",
@@ -2575,7 +3271,24 @@
     "type": "general",
     "description": "On brewer trade tests, use the rolled SL or the unit die, whichever is better.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Seasoned Tradesman (Brewer)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "earn",
+            "skill": "trade:brewer",
+            "unitsSl": true
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "looming-menace",
@@ -2660,7 +3373,22 @@
     "type": "general",
     "description": "Treated as one Status tier higher when well dressed.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Gentle Birth",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Treated as one Status tier higher when well dressed."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "trouble-sniffer",
@@ -2769,7 +3497,22 @@
     "type": "general",
     "description": "Manifest three petty spells; unlocks petty magic.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Minor Gift",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Manifest three petty spells; unlocks petty magic."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "sea-dog",
@@ -2809,7 +3552,22 @@
     "type": "general",
     "description": "Yield an extra dose when you create remedies.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Dose Maker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Yield an extra dose when you create remedies."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "helm-craft",
@@ -3332,7 +4090,22 @@
     "type": "general",
     "description": "Keep a second persona with its own career and standing.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Double Life",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Keep a second persona with its own career and standing."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "tail-master",
@@ -3540,7 +4313,22 @@
     "type": "general",
     "description": "Ignore Status penalties when using Charm on superiors.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Dutiful Aide",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Ignore Status penalties when using Charm on superiors."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "telling-shot",
@@ -3572,7 +4360,22 @@
     "type": "general",
     "description": "Repair almost anything; Trade skills count as basic for you.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Jack of Repairs",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Repair almost anything; Trade skills count as basic for you."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "memory-palace",
@@ -3722,7 +4525,23 @@
     "type": "general",
     "description": "Earn extra coin from your career income.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deep Pockets",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "earn",
+            "coins": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "always-ready",
@@ -3738,7 +4557,22 @@
     "type": "general",
     "description": "Learn one spell from a colour or witch lore without a gate.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Wild Spark",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Learn one spell from a colour or witch lore without a gate."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "level-head",

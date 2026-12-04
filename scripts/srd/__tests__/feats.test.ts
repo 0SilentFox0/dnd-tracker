@@ -126,6 +126,7 @@ describe('convertFeats', () => {
                 c.spells?.maxLevel,
             ])
         ).toEqual([
+            ['option', 1, undefined, undefined],
             ['spell', 2, 0, 0],
             ['spell', 1, 1, 1],
         ]);
