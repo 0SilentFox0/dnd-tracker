@@ -333,6 +333,12 @@
         }
       }
     },
+    "wfrpSpellList": {
+      "label": "WFRP: Списки заклинань",
+      "fields": {
+        "spellLists": "Списки заклинань"
+      }
+    },
     "wfrpWeaponQuality": {
       "label": "WFRP: Якість зброї",
       "fields": {
@@ -1115,6 +1121,7 @@
       },
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}",
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}",
+      "wfrpSpellList": "Відкриває списки заклинань: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}",
       "movementMode": {
         "fly": "може літати",

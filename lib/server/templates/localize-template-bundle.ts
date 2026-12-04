@@ -190,6 +190,9 @@ export function localizeTemplateBundle(
                     )
                         return maps.classes.get(text) ?? text;
 
+                    if (key === 'spellLists' && parent === 'effects')
+                        return maps.classes.get(text) ?? text;
+
                     if (key === 'races' && parent === 'condition')
                         return maps.races.get(text) ?? text;
 

@@ -333,6 +333,12 @@
         }
       }
     },
+    "wfrpSpellList": {
+      "label": "WFRP: Spell lists",
+      "fields": {
+        "spellLists": "Spell lists"
+      }
+    },
     "wfrpWeaponQuality": {
       "label": "WFRP: Weapon quality",
       "fields": {
@@ -1115,6 +1121,7 @@
       },
       "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
+      "wfrpSpellList": "Opens spell lists: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
       "movementMode": {
         "fly": "can fly",

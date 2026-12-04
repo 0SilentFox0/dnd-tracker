@@ -146,6 +146,11 @@ export const WfrpWeaponQualitySchema = z
         { message: 'abilities.validation.weaponQualityEmpty' }
     );
 
+export const WfrpSpellListSchema = z.strictObject({
+    kind: z.literal('wfrpSpellList'),
+    spellLists: z.array(z.string().trim().min(1).max(60)).min(1).max(4),
+});
+
 export const WFRP_EFFECT_SCHEMAS = [
     WfrpArmourSchema,
     WfrpWardSchema,
@@ -160,6 +165,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCastModSchema,
     WfrpFortuneSchema,
     WfrpWeaponQualitySchema,
+    WfrpSpellListSchema,
 ] as const;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

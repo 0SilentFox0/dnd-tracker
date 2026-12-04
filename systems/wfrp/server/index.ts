@@ -20,10 +20,14 @@ import { WFRP_CONTENT_REFS } from '@/systems/wfrp/server/content/refs';
 import { soulLostGuard } from '@/systems/wfrp/server/join-guard';
 import { WFRP_LEGACY_INPUT } from '@/systems/wfrp/server/legacy-input';
 import { WFRP_OPERATIONS } from '@/systems/wfrp/server/operations';
+import { wfrpLearnedSpells } from '@/systems/wfrp/server/participant/learned-spells';
 import { WFRP_ROUTES } from '@/systems/wfrp/server/routes';
 
 export const WFRP_MODULE_SERVER: SystemServer = {
-    participant: { joinGuards: [soulLostGuard] },
+    participant: {
+        joinGuards: [soulLostGuard],
+        learnedSpells: [wfrpLearnedSpells],
+    },
     schemas: {
         characteristics: CharacteristicsSchema,
         unitCharacteristics: UnitCharacteristicsSchema,

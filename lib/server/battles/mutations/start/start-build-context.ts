@@ -141,6 +141,7 @@ export async function buildCampaignContextForStart(
                   select: {
                       id: true,
                       level: true,
+                      lists: true,
                       spellGroup: { select: { id: true } },
                   },
               })

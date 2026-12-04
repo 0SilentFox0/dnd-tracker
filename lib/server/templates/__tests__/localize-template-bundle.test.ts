@@ -595,6 +595,45 @@ describe('Grim bundle', () => {
 
         expect(localizeRules(plain, grimTr)).toBe(plain);
     });
+    it('localizes spellLists of a wfrpSpellList effect like spells.lists', () => {
+        const src = emptyBundle();
+
+        src.spells = [
+            {
+                id: 's',
+                slug: 'ember-dart',
+                name: 'Ember Dart',
+                lists: ['School of Embers'],
+            },
+        ];
+        src.feats = [
+            {
+                id: 'f',
+                slug: 'lore-casting-embers',
+                name: 'Lore Casting (Embers)',
+                abilities: [
+                    {
+                        id: 'a',
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'wfrpSpellList',
+                                spellLists: ['School of Embers'],
+                            },
+                        ],
+                    },
+                ],
+            },
+        ];
+
+        const out = localizeTemplateBundle(src, grimTr);
+
+        expect(
+            (out.feats[0].abilities as { effects: unknown[] }[])[0].effects[0]
+        ).toEqual({ kind: 'wfrpSpellList', spellLists: ['Школа Жару'] });
+        expect(out.spells[0].lists).toEqual(['Школа Жару']);
+    });
+
     it('localizes spell list names without classes and rejects colliding lists', () => {
         const src = emptyBundle();
 

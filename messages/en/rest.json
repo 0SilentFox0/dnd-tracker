@@ -121,7 +121,7 @@
     "empty": "No entries yet.",
     "more": "Show more",
     "spellTravel": "✨ {spell}: teleported to \"{marker}\"{companions, plural, =0 {} other { with # companion(s)}}",
-    "spellCast": "✨ Cast {spell}{level, plural, =0 {} other { (level #)}}{ritual, select, yes { · ritual} other {}}{test, select, success { · test passed} failure { · test failed} other {}}",
+    "spellCast": "✨ Cast {spell}{level, plural, =0 {} other { (level #)}}{ritual, select, yes { · ritual} other {}}{test, select, success { · test passed} failure { · test failed} other {}}{miscast, select, yes { · miscast} other {}}",
     "dmRequest": "❓ Cast {spell}{hasQuestion, select, yes { · question: {question}} other {}}{answered, select, yes { · DM answer: {answer}} other { · awaiting the DM}}",
     "system": "System",
     "roll": "🎲 {hasLabel, select, yes {{label}} other {Roll}}: {autoFail, select, yes {automatic failure} other {{rolls} → {total}{mode, select, advantage { (advantage)} disadvantage { (disadvantage)} other {}}}}{inspiration, select, yes { · inspiration} other {}}{manualCrit, select, yes { · crit (manual)} other {}}",

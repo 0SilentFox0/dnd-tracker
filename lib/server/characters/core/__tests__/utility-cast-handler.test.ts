@@ -7,6 +7,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
@@ -298,6 +299,47 @@ describe('castUtilityFor', () => {
 
         expect(writeCharacterLog.mock.calls[0][1][0].data.test).toMatchObject({
             success: expect.any(Boolean),
+        });
+    });
+
+    it('flags a miscast in the log test', async () => {
+        const tested = ruleSystemOf(WFRP_RULES).magic?.tested;
+
+        if (!tested) throw new Error('wfrp magic is not tested');
+
+        const original = tested.castTest;
+
+        tested.castTest = (ctx) => ({
+            ...original(ctx),
+            success: false,
+            miscast: 'minor',
+        });
+        built.mockImplementation(() => {
+            const p = withWfrpState(createMockParticipant(), {
+                fortune: 2,
+                fate: 2,
+            });
+
+            return {
+                ...p,
+                spellcasting: { ...p.spellcasting, knownSpells: ['s1'] },
+            };
+        });
+        spellFindFirst.mockResolvedValue(
+            row({
+                level: 0,
+                casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+            })
+        );
+
+        try {
+            await castUtilityFor(gate({ ...WFRP_RULES }), { spellId: 's1' });
+        } finally {
+            tested.castTest = original;
+        }
+
+        expect(writeCharacterLog.mock.calls[0][1][0].data.test).toMatchObject({
+            miscast: true,
         });
     });
 

@@ -131,6 +131,18 @@ describe('describeCharacterLog', () => {
             {
                 kind: 'spell_cast',
                 data: {
+                    name: 'Spark',
+                    castLevel: 0,
+                    test: { success: false, miscast: true },
+                },
+            },
+            'rest.log.spellCast',
+            '✨ Закляття Spark · тест провалено · мискаст',
+        ],
+        [
+            {
+                kind: 'spell_cast',
+                data: {
                     name: 'Teleport',
                     travel: { markerName: 'Фортеця', companions: 2 },
                 },

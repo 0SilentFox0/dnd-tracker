@@ -168,7 +168,7 @@ export function describeCharacterLog(
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
         case 'spell_cast': {
-            const test = d.test as { success?: boolean };
+            const test = d.test as { success?: boolean; miscast?: boolean };
 
             const travel = d.travel as
                 | { markerName?: string; companions?: number }
@@ -196,6 +196,7 @@ export function describeCharacterLog(
                                 ? 'success'
                                 : 'failure'
                             : 'none',
+                    miscast: yes(test && typeof test === 'object' && test.miscast),
                 },
             };
         }

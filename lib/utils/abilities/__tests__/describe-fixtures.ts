@@ -279,6 +279,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
     { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, target: 'allAllies' },
     { kind: 'wfrpFortune', pool: 'fortune', gain: 1, perSl: 2, rounds: 3 },
+    { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
     {
         kind: 'wfrpWeaponQuality',
         appliesTo: 'melee',

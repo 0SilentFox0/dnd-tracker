@@ -162,7 +162,7 @@ describe('wfrp talents feed battle ability groups', () => {
 
         const p = await build(withTalents({ 'f-strike': 1 }), WFRP_RULES);
 
-        expect(getCachedFeats).toHaveBeenCalledTimes(1);
+        expect(getCachedFeats).toHaveBeenCalledWith('c1');
         expect(meleeBonus(p)).toBe(10);
     });
 

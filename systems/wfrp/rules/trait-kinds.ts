@@ -66,6 +66,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpCastMod',
     'wfrpFortune',
     'wfrpWeaponQuality',
+    'wfrpSpellList',
 ];
 
 export const isWfrpEffectKind = (kind: string): boolean =>

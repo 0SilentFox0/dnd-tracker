@@ -53,6 +53,7 @@ export interface CampaignSpellContext {
         id: string;
         level: number;
         spellGroup?: { id: string } | null;
+        lists?: unknown;
     }>;
     allSkills: Array<Prisma.SkillGetPayload<object>>;
     racesByName: Record<string, Prisma.RaceGetPayload<object> | null>;

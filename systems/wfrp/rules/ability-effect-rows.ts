@@ -373,6 +373,23 @@ const fortune = {
     defaults: { pool: 'fortune', gain: 1 },
 } as const;
 
+const spellList = {
+    kind: 'wfrpSpellList',
+    row: {
+        kind: 'wfrpSpellList',
+        static: true,
+        pickable: false,
+        fields: [{ name: 'spellLists', input: 'strings' }],
+        describe: (e: Of<'wfrpSpellList'>): Segment[] => [
+            seg('summary.effects.wfrpSpellList', {
+                lists: e.spellLists.join(', '),
+            }),
+        ],
+        apply,
+    },
+    defaults: { spellLists: [] },
+} as const;
+
 export const WFRP_EFFECT_ROWS = [
     armour,
     ward,
@@ -387,4 +404,5 @@ export const WFRP_EFFECT_ROWS = [
     castMod,
     fortune,
     weaponQuality,
+    spellList,
 ] as const satisfies readonly SystemEffectRowInput[];
