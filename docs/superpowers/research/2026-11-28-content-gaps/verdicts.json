@@ -3135,8 +3135,10 @@
         ]
       },
       "death-knell": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "DM_RESOLUTION"
+        ]
       },
       "distant-ear": {
         "verdict": "NARRATIVE",
@@ -3303,8 +3305,10 @@
         ]
       },
       "quick-mould": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ITEM_EFFECT"
+        ]
       },
       "reforge-edge": {
         "verdict": "PARTIAL",
@@ -3325,8 +3329,10 @@
         ]
       },
       "smelt-touch": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "ITEM_EFFECT"
+        ]
       },
       "soft-iron": {
         "verdict": "NARRATIVE",

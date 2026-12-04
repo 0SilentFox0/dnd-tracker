@@ -10,6 +10,7 @@ import {
     restHeroes,
     travelHeroes,
 } from '@/lib/api/world';
+import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { useCrudMutation } from '@/lib/hooks/common';
 import type { RestRequest, TravelRest } from '@/types/world';
@@ -30,10 +31,14 @@ export function useWorldTravel(campaignId: string) {
         characterKeys.logs(campaignId),
     ];
 
-    const invalidateKeys = (_data: unknown, { rest }: { rest: TravelRest }) =>
-        rest === 'none'
-            ? worldKeysFor()
-            : [...worldKeysFor(), ...characterKeysFor()];
+    const invalidateKeys = (
+        _data: unknown,
+        { rest, minutes }: { rest: TravelRest; minutes?: number }
+    ) => [
+        ...worldKeysFor(),
+        ...(rest === 'none' ? [] : characterKeysFor()),
+        ...(minutes ? [campaignKeys.clock(campaignId)] : []),
+    ];
 
     const travel = useCrudMutation({
         mutationFn: (data: Parameters<typeof travelHeroes>[1]) =>

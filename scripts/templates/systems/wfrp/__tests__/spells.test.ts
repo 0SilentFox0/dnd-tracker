@@ -41,6 +41,28 @@ const emberDart: Row = {
 };
 
 describe('spellIssues', () => {
+    it.each(['askDm', 'sheetEffect'])(
+        'accepts %s only on a utility row',
+        (kind) => {
+            const utility: Row = {
+                name: 'Fixture Sense',
+                level: 1,
+                cost: 'action',
+                description: 'A quiet sense that tells the caster of danger.',
+                casting: { magic: { cn: 0, kind: 'petty', overcast: null } },
+                executionMode: 'utility',
+                dice: 0,
+                spellEffects: [{ kind }],
+                lists: ['Cantrips'],
+            };
+
+            expect(spellIssues(utility)).toEqual([]);
+            expect(
+                spellIssues({ ...utility, executionMode: 'native' }).length
+            ).toBeGreaterThan(0);
+        }
+    );
+
     it('accepts a dice damage row', () => {
         expect(spellIssues(emberDart)).toEqual([]);
     });

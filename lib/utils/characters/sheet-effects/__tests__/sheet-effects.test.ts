@@ -71,8 +71,8 @@ describe('sheetActiveEffects', () => {
         const [e] = sheetActiveEffects([entry({ expiresAt: 13 })], 10, 2);
 
         expect(e.duration).toBe(30);
-        expect(e.id).toBe('sheet:e1');
-        expect(e.abilityKey).toBe('sheet:e1');
+        expect(e.id).toBe('sheet:s1');
+        expect(e.abilityKey).toBe('sheet:s1');
     });
 
     it('caps at a day of rounds', () => {

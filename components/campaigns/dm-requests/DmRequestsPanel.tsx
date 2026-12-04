@@ -35,7 +35,7 @@ function RequestCard({
 
     return (
         <HudCard
-            className={`space-y-2 p-3 ${highlighted ? 'ring-hud-gold ring-1' : ''}`}
+            className={`space-y-2 p-3 ${highlighted ? 'ring-hud-accent ring-1' : ''}`}
             data-testid={`dm-request-${request.id}`}
         >
             <div className="flex flex-wrap items-center gap-2">

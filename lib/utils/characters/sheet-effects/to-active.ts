@@ -11,7 +11,7 @@ export function sheetActiveEffects(
     return entries
         .filter((e) => e.expiresAt > gameMinutes)
         .map((e) => ({
-            id: `sheet:${e.id}`,
+            id: `sheet:${e.spellId}`,
             name: e.name,
             type: 'buff' as const,
             duration: Math.min(
@@ -20,7 +20,7 @@ export function sheetActiveEffects(
             ),
             appliedAt: { round, timestamp: new Date() },
             effects: [],
-            abilityKey: `sheet:${e.id}`,
+            abilityKey: `sheet:${e.spellId}`,
             ...(e.modifiers && { abilityEffects: e.modifiers }),
             source: {
                 participantId: '',

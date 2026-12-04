@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 
+import { GameClockBadge } from '@/components/campaigns/clock/GameClockBadge';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useGameClock } from '@/lib/hooks/campaigns';
@@ -30,6 +31,7 @@ export function SheetEffectsList() {
 
     return (
         <HudSection panel title={t('title')}>
+            <GameClockBadge campaignId={campaignId} />
             <ul className="text-sm">
                 {live.map(({ entry, left }) => (
                     <li
