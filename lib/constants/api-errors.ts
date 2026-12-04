@@ -1,3 +1,4 @@
+import { OOC_API_ERRORS } from './api-errors-ooc';
 import { BATTLE_SNAPSHOTS_KEPT_AFTER_COMPLETE } from './battle';
 import { MAP_LIMITS } from './map-limits';
 import {
@@ -19,6 +20,7 @@ import {
 } from './soundboard';
 
 export const API_ERRORS = {
+    ...OOC_API_ERRORS,
     UNAUTHORIZED: 'errors.unauthorized',
     FORBIDDEN: 'errors.forbidden',
     NOT_FOUND: 'errors.notFound',
@@ -268,12 +270,6 @@ export const API_ERRORS = {
     DRAFT_CLASS_REQUIRED: 'errors.draftClassRequired',
     DRAFT_NOT_PENDING: 'errors.draftNotPending',
     REVIEW_NOT_PENDING: 'errors.reviewNotPending',
-    OOC_RESOURCES_DISABLED: 'errors.oocResourcesDisabled',
-    RESOURCE_POOL_UNKNOWN: 'errors.resourcePoolUnknown',
-    OOC_CAST_NOT_UTILITY: 'errors.oocCastNotUtility',
-    OOC_CAST_UNKNOWN_SPELL: 'errors.oocCastUnknownSpell',
-    OOC_CAST_NO_SLOT: 'errors.oocCastNoSlot',
-    OOC_CAST_NOT_RITUAL: 'errors.oocCastNotRitual',
     OOC_XP_DISABLED: 'errors.oocXpDisabled',
     OOC_INSPIRATION_DISABLED: 'errors.oocInspirationDisabled',
     NO_INSPIRATION: 'errors.noInspiration',

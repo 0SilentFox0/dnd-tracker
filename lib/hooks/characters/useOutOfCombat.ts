@@ -14,7 +14,6 @@ import {
     postRest,
     postSheetRoll,
 } from '@/lib/api/characters';
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { useCrudMutation, useNotify } from '@/lib/hooks/common';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -100,11 +99,7 @@ export function useUtilityCast(campaignId: string, characterId: string) {
 
             const test = log.test
                 ? ` ${t(
-                      log.test.miscast
-                          ? 'castMiscast'
-                          : log.test.success
-                            ? 'castTestPassed'
-                            : 'castTestFailed'
+                      log.test.success ? 'castTestPassed' : 'castTestFailed'
                   )}`
                 : '';
 
@@ -112,7 +107,7 @@ export function useUtilityCast(campaignId: string, characterId: string) {
         } catch (error) {
             await notify(
                 translateIssue(tr, {
-                    message: errorMessage(error, API_ERRORS.INTERNAL),
+                    message: errorMessage(error, t('castFailed')),
                 })
             );
         }

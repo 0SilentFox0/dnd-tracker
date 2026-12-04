@@ -200,9 +200,9 @@
     "castLevel": "Slot level",
     "castRitual": "Ritual",
     "castDone": "{name}: spell cast.",
+    "castFailed": "Could not cast the spell.",
     "castTestPassed": "Test passed.",
     "castTestFailed": "Test failed.",
-    "castMiscast": "Miscast.",
     "toList": "← To the list",
     "title": "Spellbook",
     "back": "← Back"

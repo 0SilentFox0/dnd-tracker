@@ -200,9 +200,9 @@
     "castLevel": "Рівень слота",
     "castRitual": "Ритуал",
     "castDone": "{name}: закляття використано.",
+    "castFailed": "Не вдалося скастувати закляття.",
     "castTestPassed": "Тест пройдено.",
     "castTestFailed": "Тест провалено.",
-    "castMiscast": "Збій магії.",
     "toList": "← До списку",
     "title": "Книга заклинань",
     "back": "← Назад"

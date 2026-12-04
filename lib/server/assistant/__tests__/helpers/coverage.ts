@@ -940,6 +940,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/characters/[characterId]/cast',
+        methods: ['POST'],
+        task: 9,
+        adapter: 'character-spell-cast',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/characters/[characterId]',
         methods: ['DELETE', 'GET', 'PATCH'],
         task: 8,

@@ -297,7 +297,7 @@ export const castUtilitySpell = (
 ) =>
     campaignPost<{
         resources: CharacterResources;
-        log: { name: string; test?: { success: boolean; miscast: string | null } };
+        log: { name: string; test?: { success: boolean } };
     }>(campaignId, `/characters/${characterId}/cast`, body);
 
 export const patchResources = (

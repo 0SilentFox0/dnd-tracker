@@ -113,7 +113,7 @@ export function SpellFormPowerFields({
                     </div>
                 )}
             </div>
-            {magic && !utility && (
+            {magic && (
                 <magic.Fields
                     formData={formData}
                     setFormData={setFormData}

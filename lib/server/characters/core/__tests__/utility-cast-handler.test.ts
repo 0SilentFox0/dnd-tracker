@@ -7,6 +7,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 
@@ -63,6 +64,7 @@ const caster = (slots: Record<string, number> = { '1': 2 }) => {
 
     return {
         ...p,
+        abilities: { ...p.abilities, damageModel: D20_DAMAGE_MODEL },
         spellcasting: {
             ...p.spellcasting,
             knownSpells: ['s1'],
@@ -156,6 +158,9 @@ describe('castUtilityFor', () => {
         expect(tx.character.update).not.toHaveBeenCalled();
         expect(res.resources).toEqual({ slotsSpent: { '1': 1 } });
         expect(writeCharacterLog).toHaveBeenCalledTimes(1);
+        expect(writeCharacterLog.mock.calls[0][1][0].data).not.toHaveProperty(
+            'spent'
+        );
     });
 
     it('rejects a non-utility spell', async () => {
@@ -198,6 +203,46 @@ describe('castUtilityFor', () => {
         await expect(
             castUtilityFor(gate(rulesOf(true), true), { spellId: 's1' })
         ).resolves.toBeDefined();
+    });
+
+    it('upcast with no slot of that level is 409 and changes nothing', async () => {
+        await expect(
+            castUtilityFor(gate(), { spellId: 's1', castLevel: 3 })
+        ).rejects.toMatchObject({
+            status: 409,
+            message: API_ERRORS.OOC_CAST_NO_SLOT,
+        });
+        expect(tx.character.update).not.toHaveBeenCalled();
+        expect(writeCharacterLog).not.toHaveBeenCalled();
+    });
+
+    it('logs the level actually paid for an upcast', async () => {
+        built.mockReturnValue(caster({ '1': 2, '2': 1 }));
+        lockCharacters.mockResolvedValue(
+            new Map([['c', { resources: { slotsSpent: {} } }]])
+        );
+
+        await castUtilityFor(gate(), { spellId: 's1', castLevel: 2 });
+
+        expect(writeCharacterLog.mock.calls[0][1][0].data).toMatchObject({
+            castLevel: 2,
+            spent: '2',
+        });
+    });
+
+    it('409 when the locked row shows the slot already spent', async () => {
+        lockCharacters.mockResolvedValue(
+            new Map([['c', { resources: { slotsSpent: { '1': 3 } } }]])
+        );
+
+        await expect(
+            castUtilityFor(gate(), { spellId: 's1' })
+        ).rejects.toMatchObject({
+            status: 409,
+            message: API_ERRORS.OOC_CAST_NO_SLOT,
+        });
+        expect(tx.character.update).not.toHaveBeenCalled();
+        expect(writeCharacterLog).not.toHaveBeenCalled();
     });
 
     it('a tested system logs the test result', async () => {

@@ -6,10 +6,8 @@ import {
     textField,
 } from './common';
 
-import {
-    SPELL_COSTS,
-    SPELL_EXECUTION_MODES,
-} from '@/lib/utils/spells/model/schema';
+import { SPELL_EXECUTION_MODES } from '@/lib/utils/spells/model/execution';
+import { SPELL_COSTS } from '@/lib/utils/spells/model/schema';
 
 const fields: FieldDef[] = [
     nameField(),

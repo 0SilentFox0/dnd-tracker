@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isUtilitySpell } from '../execution';
+import { isUtilitySpell, SPELL_EXECUTION_MODES } from '../execution';
 import { readSpellDefinition } from '../read';
 import { SpellDefinitionSchema } from '../schema';
 
@@ -14,6 +14,18 @@ const base = {
 };
 
 describe('utility execution mode', () => {
+    it('schema accepts exactly the listed modes', () => {
+        for (const executionMode of SPELL_EXECUTION_MODES)
+            expect(
+                SpellDefinitionSchema.safeParse({ ...base, executionMode })
+                    .success
+            ).toBe(true);
+        expect(
+            SpellDefinitionSchema.safeParse({ ...base, executionMode: 'x' })
+                .success
+        ).toBe(false);
+    });
+
     it('schema accepts utility and a missing mode', () => {
         expect(
             SpellDefinitionSchema.safeParse({

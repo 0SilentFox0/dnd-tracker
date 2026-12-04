@@ -1,3 +1,7 @@
+export const SPELL_EXECUTION_MODES = ['native', 'manual', 'utility'] as const;
+
+export type SpellExecutionMode = (typeof SPELL_EXECUTION_MODES)[number];
+
 export function isUtilitySpell(spell: {
     executionMode?: string | null;
 }): boolean {

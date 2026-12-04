@@ -11,9 +11,9 @@ import {
     SpellIngredientsSchema,
 } from '@/lib/schemas/spell-ingredients';
 import { SpellFxSchema } from '@/lib/utils/battle/fx/spell-fx-schema';
+import { SPELL_EXECUTION_MODES } from '@/lib/utils/spells/model/execution';
 import {
     RaceModifierSchema,
-    SPELL_EXECUTION_MODES,
     SpellCastingTimeSchema,
     SpellCostSchema,
     SpellDiceSchema,

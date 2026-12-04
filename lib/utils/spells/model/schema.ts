@@ -536,33 +536,30 @@ const TeleportSelfSchema = z.object({
     passenger: z.literal(true).optional(),
 });
 
-const CreateTerrainSchema = z
-    .object({
-        kind: z.literal('createTerrain'),
-        terrain: z.enum(['wall', 'difficult']),
-        shape: z.enum(['cell', 'line', 'ring', 'dome']),
-        cells: z.number().int().min(1).max(20),
-        rounds: z.number().int().min(1).max(ZONE_MAX_ROUNDS),
-        radiusFeet: z.number().int().min(5).max(60).optional(),
-        blocksSight: z.boolean().optional(),
-        blocksFire: z.literal(true).optional(),
-        cover: z.enum(['half', 'threeQuarters']).optional(),
-        segment: z
-            .object({
-                feet: z.number().int().min(1).max(60),
-                ac: z.number().int().min(1).max(30),
-                hp: FormulaSchema,
-                vulnerable: DamageTypeListSchema.optional(),
-                resistant: DamageTypeListSchema.optional(),
-                immune: DamageTypeListSchema.optional(),
-            })
-            .optional(),
-    })
-    .refine(
-        (t) =>
-            !(['ring', 'dome'].includes(t.shape) && t.radiusFeet === undefined),
-        { message: 'spells.terrain.radiusRequired', path: ['radiusFeet'] }
-    );
+const CreateTerrainSchema = z.object({
+    kind: z.literal('createTerrain'),
+    terrain: z.enum(['wall', 'difficult']),
+    shape: z.enum(['cell', 'line', 'ring', 'dome']),
+    cells: z.number().int().min(1).max(20),
+    rounds: z.number().int().min(1).max(ZONE_MAX_ROUNDS),
+    radiusFeet: z.number().int().min(5).max(60).optional(),
+    blocksSight: z.boolean().optional(),
+    blocksFire: z.literal(true).optional(),
+    cover: z.enum(['half', 'threeQuarters']).optional(),
+    segment: z
+        .object({
+            feet: z.number().int().min(1).max(60),
+            ac: z.number().int().min(1).max(30),
+            hp: FormulaSchema,
+            vulnerable: DamageTypeListSchema.optional(),
+            resistant: DamageTypeListSchema.optional(),
+            immune: DamageTypeListSchema.optional(),
+        })
+        .optional(),
+}).refine(
+    (t) => !(['ring', 'dome'].includes(t.shape) && t.radiusFeet === undefined),
+    { message: 'spells.terrain.radiusRequired', path: ['radiusFeet'] }
+);
 
 export const SuppressConditionsSchema = z.object({
     kind: z.literal('suppressConditions'),
@@ -812,13 +809,9 @@ export type ChooseOneOption = Extract<
 
 export type InlineCast = z.infer<typeof InlineCastSchema>;
 
-export const SPELL_EXECUTION_MODES = ['native', 'manual', 'utility'] as const;
-
-export type SpellExecutionMode = (typeof SPELL_EXECUTION_MODES)[number];
-
 export const SpellDefinitionSchema = z
     .object({
-        executionMode: z.enum(SPELL_EXECUTION_MODES).optional(),
+        executionMode: z.enum(['native', 'manual', 'utility']).optional(),
         dice: SpellDiceSchema,
         cost: SpellCostSchema,
         casting: SpellCastingTimeSchema.optional(),

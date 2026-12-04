@@ -20,7 +20,7 @@ import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import {
     SPELL_EXECUTION_MODES,
     type SpellExecutionMode,
-} from '@/lib/utils/spells/model/schema';
+} from '@/lib/utils/spells/model/execution';
 import type { IdName } from '@/types/common';
 
 export interface SpellFormBodyProps {

@@ -3,13 +3,13 @@ import type {
     ComponentFlags,
     SpellIngredient,
 } from '@/lib/utils/spells/ingredients/types';
+import type { SpellExecutionMode } from '@/lib/utils/spells/model/execution';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type {
     RaceModifier,
     SpellCastingTime,
     SpellCost,
     SpellDefinition,
-    SpellExecutionMode,
     SpellResolution,
     SpellTargeting,
 } from '@/lib/utils/spells/model/schema';
@@ -20,7 +20,6 @@ export type {
     SpellCastingTime,
     SpellCost,
     SpellDefinition,
-    SpellExecutionMode,
     SpellMagic,
     SpellResolution,
     SpellTargeting,

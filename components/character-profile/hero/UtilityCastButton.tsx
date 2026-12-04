@@ -26,7 +26,7 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
     const [ritual, setRitual] = useState(false);
 
     const levels = sheet.slots
-        .filter((s) => s.level >= spell.level && s.count > 0)
+        .filter((s) => s.level >= spell.level && s.current > 0)
         .map((s) => s.level);
 
     const level = levels.includes(Number(picked))

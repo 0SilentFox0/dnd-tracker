@@ -1,7 +1,7 @@
 {
   "2026-12-04-utility-cast": {
     "title": "Utility spells outside battle",
-    "body": "A utility spell in a hero's spellbook (Light, Detect Magic, rituals) now has a Cast button. It spends a slot of the chosen level (rituals and cantrips spend none), rolls the casting test in systems that have one, and writes an entry to the character log. In battle such a spell is still cast from the battle screen."
+    "body": "A utility spell in a hero's spellbook now has a Cast button: it spends a slot (rituals and cantrips do not), rolls the casting test where the system has one, and logs to the character journal."
   },
   "2026-12-03-light": {
     "title": "Light, darkness and invisibility",

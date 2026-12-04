@@ -57,10 +57,19 @@ export async function castUtilityFor(
 
     let afterCast = participant;
 
+    let paidLevel = spell.level;
+
     if (resource) {
-        const slotKey = resource.picksSlot(participant)
+        const picks = resource.picksSlot(participant);
+
+        const slotKey = picks
             ? resource.slotKeyFor(participant, level)
             : undefined;
+
+        if (picks && !slotKey)
+            throw new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
+
+        if (picks) paidLevel = level;
 
         const choice = { level: spell.level, slotKey };
 
@@ -94,7 +103,6 @@ export async function castUtilityFor(
     const test = cast && {
         success: cast.success,
         margin: cast.margin,
-        miscast: cast.miscast,
     };
 
     return prisma.$transaction(async (tx) => {
@@ -104,18 +112,21 @@ export async function castUtilityFor(
 
         const persist = rules.outOfCombat.persistResources && !!spentKey;
 
-        const resources = persist
-            ? {
-                  ...current,
-                  slotsSpent: slotsSpentAfterCast(
-                      before,
-                      after,
-                      current.slotsSpent ?? {}
-                  ),
-              }
-            : current;
+        const slotsSpent = persist
+            ? slotsSpentAfterCast(before, after, current.slotsSpent ?? {})
+            : undefined;
 
-        if (persist)
+        if (
+            persist &&
+            slotsSpent &&
+            spentKey &&
+            (slotsSpent[spentKey] ?? 0) > (before[spentKey]?.max ?? 0)
+        )
+            throw new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
+
+        const resources = slotsSpent ? { ...current, slotsSpent } : current;
+
+        if (slotsSpent)
             await tx.character.update({
                 where: { id: character.id },
                 data: { resources: resources as Prisma.InputJsonValue },
@@ -124,9 +135,9 @@ export async function castUtilityFor(
         const data = {
             spellId: spell.id,
             name: spell.name,
-            castLevel: level,
+            castLevel: paidLevel,
             ...(body.ritual && { ritual: true }),
-            ...(spentKey && { spent: spentKey }),
+            ...(persist && { spent: spentKey }),
             ...(test && { test }),
         };
 

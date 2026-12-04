@@ -136,7 +136,7 @@ export function describeCharacterLog(
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
         case 'spell_cast': {
-            const test = d.test as { success?: boolean; miscast?: unknown };
+            const test = d.test as { success?: boolean };
 
             return {
                 key: 'rest.log.spellCast',
@@ -146,11 +146,9 @@ export function describeCharacterLog(
                     ritual: yes(d.ritual),
                     test:
                         test && typeof test === 'object'
-                            ? test.miscast
-                                ? 'miscast'
-                                : test.success
-                                  ? 'success'
-                                  : 'failure'
+                            ? test.success
+                                ? 'success'
+                                : 'failure'
                             : 'none',
                 },
             };
