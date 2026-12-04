@@ -7,6 +7,7 @@ import { useMoveRoutes } from '@/lib/hooks/battle';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import {
     centreCell,
+    footprintSizeOf,
     gridOf,
     isFallen,
     isMoveMark,
@@ -94,6 +95,7 @@ export function useMapStageTokens({
                                   placement: {
                                       grid,
                                       box,
+                                      cells: footprintSizeOf(p, grid),
                                       mapSize: size,
                                       pxPerUnit,
                                       route: routes.get(p.basicInfo.id),

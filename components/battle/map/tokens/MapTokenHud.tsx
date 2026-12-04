@@ -3,7 +3,7 @@
 import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { HP_LINE_LIFT } from '../constants';
+import { portraitLayout } from '../constants';
 import { type MapPlacement, routeFrames, tokenBoxStyle } from './token-box';
 
 import { Button } from '@/components/ui/button';
@@ -97,6 +97,8 @@ function MapTokenHudImpl({
 
     const showLine = boxPx >= MIN_LINE_BOX_PX;
 
+    const { hpLift } = portraitLayout(placement.cells ?? 1, false);
+
     if (!showLine && !onReturn) return null;
 
     const barPx = clamp(Math.round(boxPx * 0.07), 2, 5);
@@ -139,7 +141,7 @@ function MapTokenHudImpl({
                     ref={shake}
                     data-map-hud-strip
                     data-hud-rim={motifs[0]}
-                    style={{ bottom: `${HP_LINE_LIFT * 100}%` }}
+                    style={{ bottom: `${hpLift * 100}%` }}
                     className={cn(
                         'map-hud-plaque absolute left-[15%] w-[70%]',
                         motionAllowed && 'map-hud-anim',
