@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
     update: vi.fn(),
     writeCharacterLog: vi.fn(),
     build: vi.fn(),
+    hasRest: vi.fn(async () => true),
 }));
 
 const tx = {
@@ -22,6 +23,9 @@ vi.mock('@/lib/db', () => ({
         character: { findMany: m.findMany },
         $transaction: (fn: (t: unknown) => unknown) => fn(tx),
     },
+}));
+vi.mock('@/lib/server/characters/core/campaign-has-rest-abilities', () => ({
+    campaignHasRestAbilities: m.hasRest,
 }));
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: vi.fn(),
@@ -60,6 +64,7 @@ const leader = resolved({
 describe('restParty rest abilities', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        m.hasRest.mockResolvedValue(true);
         m.findMany.mockResolvedValue([
             { id: 'c1', classes: [], resources: {}, characteristics: {} },
         ]);
@@ -90,6 +95,15 @@ describe('restParty rest abilities', () => {
 
     it('does not build participants when the rest is closed', async () => {
         const out = await restParty(access, { kind: 'close', characterIds: ['c1'] });
+
+        expect(m.build).not.toHaveBeenCalled();
+        expect(out.characters[0].resources.tempHp).toBeUndefined();
+    });
+
+    it('does not build participants when no rest ability exists in the campaign', async () => {
+        m.hasRest.mockResolvedValue(false);
+
+        const out = await restParty(access, { kind: 'long', characterIds: ['c1'] });
 
         expect(m.build).not.toHaveBeenCalled();
         expect(out.characters[0].resources.tempHp).toBeUndefined();

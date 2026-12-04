@@ -11,6 +11,7 @@ import {
     restMinutesOf,
 } from '@/lib/server/campaigns/game-clock';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
+import { campaignHasRestAbilities } from '@/lib/server/characters/core/campaign-has-rest-abilities';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
@@ -101,7 +102,8 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
             : {};
 
     const party: Omit<RestAbilityMember, 'resources'>[] =
-        body.kind === 'short' || body.kind === 'long'
+        (body.kind === 'short' || body.kind === 'long') &&
+        (await campaignHasRestAbilities(campaign.id))
             ? await loadRestParty(ids, campaign)
             : [];
 
