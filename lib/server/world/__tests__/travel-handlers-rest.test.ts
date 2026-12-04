@@ -15,6 +15,7 @@ const m = vi.hoisted(() => ({
     ownedMarker: vi.fn(),
     findMap: vi.fn(),
     findParent: vi.fn(),
+    tickGameClock: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -26,6 +27,9 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'u1', campaign: { id: 'c1' } })),
     requireCampaignAccess: vi.fn(),
+}));
+vi.mock('@/lib/server/campaigns/game-clock', () => ({
+    tickGameClock: m.tickGameClock,
 }));
 vi.mock('@/lib/server/world/rest', () => ({
     applyWorldRest: m.applyWorldRest,
@@ -153,6 +157,24 @@ describe('travelHandler rest', () => {
         );
         expect(m.applyWorldRest.mock.invocationCallOrder[0]).toBeLessThan(
             m.commitTravel.mock.invocationCallOrder[0]
+        );
+    });
+
+    it('просуває годинник на minutes після відпочинку', async () => {
+        await travelHandler(
+            req({
+                mapId: 'm1',
+                characterIds: ['h1'],
+                to: { x: 0.5, y: 0.5 },
+                rest: 'long',
+                minutes: 120,
+            }),
+            'c1'
+        );
+
+        expect(m.tickGameClock).toHaveBeenCalledWith('c1', 120);
+        expect(m.applyWorldRest.mock.invocationCallOrder[0]).toBeLessThan(
+            m.tickGameClock.mock.invocationCallOrder[0]
         );
     });
 

@@ -25,6 +25,8 @@ vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
         character: { findMany: vi.fn() },
+        campaign: { update: vi.fn(async () => ({ gameMinutes: 0 })) },
+        campaignMember: { findMany: vi.fn(async () => []) },
         worldMap: { findMany: vi.fn(), findUnique: vi.fn() },
         worldMarker: {
             findUnique: vi.fn(),

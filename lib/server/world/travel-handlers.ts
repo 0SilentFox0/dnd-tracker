@@ -10,6 +10,7 @@ import {
     restWorldSchema,
     travelSchema,
 } from '@/lib/schemas/world';
+import { tickGameClock } from '@/lib/server/campaigns/game-clock';
 import { ownedMap, ownedMarker } from '@/lib/server/world/map-handlers';
 import { applyWorldRest } from '@/lib/server/world/rest';
 import {
@@ -72,6 +73,7 @@ export function travelHandler(req: Request, campaignId: string) {
         if (heroes instanceof NextResponse) return heroes;
 
         await applyWorldRest(access, body.rest, body.characterIds);
+        await tickGameClock(campaignId, body.minutes ?? 0);
 
         const positions = await readPositions(body.characterIds);
 
@@ -162,6 +164,7 @@ export function enterHandler(req: Request, campaignId: string) {
         if (heroes instanceof NextResponse) return heroes;
 
         await applyWorldRest(access, body.rest, body.characterIds);
+        await tickGameClock(campaignId, body.minutes ?? 0);
 
         const positions = await readPositions(body.characterIds);
 
@@ -229,6 +232,7 @@ export function exitHandler(req: Request, campaignId: string) {
         });
 
         await applyWorldRest(access, body.rest, body.characterIds);
+        await tickGameClock(campaignId, body.minutes ?? 0);
 
         await commitTravel({
             campaignId,

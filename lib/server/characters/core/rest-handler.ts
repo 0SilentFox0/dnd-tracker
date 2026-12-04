@@ -5,6 +5,11 @@ import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import type { RestInput } from '@/lib/schemas/out-of-combat';
+import {
+    advanceGameClock,
+    publishGameClock,
+    restMinutesOf,
+} from '@/lib/server/campaigns/game-clock';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
@@ -116,8 +121,20 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 }))
         );
 
-        return rested.map(({ id, resources }) => ({ id, resources }));
+        const gameMinutes = await advanceGameClock(
+            tx,
+            campaign.id,
+            restMinutesOf(body.kind)
+        );
+
+        return {
+            characters: rested.map(({ id, resources }) => ({ id, resources })),
+            gameMinutes,
+        };
     });
 
-    return { characters: updated };
+    if (restMinutesOf(body.kind) > 0)
+        await publishGameClock(campaign.id, updated.gameMinutes);
+
+    return updated;
 }

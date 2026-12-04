@@ -24,6 +24,11 @@ vi.mock('@/lib/db', () => ({
         $transaction: (fn: (t: unknown) => unknown) => fn(tx),
     },
 }));
+vi.mock('@/lib/server/campaigns/game-clock', () => ({
+    advanceGameClock: vi.fn(async () => 0),
+    publishGameClock: vi.fn(),
+    restMinutesOf: () => 0,
+}));
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: (...a: unknown[]) => assertNotInActiveBattle(...a),
 }));

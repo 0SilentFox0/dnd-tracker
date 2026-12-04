@@ -8,6 +8,10 @@ import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
+vi.mock('@/lib/server/campaigns/game-clock', async (orig) => ({
+    ...(await orig<object>()),
+    publishGameClock: vi.fn(),
+}));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedClasses: vi.fn(async () => [
         {
@@ -27,6 +31,7 @@ vi.mock('@/lib/cache/reference-data', () => ({
 vi.mock('@/lib/db', () => {
     const prisma = {
         character: { findMany: vi.fn(), update: vi.fn() },
+        campaign: { update: vi.fn(async () => ({ gameMinutes: 0 })) },
         characterLog: { createMany: vi.fn() },
         battleParticipant: { findFirst: vi.fn(async () => null) },
         $queryRaw: vi.fn(async () => []),
@@ -108,6 +113,7 @@ describe('POST /rest', () => {
         expect(res.status).toBe(200);
         expect(await res.json()).toEqual({
             characters: [{ id: 'a', resources: { hitDiceSpent: { fig: 2 } } }],
+            gameMinutes: 0,
         });
         expect(prisma.character.findMany).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -139,6 +145,7 @@ describe('POST /rest', () => {
             await (await post({ kind: 'short', characterIds: ['a'] })).json()
         ).toEqual({
             characters: [{ id: 'a', resources: { shortRestOpen: true } }],
+            gameMinutes: 0,
         });
     });
 

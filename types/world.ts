@@ -254,6 +254,7 @@ export type TravelRequest = {
     to: MapPoint;
     toMarkerId?: string;
     rest: TravelRest;
+    minutes?: number;
 };
 export type RestRequest = {
     mapId: string;
@@ -264,11 +265,13 @@ export type EnterRequest = {
     markerId: string;
     characterIds: string[];
     rest: TravelRest;
+    minutes?: number;
 };
 export type ExitRequest = {
     mapId: string;
     characterIds: string[];
     rest: TravelRest;
+    minutes?: number;
 };
 export type CreateWorldNoteData = {
     markerId: string;

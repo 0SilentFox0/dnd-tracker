@@ -1,0 +1,106 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const m = vi.hoisted(() => ({
+    update: vi.fn(),
+    findUniqueOrThrow: vi.fn(),
+    findMembers: vi.fn(),
+    publishToUsers: vi.fn(),
+    safePusherTrigger: vi.fn(),
+}));
+
+vi.mock('server-only', () => ({}));
+vi.mock('@/lib/db', () => ({
+    prisma: {
+        campaign: {
+            update: m.update,
+            findUniqueOrThrow: m.findUniqueOrThrow,
+        },
+        campaignMember: { findMany: m.findMembers },
+    },
+}));
+vi.mock('next/server', () => ({ after: (fn: () => unknown) => void fn() }));
+vi.mock('@/lib/pusher/server', () => ({ pusherServer: {} }));
+vi.mock('@/lib/pusher/safe-trigger', () => ({
+    safePusherTrigger: m.safePusherTrigger,
+}));
+
+import {
+    advanceGameClock,
+    publishGameClock,
+    restMinutesOf,
+    tickGameClock,
+} from '../game-clock';
+
+import { GAME_CLOCK_EVENT, notifyChannelName } from '@/lib/pusher/channels';
+
+describe('game clock', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    it('restMinutesOf: short 60, long 480, others 0', () => {
+        expect(restMinutesOf('short')).toBe(60);
+        expect(restMinutesOf('long')).toBe(480);
+        expect(restMinutesOf('close')).toBe(0);
+        expect(restMinutesOf('session')).toBe(0);
+    });
+
+    it('advanceGameClock increments and returns the new value', async () => {
+        m.update.mockResolvedValue({ gameMinutes: 90 });
+
+        const db = { campaign: { update: m.update } } as never;
+
+        await expect(advanceGameClock(db, 'c1', 30)).resolves.toBe(90);
+        expect(m.update).toHaveBeenCalledWith({
+            where: { id: 'c1' },
+            data: { gameMinutes: { increment: 30 } },
+            select: { gameMinutes: true },
+        });
+    });
+
+    it('advanceGameClock with 0 only reads', async () => {
+        m.findUniqueOrThrow.mockResolvedValue({ gameMinutes: 5 });
+
+        const db = {
+            campaign: { findUniqueOrThrow: m.findUniqueOrThrow, update: m.update },
+        } as never;
+
+        await expect(advanceGameClock(db, 'c1', 0)).resolves.toBe(5);
+        expect(m.update).not.toHaveBeenCalled();
+    });
+
+    it('publishGameClock sends the delta to every member', async () => {
+        m.findMembers.mockResolvedValue([{ userId: 'dm' }, { userId: 'p1' }]);
+        m.safePusherTrigger.mockResolvedValue(undefined);
+
+        await publishGameClock('c1', 600);
+
+        expect(m.safePusherTrigger).toHaveBeenCalledTimes(2);
+        expect(m.safePusherTrigger).toHaveBeenCalledWith(
+            expect.anything(),
+            notifyChannelName('p1'),
+            GAME_CLOCK_EVENT,
+            { campaignId: 'c1', gameMinutes: 600 },
+            expect.anything()
+        );
+        expect(m.safePusherTrigger).toHaveBeenCalledWith(
+            expect.anything(),
+            notifyChannelName('dm'),
+            GAME_CLOCK_EVENT,
+            expect.anything(),
+            expect.anything()
+        );
+    });
+
+    it('tickGameClock does nothing for 0 and advances plus publishes otherwise', async () => {
+        m.update.mockResolvedValue({ gameMinutes: 60 });
+        m.findMembers.mockResolvedValue([{ userId: 'dm' }]);
+        m.safePusherTrigger.mockResolvedValue(undefined);
+
+        await tickGameClock('c1', 0);
+        expect(m.update).not.toHaveBeenCalled();
+        expect(m.safePusherTrigger).not.toHaveBeenCalled();
+
+        await tickGameClock('c1', 60);
+        expect(m.update).toHaveBeenCalledTimes(1);
+        expect(m.safePusherTrigger).toHaveBeenCalledTimes(1);
+    });
+});

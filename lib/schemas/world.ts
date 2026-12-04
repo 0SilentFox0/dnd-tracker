@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { MAX_CLOCK_STEP } from '@/lib/constants/game-clock';
 import {
     LAYER_ZONE_LABELS,
     MAX_TRAVEL_HEROES,
@@ -161,24 +162,29 @@ const characterIds = z
         'world.validation.heroesUnique'
     );
 
+const travelMinutes = z.number().int().min(0).max(MAX_CLOCK_STEP).optional();
+
 export const travelSchema = z.object({
     mapId: z.string().min(1),
     characterIds,
     to: z.object({ x: coord, y: coord }),
     toMarkerId: z.string().min(1).optional(),
     rest: restSchema,
+    minutes: travelMinutes,
 });
 
 export const enterSchema = z.object({
     markerId: z.string().min(1),
     characterIds,
     rest: restSchema,
+    minutes: travelMinutes,
 });
 
 export const exitSchema = z.object({
     mapId: z.string().min(1),
     characterIds,
     rest: restSchema,
+    minutes: travelMinutes,
 });
 
 export const restWorldSchema = z.object({

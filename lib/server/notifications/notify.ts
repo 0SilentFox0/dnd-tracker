@@ -1,4 +1,3 @@
-import { after } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
@@ -6,12 +5,8 @@ import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import type { NotificationType } from '@/lib/constants/notifications';
 import { prisma } from '@/lib/db';
-import {
-    NOTIFICATIONS_CHANGED_EVENT,
-    notifyChannelName,
-} from '@/lib/pusher/channels';
-import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
-import { pusherServer } from '@/lib/pusher/server';
+import { NOTIFICATIONS_CHANGED_EVENT } from '@/lib/pusher/channels';
+import { publishToUsers } from '@/lib/server/notifications/publish-to-users';
 import type { CharacterNotificationEvent } from '@/lib/utils/notifications/events';
 import { notificationHref } from '@/lib/utils/notifications/href';
 import type { NotificationsChangedEvent } from '@/types/notifications';
@@ -31,25 +26,9 @@ interface NotificationRow extends NotificationItem {
 function publish(campaignId: string, userIds: string[]): void {
     const event: NotificationsChangedEvent = { campaignId };
 
-    const send = () =>
-        Promise.all(
-            userIds.map((u) =>
-                safePusherTrigger(
-                    pusherServer,
-                    notifyChannelName(u),
-                    NOTIFICATIONS_CHANGED_EVENT,
-                    event,
-                    { action: 'notify players' }
-                )
-            )
-        );
-
-    try {
-        after(send);
-    } catch {
-        // outside a request scope (tsx scripts): fire and forget
-        void send();
-    }
+    publishToUsers(userIds, NOTIFICATIONS_CHANGED_EVENT, event, {
+        action: 'notify players',
+    });
 }
 
 async function writeRows(

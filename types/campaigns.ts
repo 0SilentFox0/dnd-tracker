@@ -227,3 +227,8 @@ export type CampaignRulesView = Ruleset & {
     hasCharacters?: boolean;
     composition?: Composition;
 };
+
+export interface GameClockEvent {
+    campaignId: string;
+    gameMinutes: number;
+}
