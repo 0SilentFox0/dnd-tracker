@@ -41,8 +41,12 @@ export const wfrpLearnedSpells: LearnedSpellsLoader = async ({
 
         if (wanted.size === 0) return none;
 
+        const ctxSpells = context?.spells as SpellRow[] | undefined;
+
         const spells: SpellRow[] =
-            context?.spells ??
+            (ctxSpells?.some((s) => s.lists !== undefined)
+                ? ctxSpells
+                : undefined) ??
             (await prisma.spell.findMany({
                 where: { campaignId: character.campaignId },
                 select: { id: true, lists: true },

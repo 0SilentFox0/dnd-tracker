@@ -91,4 +91,20 @@ describe('wfrpLearnedSpells', () => {
 
         expect(out.knownSpells).toEqual(['s']);
     });
+
+    it('an empty context spell list (loadCharacterContext shape) still queries', async () => {
+        findMany.mockResolvedValue([{ id: 's2', lists: ['School of Gloam'] }]);
+
+        const out = await wfrpLearnedSpells({
+            character: {
+                id: 'c',
+                campaignId: 'camp',
+                characteristics: { talents: { gloam: 1 } },
+            } as never,
+            knownSpells: [],
+            context: { spells: [], featsById } as never,
+        });
+
+        expect(out.knownSpells).toEqual(['s2']);
+    });
 });

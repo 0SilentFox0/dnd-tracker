@@ -161,8 +161,20 @@ describe('InitiativeSwapPrompt', () => {
         expect(screen.queryByText(/пропонує/)).toBeNull();
     });
 
-    it('the DM sees the prompt too', () => {
+    it('the DM gets no blocking prompt for a player-controlled ally', () => {
         scene({ userId: 'dm', isDM: true, system: request });
+        render(<InitiativeSwapPrompt />);
+        expect(screen.queryByText(/пропонує/)).toBeNull();
+    });
+
+    it('the DM answers for an ally without a player controller', () => {
+        const order = [
+            member('a', 'Ельф', 'u-a', true),
+            member('b', 'Гном', ''),
+            member('c', 'Орк', 'u-c'),
+        ];
+
+        scene({ order, userId: 'dm', isDM: true, system: request });
         render(<InitiativeSwapPrompt />);
         expect(screen.getByText(/пропонує/)).toBeInTheDocument();
     });

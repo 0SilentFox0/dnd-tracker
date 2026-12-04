@@ -37,6 +37,7 @@ function useSwapTable() {
         requests: swapRequestsOf(battle.system),
         input,
         controls,
+        viewer,
     };
 }
 
@@ -78,15 +79,20 @@ export function useInitiativeSwap(hero: BattleParticipant) {
 }
 
 export function useInitiativeSwapPrompt() {
-    const { order, requests, input, controls } = useSwapTable();
+    const { order, requests, input, viewer } = useSwapTable();
 
     const { actions } = useBattleSceneActions();
 
     const byId = (id: string) => order.find((p) => p.basicInfo.id === id);
 
+    const answers = (p: BattleParticipant | undefined) =>
+        !!p &&
+        (p.basicInfo.controlledBy === viewer.userId ||
+            (viewer.isDM && !p.basicInfo.controlledBy));
+
     const incoming = requests.find(
         (r) =>
-            controls(byId(r.allyId)) &&
+            answers(byId(r.allyId)) &&
             swapSituation(input(r.actorId, r.allyId)) === null
     );
 
