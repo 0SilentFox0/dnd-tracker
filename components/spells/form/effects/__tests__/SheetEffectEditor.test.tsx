@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SheetEffectEditor } from '../editors/SheetEffectEditor';
 
 import { newSpellOnlyEffect } from '@/lib/utils/spells/editor/spell-only';
-import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/schema';
+import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
 
 describe('SheetEffectEditor', () => {
     afterEach(cleanup);

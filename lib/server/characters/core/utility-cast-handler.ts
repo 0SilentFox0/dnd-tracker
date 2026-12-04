@@ -14,7 +14,7 @@ import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
-import { ContentError } from '@/lib/server/content/errors';
+import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { notifyPlayers } from '@/lib/server/notifications/notify';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
@@ -280,7 +280,7 @@ export async function castUtilityFor(
                 await tx.character.update({
                     where: { id },
                     data: {
-                        sheetEffects: list as unknown as Prisma.InputJsonValue,
+                        sheetEffects: toJsonInput(list),
                     },
                 });
             }

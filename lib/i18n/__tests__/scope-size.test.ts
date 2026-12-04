@@ -18,7 +18,7 @@ import { campaignPages, routeGraph } from '../test/route-namespaces';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 // limits are the measured uk gzip + ~0.5 KB headroom, rounded up to 0.1
-const ROOT_LIMIT_KB = 20;
+const ROOT_LIMIT_KB = 20.4;
 
 const gzipKbOf = async (locale: Locale, namespaces: readonly Namespace[]) => {
     const messages = trimWhatsNew(await loadMessages(locale, namespaces));

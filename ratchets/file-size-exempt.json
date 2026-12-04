@@ -23,5 +23,5 @@
     "lib/utils/battle/turn/run-advance-turn-loop.ts": 525,
     "lib/utils/battle/turn/turn-start.ts": 635,
     "lib/utils/rules/systems/types-combat.ts": 538,
-    "lib/utils/spells/model/schema.ts": 846
+    "lib/utils/spells/model/schema.ts": 842
 }

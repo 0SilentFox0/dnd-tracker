@@ -73,7 +73,8 @@ export function travelHandler(req: Request, campaignId: string) {
         if (heroes instanceof NextResponse) return heroes;
 
         await applyWorldRest(access, body.rest, body.characterIds);
-        await tickGameClock(campaignId, body.minutes ?? 0);
+
+        if (body.minutes) await tickGameClock(campaignId, body.minutes);
 
         const positions = await readPositions(body.characterIds);
 
@@ -164,7 +165,8 @@ export function enterHandler(req: Request, campaignId: string) {
         if (heroes instanceof NextResponse) return heroes;
 
         await applyWorldRest(access, body.rest, body.characterIds);
-        await tickGameClock(campaignId, body.minutes ?? 0);
+
+        if (body.minutes) await tickGameClock(campaignId, body.minutes);
 
         const positions = await readPositions(body.characterIds);
 
@@ -232,7 +234,8 @@ export function exitHandler(req: Request, campaignId: string) {
         });
 
         await applyWorldRest(access, body.rest, body.characterIds);
-        await tickGameClock(campaignId, body.minutes ?? 0);
+
+        if (body.minutes) await tickGameClock(campaignId, body.minutes);
 
         await commitTravel({
             campaignId,

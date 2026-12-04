@@ -33,6 +33,13 @@ import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
+import {
+    ATTACK_TARGET_ISSUE,
+    attackNeedsEnemy,
+    UTILITY_EFFECT_SCHEMAS,
+    UTILITY_ONLY_ISSUE,
+    utilityOnlyKindsAllowed,
+} from '@/lib/utils/spells/model/utility-effects';
 
 export const SPELL_COSTS = [
     'action',
@@ -400,19 +407,6 @@ const InputDiceSchema = z.object({
     max: z.number().int().min(1).max(40),
 });
 
-const attackNeedsEnemy = (d: {
-    resolution: { kind: string };
-    targeting: { kind: string };
-}) =>
-    d.resolution.kind !== 'attack' ||
-    d.targeting.kind === 'enemy' ||
-    d.targeting.kind === 'area';
-
-const ATTACK_TARGET_ISSUE = {
-    message: 'spellEditor.validation.attackTargets',
-    path: ['resolution'],
-};
-
 const MoveSummonSchema = z.object({
     kind: z.literal('moveSummon'),
     feet: z.number().int().min(5).max(120).multipleOf(5),
@@ -722,17 +716,6 @@ const PhantomSchema = z.object({ kind: z.literal('phantom') });
 
 const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
 
-const SheetEffectSchema = z.object({
-    kind: z.literal('sheetEffect'),
-    duration: z.object({
-        amount: z.number().int().min(1).max(99),
-        unit: z.enum(['minute', 'hour', 'day']),
-    }),
-    modifiers: z.array(StaticEffectSchema).max(6).optional(),
-});
-
-const AskDmSchema = z.object({ kind: z.literal('askDm') });
-
 const ChooseOneSchema = z.object({
     kind: z.literal('chooseOne'),
     options: z
@@ -770,8 +753,7 @@ const SPELL_ONLY_EFFECTS = [
     GrantSpellSchema,
     PhantomSchema,
     InterruptCastSchema,
-    SheetEffectSchema,
-    AskDmSchema,
+    ...UTILITY_EFFECT_SCHEMAS,
 ] as const;
 
 export const SPELL_ONLY_EFFECT_KINDS = SPELL_ONLY_EFFECTS.map(
@@ -788,22 +770,6 @@ export const SpellEffectSchema = z.discriminatedUnion('kind', [
 ]);
 
 export type SpellEffect = z.infer<typeof SpellEffectSchema>;
-
-export type SheetEffectSpellEffect = z.infer<typeof SheetEffectSchema>;
-
-export const UTILITY_ONLY_KINDS: readonly string[] = ['sheetEffect', 'askDm'];
-
-export const UTILITY_ONLY_ISSUE = {
-    message: 'spellEditor.validation.utilityOnly',
-    path: ['executionMode'],
-};
-
-export const utilityOnlyKindsAllowed = (d: {
-    executionMode?: string | null;
-    effects?: readonly { kind: string }[];
-}): boolean =>
-    d.executionMode === 'utility' ||
-    !d.effects?.some((e) => UTILITY_ONLY_KINDS.includes(e.kind));
 
 export type GrantCastEffect = z.infer<typeof GrantCastSchema>;
 

@@ -21,9 +21,11 @@ import {
     SpellEffectSchema,
     SpellResolutionSchema,
     SpellTargetingSchema,
+} from '@/lib/utils/spells/model/schema';
+import {
     UTILITY_ONLY_ISSUE,
     utilityOnlyKindsAllowed,
-} from '@/lib/utils/spells/model/schema';
+} from '@/lib/utils/spells/model/utility-effects';
 
 const nullableString = z.preprocess(
     (val) => (val === '' ? null : val),

@@ -28,7 +28,7 @@ import { spellDefinitionColumns } from '@/lib/utils/spells/model/read';
 import {
     UTILITY_ONLY_ISSUE,
     utilityOnlyKindsAllowed,
-} from '@/lib/utils/spells/model/schema';
+} from '@/lib/utils/spells/model/utility-effects';
 
 const withGroup = { spellGroup: true } as const;
 
@@ -128,6 +128,7 @@ export const spellsResource = defineResource<
                 422
             );
         }
+
         const stored = existing.spellEffects;
 
         if (

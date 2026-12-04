@@ -1,11 +1,9 @@
-import type { Prisma } from '@prisma/client';
-
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { lockCharacters } from '@/lib/server/characters/lock';
-import { ContentError } from '@/lib/server/content/errors';
+import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 
 export async function removeSheetEffectFor(
@@ -31,9 +29,7 @@ export async function removeSheetEffectFor(
         await tx.character.update({
             where: { id: character.id },
             data: {
-                sheetEffects: list.filter(
-                    (e) => e.id !== entryId
-                ) as unknown as Prisma.InputJsonValue,
+                sheetEffects: toJsonInput(list.filter((e) => e.id !== entryId)),
             },
         });
 
