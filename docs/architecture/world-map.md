@@ -137,3 +137,7 @@
 - **Сервіс бібліотеки карт:** `lib/server/battle-maps/library-service/` розбитий на `read`/`create`/`save`/`copy`/`delete`/`backgrounds`/`shared`; `index.ts` реекспортує той самий публічний API.
 - **Спільний туман:** `useFogCanvas` (`lib/hooks/common`) + `lib/utils/canvas/fog` обслуговують і світ (`WorldFog`), і бій (`FogSurface`). `offscreen: 'skip'` зберігає життєвий цикл бою (лише пропускає кадри поза екраном); світ за замовчуванням зупиняє й відновлює малювання при offscreen/hidden.
 - **`useUndoStack`** (`lib/hooks/common`): стеки лежать у ref, `canUndo`/`canRedo` віддзеркалюються в state; `push`/`undo`/`redo`/`clear`/`dropRedo` стабільні — у `useCallback` залежати саме від них, не від усього об'єкта.
+
+## Телепорт закляттям (Ч10c)
+
+`TRAVEL_KINDS` має `teleport` (бейдж «Телепорт» у `TravelLog`): стрибок без сліду, `planArrival` у координати маркера, туман відкривається лише в точці прибуття, годинник не рухається. Викликається з каста поза боєм (`worldTravel`, див. [abilities.md](abilities.md#мап-ефекти-закляттів-ч10c-покриття-здібностей)); список призначень — `travelDestinationsFor` з тим самим фільтром видимості, що в гравця (`visibleMarkerIds`).

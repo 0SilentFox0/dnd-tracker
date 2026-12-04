@@ -132,3 +132,7 @@ Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they
 - Імпорт каталогу/UVTT завжди square. Ядро не називає режим; `grids` — єдиний шов.
 
 - **Туман і режим:** `hasMapMode(map)` у fog обходить туман для будь-якого активного режиму (зараз лише maze). Майбутній режим, що хоче туман, мусить явно це оголосити (opt-in), а не успадкувати обхід.
+
+## Сенсори закляттів (Ч10c)
+
+`map.sensors?: Record<castId#sensorN, SpellSensor>` (`types/battle-grid.ts`: `anchor` клітинка або учасник, `radius`, `untilRound`, `casterId`, `concentrationOf?`, `eye?`, `move?`, `tokenIds?`). `liveSensorsOf` (`lib/utils/battle/fog/sensors.ts`) визначає центр і власника; `fogView` додає видиме з центру сенсора (`visibleFrom`, стіни й темрява діють) до клітинок і жетонів глядача: власник, зі `shareAllies` уся сторона кастера. `showTokens` показує зафіксовані при касті `tokenIds` у радіусі. Прихованість/невидимість не знімається. Режим мапи без туману (лабіринт) сенсор ігнорує. Малює його `MapSensorsLayer` («око», лише власнику й ДМу через `eyesVisibleTo`); `withoutDmSensors` ховає сенсори DM-кастерів від гравців на клієнті. Закінчення — [battle.md](battle.md#мап-ефекти-закляттів-ч10c-покриття-здібностей).
