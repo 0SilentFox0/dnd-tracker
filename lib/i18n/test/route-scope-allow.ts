@@ -23,6 +23,10 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'validation issue keys, translated where the form shows them',
     },
     {
+        file: 'lib/utils/spells/model/map-effects.ts',
+        reason: 'validation issue keys, translated where the form shows them',
+    },
+    {
         file: 'lib/utils/spells/model/utility-effects.ts',
         reason: 'validation issue keys, translated where the form shows them',
     },

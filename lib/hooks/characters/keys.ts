@@ -7,6 +7,8 @@ export const characterKeys = {
     detail: (campaignId: string, characterId: string) =>
         ['character', campaignId, characterId] as const,
     details: (campaignId: string) => ['character', campaignId] as const,
+    travelDestinations: (campaignId: string, characterId: string) =>
+        ['travel-destinations', campaignId, characterId] as const,
     roster: (campaignId: string) => ['character-roster', campaignId] as const,
     stash: (campaignId: string, characterId: string) =>
         ['character-stash', campaignId, characterId] as const,

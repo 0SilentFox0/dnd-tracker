@@ -8,11 +8,16 @@ import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import type { CharacterSheet } from '@/types/characters';
 import type { BookSpell } from '@/types/spells';
 
-const cast = vi.fn();
+const castMock = vi.fn();
+
+const destinations = vi.hoisted(() => ({
+    data: undefined as unknown,
+}));
 
 const targets = vi.hoisted(() => ({
     value: {
         picks: false,
+        travels: false,
         asksDm: false,
         heroes: [] as { id: string; name: string }[],
         selected: ['hero'],
@@ -22,8 +27,9 @@ const targets = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/hooks/characters', () => ({
-    useUtilityCast: () => ({ cast, isPending: false }),
+    useUtilityCast: () => ({ cast: castMock, isPending: false }),
     useCastTargets: () => targets.value,
+    useTravelDestinations: () => ({ data: destinations.data }),
 }));
 vi.mock('@/components/ui/select-field', () =>
     import('@/components/ui/__tests__/select-field-mock')
@@ -61,8 +67,10 @@ const renderButton = (
 describe('UtilityCastButton', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        destinations.data = undefined;
         targets.value = {
             picks: false,
+            travels: false,
             asksDm: false,
             heroes: [],
             selected: ['hero'],
@@ -88,21 +96,21 @@ describe('UtilityCastButton', () => {
             target: { value: '2' },
         });
         fireEvent.click(screen.getByRole('button'));
-        expect(cast).toHaveBeenCalledWith({ spellId: 's1', castLevel: 2 });
+        expect(castMock).toHaveBeenCalledWith({ spellId: 's1', castLevel: 2 });
     });
 
     it('a cantrip is a single button', () => {
         renderButton(spell({ level: 0 }));
         expect(screen.queryByRole('combobox')).toBeNull();
         fireEvent.click(screen.getByRole('button'));
-        expect(cast).toHaveBeenCalledWith({ spellId: 's1' });
+        expect(castMock).toHaveBeenCalledWith({ spellId: 's1' });
     });
 
     it('a ritual sends ritual: true', () => {
         renderButton(spell({ ritual: true }));
         fireEvent.click(screen.getByRole('checkbox'));
         fireEvent.click(screen.getByRole('button', { name: /cast$/ }));
-        expect(cast).toHaveBeenCalledWith({ spellId: 's1', ritual: true });
+        expect(castMock).toHaveBeenCalledWith({ spellId: 's1', ritual: true });
     });
 
     it('a sheet-effect spell offers the hero targets and sends them', () => {
@@ -119,7 +127,7 @@ describe('UtilityCastButton', () => {
         fireEvent.click(screen.getAllByRole('checkbox')[1]);
         expect(targets.value.toggle).toHaveBeenCalledWith('ally');
         fireEvent.click(screen.getByRole('button', { name: /cast$/ }));
-        expect(cast).toHaveBeenCalledWith({
+        expect(castMock).toHaveBeenCalledWith({
             spellId: 's1',
             targetCharacterIds: ['hero', 'ally'],
         });
@@ -132,7 +140,7 @@ describe('UtilityCastButton', () => {
             target: { value: '  Is the door trapped?  ' },
         });
         fireEvent.click(screen.getByRole('button', { name: /cast$/ }));
-        expect(cast).toHaveBeenCalledWith({
+        expect(castMock).toHaveBeenCalledWith({
             spellId: 's1',
             question: 'Is the door trapped?',
         });
@@ -142,5 +150,85 @@ describe('UtilityCastButton', () => {
         renderButton(spell({ level: 0 }));
         expect(screen.queryByRole('checkbox')).toBeNull();
         expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    describe('travel spells', () => {
+        const travel = () =>
+            spell({
+                level: 0,
+                executionMode: 'native',
+                spellEffects: [{ kind: 'worldTravel', companions: 1 }],
+            });
+
+        const withPlaces = () => {
+            destinations.data = {
+                maps: [
+                    {
+                        id: 'm',
+                        name: 'World',
+                        markers: [
+                            { id: 'k1', name: 'Keep', x: 0, y: 0 },
+                            { id: 'k2', name: 'Port', x: 0, y: 0 },
+                        ],
+                    },
+                ],
+            };
+            targets.value = {
+                ...targets.value,
+                picks: true,
+                travels: true,
+                heroes: [
+                    { id: 'hero', name: 'Aria' },
+                    { id: 'ally', name: 'Bran' },
+                ],
+                selected: ['hero', 'ally'],
+            };
+        };
+
+        it('needs a destination and sends it without the caster as a companion', () => {
+            withPlaces();
+            renderButton(travel());
+
+            const cast = screen.getByRole('button', { name: /cast$/ });
+
+            expect(cast).toHaveProperty('disabled', true);
+
+            fireEvent.change(screen.getByRole('combobox'), {
+                target: { value: 'k2' },
+            });
+            fireEvent.click(cast);
+
+            expect(castMock).toHaveBeenCalledWith({
+                spellId: 's1',
+                travel: { markerId: 'k2', companionIds: ['ally'] },
+            });
+        });
+
+        it('lists maps and markers as one choice', () => {
+            withPlaces();
+            renderButton(travel());
+
+            expect(
+                screen.getByRole('option', { name: 'World · Keep' })
+            ).toBeTruthy();
+        });
+
+        it('says so when there are no known places', () => {
+            targets.value = { ...targets.value, travels: true };
+            destinations.data = { maps: [] };
+            renderButton(travel());
+
+            expect(screen.queryByRole('combobox')).toBeNull();
+            expect(screen.getByText(/travelNoDestinations/)).toBeTruthy();
+            expect(
+                screen.getByRole('button', { name: /cast$/ })
+            ).toHaveProperty('disabled', true);
+        });
+
+        it('a native spell without worldTravel has no button', () => {
+            renderButton(spell({ executionMode: 'native', spellEffects: [] }));
+
+            expect(screen.queryByRole('button')).toBeNull();
+        });
     });
 });

@@ -80,4 +80,5 @@ export {
     useStashAction,
 } from './useStash';
 export { useTransferArtifact } from './useTransferArtifact';
+export { useTravelDestinations } from './useTravelDestinations';
 export { useWithdrawDraft } from './useWithdrawDraft';

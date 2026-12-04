@@ -4,7 +4,12 @@ import { useState } from 'react';
 
 import { useCharacterRoster } from './useCharacterRoster';
 
-import { asksDm, sheetEffectOf, sheetTargetLimit } from '@/lib/utils/spells/model/execution';
+import {
+    asksDm,
+    sheetEffectOf,
+    sheetTargetLimit,
+    worldTravelOf,
+} from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/spells';
 
 /** Target picker for a sheet-effect utility spell: heroes of the campaign, the caster ticked by default. */
@@ -15,10 +20,19 @@ export function useCastTargets(
 ) {
     const effects = { effects: spell.spellEffects ?? [] };
 
-    const picks =
-        !!sheetEffectOf(effects) && !!spell.targeting && spell.targeting.kind !== 'self';
+    const travel = worldTravelOf(effects);
 
-    const limit = spell.targeting ? sheetTargetLimit(spell.targeting) : 1;
+    const picks = travel
+        ? travel.companions > 0
+        : !!sheetEffectOf(effects) &&
+          !!spell.targeting &&
+          spell.targeting.kind !== 'self';
+
+    const limit = travel
+        ? travel.companions + 1
+        : spell.targeting
+          ? sheetTargetLimit(spell.targeting)
+          : 1;
 
     const roster = useCharacterRoster(campaignId, picks);
 
@@ -26,6 +40,8 @@ export function useCastTargets(
 
     const toggle = (id: string) =>
         setSelected((cur) => {
+            if (travel && id === casterId) return cur;
+
             if (cur.includes(id)) return cur.length > 1 ? cur.filter((x) => x !== id) : cur;
 
             return limit === 1 ? [id] : cur.length < limit ? [...cur, id] : cur;
@@ -33,6 +49,7 @@ export function useCastTargets(
 
     return {
         picks,
+        travels: !!travel,
         asksDm: asksDm(effects),
         heroes: roster.data ?? [],
         selected,

@@ -85,4 +85,38 @@ describe('useCastTargets', () => {
 
         expect(result.current.asksDm).toBe(true);
     });
+
+    it('a travel spell pins the caster and caps companions', () => {
+        const { result } = renderHook(() =>
+            useCastTargets(
+                'c',
+                'hero',
+                spell({ kind: 'self' }, [{ kind: 'worldTravel', companions: 1 }])
+            )
+        );
+
+        expect(result.current).toMatchObject({
+            picks: true,
+            travels: true,
+            limit: 2,
+        });
+
+        act(() => result.current.toggle('hero'));
+        act(() => result.current.toggle('a'));
+        act(() => result.current.toggle('b'));
+
+        expect(result.current.selected).toEqual(['hero', 'a']);
+    });
+
+    it('a solo travel spell offers no companions', () => {
+        const { result } = renderHook(() =>
+            useCastTargets(
+                'c',
+                'hero',
+                spell({ kind: 'self' }, [{ kind: 'worldTravel', companions: 0 }])
+            )
+        );
+
+        expect(result.current).toMatchObject({ picks: false, travels: true });
+    });
 });

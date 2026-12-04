@@ -35,6 +35,7 @@ import type {
 } from '@/types/characters';
 import type { ChoicesBody, StartingKitResult } from '@/types/choices';
 import type { ClassLevelUpPick } from '@/types/classes';
+import type { TravelDestinations } from '@/types/world';
 
 export async function getCharacter(
     campaignId: string,
@@ -308,8 +309,21 @@ export const castUtilitySpell = (
 ) =>
     campaignPost<{
         resources: CharacterResources;
-        log: { name: string; test?: { success: boolean } };
+        log: {
+            name: string;
+            test?: { success: boolean };
+            travel?: { markerName: string };
+        };
     }>(campaignId, `/characters/${characterId}/cast`, body);
+
+export const getTravelDestinations = (
+    campaignId: string,
+    characterId: string
+) =>
+    campaignGet<TravelDestinations>(
+        campaignId,
+        `/characters/${characterId}/travel-destinations`
+    );
 
 export const patchResources = (
     campaignId: string,

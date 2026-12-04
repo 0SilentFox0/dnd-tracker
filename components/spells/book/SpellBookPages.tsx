@@ -14,7 +14,11 @@ import { spellSchoolColor } from '@/lib/constants/spells';
 import { useSchoolFilter, useSpellLabels } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
-import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
+import {
+    battleMapEffectsOf,
+    isUtilitySpell,
+    worldTravelOf,
+} from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/spells';
 
 const PAPER =
@@ -166,6 +170,8 @@ export function SpellDetail({
 
     const labels = useSpellLabels();
 
+    const effectsOf = { effects: spell.spellEffects ?? [] };
+
     const rows = [
         ...(formula === ''
             ? []
@@ -221,6 +227,10 @@ export function SpellDetail({
             {isUtilitySpell(spell) && (
                 <HudPill tone="meta">{t('utility')}</HudPill>
             )}
+            {!worldTravelOf(effectsOf) &&
+                battleMapEffectsOf(effectsOf).length > 0 && (
+                    <HudPill tone="meta">{t('mapOnly')}</HudPill>
+                )}
             {spell.description && (
                 <p
                     className="mt-4 border-l-4 pl-4 text-xl leading-7 font-medium italic"

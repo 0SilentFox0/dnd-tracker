@@ -87,6 +87,7 @@
     "bookmark": "Level {level}, slots: {slots}",
     "schoolAndLevel": "{school} · {level}",
     "utility": "Out of combat",
+    "mapOnly": "Acts on the battle map",
     "manual": "Manual spell: read the description and agree on its use with the DM. Automatic application is unavailable until the mechanics are configured.",
     "power": "Power",
     "target": "Target",

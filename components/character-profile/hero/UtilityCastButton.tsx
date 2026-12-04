@@ -11,8 +11,12 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { spellLevelRoman } from '@/lib/constants/spells';
-import { useCastTargets, useUtilityCast } from '@/lib/hooks/characters';
-import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
+import {
+    useCastTargets,
+    useTravelDestinations,
+    useUtilityCast,
+} from '@/lib/hooks/characters';
+import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/spells';
 
 export function UtilityCastButton({ spell }: { spell: BookSpell }) {
@@ -23,6 +27,14 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
     const { cast, isPending } = useUtilityCast(campaignId, characterId);
 
     const targets = useCastTargets(campaignId, characterId, spell);
+
+    const destinations = useTravelDestinations(
+        campaignId,
+        characterId,
+        targets.travels
+    );
+
+    const [markerId, setMarkerId] = useState('');
 
     const [picked, setPicked] = useState(String(spell.level));
 
@@ -40,7 +52,14 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
 
     const picksLevel = spell.level > 0 && !ritual && levels.length > 0;
 
-    if (!isUtilitySpell(spell) || !(sheet.viewer.isOwner || sheet.viewer.isDM))
+    const places = (destinations.data?.maps ?? []).flatMap((m) =>
+        m.markers.map((k) => ({
+            value: k.id,
+            label: `${m.name} · ${k.name}`,
+        }))
+    );
+
+    if (!castableOutOfCombat(spell) || !(sheet.viewer.isOwner || sheet.viewer.isDM))
         return null;
 
     const asked = question.trim();
@@ -67,6 +86,18 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     {t('castRitual')}
                 </Label>
             )}
+            {targets.travels &&
+                (places.length ? (
+                    <SelectField
+                        aria-label={t('travelTo')}
+                        value={markerId}
+                        onValueChange={setMarkerId}
+                        placeholder={t('travelTo')}
+                        options={places}
+                    />
+                ) : (
+                    <span className="text-sm">{t('travelNoDestinations')}</span>
+                ))}
             {targets.picks && (
                 <fieldset className="flex w-full flex-wrap items-center gap-3">
                     <legend className="sr-only">{t('castTargets')}</legend>
@@ -95,16 +126,25 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
             )}
             <Button
                 type="button"
-                disabled={isPending}
+                disabled={isPending || (targets.travels && !markerId)}
                 onClick={() =>
                     cast({
                         spellId: spell.id,
                         ...(ritual
                             ? { ritual: true as const }
                             : picksLevel && { castLevel: Number(level) }),
-                        ...(targets.picks && {
-                            targetCharacterIds: targets.selected,
-                        }),
+                        ...(targets.travels
+                            ? {
+                                  travel: {
+                                      markerId,
+                                      companionIds: targets.selected.filter(
+                                          (id) => id !== characterId
+                                      ),
+                                  },
+                              }
+                            : targets.picks && {
+                                  targetCharacterIds: targets.selected,
+                              }),
                         ...(targets.asksDm && asked && { question: asked }),
                     })
                 }

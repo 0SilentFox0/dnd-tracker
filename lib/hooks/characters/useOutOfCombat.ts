@@ -111,7 +111,14 @@ export function useUtilityCast(campaignId: string, characterId: string) {
                   )}`
                 : '';
 
-            await notify(`${t('castDone', { name: log.name })}${test}`);
+            const done = log.travel
+                ? t('castTravelDone', {
+                      name: log.name,
+                      marker: log.travel.markerName,
+                  })
+                : t('castDone', { name: log.name });
+
+            await notify(`${done}${test}`);
         } catch (error) {
             await notify(
                 translateIssue(tr, {
