@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
+import { UtilityCastButton } from './UtilityCastButton';
+
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import {
     SpellBookPages,
@@ -11,6 +13,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useSpellBrowser } from '@/lib/hooks/characters';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
+import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/spells';
 
 export function ProfileSpellBook({
@@ -61,6 +64,9 @@ export function ProfileSpellBook({
                     preview && (
                         <div className="relative flex h-full flex-1 flex-col px-5 pt-6 pb-5">
                             <SpellDetail spell={preview} />
+                            {isUtilitySpell(preview) && (
+                                <UtilityCastButton spell={preview} />
+                            )}
                         </div>
                     )
                 }

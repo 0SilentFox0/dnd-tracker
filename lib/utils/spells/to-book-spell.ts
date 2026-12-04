@@ -27,6 +27,7 @@ interface BookSpellRow {
     resolution?: unknown;
     spellEffects?: unknown;
     stackable?: boolean;
+    ritual?: boolean | null;
     maxStacks?: number | null;
     dieSides?: number | null;
     upcastDice?: number | null;
@@ -50,6 +51,7 @@ export function spellRules(def: SpellDefinition): SpellRules {
         targeting: def.targeting,
         resolution: def.resolution,
         spellEffects: def.effects,
+        ...(def.ritual && { ritual: true }),
         ...(def.stackable && {
             stackable: true,
             maxStacks: def.maxStacks ?? null,

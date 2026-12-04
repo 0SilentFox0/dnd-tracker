@@ -60,6 +60,7 @@ export {
     useSheetRoll,
     useSlotToggle,
     useSpendHitDie,
+    useUtilityCast,
 } from './useOutOfCombat';
 export {
     type PlayerDraftFormOptions,

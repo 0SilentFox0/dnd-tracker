@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { characterKeys } from './keys';
 
 import {
+    castUtilitySpell,
     getCharacterLog,
     patchResources,
     postExperience,
@@ -13,8 +14,13 @@ import {
     postRest,
     postSheetRoll,
 } from '@/lib/api/characters';
-import { useCrudMutation } from '@/lib/hooks/common';
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { useCrudMutation, useNotify } from '@/lib/hooks/common';
+import { translateIssue } from '@/lib/i18n/translate-issue';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
+import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
+import { errorMessage } from '@/lib/utils/common/error-message';
 import type {
     AwardXpBody,
     CharacterSheet,
@@ -73,6 +79,46 @@ export function useSheetRoll(campaignId: string, characterId: string) {
                 ? heroKeys(campaignId, characterId)
                 : [characterKeys.log(campaignId, characterId)],
     });
+}
+
+export function useUtilityCast(campaignId: string, characterId: string) {
+    const t = useTranslations('characterProfile.spellBook');
+
+    const tr = useTranslator();
+
+    const notify = useNotify();
+
+    const mutation = useCrudMutation({
+        mutationFn: (body: UtilityCastInput) =>
+            castUtilitySpell(campaignId, characterId, body),
+        invalidateKeys: heroKeys(campaignId, characterId),
+    });
+
+    const cast = async (body: UtilityCastInput) => {
+        try {
+            const { log } = await mutation.mutateAsync(body);
+
+            const test = log.test
+                ? ` ${t(
+                      log.test.miscast
+                          ? 'castMiscast'
+                          : log.test.success
+                            ? 'castTestPassed'
+                            : 'castTestFailed'
+                  )}`
+                : '';
+
+            await notify(`${t('castDone', { name: log.name })}${test}`);
+        } catch (error) {
+            await notify(
+                translateIssue(tr, {
+                    message: errorMessage(error, API_ERRORS.INTERNAL),
+                })
+            );
+        }
+    };
+
+    return { cast, isPending: mutation.isPending };
 }
 
 export function useEditResources(campaignId: string, characterId: string) {

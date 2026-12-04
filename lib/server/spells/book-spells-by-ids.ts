@@ -20,6 +20,7 @@ export const BOOK_SPELL_SELECT = {
     resolution: true,
     spellEffects: true,
     stackable: true,
+    ritual: true,
     maxStacks: true,
     dieSides: true,
     upcastDice: true,

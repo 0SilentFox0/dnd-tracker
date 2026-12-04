@@ -12,6 +12,7 @@ import {
 } from '@/lib/constants/characters';
 import type { GoalInput } from '@/lib/schemas/character-goals';
 import type { CreateTokenInput } from '@/lib/schemas/character-tokens';
+import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import { formDataToCharacter } from '@/lib/utils/characters/character-form';
 import type {
     AwardXpBody,
@@ -288,6 +289,16 @@ export const postExperience = (campaignId: string, body: AwardXpBody) =>
         '/experience',
         body
     );
+
+export const castUtilitySpell = (
+    campaignId: string,
+    characterId: string,
+    body: UtilityCastInput
+) =>
+    campaignPost<{
+        resources: CharacterResources;
+        log: { name: string; test?: { success: boolean; miscast: string | null } };
+    }>(campaignId, `/characters/${characterId}/cast`, body);
 
 export const patchResources = (
     campaignId: string,

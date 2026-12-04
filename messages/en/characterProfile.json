@@ -196,6 +196,13 @@
     "change": "Change the portrait"
   },
   "spellBook": {
+    "cast": "Cast",
+    "castLevel": "Slot level",
+    "castRitual": "Ritual",
+    "castDone": "{name}: spell cast.",
+    "castTestPassed": "Test passed.",
+    "castTestFailed": "Test failed.",
+    "castMiscast": "Miscast.",
     "toList": "← To the list",
     "title": "Spellbook",
     "back": "← Back"
