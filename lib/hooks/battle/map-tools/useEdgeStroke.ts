@@ -4,11 +4,11 @@ import {
     type PointerEvent,
     useCallback,
     useEffect,
-    useMemo,
     useRef,
     useState,
 } from 'react';
 
+import { usePointerDrag } from '@/lib/hooks/common';
 import {
     connectedEdgePath,
     edgeAtScreenPoint,
@@ -27,7 +27,6 @@ export interface EdgeEditing {
 }
 
 interface Stroke {
-    pointerId: number;
     remove: boolean;
     sampled: string[];
     edges: Set<string>;
@@ -93,45 +92,36 @@ export function useEdgeStroke(map: Dims, editing: EdgeEditing) {
         setPending(NO_EDGES);
     }, []);
 
-    const onPointerDown = useCallback(
-        (e: PointerEvent) => {
+    const { handlers } = usePointerDrag<SVGGElement>({
+        onStart: (e) => {
             if (!e.isPrimary || e.button !== 0 || e.pointerType === 'touch')
-                return;
+                return false;
 
             const point = unitPoint(e);
 
             const edge =
-                point && edgeAtScreenPoint(
-                    { cols, rows, gridType },
-                    point.x,
-                    point.y
-                );
+                point &&
+                edgeAtScreenPoint({ cols, rows, gridType }, point.x, point.y);
 
-            if (!point || !edge) return;
+            if (!point || !edge) return false;
 
             const { existing, erase } = latest.current;
 
             const isRemove = Boolean(erase) || existing.has(edge);
 
             strokeRef.current = {
-                pointerId: e.pointerId,
                 remove: isRemove,
                 sampled: [edge],
                 edges: new Set([edge]),
                 last: point,
             };
-            (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
             setRemove(isRemove);
             setPending(new Set([edge]));
         },
-        [cols, rows, gridType]
-    );
-
-    const onPointerMove = useCallback(
-        (e: PointerEvent) => {
+        onMove: (_, e) => {
             const s = strokeRef.current;
 
-            if (!s || e.pointerId !== s.pointerId) return;
+            if (!s) return;
 
             const point = unitPoint(e);
 
@@ -157,16 +147,12 @@ export function useEdgeStroke(map: Dims, editing: EdgeEditing) {
 
             if (changed) setPending(next);
         },
-        [cols, rows, gridType]
-    );
-
-    const onPointerUp = useCallback(
-        (e: PointerEvent) => {
+        onEnd: (_, __, cancelled) => {
             const s = strokeRef.current;
 
-            if (!s || e.pointerId !== s.pointerId) return;
-
             drop();
+
+            if (!s || cancelled) return;
 
             const { existing, onCommit } = latest.current;
 
@@ -177,20 +163,7 @@ export function useEdgeStroke(map: Dims, editing: EdgeEditing) {
             if (changed.length)
                 onCommit(s.remove ? [] : changed, s.remove ? changed : []);
         },
-        [drop]
-    );
-
-    const onPointerCancel = useCallback(
-        (e: PointerEvent) => {
-            if (strokeRef.current?.pointerId === e.pointerId) drop();
-        },
-        [drop]
-    );
-
-    const handlers = useMemo(
-        () => ({ onPointerDown, onPointerMove, onPointerUp, onPointerCancel }),
-        [onPointerDown, onPointerMove, onPointerUp, onPointerCancel]
-    );
+    });
 
     return { handlers, pending, remove };
 }

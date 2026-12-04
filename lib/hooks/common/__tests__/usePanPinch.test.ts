@@ -95,4 +95,56 @@ describe('usePanPinch', () => {
         expect(onWheel).not.toHaveBeenCalled();
         expect(event.defaultPrevented).toBe(false);
     });
+
+    it('consumeDrag reports the drag once and clears it', () => {
+        const { result } = renderHook(() =>
+            usePanPinch({ panLocked: false, onPan: vi.fn(), onPinch: vi.fn(), onWheel: vi.fn() })
+        );
+
+        act(() => result.current.bind.onPointerDown(pointer(1, 100, 100)));
+        act(() => result.current.bind.onPointerMove(pointer(1, 130, 100)));
+        expect(result.current.consumeDrag()).toBe(true);
+        expect(result.current.consumeDrag()).toBe(false);
+    });
+
+    it('releaseIdleMouse drops a mouse pointer that moves with no button pressed', () => {
+        const onPan = vi.fn();
+
+        const { result } = renderHook(() =>
+            usePanPinch({ panLocked: false, releaseIdleMouse: true, onPan, onPinch: vi.fn(), onWheel: vi.fn() })
+        );
+
+        const idle = { ...pointer(1, 130, 100), pointerType: 'mouse', buttons: 0 } as unknown as PointerEvent<HTMLElement>;
+
+        act(() => result.current.bind.onPointerDown(pointer(1, 100, 100)));
+        act(() => result.current.bind.onPointerMove(idle));
+        expect(onPan).not.toHaveBeenCalled();
+        expect(result.current.consumeDrag()).toBe(false);
+    });
+    it.each([
+        [true, 1],
+        [false, 0],
+    ])('resumePanAfterPinch=%s: remaining finger pans after a pinch (%i calls)', (resume, calls) => {
+        const onPan = vi.fn();
+
+        const { result } = renderHook(() =>
+            usePanPinch({
+                panLocked: false,
+                resumePanAfterPinch: resume,
+                onPan,
+                onPinch: vi.fn(),
+                onWheel: vi.fn(),
+            })
+        );
+
+        act(() => result.current.bind.onPointerDown(pointer(1, 100, 100)));
+        act(() => result.current.bind.onPointerDown(pointer(2, 200, 100)));
+        act(() => result.current.bind.onPointerMove(pointer(2, 210, 100)));
+        act(() => result.current.bind.onPointerUp(pointer(2, 210, 100)));
+        act(() => result.current.bind.onPointerMove(pointer(1, 101, 100)));
+
+        expect(onPan).toHaveBeenCalledTimes(calls);
+
+        if (resume) expect(onPan).toHaveBeenCalledWith(1, 0, rect);
+    });
 });

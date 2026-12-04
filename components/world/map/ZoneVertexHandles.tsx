@@ -4,6 +4,7 @@ import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
+import { usePointerDrag } from '@/lib/hooks/common';
 import { clamp } from '@/lib/utils/common/clamp';
 import { closePolygon, nudgeStep } from '@/lib/utils/world/geometry';
 import type { MapPoint, Polygon } from '@/types/world';
@@ -51,16 +52,16 @@ export function ZoneVertexHandles({
         transform: `translate(-50%, -50%) scale(${1 / zoom})`,
     });
 
-    const start = (
+    const begin = (
         e: PointerEvent<HTMLElement>,
         index: number,
         base: MapPoint[],
         insert = false
     ) => {
         e.stopPropagation();
-        e.currentTarget.setPointerCapture?.(e.pointerId);
         moved.current = false;
         setDrag({ index, pts: base, insert });
+        pointer.onPointerDown(e);
     };
 
     const move = (e: PointerEvent<HTMLElement>) => {
@@ -86,6 +87,11 @@ export function ZoneVertexHandles({
 
         if ((moved.current || drag.insert) && ring) onChange(markerId, ring);
     };
+
+    const { handlers: pointer } = usePointerDrag<HTMLElement>({
+        onMove: (_, e) => move(e),
+        onEnd: end,
+    });
 
     const nudge = (e: KeyboardEvent<HTMLElement>, index: number) => {
         const step = nudgeStep(e.key, e.shiftKey);
@@ -158,13 +164,13 @@ export function ZoneVertexHandles({
                             onBlur={() => {
                                 if (pending.current) finishKeys(true);
                             }}
-                            onPointerDown={(e) => start(e, i, pts)}
-                            onPointerMove={move}
+                            onPointerDown={(e) => begin(e, i, pts)}
+                            onPointerMove={pointer.onPointerMove}
                             onPointerUp={(e) => {
                                 e.stopPropagation();
-                                end();
+                                pointer.onPointerUp(e);
                             }}
-                            onPointerCancel={end}
+                            onPointerCancel={pointer.onPointerCancel}
                             onDoubleClick={(e) => {
                                 e.stopPropagation();
                                 remove(i);
@@ -187,14 +193,14 @@ export function ZoneVertexHandles({
                                         ...pts.slice(i + 1),
                                     ];
 
-                                    start(e, i + 1, next, true);
+                                    begin(e, i + 1, next, true);
                                 }}
-                                onPointerMove={move}
+                                onPointerMove={pointer.onPointerMove}
                                 onPointerUp={(e) => {
                                     e.stopPropagation();
-                                    end();
+                                    pointer.onPointerUp(e);
                                 }}
-                                onPointerCancel={end}
+                                onPointerCancel={pointer.onPointerCancel}
                             />
                         }
                     </span>

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    dragGroup,
-    dropIsNoop,
-    exceedsDragThreshold,
-} from '@/lib/utils/world/hero-drag';
+import { dragGroup, dropIsNoop } from '@/lib/utils/world/hero-drag';
 
 describe('dragGroup', () => {
     it('drags the whole selection when the cluster touches it', () => {
@@ -25,24 +21,6 @@ describe('dragGroup', () => {
 
     it('handles an empty selection', () => {
         expect(dragGroup(['a'], [])).toEqual(['a']);
-    });
-});
-
-describe('exceedsDragThreshold', () => {
-    it('is false within the default threshold', () => {
-        expect(exceedsDragThreshold({ x: 0, y: 0 }, { x: 3, y: 4 })).toBe(
-            false
-        );
-    });
-
-    it('is true beyond the threshold', () => {
-        expect(exceedsDragThreshold({ x: 0, y: 0 }, { x: 6, y: 6 })).toBe(true);
-    });
-
-    it('honors a custom threshold', () => {
-        expect(exceedsDragThreshold({ x: 0, y: 0 }, { x: 3, y: 0 }, 2)).toBe(
-            true
-        );
     });
 });
 

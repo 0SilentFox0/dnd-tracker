@@ -263,7 +263,7 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - **`combat.rejudgeHit`** (необов'язковий хук системи): немає → немає `hitAgainst`-оферів (WFRP лишає Fate `negate` як було).
 - **Операція `counter-window`** (спільна з Counterspell) обслуговує `action: 'reaction' | 'pass' | 'expire' | 'closeAll'`; `counter`/`react` у вікні реакції = 409 stale. Остання відповідь повторює дію з `reactionChoices` (`counter-window/reaction-window.ts`), частковий стан повертається як `pendingChoice`. Реактор, що втратив право між паузою й повтором, пропускається мовчки; збій повтору → `battleLog.reaction.replayFailed`. `expire` раніше дедлайну → 422 `retryAfterMs`. ДМ не реагує за гравця (як у Counterspell), може `pass`/`closeAll`.
 - **Редакція для гравців:** офери ДМ-реакторів відфільтровано (`dmDeciding`), числа тригера прибираються, коли лишились тільки офери ДМ (`redactReactionForPlayers`, `pipeline/public-pending.ts`).
-- **Вимкнено:** у preview і в під-касті (немає `reactions`). UI: `ReactionWindowDialog`, банер у `CounterWindowBanner`, `useReactionWindow` (`lib/hooks/battle`).
+- **Вимкнено:** у preview і в під-касті (немає `reactions`). UI: `ReactionWindowDialog` (як і `CounterWindowDialog`, на спільному `WindowDialog`/`OfferCard` у `components/battle/counter/`), банер у `CounterWindowBanner`, `useReactionWindow` (`lib/hooks/battle`).
 
 ## Стани й контроль (Ч7a покриття здібностей)
 

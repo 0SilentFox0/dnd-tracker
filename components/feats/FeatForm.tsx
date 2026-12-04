@@ -6,15 +6,13 @@ import { useTranslations } from 'next-intl';
 import { FeatBasicsTab } from './FeatBasicsTab';
 import { FeatCard } from './FeatCard';
 
-import { AbilityListEditor, withAbilityErrors } from '@/components/abilities';
+import { AbilityFormActions, AbilityListEditor } from '@/components/abilities';
 import { ChoiceListEditor } from '@/components/choices/editor/ChoiceListEditor';
 import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage, type HudTab } from '@/components/hud/form';
-import { Button } from '@/components/ui/button';
 import { useErrorTotals } from '@/lib/hooks/common';
 import { useFeatForm } from '@/lib/hooks/feats';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import type { FeatData } from '@/types/choices';
 
 const FORM_ID = 'feat-form';
@@ -29,8 +27,6 @@ export function FeatForm({
     feat: FeatData;
 }) {
     const t = useTranslations('feats');
-
-    const ta = useTranslator('abilities');
 
     const tc = useTranslations('common');
 
@@ -116,30 +112,17 @@ export function FeatForm({
                 },
             }}
             actions={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={editor.actions.cancel}
-                    >
-                        {tc('actions.cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={
-                            editor.status.isSaving || !editor.abilities.valid
-                        }
-                    >
-                        {editor.status.isSaving
-                            ? tc('actions.saving')
-                            : withAbilityErrors(
-                                  tc('actions.save'),
-                                  editor.abilities.errors,
-                                  ta
-                              )}
-                    </Button>
-                </>
+                <AbilityFormActions
+                    formId={FORM_ID}
+                    cancel={{ onClick: editor.actions.cancel }}
+                    isSaving={editor.status.isSaving}
+                    abilities={editor.abilities}
+                    labels={{
+                        submit: tc('actions.save'),
+                        saving: tc('actions.saving'),
+                        cancel: tc('actions.cancel'),
+                    }}
+                />
             }
             side={
                 <>

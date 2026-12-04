@@ -1,0 +1,53 @@
+'use client';
+
+import Link from 'next/link';
+
+import { withAbilityErrors } from './save-label';
+
+import { Button } from '@/components/ui/button';
+import { useTranslator } from '@/lib/i18n/use-translator';
+
+interface AbilityFormActionsProps {
+    formId: string;
+    cancel: { href: string } | { onClick: () => void };
+    isSaving: boolean;
+    abilities: { valid: boolean; errors: number };
+    labels: { submit: string; saving: string; cancel: string };
+}
+
+export function AbilityFormActions({
+    formId,
+    cancel,
+    isSaving,
+    abilities,
+    labels,
+}: AbilityFormActionsProps) {
+    const ta = useTranslator('abilities');
+
+    return (
+        <>
+            {'href' in cancel ? (
+                <Button type="button" variant="outline" asChild>
+                    <Link href={cancel.href}>{labels.cancel}</Link>
+                </Button>
+            ) : (
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={cancel.onClick}
+                >
+                    {labels.cancel}
+                </Button>
+            )}
+            <Button
+                type="submit"
+                form={formId}
+                disabled={isSaving || !abilities.valid}
+            >
+                {isSaving
+                    ? labels.saving
+                    : withAbilityErrors(labels.submit, abilities.errors, ta)}
+            </Button>
+        </>
+    );
+}

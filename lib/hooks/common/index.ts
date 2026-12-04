@@ -59,6 +59,12 @@ export {
 } from './usePlayerView';
 export { usePlayerViewKey } from './usePlayerViewKey';
 export {
+    type PointerDragHandlers,
+    type PointerDragInfo,
+    type PointerDragOptions,
+    usePointerDrag,
+} from './usePointerDrag';
+export {
     type PusherHandlers,
     usePusherChannel,
     usePusherConnection,

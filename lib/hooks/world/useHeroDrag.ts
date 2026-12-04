@@ -2,8 +2,9 @@
 
 import { type PointerEvent, useCallback, useRef, useState } from 'react';
 
-import { useEscape } from '@/lib/hooks/common';
-import { dropIsNoop, exceedsDragThreshold } from '@/lib/utils/world/hero-drag';
+import { HERO_DRAG_THRESHOLD_PX } from '@/lib/constants/world';
+import { useEscape, usePointerDrag } from '@/lib/hooks/common';
+import { dropIsNoop } from '@/lib/utils/world/hero-drag';
 import type { MapPoint } from '@/types/world';
 
 interface Options {
@@ -18,14 +19,7 @@ export interface HeroDragHandlers {
     onPointerMove(e: PointerEvent<HTMLElement>): void;
     // true when the gesture was a drag (or a cancelled one), so the caller must not treat it as a click
     onPointerUp(e: PointerEvent<HTMLElement>): boolean;
-    onPointerCancel(): void;
-}
-
-interface Gesture {
-    ids: string[];
-    start: { x: number; y: number };
-    active: boolean;
-    cancelled: boolean;
+    onPointerCancel(e: PointerEvent<HTMLElement>): void;
 }
 
 export interface HeroDragGhost {
@@ -34,91 +28,85 @@ export interface HeroDragGhost {
 }
 
 export function useHeroDrag({ toPoint, groupFor, onDrop, positions }: Options) {
-    const gesture = useRef<Gesture | null>(null);
+    const clusterIds = useRef<string[]>([]);
+
+    const cancelled = useRef(false);
+
+    const consumed = useRef(false);
 
     const [ghost, setGhost] = useState<HeroDragGhost | null>(null);
 
+    const { handlers, dragging: hasGesture } = usePointerDrag<HTMLElement>({
+        threshold: HERO_DRAG_THRESHOLD_PX,
+        onStart: (e) => {
+            e.stopPropagation();
+            cancelled.current = false;
+        },
+        onMove: (drag, e) => {
+            e.stopPropagation();
+
+            if (cancelled.current || !drag.active) return;
+
+            const point = toPoint(e.clientX, e.clientY);
+
+            const from = positions.get(clusterIds.current[0]);
+
+            setGhost(point && from ? { point, from } : null);
+        },
+        onEnd: (drag, e, aborted) => {
+            if (aborted) return;
+
+            if (cancelled.current) {
+                consumed.current = true;
+
+                return;
+            }
+
+            if (!drag.active) return;
+
+            consumed.current = true;
+
+            const to = toPoint(e.clientX, e.clientY);
+
+            const ids = groupFor(clusterIds.current).filter((id) =>
+                positions.has(id)
+            );
+
+            if (!to || ids.length === 0) return;
+
+            const points = ids.flatMap((id) => positions.get(id) ?? []);
+
+            if (!dropIsNoop(points, to)) onDrop(ids, to);
+        },
+    });
+
     const cancel = useCallback(() => {
-        if (gesture.current) gesture.current.cancelled = true;
+        if (hasGesture()) cancelled.current = true;
 
         setGhost(null);
-    }, []);
+    }, [hasGesture]);
 
     const dragging = ghost !== null;
 
     useEscape(dragging, cancel, { capture: true, skipHandled: false });
 
-    const bind = (clusterIds: string[]): HeroDragHandlers => ({
+    const bind = (ids: string[]): HeroDragHandlers => ({
         onPointerDown: (e) => {
-            e.stopPropagation();
-            gesture.current = {
-                ids: clusterIds,
-                start: { x: e.clientX, y: e.clientY },
-                active: false,
-                cancelled: false,
-            };
-
-            try {
-                e.currentTarget.setPointerCapture?.(e.pointerId);
-            } catch {
-                // synthetic pointer events have no active pointer
-            }
+            clusterIds.current = ids;
+            handlers.onPointerDown(e);
         },
-        onPointerMove: (e) => {
-            const g = gesture.current;
-
-            if (!g) return;
-
-            e.stopPropagation();
-
-            if (g.cancelled) return;
-
-            if (!g.active) {
-                if (
-                    !exceedsDragThreshold(g.start, {
-                        x: e.clientX,
-                        y: e.clientY,
-                    })
-                )
-                    return;
-
-                g.active = true;
-            }
-
-            const point = toPoint(e.clientX, e.clientY);
-
-            const from = positions.get(g.ids[0]);
-
-            setGhost(point && from ? { point, from } : null);
-        },
+        onPointerMove: handlers.onPointerMove,
         onPointerUp: (e) => {
-            const g = gesture.current;
-
-            gesture.current = null;
+            consumed.current = false;
             setGhost(null);
             e.stopPropagation();
+            handlers.onPointerUp(e);
 
-            if (!g) return false;
-
-            if (g.cancelled) return true;
-
-            if (!g.active) return false;
-
-            const to = toPoint(e.clientX, e.clientY);
-
-            const ids = groupFor(g.ids).filter((id) => positions.has(id));
-
-            if (!to || ids.length === 0) return true;
-
-            const points = ids.flatMap((id) => positions.get(id) ?? []);
-
-            if (!dropIsNoop(points, to)) onDrop(ids, to);
-
-            return true;
+            return consumed.current;
         },
-        onPointerCancel: () => {
-            gesture.current = null;
+        onPointerCancel: (e) => {
             setGhost(null);
+            handlers.onPointerCancel(e);
         },
     });
 

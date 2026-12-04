@@ -4,13 +4,13 @@ import { wfrpState, withWfrpState } from '../state';
 import { rollSlot, rowText } from '../tables/resolve';
 import { CHANNEL_MISCAST_STEP, SIN_WRATH_STEP } from './constants';
 
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type {
     ApplyDamageConsequences,
     SystemConditionResult,
 } from '@/lib/utils/rules/systems/types';
+import { loseWounds } from '@/systems/wfrp/rules/combat/direct-damage';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -36,28 +36,11 @@ function applyMiscastWounds(
             : found;
 
     if (wounds > 0 && before) {
-        const after = dropBreakOnDamage(
-            {
-                ...before,
-                combatStats: {
-                    ...before.combatStats,
-                    currentHp: Math.max(
-                        0,
-                        before.combatStats.currentHp - wounds
-                    ),
-                },
-            },
-            wounds
-        );
-
-        const r = ctx.applyDamage({
-            before,
-            after,
-            amount: wounds,
+        const r = loseWounds(participants, before, wounds, {
             rules: ctx.rules,
             rng: ctx.rng,
-            participants: replaceParticipant(participants, after),
             round: ctx.round,
+            applyDamage: ctx.applyDamage,
         });
 
         participants = r.participants;

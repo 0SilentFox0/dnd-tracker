@@ -1,14 +1,8 @@
 'use client';
 
-import {
-    type PointerEvent as ReactPointerEvent,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-} from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { DRAG_THRESHOLD } from '@/lib/hooks/common';
+import { usePanPinch } from '@/lib/hooks/common';
 import { wheelDeltaPx } from '@/lib/utils/common/viewport-math';
 import type {
     PositionedGraph,
@@ -21,8 +15,6 @@ import {
     WHEEL_K,
     zoomBox,
 } from '@/lib/utils/scenario/graph/viewport';
-
-type Point = { x: number; y: number };
 
 export function useGraphViewport(
     graph: PositionedGraph,
@@ -46,10 +38,6 @@ export function useGraphViewport(
     useEffect(() => {
         boxRef.current = box;
     }, [box]);
-
-    const pointers = useRef(new Map<number, Point>());
-
-    const drag = useRef({ moved: 0, pinch: 0 });
 
     const fit = useCallback(
         () => setBox(fitBox(graph, aspect())),
@@ -109,93 +97,28 @@ export function useGraphViewport(
         []
     );
 
-    useEffect(() => {
-        const el = svgRef.current;
+    const gestures = usePanPinch<SVGSVGElement>({
+        panLocked: false,
+        releaseIdleMouse: true,
+        resumePanAfterPinch: true,
+        containerRef: svgRef,
+        onPan: (dx, dy) => {
+            const k = scale();
 
-        if (!el) return;
-
-        const onWheel = (e: WheelEvent) => {
+            setBox((b) => ({ ...b, x: b.x - dx * k, y: b.y - dy * k }));
+        },
+        onPinch: ({ factor, mx, my }, rect) => {
+            if (factor > 0)
+                zoomAt(1 / factor, rect.left + mx, rect.top + my);
+        },
+        onWheel: (e) => {
             e.preventDefault();
-            zoomAt(
-                Math.exp(wheelDeltaPx(e) * WHEEL_K),
-                e.clientX,
-                e.clientY
-            );
-        };
-
-        el.addEventListener('wheel', onWheel, { passive: false });
-
-        return () => el.removeEventListener('wheel', onWheel);
-    }, [zoomAt]);
-
-    const onPointerDown = (e: ReactPointerEvent) => {
-        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        drag.current = { moved: 0, pinch: 0 };
-    };
-
-    const endPointer = (e: ReactPointerEvent) => {
-        pointers.current.delete(e.pointerId);
-        drag.current.pinch = 0;
-
-        if (e.currentTarget.hasPointerCapture?.(e.pointerId))
-            e.currentTarget.releasePointerCapture?.(e.pointerId);
-    };
-
-    const onPointerMove = (e: ReactPointerEvent) => {
-        const prev = pointers.current.get(e.pointerId);
-
-        if (!prev) return;
-
-        if (e.pointerType === 'mouse' && e.buttons === 0) {
-            endPointer(e);
-
-            return;
-        }
-
-        const next = { x: e.clientX, y: e.clientY };
-
-        if (pointers.current.size === 2) {
-            pointers.current.set(e.pointerId, next);
-
-            const [a, b] = [...pointers.current.values()] as [Point, Point];
-
-            const dist = Math.hypot(a.x - b.x, a.y - b.y);
-
-            if (drag.current.pinch > 0 && dist > 0)
-                zoomAt(
-                    drag.current.pinch / dist,
-                    (a.x + b.x) / 2,
-                    (a.y + b.y) / 2
-                );
-
-            drag.current.pinch = dist;
-            drag.current.moved = DRAG_THRESHOLD + 1;
-
-            return;
-        }
-
-        const dx = next.x - prev.x;
-
-        const dy = next.y - prev.y;
-
-        drag.current.moved += Math.abs(dx) + Math.abs(dy);
-        pointers.current.set(e.pointerId, next);
-
-        if (drag.current.moved <= DRAG_THRESHOLD) return;
-
-        // captured only once panning starts: capturing on down would retarget the node click
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-
-        const k = scale();
-
-        setBox((b) => ({ ...b, x: b.x - dx * k, y: b.y - dy * k }));
-    };
+            zoomAt(Math.exp(wheelDeltaPx(e) * WHEEL_K), e.clientX, e.clientY);
+        },
+    });
 
     const onClickCapture = (e: { stopPropagation: () => void }) => {
-        if (drag.current.moved > DRAG_THRESHOLD) {
-            e.stopPropagation();
-            drag.current.moved = 0;
-        }
+        if (gestures.consumeDrag()) e.stopPropagation();
     };
 
     return {
@@ -203,12 +126,6 @@ export function useGraphViewport(
         box,
         zoomAt,
         fit,
-        handlers: {
-            onPointerDown,
-            onPointerMove,
-            onPointerUp: endPointer,
-            onPointerCancel: endPointer,
-            onClickCapture,
-        },
+        handlers: { ...gestures.bind, onClickCapture },
     };
 }
