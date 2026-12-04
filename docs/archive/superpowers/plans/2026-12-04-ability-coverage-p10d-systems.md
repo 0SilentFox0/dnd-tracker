@@ -6,7 +6,7 @@
 
 **Architecture:** без міграції. Усе живе в наявних JSON-колонках (`abilities`, `feats.choices`, `characters.resources`, `characters.characteristics`, `spells.lists`). Ядро отримує тригер `rest`, прапор `ignoreResistance`, поля `restoreSpellSlot.level/maxSlotLevel` і прив'язку вибору (`bindsAbility`). Обмін ініціативою — системний бойовий маршрут d20 з прапором d20. Grim — два системні ефекти WFRP (`wfrpSpellList`, `wfrpDowntimeMod`), споживачі в `systems/wfrp` (завантажувач `learnedSpells` і `EndeavourCtx`). Ядро не називає систем.
 
-**Spec:** `docs/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10d). Зразок формату — `docs/archive/superpowers/plans/2026-12-04-ability-coverage-p10c-map.md`.
+**Spec:** `docs/archive/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10d). Зразок формату — `docs/archive/superpowers/plans/2026-12-04-ability-coverage-p10c-map.md`.
 
 ## Рішення (конкретизація напряму 10d)
 

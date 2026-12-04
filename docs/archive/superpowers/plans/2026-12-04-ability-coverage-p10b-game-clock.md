@@ -6,7 +6,7 @@
 
 **Architecture:** одна expand-only міграція (дві колонки, без нових таблиць). Годинник просувають `restParty`, світовий відпочинок/подорож і кнопка ДМа через один серверний `advanceGameClock`; клієнти отримують дельту `{ campaignId, gameMinutes }` на вже наявному каналі `private-notify-<userId>`. Нові spell-only ефекти `sheetEffect` і `askDm` (той самий шлях, що `interruptCast`) живуть у наявній колонці `spells.spellEffects` — без нової колонки й без змін `SpellResolutionSchema`. Utility-каст поза боєм (`castUtilityFor`, 10a) пише записи `sheetEffects` або рядок журналу `dm_request`; на старті бою `battleDataOf` перетворює активні записи на `ActiveEffect`.
 
-**Spec:** `docs/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10b). Зразок: архівний план 10a `docs/archive/superpowers/2026-12-04-ability-coverage-p10a-utility.md`.
+**Spec:** `docs/archive/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10b). Зразок: архівний план 10a `docs/archive/superpowers/2026-12-04-ability-coverage-p10a-utility.md`.
 
 ## Рішення (конкретизація напряму 10b)
 

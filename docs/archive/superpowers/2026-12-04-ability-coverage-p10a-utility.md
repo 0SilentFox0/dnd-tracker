@@ -6,7 +6,7 @@
 
 **Architecture:** нове значення режиму закляття в наявних схемах; гілка `castUtility` у `castSpell` після оплати/тесту; новий character operation `cast` за зразком `resources` (`defineCharacterOperation` + `characterRoute`), ресурс списується через `ruleSystemOf(rules).magic.resource` на учасникові з `buildCharacterParticipant` і перекладається в `resources.slotsSpent`.
 
-**Spec:** `docs/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10a).
+**Spec:** `docs/archive/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10a).
 
 ## Global Constraints
 - Ядро не називає систем: ресурс і тест — лише через `ruleSystemOf(rules).magic.resource` / `.magic.tested`.

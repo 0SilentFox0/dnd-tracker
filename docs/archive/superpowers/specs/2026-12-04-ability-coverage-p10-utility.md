@@ -1,6 +1,6 @@
 # Покриття здібностей — Частина 10 «Поза боєм (utility)»
 
-Епік: [план](../plans/2026-11-28-ability-coverage-epic.md#частина-10--поза-боєм-utility). Прогалини: `docs/superpowers/research/2026-11-28-content-gaps/`.
+Епік: [план](../../../superpowers/plans/2026-11-28-ability-coverage-epic.md#частина-10--поза-боєм-utility). Прогалини: `docs/superpowers/research/2026-11-28-content-gaps/`.
 
 ## Мета й рішення власника (2026-12-04)
 

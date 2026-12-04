@@ -6,7 +6,7 @@
 
 **Architecture:** без міграції. П'ять нових spell-only ефектів у наявній колонці `spells.spellEffects`. Бойові ефекти (`revealFog`, `remoteSensor`, `showTokens`, `setWeather`) застосовує сервер у `executeCast` після `spellTerrainEffects`: вони пишуть `map.sensors` (новий запис у `BattleMapConfig`, поруч із `spellZones`) або `map.weather` через `applyWeather`. `fogView` додає живі сенсори глядача до видимих клітинок і жетонів, тож одна функція обслуговує і серверне редагування (`fogHiddenForPlayers`), і клієнт (`useBattleMapFog`). Сенсори прибираються там само, де зони: за `untilRound` на старті раунду, при завершенні бою та в post-mutation, коли згасла концентрація. Дельта — запис `sensors` у `ClientBattleDelta.scene`, як `spellZones`. Ефект `worldTravel` працює лише поза боєм: `castUtilityFor` перевіряє, що маркер видно кастеру через `readViewerScope` і `visibleMarkerIds`, і переміщує загін наявним `commitTravel` з `kind: 'teleport'`. У бою цей ефект нічого не робить.
 
-**Spec:** `docs/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10c). Зразок формату: архівний план 10b `docs/archive/superpowers/plans/2026-12-04-ability-coverage-p10b-game-clock.md`.
+**Spec:** `docs/archive/superpowers/specs/2026-12-04-ability-coverage-p10-utility.md` (розділ 10c). Зразок формату: архівний план 10b `docs/archive/superpowers/plans/2026-12-04-ability-coverage-p10b-game-clock.md`.
 
 ## Рішення (конкретизація напряму 10c)
 
