@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    anyBattleMapEffectsOf,
     battleMapEffectsOf,
     castableOutOfCombat,
     worldTravelOf,
@@ -125,5 +126,26 @@ describe('map effect helpers', () => {
             castableOutOfCombat({ executionMode: 'native', spellEffects: [fog] })
         ).toBe(false);
         expect(castableOutOfCombat({ executionMode: 'utility' })).toBe(true);
+    });
+});
+
+describe('anyBattleMapEffectsOf', () => {
+    it('includes map effects from every chooseOne option', () => {
+        const parsed = def([
+            {
+                kind: 'chooseOne',
+                options: [
+                    { kind: 'setWeather', weather: 'rain' },
+                    { kind: 'setWeather', weather: 'clear' },
+                ],
+            },
+        ]);
+
+        expect(parsed.success).toBe(true);
+
+        const effects = parsed.success ? parsed.data.effects : [];
+
+        expect(battleMapEffectsOf({ effects })).toHaveLength(0);
+        expect(anyBattleMapEffectsOf({ effects })).toHaveLength(2);
     });
 });

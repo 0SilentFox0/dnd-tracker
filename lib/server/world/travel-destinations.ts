@@ -4,8 +4,8 @@ import {
     listWorldMaps,
     readWorldMapDetail,
 } from '@/lib/server/world/map-store';
-import { readViewerScope } from '@/lib/server/world/view-handlers';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
+import { readViewerScope } from '@/lib/server/world/view-handlers';
 import {
     isEmptyPlaceholder,
     visibleMarkerIds,

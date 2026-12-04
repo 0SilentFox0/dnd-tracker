@@ -11,7 +11,7 @@ import {
     sheetEffectOf,
 } from '@/lib/utils/spells/model/execution';
 
-/** Utility spells pay the cost and pass the cast test like any cast, but have no targeting or effects; concentration is kept only for battle-map effects. */
+/** Utility spells pay the cost and pass the cast test like any cast, but have no targeting or effects; concentration is kept only for map effects that carry it (weather stays without a carrier). */
 export function castUtility(
     params: CastSpellParams,
     spell: ChosenSpell,
@@ -19,9 +19,10 @@ export function castUtility(
 ): CastSpellResult {
     const { definition } = spell;
 
-    const keepsConcentration =
-        battleMapEffectsOf(params.spell.definition, params.optionIndex).length >
-        0;
+    const keepsConcentration = battleMapEffectsOf(
+        params.spell.definition,
+        params.optionIndex
+    ).some((e) => e.kind !== 'setWeather');
 
     const stripped: ChosenSpell = {
         ...spell,

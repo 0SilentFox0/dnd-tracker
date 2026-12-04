@@ -400,7 +400,8 @@ async function finalizeCast(
 
     const mapLines = [
         ...mapEffects.messages,
-        ...(worldTravelOf(spell.definition)
+        ...(worldTravelOf(spell.definition) &&
+        spell.definition.effects.every((e) => e.kind === 'worldTravel')
             ? [
                   textRef('battleLog.spellFx.outOfBattleOnly', {
                       spell: spell.name,

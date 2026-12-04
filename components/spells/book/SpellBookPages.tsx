@@ -15,7 +15,7 @@ import { useSchoolFilter, useSpellLabels } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
 import {
-    battleMapEffectsOf,
+    anyBattleMapEffectsOf,
     isUtilitySpell,
     worldTravelOf,
 } from '@/lib/utils/spells/model/execution';
@@ -228,7 +228,7 @@ export function SpellDetail({
                 <HudPill tone="meta">{t('utility')}</HudPill>
             )}
             {!worldTravelOf(effectsOf) &&
-                battleMapEffectsOf(effectsOf).length > 0 && (
+                anyBattleMapEffectsOf(effectsOf).length > 0 && (
                     <HudPill tone="meta">{t('mapOnly')}</HudPill>
                 )}
             {spell.description && (

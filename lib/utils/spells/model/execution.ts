@@ -84,6 +84,18 @@ export function battleMapEffectsOf(
     });
 }
 
+export function anyBattleMapEffectsOf(
+    def: Pick<SpellDefinition, 'effects'>
+): BattleMapEffect[] {
+    return def.effects.flatMap((e) =>
+        e.kind === 'chooseOne'
+            ? e.options.flatMap((o) =>
+                  BATTLE_MAP_KINDS.includes(o.kind) ? [o as BattleMapEffect] : []
+              )
+            : battleMapEffectsOf({ effects: [e] })
+    );
+}
+
 export function worldTravelOf(
     def: Pick<SpellDefinition, 'effects'>
 ): WorldTravelEffect | undefined {
