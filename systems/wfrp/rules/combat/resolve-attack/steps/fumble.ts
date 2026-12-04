@@ -1,13 +1,9 @@
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import {
-    applyDamageConsequences,
-    replaceParticipant,
-    textRef,
-} from '@/lib/utils/battle/kit';
+import { textRef } from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,
 } from '@/lib/utils/rules/systems/types';
+import { loseWounds } from '@/systems/wfrp/rules/combat/direct-damage';
 import { fumbleOutcome } from '@/systems/wfrp/rules/combat/fumble';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
@@ -18,25 +14,7 @@ function woundAttacker(
     before: BattleParticipant,
     wounds: number
 ) {
-    const after = dropBreakOnDamage(
-        {
-            ...before,
-            combatStats: {
-                ...before.combatStats,
-                currentHp: Math.max(0, before.combatStats.currentHp - wounds),
-            },
-        },
-        wounds
-    );
-
-    return applyDamageConsequences({
-        before,
-        after,
-        amount: wounds,
-        rules: ctx.rules,
-        rng: ctx.rng,
-        participants: replaceParticipant(ctx.participants, after),
-    });
+    return loseWounds(ctx.participants, before, wounds, ctx);
 }
 
 export function withFumble(

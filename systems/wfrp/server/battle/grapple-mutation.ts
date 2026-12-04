@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { value } from '../../rules/characteristics/derive';
 import { MIN_DAMAGE } from '../../rules/combat/constants';
+import { loseWounds } from '../../rules/combat/direct-damage';
 import { hitLocation } from '../../rules/combat/location';
 import {
     participantChars,
@@ -30,16 +31,13 @@ import {
 } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import {
-    applyDamageConsequences,
     type BattleMutationContext,
     BattleRuleError,
     findParticipant,
     isActive,
     type MutationResult,
     REJECT,
-    replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
@@ -143,26 +141,11 @@ function grappleDamage(
         edition.hitLocationModel === 'side'
     );
 
-    const after = dropBreakOnDamage(
-        {
-            ...foe,
-            combatStats: {
-                ...foe.combatStats,
-                currentHp: Math.max(0, foe.combatStats.currentHp - amount),
-            },
-        },
-        amount
-    );
-
-    const hurt = applyDamageConsequences({
-        before: foe,
-        after,
-        amount,
-        location,
+    const hurt = loseWounds(ctx.participants, foe, amount, {
         rules: ctx.meta.rules,
         rng,
-        participants: replaceParticipant(ctx.participants, after),
         round: ctx.scene.round,
+        location,
     });
 
     return applyChanges(

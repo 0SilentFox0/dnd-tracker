@@ -1,11 +1,53 @@
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import { findParticipant, isActive, replaceParticipant,type Ruleset } from '@/lib/utils/battle/kit';
+import {
+    applyDamageConsequences,
+    findParticipant,
+    isActive,
+    replaceParticipant,
+    type Ruleset,
+} from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { ApplyDamageConsequences } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
-/** Wounds that bypass armour and Toughness (a tick, a Swarm): applies them and runs the damage consequences */
+/** Removes `amount` HP from `before` (no armour or Toughness) and runs the damage consequences; no activity check */
+export function loseWounds(
+    participants: BattleParticipant[],
+    before: BattleParticipant,
+    amount: number,
+    ctx: {
+        rules: Ruleset;
+        rng: Rng;
+        round?: number;
+        location?: string;
+        applyDamage?: ApplyDamageConsequences;
+    }
+) {
+    const after = dropBreakOnDamage(
+        {
+            ...before,
+            combatStats: {
+                ...before.combatStats,
+                currentHp: Math.max(0, before.combatStats.currentHp - amount),
+            },
+        },
+        amount
+    );
+
+    return (ctx.applyDamage ?? applyDamageConsequences)({
+        before,
+        after,
+        amount,
+        rules: ctx.rules,
+        rng: ctx.rng,
+        participants: replaceParticipant(participants, after),
+        round: ctx.round,
+        location: ctx.location,
+    });
+}
+
+/** Wounds that bypass armour and Toughness (a tick, a Swarm): applies them to an active participant by id */
 export function inflictWounds(
     participants: BattleParticipant[],
     id: string,
@@ -22,26 +64,7 @@ export function inflictWounds(
     if (!before || !isActive(before) || amount <= 0)
         return { participants, messages: [] };
 
-    const after = dropBreakOnDamage(
-        {
-            ...before,
-            combatStats: {
-                ...before.combatStats,
-                currentHp: Math.max(0, before.combatStats.currentHp - amount),
-            },
-        },
-        amount
-    );
-
-    const r = ctx.applyDamage({
-        before,
-        after,
-        amount,
-        rules: ctx.rules,
-        rng: ctx.rng,
-        participants: replaceParticipant(participants, after),
-        round: ctx.round,
-    });
+    const r = loseWounds(participants, before, amount, ctx);
 
     return {
         participants: r.participants,
