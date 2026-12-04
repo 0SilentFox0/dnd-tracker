@@ -44,7 +44,9 @@
     "maxCircle": "До кола",
     "maxCircleAria": "Найвище коло",
     "slotsMax": "Найвище коло слотів класу",
-    "embeddedOptions": "Вбудовані опції замість риси (напр. Blessed Warrior)"
+    "embeddedOptions": "Вбудовані опції замість риси (напр. Blessed Warrior)",
+    "bindsAbility": "Цей вибір задає характеристику для формул власника (chosen_mod)",
+    "castWithBound": "Кастувати ці заклинання обраною характеристикою"
   },
   "options": {
     "name": "Назва опції",
@@ -123,7 +125,12 @@
     "featInFeat": "Риса не може містити вибір риси",
     "nothingToSave": "Немає виборів для збереження",
     "atCreationOptionOnly": "Стартовий вибір має бути списком варіантів",
-    "atCreationClassOnly": "Стартовий вибір лише для класу"
+    "atCreationClassOnly": "Стартовий вибір лише для класу",
+    "singleBindsAbility": "Лише один вибір може прив'язувати характеристику",
+    "castWithBoundNeedsBinder": "Потрібен вибір, що прив'язує характеристику",
+    "bindsAbilityKinds": "Характеристику прив'язує лише вибір очок характеристик або варіант",
+    "bindsAbilityOptions": "Кожен id варіанта має бути ключем характеристики",
+    "castWithBoundSpellOnly": "Кастувати обраною характеристикою можна лише вибір заклинань"
   },
   "requirement": {
     "level": "з {need}-го рівня, зараз {have}",

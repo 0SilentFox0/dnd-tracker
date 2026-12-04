@@ -30,7 +30,7 @@ import {
 } from '@/lib/utils/battle/spell/ingredients';
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
 import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import {
     spellTerrainEffects,
     spellZoneHazard,
@@ -347,7 +347,12 @@ async function finalizeCast(
     const action = withLines(result.battleAction, summoned.messages);
 
     const dc =
-        grant?.dc ?? spellSaveDc(ctx.meta.rules, caster, grant?.dcAbility);
+        grant?.dc ??
+        spellSaveDc(
+            ctx.meta.rules,
+            caster,
+            castingAbilityOf(caster, spell.id, grant?.dcAbility)
+        );
 
     const zoneMap = spellZoneHazard({
         map: ctx.meta.map,

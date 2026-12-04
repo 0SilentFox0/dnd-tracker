@@ -1,3 +1,4 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import { textRef } from '@/lib/i18n/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { rollDiceBonuses } from '@/lib/utils/abilities/engine/core/dice-bonus';
@@ -19,12 +20,13 @@ import type { DamageRow } from '@/types/battle-actions';
 export function spellAttackBonus(
     caster: BattleParticipant,
     rules: Ruleset,
-    weapon = false
+    weapon = false,
+    ability?: AbilityKey
 ): number {
     const { magic } = ruleSystemOf(rules);
 
     return (
-        magic.spellAttackBonus?.(caster, weapon) ??
+        magic.spellAttackBonus?.(caster, weapon, ability) ??
         caster.spellcasting.spellAttackBonus ??
         0
     );

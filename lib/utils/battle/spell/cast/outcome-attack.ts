@@ -37,6 +37,7 @@ import type {
     SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import { castingAbilityOf } from '@/lib/utils/battle/spell/save-dc';
 import { rollGroups } from '@/lib/utils/common/dice';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -115,7 +116,8 @@ function rollSpellAttack({ state, target, pseudoAttack }: AttackCtx) {
             spellAttackBonus(
                 caster,
                 flow.ctx.rules,
-                spell.definition.addAbilityMod === true
+                spell.definition.addAbilityMod === true,
+                castingAbilityOf(caster, spell.id, state.grant?.dcAbility)
             )) +
         modifiers.flat +
         dice.total;

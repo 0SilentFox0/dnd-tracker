@@ -8,6 +8,13 @@ export const saveDcBaseOf = (rules: Ruleset): number =>
     ruleSystemOf(rules).magic.saveDcBase?.(rules) ??
     SECTION_DEFAULTS.formulas.saveDcBase;
 
+export const castingAbilityOf = (
+    caster: BattleParticipant,
+    spellId: string,
+    grantAbility?: AbilityKey
+): AbilityKey | undefined =>
+    caster.spellcasting.abilityBySpell?.[spellId] ?? grantAbility;
+
 export const spellSaveDc = (
     rules: Ruleset,
     caster: BattleParticipant,

@@ -44,7 +44,9 @@
     "maxCircle": "To circle",
     "maxCircleAria": "Highest circle",
     "slotsMax": "Highest circle of class slots",
-    "embeddedOptions": "Built-in options instead of a feat (e.g. Blessed Warrior)"
+    "embeddedOptions": "Built-in options instead of a feat (e.g. Blessed Warrior)",
+    "bindsAbility": "This choice sets the ability used by the owner's formulas (chosen_mod)",
+    "castWithBound": "Cast these spells with the chosen ability"
   },
   "options": {
     "name": "Option name",
@@ -123,7 +125,12 @@
     "featInFeat": "A feat cannot contain a feat choice",
     "nothingToSave": "No choices to save",
     "atCreationOptionOnly": "Starting choices must be an option list",
-    "atCreationClassOnly": "Starting choices are only for a class"
+    "atCreationClassOnly": "Starting choices are only for a class",
+    "singleBindsAbility": "At most one choice may bind an ability",
+    "castWithBoundNeedsBinder": "Needs a choice that binds an ability",
+    "bindsAbilityKinds": "Only an ability-score or option choice can bind an ability",
+    "bindsAbilityOptions": "Every option id must be an ability key",
+    "castWithBoundSpellOnly": "Only a spell choice can cast with the chosen ability"
   },
   "requirement": {
     "level": "from level {need}, now {have}",

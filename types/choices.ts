@@ -69,6 +69,8 @@ export interface Choice {
     maxPerAbility?: number;
     spells?: { lists: string[]; minLevel: number; maxLevel: number | 'slots' };
     grant?: SpellGrantPolicy;
+    bindsAbility?: true;
+    castWithBound?: true;
 }
 
 export interface ChoicePick {

@@ -132,6 +132,10 @@ export async function characterSpellcasting(
                 ]),
             ],
             ...(grants.length > 0 && { grants }),
+            ...(selections &&
+                Object.keys(selections.spellAbility).length > 0 && {
+                    abilityBySpell: selections.spellAbility,
+                }),
         },
     };
 }

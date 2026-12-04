@@ -320,6 +320,8 @@ export interface BattleParticipantSpellcasting {
     knownSpells: string[];
     slotSpells?: string[]; // independent slotted-cast right, not knowledge from items/grants only
     grants?: SpellGrant[];
+    /** Per-spell casting ability from a feat's bound choice; wins over the class ability and grant dcAbility */
+    abilityBySpell?: Record<string, AbilityKey>;
 }
 
 export interface AirborneState {

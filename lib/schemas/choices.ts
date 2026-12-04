@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { ABILITY_KEYS, isAbilityKey } from '@/lib/constants/abilities';
 import {
     CHOICE_ID_RE,
     CHOICE_KINDS,
@@ -122,6 +122,24 @@ function kindIssues(c: Choice, ctx: z.RefinementCtx) {
         'choices.validation.grantSpellOnly'
     );
 
+    need(
+        !c.bindsAbility || c.kind === 'abilityScore' || c.kind === 'option',
+        ['bindsAbility'],
+        'choices.validation.bindsAbilityKinds'
+    );
+    need(
+        !c.bindsAbility ||
+            c.kind !== 'option' ||
+            (c.options ?? []).every((o) => isAbilityKey(o.id)),
+        ['options'],
+        'choices.validation.bindsAbilityOptions'
+    );
+    need(
+        !c.castWithBound || c.kind === 'spell',
+        ['castWithBound'],
+        'choices.validation.castWithBoundSpellOnly'
+    );
+
     const ids = (c.options ?? []).map((o) => o.id);
 
     need(
@@ -183,6 +201,8 @@ export const ChoiceSchema = z
             })
             .optional(),
         grant: SpellGrantPolicySchema.optional(),
+        bindsAbility: z.literal(true).optional(),
+        castWithBound: z.literal(true).optional(),
     })
     .superRefine((c, ctx) => kindIssues(c as Choice, ctx));
 
@@ -218,7 +238,23 @@ function ownerIssues(owner: ChoiceOwner) {
                 message: 'choices.validation.singleLineage',
             });
 
+        const binders = list.filter((c) => c.bindsAbility);
+
+        if (binders.length > 1)
+            ctx.addIssue({
+                code: 'custom',
+                path: [],
+                message: 'choices.validation.singleBindsAbility',
+            });
+
         list.forEach((c, i) => {
+            if (c.castWithBound && binders.length === 0)
+                ctx.addIssue({
+                    code: 'custom',
+                    path: [i, 'castWithBound'],
+                    message: 'choices.validation.castWithBoundNeedsBinder',
+                });
+
             if (owner !== 'class' && typeof c.count !== 'number')
                 ctx.addIssue({
                     code: 'custom',

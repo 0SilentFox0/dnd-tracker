@@ -316,7 +316,11 @@ export interface RuleSystemMagic {
         caster: BattleParticipant
     ): { mod: number; label: string; key?: AbilityKey } | null;
     /** Attack roll bonus of a spell (`weapon`: the spell makes a weapon attack); absent means the caster's own stored bonus or 0 */
-    spellAttackBonus?(caster: BattleParticipant, weapon: boolean): number;
+    spellAttackBonus?(
+        caster: BattleParticipant,
+        weapon: boolean,
+        ability?: AbilityKey
+    ): number;
     /** Dice of a spell for this caster; null means the caster is not covered and the default dice apply */
     casterDice?(
         caster: BattleParticipant,

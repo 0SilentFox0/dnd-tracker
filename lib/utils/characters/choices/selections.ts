@@ -1,6 +1,11 @@
+import type { AbilityKey } from '@/lib/constants/abilities';
 import { type DndSkill, isDndSkill } from '@/lib/constants/skills';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { ScaleContext } from '@/lib/utils/abilities/class-columns';
+import {
+    boundAbilityOf,
+    withBoundAbility,
+} from '@/lib/utils/characters/choices/bound-ability';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
@@ -40,6 +45,7 @@ export interface ChoiceSelections {
     spells: Array<{ spellId: string; label: LogLine; source: TextRef }>;
     spellGrants: SelectedSpellGrant[];
     slotSpells: string[];
+    spellAbility: Record<string, AbilityKey>;
     feats: Array<{ key: string; feat: FeatData; picks: Picks; from: TextRef }>;
     options: Array<{ owner: string; label: string; names: string[] }>;
     lineage: string | null;
@@ -142,12 +148,18 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
         spells: [],
         spellGrants: [],
         slotSpells: [],
+        spellAbility: {},
         feats: [],
         options: [],
         lineage: null,
     };
 
-    const addOptions = (choice: Choice, picks: ChoicePick[], ctx: OwnerCtx) => {
+    const addOptions = (
+        choice: Choice,
+        picks: ChoicePick[],
+        ctx: OwnerCtx,
+        bound: ReturnType<typeof boundAbilityOf> = null
+    ) => {
         const picked = picks.flatMap(
             (p) => choice.options?.find((o) => o.id === p.id) ?? []
         );
@@ -167,7 +179,7 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
                 out.groups.push({
                     source: ctx.sourceFor(choice, o),
                     abilities: prefixed(
-                        o.abilities,
+                        withBoundAbility(o.abilities, bound),
                         `${ctx.path}.${choice.id}.${o.id}`
                     ),
                     ...(ctx.scale && { scale: ctx.scale }),
@@ -222,7 +234,13 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
         if (feat.abilities.length > 0)
             out.groups.push({
                 source,
-                abilities: prefixed(feat.abilities, key),
+                abilities: prefixed(
+                    withBoundAbility(
+                        feat.abilities,
+                        boundAbilityOf(feat.choices, picks)
+                    ),
+                    key
+                ),
             });
 
         take(feat.choices, picks, {
@@ -241,6 +259,8 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
     };
 
     function take(defs: readonly Choice[], picks: Picks, ctx: OwnerCtx) {
+        const bound = boundAbilityOf(defs, picks);
+
         for (const choice of defs) {
             if (!isChoiceOpen(choice, ctx.level, ctx.owner)) continue;
 
@@ -248,12 +268,12 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
 
             const at = `${ctx.path}.${choice.id}`;
 
-            if (choice.kind === 'option') addOptions(choice, list, ctx);
+            if (choice.kind === 'option') addOptions(choice, list, ctx, bound);
 
             if (choice.kind === 'feat') {
                 list.forEach((p, i) => {
                     if (choice.options?.some((o) => o.id === p.id))
-                        return addOptions(choice, [p], ctx);
+                        return addOptions(choice, [p], ctx, bound);
 
                     const feat = input.featsById[p.id];
 
@@ -280,6 +300,10 @@ export function choiceSelections(input: SelectionInput): ChoiceSelections {
                 }));
 
                 out.spells.push(...selected);
+
+                if (choice.castWithBound && typeof bound === 'string')
+                    for (const s of selected)
+                        out.spellAbility[s.spellId] = bound;
 
                 if (!choice.grant || choice.grant.via === 'slotOrGrant')
                     out.slotSpells.push(...selected.map((s) => s.spellId));

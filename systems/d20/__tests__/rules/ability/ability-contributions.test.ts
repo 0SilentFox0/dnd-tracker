@@ -345,3 +345,21 @@ describe('D20_SECTIONS', () => {
         ]);
     });
 });
+
+describe('D20_ABILITY_VARIABLES scores and chosen', () => {
+    const base = createMockParticipant();
+
+    const p: BattleParticipant = {
+        ...base,
+        abilities: { ...base.abilities, strength: 18, charisma: 8 },
+    };
+
+    it.each([
+        ['str_score', 18],
+        ['cha_score', 8],
+        ['chosen_mod', 0],
+        ['chosen_score', 0],
+    ])('%s', (name, expected) => {
+        expect(D20_ABILITY_VARIABLES[name](p)).toBe(expected);
+    });
+});

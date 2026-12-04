@@ -46,15 +46,23 @@ describe('ability variables by owner', () => {
         expect(variableNamesOf(BARE).sort()).toEqual([
             'cells_moved',
             'cha_mod',
+            'cha_score',
+            'chosen_mod',
+            'chosen_score',
             'class_level',
             'con_mod',
+            'con_score',
             'dex_mod',
+            'dex_score',
             'hero_level',
             'int_mod',
+            'int_score',
             'lost_hp_percent',
             'prof',
             'str_mod',
+            'str_score',
             'wis_mod',
+            'wis_score',
         ]);
         expect(variableNamesOf(HOMM)).toContain('morale');
     });

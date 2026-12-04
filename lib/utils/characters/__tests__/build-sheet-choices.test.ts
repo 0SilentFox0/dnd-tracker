@@ -68,6 +68,7 @@ function input(
 
 const selections: ChoiceSelections = {
     groups: [],
+    spellAbility: {},
     skills: ['perception'],
     expertise: ['stealth'],
     spells: [

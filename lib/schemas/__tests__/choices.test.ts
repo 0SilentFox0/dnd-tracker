@@ -279,3 +279,58 @@ describe('validation messages are catalog keys', () => {
         );
     });
 });
+
+describe('bindsAbility / castWithBound', () => {
+    const binder = {
+        id: 'ability',
+        label: 'A',
+        kind: 'abilityScore',
+        points: 1,
+        bindsAbility: true,
+    };
+
+    const castSpell = {
+        id: 'spell',
+        label: 'S',
+        kind: 'spell',
+        spells: { lists: ['Cleric'], minLevel: 1, maxLevel: 1 },
+        castWithBound: true,
+    };
+
+    it('accepts a binder with a bound spell choice', () => {
+        expect(FeatChoicesSchema.safeParse([binder, castSpell]).success).toBe(
+            true
+        );
+    });
+
+    it('rejects two binders', () => {
+        expect(
+            FeatChoicesSchema.safeParse([binder, { ...binder, id: 'b2' }])
+                .success
+        ).toBe(false);
+    });
+
+    it('rejects castWithBound without a binder', () => {
+        expect(FeatChoicesSchema.safeParse([castSpell]).success).toBe(false);
+    });
+
+    it('rejects option binders with non-ability option ids and wrong kinds', () => {
+        expect(
+            ChoiceSchema.safeParse({
+                id: 'x',
+                label: 'X',
+                kind: 'option',
+                bindsAbility: true,
+                options: [option('elf')],
+            }).success
+        ).toBe(false);
+        expect(
+            ChoiceSchema.safeParse({
+                id: 'x',
+                label: 'X',
+                kind: 'skill',
+                bindsAbility: true,
+            }).success
+        ).toBe(false);
+    });
+});

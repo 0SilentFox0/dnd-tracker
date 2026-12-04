@@ -216,6 +216,7 @@ exports[`choice owner walk characterization > backgroundFeat > selections 1`] = 
       "sp-guidance",
       "sp-deleted",
     ],
+    "spellAbility": {},
     "spellGrants": [],
     "spells": [
       {
@@ -695,6 +696,7 @@ exports[`choice owner walk characterization > featChain > selections 1`] = `
     "slotSpells": [
       "sp-guidance",
     ],
+    "spellAbility": {},
     "spellGrants": [],
     "spells": [
       {
@@ -1273,6 +1275,7 @@ exports[`choice owner walk characterization > multiclass > selections 1`] = `
     "slotSpells": [
       "sp-firebolt",
     ],
+    "spellAbility": {},
     "spellGrants": [],
     "spells": [
       {
@@ -1736,6 +1739,7 @@ exports[`choice owner walk characterization > raceSubrace > selections 1`] = `
       "sp-druidcraft",
       "sp-longstrider",
     ],
+    "spellAbility": {},
     "spellGrants": [],
     "spells": [
       {

@@ -7,7 +7,7 @@ import {
     type SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
 import { computeSpellPower } from '@/lib/utils/battle/spell/power';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import { clamp } from '@/lib/utils/common/clamp';
 import { EXPLODE_SAFETY_CAP, explodeRolls } from '@/lib/utils/common/dice';
@@ -88,7 +88,15 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
         }),
         saveDc:
             params.grant?.dc ??
-            spellSaveDc(params.rules, readyCaster, params.grant?.dcAbility),
+            spellSaveDc(
+                params.rules,
+                readyCaster,
+                castingAbilityOf(
+                    readyCaster,
+                    spell.id,
+                    params.grant?.dcAbility
+                )
+            ),
         attackBonus: params.grant?.attackBonus,
         extensionDamage,
         castDetails: phase.test?.details,

@@ -25,6 +25,26 @@ interface KindFieldsProps {
     onPatch: (patch: Partial<Choice>) => void;
 }
 
+function FlagCheckbox({
+    checked,
+    label,
+    onChange,
+}: {
+    checked: boolean;
+    label: string;
+    onChange: (next: true | undefined) => void;
+}) {
+    return (
+        <Label variant="plain" className="flex items-center gap-2 text-sm">
+            <Checkbox
+                checked={checked}
+                onCheckedChange={(v) => onChange(v === true ? true : undefined)}
+            />
+            {label}
+        </Label>
+    );
+}
+
 const CIRCLES = Array.from({ length: MAX_SPELL_LEVEL + 1 }, (_, i) => i);
 
 export function SkillChoiceFields({ choice, onPatch }: KindFieldsProps) {
@@ -136,6 +156,11 @@ export function AbilityScoreChoiceFields({ choice, onPatch }: KindFieldsProps) {
                     />
                 </Label>
             </div>
+            <FlagCheckbox
+                checked={!!choice.bindsAbility}
+                label={t('fields.bindsAbility')}
+                onChange={(bindsAbility) => onPatch({ bindsAbility })}
+            />
         </>
     );
 }
@@ -154,6 +179,11 @@ export function SpellChoiceFields({
             <SpellGrantEditor
                 value={choice.grant}
                 onChange={(grant) => onPatch({ grant })}
+            />
+            <FlagCheckbox
+                checked={!!choice.castWithBound}
+                label={t('fields.castWithBound')}
+                onChange={(castWithBound) => onPatch({ castWithBound })}
             />
             {rule && (
                 <div className="flex flex-wrap items-end gap-3 text-sm">
@@ -273,6 +303,13 @@ export function OptionChoiceFields({
                         </Label>
                     ))}
                 </div>
+            )}
+            {choice.kind === 'option' && (
+                <FlagCheckbox
+                    checked={!!choice.bindsAbility}
+                    label={t('choices.fields.bindsAbility')}
+                    onChange={(bindsAbility) => onPatch({ bindsAbility })}
+                />
             )}
             <div className="space-y-2">
                 {choice.kind === 'feat' && (
