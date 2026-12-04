@@ -120,10 +120,15 @@ function ReactionForm({ view }: { view: View }) {
             title={t('title')}
             description={description}
             secondsLeft={secondsLeft}
-            isDM={view.isDM}
-            isPending={view.isPending}
-            closeAllLabel={t('closeAll')}
-            onCloseAll={view.closeAll}
+            closeAll={
+                view.isDM
+                    ? {
+                          label: t('closeAll'),
+                          isPending: view.isPending,
+                          onClick: view.closeAll,
+                      }
+                    : undefined
+            }
         >
             {offers.map((row) => (
                 <OfferRow key={row.offer.reactorId} row={row} view={view} />

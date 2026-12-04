@@ -27,10 +27,11 @@ const dialog = (isDM: boolean, onCloseAll = vi.fn()) =>
             title="T"
             description="D"
             secondsLeft={5}
-            isDM={isDM}
-            isPending={false}
-            closeAllLabel="Close all"
-            onCloseAll={onCloseAll}
+            closeAll={
+                isDM
+                    ? { label: 'Close all', isPending: false, onClick: onCloseAll }
+                    : undefined
+            }
         >
             <OfferCard
                 name="Hero"

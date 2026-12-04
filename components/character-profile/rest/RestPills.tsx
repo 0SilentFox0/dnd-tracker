@@ -4,8 +4,12 @@ import { useTranslations } from 'next-intl';
 
 import { HudPill } from '@/components/hud/page';
 
+type BadgeKey = Parameters<
+    ReturnType<typeof useTranslations<'rest.badges'>>
+>[0];
+
 export interface RestPillSpec {
-    id: 'dead' | 'shortRest' | 'exhaustion' | 'inspiration' | 'fortune' | 'fate';
+    id: BadgeKey;
     tone: 'npc' | 'accent';
     values?: Record<string, number>;
 }

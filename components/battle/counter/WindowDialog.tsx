@@ -9,10 +9,8 @@ interface WindowDialogProps {
     title: string;
     description: string;
     secondsLeft: number;
-    isDM: boolean;
-    isPending: boolean;
-    closeAllLabel: string;
-    onCloseAll: () => void;
+    /** DM only */
+    closeAll?: { label: string; isPending: boolean; onClick: () => void };
     children: ReactNode;
 }
 
@@ -20,10 +18,7 @@ export function WindowDialog({
     title,
     description,
     secondsLeft,
-    isDM,
-    isPending,
-    closeAllLabel,
-    onCloseAll,
+    closeAll,
     children,
 }: WindowDialogProps) {
     return (
@@ -35,13 +30,13 @@ export function WindowDialog({
             title={title}
             description={description}
             footer={
-                isDM && (
+                closeAll && (
                     <Button
                         variant="outline"
-                        disabled={isPending}
-                        onClick={onCloseAll}
+                        disabled={closeAll.isPending}
+                        onClick={closeAll.onClick}
                     >
-                        {closeAllLabel}
+                        {closeAll.label}
                     </Button>
                 )
             }
