@@ -2,6 +2,7 @@ import {
     campaignDelete,
     campaignGet,
     campaignPatch,
+    campaignPost,
     request,
 } from '@/lib/api/client';
 import type { CampaignRoleValue } from '@/lib/constants/campaigns';
@@ -89,3 +90,9 @@ export async function deleteCampaign(
 ): Promise<{ success: boolean }> {
     return campaignDelete<{ success: boolean }>(campaignId, '');
 }
+
+export const getGameClock = (campaignId: string) =>
+    campaignGet<{ gameMinutes: number }>(campaignId, '/clock');
+
+export const advanceGameClock = (campaignId: string, minutes: number) =>
+    campaignPost<{ gameMinutes: number }>(campaignId, '/clock', { minutes });

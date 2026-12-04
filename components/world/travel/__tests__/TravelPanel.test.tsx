@@ -130,6 +130,22 @@ describe('TravelPanel', () => {
         );
     });
 
+    it('sends the travel time in minutes from the hours field', async () => {
+        renderPanel();
+        fireEvent.click(screen.getByRole('button', { name: 'Aria' }));
+        fireEvent.change(screen.getByLabelText('Час у дорозі, год'), {
+            target: { value: '2' },
+        });
+        fireEvent.click(move());
+
+        await waitFor(() =>
+            expect(api.travelHeroes).toHaveBeenCalledWith(
+                'c1',
+                expect.objectContaining({ minutes: 120 })
+            )
+        );
+    });
+
     it('selects every hero with the All chip', async () => {
         renderPanel();
         fireEvent.click(screen.getByRole('button', { name: 'Усі' }));

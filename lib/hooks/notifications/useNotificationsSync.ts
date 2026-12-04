@@ -4,12 +4,16 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { notificationKeys } from './keys';
 
+import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { usePusherChannel } from '@/lib/hooks/common';
 import {
+    GAME_CLOCK_EVENT,
     NOTIFICATIONS_CHANGED_EVENT,
     notifyChannelName,
 } from '@/lib/pusher/channels';
+import { hasExpiredSheetEffects } from '@/lib/utils/characters/sheet-effects/expired';
+import type { GameClockEvent } from '@/types/campaigns';
 import type { NotificationsChangedEvent } from '@/types/notifications';
 
 export function useNotificationsSync(userId: string | null): void {
@@ -25,6 +29,22 @@ export function useNotificationsSync(userId: string | null): void {
             void queryClient.invalidateQueries({
                 queryKey: characterKeys.sheet(campaignId),
             });
+        },
+        [GAME_CLOCK_EVENT]: (data) => {
+            const { campaignId, gameMinutes } = data as GameClockEvent;
+
+            queryClient.setQueryData(campaignKeys.clock(campaignId), {
+                gameMinutes,
+            });
+
+            for (const [key, cached] of queryClient.getQueriesData({
+                queryKey: characterKeys.sheet(campaignId),
+            }))
+                if (hasExpiredSheetEffects(cached, gameMinutes))
+                    void queryClient.invalidateQueries({
+                        queryKey: key,
+                        exact: true,
+                    });
         },
     });
 }

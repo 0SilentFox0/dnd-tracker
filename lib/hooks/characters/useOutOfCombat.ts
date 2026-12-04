@@ -14,6 +14,7 @@ import {
     postRest,
     postSheetRoll,
 } from '@/lib/api/characters';
+import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { useCrudMutation, useNotify } from '@/lib/hooks/common';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -43,10 +44,16 @@ const heroKeys = (c: string, id: string) => [
 export function useRest(campaignId: string) {
     const t = useTranslations('rest.errors');
 
+    const queryClient = useQueryClient();
+
     return useCrudMutation({
         mutationFn: (body: RestBody) => postRest(campaignId, body),
         invalidateKeys: partyKeys(campaignId),
         errorText: t('restFailed'),
+        onSuccess: ({ gameMinutes }) =>
+            queryClient.setQueryData(campaignKeys.clock(campaignId), {
+                gameMinutes,
+            }),
     });
 }
 

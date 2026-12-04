@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Trash2, Users } from 'lucide-react';
 
+import { GameClockControl } from '@/components/campaigns/clock/GameClockControl';
 import { DmCharacterCard } from '@/components/characters/list/DmCharacterCard';
 import { PartyRestActions } from '@/components/characters/rest/PartyRestActions';
 import { PendingDraftsPanel } from '@/components/characters/review/PendingDraftsPanel';
@@ -86,6 +87,9 @@ export function DMCharactersClient({
                 subtitle={t('subtitle')}
                 actions={
                     <>
+                        {canEdit && (
+                            <GameClockControl campaignId={campaignId} />
+                        )}
                         {canEdit && (
                             <PartyRestActions
                                 campaignId={campaignId}

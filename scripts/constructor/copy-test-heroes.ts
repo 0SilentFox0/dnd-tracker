@@ -176,6 +176,7 @@ async function main() {
         campaignId: _campaignId,
         createdAt: _c,
         updatedAt: _u,
+        sheetEffects: _sheetEffects,
         ...character
     } of heroes) {
         const mapped = mapHeroRefs(

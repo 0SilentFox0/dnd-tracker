@@ -145,5 +145,20 @@
     "careerSet": "🧭 Career assigned: {name}",
     "careerAdvance": "🧭 Career tier reached: {tier}",
     "advanceUndo": "↩ Advance undone: {key} {to} → {from} (+{cost} XP)"
+  },
+  "clock": {
+    "badge": "Day {day}, {time}",
+    "label": "Game time",
+    "plus10": "+10 min",
+    "plus1h": "+1 h",
+    "plus8h": "+8 h",
+    "custom": "Custom",
+    "customTitle": "Advance game time",
+    "customDescription": "Time only moves forward.",
+    "minutes": "Minutes",
+    "advance": "Advance",
+    "errors": {
+      "advance": "Could not advance the clock"
+    }
   }
 }

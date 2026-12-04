@@ -185,7 +185,8 @@
       "enter": "Could not enter the map",
       "exit": "Could not leave the map",
       "rest": "Could not rest"
-    }
+    },
+    "hours": "Travel time, h"
   },
   "play": {
     "emptyTitle": "The DM hasn't prepared a map yet",

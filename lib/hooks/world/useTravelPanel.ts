@@ -7,6 +7,7 @@ import type { RosterHero } from './useWorldHeroes';
 import { useWorldMaps } from './useWorldMaps';
 import { useWorldTravel } from './useWorldTravel';
 
+import { MAX_CLOCK_STEP } from '@/lib/constants/game-clock';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import type { MapPoint, TravelRest, WorldMarker } from '@/types/world';
 
@@ -43,6 +44,13 @@ export function useTravelPanel({
         selection ?? ownSelection;
 
     const [rest, setRest] = useState<TravelRest>('none');
+
+    const [hours, setHours] = useState('');
+
+    const minutes = Math.min(
+        MAX_CLOCK_STEP,
+        Math.round(Math.max(0, Number(hours) || 0) * 60)
+    );
 
     const {
         travel,
@@ -105,6 +113,8 @@ export function useTravelPanel({
         selectAll,
         rest,
         setRest,
+        hours,
+        setHours,
         isPending,
         canMove: ready && !!target,
         canEnter: !!childMapId,
@@ -135,6 +145,7 @@ export function useTravelPanel({
                             to: target,
                             toMarkerId: selectedMarker?.id,
                             rest,
+                            minutes: minutes || undefined,
                         })
                     )
                 );
@@ -148,6 +159,7 @@ export function useTravelPanel({
                             markerId: selectedMarker.id,
                             characterIds: selected,
                             rest,
+                            minutes: minutes || undefined,
                         })
                     )
                 );
@@ -161,6 +173,7 @@ export function useTravelPanel({
                             mapId,
                             characterIds: selected,
                             rest,
+                            minutes: minutes || undefined,
                         })
                     )
                 );

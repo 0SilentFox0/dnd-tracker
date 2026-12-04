@@ -248,6 +248,7 @@ export const reviewCharacter = (
 export const postRest = (campaignId: string, body: RestBody) =>
     campaignPost<{
         characters: { id: string; resources: CharacterResources }[];
+        gameMinutes: number;
     }>(campaignId, '/rest', body);
 
 export const postArcaneRecovery = (

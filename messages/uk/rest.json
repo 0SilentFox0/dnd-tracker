@@ -145,5 +145,20 @@
     "careerSet": "🧭 Кар'єра призначена: {name}",
     "careerAdvance": "🧭 Новий рівень кар'єри: {tier}",
     "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)"
+  },
+  "clock": {
+    "badge": "День {day}, {time}",
+    "label": "Ігровий час",
+    "plus10": "+10 хв",
+    "plus1h": "+1 год",
+    "plus8h": "+8 год",
+    "custom": "Свій час",
+    "customTitle": "Просунути ігровий час",
+    "customDescription": "Час рухається лише вперед.",
+    "minutes": "Хвилини",
+    "advance": "Просунути",
+    "errors": {
+      "advance": "Не вдалося просунути годинник"
+    }
   }
 }

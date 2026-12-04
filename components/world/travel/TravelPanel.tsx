@@ -7,6 +7,7 @@ import { TravelLog } from './TravelLog';
 
 import { HudChipTabs, HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { LabeledInput } from '@/components/ui/labeled-input';
 import {
     type HeroSelection,
     type RosterHero,
@@ -96,6 +97,17 @@ export function TravelPanel({
                     }))}
                 />
             </div>
+
+            <LabeledInput
+                label={t('hours')}
+                type="number"
+                min={0}
+                max={720}
+                step="any"
+                inputMode="decimal"
+                value={panel.hours}
+                onChange={(e) => panel.setHours(e.target.value)}
+            />
 
             <p className="text-xs text-hud-muted">
                 {targetPoint ? t('targetPicked') : t('targetHint')}
