@@ -26,11 +26,13 @@
 
 ## L2 — вершини декомпозиції (M) · `refactor/q8-l2-decomp`
 
-- [ ] **L2-1** `lib/utils/battle/spell/cast/outcome.ts` (752, `resolveSpellAttack` 296) → кроки: функція ≤120, оркестратор ≤80, файл ≤500.
-- [ ] **L2-2** `cast/effects.ts` (587) → те саме.
-- [ ] **L2-3** `useSpellBook` (389), `useAttackActions` (346, разом із клоном `useAttackWizard`), `useBattleMapEditor` (350) → <300.
+- [x] **L2-1** _(`8be6910d6`)_ `lib/utils/battle/spell/cast/outcome.ts` (752, `resolveSpellAttack` 296) → кроки: функція ≤120, оркестратор ≤80, файл ≤500. Стало: `outcome.ts` 177, `outcome-attack.ts` 464, `outcome-save.ts` 333; найдовша `rollTargetSave` 114, `resolveSpellAttack` 58.
+- [x] **L2-2** _(`8be6910d6`)_ `cast/effects.ts` (587) → те саме. Стало: `effects.ts` 221 + `deal-damage.ts` 416; найдовша `applyWithOutcome` 76. Бонус _(`c49139228`)_: `flows/spell-flow.ts` 517→403 (`spell-flow-guards.ts`, `spell-payload.ts`).
+- [x] **L2-3** _(`2f4566a17`)_ `useSpellBook` (389), `useAttackActions` (346, разом із клоном `useAttackWizard`), `useBattleMapEditor` (350) → <300. Стало: 208 / 299 / 291 (`spellBookView.ts`, `useSpellAutoPick.ts`, `attack-rolls.ts`, `useMapModes.ts`). `useAttackWizard` (251) — не клон: уже компонує `useAttackActions`, спільна частина вже в одному хуку; дубль кидків усередині `useAttackActions` → `attack-rolls.ts`.
 
 Правила battle з CLAUDE.md (`removeEffects`, `applyDamageConsequences`, `advanceTurn`, `snapshotHash`) не порушувати.
+
+Підсумок L2: файлів >500 29→26 (`file-size` baseline `f68d3d75a`); Opus-ревʼю — 0 змін поведінки, 5 нітів (3 виправлено `75e710269`); /simplify `4c2b46866`. Гейти: tsc, cycles, lint:dirs, `vitest --changed main` (7243/7244; єдиний фейл `MotionBackground.test.tsx` — flaky, поза диффом, окремо 10/10), test:ratchets, ratchets:vs-main — зелені.
 
 ## L3 — reuse (M, 1–2 сесії) · `refactor/q8-l3-reuse`
 

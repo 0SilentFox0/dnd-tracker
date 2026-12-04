@@ -1,14 +1,15 @@
-import type { Dispatch } from 'react';
-
-import type { BattleSceneData } from '@/lib/hooks/battle/types';
+import type { AttackActionsContext } from '@/lib/hooks/battle/attack/attack-actions-types';
+import {
+    rollD20s,
+    rollDamage,
+    strikeRollAction,
+} from '@/lib/hooks/battle/attack/attack-rolls';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import { attackMaxTargets } from '@/lib/utils/battle/attack/max-targets';
 import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
 import {
-    type AttackFlowAction,
-    type AttackFlowState,
     type AttackMode,
     forcedFor,
     quickAttackAllowed,
@@ -16,34 +17,8 @@ import {
     rollOutcomeOf,
 } from '@/lib/utils/battle/flows';
 import { enemiesInReach } from '@/lib/utils/battle/grid';
-import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { BattleAttack, BattleParticipant } from '@/types/battle';
-
-type Scene = Pick<BattleSceneData, 'battle' | 'viewer'>;
-
-type RiderOffer = {
-    toggle(current: string[], effect: string): string[];
-};
-
-export interface AttackActionsContext {
-    attacker: BattleParticipant | null;
-    attack: BattleAttack | null;
-    pools: { main: BattleAttack[]; off: BattleAttack[] };
-    flow: { state: AttackFlowState; dispatch: Dispatch<AttackFlowAction> };
-    scene: Scene;
-    targets: {
-        enemies: BattleParticipant[];
-        unreachable: { has(id: string): boolean };
-        visible(p: BattleParticipant): boolean;
-    };
-    cunningOffer: RiderOffer | null | undefined;
-    mode: AttackMode;
-    attackCtx: Parameters<typeof rollOutcomeOf>[3];
-    serverJudged: boolean;
-    systemInput: boolean;
-    dice: number;
-}
+import type { BattleAttack } from '@/types/battle';
 
 export function useAttackActions({
     attacker,
@@ -126,24 +101,12 @@ export function useAttackActions({
         });
     };
 
-    const rollAction = (d20?: number, second?: number): AttackFlowAction =>
-        serverJudged
-            ? {
-                  type: 'ROLL',
-                  d20,
-                  outcome: 'hit',
-                  judge: 'server',
-                  damage: state.diceSlots.map((sides) =>
-                      rollDie(sides, cryptoRandom)
-                  ),
-                  ...(second !== undefined && { second }),
-              }
-            : {
-                  type: 'ROLL',
-                  d20,
-                  second,
-                  outcome: outcomeOf(d20 ?? 0, second),
-              };
+    const rollAction = (d20?: number, second?: number) =>
+        strikeRollAction(
+            { serverJudged, diceSlots: state.diceSlots, outcomeOf },
+            d20,
+            second
+        );
 
     const open = (
         targetId?: string,
@@ -237,9 +200,7 @@ export function useAttackActions({
         });
         dispatch({ type: 'CONFIRM_TARGETS', forced: { [targetId]: forced } });
 
-        const damage = info.diceSlots.map((sides) =>
-            rollDie(sides, cryptoRandom)
-        );
+        const damage = rollDamage(info.diceSlots);
 
         if (serverJudged)
             return dispatch({
@@ -249,10 +210,7 @@ export function useAttackActions({
                 damage,
             });
 
-        const d20 = rollDie(dice, cryptoRandom);
-
-        const second =
-            rollMode === 'normal' ? undefined : rollDie(dice, cryptoRandom);
+        const { d20, second } = rollD20s(dice, rollMode);
 
         dispatch({
             type: 'QUICK_ROLL',
@@ -329,12 +287,7 @@ export function useAttackActions({
         aiRoll: () => {
             if (serverJudged) return dispatch(rollAction());
 
-            const d20 = rollDie(dice, cryptoRandom);
-
-            const second =
-                currentMode === 'normal'
-                    ? undefined
-                    : rollDie(dice, cryptoRandom);
+            const { d20, second } = rollD20s(dice, currentMode);
 
             dispatch(rollAction(d20, second));
         },
