@@ -56,8 +56,7 @@ export function applyCastAttribute(
 }
 
 /** The cast test went wrong in a system-specific way (a table or a penalty follows) */
-export const castMishap = (cast: CastTestResult): boolean =>
-    cast.miscast !== null;
+export const castMishap = (cast: CastTestResult) => cast.miscast;
 
 /** After the cost is paid: the system's spent resource is applied, then the mishap (if any) lands on the caster. */
 export function settleCastTest(
@@ -75,9 +74,11 @@ export function settleCastTest(
             )
         );
 
-    if (!cast.miscast) return;
+    const mishap = castMishap(cast);
 
-    const r = magic.miscast(state.flow.ps, casterId, cast.miscast, {
+    if (!mishap) return;
+
+    const r = magic.miscast(state.flow.ps, casterId, mishap, {
         round: state.flow.ctx.round,
         rng: state.rng,
         rules: state.flow.ctx.rules,

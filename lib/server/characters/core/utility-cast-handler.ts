@@ -179,7 +179,7 @@ export async function castUtilityFor(
     const test = cast && {
         success: cast.success,
         margin: cast.margin,
-        ...(castMishap(cast) && { mishap: true as const }),
+        ...(castMishap(cast) !== null && { mishap: true as const }),
     };
 
     const requestId =

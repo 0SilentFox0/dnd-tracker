@@ -22,7 +22,7 @@
   "lib/utils/battle/fx/dice/index.ts": 1,
   "lib/utils/battle/fx/dice/percentile.ts": 1,
   "lib/utils/battle/spell/cast/build-state.ts": 1,
-  "lib/utils/battle/spell/cast/cast-test.ts": 3,
+  "lib/utils/battle/spell/cast/cast-test.ts": 2,
   "lib/utils/battle/spell/cast/prepare-cast-test.ts": 5,
   "lib/utils/battle/spell/cast/projectiles.ts": 1,
   "lib/utils/battle/spell/power.ts": 3,
