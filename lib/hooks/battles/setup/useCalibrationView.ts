@@ -5,6 +5,7 @@ import { type PointerEvent, useState } from 'react';
 import type { BattleMapEditor } from './useBattleMapEditor';
 import type { GridCalibrationController } from './useGridCalibration';
 
+import { usePointerDrag } from '@/lib/hooks/common';
 import { backgroundColsOf, backgroundRowsOf } from '@/lib/utils/battle/grid';
 
 interface Size {
@@ -55,14 +56,10 @@ export function useCalibrationView(
             { width: image?.width ?? 0, height: image?.height ?? 0 }
         );
 
-    const onDown = (e: PointerEvent<HTMLDivElement>) => {
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-        actions.press(toImagePoint(e));
-    };
+    const { handlers } = usePointerDrag<HTMLDivElement>({
+        onStart: (e) => actions.press(toImagePoint(e)),
+        onMove: (_, e) => actions.drag(toImagePoint(e)),
+    });
 
-    const onMove = (e: PointerEvent<HTMLDivElement>) => {
-        if (e.buttons) actions.drag(toImagePoint(e));
-    };
-
-    return { zoom, setZoom, grid, onDown, onMove };
+    return { zoom, setZoom, grid, handlers };
 }

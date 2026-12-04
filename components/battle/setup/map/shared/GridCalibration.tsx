@@ -28,7 +28,7 @@ export function GridCalibration({ editor }: { editor: BattleMapEditor }) {
 
     const { state, actions } = calibration;
 
-    const { zoom, setZoom, grid, onDown, onMove } = useCalibrationView(
+    const { zoom, setZoom, grid, handlers } = useCalibrationView(
         editor,
         calibration
     );
@@ -103,7 +103,7 @@ export function GridCalibration({ editor }: { editor: BattleMapEditor }) {
                                 draft={draft}
                                 opacity={state.previewOpacity}
                                 zoom={zoom}
-                                handlers={{ onDown, onMove }}
+                                handlers={handlers}
                             />
                         </div>
                         <div>
