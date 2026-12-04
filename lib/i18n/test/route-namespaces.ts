@@ -493,23 +493,3 @@ export function routeGraph(page: string): RouteGraph {
         usesBase: chain.includes('app/(app)/campaigns/layout.tsx'),
     };
 }
-
-function walkSystemUi(dir: string, out: string[] = []): string[] {
-    if (!exists(dir)) return out;
-
-    for (const n of readdirSync(join(ROOT, dir))) {
-        const rel = `${dir}/${n}`;
-
-        if (n === '__tests__' || n === 'node_modules') continue;
-
-        if (statSync(join(ROOT, rel)).isDirectory()) walkSystemUi(rel, out);
-        else if (/\.tsx?$/.test(n)) out.push(rel);
-    }
-
-    return out;
-}
-
-/** Uses in registry-rendered UI of one system (the route graph cuts systems/* off at the registries). */
-export function systemUiUses(systemDir: string): NsUse[] {
-    return collectUses(['ui', 'hooks'].flatMap((d) => walkSystemUi(`${systemDir}/${d}`)));
-}
