@@ -9,8 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { Textarea } from '@/components/ui/textarea';
 import { spellLevelRoman } from '@/lib/constants/spells';
-import { useUtilityCast } from '@/lib/hooks/characters';
+import { useCastTargets, useUtilityCast } from '@/lib/hooks/characters';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/spells';
 
@@ -21,9 +22,13 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
 
     const { cast, isPending } = useUtilityCast(campaignId, characterId);
 
+    const targets = useCastTargets(campaignId, characterId, spell);
+
     const [picked, setPicked] = useState(String(spell.level));
 
     const [ritual, setRitual] = useState(false);
+
+    const [question, setQuestion] = useState('');
 
     const levels = sheet.slots
         .filter((s) => s.level >= spell.level && s.current > 0)
@@ -37,6 +42,8 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
 
     if (!isUtilitySpell(spell) || !(sheet.viewer.isOwner || sheet.viewer.isDM))
         return null;
+
+    const asked = question.trim();
 
     return (
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -60,6 +67,32 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     {t('castRitual')}
                 </Label>
             )}
+            {targets.picks && (
+                <fieldset className="flex w-full flex-wrap items-center gap-3">
+                    <legend className="sr-only">{t('castTargets')}</legend>
+                    {targets.heroes.map((hero) => (
+                        <Label
+                            key={hero.id}
+                            className="flex items-center gap-2 text-sm"
+                        >
+                            <Checkbox
+                                checked={targets.selected.includes(hero.id)}
+                                onCheckedChange={() => targets.toggle(hero.id)}
+                            />
+                            {hero.name}
+                        </Label>
+                    ))}
+                </fieldset>
+            )}
+            {targets.asksDm && (
+                <Textarea
+                    aria-label={t('dmQuestion')}
+                    placeholder={t('dmQuestionPlaceholder')}
+                    maxLength={500}
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                />
+            )}
             <Button
                 type="button"
                 disabled={isPending}
@@ -69,6 +102,10 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                         ...(ritual
                             ? { ritual: true as const }
                             : picksLevel && { castLevel: Number(level) }),
+                        ...(targets.picks && {
+                            targetCharacterIds: targets.selected,
+                        }),
+                        ...(targets.asksDm && asked && { question: asked }),
                     })
                 }
             >

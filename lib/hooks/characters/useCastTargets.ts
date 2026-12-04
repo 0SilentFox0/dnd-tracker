@@ -1,0 +1,42 @@
+'use client';
+
+import { useState } from 'react';
+
+import { useCharacterRoster } from './useCharacterRoster';
+
+import { asksDm, sheetEffectOf, sheetTargetLimit } from '@/lib/utils/spells/model/execution';
+import type { BookSpell } from '@/types/spells';
+
+/** Target picker for a sheet-effect utility spell: heroes of the campaign, the caster ticked by default. */
+export function useCastTargets(
+    campaignId: string,
+    casterId: string,
+    spell: BookSpell
+) {
+    const effects = { effects: spell.spellEffects ?? [] };
+
+    const picks =
+        !!sheetEffectOf(effects) && !!spell.targeting && spell.targeting.kind !== 'self';
+
+    const limit = spell.targeting ? sheetTargetLimit(spell.targeting) : 1;
+
+    const roster = useCharacterRoster(campaignId, picks);
+
+    const [selected, setSelected] = useState<string[]>([casterId]);
+
+    const toggle = (id: string) =>
+        setSelected((cur) => {
+            if (cur.includes(id)) return cur.length > 1 ? cur.filter((x) => x !== id) : cur;
+
+            return limit === 1 ? [id] : cur.length < limit ? [...cur, id] : cur;
+        });
+
+    return {
+        picks,
+        asksDm: asksDm(effects),
+        heroes: roster.data ?? [],
+        selected,
+        toggle,
+        limit,
+    };
+}

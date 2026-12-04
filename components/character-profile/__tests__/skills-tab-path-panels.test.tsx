@@ -25,6 +25,9 @@ vi.mock('next/dynamic', () => ({ default: () => () => null }));
 vi.mock('@/components/character-profile/hero/RacePassive', () => ({
     RacePassive: () => null,
 }));
+vi.mock('@/components/character-profile/hero/SheetEffectsList', () => ({
+    SheetEffectsList: () => null,
+}));
 vi.mock('@/components/character-profile/hero/FeatsBlock', () => ({
     FeatsBlock: () => null,
 }));

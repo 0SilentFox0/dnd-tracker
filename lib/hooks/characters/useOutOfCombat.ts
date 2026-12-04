@@ -13,6 +13,7 @@ import {
     postHitDie,
     postRest,
     postSheetRoll,
+    removeSheetEffect,
 } from '@/lib/api/characters';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { useCrudMutation, useNotify } from '@/lib/hooks/common';
@@ -121,6 +122,17 @@ export function useUtilityCast(campaignId: string, characterId: string) {
     };
 
     return { cast, isPending: mutation.isPending };
+}
+
+export function useRemoveSheetEffect(campaignId: string, characterId: string) {
+    const t = useTranslations('characterProfile.sheetEffects');
+
+    return useCrudMutation({
+        mutationFn: (entryId: string) =>
+            removeSheetEffect(campaignId, characterId, entryId),
+        invalidateKeys: heroKeys(campaignId, characterId),
+        errorText: t('removeFailed'),
+    });
 }
 
 export function useEditResources(campaignId: string, characterId: string) {

@@ -87,6 +87,16 @@ export const deleteCharacterToken = (
         `/characters/${characterId}/tokens/${tokenId}`
     );
 
+export const removeSheetEffect = (
+    campaignId: string,
+    characterId: string,
+    entryId: string
+) =>
+    campaignDelete<{ ok: true }>(
+        campaignId,
+        `/characters/${characterId}/sheet-effects/${entryId}`
+    );
+
 export const getCharacterSheet = (campaignId: string, characterId: string) =>
     campaignGet<CharacterSheet>(campaignId, `/characters/${characterId}/sheet`);
 

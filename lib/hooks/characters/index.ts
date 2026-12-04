@@ -3,6 +3,7 @@ export { characterWriteKeys } from './keys';
 export { useAlignmentLabel } from './useAlignmentLabel';
 export { useArcaneRecovery } from './useArcaneRecovery';
 export { useArchetypeOptions } from './useArchetypeOptions';
+export { useCastTargets } from './useCastTargets';
 export { useCharacterChoices } from './useCharacterChoices';
 export { useCharacterEditor } from './useCharacterEditor';
 export { useCharacterForm } from './useCharacterForm';
@@ -56,6 +57,7 @@ export {
     useAwardXp,
     useCharacterLog,
     useEditResources,
+    useRemoveSheetEffect,
     useRest,
     useSheetRoll,
     useSlotToggle,

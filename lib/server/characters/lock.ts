@@ -8,7 +8,7 @@ export interface LockedCharacter {
     resources: CharacterResources;
     experience: number;
     characteristics: unknown;
-    sheetEffects: unknown;
+    sheetEffects?: unknown;
 }
 
 /** SELECT ... FOR UPDATE in a transaction: read-modify-write of resources/experience keeps concurrent edits. */

@@ -195,9 +195,19 @@
     "open": "Open the photo",
     "change": "Change the portrait"
   },
+  "sheetEffects": {
+    "title": "Active effects",
+    "left": "{unit, select, days {{n} d} hours {{n} h} other {{n} min}} left",
+    "remove": "Remove",
+    "removeFailed": "Could not remove the effect.",
+    "concentration": "Concentration"
+  },
   "spellBook": {
     "cast": "Cast",
     "castLevel": "Slot level",
+    "castTargets": "Targets",
+    "dmQuestion": "Question for the DM",
+    "dmQuestionPlaceholder": "What do you want to ask?",
     "castRitual": "Ritual",
     "castDone": "{name}: spell cast.",
     "castFailed": "Could not cast the spell.",

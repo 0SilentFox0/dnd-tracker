@@ -26,12 +26,14 @@ vi.mock('@/lib/hooks/characters/useStash', async (orig) => ({
 vi.mock('@/lib/hooks/characters', async (orig) => ({
     ...(await orig<object>()),
     useCharacterRoster: () => ({ data: [], isLoading: false }),
+    useRemoveSheetEffect: () => ({ mutateOk: vi.fn(), isPending: false }),
     useTransferArtifact: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useSheetRoll: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useSlotToggle: () => ({ setCurrent: vi.fn(), isPending: false }),
     useStashAction: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/campaigns', () => ({
+    useGameClock: () => ({ data: { gameMinutes: 0 } }),
     useCampaignRules: () => ({
         data: {
             system: { key: 'dnd5e', modules: ['skilltrees', 'artifactsets'] },

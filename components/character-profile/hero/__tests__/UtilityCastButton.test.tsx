@@ -10,8 +10,20 @@ import type { BookSpell } from '@/types/spells';
 
 const cast = vi.fn();
 
+const targets = vi.hoisted(() => ({
+    value: {
+        picks: false,
+        asksDm: false,
+        heroes: [] as { id: string; name: string }[],
+        selected: ['hero'],
+        toggle: vi.fn(),
+        limit: 1,
+    },
+}));
+
 vi.mock('@/lib/hooks/characters', () => ({
     useUtilityCast: () => ({ cast, isPending: false }),
+    useCastTargets: () => targets.value,
 }));
 vi.mock('@/components/ui/select-field', () =>
     import('@/components/ui/__tests__/select-field-mock')
@@ -47,7 +59,17 @@ const renderButton = (
     );
 
 describe('UtilityCastButton', () => {
-    beforeEach(() => vi.clearAllMocks());
+    beforeEach(() => {
+        vi.clearAllMocks();
+        targets.value = {
+            picks: false,
+            asksDm: false,
+            heroes: [],
+            selected: ['hero'],
+            toggle: vi.fn(),
+            limit: 1,
+        };
+    });
     afterEach(cleanup);
 
     it.each(['native', 'manual'] as const)('absent for %s spells', (mode) => {
@@ -81,5 +103,44 @@ describe('UtilityCastButton', () => {
         fireEvent.click(screen.getByRole('checkbox'));
         fireEvent.click(screen.getByRole('button', { name: /cast$/ }));
         expect(cast).toHaveBeenCalledWith({ spellId: 's1', ritual: true });
+    });
+
+    it('a sheet-effect spell offers the hero targets and sends them', () => {
+        targets.value = {
+            ...targets.value,
+            picks: true,
+            heroes: [
+                { id: 'hero', name: 'Aria' },
+                { id: 'ally', name: 'Bran' },
+            ],
+            selected: ['hero', 'ally'],
+        };
+        renderButton(spell({ level: 0 }));
+        fireEvent.click(screen.getAllByRole('checkbox')[1]);
+        expect(targets.value.toggle).toHaveBeenCalledWith('ally');
+        fireEvent.click(screen.getByRole('button', { name: /cast$/ }));
+        expect(cast).toHaveBeenCalledWith({
+            spellId: 's1',
+            targetCharacterIds: ['hero', 'ally'],
+        });
+    });
+
+    it('an askDm spell sends the typed question', () => {
+        targets.value = { ...targets.value, asksDm: true };
+        renderButton(spell({ level: 0 }));
+        fireEvent.change(screen.getByRole('textbox'), {
+            target: { value: '  Is the door trapped?  ' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: /cast$/ }));
+        expect(cast).toHaveBeenCalledWith({
+            spellId: 's1',
+            question: 'Is the door trapped?',
+        });
+    });
+
+    it('without a sheet effect there is no target choice', () => {
+        renderButton(spell({ level: 0 }));
+        expect(screen.queryByRole('checkbox')).toBeNull();
+        expect(screen.queryByRole('textbox')).toBeNull();
     });
 });

@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 
 import { FeatsBlock } from '../hero/FeatsBlock';
 import { RacePassive } from '../hero/RacePassive';
+import { SheetEffectsList } from '../hero/SheetEffectsList';
 import { ClassLevelUpDialog } from '../level-up/ClassLevelUpDialog';
 import type { ClassLevelUpProps } from '../level-up/LevelUpAction';
 import {
@@ -107,6 +108,7 @@ export function SkillsTab({
             ) : null}
             <FeatsBlock />
             <RacePassive />
+            <SheetEffectsList />
             <ChargesList />
             {ready &&
                 ui.sheet?.pathPanels?.map((Panel, i) => (
