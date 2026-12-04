@@ -1,5 +1,6 @@
 import { FOG_DEFAULT_VISION_RADIUS } from './constants';
 import { fogView } from './fog-view';
+import { liveSensorsOf } from './sensors';
 
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
@@ -39,6 +40,7 @@ export function fogViewOf(
         radius: ctx.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
         tileBlocksSight: options.tileBlocksSight,
         shareAllies: options.shareAllies,
+        sensors: liveSensorsOf(ctx.map, participants),
     });
 }
 

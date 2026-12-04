@@ -1,11 +1,13 @@
 import { EffectMarker } from '@/lib/constants/battle';
+import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
-import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import type { ResolvedSensor } from '@/lib/utils/battle/fog/sensors';
+import { cellDistance, cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { cellsOf, isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
-import { visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
+import { visibleFrom, visibleFromMany } from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -30,6 +32,7 @@ export function fogView({
     explored = new Set<string>(),
     shareAllies = false,
     tileBlocksSight,
+    sensors = [],
 }: {
     map: BattleMapConfig;
     participants: readonly BattleParticipant[];
@@ -41,8 +44,11 @@ export function fogView({
     explored?: ReadonlySet<string>;
     shareAllies?: boolean;
     tileBlocksSight?: ReadonlySet<string>;
+    sensors?: readonly ResolvedSensor[];
 }): FogViewResult {
     const visible = new Set<string>();
+
+    const grid = gridOf(map);
 
     const bypass = isDM || hasMapMode(map) || mode === 'off';
 
@@ -79,6 +85,45 @@ export function fogView({
         for (const cell of cells) visible.add(cell);
     }
 
+    const sensed = new Set<string>();
+
+    if (!bypass && sensors.length) {
+        const viewerSide = participants.find(
+            (p) => p.basicInfo.controlledBy === viewerId
+        )?.basicInfo.side;
+
+        const mine = sensors.filter(
+            (s) =>
+                s.owner === viewerId ||
+                (shareAllies &&
+                    s.owner !== CONTROLLED_BY_DM &&
+                    s.side === viewerSide)
+        );
+
+        for (const { sensor, centre } of mine) {
+            if (sensor.kind === 'sight')
+                for (const cell of visibleFrom(
+                    map,
+                    centre,
+                    sensor.radius,
+                    tileBlocksSight
+                ))
+                    visible.add(cell);
+            else
+                for (const id of sensor.tokenIds ?? []) {
+                    const position = participants.find(
+                        (p) => p.basicInfo.id === id
+                    )?.battleData.position;
+
+                    if (
+                        position &&
+                        cellDistance(centre, position, grid) <= sensor.radius
+                    )
+                        sensed.add(id);
+                }
+        }
+    }
+
     const visibleIds = new Set<string>();
 
     for (const participant of participants) {
@@ -109,9 +154,10 @@ export function fogView({
             (own && position) ||
             (!hidden &&
                 position &&
-                cellsOf(participant, gridOf(map)).some((cell) =>
-                    visible.has(cellKey(cell))
-                ))
+                (sensed.has(basicInfo.id) ||
+                    cellsOf(participant, grid).some((cell) =>
+                        visible.has(cellKey(cell))
+                    )))
         )
             visibleIds.add(basicInfo.id);
     }

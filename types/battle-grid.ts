@@ -98,6 +98,7 @@ export interface BattleMapConfig {
     sightBlocked?: string[];
     terrain?: Record<string, TerrainCell>;
     spellZones?: Record<string, SpellZoneRuntime>;
+    sensors?: Record<string, SpellSensor>;
     wallSegments?: Record<string, WallSegment>;
     backgroundCols?: number;
     backgroundRows?: number;
@@ -180,6 +181,22 @@ export interface PendingHit {
     damageType: string;
     spellName: string;
     school: string | null;
+}
+
+export interface SpellSensor {
+    casterId: string;
+    spellId: string;
+    spellName: string;
+    kind: 'sight' | 'tokens';
+    anchor: { cell: GridPoint } | { participantId: string };
+    /** cells */
+    radius: number;
+    untilRound: number;
+    /** remoteSensor: drawn and movable */
+    eye?: true;
+    move?: { feet: number; by: 'action' | 'bonusAction' };
+    tokenIds?: string[];
+    concentrationOf?: { casterId: string; castId: string };
 }
 
 export interface SpellZoneRuntime {

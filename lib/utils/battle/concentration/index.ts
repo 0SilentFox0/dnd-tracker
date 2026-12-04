@@ -19,9 +19,14 @@ function castIdTaken(
 ): boolean {
     const zonePrefix = `${castId}@`;
 
+    const sensorPrefix = `${castId}#sensor`;
+
     return (
         Object.keys(map?.spellZones ?? {}).some((id) =>
             id.startsWith(zonePrefix)
+        ) ||
+        Object.keys(map?.sensors ?? {}).some((id) =>
+            id.startsWith(sensorPrefix)
         ) ||
         ps.some(
             (p) =>
