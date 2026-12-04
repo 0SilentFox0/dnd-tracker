@@ -6,16 +6,14 @@ import { useTranslations } from 'next-intl';
 import { RACE_FORM_TAB } from './race-form-tabs';
 import { useRaceFormTabs } from './useRaceFormTabs';
 
-import { withAbilityErrors } from '@/components/abilities';
+import { AbilityFormActions } from '@/components/abilities';
 import { FormPreviewPanel } from '@/components/common/shell/FormPreviewPanel';
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { HudForm, HudFormPage } from '@/components/hud/form';
 import { RaceCard } from '@/components/races/RaceCard';
 import { systemUiOf } from '@/components/systems';
-import { Button } from '@/components/ui/button';
 import { useRaceForm } from '@/lib/hooks/races';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { useTranslator } from '@/lib/i18n/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { getInitialRaceFormData } from '@/lib/utils/races/race-form';
 import { toRacePreview } from '@/lib/utils/races/reference-preview';
@@ -30,8 +28,6 @@ interface RaceEditFormProps {
 
 export function RaceEditForm({ campaignId, race }: RaceEditFormProps) {
     const t = useTranslations('races');
-
-    const ta = useTranslator('abilities');
 
     const tc = useTranslations('common');
 
@@ -86,30 +82,17 @@ export function RaceEditForm({ campaignId, race }: RaceEditFormProps) {
                 },
             }}
             actions={
-                <>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={editor.actions.cancel}
-                    >
-                        {tc('actions.cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={
-                            editor.status.isSaving || !editor.abilities.valid
-                        }
-                    >
-                        {editor.status.isSaving
-                            ? tc('actions.saving')
-                            : withAbilityErrors(
-                                  tc('actions.save'),
-                                  editor.abilities.errors,
-                                  ta
-                              )}
-                    </Button>
-                </>
+                <AbilityFormActions
+                    formId={FORM_ID}
+                    cancel={{ onClick: editor.actions.cancel }}
+                    isSaving={editor.status.isSaving}
+                    abilities={editor.abilities}
+                    labels={{
+                        submit: tc('actions.save'),
+                        saving: tc('actions.saving'),
+                        cancel: tc('actions.cancel'),
+                    }}
+                />
             }
             side={
                 <>

@@ -3,6 +3,7 @@ export const SYSTEM_UI_KIT = [
     '@/components/character-profile/combat/CombatRow',
     '@/components/character-profile/combat/RollableCell',
     '@/components/character-profile/combat/RollResultView',
+    '@/components/character-profile/rest/RestPills',
     '@/components/rules/RulesSection',
     '@/components/rules/NumberField',
     '@/components/rules/RulesPaths',

@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
+import { RestPills } from './RestPills';
 
-import { HudPill } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 
@@ -28,10 +28,10 @@ export function RestBadges() {
 
     return (
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-            {rest.dead && <HudPill tone="npc">{t('dead')}</HudPill>}
+            {rest.dead && <RestPills items={[{ id: 'dead', tone: 'npc' }]} />}
             {Badges && <Badges sheet={sheet} />}
             {system.rest.kinds && rest.shortRestOpen && (
-                <HudPill tone="accent">{t('shortRest')}</HudPill>
+                <RestPills items={[{ id: 'shortRest', tone: 'accent' }]} />
             )}
             {rest.xp && Ui.hideProgression && (
                 <span className="text-hud-muted">

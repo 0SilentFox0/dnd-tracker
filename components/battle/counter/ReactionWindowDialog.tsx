@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { OfferCard, WindowDialog } from './WindowDialog';
+
 import { Button } from '@/components/ui/button';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
 import { type ReactionOfferView, useReactionWindow } from '@/lib/hooks/battle';
 
@@ -34,8 +35,31 @@ function OfferRow({ row, view }: { row: ReactionOfferView; view: View }) {
         : String(levels[0] ?? '');
 
     return (
-        <li className="space-y-2 rounded-sm border border-white/15 p-2">
-            <div className="font-semibold">{name}</div>
+        <OfferCard
+            name={name}
+            passLabel={passForPlayer ? t('passForPlayer') : t('pass')}
+            isPending={view.isPending}
+            onPass={() => view.pass(offer)}
+            actions={
+                canReact &&
+                option && (
+                    <Button
+                        disabled={view.isPending}
+                        onClick={() =>
+                            view.react(
+                                offer,
+                                option.id,
+                                levels.length > 0 && slot !== ''
+                                    ? Number(slot)
+                                    : undefined
+                            )
+                        }
+                    >
+                        {t('react')}
+                    </Button>
+                )
+            }
+        >
             {canReact && offer.options.length > 1 && (
                 <SelectField
                     aria-label={t('option')}
@@ -63,32 +87,7 @@ function OfferRow({ row, view }: { row: ReactionOfferView; view: View }) {
                     }))}
                 />
             )}
-            <div className="flex flex-wrap justify-end gap-2">
-                <Button
-                    variant="ghost"
-                    disabled={view.isPending}
-                    onClick={() => view.pass(offer)}
-                >
-                    {passForPlayer ? t('passForPlayer') : t('pass')}
-                </Button>
-                {canReact && option && (
-                    <Button
-                        disabled={view.isPending}
-                        onClick={() =>
-                            view.react(
-                                offer,
-                                option.id,
-                                levels.length > 0 && slot !== ''
-                                    ? Number(slot)
-                                    : undefined
-                            )
-                        }
-                    >
-                        {t('react')}
-                    </Button>
-                )}
-            </div>
-        </li>
+        </OfferCard>
     );
 }
 
@@ -117,39 +116,18 @@ function ReactionForm({ view }: { view: View }) {
               : t('describeDamagePlain', names);
 
     return (
-        <ResponsiveDialog
-            open
-            onOpenChange={() => undefined}
-            dismissible={false}
-            hud
+        <WindowDialog
             title={t('title')}
             description={description}
-            footer={
-                view.isDM && (
-                    <Button
-                        variant="outline"
-                        disabled={view.isPending}
-                        onClick={view.closeAll}
-                    >
-                        {t('closeAll')}
-                    </Button>
-                )
-            }
+            secondsLeft={secondsLeft}
+            isDM={view.isDM}
+            isPending={view.isPending}
+            closeAllLabel={t('closeAll')}
+            onCloseAll={view.closeAll}
         >
-            <div className="space-y-3 py-2">
-                <div className="text-center text-2xl font-bold tabular-nums">
-                    {secondsLeft}
-                </div>
-                <ul className="space-y-2">
-                    {offers.map((row) => (
-                        <OfferRow
-                            key={row.offer.reactorId}
-                            row={row}
-                            view={view}
-                        />
-                    ))}
-                </ul>
-            </div>
-        </ResponsiveDialog>
+            {offers.map((row) => (
+                <OfferRow key={row.offer.reactorId} row={row} view={view} />
+            ))}
+        </WindowDialog>
     );
 }

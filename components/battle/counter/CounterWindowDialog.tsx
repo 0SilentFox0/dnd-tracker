@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { OfferCard, WindowDialog } from './WindowDialog';
+
 import { Button } from '@/components/ui/button';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
 import {
     type CounterOfferView,
@@ -36,8 +37,37 @@ function OfferRow({ row, view }: { row: CounterOfferView; view: View }) {
     const [level, setLevel] = useState(String(offer.slotLevels[0] ?? ''));
 
     return (
-        <li className="space-y-2 rounded-sm border border-white/15 p-2">
-            <div className="font-semibold">{name}</div>
+        <OfferCard
+            name={name}
+            passLabel={passForPlayer ? t('passForPlayer') : t('pass')}
+            isPending={view.isPending}
+            onPass={() => view.pass(offer)}
+            actions={
+                <>
+                    {canCounter && system && (
+                        <Button
+                            disabled={view.isPending}
+                            onClick={() => view.react(offer)}
+                        >
+                            {text(textRef(system.label))}
+                        </Button>
+                    )}
+                    {canCounter && !system && (
+                        <Button
+                            disabled={view.isPending}
+                            onClick={() =>
+                                view.counter(
+                                    offer,
+                                    level === '' ? undefined : Number(level)
+                                )
+                            }
+                        >
+                            {t('counter')}
+                        </Button>
+                    )}
+                </>
+            }
+        >
             {canCounter && offer.slotLevels.length > 0 && (
                 <SelectField
                     aria-label={t('slot')}
@@ -54,37 +84,7 @@ function OfferRow({ row, view }: { row: CounterOfferView; view: View }) {
                     {t('grant')}
                 </div>
             )}
-            <div className="flex flex-wrap justify-end gap-2">
-                <Button
-                    variant="ghost"
-                    disabled={view.isPending}
-                    onClick={() => view.pass(offer)}
-                >
-                    {passForPlayer ? t('passForPlayer') : t('pass')}
-                </Button>
-                {canCounter && system && (
-                    <Button
-                        disabled={view.isPending}
-                        onClick={() => view.react(offer)}
-                    >
-                        {text(textRef(system.label))}
-                    </Button>
-                )}
-                {canCounter && !system && (
-                    <Button
-                        disabled={view.isPending}
-                        onClick={() =>
-                            view.counter(
-                                offer,
-                                level === '' ? undefined : Number(level)
-                            )
-                        }
-                    >
-                        {t('counter')}
-                    </Button>
-                )}
-            </div>
-        </li>
+        </OfferCard>
     );
 }
 
@@ -96,11 +96,7 @@ function CounterForm({ view }: { view: View }) {
     if (!window) return null;
 
     return (
-        <ResponsiveDialog
-            open
-            onOpenChange={() => undefined}
-            dismissible={false}
-            hud
+        <WindowDialog
             title={t('title')}
             description={
                 window.spell
@@ -110,32 +106,15 @@ function CounterForm({ view }: { view: View }) {
                       })
                     : t('description', { caster })
             }
-            footer={
-                view.isDM && (
-                    <Button
-                        variant="outline"
-                        disabled={view.isPending}
-                        onClick={view.closeAll}
-                    >
-                        {t('closeAll')}
-                    </Button>
-                )
-            }
+            secondsLeft={secondsLeft}
+            isDM={view.isDM}
+            isPending={view.isPending}
+            closeAllLabel={t('closeAll')}
+            onCloseAll={view.closeAll}
         >
-            <div className="space-y-3 py-2">
-                <div className="text-center text-2xl font-bold tabular-nums">
-                    {secondsLeft}
-                </div>
-                <ul className="space-y-2">
-                    {offers.map((row) => (
-                        <OfferRow
-                            key={row.offer.reactorId}
-                            row={row}
-                            view={view}
-                        />
-                    ))}
-                </ul>
-            </div>
-        </ResponsiveDialog>
+            {offers.map((row) => (
+                <OfferRow key={row.offer.reactorId} row={row} view={view} />
+            ))}
+        </WindowDialog>
     );
 }
