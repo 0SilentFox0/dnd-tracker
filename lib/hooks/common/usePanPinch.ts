@@ -26,7 +26,7 @@ export interface PointerBind {
     onPointerCancel: (e: PointerEvent<Element>) => void;
 }
 
-interface Options<T extends Element> {
+interface Options<T extends Element & GlobalEventHandlers> {
     panLocked: boolean;
     enabled?: boolean;
     /** drop a mouse pointer whose button was released outside the element (the up event never arrived) */
@@ -37,7 +37,9 @@ interface Options<T extends Element> {
     onWheel(e: globalThis.WheelEvent, rect: DOMRect): void;
 }
 
-export function usePanPinch<T extends Element = HTMLDivElement>({
+export function usePanPinch<
+    T extends Element & GlobalEventHandlers = HTMLDivElement,
+>({
     panLocked,
     enabled = true,
     releaseIdleMouse = false,
