@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
 import { DURATION_UNIT_MINUTES } from '@/lib/constants/game-clock';
@@ -14,6 +15,7 @@ import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { ContentError } from '@/lib/server/content/errors';
+import { notifyPlayers } from '@/lib/server/notifications/notify';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
 import { readResources } from '@/lib/utils/characters/resources/schema';
@@ -23,8 +25,10 @@ import {
     withoutConcentrationOf,
 } from '@/lib/utils/characters/sheet-effects/read';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
+import { notificationHref } from '@/lib/utils/notifications/href';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
+    asksDm,
     isUtilitySpell,
     sheetEffectOf,
     sheetTargetLimit,
@@ -160,9 +164,11 @@ export async function castUtilityFor(
         margin: cast.margin,
     };
 
+    const requestId = asksDm(spell.definition) ? randomUUID() : undefined;
+
     const applySheet = !!sheet && (!test || test.success);
 
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
         const concentrating =
             applySheet && spell.definition.concentration
                 ? await tx.character.findMany({
@@ -170,7 +176,10 @@ export async function castUtilityFor(
                           campaignId: character.campaignId,
                           sheetEffects: {
                               array_contains: [
-                                  { casterId: character.id, concentration: true },
+                                  {
+                                      casterId: character.id,
+                                      concentration: true,
+                                  },
                               ],
                           },
                       },
@@ -221,6 +230,7 @@ export async function castUtilityFor(
             ...(body.ritual && { ritual: true }),
             ...(persist && { spent: spentKey }),
             ...(test && { test }),
+            ...(requestId && body.question && { question: body.question }),
         };
 
         if (sheet && applySheet) {
@@ -231,7 +241,8 @@ export async function castUtilityFor(
             );
 
             const sheetMinutes =
-                sheet.duration.amount * DURATION_UNIT_MINUTES[sheet.duration.unit];
+                sheet.duration.amount *
+                DURATION_UNIT_MINUTES[sheet.duration.unit];
 
             for (const id of lockIds) {
                 const target = targets.find((t) => t.id === id);
@@ -263,7 +274,9 @@ export async function castUtilityFor(
 
                 await tx.character.update({
                     where: { id },
-                    data: { sheetEffects: list as unknown as Prisma.InputJsonValue },
+                    data: {
+                        sheetEffects: list as unknown as Prisma.InputJsonValue,
+                    },
                 });
             }
 
@@ -275,14 +288,44 @@ export async function castUtilityFor(
 
         await writeCharacterLog(tx, [
             {
+                ...(requestId && { id: requestId }),
                 campaignId: character.campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
-                kind: CharacterLogKind.SPELL_CAST,
+                kind: requestId
+                    ? CharacterLogKind.DM_REQUEST
+                    : CharacterLogKind.SPELL_CAST,
                 data,
             },
         ]);
 
         return { resources, log: data };
     });
+
+    if (requestId) {
+        const userIds = access.campaign.members
+            .filter(
+                (m) => m.role === CampaignRole.DM && m.userId !== access.userId
+            )
+            .map((m) => m.userId);
+
+        if (userIds.length)
+            await notifyPlayers({
+                campaignId: character.campaignId,
+                userIds,
+                items: [
+                    {
+                        type: 'dmRequest',
+                        refId: requestId,
+                        href: notificationHref(
+                            character.campaignId,
+                            'dmRequest',
+                            requestId
+                        ),
+                    },
+                ],
+            });
+    }
+
+    return result;
 }

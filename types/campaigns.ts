@@ -232,3 +232,14 @@ export interface GameClockEvent {
     campaignId: string;
     gameMinutes: number;
 }
+
+export interface DmRequest {
+    id: string;
+    characterId: string;
+    characterName: string;
+    spellName: string;
+    question: string | null;
+    answer: string | null;
+    answeredAt: string | null;
+    createdAt: string;
+}

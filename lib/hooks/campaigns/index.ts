@@ -19,6 +19,7 @@ export {
 export { useCampaignNotice } from './useCampaignNotice';
 export { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
 export { useCampaignSystemSelection } from './useCampaignSystemSelection';
+export { useAnswerDmRequest, useDmRequests } from './useDmRequests';
 export { useAdvanceClock, useGameClock } from './useGameClock';
 export { useBundleFilePicker, useImportCampaign } from './useImportCampaign';
 export { useInfoReferenceFilters } from './useInfoReferenceFilters';

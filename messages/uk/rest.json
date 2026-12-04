@@ -121,6 +121,7 @@
     "empty": "Записів ще немає.",
     "more": "Показати ще",
     "spellCast": "✨ Закляття {spell}{level, plural, =0 {} other { (рівень #)}}{ritual, select, yes { · ритуал} other {}}{test, select, success { · тест пройдено} failure { · тест провалено} other {}}",
+    "dmRequest": "❓ Закляття {spell}{hasQuestion, select, yes { · питання: {question}} other {}}{answered, select, yes { · відповідь ДМа: {answer}} other { · чекає відповіді}}",
     "system": "Система",
     "roll": "🎲 {hasLabel, select, yes {{label}} other {Кидок}}: {autoFail, select, yes {автопровал} other {{rolls} → {total}{mode, select, advantage { (перевага)} disadvantage { (перешкода)} other {}}}}{inspiration, select, yes { · натхнення} other {}}{manualCrit, select, yes { · крит (вручну)} other {}}",
     "test": "🎲 {label}: {roll} проти {target} · {outcome, select, critical {критичний успіх} success {успіх} failure {провал} other {фатальний провал}}, РУ {sl}{reversed, select, yes { · реверс} other {}}{auto, select, success { · автоуспіх} failure { · автопровал} other {}}",

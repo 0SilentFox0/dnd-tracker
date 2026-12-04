@@ -16,6 +16,7 @@ export const CharacterLogKind = {
     CHOICES_EDIT: 'choices_edit',
     BATTLE_RESULT: 'battle_result',
     SPELL_CAST: 'spell_cast',
+    DM_REQUEST: 'dm_request',
 } as const;
 
 export type CharacterLogKindValue =

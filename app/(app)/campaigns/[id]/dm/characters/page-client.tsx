@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Trash2, Users } from 'lucide-react';
 
 import { GameClockControl } from '@/components/campaigns/clock/GameClockControl';
+import { DmRequestsPanel } from '@/components/campaigns/dm-requests/DmRequestsPanel';
 import { DmCharacterCard } from '@/components/characters/list/DmCharacterCard';
 import { PartyRestActions } from '@/components/characters/rest/PartyRestActions';
 import { PendingDraftsPanel } from '@/components/characters/review/PendingDraftsPanel';
@@ -143,6 +144,8 @@ export function DMCharactersClient({
             </HudPageHeader>
 
             {canEdit && <PendingDraftsPanel campaignId={campaignId} />}
+
+            {canEdit && <DmRequestsPanel campaignId={campaignId} />}
 
             <QueryState
                 query={page.query}

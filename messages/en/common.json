@@ -188,7 +188,9 @@
     "level": "New level",
     "item": "New item",
     "spell": "New spell",
-    "acquaintance": "New acquaintance"
+    "acquaintance": "New acquaintance",
+    "dmRequest": "New request for the DM",
+    "dmAnswer": "DM answered your question"
   },
   "actions": {
     "save": "Save",

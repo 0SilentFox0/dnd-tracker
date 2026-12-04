@@ -3,6 +3,8 @@ export const NOTIFICATION_TYPES = [
     'item',
     'spell',
     'acquaintance',
+    'dmRequest',
+    'dmAnswer',
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
@@ -14,6 +16,6 @@ export const NOTIFICATIONS_LIST_LIMIT = 50;
 export const NOTIFICATION_TILE_TYPES: Readonly<
     Record<string, readonly NotificationType[]>
 > = {
-    'my-character': ['level', 'item', 'spell'],
+    'my-character': ['level', 'item', 'spell', 'dmAnswer'],
     acquaintances: ['acquaintance'],
 };

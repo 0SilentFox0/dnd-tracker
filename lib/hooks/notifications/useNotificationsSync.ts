@@ -29,6 +29,9 @@ export function useNotificationsSync(userId: string | null): void {
             void queryClient.invalidateQueries({
                 queryKey: characterKeys.sheet(campaignId),
             });
+            void queryClient.invalidateQueries({
+                queryKey: campaignKeys.dmRequests(campaignId),
+            });
         },
         [GAME_CLOCK_EVENT]: (data) => {
             const { campaignId, gameMinutes } = data as GameClockEvent;

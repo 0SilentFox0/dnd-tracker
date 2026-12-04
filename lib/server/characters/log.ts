@@ -5,6 +5,7 @@ import type { CharacterLogKindValue } from '@/lib/constants/character-log';
 // no server-only: the module imports the battle store, which simulations load through tsx
 export type CharacterLogInput = {
     campaignId: string;
+    id?: string;
     characterId: string;
     actorUserId: string | null;
     kind: CharacterLogKindValue;

@@ -153,6 +153,17 @@ export function describeCharacterLog(
                 },
             };
         }
+        case 'dm_request':
+            return {
+                key: 'rest.log.dmRequest',
+                params: {
+                    spell: String(d.name ?? ''),
+                    hasQuestion: yes(d.question),
+                    question: String(d.question ?? ''),
+                    answered: yes(d.answer),
+                    answer: String(d.answer ?? ''),
+                },
+            };
         case 'battle_result':
             return {
                 key: 'rest.log.battleResult',

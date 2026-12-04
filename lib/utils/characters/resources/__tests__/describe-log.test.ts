@@ -45,7 +45,12 @@ describe('describeCharacterLog', () => {
         [
             {
                 kind: 'check',
-                data: { rolls: [4, 5], total: 9, mode: 'normal', manualCrit: true },
+                data: {
+                    rolls: [4, 5],
+                    total: 9,
+                    mode: 'normal',
+                    manualCrit: true,
+                },
             },
             'rest.log.roll',
             '🎲 Кидок: 4 / 5 → 9 · крит (вручну)',
@@ -110,6 +115,22 @@ describe('describeCharacterLog', () => {
             'rest.log.spellCast',
             '✨ Закляття Light (рівень 1) · ритуал',
         ],
+        [
+            {
+                kind: 'dm_request',
+                data: { name: 'Augury', question: 'Безпечно?' },
+            },
+            'rest.log.dmRequest',
+            '❓ Закляття Augury · питання: Безпечно? · чекає відповіді',
+        ],
+        [
+            {
+                kind: 'dm_request',
+                data: { name: 'Augury', question: 'Безпечно?', answer: 'Так' },
+            },
+            'rest.log.dmRequest',
+            '❓ Закляття Augury · питання: Безпечно? · відповідь ДМа: Так',
+        ],
     ] as const)('%j', async (entry, key, text) => {
         const described = describeCharacterLog(entry as never, D20_RULES);
 
@@ -120,16 +141,19 @@ describe('describeCharacterLog', () => {
     });
 
     it('en: roll with advantage and inspiration', async () => {
-        const described = describeCharacterLog({
-            kind: 'check',
-            data: {
-                label: 'Stealth',
-                rolls: [11, 20],
-                total: 23,
-                mode: 'advantage',
-                inspiration: true,
+        const described = describeCharacterLog(
+            {
+                kind: 'check',
+                data: {
+                    label: 'Stealth',
+                    rolls: [11, 20],
+                    total: 23,
+                    mode: 'advantage',
+                    inspiration: true,
+                },
             },
-        }, D20_RULES);
+            D20_RULES
+        );
 
         expect(
             (await getTranslator('en'))(described.key, described.params)

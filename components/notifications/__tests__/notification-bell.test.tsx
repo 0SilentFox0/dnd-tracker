@@ -87,8 +87,12 @@ describe('NotificationBell', () => {
         render(<NotificationBell />);
         open();
 
-        expect(screen.getByText('common.notificationCenter.empty')).toBeTruthy();
-        expect(screen.queryByText('common.notificationCenter.markAll')).toBeNull();
+        expect(
+            screen.getByText('common.notificationCenter.empty')
+        ).toBeTruthy();
+        expect(
+            screen.queryByText('common.notificationCenter.markAll')
+        ).toBeNull();
     });
 
     it('clicking an event marks it read and links to its href', () => {
@@ -130,4 +134,20 @@ describe('NotificationBell', () => {
 
         expect(screen.getByText('whats-new-open')).toBeTruthy();
     });
+
+    it.each(['dmRequest', 'dmAnswer'])(
+        'renders text and icon for %s',
+        (type) => {
+            state.events = [{ ...event('a'), type }];
+
+            render(<NotificationBell />);
+            open();
+
+            const link = screen
+                .getByText(`common.notifications.${type}`)
+                .closest('a');
+
+            expect(link?.querySelector('svg')).toBeTruthy();
+        }
+    );
 });

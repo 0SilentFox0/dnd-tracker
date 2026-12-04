@@ -20,6 +20,12 @@ const tx = {
     campaign: { findUniqueOrThrow: vi.fn() },
 };
 
+const notifyPlayers = vi.fn();
+
+vi.mock('@/lib/server/notifications/notify', () => ({
+    notifyPlayers: (...a: unknown[]) => notifyPlayers(...a),
+}));
+
 const targetFindMany = vi.fn();
 
 vi.mock('@/lib/db', () => ({
@@ -77,7 +83,10 @@ const caster = (slots: Record<string, number> = { '1': 2 }) => {
             ...p.spellcasting,
             knownSpells: ['s1'],
             spellSlots: Object.fromEntries(
-                Object.entries(slots).map(([k, c]) => [k, { max: 3, current: c }])
+                Object.entries(slots).map(([k, c]) => [
+                    k,
+                    { max: 3, current: c },
+                ])
             ),
         },
     };
@@ -276,9 +285,83 @@ describe('castUtilityFor', () => {
 
         await castUtilityFor(gate({ ...WFRP_RULES }), { spellId: 's1' });
 
-        expect(
-            writeCharacterLog.mock.calls[0][1][0].data.test
-        ).toMatchObject({ success: expect.any(Boolean) });
+        expect(writeCharacterLog.mock.calls[0][1][0].data.test).toMatchObject({
+            success: expect.any(Boolean),
+        });
+    });
+
+    describe('askDm', () => {
+        const askRow = () =>
+            row({ level: 0, spellEffects: [{ kind: 'askDm' }] });
+
+        const askGate = (actor = 'u') =>
+            ({
+                access: {
+                    userId: actor,
+                    isDM: actor === 'dm',
+                    campaign: {
+                        rules: rulesOf(true),
+                        maxLevel: 20,
+                        members: [
+                            { userId: 'dm', role: 'dm' },
+                            { userId: 'u', role: 'player' },
+                        ],
+                    },
+                },
+                character: {
+                    id: 'c',
+                    name: 'Hero',
+                    campaignId: 'camp',
+                    resources: {},
+                },
+            }) as never;
+
+        it('writes a dm_request row with the question and notifies the DM', async () => {
+            spellFindFirst.mockResolvedValue(askRow());
+
+            await castUtilityFor(askGate(), {
+                spellId: 's1',
+                question: 'Trap?',
+            });
+
+            const entry = writeCharacterLog.mock.calls[0][1][0];
+
+            expect(entry).toMatchObject({
+                kind: CharacterLogKind.DM_REQUEST,
+                data: { spellId: 's1', question: 'Trap?' },
+            });
+            expect(notifyPlayers).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    userIds: ['dm'],
+                    items: [
+                        expect.objectContaining({
+                            type: 'dmRequest',
+                            refId: entry.id,
+                        }),
+                    ],
+                })
+            );
+        });
+
+        it('does not notify when the DM casts', async () => {
+            spellFindFirst.mockResolvedValue(askRow());
+
+            await castUtilityFor(askGate('dm'), { spellId: 's1' });
+
+            expect(writeCharacterLog.mock.calls[0][1][0].kind).toBe(
+                CharacterLogKind.DM_REQUEST
+            );
+            expect(notifyPlayers).not.toHaveBeenCalled();
+        });
+
+        it('a plain utility spell keeps spell_cast and does not notify', async () => {
+            await castUtilityFor(gate(), { spellId: 's1', question: 'x' });
+
+            expect(writeCharacterLog.mock.calls[0][1][0]).toMatchObject({
+                kind: CharacterLogKind.SPELL_CAST,
+            });
+            expect(notifyPlayers).not.toHaveBeenCalled();
+        });
     });
 
     describe('sheetEffect', () => {
@@ -389,9 +472,7 @@ describe('castUtilityFor', () => {
         });
 
         it('a concentration cast strips the caster older concentration records', async () => {
-            spellFindFirst.mockResolvedValue(
-                sheetRow({ concentration: true })
-            );
+            spellFindFirst.mockResolvedValue(sheetRow({ concentration: true }));
             concentratingFindMany.mockResolvedValue([{ id: 'd' }]);
             lockCharacters.mockResolvedValue(
                 new Map([
@@ -420,9 +501,9 @@ describe('castUtilityFor', () => {
 
             const writes = sheetWrites();
 
-            expect(writes.find((w) => w.where.id === 'd').data.sheetEffects).toEqual(
-                []
-            );
+            expect(
+                writes.find((w) => w.where.id === 'd').data.sheetEffects
+            ).toEqual([]);
             expect(
                 writes.find((w) => w.where.id === 'c').data.sheetEffects[0]
                     .concentration
@@ -443,7 +524,9 @@ describe('castUtilityFor', () => {
             });
             spellFindFirst.mockResolvedValue(
                 sheetRow({
-                    casting: { magic: { cn: 20, kind: 'arcane', overcast: null } },
+                    casting: {
+                        magic: { cn: 20, kind: 'arcane', overcast: null },
+                    },
                 })
             );
 
@@ -461,9 +544,9 @@ describe('castUtilityFor', () => {
 
             expect(sheetWrites()).toHaveLength(0);
             expect(targetFindMany).not.toHaveBeenCalled();
-            expect(writeCharacterLog.mock.calls[0][1][0].data).not.toHaveProperty(
-                'targets'
-            );
+            expect(
+                writeCharacterLog.mock.calls[0][1][0].data
+            ).not.toHaveProperty('targets');
         });
     });
 });

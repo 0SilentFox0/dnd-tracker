@@ -13,6 +13,7 @@ import type {
     CampaignMember,
     CampaignSettings,
     CampaignWithWarnings,
+    DmRequest,
 } from '@/types/campaigns';
 
 export async function getActiveSessions(): Promise<ActiveSessions> {
@@ -96,3 +97,17 @@ export const getGameClock = (campaignId: string) =>
 
 export const advanceGameClock = (campaignId: string, minutes: number) =>
     campaignPost<{ gameMinutes: number }>(campaignId, '/clock', { minutes });
+
+export const getDmRequests = (campaignId: string) =>
+    campaignGet<DmRequest[]>(campaignId, '/dm-requests');
+
+export const answerDmRequest = (
+    campaignId: string,
+    logId: string,
+    answer: string
+) =>
+    campaignPatch<{ id: string; answer: string; answeredAt: string }>(
+        campaignId,
+        `/dm-requests/${logId}`,
+        { answer }
+    );

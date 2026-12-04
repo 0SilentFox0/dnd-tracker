@@ -262,5 +262,17 @@
     "noSkillAdvances": "No skill advances yet",
     "removeSkill": "Remove: {name}",
     "fortuneMax": "Fortune max"
+  },
+  "dmRequests": {
+    "title": "Spell requests",
+    "answered": "Answered",
+    "pending": "Awaiting answer",
+    "noQuestion": "No question asked",
+    "answerLabel": "Answer",
+    "answerPlaceholder": "What happens?",
+    "send": "Send answer",
+    "update": "Update answer",
+    "edit": "Edit answer",
+    "error": "Could not send the answer"
   }
 }

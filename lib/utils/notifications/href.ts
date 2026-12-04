@@ -16,5 +16,9 @@ export function notificationHref(
             return `${base}/character?tab=magic`;
         case 'acquaintance':
             return `${base}/acquaintances?focus=${encodeURIComponent(refId)}`;
+        case 'dmRequest':
+            return `${base}/dm/characters?request=${encodeURIComponent(refId)}`;
+        case 'dmAnswer':
+            return `${base}/character?tab=log`;
     }
 }
