@@ -23,7 +23,9 @@ describe('utility spell overrides', () => {
         const o = resolveSpellDuration(SPELL_OVERRIDES[slug], 600);
 
         if (o.executionMode === 'utility') {
-            expect(o.spellEffects).toEqual([]);
+            for (const e of o.spellEffects ?? [])
+                expect(['sheetEffect', 'askDm']).toContain(e.kind);
+
             expect(SpellTargetingSchema.safeParse(o.targeting).success).toBe(
                 true
             );

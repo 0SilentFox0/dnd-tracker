@@ -3,7 +3,10 @@ import { HOUR, MINUTE, rounds, SPELL_DURATION } from './durations';
 import { endsOnOwnAction } from './grants';
 
 import { ROUNDS_PER_DAY } from '@/lib/constants/duration';
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import type {
+    NonRandomEffect,
+    StaticEffect,
+} from '@/lib/utils/abilities/schema';
 import type {
     NaturalWeaponEffect,
     SpellEffect,
@@ -58,11 +61,26 @@ const narrative = (
     spellEffects: duration ? [marker(id, duration), note(text)] : [note(text)],
 });
 
-const utility = (targeting: SpellTargeting = SELF): Override => ({
+const sheet = (
+    amount: number,
+    unit: 'minute' | 'hour' | 'day',
+    modifiers?: StaticEffect[]
+): SpellEffect => ({
+    kind: 'sheetEffect',
+    duration: { amount, unit },
+    ...(modifiers ? { modifiers } : {}),
+});
+
+const askDm = (): SpellEffect => ({ kind: 'askDm' });
+
+const utility = (
+    targeting: SpellTargeting = SELF,
+    extra: SpellEffect[] = []
+): Override => ({
     executionMode: 'utility',
     targeting,
     resolution: AUTO,
-    spellEffects: [],
+    spellEffects: extra,
 });
 
 const effects = (
@@ -471,7 +489,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'An illusory double of the caster appears within 500 feet and can cast spells from its position.',
                 LONG
             ),
-            'instant-summons': utility(),
+            'instant-summons': utility(SELF, [askDm()]),
 
             // vitality
             aid: effects(area('ally', 3, 30), [
@@ -1005,8 +1023,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 1,
                 area('ally', 5, 60)
             ),
-            'water-walk': utility(area('ally', 10, 30)),
-            'water-breathing': utility(area('ally', 10, 30)),
+            'water-walk': utility(area('ally', 10, 30), [sheet(1, 'hour')]),
+            'water-breathing': utility(area('ally', 10, 30), [sheet(24, 'hour')]),
             'death-ward': effects(touch(), [
                 {
                     kind: 'grantAbility',
@@ -1332,24 +1350,16 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 undefined,
                 touch()
             ),
-            augury: narrative(
-                'augury',
-                'The DM gives an omen (weal, woe, both or nothing) about the next 30 minutes.'
-            ),
+            augury: utility(SELF, [askDm()]),
             clairvoyance: narrative(
                 'clairvoyance',
                 'An invisible sensor lets the caster see or hear a known location.',
                 MINUTE * 6
             ),
-            commune: narrative(
-                'commune',
-                'The caster asks the deity three yes/no questions; the DM answers.'
-            ),
-            'commune-with-nature': narrative(
-                'commune-with-nature',
-                'The caster gains knowledge of the surrounding terrain; the DM answers.'
-            ),
-            'comprehend-languages': utility(),
+            commune: utility(SELF, [askDm()]),
+            'contact-other-plane': utility(SELF, [askDm()]),
+            'commune-with-nature': utility(SELF, [askDm()]),
+            'comprehend-languages': utility(SELF, [sheet(1, 'hour')]),
             contingency: narrative(
                 'contingency',
                 'A prepared spell triggers when the chosen condition occurs; the DM resolves it.'
@@ -1359,49 +1369,23 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'A door opens to an extradimensional room.',
                 LONG
             ),
-            'detect-evil-and-good': narrative(
-                'detect-evil-and-good',
-                'The caster senses aberrations, celestials, elementals, fey, fiends and undead within 30 feet.',
-                MINUTE * 6
-            ),
-            'detect-magic': narrative(
-                'detect-magic',
-                'The caster senses magic within 30 feet and can see the aura.',
-                MINUTE * 6
-            ),
-            'detect-poison-and-disease': narrative(
-                'detect-poison-and-disease',
-                'The caster senses poison, poisonous creatures and disease within 30 feet.',
-                MINUTE * 6
-            ),
-            'detect-thoughts': narrative(
-                'detect-thoughts',
-                'The caster reads the surface thoughts of creatures within 30 feet.',
-                MINUTE
-            ),
+            'detect-evil-and-good': utility(SELF, [sheet(10, 'minute'), askDm()]),
+            'detect-magic': utility(SELF, [sheet(10, 'minute'), askDm()]),
+            'detect-poison-and-disease': utility(SELF, [sheet(10, 'minute'), askDm()]),
+            'detect-thoughts': utility(SELF, [sheet(1, 'minute'), askDm()]),
             'disguise-self': narrative(
                 'disguise-self',
                 'The caster appearance changes.',
                 LONG
             ),
-            divination: narrative(
-                'divination',
-                'The DM gives a truthful reply about the next seven days.'
-            ),
+            divination: utility(SELF, [askDm()]),
             druidcraft: utility(),
             elementalism: narrative(
                 'elementalism',
                 'A minor elemental effect: gust, flame, water or earth tremor.'
             ),
-            'find-the-path': narrative(
-                'find-the-path',
-                'The caster knows the shortest path to a chosen location.',
-                LONG
-            ),
-            'find-traps': narrative(
-                'find-traps',
-                'The caster senses the presence of traps within 120 feet.'
-            ),
+            'find-the-path': utility(SELF, [sheet(1, 'day'), askDm()]),
+            'find-traps': utility(SELF, [askDm()]),
             // explosive-rune glyph: the first creature to step on it takes the blast alone (5d8 fire, scaled by slot); the 20-ft burst and stored spells are not modelled
             'glyph-of-warding': effects(
                 {
@@ -1445,34 +1429,17 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'Natural terrain looks like different terrain.',
                 LONG
             ),
-            identify: narrative(
-                'identify',
-                'The caster learns the properties of a touched magic item or the spells on a creature.'
-            ),
+            identify: utility(SELF, [askDm()]),
             'illusory-script': narrative(
                 'illusory-script',
                 'Writing is readable only by chosen creatures.',
                 LONG
             ),
             knock: narrative('knock', 'A lock, bar or stuck mechanism opens.'),
-            'legend-lore': narrative(
-                'legend-lore',
-                'The caster learns lore about a chosen person, place or object; the DM answers.'
-            ),
-            'locate-animals-or-plants': narrative(
-                'locate-animals-or-plants',
-                'The caster senses the direction to the nearest chosen creature kind within 5 miles.'
-            ),
-            'locate-creature': narrative(
-                'locate-creature',
-                'The caster senses the direction to a known creature within 1000 feet.',
-                MINUTE * 6
-            ),
-            'locate-object': narrative(
-                'locate-object',
-                'The caster senses the direction to a known object within 1000 feet.',
-                MINUTE * 6
-            ),
+            'legend-lore': utility(SELF, [askDm()]),
+            'locate-animals-or-plants': utility(SELF, [askDm()]),
+            'locate-creature': utility(SELF, [sheet(1, 'hour'), askDm()]),
+            'locate-object': utility(SELF, [sheet(10, 'minute'), askDm()]),
             'magic-jar': narrative(
                 'magic-jar',
                 'The soul enters a vessel and can possess creatures; the DM resolves possession.',
@@ -1527,7 +1494,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 LONG
             ),
             prestidigitation: utility(),
-            'private-sanctum': utility(),
+            'private-sanctum': utility(SELF, [sheet(24, 'hour')]),
             'programmed-illusion': narrative(
                 'programmed-illusion',
                 'An illusion plays out when a trigger occurs.',
@@ -1564,9 +1531,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 area('ally', 8, 30)
             ),
             thaumaturgy: utility(),
-            tongues: utility(touch()),
-            'gentle-repose': utility(touch()),
-            'meld-into-stone': utility(),
+            tongues: utility(touch(), [sheet(1, 'hour')]),
+            'gentle-repose': utility(touch(), [sheet(10, 'day')]),
+            'meld-into-stone': utility(SELF, [sheet(8, 'hour')]),
             'tiny-hut': effects(
                 {
                     kind: 'template',
@@ -1619,7 +1586,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 ]
             ),
-            'zone-of-truth': utility(),
+            'zone-of-truth': utility(SELF, [sheet(10, 'minute'), askDm()]),
             wish: effects(SELF, [
                 {
                     kind: 'chooseOne',

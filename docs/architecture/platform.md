@@ -95,3 +95,7 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 - Sensitive routes (`failClosed`, e.g. battle mutations, audio) answer 503 in production when Upstash is not configured. Before the first production deploy set `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`, or temporarily `RATE_LIMIT_ALLOW_MEMORY=1` (per-instance memory limits instead of 503).
 - It never fails closed on Vercel `preview`/`development` (`VERCEL_ENV`) or outside `NODE_ENV=production`.
 - IP limits (`lib/utils/api/ip-rate-limit.ts`) trust proxy headers on Vercel only; behind a self-hosted proxy set `TRUST_PROXY=1`, otherwise all clients share one `untrusted-proxy` bucket.
+
+## Ігровий годинник, Ч10b
+
+`GAME_CLOCK_EVENT = 'game-clock'` з payload `GameClockEvent { campaignId, gameMinutes }` летить на `private-notify-<userId>` ДМа й усіх учасників (`publishGameClock` через `publishToUsers`, патерн `after()` з `notify.ts`). Клієнт — лише `useNotificationsSync`: `setQueryData(campaignKeys.clock(id))` без рефетчу й точкова інвалідація кешованих листів персонажів, де є прострочений запис (`hasExpiredSheetEffects`); `notificationKeys` не чіпаються. Маршрути: `GET/POST /api/campaigns/[id]/clock` (POST лише ДМ, `minutes` 1..43200), `GET /dm-requests`, `PATCH /dm-requests/[logId]` (сповіщення `dmRequest`/`dmAnswer`), `DELETE .../sheet-effects/[entryId]`. Міграція `20261230000000_game_clock_sheet_effects` лише додає колонки `campaigns.gameMinutes` і `characters.sheetEffects`.

@@ -141,7 +141,7 @@ describe('SRD 5.2 data files', () => {
         }
     );
 
-    it("no self-targeted spell harms a creature (only Contact Other Plane, the caster's own price; Mislead makes the caster invisible)", () => {
+    it("no self-targeted spell harms a creature (only Mislead, which makes the caster invisible)", () => {
         const harmful = data.spells
             .filter(
                 (r) =>
@@ -154,7 +154,7 @@ describe('SRD 5.2 data files', () => {
             )
             .map((r) => r.name);
 
-        expect(harmful).toEqual(['Contact Other Plane', 'Mislead']);
+        expect(harmful).toEqual(['Mislead']);
     });
 
     it("a damage or heal row's dice appear in its own text", () => {

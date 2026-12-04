@@ -1,4 +1,8 @@
 {
+  "2026-12-05-game-clock": {
+    "title": "Game clock and lasting spell effects",
+    "body": "The campaign now has a game clock: rests, world travel and the DM's +10 min / +1 h / +8 h buttons move it forward. Utility spells such as Water Breathing or Detect Magic leave a timed effect on the character sheet until the clock passes its end, and carry it into the next battle. Divination-style spells ask the DM instead: the question lands in the DM's request list, and the answer appears in the caster's journal and notifications."
+  },
   "2026-12-04-utility-cast": {
     "title": "Utility spells outside battle",
     "body": "A utility spell in a hero's spellbook now has a Cast button: it spends a slot (rituals and cantrips do not), rolls the casting test where the system has one, and logs to the character journal."

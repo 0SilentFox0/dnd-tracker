@@ -592,9 +592,6 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
         ...flat(),
         spellEffects: [cond('charmed', SPELL_DURATION)],
     },
-    'srd-2024_contact-other-plane': {
-        spellEffects: [strike('psychic'), cond('incapacitated', 14400)],
-    },
     'srd-2024_sequester': {
         spellEffects: [
             {

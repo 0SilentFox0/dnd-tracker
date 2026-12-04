@@ -3227,15 +3227,15 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The DM gives an omen (weal, woe, both or nothing) about the next 30 minutes."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Cleric",
       "Druid",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_aura-of-life",
@@ -5805,13 +5805,13 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The caster asks the deity three yes/no questions; the DM answers."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Cleric"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_commune-with-nature",
@@ -5841,14 +5841,14 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The caster gains knowledge of the surrounding terrain; the DM answers."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Druid",
       "Ranger"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_comprehend-languages",
@@ -5882,7 +5882,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "hour"
+        }
+      }
+    ],
     "lists": [
       "Bard",
       "Sorcerer",
@@ -6889,30 +6897,18 @@
       "kind": "self"
     },
     "resolution": {
-      "kind": "save",
-      "ability": "intelligence",
-      "onSuccess": "none"
+      "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "dealDamage",
-        "amount": {
-          "spellRoll": 100
-        },
-        "damageType": "psychic"
-      },
-      {
-        "kind": "applyCondition",
-        "condition": "incapacitated",
-        "duration": {
-          "rounds": 14400
-        }
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_contagion",
@@ -7911,22 +7907,21 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "detect-evil-and-good",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 60
+          "amount": 10,
+          "unit": "minute"
         }
       },
       {
-        "kind": "note",
-        "text": "The caster senses aberrations, celestials, elementals, fey, fiends and undead within 30 feet."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Cleric",
       "Paladin"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_detect-magic",
@@ -7955,16 +7950,14 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "detect-magic",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 60
+          "amount": 10,
+          "unit": "minute"
         }
       },
       {
-        "kind": "note",
-        "text": "The caster senses magic within 30 feet and can see the aura."
+        "kind": "askDm"
       }
     ],
     "lists": [
@@ -7976,7 +7969,8 @@
       "Sorcerer",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_detect-poison-and-disease",
@@ -8012,16 +8006,14 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "detect-poison-and-disease",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 60
+          "amount": 10,
+          "unit": "minute"
         }
       },
       {
-        "kind": "note",
-        "text": "The caster senses poison, poisonous creatures and disease within 30 feet."
+        "kind": "askDm"
       }
     ],
     "lists": [
@@ -8029,7 +8021,8 @@
       "Druid",
       "Paladin",
       "Ranger"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_detect-thoughts",
@@ -8065,23 +8058,22 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "detect-thoughts",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 10
+          "amount": 1,
+          "unit": "minute"
         }
       },
       {
-        "kind": "note",
-        "text": "The caster reads the surface thoughts of creatures within 30 feet."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_dimension-door",
@@ -8412,15 +8404,15 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The DM gives a truthful reply about the next seven days."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Cleric",
       "Druid",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_divine-favor",
@@ -10921,23 +10913,22 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "find-the-path",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 14400
+          "amount": 1,
+          "unit": "day"
         }
       },
       {
-        "kind": "note",
-        "text": "The caster knows the shortest path to a chosen location."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Cleric",
       "Druid"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_find-traps",
@@ -10966,15 +10957,15 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The caster senses the presence of traps within 120 feet."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Cleric",
       "Druid",
       "Ranger"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_finger-of-death",
@@ -12363,7 +12354,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 10,
+          "unit": "day"
+        }
+      }
+    ],
     "lists": [
       "Cleric",
       "Paladin",
@@ -15189,14 +15188,14 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The caster learns the properties of a touched magic item or the spells on a creature."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_illusory-script",
@@ -15618,7 +15617,11 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "askDm"
+      }
+    ],
     "lists": [
       "Wizard"
     ],
@@ -16223,15 +16226,15 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The caster learns lore about a chosen person, place or object; the DM answers."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Cleric",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_lesser-restoration",
@@ -16546,15 +16549,15 @@
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "The caster senses the direction to the nearest chosen creature kind within 5 miles."
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Bard",
       "Druid",
       "Ranger"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_locate-creature",
@@ -16590,16 +16593,14 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "locate-creature",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 60
+          "amount": 1,
+          "unit": "hour"
         }
       },
       {
-        "kind": "note",
-        "text": "The caster senses the direction to a known creature within 1000 feet."
+        "kind": "askDm"
       }
     ],
     "lists": [
@@ -16609,7 +16610,8 @@
       "Paladin",
       "Ranger",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_locate-object",
@@ -16645,16 +16647,14 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "locate-object",
-        "positive": true,
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 60
+          "amount": 10,
+          "unit": "minute"
         }
       },
       {
-        "kind": "note",
-        "text": "The caster senses the direction to a known object within 1000 feet."
+        "kind": "askDm"
       }
     ],
     "lists": [
@@ -16664,7 +16664,8 @@
       "Paladin",
       "Ranger",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_longstrider",
@@ -17549,7 +17550,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 8,
+          "unit": "hour"
+        }
+      }
+    ],
     "lists": [
       "Cleric",
       "Druid",
@@ -19522,7 +19531,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 24,
+          "unit": "hour"
+        }
+      }
+    ],
     "lists": [
       "Wizard"
     ],
@@ -24838,7 +24855,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "hour"
+        }
+      }
+    ],
     "lists": [
       "Bard",
       "Cleric",
@@ -26169,7 +26194,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 24,
+          "unit": "hour"
+        }
+      }
+    ],
     "lists": [
       "Druid",
       "Ranger",
@@ -26272,7 +26305,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "hour"
+        }
+      }
+    ],
     "lists": [
       "Cleric",
       "Druid",
@@ -27274,7 +27315,18 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [],
+    "spellEffects": [
+      {
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 10,
+          "unit": "minute"
+        }
+      },
+      {
+        "kind": "askDm"
+      }
+    ],
     "lists": [
       "Bard",
       "Cleric",

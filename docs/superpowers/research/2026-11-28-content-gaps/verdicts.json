@@ -106,10 +106,8 @@
         ]
       },
       "srd-2024_augury": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_aura-of-life": {
         "verdict": "PARTIAL",
@@ -245,22 +243,16 @@
         "keys": []
       },
       "srd-2024_commune": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_commune-with-nature": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_comprehend-languages": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_compulsion": {
         "verdict": "PARTIAL",
@@ -315,7 +307,7 @@
       "srd-2024_contact-other-plane": {
         "verdict": "PARTIAL",
         "keys": [
-          "INFO_DETECTION"
+          "CONTACT_BACKLASH"
         ]
       },
       "srd-2024_contagion": {
@@ -415,28 +407,20 @@
         ]
       },
       "srd-2024_detect-evil-and-good": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_detect-magic": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_detect-poison-and-disease": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_detect-thoughts": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_dimension-door": {
         "verdict": "FULL",
@@ -474,10 +458,8 @@
         ]
       },
       "srd-2024_divination": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_divine-favor": {
         "verdict": "FULL",
@@ -626,16 +608,12 @@
         ]
       },
       "srd-2024_find-the-path": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_find-traps": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_finger-of-death": {
         "verdict": "PARTIAL",
@@ -736,10 +714,8 @@
         ]
       },
       "srd-2024_gentle-repose": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_giant-insect": {
         "verdict": "FULL",
@@ -898,10 +874,8 @@
         "keys": []
       },
       "srd-2024_identify": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_illusory-script": {
         "verdict": "NONE",
@@ -928,10 +902,8 @@
         "keys": []
       },
       "srd-2024_instant-summons": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_invisibility": {
         "verdict": "FULL",
@@ -957,10 +929,8 @@
         ]
       },
       "srd-2024_legend-lore": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_lesser-restoration": {
         "verdict": "PARTIAL",
@@ -985,22 +955,16 @@
         "keys": []
       },
       "srd-2024_locate-animals-or-plants": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_locate-creature": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_locate-object": {
-        "verdict": "NONE",
-        "keys": [
-          "INFO_DETECTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_longstrider": {
         "verdict": "FULL",
@@ -1078,10 +1042,8 @@
         "keys": []
       },
       "srd-2024_meld-into-stone": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_mending": {
         "verdict": "NONE",
@@ -1260,7 +1222,6 @@
       "srd-2024_private-sanctum": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION",
           "BARRIER_ZONE"
         ]
       },
@@ -1615,10 +1576,8 @@
         ]
       },
       "srd-2024_tongues": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_transport-via-plants": {
         "verdict": "NONE",
@@ -1704,16 +1663,12 @@
         "keys": []
       },
       "srd-2024_water-breathing": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_water-walk": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_web": {
         "verdict": "PARTIAL",
@@ -1750,11 +1705,8 @@
         ]
       },
       "srd-2024_zone-of-truth": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION",
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       }
     },
     "monsterActions": {
@@ -3129,7 +3081,7 @@
       "age-mask": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "barren-touch": {
@@ -3139,7 +3091,7 @@
       "beastsense": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "bond-blessing": {
@@ -3149,13 +3101,13 @@
       "borrowed-face": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "borrowed-mask": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "candle-gust": {
@@ -3169,7 +3121,7 @@
       "charged-draught": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "clear-cup": {
@@ -3183,10 +3135,8 @@
         ]
       },
       "death-knell": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "distant-ear": {
         "verdict": "NARRATIVE",
@@ -3195,25 +3145,25 @@
       "dreamless-cup": {
         "verdict": "PARTIAL",
         "keys": [
-          "DM_RESOLUTION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "dry-cloak": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "fading-memory": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "fang-and-feather-speech": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "favouring-gale": {
@@ -3223,21 +3173,17 @@
         ]
       },
       "fever-ease-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fiend-scent": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "frost-pelt": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "fruitful-plea": {
@@ -3259,13 +3205,13 @@
       "haunted-hearth": {
         "verdict": "PARTIAL",
         "keys": [
-          "DM_RESOLUTION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "hearth-cheer": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "huntmaster-trail": {
@@ -3277,7 +3223,7 @@
       "hush-field": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "lantern-glow": {
@@ -3287,13 +3233,13 @@
       "larder-keeping": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "last-whisper": {
         "verdict": "PARTIAL",
         "keys": [
-          "DM_RESOLUTION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "leaf-light-tread": {
@@ -3305,13 +3251,13 @@
       "loam-meal": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "lost-flock-sight": {
         "verdict": "PARTIAL",
         "keys": [
-          "DM_RESOLUTION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "mire-stride": {
@@ -3347,7 +3293,7 @@
       "plain-veil": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "prowler-sight": {
@@ -3357,15 +3303,13 @@
         ]
       },
       "quick-mould": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "reforge-edge": {
         "verdict": "PARTIAL",
         "keys": [
-          "DM_RESOLUTION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "root-survey": {
@@ -3381,10 +3325,8 @@
         ]
       },
       "smelt-touch": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "soft-iron": {
         "verdict": "NARRATIVE",
@@ -3413,15 +3355,13 @@
         ]
       },
       "tainted-sense": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "DM_RESOLUTION"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "thought-slip": {
         "verdict": "PARTIAL",
         "keys": [
-          "DM_RESOLUTION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "thumb-spring": {
@@ -3447,7 +3387,7 @@
       "warding-knot": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "web-of-seeming": {
@@ -3457,7 +3397,7 @@
       "weight-shift": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "wilt-mending": {
@@ -3471,7 +3411,7 @@
       "witness-aura": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION"
+          "SHEET_DURATION_FORMULA"
         ]
       },
       "acid-veins": {

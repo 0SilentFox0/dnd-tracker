@@ -651,7 +651,16 @@ export function spellIssues(row: Row): string[] {
 
     resolutionIssues(row.resolution, issues);
 
-    const effects = Array.isArray(row.spellEffects) ? row.spellEffects : [];
+    const effects = (
+        Array.isArray(row.spellEffects) ? row.spellEffects : []
+    ).filter(
+        (e) =>
+            !(
+                row.executionMode === 'utility' &&
+                isRecord(e) &&
+                (e.kind === 'askDm' || e.kind === 'sheetEffect')
+            )
+    );
 
     const effect = effectIssues(effects, issues);
 
