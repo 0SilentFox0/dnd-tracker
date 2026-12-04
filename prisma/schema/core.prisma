@@ -62,6 +62,7 @@ model Campaign {
   aiInstructions       String?
   credits              String?
   locale               String?
+  gameMinutes          Int                   @default(0)
   templateKey          String?
   artifacts            Artifact[]
   battles              BattleScene[]
@@ -172,6 +173,7 @@ model Character {
   selectedBackground  Background?         @relation(fields: [backgroundId], references: [id], onDelete: Restrict)
   raceChoices         Json                @default("{}")
   resources           Json                @default("{}")
+  sheetEffects        Json                @default("[]")
   hpMultiplier        Float?
   archetype           String?
   meleeMultiplier     Float?

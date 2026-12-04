@@ -540,3 +540,5 @@ export interface CharacterLogEntry {
     createdAt: string;
     actor: { id: string; displayName: string | null } | null;
 }
+
+export type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
