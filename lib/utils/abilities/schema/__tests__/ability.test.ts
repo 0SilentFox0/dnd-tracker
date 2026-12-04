@@ -226,6 +226,18 @@ describe('rest trigger', () => {
         expect(r.trigger).toEqual({ event: 'rest', kind: 'any' });
     });
 
+    it('rejects limits on a rest ability', () => {
+        const r = AbilitySchema.safeParse({
+            ...base,
+            limits: { perBattle: 1 },
+            effects: [{ kind: 'tempHp', amount: 3 }],
+        });
+
+        expect(r.success ? [] : r.error.issues.map((i) => i.message)).toContain(
+            'abilities.validation.restLimits'
+        );
+    });
+
     it('rejects damage, event targets and leveled slot restore', () => {
         const msg = 'abilities.validation.restEffects';
 

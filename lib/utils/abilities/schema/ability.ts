@@ -282,6 +282,14 @@ export const AbilitySchema = z
             });
         }
 
+        if (a.trigger.event === 'rest' && a.limits) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['limits'],
+                message: 'abilities.validation.restLimits',
+            });
+        }
+
         if (a.trigger.event === 'passive' && a.limits) {
             const limitable = a.effects.filter((e) =>
                 PASSIVE_LIMIT_KINDS.has(e.kind)
