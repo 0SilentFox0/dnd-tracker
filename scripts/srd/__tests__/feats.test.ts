@@ -130,7 +130,7 @@ describe('convertFeats', () => {
             ['spell', 2, 0, 0],
             ['spell', 1, 1, 1],
         ]);
-        expect(feat('Magic Initiate').choices[0].spells?.lists).toEqual([
+        expect(feat('Magic Initiate').choices[1].spells?.lists).toEqual([
             'Cleric',
             'Druid',
             'Wizard',
