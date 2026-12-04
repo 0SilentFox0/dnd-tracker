@@ -1,5 +1,4 @@
-import type { CriticalEffectType } from '@/lib/constants/critical-effects';
-import type { CriticalEffect } from '@/lib/constants/critical-effects';
+import type { CriticalEffect, CriticalEffectType } from '@/lib/constants/critical-effects';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';

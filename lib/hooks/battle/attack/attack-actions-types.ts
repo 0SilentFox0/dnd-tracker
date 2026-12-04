@@ -11,7 +11,7 @@ import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 type Scene = Pick<BattleSceneData, 'battle' | 'viewer'>;
 
-export type RiderOffer = {
+type CunningRiderOffer = {
     toggle(current: string[], effect: string): string[];
 };
 
@@ -26,7 +26,7 @@ export interface AttackActionsContext {
         unreachable: { has(id: string): boolean };
         visible(p: BattleParticipant): boolean;
     };
-    cunningOffer: RiderOffer | null | undefined;
+    cunningOffer: CunningRiderOffer | null | undefined;
     mode: AttackMode;
     attackCtx: Parameters<typeof rollOutcomeOf>[3];
     serverJudged: boolean;

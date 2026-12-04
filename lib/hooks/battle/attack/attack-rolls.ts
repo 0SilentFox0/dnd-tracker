@@ -1,8 +1,4 @@
-import {
-    type AttackFlowAction,
-    type AttackMode,
-    type RollOutcome,
-} from '@/lib/utils/battle/flows';
+import type { AttackFlowAction, AttackMode, RollOutcome } from '@/lib/utils/battle/flows';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 
 export const rollDamage = (slots: number[]) =>

@@ -1,6 +1,6 @@
 'use client';
 
-import { type Dispatch, type SetStateAction,useCallback } from 'react';
+import { type Dispatch, type SetStateAction, useCallback } from 'react';
 
 import { EDGES_STRIPPED_NOTICE } from './mapEditorNotices';
 
