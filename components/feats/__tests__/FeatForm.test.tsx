@@ -35,7 +35,12 @@ vi.mock('@/lib/hooks/feats/useFeats', () => ({
 vi.mock('@/lib/hooks/abilities', () => ({
     useAbilityValidity: () => ({ valid: true, errors: 0, setErrors: vi.fn() }),
 }));
-vi.mock('@/components/abilities', () => ({
+vi.mock('@/components/abilities', async () => ({
+    AbilityFormActions: (
+        await vi.importActual<
+            typeof import('@/components/abilities/editor/AbilityFormActions')
+        >('@/components/abilities/editor/AbilityFormActions')
+    ).AbilityFormActions,
     AbilityListEditor: () => <div data-testid="ability-editor" />,
     withAbilityErrors: (label: string) => label,
 }));
