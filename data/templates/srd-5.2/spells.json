@@ -2810,28 +2810,43 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
+      "range": 30
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "arcane-eye",
-        "positive": true,
-        "duration": {
-          "rounds": 60
+        "kind": "remoteSensor",
+        "radiusFeet": 30,
+        "rounds": 600,
+        "at": "aim",
+        "move": {
+          "feet": 30,
+          "by": "bonusAction"
         }
       },
       {
-        "kind": "note",
-        "text": "An invisible magical eye floats up to 30 feet per turn and relays what it sees."
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 1,
+          "unit": "hour"
+        }
+      },
+      {
+        "kind": "askDm"
       }
     ],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_arcane-hand",
@@ -3183,6 +3198,10 @@
       {
         "kind": "note",
         "text": "Astral bodies of the party travel the Astral Plane; the DM resolves the journey."
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 8
       }
     ],
     "lists": [
@@ -5374,23 +5393,32 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 5,
+      "side": "all",
+      "maxTargets": 20,
+      "exact": true,
+      "range": 600
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "clairvoyance",
-        "positive": true,
+        "kind": "remoteSensor",
+        "rounds": 100,
+        "at": "aim"
+      },
+      {
+        "kind": "sheetEffect",
         "duration": {
-          "rounds": 60
+          "amount": 10,
+          "unit": "minute"
         }
       },
       {
-        "kind": "note",
-        "text": "An invisible sensor lets the caster see or hear a known location."
+        "kind": "askDm"
       }
     ],
     "lists": [
@@ -5398,7 +5426,8 @@
       "Cleric",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_cloaker_moan",
@@ -7093,25 +7122,25 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "cube",
+      "size": 100,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 300,
+      "zone": {
+        "rounds": 100,
+        "label": "Control Water",
+        "terrain": [
+          "difficult"
+        ],
+        "side": "all"
+      }
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "control-water",
-        "positive": true,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "note",
-        "text": "Flood, part, redirect or whirlpool a body of water; the DM resolves the effect."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric",
       "Druid",
@@ -7153,23 +7182,48 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "control-weather",
-        "positive": true,
-        "duration": {
-          "rounds": 4800
-        }
+        "kind": "chooseOne",
+        "options": [
+          {
+            "kind": "setWeather",
+            "weather": "clear"
+          },
+          {
+            "kind": "setWeather",
+            "weather": "rain"
+          },
+          {
+            "kind": "setWeather",
+            "weather": "storm"
+          },
+          {
+            "kind": "setWeather",
+            "weather": "snow"
+          },
+          {
+            "kind": "setWeather",
+            "weather": "blizzard"
+          },
+          {
+            "kind": "setWeather",
+            "weather": "fog"
+          }
+        ]
       },
       {
-        "kind": "note",
-        "text": "The weather around the caster shifts; the DM applies the map weather."
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 8,
+          "unit": "hour"
+        }
       }
     ],
     "lists": [
       "Cleric",
       "Druid",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_copper-dragon-wyrmling_acid-breath",
@@ -7872,6 +7926,10 @@
       {
         "kind": "note",
         "text": "A door opens to an extradimensional room."
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 8
       }
     ],
     "lists": [
@@ -12212,6 +12270,10 @@
       {
         "kind": "note",
         "text": "A portal to another plane opens; the DM resolves what comes through."
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 20
       }
     ],
     "lists": [
@@ -13765,25 +13827,35 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "template",
+      "shape": "circle",
+      "size": 60,
+      "side": "all",
+      "maxTargets": 20,
+      "range": 5,
+      "zone": {
+        "rounds": 14400,
+        "label": "Hallowed Ground",
+        "side": "all",
+        "barrier": {
+          "blocks": "enter",
+          "who": {
+            "tags": [
+              "celestial",
+              "elemental",
+              "fey",
+              "fiend",
+              "undead"
+            ]
+          }
+        }
+      },
+      "exact": true
     },
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "hallow",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The ground becomes consecrated with a chosen extra effect."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric"
     ]
@@ -18984,6 +19056,10 @@
       {
         "kind": "note",
         "text": "The target travels to another plane of existence; the DM resolves the destination."
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 8
       }
     ],
     "lists": [
@@ -21208,16 +21284,14 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "scrying",
-        "positive": true,
-        "duration": {
-          "rounds": 10
-        }
+        "kind": "askDm"
       },
       {
-        "kind": "note",
-        "text": "The caster sees and hears a chosen creature on the same plane (Wisdom save for unwilling)."
+        "kind": "sheetEffect",
+        "duration": {
+          "amount": 10,
+          "unit": "minute"
+        }
       }
     ],
     "lists": [
@@ -21226,7 +21300,8 @@
       "Druid",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_searing-smite",
@@ -24576,6 +24651,10 @@
     "spellEffects": [
       {
         "kind": "teleportSelf"
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 8
       }
     ],
     "lists": [
@@ -24630,6 +24709,10 @@
       {
         "kind": "note",
         "text": "A shimmering portal circle links to a known permanent teleportation circle; the DM moves the party."
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 20
       }
     ],
     "lists": [
@@ -24910,6 +24993,10 @@
       {
         "kind": "note",
         "text": "Creatures step into a large plant and emerge from a known plant on the same plane; the DM moves them."
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 8
       }
     ],
     "lists": [
@@ -26824,6 +26911,10 @@
       {
         "kind": "note",
         "text": "The caster and up to five willing creatures teleport to the designated sanctuary; the DM removes them from the scene."
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 5
       }
     ],
     "lists": [

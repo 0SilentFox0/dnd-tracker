@@ -24,7 +24,13 @@ describe('utility spell overrides', () => {
 
         if (o.executionMode === 'utility') {
             for (const e of o.spellEffects ?? [])
-                expect(['sheetEffect', 'askDm']).toContain(e.kind);
+                expect([
+                    'sheetEffect',
+                    'askDm',
+                    'remoteSensor',
+                    'chooseOne',
+                    'worldTravel',
+                ]).toContain(e.kind);
 
             expect(SpellTargetingSchema.safeParse(o.targeting).success).toBe(
                 true

@@ -70,10 +70,8 @@
         ]
       },
       "srd-2024_arcane-eye": {
-        "verdict": "NONE",
-        "keys": [
-          "REMOTE_SENSOR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_arcane-hand": {
         "verdict": "FULL",
@@ -100,9 +98,9 @@
         "keys": []
       },
       "srd-2024_astral-projection": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TRAVEL_PLANAR"
+          "ASTRAL_BODY"
         ]
       },
       "srd-2024_augury": {
@@ -221,10 +219,8 @@
         "keys": []
       },
       "srd-2024_clairvoyance": {
-        "verdict": "NONE",
-        "keys": [
-          "REMOTE_SENSOR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_clone": {
         "verdict": "NARRATIVE",
@@ -329,16 +325,14 @@
         ]
       },
       "srd-2024_control-water": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TERRAIN_WEATHER_CONTROL"
+          "WATER_SHAPES"
         ]
       },
       "srd-2024_control-weather": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN_WEATHER_CONTROL"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_counterspell": {
         "verdict": "FULL",
@@ -401,9 +395,9 @@
         ]
       },
       "srd-2024_demiplane": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TRAVEL_PLANAR"
+          "DEMIPLANE_ROOM"
         ]
       },
       "srd-2024_detect-evil-and-good": {
@@ -702,9 +696,9 @@
         "keys": []
       },
       "srd-2024_gate": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TRAVEL_PLANAR"
+          "GATE_SUMMON"
         ]
       },
       "srd-2024_geas": {
@@ -787,10 +781,9 @@
         ]
       },
       "srd-2024_hallow": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TERRAIN_WEATHER_CONTROL",
-          "MOVEMENT_BARRIER"
+          "HALLOW_EXTRA"
         ]
       },
       "srd-2024_hallucinatory-terrain": {
@@ -1167,9 +1160,9 @@
         ]
       },
       "srd-2024_plane-shift": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "EXTRADIM_TELEPORT"
+          "PLANE_SHIFT_BANISH"
         ]
       },
       "srd-2024_plant-growth": {
@@ -1339,10 +1332,8 @@
         "keys": []
       },
       "srd-2024_scrying": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_searing-smite": {
         "verdict": "PARTIAL",
@@ -1544,16 +1535,12 @@
         ]
       },
       "srd-2024_teleport": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "EXTRADIM_TELEPORT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_teleportation-circle": {
-        "verdict": "NONE",
-        "keys": [
-          "EXTRADIM_TELEPORT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_thaumaturgy": {
         "verdict": "NARRATIVE",
@@ -1580,10 +1567,8 @@
         "keys": []
       },
       "srd-2024_transport-via-plants": {
-        "verdict": "NONE",
-        "keys": [
-          "EXTRADIM_TELEPORT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_tree-stride": {
         "verdict": "PARTIAL",
@@ -1699,10 +1684,8 @@
         ]
       },
       "srd-2024_word-of-recall": {
-        "verdict": "NONE",
-        "keys": [
-          "EXTRADIM_TELEPORT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "srd-2024_zone-of-truth": {
         "verdict": "FULL",
@@ -3129,10 +3112,8 @@
         "keys": []
       },
       "cradle-kin": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MAP_UTILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "death-knell": {
         "verdict": "PARTIAL",
@@ -3169,10 +3150,8 @@
         ]
       },
       "favouring-gale": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MAP_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "fever-ease-boon": {
         "verdict": "FULL",
@@ -3301,7 +3280,7 @@
       "prowler-sight": {
         "verdict": "PARTIAL",
         "keys": [
-          "MAP_UTILITY"
+          "SENSOR_SELF_BLIND"
         ]
       },
       "quick-mould": {
@@ -3317,15 +3296,13 @@
         ]
       },
       "root-survey": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MAP_UTILITY"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "scout-sight": {
         "verdict": "PARTIAL",
         "keys": [
-          "MAP_UTILITY"
+          "SENSOR_SELF_BLIND"
         ]
       },
       "smelt-touch": {
@@ -3345,10 +3322,8 @@
         ]
       },
       "stilled-sails": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MAP_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "sudden-orchard": {
         "verdict": "NARRATIVE",

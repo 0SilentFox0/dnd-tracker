@@ -74,6 +74,9 @@ const FORMULA_ROWS = [
     'murk-bank',
     'briar-thicket',
     'furnace-burst',
+    'cradle-kin',
+    'scout-sight',
+    'prowler-sight',
 ];
 
 describe('grim-d100 part 5 formulas', () => {

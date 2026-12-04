@@ -177,7 +177,7 @@ describe('convertSpells', () => {
         });
         expect(spell('teleport')).toMatchObject({
             dice: 0,
-            spellEffects: [{ kind: 'teleportSelf' }],
+            spellEffects: [{ kind: 'teleportSelf' }, { kind: 'worldTravel' }],
         });
         expect(spell('teleport').dieSides).toBeUndefined();
         expect(spell('sacred-flame')).toMatchObject({

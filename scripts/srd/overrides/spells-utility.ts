@@ -1,5 +1,5 @@
 import type { SpellRow } from '../lib/types';
-import { HOUR, MINUTE, rounds, SPELL_DURATION } from './durations';
+import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
 import { endsOnOwnAction } from './grants';
 
 import { ROUNDS_PER_DAY } from '@/lib/constants/duration';
@@ -82,6 +82,33 @@ const utility = (
     resolution: AUTO,
     spellEffects: extra,
 });
+
+const askAndSheet = (amount: number, unit: 'minute' | 'hour' | 'day') => [
+    sheet(amount, unit),
+    askDm(),
+];
+
+const aimPoint = (range: number): SpellTargeting => ({
+    kind: 'template',
+    shape: 'circle',
+    size: 5,
+    side: 'all',
+    maxTargets: 20,
+    exact: true,
+    range,
+});
+
+const worldTravel = (companions: number): SpellEffect => ({
+    kind: 'worldTravel',
+    companions,
+});
+
+const withTravel = (o: Override, companions: number): Override => ({
+    ...o,
+    spellEffects: [...(o.spellEffects ?? []), worldTravel(companions)],
+});
+
+const WEATHERS = ['clear', 'rain', 'storm', 'snow', 'blizzard', 'fog'] as const;
 
 const effects = (
     targeting: SpellTargeting,
@@ -414,7 +441,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     exact: true,
                     range: 600,
                 },
-                [{ kind: 'teleportSelf' }]
+                [{ kind: 'teleportSelf' }, worldTravel(8)]
             ),
             'tree-stride': effects(
                 {
@@ -437,28 +464,43 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     },
                 ]
             ),
-            'teleportation-circle': narrative(
-                'teleportation-circle',
-                'A shimmering portal circle links to a known permanent teleportation circle; the DM moves the party.',
-                MINUTE
+            'teleportation-circle': withTravel(
+                narrative(
+                    'teleportation-circle',
+                    'A shimmering portal circle links to a known permanent teleportation circle; the DM moves the party.',
+                    MINUTE
+                ),
+                20
             ),
-            'word-of-recall': narrative(
-                'word-of-recall',
-                'The caster and up to five willing creatures teleport to the designated sanctuary; the DM removes them from the scene.'
+            'word-of-recall': withTravel(
+                narrative(
+                    'word-of-recall',
+                    'The caster and up to five willing creatures teleport to the designated sanctuary; the DM removes them from the scene.'
+                ),
+                5
             ),
-            'plane-shift': narrative(
-                'plane-shift',
-                'The target travels to another plane of existence; the DM resolves the destination.'
+            'plane-shift': withTravel(
+                narrative(
+                    'plane-shift',
+                    'The target travels to another plane of existence; the DM resolves the destination.'
+                ),
+                8
             ),
-            gate: narrative(
-                'gate',
-                'A portal to another plane opens; the DM resolves what comes through.',
-                MINUTE
+            gate: withTravel(
+                narrative(
+                    'gate',
+                    'A portal to another plane opens; the DM resolves what comes through.',
+                    MINUTE
+                ),
+                20
             ),
-            'transport-via-plants': narrative(
-                'transport-via-plants',
-                'Creatures step into a large plant and emerge from a known plant on the same plane; the DM moves them.',
-                MINUTE
+            'transport-via-plants': withTravel(
+                narrative(
+                    'transport-via-plants',
+                    'Creatures step into a large plant and emerge from a known plant on the same plane; the DM moves them.',
+                    MINUTE
+                ),
+                8
             ),
             'wind-walk': effects(area('ally', 10, 30), [
                 marker('wind-walk'),
@@ -478,11 +520,14 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     'The caster is on the Ethereal Plane and passes through walls and creatures.'
                 ),
             ]),
-            'astral-projection': narrative(
-                'astral-projection',
-                'Astral bodies of the party travel the Astral Plane; the DM resolves the journey.',
-                LONG,
-                area('ally', 8, 5)
+            'astral-projection': withTravel(
+                narrative(
+                    'astral-projection',
+                    'Astral bodies of the party travel the Astral Plane; the DM resolves the journey.',
+                    LONG,
+                    area('ally', 8, 5)
+                ),
+                8
             ),
             'project-image': narrative(
                 'project-image',
@@ -618,10 +663,33 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'The area bars planar travel and damages chosen creature types; the DM resolves it.',
                 LONG
             ),
-            hallow: narrative(
-                'hallow',
-                'The ground becomes consecrated with a chosen extra effect.',
-                LONG
+            hallow: effects(
+                {
+                    kind: 'template',
+                    shape: 'circle',
+                    size: 60,
+                    side: 'all',
+                    maxTargets: 20,
+                    range: 5,
+                    zone: {
+                        rounds: LONG,
+                        label: 'Hallowed Ground',
+                        side: 'all',
+                        barrier: {
+                            blocks: 'enter',
+                            who: {
+                                tags: [
+                                    'celestial',
+                                    'elemental',
+                                    'fey',
+                                    'fiend',
+                                    'undead',
+                                ],
+                            },
+                        },
+                    },
+                },
+                []
             ),
             'time-stop': effects(SELF, [
                 { kind: 'grantAction', extraActions: 2, refreshAction: true },
@@ -1024,7 +1092,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 area('ally', 5, 60)
             ),
             'water-walk': utility(area('ally', 10, 30), [sheet(1, 'hour')]),
-            'water-breathing': utility(area('ally', 10, 30), [sheet(24, 'hour')]),
+            'water-breathing': utility(area('ally', 10, 30), [
+                sheet(24, 'hour'),
+            ]),
             'death-ward': effects(touch(), [
                 {
                     kind: 'grantAbility',
@@ -1256,16 +1326,33 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'stone-shape',
                 'A stone object is reshaped as desired.'
             ),
-            'control-water': narrative(
-                'control-water',
-                'Flood, part, redirect or whirlpool a body of water; the DM resolves the effect.',
-                MINUTE
+            'control-water': effects(
+                {
+                    kind: 'template',
+                    shape: 'cube',
+                    size: 100,
+                    side: 'all',
+                    maxTargets: 20,
+                    range: 300,
+                    zone: {
+                        rounds: LONG,
+                        label: 'Control Water',
+                        terrain: ['difficult'],
+                        side: 'all',
+                    },
+                },
+                []
             ),
-            'control-weather': narrative(
-                'control-weather',
-                'The weather around the caster shifts; the DM applies the map weather.',
-                LONG
-            ),
+            'control-weather': utility(SELF, [
+                {
+                    kind: 'chooseOne',
+                    options: WEATHERS.map((weather) => ({
+                        kind: 'setWeather' as const,
+                        weather,
+                    })),
+                },
+                sheet(8, 'hour'),
+            ]),
             'create-or-destroy-water': narrative(
                 'create-or-destroy-water',
                 'Up to 10 gallons of water appear or a volume of water or fog is destroyed.'
@@ -1333,11 +1420,16 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 ]
             ),
             'animal-messenger': utility(),
-            'arcane-eye': narrative(
-                'arcane-eye',
-                'An invisible magical eye floats up to 30 feet per turn and relays what it sees.',
-                MINUTE * 6
-            ),
+            'arcane-eye': utility(aimPoint(30), [
+                {
+                    kind: 'remoteSensor',
+                    radiusFeet: 30,
+                    rounds: HOUR,
+                    at: 'aim',
+                    move: { feet: 30, by: 'bonusAction' },
+                },
+                ...askAndSheet(1, 'hour'),
+            ]),
             'arcane-lock': narrative(
                 'arcane-lock',
                 'A door, window or container is magically locked.',
@@ -1351,11 +1443,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 touch()
             ),
             augury: utility(SELF, [askDm()]),
-            clairvoyance: narrative(
-                'clairvoyance',
-                'An invisible sensor lets the caster see or hear a known location.',
-                MINUTE * 6
-            ),
+            clairvoyance: utility(aimPoint(600), [
+                { kind: 'remoteSensor', rounds: TEN_MINUTES, at: 'aim' },
+                ...askAndSheet(10, 'minute'),
+            ]),
             commune: utility(SELF, [askDm()]),
             'contact-other-plane': utility(SELF, [askDm()]),
             'commune-with-nature': utility(SELF, [askDm()]),
@@ -1364,14 +1455,23 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'contingency',
                 'A prepared spell triggers when the chosen condition occurs; the DM resolves it.'
             ),
-            demiplane: narrative(
-                'demiplane',
-                'A door opens to an extradimensional room.',
-                LONG
+            demiplane: withTravel(
+                narrative(
+                    'demiplane',
+                    'A door opens to an extradimensional room.',
+                    LONG
+                ),
+                8
             ),
-            'detect-evil-and-good': utility(SELF, [sheet(10, 'minute'), askDm()]),
+            'detect-evil-and-good': utility(SELF, [
+                sheet(10, 'minute'),
+                askDm(),
+            ]),
             'detect-magic': utility(SELF, [sheet(10, 'minute'), askDm()]),
-            'detect-poison-and-disease': utility(SELF, [sheet(10, 'minute'), askDm()]),
+            'detect-poison-and-disease': utility(SELF, [
+                sheet(10, 'minute'),
+                askDm(),
+            ]),
             'detect-thoughts': utility(SELF, [sheet(1, 'minute'), askDm()]),
             'disguise-self': narrative(
                 'disguise-self',
@@ -1501,11 +1601,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 LONG
             ),
             'purify-food-and-drink': utility(),
-            scrying: narrative(
-                'scrying',
-                'The caster sees and hears a chosen creature on the same plane (Wisdom save for unwilling).',
-                MINUTE
-            ),
+            scrying: utility(SELF, [askDm(), sheet(10, 'minute')]),
             'secret-chest': narrative(
                 'secret-chest',
                 'A chest is hidden on the Ethereal Plane and can be recalled.',

@@ -498,6 +498,10 @@
     "spellEffects": [
       {
         "kind": "teleportSelf"
+      },
+      {
+        "kind": "worldTravel",
+        "companions": 8
       }
     ]
   },

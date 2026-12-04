@@ -1,7 +1,9 @@
 [
+    "control-water",
     "darkness",
     "daylight",
     "fog-cloud",
+    "hallow",
     "plant-growth",
     "silence",
     "sleet-storm",

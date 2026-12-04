@@ -3,6 +3,7 @@ import { spellPowerIssues } from './spell-damage';
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
+import { BATTLE_MAP_KINDS } from '@/lib/utils/spells/model/execution';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
@@ -658,7 +659,10 @@ export function spellIssues(row: Row): string[] {
             !(
                 row.executionMode === 'utility' &&
                 isRecord(e) &&
-                (e.kind === 'askDm' || e.kind === 'sheetEffect')
+                (['askDm', 'sheetEffect', 'worldTravel'].includes(
+                    String(e.kind)
+                ) ||
+                    BATTLE_MAP_KINDS.includes(String(e.kind)))
             )
     );
 
