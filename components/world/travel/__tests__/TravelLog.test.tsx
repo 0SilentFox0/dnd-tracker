@@ -36,6 +36,7 @@ describe('TravelLog', () => {
             entry('a', 'travel'),
             entry('b', 'enter'),
             entry('c', 'exit'),
+            entry('d', 'teleport'),
         ]);
 
         render(
@@ -53,6 +54,7 @@ describe('TravelLog', () => {
         expect(await screen.findByText('Подорож')).toBeTruthy();
         expect(screen.getByText('Зайшли')).toBeTruthy();
         expect(screen.getByText('Вийшли')).toBeTruthy();
+        expect(screen.getByText('Телепорт')).toBeTruthy();
     });
 
     it('shows the rest badge', async () => {

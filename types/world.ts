@@ -180,7 +180,7 @@ export type RevealShape =
     | { t: 's'; x1: number; y1: number; x2: number; y2: number };
 export type TravelRest = 'none' | 'short' | 'long';
 
-export const TRAVEL_KINDS = ['travel', 'enter', 'exit', 'rest'] as const;
+export const TRAVEL_KINDS = ['travel', 'enter', 'exit', 'rest', 'teleport'] as const;
 export type TravelKind = (typeof TRAVEL_KINDS)[number];
 
 export const toTravelKind = (kind: string): TravelKind =>
@@ -337,3 +337,11 @@ export type CreateSessionData = {
     color?: string;
 };
 export type UpdateSessionData = Partial<CreateSessionData> & { end?: true };
+
+export interface TravelDestinations {
+    maps: {
+        id: string;
+        name: string;
+        markers: { id: string; name: string; x: number; y: number }[];
+    }[];
+}

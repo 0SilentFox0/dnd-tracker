@@ -138,6 +138,20 @@ export function describeCharacterLog(
         case 'spell_cast': {
             const test = d.test as { success?: boolean };
 
+            const travel = d.travel as
+                | { markerName?: string; companions?: number }
+                | undefined;
+
+            if (travel && typeof travel === 'object')
+                return {
+                    key: 'rest.log.spellTravel',
+                    params: {
+                        spell: String(d.name ?? ''),
+                        marker: String(travel.markerName ?? ''),
+                        companions: travel.companions ?? 0,
+                    },
+                };
+
             return {
                 key: 'rest.log.spellCast',
                 params: {

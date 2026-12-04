@@ -11,6 +11,11 @@ import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
+import {
+    commitSpellTravel,
+    prepareSpellTravel,
+    travelLogOf,
+} from '@/lib/server/characters/core/utility-cast-travel';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
@@ -29,6 +34,7 @@ import { notificationHref } from '@/lib/utils/notifications/href';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     asksDm,
+    castableOutOfCombat,
     isUtilitySpell,
     sheetEffectOf,
     sheetTargetLimit,
@@ -76,12 +82,14 @@ export async function castUtilityFor(
 
     if (!row) throw new ContentError(API_ERRORS.OOC_CAST_UNKNOWN_SPELL, 422);
 
-    if (!isUtilitySpell(row))
+    if (!castableOutOfCombat(row))
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_UTILITY, 422);
 
     const spell = toCastableSpell(row);
 
-    const sheet = sheetEffectOf(spell.definition);
+    const utility = isUtilitySpell(row);
+
+    const sheet = utility ? sheetEffectOf(spell.definition) : undefined;
 
     const targets = sheet
         ? await resolveSheetTargets(
@@ -95,6 +103,12 @@ export async function castUtilityFor(
     await assertNotInActiveBattle(character.campaignId, [
         ...new Set([character.id, ...targets.map((t) => t.id)]),
     ]);
+
+    const travel = await prepareSpellTravel(
+        { access, character },
+        spell.definition,
+        body.travel
+    );
 
     const { participant } = await buildCharacterParticipant(character, {
         maxLevel,
@@ -167,11 +181,13 @@ export async function castUtilityFor(
     };
 
     const requestId =
-        asksDm(spell.definition) && (!test || test.success)
+        utility && asksDm(spell.definition) && (!test || test.success)
             ? randomUUID()
             : undefined;
 
     const applySheet = !!sheet && (!test || test.success);
+
+    const applyTravel = !!travel && (!test || test.success);
 
     const result = await prisma.$transaction(async (tx) => {
         const concentrating =
@@ -235,6 +251,7 @@ export async function castUtilityFor(
             ...(body.ritual && { ritual: true }),
             ...(persist && { spent: spentKey }),
             ...(test && { test }),
+            ...(applyTravel && travel && { travel: travelLogOf(travel) }),
             ...(requestId && body.question && { question: body.question }),
         };
 
@@ -306,6 +323,8 @@ export async function castUtilityFor(
 
         return { resources, log: data };
     });
+
+    if (applyTravel && travel) await commitSpellTravel(travel, access.userId);
 
     if (requestId) {
         const userIds = access.campaign.members

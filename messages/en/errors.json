@@ -255,6 +255,8 @@
   "oocCastNoSlot": "No free slot for this spell",
   "oocCastNotRitual": "This spell is not a ritual",
   "oocCastBadTargets": "Invalid targets for this spell",
+  "oocCastBadDestination": "That place is unknown to the character or unavailable",
+  "oocCastTravelRequired": "Choose where to travel",
   "oocResourcesDisabled": "Resources between battles are disabled in the campaign rules",
   "resourcePoolUnknown": "Unknown resource",
   "oocXpDisabled": "Table XP is disabled in the campaign rules",

@@ -947,6 +947,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/characters/[characterId]/travel-destinations',
+        methods: ['GET'],
+        task: 0,
+        adapter: 'character sheet UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/characters/[characterId]/cast',
         methods: ['POST'],
         task: 9,

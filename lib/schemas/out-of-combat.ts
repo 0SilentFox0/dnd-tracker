@@ -120,6 +120,12 @@ export const utilityCastSchema = z.object({
     ritual: z.literal(true).optional(),
     targetCharacterIds: z.array(z.string().min(1)).min(1).max(20).optional(),
     question: z.string().trim().max(500).optional(),
+    travel: z
+        .object({
+            markerId: z.string().min(1).max(100),
+            companionIds: z.array(z.string().min(1)).max(20).optional(),
+        })
+        .optional(),
 });
 
 export type UtilityCastInput = z.infer<typeof utilityCastSchema>;

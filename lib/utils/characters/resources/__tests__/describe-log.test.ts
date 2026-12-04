@@ -117,6 +117,17 @@ describe('describeCharacterLog', () => {
         ],
         [
             {
+                kind: 'spell_cast',
+                data: {
+                    name: 'Teleport',
+                    travel: { markerName: 'Фортеця', companions: 2 },
+                },
+            },
+            'rest.log.spellTravel',
+            '✨ Teleport: перенесення до «Фортеця» разом з 2 супутн.',
+        ],
+        [
+            {
                 kind: 'dm_request',
                 data: { name: 'Augury', question: 'Безпечно?' },
             },

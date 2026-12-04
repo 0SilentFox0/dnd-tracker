@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { ArrowRight, DoorOpen, LogOut, Moon, Route, Users } from 'lucide-react';
+import { ArrowRight, DoorOpen, LogOut, Moon, Route, Sparkles, Users } from 'lucide-react';
 
 import { EmptyState, QueryState } from '@/components/common/states';
 import { HudPill } from '@/components/hud/page';
@@ -17,6 +17,10 @@ const KIND_BADGE: Record<
     enter: { tone: 'meta', icon: <DoorOpen className="size-3" aria-hidden /> },
     rest: { tone: 'meta', icon: <Moon className="size-3" aria-hidden /> },
     exit: { tone: 'meta', icon: <LogOut className="size-3" aria-hidden /> },
+    teleport: {
+        tone: 'accent',
+        icon: <Sparkles className="size-3" aria-hidden />,
+    },
 };
 
 const WHEN_FORMAT = {

@@ -51,7 +51,7 @@ export function planTravel(args: {
     return plan;
 }
 
-function planArrival(characterIds: string[], to: MapPoint): TravelPlan {
+export function planArrival(characterIds: string[], to: MapPoint): TravelPlan {
     return {
         moves: characterIds.map((characterId) => ({
             characterId,

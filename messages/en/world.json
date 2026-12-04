@@ -152,7 +152,8 @@
       "travel": "Travel",
       "enter": "Entered",
       "rest": "Rest",
-      "exit": "Left"
+      "exit": "Left",
+      "teleport": "Teleport"
     },
     "rest": {
       "none": "No rest",

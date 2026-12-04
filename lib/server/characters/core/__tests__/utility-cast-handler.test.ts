@@ -54,6 +54,16 @@ vi.mock('@/lib/server/characters/lock', () => ({
     lockCharacters: (...a: unknown[]) => lockCharacters(...a),
 }));
 
+const prepareSpellTravel = vi.fn();
+
+const commitSpellTravel = vi.fn();
+
+vi.mock('@/lib/server/characters/core/utility-cast-travel', () => ({
+    prepareSpellTravel: (...a: unknown[]) => prepareSpellTravel(...a),
+    commitSpellTravel: (...a: unknown[]) => commitSpellTravel(...a),
+    travelLogOf: () => ({ markerName: 'Keep', companions: 1 }),
+}));
+
 const built = vi.fn();
 
 vi.mock('@/lib/server/characters/participant', () => ({
@@ -287,6 +297,78 @@ describe('castUtilityFor', () => {
 
         expect(writeCharacterLog.mock.calls[0][1][0].data.test).toMatchObject({
             success: expect.any(Boolean),
+        });
+    });
+
+    describe('worldTravel', () => {
+        const travelRow = (over: Record<string, unknown> = {}) =>
+            row({
+                executionMode: 'native',
+                level: 0,
+                spellEffects: [{ kind: 'worldTravel', companions: 1 }],
+                ...over,
+            });
+
+        const travel = { markerId: 'm1' };
+
+        beforeEach(() => {
+            prepareSpellTravel.mockResolvedValue({ ids: ['c'] });
+        });
+
+        it('a native travel spell is castable and commits after the log', async () => {
+            spellFindFirst.mockResolvedValue(travelRow());
+
+            await castUtilityFor(gate(), { spellId: 's1', travel });
+
+            expect(writeCharacterLog.mock.calls[0][1][0].data.travel).toEqual({
+                markerName: 'Keep',
+                companions: 1,
+            });
+            expect(commitSpellTravel).toHaveBeenCalledWith({ ids: ['c'] }, 'u');
+        });
+
+        it('a failed cast test logs but does not travel', async () => {
+            spellFindFirst.mockResolvedValue(
+                travelRow({
+                    casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+                })
+            );
+            built.mockImplementation(() => {
+                const p = withWfrpState(createMockParticipant(), {
+                    fortune: 2,
+                    fate: 2,
+                });
+
+                return {
+                    ...p,
+                    spellcasting: { ...p.spellcasting, knownSpells: ['s1'] },
+                };
+            });
+            vi.spyOn(Math, 'random').mockReturnValue(0.99);
+
+            await castUtilityFor(gate({ ...WFRP_RULES }), {
+                spellId: 's1',
+                travel,
+            });
+
+            const data = writeCharacterLog.mock.calls[0][1][0].data;
+
+            expect(data.test.success).toBe(false);
+            expect(data).not.toHaveProperty('travel');
+            expect(commitSpellTravel).not.toHaveBeenCalled();
+        });
+
+        it('a native spell without worldTravel stays rejected', async () => {
+            spellFindFirst.mockResolvedValue(
+                travelRow({ spellEffects: [] })
+            );
+
+            await expect(
+                castUtilityFor(gate(), { spellId: 's1' })
+            ).rejects.toMatchObject({
+                status: 422,
+                message: API_ERRORS.OOC_CAST_NOT_UTILITY,
+            });
         });
     });
 

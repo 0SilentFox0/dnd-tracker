@@ -120,6 +120,7 @@
     "loading": "Завантаження…",
     "empty": "Записів ще немає.",
     "more": "Показати ще",
+    "spellTravel": "✨ {spell}: перенесення до «{marker}»{companions, plural, =0 {} other { разом з # супутн.}}",
     "spellCast": "✨ Закляття {spell}{level, plural, =0 {} other { (рівень #)}}{ritual, select, yes { · ритуал} other {}}{test, select, success { · тест пройдено} failure { · тест провалено} other {}}",
     "dmRequest": "❓ Закляття {spell}{hasQuestion, select, yes { · питання: {question}} other {}}{answered, select, yes { · відповідь ДМа: {answer}} other { · чекає відповіді}}",
     "system": "Система",
