@@ -320,6 +320,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
             (e.kind === 'wfrpWeaponQuality' &&
                 WfrpWeaponQualitySchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
+            e.kind === 'emitLight' ||
             (e.kind === 'modifyStat' &&
                 typeof e.stat === 'string' &&
                 GRANT_STATS.includes(e.stat));

@@ -14,7 +14,7 @@ type MapScene = NonNullable<ReturnType<typeof useBattleMapScene>>;
 
 export type MapToolsValue = Pick<
     MapScene,
-    'weatherTool' | 'followTurn' | 'fogTool'
+    'weatherTool' | 'lightTool' | 'followTurn' | 'fogTool'
 >;
 
 type Publish = (value: MapToolsValue | null) => void;

@@ -116,3 +116,25 @@ describe('GridStatic', () => {
         expect(container.querySelector('[data-hazard-timed]')).toBeNull();
     });
 });
+
+describe('GridStatic light shading', () => {
+    it('draws darkness cells and nothing for a plain map', () => {
+        const dark = render(
+            <svg>
+                <GridStatic
+                    map={{ ...map(undefined), ambientLight: 'darkness' }}
+                    blocked={new Set()}
+                    window={null}
+                    rotated={false}
+                />
+            </svg>
+        );
+
+        expect(dark.container.querySelector('[data-light="darkness"]')).not.toBeNull();
+        cleanup();
+
+        const plain = renderStatic({ '1:1': { kind: 'hazard' } });
+
+        expect(plain.container.querySelector('[data-light]')).toBeNull();
+    });
+});

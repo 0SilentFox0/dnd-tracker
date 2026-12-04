@@ -21,6 +21,7 @@ import type {
     MapDoorToggleData,
     MapEdgeRemoveData,
     MapFogData,
+    MapLightData,
     MapMotionData,
     MapTerrainData,
     MapTerrainResponse,
@@ -190,6 +191,10 @@ export const battleOps = {
         retryOnConflict: true,
     }),
     mapBackground: op<MapBackgroundData>({ path: '/map-background' }),
+    mapLight: op<MapLightData>({
+        path: '/map-light',
+        retryOnConflict: true,
+    }),
     mapWeather: op<MapWeatherData>({
         path: '/map-weather',
         retryOnConflict: true,

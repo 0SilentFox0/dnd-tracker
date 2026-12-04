@@ -151,6 +151,7 @@
   "validation": {
     "passiveEffectKinds": "A passive allows only modifyStat, damageBonus, flag, note",
     "passiveNoDuration": "A passive is always active — no duration",
+    "passiveInLight": "The \"in light\" condition is not evaluated for passives; use it on a triggered ability",
     "iconLink": "Icon must be a link, not a data: URL",
     "passiveTarget": "Passive target: self, allAllies, allEnemies, nearbyAllies or nearbyEnemies",
     "bakedStatArea": "{stat} does not work through an aura area",

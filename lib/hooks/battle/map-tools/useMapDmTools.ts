@@ -1,5 +1,6 @@
 import { useMapBackgroundTool } from '@/lib/hooks/battle/map-tools/useMapBackgroundTool';
 import { useMapDoors } from '@/lib/hooks/battle/map-tools/useMapDoors';
+import { useMapLightTool } from '@/lib/hooks/battle/map-tools/useMapLightTool';
 import { useMapMotionTool } from '@/lib/hooks/battle/map-tools/useMapMotionTool';
 import { useMapUpdateTool } from '@/lib/hooks/battle/map-tools/useMapUpdateTool';
 import { useMapWeatherTool } from '@/lib/hooks/battle/map-tools/useMapWeatherTool';
@@ -32,6 +33,12 @@ export function useMapDmTools({
         mutation: actions.mapWeather,
     });
 
+    const lightTool = useMapLightTool({
+        isDM,
+        current: map?.ambientLight,
+        mutation: actions.mapLight,
+    });
+
     const motionTool = useMapMotionTool({
         isDM,
         current: map?.motion ?? null,
@@ -60,5 +67,5 @@ export function useMapDmTools({
         notify,
     });
 
-    return { weatherTool, motionTool, backgroundTool, doors, mapUpdate };
+    return { weatherTool, lightTool, motionTool, backgroundTool, doors, mapUpdate };
 }

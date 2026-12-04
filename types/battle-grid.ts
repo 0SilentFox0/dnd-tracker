@@ -2,6 +2,7 @@ import {
     type MAZE_DIFFICULTIES,
     type MAZE_MARK_SYMBOLS,
 } from '@/lib/constants/battle';
+import type { LightLevel } from '@/lib/constants/battle-light';
 import type { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import type { FxImpact } from '@/lib/utils/battle/fx';
 import type { GridWindow } from '@/lib/utils/battle/grid/layout';
@@ -108,6 +109,7 @@ export interface BattleMapConfig {
     bars?: string[];
     doors?: Record<string, DoorState>;
     weather?: WeatherKind | null;
+    ambientLight?: LightLevel;
     motion?: MapMotion | null;
 }
 
@@ -240,6 +242,8 @@ export interface TerrainCell {
     damage?: TerrainDamage;
     difficult?: true;
     obscured?: true;
+    light?: LightLevel;
+    lightTier?: number;
     blocksSight?: true;
     seeThrough?: true;
     blocksFire?: true;
@@ -309,6 +313,7 @@ export interface BattleMapView {
     impactFor?: (participantId: string) => FxImpact | null;
     effects?: ReadonlyMap<string, readonly ActiveEffect[]>;
     mode?: ModeView | null;
+    cellFeet?: number;
 }
 
 export interface BattleMapActions {

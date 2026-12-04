@@ -97,6 +97,8 @@ export const GRID_COLORS = {
     flameFill: 'rgba(255,120,30,.85)',
     hazardOutline: '#ff9a2a',
     obscured: 'rgba(210,215,225,.38)',
+    darkness: 'rgba(6,8,18,.45)',
+    dim: 'rgba(6,8,18,.2)',
     hazardEmber: 'rgba(255,190,70,.3)',
     hazardEmberOutline: '#ffc35a',
     blocked: 'rgba(20,0,0,.6)',

@@ -1,3 +1,4 @@
+import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import type {
     SpellEffect,
     SpellZone,
@@ -26,6 +27,8 @@ export const ZONE_BARRIER_BLOCKS: ZoneBarrier['blocks'][] = [
 ];
 
 export const ZONE_BARRIER_WHO = ['enemies', 'all', 'tags'] as const;
+
+export const ZONE_LIGHT_OPTIONS = ['none', ...LIGHT_LEVELS] as const;
 
 export const TERRAIN_COVERS = ['none', 'half', 'threeQuarters'] as const;
 
@@ -64,6 +67,14 @@ export function patchZone(
 
 export const setZoneExpires = (zone: SpellZone, expires: boolean): SpellZone =>
     patchZone(zone, { rounds: expires ? DEFAULT_ZONE_ROUNDS : undefined });
+
+export const zoneLight = (zone: SpellZone): (typeof ZONE_LIGHT_OPTIONS)[number] =>
+    zone.light ?? 'none';
+
+export const setZoneLight = (
+    zone: SpellZone,
+    light: (typeof ZONE_LIGHT_OPTIONS)[number]
+): SpellZone => patchZone(zone, { light: light === 'none' ? undefined : light });
 
 export const setZoneMove = (zone: SpellZone, move?: ZoneMove): SpellZone =>
     patchZone(zone, { move, ...(move && { barrier: undefined }) });

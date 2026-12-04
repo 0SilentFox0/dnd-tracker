@@ -10,6 +10,7 @@ import {
     ParticipantSourceType,
     TURN_TIMER_RANGE,
 } from '@/lib/constants/battle';
+import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import { MAP_MOTION_MAX_SPEED } from '@/lib/constants/battle-motion';
 import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
 import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
@@ -33,6 +34,8 @@ const SPELL_ID_MAX = 200;
 export const battleVersionBodySchema = z.object({
     expectedVersion: z.number().optional().catch(undefined),
 });
+
+export const lightLevelSchema = z.enum(LIGHT_LEVELS);
 
 export const weatherKindSchema = z.enum(WEATHER_KINDS);
 
@@ -227,6 +230,8 @@ export const battleMapObject = z.object({
                     label: z.string().max(60).optional(),
                     difficult: z.literal(true).optional(),
                     obscured: z.literal(true).optional(),
+                    light: lightLevelSchema.optional(),
+                    lightTier: z.number().int().min(0).max(9).optional(),
                     blocksSight: z.literal(true).optional(),
                     zoneId: z.string().max(SPELL_ID_MAX).optional(),
                     untilRound: z.number().int().min(1).optional(),
@@ -303,6 +308,7 @@ export const battleMapObject = z.object({
         .optional(),
     maze: mazeSchema.nullable().optional(),
     weather: weatherKindSchema.nullable().optional(),
+    ambientLight: lightLevelSchema.optional(),
     motion: motionConfigSchema.nullable().optional(),
     walls: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
     bars: z.array(edgeKeySchema).max(MAP_LIMITS.inlineMaxEdges).optional(),
@@ -599,6 +605,10 @@ export const mapUpdateSchema = z.object({});
 
 export const mapWeatherSchema = z.object({
     weather: weatherKindSchema.nullable(),
+});
+
+export const mapLightSchema = z.object({
+    ambientLight: lightLevelSchema.nullable(),
 });
 
 export const mapBackgroundBodySchema = z.object({

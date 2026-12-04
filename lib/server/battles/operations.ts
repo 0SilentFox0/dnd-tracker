@@ -15,6 +15,7 @@ import {
     mapDoorToggleSchema,
     mapEdgeRemoveSchema,
     mapFogSchema,
+    mapLightSchema,
     mapMotionSchema,
     mapTerrainSchema,
     mapUpdateSchema,
@@ -377,6 +378,17 @@ const OPERATIONS: Record<string, Loader> = {
             );
 
             return { schema: mapMotionSchema, mutate: mapMotionMutation };
+        },
+    }),
+    'map-light': operation({
+        access: DM,
+        rateLimitScope: 'mapLight',
+        load: async () => {
+            const { mapLightMutation } = await import(
+                '@/lib/server/battles/mutations/map-light/map-light-mutation'
+            );
+
+            return { schema: mapLightSchema, mutate: mapLightMutation };
         },
     }),
     'map-weather': operation({

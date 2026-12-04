@@ -7072,15 +7072,20 @@
       }
     ],
     "targeting": {
-      "kind": "self"
+      "kind": "ally",
+      "range": 5
     },
     "resolution": {
       "kind": "auto"
     },
     "spellEffects": [
       {
-        "kind": "note",
-        "text": "A magical flame without heat burns permanently on an object."
+        "kind": "emitLight",
+        "bright": 20,
+        "dim": 20,
+        "duration": {
+          "rounds": 14400
+        }
       }
     ],
     "lists": [
@@ -7586,16 +7591,12 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "dancing-lights",
-        "positive": true,
+        "kind": "emitLight",
+        "bright": 0,
+        "dim": 10,
         "duration": {
           "rounds": 10
         }
-      },
-      {
-        "kind": "note",
-        "text": "Up to four torch-sized lights float in the air."
       }
     ],
     "lists": [
@@ -7640,9 +7641,7 @@
       "range": 60,
       "zone": {
         "rounds": 100,
-        "terrain": [
-          "obscured"
-        ],
+        "light": "darkness",
         "side": "all"
       }
     },
@@ -7736,6 +7735,7 @@
       "zone": {
         "rounds": 600,
         "label": "Daylight",
+        "light": "bright",
         "side": "all"
       },
       "exact": true
@@ -10541,6 +10541,21 @@
       {
         "kind": "flag",
         "flag": "advantageForAttackers",
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "flag",
+        "flag": "revealed",
+        "duration": {
+          "rounds": 10
+        }
+      },
+      {
+        "kind": "emitLight",
+        "bright": 0,
+        "dim": 10,
         "duration": {
           "rounds": 10
         }
@@ -16442,16 +16457,12 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "light",
-        "positive": true,
+        "kind": "emitLight",
+        "bright": 20,
+        "dim": 20,
         "duration": {
           "rounds": 600
         }
-      },
-      {
-        "kind": "note",
-        "text": "An object sheds bright light in a 20-foot radius."
       }
     ],
     "lists": [
@@ -19633,6 +19644,15 @@
         "damageType": "fire"
       },
       {
+        "kind": "emitLight",
+        "bright": 20,
+        "dim": 20,
+        "target": "self",
+        "duration": {
+          "rounds": 100
+        }
+      },
+      {
         "kind": "grantCast",
         "label": "Produce Flame",
         "cost": "action",
@@ -21422,16 +21442,13 @@
     },
     "spellEffects": [
       {
-        "kind": "mark",
-        "markId": "see-invisibility",
-        "positive": true,
+        "kind": "flag",
+        "flag": "sense",
+        "sense": "seeInvisible",
+        "range": 1000,
         "duration": {
           "rounds": 600
         }
-      },
-      {
-        "kind": "note",
-        "text": "The caster sees invisible creatures and objects."
       }
     ],
     "lists": [
@@ -23227,6 +23244,21 @@
           "spellRoll": 100
         },
         "damageType": "radiant"
+      },
+      {
+        "kind": "flag",
+        "flag": "revealed",
+        "duration": {
+          "rounds": 2
+        }
+      },
+      {
+        "kind": "emitLight",
+        "bright": 0,
+        "dim": 10,
+        "duration": {
+          "rounds": 2
+        }
       }
     ],
     "lists": [

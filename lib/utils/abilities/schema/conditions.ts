@@ -9,6 +9,7 @@ import {
     type TerrainConditionKind,
 } from './kinds';
 
+import { LIGHT_LEVELS, type LightLevel } from '@/lib/constants/battle-light';
 import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
 
 export {
@@ -40,6 +41,7 @@ export type Condition =
     | { type: 'targetHasTag'; who: ConditionSubject; tags: string[] }
     | { type: 'saveResult'; result: 'fail' | 'success'; byAtLeast?: number }
     | { type: 'onTerrain'; who: ConditionSubject; kind: TerrainConditionKind }
+    | { type: 'inLight'; who: ConditionSubject; level: LightLevel }
     | { type: 'targetDead' }
     | { type: 'actorIsEnemy' }
     | {
@@ -127,6 +129,11 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
             type: z.literal('onTerrain'),
             who: subject,
             kind: z.enum(TERRAIN_CONDITION_KINDS),
+        }),
+        z.object({
+            type: z.literal('inLight'),
+            who: subject,
+            level: z.enum(LIGHT_LEVELS),
         }),
         z.object({ type: z.literal('targetDead') }),
         z.object({ type: z.literal('actorIsEnemy') }),

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import type { LightLevel } from '@/lib/constants/battle-light';
 import type { mapTerrainSchema } from '@/lib/schemas/battles';
 import {
     applyTerrain,
@@ -39,6 +40,15 @@ export function applyWeather(
     return weather ? { ...rest, weather } : rest;
 }
 
+export function applyAmbientLight(
+    map: BattleMapConfig,
+    ambientLight: LightLevel | null
+): BattleMapConfig {
+    const { ambientLight: _previous, ...rest } = map;
+
+    return ambientLight ? { ...rest, ambientLight } : rest;
+}
+
 export function applyMotion(
     map: BattleMapConfig,
     motion: MapMotion | null
@@ -68,6 +78,7 @@ export const isSpellCell = (c: TerrainCell | undefined) =>
         c &&
         (c.zoneId ||
             c.obscured ||
+            c.light ||
             c.blocksSight ||
             c.blocksFire ||
             c.cover ||
@@ -115,6 +126,10 @@ export function applyTerrainCells(
             ...value,
             ...(old?.zoneId && { zoneId: old.zoneId }),
             ...(old?.obscured && { obscured: true as const }),
+            ...(old?.light && {
+                light: old.light,
+                ...(old.lightTier !== undefined && { lightTier: old.lightTier }),
+            }),
             ...(old?.blocksSight && { blocksSight: true as const }),
             ...(old?.seeThrough && { seeThrough: true as const }),
             ...(old?.blocksFire && { blocksFire: true as const }),

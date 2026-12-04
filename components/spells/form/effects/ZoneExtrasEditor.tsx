@@ -23,10 +23,13 @@ import {
     setBarrierWho,
     setZoneBarrier,
     setZoneExpires,
+    setZoneLight,
     setZoneMove,
     ZONE_BARRIER_BLOCKS,
     ZONE_BARRIER_WHO,
+    ZONE_LIGHT_OPTIONS,
     ZONE_MOVE_BY,
+    zoneLight,
     type ZoneMoveTrigger,
     type ZoneRoundTrigger,
 } from '@/lib/utils/spells/editor/zone-fields';
@@ -76,6 +79,25 @@ export function ZoneExtrasEditor({
                 label={z('expires')}
                 onChange={(on) => onChange(setZoneExpires(zone, on))}
             />
+            <div>
+                <Label htmlFor={`${path}.light`}>{z('light')}</Label>
+                <SelectField
+                    id={`${path}.light`}
+                    value={zoneLight(zone)}
+                    options={ZONE_LIGHT_OPTIONS.map((value) => ({
+                        value,
+                        label: z(`lightOptions.${value}`),
+                    }))}
+                    onValueChange={(light) =>
+                        onChange(
+                            setZoneLight(
+                                zone,
+                                light as (typeof ZONE_LIGHT_OPTIONS)[number]
+                            )
+                        )
+                    }
+                />
+            </div>
             <Toggle
                 id={`${path}.move`}
                 checked={!!move}

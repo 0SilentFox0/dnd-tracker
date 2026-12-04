@@ -33,6 +33,7 @@ const EXPECTED_PATHS: Record<
     mazeMark: 'maze-mark',
     mapBackground: 'map-background',
     mapMotion: 'map-motion',
+    mapLight: 'map-light',
     mapWeather: 'map-weather',
     bonusAction: 'bonus-action',
     swapGear: 'swap-gear',
@@ -127,6 +128,7 @@ describe('battleOps', () => {
             'mapEdgeRemove',
             'mapFog',
             'mapMotion',
+            'mapLight',
             'mapWeather',
         ]);
     });

@@ -12,7 +12,9 @@ import {
     setTerrainCover,
     setZoneBarrier,
     setZoneExpires,
+    setZoneLight,
     setZoneMove,
+    zoneLight,
     type ZoneMoveTrigger,
 } from '../zone-fields';
 
@@ -98,5 +100,20 @@ describe('zone editor model round-trip', () => {
         expect(roundTrip(SpellEffectSchema, t)).toEqual(t);
         expect(setTerrainCover(t, 'none').cover).toBeUndefined();
         expect(setSegmentTypes(t.segment!, 'vulnerable', []).vulnerable).toBeUndefined();
+    });
+});
+
+describe('zone light field', () => {
+    it('sets and clears light, round-trips through the schema', () => {
+        const lit = setZoneLight({ rounds: 5 }, 'darkness');
+
+        expect(zoneLight(lit)).toBe('darkness');
+        expect(roundTrip(SpellZoneSchema, lit)).toEqual(lit);
+        expect(setZoneLight(lit, 'none').light).toBeUndefined();
+        expect(zoneLight({})).toBe('none');
+    });
+
+    it('accepts a zone with only light', () => {
+        expect(SpellZoneSchema.safeParse({ light: 'bright' }).success).toBe(true);
     });
 });

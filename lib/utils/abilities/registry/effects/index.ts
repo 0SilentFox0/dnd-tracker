@@ -19,6 +19,7 @@ import {
 import { applyCopySpellBuffs } from './copy-buffs';
 import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { matchParams } from './effect-match';
+import { describeEmitLight } from './emit-light';
 import { applyEndEffect, applyRepeatSave } from './end-effects';
 import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
@@ -109,6 +110,11 @@ import { STATBLOCK_NOTE } from '@/lib/utils/abilities/statblock-note';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
 export type { EffectApplyInput, EffectApplyResult };
+
+// movementMode/emitLight ride the static timed path but sit outside StaticEffect (collectModifiers reads flat/percent)
+const applyTimedStatic = (
+    i: EffectApplyInput<Extract<AnyEffect, { kind: 'movementMode' | 'emitLight' }>>
+) => applyStatic(i as never, describeEffectText);
 
 interface EffectDefinition<K extends EffectKind> {
     kind: K;
@@ -602,7 +608,7 @@ const BASE_EFFECT_REGISTRY: {
             DURATION_FIELD,
         ],
         describe: describeMovementMode,
-        apply: (i) => applyStatic(i as never, describeEffectText),
+        apply: applyTimedStatic,
     },
     leaveMap: {
         kind: 'leaveMap',
@@ -637,6 +643,18 @@ const BASE_EFFECT_REGISTRY: {
         ],
         describe: describeLeaveMap,
         apply: applyLeaveMap,
+    },
+    emitLight: {
+        kind: 'emitLight',
+        static: true,
+        fields: [
+            { name: 'bright', input: 'number' },
+            { name: 'dim', input: 'number' },
+            TARGET_FIELD,
+            DURATION_FIELD,
+        ],
+        describe: describeEmitLight,
+        apply: applyTimedStatic,
     },
     when: {
         kind: 'when',

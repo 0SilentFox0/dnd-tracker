@@ -356,6 +356,7 @@ async function finalizeCast(
         dice: result.spellDice,
         centre: resolution.centre,
         castKey: result.concentration?.castId,
+        castLevel: plan.castLevel,
     });
 
     const terrainMap = spellTerrainEffects({

@@ -163,6 +163,7 @@ export function useBattleMapScene(fx?: SystemFx): BattleMapScene | null {
         fogTool: tools.fogTool,
         modeTools,
         weatherTool: tools.weatherTool,
+        lightTool: tools.lightTool,
         motionTool: tools.motionTool,
         backgroundTool: tools.backgroundTool,
         mapUpdate: tools.mapUpdate,

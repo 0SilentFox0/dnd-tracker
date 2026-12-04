@@ -270,3 +270,10 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **Повернення:** `settleReturns(before, after, map)` у `withPlacement` (`pipeline/post-mutation.ts`) ставить істот, що були поза мапою й повернулись, у збережену клітинку (`engulfed` — біля господаря) або в найближчу вільну (`returnCell`); `dropOrphanedEngulf` знімає проковтнутих, чий господар помер, пішов або сам поза мапою.
 - **Втеча:** `escape { ability, dc }` — дія `escape` (`systems/d20/rules/actions/grapple/escape.ts`) знімає `offMap`-ефекти зі списку; для `banish` з `escape` усі інші дії заблоковані (`banishedActionBlock`, `REJECT.banishedOnlyEscape`), хід не пропускається; `banish` без `escape` хід пропускає. `dot` — шкода на початку ходу (`turn-start.ts`).
 
+
+### Світло (Ч8c покриття здібностей)
+
+- **`emitLight`:** статичний ефект `{ bright, dim }` у футах (`dim` — понад `bright`), таймований через `spellEffects`/`grantAbility`; у пасивці без `duration`, як `movementMode`. Збирається `lightEmitters` через `collectModifiers` (лише учасники на мапі).
+- **`sense: seeInvisible`:** скасовує переваги/перешкоди від `invisible` у радіусі, темряву не пробиває. **Прапор `revealed`:** носій не отримує вигоди від `invisible` (Faerie Fire, Starry Wisp).
+- **Умова `inLight { who, level }`:** точний рівень ефективного світла клітинки суб'єкта; випромінювачі приходять через `ConditionContext.emitters` (`emittersFor` рахує їх лише для умов з `inLight`). У пасивних здібностях заборонена (`abilities.validation.passiveInLight`), бо `collectModifiers` не має мапи.
+- Зона заклинання: поле `light` у `zoneSchema` і в редакторі зони (`ZoneExtrasEditor`).
