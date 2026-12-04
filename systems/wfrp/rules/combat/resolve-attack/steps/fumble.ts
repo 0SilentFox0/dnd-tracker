@@ -14,7 +14,10 @@ function woundAttacker(
     before: BattleParticipant,
     wounds: number
 ) {
-    return loseWounds(ctx.participants, before, wounds, ctx);
+    return loseWounds(ctx.participants, before, wounds, {
+        rules: ctx.rules,
+        rng: ctx.rng,
+    });
 }
 
 export function withFumble(

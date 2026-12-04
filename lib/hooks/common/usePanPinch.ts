@@ -31,6 +31,8 @@ interface Options<T extends Element & GlobalEventHandlers> {
     enabled?: boolean;
     /** drop a mouse pointer whose button was released outside the element (the up event never arrived) */
     releaseIdleMouse?: boolean;
+    /** after a pinch, keep panning with the finger that stays down */
+    resumePanAfterPinch?: boolean;
     containerRef?: RefObject<T | null>;
     onPan(dx: number, dy: number, rect: DOMRect): void;
     onPinch(step: PinchStep, rect: DOMRect): void;
@@ -43,6 +45,7 @@ export function usePanPinch<
     panLocked,
     enabled = true,
     releaseIdleMouse = false,
+    resumePanAfterPinch = false,
     containerRef: suppliedRef,
     onPan: onPanOption,
     onPinch: onPinchOption,
@@ -103,11 +106,23 @@ export function usePanPinch<
         pinch.current = null;
     }, []);
 
-    const onPointerUp = useCallback((e: PointerEvent<Element>) => {
-        pointers.current.delete(e.pointerId);
-        pinch.current = null;
-        drag.current = null;
-    }, []);
+    const onPointerUp = useCallback(
+        (e: PointerEvent<Element>) => {
+            const pinched = pinch.current !== null;
+
+            pointers.current.delete(e.pointerId);
+            pinch.current = null;
+            drag.current = null;
+
+            if (resumePanAfterPinch && pinched && pointers.current.size === 1) {
+                const [[id, rest]] = [...pointers.current];
+
+                drag.current = { startX: rest.x, startY: rest.y, active: true };
+                e.currentTarget.setPointerCapture?.(id);
+            }
+        },
+        [resumePanAfterPinch]
+    );
 
     const onPointerMove = useCallback(
         (e: PointerEvent<Element>) => {

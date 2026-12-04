@@ -36,7 +36,12 @@ function applyMiscastWounds(
             : found;
 
     if (wounds > 0 && before) {
-        const r = loseWounds(participants, before, wounds, ctx);
+        const r = loseWounds(participants, before, wounds, {
+            rules: ctx.rules,
+            rng: ctx.rng,
+            round: ctx.round,
+            applyDamage: ctx.applyDamage,
+        });
 
         participants = r.participants;
 

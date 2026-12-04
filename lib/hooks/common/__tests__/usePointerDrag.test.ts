@@ -112,4 +112,22 @@ describe('usePointerDrag', () => {
         expect(onMove).not.toHaveBeenCalled();
         expect(onEnd).toHaveBeenCalledTimes(1);
     });
+    it('ignores a second pointer while a session is active', () => {
+        const onMove = vi.fn();
+
+        const onEnd = vi.fn();
+
+        const { result } = renderHook(() => usePointerDrag({ onMove, onEnd }));
+
+        act(() => result.current.handlers.onPointerDown(ev(10, 10, 1).e));
+        act(() => result.current.handlers.onPointerDown(ev(50, 50, 2).e));
+        act(() => result.current.handlers.onPointerMove(ev(60, 60, 2).e));
+        expect(onMove).not.toHaveBeenCalled();
+
+        act(() => result.current.handlers.onPointerMove(ev(20, 10, 1).e));
+        expect(onMove.mock.calls[0][0]).toMatchObject({
+            pointerId: 1,
+            start: { x: 10, y: 10 },
+        });
+    });
 });

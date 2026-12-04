@@ -1,6 +1,6 @@
 'use client';
 
-import { type PointerEvent, useEffect, useMemo, useRef } from 'react';
+import { type PointerEvent, useLayoutEffect, useMemo, useRef } from 'react';
 
 interface XY {
     x: number;
@@ -36,7 +36,7 @@ export function usePointerDrag<E extends Element = HTMLElement>(
 ) {
     const latest = useRef(options);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         latest.current = options;
     });
 
@@ -78,6 +78,9 @@ export function usePointerDrag<E extends Element = HTMLElement>(
 
         const handlers: PointerDragHandlers<E> = {
             onPointerDown: (e) => {
+                if (session.current && session.current.pointerId !== e.pointerId)
+                    return;
+
                 if (latest.current.onStart?.(e) === false) return;
 
                 const start = { x: e.clientX, y: e.clientY };

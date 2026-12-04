@@ -121,4 +121,30 @@ describe('usePanPinch', () => {
         expect(onPan).not.toHaveBeenCalled();
         expect(result.current.consumeDrag()).toBe(false);
     });
+    it.each([
+        [true, 1],
+        [false, 0],
+    ])('resumePanAfterPinch=%s: remaining finger pans after a pinch (%i calls)', (resume, calls) => {
+        const onPan = vi.fn();
+
+        const { result } = renderHook(() =>
+            usePanPinch({
+                panLocked: false,
+                resumePanAfterPinch: resume,
+                onPan,
+                onPinch: vi.fn(),
+                onWheel: vi.fn(),
+            })
+        );
+
+        act(() => result.current.bind.onPointerDown(pointer(1, 100, 100)));
+        act(() => result.current.bind.onPointerDown(pointer(2, 200, 100)));
+        act(() => result.current.bind.onPointerMove(pointer(2, 210, 100)));
+        act(() => result.current.bind.onPointerUp(pointer(2, 210, 100)));
+        act(() => result.current.bind.onPointerMove(pointer(1, 101, 100)));
+
+        expect(onPan).toHaveBeenCalledTimes(calls);
+
+        if (resume) expect(onPan).toHaveBeenCalledWith(1, 0, rect);
+    });
 });
