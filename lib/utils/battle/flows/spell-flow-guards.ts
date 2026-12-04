@@ -48,7 +48,7 @@ export function rollsComplete(s: SpellFlowState): boolean {
     );
 }
 
-export function castTestRolled(s: SpellFlowState): boolean {
+function castTestRolled(s: SpellFlowState): boolean {
     if (s.castServer) return true;
 
     return s.castRoll !== undefined;

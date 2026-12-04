@@ -31,7 +31,7 @@ import type { BookSpell } from '@/types/spells';
 
 type Targeting = ReturnType<typeof useSpellBookTargets>;
 
-export interface SpellBookViewInput {
+interface SpellBookViewInput {
     scene: ReturnType<typeof useBattleSceneData>;
     text: ReturnType<typeof useText>;
     caster: BattleParticipant | null;
