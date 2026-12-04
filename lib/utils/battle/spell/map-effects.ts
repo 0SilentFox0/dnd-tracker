@@ -1,6 +1,8 @@
 import { TARGETING_BOUNDS } from '@/lib/constants/spells';
-import { textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { castIdFor } from '@/lib/utils/battle/concentration';
+import { cellDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { feetToCells } from '@/lib/utils/battle/grid/template';
 import { applyWeather } from '@/lib/utils/battle/map-ops/scene-ops';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
@@ -90,7 +92,9 @@ export function spellMapEffects(input: SpellMapEffectsInput): {
             messages.push(
                 textRef('battleLog.spellFx.weatherChanged', {
                     spell: spell.name,
-                    weather: effect.weather,
+                    weather: dynamicTextRef(
+                        `battleCommon.weather.${effect.weather}`
+                    ),
                 })
             );
 
@@ -137,11 +141,38 @@ export function spellMapEffects(input: SpellMapEffectsInput): {
                 )
                 .map((p) => p.basicInfo.id);
 
+            const grid = gridOf(next);
+
+            const anchorHolder =
+                'participantId' in anchor
+                    ? participants.find(
+                          (p) => p.basicInfo.id === anchor.participantId
+                      )
+                    : undefined;
+
+            const centre =
+                'cell' in anchor
+                    ? anchor.cell
+                    : anchorHolder?.battleData.position
+                      ? centreCell(anchorHolder, grid)
+                      : null;
+
+            const sensed = tokenIds.filter((id) => {
+                const at = participants.find((p) => p.basicInfo.id === id)
+                    ?.battleData.position;
+
+                return (
+                    !!centre &&
+                    !!at &&
+                    cellDistance(centre, at, grid) <= base.radius
+                );
+            });
+
             place({ ...base, kind: 'tokens', tokenIds });
             messages.push(
                 textRef('battleLog.spellFx.tokensSensed', {
                     spell: spell.name,
-                    count: tokenIds.length,
+                    count: sensed.length,
                 })
             );
 

@@ -109,6 +109,33 @@ describe('spellMapEffects', () => {
         });
     });
 
+    it('counts only creatures inside the radius in the log', () => {
+        const at = (p: typeof foe, x: number, y: number) => ({
+            ...p,
+            battleData: { ...p.battleData, position: { x, y } },
+        });
+
+        const far = at(makeParticipant({ id: 'far', side: ParticipantSide.ENEMY }), 19, 19);
+
+        const { messages } = run(
+            [{ kind: 'showTokens', radiusFeet: 20, rounds: 5, at: 'caster', filter: undefined }],
+            {
+                caster: at(caster, 5, 5),
+                participants: [at(caster, 5, 5), at(foe, 6, 6), far],
+            }
+        );
+
+        expect(messages[0]).toMatchObject({ params: { count: 1 } });
+    });
+
+    it('logs weather as a nested translatable ref', () => {
+        const { messages } = run([{ kind: 'setWeather', weather: 'storm' }]);
+
+        expect(messages[0]).toMatchObject({
+            params: { weather: { message: 'battleCommon.weather.storm' } },
+        });
+    });
+
     it('sets and clears the weather', () => {
         const stormy = run([{ kind: 'setWeather', weather: 'storm' }]).map;
 
