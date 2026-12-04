@@ -34,6 +34,8 @@ const DEFAULTS: { [K in SpellOnlyKind]: Omit<SpellOnlyEffect<K>, 'kind'> } = {
     teleportSelf: {},
     phantom: {},
     interruptCast: {},
+    sheetEffect: { duration: { amount: 1, unit: 'hour' } },
+    askDm: {},
     createTerrain: {
         terrain: 'difficult',
         shape: 'cell',

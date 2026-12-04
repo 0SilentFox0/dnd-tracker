@@ -1,0 +1,38 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { SheetEffectEditor } from '../editors/SheetEffectEditor';
+
+import { newSpellOnlyEffect } from '@/lib/utils/spells/editor/spell-only';
+import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/schema';
+
+describe('SheetEffectEditor', () => {
+    afterEach(cleanup);
+
+    it('edits the duration amount', () => {
+        const onChange = vi.fn();
+
+        const effect = newSpellOnlyEffect(
+            'sheetEffect'
+        ) as SheetEffectSpellEffect;
+
+        render(
+            <SheetEffectEditor
+                effect={effect}
+                path="effects.0"
+                onChange={onChange}
+            />
+        );
+
+        fireEvent.change(
+            document.getElementById('effects.0.duration.amount') as Element,
+            { target: { value: '8' } }
+        );
+
+        expect(onChange).toHaveBeenCalledWith({
+            ...effect,
+            duration: { amount: 8, unit: 'hour' },
+        });
+    });
+});

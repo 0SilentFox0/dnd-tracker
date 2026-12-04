@@ -17,6 +17,7 @@ describe('spell-only kinds', () => {
     it('список видів збігається з дискримінаторами схеми', () => {
         expect([...SPELL_ONLY_EFFECT_KINDS].sort()).toEqual([
             'anchoredZone',
+            'askDm',
             'burst',
             'chooseOne',
             'createTerrain',
@@ -30,6 +31,7 @@ describe('spell-only kinds', () => {
             'moveSummon',
             'naturalWeapon',
             'phantom',
+            'sheetEffect',
             'summonInline',
             'suppressConditions',
             'teleportSelf',

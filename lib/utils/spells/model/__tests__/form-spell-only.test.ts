@@ -8,6 +8,7 @@ const row: Spell = {
     id: 's1',
     name: 'Test',
     level: 3,
+    executionMode: 'utility',
     description: null,
     groupId: null,
     icon: null,

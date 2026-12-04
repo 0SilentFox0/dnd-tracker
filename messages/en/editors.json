@@ -13,6 +13,8 @@
       "moveSummon": "Move own summon",
       "phantom": "Double of the target (phantom)",
       "interruptCast": "Interrupt a spell being cast",
+      "sheetEffect": "Effect on the character sheet",
+      "askDm": "Ask the DM",
       "createTerrain": "Wall / difficult terrain",
       "anchoredZone": "Aura on the target",
       "summonInline": "Summon from the spell map",
@@ -22,6 +24,12 @@
       "suppressConditions": "Suppress conditions"
     },
     "fields": {
+      "sheetEffect": {
+        "amount": "Duration",
+        "unit": "Unit",
+        "modifiers": "Modifiers while active",
+        "addModifier": "Add modifier"
+      },
       "inputDice": {
         "label": "Field label",
         "max": "Max dice"
@@ -189,6 +197,11 @@
       }
     },
     "options": {
+      "unit": {
+        "minute": "minutes",
+        "hour": "hours",
+        "day": "days"
+      },
       "terrain": {
         "wall": "Wall",
         "difficult": "Difficult terrain"
@@ -279,6 +292,8 @@
       "chooseOne": "The caster picks one of the options when casting.",
       "phantom": "The spell target gets a double on the caster's side: same stats and abilities, 1 HP, controlled by the caster.",
       "interruptCast": "On a failed save the target's spell being cast dissipates with no effect; its action is wasted but the slot is kept.",
+      "sheetEffect": "Writes a timed effect on the target character sheets; it ticks on the game clock and carries into battle.",
+      "askDm": "Out of battle the cast is sent to the DM as a request with a question; the answer lands in the caster log.",
       "moveSelf": "The caster moves to the nearest free cell next to the first target without provoking attacks.",
       "teleportSelf": "The caster teleports to the aimed free cell within the spell range.",
       "burst": "Hit or miss, everyone within the radius of the first target makes the save (the trigger below) against one shared dice roll.",

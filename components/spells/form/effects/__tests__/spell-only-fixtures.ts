@@ -226,6 +226,18 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
     },
     phantom: { effect: { kind: 'phantom' } },
     interruptCast: { effect: { kind: 'interruptCast' } },
+    askDm: { effect: { kind: 'askDm' } },
+    sheetEffect: {
+        effect: {
+            kind: 'sheetEffect',
+            duration: { amount: 1, unit: 'hour' },
+        },
+        edit: {
+            id: 'duration.amount',
+            value: '8',
+            patch: { duration: { amount: 8, unit: 'hour' } },
+        },
+    },
     suppressConditions: {
         effect: {
             kind: 'suppressConditions',

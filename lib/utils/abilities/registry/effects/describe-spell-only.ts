@@ -20,6 +20,8 @@ type SpellOnly = Extract<
             | 'grantSpell'
             | 'phantom'
             | 'interruptCast'
+            | 'sheetEffect'
+            | 'askDm'
             | 'suppressConditions'
             | 'moveSelf'
             | 'teleportSelf'
@@ -43,6 +45,8 @@ const SPELL_ONLY_KINDS = new Set([
     'grantSpell',
     'phantom',
     'interruptCast',
+    'sheetEffect',
+    'askDm',
     'suppressConditions',
     'moveSelf',
     'teleportSelf',
@@ -279,6 +283,17 @@ export function describeSpellOnly(
 
         case 'interruptCast':
             return [seg('summary.spellOnly.interruptCast')];
+
+        case 'sheetEffect':
+            return [
+                seg('summary.spellOnly.sheetEffect', {
+                    amount: effect.duration.amount,
+                    unit: effect.duration.unit,
+                }),
+            ];
+
+        case 'askDm':
+            return [seg('summary.spellOnly.askDm')];
 
         case 'moveSelf':
             return [seg('summary.spellOnly.moveSelf')];

@@ -722,6 +722,17 @@ const PhantomSchema = z.object({ kind: z.literal('phantom') });
 
 const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
 
+const SheetEffectSchema = z.object({
+    kind: z.literal('sheetEffect'),
+    duration: z.object({
+        amount: z.number().int().min(1).max(99),
+        unit: z.enum(['minute', 'hour', 'day']),
+    }),
+    modifiers: z.array(StaticEffectSchema).max(6).optional(),
+});
+
+const AskDmSchema = z.object({ kind: z.literal('askDm') });
+
 const ChooseOneSchema = z.object({
     kind: z.literal('chooseOne'),
     options: z
@@ -759,6 +770,8 @@ const SPELL_ONLY_EFFECTS = [
     GrantSpellSchema,
     PhantomSchema,
     InterruptCastSchema,
+    SheetEffectSchema,
+    AskDmSchema,
 ] as const;
 
 export const SPELL_ONLY_EFFECT_KINDS = SPELL_ONLY_EFFECTS.map(
@@ -775,6 +788,22 @@ export const SpellEffectSchema = z.discriminatedUnion('kind', [
 ]);
 
 export type SpellEffect = z.infer<typeof SpellEffectSchema>;
+
+export type SheetEffectSpellEffect = z.infer<typeof SheetEffectSchema>;
+
+export const UTILITY_ONLY_KINDS: readonly string[] = ['sheetEffect', 'askDm'];
+
+export const UTILITY_ONLY_ISSUE = {
+    message: 'spellEditor.validation.utilityOnly',
+    path: ['executionMode'],
+};
+
+export const utilityOnlyKindsAllowed = (d: {
+    executionMode?: string | null;
+    effects?: readonly { kind: string }[];
+}): boolean =>
+    d.executionMode === 'utility' ||
+    !d.effects?.some((e) => UTILITY_ONLY_KINDS.includes(e.kind));
 
 export type GrantCastEffect = z.infer<typeof GrantCastSchema>;
 
@@ -831,7 +860,8 @@ export const SpellDefinitionSchema = z
         damageBonus: z.number().int().min(-20).max(40).optional(),
         perObjectFeet: z.number().int().min(5).max(60).optional(),
     })
-    .refine(attackNeedsEnemy, ATTACK_TARGET_ISSUE);
+    .refine(attackNeedsEnemy, ATTACK_TARGET_ISSUE)
+    .refine(utilityOnlyKindsAllowed, UTILITY_ONLY_ISSUE);
 
 export type SpellCost = z.infer<typeof SpellCostSchema>;
 

@@ -21,6 +21,8 @@ import {
     SpellEffectSchema,
     SpellResolutionSchema,
     SpellTargetingSchema,
+    UTILITY_ONLY_ISSUE,
+    utilityOnlyKindsAllowed,
 } from '@/lib/utils/spells/model/schema';
 
 const nullableString = z.preprocess(
@@ -95,14 +97,31 @@ export const createSpellSchema = z
         ingredients: spellFields.ingredients.default([]),
         componentFlags: spellFields.componentFlags.optional(),
     })
-    .refine(ingredientsRequireMaterial, ingredientsIssue);
+    .refine(ingredientsRequireMaterial, ingredientsIssue)
+    .refine(
+        (d) =>
+            utilityOnlyKindsAllowed({
+                executionMode: d.executionMode ?? 'native',
+                effects: d.spellEffects,
+            }),
+        UTILITY_ONLY_ISSUE
+    );
 
 export type CreateSpellInput = z.infer<typeof createSpellSchema>;
 
 export const updateSpellSchema = z
     .object(spellFields)
     .partial()
-    .refine(ingredientsConflictWithFlags, ingredientsIssue);
+    .refine(ingredientsConflictWithFlags, ingredientsIssue)
+    .refine(
+        (d) =>
+            d.executionMode === undefined ||
+            utilityOnlyKindsAllowed({
+                executionMode: d.executionMode,
+                effects: d.spellEffects,
+            }),
+        UTILITY_ONLY_ISSUE
+    );
 
 export type UpdateSpellInput = z.infer<typeof updateSpellSchema>;
 

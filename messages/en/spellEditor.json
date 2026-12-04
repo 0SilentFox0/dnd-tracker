@@ -189,6 +189,7 @@
     "problem": "{field}: {message}",
     "exactCircleOnly": "Exact area is only available for circles",
     "grantBakedStat": "A granted passive cannot change a stat applied when the participant is built",
+    "utilityOnly": "Sheet effects and DM requests need the utility execution mode",
     "grantCasterDcNoSave": "Caster DC needs a save on the granted ability",
     "attackTargets": "A spell attack needs an enemy or area target",
     "immunityDuration": "Save immunity duration must be set"

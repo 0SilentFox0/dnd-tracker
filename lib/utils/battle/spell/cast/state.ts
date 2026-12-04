@@ -162,6 +162,8 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'phantom',
     'interruptCast',
     'suppressConditions',
+    'sheetEffect',
+    'askDm',
 ]);
 
 const isPlainOption = (

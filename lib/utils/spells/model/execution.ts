@@ -1,3 +1,8 @@
+import type {
+    SheetEffectSpellEffect,
+    SpellDefinition,
+} from '@/lib/utils/spells/model/schema';
+
 export const SPELL_EXECUTION_MODES = ['native', 'manual', 'utility'] as const;
 
 export type SpellExecutionMode = (typeof SPELL_EXECUTION_MODES)[number];
@@ -27,4 +32,16 @@ export function assertManualActivation(
                 'Automatic activation requires the full spell mechanics to be set explicitly'
             );
     }
+}
+
+export function sheetEffectOf(
+    def: Pick<SpellDefinition, 'effects'>
+): SheetEffectSpellEffect | undefined {
+    return def.effects.find(
+        (e): e is SheetEffectSpellEffect => e.kind === 'sheetEffect'
+    );
+}
+
+export function asksDm(def: Pick<SpellDefinition, 'effects'>): boolean {
+    return def.effects.some((e) => e.kind === 'askDm');
 }

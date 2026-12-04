@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 
 import { AnchoredZoneEditor } from './editors/AnchoredZoneEditor';
+import { AskDmEditor } from './editors/AskDmEditor';
 import { BurstEditor } from './editors/BurstEditor';
 import { ChooseOneEditor } from './editors/ChooseOneEditor';
 import { CreateTerrainEditor } from './editors/CreateTerrainEditor';
@@ -14,6 +15,7 @@ import { MoveSelfEditor } from './editors/MoveSelfEditor';
 import { MoveSummonEditor } from './editors/MoveSummonEditor';
 import { NaturalWeaponEditor } from './editors/NaturalWeaponEditor';
 import { PhantomEditor } from './editors/PhantomEditor';
+import { SheetEffectEditor } from './editors/SheetEffectEditor';
 import { SummonInlineEditor } from './editors/SummonInlineEditor';
 import { SuppressConditionsEditor } from './editors/SuppressConditionsEditor';
 import { TeleportSelfEditor } from './editors/TeleportSelfEditor';
@@ -37,6 +39,8 @@ export const SPELL_ONLY_EDITORS: EditorMap = {
     moveSummon: MoveSummonEditor,
     phantom: PhantomEditor,
     interruptCast: InterruptCastEditor,
+    sheetEffect: SheetEffectEditor,
+    askDm: AskDmEditor,
     createTerrain: CreateTerrainEditor,
     transform: TransformEditor,
     hitRider: HitRiderEditor,
