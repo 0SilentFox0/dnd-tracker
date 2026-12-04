@@ -22,4 +22,5 @@ export const D20_FLAG_SCHEMAS = [
         flag: z.literal('proficiency'),
         kinds: z.array(z.enum(PROFICIENCY_KINDS)).min(1),
     }),
+    z.object({ ...flagBase, flag: z.literal('initiativeSwap') }),
 ] as const;

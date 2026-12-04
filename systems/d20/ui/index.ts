@@ -2,6 +2,8 @@ import { CritChoiceDialog } from './battle/crit-choice/CritChoiceDialog';
 import { CritChoiceWaitingBanner } from './battle/crit-choice/CritChoiceWaitingBanner';
 import { d20Defense } from './battle/defense';
 import { HeroStats as BattleHeroStats } from './battle/HeroStats';
+import { InitiativeSwapPanel } from './battle/InitiativeSwapPanel';
+import { InitiativeSwapPrompt } from './battle/InitiativeSwapPrompt';
 import { ParticipantStats } from './battle/ParticipantStats';
 import { RiderChoiceDialog } from './battle/rider-choice/RiderChoiceDialog';
 import { SpellSlotsPanel } from './battle/SpellSlotsPanel';
@@ -30,8 +32,8 @@ export const D20_MODULE_UI: SystemUi = {
         HeroStats: BattleHeroStats,
         defense: d20Defense,
         ParticipantStats,
-        heroPanels: [SpellSlotsPanel],
-        dialogs: [CritChoiceDialog, RiderChoiceDialog],
+        heroPanels: [SpellSlotsPanel, InitiativeSwapPanel],
+        dialogs: [CritChoiceDialog, RiderChoiceDialog, InitiativeSwapPrompt],
         notices: [CritChoiceWaitingBanner],
     },
     rulesSections: {

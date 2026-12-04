@@ -8,6 +8,7 @@ import {
 } from '@/lib/utils/characters/choices/bound-ability';
 import { isChoiceOpen } from '@/lib/utils/characters/choices/count';
 import { describeFeatPicks } from '@/lib/utils/characters/choices/describe';
+import { grantKey } from '@/lib/utils/characters/choices/grant-key';
 import { hasPicks } from '@/lib/utils/characters/choices/read';
 import { forEachChoiceOwner } from '@/lib/utils/characters/choices/walk';
 import type { Ability, AbilitySource, DerivedAbility } from '@/types/abilities';
@@ -106,29 +107,6 @@ const uniqueBy = <T>(list: T[], key: (item: T) => string): T[] => {
 
 const prefixed = (abilities: Ability[], prefix: string): Ability[] =>
     abilities.map((a) => ({ ...a, id: `${prefix}.${a.id}` }));
-
-const stablePart = (value: string) => encodeURIComponent(value);
-
-const grantKey = (
-    source: string,
-    choiceId: string,
-    optionId: string | undefined,
-    spellId: string
-) => {
-    const separator = source.indexOf(':');
-
-    const sourcePrefix =
-        separator < 0
-            ? stablePart(source)
-            : `${source.slice(0, separator)}:${stablePart(source.slice(separator + 1))}`;
-
-    const suffix = [choiceId, optionId, spellId]
-        .filter((part): part is string => !!part)
-        .map(stablePart)
-        .join(':');
-
-    return `${sourcePrefix}:${suffix}`;
-};
 
 export const selectionNeedsFeats = (
     state: ChoicesState,

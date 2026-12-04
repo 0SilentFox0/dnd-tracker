@@ -1196,7 +1196,8 @@
       "damageReduction": "зменшує шкоду на {amount}{hasTypes, select, yes { ({types})} other {}} за удар{perTurn, select, yes {, раз за хід} other {}}",
       "ignoreResistance": "ігнорує опір{hasTypes, select, yes { до {types}} other {}} завданій шкоді",
       "damageThreshold": "поріг шкоди {value}: менша шкода ігнорується",
-      "revealed": "підсвічений: невидимість не дає переваги"
+      "revealed": "підсвічений: невидимість не дає переваги",
+      "initiativeSwap": "може обмінятися ініціативою з охочим союзником у першому раунді"
     },
     "unknownEffect": "невідомий ефект ({kind})",
     "triggers": {

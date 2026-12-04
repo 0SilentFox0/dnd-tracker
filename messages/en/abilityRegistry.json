@@ -1196,7 +1196,8 @@
       "damageReduction": "reduces damage by {amount}{hasTypes, select, yes { ({types})} other {}} per hit{perTurn, select, yes {, once per turn} other {}}",
       "damageThreshold": "damage threshold {value}: lower damage is ignored",
       "ignoreResistance": "ignores resistance{hasTypes, select, yes { to {types}} other {}} on damage dealt",
-      "revealed": "outlined by light: invisibility grants no benefit"
+      "revealed": "outlined by light: invisibility grants no benefit",
+      "initiativeSwap": "can swap initiative with a willing ally during the first round"
     },
     "unknownEffect": "unknown effect ({kind})",
     "triggers": {

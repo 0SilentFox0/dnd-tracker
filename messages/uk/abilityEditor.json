@@ -395,6 +395,9 @@
       "fields": {
         "value": "Шкода менша за поріг (1–100) стає 0"
       }
+    },
+    "initiativeSwap": {
+      "label": "Обмін ініціативою"
     }
   },
   "optionGroups": {

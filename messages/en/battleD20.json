@@ -39,5 +39,28 @@
     "reroll": "{who} ({ability}): reroll {before} -> {after}",
     "missToHit": "{who} ({ability}): near miss turned into a hit ({before} vs {after})",
     "addDice": "{who} ({ability}): result changed {before} -> {after}"
+  },
+  "initiativeSwap": {
+    "title": "Swap initiative",
+    "ally": "Ally",
+    "allyAria": "Ally to swap with",
+    "choose": "Choose an ally",
+    "ask": "Ask to swap",
+    "waiting": "Waiting for {ally} to answer",
+    "cancelHint": "The request lapses when the round ends or either of you acts",
+    "promptTitle": "{actor} asks to swap initiative",
+    "promptDescription": "Swap places in the turn order with {actor}? Neither of you has acted yet; the swap can be used once per battle.",
+    "accept": "Swap",
+    "decline": "Decline",
+    "errors": {
+      "unavailable": "Initiative swap is not available in this battle",
+      "notAllowed": "This hero cannot swap initiative",
+      "notAlly": "Choose another ally",
+      "round": "Initiative can be swapped only in the first round",
+      "acted": "Someone has already acted this round",
+      "incapacitated": "An incapacitated hero cannot swap initiative",
+      "used": "Initiative swap is already used in this battle",
+      "noRequest": "There is no such swap request"
+    }
   }
 }

@@ -2,6 +2,7 @@ import {
     ABILITY_OPTIONS,
     flagSeg,
     listParams,
+    plain,
     PROFICIENCY_OPTIONS,
     seg,
     SKILL_OPTIONS,
@@ -9,7 +10,11 @@ import {
 } from '@/lib/utils/battle/kit';
 
 export const D20_FLAG_ROWS: SystemFlagRows<
-    'saveProficiency' | 'skillProficiency' | 'skillExpertise' | 'proficiency'
+    | 'saveProficiency'
+    | 'skillProficiency'
+    | 'skillExpertise'
+    | 'proficiency'
+    | 'initiativeSwap'
 > = {
     saveProficiency: {
         fields: [
@@ -60,4 +65,5 @@ export const D20_FLAG_ROWS: SystemFlagRows<
             }),
         ],
     },
+    initiativeSwap: plain('initiativeSwap'),
 };

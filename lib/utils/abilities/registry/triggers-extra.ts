@@ -4,11 +4,7 @@ import { findParticipant } from '@/lib/utils/abilities/engine/core/participants'
 import type { TriggerEvent } from '@/lib/utils/abilities/schema';
 import { seg } from '@/lib/utils/abilities/segments';
 
-type ExtraEvent = 'moraleCheck' | 'reaction' | 'action' | 'bonusAction' | 'rest';
-
-export const EXTRA_TRIGGER_ROWS: {
-    [E in ExtraEvent & TriggerEvent]: TriggerDefinition<E>;
-} = {
+export const EXTRA_TRIGGER_ROWS = {
     moraleCheck: {
         event: 'moraleCheck',
         group: 'other',
@@ -105,4 +101,4 @@ export const EXTRA_TRIGGER_ROWS: {
         describe: (t) =>
             t.kind === 'any' ? [] : [seg('summary.triggers.rest', { kind: t.kind })],
     },
-};
+} satisfies { [E in TriggerEvent]?: TriggerDefinition<E> };

@@ -107,7 +107,7 @@
     "lib/utils/abilities/editor.ts": 1,
     "lib/utils/abilities/registry/effects/hp.ts": 1,
     "lib/utils/abilities/registry/labels.ts": 2,
-    "lib/utils/abilities/registry/triggers.ts": 3,
+    "lib/utils/abilities/registry/triggers-extra.ts": 3,
     "lib/utils/abilities/schema/triggers.ts": 1,
     "lib/utils/artifacts/off-hand.ts": 3,
     "lib/utils/battle/actions/access.ts": 3,

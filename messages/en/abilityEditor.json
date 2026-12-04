@@ -395,6 +395,9 @@
       "fields": {
         "value": "Damage below the threshold (1-100) becomes 0"
       }
+    },
+    "initiativeSwap": {
+      "label": "Initiative swap"
     }
   },
   "optionGroups": {

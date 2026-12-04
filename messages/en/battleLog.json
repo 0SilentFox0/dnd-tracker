@@ -479,5 +479,6 @@
   "forced": {
     "prefix": "🗣️ Compelled: ",
     "noTarget": "🗣️ Compelled: {name} reaches no one and loses the turn"
-  }
+  },
+  "initiativeSwapped": "{actor} and {ally} swap places in the initiative order"
 }

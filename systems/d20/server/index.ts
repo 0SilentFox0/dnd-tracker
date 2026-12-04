@@ -9,6 +9,7 @@ import { D20_OPERATIONS } from './operations';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { SystemServer } from '@/lib/server/systems/types';
 import type { LegendaryActionBody } from '@/lib/utils/battle/actions/schema';
+import { D20_ERRORS } from '@/systems/d20/constants/errors';
 
 type CoreActionRouteBody = CoreActionBody | LegendaryActionBody;
 
@@ -53,6 +54,40 @@ export const D20_MODULE_SERVER: SystemServer = {
                         body.action === 'legendary'
                             ? deps.legendary(ctx, body)
                             : coreActionMutation(ctx, body),
+                };
+            },
+        },
+        'initiative-swap': {
+            settings: {
+                access: 'member',
+                blockedByMode: true,
+                missing: D20_ERRORS.INITIATIVE_SWAP_UNAVAILABLE,
+            },
+            load: async () => {
+                const { initiativeSwapRequestMutation, initiativeSwapSchema } =
+                    await import('./battle/initiative-swap-mutation');
+
+                return {
+                    schema: initiativeSwapSchema,
+                    mutate: initiativeSwapRequestMutation,
+                };
+            },
+        },
+        'initiative-swap-respond': {
+            settings: {
+                access: 'member',
+                blockedByMode: true,
+                missing: D20_ERRORS.INITIATIVE_SWAP_UNAVAILABLE,
+            },
+            load: async () => {
+                const {
+                    initiativeSwapRespondMutation,
+                    initiativeSwapRespondSchema,
+                } = await import('./battle/initiative-swap-mutation');
+
+                return {
+                    schema: initiativeSwapRespondSchema,
+                    mutate: initiativeSwapRespondMutation,
                 };
             },
         },

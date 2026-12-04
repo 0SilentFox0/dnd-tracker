@@ -88,7 +88,11 @@ export {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 export { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-export { currentOf, requireActor } from '@/lib/utils/battle/common/control';
+export {
+    controls,
+    currentOf,
+    requireActor,
+} from '@/lib/utils/battle/common/control';
 export {
     type ApplyConditionOptions,
     type ApplyConditionResult,
@@ -125,6 +129,7 @@ export {
     systemEvent,
 } from '@/lib/utils/battle/store';
 export { REJECT } from '@/lib/utils/battle/store/reject';
+export { enterChangedTurn } from '@/lib/utils/battle/turn';
 export type {
     CampaignSpellContext,
     CharacterFromPrisma,

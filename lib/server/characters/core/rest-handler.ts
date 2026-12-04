@@ -169,7 +169,11 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                     actorUserId: access.userId,
                     kind: LOG_KIND[body.kind],
                     data: gains.has(u.id)
-                        ? { restAbilities: gains.get(u.id) as unknown as Prisma.InputJsonValue }
+                        ? {
+                              restAbilities: (gains.get(u.id) ?? []).map(
+                                  (g) => ({ ...g })
+                              ),
+                          }
                         : {},
                 }))
         );
