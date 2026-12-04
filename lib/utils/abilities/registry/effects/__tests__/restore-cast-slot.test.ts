@@ -32,14 +32,29 @@ const effect: Effect = {
     maxSlotLevel: 4,
 };
 
-function restore(e: Effect, event: Partial<AbilityEvent> = {}) {
+const withPact = {
+    ...owner,
+    spellcasting: {
+        ...owner.spellcasting,
+        spellSlots: {
+            '3': { max: 2, current: 1 },
+            pact: { max: 1, current: 0, level: 3 },
+        },
+    },
+};
+
+function restore(
+    e: Effect,
+    event: Partial<AbilityEvent> = {},
+    from: typeof owner = owner
+) {
     const ability = resolved({
         trigger: { event: 'spellCast', phase: 'after', role: 'caster' },
         effects: [e],
     });
 
     return applyEffect({
-        participants: [owner],
+        participants: [from],
         ability,
         effectIndex: 0,
         ownerId: 'o',
@@ -57,6 +72,17 @@ function restore(e: Effect, event: Partial<AbilityEvent> = {}) {
 }
 
 describe('restoreSpellSlot at the cast level', () => {
+    it('restores the pact slot when that was the spent one at a shared level', () => {
+        const slots = restore(
+            effect,
+            { slotLevel: 3, slotKey: 'pact' } as never,
+            withPact as never
+        );
+
+        expect(slots.pact.current).toBe(1);
+        expect(slots['3'].current).toBe(1);
+    });
+
     it('restores the level of the slot that was spent', () => {
         const slots = restore(effect, { slotLevel: 3 } as never);
 

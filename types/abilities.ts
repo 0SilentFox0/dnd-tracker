@@ -135,6 +135,7 @@ export type AbilityEvent =
           level?: number;
           castLevel?: number;
           slotLevel?: number;
+          slotKey?: string;
           roll?: number;
           damage?: number;
       }

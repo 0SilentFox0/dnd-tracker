@@ -80,7 +80,11 @@ export function spendCastCost(
             : 0;
 
         if (spentLevel > 0)
-            state.info = { ...state.info, slotLevel: spentLevel };
+            state.info = {
+                ...state.info,
+                slotLevel: spentLevel,
+                slotKey: spentKey,
+            };
     }
 
     const poolKey = cost.grant?.pool;

@@ -34,7 +34,15 @@ export function applyRestoreSpellSlot(
         (p) => {
             const slots = p.spellcasting.spellSlots;
 
-            const level = castLevel
+            const spentKey =
+                event.type === 'spellCast' &&
+                event.slotKey &&
+                slots[event.slotKey] &&
+                slots[event.slotKey].current < slots[event.slotKey].max
+                    ? event.slotKey
+                    : undefined;
+
+            const level = spentKey ?? (castLevel
                 ? slotRestoreOrder(slots).find(
                       (l) =>
                           slotLevel(slots, l) === castLevel &&
@@ -42,7 +50,7 @@ export function applyRestoreSpellSlot(
                   )
                 : slotRestoreOrder(slots).find(
                       (l) => slots[l].current < slots[l].max
-                  );
+                  ));
 
             if (!level) return null;
 
