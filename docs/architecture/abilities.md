@@ -277,3 +277,8 @@ Cunning Strike (Rogue): `Ability.params` (`schema/params.ts`) — `sneakAttack: 
 - **`sense: seeInvisible`:** скасовує переваги/перешкоди від `invisible` у радіусі, темряву не пробиває. **Прапор `revealed`:** носій не отримує вигоди від `invisible` (Faerie Fire, Starry Wisp).
 - **Умова `inLight { who, level }`:** точний рівень ефективного світла клітинки суб'єкта; випромінювачі приходять через `ConditionContext.emitters` (`emittersFor` рахує їх лише для умов з `inLight`). У пасивних здібностях заборонена (`abilities.validation.passiveInLight`), бо `collectModifiers` не має мапи.
 - Зона заклинання: поле `light` у `zoneSchema` і в редакторі зони (`ZoneExtrasEditor`).
+
+### Утиліта, Ч10a (покриття здібностей)
+
+- **Режим `executionMode: 'utility'`:** третє значення поряд з `native`/`manual` (`SPELL_EXECUTION_MODES`, `isUtilitySpell` у `lib/utils/spells/model/execution.ts`; `readSpellDefinition` повертає його з колонки). Закляття без бойової механіки: у бою його можна кастувати (вартість і тест кастингу), але воно не має цілей, ефектів і концентрації. Редактор заклинання має перемикач режиму.
+- **Метрика покриття:** вердикт `NARRATIVE` (`scripts/content/lib/classify.ts`) не входить у знаменник відсотків (`report.ts`: `total - NARRATIVE`); авто-клас `utility` виставляється заклинанням з `executionMode: 'utility'`. Дані: `scripts/srd/overrides/spells-utility.ts` (SRD), Grim — 67 неборових заклинань і 20 NARRATIVE-талантів із приміткою.
