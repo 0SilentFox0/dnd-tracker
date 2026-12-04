@@ -63,6 +63,7 @@
     "healed": "Вилікувано Ран: {count}",
     "coins": "Дохід: {amount} {coin}",
     "discount": "Знижка на навчання: -{count}",
+    "talents": "Таланти: {list}",
     "patientAbsent": "Пацієнта немає серед героїв періоду",
     "expired": "{label}: минула",
     "event": "Подія ({roll}): {text}",

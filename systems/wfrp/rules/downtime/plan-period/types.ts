@@ -14,6 +14,7 @@ import type {
     PeriodSummary,
 } from '@/systems/wfrp/rules/downtime/types';
 import { editionOf } from '@/systems/wfrp/rules/edition/read';
+import type { Ability } from '@/types/abilities';
 import type { CharacterResources } from '@/types/characters';
 
 export type PeriodHero = {
@@ -23,6 +24,8 @@ export type PeriodHero = {
     maxHp: number;
     status?: string | null;
     career?: PeriodCareer;
+    /** Passive abilities of the hero's talents, repeated per rank */
+    talentAbilities?: Ability[];
 };
 
 export type PeriodPresets = {

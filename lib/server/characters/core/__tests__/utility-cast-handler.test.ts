@@ -339,7 +339,7 @@ describe('castUtilityFor', () => {
         }
 
         expect(writeCharacterLog.mock.calls[0][1][0].data.test).toMatchObject({
-            miscast: true,
+            mishap: true,
         });
     });
 

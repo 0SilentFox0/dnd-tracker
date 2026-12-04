@@ -1,6 +1,7 @@
 import { bonus, skillTarget } from '../characteristics/derive';
 import type { Characteristics } from '../characteristics/keys';
 import { EDITION_PROFILES, type EditionProfile } from '../edition/profiles';
+import { difficultyStepSl, type WfrpTestRef } from '../percentile/test-bonus';
 import { parseSkillAdvanceKey } from '../skills/catalog';
 import {
     CANON_INCOME_DIFFICULTY,
@@ -13,6 +14,7 @@ import {
 } from './constants';
 import { healEndeavourWounds } from './heal';
 import { rollIncome } from './income';
+import { type DowntimeMods, downtimeModsOf } from './mods';
 import { rollDowntimeTest } from './roll';
 import { parseStatus } from './status';
 import type {
@@ -24,6 +26,7 @@ import type {
 
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { Ability } from '@/types/abilities';
 
 export type EndeavourCtx = {
     characteristics: Characteristics;
@@ -33,6 +36,7 @@ export type EndeavourCtx = {
     edition?: EditionProfile;
     /** The career's Earning Skill, used by canon Income instead of the picked skill (p199) */
     earningSkill?: string;
+    mods?: DowntimeMods;
 };
 
 export type EndeavourOutcome = {
@@ -44,17 +48,54 @@ export type EndeavourOutcome = {
     tendFumble?: { patientId: string; wounds: number };
 };
 
+type SkillRef = { key: string; spec?: string };
+
+// the best trained skill among the base one and the talents' alternatives
+const bestEarning = (
+    base: SkillRef,
+    c: Characteristics,
+    alt: readonly string[]
+): SkillRef => {
+    let best = base;
+
+    let bestTarget = skillTarget(c, base.key, base.spec);
+
+    for (const key of alt) {
+        const ref = parseSkillAdvanceKey(key);
+
+        const t = ref && skillTarget(c, ref.key, ref.spec);
+
+        if (
+            ref &&
+            t?.trained &&
+            (!bestTarget?.trained || t.target > bestTarget.target)
+        ) {
+            best = ref;
+            bestTarget = t;
+        }
+    }
+
+    return best;
+};
+
 const skillOf = (
     e: Endeavour,
-    earning?: string
-): { key: string; spec?: string } | null => {
+    c: Characteristics,
+    earning?: string,
+    mods?: DowntimeMods
+): SkillRef | null => {
     switch (e.kind) {
-        case 'earn':
-            if (earning) return parseSkillAdvanceKey(earning);
+        case 'earn': {
+            const base: SkillRef | null = earning
+                ? parseSkillAdvanceKey(earning)
+                : e.params.skill === 'trade'
+                  ? { key: 'trade', spec: e.params.spec }
+                  : { key: 'charm' };
 
-            return e.params.skill === 'trade'
-                ? { key: 'trade', spec: e.params.spec }
-                : { key: 'charm' };
+            return base && mods?.altSkills.length
+                ? bestEarning(base, c, mods.altSkills)
+                : base;
+        }
         case 'train':
             return { key: 'research' };
         case 'tend':
@@ -64,12 +105,45 @@ const skillOf = (
     }
 };
 
-export function validateEndeavour(
+/** The base skill's test reference, matched against `wfrpTestMod` keys */
+export function endeavourRef(
     e: Endeavour,
     c: Characteristics,
     earningSkill?: string
+): WfrpTestRef | null {
+    const skill = skillOf(e, c, earningSkill);
+
+    const t = skill && skillTarget(c, skill.key, skill.spec);
+
+    return skill && t
+        ? {
+              skill: skill.key,
+              spec: skill.spec,
+              characteristic: t.characteristic,
+          }
+        : null;
+}
+
+export function endeavourMods(
+    abilities: readonly Ability[] | undefined,
+    e: Endeavour,
+    c: Characteristics,
+    earningSkill?: string
+): DowntimeMods | undefined {
+    if (!abilities?.length) return undefined;
+
+    const ref = endeavourRef(e, c, earningSkill);
+
+    return ref ? downtimeModsOf(abilities, e, ref) : undefined;
+}
+
+export function validateEndeavour(
+    e: Endeavour,
+    c: Characteristics,
+    earningSkill?: string,
+    mods?: DowntimeMods
 ): 'SKILL_UNTRAINED' | null {
-    const skill = skillOf(e, earningSkill);
+    const skill = skillOf(e, c, earningSkill, mods);
 
     if (!skill) return null;
 
@@ -86,25 +160,42 @@ export function resolveEndeavour(
 
     const canon = model.downtimeModel === 'canon5e';
 
-    const skill = skillOf(e, canon ? ctx.earningSkill : undefined);
+    const { mods } = ctx;
+
+    const skill = skillOf(
+        e,
+        ctx.characteristics,
+        canon ? ctx.earningSkill : undefined,
+        mods
+    );
 
     const t = skill && skillTarget(ctx.characteristics, skill.key, skill.spec);
 
     if (!skill || !t) return {};
+
+    const difficulty =
+        canon && e.kind === 'earn'
+            ? CANON_INCOME_DIFFICULTY
+            : ENDEAVOUR_DIFFICULTY;
 
     const { test, passed } = rollDowntimeTest(
         t.target,
         ctx.rng,
         ctx.presetRoll,
         {
-            difficulty:
-                canon && e.kind === 'earn'
-                    ? CANON_INCOME_DIFFICULTY
-                    : ENDEAVOUR_DIFFICULTY,
+            difficulty,
             slModel: model.slModel,
             doubles: canon && e.kind === 'tend',
+            ...(mods && {
+                mode: mods.mode,
+                slBonus:
+                    mods.sl + difficultyStepSl(difficulty, mods.difficultyStep),
+                unitsSl: mods.unitsSl,
+            }),
         }
     );
+
+    const bonusCoins = passed && e.kind === 'earn' ? (mods?.coins ?? 0) : 0;
 
     if (canon && e.kind === 'tend' && test.outcome === 'fumble')
         return {
@@ -118,7 +209,9 @@ export function resolveEndeavour(
     if (canon && e.kind === 'earn') {
         const coins = rollIncome(parseStatus(ctx.status), passed, ctx.rng);
 
-        return { test, ...(coins.amount > 0 ? { coins } : {}) };
+        const total = { ...coins, amount: coins.amount + bonusCoins };
+
+        return { test, ...(total.amount > 0 ? { coins: total } : {}) };
     }
 
     if (!passed) return { test };
@@ -133,7 +226,7 @@ export function resolveEndeavour(
                 test,
                 coins: {
                     coin: STATUS_COIN[status.tier],
-                    amount: sl * status.level,
+                    amount: sl * status.level + bonusCoins,
                 },
             };
         }

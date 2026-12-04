@@ -41,3 +41,4 @@ export {
     withCharacterId,
 } from '@/lib/server/systems/operation-helpers';
 export { errorResponse } from '@/lib/utils/api/api-response';
+export { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';

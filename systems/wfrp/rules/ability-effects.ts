@@ -151,6 +151,44 @@ export const WfrpSpellListSchema = z.strictObject({
     spellLists: z.array(z.string().trim().min(1).max(60)).min(1).max(4),
 });
 
+export const WfrpDowntimeModSchema = z
+    .strictObject({
+        kind: z.literal('wfrpDowntimeMod'),
+        endeavour: z.enum(['earn', 'train', 'tend', 'any']),
+        skill: z.string().regex(SKILL_ADVANCE_KEY_RE).optional(),
+        sl: z
+            .number()
+            .int()
+            .min(-3)
+            .max(3)
+            .refine((n) => n !== 0)
+            .optional(),
+        unitsSl: z.literal(true).optional(),
+        coins: z.number().int().min(1).max(20).optional(),
+        altSkills: z
+            .array(z.string().regex(SKILL_ADVANCE_KEY_RE))
+            .min(1)
+            .max(4)
+            .optional(),
+    })
+    .refine(
+        (e) =>
+            e.sl !== undefined ||
+            e.unitsSl !== undefined ||
+            e.coins !== undefined ||
+            e.altSkills !== undefined,
+        { message: 'abilities.validation.downtimeModEmpty' }
+    )
+    .refine(
+        (e) =>
+            e.endeavour === 'earn' ||
+            (e.coins === undefined && e.altSkills === undefined),
+        {
+            message: 'abilities.validation.downtimeModEarnOnly',
+            path: ['endeavour'],
+        }
+    );
+
 export const WFRP_EFFECT_SCHEMAS = [
     WfrpArmourSchema,
     WfrpWardSchema,
@@ -166,6 +204,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpFortuneSchema,
     WfrpWeaponQualitySchema,
     WfrpSpellListSchema,
+    WfrpDowntimeModSchema,
 ] as const;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

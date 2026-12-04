@@ -145,4 +145,17 @@ describe('PeriodSummaryView', () => {
             screen.getByText('Подія (42): Бійка в таверні')
         ).toBeInTheDocument();
     });
+
+    it('lists the talents that changed an endeavour', () => {
+        render(
+            <PeriodSummaryView
+                summary={summary({
+                    endeavour: { kind: 'earn', talents: ['Deep Pockets', 'Skim'] },
+                })}
+            />
+        );
+        expect(
+            screen.getByText('Таланти: Deep Pockets, Skim')
+        ).toBeInTheDocument();
+    });
 });

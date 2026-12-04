@@ -55,6 +55,11 @@ export function applyCastAttribute(
     state.flow.messages.push(...r.messages);
 }
 
+/** The cast test went wrong in a system-specific way (a table or a penalty follows) */
+export const castMishap = (
+    cast: CastTestResult
+): cast is CastTestResult & { miscast: string } => cast.miscast !== null;
+
 /** After the cost is paid: the system's spent resource is applied, then the miscast (if any) lands on the caster. */
 export function settleCastTest(
     state: SpellCastState,
@@ -71,7 +76,7 @@ export function settleCastTest(
             )
         );
 
-    if (!cast.miscast) return;
+    if (!castMishap(cast)) return;
 
     const r = magic.miscast(state.flow.ps, casterId, cast.miscast, {
         round: state.flow.ctx.round,

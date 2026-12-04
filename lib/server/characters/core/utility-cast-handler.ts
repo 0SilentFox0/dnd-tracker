@@ -21,6 +21,7 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { notifyPlayers } from '@/lib/server/notifications/notify';
+import { castMishap } from '@/lib/utils/battle/spell/cast/cast-test';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
 import { readResources } from '@/lib/utils/characters/resources/schema';
@@ -178,7 +179,7 @@ export async function castUtilityFor(
     const test = cast && {
         success: cast.success,
         margin: cast.margin,
-        ...(cast.miscast !== null && { miscast: true as const }),
+        ...(castMishap(cast) && { mishap: true as const }),
     };
 
     const requestId =

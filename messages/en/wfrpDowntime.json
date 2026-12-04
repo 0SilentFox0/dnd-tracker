@@ -63,6 +63,7 @@
     "healed": "Wounds healed: {count}",
     "coins": "Income: {amount} {coin}",
     "discount": "Training discount: -{count}",
+    "talents": "Talents: {list}",
     "patientAbsent": "Patient is not among the period's heroes",
     "expired": "{label}: expired",
     "event": "Event ({roll}): {text}",

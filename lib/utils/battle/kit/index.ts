@@ -135,6 +135,7 @@ export type {
     CharacterFromPrisma,
     ExtractedAttack,
 } from '@/lib/utils/battle/types/participant';
+export { readSpellLists } from '@/lib/utils/characters/choices/read';
 export {
     abilitiesField,
     ABILITY_ENUM,

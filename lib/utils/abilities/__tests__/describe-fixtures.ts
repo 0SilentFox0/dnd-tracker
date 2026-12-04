@@ -280,6 +280,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, target: 'allAllies' },
     { kind: 'wfrpFortune', pool: 'fortune', gain: 1, perSl: 2, rounds: 3 },
     { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
+    { kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 2, altSkills: ['bribery'] },
     {
         kind: 'wfrpWeaponQuality',
         appliesTo: 'melee',

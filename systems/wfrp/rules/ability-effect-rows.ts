@@ -390,6 +390,41 @@ const spellList = {
     defaults: { spellLists: [] },
 } as const;
 
+const downtimeMod = {
+    kind: 'wfrpDowntimeMod',
+    row: {
+        kind: 'wfrpDowntimeMod',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'endeavour',
+                input: 'select',
+                options: options(['earn', 'train', 'tend', 'any']),
+            },
+            { name: 'skill', input: 'text', optional: true },
+            num('sl', true),
+            { name: 'unitsSl', input: 'toggle', optional: true },
+            num('coins', true),
+            { name: 'altSkills', input: 'strings', optional: true },
+        ],
+        describe: (e: Of<'wfrpDowntimeMod'>): Segment[] => [
+            seg('summary.effects.wfrpDowntimeMod', {
+                endeavour: e.endeavour,
+                hasSl: e.sl ? 'yes' : 'no',
+                sl: e.sl ?? 0,
+                unitsSl: e.unitsSl ? 'yes' : 'no',
+                hasCoins: e.coins ? 'yes' : 'no',
+                coins: e.coins ?? 0,
+                hasAlt: e.altSkills ? 'yes' : 'no',
+                alt: (e.altSkills ?? []).join(', '),
+            }),
+        ],
+        apply,
+    },
+    defaults: { endeavour: 'earn', coins: 1 },
+} as const;
+
 export const WFRP_EFFECT_ROWS = [
     armour,
     ward,
@@ -405,4 +440,5 @@ export const WFRP_EFFECT_ROWS = [
     fortune,
     weaponQuality,
     spellList,
+    downtimeMod,
 ] as const satisfies readonly SystemEffectRowInput[];

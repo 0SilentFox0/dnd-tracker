@@ -5,6 +5,7 @@ import {
 } from '@/systems/wfrp/rules/downtime/career-duty';
 import { CANON_ENDEAVOURS_MAX } from '@/systems/wfrp/rules/downtime/constants';
 import {
+    endeavourMods,
     resolveEndeavour,
     validateEndeavour,
 } from '@/systems/wfrp/rules/downtime/endeavours';
@@ -65,7 +66,14 @@ export function runEndeavour(
 
     const earningSkill = canonIncome ? h.career?.earningSkill : undefined;
 
-    if (validateEndeavour(e, h.characteristics, earningSkill))
+    const mods = endeavourMods(
+        h.talentAbilities,
+        e,
+        h.characteristics,
+        earningSkill
+    );
+
+    if (validateEndeavour(e, h.characteristics, earningSkill, mods))
         return { summary: { kind: e.kind }, result: {} };
 
     const result = resolveEndeavour(e, {
@@ -77,6 +85,7 @@ export function runEndeavour(
                   )
                 : h.status,
         earningSkill,
+        mods,
         rng: input.rng,
         // a DM preset roll applies to the first endeavour slot only
         presetRoll: slot === 0 ? input.presets?.[h.id]?.endeavour : undefined,
@@ -93,6 +102,7 @@ export function runEndeavour(
             ...(result.tendFumble
                 ? { fumbleWounds: result.tendFumble.wounds }
                 : {}),
+            ...(mods?.sources.length ? { talents: mods.sources } : {}),
         },
         result,
     };

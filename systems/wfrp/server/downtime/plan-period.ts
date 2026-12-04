@@ -12,8 +12,13 @@ import { planPeriod } from '@/systems/wfrp/rules/downtime/plan-period';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import type { HeroRow, Locked, Tx } from '@/systems/wfrp/server/downtime/repo';
 import * as repo from '@/systems/wfrp/server/downtime/repo';
+import {
+    loadTalentFeats,
+    talentAbilitiesOf,
+} from '@/systems/wfrp/server/downtime/talent-abilities';
 import type { Income } from '@/systems/wfrp/server/downtime/types';
 import type { CharacterResources } from '@/types/characters';
+import type { FeatData } from '@/types/choices';
 
 type Campaign = CampaignAccessResult['campaign'];
 
@@ -54,7 +59,8 @@ export function periodHeroes(
     rows: HeroRow[],
     locked: Locked,
     campaign: Campaign,
-    careerOf: ReturnType<typeof careerLookup>
+    careerOf: ReturnType<typeof careerLookup>,
+    featsById: Record<string, FeatData> = {}
 ): PeriodHero[] {
     return rows.map((row) => {
         const fresh = locked.get(row.id);
@@ -72,6 +78,7 @@ export function periodHeroes(
                 characteristics: hero.characteristics,
             }).total,
             ...careerOf(hero),
+            talentAbilities: talentAbilitiesOf(hero.characteristics, featsById),
         };
     });
 }
@@ -119,8 +126,13 @@ export async function planDowntimePeriod(
 ) {
     const locked = await repo.lockHeroes(tx, ids);
 
+    const featsById = await loadTalentFeats(
+        campaign.id,
+        rows.map((row) => readCharacteristics(locked.get(row.id) ?? row))
+    );
+
     const planned = planPeriod({
-        heroes: periodHeroes(rows, locked, campaign, careerOf),
+        heroes: periodHeroes(rows, locked, campaign, careerOf, featsById),
         days,
         rules: campaign.rules,
         rng: Math.random,

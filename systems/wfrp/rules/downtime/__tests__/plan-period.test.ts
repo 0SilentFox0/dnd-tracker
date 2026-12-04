@@ -204,4 +204,22 @@ describe('planPeriod', () => {
         });
         expect(r.characteristics.downtime?.endeavour).toEqual(train.endeavour);
     });
+    it('talent abilities add coins and are listed on the endeavour summary', () => {
+        const deepPockets = {
+            id: 'a',
+            name: 'Deep Pockets',
+            trigger: { event: 'passive' },
+            effects: [{ kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 3 }],
+        } as never;
+
+        const plain = run([hero('a', earn)], { a: { ...noEvent, endeavour: 15 } });
+
+        const [r] = run([hero('a', earn, { talentAbilities: [deepPockets] })], {
+            a: { ...noEvent, endeavour: 15 },
+        });
+
+        expect(r.summary.endeavour?.talents).toEqual(['Deep Pockets']);
+        expect(plain[0].summary.endeavour?.talents).toBeUndefined();
+        expect((r.coins?.amount ?? 0) - (plain[0].coins?.amount ?? 0)).toBe(3);
+    });
 });

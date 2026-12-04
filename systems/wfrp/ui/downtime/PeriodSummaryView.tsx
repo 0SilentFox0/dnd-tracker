@@ -56,6 +56,13 @@ export function PeriodSummaryView({ summary }: { summary: PeriodSummary }) {
                                 </span>
                             )}
                         </li>
+                        {!!endeavour.talents?.length && (
+                            <li className="text-hud-muted">
+                                {t('talents', {
+                                    list: endeavour.talents.join(', '),
+                                })}
+                            </li>
+                        )}
                         {coin && coin.amount > 0 && (
                             <li>
                                 {t('coins', {

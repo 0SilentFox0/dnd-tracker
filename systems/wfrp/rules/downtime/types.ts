@@ -60,6 +60,8 @@ export type EndeavourSummary = {
     skipped?: 'patientAbsent';
     /** Wounds a fumbled Heal inflicted on the patient */
     fumbleWounds?: number;
+    /** Talents that changed this endeavour */
+    talents?: string[];
 };
 
 export type PeriodSummary = {

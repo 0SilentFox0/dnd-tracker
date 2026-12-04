@@ -1,8 +1,8 @@
-import { prisma } from '@/lib/server/systems/kit';
+import { loadFeatsById, prisma } from '@/lib/server/systems/kit';
 import type { LearnedSpellsLoader } from '@/lib/server/systems/types';
-import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
-import { readSpellLists } from '@/lib/utils/characters/choices/read';
+import { readSpellLists } from '@/lib/utils/battle/kit';
 import { logger } from '@/lib/utils/common/logger';
+import { WfrpSpellListSchema } from '@/systems/wfrp/rules/ability-effects';
 import { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/advancement';
 
 type SpellRow = { id: string; lists?: unknown };
@@ -29,9 +29,11 @@ export const wfrpLearnedSpells: LearnedSpellsLoader = async ({
             WFRP_ADVANCEMENT.talentGroups(talents, featsById).flatMap((g) =>
                 g.abilities.flatMap((a) =>
                     a.trigger.event === 'passive'
-                        ? a.effects.flatMap((e) =>
-                              e.kind === 'wfrpSpellList' ? e.spellLists : []
-                          )
+                        ? a.effects.flatMap((e) => {
+                              const list = WfrpSpellListSchema.safeParse(e);
+
+                              return list.success ? list.data.spellLists : [];
+                          })
                         : []
                 )
             )

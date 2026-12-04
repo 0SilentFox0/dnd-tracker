@@ -133,7 +133,7 @@ describe('describeCharacterLog', () => {
                 data: {
                     name: 'Spark',
                     castLevel: 0,
-                    test: { success: false, miscast: true },
+                    test: { success: false, mishap: true },
                 },
             },
             'rest.log.spellCast',

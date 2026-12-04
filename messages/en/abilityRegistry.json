@@ -333,6 +333,25 @@
         }
       }
     },
+    "wfrpDowntimeMod": {
+      "label": "WFRP: Downtime modifier",
+      "fields": {
+        "endeavour": "Endeavour",
+        "skill": "Skill key (optional)",
+        "sl": "SL",
+        "unitsSl": "Unit die as SL",
+        "coins": "Extra coins (earn)",
+        "altSkills": "Alternative skills (earn)"
+      },
+      "options": {
+        "endeavour": {
+          "earn": "Earn",
+          "train": "Train",
+          "tend": "Tend",
+          "any": "Any"
+        }
+      }
+    },
     "wfrpSpellList": {
       "label": "WFRP: Spell lists",
       "fields": {
@@ -1121,6 +1140,7 @@
       },
       "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
+      "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} coin} other {}}{hasAlt, select, yes {, or via {alt}} other {}}",
       "wfrpSpellList": "Opens spell lists: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
       "movementMode": {

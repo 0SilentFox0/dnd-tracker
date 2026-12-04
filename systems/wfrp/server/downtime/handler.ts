@@ -16,7 +16,10 @@ import type {
     DowntimeSetResult,
 } from '@/systems/wfrp/rules/downtime/api-types';
 import { MAX_DAYS } from '@/systems/wfrp/rules/downtime/constants';
-import { validateEndeavour } from '@/systems/wfrp/rules/downtime/endeavours';
+import {
+    endeavourMods,
+    validateEndeavour,
+} from '@/systems/wfrp/rules/downtime/endeavours';
 import type { DowntimeState } from '@/systems/wfrp/rules/downtime/types';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import {
@@ -29,6 +32,10 @@ import {
     nextDowntimeState,
     tendPatientIds,
 } from '@/systems/wfrp/server/downtime/set-downtime';
+import {
+    loadTalentFeats,
+    talentAbilitiesOf,
+} from '@/systems/wfrp/server/downtime/talent-abilities';
 import type { Income } from '@/systems/wfrp/server/downtime/types';
 import { planUndo } from '@/systems/wfrp/server/downtime/undo-period';
 import type {
@@ -108,9 +115,19 @@ export async function setDowntime(
                   )
                 : undefined;
 
+        const abilities = talentAbilitiesOf(
+            characteristics,
+            await loadTalentFeats(campaignId, [characteristics])
+        );
+
         if (
             list.some((e) =>
-                validateEndeavour(e, characteristics, earningSkill)
+                validateEndeavour(
+                    e,
+                    characteristics,
+                    earningSkill,
+                    endeavourMods(abilities, e, characteristics, earningSkill)
+                )
             )
         )
             throw new ContentError(WFRP_ERRORS.SKILL_UNTRAINED, 409);

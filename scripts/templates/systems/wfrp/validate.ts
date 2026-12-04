@@ -24,6 +24,7 @@ import {
 } from '@/lib/utils/content/import';
 import {
     WfrpCastModSchema,
+    WfrpDowntimeModSchema,
     WfrpSpellListSchema,
     WfrpTestModSchema,
 } from '@/systems/wfrp/rules/ability-effects';
@@ -265,6 +266,8 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                         WfrpCastModSchema.safeParse(effect).success) ||
                     (kind === 'wfrpSpellList' &&
                         WfrpSpellListSchema.safeParse(effect).success) ||
+                    (kind === 'wfrpDowntimeMod' &&
+                        WfrpDowntimeModSchema.safeParse(effect).success) ||
                     (kind === 'flag' && flag === 'sense')
                 )
                     continue;
@@ -275,7 +278,7 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                     !FEAT_STATS.includes(stat)
                 )
                     issues.push(
-                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a note, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod/wfrpCastMod/wfrpSpellList or a sense flag acts on a wfrp hero`
+                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a note, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod/wfrpCastMod/wfrpSpellList/wfrpDowntimeMod or a sense flag acts on a wfrp hero`
                     );
             }
         });
