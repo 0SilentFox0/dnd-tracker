@@ -202,6 +202,7 @@ export function assembleParticipant(a: {
     battleId: string;
     side: ParticipantSide;
     instanceNumber?: number;
+    gameMinutes?: number;
 }): BattleParticipant {
     const { character, rules, refs, spell, equipmentGear, proficiencyBonus } =
         a;
@@ -252,6 +253,7 @@ export function assembleParticipant(a: {
             choiceGroups: a.choiceGroups,
             schoolMastery: spell.schoolMastery,
             grantPools: spell.grantPools,
+            gameMinutes: a.gameMinutes,
         }),
         actionFlags: {
             hasUsedAction: false,

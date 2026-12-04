@@ -254,6 +254,7 @@
   "oocCastUnknownSpell": "The spell was not found or the character does not know it",
   "oocCastNoSlot": "No free slot for this spell",
   "oocCastNotRitual": "This spell is not a ritual",
+  "oocCastBadTargets": "Invalid targets for this spell",
   "oocResourcesDisabled": "Resources between battles are disabled in the campaign rules",
   "resourcePoolUnknown": "Unknown resource",
   "oocXpDisabled": "Table XP is disabled in the campaign rules",

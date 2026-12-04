@@ -21,6 +21,8 @@ import type {
 } from '@/lib/utils/battle/types/participant';
 import { getCharacterImmunities } from '@/lib/utils/characters/character-race-effects';
 import { classesEnabled } from '@/lib/utils/characters/classes/classes-enabled';
+import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
+import { sheetActiveEffects } from '@/lib/utils/characters/sheet-effects/to-active';
 import { type Ruleset } from '@/lib/utils/rules';
 import { currencyValueOf } from '@/lib/utils/rules/systems';
 import { composition } from '@/lib/utils/rules/systems/catalog';
@@ -206,9 +208,17 @@ export function battleDataOf(a: {
     choiceGroups: Parameters<typeof resolveCharacterAbilities>[2];
     schoolMastery: BattleParticipant['battleData']['schoolMastery'];
     grantPools: BattleParticipant['battleData']['pools'];
+    gameMinutes?: number;
 }): BattleParticipant['battleData'] {
-    const { character, refs, rules, choiceGroups, schoolMastery, grantPools } =
-        a;
+    const {
+        character,
+        refs,
+        rules,
+        choiceGroups,
+        schoolMastery,
+        grantPools,
+        gameMinutes,
+    } = a;
 
     const { attacks, equippedArtifacts, completed, resolvedClasses } = refs;
 
@@ -221,7 +231,14 @@ export function battleDataOf(a: {
 
     return {
         attacks,
-        activeEffects: [],
+        activeEffects:
+            gameMinutes === undefined
+                ? []
+                : sheetActiveEffects(
+                      readSheetEffects(character.sheetEffects, gameMinutes),
+                      gameMinutes,
+                      1
+                  ),
         equippedArtifacts,
         artifactSets: completed.progress,
         resolvedAbilities: resolveCharacterAbilities(

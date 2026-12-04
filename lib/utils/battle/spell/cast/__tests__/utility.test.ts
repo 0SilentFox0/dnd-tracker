@@ -128,6 +128,45 @@ describe('utility spell cast', () => {
     });
 });
 
+describe('utility spell with a sheetEffect', () => {
+    const sheetSpell = (unit: 'minute' | 'day', amount: number) =>
+        spellOf({
+            effects: [{ kind: 'sheetEffect', duration: { amount, unit } }],
+        } as never);
+
+    it('puts a timed effect on the caster only', () => {
+        const r = cast(sheetSpell('minute', 3));
+
+        const effect = r.casterUpdated.battleData.activeEffects[0];
+
+        expect(effect.abilityKey).toBe('sheet:sp');
+        expect(effect.duration).toBe(30);
+        expect(
+            r.allParticipantsUpdated.find((p) => p.basicInfo.id === 'c')
+                ?.battleData.activeEffects
+        ).toHaveLength(1);
+        expect(
+            r.allParticipantsUpdated.find((p) => p.basicInfo.id === 'e')
+        ).toEqual(target);
+    });
+
+    it('caps the duration at a day', () => {
+        const r = cast(sheetSpell('day', 5));
+
+        expect(r.casterUpdated.battleData.activeEffects[0].duration).toBe(
+            14400
+        );
+    });
+
+    it('adds nothing when the cast is refused', () => {
+        const r = cast(sheetSpell('minute', 3), {
+            '1': { max: 2, current: 0 },
+        });
+
+        expect(r.casterUpdated.battleData.activeEffects).toHaveLength(0);
+    });
+});
+
 describe('utility spell in a tested system', () => {
     const wfrpCaster = (() => {
         const p = makeParticipant({ id: 'c' });

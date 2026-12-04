@@ -21,6 +21,7 @@ import {
 } from '@/lib/utils/characters/choices/selections';
 import { visitPicks } from '@/lib/utils/characters/choices/walk';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
+import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 import {
     attunedRefs,
     attunementRequired,
@@ -221,6 +222,10 @@ export async function buildSheetFor(
               }
             : null,
         spells,
+        sheetEffects: readSheetEffects(
+            character.sheetEffects,
+            context.campaign.gameMinutes ?? 0
+        ),
         personalSkill: personal
             ? {
                   id: personal.id,

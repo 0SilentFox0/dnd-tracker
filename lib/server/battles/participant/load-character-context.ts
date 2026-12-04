@@ -53,6 +53,7 @@ export async function loadCharacterContext(
         prisma.campaign.findUnique({
             where: { id: campaignId },
             select: {
+                gameMinutes: true,
                 races: { where: { name: raceName }, take: 1 },
                 ...(Object.assign(
                     {},
@@ -145,7 +146,7 @@ export async function loadCharacterContext(
             spells: contributions.flatMap((c) => c.spells ?? []),
             allSkills: skills,
             racesByName: { [raceName]: race },
-            campaign: { maxLevel },
+            campaign: { maxLevel, gameMinutes: campaign?.gameMinutes },
             rules,
             skillsById: Object.fromEntries(skills.map((s) => [s.id, s])),
             artifactsById,

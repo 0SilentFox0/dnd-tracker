@@ -42,6 +42,19 @@ export function sheetEffectOf(
     );
 }
 
+const MAX_SHEET_TARGETS = 20;
+
+export function sheetTargetLimit(targeting: SpellDefinition['targeting']): number {
+    if (targeting.kind === 'allAllies') return MAX_SHEET_TARGETS;
+
+    if ('maxTargets' in targeting)
+        return typeof targeting.maxTargets === 'number'
+            ? targeting.maxTargets
+            : MAX_SHEET_TARGETS;
+
+    return 1;
+}
+
 export function asksDm(def: Pick<SpellDefinition, 'effects'>): boolean {
     return def.effects.some((e) => e.kind === 'askDm');
 }

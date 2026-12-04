@@ -18,6 +18,7 @@ import {
 import type { HeroArchetypeKey } from '@/lib/constants/hero-archetypes';
 import type { DndSkill } from '@/lib/constants/skills';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
+import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type { BackgroundSelection } from '@/types/backgrounds';
@@ -353,6 +354,8 @@ export interface CharacterSheet {
         seenLevel: number | null;
     };
     choices?: SheetChoices;
+    /** Omitted when there are none (egress). */
+    sheetEffects?: SheetEffectEntry[];
 }
 
 export interface RosterHero {

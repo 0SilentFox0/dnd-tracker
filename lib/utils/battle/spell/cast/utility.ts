@@ -1,8 +1,12 @@
+import { MAX_DURATION_ROUNDS, ROUNDS_PER_MINUTE } from '@/lib/constants/duration';
+import { DURATION_UNIT_MINUTES } from '@/lib/constants/game-clock';
+import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
 import type {
     CastSpellParams,
     CastSpellResult,
 } from '@/lib/utils/battle/types/spell-process';
+import { sheetEffectOf } from '@/lib/utils/spells/model/execution';
 
 /** Utility spells pay the cost and pass the cast test like any cast, but have no targeting, effects or concentration. */
 export function castUtility(
@@ -23,8 +27,43 @@ export function castUtility(
         },
     };
 
-    return run(
+    const result = run(
         { ...params, spell: stripped, targetIds: [], aim: undefined },
         stripped
     );
+
+    const sheet = sheetEffectOf(params.spell.definition);
+
+    if (!sheet || !result.success || result.fizzled) return result;
+
+    const { amount, unit } = sheet.duration;
+
+    const withTimer = upsertTimedEffect(
+        result.casterUpdated,
+        {
+            timedKey: `sheet:${spell.id}`,
+            name: spell.name,
+            type: 'buff',
+            rounds: Math.min(
+                amount * DURATION_UNIT_MINUTES[unit] * ROUNDS_PER_MINUTE,
+                MAX_DURATION_ROUNDS
+            ),
+            stackable: false,
+            ...(sheet.modifiers && { abilityEffects: sheet.modifiers }),
+            source: {
+                participantId: params.caster.basicInfo.id,
+                name: params.caster.basicInfo.name,
+                abilityName: spell.name,
+            },
+        },
+        params.currentRound
+    );
+
+    return {
+        ...result,
+        casterUpdated: withTimer,
+        allParticipantsUpdated: result.allParticipantsUpdated.map((p) =>
+            p.basicInfo.id === withTimer.basicInfo.id ? withTimer : p
+        ),
+    };
 }

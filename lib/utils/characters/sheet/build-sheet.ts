@@ -27,6 +27,7 @@ import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterSheet,
     SheetArtifact,
+    SheetEffectEntry,
     TokenColor,
 } from '@/types/characters';
 import type { ResolvedClassEntry } from '@/types/classes';
@@ -88,6 +89,7 @@ export interface SheetInput {
     spells: BookSpell[];
     personalSkill: CharacterSheet['personalSkill'];
     progression: CharacterSheet['progression'];
+    sheetEffects?: SheetEffectEntry[];
 }
 
 const NEUTRAL_BLOCK: Required<SheetBlockPart> = {
@@ -172,6 +174,9 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
 
     return {
         system: system.key,
+        ...(input.sheetEffects?.length && {
+            sheetEffects: input.sheetEffects,
+        }),
         ...(systemSlot && { systemSlot }),
         viewer: input.viewer,
         review: {

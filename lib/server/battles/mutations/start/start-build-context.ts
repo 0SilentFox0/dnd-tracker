@@ -56,7 +56,7 @@ async function assembleCampaignContext({
     spells: CampaignSpellContext['spells'];
     batchArtifacts: Prisma.ArtifactGetPayload<object>[];
     racesByName: CampaignSpellContext['racesByName'];
-    campaign: { maxLevel?: number } | null;
+    campaign: { maxLevel?: number; gameMinutes?: number } | null;
     rules: CampaignSpellContext['rules'];
 }): Promise<CampaignSpellContext> {
     const artifactsById: Record<string, Prisma.ArtifactGetPayload<object>> = {};
@@ -69,7 +69,8 @@ async function assembleCampaignContext({
         allSkills: [],
         racesByName,
         campaign: {
-            maxLevel: (campaign as { maxLevel?: number })?.maxLevel ?? 20,
+            maxLevel: campaign?.maxLevel ?? 20,
+            gameMinutes: campaign?.gameMinutes,
         },
         rules,
         skillsById: {},
@@ -112,7 +113,7 @@ export async function buildCampaignContextForStart(
 
     const campaign = await prisma.campaign.findUnique({
         where: { id: campaignId },
-        select: { maxLevel: true, rules: true },
+        select: { maxLevel: true, rules: true, gameMinutes: true },
     });
 
     const rules = parseRules(campaign?.rules ?? {});

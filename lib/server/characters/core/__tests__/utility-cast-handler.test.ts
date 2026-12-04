@@ -13,11 +13,19 @@ import { withWfrpState } from '@/systems/wfrp/rules/state';
 
 const spellFindFirst = vi.fn();
 
-const tx = { character: { update: vi.fn() } };
+const concentratingFindMany = vi.fn();
+
+const tx = {
+    character: { update: vi.fn(), findMany: concentratingFindMany },
+    campaign: { findUniqueOrThrow: vi.fn() },
+};
+
+const targetFindMany = vi.fn();
 
 vi.mock('@/lib/db', () => ({
     prisma: {
         spell: { findFirst: (...a: unknown[]) => spellFindFirst(...a) },
+        character: { findMany: (...a: unknown[]) => targetFindMany(...a) },
         $transaction: (fn: (t: unknown) => unknown) => fn(tx),
     },
 }));
@@ -83,7 +91,7 @@ const rulesOf = (persist: boolean) => ({
 const gate = (rules: unknown = rulesOf(true), isDM = false) =>
     ({
         access: { userId: 'u', isDM, campaign: { rules, maxLevel: 20 } },
-        character: { id: 'c', campaignId: 'camp', resources: {} },
+        character: { id: 'c', name: 'Hero', campaignId: 'camp', resources: {} },
     }) as never;
 
 describe('castUtilityFor', () => {
@@ -95,6 +103,8 @@ describe('castUtilityFor', () => {
         lockCharacters.mockResolvedValue(
             new Map([['c', { resources: { slotsSpent: { '1': 1 } } }]])
         );
+        tx.campaign.findUniqueOrThrow.mockResolvedValue({ gameMinutes: 100 });
+        concentratingFindMany.mockResolvedValue([]);
     });
 
     it('spends a slot, persists it and logs spell_cast', async () => {
@@ -269,5 +279,191 @@ describe('castUtilityFor', () => {
         expect(
             writeCharacterLog.mock.calls[0][1][0].data.test
         ).toMatchObject({ success: expect.any(Boolean) });
+    });
+
+    describe('sheetEffect', () => {
+        const sheetRow = (over: Record<string, unknown> = {}) =>
+            row({
+                level: 0,
+                targeting: { kind: 'self' },
+                spellEffects: [
+                    {
+                        kind: 'sheetEffect',
+                        duration: { amount: 1, unit: 'hour' },
+                    },
+                ],
+                ...over,
+            });
+
+        const sheetWrites = () =>
+            tx.character.update.mock.calls
+                .map((c) => c[0])
+                .filter((c) => c.data.sheetEffects);
+
+        it('writes an entry on the caster and logs minutes and targets', async () => {
+            spellFindFirst.mockResolvedValue(sheetRow());
+
+            await castUtilityFor(gate(), { spellId: 's1' });
+
+            const [w] = sheetWrites();
+
+            expect(w.where).toEqual({ id: 'c' });
+            expect(w.data.sheetEffects).toHaveLength(1);
+            expect(w.data.sheetEffects[0]).toMatchObject({
+                spellId: 's1',
+                casterId: 'c',
+                expiresAt: 160,
+            });
+            expect(writeCharacterLog.mock.calls[0][1][0].data).toMatchObject({
+                sheetMinutes: 60,
+                targets: ['Hero'],
+            });
+        });
+
+        it('writes onto every chosen target', async () => {
+            spellFindFirst.mockResolvedValue(
+                sheetRow({
+                    targeting: { kind: 'area', side: 'ally', maxTargets: 2 },
+                })
+            );
+            targetFindMany.mockResolvedValue([
+                { id: 'c', name: 'Hero' },
+                { id: 'd', name: 'Ally' },
+            ]);
+            lockCharacters.mockResolvedValue(
+                new Map([
+                    ['c', { resources: {}, sheetEffects: [] }],
+                    ['d', { resources: {}, sheetEffects: [] }],
+                ])
+            );
+
+            await castUtilityFor(gate(), {
+                spellId: 's1',
+                targetCharacterIds: ['c', 'd'],
+            });
+
+            expect(sheetWrites().map((w) => w.where.id)).toEqual(['c', 'd']);
+        });
+
+        it('422 for a target outside the campaign or above the limit', async () => {
+            spellFindFirst.mockResolvedValue(sheetRow());
+            targetFindMany.mockResolvedValue([]);
+
+            await expect(
+                castUtilityFor(gate(), {
+                    spellId: 's1',
+                    targetCharacterIds: ['x'],
+                })
+            ).rejects.toMatchObject({
+                status: 422,
+                message: API_ERRORS.OOC_CAST_BAD_TARGETS,
+            });
+            await expect(
+                castUtilityFor(gate(), {
+                    spellId: 's1',
+                    targetCharacterIds: ['c', 'd'],
+                })
+            ).rejects.toMatchObject({ status: 422 });
+        });
+
+        it('checks every target against active battles', async () => {
+            spellFindFirst.mockResolvedValue(
+                sheetRow({
+                    targeting: { kind: 'area', side: 'ally', maxTargets: 2 },
+                })
+            );
+            targetFindMany.mockResolvedValue([
+                { id: 'c', name: 'Hero' },
+                { id: 'd', name: 'Ally' },
+            ]);
+
+            await castUtilityFor(gate(), {
+                spellId: 's1',
+                targetCharacterIds: ['c', 'd'],
+            });
+
+            expect(assertNotInActiveBattle).toHaveBeenCalledWith('camp', [
+                'c',
+                'd',
+            ]);
+        });
+
+        it('a concentration cast strips the caster older concentration records', async () => {
+            spellFindFirst.mockResolvedValue(
+                sheetRow({ concentration: true })
+            );
+            concentratingFindMany.mockResolvedValue([{ id: 'd' }]);
+            lockCharacters.mockResolvedValue(
+                new Map([
+                    ['c', { resources: {}, sheetEffects: [] }],
+                    [
+                        'd',
+                        {
+                            resources: {},
+                            sheetEffects: [
+                                {
+                                    id: 'old',
+                                    spellId: 'other',
+                                    name: 'Old',
+                                    casterId: 'c',
+                                    casterName: 'Hero',
+                                    expiresAt: 500,
+                                    concentration: true,
+                                },
+                            ],
+                        },
+                    ],
+                ])
+            );
+
+            await castUtilityFor(gate(), { spellId: 's1' });
+
+            const writes = sheetWrites();
+
+            expect(writes.find((w) => w.where.id === 'd').data.sheetEffects).toEqual(
+                []
+            );
+            expect(
+                writes.find((w) => w.where.id === 'c').data.sheetEffects[0]
+                    .concentration
+            ).toBe(true);
+        });
+
+        it('a failed cast test writes no entry', async () => {
+            built.mockImplementation(() => {
+                const p = withWfrpState(createMockParticipant(), {
+                    fortune: 0,
+                    fate: 0,
+                });
+
+                return {
+                    ...p,
+                    spellcasting: { ...p.spellcasting, knownSpells: ['s1'] },
+                };
+            });
+            spellFindFirst.mockResolvedValue(
+                sheetRow({
+                    casting: { magic: { cn: 20, kind: 'arcane', overcast: null } },
+                })
+            );
+
+            const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+
+            await castUtilityFor(gate({ ...WFRP_RULES }), { spellId: 's1' });
+
+            random.mockRestore();
+
+            expect(sheetWrites()).toHaveLength(0);
+        });
+
+        it('a non-sheet utility spell is unchanged', async () => {
+            await castUtilityFor(gate(), { spellId: 's1' });
+
+            expect(sheetWrites()).toHaveLength(0);
+            expect(targetFindMany).not.toHaveBeenCalled();
+            expect(writeCharacterLog.mock.calls[0][1][0].data).not.toHaveProperty(
+                'targets'
+            );
+        });
     });
 });

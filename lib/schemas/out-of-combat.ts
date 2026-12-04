@@ -118,6 +118,8 @@ export const utilityCastSchema = z.object({
     spellId: z.string().min(1),
     castLevel: z.number().int().min(0).max(9).optional(),
     ritual: z.literal(true).optional(),
+    targetCharacterIds: z.array(z.string().min(1)).min(1).max(20).optional(),
+    question: z.string().trim().max(500).optional(),
 });
 
 export type UtilityCastInput = z.infer<typeof utilityCastSchema>;

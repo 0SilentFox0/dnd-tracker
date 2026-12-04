@@ -123,6 +123,7 @@ export async function createBattleParticipantFromCharacter(
         proficiencyBonus,
         battleId,
         side,
+        gameMinutes: context?.campaign.gameMinutes,
         instanceNumber,
     });
 

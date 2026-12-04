@@ -1,9 +1,13 @@
 import type { Prisma } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
+import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
+import { DURATION_UNIT_MINUTES } from '@/lib/constants/game-clock';
 import { prisma } from '@/lib/db';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
+import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
@@ -13,8 +17,47 @@ import { ContentError } from '@/lib/server/content/errors';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
 import { readResources } from '@/lib/utils/characters/resources/schema';
+import {
+    readSheetEffects,
+    upsertSheetEffect,
+    withoutConcentrationOf,
+} from '@/lib/utils/characters/sheet-effects/read';
+import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
+import {
+    isUtilitySpell,
+    sheetEffectOf,
+    sheetTargetLimit,
+} from '@/lib/utils/spells/model/execution';
+
+async function resolveSheetTargets(
+    { character }: CharacterGate,
+    requested: string[] | undefined,
+    limit: number
+): Promise<{ id: string; name: string }[]> {
+    const own = { id: character.id, name: character.name };
+
+    const ids = [...new Set(requested ?? [character.id])];
+
+    if (ids.length > limit)
+        throw new ContentError(API_ERRORS.OOC_CAST_BAD_TARGETS, 422);
+
+    if (ids.length === 1 && ids[0] === character.id) return [own];
+
+    const found = await prisma.character.findMany({
+        where: {
+            id: { in: ids },
+            campaignId: character.campaignId,
+            ...ACTIVE_CHARACTER,
+        },
+        select: { id: true, name: true },
+    });
+
+    if (found.length !== ids.length)
+        throw new ContentError(API_ERRORS.OOC_CAST_BAD_TARGETS, 422);
+
+    return found;
+}
 
 export async function castUtilityFor(
     { access, character }: CharacterGate,
@@ -31,9 +74,21 @@ export async function castUtilityFor(
     if (!isUtilitySpell(row))
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_UTILITY, 422);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     const spell = toCastableSpell(row);
+
+    const sheet = sheetEffectOf(spell.definition);
+
+    const targets = sheet
+        ? await resolveSheetTargets(
+              { access, character },
+              body.targetCharacterIds,
+              sheetTargetLimit(spell.definition.targeting)
+          )
+        : [];
+
+    await assertNotInActiveBattle(character.campaignId, [
+        ...new Set([character.id, ...targets.map((t) => t.id)]),
+    ]);
 
     const { participant } = await buildCharacterParticipant(character, {
         maxLevel,
@@ -105,10 +160,37 @@ export async function castUtilityFor(
         margin: cast.margin,
     };
 
+    const applySheet = !!sheet && (!test || test.success);
+
     return prisma.$transaction(async (tx) => {
+        const concentrating =
+            applySheet && spell.definition.concentration
+                ? await tx.character.findMany({
+                      where: {
+                          campaignId: character.campaignId,
+                          sheetEffects: {
+                              array_contains: [
+                                  { casterId: character.id, concentration: true },
+                              ],
+                          },
+                      },
+                      select: { id: true },
+                  })
+                : [];
+
+        const lockIds = [
+            ...new Set([
+                character.id,
+                ...(applySheet ? targets.map((t) => t.id) : []),
+                ...concentrating.map((c) => c.id),
+            ]),
+        ];
+
+        const locked = await lockCharacters(tx, lockIds);
+
         const current =
-            (await lockCharacters(tx, [character.id])).get(character.id)
-                ?.resources ?? readResources(character.resources);
+            locked.get(character.id)?.resources ??
+            readResources(character.resources);
 
         const persist = rules.outOfCombat.persistResources && !!spentKey;
 
@@ -140,6 +222,56 @@ export async function castUtilityFor(
             ...(persist && { spent: spentKey }),
             ...(test && { test }),
         };
+
+        if (sheet && applySheet) {
+            const gameMinutes = await advanceGameClock(
+                tx,
+                character.campaignId,
+                0
+            );
+
+            const sheetMinutes =
+                sheet.duration.amount * DURATION_UNIT_MINUTES[sheet.duration.unit];
+
+            for (const id of lockIds) {
+                const target = targets.find((t) => t.id === id);
+
+                let list = readSheetEffects(
+                    locked.get(id)?.sheetEffects,
+                    gameMinutes
+                );
+
+                if (spell.definition.concentration)
+                    list = withoutConcentrationOf(list, character.id);
+
+                if (target) {
+                    const entry: SheetEffectEntry = {
+                        id: randomUUID(),
+                        spellId: spell.id,
+                        name: spell.name,
+                        casterId: character.id,
+                        casterName: character.name,
+                        ...(sheet.modifiers && { modifiers: sheet.modifiers }),
+                        expiresAt: gameMinutes + sheetMinutes,
+                        ...(spell.definition.concentration && {
+                            concentration: true as const,
+                        }),
+                    };
+
+                    list = upsertSheetEffect(list, entry, gameMinutes);
+                }
+
+                await tx.character.update({
+                    where: { id },
+                    data: { sheetEffects: list as unknown as Prisma.InputJsonValue },
+                });
+            }
+
+            Object.assign(data, {
+                sheetMinutes,
+                targets: targets.map((t) => t.name),
+            });
+        }
 
         await writeCharacterLog(tx, [
             {

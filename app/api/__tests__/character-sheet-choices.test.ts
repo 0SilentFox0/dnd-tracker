@@ -77,7 +77,7 @@ const raceRow = (choices: unknown) => ({
 describe('buildSheetFor + choices', () => {
     it('HOMM race (no choices): no feat query, no choices block', async () => {
         vi.mocked(buildCharacterParticipant).mockResolvedValue({
-            context: {},
+            context: { campaign: { maxLevel: 20 } },
             race: raceRow([]),
             tree: null,
             participant: createMockParticipant(),
@@ -95,7 +95,7 @@ describe('buildSheetFor + choices', () => {
 
     it('race with choices: pending lineage + Keen Senses', async () => {
         vi.mocked(buildCharacterParticipant).mockResolvedValue({
-            context: {},
+            context: { campaign: { maxLevel: 20 } },
             race: raceRow(elf.choices),
             tree: null,
             participant: createMockParticipant(),
@@ -108,5 +108,34 @@ describe('buildSheetFor + choices', () => {
         );
 
         expect(sheet.choices?.pending).toBe(2);
+    });
+
+    it('exposes only live sheet effects', async () => {
+        vi.mocked(buildCharacterParticipant).mockResolvedValue({
+            context: { campaign: { maxLevel: 20, gameMinutes: 100 } },
+            race: raceRow([]),
+            tree: null,
+            participant: createMockParticipant(),
+        } as never);
+
+        const entry = (id: string, expiresAt: number) => ({
+            id,
+            spellId: id,
+            name: id,
+            casterId: 'c',
+            casterName: 'C',
+            expiresAt,
+        });
+
+        const sheet = await buildSheetFor(
+            {
+                ...character,
+                sheetEffects: [entry('old', 100), entry('live', 130)],
+            } as never,
+            { isDM: true, isOwner: false },
+            { maxLevel: 20, rules: DEFAULT_RULES }
+        );
+
+        expect(sheet.sheetEffects?.map((e) => e.id)).toEqual(['live']);
     });
 });
