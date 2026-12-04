@@ -5,6 +5,7 @@ import {
     type SystemEffectRowInput,
 } from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
+import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import {
     BREATH_KINDS,
     CREATURE_TRAITS,
@@ -390,6 +391,16 @@ const spellList = {
     defaults: { spellLists: [] },
 } as const;
 
+const skillSeg = (key: string): Segment => {
+    const [base, spec] = key.split(':');
+
+    const name = skillDef(base as string)
+        ? seg(`options.wfrpSkills.${base}`)
+        : seg('summary.text', { value: base as string });
+
+    return spec ? seg('summary.effects.wfrpSkillSpec', { skill: name, spec }) : name;
+};
+
 const downtimeMod = {
     kind: 'wfrpDowntimeMod',
     row: {
@@ -417,7 +428,10 @@ const downtimeMod = {
                 hasCoins: e.coins ? 'yes' : 'no',
                 coins: e.coins ?? 0,
                 hasAlt: e.altSkills ? 'yes' : 'no',
-                alt: (e.altSkills ?? []).join(', '),
+                alt: {
+                    join: ', ',
+                    items: (e.altSkills ?? []).map(skillSeg),
+                },
             }),
         ],
         apply,
