@@ -139,7 +139,9 @@ export const spellsResource = defineResource<
                 }[],
             })
         )
-            throw new ContentError(UTILITY_ONLY_ISSUE.message, 422);
+            throw new ContentError(API_ERRORS.INVALID_BODY, 422, [
+                UTILITY_ONLY_ISSUE,
+            ]);
 
         await assertCampaignEffects(
             actor,
