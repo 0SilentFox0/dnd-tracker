@@ -151,6 +151,36 @@ describe('resolveEndeavour with talents', () => {
         );
     });
 
+    it('test mods follow the alt skill that wins, not the base skill', () => {
+        const skim = talent('Skim the Till', {
+            kind: 'wfrpDowntimeMod',
+            endeavour: 'earn',
+            altSkills: ['bribery'],
+        });
+
+        const trained = chars({ bribery: 10, 'trade:smith': 1 });
+
+        const mods = endeavourMods(
+            [
+                skim,
+                talent('Smith bonus', {
+                    kind: 'wfrpTestMod',
+                    test: 'trade:smith',
+                    sl: 2,
+                }),
+                talent('Silver tongue', {
+                    kind: 'wfrpTestMod',
+                    test: 'bribery',
+                    sl: 3,
+                }),
+            ],
+            smith,
+            trained
+        );
+
+        expect(mods?.sl).toBe(3);
+    });
+
     it('Seasoned Tradesman uses the unit die when better, only on success', () => {
         const seasoned = talent('Seasoned', {
             kind: 'wfrpDowntimeMod',

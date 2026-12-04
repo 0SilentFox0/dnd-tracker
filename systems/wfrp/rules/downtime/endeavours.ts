@@ -105,13 +105,14 @@ const skillOf = (
     }
 };
 
-/** The base skill's test reference, matched against `wfrpTestMod` keys */
+/** The test reference of the skill actually rolled (base, or the best alt when `mods` carry any) */
 export function endeavourRef(
     e: Endeavour,
     c: Characteristics,
-    earningSkill?: string
+    earningSkill?: string,
+    mods?: DowntimeMods
 ): WfrpTestRef | null {
-    const skill = skillOf(e, c, earningSkill);
+    const skill = skillOf(e, c, earningSkill, mods);
 
     const t = skill && skillTarget(c, skill.key, skill.spec);
 
@@ -134,7 +135,24 @@ export function endeavourMods(
 
     const ref = endeavourRef(e, c, earningSkill);
 
-    return ref ? downtimeModsOf(abilities, e, ref) : undefined;
+    if (!ref) return undefined;
+
+    const first = downtimeModsOf(abilities, e, ref);
+
+    if (!first.altSkills.length) return first;
+
+    const chosen = endeavourRef(e, c, earningSkill, first);
+
+    if (
+        !chosen ||
+        (chosen.skill === ref.skill && chosen.spec === ref.spec)
+    )
+        return first;
+
+    return {
+        ...downtimeModsOf(abilities, e, chosen),
+        altSkills: first.altSkills,
+    };
 }
 
 export function validateEndeavour(
