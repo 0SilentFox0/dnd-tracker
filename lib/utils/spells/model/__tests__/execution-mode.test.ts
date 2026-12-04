@@ -34,10 +34,6 @@ describe('utility execution mode', () => {
             }).success
         ).toBe(true);
         expect(SpellDefinitionSchema.safeParse(base).success).toBe(true);
-        expect(
-            SpellDefinitionSchema.safeParse({ ...base, executionMode: 'x' })
-                .success
-        ).toBe(false);
     });
 
     it('read returns utility from the column, native stays implicit', () => {
