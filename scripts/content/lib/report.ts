@@ -9,6 +9,7 @@ import {
 import type { SetVerdicts } from './load';
 
 const AUTO_CLASSES: AutoClass[] = [
+    'utility',
     'manual',
     'empty',
     'noteOnly',
@@ -19,7 +20,13 @@ const AUTO_CLASSES: AutoClass[] = [
 
 type FinalLabel = Verdict | 'UNREVIEWED';
 
-const LABELS: FinalLabel[] = ['FULL', 'PARTIAL', 'NONE', 'UNREVIEWED'];
+const LABELS: FinalLabel[] = [
+    'FULL',
+    'PARTIAL',
+    'NONE',
+    'NARRATIVE',
+    'UNREVIEWED',
+];
 
 export interface SetReport {
     set: CoverageSet;
@@ -85,7 +92,7 @@ export function buildReport(
         report.auto[auto]++;
         report.final[final]++;
 
-        if (final !== 'FULL') {
+        if (final !== 'FULL' && final !== 'NARRATIVE') {
             const counts = keyCounts.get(row.set) ?? new Map<string, number>();
 
             keyCounts.set(row.set, counts);
@@ -123,19 +130,32 @@ export function buildReport(
     };
 }
 
+export function shares(s: SetReport): { full: number; partial: number } {
+    const base = s.total - s.final.NARRATIVE;
+
+    if (base <= 0) return { full: 0, partial: 0 };
+
+    return { full: s.final.FULL / base, partial: s.final.PARTIAL / base };
+}
+
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+
 export function formatReport(report: CoverageReport): string {
     const lines = [`# Ability coverage: ${report.template}`, ''];
 
     lines.push(
-        '| set | total | FULL | PARTIAL | NONE | UNREVIEWED | ' +
+        '| set | total | FULL | PARTIAL | NONE | NARRATIVE | UNREVIEWED | FULL% | PARTIAL% | ' +
             AUTO_CLASSES.join(' | ') +
             ' |',
-        '|' + '---|'.repeat(6 + AUTO_CLASSES.length)
+        '|' + '---|'.repeat(9 + AUTO_CLASSES.length)
     );
-    for (const s of report.sets)
+    for (const s of report.sets) {
+        const sh = shares(s);
+
         lines.push(
-            `| ${s.set} | ${s.total} | ${LABELS.map((l) => s.final[l]).join(' | ')} | ${AUTO_CLASSES.map((c) => s.auto[c]).join(' | ')} |`
+            `| ${s.set} | ${s.total} | ${s.final.FULL} | ${s.final.PARTIAL} | ${s.final.NONE} | ${s.final.NARRATIVE} | ${s.final.UNREVIEWED} | ${pct(sh.full)} | ${pct(sh.partial)} | ${AUTO_CLASSES.map((c) => s.auto[c]).join(' | ')} |`
         );
+    }
 
     for (const s of report.sets) {
         if (s.topKeys.length === 0) continue;

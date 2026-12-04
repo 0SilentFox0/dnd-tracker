@@ -1,4 +1,4 @@
-export type Verdict = 'FULL' | 'PARTIAL' | 'NONE';
+export type Verdict = 'FULL' | 'PARTIAL' | 'NONE' | 'NARRATIVE';
 
 export type CoverageSet =
     | 'spells'
@@ -9,6 +9,7 @@ export type CoverageSet =
     | 'units';
 
 export type AutoClass =
+    | 'utility'
     | 'manual'
     | 'empty'
     | 'noteOnly'
@@ -34,6 +35,8 @@ export function classifyRow(
     row: CoverageRow,
     markReaders: ReadonlySet<string>
 ): AutoClass {
+    if (row.executionMode === 'utility') return 'utility';
+
     if (row.executionMode === 'manual') return 'manual';
 
     if (row.effects.length === 0 && !row.hasAttribute && !row.otherMechanics)
@@ -65,6 +68,8 @@ export function finalVerdict(
     auto: AutoClass,
     manual?: Verdict
 ): Verdict | 'UNREVIEWED' {
+    if (manual === 'NARRATIVE') return 'NARRATIVE';
+
     switch (auto) {
         case 'manual':
         case 'empty':
@@ -75,6 +80,7 @@ export function finalVerdict(
             if (!manual) return 'UNREVIEWED';
 
             return manual === 'FULL' ? 'PARTIAL' : manual;
+        case 'utility':
         case 'structured':
             return manual ?? 'UNREVIEWED';
     }
