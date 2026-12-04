@@ -2243,17 +2243,13 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A Tiny beast carries a message to a chosen recipient."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Druid",
       "Ranger"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_animal-shapes",
@@ -3337,16 +3333,12 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "The beast or plant gains an Intelligence of 10 and a language; the DM resolves it."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Druid"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_bane",
@@ -5482,15 +5474,11 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A dormant duplicate body grows; if the caster dies the soul moves into it (the DM resolves)."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_cloudkill",
@@ -5894,26 +5882,14 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "comprehend-languages",
-        "positive": true,
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The caster understands any spoken language and read written text."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_compulsion",
@@ -9626,15 +9602,11 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A minor nature effect: weather sensor, bloom, harmless sensory effect or a small fire."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Druid"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_dust-mephit_blinding-breath",
@@ -12391,25 +12363,13 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "gentle-repose",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The corpse cannot become undead and does not decay."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric",
       "Paladin",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_ghost_horrific-visage",
@@ -15658,15 +15618,11 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "The marked object teleports to the caster hand; the DM moves it."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_invisibility",
@@ -17056,16 +17012,12 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A mouth appears on an object and speaks a message when triggered."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_magic-weapon",
@@ -17597,25 +17549,13 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "meld-into-stone",
-        "positive": true,
-        "duration": {
-          "rounds": 4800
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The caster merges into a stone object and can hear the surroundings."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric",
       "Druid",
       "Ranger"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_mending",
@@ -17696,18 +17636,14 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A whispered message reaches a chosen creature within range."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Druid",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_meteor-swarm",
@@ -19454,18 +19390,14 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A minor magical trick: sensory effect, light a candle, clean or soil, chill or warm."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Sorcerer",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_prismatic-spray",
@@ -19590,23 +19522,11 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "private-sanctum",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The area is shielded from sight, sound, scrying and teleportation."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_produce-flame",
@@ -20059,17 +19979,13 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "Food and drink in a 5-foot radius are purified of poison and disease."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric",
       "Druid",
       "Paladin"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_purple-worm_swallow",
@@ -22717,26 +22633,14 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "speak-with-animals",
-        "positive": true,
-        "duration": {
-          "rounds": 100
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The caster can talk to beasts."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Druid",
       "Ranger",
       "Warlock"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_speak-with-dead",
@@ -22770,25 +22674,13 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "speak-with-dead",
-        "positive": true,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "note",
-        "text": "A corpse answers up to five questions."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Cleric",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_speak-with-plants",
@@ -22815,25 +22707,13 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "speak-with-plants",
-        "positive": true,
-        "duration": {
-          "rounds": 10
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The caster can talk to plants and command them within 30 feet."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Druid",
       "Ranger"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_sphinx-of-lore_mind-rending-roar",
@@ -24767,15 +24647,11 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "note",
-        "text": "A minor wonder: altered voice, flickering flames, tremors or a harmless sound."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_thunderwave",
@@ -24962,27 +24838,15 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "tongues",
-        "positive": true,
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
-        "kind": "note",
-        "text": "The target understands any spoken language and is understood by all."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Cleric",
       "Sorcerer",
       "Warlock",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_transport-via-plants",
@@ -26305,26 +26169,14 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "water-breathing",
-        "positive": true,
-        "duration": {
-          "rounds": 14400
-        }
-      },
-      {
-        "kind": "note",
-        "text": "Creatures can breathe underwater."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Druid",
       "Ranger",
       "Sorcerer",
       "Wizard"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_water-elemental_whelm",
@@ -26420,26 +26272,14 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "water-walk",
-        "positive": true,
-        "duration": {
-          "rounds": 600
-        }
-      },
-      {
-        "kind": "note",
-        "text": "Creatures can walk on liquid surfaces."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Cleric",
       "Druid",
       "Ranger",
       "Sorcerer"
-    ]
+    ],
+    "executionMode": "utility"
   },
   {
     "slug": "srd-2024_web",
@@ -27434,24 +27274,12 @@
     "resolution": {
       "kind": "auto"
     },
-    "spellEffects": [
-      {
-        "kind": "mark",
-        "markId": "zone-of-truth",
-        "positive": true,
-        "duration": {
-          "rounds": 100
-        }
-      },
-      {
-        "kind": "note",
-        "text": "Creatures in the 15-foot sphere that fail a Charisma save cannot speak a deliberate lie."
-      }
-    ],
+    "spellEffects": [],
     "lists": [
       "Bard",
       "Cleric",
       "Paladin"
-    ]
+    ],
+    "executionMode": "utility"
   }
 ]

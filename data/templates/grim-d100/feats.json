@@ -514,7 +514,22 @@
     "type": "general",
     "description": "Can read and write. The DM allows reading documents and notes that others cannot.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Lettered",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Can read and write. The DM allows reading documents and notes that others cannot."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "tongue-for-tongues",
@@ -522,7 +537,22 @@
     "type": "general",
     "description": "Picks up languages quickly. Each rank, the DM allows a new language to be learned in a short time.",
     "xpCost": 100,
-    "maxRank": 3
+    "maxRank": 3,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Tongue for Tongues",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Picks up languages quickly. Each rank, the DM allows a new language to be learned in a short time."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "court-manners",
@@ -586,7 +616,22 @@
     "type": "general",
     "description": "Stays alert through the dark hours. The DM waives fatigue penalties for a night without sleep.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Night Owl",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Stays alert through the dark hours. The DM waives fatigue penalties for a night without sleep."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "light-fingers",
@@ -666,7 +711,22 @@
     "type": "general",
     "description": "Animals trust this character. The DM allows calming or befriending ordinary beasts.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Way with Beasts",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Animals trust this character. The DM allows calming or befriending ordinary beasts."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "weather-eye",
@@ -674,7 +734,22 @@
     "type": "general",
     "description": "Reads sky and wind. The DM reveals approaching weather ahead of time.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Weather Eye",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Reads sky and wind. The DM reveals approaching weather ahead of time."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "river-reader",
@@ -722,7 +797,22 @@
     "type": "general",
     "description": "Knows herbs and growing things. The DM allows identifying and gathering useful plants.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Green Thumb",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Knows herbs and growing things. The DM allows identifying and gathering useful plants."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "iron-stomach",
@@ -738,7 +828,22 @@
     "type": "general",
     "description": "A voice that carries over any din. The DM allows issuing orders to a crowd or a group of allies.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Parade-Ground Voice",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "A voice that carries over any din. The DM allows issuing orders to a crowd or a group of allies."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "steel-nerves",
@@ -794,7 +899,22 @@
     "type": "general",
     "description": "Senses the mood of a crowd. The DM reveals when a crowd is turning hostile or friendly.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Crowd Reader",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Senses the mood of a crowd. The DM reveals when a crowd is turning hostile or friendly."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fast-talker",
@@ -857,14 +977,44 @@
     "name": "Quick Study",
     "type": "origin",
     "description": "Lowlander. Picks up a new trade quickly. The DM shortens the time needed to learn a craft.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Quick Study",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Lowlander. Picks up a new trade quickly. The DM shortens the time needed to learn a craft."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "stone-sense",
     "name": "Stone Sense",
     "type": "origin",
     "description": "Delver. Notices unsound masonry and hollow walls. The DM reveals structural flaws.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Stone Sense",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Delver. Notices unsound masonry and hollow walls. The DM reveals structural flaws."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-sight",
@@ -965,7 +1115,22 @@
     "name": "Long Memory",
     "type": "origin",
     "description": "Veyl. Carries the memory of generations. The DM may share a relevant piece of old lore.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Long Memory",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Veyl. Carries the memory of generations. The DM may share a relevant piece of old lore."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "wildwalker",
@@ -1314,7 +1479,22 @@
     "type": "general",
     "description": "Blend in among social betters when dressed for the part.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unremarked",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Blend in among social betters when dressed for the part."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "reckless-rush",
@@ -1610,7 +1790,22 @@
     "type": "general",
     "description": "Feel the magic in an item by touch.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Relic Sense",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Feel the magic in an item by touch."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "gaming-streak",
@@ -1657,7 +1852,22 @@
     "name": "Marked Fate",
     "type": "origin",
     "description": "Knowing how your end will come steadies your nerve and grants a bonus.",
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Marked Fate",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Knowing how your end will come steadies your nerve and grants a bonus."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "formation-drill",
@@ -1944,7 +2154,22 @@
     "type": "general",
     "description": "Sense hallowed ground and the presence of divine power nearby.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Sacred Sight",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Sense hallowed ground and the presence of divine power nearby."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "game-finder",
@@ -2256,7 +2481,22 @@
     "type": "general",
     "description": "Notice spellcasting nearby even if you cannot cast spells yourself.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Weave Sense",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Notice spellcasting nearby even if you cannot cast spells yourself."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "steady-shooter",
@@ -2288,7 +2528,22 @@
     "type": "general",
     "description": "Alter your appearance with posture and clothing.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Face Changer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Alter your appearance with posture and clothing."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "spellbinding-speaker",
@@ -2679,7 +2934,22 @@
     "type": "general",
     "description": "Ride steadily in poor conditions and direct your mount's actions.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Saddle Hardened",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Ride steadily in poor conditions and direct your mount's actions."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-scholar-folklore",
@@ -3039,7 +3309,22 @@
     "type": "general",
     "description": "You can perceive the currents of magic around you.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Weave Seer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "You can perceive the currents of magic around you."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "double-life",
@@ -3295,7 +3580,22 @@
     "type": "general",
     "description": "Perfectly recall large amounts of information.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Memory Palace",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "note",
+            "text": "Perfectly recall large amounts of information."
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "battle-weaver",

@@ -156,6 +156,8 @@ describe('grim-d100 catalog', () => {
                 expect(ability.trigger.event).toBe('passive');
 
                 for (const effect of ability.effects) {
+                    if (effect.kind === 'note') continue;
+
                     if (
                         [
                             'wfrpTalent',

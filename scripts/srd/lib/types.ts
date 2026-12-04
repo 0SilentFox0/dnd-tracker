@@ -65,6 +65,7 @@ export interface SpellRow {
     lists: string[];
     ingredients?: SpellIngredient[];
     componentFlags?: ComponentFlags;
+    executionMode?: 'utility';
 }
 
 export interface RaceRow {

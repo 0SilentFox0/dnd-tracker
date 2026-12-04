@@ -22,6 +22,15 @@ describe('utility spell overrides', () => {
     it.each(slugs)('%s has valid effects and targeting', (slug) => {
         const o = resolveSpellDuration(SPELL_OVERRIDES[slug], 600);
 
+        if (o.executionMode === 'utility') {
+            expect(o.spellEffects).toEqual([]);
+            expect(SpellTargetingSchema.safeParse(o.targeting).success).toBe(
+                true
+            );
+
+            return;
+        }
+
         const zone =
             o.targeting?.kind === 'template' && o.targeting.zone !== undefined;
 

@@ -25,7 +25,10 @@ const spell = (slug: string) => {
 describe('SRD spell effect coverage', () => {
     it('the only spells without effects are the zone-only ones', () => {
         const bare = spells
-            .filter((s) => s.spellEffects.length === 0)
+            .filter(
+                (s) =>
+                    s.spellEffects.length === 0 && s.executionMode !== 'utility'
+            )
             .map((s) => s.slug.replace('srd-2024_', ''));
 
         expect(bare.sort()).toEqual([...zoneOnly].sort());

@@ -251,6 +251,7 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                 };
 
                 if (
+                    kind === 'note' ||
                     (kind === 'wfrpTalent' &&
                         (TALENT_KINDS as readonly unknown[]).includes(
                             talent
@@ -271,7 +272,7 @@ function validateFeatAbilities(data: WfrpData, issues: string[]) {
                     !FEAT_STATS.includes(stat)
                 )
                     issues.push(
-                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod/wfrpCastMod or a sense flag acts on a wfrp hero`
+                        `${where}: only modifyStat on ${FEAT_STATS.join('/')}, a note, a wfrpTalent/wfrpPassion/wfrpPsychology/wfrpTestMod/wfrpCastMod or a sense flag acts on a wfrp hero`
                     );
             }
         });

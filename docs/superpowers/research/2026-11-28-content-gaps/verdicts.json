@@ -30,10 +30,8 @@
         "keys": []
       },
       "srd-2024_animal-messenger": {
-        "verdict": "NONE",
-        "keys": [
-          "NARRATIVE_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_animal-shapes": {
         "verdict": "FULL",
@@ -120,10 +118,8 @@
         ]
       },
       "srd-2024_awaken": {
-        "verdict": "NONE",
-        "keys": [
-          "NARRATIVE_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_bane": {
         "verdict": "FULL",
@@ -233,10 +229,8 @@
         ]
       },
       "srd-2024_clone": {
-        "verdict": "NONE",
-        "keys": [
-          "NARRATIVE_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_cloudkill": {
         "verdict": "FULL",
@@ -263,9 +257,9 @@
         ]
       },
       "srd-2024_comprehend-languages": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NARRATIVE_UTILITY"
+          "SHEET_DURATION"
         ]
       },
       "srd-2024_compulsion": {
@@ -530,10 +524,8 @@
         ]
       },
       "srd-2024_druidcraft": {
-        "verdict": "NONE",
-        "keys": [
-          "WORLD_OBJECTS"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_earthquake": {
         "verdict": "FULL",
@@ -744,9 +736,9 @@
         ]
       },
       "srd-2024_gentle-repose": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NARRATIVE_UTILITY"
+          "SHEET_DURATION"
         ]
       },
       "srd-2024_giant-insect": {
@@ -936,9 +928,9 @@
         "keys": []
       },
       "srd-2024_instant-summons": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NARRATIVE_UTILITY"
+          "DM_RESOLUTION"
         ]
       },
       "srd-2024_invisibility": {
@@ -1041,10 +1033,8 @@
         "keys": []
       },
       "srd-2024_magic-mouth": {
-        "verdict": "NONE",
-        "keys": [
-          "OOC_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_magic-weapon": {
         "verdict": "FULL",
@@ -1088,9 +1078,9 @@
         "keys": []
       },
       "srd-2024_meld-into-stone": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OOC_UTILITY"
+          "SHEET_DURATION"
         ]
       },
       "srd-2024_mending": {
@@ -1100,10 +1090,8 @@
         ]
       },
       "srd-2024_message": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_meteor-swarm": {
         "verdict": "PARTIAL",
@@ -1253,10 +1241,8 @@
         ]
       },
       "srd-2024_prestidigitation": {
-        "verdict": "NONE",
-        "keys": [
-          "OOC_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_prismatic-spray": {
         "verdict": "PARTIAL",
@@ -1272,9 +1258,9 @@
         ]
       },
       "srd-2024_private-sanctum": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OOC_UTILITY",
+          "SHEET_DURATION",
           "BARRIER_ZONE"
         ]
       },
@@ -1312,10 +1298,8 @@
         ]
       },
       "srd-2024_purify-food-and-drink": {
-        "verdict": "NONE",
-        "keys": [
-          "OOC_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_raise-dead": {
         "verdict": "FULL",
@@ -1507,22 +1491,16 @@
         "keys": []
       },
       "srd-2024_speak-with-animals": {
-        "verdict": "NONE",
-        "keys": [
-          "OOC_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_speak-with-dead": {
-        "verdict": "NONE",
-        "keys": [
-          "ILLUSION_INFO"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_speak-with-plants": {
-        "verdict": "NONE",
-        "keys": [
-          "OOC_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_spider-climb": {
         "verdict": "FULL",
@@ -1617,10 +1595,8 @@
         ]
       },
       "srd-2024_thaumaturgy": {
-        "verdict": "NONE",
-        "keys": [
-          "OOC_UTILITY"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "srd-2024_thunderwave": {
         "verdict": "FULL",
@@ -1639,9 +1615,9 @@
         ]
       },
       "srd-2024_tongues": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OOC_UTILITY"
+          "SHEET_DURATION"
         ]
       },
       "srd-2024_transport-via-plants": {
@@ -1728,15 +1704,15 @@
         "keys": []
       },
       "srd-2024_water-breathing": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OOC_UTILITY"
+          "SHEET_DURATION"
         ]
       },
       "srd-2024_water-walk": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OOC_UTILITY"
+          "SHEET_DURATION"
         ]
       },
       "srd-2024_web": {
@@ -1774,9 +1750,10 @@
         ]
       },
       "srd-2024_zone-of-truth": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OOC_UTILITY"
+          "SHEET_DURATION",
+          "DM_RESOLUTION"
         ]
       }
     },
@@ -3150,405 +3127,351 @@
         ]
       },
       "age-mask": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "barren-touch": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "beastsense": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "bond-blessing": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "borrowed-face": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "borrowed-mask": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "candle-gust": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "carried-whisper": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "charged-draught": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "clear-cup": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "cradle-kin": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "death-knell": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "distant-ear": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "dreamless-cup": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "dry-cloak": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "fading-memory": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "fang-and-feather-speech": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "favouring-gale": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "fever-ease-boon": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "fiend-scent": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "frost-pelt": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "fruitful-plea": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "gilt-illusion": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "green-canopy": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "hat-critter": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "haunted-hearth": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "hearth-cheer": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "huntmaster-trail": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "hush-field": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "lantern-glow": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "larder-keeping": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "last-whisper": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "leaf-light-tread": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "loam-meal": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "lost-flock-sight": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "mire-stride": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "nudge": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "open-door-riddle": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "palm-flame": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "palm-hop": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "parting-rite": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "phantom-murmurs": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "plain-veil": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "prowler-sight": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "quick-mould": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "reforge-edge": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "root-survey": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "scout-sight": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "smelt-touch": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "soft-iron": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "spanning-light": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "stilled-sails": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "sudden-orchard": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "surface-stride": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "MAP_UTILITY"
         ]
       },
       "tainted-sense": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "thought-slip": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "DM_RESOLUTION"
         ]
       },
       "thumb-spring": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "tide-larder": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "true-north-sense": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "tumbler-ease": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "unseen-hand": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "warding-knot": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "web-of-seeming": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "weight-shift": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "wilt-mending": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "wisp-lanterns": {
-        "verdict": "NONE",
-        "keys": [
-          "NC"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "witness-aura": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "NC"
+          "SHEET_DURATION"
         ]
       },
       "acid-veins": {
@@ -4610,124 +4533,84 @@
         ]
       },
       "face-changer": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "lettered": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "memory-palace": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "relic-sense": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "sacred-sight": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "unremarked": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "weave-seer": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "weave-sense": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "crowd-reader": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "green-thumb": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "long-memory": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "marked-fate": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "night-owl": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "parade-ground-voice": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "quick-study": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "saddle-hardened": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "stone-sense": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "tongue-for-tongues": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "way-with-beasts": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "weather-eye": {
-        "verdict": "NONE",
-        "keys": [
-          "NARR"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "always-ready": {
         "verdict": "NONE",

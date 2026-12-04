@@ -58,6 +58,13 @@ const narrative = (
     spellEffects: duration ? [marker(id, duration), note(text)] : [note(text)],
 });
 
+const utility = (targeting: SpellTargeting = SELF): Override => ({
+    executionMode: 'utility',
+    targeting,
+    resolution: AUTO,
+    spellEffects: [],
+});
+
 const effects = (
     targeting: SpellTargeting,
     spellEffects: SpellEffect[],
@@ -464,10 +471,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'An illusory double of the caster appears within 500 feet and can cast spells from its position.',
                 LONG
             ),
-            'instant-summons': narrative(
-                'instant-summons',
-                'The marked object teleports to the caster hand; the DM moves it.'
-            ),
+            'instant-summons': utility(),
 
             // vitality
             aid: effects(area('ally', 3, 30), [
@@ -480,10 +484,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 false
             ),
             reincarnate: raise(1, false),
-            clone: narrative(
-                'clone',
-                'A dormant duplicate body grows; if the caster dies the soul moves into it (the DM resolves).'
-            ),
+            clone: utility(),
             'create-food-and-water': narrative(
                 'create-food-and-water',
                 'Food and water for up to 15 humanoids or 5 steeds appear.'
@@ -836,10 +837,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     'A duplicate with half the creature hit points; the DM sets its stats and abilities.'
                 ),
             ]),
-            awaken: narrative(
-                'awaken',
-                'The beast or plant gains an Intelligence of 10 and a language; the DM resolves it.'
-            ),
+            awaken: utility(),
             'planar-binding': narrative(
                 'planar-binding',
                 'The bound creature serves according to the DM ruling.',
@@ -1007,18 +1005,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 1,
                 area('ally', 5, 60)
             ),
-            'water-walk': narrative(
-                'water-walk',
-                'Creatures can walk on liquid surfaces.',
-                LONG,
-                area('ally', 10, 30)
-            ),
-            'water-breathing': narrative(
-                'water-breathing',
-                'Creatures can breathe underwater.',
-                LONG,
-                area('ally', 10, 30)
-            ),
+            'water-walk': utility(area('ally', 10, 30)),
+            'water-breathing': utility(area('ally', 10, 30)),
             'death-ward': effects(touch(), [
                 {
                     kind: 'grantAbility',
@@ -1326,10 +1314,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 ]
             ),
-            'animal-messenger': narrative(
-                'animal-messenger',
-                'A Tiny beast carries a message to a chosen recipient.'
-            ),
+            'animal-messenger': utility(),
             'arcane-eye': narrative(
                 'arcane-eye',
                 'An invisible magical eye floats up to 30 feet per turn and relays what it sees.',
@@ -1364,11 +1349,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'commune-with-nature',
                 'The caster gains knowledge of the surrounding terrain; the DM answers.'
             ),
-            'comprehend-languages': narrative(
-                'comprehend-languages',
-                'The caster understands any spoken language and read written text.',
-                LONG
-            ),
+            'comprehend-languages': utility(),
             contingency: narrative(
                 'contingency',
                 'A prepared spell triggers when the chosen condition occurs; the DM resolves it.'
@@ -1407,10 +1388,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'divination',
                 'The DM gives a truthful reply about the next seven days.'
             ),
-            druidcraft: narrative(
-                'druidcraft',
-                'A minor nature effect: weather sensor, bloom, harmless sensory effect or a small fire.'
-            ),
+            druidcraft: utility(),
             elementalism: narrative(
                 'elementalism',
                 'A minor elemental effect: gust, flame, water or earth tremor.'
@@ -1500,10 +1478,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'The soul enters a vessel and can possess creatures; the DM resolves possession.',
                 LONG
             ),
-            'magic-mouth': narrative(
-                'magic-mouth',
-                'A mouth appears on an object and speaks a message when triggered.'
-            ),
+            'magic-mouth': utility(),
             'magnificent-mansion': narrative(
                 'magnificent-mansion',
                 'A door opens to an extradimensional mansion.',
@@ -1528,10 +1503,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'mending',
                 'A single break or tear in an object is repaired.'
             ),
-            message: narrative(
-                'message',
-                'A whispered message reaches a chosen creature within range.'
-            ),
+            message: utility(),
             'mirage-arcane': narrative(
                 'mirage-arcane',
                 'The terrain looks, sounds and feels like different terrain.',
@@ -1554,24 +1526,14 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 'A passage opens through a wooden, plaster or stone surface.',
                 LONG
             ),
-            prestidigitation: narrative(
-                'prestidigitation',
-                'A minor magical trick: sensory effect, light a candle, clean or soil, chill or warm.'
-            ),
-            'private-sanctum': narrative(
-                'private-sanctum',
-                'The area is shielded from sight, sound, scrying and teleportation.',
-                LONG
-            ),
+            prestidigitation: utility(),
+            'private-sanctum': utility(),
             'programmed-illusion': narrative(
                 'programmed-illusion',
                 'An illusion plays out when a trigger occurs.',
                 LONG
             ),
-            'purify-food-and-drink': narrative(
-                'purify-food-and-drink',
-                'Food and drink in a 5-foot radius are purified of poison and disease.'
-            ),
+            'purify-food-and-drink': utility(),
             scrying: narrative(
                 'scrying',
                 'The caster sees and hears a chosen creature on the same plane (Wisdom save for unwilling).',
@@ -1592,48 +1554,19 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 LONG,
                 touch()
             ),
-            'speak-with-animals': narrative(
-                'speak-with-animals',
-                'The caster can talk to beasts.',
-                LONG
-            ),
-            'speak-with-dead': narrative(
-                'speak-with-dead',
-                'A corpse answers up to five questions.',
-                MINUTE
-            ),
-            'speak-with-plants': narrative(
-                'speak-with-plants',
-                'The caster can talk to plants and command them within 30 feet.',
-                MINUTE
-            ),
+            'speak-with-animals': utility(),
+            'speak-with-dead': utility(),
+            'speak-with-plants': utility(),
             'telepathic-bond': narrative(
                 'telepathic-bond',
                 'Willing creatures communicate telepathically at any distance on the same plane.',
                 LONG,
                 area('ally', 8, 30)
             ),
-            thaumaturgy: narrative(
-                'thaumaturgy',
-                'A minor wonder: altered voice, flickering flames, tremors or a harmless sound.'
-            ),
-            tongues: narrative(
-                'tongues',
-                'The target understands any spoken language and is understood by all.',
-                LONG,
-                touch()
-            ),
-            'gentle-repose': narrative(
-                'gentle-repose',
-                'The corpse cannot become undead and does not decay.',
-                LONG,
-                touch()
-            ),
-            'meld-into-stone': narrative(
-                'meld-into-stone',
-                'The caster merges into a stone object and can hear the surroundings.',
-                LONG
-            ),
+            thaumaturgy: utility(),
+            tongues: utility(touch()),
+            'gentle-repose': utility(touch()),
+            'meld-into-stone': utility(),
             'tiny-hut': effects(
                 {
                     kind: 'template',
@@ -1686,11 +1619,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     ),
                 ]
             ),
-            'zone-of-truth': narrative(
-                'zone-of-truth',
-                'Creatures in the 15-foot sphere that fail a Charisma save cannot speak a deliberate lie.',
-                LONG
-            ),
+            'zone-of-truth': utility(),
             wish: effects(SELF, [
                 {
                     kind: 'chooseOne',

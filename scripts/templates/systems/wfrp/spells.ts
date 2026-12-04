@@ -665,7 +665,8 @@ export function spellIssues(row: Row): string[] {
 
     const attribute = attributes.length > 0 ? attributes : null;
 
-    const manual = row.executionMode === 'manual';
+    const manual =
+        row.executionMode === 'manual' || row.executionMode === 'utility';
 
     const flat = row.damageBonus !== undefined;
 
@@ -674,7 +675,7 @@ export function spellIssues(row: Row): string[] {
         row.executionMode !== 'native' &&
         !manual
     )
-        issues.push('executionMode must be "native" or "manual"');
+        issues.push('executionMode must be "native", "manual" or "utility"');
 
     if (
         row.concentration !== undefined &&
