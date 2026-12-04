@@ -1,3 +1,8 @@
+import {
+    BATTLE_MAP_KINDS,
+    type BattleMapEffect,
+    type WorldTravelEffect,
+} from '@/lib/utils/spells/model/map-effects';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
 
@@ -55,4 +60,43 @@ export function sheetTargetLimit(targeting: SpellDefinition['targeting']): numbe
 
 export function asksDm(def: Pick<SpellDefinition, 'effects'>): boolean {
     return def.effects.some((e) => e.kind === 'askDm');
+}
+
+export function battleMapEffectsOf(
+    def: Pick<SpellDefinition, 'effects'>,
+    optionIndex?: number
+): BattleMapEffect[] {
+    const isMap = (e: { kind: string }): e is BattleMapEffect =>
+        BATTLE_MAP_KINDS.includes(e.kind);
+
+    return def.effects.flatMap((e) => {
+        if (e.kind !== 'chooseOne') return isMap(e) ? [e] : [];
+
+        const option = optionIndex === undefined ? undefined : e.options[optionIndex];
+
+        return option && isMap(option) ? [option] : [];
+    });
+}
+
+export function worldTravelOf(
+    def: Pick<SpellDefinition, 'effects'>
+): WorldTravelEffect | undefined {
+    return def.effects.find(
+        (e): e is WorldTravelEffect => e.kind === 'worldTravel'
+    );
+}
+
+export function castableOutOfCombat(spell: {
+    executionMode?: string | null;
+    definition?: Pick<SpellDefinition, 'effects'> | null;
+    spellEffects?: unknown;
+}): boolean {
+    if (isUtilitySpell(spell)) return true;
+
+    const effects = spell.definition?.effects ?? spell.spellEffects;
+
+    return (
+        Array.isArray(effects) &&
+        effects.some((e) => (e as { kind?: string })?.kind === 'worldTravel')
+    );
 }

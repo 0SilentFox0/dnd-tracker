@@ -1331,7 +1331,22 @@
       },
       "terrainSegments": "segments of {feet} ft (AC {ac}, {hp} HP{hasVulnerable, select, yes {, vulnerable: {vulnerable}} other {}}{hasResistant, select, yes {, resistant: {resistant}} other {}}{hasImmune, select, yes {, immune: {immune}} other {}})",
       "teleportSelfRange": "the caster teleports up to {feet} ft to the aimed cell",
-      "teleportSelfPassenger": "carries an adjacent ally"
+      "teleportSelfPassenger": "carries an adjacent ally",
+      "revealFog": "reveals fog within {radius} ft for {rounds}",
+      "remoteSensor": "eye: {hasRadius, select, yes {radius {radius} ft} other {fog vision radius}}, {rounds}{hasMove, select, yes {, moves {feet} ft as {by, select, bonusAction {a bonus action} other {an action}}} other {}}",
+      "showTokens": "shows creatures within {radius} ft for {rounds}",
+      "setWeather": "weather: {weather}",
+      "worldTravel": "travels to a world marker (+{companions} companions)",
+      "weather": {
+        "rain": "rain",
+        "storm": "storm",
+        "snow": "snow",
+        "blizzard": "blizzard",
+        "fog": "fog",
+        "embers": "fire",
+        "crypt": "crypt",
+        "clear": "clear sky"
+      }
     }
   },
   "damageTypes": {

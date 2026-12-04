@@ -227,6 +227,31 @@ export const SPELL_ONLY_FIXTURES: Record<string, Fixture> = {
     phantom: { effect: { kind: 'phantom' } },
     interruptCast: { effect: { kind: 'interruptCast' } },
     askDm: { effect: { kind: 'askDm' } },
+    revealFog: {
+        effect: { kind: 'revealFog', radiusFeet: 30, rounds: 10, at: 'aim' },
+        edit: { id: 'at', value: 'caster', patch: { at: 'caster' } },
+    },
+    remoteSensor: {
+        effect: { kind: 'remoteSensor', rounds: 10, at: 'aim' },
+        edit: { id: 'at', value: 'target', patch: { at: 'target' } },
+    },
+    showTokens: {
+        effect: {
+            kind: 'showTokens',
+            radiusFeet: 30,
+            rounds: 10,
+            at: 'caster',
+        },
+        edit: { id: 'at', value: 'aim', patch: { at: 'aim' } },
+    },
+    setWeather: {
+        effect: { kind: 'setWeather', weather: 'rain' },
+        edit: { id: 'weather', value: 'clear', patch: { weather: 'clear' } },
+    },
+    worldTravel: {
+        effect: { kind: 'worldTravel', companions: 2 },
+        edit: { id: 'companions', value: '5', patch: { companions: 5 } },
+    },
     sheetEffect: {
         effect: {
             kind: 'sheetEffect',

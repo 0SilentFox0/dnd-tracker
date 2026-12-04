@@ -4,7 +4,6 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { EffectMarker } from '@/lib/constants/battle';
 import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
-import { MONSTER_SIZES } from '@/lib/constants/monster';
 import {
     GRAPPLED_BY_CASTER,
     TARGETING_BOUNDS,
@@ -15,10 +14,7 @@ import {
     DurationSchema,
     FormulaSchema,
 } from '@/lib/utils/abilities/schema/common';
-import {
-    ConditionSchema,
-    sizeRangeValid,
-} from '@/lib/utils/abilities/schema/conditions';
+import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
 import {
     BASE_EFFECTS,
     isBakedStat,
@@ -32,6 +28,17 @@ import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
+import {
+    MAP_ANCHOR_ISSUE,
+    MAP_EFFECT_SCHEMAS,
+    mapEffectAnchorFits,
+    SetWeatherSchema,
+} from '@/lib/utils/spells/model/map-effects';
+import {
+    bounded,
+    orFormula,
+    SpellTargetFilterSchema,
+} from '@/lib/utils/spells/model/primitives';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import {
     ATTACK_TARGET_ISSUE,
@@ -149,15 +156,6 @@ export const TEMPLATE_SHAPES = [
 
 export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
-const bounded = (key: keyof typeof TARGETING_BOUNDS) =>
-    z
-        .number()
-        .int()
-        .min(TARGETING_BOUNDS[key][0])
-        .max(TARGETING_BOUNDS[key][1]);
-
-const orFormula = <N extends z.ZodType>(n: N) => z.union([n, FormulaSchema]);
-
 export const ZoneTriggerSchema = z.object({
     save: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
     effects: z
@@ -230,39 +228,7 @@ export const CastZoneSchema = zoneSchema(bounded('zoneRounds'));
 export type SpellZone = z.infer<typeof SpellZoneSchema>;
 export type CastZone = z.infer<typeof CastZoneSchema>;
 
-export const SpellTargetFilterSchema = z.object({
-    creatureTypes: z
-        .array(z.string().trim().min(1).max(40))
-        .min(1)
-        .max(10)
-        .optional(),
-    /** Rule-system target tags, any of which must hold (e.g. a creature trait) */
-    tags: z.array(z.string().trim().min(1).max(40)).min(1).max(5).optional(),
-    maxCr: z.number().min(0).max(30).optional(),
-    maxCrPerLevel: z.number().min(0).max(5).optional(),
-    movement: z.literal('fly').optional(),
-    sizes: z
-        .object({
-            min: z.enum(MONSTER_SIZES).optional(),
-            max: z.enum(MONSTER_SIZES).optional(),
-        })
-        .refine(sizeRangeValid, { message: 'abilities.validation.sizeRange' })
-        .optional(),
-    /** Conditions the target must carry, any of them; GRAPPLED_BY_CASTER is a special key */
-    conditions: z
-        .array(z.string().trim().min(1).max(40))
-        .min(1)
-        .max(6)
-        .optional(),
-    excludeCreatureTypes: z
-        .array(z.string().trim().min(1).max(40))
-        .min(1)
-        .max(10)
-        .optional(),
-    requiresLineOfSight: z.literal(true).optional(),
-});
-
-export { GRAPPLED_BY_CASTER };
+export { GRAPPLED_BY_CASTER, SpellTargetFilterSchema };
 
 const filterField = SpellTargetFilterSchema.optional();
 
@@ -727,6 +693,7 @@ const ChooseOneSchema = z.object({
                 TransformSchema,
                 NaturalWeaponSchema,
                 WeaponOverrideSchema,
+                SetWeatherSchema,
             ])
         )
         .min(2)
@@ -754,6 +721,7 @@ const SPELL_ONLY_EFFECTS = [
     PhantomSchema,
     InterruptCastSchema,
     ...UTILITY_EFFECT_SCHEMAS,
+    ...MAP_EFFECT_SCHEMAS,
 ] as const;
 
 export const SPELL_ONLY_EFFECT_KINDS = SPELL_ONLY_EFFECTS.map(
@@ -827,7 +795,8 @@ export const SpellDefinitionSchema = z
         perObjectFeet: z.number().int().min(5).max(60).optional(),
     })
     .refine(attackNeedsEnemy, ATTACK_TARGET_ISSUE)
-    .refine(utilityOnlyKindsAllowed, UTILITY_ONLY_ISSUE);
+    .refine(utilityOnlyKindsAllowed, UTILITY_ONLY_ISSUE)
+    .refine(mapEffectAnchorFits, MAP_ANCHOR_ISSUE);
 
 export type SpellCost = z.infer<typeof SpellCostSchema>;
 

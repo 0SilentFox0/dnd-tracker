@@ -1331,7 +1331,22 @@
       },
       "terrainSegments": "сегменти по {feet} фт (AC {ac}, {hp} HP{hasVulnerable, select, yes {, вразливість: {vulnerable}} other {}}{hasResistant, select, yes {, стійкість: {resistant}} other {}}{hasImmune, select, yes {, імунітет: {immune}} other {}})",
       "teleportSelfRange": "заклиначка телепортується до {feet} фт в обрану клітинку",
-      "teleportSelfPassenger": "переносить сусіднього союзника"
+      "teleportSelfPassenger": "переносить сусіднього союзника",
+      "revealFog": "відкриває туман у радіусі {radius} фт на {rounds}",
+      "remoteSensor": "око: {hasRadius, select, yes {радіус {radius} фт} other {радіус огляду туману}}, {rounds}{hasMove, select, yes {, рухається на {feet} фт {by, select, bonusAction {бонусною дією} other {дією}}} other {}}",
+      "showTokens": "показує істот у радіусі {radius} фт на {rounds}",
+      "setWeather": "погода: {weather}",
+      "worldTravel": "подорож до маркера світу (+{companions} супутників)",
+      "weather": {
+        "rain": "дощ",
+        "storm": "буря",
+        "snow": "сніг",
+        "blizzard": "завірюха",
+        "fog": "туман",
+        "embers": "вогонь",
+        "crypt": "склеп",
+        "clear": "ясно"
+      }
     }
   },
   "damageTypes": {

@@ -69,12 +69,14 @@ interface SpellTargetFilterFieldsProps {
     value: SpellTargetFilter | undefined;
     onChange: (next: SpellTargetFilter | undefined) => void;
     idPrefix?: string;
+    listsOnly?: boolean;
 }
 
 export function SpellTargetFilterFields({
     value,
     onChange,
     idPrefix = 'filter',
+    listsOnly = false,
 }: SpellTargetFilterFieldsProps) {
     const t = useTranslator();
 
@@ -160,6 +162,8 @@ export function SpellTargetFilterFields({
                         onChange={(v) => set('tags', v)}
                     />
                 </div>
+                {!listsOnly && (
+                    <>
                 <div>
                     <Label htmlFor={`${idPrefix}-max-cr`}>{tf('maxCr')}</Label>
                     <OptionalNumber
@@ -223,12 +227,16 @@ export function SpellTargetFilterFields({
                         set('requiresLineOfSight', on ? true : undefined)
                     }
                 />
-                <div className="col-span-2">
-                    <FieldErrors
-                        errors={errors}
-                        testId={`field-errors-${idPrefix}`}
-                    />
-                </div>
+                    </>
+                )}
+                {!listsOnly && (
+                    <div className="col-span-2">
+                        <FieldErrors
+                            errors={errors}
+                            testId={`field-errors-${idPrefix}`}
+                        />
+                    </div>
+                )}
             </div>
         </Disclosure>
     );

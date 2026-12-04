@@ -36,6 +36,11 @@ const DEFAULTS: { [K in SpellOnlyKind]: Omit<SpellOnlyEffect<K>, 'kind'> } = {
     interruptCast: {},
     sheetEffect: { duration: { amount: 1, unit: 'hour' } },
     askDm: {},
+    revealFog: { radiusFeet: 30, rounds: 10, at: 'aim' },
+    remoteSensor: { rounds: 10, at: 'aim' },
+    showTokens: { radiusFeet: 30, rounds: 10, at: 'caster' },
+    setWeather: { weather: 'rain' },
+    worldTravel: { companions: 0 },
     createTerrain: {
         terrain: 'difficult',
         shape: 'cell',

@@ -140,7 +140,15 @@ export const readsEventDamage = (e: Effect) =>
 
 type ChooseOneSpellOnlyKind = Extract<
     ChooseOneOption,
-    { kind: 'grantAbility' | 'summonInline' | 'transform' | 'naturalWeapon' | 'weaponOverride' }
+    {
+        kind:
+            | 'grantAbility'
+            | 'summonInline'
+            | 'transform'
+            | 'naturalWeapon'
+            | 'weaponOverride'
+            | 'setWeather';
+    }
 >['kind'];
 
 export const SPELL_ONLY_KINDS = new Set<string>([
@@ -164,6 +172,11 @@ export const SPELL_ONLY_KINDS = new Set<string>([
     'suppressConditions',
     'sheetEffect',
     'askDm',
+    'revealFog',
+    'remoteSensor',
+    'showTokens',
+    'setWeather',
+    'worldTravel',
 ]);
 
 const isPlainOption = (

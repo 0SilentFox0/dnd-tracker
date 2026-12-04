@@ -31,12 +31,17 @@ describe('spell-only kinds', () => {
             'moveSummon',
             'naturalWeapon',
             'phantom',
+            'remoteSensor',
+            'revealFog',
+            'setWeather',
             'sheetEffect',
+            'showTokens',
             'summonInline',
             'suppressConditions',
             'teleportSelf',
             'transform',
             'weaponOverride',
+            'worldTravel',
         ]);
     });
 

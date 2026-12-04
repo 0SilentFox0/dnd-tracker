@@ -21,7 +21,12 @@
       "transform": "Transform",
       "naturalWeapon": "Natural weapon",
       "weaponOverride": "Weapon override",
-      "suppressConditions": "Suppress conditions"
+      "suppressConditions": "Suppress conditions",
+      "revealFog": "Reveal fog",
+      "remoteSensor": "Remote sensor (eye)",
+      "showTokens": "Sense creatures",
+      "setWeather": "Set weather",
+      "worldTravel": "Travel to a world marker"
     },
     "fields": {
       "sheetEffect": {
@@ -194,6 +199,31 @@
       "teleportSelf": {
         "feet": "Max distance (feet)",
         "passenger": "Carry adjacent ally"
+      },
+      "revealFog": {
+        "radiusFeet": "Radius (ft)",
+        "rounds": "Rounds",
+        "at": "Centre"
+      },
+      "remoteSensor": {
+        "radiusFeet": "Radius (ft, empty = fog vision radius)",
+        "rounds": "Rounds",
+        "at": "Centre",
+        "move": "Sensor can move",
+        "moveFeet": "Move (ft)",
+        "moveBy": "Moves with"
+      },
+      "showTokens": {
+        "radiusFeet": "Radius (ft)",
+        "rounds": "Rounds",
+        "at": "Centre",
+        "filter": "Which creatures"
+      },
+      "setWeather": {
+        "weather": "Weather"
+      },
+      "worldTravel": {
+        "companions": "Companions (up to)"
       }
     },
     "options": {
@@ -286,6 +316,25 @@
         "none": "None",
         "half": "Half",
         "threeQuarters": "Three-quarters"
+      },
+      "at": {
+        "aim": "Aimed point",
+        "caster": "Caster",
+        "target": "First target"
+      },
+      "moveBy": {
+        "action": "Action",
+        "bonusAction": "Bonus action"
+      },
+      "weather": {
+        "rain": "rain",
+        "storm": "storm",
+        "snow": "snow",
+        "blizzard": "blizzard",
+        "fog": "fog",
+        "embers": "fire",
+        "crypt": "crypt",
+        "clear": "clear sky"
       }
     },
     "hints": {
@@ -299,7 +348,12 @@
       "burst": "Hit or miss, everyone within the radius of the first target makes the save (the trigger below) against one shared dice roll.",
       "moveSummon": "Moves the object this caster summoned with the spell toward the aimed cell, stopping at the first blocked cell.",
       "revertAtZero": "At 0 HP of the form it reverts; excess damage carries over to the normal form.",
-      "summonScaling": "Formulas may use slotLevel, spellLevel, spellDc, spellAttack, casterMaxHp and the caster's formula variables, e.g. 10 * (slotLevel - 2)."
+      "summonScaling": "Formulas may use slotLevel, spellLevel, spellDc, spellAttack, casterMaxHp and the caster's formula variables, e.g. 10 * (slotLevel - 2).",
+      "revealFog": "Cells within the radius that the centre can see are revealed to the caster's side for the duration (walls still block).",
+      "remoteSensor": "A sensor that shows what is around it to the caster's side; only the owner and the DM see the eye on the map.",
+      "showTokens": "Creatures matching the filter that stand within the radius are shown through the fog.",
+      "setWeather": "Changes the battle map weather when the spell is cast. In a caster's choice, only the picked option applies.",
+      "worldTravel": "Out of battle moves the caster and up to N companions to a world map marker the caster knows. Does nothing in battle."
     },
     "delete": "Remove effect",
     "nested": {

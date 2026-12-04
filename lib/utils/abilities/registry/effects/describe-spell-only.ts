@@ -26,6 +26,11 @@ type SpellOnly = Extract<
             | 'moveSelf'
             | 'teleportSelf'
             | 'createTerrain'
+            | 'revealFog'
+            | 'remoteSensor'
+            | 'showTokens'
+            | 'setWeather'
+            | 'worldTravel'
             | 'chooseOne';
     }
 >;
@@ -51,11 +56,21 @@ const SPELL_ONLY_KINDS = new Set([
     'moveSelf',
     'teleportSelf',
     'createTerrain',
+    'revealFog',
+    'remoteSensor',
+    'showTokens',
+    'setWeather',
+    'worldTravel',
     'chooseOne',
 ]);
 
 export const isSpellOnlyEffect = (e: { kind: string }): e is SpellOnly =>
     SPELL_ONLY_KINDS.has(e.kind);
+
+type NumOrFormula = number | { formula: string };
+
+const amountOf = (v: NumOrFormula): string | number =>
+    typeof v === 'number' ? v : v.formula;
 
 const yn = (v: unknown) => (v ? 'yes' : 'no');
 
@@ -327,6 +342,48 @@ export function describeSpellOnly(
                 seg('summary.spellOnly.suppressConditions', {
                     conditions: effect.conditions.join(', '),
                     rounds: durationSeg(effect.rounds),
+                }),
+            ];
+
+        case 'revealFog':
+            return [
+                seg('summary.spellOnly.revealFog', {
+                    radius: amountOf(effect.radiusFeet),
+                    rounds: durationSeg(effect.rounds),
+                }),
+            ];
+
+        case 'remoteSensor':
+            return [
+                seg('summary.spellOnly.remoteSensor', {
+                    hasRadius: yn(effect.radiusFeet),
+                    radius: effect.radiusFeet ? amountOf(effect.radiusFeet) : 0,
+                    rounds: durationSeg(effect.rounds),
+                    hasMove: yn(effect.move),
+                    feet: effect.move ? amountOf(effect.move.feet) : 0,
+                    by: effect.move?.by ?? 'action',
+                }),
+            ];
+
+        case 'showTokens':
+            return [
+                seg('summary.spellOnly.showTokens', {
+                    radius: amountOf(effect.radiusFeet),
+                    rounds: durationSeg(effect.rounds),
+                }),
+            ];
+
+        case 'setWeather':
+            return [
+                seg('summary.spellOnly.setWeather', {
+                    weather: seg(`summary.spellOnly.weather.${effect.weather}`),
+                }),
+            ];
+
+        case 'worldTravel':
+            return [
+                seg('summary.spellOnly.worldTravel', {
+                    companions: effect.companions,
                 }),
             ];
 
