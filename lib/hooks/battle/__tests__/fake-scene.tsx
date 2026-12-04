@@ -190,6 +190,7 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         bonusAction: mutation(),
         abilityAction: mutation(),
         zoneMove: mutation(),
+        sensorMove: mutation(),
         nextTurn: mutation(),
         system: mutation(async () => ({
             moraleResult: {
@@ -351,6 +352,7 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         mutateAsync: actions.attack.mutateAsync,
         castSpell: actions.castSpell.mutateAsync,
         bonusAction: actions.bonusAction.mutateAsync,
+        sensorMove: actions.sensorMove.mutateAsync,
         abilityAction: actions.abilityAction.mutateAsync,
         nextTurn: actions.nextTurn.mutateAsync,
         move: actions.move.mutate,

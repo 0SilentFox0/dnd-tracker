@@ -124,10 +124,12 @@ export function BonusActionPicker({
                             >
                                 <Move className="size-10 shrink-0 p-2 text-hud-accent-fg" />
                                 <span className="hud-sc block font-bold">
-                                    {t('zones.moveTile', {
-                                        name: zone.name,
-                                        feet: zone.feet,
-                                    })}
+                                    {t(
+                                        zone.kind === 'sensor'
+                                            ? 'zones.moveEyeTile'
+                                            : 'zones.moveTile',
+                                        { name: zone.name, feet: zone.feet }
+                                    )}
                                 </span>
                             </HudButton>
                         ))}

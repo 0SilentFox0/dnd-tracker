@@ -3,6 +3,7 @@ import type { PointerEvent, RefObject } from 'react';
 import type { TileRenderState } from './tiles/TileCanvas';
 import type { ArtPreviewState } from './battle-map-types';
 
+import type { SensorEye } from '@/components/battle/map/fog/MapSensorsLayer';
 import type { EdgeEditing, MapDoorsTool, ModeTools } from '@/lib/hooks/battle';
 import type { GridWindow } from '@/lib/utils/battle/grid';
 import type { BattleParticipant } from '@/types/battle';
@@ -48,6 +49,7 @@ export interface MapStageEditing {
         visible: ReadonlySet<string>;
         explored: ReadonlySet<string>;
         dmEditing: boolean;
+        sensors?: readonly SensorEye[];
     };
 }
 

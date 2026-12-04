@@ -25,6 +25,7 @@ import type {
     mazeMarkSchema,
     moveSchema,
     patchParticipantSchema,
+    sensorMoveSchema,
     zoneMoveSchema,
 } from '@/lib/schemas/battles';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -214,6 +215,8 @@ export type BonusActionData = z.infer<typeof bonusActionSchema>;
 export type AuraZoneData = z.infer<typeof auraZoneSchema>;
 
 export type ZoneMoveData = z.infer<typeof zoneMoveSchema>;
+
+export type SensorMoveData = z.infer<typeof sensorMoveSchema>;
 
 export type MoveParticipantData = z.infer<typeof moveSchema>;
 

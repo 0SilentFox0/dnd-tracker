@@ -32,6 +32,7 @@ import type {
     MazeMarkData,
     MoveParticipantData,
     PatchParticipantData,
+    SensorMoveData,
     SpellCastData,
     ZoneMoveData,
 } from '@/types/api';
@@ -171,6 +172,7 @@ export const battleOps = {
     abilityAction: op<AbilityActionData>({ path: '/ability-action' }),
     auraZone: op<AuraZoneData>({ path: '/aura-zone' }),
     zoneMove: op<ZoneMoveData>({ path: '/zone-move' }),
+    sensorMove: op<SensorMoveData>({ path: '/sensor-move' }),
     move: op<MoveParticipantData>({ path: '/move' }),
     mapTerrain: op<MapTerrainData, MapTerrainResponse>({
         path: '/map-terrain',

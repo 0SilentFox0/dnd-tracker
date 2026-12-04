@@ -34,6 +34,7 @@ export const BATTLE_COMMANDS = [
     'reveal-participant',
     'rollback',
     'scale-units',
+    'sensor-move',
     'spell',
     'start',
     'swap-gear',

@@ -198,7 +198,8 @@
     "confirm": "Підтвердити · {picked}/{max}"
   },
   "zones": {
-    "moveTile": "Пересунути «{name}» · до {feet} фт"
+    "moveTile": "Пересунути «{name}» · до {feet} фт",
+    "moveEyeTile": "Пересунути око «{name}» · до {feet} фт"
   },
   "aura": {
     "title": "Зона аури · {name}",

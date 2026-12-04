@@ -26,6 +26,7 @@ import {
     moveSchema,
     nextTurnSchema,
     patchParticipantSchema,
+    sensorMoveSchema,
     zoneMoveSchema,
 } from '@/lib/schemas/battles';
 import { ContentError } from '@/lib/server/content/errors';
@@ -210,6 +211,19 @@ const OPERATIONS: Record<string, Loader> = {
             );
 
             return { schema: zoneMoveSchema, mutate: zoneMoveMutation };
+        },
+    }),
+    'sensor-move': operation({
+        access: MEMBER,
+        blockedByMode: true,
+        rateLimitScope: 'abilityAction',
+        respond: 'wrapped',
+        load: async () => {
+            const { sensorMoveMutation } = await import(
+                '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation'
+            );
+
+            return { schema: sensorMoveSchema, mutate: sensorMoveMutation };
         },
     }),
     'bonus-action': operation({

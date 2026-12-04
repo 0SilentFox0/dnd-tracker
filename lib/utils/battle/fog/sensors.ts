@@ -140,3 +140,15 @@ export function pruneExpiredMapEffects(
 
     return pruneExpiredSensors(terrain ?? map, round) ?? terrain;
 }
+
+export function eyesVisibleTo(
+    map: BattleMapConfig | null | undefined,
+    participants: readonly BattleParticipant[],
+    viewer: { isDM: boolean; userId: string | null }
+): Array<{ id: string; centre: GridPoint; radius: number }> {
+    return liveSensorsOf(map, participants).flatMap((s) =>
+        s.sensor.eye && (viewer.isDM || s.owner === viewer.userId)
+            ? [{ id: s.id, centre: s.centre, radius: s.sensor.radius }]
+            : []
+    );
+}

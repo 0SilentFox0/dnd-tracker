@@ -1,5 +1,6 @@
 import type { TileRenderState } from './tiles/TileCanvas';
 
+import type { SensorEye } from '@/components/battle/map/fog/MapSensorsLayer';
 import type { EdgeEditing, MapDoorsTool, ModeTools } from '@/lib/hooks/battle';
 import type { FogBrush } from '@/lib/hooks/battle';
 import type { EditorStamps } from '@/lib/hooks/battle-maps';
@@ -60,6 +61,7 @@ export interface BattleMapEditing {
         visible: ReadonlySet<string>;
         explored: ReadonlySet<string>;
         dmEditing: boolean;
+        sensors?: readonly SensorEye[];
         active: boolean;
         brush: FogBrush;
         onStroke(cells: GridPoint[]): void;

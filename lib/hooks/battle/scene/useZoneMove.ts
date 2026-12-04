@@ -42,6 +42,8 @@ export function useZoneMoveAim(
 
     const { mutateAsync } = actions.zoneMove;
 
+    const moveSensor = actions.sensorMove.mutateAsync;
+
     const size = cellFeetOf(rules) * 3;
 
     useEffect(() => {
@@ -53,12 +55,15 @@ export function useZoneMoveAim(
             range: aiming.feet,
             onAim: (to: GridPoint) => {
                 setAiming(null);
-                void mutateAsync({ zoneId: aiming.id, to }).catch(() => {});
+                void (aiming.kind === 'sensor'
+                    ? moveSensor({ sensorId: aiming.id, to })
+                    : mutateAsync({ zoneId: aiming.id, to })
+                ).catch(() => {});
             },
         });
 
         return () => setMapAim(null);
-    }, [aiming, casterId, size, setMapAim, mutateAsync]);
+    }, [aiming, casterId, size, setMapAim, mutateAsync, moveSensor]);
 
     useEscape(!!aiming, () => setAiming(null), {
         target: 'window',
@@ -78,6 +83,6 @@ export function useZoneMoveAim(
         aiming,
         start,
         cancel: useCallback(() => setAiming(null), []),
-        isPending: actions.zoneMove.isPending,
+        isPending: actions.zoneMove.isPending || actions.sensorMove.isPending,
     };
 }

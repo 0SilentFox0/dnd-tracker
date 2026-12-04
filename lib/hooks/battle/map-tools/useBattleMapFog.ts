@@ -6,6 +6,7 @@ import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import { useFogMemory } from '@/lib/hooks/battle/map-tools/useFogMemory';
 import type { BattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
 import { fogModeOf, fogViewOf } from '@/lib/utils/battle/fog/participant-visibility';
+import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 
 const TILE_CATALOG_CELLS = Object.fromEntries(
@@ -97,6 +98,11 @@ export function useBattleMapFog(scene: BattleMapScene) {
         [participants, view.visibleIds]
     );
 
+    const sensors = useMemo(
+        () => eyesVisibleTo(map, participants, viewer),
+        [map, participants, viewer]
+    );
+
     const editing = useMemo(
         () => ({
             mode: fogMode,
@@ -104,11 +110,12 @@ export function useBattleMapFog(scene: BattleMapScene) {
             visible: view.visible,
             explored,
             dmEditing,
+            sensors,
             active: fogTool?.active ?? false,
             brush: fogTool?.brush ?? ('brush' as const),
             onStroke: fogTool?.applyCells ?? (() => undefined),
         }),
-        [fogMode, fogState, view.visible, explored, dmEditing, fogTool]
+        [fogMode, fogState, view.visible, explored, dmEditing, sensors, fogTool]
     );
 
     return {

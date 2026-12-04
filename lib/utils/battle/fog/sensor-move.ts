@@ -1,0 +1,109 @@
+import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
+import { textRef } from '@/lib/i18n/text-ref';
+import {
+    findParticipant,
+    isActive,
+    replaceParticipant,
+} from '@/lib/utils/abilities/engine/core/participants';
+import { liveSensorsOf } from '@/lib/utils/battle/fog/sensors';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
+import {
+    cellDistance,
+    gridOf,
+    inBounds,
+} from '@/lib/utils/battle/grid/geometry';
+import {
+    applyBonusActionUsed,
+    applyMainActionUsed,
+} from '@/lib/utils/battle/participant';
+import type { Ruleset } from '@/lib/utils/rules';
+import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { LogLine } from '@/types/text';
+
+export interface MoveSensorInput {
+    map: BattleMapConfig;
+    participants: BattleParticipant[];
+    sensorId: string;
+    actorId: string;
+    isDM: boolean;
+    onTurn: boolean;
+    to: GridPoint;
+    rules: Ruleset;
+}
+
+export type MoveSensorResult =
+    | {
+          ok: true;
+          map: BattleMapConfig;
+          participants: BattleParticipant[];
+          messages: LogLine[];
+      }
+    | { ok: false; error: ApiErrorKey };
+
+const fail = (error: ApiErrorKey): MoveSensorResult => ({ ok: false, error });
+
+export function moveSensor(input: MoveSensorInput): MoveSensorResult {
+    const { map, sensorId, actorId, isDM, to, rules } = input;
+
+    const sensor = map.sensors?.[sensorId];
+
+    if (!sensor) return fail(API_ERRORS.ZONE_MOVE_NO_ZONE);
+
+    const { move } = sensor;
+
+    if (!sensor.eye || !move) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
+
+    if (!isDM && (actorId !== sensor.casterId || !input.onTurn))
+        return fail(API_ERRORS.FORBIDDEN);
+
+    const actor = findParticipant(input.participants, actorId);
+
+    if (!actor) return fail(API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE);
+
+    const live = liveSensorsOf(map, input.participants).find(
+        (s) => s.id === sensorId
+    );
+
+    if (!live) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
+
+    if (!inBounds(map, to)) return fail(API_ERRORS.ZONE_MOVE_OFF_MAP);
+
+    if (cellDistance(live.centre, to, gridOf(map)) * cellFeetOf(rules) > move.feet)
+        return fail(API_ERRORS.ZONE_MOVE_TOO_FAR);
+
+    let participants = input.participants;
+
+    if (!isDM) {
+        if (!isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+
+        const used =
+            move.by === 'action'
+                ? actor.actionFlags.hasUsedAction
+                : actor.actionFlags.hasUsedBonusAction;
+
+        if (used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+
+        participants = replaceParticipant(
+            participants,
+            move.by === 'action'
+                ? applyMainActionUsed(actor)
+                : applyBonusActionUsed(actor)
+        );
+    }
+
+    return {
+        ok: true,
+        map: {
+            ...map,
+            sensors: { ...map.sensors, [sensorId]: { ...sensor, anchor: { cell: to } } },
+        },
+        participants,
+        messages: [
+            textRef('battleLog.spellFx.sensorMoved', {
+                caster: actor.basicInfo.name,
+                spell: sensor.spellName,
+            }),
+        ],
+    };
+}

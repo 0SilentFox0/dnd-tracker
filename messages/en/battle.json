@@ -235,6 +235,9 @@
       "stateLocked": "Door is locked",
       "notYourTurn": "A hero opens a door on their own turn",
       "menu": "Door"
+    },
+    "sensors": {
+      "eye": "Spell sensor"
     }
   },
   "result": {

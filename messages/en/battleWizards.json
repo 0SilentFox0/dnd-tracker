@@ -198,7 +198,8 @@
     "confirm": "Confirm · {picked}/{max}"
   },
   "zones": {
-    "moveTile": "Move “{name}” · up to {feet} ft"
+    "moveTile": "Move “{name}” · up to {feet} ft",
+    "moveEyeTile": "Move the eye “{name}” · up to {feet} ft"
   },
   "aura": {
     "title": "Aura zone · {name}",

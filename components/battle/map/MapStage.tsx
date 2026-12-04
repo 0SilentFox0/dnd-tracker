@@ -9,6 +9,7 @@ import { DoorMenu } from './edges/DoorMenu';
 import { EdgeEditor } from './edges/EdgeEditor';
 import { FogWindowContext } from './fog/fog-window-context';
 import { MapFogLayer } from './fog/MapFogLayer';
+import { MapSensorsLayer } from './fog/MapSensorsLayer';
 import { type GridCellActions, GridLayer } from './grid/GridLayer';
 import { MapPathPreview } from './grid/MapPathPreview';
 import { HazardFxCanvas } from './hazard-fx/HazardFxCanvas';
@@ -284,6 +285,7 @@ function MapStageImpl({
                         pending={view?.pendingStroke}
                     />
                 )}
+                {fog?.sensors && <MapSensorsLayer eyes={fog.sensors} grid={grid} />}
                 {edges && <EdgeEditor map={map} editing={edges} />}
                 <MapPathPreview grid={grid} preview={view?.pathPreview} />
                 {from && trajectory && (

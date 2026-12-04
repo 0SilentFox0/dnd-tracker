@@ -448,7 +448,8 @@
     "tokensSensed": "👁 {spell}: {count, plural, one {# creature} other {# creatures}} sensed",
     "weatherChanged": "🌦 {spell}: the weather changes ({weather})",
     "outOfBattleOnly": "🧭 {spell}: the journey works only outside a battle",
-    "noFog": "👁 {spell}: no map point to apply — no effect"
+    "noFog": "👁 {spell}: no map point to apply — no effect",
+    "sensorMoved": "🔭 {caster} moves “{spell}”"
   },
   "transform": {
     "targetMissing": "the transformation target was not found",

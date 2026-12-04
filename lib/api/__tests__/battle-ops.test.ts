@@ -22,6 +22,7 @@ const EXPECTED_PATHS: Record<
     abilityAction: 'ability-action',
     auraZone: 'aura-zone',
     zoneMove: 'zone-move',
+    sensorMove: 'sensor-move',
     move: 'move',
     mapTerrain: 'map-terrain',
     mapWalls: 'map-walls',

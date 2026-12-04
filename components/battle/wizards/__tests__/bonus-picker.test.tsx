@@ -310,4 +310,53 @@ describe('BonusActionPicker', () => {
             ).toBeNull();
         });
     });
+
+    describe('remote sensor eye', () => {
+        const map = {
+            ...MAP,
+            sensors: {
+                'c#sensor0': {
+                    casterId: 'me',
+                    spellId: 'eye',
+                    spellName: 'Око',
+                    kind: 'sight' as const,
+                    anchor: { cell: { x: 2, y: 2 } },
+                    radius: 6,
+                    untilRound: 9,
+                    eye: true as const,
+                    move: { feet: 30, by: 'bonusAction' as const },
+                },
+            },
+        };
+
+        it('lists the eye as a move tile and sends sensor-move on aim', () => {
+            const { wrapper, me, value, sensorMove } = fakeScene({ map });
+
+            const setMapAim = value.intents
+                .setMapAim as unknown as ReturnType<typeof vi.fn>;
+
+            render(
+                <BonusActionPicker
+                    participant={me}
+                    open
+                    onOpenChange={() => {}}
+                    onDone={() => {}}
+                />,
+                { wrapper }
+            );
+
+            fireEvent.click(
+                screen.getByRole('button', { name: /Пересунути око «Око»/ })
+            );
+
+            const aim = setMapAim.mock.calls.at(-1)?.[0];
+
+            aim.onAim({ x: 4, y: 2 });
+
+            expect(sensorMove).toHaveBeenCalledWith({
+                sensorId: 'c#sensor0',
+                to: { x: 4, y: 2 },
+            });
+        });
+    });
 });

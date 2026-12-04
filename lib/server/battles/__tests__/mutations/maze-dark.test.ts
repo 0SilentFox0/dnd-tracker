@@ -243,6 +243,7 @@ describe('blockedByMode', () => {
             'map-walls',
             'maze-mark',
             'morale-check',
+            'sensor-move',
             'spell',
             'swap-gear',
             'zone-move',
