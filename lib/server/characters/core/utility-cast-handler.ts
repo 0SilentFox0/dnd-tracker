@@ -189,7 +189,9 @@ export async function castUtilityFor(
 
     const applyTravel = !!travel && (!test || test.success);
 
-    const result = await prisma.$transaction(async (tx) => {
+    const logId = requestId ?? randomUUID();
+
+    const committed = await prisma.$transaction(async (tx) => {
         const concentrating =
             applySheet && spell.definition.concentration
                 ? await tx.character.findMany({
@@ -310,7 +312,7 @@ export async function castUtilityFor(
 
         await writeCharacterLog(tx, [
             {
-                ...(requestId && { id: requestId }),
+                id: logId,
                 campaignId: character.campaignId,
                 characterId: character.id,
                 actorUserId: access.userId,
@@ -321,10 +323,28 @@ export async function castUtilityFor(
             },
         ]);
 
-        return { resources, log: data };
+        return { resources, log: data, previous: current };
     });
 
-    if (applyTravel && travel) await commitSpellTravel(travel, access.userId);
+    const { previous, ...result } = committed;
+
+    if (applyTravel && travel) {
+        try {
+            await commitSpellTravel(travel, access.userId);
+        } catch (err) {
+            await prisma.$transaction(async (tx) => {
+                if (result.resources !== previous)
+                    await tx.character.update({
+                        where: { id: character.id },
+                        data: { resources: previous as Prisma.InputJsonValue },
+                    });
+
+                await tx.characterLog.deleteMany({ where: { id: logId } });
+            });
+
+            throw err;
+        }
+    }
 
     if (requestId) {
         const userIds = access.campaign.members

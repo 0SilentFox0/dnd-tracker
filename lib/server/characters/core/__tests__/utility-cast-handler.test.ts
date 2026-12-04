@@ -18,6 +18,7 @@ const concentratingFindMany = vi.fn();
 const tx = {
     character: { update: vi.fn(), findMany: concentratingFindMany },
     campaign: { findUniqueOrThrow: vi.fn() },
+    characterLog: { deleteMany: vi.fn() },
 };
 
 const notifyPlayers = vi.fn();
@@ -325,6 +326,27 @@ describe('castUtilityFor', () => {
                 companions: 1,
             });
             expect(commitSpellTravel).toHaveBeenCalledWith({ ids: ['c'] }, 'u');
+        });
+
+        it('a failed commit restores the spend and removes the log', async () => {
+            spellFindFirst.mockResolvedValue(travelRow({ level: 1 }));
+            commitSpellTravel.mockRejectedValueOnce(new Error('boom'));
+
+            await expect(
+                castUtilityFor(gate(), { spellId: 's1', travel })
+            ).rejects.toThrow('boom');
+
+            const logId = writeCharacterLog.mock.calls[0][1][0].id;
+
+            const calls = tx.character.update.mock.calls;
+
+            expect(calls[0][0].data.resources.slotsSpent).toEqual({ '1': 2 });
+            expect(calls[calls.length - 1][0].data.resources).toEqual({
+                slotsSpent: { '1': 1 },
+            });
+            expect(tx.characterLog.deleteMany).toHaveBeenCalledWith({
+                where: { id: logId },
+            });
         });
 
         it('a failed cast test logs but does not travel', async () => {
