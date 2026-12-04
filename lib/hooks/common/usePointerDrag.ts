@@ -42,6 +42,8 @@ export function usePointerDrag<E extends Element = HTMLElement>(
 
     const session = useRef<PointerDragInfo | null>(null);
 
+    const owner = useRef<Element | null>(null);
+
     return useMemo(() => {
         const track = (e: PointerEvent<E>, drag: PointerDragInfo, activate = true) => {
             drag.current = { x: e.clientX, y: e.clientY };
@@ -78,7 +80,14 @@ export function usePointerDrag<E extends Element = HTMLElement>(
 
         const handlers: PointerDragHandlers<E> = {
             onPointerDown: (e) => {
-                if (session.current && session.current.pointerId !== e.pointerId)
+                const other = session.current;
+
+                // a session whose up/cancel never arrived (no capture held) must not block new pointers
+                if (
+                    other &&
+                    other.pointerId !== e.pointerId &&
+                    owner.current?.hasPointerCapture?.(other.pointerId)
+                )
                     return;
 
                 if (latest.current.onStart?.(e) === false) return;
@@ -92,6 +101,8 @@ export function usePointerDrag<E extends Element = HTMLElement>(
                     delta: { x: 0, y: 0 },
                     active: (latest.current.threshold ?? 0) === 0,
                 };
+
+                owner.current = e.currentTarget;
 
                 try {
                     e.currentTarget.setPointerCapture?.(e.pointerId);

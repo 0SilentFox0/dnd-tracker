@@ -5,8 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { usePointerDrag } from '../usePointerDrag';
 
-function ev(x: number, y: number, pointerId = 1) {
+function ev(x: number, y: number, pointerId = 1, captured = true) {
     const target = {
+        hasPointerCapture: vi.fn(() => captured),
         setPointerCapture: vi.fn(),
         releasePointerCapture: vi.fn(),
     };
@@ -128,6 +129,20 @@ describe('usePointerDrag', () => {
         expect(onMove.mock.calls[0][0]).toMatchObject({
             pointerId: 1,
             start: { x: 10, y: 10 },
+        });
+    });
+
+    it('a stale session without capture does not block a new pointer', () => {
+        const onMove = vi.fn();
+
+        const { result } = renderHook(() => usePointerDrag({ onMove }));
+
+        act(() => result.current.handlers.onPointerDown(ev(10, 10, 1, false).e));
+        act(() => result.current.handlers.onPointerDown(ev(50, 50, 2).e));
+        act(() => result.current.handlers.onPointerMove(ev(60, 60, 2).e));
+        expect(onMove.mock.calls[0][0]).toMatchObject({
+            pointerId: 2,
+            start: { x: 50, y: 50 },
         });
     });
 });

@@ -108,7 +108,7 @@
 Підпроєкт 2 додає: `map/` (`WorldTrails`, `WorldEnemies`), `nav/` (`TrailBubble`, `TrailLegend`), `editor/EnemyCard`, `travel/` (`SessionsPanel`, `SessionFormDialog`); хуки `useHeroDrag`, `useHeroSelection`, `useSessionForm`, `useTrailView`, `useWorldEnemies`, `useWorldSessions`, `useWorldTrail`; сервер `session-*`, `trail-handlers`, `enemy-*`.
 
 **Граблі підпроєкту 2:**
-- `PointerEvent` не має `x`/`y` у `exceedsDragThreshold` — передавати `{ x: e.clientX, y: e.clientY }`, інакше відстань NaN і drag ніколи не активується.
+- Перетягування героїв і пінів іде через `usePointerDrag` (`lib/hooks/common`) з `threshold: HERO_DRAG_THRESHOLD_PX`; ручний `setPointerCapture` не писати.
 - Нативний `dragstart` на піні (картинка/посилання) перебиває pointer-жест: `HeroCluster` ставить `onDragStart: noNativeDrag` (`preventDefault`) і `touch-action: none`; нові перетягувані піни роблять так само.
 - Шар сліду має лежати під пінами (інакше перехоплює клік по героях/маркерах) і бути `interactive` лише в `select`/`move`.
 - `P2003` на вставці запису журналу = сесію видалено між читанням і записом; повторювати з `null`, не 500.
