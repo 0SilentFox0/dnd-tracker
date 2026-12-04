@@ -1,6 +1,7 @@
 {
   "thisAction": "Ця дія",
   "log": {
+    "utilityCast": "{caster} застосовує {spell} (поза бойовою механікою)",
     "endedByDamage": "🔓 {name}: «{effect}» спадає — шкода від сторони джерела",
     "damage": "💥 {ability}: {target} −{amount} HP",
     "noHealing": "🚫 {target}: лікування не діє",

@@ -15,12 +15,14 @@ import {
     expandChosen,
 } from '@/lib/utils/battle/spell/cast/state';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/tested-resolution';
+import { castUtility } from '@/lib/utils/battle/spell/cast/utility';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
     CastSpellParams,
     CastSpellResult,
 } from '@/lib/utils/battle/types/spell-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 
 export { effectRounds } from '@/lib/utils/battle/spell/cast/begin-sustain';
 
@@ -44,6 +46,14 @@ export function castSpell(params: CastSpellParams): CastSpellResult {
 
     if (spell.definition.executionMode === 'manual')
         return refuseManual(params, spell);
+
+    return isUtilitySpell(spell.definition)
+        ? castUtility(params, spell, runCast)
+        : runCast(params, spell);
+}
+
+function runCast(params: CastSpellParams, spell: ChosenSpell): CastSpellResult {
+    const { spell: source } = params;
 
     const init = initCast(params, spell);
 

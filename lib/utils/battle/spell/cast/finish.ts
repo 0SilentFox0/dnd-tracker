@@ -29,6 +29,7 @@ import {
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
+import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { SpellCost } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -234,12 +235,17 @@ export function finishSpellAction(
               })
             : fizzled
               ? textRef('battleActions.spell.fizzled', params)
-              : parts.length > 0
-                ? textRef('battleActions.spell.castCaption', {
-                      ...params,
-                      caption: joinLines(parts, ', '),
+              : isUtilitySpell(def)
+                ? textRef('abilityText.log.utilityCast', {
+                      caster: params.name,
+                      spell: params.spell,
                   })
-                : textRef('battleActions.spell.cast', params);
+                : parts.length > 0
+                  ? textRef('battleActions.spell.castCaption', {
+                        ...params,
+                        caption: joinLines(parts, ', '),
+                    })
+                  : textRef('battleActions.spell.cast', params);
 
     const action = actionOf(
         getP(flow, casterId),

@@ -1,6 +1,7 @@
 {
   "thisAction": "This action",
   "log": {
+    "utilityCast": "{caster} casts {spell} outside combat mechanics",
     "endedByDamage": "🔓 {name}: “{effect}” ends — damage from the source's side",
     "damage": "💥 {ability}: {target} −{amount} HP",
     "noHealing": "🚫 {target}: healing has no effect",
