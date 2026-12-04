@@ -99,8 +99,7 @@ function ignoreSources(
     const { entries } = collectModifiers(
         withSelf(opts.participants ?? [], attacker),
         attacker.basicInfo.id,
-        { flag: 'ignoreResistance' },
-        opts.extra
+        { flag: 'ignoreResistance' }
     );
 
     return entries.filter(
