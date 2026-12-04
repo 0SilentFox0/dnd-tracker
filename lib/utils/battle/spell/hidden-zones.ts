@@ -1,3 +1,4 @@
+import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -50,4 +51,30 @@ export function withoutHiddenZones(
         ...(Object.keys(shownTerrain).length > 0 && { terrain: shownTerrain }),
         ...(Object.keys(shownZones).length > 0 && { spellZones: shownZones }),
     };
+}
+
+/** DM-controlled casters' sensors are the DM's secret: players get the map without them. */
+export function withoutDmSensors(
+    map: BattleMapConfig,
+    viewer: ZoneViewer,
+    participants: BattleParticipant[]
+): BattleMapConfig {
+    if (viewer.isDM || !map.sensors) return map;
+
+    const dmIds = new Set(
+        participants
+            .filter((p) => p.basicInfo.controlledBy === CONTROLLED_BY_DM)
+            .map((p) => p.basicInfo.id)
+    );
+
+    const shown = Object.fromEntries(
+        Object.entries(map.sensors).filter(([, s]) => !dmIds.has(s.casterId))
+    );
+
+    if (Object.keys(shown).length === Object.keys(map.sensors).length)
+        return map;
+
+    const { sensors: _all, ...rest } = map;
+
+    return Object.keys(shown).length ? { ...rest, sensors: shown } : rest;
 }
