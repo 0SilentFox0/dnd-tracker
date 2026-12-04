@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 
 import { AwaitingDmBanner } from '../banners/AwaitingDmBanner';
 import { BattleOverBanner } from '../banners/BattleOverBanner';
-import { ConnectionBanner } from '../banners/ConnectionBanner';
 import { BattleDrawer } from '../drawers/BattleDrawer';
 import { BattleLogButton } from '../top/BattleLogButton';
 import { BattleSettingsButton } from '../top/BattleSettingsButton';
@@ -48,7 +47,6 @@ export function SceneNotices() {
 
     return (
         <InNoticeStack>
-            <ConnectionBanner />
             {battle.status === BattleStatus.COMPLETED && <BattleOverBanner />}
             {awaiting && <AwaitingDmBanner />}
         </InNoticeStack>
