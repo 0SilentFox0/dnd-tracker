@@ -130,6 +130,7 @@
     "shortRest": "☕ Короткий відпочинок",
     "longRest": "🛏 Довгий відпочинок",
     "restClosed": "Відпочинок завершено",
+    "restAbility": "{kind, select, short {☕ Короткий відпочинок} other {🛏 Довгий відпочинок}} · {abilities}{tempHp, plural, =0 {} other { · тимчасові HP +#}}{healed, plural, =0 {} other { · відновлено HP +#}}{slots, plural, =0 {} other { · відновлено слотів: #}}",
     "hitDie": "🎲 Кістка хітів d{die}: {roll} → +{healed} HP ({hpBefore} → {hpAfter})",
     "arcaneRecovery": "🔮 Arcane Recovery: відновлено {levels} кіл слотів",
     "xp": "⭐ Досвід {amount} (разом {total}){hasNote, select, yes { · {note}} other {}}",

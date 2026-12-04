@@ -21,6 +21,15 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: vi.fn(),
 }));
+vi.mock('@/lib/server/characters/participant', () => ({
+    buildCharacterParticipant: vi.fn(async () => ({
+        participant: {
+            basicInfo: { sourceId: 'c1' },
+            combatStats: { maxHp: 10 },
+            battleData: { resolvedAbilities: [] },
+        },
+    })),
+}));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
 vi.mock('@/lib/server/campaigns/game-clock', async (orig) => ({
     ...(await orig<object>()),

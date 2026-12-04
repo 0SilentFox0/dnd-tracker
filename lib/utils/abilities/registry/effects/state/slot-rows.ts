@@ -1,4 +1,4 @@
-import { TARGET_FIELD } from '../../fields';
+import { type FieldMeta, TARGET_FIELD } from '../../fields';
 import { applyDrainSpellSlot, applyRestoreSpellSlot } from './slots';
 
 import type { Effect } from '@/lib/utils/abilities/schema';
@@ -20,7 +20,7 @@ export const SLOT_EFFECT_ROWS = {
             },
             { name: 'maxSlotLevel', input: 'number', optional: true },
             TARGET_FIELD,
-        ],
+        ] as FieldMeta[],
         describe: (e: Of<'restoreSpellSlot'>) => [
             seg('summary.effects.restoreSpellSlot', {
                 count: e.count,
@@ -33,7 +33,10 @@ export const SLOT_EFFECT_ROWS = {
     drainSpellSlot: {
         kind: 'drainSpellSlot' as const,
         static: false,
-        fields: [{ name: 'count', input: 'number' }, TARGET_FIELD],
+        fields: [
+            { name: 'count', input: 'number' },
+            TARGET_FIELD,
+        ] as FieldMeta[],
         describe: (e: Of<'drainSpellSlot'>) => [
             seg('summary.effects.drainSpellSlot', { count: e.count }),
         ],

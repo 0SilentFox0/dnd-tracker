@@ -121,6 +121,7 @@ export type AbilityEvent =
           targetId: string;
           forced: boolean;
       }
+    | { type: 'rest'; kind: 'short' | 'long'; actorId: string }
     | { type: 'kill'; actorId: string | null; targetId: string }
     | { type: 'lethalDamage'; actorId: string | null; targetId: string }
     | { type: 'effectExpired'; actorId: string; effectId: string }

@@ -1,4 +1,5 @@
 import type { CharacterLogKindValue } from '@/lib/constants/character-log';
+import type { RestAbilityGain } from '@/lib/utils/characters/resources/rest-abilities';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import {
@@ -41,6 +42,31 @@ function fromSystem(line: LogLine): DescribedLog {
         key: line.message,
         ...(line.params && { params }),
         ...(Object.keys(textParams).length > 0 && { textParams }),
+    };
+}
+
+function restAbilityLog(
+    kind: 'short' | 'long',
+    d: Record<string, unknown>
+): DescribedLog | null {
+    const gains = Array.isArray(d.restAbilities)
+        ? (d.restAbilities as RestAbilityGain[])
+        : [];
+
+    if (!gains.length) return null;
+
+    const sum = (pick: (g: RestAbilityGain) => number | undefined) =>
+        gains.reduce((n, g) => n + (pick(g) ?? 0), 0);
+
+    return {
+        key: 'rest.log.restAbility',
+        params: {
+            kind,
+            abilities: [...new Set(gains.map((g) => g.ability))].join(', '),
+            tempHp: sum((g) => g.tempHp),
+            healed: sum((g) => g.healed),
+            slots: gains.filter((g) => g.slotLevel !== undefined).length,
+        },
     };
 }
 
@@ -89,9 +115,15 @@ export function describeCharacterLog(
         case 'session':
             return { key: 'rest.log.session' };
         case 'short_rest':
-            return { key: 'rest.log.shortRest' };
         case 'long_rest':
-            return { key: 'rest.log.longRest' };
+            return (
+                restAbilityLog(e.kind === 'short_rest' ? 'short' : 'long', d) ?? {
+                    key:
+                        e.kind === 'short_rest'
+                            ? 'rest.log.shortRest'
+                            : 'rest.log.longRest',
+                }
+            );
         case 'rest_closed':
             return { key: 'rest.log.restClosed' };
         case 'hit_die':

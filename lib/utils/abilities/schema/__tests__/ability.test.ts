@@ -202,3 +202,39 @@ describe('counterAttack', () => {
         });
     });
 });
+
+describe('rest trigger', () => {
+    const base = {
+        id: 'r',
+        name: 'Rest',
+        trigger: { event: 'rest' as const },
+    };
+
+    const issues = (effect: unknown) => {
+        const r = AbilitySchema.safeParse({ ...base, effects: [effect] });
+
+        return r.success ? [] : r.error.issues.map((i) => i.message);
+    };
+
+    it('defaults kind to any and allows temp HP on all allies', () => {
+        const r = AbilitySchema.parse({
+            ...base,
+            effects: [{ kind: 'tempHp', amount: 5, target: 'allAllies' }],
+            maxTargets: 6,
+        });
+
+        expect(r.trigger).toEqual({ event: 'rest', kind: 'any' });
+    });
+
+    it('rejects damage, event targets and leveled slot restore', () => {
+        const msg = 'abilities.validation.restEffects';
+
+        expect(issues({ kind: 'dealDamage', amount: 3 })).toContain(msg);
+        expect(
+            issues({ kind: 'tempHp', amount: 3, target: 'eventTarget' })
+        ).toContain(msg);
+        expect(
+            issues({ kind: 'restoreSpellSlot', count: 1, level: 'cast' })
+        ).toContain(msg);
+    });
+});

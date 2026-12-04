@@ -68,8 +68,12 @@ onAbilityInstall(() => {
     );
 });
 
+const REST_KINDS = ['tempHp', 'heal', 'restoreSpellSlot'] as const;
+
 export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
     if (trigger.event === 'passive') return PASSIVE_KINDS;
+
+    if (trigger.event === 'rest') return [...REST_KINDS];
 
     const kinds =
         trigger.event === 'turnStart'
@@ -253,6 +257,8 @@ export function newTrigger(event: TriggerEvent): Trigger {
     switch (event) {
         case 'attack':
             return { event, phase: 'before', role: 'attacker' };
+        case 'rest':
+            return { event, kind: 'any' };
         case 'hit':
             return { event, role: 'attacker' };
         case 'miss':

@@ -12,6 +12,15 @@ vi.mock('@/lib/server/campaigns/game-clock', async (orig) => ({
     ...(await orig<object>()),
     publishGameClock: vi.fn(),
 }));
+vi.mock('@/lib/server/characters/participant', () => ({
+    buildCharacterParticipant: vi.fn(async () => ({
+        participant: {
+            basicInfo: { sourceId: '' },
+            combatStats: { maxHp: 10 },
+            battleData: { resolvedAbilities: [] },
+        },
+    })),
+}));
 vi.mock('@/lib/cache/reference-data', () => ({
     getCachedClasses: vi.fn(async () => [
         {

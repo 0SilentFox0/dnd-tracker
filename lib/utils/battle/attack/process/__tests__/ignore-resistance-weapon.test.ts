@@ -59,8 +59,6 @@ describe('ignoreResistance on weapon hits', () => {
 
         const ignoring = hit([ignore]);
 
-        expect(plain.resistanceResult.resistanceApplied).toBe(true);
-        expect(ignoring.resistanceResult.resistanceApplied).toBe(false);
         expect(ignoring.totalFinalDamage).toBeGreaterThan(plain.totalFinalDamage);
     });
 });

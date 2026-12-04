@@ -367,6 +367,7 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     spellCast: { event: 'spellCast', phase: 'after', role: 'caster' },
     moraleCheck: { event: 'moraleCheck', result: 'fail', whose: 'self' },
     bonusAction: { event: 'bonusAction' },
+    rest: { event: 'rest', kind: 'any' },
     action: { event: 'action' },
     reaction: { event: 'reaction', on: 'hitAgainst' },
 };
@@ -404,7 +405,9 @@ const triggerAbility = (trigger: Trigger, i: number): Ability => ({
     id: `trigger-${i}-${trigger.event}`,
     name: `Тригер ${i}`,
     trigger,
-    effects: [NOTE],
+    effects: [
+        trigger.event === 'rest' ? { kind: 'tempHp', amount: 5 } : NOTE,
+    ],
 });
 
 const CONDITION_BASES: Record<Condition['type'], Condition> = {

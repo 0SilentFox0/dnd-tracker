@@ -130,6 +130,7 @@
     "shortRest": "☕ Short rest",
     "longRest": "🛏 Long rest",
     "restClosed": "Rest ended",
+    "restAbility": "{kind, select, short {☕ Short rest} other {🛏 Long rest}} · {abilities}{tempHp, plural, =0 {} other { · temp HP +#}}{healed, plural, =0 {} other { · healed +#}}{slots, plural, =0 {} other { · slots restored: #}}",
     "hitDie": "🎲 Hit die d{die}: {roll} → +{healed} HP ({hpBefore} → {hpAfter})",
     "arcaneRecovery": "🔮 Arcane Recovery: recovered {levels} slot levels",
     "xp": "⭐ Experience {amount} (total {total}){hasNote, select, yes { · {note}} other {}}",

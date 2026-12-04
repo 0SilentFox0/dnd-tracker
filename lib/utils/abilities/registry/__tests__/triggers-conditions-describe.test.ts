@@ -41,6 +41,7 @@ const TRIGGERS: Trigger[] = [
     { event: 'moraleCheck', result: 'any', whose: 'self' },
     { event: 'action' },
     { event: 'bonusAction' },
+    { event: 'rest', kind: 'long' },
     { event: 'reaction', on: 'hitAgainst', whose: 'ally', rangeFt: 30 },
 ];
 

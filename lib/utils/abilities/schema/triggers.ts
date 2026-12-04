@@ -85,6 +85,10 @@ export const TriggerSchema = z.discriminatedUnion('event', [
         attackKind: z.enum(ATTACK_KINDS).optional(),
         rangeFt: z.number().int().min(5).max(600).optional(),
     }),
+    z.object({
+        event: z.literal('rest'),
+        kind: z.enum(['short', 'long', 'any']).default('any'),
+    }),
     z.object({ event: z.literal('bonusAction') }),
     z.object({ event: z.literal('action') }),
 ]);

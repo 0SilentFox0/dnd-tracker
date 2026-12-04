@@ -98,6 +98,18 @@ describe('describeCharacterLog', () => {
             '☕ Короткий відпочинок',
         ],
         [
+            {
+                kind: 'short_rest',
+                data: {
+                    restAbilities: [
+                        { ability: 'Лідер', sourceId: 'a', targetId: 'b', tempHp: 7 },
+                    ],
+                },
+            },
+            'rest.log.restAbility',
+            '☕ Короткий відпочинок · Лідер · тимчасові HP +7',
+        ],
+        [
             { kind: 'inspiration', data: { value: false } },
             'rest.log.inspirationRemoved',
             '✦ Натхнення знято',

@@ -193,9 +193,26 @@ function effectIssues(
     trigger: Trigger,
     hasCondition: boolean
 ): EffectIssue[] {
-    return trigger.event === 'passive'
-        ? passiveEffectIssues(effect, hasCondition)
-        : triggeredEffectIssues(effect, trigger, hasCondition);
+    return [
+        ...(trigger.event === 'rest' ? restEffectIssues(effect) : []),
+        ...(trigger.event === 'passive'
+            ? passiveEffectIssues(effect, hasCondition)
+            : triggeredEffectIssues(effect, trigger, hasCondition)),
+    ];
+}
+
+const REST_EFFECT_KINDS = ['tempHp', 'heal', 'restoreSpellSlot'];
+
+const REST_TARGETS = [undefined, 'self', 'allAllies'];
+
+function restEffectIssues(effect: Effect): EffectIssue[] {
+    const target = 'target' in effect ? effect.target : undefined;
+
+    return !REST_EFFECT_KINDS.includes(effect.kind) ||
+        !REST_TARGETS.includes(target) ||
+        (effect.kind === 'restoreSpellSlot' && effect.level)
+        ? [{ message: 'abilities.validation.restEffects' }]
+        : [];
 }
 
 export const AbilitySchema = z
@@ -293,7 +310,8 @@ export const AbilitySchema = z
         if (
             a.maxTargets !== undefined &&
             a.trigger.event !== 'bonusAction' &&
-            a.trigger.event !== 'action'
+            a.trigger.event !== 'action' &&
+            a.trigger.event !== 'rest'
         ) {
             ctx.addIssue({
                 code: 'custom',

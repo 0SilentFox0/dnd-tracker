@@ -1,7 +1,14 @@
 import type { FieldMeta } from './fields';
+import {
+    ATTACK_KIND,
+    id,
+    sameSide,
+    type TriggerDefinition,
+    type TriggerGroup,
+} from './trigger-kit';
+import { EXTRA_TRIGGER_ROWS } from './triggers-extra';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { AttackType } from '@/lib/constants/battle';
 import {
     findParticipant,
     isActive,
@@ -11,20 +18,7 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
-type Matcher<E extends TriggerEvent> = (
-    trigger: Extract<Trigger, { event: E }>,
-    event: AbilityEvent,
-    owner: BattleParticipant,
-    ps: BattleParticipant[]
-) => boolean;
-
-export type TriggerGroup =
-    | 'always'
-    | 'boundaries'
-    | 'myTurn'
-    | 'incoming'
-    | 'outgoing'
-    | 'other';
+export type { TriggerGroup } from './trigger-kit';
 
 export const TRIGGER_GROUPS: readonly TriggerGroup[] = [
     'always',
@@ -35,25 +29,10 @@ export const TRIGGER_GROUPS: readonly TriggerGroup[] = [
     'other',
 ];
 
-interface TriggerDefinition<E extends TriggerEvent> {
-    event: E;
-    group: TriggerGroup;
-    fields: readonly FieldMeta[];
-    matches: Matcher<E>;
-    describe?: (trigger: Extract<Trigger, { event: E }>) => Segment[];
-}
-
 const PHASE: FieldMeta = {
     name: 'phase',
     input: 'select',
     options: [{ value: 'before' }, { value: 'after' }],
-};
-
-const ATTACK_KIND: FieldMeta = {
-    name: 'attackKind',
-    input: 'select',
-    optional: true,
-    options: [{ value: AttackType.MELEE }, { value: AttackType.RANGED }],
 };
 
 const ATTACK_ROLE: FieldMeta = {
@@ -85,12 +64,8 @@ const sourceMatches = (
     return s === 'any' || (s === 'spell') === !!spellId;
 };
 
-const id = (p: BattleParticipant) => p.basicInfo.id;
-
-const sameSide = (a: BattleParticipant | undefined, b: BattleParticipant) =>
-    !!a && a.basicInfo.side === b.basicInfo.side;
-
 export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
+    ...EXTRA_TRIGGER_ROWS,
     passive: {
         event: 'passive',
         group: 'always',
@@ -370,85 +345,6 @@ export const TRIGGER_REGISTRY: { [E in TriggerEvent]: TriggerDefinition<E> } = {
                   ]
                 : []),
         ],
-    },
-    moraleCheck: {
-        event: 'moraleCheck',
-        group: 'other',
-        fields: [
-            {
-                name: 'result',
-                input: 'select',
-                options: [
-                    { value: 'success' },
-                    { value: 'fail' },
-                    { value: 'any' },
-                ],
-            },
-            {
-                name: 'whose',
-                input: 'select',
-                options: [{ value: 'self' }, { value: 'ally' }],
-            },
-        ],
-        matches: (t, e, o, ps) => {
-            if (
-                e.type !== 'moraleCheck' ||
-                (t.result !== 'any' && t.result !== e.result)
-            )
-                return false;
-
-            return t.whose === 'self'
-                ? e.actorId === id(o)
-                : e.actorId !== id(o) &&
-                      sameSide(findParticipant(ps, e.actorId), o);
-        },
-    },
-    reaction: {
-        event: 'reaction',
-        group: 'incoming',
-        fields: [
-            {
-                name: 'on',
-                input: 'select',
-                options: [{ value: 'hitAgainst' }, { value: 'damageTaken' }],
-            },
-            {
-                name: 'whose',
-                input: 'select',
-                optional: true,
-                options: [{ value: 'self' }, { value: 'ally' }],
-            },
-            ATTACK_KIND,
-            { name: 'rangeFt', input: 'number', optional: true },
-        ],
-        matches: (t, e, o) =>
-            e.type === 'reaction' &&
-            e.on === t.on &&
-            e.reactorId === id(o) &&
-            (!t.attackKind || t.attackKind === e.attackKind) &&
-            ((t.whose ?? 'self') === 'self'
-                ? e.targetId === id(o)
-                : e.targetId !== id(o)),
-        describe: (t) => [
-            ...(t.whose === 'ally'
-                ? [seg('summary.triggers.reactionAlly')]
-                : []),
-            ...(t.rangeFt
-                ? [seg('summary.triggers.rangeFt', { n: t.rangeFt })]
-                : []),
-        ],
-    },
-    action: {
-        event: 'action',
-        group: 'myTurn',
-        fields: [],
-        matches: (_t, e, o) => e.type === 'action' && e.actorId === id(o),
-    },
-    bonusAction: {
-        event: 'bonusAction',
-        group: 'myTurn',
-        fields: [],
-        matches: (_t, e, o) => e.type === 'bonusAction' && e.actorId === id(o),
     },
 };
 
