@@ -30,8 +30,6 @@ export function GameClockControl({ campaignId }: { campaignId: string }) {
 
     const valid = customMinutes >= 1 && customMinutes <= MAX_CLOCK_STEP;
 
-    const run = (minutes: number) => advance.mutateOk(minutes);
-
     return (
         <div className="flex flex-wrap items-center gap-2">
             <GameClockBadge campaignId={campaignId} />
@@ -42,7 +40,7 @@ export function GameClockControl({ campaignId }: { campaignId: string }) {
                     variant="outline"
                     size="sm"
                     disabled={advance.isPending}
-                    onClick={() => void run(s.minutes)}
+                    onClick={() => void advance.mutateOk(s.minutes)}
                 >
                     {t(s.key)}
                 </Button>
@@ -66,7 +64,7 @@ export function GameClockControl({ campaignId }: { campaignId: string }) {
                         type="button"
                         disabled={!valid || advance.isPending}
                         onClick={() =>
-                            void run(customMinutes).then((ok) => {
+                            void advance.mutateOk(customMinutes).then((ok) => {
                                 if (ok) {
                                     setOpen(false);
                                     setCustom('');
