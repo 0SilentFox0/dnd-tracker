@@ -135,6 +135,26 @@ export function describeCharacterLog(
             return { key: 'rest.log.resourcesEdit' };
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
+        case 'spell_cast': {
+            const test = d.test as { success?: boolean; miscast?: unknown };
+
+            return {
+                key: 'rest.log.spellCast',
+                params: {
+                    spell: String(d.name ?? ''),
+                    level: num('castLevel'),
+                    ritual: yes(d.ritual),
+                    test:
+                        test && typeof test === 'object'
+                            ? test.miscast
+                                ? 'miscast'
+                                : test.success
+                                  ? 'success'
+                                  : 'failure'
+                            : 'none',
+                },
+            };
+        }
         case 'battle_result':
             return {
                 key: 'rest.log.battleResult',

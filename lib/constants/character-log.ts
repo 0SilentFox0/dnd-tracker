@@ -15,6 +15,7 @@ export const CharacterLogKind = {
     RESOURCES_EDIT: 'resources_edit',
     CHOICES_EDIT: 'choices_edit',
     BATTLE_RESULT: 'battle_result',
+    SPELL_CAST: 'spell_cast',
 } as const;
 
 export type CharacterLogKindValue =

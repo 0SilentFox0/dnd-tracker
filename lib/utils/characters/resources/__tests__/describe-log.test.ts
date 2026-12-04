@@ -102,6 +102,14 @@ describe('describeCharacterLog', () => {
             'rest.log.arcaneRecovery',
             '🔮 Arcane Recovery: відновлено 3 кіл слотів',
         ],
+        [
+            {
+                kind: 'spell_cast',
+                data: { name: 'Light', castLevel: 1, ritual: true },
+            },
+            'rest.log.spellCast',
+            '✨ Закляття Light (рівень 1) · ритуал',
+        ],
     ] as const)('%j', async (entry, key, text) => {
         const described = describeCharacterLog(entry as never, D20_RULES);
 

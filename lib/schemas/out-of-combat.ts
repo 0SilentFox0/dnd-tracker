@@ -114,4 +114,12 @@ export const resourcesEditSchema = z
         'rest.validation.emptyPatch'
     );
 
+export const utilityCastSchema = z.object({
+    spellId: z.string().min(1),
+    castLevel: z.number().int().min(0).max(9).optional(),
+    ritual: z.literal(true).optional(),
+});
+
+export type UtilityCastInput = z.infer<typeof utilityCastSchema>;
+
 export type ResourcesEditInput = z.infer<typeof resourcesEditSchema>;
