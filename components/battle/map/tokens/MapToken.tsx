@@ -2,12 +2,7 @@
 
 import { type CSSProperties, memo, useMemo } from 'react';
 
-import {
-    PHONE_PORTRAIT_DROP,
-    PHONE_PORTRAIT_SHARE,
-    PORTRAIT_DROP,
-    PORTRAIT_SHARE,
-} from '../constants';
+import { portraitLayout } from '../constants';
 import { type MapPlacement, routeFrames, tokenBoxStyle } from './token-box';
 
 import { hitFlashClass, OffMapBadge, Portrait } from '@/components/battle/hud';
@@ -60,9 +55,7 @@ function MapTokenImpl({
 
     const phone = useIsMobile();
 
-    const share = phone ? PHONE_PORTRAIT_SHARE : PORTRAIT_SHARE;
-
-    const drop = phone ? PHONE_PORTRAIT_DROP : PORTRAIT_DROP;
+    const { share, drop } = portraitLayout(placement.cells ?? 1, phone);
 
     const frames = useMemo(
         () => routeFrames(route, { box, mapSize }),

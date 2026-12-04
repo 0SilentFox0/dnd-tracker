@@ -10,6 +10,20 @@ export const PHONE_PORTRAIT_DROP = 0.01;
 
 export const HP_LINE_LIFT = 0.1;
 
+// multi-cell tokens centre the portrait on their footprint and tuck the HP line under it
+export function portraitLayout(cells: number, phone: boolean) {
+    if (phone)
+        return {
+            share: PHONE_PORTRAIT_SHARE,
+            drop: PHONE_PORTRAIT_DROP,
+            hpLift: HP_LINE_LIFT,
+        };
+
+    return cells > 1
+        ? { share: 0.8, drop: 0.08, hpLift: 0.02 }
+        : { share: PORTRAIT_SHARE, drop: PORTRAIT_DROP, hpLift: HP_LINE_LIFT };
+}
+
 export const RANGED_HINT_DOT_RATIO = 0.18;
 
 export const RANGED_HINT_LABEL_OFFSET_RATIO = 0.45;

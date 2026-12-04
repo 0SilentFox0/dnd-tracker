@@ -26,6 +26,7 @@ export interface MapPlacement {
     grid: GridKind;
     route?: { cx: number; cy: number }[];
     box: { cx: number; cy: number; size: number };
+    cells?: number;
     mapSize: { width: number; height: number };
     pxPerUnit: number;
     dimmed?: boolean;
