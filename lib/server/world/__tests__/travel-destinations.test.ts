@@ -21,6 +21,12 @@ vi.mock('@/lib/server/world/view-handlers', () => ({
     readViewerScope: (...a: unknown[]) => readViewerScope(...a),
 }));
 
+const activePlayerHeroes = vi.fn();
+
+vi.mock('@/lib/server/world/travel-store', () => ({
+    activePlayerHeroes: (...a: unknown[]) => activePlayerHeroes(...a),
+}));
+
 const worldMapFind = vi.fn();
 
 vi.mock('@/lib/db', () => ({
@@ -54,10 +60,25 @@ const detail = {
 };
 
 describe('travelDestinationsFor', () => {
+    it('skips untouched default point placeholders', async () => {
+        readWorldMapDetail.mockResolvedValue({
+            ...detail,
+            markers: [marker('seen', 0.5), marker('x', 0.5, { name: 'New point' })],
+        });
+
+        const res = await travelDestinationsFor('camp', 'c', {
+            userId: 'dm',
+            isDM: true,
+        });
+
+        expect(res.maps[0].markers.map((m) => m.id)).toEqual(['seen']);
+    });
+
     beforeEach(() => {
         vi.clearAllMocks();
         listWorldMaps.mockResolvedValue([{ id: 'map1', name: 'World' }]);
         readWorldMapDetail.mockResolvedValue(detail);
+        activePlayerHeroes.mockResolvedValue([{ id: 'c' }, { id: 'c2' }]);
         readViewerScope.mockResolvedValue({
             allMaps: [{ id: 'map1', name: 'World' }],
             allowed: new Set(['map1']),
@@ -84,7 +105,7 @@ describe('travelDestinationsFor', () => {
                 markers: [{ id: 'seen', name: 'seen', x: 0.5, y: 0.5 }],
             },
         ]);
-        expect(readViewerScope).toHaveBeenCalledWith('camp', ['c']);
+        expect(readViewerScope).toHaveBeenCalledWith('camp', ['c', 'c2']);
     });
 
     it('a DM gets every named marker regardless of fog', async () => {

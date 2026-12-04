@@ -5,7 +5,11 @@ import {
     readWorldMapDetail,
 } from '@/lib/server/world/map-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
-import { visibleMarkerIds } from '@/lib/utils/world/player-view';
+import { activePlayerHeroes } from '@/lib/server/world/travel-store';
+import {
+    isEmptyPlaceholder,
+    visibleMarkerIds,
+} from '@/lib/utils/world/player-view';
 import type { TravelDestinations } from '@/types/world';
 
 export async function travelDestinationsFor(
@@ -13,7 +17,13 @@ export async function travelDestinationsFor(
     characterId: string,
     viewer: { userId: string; isDM: boolean }
 ): Promise<TravelDestinations> {
-    const heroIds = [characterId];
+    const own = viewer.isDM
+        ? []
+        : await activePlayerHeroes(campaignId, {
+              controlledBy: viewer.userId,
+          });
+
+    const heroIds = [...new Set([characterId, ...own.map((h) => h.id)])];
 
     const scope = viewer.isDM
         ? null
@@ -47,6 +57,7 @@ export async function travelDestinationsFor(
                         (k) =>
                             k.kind === 'point' &&
                             k.name.trim() &&
+                            !isEmptyPlaceholder(k) &&
                             (!visible || visible.has(k.id))
                     )
                     .map(({ id, name, x, y }) => ({ id, name, x, y }));

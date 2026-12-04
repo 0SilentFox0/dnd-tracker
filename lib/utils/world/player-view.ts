@@ -98,7 +98,7 @@ function pointOnMap(
     return null;
 }
 
-const isEmptyPlaceholder = (m: WorldMarker) =>
+export const isEmptyPlaceholder = (m: WorldMarker) =>
     m.kind === 'point' &&
     WORLD_DEFAULT_POINT_NAMES.includes(m.name.trim()) &&
     !m.alwaysVisible &&
