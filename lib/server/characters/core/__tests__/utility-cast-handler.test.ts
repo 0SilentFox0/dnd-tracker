@@ -343,6 +343,48 @@ describe('castUtilityFor', () => {
         });
     });
 
+    it('does not flag a mishap on a successful cast', async () => {
+        const tested = ruleSystemOf(WFRP_RULES).magic?.tested;
+
+        if (!tested) throw new Error('wfrp magic is not tested');
+
+        const original = tested.castTest;
+
+        tested.castTest = (ctx) => ({
+            ...original(ctx),
+            success: true,
+            miscast: null,
+        });
+        built.mockImplementation(() => {
+            const p = withWfrpState(createMockParticipant(), {
+                fortune: 2,
+                fate: 2,
+            });
+
+            return {
+                ...p,
+                spellcasting: { ...p.spellcasting, knownSpells: ['s1'] },
+            };
+        });
+        spellFindFirst.mockResolvedValue(
+            row({
+                level: 0,
+                casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+            })
+        );
+
+        try {
+            await castUtilityFor(gate({ ...WFRP_RULES }), { spellId: 's1' });
+        } finally {
+            tested.castTest = original;
+        }
+
+        const { test } = writeCharacterLog.mock.calls[0][1][0].data;
+
+        expect(test.success).toBe(true);
+        expect(test).not.toHaveProperty('mishap');
+    });
+
     describe('worldTravel', () => {
         const travelRow = (over: Record<string, unknown> = {}) =>
             row({

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import {
     makeParticipant,
@@ -197,5 +198,77 @@ describe('initiative-swap respond', () => {
 
         expect(out.participants[1].basicInfo.id).toBe('c');
         expect(out.scene?.turnIndex ?? 1).toBe(1);
+    });
+});
+
+describe('initiative-swap through the pipeline', () => {
+    it('an accepted swap reaches saveBattle as a reordered outcome with the new order', async () => {
+        const ctx = withRequest({ userId: 'u-c' });
+
+        const saveBattle = vi.fn(async () => ({
+            battleId: 'b1',
+            version: 3,
+            scene: {
+                status: 'active',
+                round: 1,
+                turnIndex: 0,
+                pendingChoice: null,
+            },
+            upserted: [],
+            fullIds: [],
+            removed: [],
+            events: [],
+        }));
+
+        await runBattleMutation(
+            new Request('http://x/api', { method: 'POST', body: '{}' }),
+            {
+                params: { id: 'c1', battleId: 'b1' },
+                access: 'member',
+                mutate: (loadedCtx) =>
+                    initiativeSwapRespondMutation(loadedCtx, {
+                        ...ask,
+                        accept: true,
+                    }),
+            },
+            {
+                getUserId: async () => 'u-c',
+                rateLimit: async () => ({
+                    allowed: true,
+                    count: 1,
+                    limit: 30,
+                    retryAfterSeconds: 10,
+                }),
+                loadBattle: async () =>
+                    ({
+                        scene: ctx.scene,
+                        meta: ctx.meta,
+                        participants: ctx.participants,
+                        pending: ctx.pending,
+                        isDM: false,
+                        isMember: true,
+                    }) as never,
+                saveBattle: saveBattle as never,
+                publish: vi.fn(),
+                loadRecentEvents: async () => [],
+            }
+        );
+
+        const [, outcome] = saveBattle.mock.calls[0] as unknown as [
+            unknown,
+            {
+                reordered?: boolean;
+                participants: BattleParticipant[];
+                scene?: { turnIndex?: number };
+            },
+        ];
+
+        expect(outcome.reordered).toBe(true);
+        expect(outcome.participants.map((p) => p.basicInfo.id)).toEqual([
+            'a',
+            'c',
+            'b',
+        ]);
+        expect(outcome.scene?.turnIndex).toBeUndefined();
     });
 });
