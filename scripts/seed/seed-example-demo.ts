@@ -809,20 +809,20 @@ async function seed(userId: string) {
         const roots = { kind: 'difficult' as const, label: 'Thick roots' };
 
         const groveMap = {
-            cols: 9,
-            rows: 12,
+            cols: 15,
+            rows: 21,
             background: MAPS.battle,
             opacity: 1,
             weather: 'embers',
             terrain: {
                 ...Object.fromEntries(
-                    ['4:4', '3:5', '4:5', '5:5', '4:6'].map((key) => [
+                    ['7:7', '5:9', '7:9', '9:9', '7:11'].map((key) => [
                         key,
                         wildfire,
                     ])
                 ),
                 ...Object.fromEntries(
-                    ['1:7', '2:7', '2:8', '6:7', '6:8', '7:8', '7:9', '3:9'].map(
+                    ['2:13', '4:13', '4:15', '11:13', '11:15', '12:15', '12:16', '5:16'].map(
                         (key) => [key, roots]
                     )
                 ),
