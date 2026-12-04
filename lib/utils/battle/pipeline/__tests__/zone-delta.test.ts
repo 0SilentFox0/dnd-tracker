@@ -10,6 +10,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { BattleScene } from '@/types/api';
 import type {
     BattleMapConfig,
+    SpellSensor,
     SpellZoneRuntime,
     WallSegment,
 } from '@/types/battle-grid';
@@ -102,7 +103,39 @@ function roundTrip(before: BattleMapConfig, after: BattleMapConfig) {
     return { delta, next: applyBattleDelta(cached, delta) as BattleScene };
 }
 
+const eye: SpellSensor = {
+    casterId: 'hero',
+    spellId: 'eye',
+    spellName: 'Arcane Eye',
+    kind: 'sight',
+    anchor: { cell: { x: 4, y: 4 } },
+    radius: 6,
+    untilRound: 9,
+    eye: true,
+};
+
 describe('spellZones and wallSegments in client deltas', () => {
+    it('a placed sensor ships as a sensors diff, not a full map', () => {
+        const { delta, next } = roundTrip(base, {
+            ...base,
+            sensors: { 'c#sensor0': eye },
+        });
+
+        expect(delta.scene).not.toHaveProperty('map');
+        expect(delta.scene.sensors).toEqual({ set: { 'c#sensor0': eye } });
+        expect(next.map?.sensors).toEqual({ 'c#sensor0': eye });
+    });
+
+    it('an emptied sensors key (absent after) removes the sensor on the client', () => {
+        const { delta, next } = roundTrip(
+            { ...base, sensors: { 'c#sensor0': eye } },
+            base
+        );
+
+        expect(delta.scene.sensors).toEqual({ removed: ['c#sensor0'] });
+        expect(next.map?.sensors).toBeUndefined();
+    });
+
     it('a cast zone reaches the client without a full map', () => {
         const after = {
             ...base,

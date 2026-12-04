@@ -14,6 +14,7 @@ import {
 } from '@/lib/utils/battle/actions/legendary-options';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { spellDiceRolls } from '@/lib/utils/battle/dice-record';
+import { FOG_DEFAULT_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { withLines, withPrefix } from '@/lib/utils/battle/log/lines';
 import { viewerOf } from '@/lib/utils/battle/pipeline/battle-response';
@@ -28,6 +29,7 @@ import {
     spentSummary,
 } from '@/lib/utils/battle/spell/ingredients';
 import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
+import { spellMapEffects } from '@/lib/utils/battle/spell/map-effects';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import {
     spellTerrainEffects,
@@ -38,6 +40,10 @@ import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { applyTransforms } from '@/lib/utils/battle/transform/apply-transforms';
 import { sanitizeLogEntry } from '@/lib/utils/battle/view';
 import { currencyValueOf, ruleSystemOf } from '@/lib/utils/rules/systems';
+import {
+    battleMapEffectsOf,
+    worldTravelOf,
+} from '@/lib/utils/spells/model/execution';
 import type { BattleParticipant } from '@/types/battle';
 
 const healsByDefinition = (effects: Parameters<typeof flatEffects>[0]) => {
@@ -250,7 +256,7 @@ async function finalizeCast(
     result: ReturnType<typeof castSpell>,
     rng: Rng
 ): Promise<MutationResult> {
-    const { ctx, spell, caster, resolution, deps } = plan;
+    const { ctx, spell, caster, resolution, deps, data } = plan;
 
     const { legendaryAbility, grant } = plan.source;
 
@@ -375,12 +381,38 @@ async function finalizeCast(
         cellFeet: cellFeetOf(ctx.meta.rules),
     });
 
-    const map = terrainMap ?? zoneMap;
+    const mapEffects = spellMapEffects({
+        map: terrainMap ?? zoneMap ?? ctx.meta.map,
+        effects: battleMapEffectsOf(spell.definition, data.optionIndex),
+        spell,
+        caster,
+        participants: summoned.order,
+        targetIds: resolution.targetIds,
+        centre: resolution.centre,
+        round: ctx.scene.round,
+        concentrationOf: result.concentration,
+        rules: ctx.meta.rules,
+        visionRadius:
+            ctx.meta.mapState?.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
+    });
+
+    const map = mapEffects.map ?? terrainMap ?? zoneMap;
+
+    const mapLines = [
+        ...mapEffects.messages,
+        ...(worldTravelOf(spell.definition)
+            ? [
+                  textRef('battleLog.spellFx.outOfBattleOnly', {
+                      spell: spell.name,
+                  }),
+              ]
+            : []),
+    ];
 
     return {
         participants: summoned.order,
         pending: ctx.pending,
-        events: [battleActionToEvent(action)],
+        events: [battleActionToEvent(withLines(action, mapLines))],
         ...(map && { scene: { map } }),
         ...(result.interruptedIds && {
             response: { interruptedIds: result.interruptedIds },

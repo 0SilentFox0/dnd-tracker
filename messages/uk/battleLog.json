@@ -443,7 +443,12 @@
     "teleport": "🌀 {mover}: телепортується",
     "teleportBlocked": "🌀 {mover}: клітинка призначення зайнята або недосяжна",
     "teleportPassenger": "🌀 {mover} переносить із собою {passenger}",
-    "teleportNoPassenger": "🌀 {mover}: поруч немає союзника, якого можна перенести"
+    "teleportNoPassenger": "🌀 {mover}: поруч немає союзника, якого можна перенести",
+    "sensorPlaced": "👁 {spell}: на мапі з'являється сенсор",
+    "tokensSensed": "👁 {spell}: відчуто {count, plural, one {# істоту} few {# істоти} many {# істот} other {# істоти}}",
+    "weatherChanged": "🌦 {spell}: погода змінюється ({weather})",
+    "outOfBattleOnly": "🧭 {spell}: подорож діє лише поза боєм",
+    "noFog": "👁 {spell}: немає точки на мапі — ефекту немає"
   },
   "transform": {
     "targetMissing": "ціль перетворення не знайдено",

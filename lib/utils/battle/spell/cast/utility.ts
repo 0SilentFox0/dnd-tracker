@@ -6,15 +6,22 @@ import type {
     CastSpellParams,
     CastSpellResult,
 } from '@/lib/utils/battle/types/spell-process';
-import { sheetEffectOf } from '@/lib/utils/spells/model/execution';
+import {
+    battleMapEffectsOf,
+    sheetEffectOf,
+} from '@/lib/utils/spells/model/execution';
 
-/** Utility spells pay the cost and pass the cast test like any cast, but have no targeting, effects or concentration. */
+/** Utility spells pay the cost and pass the cast test like any cast, but have no targeting or effects; concentration is kept only for battle-map effects. */
 export function castUtility(
     params: CastSpellParams,
     spell: ChosenSpell,
     run: (params: CastSpellParams, spell: ChosenSpell) => CastSpellResult
 ): CastSpellResult {
     const { definition } = spell;
+
+    const keepsConcentration =
+        battleMapEffectsOf(params.spell.definition, params.optionIndex).length >
+        0;
 
     const stripped: ChosenSpell = {
         ...spell,
@@ -23,7 +30,9 @@ export function castUtility(
             targeting: { kind: 'self' },
             resolution: { kind: 'auto' },
             effects: [],
-            concentration: undefined,
+            concentration: keepsConcentration
+                ? definition.concentration
+                : undefined,
         },
     };
 

@@ -2,6 +2,7 @@ import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { centreCell } from '@/lib/utils/battle/grid/map-scene';
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
+import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -129,4 +130,13 @@ export function castsOnMap(
     for (const s of Object.values(map?.sensors ?? {})) add(s.concentrationOf);
 
     return ids;
+}
+
+export function pruneExpiredMapEffects(
+    map: BattleMapConfig,
+    round: number
+): BattleMapConfig | null {
+    const terrain = pruneExpiredTerrain(map, round);
+
+    return pruneExpiredSensors(terrain ?? map, round) ?? terrain;
 }

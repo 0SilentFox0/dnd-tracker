@@ -9,7 +9,7 @@ import {
     takesTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
-import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
+import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
@@ -127,7 +127,7 @@ function roundTransition(
 
     st.clearedPendingSummons = true;
 
-    if (st.map) st.map = pruneExpiredTerrain(st.map, st.round) ?? st.map;
+    if (st.map) st.map = pruneExpiredMapEffects(st.map, st.round) ?? st.map;
 
     const roundResult = processStartOfRound(
         st.order,

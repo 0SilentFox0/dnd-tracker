@@ -443,7 +443,12 @@
     "teleport": "🌀 {mover}: teleports",
     "teleportBlocked": "🌀 {mover}: the destination cell is blocked or out of reach",
     "teleportPassenger": "🌀 {mover} carries {passenger} along",
-    "teleportNoPassenger": "🌀 {mover}: no adjacent ally to carry along"
+    "teleportNoPassenger": "🌀 {mover}: no adjacent ally to carry along",
+    "sensorPlaced": "👁 {spell}: a sensor is placed on the map",
+    "tokensSensed": "👁 {spell}: {count, plural, one {# creature} other {# creatures}} sensed",
+    "weatherChanged": "🌦 {spell}: the weather changes ({weather})",
+    "outOfBattleOnly": "🧭 {spell}: the journey works only outside a battle",
+    "noFog": "👁 {spell}: no map point to apply — no effect"
   },
   "transform": {
     "targetMissing": "the transformation target was not found",

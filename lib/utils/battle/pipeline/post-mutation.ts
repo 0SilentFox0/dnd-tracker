@@ -1,9 +1,12 @@
 import { BattleStatus } from '@/lib/constants/battle';
 import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
+import {
+    dropDeadSensors,
+    pruneExpiredMapEffects,
+} from '@/lib/utils/battle/fog/sensors';
 import { placeParticipants } from '@/lib/utils/battle/grid/placement';
 import { placeRevived } from '@/lib/utils/battle/grid/revive-placement';
-import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import { clearFallenEffects, dropAbsentHelp } from '@/lib/utils/battle/participant/fallen';
 import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
@@ -106,7 +109,7 @@ export function withoutTimedTerrainOnEnd(
     const current = result.scene.map !== undefined ? result.scene.map : map;
 
     const pruned = current
-        ? pruneExpiredTerrain(current, Number.POSITIVE_INFINITY)
+        ? pruneExpiredMapEffects(current, Number.POSITIVE_INFINITY)
         : null;
 
     return pruned
@@ -192,9 +195,25 @@ export function withPlacement(
             ],
         };
 
+    const currentMap = result.scene?.map !== undefined ? result.scene.map : map;
+
+    const sensorless =
+        currentMap &&
+        dropDeadSensors(
+            currentMap,
+            result.participants,
+            ruleSystemOf(rules).magic.sustain.anchorLive
+        );
+
+    if (sensorless)
+        result = {
+            ...result,
+            scene: { ...result.scene, map: sensorless },
+        };
+
     const orphaned = ruleSystemOf(rules).magic.sustain.dropOrphaned(
         result.participants,
-        map,
+        sensorless || currentMap,
         result.scene?.round ?? scene.round
     );
 

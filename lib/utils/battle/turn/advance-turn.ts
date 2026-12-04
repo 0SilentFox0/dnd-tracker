@@ -17,7 +17,7 @@ import {
     emitAndSettle,
     saveResolvedEvent,
 } from '@/lib/utils/battle/common/emit-events';
-import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
+import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import {
     actionsPerTurnPool,
@@ -353,7 +353,7 @@ function advanceFrom(
 
     const prunedMap =
         newRound && loopMap
-            ? pruneExpiredTerrain(loopMap, loop.nextRound)
+            ? pruneExpiredMapEffects(loopMap, loop.nextRound)
             : null;
 
     const nextMap = prunedMap ?? (loopMap !== mapIn ? loopMap : null);

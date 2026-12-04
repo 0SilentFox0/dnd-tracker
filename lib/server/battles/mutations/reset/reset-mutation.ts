@@ -1,5 +1,5 @@
 import { BattleStatus } from '@/lib/constants/battle';
-import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/terrain';
+import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { modeReset } from '@/lib/utils/battle/modes/server';
 import type {
     BattleMutationContext,
@@ -10,7 +10,7 @@ import { isEmptyMapState } from '@/lib/utils/battle/store/snapshot-state';
 
 export function resetMutation(ctx: BattleMutationContext): MutationResult {
     const pruned = ctx.meta.map
-        ? pruneExpiredTerrain(ctx.meta.map, Number.POSITIVE_INFINITY)
+        ? pruneExpiredMapEffects(ctx.meta.map, Number.POSITIVE_INFINITY)
         : null;
 
     const map = pruned ? modeReset(pruned) : null;

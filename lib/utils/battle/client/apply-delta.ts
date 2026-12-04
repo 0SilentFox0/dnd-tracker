@@ -59,7 +59,7 @@ function mergeParticipantPatch(
 
 function withRecord(
     map: NonNullable<BattleScene['map']>,
-    key: 'spellZones' | 'wallSegments',
+    key: 'spellZones' | 'sensors' | 'wallSegments',
     diff: RecordDiff<unknown>
 ): NonNullable<BattleScene['map']> {
     const { [key]: current, ...rest } = map;
@@ -84,6 +84,8 @@ function mergeMapDelta(
     // zones and segments first, so the terrain diff's orphan sweep sees them
     if (scene.spellZones)
         merged = withRecord(merged, 'spellZones', scene.spellZones);
+
+    if (scene.sensors) merged = withRecord(merged, 'sensors', scene.sensors);
 
     if (scene.wallSegments)
         merged = withRecord(merged, 'wallSegments', scene.wallSegments);
@@ -151,6 +153,7 @@ export function applyBattleDelta(
             scene.walls ||
             scene.bars ||
             scene.spellZones ||
+            scene.sensors ||
             scene.wallSegments) &&
         !cached.map
     )

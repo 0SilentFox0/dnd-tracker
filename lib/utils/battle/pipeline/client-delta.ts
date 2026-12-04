@@ -41,6 +41,7 @@ const baseOf = (map: BattleMapConfig) =>
                 ([k]) =>
                     k !== 'terrain' &&
                     k !== 'spellZones' &&
+                    k !== 'sensors' &&
                     k !== 'wallSegments' &&
                     k !== 'walls' &&
                     k !== 'bars' &&
@@ -59,6 +60,7 @@ function mapChange(
     | 'walls'
     | 'bars'
     | 'spellZones'
+    | 'sensors'
     | 'wallSegments'
     | MapModeKey
 > {
@@ -85,11 +87,14 @@ function mapChange(
 
     const spellZones = diffRecord(before.spellZones, after.spellZones);
 
+    const sensors = diffRecord(before.sensors, after.sensors);
+
     const wallSegments = diffRecord(before.wallSegments, after.wallSegments);
 
     return {
         ...(terrain && { terrain }),
         ...(spellZones && { spellZones }),
+        ...(sensors && { sensors }),
         ...(wallSegments && { wallSegments }),
         ...(walls && { walls }),
         ...(bars && { bars }),

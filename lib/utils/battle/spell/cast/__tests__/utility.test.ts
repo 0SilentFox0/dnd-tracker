@@ -221,3 +221,36 @@ describe('utility spell in a tested system', () => {
         );
     });
 });
+
+describe('utility spell with battle-map effects', () => {
+    const castHeld = (effects: unknown[]) => {
+        const caster = casterWith({ '1': { max: 2, current: 2 } });
+
+        return castSpell({
+            rules: {
+                ...DEFAULT_RULES,
+                concentration: { enabled: true, dcCap: null },
+            },
+            caster,
+            spell: spellOf({ effects: effects as never }),
+            targetIds: [],
+            slotKey: '1',
+            allParticipants: [caster],
+            currentRound: 1,
+            battleId: 'b',
+            diceRolls: [],
+            rng: seq(0.5),
+        });
+    };
+
+    it('keeps concentration when the spell has a battle-map effect', () => {
+        const r = castHeld([{ kind: 'remoteSensor', rounds: 10, at: 'aim' }]);
+
+        expect(r.success).toBe(true);
+        expect(r.concentration).toBeDefined();
+    });
+
+    it('still drops concentration without a battle-map effect', () => {
+        expect(castHeld([]).concentration).toBeUndefined();
+    });
+});

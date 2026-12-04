@@ -37,6 +37,7 @@ import type {
     MapStateDelta,
     MazeConfig,
     RecordDiff,
+    SpellSensor,
     SpellZoneRuntime,
     TerrainDiff,
     WallSegment,
@@ -138,6 +139,7 @@ export interface ClientBattleDelta {
         map?: BattleMapConfig | null;
         terrain?: TerrainDiff;
         spellZones?: RecordDiff<SpellZoneRuntime>;
+        sensors?: RecordDiff<SpellSensor>;
         wallSegments?: RecordDiff<WallSegment>;
         walls?: EdgeDiff;
         bars?: EdgeDiff;
