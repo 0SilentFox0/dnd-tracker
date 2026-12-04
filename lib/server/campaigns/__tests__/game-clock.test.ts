@@ -95,11 +95,13 @@ describe('game clock', () => {
         m.findMembers.mockResolvedValue([{ userId: 'dm' }]);
         m.safePusherTrigger.mockResolvedValue(undefined);
 
-        await tickGameClock('c1', 0);
+        m.findUniqueOrThrow.mockResolvedValue({ gameMinutes: 7 });
+
+        await expect(tickGameClock('c1', 0)).resolves.toBe(7);
         expect(m.update).not.toHaveBeenCalled();
         expect(m.safePusherTrigger).not.toHaveBeenCalled();
 
-        await tickGameClock('c1', 60);
+        await expect(tickGameClock('c1', 60)).resolves.toBe(60);
         expect(m.update).toHaveBeenCalledTimes(1);
         expect(m.safePusherTrigger).toHaveBeenCalledTimes(1);
     });

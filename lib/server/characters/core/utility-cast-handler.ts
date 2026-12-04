@@ -37,13 +37,14 @@ import {
 async function resolveSheetTargets(
     { character }: CharacterGate,
     requested: string[] | undefined,
-    limit: number
+    limit: number,
+    selfOnly: boolean
 ): Promise<{ id: string; name: string }[]> {
     const own = { id: character.id, name: character.name };
 
     const ids = [...new Set(requested ?? [character.id])];
 
-    if (ids.length > limit)
+    if (ids.length > limit || (selfOnly && ids.some((i) => i !== character.id)))
         throw new ContentError(API_ERRORS.OOC_CAST_BAD_TARGETS, 422);
 
     if (ids.length === 1 && ids[0] === character.id) return [own];
@@ -86,7 +87,8 @@ export async function castUtilityFor(
         ? await resolveSheetTargets(
               { access, character },
               body.targetCharacterIds,
-              sheetTargetLimit(spell.definition.targeting)
+              sheetTargetLimit(spell.definition.targeting),
+              spell.definition.targeting.kind === 'self'
           )
         : [];
 
@@ -164,7 +166,10 @@ export async function castUtilityFor(
         margin: cast.margin,
     };
 
-    const requestId = asksDm(spell.definition) ? randomUUID() : undefined;
+    const requestId =
+        asksDm(spell.definition) && (!test || test.success)
+            ? randomUUID()
+            : undefined;
 
     const applySheet = !!sheet && (!test || test.success);
 

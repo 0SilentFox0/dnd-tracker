@@ -25,6 +25,10 @@ import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { resolveIngredientsUpdate } from '@/lib/server/spells/ingredients-update';
 import { assertManualActivation } from '@/lib/utils/spells/model/execution';
 import { spellDefinitionColumns } from '@/lib/utils/spells/model/read';
+import {
+    UTILITY_ONLY_ISSUE,
+    utilityOnlyKindsAllowed,
+} from '@/lib/utils/spells/model/schema';
 
 const withGroup = { spellGroup: true } as const;
 
@@ -124,6 +128,18 @@ export const spellsResource = defineResource<
                 422
             );
         }
+        const stored = existing.spellEffects;
+
+        if (
+            !utilityOnlyKindsAllowed({
+                executionMode: data.executionMode ?? existing.executionMode,
+                effects: (data.spellEffects ?? stored ?? []) as {
+                    kind: string;
+                }[],
+            })
+        )
+            throw new ContentError(UTILITY_ONLY_ISSUE.message, 422);
+
         await assertCampaignEffects(
             actor,
             effectOwners(data.spellEffects),

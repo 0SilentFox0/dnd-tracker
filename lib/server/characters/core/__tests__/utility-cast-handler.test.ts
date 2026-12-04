@@ -539,6 +539,54 @@ describe('castUtilityFor', () => {
             expect(sheetWrites()).toHaveLength(0);
         });
 
+        it('a failed cast test creates no dm request and no notification', async () => {
+            built.mockImplementation(() => {
+                const p = withWfrpState(createMockParticipant(), {
+                    fortune: 0,
+                    fate: 0,
+                });
+
+                return {
+                    ...p,
+                    spellcasting: { ...p.spellcasting, knownSpells: ['s1'] },
+                };
+            });
+            spellFindFirst.mockResolvedValue(
+                sheetRow({
+                    spellEffects: [{ kind: 'askDm' }],
+                    casting: {
+                        magic: { cn: 20, kind: 'arcane', overcast: null },
+                    },
+                })
+            );
+
+            const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+
+            await castUtilityFor(gate({ ...WFRP_RULES }), { spellId: 's1' });
+
+            random.mockRestore();
+
+            expect(writeCharacterLog.mock.calls[0][1][0].kind).toBe(
+                CharacterLogKind.SPELL_CAST
+            );
+            expect(notifyPlayers).not.toHaveBeenCalled();
+        });
+
+        it('a self-targeted sheet spell rejects a foreign target with 422', async () => {
+            spellFindFirst.mockResolvedValue(sheetRow());
+
+            await expect(
+                castUtilityFor(gate(), {
+                    spellId: 's1',
+                    targetCharacterIds: ['other'],
+                })
+            ).rejects.toMatchObject({
+                status: 422,
+                message: API_ERRORS.OOC_CAST_BAD_TARGETS,
+            });
+            expect(targetFindMany).not.toHaveBeenCalled();
+        });
+
         it('a non-sheet utility spell is unchanged', async () => {
             await castUtilityFor(gate(), { spellId: 's1' });
 

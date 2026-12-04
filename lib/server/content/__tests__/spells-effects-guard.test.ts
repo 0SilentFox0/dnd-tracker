@@ -66,3 +66,39 @@ describe('spell effects follow the campaign composition', () => {
         expect(db.spell.update).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('utility-only kinds on partial update', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    const sheet = { kind: 'sheetEffect', durationMinutes: 10 };
+
+    it('rejects a sheetEffect added to a native spell', async () => {
+        db.campaign.findUnique.mockResolvedValue(bare);
+
+        await expect(
+            spellsResource.update(
+                actor,
+                { id: 's1', executionMode: 'native', spellEffects: [] } as never,
+                { spellEffects: [sheet] } as never
+            )
+        ).rejects.toMatchObject({ status: 422 });
+        expect(db.spell.update).not.toHaveBeenCalled();
+    });
+
+    it('rejects switching a utility spell with stored sheet effects to native', async () => {
+        db.campaign.findUnique.mockResolvedValue(bare);
+
+        await expect(
+            spellsResource.update(
+                actor,
+                {
+                    id: 's1',
+                    executionMode: 'utility',
+                    spellEffects: [sheet],
+                } as never,
+                { executionMode: 'native' } as never
+            )
+        ).rejects.toMatchObject({ status: 422 });
+        expect(db.spell.update).not.toHaveBeenCalled();
+    });
+});

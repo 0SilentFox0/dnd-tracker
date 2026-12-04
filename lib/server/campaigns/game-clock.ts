@@ -53,12 +53,14 @@ export async function publishGameClock(
 export async function tickGameClock(
     campaignId: string,
     minutes: number
-): Promise<void> {
-    if (minutes <= 0) return;
+): Promise<number> {
+    if (minutes <= 0) return readGameClock(campaignId);
 
     const gameMinutes = await advanceGameClock(prisma, campaignId, minutes);
 
     await publishGameClock(campaignId, gameMinutes);
+
+    return gameMinutes;
 }
 
 export function restMinutesOf(kind: string): number {
