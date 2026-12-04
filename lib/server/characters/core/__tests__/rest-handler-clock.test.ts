@@ -18,9 +18,6 @@ vi.mock('@/lib/db', () => ({
         $transaction: (fn: (t: unknown) => unknown) => fn(tx),
     },
 }));
-vi.mock('@/lib/server/characters/core/campaign-has-rest-abilities', () => ({
-    campaignHasRestAbilities: vi.fn(async () => false),
-}));
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: vi.fn(),
 }));

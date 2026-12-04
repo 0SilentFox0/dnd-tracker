@@ -29,9 +29,6 @@ vi.mock('@/lib/server/campaigns/game-clock', () => ({
     publishGameClock: vi.fn(),
     restMinutesOf: () => 0,
 }));
-vi.mock('@/lib/server/characters/core/campaign-has-rest-abilities', () => ({
-    campaignHasRestAbilities: vi.fn(async () => false),
-}));
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: (...a: unknown[]) => assertNotInActiveBattle(...a),
 }));
