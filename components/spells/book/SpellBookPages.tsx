@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { HudPill } from '@/components/hud/page';
 import { LevelBookmarks } from '@/components/spells/book/LevelBookmarks';
 import { SchoolHeading } from '@/components/spells/book/SchoolHeading';
 import { SchoolTabs } from '@/components/spells/book/SchoolTabs';
@@ -13,6 +14,7 @@ import { spellSchoolColor } from '@/lib/constants/spells';
 import { useSchoolFilter, useSpellLabels } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { cn } from '@/lib/utils';
+import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/spells';
 
 const PAPER =
@@ -216,6 +218,9 @@ export function SpellDetail({
             {spell.executionMode === 'manual' && (
                 <p role="status">{t('manual')}</p>
             )}
+            {isUtilitySpell(spell) && (
+                <HudPill tone="meta">{t('utility')}</HudPill>
+            )}
             {spell.description && (
                 <p
                     className="mt-4 border-l-4 pl-4 text-xl leading-7 font-medium italic"
@@ -247,7 +252,7 @@ export function SpellDetail({
                     {spell.appearanceDescription}
                 </p>
             )}
-            {spell.executionMode !== 'manual' && (
+            {spell.executionMode !== 'manual' && !isUtilitySpell(spell) && (
                 <SpellBattlePreview
                     key={spell.id}
                     spell={{

@@ -9,6 +9,7 @@ import type {
     SpellCastingTime,
     SpellCost,
     SpellDefinition,
+    SpellExecutionMode,
     SpellResolution,
     SpellTargeting,
 } from '@/lib/utils/spells/model/schema';
@@ -19,6 +20,7 @@ export type {
     SpellCastingTime,
     SpellCost,
     SpellDefinition,
+    SpellExecutionMode,
     SpellMagic,
     SpellResolution,
     SpellTargeting,
@@ -30,7 +32,7 @@ export type SpellGroupRef = IdName & {
 };
 
 export interface Spell {
-    executionMode?: 'native' | 'manual';
+    executionMode?: SpellExecutionMode;
     id: string;
     name: string;
     level: number;
@@ -71,7 +73,7 @@ export interface SpellGroup {
 }
 
 export interface SpellFormData {
-    executionMode?: 'native' | 'manual';
+    executionMode?: SpellExecutionMode;
     name: string;
     level: number;
     groupId: string | null;
@@ -104,7 +106,7 @@ export interface SpellFormData {
 
 /** Columns `readSpellDefinition` needs to rebuild a spell for a dry-run cast (battle-effect preview). */
 export interface SpellRules {
-    executionMode?: 'native' | 'manual';
+    executionMode?: SpellExecutionMode;
     dice?: number;
     cost?: SpellCost;
     casting?: SpellCastingTime;

@@ -124,6 +124,16 @@ const lib = vi.hoisted(() => ({
             resolution: { kind: 'auto' },
         },
         {
+            id: 'util',
+            name: 'Знаходження предметів',
+            level: 2,
+            dice: 0,
+            cost: 'action',
+            executionMode: 'utility',
+            targeting: { kind: 'enemy' },
+            resolution: { kind: 'auto' },
+        },
+        {
             id: 'revive',
             name: 'Воскресіння',
             level: 2,
@@ -649,6 +659,25 @@ describe('SpellBook', () => {
         render(<UnitHarness />, { wrapper });
 
         fireEvent.click(await screen.findByText('Палаючий промінь'));
+
+        expect(
+            (
+                screen.getByRole('button', {
+                    name: /Обрати цілі/,
+                }) as HTMLButtonElement
+            ).disabled
+        ).toBe(false);
+    });
+
+    it('utility-закляття можна обрати (кнопка не заблокована)', async () => {
+        const { wrapper, caster } = fakeScene({
+            knownSpells: ['util'],
+            slots: { '2': { max: 3, current: 3 } },
+        });
+
+        render(<Harness caster={caster} />, { wrapper });
+
+        fireEvent.click(await screen.findByText('Знаходження предметів'));
 
         expect(
             (

@@ -11,11 +11,16 @@ import { SpellFormEffects } from './SpellFormEffects';
 
 import { HudForm, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
+import {
+    SPELL_EXECUTION_MODES,
+    type SpellExecutionMode,
+} from '@/lib/utils/spells/model/schema';
 import type { IdName } from '@/types/common';
 
 export interface SpellFormBodyProps {
@@ -52,6 +57,8 @@ export function SpellFormBody({
             ? { conditions: system.conditions?.catalog ?? [], Fields }
             : undefined;
 
+    const utility = isUtilitySpell(formData);
+
     const tabs: HudTab<SpellFormTabId>[] = [
         {
             id: SPELL_FORM_TAB.basic,
@@ -81,22 +88,27 @@ export function SpellFormBody({
                     classesEnabled={classesEnabled}
                     magic={magic}
                     variables={variables}
+                    utility={utility}
                 />
             ),
         },
-        {
-            id: SPELL_FORM_TAB.effects,
-            label: t('spellEditor.tabs.effects'),
-            content: (
-                <div className="space-y-4">
-                    <SpellFormEffects
-                        campaignId={campaignId}
-                        formData={formData}
-                        setFormData={setFormData}
-                    />
-                </div>
-            ),
-        },
+        ...(utility
+            ? []
+            : [
+                  {
+                      id: SPELL_FORM_TAB.effects,
+                      label: t('spellEditor.tabs.effects'),
+                      content: (
+                          <div className="space-y-4">
+                              <SpellFormEffects
+                                  campaignId={campaignId}
+                                  formData={formData}
+                                  setFormData={setFormData}
+                              />
+                          </div>
+                      ),
+                  },
+              ]),
     ];
 
     return (
@@ -105,21 +117,28 @@ export function SpellFormBody({
                 {formData.executionMode === 'manual' && (
                     <p role="status">{t('spellEditor.body.manualNotice')}</p>
                 )}
-                <Label
-                    variant="plain"
-                    className="mx-4 my-3 flex items-center gap-2"
-                >
-                    <Checkbox
-                        checked={formData.executionMode !== 'manual'}
-                        onCheckedChange={(v) =>
+                <div className="mx-4 my-3">
+                    <Label htmlFor="spell-execution-mode">
+                        {t('spellEditor.body.execution.label')}
+                    </Label>
+                    <SelectField
+                        id="spell-execution-mode"
+                        value={formData.executionMode ?? 'native'}
+                        onValueChange={(v) =>
                             setFormData({
                                 ...formData,
-                                executionMode: v === true ? 'native' : 'manual',
+                                executionMode: v as SpellExecutionMode,
                             })
                         }
-                    />{' '}
-                    {t('spellEditor.body.verified')}
-                </Label>
+                        options={SPELL_EXECUTION_MODES.map((mode) => ({
+                            value: mode,
+                            label: t(`spellEditor.body.execution.${mode}`),
+                        }))}
+                    />
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        {t('spellEditor.body.execution.hint')}
+                    </p>
+                </div>
             </div>
             <HudForm
                 id={submit.id}

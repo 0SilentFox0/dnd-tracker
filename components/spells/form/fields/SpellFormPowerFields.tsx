@@ -36,10 +36,12 @@ export function SpellFormPowerFields({
     classesEnabled = false,
     magic,
     variables = [],
+    utility = false,
 }: SpellFormFieldsProps & {
     classesEnabled?: boolean;
     variables?: string[];
     magic?: SpellMagicSystem;
+    utility?: boolean;
 }) {
     const t = useTranslator();
 
@@ -111,113 +113,118 @@ export function SpellFormPowerFields({
                     </div>
                 )}
             </div>
-            {magic && (
+            {magic && !utility && (
                 <magic.Fields
                     formData={formData}
                     setFormData={setFormData}
                     conditions={magic.conditions}
                 />
             )}
-            <SpellTargetingFields
-                value={{ targeting, resolution }}
-                onChange={(next) => setFormData({ ...formData, ...next })}
-                classesEnabled={classesEnabled}
-                magic={!!magic}
-                variables={variables}
-            >
-                {targeting.kind === 'template' && (
-                    <>
-                        <div className="ds-span flex items-center gap-2">
-                            <Switch
-                                id="zone-on"
-                                checked={!!targeting.zone}
-                                onCheckedChange={(on) =>
-                                    setFormData({
-                                        ...formData,
-                                        targeting: {
-                                            ...targeting,
-                                            zone: on
-                                                ? { rounds: 3 }
-                                                : undefined,
-                                        },
-                                    })
-                                }
-                            />
-                            <Label htmlFor="zone-on">{tp('zone')}</Label>
-                        </div>
-                        {zone && (
-                            <>
-                                {zone.rounds !== undefined && (
-                                <div>
-                                    <Label htmlFor="zone-rounds">
-                                        {tp('zoneRounds')}
-                                    </Label>
-                                    <NumberOrFormulaInput
-                                        id="zone-rounds"
-                                        bounds={{
-                                            min: TARGETING_BOUNDS.zoneRounds[0],
-                                            max: TARGETING_BOUNDS.zoneRounds[1],
-                                        }}
-                                        value={zone.rounds}
-                                        variables={variables}
-                                        onChange={(v) =>
-                                            v !== undefined &&
-                                            setFormData({
-                                                ...formData,
-                                                targeting: {
-                                                    ...targeting,
-                                                    zone: {
-                                                        ...zone,
-                                                        rounds: v,
-                                                    },
-                                                },
-                                            })
-                                        }
-                                    />
-                                </div>
-                                )}
-                                <div>
-                                    <Label htmlFor="zone-label">
-                                        {tp('zoneLabel')}
-                                    </Label>
-                                    <Input
-                                        id="zone-label"
-                                        maxLength={60}
-                                        value={zone.label ?? ''}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                targeting: {
-                                                    ...targeting,
-                                                    zone: {
-                                                        ...zone,
-                                                        label:
-                                                            e.target.value ||
-                                                            undefined,
-                                                    },
-                                                },
-                                            })
-                                        }
-                                    />
-                                </div>
-                                <ZoneExtrasEditor
-                                    zone={zone}
-                                    path="targeting.zone"
-                                    onChange={(next) =>
+            {!utility && (
+                <SpellTargetingFields
+                    value={{ targeting, resolution }}
+                    onChange={(next) => setFormData({ ...formData, ...next })}
+                    classesEnabled={classesEnabled}
+                    magic={!!magic}
+                    variables={variables}
+                >
+                    {targeting.kind === 'template' && (
+                        <>
+                            <div className="ds-span flex items-center gap-2">
+                                <Switch
+                                    id="zone-on"
+                                    checked={!!targeting.zone}
+                                    onCheckedChange={(on) =>
                                         setFormData({
                                             ...formData,
                                             targeting: {
                                                 ...targeting,
-                                                zone: next,
+                                                zone: on
+                                                    ? { rounds: 3 }
+                                                    : undefined,
                                             },
                                         })
                                     }
                                 />
-                            </>
-                        )}
-                    </>
-                )}
-            </SpellTargetingFields>
+                                <Label htmlFor="zone-on">{tp('zone')}</Label>
+                            </div>
+                            {zone && (
+                                <>
+                                    {zone.rounds !== undefined && (
+                                        <div>
+                                            <Label htmlFor="zone-rounds">
+                                                {tp('zoneRounds')}
+                                            </Label>
+                                            <NumberOrFormulaInput
+                                                id="zone-rounds"
+                                                bounds={{
+                                                    min: TARGETING_BOUNDS
+                                                        .zoneRounds[0],
+                                                    max: TARGETING_BOUNDS
+                                                        .zoneRounds[1],
+                                                }}
+                                                value={zone.rounds}
+                                                variables={variables}
+                                                onChange={(v) =>
+                                                    v !== undefined &&
+                                                    setFormData({
+                                                        ...formData,
+                                                        targeting: {
+                                                            ...targeting,
+                                                            zone: {
+                                                                ...zone,
+                                                                rounds: v,
+                                                            },
+                                                        },
+                                                    })
+                                                }
+                                            />
+                                        </div>
+                                    )}
+                                    <div>
+                                        <Label htmlFor="zone-label">
+                                            {tp('zoneLabel')}
+                                        </Label>
+                                        <Input
+                                            id="zone-label"
+                                            maxLength={60}
+                                            value={zone.label ?? ''}
+                                            onChange={(e) =>
+                                                setFormData({
+                                                    ...formData,
+                                                    targeting: {
+                                                        ...targeting,
+                                                        zone: {
+                                                            ...zone,
+                                                            label:
+                                                                e.target
+                                                                    .value ||
+                                                                undefined,
+                                                        },
+                                                    },
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                    <ZoneExtrasEditor
+                                        zone={zone}
+                                        path="targeting.zone"
+                                        onChange={(next) =>
+                                            setFormData({
+                                                ...formData,
+                                                targeting: {
+                                                    ...targeting,
+                                                    zone: next,
+                                                },
+                                            })
+                                        }
+                                    />
+                                </>
+                            )}
+                        </>
+                    )}
+                </SpellTargetingFields>
+            )}
             {!magic &&
                 (classesEnabled ||
                     formData.fixedDice !== undefined ||
@@ -275,13 +282,16 @@ export function SpellFormPowerFields({
                                                 damageBonus:
                                                     e.target.value === ''
                                                         ? null
-                                                        : clamp(Math.trunc(
-                                                                      Number(
-                                                                          e
-                                                                              .target
-                                                                              .value
-                                                                      )
-                                                                  ), -20, 40),
+                                                        : clamp(
+                                                              Math.trunc(
+                                                                  Number(
+                                                                      e.target
+                                                                          .value
+                                                                  )
+                                                              ),
+                                                              -20,
+                                                              40
+                                                          ),
                                             })
                                         }
                                     />

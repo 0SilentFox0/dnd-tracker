@@ -171,8 +171,9 @@ function readSpell5e(row: SpellRulesRow) {
 
 export function readSpellDefinition(row: SpellRulesRow): SpellDefinition {
     return {
-        ...(row.executionMode === 'manual' && {
-            executionMode: 'manual' as const,
+        ...((row.executionMode === 'manual' ||
+            row.executionMode === 'utility') && {
+            executionMode: row.executionMode,
         }),
         dice: spellDiceCount(row),
         cost: spellCost(row),

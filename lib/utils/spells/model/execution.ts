@@ -1,3 +1,9 @@
+export function isUtilitySpell(spell: {
+    executionMode?: string | null;
+}): boolean {
+    return spell.executionMode === 'utility';
+}
+
 /** A rename cannot accidentally enable a descriptive imported spell. */
 export function assertManualActivation(
     current: string | null | undefined,

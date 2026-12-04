@@ -86,6 +86,7 @@
     "pick": "Pick a spell",
     "bookmark": "Level {level}, slots: {slots}",
     "schoolAndLevel": "{school} · {level}",
+    "utility": "Out of combat",
     "manual": "Manual spell: read the description and agree on its use with the DM. Automatic application is unavailable until the mechanics are configured.",
     "power": "Power",
     "target": "Target",

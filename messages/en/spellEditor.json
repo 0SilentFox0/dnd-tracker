@@ -18,7 +18,13 @@
   },
   "body": {
     "manualNotice": "Manual spell: use the description. Automatic casting is locked until the mechanics are configured.",
-    "verified": "Mechanics verified: allow automatic use after saving"
+    "execution": {
+      "label": "Execution mode",
+      "native": "Automatic (mechanics verified)",
+      "manual": "Manual (description only)",
+      "utility": "Out of combat (spends a slot, no mechanics)",
+      "hint": "Automatic casting applies after saving; \"Out of combat\" only spends resources."
+    }
   },
   "basic": {
     "name": "Spell name",

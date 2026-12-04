@@ -13,6 +13,7 @@ import {
 import { SpellFxSchema } from '@/lib/utils/battle/fx/spell-fx-schema';
 import {
     RaceModifierSchema,
+    SPELL_EXECUTION_MODES,
     SpellCastingTimeSchema,
     SpellCostSchema,
     SpellDiceSchema,
@@ -28,7 +29,7 @@ const nullableString = z.preprocess(
 );
 
 const spellFields = {
-    executionMode: z.enum(['native', 'manual']).optional(),
+    executionMode: z.enum(SPELL_EXECUTION_MODES).optional(),
     name: z.string().min(1).max(SPELL_NAME_MAX),
     level: z.number().int().min(0).max(9),
     groupId: z.string().nullable(),
