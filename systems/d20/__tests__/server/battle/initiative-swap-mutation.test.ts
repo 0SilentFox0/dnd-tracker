@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import {
     makeParticipant,
     resolved,

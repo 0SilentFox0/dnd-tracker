@@ -63,6 +63,7 @@ export interface SpellCastState {
         level: number;
         castLevel?: number;
         slotLevel?: number;
+        slotKey?: string;
     };
     castLevel: number;
     chosenCastLevel?: number;
