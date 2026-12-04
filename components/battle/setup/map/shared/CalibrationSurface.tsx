@@ -1,8 +1,8 @@
 'use client';
 
-import type { PointerEventHandler } from 'react';
 import Image from 'next/image';
 
+import type { PointerDragHandlers } from '@/lib/hooks/common';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 
 interface Props {
@@ -16,10 +16,7 @@ interface Props {
     draft: { x: number; y: number; w: number; h: number } | null;
     opacity: number;
     zoom: number;
-    handlers: {
-        onDown: PointerEventHandler<HTMLDivElement>;
-        onMove: PointerEventHandler<HTMLDivElement>;
-    };
+    handlers: PointerDragHandlers<HTMLDivElement>;
 }
 
 export function CalibrationSurface({
@@ -39,8 +36,7 @@ export function CalibrationSurface({
                 aspectRatio: `${image.width} / ${image.height}`,
                 width: `calc(min(100%, 62dvh * ${image.width / image.height}) * ${zoom})`,
             }}
-            onPointerDown={handlers.onDown}
-            onPointerMove={handlers.onMove}
+            {...handlers}
         >
             <Image
                 src={toMediaUrl(imageSrc)}

@@ -1,3 +1,8 @@
+import {
+    needsRolls,
+    rollsComplete,
+    selfCentered,
+} from './spell-flow-guards';
 import type {
     SpellFlowAction,
     SpellFlowState,
@@ -5,10 +10,15 @@ import type {
 } from './spell-flow-types';
 import { withInputCount } from './spell-pick';
 
-import type { SpellCastData } from '@/types/api';
-
 export * from './spell-costs';
+export {
+    choiceMissing,
+    choiceNeeded,
+    optionMissing,
+    rollsComplete,
+} from './spell-flow-guards';
 export * from './spell-flow-types';
+export { spellPayload } from './spell-payload';
 export * from './spell-pick';
 
 export const initialSpellFlow: SpellFlowState = {
@@ -19,60 +29,6 @@ export const initialSpellFlow: SpellFlowState = {
     attacks: {},
     damage: [],
 };
-
-const selfCentered = (p: SpellPick | undefined) =>
-    p?.template?.shape === 'emanation';
-
-const needsRolls = (p: SpellPick) =>
-    p.needsSaves ||
-    !!p.needsAttackRolls ||
-    !!p.castTest ||
-    p.diceSlots.length > 0;
-
-export const optionMissing = (s: SpellFlowState): boolean =>
-    !!s.pick?.options && s.optionIndex === undefined;
-
-export const choiceNeeded = (s: SpellFlowState): boolean => {
-    const c = s.pick?.choice;
-
-    return (
-        !!c &&
-        (c.onOption === undefined || c.onOption === s.optionIndex)
-    );
-};
-
-const perTargetChoice = (s: SpellFlowState): boolean => {
-    const c = s.pick?.choice;
-
-    return c?.kind === 'unit' && !!c.effect.perTarget && choiceNeeded(s);
-};
-
-export const choiceMissing = (s: SpellFlowState): boolean => {
-    if (!choiceNeeded(s)) return false;
-
-    if (perTargetChoice(s))
-        return (
-            s.targetIds.length === 0 ||
-            s.targetIds.some((id) => !s.pickedIds?.[id])
-        );
-
-    return !s.pickedId;
-};
-
-export function rollsComplete(s: SpellFlowState): boolean {
-    if (!s.pick) return false;
-
-    return (
-        s.pick.diceSlots.every((_, i) => typeof s.damage[i] === 'number') &&
-        (!s.pick.castTest || castTestRolled(s))
-    );
-}
-
-function castTestRolled(s: SpellFlowState): boolean {
-    if (s.castServer) return true;
-
-    return s.castRoll !== undefined;
-}
 
 const afterTargets = (s: SpellFlowState): SpellFlowState =>
     s.pick && needsRolls(s.pick)
@@ -396,15 +352,6 @@ export function spellFlow(
     }
 }
 
-const pickedForTargets = (s: SpellFlowState): Record<string, string> =>
-    Object.fromEntries(
-        s.targetIds.flatMap((id) => {
-            const picked = s.pickedIds?.[id];
-
-            return picked ? [[id, picked]] : [];
-        })
-    );
-
 const keepIds = (
     picked: Record<string, string> | undefined,
     ids: string[]
@@ -454,64 +401,3 @@ export function withChainTargets(
         : s;
 }
 
-export function spellPayload(s: SpellFlowState): SpellCastData {
-    const saves = Object.entries(s.saves).map(([participantId, roll]) => ({
-        participantId,
-        roll,
-    }));
-
-    const attacks = s.pick?.needsAttackRolls
-        ? Object.entries(s.attacks)
-              .filter(([id]) => s.targetIds.includes(id))
-              .map(([participantId, roll]) => ({ participantId, roll }))
-        : [];
-
-    return {
-        casterId: s.casterId as string,
-        spellId: (s.pick?.inline?.spellId ?? s.pick?.spellId) as string,
-        targetIds:
-            s.pick?.targetMode === 'none'
-                ? []
-                : s.pick?.chain
-                  ? s.targetIds.slice(0, 1)
-                  : s.targetIds,
-        ...(s.pick?.targetMode === 'template' &&
-            !selfCentered(s.pick) &&
-            s.aim && { targetCell: s.aim }),
-        ...(s.pick?.destination && s.cell && { targetCell: s.cell }),
-        ...(s.pick?.passenger &&
-            s.passengerId && { passengerId: s.passengerId }),
-        diceRolls: s.damage.filter((v): v is number => typeof v === 'number'),
-        ...(saves.length > 0 && { saveRolls: saves }),
-        ...(attacks.length > 0 && { attackRolls: attacks }),
-        ...(s.slotKey && { slotKey: s.slotKey }),
-        ...((s.pick?.inline?.grantKey ?? s.grantKey) && {
-            grantKey: s.pick?.inline?.grantKey ?? s.grantKey,
-        }),
-        ...(s.castLevel !== undefined && { castLevel: s.castLevel }),
-        ...(s.pick?.inputDice &&
-            s.inputCount !== undefined && { inputCount: s.inputCount }),
-        ...(s.pick?.options &&
-            s.optionIndex !== undefined && { optionIndex: s.optionIndex }),
-        ...(choiceNeeded(s) &&
-            !perTargetChoice(s) &&
-            s.pickedId && { pickedId: s.pickedId }),
-        ...(perTargetChoice(s) && { pickedIds: pickedForTargets(s) }),
-        ...(s.pick?.castTest && castTestPayload(s)),
-        ...(s.useIngredient && { useIngredient: true as const }),
-    };
-}
-
-function castTestPayload(
-    s: SpellFlowState
-): Pick<SpellCastData, 'castRoll' | 'serverRoll' | 'system' | 'secondRoll'> {
-    return {
-        ...(s.castServer
-            ? { serverRoll: true as const }
-            : s.castRoll !== undefined && { castRoll: s.castRoll }),
-        ...(s.castSystem && { system: s.castSystem }),
-        ...(s.castSystem &&
-            !s.castServer &&
-            s.castSecond !== undefined && { secondRoll: s.castSecond }),
-    };
-}

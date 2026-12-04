@@ -5,6 +5,7 @@ import { memo } from 'react';
 import type { ArtPreviewState } from '../battle-map-types';
 import { svgPoint } from './svg-point';
 
+import { usePointerDrag } from '@/lib/hooks/common';
 import { unitOf } from '@/lib/utils/battle/grid';
 import type { MapArtLight } from '@/types/battle-map';
 
@@ -15,8 +16,46 @@ interface Props {
 
 const HANDLE_R = unitOf(0.25);
 
+function LightHandle({
+    light,
+    selected,
+    editing,
+}: {
+    light: MapArtLight;
+    selected: boolean;
+    editing: Props['editing'];
+}) {
+    const { select, move } = editing;
+
+    const { handlers } = usePointerDrag<SVGCircleElement>({
+        onStart: (e) => {
+            e.stopPropagation();
+            select(light.id);
+        },
+        onMove: (_, e) => {
+            const at = svgPoint(e);
+
+            if (at) move(light.id, at);
+        },
+    });
+
+    return (
+        <circle
+            data-art-light={light.id}
+            cx={light.x}
+            cy={light.y}
+            r={HANDLE_R}
+            fill={light.color}
+            stroke="#fff"
+            strokeWidth={selected ? 3 : 1.5}
+            style={{ cursor: 'grab', touchAction: 'none' }}
+            {...handlers}
+        />
+    );
+}
+
 export const ArtLightsLayer = memo(function ArtLightsLayer({ lights, editing }: Props) {
-    const { selectedId, select, move } = editing;
+    const { selectedId } = editing;
 
     return (
         <g data-art-lights="">
@@ -34,30 +73,10 @@ export const ArtLightsLayer = memo(function ArtLightsLayer({ lights, editing }: 
                             pointerEvents="none"
                         />
                     )}
-                    <circle
-                        data-art-light={l.id}
-                        cx={l.x}
-                        cy={l.y}
-                        r={HANDLE_R}
-                        fill={l.color}
-                        stroke="#fff"
-                        strokeWidth={l.id === selectedId ? 3 : 1.5}
-                        style={{ cursor: 'grab', touchAction: 'none' }}
-                        onPointerDown={(e) => {
-                            e.stopPropagation();
-                            select(l.id);
-                            e.currentTarget.setPointerCapture?.(e.pointerId);
-                        }}
-                        onPointerMove={(e) => {
-                            if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) return;
-
-                            const at = svgPoint(e);
-
-                            if (at) move(l.id, at);
-                        }}
-                        onPointerUp={(e) =>
-                            e.currentTarget.releasePointerCapture?.(e.pointerId)
-                        }
+                    <LightHandle
+                        light={l}
+                        selected={l.id === selectedId}
+                        editing={editing}
                     />
                 </g>
             ))}

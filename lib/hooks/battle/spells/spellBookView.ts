@@ -1,0 +1,225 @@
+import type { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { slotCostLabelOf } from '@/lib/hooks/battle/spells/spell-book-labels';
+import type { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
+import type { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
+import type { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
+import type { useText } from '@/lib/i18n/use-text';
+import { reactionBlockerOf } from '@/lib/utils/battle/actions/access';
+import {
+    costBlocked,
+    grantLabel as grantLabelOf,
+    inlineGrantLabel,
+    inlineGrantOf,
+    spellBlockedBySlots,
+    spellDefinition,
+    type SpellFlowState,
+    type spellSaveTargets,
+    spellSlotsLeft,
+    type spellSourceModel,
+    type spellWidening,
+} from '@/lib/utils/battle/flows';
+import { passengerCandidates } from '@/lib/utils/battle/spell/cast/move-self';
+import {
+    spellLimitBlock,
+    spellLimitLine,
+} from '@/lib/utils/battle/spell/limits';
+import { slotLevels } from '@/lib/utils/battle/view';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { groupSpellsByLevel } from '@/lib/utils/spells/group-by-level';
+import type { BattleParticipant } from '@/types/battle';
+import type { BookSpell } from '@/types/spells';
+
+type Targeting = ReturnType<typeof useSpellBookTargets>;
+
+interface SpellBookViewInput {
+    scene: ReturnType<typeof useBattleSceneData>;
+    text: ReturnType<typeof useText>;
+    caster: BattleParticipant | null;
+    flow: SpellFlowState;
+    spells: BookSpell[];
+    byLevel: ReturnType<typeof groupSpellsByLevel>;
+    selected: BookSpell | null;
+    flags: {
+        magic: boolean;
+        attackDice: number | null | undefined;
+        free: boolean;
+        special: boolean;
+        bypassCost: boolean;
+        universalSlot: boolean;
+    };
+    targeting: Targeting;
+    saveTargets: ReturnType<typeof spellSaveTargets>;
+    source: ReturnType<typeof spellSourceModel>;
+    ingredients: ReturnType<typeof useIngredientPlan>;
+    castChoices: ReturnType<typeof useCastChoices>;
+    wideningOf: (s: BookSpell) => ReturnType<typeof spellWidening>;
+}
+
+export function buildSpellBookView({
+    scene,
+    text,
+    caster,
+    flow,
+    spells,
+    byLevel,
+    selected,
+    flags: { magic, attackDice, free, special, bypassCost, universalSlot },
+    targeting: {
+        targets,
+        inRange,
+        filteredOut,
+        hover,
+        aimPreviewAt,
+        mapTargeting,
+        chain,
+        state,
+    },
+    saveTargets,
+    source: {
+        grantsOf,
+        grantOf,
+        canSlot,
+        slotChoices,
+        selectedGrant,
+        sourceOptions,
+        castLevelOptions,
+        formulaOf,
+    },
+    ingredients,
+    castChoices,
+    wideningOf,
+}: SpellBookViewInput) {
+    const order = scene.battle.initiativeOrder;
+
+    const map = scene.battle.map ?? null;
+
+    const labelOf = (s: BookSpell) =>
+        s.grantKey
+            ? inlineGrantLabel(caster, inlineGrantOf(caster, s))
+            : grantLabelOf(caster, s.id);
+
+    const castPreview =
+        magic && caster && selected && state.pick?.castTest
+            ? (ruleSystemOf(scene.battle.rules).magic.tested?.castPreview(
+                  caster,
+                  selected.casting?.magic?.kind,
+                  scene.battle.rules
+              ) ?? null)
+            : null;
+
+    const passengerOptions =
+        state.pick?.passenger && caster
+            ? passengerCandidates(map, order, caster).map((p) => ({
+                  id: p.basicInfo.id,
+                  label: p.basicInfo.name,
+              }))
+            : null;
+
+    return {
+        rules: scene.battle.rules,
+        castChoices,
+        passengerOptions,
+        cast: castPreview && {
+            ...castPreview,
+            cn: selected?.casting?.magic?.cn ?? 0,
+        },
+        caster,
+        spells,
+        byLevel,
+        selected,
+        targets,
+        saveTargets,
+        hover,
+        aimPreviewAt,
+        mapTargeting,
+        chain,
+        inRange,
+        filteredOut,
+        formulaOf: (s: BookSpell) => text(formulaOf(s)),
+        wideningOf,
+        definitionOf: spellDefinition,
+        slots: caster ? slotLevels(caster) : [],
+        universalSlot,
+        free,
+        timing: selected?.casting,
+        ingredients,
+        pendingCast: caster?.battleData.pendingCast,
+        canFastForward: scene.viewer.isDM,
+        grantLabel: labelOf,
+        sourceOptions,
+        sourceValue: flow.grantKey
+            ? `grant:${flow.grantKey}`
+            : flow.slotKey
+              ? `slot:${flow.slotKey}`
+              : '',
+        castLevelOptions,
+        castLevelValue: flow.castLevel ?? selectedGrant?.castLevel,
+        magic,
+        slotLeft: (level: number) =>
+            spellSlotsLeft(
+                caster,
+                level,
+                bypassCost ||
+                    spells.some((s) => s.level === level && !!grantOf(s))
+            ),
+        slotCostLabel: (s: BookSpell) =>
+            slotCostLabelOf(s, {
+                special: !!special,
+                grantLabel: labelOf(s),
+                fallback: {
+                    free,
+                    universal: universalSlot,
+                    chosen: slotChoices.find((o) => o.key === state.slotKey)
+                        ?.label,
+                },
+            }),
+        slot: { options: slotChoices, value: state.slotKey },
+        noSlot: (s: BookSpell) =>
+            !canSlot(s) &&
+            spellBlockedBySlots(
+                caster,
+                s.level,
+                bypassCost,
+                scene.battle.rules
+            ),
+        attackTargets:
+            state.pick?.needsAttackRolls && attackDice
+                ? targets.filter((t) =>
+                      state.targetIds.includes(t.basicInfo.id)
+                  )
+                : [],
+        limitBlock: (s: BookSpell) => {
+            const block =
+                caster && !free
+                    ? spellLimitBlock(
+                          caster,
+                          s.id,
+                          s.casting?.limits,
+                          scene.battle.currentRound
+                      )
+                    : null;
+
+            return block ? spellLimitLine(block) : null;
+        },
+        costUsed: (s: BookSpell) =>
+            costBlocked({
+                caster,
+                spell: s,
+                definitionCost: spellDefinition(s).cost,
+                grants: s.grantKey
+                    ? [inlineGrantOf(caster, s)].filter((g) => !!g)
+                    : grantsOf(s),
+                grant: s.grantKey ? inlineGrantOf(caster, s) : grantOf(s),
+                slotKey: state.slotKey,
+                free,
+                bypassCost,
+                special: !!special,
+                isDM: scene.viewer.isDM,
+                isMyTurn:
+                    order[scene.battle.currentTurnIndex]?.basicInfo.id ===
+                    caster?.basicInfo.id,
+                reactionBlocked:
+                    !!caster && !!reactionBlockerOf(scene.battle.rules, caster),
+            }),
+    };
+}

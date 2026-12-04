@@ -1,0 +1,93 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { AbilityFormActions } from '@/components/abilities';
+import { HudForm, HudFormPage } from '@/components/hud/form';
+import { unitFormTabs } from '@/components/units/form/UnitFormFields';
+import type { UnitFormFieldsState } from '@/lib/hooks/units';
+import { useTranslator } from '@/lib/i18n/use-translator';
+import type { ConversionIssue } from '@/lib/utils/abilities/schema';
+
+const FORM_ID = 'unit-form';
+
+interface UnitFormEditor extends UnitFormFieldsState {
+    actions: { submit: (e: React.FormEvent) => void };
+    status: { isSaving: boolean; error: Error | null };
+    listHref: string;
+}
+
+interface UnitFormPageProps {
+    editor: UnitFormEditor;
+    header: { title: string; aside: string; menu?: ReactNode };
+    labels: { submit: string; saving: string };
+    side?: ReactNode;
+    children: ReactNode;
+}
+
+export function UnitFormPage({
+    editor,
+    header,
+    labels,
+    side,
+    children,
+}: UnitFormPageProps) {
+    const tc = useTranslations('common');
+
+    return (
+        <HudFormPage
+            width="wide"
+            header={{
+                ...header,
+                back: {
+                    href: editor.listHref,
+                    label: tc('dmSections.units'),
+                },
+            }}
+            actions={
+                <AbilityFormActions
+                    formId={FORM_ID}
+                    cancel={{ href: editor.listHref }}
+                    isSaving={editor.status.isSaving}
+                    abilities={editor.abilities}
+                    labels={{ ...labels, cancel: tc('actions.cancel') }}
+                />
+            }
+            side={side}
+        >
+            {children}
+        </HudFormPage>
+    );
+}
+
+export function UnitFormBody({
+    campaignId,
+    editor,
+    abilityIssues,
+    formKey,
+}: {
+    campaignId: string;
+    editor: UnitFormEditor;
+    abilityIssues?: ConversionIssue[];
+    formKey?: string;
+}) {
+    const t = useTranslations('units.form');
+
+    const tr = useTranslator();
+
+    return (
+        <HudForm
+            key={formKey}
+            id={FORM_ID}
+            onSubmit={editor.actions.submit}
+            tabs={unitFormTabs({ campaignId, editor, abilityIssues, t: tr })}
+            tabStyles={{ variant: 'rail' }}
+            error={
+                editor.status.error
+                    ? editor.status.error.message || t('error')
+                    : null
+            }
+        />
+    );
+}

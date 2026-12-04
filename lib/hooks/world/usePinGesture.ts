@@ -2,7 +2,8 @@
 
 import { type HTMLAttributes, useCallback, useEffect, useRef } from 'react';
 
-import { exceedsDragThreshold } from '@/lib/utils/world/hero-drag';
+import { HERO_DRAG_THRESHOLD_PX } from '@/lib/constants/world';
+import { usePointerDrag } from '@/lib/hooks/common';
 
 interface PointerXY {
     clientX: number;
@@ -29,90 +30,78 @@ export function usePinGesture<Id extends string>(opts: Options<Id>) {
         optsRef.current = opts;
     });
 
-    const gesture = useRef<{
-        id: Id;
-        start: { x: number; y: number };
-        active: boolean;
-    } | null>(null);
+    const idRef = useRef<Id | null>(null);
 
     const stopKeys = useRef<(() => void) | null>(null);
 
-    const end = useCallback(() => {
-        gesture.current = null;
+    const clearKeys = useCallback(() => {
         stopKeys.current?.();
         stopKeys.current = null;
     }, []);
 
+    const { handlers, cancel: dropGesture } = usePointerDrag<HTMLElement>({
+        threshold: HERO_DRAG_THRESHOLD_PX,
+        onStart: (e) => {
+            e.stopPropagation();
+            clearKeys();
+
+            const onKey = (k: KeyboardEvent) => {
+                if (k.key !== 'Escape') return;
+
+                k.preventDefault();
+                dropGesture();
+                clearKeys();
+                optsRef.current.onCancel?.();
+            };
+
+            window.addEventListener('keydown', onKey, true);
+            stopKeys.current = () =>
+                window.removeEventListener('keydown', onKey, true);
+        },
+        onMove: (drag, e) => {
+            const id = idRef.current;
+
+            if (id === null || !optsRef.current.draggable) return;
+
+            e.stopPropagation();
+
+            if (drag.active) optsRef.current.onDragMove?.(id, e);
+        },
+        onEnd: (drag, e, cancelled) => {
+            const id = idRef.current;
+
+            clearKeys();
+
+            if (cancelled) {
+                optsRef.current.onCancel?.();
+
+                return;
+            }
+
+            if (id === null) return;
+
+            e.stopPropagation();
+
+            if (drag.active && optsRef.current.draggable)
+                optsRef.current.onDragEnd?.(id, e);
+            else optsRef.current.onClick?.(id);
+        },
+    });
+
     const bind = useCallback(
         (id: Id): PinBind => ({
             onPointerDown: (e) => {
-                e.stopPropagation();
-                gesture.current = {
-                    id,
-                    start: { x: e.clientX, y: e.clientY },
-                    active: false,
-                };
-
-                stopKeys.current?.();
-
-                const onKey = (k: KeyboardEvent) => {
-                    if (k.key !== 'Escape') return;
-
-                    k.preventDefault();
-                    end();
-                    optsRef.current.onCancel?.();
-                };
-
-                window.addEventListener('keydown', onKey, true);
-                stopKeys.current = () =>
-                    window.removeEventListener('keydown', onKey, true);
-
-                try {
-                    e.currentTarget.setPointerCapture?.(e.pointerId);
-                } catch {
-                    // synthetic pointer events from the tour have no active pointer
-                }
+                idRef.current = id;
+                handlers.onPointerDown(e);
             },
-            onPointerMove: (e) => {
-                const g = gesture.current;
-
-                if (!g || !optsRef.current.draggable) return;
-
-                e.stopPropagation();
-
-                if (
-                    !g.active &&
-                    !exceedsDragThreshold(g.start, {
-                        x: e.clientX,
-                        y: e.clientY,
-                    })
-                )
-                    return;
-
-                g.active = true;
-                optsRef.current.onDragMove?.(g.id, e);
-            },
-            onPointerUp: (e) => {
-                const g = gesture.current;
-
-                end();
-
-                if (!g) return;
-
-                e.stopPropagation();
-
-                if (g.active) optsRef.current.onDragEnd?.(g.id, e);
-                else optsRef.current.onClick?.(g.id);
-            },
-            onPointerCancel: () => {
-                end();
-                optsRef.current.onCancel?.();
-            },
+            onPointerMove: handlers.onPointerMove,
+            onPointerUp: handlers.onPointerUp,
+            onPointerCancel: handlers.onPointerCancel,
         }),
-        [end]
+        [handlers]
     );
 
-    useEffect(() => () => stopKeys.current?.(), []);
+    useEffect(() => clearKeys, [clearKeys]);
 
     return { bind };
 }

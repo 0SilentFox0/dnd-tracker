@@ -22,7 +22,7 @@ function ev(x: number, y: number, extra: Partial<PointerEvent> = {}) {
         clientY: y,
         currentTarget: { ownerSVGElement: svg, setPointerCapture: vi.fn() },
         ...extra,
-    } as unknown as PointerEvent;
+    } as unknown as PointerEvent<SVGGElement>;
 }
 
 function setup(editing: Partial<EdgeEditing> = {}) {

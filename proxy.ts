@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import {
+    defaultLocaleRedirect,
     isAuthFallback,
     marketingRequestHeaders,
     marketingRewriteTarget,
@@ -42,6 +43,16 @@ export async function proxy(request: NextRequest) {
         return NextResponse.redirect(url);
     }
 
+    const enTarget = defaultLocaleRedirect(pathname);
+
+    if (enTarget) {
+        const url = request.nextUrl.clone();
+
+        url.pathname = enTarget;
+
+        return NextResponse.redirect(url, 308);
+    }
+
     const rewritten = rewriteToMarketing(request);
 
     if (rewritten) return rewritten;
@@ -69,10 +80,15 @@ export const config = {
         // API routes: CSRF check only, no auth round trip (see updateSession)
         '/(api|trpc)(.*)',
         // the first entry skips these extensions, but they are served by the marketing site
+        '/en',
+        '/en/blog/:path*',
+        '/en/features/:path*',
         '/sitemap.xml',
         '/robots.txt',
         '/indexnow.txt',
         '/blog/:path*',
         '/uk/blog/:path*',
+        '/features/:path*',
+        '/uk/features/:path*',
     ],
 };

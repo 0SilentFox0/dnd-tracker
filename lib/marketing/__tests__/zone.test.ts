@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    defaultLocaleRedirect,
     isAuthFallback,
     isMarketingPath,
     MARKETING_ZONE_HEADER,
@@ -20,6 +21,10 @@ describe('isMarketingPath', () => {
         '/blog/post-1',
         '/uk/blog',
         '/uk/blog/post',
+        '/features',
+        '/features/dnd-initiative-tracker',
+        '/uk/features',
+        '/uk/features/dnd-battle-map',
     ])('%s is marketing', (p) => expect(isMarketingPath(p)).toBe(true));
 
     it.each([
@@ -28,6 +33,9 @@ describe('isMarketingPath', () => {
         '/terms',
         '/cookies',
         '/blogger',
+        '/featuresx',
+        '/features-old/a',
+        '/uk/featuresx',
         '/uk/other',
         '/campaigns',
         '/sign-in',
@@ -104,6 +112,8 @@ describe('proxy matcher', () => {
             expect.arrayContaining([
                 '/blog/:path*',
                 '/uk/blog/:path*',
+                '/features/:path*',
+                '/uk/features/:path*',
                 '/sitemap.xml',
                 '/robots.txt',
                 '/indexnow.txt',
@@ -118,4 +128,19 @@ describe('proxy matcher', () => {
         expect(generic.test('/site-assets/brand/logo')).toBe(false);
         expect(generic.test('/campaigns')).toBe(true);
     });
+});
+
+describe('defaultLocaleRedirect', () => {
+    it.each([
+        ['/en', '/'],
+        ['/en/blog', '/blog'],
+        ['/en/blog/post-1', '/blog/post-1'],
+        ['/en/features', '/features'],
+        ['/en/features/dnd-battle-map', '/features/dnd-battle-map'],
+    ])('%s -> %s', (from, to) => expect(defaultLocaleRedirect(from)).toBe(to));
+
+    it.each(['/', '/uk', '/blog', '/english', '/en/campaigns', '/en/featuresx', '/sign-in'])(
+        '%s is left alone',
+        (p) => expect(defaultLocaleRedirect(p)).toBeNull()
+    );
 });

@@ -349,11 +349,11 @@ describe('BattleMap', () => {
         }
 
         it.each([
-            ['size 1', 3, 2, 1],
-            ['size 2', 0, 0, 2],
+            ['size 1', 3, 2, 1, '10%', 70],
+            ['size 2', 0, 0, 2, '2%', 80],
         ])(
             '%s: token, HUD and portrait stay inside the footprint',
-            (_, x, y, size) => {
+            (_, x, y, size, lift, share) => {
                 const unit = {
                     ...at('u', x, y),
                     combatStats: { ...base.combatStats, gridSize: size },
@@ -382,7 +382,7 @@ describe('BattleMap', () => {
                     '[data-map-hud-strip]'
                 ) as HTMLElement;
 
-                expect(strip.style.bottom).toBe('10%');
+                expect(strip.style.bottom).toBe(lift);
                 expect(strip.className).toContain('w-[70%]');
                 expect(strip.className).not.toContain('top-');
 
@@ -390,8 +390,7 @@ describe('BattleMap', () => {
                     '[data-fx-participant="u"]'
                 ) as HTMLElement;
 
-                expect(pct(portrait.style.width)).toBeLessThanOrEqual(72);
-                expect(pct(portrait.style.width)).toBeGreaterThanOrEqual(68);
+                expect(pct(portrait.style.width)).toBeCloseTo(share);
                 expect(portrait.style.top).toBe('8%');
             }
         );

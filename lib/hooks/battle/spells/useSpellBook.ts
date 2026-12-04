@@ -7,38 +7,24 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
 } from '@/lib/hooks/battle/scene/useBattleScene';
-import { slotCostLabelOf } from '@/lib/hooks/battle/spells/spell-book-labels';
 import { spellBookActions } from '@/lib/hooks/battle/spells/spellBookActions';
+import { buildSpellBookView } from '@/lib/hooks/battle/spells/spellBookView';
 import { useBattleSpellLibrary } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
 import { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
+import { useSpellAutoPick } from '@/lib/hooks/battle/spells/useSpellAutoPick';
 import { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';
 import { useText } from '@/lib/i18n/use-text';
-import { reactionBlockerOf } from '@/lib/utils/battle/actions/access';
 import {
     buildSpellPick,
     casterUsesUniversalSlot,
-    costBlocked,
-    grantLabel as grantLabelOf,
     initialSpellFlow,
-    inlineGrantLabel,
-    inlineGrantOf,
-    spellBlockedBySlots,
-    spellDefinition,
     spellFlow,
     spellSaveTargets,
-    spellSlotsLeft,
     spellSourceModel,
     spellWidening,
 } from '@/lib/utils/battle/flows';
-import { passengerCandidates } from '@/lib/utils/battle/spell/cast/move-self';
-import {
-    spellLimitBlock,
-    spellLimitLine,
-} from '@/lib/utils/battle/spell/limits';
-import { slotLevels } from '@/lib/utils/battle/view';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     groupSpellsByLevel,
     levelsWithSpells,
@@ -53,29 +39,6 @@ export {
 } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
 
 export type { BookSpell };
-
-type BookView = {
-    costUsed(s: BookSpell): boolean;
-    noSlot(s: BookSpell): boolean;
-    grantLabel(s: BookSpell): unknown;
-    slotLeft(level: number): number;
-    slot: { options: unknown[] };
-};
-
-/** Mirrors the enabled state of the book's «choose targets» button. */
-function castsWithoutChoice(s: BookSpell, view: BookView): boolean {
-    return (
-        s.executionMode !== 'manual' &&
-        s.cost !== 'long' &&
-        !view.costUsed(s) &&
-        !(
-            s.level > 0 &&
-            !view.grantLabel(s) &&
-            (view.noSlot(s) ||
-                (!view.slot.options.length && view.slotLeft(s.level) === 0))
-        )
-    );
-}
 
 export function useSpellBook(
     caster: BattleParticipant | null,
@@ -95,11 +58,6 @@ export function useSpellBook(
     const text = useText();
 
     const [finishLong, setFinishLong] = useState(false);
-
-    const [autoPick, setAutoPick] = useState<{
-        id: string;
-        stage: 'pick' | 'advance';
-    } | null>(null);
 
     const [flow, dispatch] = useReducer(spellFlow, initialSpellFlow);
 
@@ -162,17 +120,9 @@ export function useSpellBook(
         });
     }
 
-    const {
-        targets,
-        onMap,
-        inRange,
-        filteredOut,
-        hover,
-        aimPreviewAt,
-        mapTargeting,
-        chain,
-        state,
-    } = useSpellBookTargets(caster, flow, dispatch);
+    const targeting = useSpellBookTargets(caster, flow, dispatch);
+
+    const { targets, onMap, inRange, state } = targeting;
 
     const saveTargets = spellSaveTargets(targets, state, scene.viewer);
 
@@ -180,22 +130,15 @@ export function useSpellBook(
 
     const wideningOf = (s: BookSpell) => spellWidening(order, caster, s, onMap);
 
-    const {
-        grantsOf,
-        grantOf,
-        canSlot,
-        slotChoices,
-        selectedGrant,
-        sourceOptions,
-        castLevelOptions,
-        formulaOf,
-    } = spellSourceModel(
+    const source = spellSourceModel(
         caster,
         flow,
         selected,
         bypassCost,
         scene.battle.rules
     );
+
+    const { grantsOf, canSlot, slotChoices, selectedGrant } = source;
 
     const ingredients = useIngredientPlan(
         caster,
@@ -212,137 +155,24 @@ export function useSpellBook(
         onDone: options.onDone,
     });
 
-    const labelOf = (s: BookSpell) =>
-        s.grantKey
-            ? inlineGrantLabel(caster, inlineGrantOf(caster, s))
-            : grantLabelOf(caster, s.id);
-
-    const castPreview =
-        magic && caster && selected && state.pick?.castTest
-            ? (ruleSystemOf(scene.battle.rules).magic.tested?.castPreview(
-                  caster,
-                  selected.casting?.magic?.kind,
-                  scene.battle.rules
-              ) ?? null)
-            : null;
-
     const castChoices = useCastChoices(state, targets, caster);
 
-    const passengerOptions =
-        state.pick?.passenger && caster
-            ? passengerCandidates(map, order, caster).map((p) => ({
-                  id: p.basicInfo.id,
-                  label: p.basicInfo.name,
-              }))
-            : null;
-
-    const view = {
-        rules: scene.battle.rules,
-        castChoices,
-        passengerOptions,
-        cast: castPreview && {
-            ...castPreview,
-            cn: selected?.casting?.magic?.cn ?? 0,
-        },
+    const view = buildSpellBookView({
+        scene,
+        text,
         caster,
+        flow,
         spells,
         byLevel,
         selected,
-        targets,
+        flags: { magic, attackDice, free, special: !!special, bypassCost, universalSlot },
+        targeting,
         saveTargets,
-        hover,
-        aimPreviewAt,
-        mapTargeting,
-        chain,
-        inRange,
-        filteredOut,
-        formulaOf: (s: BookSpell) => text(formulaOf(s)),
-        wideningOf,
-        definitionOf: spellDefinition,
-        slots: caster ? slotLevels(caster) : [],
-        universalSlot,
-        free,
-        timing: selected?.casting,
+        source,
         ingredients,
-        pendingCast: caster?.battleData.pendingCast,
-        canFastForward: scene.viewer.isDM,
-        grantLabel: labelOf,
-        sourceOptions,
-        sourceValue: flow.grantKey
-            ? `grant:${flow.grantKey}`
-            : flow.slotKey
-              ? `slot:${flow.slotKey}`
-              : '',
-        castLevelOptions,
-        castLevelValue: flow.castLevel ?? selectedGrant?.castLevel,
-        magic,
-        slotLeft: (level: number) =>
-            spellSlotsLeft(
-                caster,
-                level,
-                bypassCost ||
-                    spells.some((s) => s.level === level && !!grantOf(s))
-            ),
-        slotCostLabel: (s: BookSpell) =>
-            slotCostLabelOf(s, {
-                special: !!special,
-                grantLabel: labelOf(s),
-                fallback: {
-                    free,
-                    universal: universalSlot,
-                    chosen: slotChoices.find((o) => o.key === state.slotKey)
-                        ?.label,
-                },
-            }),
-        slot: { options: slotChoices, value: state.slotKey },
-        noSlot: (s: BookSpell) =>
-            !canSlot(s) &&
-            spellBlockedBySlots(
-                caster,
-                s.level,
-                bypassCost,
-                scene.battle.rules
-            ),
-        attackTargets:
-            state.pick?.needsAttackRolls && attackDice
-                ? targets.filter((t) =>
-                      state.targetIds.includes(t.basicInfo.id)
-                  )
-                : [],
-        limitBlock: (s: BookSpell) => {
-            const block =
-                caster && !free
-                    ? spellLimitBlock(
-                          caster,
-                          s.id,
-                          s.casting?.limits,
-                          scene.battle.currentRound
-                      )
-                    : null;
-
-            return block ? spellLimitLine(block) : null;
-        },
-        costUsed: (s: BookSpell) =>
-            costBlocked({
-                caster,
-                spell: s,
-                definitionCost: spellDefinition(s).cost,
-                grants: s.grantKey
-                    ? [inlineGrantOf(caster, s)].filter((g) => !!g)
-                    : grantsOf(s),
-                grant: s.grantKey ? inlineGrantOf(caster, s) : grantOf(s),
-                slotKey: state.slotKey,
-                free,
-                bypassCost,
-                special: !!special,
-                isDM: scene.viewer.isDM,
-                isMyTurn:
-                    order[scene.battle.currentTurnIndex]?.basicInfo.id ===
-                    caster?.basicInfo.id,
-                reactionBlocked:
-                    !!caster && !!reactionBlockerOf(scene.battle.rules, caster),
-            }),
-    };
+        castChoices,
+        wideningOf,
+    });
 
     const actions = spellBookActions({
         caster,
@@ -362,38 +192,17 @@ export function useSpellBook(
         onDone: options.onDone,
     });
 
-    // a recommended spell skips the book: pick it, then go straight to targeting when it can be cast as is
-    if (autoPick?.stage === 'pick' && flow.step !== 'closed') {
-        const target = spells.find((s) => s.id === autoPick.id);
-
-        if (flow.step === 'book' && target) {
-            actions.pick(target);
-            setAutoPick({ id: target.id, stage: 'advance' });
-        } else if (flow.step !== 'book' || spells.length > 0) {
-            setAutoPick(null);
-        }
-    }
-
-    if (autoPick?.stage === 'advance' && flow.step !== 'book') {
-        setAutoPick(null);
-
-        if (
-            flow.step === 'spell' &&
-            selected?.id === autoPick.id &&
-            castsWithoutChoice(selected, view)
-        )
-            actions.toTargets();
-    }
+    const autoPick = useSpellAutoPick({
+        flowStep: flow.step,
+        spells,
+        selected,
+        view,
+        actions,
+    });
 
     return {
         state,
-        view: { ...view, autoPicking: !!autoPick },
-        actions: {
-            ...actions,
-            openSpell: (level: number, spellId?: string) => {
-                actions.open(level);
-                setAutoPick(spellId ? { id: spellId, stage: 'pick' } : null);
-            },
-        },
+        view: { ...view, autoPicking: autoPick.active },
+        actions: { ...actions, openSpell: autoPick.openSpell },
     };
 }

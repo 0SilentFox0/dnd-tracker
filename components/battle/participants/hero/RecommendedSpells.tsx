@@ -50,7 +50,11 @@ export function RecommendedSpells({
     if (list.length === 0) return null;
 
     return (
-        <div role="group" aria-label={t('recommended')} className="min-w-0">
+        <div
+            role="group"
+            aria-label={t('recommended')}
+            className="min-w-0 rounded-xl bg-gradient-to-t from-black/60 via-black/40 to-black/10 px-2 pt-1.5 pb-1"
+        >
             <h3 className="hud-sc mb-1.5 text-xs tracking-[.06em] text-[#ecd78d] [text-shadow:0_1px_3px_#000,0_0_2px_#000]">
                 {level === null
                     ? t('recommended')

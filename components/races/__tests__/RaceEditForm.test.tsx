@@ -34,7 +34,12 @@ vi.mock('@/components/content-import/shared/SourceNotes', () => ({
     SourceNotes: () => null,
 }));
 vi.mock('@/components/races/RaceCard', () => ({ RaceCard: () => null }));
-vi.mock('@/components/abilities', () => ({
+vi.mock('@/components/abilities', async () => ({
+    AbilityFormActions: (
+        await vi.importActual<
+            typeof import('@/components/abilities/editor/AbilityFormActions')
+        >('@/components/abilities/editor/AbilityFormActions')
+    ).AbilityFormActions,
     withAbilityErrors: (label: string) => label,
 }));
 
