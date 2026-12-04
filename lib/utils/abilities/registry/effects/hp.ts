@@ -1,4 +1,5 @@
 import { amountSegment, damageTypeSegment } from '../labels';
+import { linkedConditionId } from './linked-condition';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { CombatStatus } from '@/lib/constants/battle';
@@ -47,7 +48,6 @@ import { forgoDice } from '@/lib/utils/common/dice';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
-import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
@@ -128,6 +128,7 @@ export function applyDealDamage(
                       attackKind: hitEvent.attackKind,
                       rules: ctx.rules,
                       rng: ctx.rng,
+                      attacker: owner,
                   })
                 : null;
 
@@ -293,18 +294,6 @@ export function applyHeal(
 
     return { participants: ps, messages, events };
 }
-
-const linkedConditionId = (
-    target: BattleParticipant,
-    abilityKey: string,
-    ownerId: string
-) =>
-    target.battleData.activeEffects.find(
-        (e) =>
-            e.type === 'condition' &&
-            e.abilityKey?.startsWith(`${abilityKey}#`) &&
-            e.source?.participantId === ownerId
-    )?.id;
 
 export function applyDot(
     input: EffectApplyInput<Of<'dot'>>

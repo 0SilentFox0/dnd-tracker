@@ -39,6 +39,7 @@
     "refreshReaction": "Оновити реакцію",
     "budget": "Бюджет кіл",
     "maxSlotLevel": "Макс. коло слота",
+    "level": "Коло слота",
     "count": "Скільки",
     "delta": "Зміна",
     "markId": "Ідентифікатор мітки",
@@ -381,6 +382,12 @@
         "perTurn": {
           "1": "Раз за хід (будь-який хід)"
         }
+      }
+    },
+    "ignoreResistance": {
+      "label": "Ігнорування опору",
+      "fields": {
+        "damageTypes": "Типи шкоди (порожньо = будь-які)"
       }
     },
     "damageThreshold": {

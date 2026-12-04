@@ -56,6 +56,7 @@
     "immunityStep": "імунітет → {after}"
   },
   "resistance": {
+    "ignored": "{label}: опір до {type} ігнорується",
     "immune": "{damage} {type} → ІМУНІТЕТ (0 урону)",
     "resist": "{damage} {type} → -{percent}% опір ({final} урону)",
     "vulnerable": "{damage} {type} → +{percent}% вразливість ({final} урону)",

@@ -21,6 +21,7 @@ export interface ResistanceOptions {
     rules?: Ruleset;
     rng?: Rng;
     perTurnSpent?: boolean;
+    attacker?: BattleParticipant;
 }
 
 export interface ResistanceResult {
@@ -82,10 +83,42 @@ function matchesDamageType(
     );
 }
 
-function matchingResistances(
-    target: BattleParticipant,
+export function ignoresResistance(
+    attacker: BattleParticipant,
     damageType: string,
     opts: ResistanceOptions = {}
+): boolean {
+    return ignoreSources(attacker, damageType, opts).length > 0;
+}
+
+function ignoreSources(
+    attacker: BattleParticipant,
+    damageType: string,
+    opts: ResistanceOptions
+) {
+    const { entries } = collectModifiers(
+        withSelf(opts.participants ?? [], attacker),
+        attacker.basicInfo.id,
+        { flag: 'ignoreResistance' },
+        opts.extra
+    );
+
+    return entries.filter(
+        (e) =>
+            e.flag?.flag === 'ignoreResistance' &&
+            (!e.flag.damageTypes ||
+                e.flag.damageTypes.some((t) =>
+                    matchesDamageType(t, damageType, opts.fromSpell === true)
+                ))
+    );
+}
+
+const isPartial = (percent: number) => percent > 0 && percent < 100;
+
+function allResistances(
+    target: BattleParticipant,
+    damageType: string,
+    opts: ResistanceOptions
 ) {
     const { entries } = collectModifiers(
         withSelf(opts.participants ?? [], target),
@@ -107,6 +140,50 @@ function matchingResistances(
             ? [{ label: e.label, percent: e.flag.percent, icon: e.icon }]
             : []
     );
+}
+
+function matchingResistances(
+    target: BattleParticipant,
+    damageType: string,
+    opts: ResistanceOptions = {}
+) {
+    const all = allResistances(target, damageType, opts);
+
+    return opts.attacker && ignoresResistance(opts.attacker, damageType, opts)
+        ? all.filter((m) => !isPartial(m.percent))
+        : all;
+}
+
+function ignoredNote(
+    target: BattleParticipant,
+    damage: number,
+    damageType: string,
+    opts: ResistanceOptions | undefined,
+    result: ResistanceResult
+): ResistanceResult {
+    if (!opts?.attacker) return result;
+
+    const sources = ignoreSources(opts.attacker, damageType, opts);
+
+    if (
+        !sources.length ||
+        !allResistances(target, damageType, opts).some((m) => isPartial(m.percent))
+    )
+        return result;
+
+    const label = sources.map((e) => e.label).join(', ');
+
+    return {
+        ...result,
+        breakdown: [
+            ...result.breakdown,
+            textRef('battleLog.resistance.ignored', { label, type: damageType }),
+        ],
+        steps: [
+            { label, side: 'attacker', kind: 'flat', value: 0, after: damage },
+            ...result.steps,
+        ],
+    };
 }
 
 export function hasImmunity(
@@ -136,7 +213,13 @@ export function applyResistance(
     const result = reductionStep(
         target,
         damageType,
-        applyPercentResistance(target, damage, damageType, opts),
+        ignoredNote(
+            target,
+            damage,
+            damageType,
+            opts,
+            applyPercentResistance(target, damage, damageType, opts)
+        ),
         opts
     );
 

@@ -62,6 +62,7 @@ export interface SpellCastState {
         school: string | null;
         level: number;
         castLevel?: number;
+        slotLevel?: number;
     };
     castLevel: number;
     chosenCastLevel?: number;

@@ -27,6 +27,7 @@ export interface ResistedHitsResult {
 export interface ResistedDamageOptions {
     rules: Ruleset;
     rng?: () => number;
+    actorId?: string;
 }
 
 export function dealResistedDamage(
@@ -49,7 +50,13 @@ export function dealResistedDamage(
         target,
         amount,
         damageType,
-        { rules: opts.rules, rng: opts.rng }
+        {
+            rules: opts.rules,
+            rng: opts.rng,
+            attacker: opts.actorId
+                ? findParticipant(ps, opts.actorId)
+                : undefined,
+        }
     );
 
     const spentTarget = perTurnSpent ? markPerTurnSpent(target) : target;

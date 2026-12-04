@@ -70,6 +70,7 @@ export function handleMiss(
                 participants: flow.ps,
                 attackKind: attackKindOf(attack.type),
                 rules: flow.ctx.rules,
+                attacker: getP(flow, attackerId),
             }
         ).finalDamage;
 

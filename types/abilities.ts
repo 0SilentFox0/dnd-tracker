@@ -133,6 +133,7 @@ export type AbilityEvent =
           school?: string | null;
           level?: number;
           castLevel?: number;
+          slotLevel?: number;
           roll?: number;
           damage?: number;
       }

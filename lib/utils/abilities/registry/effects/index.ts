@@ -6,6 +6,7 @@ import {
     limitsSegments,
 } from '../labels';
 import { describeTrigger } from '../triggers';
+import { SLOT_EFFECT_ROWS } from './state/slot-rows';
 import {
     applyBreakConcentration,
     describeBreakConcentration,
@@ -50,13 +51,11 @@ import { applyPush, describePush } from './push';
 import {
     applyCleanse,
     applyCondition,
-    applyDrainSpellSlot,
     applyGrantAction,
     applyGuard,
     applyHelp,
     applyMark,
     applyRemoveMark,
-    applyRestoreSpellSlot,
     describeGrantAction,
 } from './state';
 import {
@@ -426,24 +425,7 @@ const BASE_EFFECT_REGISTRY: {
         ],
         apply: (input) => ({ participants: input.participants, messages: [] }),
     },
-    restoreSpellSlot: {
-        kind: 'restoreSpellSlot',
-        static: false,
-        fields: [{ name: 'count', input: 'number' }, TARGET_FIELD],
-        describe: (e) => [
-            seg('summary.effects.restoreSpellSlot', { count: e.count }),
-        ],
-        apply: applyRestoreSpellSlot,
-    },
-    drainSpellSlot: {
-        kind: 'drainSpellSlot',
-        static: false,
-        fields: [{ name: 'count', input: 'number' }, TARGET_FIELD],
-        describe: (e) => [
-            seg('summary.effects.drainSpellSlot', { count: e.count }),
-        ],
-        apply: applyDrainSpellSlot,
-    },
+    ...SLOT_EFFECT_ROWS,
     mark: {
         kind: 'mark',
         static: false,

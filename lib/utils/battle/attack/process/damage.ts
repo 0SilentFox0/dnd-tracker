@@ -51,7 +51,11 @@ export function applyResistanceForAdditional(
     participants: BattleParticipant[] = [target],
     attackKind?: AttackKind,
     rules?: Ruleset,
-    carry: { rng?: Rng; perTurnSpent?: boolean } = {}
+    carry: {
+        rng?: Rng;
+        perTurnSpent?: boolean;
+        attacker?: BattleParticipant;
+    } = {}
 ): ApplyResistanceForAdditionalResult {
     let totalAdditionalDamage = 0;
 
@@ -66,7 +70,14 @@ export function applyResistanceForAdditional(
             target,
             additionalValue,
             additionalDamage.type,
-            { participants, attackKind, rules, rng: carry.rng, perTurnSpent }
+            {
+                participants,
+                attackKind,
+                rules,
+                rng: carry.rng,
+                perTurnSpent,
+                attacker: carry.attacker,
+            }
         );
 
         perTurnSpent ||= !!additionalResistance.perTurnSpent;

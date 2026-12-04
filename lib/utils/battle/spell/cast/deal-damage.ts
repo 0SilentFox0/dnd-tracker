@@ -306,6 +306,7 @@ export function dealSpellDamage(
                   extra: state.actionModifiers[id],
                   rules: flow.ctx.rules,
                   rng: state.rng,
+                  attacker: getP(flow, casterIdOf(state)),
               }
           );
 

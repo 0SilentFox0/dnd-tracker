@@ -83,6 +83,7 @@ function graze({ flow, attackerId, targetId, attack }: MasteryStrikeCtx) {
             participants: flow.ps,
             attackKind: attackKindOf(attack.type),
             rules: flow.ctx.rules,
+            attacker,
         }
     );
 

@@ -12,6 +12,7 @@ import {
     plain,
     SKILL_OPTIONS,
 } from './flag-kit';
+import { DAMAGE_FLAG_ROWS } from './flag-rows-damage';
 import { SYSTEM_FLAG_ROWS } from './system-flag-rows';
 
 import { DEFAULT_AREA_TARGETS } from '@/lib/constants/abilities';
@@ -292,32 +293,7 @@ const BASE_FLAG_REGISTRY: {
         describe: (e) => [flagSeg('lifesteal', { percent: e.percent })],
     },
     strikeAndReturn: plain('strikeAndReturn'),
-    damageReduction: {
-        fields: [
-            { name: 'amount', input: 'text' },
-            { name: 'damageTypes', input: 'strings', optional: true },
-            {
-                name: 'perTurn',
-                input: 'select',
-                optional: true,
-                options: [{ value: '1' }],
-            },
-        ],
-        defaults: { amount: 3 },
-        describe: (e) => [
-            flagSeg('damageReduction', {
-                amount: e.amount,
-                hasTypes: e.damageTypes ? 'yes' : 'no',
-                types: e.damageTypes?.join(', ') ?? '',
-                perTurn: e.perTurn ? 'yes' : 'no',
-            }),
-        ],
-    },
-    damageThreshold: {
-        fields: [{ name: 'value', input: 'number' }],
-        defaults: { value: 10 },
-        describe: (e) => [flagSeg('damageThreshold', { value: e.value })],
-    },
+    ...DAMAGE_FLAG_ROWS,
     extraSummons: {
         fields: [
             { name: 'count', input: 'number' },

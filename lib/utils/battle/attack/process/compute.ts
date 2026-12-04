@@ -1,8 +1,5 @@
 import { calculateDamageWithModifiers } from '../../damage';
-import {
-    attackDamageContext,
-    attackDamageParts,
-} from '../../damage/attack-parts';
+import { attackDamageContext } from '../../damage/attack-parts';
 import {
     applyBalanceDamageMultiplier,
     scaleAdditionalDamage,
@@ -10,14 +7,18 @@ import {
 import { applyHeroDmDamageMultiplier } from '../../damage/hero-dm-multiplier';
 import { applyObstacle, obstacleStep } from '../../damage/obstacle';
 import { multiplierRow, ruleRow, stepRow, totalRow } from '../../damage/rows';
-import { applyWeaponFlat } from '../../damage/weapon-flat';
 import { applyResistance } from '../../resistance';
 import { suppressionFilter } from '../../spell/suppress';
 import type { DamageCalculationResult } from '../../types/damage-calculations';
 import { applyCriticalEffect } from '../critical';
 import { applyResistanceForAdditional } from './damage';
+import {
+    applyCriticalDamage,
+    applyWeaponFlatStep,
+    type PhysicalState,
+} from './physical-steps';
 
-import { AttackType, ParticipantSourceType } from '@/lib/constants/battle';
+import { AttackType } from '@/lib/constants/battle';
 import type { CriticalEffect } from '@/lib/constants/critical-effects';
 import { textRef } from '@/lib/i18n/text-ref';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
@@ -25,19 +26,12 @@ import {
     attackAbilityFor,
     attackDamageModifier,
 } from '@/lib/utils/battle/attack/ability';
-import { critNameRef } from '@/lib/utils/battle/attack/critical';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import {
     dealsNoDamage,
     findEffectMarker,
 } from '@/lib/utils/battle/participant/state';
-import {
-    maxOf,
-    parseDice,
-    parseDiceLenient,
-    rollGroups,
-} from '@/lib/utils/common/dice';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { MitigateResult } from '@/lib/utils/rules/systems/types';
@@ -87,12 +81,6 @@ export interface ComputeHitDamageResult {
     damageSteps: DamageStep[];
     oldHp: number;
     afterHit?: MitigateResult['afterHit'];
-}
-
-interface PhysicalState {
-    damage: number;
-    steps: DamageStep[];
-    breakdown: DamageRow[];
 }
 
 export function computeHitDamage(
@@ -218,6 +206,7 @@ export function computeHitDamage(
             attackKind: attackKindOf(attack.type),
             rules: params.rules,
             rng: params.rng,
+            attacker: updatedAttacker,
         }
     );
 
@@ -235,7 +224,11 @@ export function computeHitDamage(
             allParticipants,
             attackKindOf(attack.type),
             params.rules,
-            { rng: params.rng, perTurnSpent: resistanceResult.perTurnSpent }
+            {
+                rng: params.rng,
+                perTurnSpent: resistanceResult.perTurnSpent,
+                attacker: updatedAttacker,
+            }
         );
 
     const immune =
@@ -324,86 +317,6 @@ export function computeHitDamage(
         oldHp: updatedTarget.combatStats.currentHp,
         ...(mitigated?.afterHit && { afterHit: mitigated.afterHit }),
     };
-}
-
-function applyCriticalDamage(
-    state: PhysicalState,
-    effect: CriticalEffect | undefined,
-    ctx: {
-        attacker: BattleParticipant;
-        attack: BattleAttack;
-        statModifier: number;
-        rules: Ruleset;
-        rng?: () => number;
-    }
-): void {
-    if (effect?.effect.type === 'double_damage') {
-        state.damage *= 2;
-        state.steps.push({
-            label: critNameRef(effect),
-            side: 'attacker',
-            kind: 'multiplier',
-            value: 2,
-            after: state.damage,
-        });
-    }
-
-    if (effect?.effect.type === 'max_damage') {
-        const before = state.damage;
-
-        const { formula, weaponDice } = attackDamageParts(
-            ctx.attacker,
-            ctx.attack,
-            ctx.rules
-        );
-
-        const weaponFlat =
-            ctx.attacker.basicInfo.sourceType ===
-            ParticipantSourceType.CHARACTER
-                ? (parseDice(weaponDice)?.flat ?? 0) +
-                  (ctx.attack.damageBonus ?? 0)
-                : 0;
-
-        state.damage =
-            maxOf(parseDiceLenient(formula)) + weaponFlat + ctx.statModifier;
-        state.steps.push({
-            label: critNameRef(effect),
-            side: 'attacker',
-            kind: 'flat',
-            value: state.damage - before,
-            after: state.damage,
-        });
-    }
-
-    if (effect?.effect.type === 'additional_damage') {
-        const extra = rollGroups([{ count: 1, size: 6 }], ctx.rng)[0];
-
-        state.damage += extra;
-        state.steps.push({
-            label: critNameRef(effect),
-            side: 'attacker',
-            kind: 'flat',
-            value: extra,
-            after: state.damage,
-        });
-    }
-}
-
-function applyWeaponFlatStep(
-    state: PhysicalState,
-    effect: CriticalEffect | undefined,
-    attack: BattleAttack
-): void {
-    if (effect?.effect.type === 'max_damage') return;
-
-    const flat = applyWeaponFlat(state.damage, attack);
-
-    state.damage = flat.damage;
-
-    if (flat.step && flat.rows) {
-        state.breakdown.push(...flat.rows);
-        state.steps.push(flat.step);
-    }
 }
 
 function applyAttackerMultipliers(

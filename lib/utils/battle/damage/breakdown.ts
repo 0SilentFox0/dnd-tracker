@@ -168,7 +168,8 @@ export function computeDamageBreakdown(
             totalDamage,
             undefined,
             attackKindOf(attack.type),
-            rules
+            rules,
+            attacker
         );
 
     steps.push(...targetSteps);

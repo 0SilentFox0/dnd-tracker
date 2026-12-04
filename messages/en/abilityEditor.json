@@ -39,6 +39,7 @@
     "refreshReaction": "Refresh reaction",
     "budget": "Level budget",
     "maxSlotLevel": "Max slot level",
+    "level": "Slot level",
     "count": "How many",
     "delta": "Change",
     "markId": "Mark identifier",
@@ -381,6 +382,12 @@
         "perTurn": {
           "1": "Once per turn (any turn)"
         }
+      }
+    },
+    "ignoreResistance": {
+      "label": "Ignore resistance",
+      "fields": {
+        "damageTypes": "Damage types (empty = any)"
       }
     },
     "damageThreshold": {

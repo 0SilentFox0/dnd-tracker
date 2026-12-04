@@ -34,7 +34,6 @@ import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import { resetSystemState } from '@/lib/utils/battle/turn/turn-state';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { slotLevel, slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -284,102 +283,6 @@ export function applyHelp(
                 target: names,
             })
     );
-}
-
-export function applyRestoreSpellSlot(
-    input: EffectApplyInput<Of<'restoreSpellSlot'>>
-): EffectApplyResult {
-    const { ability, effect } = input;
-
-    return each(
-        input,
-        (p) => {
-            const slots = p.spellcasting.spellSlots;
-
-            const level = slotRestoreOrder(slots).find(
-                (l) => slots[l].current < slots[l].max
-            );
-
-            if (!level) return null;
-
-            const slot = slots[level];
-
-            return {
-                ...p,
-                spellcasting: {
-                    ...p.spellcasting,
-                    spellSlots: {
-                        ...slots,
-                        [level]: {
-                            ...slot,
-                            current: Math.min(
-                                slot.max,
-                                slot.current + effect.count
-                            ),
-                        },
-                    },
-                },
-            };
-        },
-        (names) =>
-            textRef('abilityText.log.restoreSlot', {
-                ability: ability.name,
-                target: names,
-                count: effect.count,
-            })
-    );
-}
-
-export function applyDrainSpellSlot(
-    input: EffectApplyInput<Of<'drainSpellSlot'>>
-): EffectApplyResult {
-    const { effect } = input;
-
-    let ps = input.participants;
-
-    const messages: LogLine[] = [];
-
-    for (const id of input.targetIds) {
-        const p = findParticipant(ps, id);
-
-        if (!p) continue;
-
-        const slots = { ...p.spellcasting.spellSlots };
-
-        const lost: string[] = [];
-
-        for (let i = 0; i < effect.count; i++) {
-            const level = Object.keys(slots)
-                .filter((l) => slots[l].current > 0)
-                .sort((a, b) => slotLevel(slots, b) - slotLevel(slots, a))[0];
-
-            if (!level) break;
-
-            slots[level] = {
-                ...slots[level],
-                current: slots[level].current - 1,
-            };
-            lost.push(level);
-        }
-
-        if (!lost.length) continue;
-
-        ps = updateParticipant(ps, id, (t) => ({
-            ...t,
-            spellcasting: { ...t.spellcasting, spellSlots: slots },
-        }));
-        messages.push(
-            ...lost.map((l) =>
-                textRef('abilityText.log.drainSlot', {
-                    target: p.basicInfo.name,
-                    hasLevel: flag(!Number.isNaN(Number(l))),
-                    level: l,
-                })
-            )
-        );
-    }
-
-    return { participants: ps, messages };
 }
 
 export function applyCleanse(

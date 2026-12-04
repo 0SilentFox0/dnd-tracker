@@ -31,6 +31,7 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { SpellCost } from '@/lib/utils/spells/model/schema';
+import { slotLevel } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -60,11 +61,27 @@ export function spendCastCost(
 ): void {
     let caster = getP(state.flow, state.caster.basicInfo.id);
 
-    if (cost.resource)
+    if (cost.resource) {
+        const slotsBefore = caster.spellcasting.spellSlots;
+
         caster = cost.resource.spend(caster, {
             level: state.spell.level,
             slotKey: cost.slotKey,
         });
+
+        const spentKey = Object.keys(slotsBefore).find(
+            (k) =>
+                (caster.spellcasting.spellSlots[k]?.current ?? 0) <
+                slotsBefore[k].current
+        );
+
+        const spentLevel = spentKey
+            ? slotLevel(slotsBefore, spentKey)
+            : 0;
+
+        if (spentLevel > 0)
+            state.info = { ...state.info, slotLevel: spentLevel };
+    }
 
     const poolKey = cost.grant?.pool;
 

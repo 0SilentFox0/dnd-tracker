@@ -54,7 +54,8 @@ export function getDefenderResistanceBreakdown(
     incomingDamage: number,
     participants: BattleParticipant[] = [target],
     attackKind?: AttackKind,
-    rules?: Ruleset
+    rules?: Ruleset,
+    attacker?: BattleParticipant
 ): {
     targetBreakdown: LogLine[];
     finalDamage: number;
@@ -91,7 +92,7 @@ export function getDefenderResistanceBreakdown(
         target,
         incomingDamage,
         damageType,
-        { participants, attackKind, rules }
+        { participants, attackKind, rules, attacker }
     );
 
     const finalDamage = resistanceResult.finalDamage;
@@ -100,6 +101,7 @@ export function getDefenderResistanceBreakdown(
         participants,
         attackKind,
         rules,
+        attacker,
     });
 
     if (resistPercent !== 0) {

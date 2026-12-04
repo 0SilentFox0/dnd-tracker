@@ -707,6 +707,9 @@
     "until": {
       "turnEnd": "yes"
     },
+    "level": {
+      "cast": "level of the spent slot"
+    },
     "breakOnDamageFrom": {
       "sourceSide": "the source side"
     },
@@ -1058,7 +1061,7 @@
       "noteStatblock": "Statblock",
       "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, until damaged by the source side} other {, until damaged}}} other {}}{hasSave, select, yes {, {ability} saving throw} other {}}{escape, select, caster {, escape vs spell DC} fixed {, escape DC {escapeDc}} other {}}{hasTally, select, yes {, {successes} successes / {failures} failures{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, an adjacent ally can end it with an action} other {}}",
       "restoreSpellSlotLevels": "restores spell slots up to level {level} by level budget on a short rest",
-      "restoreSpellSlot": "+{count} slot",
+      "restoreSpellSlot": "+{count} slot{cast, select, yes { of the cast slot's level (up to {max})} other {}}",
       "drainSpellSlot": "−{count} spell slot",
       "changeMorale": "morale {delta}",
       "mark": "mark × {rounds}",
@@ -1180,6 +1183,7 @@
       },
       "damageReduction": "reduces damage by {amount}{hasTypes, select, yes { ({types})} other {}} per hit{perTurn, select, yes {, once per turn} other {}}",
       "damageThreshold": "damage threshold {value}: lower damage is ignored",
+      "ignoreResistance": "ignores resistance{hasTypes, select, yes { to {types}} other {}} on damage dealt",
       "revealed": "outlined by light: invisibility grants no benefit"
     },
     "unknownEffect": "unknown effect ({kind})",

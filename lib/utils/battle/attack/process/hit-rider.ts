@@ -174,6 +174,7 @@ function riderDamage(
         fromSpell: true,
         rules: flow.ctx.rules,
         rng: flow.ctx.rng,
+        attacker,
     });
 
     if (resisted.perTurnSpent) put(flow, markPerTurnSpent(target));
