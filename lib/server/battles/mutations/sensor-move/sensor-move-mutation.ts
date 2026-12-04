@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { sensorMoveSchema } from '@/lib/schemas/battles';
+import type { sensorMoveSchema } from '@/lib/schemas/battle-sensors';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { controls, currentOf } from '@/lib/utils/battle/common/control';
 import { moveSensor } from '@/lib/utils/battle/fog/sensor-move';

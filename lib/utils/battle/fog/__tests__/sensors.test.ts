@@ -3,14 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { fogView } from '../fog-view';
 import { fogHiddenForPlayers } from '../participant-visibility';
 import {
-    castsOnMap,
     dropDeadSensors,
     liveSensorsOf,
     pruneExpiredSensors,
 } from '../sensors';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
-import { castIdFor, uniqueCastId } from '@/lib/utils/battle/concentration';
+import {
+    castIdFor,
+    castsOnMap,
+    uniqueCastId,
+} from '@/lib/utils/battle/concentration';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, SpellSensor } from '@/types/battle-grid';

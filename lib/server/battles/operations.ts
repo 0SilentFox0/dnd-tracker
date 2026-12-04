@@ -4,6 +4,7 @@ import {
     planResolveBodySchema,
     planUpdateBodySchema,
 } from '@/lib/schemas/battle-plan';
+import { sensorMoveSchema } from '@/lib/schemas/battle-sensors';
 import {
     abilityActionSchema,
     attackBodySchema,
@@ -26,7 +27,6 @@ import {
     moveSchema,
     nextTurnSchema,
     patchParticipantSchema,
-    sensorMoveSchema,
     zoneMoveSchema,
 } from '@/lib/schemas/battles';
 import { ContentError } from '@/lib/server/content/errors';
@@ -128,22 +128,25 @@ async function loadSystemOperation(
 
 const { DM, MEMBER, CURRENT_CONTROLLER } = BattleAccess;
 
-const OPERATIONS: Record<string, Loader> = {
-    'ability-action': operation({
+const abilityOperation = <T,>(load: () => Promise<Loaded<T>>) =>
+    operation({
         access: MEMBER,
         blockedByMode: true,
         rateLimitScope: 'abilityAction',
         respond: 'wrapped',
-        load: async () => {
-            const { abilityActionMutation } = await import(
-                '@/lib/server/battles/mutations/ability-action/ability-action-mutation'
-            );
+        load,
+    });
 
-            return {
-                schema: abilityActionSchema,
-                mutate: abilityActionMutation,
-            };
-        },
+const OPERATIONS: Record<string, Loader> = {
+    'ability-action': abilityOperation(async () => {
+        const { abilityActionMutation } = await import(
+            '@/lib/server/battles/mutations/ability-action/ability-action-mutation'
+        );
+
+        return {
+            schema: abilityActionSchema,
+            mutate: abilityActionMutation,
+        };
     }),
     'counter-window': operation({
         access: MEMBER,
@@ -187,44 +190,26 @@ const OPERATIONS: Record<string, Loader> = {
             return { schema: attackBodySchema, mutate: attackMutation };
         },
     }),
-    'aura-zone': operation({
-        access: MEMBER,
-        blockedByMode: true,
-        rateLimitScope: 'abilityAction',
-        respond: 'wrapped',
-        load: async () => {
-            const { auraZoneMutation } = await import(
-                '@/lib/server/battles/mutations/aura-zone/aura-zone-mutation'
-            );
+    'aura-zone': abilityOperation(async () => {
+        const { auraZoneMutation } = await import(
+            '@/lib/server/battles/mutations/aura-zone/aura-zone-mutation'
+        );
 
-            return { schema: auraZoneSchema, mutate: auraZoneMutation };
-        },
+        return { schema: auraZoneSchema, mutate: auraZoneMutation };
     }),
-    'zone-move': operation({
-        access: MEMBER,
-        blockedByMode: true,
-        rateLimitScope: 'abilityAction',
-        respond: 'wrapped',
-        load: async () => {
-            const { zoneMoveMutation } = await import(
-                '@/lib/server/battles/mutations/zone-move/zone-move-mutation'
-            );
+    'zone-move': abilityOperation(async () => {
+        const { zoneMoveMutation } = await import(
+            '@/lib/server/battles/mutations/zone-move/zone-move-mutation'
+        );
 
-            return { schema: zoneMoveSchema, mutate: zoneMoveMutation };
-        },
+        return { schema: zoneMoveSchema, mutate: zoneMoveMutation };
     }),
-    'sensor-move': operation({
-        access: MEMBER,
-        blockedByMode: true,
-        rateLimitScope: 'abilityAction',
-        respond: 'wrapped',
-        load: async () => {
-            const { sensorMoveMutation } = await import(
-                '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation'
-            );
+    'sensor-move': abilityOperation(async () => {
+        const { sensorMoveMutation } = await import(
+            '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation'
+        );
 
-            return { schema: sensorMoveSchema, mutate: sensorMoveMutation };
-        },
+        return { schema: sensorMoveSchema, mutate: sensorMoveMutation };
     }),
     'bonus-action': operation({
         access: MEMBER,

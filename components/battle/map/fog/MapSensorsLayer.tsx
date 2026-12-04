@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { cellCenter, UNIT } from '@/lib/utils/battle/grid';
+import { cellCenter, unitOf } from '@/lib/utils/battle/grid';
 import type { GridKind, GridPoint } from '@/types/battle-grid';
 
 export interface SensorEye {
@@ -12,7 +12,7 @@ export interface SensorEye {
     radius: number;
 }
 
-const EYE_R = UNIT * 0.28;
+const EYE_R = unitOf(0.28);
 
 export const MapSensorsLayer = memo(function MapSensorsLayer({
     eyes,
@@ -35,7 +35,7 @@ export const MapSensorsLayer = memo(function MapSensorsLayer({
                         <circle
                             cx={x}
                             cy={y}
-                            r={radius * UNIT}
+                            r={unitOf(radius)}
                             fill="none"
                             stroke="currentColor"
                             strokeOpacity={0.7}

@@ -29,9 +29,7 @@ import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
 import {
-    MAP_ANCHOR_ISSUE,
     MAP_EFFECT_SCHEMAS,
-    mapEffectAnchorFits,
     SetWeatherSchema,
 } from '@/lib/utils/spells/model/map-effects';
 import {
@@ -43,6 +41,8 @@ import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import {
     ATTACK_TARGET_ISSUE,
     attackNeedsEnemy,
+    MAP_ANCHOR_ISSUE,
+    mapEffectAnchorFits,
     UTILITY_EFFECT_SCHEMAS,
     UTILITY_ONLY_ISSUE,
     utilityOnlyKindsAllowed,

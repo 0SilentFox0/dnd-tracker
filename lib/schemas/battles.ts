@@ -512,11 +512,6 @@ export const zoneMoveSchema = z.object({
     to: mapCellSchema,
 });
 
-export const sensorMoveSchema = z.object({
-    sensorId: z.string().min(1),
-    to: mapCellSchema,
-});
-
 export const nextTurnSchema = z.object({ auto: z.literal(true).optional() });
 
 export const moveSchema = z.object({

@@ -7,13 +7,20 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
+import {
+    pruneEmpty,
+    type SpellOnlyEffect,
+} from '@/lib/utils/spells/editor/spell-only';
 
 const ANCHORS = ['aim', 'caster', 'target'] as const;
 
 const MOVE_BY = ['action', 'bonusAction'] as const;
 
-type Props = SpellOnlyEditorProps<'revealFog'> | SpellOnlyEditorProps<'remoteSensor'>;
+type Sight = SpellOnlyEffect<'revealFog'> | SpellOnlyEffect<'remoteSensor'>;
+
+type Props =
+    | SpellOnlyEditorProps<'revealFog'>
+    | SpellOnlyEditorProps<'remoteSensor'>;
 
 export function FogSightEditor(props: Props) {
     const t = useTranslator('editors');
@@ -24,9 +31,9 @@ export function FogSightEditor(props: Props) {
 
     const f = (key: string) => t(`spellEffects.fields.${kind}.${key}`);
 
-    const change = (next: Partial<typeof effect>) =>
-        (props.onChange as (e: unknown) => void)(
-            pruneEmpty({ ...effect, ...next })
+    const change = (next: Record<string, unknown>) =>
+        (props.onChange as (e: Sight) => void)(
+            pruneEmpty({ ...effect, ...next }) as Sight
         );
 
     const sensor = effect.kind === 'remoteSensor' ? effect : undefined;
@@ -41,14 +48,16 @@ export function FogSightEditor(props: Props) {
                 bounds="range"
                 optional={kind === 'remoteSensor'}
                 value={effect.radiusFeet}
-                onChange={(radiusFeet) => change({ radiusFeet } as never)}
+                onChange={(radiusFeet) => change({ radiusFeet })}
             />
             <MapNumberField
                 id={`${path}.rounds`}
                 label={f('rounds')}
                 bounds="zoneRounds"
                 value={effect.rounds}
-                onChange={(rounds) => rounds !== undefined && change({ rounds })}
+                onChange={(rounds) =>
+                    rounds !== undefined && change({ rounds })
+                }
             />
             <div className="col-span-3 min-w-0 space-y-1">
                 <Label
@@ -80,7 +89,7 @@ export function FogSightEditor(props: Props) {
                                     move: on
                                         ? { feet: 30, by: 'bonusAction' }
                                         : undefined,
-                                } as never)
+                                })
                             }
                         />
                         <Label htmlFor={`${path}.move`}>{f('move')}</Label>
@@ -96,7 +105,7 @@ export function FogSightEditor(props: Props) {
                                     feet !== undefined &&
                                     change({
                                         move: { ...move, feet },
-                                    } as never)
+                                    })
                                 }
                             />
                             <div className="col-span-3 min-w-0 space-y-1">
@@ -121,7 +130,7 @@ export function FogSightEditor(props: Props) {
                                                 ...move,
                                                 by: by as (typeof MOVE_BY)[number],
                                             },
-                                        } as never)
+                                        })
                                     }
                                 />
                             </div>

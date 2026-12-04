@@ -57,3 +57,21 @@ export function uniqueCastId(
 
     return castIdFor(casterId, spellId, round, seq);
 }
+
+export function castsOnMap(
+    map: BattleMapConfig | null | undefined
+): Set<string> {
+    const ids = new Set<string>();
+
+    const add = (tag?: ConcentrationTag) => tag && ids.add(tag.castId);
+
+    for (const z of Object.values(map?.spellZones ?? {}))
+        add(z.concentrationOf);
+
+    for (const c of Object.values(map?.terrain ?? {}))
+        add(c.damage?.concentrationOf);
+
+    for (const s of Object.values(map?.sensors ?? {})) add(s.concentrationOf);
+
+    return ids;
+}

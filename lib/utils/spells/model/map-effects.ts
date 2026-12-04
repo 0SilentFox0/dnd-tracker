@@ -73,33 +73,3 @@ export type BattleMapEffect =
     | RemoteSensorEffect
     | ShowTokensEffect
     | SetWeatherEffect;
-
-export const BATTLE_MAP_KINDS: readonly string[] = [
-    'revealFog',
-    'remoteSensor',
-    'showTokens',
-    'setWeather',
-];
-
-export const MAP_ANCHOR_ISSUE = {
-    message: 'spellEditor.validation.mapAnchor',
-    path: ['effects'],
-};
-
-export const mapEffectAnchorFits = (d: {
-    targeting: { kind: string };
-    effects?: readonly { kind: string; at?: string }[];
-}): boolean =>
-    (d.effects ?? []).every((e) => {
-        if (
-            e.kind !== 'revealFog' &&
-            e.kind !== 'remoteSensor' &&
-            e.kind !== 'showTokens'
-        )
-            return true;
-
-        if (e.at === 'target')
-            return d.targeting.kind === 'ally' || d.targeting.kind === 'enemy';
-
-        return e.at !== 'aim' || d.targeting.kind === 'template';
-    });

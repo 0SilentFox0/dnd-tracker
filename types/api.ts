@@ -4,6 +4,7 @@ import type { GroupedSkillPayload } from './hooks';
 
 import { BattleStatus, type CombatStatusType } from '@/lib/constants/battle';
 import { type CampaignRoleValue } from '@/lib/constants/campaigns';
+import type { sensorMoveSchema } from '@/lib/schemas/battle-sensors';
 import type {
     abilityActionSchema,
     attackBodyInputSchema,
@@ -25,7 +26,6 @@ import type {
     mazeMarkSchema,
     moveSchema,
     patchParticipantSchema,
-    sensorMoveSchema,
     zoneMoveSchema,
 } from '@/lib/schemas/battles';
 import type { Ruleset } from '@/lib/utils/rules';

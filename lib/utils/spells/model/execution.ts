@@ -1,7 +1,6 @@
-import {
-    BATTLE_MAP_KINDS,
-    type BattleMapEffect,
-    type WorldTravelEffect,
+import type {
+    BattleMapEffect,
+    WorldTravelEffect,
 } from '@/lib/utils/spells/model/map-effects';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
@@ -61,6 +60,13 @@ export function sheetTargetLimit(targeting: SpellDefinition['targeting']): numbe
 export function asksDm(def: Pick<SpellDefinition, 'effects'>): boolean {
     return def.effects.some((e) => e.kind === 'askDm');
 }
+
+export const BATTLE_MAP_KINDS: readonly string[] = [
+    'revealFog',
+    'remoteSensor',
+    'showTokens',
+    'setWeather',
+];
 
 export function battleMapEffectsOf(
     def: Pick<SpellDefinition, 'effects'>,

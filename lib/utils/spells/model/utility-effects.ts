@@ -43,3 +43,26 @@ export const ATTACK_TARGET_ISSUE = {
     message: 'spellEditor.validation.attackTargets',
     path: ['resolution'],
 };
+
+export const MAP_ANCHOR_ISSUE = {
+    message: 'spellEditor.validation.mapAnchor',
+    path: ['effects'],
+};
+
+export const mapEffectAnchorFits = (d: {
+    targeting: { kind: string };
+    effects?: readonly { kind: string; at?: string }[];
+}): boolean =>
+    (d.effects ?? []).every((e) => {
+        if (
+            e.kind !== 'revealFog' &&
+            e.kind !== 'remoteSensor' &&
+            e.kind !== 'showTokens'
+        )
+            return true;
+
+        if (e.at === 'target')
+            return d.targeting.kind === 'ally' || d.targeting.kind === 'enemy';
+
+        return e.at !== 'aim' || d.targeting.kind === 'template';
+    });
