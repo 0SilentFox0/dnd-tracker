@@ -8,6 +8,7 @@ import {
     UNTIMED_SUPPORTS,
 } from './spells-grants';
 export type { SupportEffect };
+import { attributeEntryIssues } from './spells-attribute';
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -707,6 +708,14 @@ export function spellIssues(row: Row): string[] {
             );
         else if (FORBIDDEN_CONDITIONS.includes(condition))
             issues.push(`attribute condition "${condition}" is not allowed`);
+
+        attributeEntryIssues(
+            entry,
+            (WFRP_CONDITION_KEYS as readonly string[]).filter(
+                (k) => !FORBIDDEN_CONDITIONS.includes(k)
+            ),
+            issues
+        );
     }
 
     if (

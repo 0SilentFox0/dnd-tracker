@@ -42,6 +42,7 @@ import { capitalize } from '@/lib/utils/common/text';
 import { ItemStatsSchema } from '@/lib/utils/items/item-stats';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
+import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
 import {
     GrantAbilitySchema,
     NaturalWeaponSchema,
@@ -118,6 +119,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [UnitStatblockSchema, 'UnitStatblock'],
     [UnitSpellcastingSchema, 'UnitSpellcasting'],
     [UnitSpellGrantSchema, 'UnitSpellGrant'],
+    [AttributeEntrySchema, 'SpellAttributeEntry'],
 ];
 
 export const sharedSchemas = (): ReadonlyArray<Entry> => [

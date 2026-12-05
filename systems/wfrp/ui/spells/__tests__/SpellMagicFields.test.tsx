@@ -253,4 +253,37 @@ describe('SpellMagicFields', () => {
 
         expect(last().casting?.magic?.attribute).toBeUndefined();
     });
+
+    it('sets the advanced lock and breakOnDamage switches', () => {
+        render(
+            <Harness initial={getDefaultSpellFormData()}>
+                {(p) => <SpellMagicFields {...p} conditions={conditions} />}
+            </Harness>
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'wfrpMagic.ui.editor.attributeAdd',
+            })
+        );
+
+        fireEvent.click(screen.getByText('wfrpMagic.ui.editor.attributeAdvanced'));
+
+        fireEvent.click(
+            screen.getByRole('switch', {
+                name: 'wfrpMagic.ui.editor.attributeLock',
+            })
+        );
+        fireEvent.click(
+            screen.getByRole('switch', {
+                name: 'wfrpMagic.ui.editor.attributeBreakOnDamage',
+            })
+        );
+
+        expect(last().casting?.magic?.attribute).toEqual({
+            condition: 'stunned',
+            lock: true,
+            breakOnDamage: true,
+        });
+    });
 });

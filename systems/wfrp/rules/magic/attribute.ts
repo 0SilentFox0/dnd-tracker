@@ -3,8 +3,12 @@ import {
     isWfrpConditionKey,
     type WfrpConditionKey,
 } from '../conditions/catalog';
+import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
 import { applyWfrpCleanse } from './cleanse';
+import { withConditionRule } from './condition-rules';
+import { wfrpResistTest } from './resist-test';
+import type { WfrpConditionRule } from './spell-state';
 
 import {
     attributesOf,
@@ -16,9 +20,46 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import type { AttributeEntry } from '@/lib/utils/spells/model/schema';
 import { WfrpCleanseSchema } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
+
+/** A `wounded` resist only tests targets the cast hurt; the rest keep out of the entry */
+function resists(
+    resist: AttributeEntry['resist'],
+    target: BattleParticipant,
+    participants: BattleParticipant[],
+    messages: LogLine[],
+    cast: Parameters<typeof wfrpLoreAttribute>[5],
+    caster: BattleParticipant | undefined,
+    rules: Ruleset | undefined
+): boolean {
+    if (!resist) return false;
+
+    if (
+        resist.when === 'wounded' &&
+        !cast?.woundedIds?.includes(target.basicInfo.id)
+    )
+        return true;
+
+    if (!caster || !rules || !cast?.rng) return false;
+
+    const r = wfrpResistTest({
+        target,
+        caster,
+        participants,
+        test: resist.test,
+        difficulty: resist.difficulty,
+        castSl: cast.sl ?? 0,
+        rules,
+        rng: cast.rng,
+    });
+
+    messages.push(...r.lines);
+
+    return r.passed;
+}
 
 export function wfrpLoreAttribute(
     ps: BattleParticipant[],
@@ -34,8 +75,10 @@ export function wfrpLoreAttribute(
         woundedIds?: readonly string[];
     }
 ): SystemConditionResult {
-    const entries = attributesOf(magic).filter((e) =>
-        isWfrpConditionKey(e.condition)
+    const entries = attributesOf(magic).filter(
+        (e) =>
+            isWfrpConditionKey(e.condition) &&
+            (!e.ifState || isWfrpConditionKey(e.ifState.swap))
     );
 
     let participants = ps;
@@ -56,28 +99,70 @@ export function wfrpLoreAttribute(
                 ? undefined
                 : roundsValue(entry.rounds, caster, cast?.rng);
 
+        const strength =
+            entry.strength === undefined
+                ? undefined
+                : roundsValue(entry.strength, caster, cast?.rng);
+
+        const thenRounds =
+            entry.then?.rounds === undefined
+                ? undefined
+                : roundsValue(entry.then.rounds, caster, cast?.rng);
+
+        const rule: WfrpConditionRule = {
+            ...(entry.endTest && { endTest: entry.endTest }),
+            ...(entry.lock && { lock: true as const }),
+            ...(entry.roundTest && { roundTest: entry.roundTest }),
+            ...(entry.then && {
+                then: {
+                    condition: entry.then.condition,
+                    ...(entry.then.levels && { levels: entry.then.levels }),
+                    ...(thenRounds !== undefined && { rounds: thenRounds }),
+                },
+                ...(rounds !== undefined && { untilRound: round + rounds }),
+            }),
+        };
+
         for (const id of targetIds) {
             const target = participants.find((p) => p.basicInfo.id === id);
 
             if (!target) continue;
 
+            if (resists(entry.resist, target, participants, messages, cast, caster, rules))
+                continue;
+
+            const swap = entry.ifState;
+
+            const swapped =
+                !!swap &&
+                conditionLevel(target, swap.condition as WfrpConditionKey) > 0;
+
+            const applyKey = swap && swapped ? (swap.swap as WfrpConditionKey) : key;
+
             const applied = applyWfrpConditionTo(target, {
-                key,
+                key: applyKey,
                 levels,
                 round,
                 ...(rounds !== undefined && { rounds }),
+                ...(strength !== undefined && applyKey === 'entangled' && { strength }),
+                ...(swapped && applyKey === 'unconscious' && { asleep: true as const }),
+                ...(entry.breakOnDamage &&
+                    (swapped || !entry.ifState) && { breakOnDamage: true as const }),
                 sourceName: dynamicTextRef(
-                    `battleWfrp.conditions.${key}.label`
+                    `battleWfrp.conditions.${applyKey}.label`
                 ),
                 ...(rules && { edition: editionOf(rules) }),
             });
 
+            messages.push(...applied.messages);
+
             participants = replaceParticipant(
                 participants,
-                applied.participant
+                conditionLevel(applied.participant, applyKey) > 0 &&
+                    Object.keys(rule).length > 0
+                    ? withConditionRule(applied.participant, applyKey, rule)
+                    : applied.participant
             );
-
-            messages.push(...applied.messages);
         }
     }
 

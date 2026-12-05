@@ -5,6 +5,10 @@ import { WEAPON_REACHES } from './equipment/constants';
 import { qualityList } from './equipment/guard';
 import type { QualityRef } from './equipment/qualities';
 import type { WfrpWeaponStats } from './equipment/stats';
+import {
+    readSpellState,
+    type WfrpConditionRules,
+} from './magic/spell-state';
 import type {
     PercentileAttackDetails,
     PercentileCastDetails,
@@ -201,6 +205,8 @@ export interface WfrpParticipantState {
     frenzyTried?: number;
     /** Hatred (must attack the group) or Animosity (`kind`: must insult or attack it) the fighter failed to master, canon5e (p183-184); `round` is when it took hold */
     compelled?: Record<string, CompelEntry>;
+    /** Spell rules attached to the bearer's conditions, by condition key */
+    conditionRules?: WfrpConditionRules;
 }
 
 export interface LastCast {
@@ -455,6 +461,7 @@ export const PARTICIPANT_STATE = defineSlot<WfrpParticipantState>(
                   ...readCast(raw),
                   ...readMovement(raw),
                   ...readOutcome(raw),
+                  ...readSpellState(raw),
               }
             : undefined
 );

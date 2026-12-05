@@ -6,6 +6,7 @@ import {
 } from '../conditions/catalog';
 import { conditionLevel } from '../conditions/levels';
 import { wfrpState, withWfrpState } from '../state';
+import { conditionLocked } from './condition-rules';
 
 import { dynamicTextRef, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
@@ -14,12 +15,6 @@ import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export type WfrpCleanseEffect = Extract<WfrpEffect, { kind: 'wfrpCleanse' }>;
-
-/** Replaced by the spell-state reader once conditions can be locked */
-export const conditionLocked = (
-    _p: BattleParticipant,
-    _key: WfrpConditionKey
-): boolean => false;
 
 function worstCondition(p: BattleParticipant): WfrpConditionKey | null {
     let worst: WfrpConditionKey | null = null;

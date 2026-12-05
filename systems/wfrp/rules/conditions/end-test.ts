@@ -1,6 +1,11 @@
+import {
+    CHARACTERISTIC_KEYS,
+    type CharacteristicKey,
+} from '../characteristics/constants';
 import { skillTarget, value } from '../characteristics/derive';
 import { participantChars } from '../combat/participant';
 import { editionOf } from '../edition';
+import { conditionRuleOf } from '../magic/condition-rules';
 import { resolvePercentileTest } from '../percentile';
 import { wfrpState } from '../state';
 import { applyWfrpConditionTo, reduceWfrpCondition } from './apply';
@@ -12,6 +17,11 @@ import { dynamicTextRef, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
+
+const endTestOf = (test: string) =>
+    (CHARACTERISTIC_KEYS as readonly string[]).includes(test)
+        ? { characteristic: test as CharacteristicKey }
+        : { skill: test };
 
 export function attemptWfrpConditionEnd(
     ps: BattleParticipant[],
@@ -26,7 +36,11 @@ export function attemptWfrpConditionEnd(
     if (!p || !isWfrpConditionKey(key) || conditionLevel(p, key) === 0)
         return none;
 
-    const { endTest } = WFRP_CONDITION_REGISTRY[key];
+    const rule = conditionRuleOf(p, key);
+
+    const endTest = rule?.endTest
+        ? endTestOf(rule.endTest)
+        : WFRP_CONDITION_REGISTRY[key].endTest;
 
     if (endTest === null) return none;
 
@@ -99,13 +113,18 @@ export function attemptWfrpConditionEnd(
         ? reduceWfrpCondition(
               p,
               key,
-              canon && key !== 'bleeding' ? 1 + Math.max(0, net - 1) : 1
+              rule?.lock
+                  ? 'all'
+                  : canon && key !== 'bleeding'
+                    ? 1 + Math.max(0, net - 1)
+                    : 1
           )
         : null;
 
     const fatigue =
         cured?.removed &&
         canon &&
+        !rule?.endTest &&
         (key === 'poisoned' ||
             (key === 'stunned' && conditionLevel(p, 'fatigued') === 0))
             ? applyWfrpConditionTo(cured.participant, {

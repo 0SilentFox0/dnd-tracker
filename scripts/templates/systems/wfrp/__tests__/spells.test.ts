@@ -733,3 +733,68 @@ describe('spellIssues wider grants', () => {
         ).toMatch(/chooseOne option "heal" is not allowed/);
     });
 });
+
+describe('spellIssues attribute v2', () => {
+    const withAttribute = (attribute: Record<string, unknown>): Row => ({
+        ...emberDart,
+        dice: undefined,
+        upcastDice: undefined,
+        spellEffects: [],
+        casting: {
+            magic: { cn: 4, kind: 'arcane', overcast: null, attribute },
+        },
+    });
+
+    const issuesOf = (attribute: Record<string, unknown>) =>
+        spellIssues(withAttribute(attribute)).join('\n');
+
+    it('accepts swap unconscious, lock with an endTest and a roundTest', () => {
+        expect(
+            issuesOf({
+                condition: 'prone',
+                rounds: 2,
+                ifState: { condition: 'prone', swap: 'unconscious' },
+            })
+        ).not.toMatch(/attribute/);
+        expect(
+            issuesOf({
+                condition: 'stunned',
+                rounds: 3,
+                endTest: 'int',
+                lock: true,
+                roundTest: {
+                    test: 'endurance',
+                    at: 'roundStart',
+                    onFail: 'loseTurn',
+                },
+            })
+        ).not.toMatch(/attribute/);
+    });
+
+    it('rejects unconscious as the condition', () => {
+        expect(issuesOf({ condition: 'unconscious' })).toMatch(
+            /attribute condition "unconscious" is not allowed/
+        );
+    });
+
+    it('rejects an unknown roundTest test', () => {
+        expect(
+            issuesOf({
+                condition: 'stunned',
+                roundTest: { test: 'foo', at: 'roundEnd', onFail: 'loseTurn' },
+            })
+        ).toMatch(/roundTest test "foo"/);
+    });
+
+    it('rejects unconscious as then, a then without rounds and strength off entangled', () => {
+        const text = issuesOf({
+            condition: 'fatigued',
+            then: { condition: 'unconscious' },
+            strength: 30,
+        });
+
+        expect(text).toMatch(/attribute then "unconscious"/);
+        expect(text).toMatch(/attribute then needs rounds/);
+        expect(text).toMatch(/strength is only for entangled/);
+    });
+});

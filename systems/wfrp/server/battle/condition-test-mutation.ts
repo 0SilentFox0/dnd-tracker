@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
 import { editionOf } from '../../rules/edition';
+import { conditionRuleOf } from '../../rules/magic/condition-rules';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { requireOwnTurnActor } from './preamble';
 
@@ -61,7 +62,7 @@ export function conditionTestMutation(
 
     if (
         !info ||
-        info.endTest === null ||
+        (info.endTest === null && !conditionRuleOf(actor, body.condition)?.endTest) ||
         !conditions.list(actor).some((c) => c.key === body.condition) ||
         (wfrpState(actor).conditionTests ?? []).includes(body.condition)
     )

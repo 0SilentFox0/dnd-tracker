@@ -55,6 +55,7 @@
     "removed": "{target}: {condition} removed",
     "immune": "{target}: immune to {condition}",
     "cleansed": "{target}: {condition} cleansed (−{levels})",
+    "roundTestSkip": "{name} loses the turn",
     "fearCleansed": "{target}: fear dispelled",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {

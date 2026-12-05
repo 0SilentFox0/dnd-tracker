@@ -1,3 +1,7 @@
+import {
+    wfrpSpellRulesTurnEnd,
+    wfrpSpellRulesTurnStart,
+} from '../conditions/spell-rules';
 import { wfrpConditionsTurnStart } from '../conditions/tick';
 import { editionOf } from '../edition';
 import { channelUpkeep } from '../magic/channel-loss';
@@ -23,6 +27,7 @@ export const WFRP_TURN: RuleSystemTurn = {
     resetState: [wfrpResetState],
     onTurnStart: [
         (ctx) => wfrpConditionsTurnStart(ctx.participants, ctx.id, ctx),
+        wfrpSpellRulesTurnStart,
         (ctx) => wfrpFrenzyTurnStart(ctx.participants, ctx.id, ctx),
         wfrpRegenerate,
         wfrpBurdenRefresh,
@@ -32,6 +37,7 @@ export const WFRP_TURN: RuleSystemTurn = {
     onMoveEnd: [wfrpOnMoveEnd],
     onTurnEnd: [
         wfrpEndTurnState,
+        wfrpSpellRulesTurnEnd,
         (ctx) =>
             editionOf(ctx.rules).magicModel === 'canon5e'
                 ? channelUpkeep(ctx.participants, ctx.id, ctx)
