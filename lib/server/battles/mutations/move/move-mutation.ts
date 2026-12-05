@@ -189,9 +189,14 @@ function walkMove(
         const landed =
             findParticipant(ended.participants, moved.basicInfo.id) ?? moved;
 
-        const hazard = isActive(landed)
-            ? hazardOnMove(map, participants, mover, data.to, cost, rules)
-            : null;
+        const reached =
+            landed.battleData.position?.x === data.to.x &&
+            landed.battleData.position?.y === data.to.y;
+
+        const hazard =
+            reached && isActive(landed)
+                ? hazardOnMove(map, participants, mover, data.to, cost, rules)
+                : null;
 
         return finishMove(ctx, {
             participants: ended.participants,
@@ -200,7 +205,7 @@ function walkMove(
             messages: ended.messages,
             events: [],
             from: mover.battleData.position,
-            trail: { from: mover.battleData.position, path },
+            trail: { from: mover.battleData.position, path: reached ? path : [] },
         });
     }
 
