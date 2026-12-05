@@ -6,16 +6,13 @@ import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import {
+    isLocationTemplateKey,
     LOCATION_TEMPLATE_KEYS,
     LOCATION_TEMPLATES,
-    type LocationTemplateKey,
 } from '@/lib/constants/world-location-templates';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { suggestTemplate } from '@/lib/utils/world/location-template';
 import type { LocationMarkerRef } from '@/types/world-location';
-
-const isKey = (v: string | null): v is LocationTemplateKey =>
-    !!v && (LOCATION_TEMPLATE_KEYS as readonly string[]).includes(v);
 
 export function LocationTemplatePicker({
     marker,
@@ -54,9 +51,9 @@ export function LocationTemplatePicker({
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={!isKey(kind)}
+                    disabled={!isLocationTemplateKey(kind)}
                     onClick={() =>
-                        isKey(kind) &&
+                        isLocationTemplateKey(kind) &&
                         actions.onApply(
                             LOCATION_TEMPLATES[kind].fields.map((id) =>
                                 tt(`templates.${kind}.fields.${id}`)

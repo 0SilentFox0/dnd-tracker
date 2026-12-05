@@ -9,7 +9,7 @@ import { LocationCollectedList } from './LocationCollectedList';
 import { EmptyState } from '@/components/common/states';
 import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
-import { hasCollected } from '@/lib/utils/world/location-tabs';
+import { hasCollected, hasDoc } from '@/lib/utils/world/location-tabs';
 import type { RichDoc } from '@/types/scenario';
 import type {
     LocationCollected,
@@ -31,7 +31,7 @@ export function LocationInsideTab({
 }) {
     const t = useTranslations('worldLocation.inside');
 
-    const hasManual = inside.content.length > 0;
+    const hasManual = hasDoc(inside);
 
     if (!onChange && !hasManual && !hasCollected(collected))
         return <EmptyState icon={Boxes} title={t('empty')} />;

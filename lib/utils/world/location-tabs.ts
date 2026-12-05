@@ -5,7 +5,7 @@ import type {
     LocationTab,
 } from '@/types/world-location';
 
-const hasDoc = (doc: RichDoc) => doc.content.length > 0;
+export const hasDoc = (doc: RichDoc) => doc.content.length > 0;
 
 export const hasCollected = (c: LocationCollected) =>
     !!c.childMap ||

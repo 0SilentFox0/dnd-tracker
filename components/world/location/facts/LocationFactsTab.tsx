@@ -10,7 +10,7 @@ import { HudPill } from '@/components/hud/page';
 import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import { CommaListInput } from '@/components/ui/comma-list-input';
-import { hasFacts } from '@/lib/utils/world/location-tabs';
+import { hasDoc, hasFacts } from '@/lib/utils/world/location-tabs';
 import { applyTemplate } from '@/lib/utils/world/location-template';
 import type {
     LocationFacts,
@@ -108,7 +108,7 @@ export function LocationFactsTab({
                     ))}
                 </dl>
             ) : null}
-            {facts.text.content.length ? (
+            {hasDoc(facts.text) ? (
                 <ScenarioBook variant="inline" theme="dark">
                     <div className="text-hud-ink">
                         <ScenarioRichText

@@ -3,7 +3,7 @@ import {
     WORLD_MARKER_ICON_KEYS,
 } from '@/lib/constants/world';
 import {
-    LOCATION_TEMPLATE_KEYS,
+    isLocationTemplateKey,
     type LocationTemplateKey,
 } from '@/lib/constants/world-location-templates';
 import type { WorldMarker } from '@/types/world';
@@ -23,9 +23,6 @@ const ICON_TEMPLATE: Record<
     battle: 'wilds',
 };
 
-const isTemplateKey = (v: string): v is LocationTemplateKey =>
-    (LOCATION_TEMPLATE_KEYS as readonly string[]).includes(v);
-
 export function suggestTemplate(
     m: Pick<WorldMarker, 'kind' | 'icon'>
 ): LocationTemplateKey | null {
@@ -36,7 +33,7 @@ export function suggestTemplate(
     if (m.icon in ICON_TEMPLATE)
         return ICON_TEMPLATE[m.icon as keyof typeof ICON_TEMPLATE];
 
-    return isTemplateKey(m.icon) ? m.icon : null;
+    return isLocationTemplateKey(m.icon) ? m.icon : null;
 }
 
 const norm = (s: string) => s.trim().toLowerCase();
