@@ -6,9 +6,10 @@ import { isSwarm } from './creature';
 import { type CanonSize, canonSizeOf, canonSizeStep, sizeStep } from './read';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf } from '@/lib/utils/battle/kit';
+import { attackKindOf, castValueOr, collectModifiers } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const stepOf = (p: BattleParticipant) => sizeStep(participantStats(p)?.size);
@@ -27,17 +28,57 @@ export const sizeDamageBonus = (
     Math.max(0, stepOf(attacker) - stepOf(target)) *
     Math.max(0, base);
 
+export interface WardSource {
+    magical: boolean;
+    ranged: boolean;
+}
+
+/** A granted ward can be limited to magical and/or ranged damage; the best (lowest) applicable threshold counts */
+function wardThreshold(
+    target: BattleParticipant,
+    source: WardSource
+): number | undefined {
+    let best = participantStats(target)?.ward;
+
+    const { entries } = collectModifiers([target], target.basicInfo.id, {
+        systemKind: 'wfrpWard',
+    });
+
+    for (const { effect } of entries) {
+        const e = effect as Extract<WfrpEffect, { kind: 'wfrpWard' }>;
+
+        if ((e.vs?.magical && !source.magical) || (e.vs?.ranged && !source.ranged))
+            continue;
+
+        const value = castValueOr(e.value, target, [1, 10]);
+
+        best = Math.min(best ?? value, value);
+    }
+
+    return best;
+}
+
+export const attackWardSource = (attack: BattleAttack): WardSource => ({
+    magical:
+        ATTACK_SLOT.read(attack.system)?.magical === true ||
+        attack.properties?.includes('magical') === true,
+    ranged: attackKindOf(attack.type) === AttackType.RANGED,
+});
+
+const PLAIN_HIT: WardSource = { magical: false, ranged: false };
+
 export function wardRoll(
     target: BattleParticipant,
-    rng: Rng
-): { roll: number; saved: boolean } | null {
-    const ward = participantStats(target)?.ward;
+    rng: Rng,
+    source: WardSource = PLAIN_HIT
+): { roll: number; saved: boolean; threshold: number } | null {
+    const threshold = wardThreshold(target, source);
 
-    if (ward === undefined) return null;
+    if (threshold === undefined) return null;
 
     const roll = rollDie(10, rng);
 
-    return { roll, saved: roll >= ward };
+    return { roll, saved: roll >= threshold, threshold };
 }
 
 /** A Swarm ignores the rules for Size (p357) */

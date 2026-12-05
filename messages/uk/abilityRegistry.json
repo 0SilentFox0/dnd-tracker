@@ -140,7 +140,11 @@
     "wfrpWard": {
       "label": "WFRP: Оберіг (Ward)",
       "fields": {
-        "value": "Поріг (d10 ≥)"
+        "value": "Поріг (d10 ≥)",
+        "vs": {
+          "magical": "Лише проти магічної шкоди",
+          "ranged": "Лише проти дальніх влучань"
+        }
       }
     },
     "wfrpSize": {
@@ -249,12 +253,19 @@
         "test": "Ключ тесту (напр. lore, lore:law, wp, magick)",
         "sl": "SL",
         "advantage": "Режим",
-        "difficultyStep": "Кроки складності (+ легше)"
+        "difficultyStep": "Кроки складності (+ легше)",
+        "target": "Кому",
+        "rangeFt": "Радіус аури (фт)"
       },
       "options": {
         "advantage": {
           "advantage": "Перевага",
           "disadvantage": "Недолік"
+        },
+        "target": {
+          "self": "Собі",
+          "allAllies": "Усім союзникам",
+          "allEnemies": "Усім ворогам"
         }
       }
     },
@@ -1178,7 +1189,7 @@
       "moveTo": "перемістити до {feet} фт до обраної клітинки",
       "teleportTo": "телепортувати до {feet} фт в обрану клітинку",
       "wfrpArmour": "Броня {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+",
+      "wfrpWard": "Ward {value}+{vs, select, magical {, проти магії} ranged {, проти дальніх} both {, проти магії й дальніх} other {}}",
       "wfrpSize": "Розмір: {size}",
       "wfrpPsychology": "{psychology} {value}",
       "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
@@ -1186,7 +1197,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Регенерація",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}",
       "forcedAction": "примус на початку ходу: {action}",
       "randomOfWeighted": "випадок на {sides}: {items}",
       "randomOfItem": "{range} — {effect}",

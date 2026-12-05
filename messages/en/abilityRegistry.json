@@ -140,7 +140,11 @@
     "wfrpWard": {
       "label": "WFRP: Ward",
       "fields": {
-        "value": "Threshold (d10 ≥)"
+        "value": "Threshold (d10 ≥)",
+        "vs": {
+          "magical": "Only against magical damage",
+          "ranged": "Only against ranged hits"
+        }
       }
     },
     "wfrpSize": {
@@ -249,12 +253,19 @@
         "test": "Test key (e.g. lore, lore:law, wp, magick)",
         "sl": "SL",
         "advantage": "Mode",
-        "difficultyStep": "Difficulty steps (+ easier)"
+        "difficultyStep": "Difficulty steps (+ easier)",
+        "target": "Who gets it",
+        "rangeFt": "Aura range (ft)"
       },
       "options": {
         "advantage": {
           "advantage": "Advantage",
           "disadvantage": "Disadvantage"
+        },
+        "target": {
+          "self": "Self",
+          "allAllies": "All allies",
+          "allEnemies": "All enemies"
         }
       }
     },
@@ -1178,7 +1189,7 @@
       "moveTo": "move up to {feet} ft toward the chosen cell",
       "teleportTo": "teleport up to {feet} ft to the chosen cell",
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+",
+      "wfrpWard": "Ward {value}+{vs, select, magical {, vs magical} ranged {, vs ranged} both {, vs magical ranged} other {}}",
       "wfrpSize": "Size: {size}",
       "wfrpPsychology": "{psychology} {value}",
       "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
@@ -1186,7 +1197,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Regenerate",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}",
       "forcedAction": "forced at turn start: {action}",
       "randomOfWeighted": "random d{sides}: {items}",
       "randomOfItem": "{range}: {effect}",

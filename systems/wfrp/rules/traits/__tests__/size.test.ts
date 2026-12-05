@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { sizeDamageBonus, sizeHitMod, wardRoll } from '../size';
 
-import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
@@ -57,10 +57,12 @@ describe('wardRoll', () => {
         expect(wardRoll(sized('t', undefined, 7), rollOf(7))).toEqual({
             roll: 7,
             saved: true,
+            threshold: 7,
         });
         expect(wardRoll(sized('t', undefined, 7), rollOf(6))).toEqual({
             roll: 6,
             saved: false,
+            threshold: 7,
         });
         expect(wardRoll(sized('t', undefined, 10), rollOf(9))?.saved).toBe(
             false
@@ -69,5 +71,49 @@ describe('wardRoll', () => {
             true
         );
         expect(wardRoll(sized('t', undefined, 1), rollOf(1))?.saved).toBe(true);
+    });
+});
+
+describe('wardRoll vs filter', () => {
+    const rollOf = (d10: number) => () => (d10 - 1) / 10 + 0.01;
+
+    const warded = (vs?: { magical?: true; ranged?: true }) => {
+        const p = sized('t');
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: [
+                    resolved({
+                        id: 'w',
+                        trigger: { event: 'passive' },
+                        effects: [{ kind: 'wfrpWard', value: 7, ...(vs && { vs }) }],
+                    } as never),
+                ],
+            },
+        };
+    };
+
+    const magic = { magical: true, ranged: true };
+
+    const sword = { magical: false, ranged: false };
+
+    it('vs magical wards a spell but not a plain sword', () => {
+        const t = warded({ magical: true });
+
+        expect(wardRoll(t, rollOf(8), magic)?.saved).toBe(true);
+        expect(wardRoll(t, () => 0.99, sword)).toBeNull();
+    });
+
+    it('vs ranged needs a ranged hit', () => {
+        const t = warded({ ranged: true });
+
+        expect(wardRoll(t, rollOf(8), { magical: false, ranged: true })?.saved).toBe(true);
+        expect(wardRoll(t, () => 0.99, sword)).toBeNull();
+    });
+
+    it('without vs it applies to every hit', () => {
+        expect(wardRoll(warded(), rollOf(8), sword)?.saved).toBe(true);
     });
 });

@@ -89,7 +89,8 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
     const bonus = wfrpTestBonus(
         [...participants],
         target.basicInfo.id,
-        resolved.ref
+        resolved.ref,
+        { rules }
     );
 
     const modeOf = resolveModeSources({

@@ -121,7 +121,7 @@ export const wfrpSoakSpellDamage: NonNullable<
 
     const { target } = c;
 
-    const ward = wardRoll(target, c.rng);
+    const ward = wardRoll(target, c.rng, { magical: true, ranged: true });
 
     if (ward?.saved)
         return {
@@ -132,7 +132,7 @@ export const wfrpSoakSpellDamage: NonNullable<
                     value: 0,
                     label: textRef('battleWfrp.damage.steps.ward', {
                         roll: ward.roll,
-                        ward: participantStats(target)?.ward ?? 0,
+                        ward: ward.threshold,
                     }),
                     side: 'target',
                 },

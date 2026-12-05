@@ -15,10 +15,12 @@ import {
 import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { syncGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
 import {
     grantAbilitiesOf,
     type Outcome,
 } from '@/lib/utils/battle/spell/cast/state';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 
@@ -110,6 +112,12 @@ export function applyGrantAbilities({
                     holder
                 );
 
+            const attacks = ruleSystemOf(flow.ctx.rules).traits?.grantedAttacks?.(
+                [granted],
+                holder,
+                flow.ctx.rules
+            );
+
             const next = upsertTimedEffect(
                 holder,
                 {
@@ -143,6 +151,7 @@ export function applyGrantAbilities({
                         findParticipant(flow.ps, casterId),
                         ability
                     ),
+                    ...(attacks?.length && { grantedAttacks: attacks }),
                     granted: {
                         abilities: [granted],
                         casterId,
@@ -152,7 +161,7 @@ export function applyGrantAbilities({
                 round
             );
 
-            flow.ps = replaceParticipant(flow.ps, next);
+            flow.ps = replaceParticipant(flow.ps, syncGrantedAttacks(next));
             flow.messages.push(
                 textRef('battleLog.spellFx.abilityGranted', {
                     holder: holder.basicInfo.name,

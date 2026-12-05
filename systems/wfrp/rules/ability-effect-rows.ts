@@ -70,9 +70,23 @@ const ward = {
         kind: 'wfrpWard',
         static: true,
         pickable: false,
-        fields: [castNum('value')],
+        fields: [
+            castNum('value'),
+            { name: 'vs.magical', input: 'toggle', optional: true },
+            { name: 'vs.ranged', input: 'toggle', optional: true },
+        ],
         describe: (e: Of<'wfrpWard'>): Segment[] => [
-            seg('summary.effects.wfrpWard', { value: castLabel(e.value) }),
+            seg('summary.effects.wfrpWard', {
+                value: castLabel(e.value),
+                vs:
+                    e.vs?.magical && e.vs.ranged
+                        ? 'both'
+                        : e.vs?.magical
+                          ? 'magical'
+                          : e.vs?.ranged
+                            ? 'ranged'
+                            : 'none',
+            }),
         ],
         apply,
     },
@@ -273,6 +287,13 @@ const testMod = {
                 options: options(['advantage', 'disadvantage']),
             },
             num('difficultyStep', true),
+            {
+                name: 'target',
+                input: 'select',
+                optional: true,
+                options: options(['self', 'allAllies', 'allEnemies']),
+            },
+            castNum('rangeFt', true),
         ],
         describe: (e: Of<'wfrpTestMod'>): Segment[] => [
             seg('summary.effects.wfrpTestMod', {
@@ -282,6 +303,9 @@ const testMod = {
                 mode: e.advantage ?? 'none',
                 hasStep: e.difficultyStep ? 'yes' : 'no',
                 step: e.difficultyStep ?? 0,
+                who: e.target ?? 'self',
+                hasRange: e.rangeFt ? 'yes' : 'no',
+                range: e.rangeFt === undefined ? 0 : castLabel(e.rangeFt),
             }),
         ],
         apply,

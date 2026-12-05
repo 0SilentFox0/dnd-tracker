@@ -177,6 +177,21 @@ describe('grantAbility cast values', () => {
     });
 });
 
+describe('grantAbility granted attacks', () => {
+    it('a system without the grantedAttacks hook writes none', () => {
+        const c = caster();
+
+        const ps = cast(
+            [castGrant([{ kind: 'wfrpAttack', attack: 'melee', damage: 3 }])],
+            c,
+            [c, ally()],
+            ['t']
+        );
+
+        expect(byId(ps, 't').battleData.activeEffects[0].grantedAttacks).toBeUndefined();
+    });
+});
+
 describe('grantAbility cast', () => {
     it('attaches the ability to the targets for the duration', () => {
         const c = caster();

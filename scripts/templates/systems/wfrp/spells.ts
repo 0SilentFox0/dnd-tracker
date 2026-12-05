@@ -233,9 +233,10 @@ function choiceIssues(rec: Record<string, unknown>, issues: string[]) {
 
         if (option.kind === 'summon') summonIssues(option, issues);
         else if (option.kind === 'transform') transformIssues(option, issues);
+        else if (option.kind === 'grantAbility') grantIssues(option, issues);
         else
             issues.push(
-                `chooseOne option "${String(option.kind)}" is not allowed (summon or transform only)`
+                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform or grantAbility only)`
             );
     }
 }
@@ -246,6 +247,8 @@ const GRANT_TRAIT_KINDS: readonly string[] = [
     'wfrpCreature',
     'wfrpPassion',
     'wfrpPsychology',
+    'wfrpRegenerate',
+    'wfrpAttack',
     'note',
     'applyCondition',
 ];
@@ -257,6 +260,14 @@ const GRANT_STATS: readonly string[] = [
     'speed',
     ...CHAR_STAT_KEYS,
 ];
+
+const immunityOk = (conditions: unknown): boolean =>
+    conditions === 'all' ||
+    (Array.isArray(conditions) &&
+        conditions.length > 0 &&
+        conditions.every((c) =>
+            (WFRP_CONDITION_KEYS as readonly unknown[]).includes(c)
+        ));
 
 function grantIssues(rec: Record<string, unknown>, issues: string[]) {
     const ability = isRecord(rec.ability) ? rec.ability : null;
@@ -282,6 +293,9 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
             (e.kind === 'wfrpWeaponQuality' &&
                 WfrpWeaponQualitySchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
+            (e.kind === 'flag' &&
+                e.flag === 'conditionImmunity' &&
+                immunityOk(e.conditions)) ||
             e.kind === 'emitLight' ||
             (e.kind === 'modifyStat' &&
                 typeof e.stat === 'string' &&
@@ -413,6 +427,12 @@ function targetingIssues(
                 (kind === 'area' || kind === 'template') &&
                 side === 'ally';
 
+            const hostileGrant =
+                support === 'grant' &&
+                (kind === 'enemy' ||
+                    ((kind === 'area' || kind === 'template') &&
+                        side === 'enemy'));
+
             const fits =
                 support === 'charm'
                     ? kind === 'enemy'
@@ -420,7 +440,10 @@ function targetingIssues(
                         support === 'summon' ||
                         support === 'choice'
                       ? kind === 'self'
-                      : kind === 'self' || kind === 'ally' || alliedArea;
+                      : kind === 'self' ||
+                        kind === 'ally' ||
+                        alliedArea ||
+                        hostileGrant;
 
             if (!fits)
                 issues.push(

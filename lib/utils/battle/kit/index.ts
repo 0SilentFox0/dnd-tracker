@@ -126,6 +126,7 @@ export {
 export { stepRow } from '@/lib/utils/battle/damage/rows';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
+export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
 export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 export type {
     BattleMutationContext,

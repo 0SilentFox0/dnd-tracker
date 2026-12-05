@@ -983,12 +983,13 @@ describe('validatePack: wfrp spells', () => {
             'granted effect "cleanse" is not honoured by the wfrp engine',
         ],
         [
-            'a grant on an enemy',
+            'a grant on a neutral area',
             support(grant([{ kind: 'note', text: 'x' }]), {
-                kind: 'enemy',
+                kind: 'area',
+                side: 'all',
                 range: 30,
             }),
-            'targeting "enemy" does not fit a grant spell',
+            'targeting "area" does not fit a grant spell',
         ],
         [
             'a cleanse',

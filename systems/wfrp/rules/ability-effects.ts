@@ -17,7 +17,11 @@ import {
     TRAIT_SIZES,
 } from '@/systems/wfrp/rules/trait-kinds';
 
-const ap = withCast(z.number().int().min(0).max(12));
+export const WfrpApValueSchema = withCast(z.number().int().min(0).max(12));
+
+export const WfrpRatingSchema = withCast(z.number().int().min(1).max(10));
+
+const ap = WfrpApValueSchema;
 
 const WfrpArmourSchema = z.strictObject({
     kind: z.literal('wfrpArmour'),
@@ -29,7 +33,13 @@ const WfrpArmourSchema = z.strictObject({
 
 const WfrpWardSchema = z.strictObject({
     kind: z.literal('wfrpWard'),
-    value: withCast(z.number().int().min(1).max(10)),
+    value: WfrpRatingSchema,
+    vs: z
+        .strictObject({
+            magical: z.literal(true).optional(),
+            ranged: z.literal(true).optional(),
+        })
+        .optional(),
 });
 
 const WfrpSizeSchema = z.strictObject({
@@ -40,7 +50,7 @@ const WfrpSizeSchema = z.strictObject({
 const WfrpPsychologySchema = z.strictObject({
     kind: z.literal('wfrpPsychology'),
     psychology: z.enum(PSYCHOLOGY_KINDS),
-    value: withCast(z.number().int().min(1).max(10)),
+    value: WfrpRatingSchema,
 });
 
 const WfrpPassionSchema = z
@@ -142,10 +152,12 @@ export const WfrpCleanseSchema = z
 export const WfrpTestModSchema = z
     .strictObject({
         kind: z.literal('wfrpTestMod'),
-        test: z.string().regex(SKILL_ADVANCE_KEY_RE),
+        test: z.string().refine((v) => v === '*' || SKILL_ADVANCE_KEY_RE.test(v)),
         sl: withCast(z.number().int().min(-6).max(6)).optional(),
         advantage: z.enum(['advantage', 'disadvantage']).optional(),
         difficultyStep: z.number().int().min(-3).max(3).optional(),
+        target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
+        rangeFt: withCast(z.number().int().min(5).max(600)).optional(),
     })
     .refine(
         (e) =>

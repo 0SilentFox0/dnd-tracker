@@ -13,7 +13,14 @@ import {
 import { conditionLevel } from './levels';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef, PERMANENT_ROUNDS, removeEffects, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
+import {
+    dynamicTextRef,
+    findFlags,
+    PERMANENT_ROUNDS,
+    removeEffects,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import type {
     SystemConditionApply,
     SystemConditionResult,
@@ -102,6 +109,13 @@ function withConditionEffect(
     };
 }
 
+const isImmune = (p: BattleParticipant, key: WfrpConditionKey): boolean =>
+    findFlags([p], p.basicInfo.id, 'conditionImmunity').some(
+        (f) =>
+            f.conditions === 'all' ||
+            (f.conditions as readonly string[]).includes(key)
+    );
+
 export function applyWfrpConditionTo(
     p: BattleParticipant,
     input: SystemConditionApply & {
@@ -117,6 +131,17 @@ export function applyWfrpConditionTo(
         p.combatStats.status !== CombatStatus.ACTIVE
     )
         return { participant: p, messages: [] };
+
+    if (isImmune(p, key))
+        return {
+            participant: p,
+            messages: [
+                textRef('battleWfrp.log.immune', {
+                    target: p.basicInfo.name,
+                    condition: dynamicTextRef(labelKey(key)),
+                }),
+            ],
+        };
 
     const def = WFRP_CONDITION_REGISTRY[key];
 

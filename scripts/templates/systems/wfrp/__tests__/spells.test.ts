@@ -432,7 +432,7 @@ describe('summon and chooseOne', () => {
                     },
                 ])
             )
-        ).toContain('is not allowed (summon or transform only)');
+        ).toContain('is not allowed (summon, transform or grantAbility only)');
         expect(issuesOf(row([summon], { kind: 'enemy', range: 30 }))).toContain(
             'does not fit a summon spell'
         );
@@ -566,5 +566,170 @@ describe('spellIssues wfrpCleanse', () => {
             spellIssues({ ...cleanseRow([heal, cleanse], ally), dice: 1 })
         ).toEqual([]);
         expect(spellIssues(cleanseRow([cleanse, grant], ally))).toEqual([]);
+    });
+});
+
+describe('spellIssues wider grants', () => {
+    const row = (effects: unknown[], targeting: unknown): Row => ({
+        name: 'Fixture Hex',
+        level: 1,
+        cost: 'action',
+        description: 'A petty curse that tangles the footing of a foe.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting,
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const grantOf = (effects: unknown[], target = 'targets') => ({
+        kind: 'grantAbility',
+        target,
+        duration: { rounds: 3 },
+        ability: {
+            id: 'g',
+            name: 'Granted',
+            trigger: { event: 'passive' },
+            effects,
+        },
+    });
+
+    const enemy = { kind: 'enemy', range: 30 };
+
+    it('accepts a hostile grant on an enemy and on an enemy area', () => {
+        const hex = grantOf([{ kind: 'wfrpTestMod', test: '*', sl: -1 }]);
+
+        expect(spellIssues(row([hex], enemy))).toEqual([]);
+        expect(
+            spellIssues(row([hex], { kind: 'area', side: 'enemy', range: 30 }))
+        ).toEqual([]);
+    });
+
+    it('rejects a hostile grant that carries an attribute', () => {
+        const hex = grantOf([{ kind: 'wfrpTestMod', test: '*', sl: -1 }]);
+
+        const base = row([hex], enemy);
+
+        const issues = spellIssues({
+            ...base,
+            casting: {
+                magic: {
+                    cn: 4,
+                    kind: 'arcane',
+                    overcast: null,
+                    attribute: { condition: 'prone', levels: 1 },
+                },
+            },
+        });
+
+        expect(issues.join('\n')).toMatch(/cannot carry an attribute/);
+    });
+
+    it('accepts regenerate, a granted attack and condition immunity', () => {
+        const ally = { kind: 'ally', range: 30 };
+
+        expect(
+            spellIssues(row([grantOf([{ kind: 'wfrpRegenerate' }])], ally))
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                row(
+                    [
+                        grantOf([
+                            {
+                                kind: 'wfrpAttack',
+                                attack: 'melee',
+                                damage: 3,
+                                magical: true,
+                            },
+                        ]),
+                    ],
+                    ally
+                )
+            )
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                row(
+                    [
+                        grantOf([
+                            {
+                                kind: 'flag',
+                                flag: 'conditionImmunity',
+                                conditions: ['ablaze'],
+                            },
+                        ]),
+                    ],
+                    ally
+                )
+            )
+        ).toEqual([]);
+    });
+
+    it('rejects an unknown immunity condition', () => {
+        const issues = spellIssues(
+            row(
+                [
+                    grantOf([
+                        {
+                            kind: 'flag',
+                            flag: 'conditionImmunity',
+                            conditions: ['nope'],
+                        },
+                    ]),
+                ],
+                { kind: 'ally', range: 30 }
+            )
+        );
+
+        expect(issues.join('\n')).toMatch(/not honoured/);
+    });
+
+    it('chooseOne takes grantAbility options and rejects others', () => {
+        const quality = (damage: string) =>
+            grantOf(
+                [
+                    {
+                        kind: 'wfrpWeaponQuality',
+                        appliesTo: 'melee',
+                        damage,
+                        damageMode: 'set',
+                        magical: true,
+                    },
+                ],
+                'self'
+            );
+
+        const self = { kind: 'self' };
+
+        expect(
+            spellIssues(
+                row(
+                    [
+                        {
+                            kind: 'chooseOne',
+                            options: [quality('4'), quality('5'), quality('6')],
+                        },
+                    ],
+                    self
+                )
+            )
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                row(
+                    [
+                        {
+                            kind: 'chooseOne',
+                            options: [
+                                quality('4'),
+                                { kind: 'heal', amount: { spellRoll: 100 } },
+                            ],
+                        },
+                    ],
+                    self
+                )
+            ).join('\n')
+        ).toMatch(/chooseOne option "heal" is not allowed/);
     });
 });

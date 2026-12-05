@@ -328,7 +328,15 @@ function fearRound(
         entries[b].rating > entries[a].rating ? b : a
     );
 
-    const { t } = selfTest(tester, ctx.edition, ctx.rng);
+    const { t } = selfTest(
+        tester,
+        ctx.edition,
+        ctx.rng,
+        undefined,
+        undefined,
+        undefined,
+        ps
+    );
 
     const gain = extendedStep(t.outcome, t.sl);
 
