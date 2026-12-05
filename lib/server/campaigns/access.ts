@@ -4,7 +4,7 @@ import type { Campaign, CampaignMember } from '@prisma/client';
 
 import 'server-only';
 import { getAuthUser } from '@/lib/auth';
-import { CampaignRole, isDemoKind } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { campaignNoticeUrl } from '@/lib/utils/campaigns/notice';
@@ -38,7 +38,6 @@ export async function requireCampaignMember(campaignId: string): Promise<{
     userId: string;
     role: string;
     isDM: boolean;
-    isDemo: boolean;
     authUser: Awaited<ReturnType<typeof getAuthUser>>;
 }> {
     const authUser = await getAuthUser();
@@ -48,17 +47,6 @@ export async function requireCampaignMember(campaignId: string): Promise<{
     const campaign = await getCampaignForLayout(campaignId, userId);
 
     if (!campaign) redirect('/campaigns');
-
-    if (isDemoKind(campaign.kind)) {
-        return {
-            campaign,
-            userId,
-            role: 'demo',
-            isDM: false,
-            isDemo: true,
-            authUser,
-        };
-    }
 
     const member = campaign.members[0];
 
@@ -70,7 +58,6 @@ export async function requireCampaignMember(campaignId: string): Promise<{
         userId,
         role: member.role,
         isDM: member.role === CampaignRole.DM,
-        isDemo: false,
         authUser,
     };
 }
@@ -83,9 +70,7 @@ export async function requireCampaignDM(campaignId: string): Promise<{
     const result = await requireCampaignMember(campaignId);
 
     if (!result.isDM) {
-        redirect(
-            campaignNoticeUrl(campaignId, result.isDemo ? 'demoReadOnly' : 'dmOnly')
-        );
+        redirect(campaignNoticeUrl(campaignId, 'dmOnly'));
     }
 
     return {
@@ -105,26 +90,6 @@ export async function requireMapLibrary(campaignId: string) {
     return result;
 }
 
-/** Read-only content pages available to campaign DMs and authenticated Demo visitors. */
-export async function requireCampaignDMOrDemo(campaignId: string): Promise<{
-    campaign: PublicCampaign;
-    userId: string;
-    isDemo: boolean;
-    authUser: Awaited<ReturnType<typeof getAuthUser>>;
-}> {
-    const result = await requireCampaignMember(campaignId);
-
-    if (!result.isDM && !result.isDemo)
-        redirect(campaignNoticeUrl(campaignId, 'dmOnly'));
-
-    return {
-        campaign: result.campaign,
-        userId: result.userId,
-        isDemo: result.isDemo,
-        authUser: result.authUser,
-    };
-}
-
 export async function requireCampaignWithMembers(campaignId: string): Promise<{
     campaign: PublicCampaign & {
         members: FullMembership[];
@@ -133,7 +98,6 @@ export async function requireCampaignWithMembers(campaignId: string): Promise<{
     userId: string;
     role: string;
     isDM: boolean;
-    isDemo: boolean;
     ownMembership: SlimMembership | null;
     authUser: Awaited<ReturnType<typeof getAuthUser>>;
 }> {
@@ -154,18 +118,6 @@ export async function requireCampaignWithMembers(campaignId: string): Promise<{
 
     if (!campaign) redirect('/campaigns');
 
-    if (isDemoKind(campaign.kind)) {
-        return {
-            campaign: { ...campaign, members: [] },
-            userId,
-            role: 'demo',
-            isDM: false,
-            isDemo: true,
-            ownMembership: null,
-            authUser,
-        };
-    }
-
     const member = campaign.members.find((m) => m.userId === userId);
 
     if (!member) redirect('/campaigns');
@@ -175,7 +127,6 @@ export async function requireCampaignWithMembers(campaignId: string): Promise<{
         userId,
         role: member.role,
         isDM: member.role === CampaignRole.DM,
-        isDemo: false,
         ownMembership: { userId: member.userId, role: member.role },
         authUser,
     };

@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-    requireCampaignDMOrDemo: vi.fn(),
+    requireCampaignDM: vi.fn(),
     notFound: vi.fn(() => {
         throw new Error('NEXT_NOT_FOUND');
     }),
 }));
 
 vi.mock('@/lib/server/campaigns/access', () => ({
-    requireCampaignDMOrDemo: mocks.requireCampaignDMOrDemo,
+    requireCampaignDM: mocks.requireCampaignDM,
 }));
 vi.mock('next/navigation', () => ({ notFound: mocks.notFound }));
 
@@ -24,7 +24,7 @@ const call = (section: string) =>
     });
 
 const campaignWith = (system: object) =>
-    mocks.requireCampaignDMOrDemo.mockResolvedValue({
+    mocks.requireCampaignDM.mockResolvedValue({
         campaign: { rules: rulesOf(system) },
     });
 

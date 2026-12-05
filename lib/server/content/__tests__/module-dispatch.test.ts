@@ -15,7 +15,7 @@ vi.mock('@/lib/ai/api-tokens', async (orig) => ({
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
     requireCampaignAccess: vi.fn(async () => ({ userId: 'p', isDM: false })),
-    requireCampaignDMOrDemoAccess: vi.fn(async () => ({ userId: 'dm' })),
+    requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
 vi.mock('@/lib/server/content/service', () => ({
     listContent: vi.fn(async () => [{ id: 'listed' }]),
@@ -222,8 +222,7 @@ describe('module content dispatcher', () => {
         await call('GET', ['skills']);
         expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith(
             'c1',
-            false,
-            { allowDemo: true }
+            false
         );
 
         await call('POST', ['skills', 'k1', 'duplicate']);

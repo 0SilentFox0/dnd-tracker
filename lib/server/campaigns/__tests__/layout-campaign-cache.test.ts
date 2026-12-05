@@ -39,8 +39,8 @@ describe('campaign layout access cache', () => {
         mocks.getAuthUser.mockResolvedValue({ id: 'u1' });
         mocks.findUnique.mockResolvedValue({
             id: 'c1',
-            kind: 'demo',
-            members: [],
+            kind: 'campaign',
+            members: [{ userId: 'u1', role: 'dm' }],
         });
     });
 
@@ -49,7 +49,7 @@ describe('campaign layout access cache', () => {
 
         const result = await requireCampaignMember('c1');
 
-        expect(result.isDemo).toBe(true);
+        expect(result.isDM).toBe(true);
         expect(mocks.findUnique).toHaveBeenCalledTimes(1);
     });
 });

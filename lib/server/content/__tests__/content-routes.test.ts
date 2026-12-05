@@ -22,7 +22,7 @@ vi.mock('@/lib/cache/tags', async (importOriginal) => ({
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
     requireCampaignAccess: vi.fn(async () => ({ userId: 'p', isDM: false })),
-    requireCampaignDMOrDemoAccess: vi.fn(async () => ({ userId: 'dm' })),
+    requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
 
 import { verifyApiToken } from '@/lib/ai/api-tokens';
@@ -108,8 +108,7 @@ describe('content routes', () => {
 
         expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith(
             'c1',
-            false,
-            { allowDemo: true }
+            false
         );
         expect(res.headers.get('Cache-Control')).toBe('private, no-store');
         expect(await res.json()).toEqual([{ id: 'a' }]);
@@ -117,7 +116,7 @@ describe('content routes', () => {
 
     it('GET запису з access.item = dm вимагає ДМ', async () => {
         await one.GET(req('GET'), ctxOne('a'));
-        expect(apiAuth.requireCampaignDMOrDemoAccess).toHaveBeenCalledWith(
+        expect(apiAuth.requireDM).toHaveBeenCalledWith(
             'c1'
         );
     });

@@ -8,5 +8,4 @@ export const {
     requireAuthUser,
     requireCampaignAccess,
     requireDM,
-    requireCampaignDMOrDemoAccess,
 } = fakeableFunctions('@/lib/utils/api/api-auth', real);

@@ -6,7 +6,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Locale } from '@/lib/i18n/config';
 import {
     requireCampaignAccess,
-    requireCampaignDMOrDemoAccess,
     requireDM,
 } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -107,28 +106,17 @@ export async function resolveActor(
 
     if (raw !== null) return authenticateToken(raw, campaignId, need);
 
-    const isRead = need.scope === 'content:read';
-
     const access =
-        isRead && need.access === 'dm'
-            ? await requireCampaignDMOrDemoAccess(campaignId)
-            : isRead
-              ? await requireCampaignAccess(campaignId, false, {
-                    allowDemo: true,
-                })
-              : need.access === 'dm'
-                ? await requireDM(campaignId)
-                : await requireCampaignAccess(campaignId, false);
+        need.access === 'dm'
+            ? await requireDM(campaignId)
+            : await requireCampaignAccess(campaignId, false);
 
     if (access instanceof NextResponse) return access;
 
     return {
         campaignId,
         userId: access.userId,
-        isDM:
-            need.access === 'dm' ||
-            access.isDM === true ||
-            access.isDemo === true,
+        isDM: need.access === 'dm' || access.isDM === true,
         via: 'session',
         scopes: null,
     };

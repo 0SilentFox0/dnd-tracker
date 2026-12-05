@@ -14,7 +14,7 @@ import { readBattleScene } from '@/lib/server/battles/read-battle';
 import { ContentError } from '@/lib/server/content/errors';
 import { sessionDmActor } from '@/lib/utils/api/actor';
 import {
-    requireCampaignDMOrDemoAccess,
+    requireDM,
     requireDM,
 } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -29,7 +29,7 @@ export async function battleRecordHttp(
     try {
         const access =
             operation === 'audio'
-                ? await requireCampaignDMOrDemoAccess(campaignId)
+                ? await requireDM(campaignId)
                 : await requireDM(campaignId);
 
         if (access instanceof NextResponse) return access;

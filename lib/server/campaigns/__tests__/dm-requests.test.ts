@@ -12,7 +12,6 @@ const m = vi.hoisted(() => ({
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: m.requireDM,
     requireCampaignAccess: vi.fn(),
-    requireCampaignDMOrDemoAccess: vi.fn(),
 }));
 vi.mock('@/lib/db', () => ({
     prisma: {
