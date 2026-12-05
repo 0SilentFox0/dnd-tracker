@@ -144,7 +144,7 @@ export const WfrpCleanseSchema = z
                       (WFRP_CONDITION_KEYS as readonly string[]).includes(k)
                   ),
         {
-            message: 'abilities.validation.cleanseConditions',
+            message: 'validation.invalid',
             path: ['conditions'],
         }
     );

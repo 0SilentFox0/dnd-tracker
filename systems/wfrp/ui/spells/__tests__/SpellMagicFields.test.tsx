@@ -94,7 +94,7 @@ describe('SpellMagicFields', () => {
             </Harness>
         );
 
-        const input = screen.getByLabelText('wfrpMagic.ui.editor.cn');
+        const input = screen.getByLabelText('wfrpMagicEditor.cn');
 
         fireEvent.change(input, { target: { value: '7' } });
         fireEvent.blur(input);
@@ -111,12 +111,12 @@ describe('SpellMagicFields', () => {
 
         fireEvent.click(
             screen.getByRole('checkbox', {
-                name: 'wfrpMagic.ui.editor.missile',
+                name: 'wfrpMagicEditor.missile',
             })
         );
         fireEvent.click(
             screen.getByRole('checkbox', {
-                name: 'wfrpMagic.ui.editor.slBonus',
+                name: 'wfrpMagicEditor.slBonus',
             })
         );
 
@@ -127,7 +127,7 @@ describe('SpellMagicFields', () => {
 
         fireEvent.click(
             screen.getByRole('checkbox', {
-                name: 'wfrpMagic.ui.editor.missile',
+                name: 'wfrpMagicEditor.missile',
             })
         );
 
@@ -143,7 +143,7 @@ describe('SpellMagicFields', () => {
 
         const box = () =>
             screen.getByRole('checkbox', {
-                name: 'wfrpMagic.ui.editor.targetTag_undead',
+                name: 'wfrpMagicEditor.targetTag_undead',
             });
 
         fireEvent.click(box());
@@ -170,7 +170,7 @@ describe('SpellMagicFields', () => {
             </Harness>
         );
 
-        expect(screen.getByLabelText('wfrpMagic.ui.editor.cn')).toBeTruthy();
+        expect(screen.getByLabelText('wfrpMagicEditor.cn')).toBeTruthy();
         expect(
             screen.getByRole('combobox', { name: 'spellEditor.power.check' })
         ).toHaveTextContent('spellEditor.power.resolution.auto');
@@ -185,8 +185,8 @@ describe('SpellMagicFields', () => {
             </Harness>
         );
 
-        expect(screen.queryByLabelText('wfrpMagic.ui.editor.cn')).toBeNull();
-        expect(screen.queryByLabelText('wfrpMagic.ui.editor.cn')).toBeNull();
+        expect(screen.queryByLabelText('wfrpMagicEditor.cn')).toBeNull();
+        expect(screen.queryByLabelText('wfrpMagicEditor.cn')).toBeNull();
     });
 
     it('magic hides the level select and the long cost; d20 keeps both', () => {
@@ -218,7 +218,7 @@ describe('SpellMagicFields', () => {
         const add = () =>
             fireEvent.click(
                 screen.getByRole('button', {
-                    name: 'wfrpMagic.ui.editor.attributeAdd',
+                    name: 'wfrpMagicEditor.attributeAdd',
                 })
             );
 
@@ -237,7 +237,7 @@ describe('SpellMagicFields', () => {
 
         fireEvent.click(
             screen.getAllByRole('button', {
-                name: 'wfrpMagic.ui.editor.attributeRemove',
+                name: 'wfrpMagicEditor.attributeRemove',
             })[1]
         );
 
@@ -247,7 +247,7 @@ describe('SpellMagicFields', () => {
 
         fireEvent.click(
             screen.getByRole('button', {
-                name: 'wfrpMagic.ui.editor.attributeRemove',
+                name: 'wfrpMagicEditor.attributeRemove',
             })
         );
 
@@ -263,20 +263,20 @@ describe('SpellMagicFields', () => {
 
         fireEvent.click(
             screen.getByRole('button', {
-                name: 'wfrpMagic.ui.editor.attributeAdd',
+                name: 'wfrpMagicEditor.attributeAdd',
             })
         );
 
-        fireEvent.click(screen.getByText('wfrpMagic.ui.editor.attributeAdvanced'));
+        fireEvent.click(screen.getByText('wfrpMagicEditor.attributeAdvanced'));
 
         fireEvent.click(
             screen.getByRole('switch', {
-                name: 'wfrpMagic.ui.editor.attributeLock',
+                name: 'wfrpMagicEditor.attributeLock',
             })
         );
         fireEvent.click(
             screen.getByRole('switch', {
-                name: 'wfrpMagic.ui.editor.attributeBreakOnDamage',
+                name: 'wfrpMagicEditor.attributeBreakOnDamage',
             })
         );
 

@@ -1,5 +1,6 @@
 {
   "fields": {
+    "castValueHint": "Number or caster formula; variables: {list}",
     "stat": "Stat",
     "flat": "Number / formula",
     "percent": "% (number / formula)",

@@ -142,8 +142,8 @@
       "fields": {
         "value": "Threshold (d10 ≥)",
         "vs": {
-          "magical": "Only against magical damage",
-          "ranged": "Only against ranged hits"
+          "magical": "Magical only",
+          "ranged": "Ranged only"
         }
       }
     },
@@ -254,8 +254,8 @@
         "sl": "SL",
         "advantage": "Mode",
         "difficultyStep": "Difficulty steps (+ easier)",
-        "target": "Who gets it",
-        "rangeFt": "Aura range (ft)"
+        "target": "Who",
+        "rangeFt": "Aura (ft)"
       },
       "options": {
         "advantage": {
@@ -347,15 +347,15 @@
     "wfrpCleanse": {
       "label": "WFRP: Remove conditions",
       "fields": {
-        "conditions": "Conditions (keys, or any / psychology)",
-        "levels": "Levels removed (1-5)",
-        "perSl": "Extra level per N SL",
-        "affects": "Cleanses"
+        "conditions": "Conditions (keys, any, psychology)",
+        "levels": "Levels (1-5)",
+        "perSl": "+1 level per N SL",
+        "affects": "Whom"
       },
       "options": {
         "affects": {
-          "self": "The caster",
-          "targets": "The targets"
+          "self": "Caster",
+          "targets": "Targets"
         }
       }
     },
@@ -1189,7 +1189,7 @@
       "moveTo": "move up to {feet} ft toward the chosen cell",
       "teleportTo": "teleport up to {feet} ft to the chosen cell",
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+{vs, select, magical {, vs magical} ranged {, vs ranged} both {, vs magical ranged} other {}}",
+      "wfrpWard": "Ward {value}+{vs, select, magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
       "wfrpSize": "Size: {size}",
       "wfrpPsychology": "{psychology} {value}",
       "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
@@ -1215,7 +1215,7 @@
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {coin} other {coins}}} other {}}{hasAlt, select, yes {, or via {alt}} other {}}",
-      "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions} from {target, select, self {the caster} other {the targets}}",
+      "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions}",
       "wfrpSpellList": "Opens spell lists: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
       "movementMode": {

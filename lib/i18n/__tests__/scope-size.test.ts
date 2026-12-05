@@ -139,6 +139,7 @@ describe('message scope size', () => {
             'dmCharacters',
             'dmCharacter',
             'dmRules',
+            'dmSpells',
             'draft',
         ] as const) {
             expect(systemScope({ key: 'homm', modules: [] }, slot)).toEqual([]);

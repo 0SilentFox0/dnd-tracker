@@ -121,7 +121,7 @@ function run(
     for (const [key, rule] of Object.entries(conditionRulesOf(start))) {
         if (!rule) continue;
 
-        if (conditionLevel(p, key as never) === 0) {
+        if (!isWfrpConditionKey(key) || conditionLevel(p, key) === 0) {
             if (at === 'roundStart') {
                 p = followUp(p, rule, ctx, messages);
                 p = withConditionRule(p, key, undefined);

@@ -1,7 +1,7 @@
 {
   "2026-12-05-grim-spells-core": {
-    "title": "Richer spell effects in Grim d100",
-    "body": "Spell values can now scale with the cast, so Fear, armour and weapon damage grow with the Success Levels. Utility spells last a duration worked out from the caster's characteristics, such as Willpower bonus hours. Prayer overcast now actually extends range, targets and duration, with the steps split across the three dimensions. New spell effects lift conditions from targets, and a few spells hold a target with a lasting condition, a test every round or a sleep that damage breaks."
+    "title": "Grim d100 spells",
+    "body": "Spell values scale with the cast, prayer overcast works, and new spells lift conditions and hold targets."
   },
   "2026-12-07-traits-lores": {
     "title": "Feats, lores and trades",
