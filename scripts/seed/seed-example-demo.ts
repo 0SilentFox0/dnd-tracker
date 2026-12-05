@@ -812,7 +812,7 @@ async function seed(userId: string) {
             cols: 15,
             rows: 21,
             background: MAPS.battle,
-            opacity: 1,
+            opacity: 0.05,
             weather: 'embers',
             terrain: {
                 ...Object.fromEntries(
@@ -839,7 +839,7 @@ async function seed(userId: string) {
             cols: 9,
             rows: 12,
             background: MAPS.battle,
-            opacity: 1,
+            opacity: 0.05,
             maze: {
                 ...emptyMaze('medium'),
                 exit: { x: 8, y: 6 },
