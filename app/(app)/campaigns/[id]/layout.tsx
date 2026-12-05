@@ -1,16 +1,18 @@
 import type { ReactNode } from 'react';
 
+import { DemoBanner } from '@/components/campaigns/demo';
 import { ErrorState } from '@/components/common/states';
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
 import { DemoTourCoordinator } from '@/components/onboarding/DemoTourCoordinator';
 import { getSessionUserId } from '@/lib/auth';
-import { isDemoKind } from '@/lib/constants/campaigns';
+import { isDemoCopy, isDemoKind } from '@/lib/constants/campaigns';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { ExtendLocaleScope } from '@/lib/i18n/extend-locale-scope';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { getCampaignForLayout } from '@/lib/server/campaigns/access';
+import { touchDemoCopy } from '@/lib/server/demo';
 import { systemOfCampaign } from '@/lib/server/systems/campaign-system';
 import { isRuleSystemKey } from '@/lib/utils/rules/systems/meta';
 
@@ -36,11 +38,16 @@ export default async function CampaignLayout({
         return <ErrorState error={new Error(t('validation.unknownSystem'))} />;
     }
 
-    const isDemo = isDemoKind(campaign?.kind);
+    const isCopy = !!campaign && isDemoCopy(campaign);
+
+    const isDemo = isDemoKind(campaign?.kind) || isCopy;
+
+    if (isCopy) void touchDemoCopy(id).catch(() => undefined);
 
     const content = isDemo ? (
         <ExtendLocaleScope namespaces={['demoTours']}>
             <DemoTourCoordinator campaignId={id}>
+                {isCopy && <DemoBanner campaignId={id} />}
                 {children}
             </DemoTourCoordinator>
         </ExtendLocaleScope>

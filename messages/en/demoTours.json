@@ -326,5 +326,15 @@
     "skip": "Skip tour",
     "close": "Close tour",
     "last": "Finish"
+  },
+  "banner": {
+    "title": "Sandbox.",
+    "description": "This is your personal copy of the demo: edit anything, it never affects other users.",
+    "reset": "Reset",
+    "confirmTitle": "Reset the demo?",
+    "confirmDescription": "All your changes will be lost and the demo returns to its original state.",
+    "confirm": "Reset",
+    "success": "The demo is back to its original state.",
+    "error": "Could not reset the demo. Try again."
   }
 }
