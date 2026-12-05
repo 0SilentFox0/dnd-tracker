@@ -186,7 +186,8 @@
         "conditions": "Стани (ключі, any, psychology)",
         "levels": "Рівнів (1-5)",
         "perSl": "+1 рівень за N SL",
-        "affects": "Кого"
+        "affects": "Кого",
+        "casterCost": "Ціна для кастера (дані)"
       },
       "options": {
         "affects": {
@@ -273,7 +274,10 @@
         "op": "Дія",
         "label": "Назва (необов'язково)",
         "when": "Лише",
-        "test": "Тест опору (дані)"
+        "test": "Тест опору (дані)",
+        "count": "Кількість",
+        "perSl": "+1 за кожні N SL",
+        "casterCost": "Ціна для кастера (дані)"
       },
       "options": {
         "ailment": {

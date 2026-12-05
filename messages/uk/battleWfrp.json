@@ -161,6 +161,7 @@
     "critHealed": "{target}: вилікувано {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}",
     "stabilised": "{target} стабілізовано",
     "pendingCorruption": "{target}: порча {delta} — зарахувати після бою",
+    "casterCost": "{target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}} як плату за закляття",
     "ailmentNpc": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — не для персонажа гравця, у чергу не йде",
     "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",
     "critReaction": "{name} не витримує болю",

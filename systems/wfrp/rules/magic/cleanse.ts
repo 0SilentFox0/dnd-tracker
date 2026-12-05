@@ -6,9 +6,12 @@ import {
 } from '../conditions/catalog';
 import { conditionLevel } from '../conditions/levels';
 import { wfrpState, withWfrpState } from '../state';
+import { applyCasterCost } from './caster-cost';
 import { conditionLocked } from './condition-rules';
 
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import { dynamicTextRef, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
+import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
@@ -109,7 +112,14 @@ function cleanseOne(
 export function applyWfrpCleanse(
     ps: BattleParticipant[],
     effect: WfrpCleanseEffect,
-    ctx: { casterId?: string; targetIds: readonly string[]; sl: number }
+    ctx: {
+        casterId?: string;
+        targetIds: readonly string[];
+        sl: number;
+        rules?: Ruleset;
+        rng?: Rng;
+        round?: number;
+    }
 ): SystemConditionResult {
     const ids =
         effect.affects === 'self'
@@ -135,7 +145,22 @@ export function applyWfrpCleanse(
 
         const next = cleanseOne(target, effect, levels, messages);
 
-        if (next !== target) participants = replaceParticipant(participants, next);
+        if (next === target) continue;
+
+        participants = replaceParticipant(participants, next);
+
+        const paid = applyCasterCost(
+            participants,
+            ctx.casterId,
+            effect.casterCost,
+            WFRP_CONDITION_KEYS.filter(
+                (k) => conditionLevel(next, k) < conditionLevel(target, k)
+            ).length,
+            ctx
+        );
+
+        participants = paid.participants;
+        messages.push(...paid.messages);
     }
 
     return { participants, messages };

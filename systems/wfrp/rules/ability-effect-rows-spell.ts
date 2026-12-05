@@ -46,6 +46,7 @@ export const cleanse = {
                 input: 'select',
                 options: options(['self', 'targets']),
             },
+            { name: 'casterCost', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpCleanse'>): Segment[] => [
             seg('summary.effects.wfrpCleanse', {

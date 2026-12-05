@@ -1,6 +1,9 @@
 import { healCritWounds } from '../combat/critical';
+import { participantChars } from '../combat/participant';
 import { AILMENTS_MAX } from '../downtime/types';
+import { skillDef } from '../skills/catalog';
 import { wfrpState, withWfrpState } from '../state';
+import { applyCasterCost } from './caster-cost';
 import { wfrpResistTest } from './resist-test';
 import { mergePending, type WfrpPending } from './spell-state';
 
@@ -41,9 +44,26 @@ const withPending = (p: BattleParticipant, add: WfrpPending): BattleParticipant 
 const bonusFor = (base: number, perSl: number | undefined, sl: number) =>
     base + (perSl ? Math.sign(base) * Math.floor(Math.max(0, sl) / perSl) : 0);
 
-/** The target keeps out of the effect by passing its test; no test, caster or rules means no roll */
-function resisted(
-    effect: { test?: { test: string; difficulty?: string } },
+/** A grouped skill such as channelling is rolled on the caster's best trained specialisation */
+function casterSkillKey(
+    key: string,
+    caster: BattleParticipant,
+    ps: BattleParticipant[]
+): string {
+    if (key.includes(':') || skillDef(key)?.spec === 'none') return key;
+
+    const adv = participantChars(caster, ps).skillAdvances;
+
+    const best = Object.entries(adv)
+        .filter(([k]) => k.startsWith(`${key}:`))
+        .sort((a, b) => b[1] - a[1])[0];
+
+    return best ? best[0] : key;
+}
+
+/** True when the effect goes ahead: a `by: caster` test is rolled by the caster, otherwise the target keeps out of it by passing its own */
+function gateEffect(
+    effect: { test?: { test: string; difficulty?: string; by?: 'caster' } },
     target: BattleParticipant,
     ps: BattleParticipant[],
     ctx: BodyCtx,
@@ -51,13 +71,17 @@ function resisted(
 ): boolean {
     const caster = ps.find((p) => p.basicInfo.id === ctx.casterId);
 
-    if (!effect.test || !caster || !ctx.rules || !ctx.rng) return false;
+    if (!effect.test) return true;
+
+    if (!caster || !ctx.rules || !ctx.rng) return effect.test.by !== 'caster';
+
+    const byCaster = effect.test.by === 'caster';
 
     const r = wfrpResistTest({
-        target,
+        target: byCaster ? caster : target,
         caster,
         participants: ps,
-        test: effect.test.test,
+        test: byCaster ? casterSkillKey(effect.test.test, caster, ps) : effect.test.test,
         difficulty: effect.test.difficulty,
         castSl: ctx.sl,
         rules: ctx.rules,
@@ -67,7 +91,7 @@ function resisted(
 
     lines.push(...r.lines);
 
-    return r.passed;
+    return byCaster ? r.passed : !r.passed;
 }
 
 function stabilise(
@@ -106,6 +130,8 @@ function applyOne(
 
         let next = target;
 
+        let removed = 0;
+
         if (crit.success) {
             const e = crit.data;
 
@@ -123,7 +149,7 @@ function applyOne(
         } else if (corruption.success) {
             const e = corruption.data;
 
-            if (resisted(e, target, participants, ctx, lines)) continue;
+            if (!gateEffect(e, target, participants, ctx, lines)) continue;
 
             const delta = bonusFor(e.delta, e.perSl, ctx.sl);
 
@@ -135,7 +161,7 @@ function applyOne(
 
             if (e.when === 'wounded' && !ctx.woundedIds?.includes(id)) continue;
 
-            if (resisted(e, target, participants, ctx, lines)) continue;
+            if (!gateEffect(e, target, participants, ctx, lines)) continue;
 
             if (target.basicInfo.sourceType !== ParticipantSourceType.CHARACTER) {
                 lines.push(
@@ -152,15 +178,17 @@ function applyOne(
             if ((wfrpState(target).pending?.ailments?.length ?? 0) >= AILMENTS_MAX)
                 continue;
 
-            next = withPending(target, {
-                ailments: [
-                    {
-                        kind: e.ailment,
-                        op: e.op,
-                        ...(e.label && { label: e.label }),
-                    },
-                ],
-            });
+            const entries = Array.from(
+                { length: e.count ? bonusFor(e.count, e.perSl, ctx.sl) : 1 },
+                () => ({
+                    kind: e.ailment,
+                    op: e.op,
+                    ...(e.label && { label: e.label }),
+                })
+            );
+
+            next = withPending(target, { ailments: entries });
+            removed = e.op === 'cure' ? entries.length : 0;
 
             lines.push(
                 textRef('battleWfrp.log.pendingAilment', {
@@ -172,6 +200,19 @@ function applyOne(
         }
 
         if (next !== target) participants = replaceParticipant(participants, next);
+
+        if (removed > 0 && ailment.success) {
+            const paid = applyCasterCost(
+                participants,
+                ctx.casterId,
+                ailment.data.casterCost,
+                removed,
+                ctx
+            );
+
+            participants = paid.participants;
+            lines.push(...paid.messages);
+        }
     }
 
     return participants;

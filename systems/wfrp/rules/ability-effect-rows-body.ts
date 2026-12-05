@@ -62,6 +62,9 @@ export const ailment = {
             { name: 'label', input: 'text', optional: true },
             { name: 'when', input: 'select', optional: true, options: options(['wounded']) },
             { name: 'test', input: 'text', optional: true },
+            num('count', true),
+            num('perSl', true),
+            { name: 'casterCost', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpAilment'>): Segment[] => [
             seg('summary.effects.wfrpAilment', {

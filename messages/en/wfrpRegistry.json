@@ -186,7 +186,8 @@
         "conditions": "Conditions (keys, any, psychology)",
         "levels": "Levels (1-5)",
         "perSl": "+1 level per N SL",
-        "affects": "Whom"
+        "affects": "Whom",
+        "casterCost": "Caster cost (data)"
       },
       "options": {
         "affects": {
@@ -273,7 +274,10 @@
         "op": "Action",
         "label": "Name (optional)",
         "when": "Only",
-        "test": "Resist test (data)"
+        "test": "Resist test (data)",
+        "count": "Item count",
+        "perSl": "+1 item per N SL",
+        "casterCost": "Caster cost (data)"
       },
       "options": {
         "ailment": {

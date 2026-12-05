@@ -942,3 +942,34 @@ describe('spellIssues attribute v2', () => {
         expect(text).toMatch(/strength is only for entangled/);
     });
 });
+
+describe('caster-gated body effects', () => {
+    const body = (spellEffects: Record<string, unknown>[]): Row => ({
+        name: 'Fixture Gleam',
+        level: 1,
+        cost: 'action',
+        description: 'A cleansing light that mends the body of an ally.',
+        casting: { magic: { cn: 8, kind: 'arcane', overcast: null } },
+        targeting: { kind: 'ally', range: 15 },
+        dice: 0,
+        spellEffects,
+        lists: ['School of Radiance'],
+    });
+
+    it('accepts a caster-rolled test and a plain-dice caster cost', () => {
+        const effects = [
+            { kind: 'wfrpCorruption', delta: -1, test: { test: 'channelling', difficulty: 'veryHard', by: 'caster' } },
+            { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2, casterCost: { damage: '1d10', per: 'item' } },
+        ];
+
+        expect(spellIssues(body(effects))).toEqual([]);
+    });
+
+    it('rejects a caster cost with an unknown variable', () => {
+        const effects = [
+            { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', casterCost: { damage: '1d10+foo', per: 'item' } },
+        ];
+
+        expect(spellIssues(body(effects)).length).toBeGreaterThan(0);
+    });
+});

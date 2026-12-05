@@ -280,3 +280,78 @@ describe('wfrpOnCritTaken', () => {
         expect(critTakenReaction(target('t'), { rng: HIGH, rules: WFRP_RULES, round: 1 })).toBeUndefined();
     });
 });
+
+describe('caster-gated corruption, ailment counts and caster cost', () => {
+    const gleam = {
+        kind: 'wfrpCorruption',
+        delta: -1,
+        test: { test: 'wp', difficulty: 'veryHard', by: 'caster' },
+    };
+
+    it('a caster success queues the corruption relief, a failure nothing', () => {
+        const ok = run([target('t'), caster()], gleam, { rng: LOW });
+
+        expect(wfrpState(get(ok, 't')).pending?.corruption).toBe(-1);
+
+        const bad = run([target('t'), caster()], gleam, { rng: HIGH });
+
+        expect(wfrpState(get(bad, 't')).pending).toBeUndefined();
+    });
+
+    it('a grouped skill is rolled on the caster best specialisation', () => {
+        const c = caster({ skillAdvances: { 'channelling:ember': 30 } });
+
+        const r = run([target('t'), c], { ...gleam, test: { test: 'channelling', difficulty: 'veryEasy', by: 'caster' } }, { rng: LOW });
+
+        expect(wfrpState(get(r, 't')).pending?.corruption).toBe(-1);
+    });
+
+    it('without by the target resists as before', () => {
+        const r = run(
+            [target('t'), caster()],
+            { ...gleam, test: { test: 'wp', difficulty: 'veryEasy' } },
+            { rng: LOW }
+        );
+
+        expect(wfrpState(get(r, 't')).pending).toBeUndefined();
+    });
+
+    it('ailment count grows per SL', () => {
+        const r = run(
+            [target('t'), caster()],
+            { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2 },
+            { sl: 4 }
+        );
+
+        expect(wfrpState(get(r, 't')).pending?.ailments).toHaveLength(3);
+    });
+
+    const poison = {
+        kind: 'wfrpAilment',
+        ailment: 'disease',
+        op: 'cure',
+        count: 1,
+        perSl: 1,
+        casterCost: { damage: '1d10', per: 'item' },
+    };
+
+    const rolls = (...faces: number[]) => {
+        const q = [...faces];
+
+        return () => ((q.shift() ?? 1) - 0.5) / 10;
+    };
+
+    it('the caster pays each removed item, roll minus Fellowship bonus', () => {
+        const c = withWfrpState(caster({ base: { fel: 40 } }), {});
+
+        const r = run([target('t'), c], poison, { sl: 1, rng: rolls(7, 3) });
+
+        expect(get(r, 'c').combatStats.currentHp).toBe(20 - 3);
+    });
+
+    it('nothing removed costs nothing', () => {
+        const r = run([target('t'), caster({ base: { fel: 40 } })], { ...poison, op: 'inflict' }, { rng: rolls(9) });
+
+        expect(get(r, 'c').combatStats.currentHp).toBe(20);
+    });
+});

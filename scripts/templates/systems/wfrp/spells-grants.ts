@@ -20,6 +20,7 @@ import {
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
+import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 
 const FUNCTIONS = ['floor', 'ceil', 'round', 'max', 'min', 'abs'];
 
@@ -98,17 +99,26 @@ export const isSelfCleanse = (e: Record<string, unknown>): boolean =>
 
 const BODY_SCHEMAS = [WfrpCritSchema, WfrpCorruptionSchema, WfrpAilmentSchema];
 
-const testOk = (test: unknown, difficulty: unknown): boolean =>
+const testOk = (test: unknown, difficulty: unknown, by?: unknown): boolean =>
     typeof test === 'string' &&
-    WFRP_TEST_KEYS.includes(test) &&
+    (WFRP_TEST_KEYS.includes(test) ||
+        (by === 'caster' && skillDef(test) !== undefined)) &&
     (difficulty === undefined ||
         (typeof difficulty === 'string' && difficulty in DIFFICULTY_SL));
+
+/** A caster cost rolls plain dice (`1d10`); any other token is an unknown variable */
+export const casterCostOk = (e: Record<string, unknown>): boolean =>
+    !isRecord(e.casterCost) ||
+    (typeof e.casterCost.damage === 'string' &&
+        /^\d{1,2}d\d{1,3}$/.test(e.casterCost.damage));
 
 /** Crit, corruption and ailment effects: tests must be wfrp tests with a known difficulty */
 export function bodyEffectOk(e: Record<string, unknown>): boolean {
     if (!BODY_SCHEMAS.some((s) => s.safeParse(e).success)) return false;
 
-    return !isRecord(e.test) || testOk(e.test.test, e.test.difficulty);
+    if (!casterCostOk(e)) return false;
+
+    return !isRecord(e.test) || testOk(e.test.test, e.test.difficulty, e.test.by);
 }
 
 const MISC_GRANT_SCHEMAS = [
@@ -161,7 +171,11 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     if (e.kind === 'wfrpFortune' && WfrpFortuneSchema.safeParse(e).success)
         return 'fortune';
 
-    if (e.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(e).success)
+    if (
+        e.kind === 'wfrpCleanse' &&
+        WfrpCleanseSchema.safeParse(e).success &&
+        casterCostOk(e)
+    )
         return 'cleanse';
 
     if (

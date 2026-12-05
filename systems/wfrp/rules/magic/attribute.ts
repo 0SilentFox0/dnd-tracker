@@ -183,6 +183,9 @@ export function wfrpLoreAttribute(
             casterId: cast?.casterId,
             targetIds,
             sl: cast?.sl ?? 0,
+            rules,
+            rng: cast?.rng,
+            round,
         });
 
         participants = r.participants;

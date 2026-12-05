@@ -126,6 +126,24 @@ export const WfrpFortuneSchema = z.strictObject({
     rounds: EntryRoundsSchema.optional(),
 });
 
+const small = (min: number, max: number) =>
+    z.number().refine((n) => Number.isInteger(n) && n >= min && n <= max);
+
+const word = <T extends string>(...values: T[]) =>
+    z.string().refine((v): v is T => values.includes(v as T));
+
+const text = (max: number) =>
+    z.string().refine((s) => s.length > 0 && s.length <= max);
+
+/** Validated in full but published as `{}`: nested shapes would not fit the OpenAPI size budget */
+const opaque = <S extends z.ZodType>(schema: S) =>
+    z.custom<z.infer<S>>((v) => schema.safeParse(v).success);
+
+const CasterCostSchema = z.strictObject({
+    damage: z.string().min(1).max(20),
+    per: z.literal('item'),
+});
+
 const CLEANSE_WORDS: readonly string[] = ['any', 'psychology'];
 
 /** `conditions` is a key list or one of `any` / `psychology`; checked by the refine, not the JSON schema, to stay compact in OpenAPI */
@@ -136,6 +154,7 @@ export const WfrpCleanseSchema = z
         levels: z.union([z.number().int().min(1).max(5), z.literal('all')]),
         perSl: z.number().int().min(1).max(6).optional(),
         affects: z.enum(['self', 'targets']),
+        casterCost: opaque(CasterCostSchema).optional(),
     })
     .refine(
         (e) =>
@@ -150,22 +169,10 @@ export const WfrpCleanseSchema = z
         }
     );
 
-const small = (min: number, max: number) =>
-    z.number().refine((n) => Number.isInteger(n) && n >= min && n <= max);
-
-const word = <T extends string>(...values: T[]) =>
-    z.string().refine((v): v is T => values.includes(v as T));
-
-const text = (max: number) =>
-    z.string().refine((s) => s.length > 0 && s.length <= max);
-
-/** Validated in full but published as `{}`: nested shapes would not fit the OpenAPI size budget */
-const opaque = <S extends z.ZodType>(schema: S) =>
-    z.custom<z.infer<S>>((v) => schema.safeParse(v).success);
-
 const TestSchema = z.strictObject({
     test: z.string().min(1).max(40),
     difficulty: z.string().min(1).max(20).optional(),
+    by: z.literal('caster').optional(),
 });
 
 export const WfrpCritSchema = z
@@ -197,6 +204,9 @@ export const WfrpAilmentSchema = z.strictObject({
     label: text(60).optional(),
     when: word('wounded').optional(),
     test: opaque(TestSchema).optional(),
+    count: small(1, 3).optional(),
+    perSl: small(1, 6).optional(),
+    casterCost: opaque(CasterCostSchema).optional(),
 });
 
 const OnFailSchema = z.strictObject({
