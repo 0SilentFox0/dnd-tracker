@@ -3,45 +3,14 @@ import { assertSeedTarget } from './seed-library-lib';
 
 import '@/lib/server/systems/registry';
 import '@/lib/utils/rules/systems/registry';
-import { DEMO_CAMPAIGN } from '@/data/example-demo-content';
-import { CampaignKind } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
-import { buildDemoCampaign } from '@/lib/server/demo/seed/build';
-
-const LEGACY_DEMO_CAMPAIGN_ID = 'example-demo-5e';
+import { ensureDemoCopy, resetDemoCopy } from '@/lib/server/demo';
 
 async function seed(userId: string) {
-    const otherDemoCampaigns = await prisma.campaign.count({
-        where: { kind: CampaignKind.DEMO, id: { not: LEGACY_DEMO_CAMPAIGN_ID } },
-    });
+    const { campaignId } = await ensureDemoCopy(userId);
 
-    if (otherDemoCampaigns > 0) {
-        throw new Error(
-            `Found ${otherDemoCampaigns} other Demo campaign(s); refusing to delete customer data.`
-        );
-    }
-
-    const fields = {
-        dmUserId: userId,
-        ...DEMO_CAMPAIGN,
-        kind: CampaignKind.DEMO,
-        visibility: 'official',
-        status: 'active',
-        locale: 'en',
-    };
-
-    const campaign = await prisma.campaign.upsert({
-        where: { id: LEGACY_DEMO_CAMPAIGN_ID },
-        create: {
-            id: LEGACY_DEMO_CAMPAIGN_ID,
-            inviteCode: 'EXAMPLE-DEMO-5E',
-            ...fields,
-        },
-        update: fields,
-    });
-
-    await buildDemoCampaign({ campaignId: campaign.id, userId });
-    console.info(`Seeded one shared Demo campaign: ${campaign.id}`);
+    await resetDemoCopy({ campaignId, userId });
+    console.info(`Seeded personal Demo copy: ${campaignId}`);
 }
 
 async function main() {

@@ -61,6 +61,7 @@ interface CreateFromBundleInput {
     critChoiceByDm?: boolean;
     defaultAttacks?: Ruleset['defaultAttacks'];
     system?: SystemSelection;
+    fields?: Partial<Prisma.CampaignUncheckedCreateInput>;
 }
 
 const defined = <T extends object>(obj: T) =>
@@ -116,6 +117,7 @@ function campaignData(
             credits: input.bundle.credits,
         }),
         members: { create: { userId: input.userId, role: CampaignRole.DM } },
+        ...input.fields,
     } as Prisma.CampaignUncheckedCreateInput;
 }
 

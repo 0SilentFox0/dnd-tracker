@@ -1,0 +1,268 @@
+import { Prisma } from '@prisma/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { DEMO_PROVISIONING_STATUS } from '@/lib/constants/campaigns';
+import { DemoCopyForbiddenError } from '@/lib/server/demo/errors';
+import {
+    cleanupStaleDemoCopies,
+    ensureDemoCopy,
+    resetDemoCopy,
+    touchDemoCopy,
+} from '@/lib/server/demo/service';
+
+const h = vi.hoisted(() => ({
+    db: {
+        campaign: {
+            findUnique: vi.fn(),
+            findMany: vi.fn(),
+            update: vi.fn(),
+            updateMany: vi.fn(),
+        },
+    },
+    create: vi.fn(),
+    build: vi.fn(),
+    deleteRows: vi.fn(),
+    invalidate: vi.fn(),
+}));
+
+vi.mock('@/lib/db', () => ({ prisma: h.db }));
+vi.mock('@/lib/server/campaigns/create-campaign', () => ({
+    createCampaignFromBundle: h.create,
+}));
+vi.mock('@/lib/server/demo/seed/build', () => ({
+    buildDemoCampaign: h.build,
+}));
+vi.mock('@/lib/server/campaigns/delete-campaign-rows', () => ({
+    deleteCampaignRows: h.deleteRows,
+}));
+vi.mock('@/lib/cache/campaign-list', () => ({
+    invalidateCampaignLists: h.invalidate,
+}));
+
+const NOW = new Date('2026-12-05T12:00:00Z');
+
+const p2002 = () =>
+    new Prisma.PrismaClientKnownRequestError('dup', {
+        code: 'P2002',
+        clientVersion: 'x',
+        meta: { target: ['demoOwnerId'] },
+    });
+
+describe('demo copy service', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(NOW);
+        vi.clearAllMocks();
+        h.create.mockResolvedValue({ campaign: { id: 'c1' } });
+        h.build.mockResolvedValue(undefined);
+        h.db.campaign.update.mockResolvedValue({});
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    describe('ensureDemoCopy', () => {
+        it('creates the shell, builds once and activates', async () => {
+            h.db.campaign.findUnique.mockResolvedValue(null);
+
+            await expect(ensureDemoCopy('u1')).resolves.toEqual({
+                campaignId: 'c1',
+            });
+
+            expect(h.create).toHaveBeenCalledTimes(1);
+            expect(h.create.mock.calls[0][0]).toMatchObject({
+                userId: 'u1',
+                bundle: null,
+                fields: {
+                    demoOwnerId: 'u1',
+                    status: DEMO_PROVISIONING_STATUS,
+                },
+            });
+            expect(h.build).toHaveBeenCalledWith({
+                campaignId: 'c1',
+                userId: 'u1',
+            });
+            expect(h.db.campaign.update).toHaveBeenCalledWith({
+                where: { id: 'c1' },
+                data: { status: 'active' },
+            });
+        });
+
+        it('returns a ready copy without building', async () => {
+            h.db.campaign.findUnique.mockResolvedValue({
+                id: 'c9',
+                status: 'active',
+                createdAt: new Date(0),
+            });
+
+            await expect(ensureDemoCopy('u1')).resolves.toEqual({
+                campaignId: 'c9',
+            });
+
+            expect(h.create).not.toHaveBeenCalled();
+            expect(h.build).not.toHaveBeenCalled();
+        });
+
+        it('waits for a concurrent build after a unique clash', async () => {
+            h.create.mockRejectedValue(p2002());
+            h.db.campaign.findUnique
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce({
+                    id: 'c2',
+                    status: DEMO_PROVISIONING_STATUS,
+                    createdAt: new Date(NOW.getTime() - 1000),
+                })
+                .mockResolvedValueOnce({
+                    id: 'c2',
+                    status: DEMO_PROVISIONING_STATUS,
+                    createdAt: new Date(NOW.getTime() - 1000),
+                })
+                .mockResolvedValue({
+                    id: 'c2',
+                    status: 'active',
+                    createdAt: new Date(NOW.getTime() - 1000),
+                });
+
+            const promise = ensureDemoCopy('u1');
+
+            await vi.advanceTimersByTimeAsync(3000);
+
+            await expect(promise).resolves.toEqual({ campaignId: 'c2' });
+            expect(h.build).not.toHaveBeenCalled();
+        });
+
+        it('gives up waiting after 30 s', async () => {
+            h.create.mockRejectedValue(p2002());
+            h.db.campaign.findUnique
+                .mockResolvedValueOnce(null)
+                .mockResolvedValue({
+                    id: 'c2',
+                    status: DEMO_PROVISIONING_STATUS,
+                    createdAt: new Date(NOW.getTime() - 1000),
+                });
+
+            const promise = ensureDemoCopy('u1');
+
+            const assertion = expect(promise).rejects.toThrow();
+
+            await vi.advanceTimersByTimeAsync(40_000);
+            await assertion;
+        });
+
+        it('rebuilds a stale provisioning copy', async () => {
+            h.db.campaign.findUnique.mockResolvedValue({
+                id: 'c3',
+                status: DEMO_PROVISIONING_STATUS,
+                createdAt: new Date(NOW.getTime() - 121_000),
+            });
+
+            await expect(ensureDemoCopy('u1')).resolves.toEqual({
+                campaignId: 'c3',
+            });
+
+            expect(h.create).not.toHaveBeenCalled();
+            expect(h.build).toHaveBeenCalledWith({
+                campaignId: 'c3',
+                userId: 'u1',
+            });
+            expect(h.db.campaign.update).toHaveBeenLastCalledWith({
+                where: { id: 'c3' },
+                data: { status: 'active' },
+            });
+        });
+    });
+
+    describe('resetDemoCopy', () => {
+        it('rebuilds the owner copy', async () => {
+            h.db.campaign.findUnique.mockResolvedValue({ demoOwnerId: 'u1' });
+
+            await resetDemoCopy({ campaignId: 'c1', userId: 'u1' });
+
+            expect(h.build).toHaveBeenCalledWith({
+                campaignId: 'c1',
+                userId: 'u1',
+            });
+            expect(h.db.campaign.update).toHaveBeenNthCalledWith(1, {
+                where: { id: 'c1' },
+                data: { status: DEMO_PROVISIONING_STATUS },
+            });
+            expect(h.db.campaign.update).toHaveBeenLastCalledWith({
+                where: { id: 'c1' },
+                data: { status: 'active' },
+            });
+        });
+
+        it('refuses a foreign copy', async () => {
+            h.db.campaign.findUnique.mockResolvedValue({ demoOwnerId: 'u2' });
+
+            await expect(
+                resetDemoCopy({ campaignId: 'c1', userId: 'u1' })
+            ).rejects.toBeInstanceOf(DemoCopyForbiddenError);
+            expect(h.build).not.toHaveBeenCalled();
+        });
+
+        it('refuses a non-demo campaign', async () => {
+            h.db.campaign.findUnique.mockResolvedValue({ demoOwnerId: null });
+
+            await expect(
+                resetDemoCopy({ campaignId: 'c1', userId: 'u1' })
+            ).rejects.toBeInstanceOf(DemoCopyForbiddenError);
+        });
+    });
+
+    describe('cleanupStaleDemoCopies', () => {
+        it('deletes only copies idle past the threshold', async () => {
+            h.db.campaign.findMany.mockResolvedValue([
+                { id: 'a', dmUserId: 'u1' },
+                { id: 'b', dmUserId: 'u2' },
+            ]);
+
+            await expect(cleanupStaleDemoCopies(NOW)).resolves.toEqual({
+                deleted: 2,
+            });
+
+            const where = h.db.campaign.findMany.mock.calls[0][0].where;
+
+            const cutoff = new Date(NOW.getTime() - 30 * 86_400_000);
+
+            expect(where).toEqual({
+                demoOwnerId: { not: null },
+                OR: [
+                    { demoSeenAt: { lt: cutoff } },
+                    { demoSeenAt: null, createdAt: { lt: cutoff } },
+                ],
+            });
+            expect(h.deleteRows).toHaveBeenCalledTimes(2);
+            expect(h.invalidate).toHaveBeenCalled();
+        });
+
+        it('honours maxIdleDays', async () => {
+            h.db.campaign.findMany.mockResolvedValue([]);
+
+            await cleanupStaleDemoCopies(NOW, 0);
+
+            expect(
+                h.db.campaign.findMany.mock.calls[0][0].where.OR[0]
+            ).toEqual({ demoSeenAt: { lt: NOW } });
+        });
+    });
+
+    describe('touchDemoCopy', () => {
+        it('writes at most once per day', async () => {
+            h.db.campaign.updateMany.mockResolvedValue({ count: 0 });
+
+            await touchDemoCopy('c1');
+
+            expect(h.db.campaign.updateMany).toHaveBeenCalledWith({
+                where: {
+                    id: 'c1',
+                    demoOwnerId: { not: null },
+                    OR: [
+                        { demoSeenAt: null },
+                        { demoSeenAt: { lt: new Date(NOW.getTime() - 86_400_000) } },
+                    ],
+                },
+                data: { demoSeenAt: NOW },
+            });
+        });
+    });
+});
