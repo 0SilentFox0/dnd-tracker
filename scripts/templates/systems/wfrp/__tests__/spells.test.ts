@@ -471,6 +471,25 @@ describe('spellIssues {cast}', () => {
         ).toEqual([]);
     });
 
+    it('requires consumeOnUse on a wfrpReroll grant', () => {
+        const reroll = {
+            ...grant(1),
+            ability: {
+                ...grant(1).ability,
+                effects: [
+                    { kind: 'wfrpReroll', on: 'failedTest', mode: 'reroll' },
+                ],
+            },
+        };
+
+        expect(spellIssues(grantRow([reroll])).join('\n')).toContain(
+            'wfrpReroll must be a one-shot grant'
+        );
+        expect(
+            spellIssues(grantRow([{ ...reroll, consumeOnUse: true }]))
+        ).toEqual([]);
+    });
+
     it('rejects {cast} in a top-level modifyStat', () => {
         const issues = spellIssues(
             grantRow([

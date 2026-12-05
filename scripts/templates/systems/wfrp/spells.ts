@@ -286,6 +286,12 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
     if (!ability || nested.length === 0)
         return void issues.push('grantAbility needs an ability with effects');
 
+    if (
+        rec.consumeOnUse !== true &&
+        nested.some((n) => isRecord(n) && n.kind === 'wfrpReroll')
+    )
+        issues.push('wfrpReroll must be a one-shot grant (consumeOnUse)');
+
     for (const n of nested) {
         const e = isRecord(n) ? n : {};
 
