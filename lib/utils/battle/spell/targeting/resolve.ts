@@ -14,7 +14,7 @@ import {
 } from '@/lib/utils/battle/modes/engine';
 import { canInteract } from '@/lib/utils/battle/participant/off-map';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
-import { TOUCH_FEET } from '@/lib/utils/battle/spell/attack-type';
+import { extendedRangeFeet } from '@/lib/utils/battle/spell/attack-type';
 import {
     outOfRange,
     resolveSkillRadius,
@@ -209,14 +209,11 @@ function stretched(
 ): SpellTargetingDef {
     if (!ext) return targeting;
 
-    const rangeMul = ext.rangeMul ?? 1;
-
     const withRange =
-        rangeMul > 1 &&
+        ((ext.rangeMul ?? 1) > 1 || (ext.rangeAddFt ?? 0) > 0) &&
         'range' in targeting &&
-        targeting.range !== undefined &&
-        targeting.range > TOUCH_FEET
-            ? { ...targeting, range: targeting.range * rangeMul }
+        typeof targeting.range === 'number'
+            ? { ...targeting, range: extendedRangeFeet(targeting.range, ext) }
             : targeting;
 
     return withRange.kind === 'template' && (ext.areaMul ?? 1) > 1

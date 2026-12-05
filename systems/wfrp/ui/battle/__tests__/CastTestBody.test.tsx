@@ -7,12 +7,21 @@ import { CastTestBody } from '../CastTestBody';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 enableRealIntl();
 
+const canon = RulesetSchema.parse({
+    ...WFRP_RULES,
+    edition: { preset: 'canon5e' },
+});
+
 type Props = Parameters<typeof CastTestBody>[0];
 
-const model = (over: { fortune?: boolean; state?: object } = {}) => {
+const model = (
+    over: { fortune?: boolean; state?: object; kind?: string } = {}
+) => {
     const actions = { setCastRoll: vi.fn(), setCastSystem: vi.fn() };
 
     const book = {
@@ -37,6 +46,13 @@ const model = (over: { fortune?: boolean; state?: object } = {}) => {
         },
         actions,
     } as unknown as Props['book'];
+
+    if (over.kind) {
+        Object.assign(book.view, {
+            rules: canon,
+            selected: { casting: { magic: { kind: over.kind } } },
+        });
+    }
 
     return { book, actions };
 };
@@ -89,5 +105,24 @@ describe('CastTestBody', () => {
         expect(screen.getByRole('status').textContent).toBe(
             'Кидок прийнято: 42'
         );
+    });
+
+    it('a prayer shows three overcast counters, unbounded, and stores the split', () => {
+        const { book, actions } = model({ kind: 'blessing' });
+
+        render(<CastTestBody book={book} />);
+        expect(
+            screen.getByRole('group', { name: /Оверкаст молитви/ })
+        ).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Більше: Цілі' }));
+        expect(actions.setCastSystem).toHaveBeenCalledWith(
+            FORTUNE_INPUT.write({ kind: 'none', prayer: { targets: 1 } })
+        );
+        expect(screen.getAllByRole('button', { name: /^Більше:/ })).toHaveLength(3);
+    });
+
+    it('an arcane spell has no prayer counters', () => {
+        render(<CastTestBody book={model({ kind: 'arcane' }).book} />);
+        expect(screen.queryByRole('group', { name: /Оверкаст молитви/ })).toBeNull();
     });
 });

@@ -4,6 +4,7 @@ import type {
     CastTestCtx,
 } from '@/lib/utils/rules/systems/types';
 import type {
+    CastTargeting,
     SpellMagic,
     SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';
@@ -24,6 +25,7 @@ import {
     allowedOvercast,
     overcastExtension,
 } from '@/systems/wfrp/rules/magic/overcast';
+import { prayerDeclared } from '@/systems/wfrp/rules/magic/prayer-overcast';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -55,16 +57,22 @@ export function wfrpDeclaredExtension(ctx: {
     system?: Parameters<typeof FORTUNE_INPUT.read>[0];
     magic: SpellMagic;
     rules: Ruleset;
+    targeting?: CastTargeting;
 }): CastExtension | undefined {
     const { magic } = ctx;
 
-    if (
-        editionOf(ctx.rules).magicModel !== 'canon5e' ||
-        NO_OVERCAST_KINDS.has(magic.kind)
-    )
-        return undefined;
+    if (editionOf(ctx.rules).magicModel !== 'canon5e') return undefined;
 
-    const declared = FORTUNE_INPUT.read(ctx.system)?.overcast;
+    const input = FORTUNE_INPUT.read(ctx.system);
+
+    if (PRAYER_KINDS.has(magic.kind))
+        return input?.prayer
+            ? prayerDeclared(magic.kind, input.prayer, ctx.targeting)
+            : undefined;
+
+    if (NO_OVERCAST_KINDS.has(magic.kind)) return undefined;
+
+    const declared = input?.overcast;
 
     return declared
         ? overcastExtension(allowedOvercast(declared, !!magic.missile))

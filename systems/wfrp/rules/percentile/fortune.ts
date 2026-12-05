@@ -1,6 +1,6 @@
 import { ACCEPTED_SPOTS, type HitSpot } from '../combat/constants';
 import { fateLeftOf } from '../combat/fate';
-import type { BlessingDimension } from '../magic/constants';
+import { BLESSING_OVERCAST, type BlessingDimension } from '../magic/constants';
 import type { WfrpParticipantState } from '../slots';
 import { wfrpState } from '../state';
 import type { ForcedResult } from './resolve';
@@ -28,6 +28,8 @@ export interface FortuneInput {
     critBonus?: CritBonus;
     /** Blessing casts only: the overcast dimension (p217) */
     blessing?: BlessingDimension;
+    /** Prayer casts only: overcast steps per dimension, each step is one OVERCAST_SL_STEP of SL (the server trims to the roll) */
+    prayer?: Partial<Record<BlessingDimension, number>>;
     /** Attacks only: situational choices the DM or player declares */
     mods?: WfrpAttackMods;
     /** Casts only: overcast SL spent per dimension */
@@ -115,6 +117,22 @@ function overcastOf(raw: unknown): WfrpOvercast | undefined {
     return Object.keys(out).length > 0 ? out : undefined;
 }
 
+function prayerOf(raw: unknown): FortuneInput['prayer'] {
+    if (typeof raw !== 'object' || raw === null) return undefined;
+
+    const out = Object.fromEntries(
+        BLESSING_OVERCAST.flatMap(({ dimension }) => {
+            const v = (raw as Record<string, unknown>)[dimension];
+
+            return typeof v === 'number' && Number.isInteger(v) && v > 0
+                ? [[dimension, v]]
+                : [];
+        })
+    ) as FortuneInput['prayer'];
+
+    return Object.keys(out ?? {}).length > 0 ? out : undefined;
+}
+
 export const FORTUNE_INPUT = defineSlot<FortuneInput>('wfrp', (raw) => {
     if (typeof raw !== 'object' || raw === null) return undefined;
 
@@ -128,6 +146,7 @@ export const FORTUNE_INPUT = defineSlot<FortuneInput>('wfrp', (raw) => {
         blessing,
         mods,
         overcast,
+        prayer,
     } = raw as Record<string, unknown>;
 
     if (!KINDS.includes(kind)) return undefined;
@@ -135,6 +154,8 @@ export const FORTUNE_INPUT = defineSlot<FortuneInput>('wfrp', (raw) => {
     const parsedMods = modsOf(mods);
 
     const parsedOvercast = overcastOf(overcast);
+
+    const parsedPrayer = prayerOf(prayer);
 
     return {
         kind: kind as FortuneInput['kind'],
@@ -155,6 +176,7 @@ export const FORTUNE_INPUT = defineSlot<FortuneInput>('wfrp', (raw) => {
         }),
         ...(parsedMods && { mods: parsedMods }),
         ...(parsedOvercast && { overcast: parsedOvercast }),
+        ...(parsedPrayer && { prayer: parsedPrayer }),
     };
 });
 

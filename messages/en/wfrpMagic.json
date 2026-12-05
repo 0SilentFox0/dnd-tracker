@@ -70,9 +70,10 @@
         "aoe": "Area",
         "duration": "Duration"
       },
+      "prayerTitle": "Prayer overcast: steps per dimension (2 SL each)",
+      "prayerHint": "Steps beyond the SL rolled are cut after the roll",
       "overcastMore": "More {dim}",
       "overcastLess": "Less {dim}",
-      "blessing": "Blessing overcast",
       "blessings": {
         "rangeYards": "Range",
         "targets": "Targets",

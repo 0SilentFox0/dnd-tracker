@@ -113,6 +113,7 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
                       occupants,
                       participants: params.allParticipants,
                       round: params.currentRound,
+                      targeting: input.spell.definition.targeting,
                   },
                   params.castTest
               )
@@ -134,6 +135,7 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
                   system: params.castTest?.system,
                   magic: spellMagic,
                   rules: params.rules,
+                  targeting: input.spell.definition.targeting,
               })
             : undefined,
         test?.extension,

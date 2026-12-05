@@ -37,6 +37,18 @@ const Body = z.object({
                         grapple: z.boolean().optional(),
                     })
                     .optional(),
+                prayer: z
+                    .strictObject({
+                        rangeYards: z.number().int().min(1).max(20).optional(),
+                        targets: z.number().int().min(1).max(20).optional(),
+                        durationRounds: z
+                            .number()
+                            .int()
+                            .min(1)
+                            .max(20)
+                            .optional(),
+                    })
+                    .optional(),
                 overcast: z
                     .strictObject(
                         Object.fromEntries(
@@ -69,6 +81,7 @@ export const WfrpFortuneInputSchema = Body.transform(
             blessing,
             mods,
             overcast,
+            prayer,
         } = system.data;
 
         return FORTUNE_INPUT.write({
@@ -77,6 +90,7 @@ export const WfrpFortuneInputSchema = Body.transform(
             ...(blessing && { blessing }),
             ...(mods && { mods }),
             ...(overcast && { overcast }),
+            ...(prayer && { prayer }),
             ...(kind === 'reroll' &&
                 secondRoll !== undefined && { manualReroll: secondRoll }),
             ...(kind === 'reroll' && rerolls && { rerolls }),

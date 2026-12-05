@@ -10,6 +10,7 @@ const choicesOf = (input: FortuneInput | undefined) => ({
     ...(input?.blessing && { blessing: input.blessing }),
     ...(input?.mods && { mods: input.mods }),
     ...(input?.overcast && { overcast: input.overcast }),
+    ...(input?.prayer && { prayer: input.prayer }),
 });
 
 export type FortuneChoice = 'reroll' | 'sl' | 'notFail' | null;
@@ -83,8 +84,12 @@ export interface CastChoices {
     critBonus?: FortuneInput['critBonus'];
     blessing?: FortuneInput['blessing'];
     overcast?: FortuneInput['overcast'];
+    prayer?: FortuneInput['prayer'];
     set: (
-        next: Pick<FortuneInput, 'critBonus' | 'blessing' | 'overcast'>
+        next: Pick<
+            FortuneInput,
+            'critBonus' | 'blessing' | 'overcast' | 'prayer'
+        >
     ) => void;
 }
 
@@ -99,6 +104,7 @@ export function castChoices(
         critBonus: input?.critBonus,
         blessing: input?.blessing,
         overcast: input?.overcast,
+        prayer: input?.prayer,
         set: (next) => {
             const merged = {
                 ...input,
@@ -110,7 +116,8 @@ export function castChoices(
                 merged.kind === 'none' &&
                 !merged.critBonus &&
                 !merged.blessing &&
-                !merged.overcast;
+                !merged.overcast &&
+                !merged.prayer;
 
             write(bare ? undefined : FORTUNE_INPUT.write(merged));
         },

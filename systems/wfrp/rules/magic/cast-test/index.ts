@@ -15,7 +15,7 @@ import { rollCast } from '@/systems/wfrp/rules/magic/cast-test/roll';
 import { castSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
 import { canonOvercastDamage } from '@/systems/wfrp/rules/magic/cast-test/targets';
 import { overcastExtension } from '@/systems/wfrp/rules/magic/overcast';
-import { prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
+import { prayerExtension, prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 
 export {
@@ -63,6 +63,16 @@ export function wfrpCastTest(ctx: CastTestCtx): CastTestResult {
             ),
         }),
         ...(over.spread && { extension: overcastExtension(over.spread) }),
+        ...(s.canon &&
+            s.prayer &&
+            over.steps > 0 && {
+                extension: prayerExtension(
+                    magic.kind,
+                    over.steps,
+                    s.fortuneInput,
+                    ctx.targeting
+                ),
+            }),
         miscast,
         details: ACTION_SLOT.write({
             cast: {

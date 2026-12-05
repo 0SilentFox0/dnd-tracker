@@ -10,6 +10,7 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
+    CastTargeting,
     SpellMagic,
     SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';
@@ -37,6 +38,8 @@ export interface CastTestCtx {
     participants?: readonly BattleParticipant[];
     /** The system's own input of the request, parsed by `SystemServer.schemas.castInput` */
     system?: SystemSlot;
+    /** The spell's resolved targeting, for extensions that depend on its shape */
+    targeting?: CastTargeting;
 }
 
 /** What an overcast adds beyond the spell's listed range, targets, area and duration; absent fields change nothing */
@@ -45,6 +48,10 @@ export interface CastExtension {
     extraTargets?: number;
     areaMul?: number;
     durationMul?: number;
+    /** Flat range added after `rangeMul`; also widens a touch spell */
+    rangeAddFt?: number;
+    /** Flat rounds added to the duration after `durationMul` */
+    durationAddRounds?: number;
 }
 
 export interface CastTestResult {
@@ -163,6 +170,7 @@ export interface RuleSystemTestedMagic {
         system?: SystemSlot;
         magic: SpellMagic;
         rules: Ruleset;
+        targeting?: CastTargeting;
     }): CastExtension | undefined;
     /** Numbers a caster sees before rolling: casting and channelling targets, banked SL and armour penalty */
     castPreview(

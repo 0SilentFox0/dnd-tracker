@@ -3,12 +3,12 @@ import { useTranslations } from 'next-intl';
 import { fateLeftOf } from '../../rules/combat/fate';
 import { editionOf } from '../../rules/edition/read';
 import type { CastPreview } from '../../rules/magic/cast-preview';
-import type { BlessingDimension } from '../../rules/magic/constants';
 import type { CritBonus } from '../../rules/percentile/fortune';
 import { wfrpState } from '../../rules/state';
 import { D100RollPicker } from './D100RollPicker';
 import { castChoices, fortuneControls } from './fortune-controls';
 import { OvercastPicker } from './OvercastPicker';
+import { PrayerOvercastPicker } from './PrayerOvercastPicker';
 
 import { HudButton } from '@/components/hud';
 import type { CastTestProps } from '@/components/systems/types';
@@ -19,8 +19,6 @@ const CRIT_BONUSES = [
     'totalPower',
     'unstoppableForce',
 ] as const;
-
-const BLESSINGS = ['rangeYards', 'targets', 'durationRounds'] as const;
 
 const chip = (on: boolean) =>
     cn(
@@ -39,24 +37,9 @@ function castOptionRows(t: Translate, choices: Choices, kind?: string) {
             list: CRIT_BONUSES as readonly string[],
             value: choices.critBonus ?? 'totalPower',
             pick: (v: string) =>
-                choices.set({
-                    critBonus: v as CritBonus,
-                    blessing: choices.blessing,
-                }),
+                choices.set({ critBonus: v as CritBonus }),
             name: (v: string) => t(`critBonuses.${v as CritBonus}`),
             show: kind !== 'petty',
-        },
-        {
-            label: t('blessing'),
-            list: BLESSINGS as readonly string[],
-            value: choices.blessing ?? 'rangeYards',
-            pick: (v: string) =>
-                choices.set({
-                    blessing: v as BlessingDimension,
-                    critBonus: choices.critBonus,
-                }),
-            name: (v: string) => t(`blessings.${v as BlessingDimension}`),
-            show: kind === 'blessing',
         },
     ];
 }
@@ -107,6 +90,8 @@ export function CastTestBody({
         kind !== 'blessing' &&
         kind !== 'miracle';
 
+    const prayerKind = kind === 'blessing' || kind === 'miracle';
+
     const options = canon ? castOptionRows(t, choices, kind) : [];
 
     const rolled = rolledLabel(t, state);
@@ -155,6 +140,12 @@ export function CastTestBody({
                         ))}
                     </div>
                 ))}
+            {canon && prayerKind && (
+                <PrayerOvercastPicker
+                    value={choices.prayer}
+                    onChange={(next) => choices.set({ prayer: next })}
+                />
+            )}
             {overcastable && (
                 <OvercastPicker
                     caster={caster}

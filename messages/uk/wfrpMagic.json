@@ -70,9 +70,10 @@
         "aoe": "Площа",
         "duration": "Тривалість"
       },
+      "prayerTitle": "Оверкаст молитви: кроки за вимірами (по 2 SL)",
+      "prayerHint": "Кроки понад кинуті SL урізаються після кидка",
       "overcastMore": "Більше: {dim}",
       "overcastLess": "Менше: {dim}",
-      "blessing": "Overcast благословення",
       "blessings": {
         "rangeYards": "Дальність",
         "targets": "Цілі",
