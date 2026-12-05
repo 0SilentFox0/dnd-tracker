@@ -19,9 +19,7 @@ export async function readBattleAudio(
     battleId: string
 ): Promise<NextResponse> {
     try {
-        const access = await requireCampaignAccess(campaignId, false, {
-            allowDemo: true,
-        });
+        const access = await requireCampaignAccess(campaignId, false);
 
         if (access instanceof NextResponse) return access;
 

@@ -21,7 +21,6 @@ export function QuestDetails({
         edit(): void;
         track(): void;
         pending: boolean;
-        readOnly: boolean;
     };
 }) {
     const t = useTranslations('quests');
@@ -104,15 +103,13 @@ export function QuestDetails({
                         </Link>
                     </Button>
                 )}
-                {!actions.readOnly && (
-                    <Button
-                        variant="outline"
-                        disabled={actions.pending}
-                        onClick={actions.track}
-                    >
-                        {t(quest.tracked ? 'untrack' : 'track')}
-                    </Button>
-                )}
+                <Button
+                    variant="outline"
+                    disabled={actions.pending}
+                    onClick={actions.track}
+                >
+                    {t(quest.tracked ? 'untrack' : 'track')}
+                </Button>
                 {isDM && (
                     <Button variant="outline" onClick={actions.edit}>
                         {t('edit')}

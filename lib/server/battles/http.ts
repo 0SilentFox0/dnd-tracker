@@ -13,10 +13,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { readBattleScene } from '@/lib/server/battles/read-battle';
 import { ContentError } from '@/lib/server/content/errors';
 import { sessionDmActor } from '@/lib/utils/api/actor';
-import {
-    requireDM,
-    requireDM,
-} from '@/lib/utils/api/api-auth';
+import { requireDM } from '@/lib/utils/api/api-auth';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { rateLimitResponse } from '@/lib/utils/api/rate-limit';
 
@@ -64,8 +61,7 @@ export async function battleRecordHttp(
                     undefined,
                     true
                 ),
-            undefined,
-            { allowDemoAudio: operation === 'audio' && access.isDemo === true }
+            undefined
         );
 
         return operation === 'patch'

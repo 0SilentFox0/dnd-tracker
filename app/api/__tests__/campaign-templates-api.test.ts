@@ -52,9 +52,6 @@ vi.mock('@/lib/utils/api/api-auth', async () => {
             userId: m.userId.current,
             authUser: { id: m.userId.current, email: 'u@x.y' },
         })),
-        requireDM: m.requireDM.mockImplementation(async () =>
-            NextResponse.json({ error: 'x' }, { status: 403 })
-        ),
         requireDM: (id: string) => m.requireDM(id),
     };
 });

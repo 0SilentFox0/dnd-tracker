@@ -55,8 +55,6 @@ export function listAcquaintancesHandler(campaignId: string) {
 
             return NextResponse.json(data);
         },
-        false,
-        true
     );
 }
 

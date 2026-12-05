@@ -309,7 +309,6 @@ describe('runBattleMutation', () => {
                 loadBattle: vi.fn(async () => ({
                     ...loaded(),
                     isMember: false,
-                    isDemo: true,
                 })),
                 saveBattle,
             })

@@ -1,5 +1,5 @@
 import { BattleStatus } from '@/lib/constants/battle';
-import { CampaignRole, isDemoKind } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaigns';
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import { parsePlan } from '@/lib/schemas/battle-plan';
 import { storedRecord, storedRecordList } from '@/lib/schemas/stored-json';
@@ -230,7 +230,6 @@ export async function loadBattle(
         select: {
             id: true,
             campaignId: true,
-            ownerUserId: true,
             name: true,
             description: true,
             status: true,
@@ -261,7 +260,6 @@ export async function loadBattle(
             },
             campaign: {
                 select: {
-                    kind: true,
                     friendlyFire: true,
                     critChoiceByDm: true,
                     dmUserId: true,
@@ -294,9 +292,6 @@ export async function loadBattle(
     };
 
     const membership = row.campaign.members[0];
-
-    const ownsDemoCopy =
-        isDemoKind(row.campaign.kind) && row.ownerUserId === args.userId;
 
     const mapRef =
         row.mapId && row.mapVersion !== null
@@ -353,11 +348,8 @@ export async function loadBattle(
         },
         participants: all.filter((p) => !p.isPending).map((p) => p.participant),
         pending: all.filter((p) => p.isPending).map((p) => p.participant),
-        // A demo visitor gets the standard battle controls, while campaign content
-        // writes remain protected by their separate DM/member authorization.
-        isDM: membership?.role === CampaignRole.DM || ownsDemoCopy,
-        isMember: Boolean(membership) || ownsDemoCopy,
-        isDemo: isDemoKind(row.campaign.kind),
+        isDM: membership?.role === CampaignRole.DM,
+        isMember: Boolean(membership),
     };
 }
 
@@ -368,16 +360,13 @@ export async function loadBattleAccess(
     version: number;
     isMember: boolean;
     isDM: boolean;
-    isDemo: boolean;
 } | null> {
     const row = await db.battleScene.findFirst({
         where: { id: args.battleId, campaignId: args.campaignId },
         select: {
             version: true,
-            ownerUserId: true,
             campaign: {
                 select: {
-                    kind: true,
                     members: {
                         where: { userId: args.userId },
                         select: { role: true },
@@ -391,14 +380,9 @@ export async function loadBattleAccess(
 
     const membership = row.campaign.members[0];
 
-    const isDemo = isDemoKind(row.campaign.kind);
-
-    const ownsDemoCopy = isDemo && row.ownerUserId === args.userId;
-
     return {
         version: row.version,
-        isMember: Boolean(membership) || ownsDemoCopy,
-        isDM: membership?.role === CampaignRole.DM || ownsDemoCopy,
-        isDemo,
+        isMember: Boolean(membership),
+        isDM: membership?.role === CampaignRole.DM,
     };
 }

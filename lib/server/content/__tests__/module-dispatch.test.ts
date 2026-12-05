@@ -13,7 +13,6 @@ vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     verifyApiToken: vi.fn(),
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
-    requireDM: vi.fn(async () => ({ userId: 'dm' })),
     requireCampaignAccess: vi.fn(async () => ({ userId: 'p', isDM: false })),
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));

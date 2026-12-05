@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { cleanupAssistantData } from '@/lib/server/assistant/cleanup';
 import { cleanupBattleSnapshots } from '@/lib/server/battles/cleanup';
-import { cleanupDemoBattleCopies } from '@/lib/server/battles/demo-copy';
+import { cleanupStaleDemoCopies } from '@/lib/server/demo';
 import { cleanupReadNotifications } from '@/lib/server/notifications/cleanup';
 import { rollupAndPrune } from '@/lib/server/ops/rollup';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 
         const battleSnapshots = await cleanupBattleSnapshots();
 
-        const demoCopies = await cleanupDemoBattleCopies();
+        const demoCopies = await cleanupStaleDemoCopies();
 
         await rollupAndPrune(new Date(), { lookbackHours: 47 }).catch((err) =>
             logger.warn('[ops] rollup safety net failed', {}, err)
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
             ...result,
             ...notifications,
             battleSnapshotsDeleted: battleSnapshots.snapshots,
-            demoBattleCopiesDeleted: demoCopies.copies,
+            demoCopiesDeleted: demoCopies.deleted,
         });
     } catch (error) {
         return handleApiError(error, { action: 'assistant cleanup' });

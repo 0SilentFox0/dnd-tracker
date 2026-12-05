@@ -18,8 +18,8 @@ vi.mock('@/lib/server/notifications/cleanup', () => ({
 }));
 vi.mock('@/lib/server/battles/cleanup', () => ({ cleanupBattleSnapshots }));
 vi.mock('@/lib/server/ops/rollup', () => ({ rollupAndPrune }));
-vi.mock('@/lib/server/battles/demo-copy', () => ({
-    cleanupDemoBattleCopies: vi.fn().mockResolvedValue({ copies: 5 }),
+vi.mock('@/lib/server/demo', () => ({
+    cleanupStaleDemoCopies: vi.fn().mockResolvedValue({ deleted: 5 }),
 }));
 
 import { GET } from '../route';
@@ -67,7 +67,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
             assistant: 1,
             notifications: 2,
             battleSnapshotsDeleted: 4,
-            demoBattleCopiesDeleted: 5,
+            demoCopiesDeleted: 5,
         });
         expect(rollupAndPrune).toHaveBeenCalledWith(expect.any(Date), {
             lookbackHours: 47,

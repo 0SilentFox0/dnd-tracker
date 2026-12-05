@@ -31,7 +31,7 @@ import {
     removeSlideFiles,
 } from '@/lib/supabase/scene-slide-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM, withDM } from '@/lib/utils/api/as-dm';
+import { withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { removedSlideUrls } from '@/lib/utils/show/deck-files';
 import {

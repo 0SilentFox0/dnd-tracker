@@ -30,7 +30,6 @@ vi.mock('@/lib/utils/api/api-auth', () => {
     const requireDM = vi.fn();
 
     return {
-        requireDM,
         requireCampaignAccess: vi.fn(),
         requireDM: vi.fn((id: string) => requireDM(id)),
     };

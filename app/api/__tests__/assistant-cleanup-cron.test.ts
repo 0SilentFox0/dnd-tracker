@@ -20,8 +20,8 @@ vi.mock('@/lib/server/battles/cleanup', () => ({
 vi.mock('@/lib/server/ops/rollup', () => ({
     rollupAndPrune: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('@/lib/server/battles/demo-copy', () => ({
-    cleanupDemoBattleCopies: cleanupDemoCopies,
+vi.mock('@/lib/server/demo', () => ({
+    cleanupStaleDemoCopies: cleanupDemoCopies,
 }));
 
 import { GET } from '@/app/api/cron/assistant-cleanup/route';
@@ -36,7 +36,7 @@ describe('assistant cleanup cron route', () => {
             .mockReset()
             .mockResolvedValue({ notificationsDeleted: 5 });
         cleanupSnapshots.mockReset().mockResolvedValue({ snapshots: 4 });
-        cleanupDemoCopies.mockReset().mockResolvedValue({ copies: 6 });
+        cleanupDemoCopies.mockReset().mockResolvedValue({ deleted: 6 });
     });
 
     it('runs cleanup only for an authorized scheduled request and reports counts', async () => {
@@ -54,7 +54,7 @@ describe('assistant cleanup cron route', () => {
             receiptsDeleted: 1,
             notificationsDeleted: 5,
             battleSnapshotsDeleted: 4,
-            demoBattleCopiesDeleted: 6,
+            demoCopiesDeleted: 6,
         });
         expect(cleanup).toHaveBeenCalledOnce();
     });

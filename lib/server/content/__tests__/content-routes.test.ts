@@ -20,7 +20,6 @@ vi.mock('@/lib/cache/tags', async (importOriginal) => ({
     invalidateReference: vi.fn(),
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
-    requireDM: vi.fn(async () => ({ userId: 'dm' })),
     requireCampaignAccess: vi.fn(async () => ({ userId: 'p', isDM: false })),
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
