@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
-import { markerVisibleToPlayer } from '@/lib/server/world/location-page-access';
+import { loadLocationCollected } from '@/lib/server/world/location-inside';
+import {
+    playerLocationScope,
+    readLocationMarkerRow,
+} from '@/lib/server/world/location-page-access';
 import { updateLocationPageSchema } from '@/lib/server/world/location-page-schema';
 import {
     readLocationPage,
@@ -18,7 +22,10 @@ import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { toPlayerPage } from '@/lib/utils/world/location-page-view';
 import type { RichDoc, RichNode } from '@/types/scenario';
-import type { LocationPageResponse } from '@/types/world-location';
+import type {
+    LocationPageResponse,
+    LocationPageSaveResponse,
+} from '@/types/world-location';
 
 const imageSrcs = (node: RichNode): string[] => [
     ...(node.type === 'image' && typeof node.attrs?.src === 'string'
@@ -29,7 +36,11 @@ const imageSrcs = (node: RichNode): string[] => [
 
 function locationImagesOwned(
     campaignId: string,
-    patch: { lore?: RichDoc; inside?: RichDoc; facts?: { text: RichDoc } }
+    patch: {
+        lore?: RichDoc
+        inside?: RichDoc
+        facts?: { text: RichDoc }
+    }
 ) {
     return [patch.lore, patch.inside, patch.facts?.text].every(
         (doc) =>
@@ -55,17 +66,25 @@ export async function getLocationPageHandler(
 
         if (owned instanceof NextResponse) return owned;
 
-        if (
-            !access.isDM &&
-            !(await markerVisibleToPlayer(campaignId, markerId, access))
-        )
+        const row = await readLocationMarkerRow(markerId);
+
+        if (!row) return errorResponse(API_ERRORS.WORLD_MARKER_NOT_FOUND, 404);
+
+        const scope = access.isDM
+            ? null
+            : await playerLocationScope(campaignId, row, access);
+
+        if (scope && !scope.visible)
             return errorResponse(API_ERRORS.WORLD_MARKER_NOT_FOUND, 404);
 
-        const page = await readLocationPage(markerId);
+        const [page, collected] = await Promise.all([
+            readLocationPage(markerId),
+            loadLocationCollected(campaignId, row, scope),
+        ]);
 
         const body: LocationPageResponse = access.isDM
-            ? { page, canEdit: true }
-            : { page: toPlayerPage(page), canEdit: false };
+            ? { page, canEdit: true, collected }
+            : { page: toPlayerPage(page), canEdit: false, collected };
 
         return NextResponse.json(body);
     } catch (error) {
@@ -92,14 +111,15 @@ export function putLocationPageHandler(
         if (
             (patch.bannerUrl &&
                 !ownedLocationPath(campaignId, patch.bannerUrl)) ||
+            patch.gallery?.some((url) => !ownedLocationPath(campaignId, url)) ||
             !locationImagesOwned(campaignId, patch)
         )
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-        const previousBanner =
-            patch.bannerUrl === undefined
+        const previous =
+            patch.bannerUrl === undefined && patch.gallery === undefined
                 ? null
-                : (await readLocationPageMeta(markerId)).bannerUrl;
+                : await readLocationPageMeta(markerId);
 
         const saved = await saveLocationPage(markerId, expectedVersion, patch);
 
@@ -111,16 +131,32 @@ export function putLocationPageHandler(
             });
         }
 
-        if (
-            previousBanner &&
-            previousBanner !== saved.bannerUrl &&
-            ownedLocationPath(campaignId, previousBanner)
-        )
-            await discardUnusedLocationFile(campaignId, previousBanner).catch(
-                () => undefined
-            );
+        const dropped = previous
+            ? [
+                  ...(patch.bannerUrl !== undefined && previous.bannerUrl
+                      ? [previous.bannerUrl]
+                      : []),
+                  ...previous.gallery,
+              ].filter(
+                  (url) =>
+                      url !== saved.bannerUrl &&
+                      !saved.gallery.includes(url) &&
+                      ownedLocationPath(campaignId, url)
+              )
+            : [];
 
-        const response: LocationPageResponse = { page: saved, canEdit: true };
+        await Promise.all(
+            [...new Set(dropped)].map((url) =>
+                discardUnusedLocationFile(campaignId, url).catch(
+                    () => undefined
+                )
+            )
+        );
+
+        const response: LocationPageSaveResponse = {
+            page: saved,
+            canEdit: true,
+        };
 
         return NextResponse.json(response);
     });

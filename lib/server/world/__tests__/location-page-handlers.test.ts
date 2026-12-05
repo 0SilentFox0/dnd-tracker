@@ -16,11 +16,19 @@ const m = vi.hoisted(() => ({
     ownedPath: vi.fn(),
     removeFiles: vi.fn(),
     countBanner: vi.fn(),
+    findMap: vi.fn(),
+    findQuests: vi.fn(),
+    findPins: vi.fn(),
+    queryRaw: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
     prisma: {
         worldMarker: { findUnique: m.findMarker },
+        worldMap: { findUnique: m.findMap },
+        quest: { findMany: m.findQuests },
+        worldEnemyPin: { findMany: m.findPins },
+        $queryRaw: m.queryRaw,
         campaignShow: { findUnique: m.show },
         worldLocationPage: {
             findUnique: m.findPage,
@@ -85,24 +93,44 @@ const pageRow = (version = 2) => ({
     version,
 });
 
-const markerRow = (over: { fog?: boolean; alwaysVisible?: boolean } = {}) => ({
-    id: 'k1',
+const square = [
+    [0.2, 0.2],
+    [0.8, 0.2],
+    [0.8, 0.8],
+    [0.2, 0.8],
+    [0.2, 0.2],
+];
+
+const markerRow = (
+    over: {
+        fog?: boolean;
+        alwaysVisible?: boolean;
+        id?: string;
+        name?: string;
+        x?: number;
+        y?: number;
+        layerId?: string | null;
+        zone?: boolean;
+        childMap?: { id: string; name: string } | null;
+    } = {}
+) => ({
+    id: over.id ?? 'k1',
     mapId: 'map1',
-    kind: 'point',
-    x: 0.5,
-    y: 0.5,
-    polygon: null,
-    name: 'Tavern',
-    icon: null,
+    kind: over.zone ? 'zone' : 'point',
+    x: over.x ?? 0.5,
+    y: over.y ?? 0.5,
+    polygon: over.zone ? square : null,
+    name: over.name ?? 'Tavern',
+    icon: 'city',
     color: null,
     dmNote: null,
     description: null,
     alwaysVisible: over.alwaysVisible ?? false,
     sortOrder: 0,
-    layerId: null,
+    layerId: over.layerId ?? null,
     labelMode: null,
     fillOpacity: null,
-    childMap: null,
+    childMap: over.childMap ?? null,
     map: {
         id: 'map1',
         campaignId: 'c1',
@@ -140,6 +168,10 @@ beforeEach(() => {
     });
     m.layers.mockResolvedValue([]);
     m.show.mockResolvedValue(null);
+    m.findMarker.mockResolvedValue(markerRow());
+    m.findQuests.mockResolvedValue([]);
+    m.findPins.mockResolvedValue([]);
+    m.queryRaw.mockResolvedValue([]);
 });
 
 describe('GET location page', () => {
@@ -213,7 +245,7 @@ describe('GET location page', () => {
 
     it('404s a player when the layer is hidden from them', async () => {
         m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
-        m.findMarker.mockResolvedValue({ ...markerRow(), layerId: 'l1' });
+        m.findMarker.mockResolvedValue(markerRow({ layerId: 'l1' }));
         m.layers.mockResolvedValue([
             { id: 'l1', visibility: 'dm', heroIds: [] },
         ]);
@@ -444,5 +476,218 @@ describe('PUT location page', () => {
         );
 
         expect(res.status).toBe(403);
+    });
+});
+
+const mapRow = (markers: ReturnType<typeof markerRow>[]) => ({
+    ...markerRow().map,
+    parentMarker: null,
+    markers: markers.map(({ map: _map, ...rest }) => rest),
+});
+
+const zoneScenario = () => {
+    const zone = markerRow({ zone: true, name: 'Old Town' });
+
+    m.findMarker.mockResolvedValue({
+        ...zone,
+        childMap: { id: 'mapSecret', name: 'Hidden Depths' },
+    });
+    m.findMap.mockResolvedValue(
+        mapRow([
+            zone,
+            markerRow({ id: 'seen', name: 'Public Inn', x: 0.4, y: 0.4 }),
+            markerRow({
+                id: 'hid',
+                name: 'Secret Cellar',
+                x: 0.5,
+                y: 0.5,
+                layerId: 'l1',
+            }),
+            markerRow({ id: 'far', name: 'Far Tower', x: 0.95, y: 0.95 }),
+        ])
+    );
+    m.layers.mockResolvedValue([{ id: 'l1', visibility: 'dm', heroIds: [] }]);
+    m.findQuests.mockResolvedValue([
+        { id: 'qv', title: 'Open Quest', status: 'active', visible: true },
+        { id: 'qh', title: 'Hidden Quest', status: 'active', visible: false },
+    ]);
+    m.findPins.mockResolvedValue([
+        {
+            id: 'e1',
+            name: 'Orc Pin',
+            icon: null,
+            mapId: 'map1',
+            x: 0.5,
+            y: 0.5,
+        },
+    ]);
+    m.queryRaw.mockResolvedValue([
+        {
+            pageId: 'pg1',
+            title: 'Scene One',
+            facts: {
+                sections: [
+                    {
+                        id: 's1',
+                        title: 'S',
+                        played: false,
+                        refs: [
+                            {
+                                type: 'marker',
+                                id: 'k1',
+                                label: 'Old Town',
+                                count: 1,
+                                secret: false,
+                            },
+                        ],
+                    },
+                    { id: 's2', title: 'T', played: false, refs: [] },
+                ],
+            },
+        },
+    ]);
+};
+
+describe('GET location page collected', () => {
+    it('gives a player only what the map shows them and no DM-only keys', async () => {
+        zoneScenario();
+        m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
+        m.findPage.mockResolvedValue(pageRow());
+
+        const res = await getLocationPageHandler('c1', 'k1');
+
+        const body = await json(res);
+
+        const text = JSON.stringify(body);
+
+        expect(res.status).toBe(200);
+        expect(body.collected.markers.map((x: { id: string }) => x.id)).toEqual(
+            ['seen']
+        );
+        expect(body.collected.quests.map((q: { id: string }) => q.id)).toEqual([
+            'qv',
+        ]);
+        expect(body.collected.childMap).toBeNull();
+
+        for (const banned of [
+            'Secret Cellar',
+            '"hid"',
+            'Hidden Quest',
+            'Hidden Depths',
+            'Far Tower',
+            'enemies',
+            'scenes',
+            'battleIds',
+            'trackIds',
+            'rollTables',
+            'dmNote',
+            'DM-SECRET',
+            'LEAK',
+            '"secret"',
+        ])
+            expect(text).not.toContain(banned);
+
+        expect(m.findPins).not.toHaveBeenCalled();
+        expect(m.queryRaw).not.toHaveBeenCalled();
+    });
+
+    it('gives the DM markers, quests, enemies and scenes', async () => {
+        zoneScenario();
+        m.access.mockResolvedValue({ isDM: true, userId: 'u1' });
+        m.findPage.mockResolvedValue(pageRow());
+
+        const { collected } = await json(
+            await getLocationPageHandler('c1', 'k1')
+        );
+
+        expect(collected.markers.map((x: { id: string }) => x.id)).toEqual([
+            'seen',
+            'hid',
+        ]);
+        expect(collected.quests).toHaveLength(2);
+        expect(collected.enemies).toEqual([
+            { id: 'e1', name: 'Orc Pin', icon: null },
+        ]);
+        expect(collected.scenes).toEqual([
+            { pageId: 'pg1', title: 'Scene One', sectionIds: ['s1'] },
+        ]);
+        expect(collected.childMap).toEqual({
+            id: 'mapSecret',
+            name: 'Hidden Depths',
+        });
+    });
+
+    it('skips the map markers query for a point marker', async () => {
+        m.access.mockResolvedValue({ isDM: true, userId: 'u1' });
+        m.findPage.mockResolvedValue(pageRow());
+
+        const { collected } = await json(
+            await getLocationPageHandler('c1', 'k1')
+        );
+
+        expect(collected.markers).toEqual([]);
+        expect(m.findMap).not.toHaveBeenCalled();
+    });
+});
+
+describe('PUT location page gallery', () => {
+    beforeEach(() => {
+        m.dm.mockResolvedValue({ isDM: true, userId: 'u1' });
+    });
+
+    it('rejects a gallery url outside the campaign storage', async () => {
+        m.ownedPath.mockReturnValue(null);
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 1, gallery: ['https://evil.example/a.jpg'] }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(400);
+        expect(m.updateManyPage).not.toHaveBeenCalled();
+    });
+
+    it('discards a file removed from the gallery and omits collected', async () => {
+        m.ownedPath.mockReturnValue('c1/location/x');
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+        m.findPage
+            .mockResolvedValueOnce({
+                ...pageRow(1),
+                gallery: ['https://s/keep.jpg', 'https://s/gone.jpg'],
+            })
+            .mockResolvedValue({ ...pageRow(2), gallery: ['https://s/keep.jpg'] });
+        m.countBanner.mockResolvedValue(0);
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 1, gallery: ['https://s/keep.jpg'] }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.removeFiles).toHaveBeenCalledTimes(1);
+        expect(m.removeFiles).toHaveBeenCalledWith('c1', ['https://s/gone.jpg']);
+        expect('collected' in (await json(res))).toBe(false);
+    });
+
+    it('still returns 409 on a stale version with facts, inside and gallery', async () => {
+        m.ownedPath.mockReturnValue('c1/location/x');
+        m.updateManyPage.mockResolvedValue({ count: 0 });
+        m.findPage.mockResolvedValue(pageRow(7));
+
+        const res = await putLocationPageHandler(
+            putReq({
+                expectedVersion: 1,
+                facts: { tags: ['a'], fields: [], text: doc('f') },
+                inside: doc('i'),
+                gallery: ['https://s/a.jpg'],
+            }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(409);
+        expect(m.removeFiles).not.toHaveBeenCalled();
     });
 });

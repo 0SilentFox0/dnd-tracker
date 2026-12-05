@@ -4,11 +4,12 @@ import {
     LOCATION_FIELD_KEY_MAX,
     LOCATION_FIELD_VALUE_MAX,
     LOCATION_FIELDS_MAX,
-    LOCATION_KIND_MAX,
+    LOCATION_GALLERY_MAX,
     LOCATION_PAGE_MAX_BYTES,
     LOCATION_TAG_MAX,
     LOCATION_TAGS_MAX,
 } from '@/lib/constants/world';
+import { LOCATION_TEMPLATE_KEYS } from '@/lib/constants/world-location-templates';
 import { urlField } from '@/lib/schemas/common';
 import { richDocSchemaWith, shortImageText } from '@/lib/schemas/scenario';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
@@ -49,13 +50,11 @@ export const updateLocationPageSchema = z
     .object({
         expectedVersion: z.number().int().min(0),
         bannerUrl: urlField(2048).nullable().optional(),
-        kind: z
-            .string()
-            .trim()
-            .min(1)
-            .max(LOCATION_KIND_MAX)
-            .nullable()
+        gallery: z
+            .array(urlField(2048))
+            .max(LOCATION_GALLERY_MAX)
             .optional(),
+        kind: z.enum(LOCATION_TEMPLATE_KEYS).nullable().optional(),
         lore: richDocSchema.optional(),
         facts: factsSchema.optional(),
         inside: richDocSchema.optional(),

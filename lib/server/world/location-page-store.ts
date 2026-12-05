@@ -50,14 +50,17 @@ export async function readLocationPage(markerId: string) {
 export async function readLocationPageMeta(markerId: string) {
     const row = await prisma.worldLocationPage.findUnique({
         where: { markerId },
-        select: { bannerUrl: true, version: true },
+        select: { bannerUrl: true, gallery: true, version: true },
     });
 
-    return row ?? { bannerUrl: null, version: 0 };
+    return row
+        ? { ...row, gallery: fromJson<string[]>(row.gallery) }
+        : { bannerUrl: null, gallery: [], version: 0 };
 }
 
 export type LocationPagePatch = {
     bannerUrl?: string | null;
+    gallery?: string[];
     kind?: string | null;
     lore?: RichDoc;
     facts?: LocationFacts;
@@ -69,6 +72,7 @@ const jsonField = <T>(v: T | undefined) =>
 
 const toData = (patch: LocationPagePatch) => ({
     ...patch,
+    gallery: jsonField(patch.gallery),
     lore: jsonField(patch.lore),
     facts: jsonField(patch.facts),
     inside: jsonField(patch.inside),

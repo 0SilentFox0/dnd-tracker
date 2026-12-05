@@ -2,6 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { updateLocationPageSchema } from '../location-page-schema';
 
+import {
+    LOCATION_FIELD_VALUE_MAX,
+    LOCATION_GALLERY_MAX,
+    LOCATION_TAG_MAX,
+    LOCATION_TAGS_MAX,
+} from '@/lib/constants/world';
+
 const doc = { type: 'doc', content: [] };
 
 describe('updateLocationPageSchema', () => {
@@ -72,6 +79,80 @@ describe('updateLocationPageSchema', () => {
                 expectedVersion: 1,
                 facts: { tags: [], fields, text: doc },
             }).success
+        ).toBe(false);
+    });
+});
+
+describe('updateLocationPageSchema stage 2 fields', () => {
+    const ok = (extra: Record<string, unknown>) =>
+        updateLocationPageSchema.safeParse({ expectedVersion: 1, ...extra })
+            .success;
+
+    it('rejects a kind outside the template list', () => {
+        expect(ok({ kind: 'spaceship' })).toBe(false);
+        expect(ok({ kind: 'tavern' })).toBe(true);
+    });
+
+    it('limits the gallery size and requires urls', () => {
+        const url = (i: number) => `https://s.example/g${i}.webp`;
+
+        expect(
+            ok({ gallery: Array.from({ length: LOCATION_GALLERY_MAX }, (_, i) => url(i)) })
+        ).toBe(true);
+        expect(
+            ok({
+                gallery: Array.from(
+                    { length: LOCATION_GALLERY_MAX + 1 },
+                    (_, i) => url(i)
+                ),
+            })
+        ).toBe(false);
+        expect(ok({ gallery: ['nope'] })).toBe(false);
+    });
+
+    it('limits tags and field sizes', () => {
+        const tags = Array.from({ length: LOCATION_TAGS_MAX + 1 }, (_, i) => `t${i}`);
+
+        expect(ok({ facts: { tags, fields: [], text: doc } })).toBe(false);
+        expect(
+            ok({
+                facts: {
+                    tags: ['x'.repeat(LOCATION_TAG_MAX + 1)],
+                    fields: [],
+                    text: doc,
+                },
+            })
+        ).toBe(false);
+        expect(
+            ok({
+                facts: {
+                    tags: [],
+                    fields: [{ key: 'k', value: 'v'.repeat(LOCATION_FIELD_VALUE_MAX + 1) }],
+                    text: doc,
+                },
+            })
+        ).toBe(false);
+    });
+
+    it('rejects a facts text image from a foreign host', () => {
+        vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://abc.supabase.co');
+
+        expect(
+            ok({
+                facts: {
+                    tags: [],
+                    fields: [],
+                    text: {
+                        type: 'doc',
+                        content: [
+                            {
+                                type: 'image',
+                                attrs: { src: 'https://evil.example/a.webp' },
+                            },
+                        ],
+                    },
+                },
+            })
         ).toBe(false);
     });
 });

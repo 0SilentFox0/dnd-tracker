@@ -42,6 +42,7 @@ import type {
 } from '@/types/world';
 import type {
     LocationPageResponse,
+    LocationPageSaveResponse,
     LocationPageUpdate,
 } from '@/types/world-location';
 
@@ -136,7 +137,7 @@ export const saveLocationPage = (
     markerId: string,
     data: LocationPageUpdate
 ) =>
-    campaignPut<LocationPageResponse>(
+    campaignPut<LocationPageSaveResponse>(
         campaignId,
         `/world/markers/${markerId}/page`,
         data
