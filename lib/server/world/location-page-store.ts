@@ -1,7 +1,7 @@
 import type { WorldLocationPage } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
-import { jsonContentInput } from '@/lib/utils/common/json';
+import { fromJson, jsonContentInput } from '@/lib/utils/common/json';
 import type { RichDoc } from '@/types/scenario';
 import type {
     LocationFacts,
@@ -28,14 +28,14 @@ export const emptyLocationPage = (markerId: string): LocationPage => ({
 export const toLocationPage = (row: WorldLocationPage): LocationPage => ({
     markerId: row.markerId,
     bannerUrl: row.bannerUrl,
-    gallery: row.gallery as string[],
+    gallery: fromJson<string[]>(row.gallery),
     kind: row.kind,
-    lore: row.lore as RichDoc,
-    facts: row.facts as LocationFacts,
-    inside: row.inside as RichDoc,
+    lore: fromJson<RichDoc>(row.lore),
+    facts: fromJson<LocationFacts>(row.facts),
+    inside: fromJson<RichDoc>(row.inside),
     battleIds: row.battleIds,
     trackIds: row.trackIds,
-    rollTables: row.rollTables as LocationRollTable[],
+    rollTables: fromJson<LocationRollTable[]>(row.rollTables),
     version: row.version,
 });
 
