@@ -69,6 +69,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpCrit',
     'wfrpCorruption',
     'wfrpAilment',
+    'wfrpArmourWear',
     'wfrpOnCritTaken',
     'wfrpNoFortune',
     'wfrpIgnoreConditionMods',

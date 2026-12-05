@@ -985,6 +985,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
     "Знімає хворобу (поранені цілі)",
   ],
   [
+    "wfrpArmourWear",
+    "Зношує м'яку броню на 1 AP на випадковій локації",
+  ],
+  [
     "wfrpOnCritTaken",
     "Після критичної рани: тест endurance (average), провал накладає стани",
   ],

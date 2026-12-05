@@ -5,6 +5,7 @@ import {
 } from '../conditions/catalog';
 import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
+import { applyWfrpArmourWear } from './armour-wear';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { withConditionRule } from './condition-rules';
@@ -22,7 +23,10 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import { WfrpCleanseSchema } from '@/systems/wfrp/rules/ability-effects';
+import {
+    WfrpArmourWearSchema,
+    WfrpCleanseSchema,
+} from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -186,6 +190,20 @@ export function wfrpLoreAttribute(
             rules,
             rng: cast?.rng,
             round,
+        });
+
+        participants = r.participants;
+        messages.push(...r.messages);
+    }
+
+    for (const e of cast?.effects ?? []) {
+        const parsed = WfrpArmourWearSchema.safeParse(e);
+
+        if (!parsed.success) continue;
+
+        const r = applyWfrpArmourWear(participants, parsed.data, {
+            targetIds,
+            rng: cast?.rng,
         });
 
         participants = r.participants;

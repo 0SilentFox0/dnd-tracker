@@ -1,6 +1,7 @@
 import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
 import {
     ailment,
+    armourWear,
     corruption,
     crit,
     onCritTaken,
@@ -442,6 +443,7 @@ export const WFRP_EFFECT_ROWS = [
     crit,
     corruption,
     ailment,
+    armourWear,
     onCritTaken,
     noFortune,
     ignoreConditionMods,

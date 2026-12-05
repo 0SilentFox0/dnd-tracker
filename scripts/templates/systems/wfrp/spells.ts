@@ -3,6 +3,7 @@ import { spellPowerIssues } from './spell-damage';
 import {
     castValueIssues,
     CHAR_STAT_KEYS,
+    choiceEffectOk,
     grantMiscOk,
     isSelfCleanse,
     onCritTakenOk,
@@ -240,9 +241,10 @@ function choiceIssues(rec: Record<string, unknown>, issues: string[]) {
         if (option.kind === 'summon') summonIssues(option, issues);
         else if (option.kind === 'transform') transformIssues(option, issues);
         else if (option.kind === 'grantAbility') grantIssues(option, issues);
+        else if (choiceEffectOk(option)) continue;
         else
             issues.push(
-                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform or grantAbility only)`
+                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform, grantAbility, spell-roll heal, wfrpCleanse or wfrpAilment only)`
             );
     }
 }
@@ -327,6 +329,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
 
 interface EffectKinds {
     power: string | null;
+    choiceAlly: boolean;
     supports: SupportEffect[];
 }
 
@@ -347,7 +350,7 @@ function riderKindOf(e: Record<string, unknown>): string | null {
 }
 
 function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
-    const found: EffectKinds = { power: null, supports: [] };
+    const found: EffectKinds = { power: null, choiceAlly: false, supports: [] };
 
     let powers = 0;
 
@@ -370,7 +373,15 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
 
             if (support === 'summon') summonIssues(rec, issues);
 
-            if (support === 'choice') choiceIssues(rec, issues);
+            if (support === 'choice') {
+                choiceIssues(rec, issues);
+
+                const options = (Array.isArray(rec.options) ? rec.options : []).filter(isRecord);
+
+                if (options.some((o) => o.kind === 'heal')) found.power ??= 'heal';
+
+                if (options.some(choiceEffectOk)) found.choiceAlly = true;
+            }
 
             if (support === 'grant') grantIssues(rec, issues);
 
@@ -462,10 +473,12 @@ function targetingIssues(
                     ? kind === 'enemy'
                     : support === 'body'
                       ? true
-                      : support === 'fortune' ||
-                        support === 'summon' ||
-                        support === 'choice'
-                      ? kind === 'self'
+                      : support === 'choice' && effect.choiceAlly
+                        ? kind === 'self' || kind === 'ally'
+                        : support === 'fortune' ||
+                            support === 'summon' ||
+                            support === 'choice'
+                          ? kind === 'self'
                       : kind === 'self' ||
                         kind === 'ally' ||
                         alliedArea ||

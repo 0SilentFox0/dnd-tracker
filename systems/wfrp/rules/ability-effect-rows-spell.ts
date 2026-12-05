@@ -17,6 +17,7 @@ export const fortune = {
             num('gain'),
             num('perSl', true),
             num('rounds', true),
+            { name: 'onlyAtZero', input: 'toggle', optional: true },
         ],
         describe: (e: Of<'wfrpFortune'>): Segment[] => [
             seg('summary.effects.wfrpFortune', {
@@ -24,6 +25,7 @@ export const fortune = {
                 gain: e.gain,
                 hasPerSl: e.perSl ? 'yes' : 'no',
                 perSl: e.perSl ?? 0,
+                zero: e.onlyAtZero ? 'yes' : 'no',
             }),
         ],
         apply,
@@ -47,6 +49,7 @@ export const cleanse = {
                 options: options(['self', 'targets']),
             },
             { name: 'casterCost', input: 'text', optional: true },
+            { name: 'ifClean', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpCleanse'>): Segment[] => [
             seg('summary.effects.wfrpCleanse', {
@@ -59,6 +62,7 @@ export const cleanse = {
                 hasPerSl: e.perSl ? 'yes' : 'no',
                 perSl: e.perSl ?? 0,
                 target: e.affects,
+                clean: e.ifClean ? 'yes' : 'no',
             }),
         ],
         apply,

@@ -79,6 +79,28 @@ export const ailment = {
     defaults: { ailment: 'disease', op: 'inflict' },
 } as const;
 
+export const armourWear = {
+    kind: 'wfrpArmourWear',
+    row: {
+        kind: 'wfrpArmourWear',
+        static: false,
+        pickable: false,
+        fields: [
+            num('amount'),
+            { name: 'material', input: 'select', optional: true, options: options(['soft']) },
+            { name: 'location', input: 'select', options: options(['random']) },
+        ],
+        describe: (e: Of<'wfrpArmourWear'>): Segment[] => [
+            seg('summary.effects.wfrpArmourWear', {
+                amount: e.amount,
+                soft: e.material ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: { amount: 1, material: 'soft', location: 'random' },
+} as const;
+
 export const onCritTaken = {
     kind: 'wfrpOnCritTaken',
     row: {

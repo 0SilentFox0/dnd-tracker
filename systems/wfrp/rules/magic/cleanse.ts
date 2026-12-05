@@ -10,7 +10,12 @@ import { applyCasterCost } from './caster-cost';
 import { conditionLocked } from './condition-rules';
 
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import { dynamicTextRef, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
+import {
+    dynamicTextRef,
+    replaceParticipant,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
@@ -108,6 +113,27 @@ function cleanseOne(
         .reduce((acc, key) => reduceLogged(acc, key, levels, messages), p);
 }
 
+const cleanBonus = (
+    p: BattleParticipant,
+    ifClean: NonNullable<WfrpCleanseEffect['ifClean']>,
+    round: number
+): BattleParticipant =>
+    upsertLabeled(
+        p,
+        {
+            timedKey: 'wfrp:cleanBonus',
+            name: 'wfrp.cleanBonus',
+            label: textRef('battleWfrp.log.cleanBonusLabel'),
+            type: 'buff',
+            rounds: ifClean.rounds,
+            stackable: false,
+            abilityEffects: [
+                { kind: 'wfrpTestMod', ...ifClean.testMod },
+            ] as never,
+        },
+        round
+    );
+
 /** Removes the effect's conditions from the caster or the cast's affected targets */
 export function applyWfrpCleanse(
     ps: BattleParticipant[],
@@ -147,7 +173,20 @@ export function applyWfrpCleanse(
 
         if (next === target) continue;
 
-        participants = replaceParticipant(participants, next);
+        const clean =
+            effect.ifClean && WFRP_CONDITION_KEYS.every((k) => conditionLevel(next, k) === 0);
+
+        participants = replaceParticipant(
+            participants,
+            clean && effect.ifClean
+                ? cleanBonus(next, effect.ifClean, ctx.round ?? 0)
+                : next
+        );
+
+        if (clean)
+            messages.push(
+                textRef('battleWfrp.log.cleanBonus', { target: target.basicInfo.name })
+            );
 
         const paid = applyCasterCost(
             participants,

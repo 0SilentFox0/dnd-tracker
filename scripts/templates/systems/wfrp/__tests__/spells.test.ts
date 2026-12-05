@@ -432,7 +432,7 @@ describe('summon and chooseOne', () => {
                     },
                 ])
             )
-        ).toContain('is not allowed (summon, transform or grantAbility only)');
+        ).toContain('is not allowed (summon, transform, grantAbility');
         expect(issuesOf(row([summon], { kind: 'enemy', range: 30 }))).toContain(
             'does not fit a summon spell'
         );
@@ -867,14 +867,14 @@ describe('spellIssues wider grants', () => {
                             kind: 'chooseOne',
                             options: [
                                 quality('4'),
-                                { kind: 'heal', amount: { spellRoll: 100 } },
+                                { kind: 'dealDamage', amount: { spellRoll: 100 } },
                             ],
                         },
                     ],
                     self
                 )
             ).join('\n')
-        ).toMatch(/chooseOne option "heal" is not allowed/);
+        ).toMatch(/chooseOne option "dealDamage" is not allowed/);
     });
 });
 
@@ -971,5 +971,103 @@ describe('caster-gated body effects', () => {
         ];
 
         expect(spellIssues(body(effects)).length).toBeGreaterThan(0);
+    });
+});
+
+describe('spellIssues p11b choices, clean bonus, fortune gate, armour wear', () => {
+    const base = (spellEffects: unknown[], targeting: unknown, extra: Row = {}): Row => ({
+        name: 'Fixture Rite',
+        level: 1,
+        cost: 'action',
+        description: 'A quiet rite that mends what is broken.',
+        casting: { magic: { cn: 0, kind: 'miracle', overcast: null } },
+        targeting,
+        dice: 0,
+        spellEffects,
+        lists: ['Rites of the Green Cradle'],
+        ...extra,
+    });
+
+    const heal = { kind: 'heal', amount: { spellRoll: 100 } };
+
+    const cure = { kind: 'wfrpAilment', ailment: 'disease', op: 'cure' };
+
+    it('accepts a heal or cure choice on an ally with a damageBonus', () => {
+        const row = base(
+            [{ kind: 'chooseOne', options: [heal, cure] }],
+            { kind: 'ally', range: 5 },
+            { damageBonus: 0 }
+        );
+
+        expect(
+            spellIssues(row).filter((i) => /chooseOne|does not fit|needs dice/.test(i))
+        ).toEqual([]);
+    });
+
+    it('needs a power when a choice holds a heal', () => {
+        const row = base(
+            [{ kind: 'chooseOne', options: [heal, cure] }],
+            { kind: 'ally', range: 5 }
+        );
+
+        expect(spellIssues(row).join('\n')).toMatch(/needs dice/);
+    });
+
+    it('rejects a heal option that is not a spell roll', () => {
+        const row = base(
+            [
+                {
+                    kind: 'chooseOne',
+                    options: [{ kind: 'heal', amount: { percentOf: 'maxHp', value: 30 } }, cure],
+                },
+            ],
+            { kind: 'ally', range: 5 },
+            { damageBonus: 0 }
+        );
+
+        expect(spellIssues(row).join('\n')).toMatch(/chooseOne option "heal"/);
+    });
+
+    it('accepts ifClean on a cleanse, onlyAtZero on a fortune and armour wear on an enemy', () => {
+        const area = { kind: 'area', side: 'ally', maxTargets: 2, range: 30 };
+
+        const cleanse = {
+            kind: 'wfrpCleanse',
+            conditions: 'any',
+            levels: 1,
+            affects: 'targets',
+            ifClean: { testMod: { test: '*', sl: 1 }, rounds: 1 },
+        };
+
+        expect(spellIssues(base([cleanse], area))).toEqual([]);
+        expect(
+            spellIssues(
+                base(
+                    [{ kind: 'wfrpFortune', pool: 'fortune', gain: 1, onlyAtZero: true }],
+                    { kind: 'self' }
+                )
+            )
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                base(
+                    [{ kind: 'wfrpArmourWear', amount: 1, material: 'soft', location: 'random' }],
+                    { kind: 'enemy', range: 5 },
+                    { casting: { magic: { cn: 0, kind: 'petty', overcast: null } }, lists: ['Cantrips'] }
+                )
+            )
+        ).toEqual([]);
+    });
+
+    it('rejects a malformed ifClean', () => {
+        const cleanse = {
+            kind: 'wfrpCleanse',
+            conditions: 'any',
+            levels: 1,
+            affects: 'targets',
+            ifClean: { testMod: { test: '*', sl: 9 }, rounds: 1 },
+        };
+
+        expect(spellIssues(base([cleanse], { kind: 'self' })).length).toBeGreaterThan(0);
     });
 });

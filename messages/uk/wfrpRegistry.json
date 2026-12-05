@@ -171,7 +171,8 @@
         "pool": "Пул",
         "gain": "Очки",
         "perSl": "Додатково за кожні N SL",
-        "rounds": "Раундів"
+        "rounds": "Раундів",
+        "onlyAtZero": "Лише за 0 Фортуни"
       },
       "options": {
         "pool": {
@@ -187,7 +188,8 @@
         "levels": "Рівнів (1-5)",
         "perSl": "+1 рівень за N SL",
         "affects": "Кого",
-        "casterCost": "Ціна для кастера (дані)"
+        "casterCost": "Ціна для кастера (дані)",
+        "ifClean": "Бонус, коли ціль чиста (дані)"
       },
       "options": {
         "affects": {
@@ -291,6 +293,22 @@
         },
         "when": {
           "wounded": "Поранені цілі"
+        }
+      }
+    },
+    "wfrpArmourWear": {
+      "label": "WFRP: Знос броні",
+      "fields": {
+        "amount": "Втрата AP (1-3)",
+        "material": "Броня",
+        "location": "Локація"
+      },
+      "options": {
+        "material": {
+          "soft": "М'яка (шкіра, тканина)"
+        },
+        "location": {
+          "random": "Випадкова"
         }
       }
     },
@@ -415,15 +433,16 @@
       "wfrpRegenerate": "Регенерація",
       "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}",
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}",
-      "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}",
+      "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}{zero, select, yes {, лише за 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Заробіток} train {Навчання} tend {Догляд} other {Будь-яке заняття}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {монета} few {монети} many {монет} other {монети}}} other {}}{hasAlt, select, yes {, або через {alt}} other {}}",
-      "wfrpCleanse": "Знімає {all, select, yes {усі рівні} other {{levels, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}: {conditions}",
+      "wfrpCleanse": "Знімає {all, select, yes {усі рівні} other {{levels, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}: {conditions}{clean, select, yes {; повністю чиста ціль отримує бонус SL} other {}}",
       "wfrpSpellList": "Відкриває списки заклинань: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}",
       "wfrpCrit": "{op, select, stabilise {Стабілізує вмираючого} other {Лікує {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}}}",
       "wfrpCorruption": "Порча {delta}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
+      "wfrpArmourWear": "Зношує {soft, select, yes {м'яку броню} other {броню}} на {amount} AP на випадковій локації",
       "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани",
       "wfrpNoFortune": "Не може витрачати Fortune",
       "wfrpIgnoreConditionMods": "Ігнорує {scope, select, mental {ментальні} other {усі}} штрафи станів",

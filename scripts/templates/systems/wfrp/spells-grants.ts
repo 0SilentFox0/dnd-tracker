@@ -8,6 +8,7 @@ import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
     WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
+    WfrpArmourWearSchema,
     WfrpCleanseSchema,
     WfrpCorruptionSchema,
     WfrpCritSchema,
@@ -184,6 +185,9 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     )
         return 'body';
 
+    if (e.kind === 'wfrpArmourWear' && WfrpArmourWearSchema.safeParse(e).success)
+        return 'body';
+
     if (e.kind === 'summon') return 'summon';
 
     if (e.kind === 'chooseOne') return 'choice';
@@ -191,3 +195,9 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     return e.kind === 'charm' ? 'charm' : null;
 }
 
+
+/** A chooseOne option the wfrp engine honours besides summon, transform and grant: a spell-roll heal, a cleanse or an ailment/body row */
+export const choiceEffectOk = (o: Record<string, unknown>): boolean =>
+    (o.kind === 'heal' && JSON.stringify(o.amount) === JSON.stringify({ spellRoll: 100 })) ||
+    (o.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(o).success && casterCostOk(o)) ||
+    (o.kind === 'wfrpAilment' && bodyEffectOk(o));

@@ -42,6 +42,7 @@
   "downtimeUnsupported": "Простій недоступний у цій системі правил",
   "fateReactionNone": "Немає реакції Долі, що очікує",
   "fortuneConditionUnavailable": "Зняти стан Удачею неможливо",
+  "fortuneNotZero": "Це закляття можна творити лише за 0 Фортуни",
   "frenzyCannotEnter": "Зараз неможливо впасти в Шал",
   "frenzyMeleeOnly": "Шал: можливі лише ближні атаки",
   "frenzyMoveToward": "Шал: треба йти до найближчого ворога",

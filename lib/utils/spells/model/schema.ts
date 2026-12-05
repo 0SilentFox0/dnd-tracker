@@ -670,6 +670,11 @@ const PhantomSchema = z.object({ kind: z.literal('phantom') });
 
 const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
 
+// a rule system's cast-time effect (e.g. a cure) as an option; checked against the system schemas, kept opaque to stay out of the OpenAPI size
+const SystemOptionSchema = z.custom<z.infer<typeof NonRandomEffectSchema>>(
+    (v) => SYSTEM_EFFECT_SCHEMAS.some((s) => s.safeParse(v).success)
+);
+
 const ChooseOneSchema = z.object({
     kind: z.literal('chooseOne'),
     options: z
@@ -682,6 +687,7 @@ const ChooseOneSchema = z.object({
                 NaturalWeaponSchema,
                 WeaponOverrideSchema,
                 SetWeatherSchema,
+                SystemOptionSchema,
             ])
         )
         .min(2)

@@ -124,6 +124,7 @@ export const WfrpFortuneSchema = z.strictObject({
     gain: z.number().int().min(1).max(5),
     perSl: z.number().int().min(1).max(6).optional(),
     rounds: EntryRoundsSchema.optional(),
+    onlyAtZero: z.literal(true).optional(),
 });
 
 const small = (min: number, max: number) =>
@@ -144,6 +145,14 @@ const CasterCostSchema = z.strictObject({
     per: z.literal('item'),
 });
 
+const IfCleanSchema = z.strictObject({
+    testMod: z.strictObject({
+        test: z.literal('*'),
+        sl: z.number().int().min(1).max(3),
+    }),
+    rounds: z.number().int().min(1).max(3),
+});
+
 const CLEANSE_WORDS: readonly string[] = ['any', 'psychology'];
 
 /** `conditions` is a key list or one of `any` / `psychology`; checked by the refine, not the JSON schema, to stay compact in OpenAPI */
@@ -155,6 +164,7 @@ export const WfrpCleanseSchema = z
         perSl: z.number().int().min(1).max(6).optional(),
         affects: z.enum(['self', 'targets']),
         casterCost: opaque(CasterCostSchema).optional(),
+        ifClean: opaque(IfCleanSchema).optional(),
     })
     .refine(
         (e) =>
@@ -213,6 +223,13 @@ export const WfrpAilmentSchema = z.strictObject({
     count: small(1, 3).optional(),
     perSl: small(1, 6).optional(),
     casterCost: opaque(CasterCostSchema).optional(),
+});
+
+export const WfrpArmourWearSchema = z.strictObject({
+    kind: z.literal('wfrpArmourWear'),
+    amount: small(1, 3),
+    material: word('soft').optional(),
+    location: word('random'),
 });
 
 const OnFailSchema = z.strictObject({
@@ -344,6 +361,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCritSchema,
     WfrpCorruptionSchema,
     WfrpAilmentSchema,
+    WfrpArmourWearSchema,
     WfrpOnCritTakenSchema,
     WfrpNoFortuneSchema,
     WfrpIgnoreConditionModsSchema,
