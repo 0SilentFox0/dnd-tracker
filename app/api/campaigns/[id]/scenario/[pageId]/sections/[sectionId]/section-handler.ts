@@ -4,6 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { scenarioSectionPatchSchema } from '@/lib/schemas/scenario';
 import { notifyRevealForContentChange } from '@/lib/server/acquaintances/reveal';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
+import { refreshPageFacts } from '@/lib/server/scenario/index-store';
 import { loadOwnedPage } from '@/lib/server/scenario/loaders';
 import {
     InvalidScenarioContentError,
@@ -66,6 +67,7 @@ export async function patchScenarioSectionHandler(
                 content,
                 next
             );
+            await refreshPageFacts(pageId, campaignId, page.version + 1, next);
             await refreshSummaryFreshness(pageId, page.version + 1, {
                 title: page.title,
                 kind: page.kind,

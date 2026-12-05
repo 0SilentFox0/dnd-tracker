@@ -13,6 +13,7 @@ import type {
     IndexRelation,
     MentionType,
     PageFacts,
+    ScenarioContent,
     ScenarioIndex,
 } from '@/types/scenario';
 
@@ -31,6 +32,28 @@ export async function upsertPageFacts(
     SELECT id, ${campaignId}::text, ${version}::int, ${JSON.stringify(facts)}::jsonb, now() FROM scenario_pages WHERE id = ${pageId}
     ON CONFLICT ("pageId") DO UPDATE SET version = EXCLUDED.version, facts = EXCLUDED.facts, "updatedAt" = now()
     WHERE scenario_page_index.version <= EXCLUDED.version`;
+}
+
+/** Keeps the cache fresh on save; a failure is harmless because `loadFacts` rebuilds stale rows. */
+export async function refreshPageFacts(
+    pageId: string,
+    campaignId: string,
+    version: number,
+    content: ScenarioContent
+): Promise<void> {
+    try {
+        await upsertPageFacts(
+            pageId,
+            campaignId,
+            version,
+            extractPageFacts(content)
+        );
+    } catch (error) {
+        console.error(
+            '[scenario index refresh]',
+            error instanceof Error ? error.name : 'unknown'
+        );
+    }
 }
 
 async function loadFacts(

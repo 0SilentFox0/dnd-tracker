@@ -666,6 +666,14 @@ describe('PUT location page gallery', () => {
         );
 
         expect(res.status).toBe(200);
+        expect(m.countBanner).toHaveBeenCalledWith({
+            where: expect.objectContaining({
+                OR: [
+                    { bannerUrl: 'https://s/gone.jpg' },
+                    { gallery: { array_contains: 'https://s/gone.jpg' } },
+                ],
+            }),
+        });
         expect(m.removeFiles).toHaveBeenCalledTimes(1);
         expect(m.removeFiles).toHaveBeenCalledWith('c1', ['https://s/gone.jpg']);
         expect('collected' in (await json(res))).toBe(false);

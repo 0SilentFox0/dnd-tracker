@@ -1,3 +1,4 @@
+import { refreshPageFacts } from '../index-store';
 import {
     contentWrite,
     OWNED_WITH_CONTENT_SELECT,
@@ -132,6 +133,7 @@ async function writeScenarioContent(
         readContent(page.content),
         content
     );
+    await refreshPageFacts(id, actor.campaignId, expectedVersion + 1, content);
     await refreshSummaryFreshness(id, expectedVersion + 1, {
         title: page.title,
         kind: page.kind,

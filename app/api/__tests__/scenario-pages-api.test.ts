@@ -26,6 +26,7 @@ vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: async (callback: (tx: object) => unknown) =>
             callback({ $queryRaw: async () => [{ id: 'camp1' }] }),
+        $executeRaw: vi.fn(),
         scenarioPage: {
             findMany: vi.fn(),
             findFirst: vi.fn(),
@@ -241,6 +242,42 @@ describe('scenario pages API', () => {
                 searchText: expect.stringContaining('Дзвони'),
             }),
         });
+    });
+
+    it('PUT refreshes the page row in scenario_page_index with the new version', async () => {
+        const { PUT } = await pageRoute();
+
+        await PUT(
+            req('PUT', { expectedVersion: 2, content }),
+            params({ pageId: 'p1' })
+        );
+
+        const calls = vi
+            .mocked(prisma.$executeRaw)
+            .mock.calls.filter(([strings]) =>
+                (strings as unknown as string[]).join('').includes(
+                    'scenario_page_index'
+                )
+            );
+
+        expect(calls).toHaveLength(1);
+        expect(calls[0].slice(1, 3)).toEqual(['camp1', 3]);
+        expect(calls[0][4]).toBe('p1');
+    });
+
+    it('PUT that lost the race leaves the index untouched', async () => {
+        vi.mocked(prisma.scenarioPage.updateMany).mockResolvedValue({
+            count: 0,
+        } as never);
+
+        const { PUT } = await pageRoute();
+
+        await PUT(
+            req('PUT', { expectedVersion: 2, content }),
+            params({ pageId: 'p1' })
+        );
+
+        expect(prisma.$executeRaw).not.toHaveBeenCalled();
     });
 
     it('PUT, що робить секцію зіграною, передає before/after у розкриття знайомств', async () => {
