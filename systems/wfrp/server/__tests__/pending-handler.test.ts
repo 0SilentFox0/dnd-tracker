@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
+import { writeCharacterLog } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { AILMENTS_MAX } from '@/systems/wfrp/rules/downtime/types';
@@ -102,10 +103,7 @@ describe('settlePending', () => {
             gate,
             db,
             expect.anything(),
-            {
-                points: 2,
-                reason: 'battle',
-            }
+            { points: 2 }
         );
         expect(written().characteristics.corruption?.points).toBe(5);
         expect(written().resources).toEqual({ other: 1 });
@@ -152,5 +150,63 @@ describe('settlePending', () => {
         expect(list.filter((a) => a.kind === 'disease')).toHaveLength(
             AILMENTS_MAX - 1
         );
+    });
+
+    it('applies at most GRANT_MAX and keeps the remainder queued', async () => {
+        lockWith({ corruption: 14 });
+        vi.mocked(grantCorruptionIn).mockResolvedValue({
+            corruption: { points: 10, mutations: [] },
+            summary: { points: 10, total: 10, threshold: 9 },
+        } as never);
+
+        const r = await settlePending(gate);
+
+        expect(grantCorruptionIn).toHaveBeenCalledWith(
+            gate,
+            db,
+            expect.anything(),
+            { points: 10 }
+        );
+        expect(r.corruption).toBe(10);
+        expect(written().resources).toEqual({
+            other: 1,
+            wfrpPending: { corruption: 4 },
+        });
+    });
+
+    it('logs a purge with its own marker and no grant row', async () => {
+        lockWith(
+            { corruption: -2 },
+            { corruption: { points: 5, mutations: [] } }
+        );
+
+        await settlePending(gate);
+
+        expect(grantCorruptionIn).not.toHaveBeenCalled();
+        expect(vi.mocked(writeCharacterLog).mock.calls[0][1]).toMatchObject([
+            { data: { settle: true, purged: 2, total: 3, ailments: 0 } },
+        ]);
+    });
+
+    it('logs ailments only without points', async () => {
+        lockWith({ ailments: [{ kind: 'festering', op: 'inflict' }] });
+
+        await settlePending(gate);
+
+        expect(vi.mocked(writeCharacterLog).mock.calls[0][1]).toMatchObject([
+            { data: { settle: true, purged: 0, ailments: 1 } },
+        ]);
+    });
+
+    it('does not re-log a positive grant without ailments', async () => {
+        lockWith({ corruption: 2 });
+        vi.mocked(grantCorruptionIn).mockResolvedValue({
+            corruption: { points: 2, mutations: [] },
+            summary: { points: 2, total: 2, threshold: 9 },
+        } as never);
+
+        await settlePending(gate);
+
+        expect(writeCharacterLog).not.toHaveBeenCalled();
     });
 });

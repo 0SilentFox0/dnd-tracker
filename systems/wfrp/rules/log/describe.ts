@@ -47,7 +47,15 @@ export function describeWfrpLog(
                 days: num(d.days),
             });
         case 'corruption':
-            return d.undo ? line('corruptionUndo') : describeGrant(d);
+            if (d.undo) return line('corruptionUndo');
+
+            return d.settle === true
+                ? line('corruptionSettled', {
+                      purged: num(d.purged),
+                      total: num(d.total),
+                      ailments: num(d.ailments),
+                  })
+                : describeGrant(d);
         default:
             return null;
     }

@@ -41,10 +41,13 @@ export async function settlePending(
 
         let characteristics = readCharacteristics(locked);
 
+        const applied = Math.min(delta, GRANT_MAX);
+
+        const remainder = delta > 0 ? delta - applied : 0;
+
         if (delta > 0) {
             const granted = await grantCorruptionIn(gate, tx, locked, {
-                points: Math.min(delta, GRANT_MAX),
-                reason: 'battle',
+                points: applied,
             });
 
             characteristics = {
@@ -70,6 +73,8 @@ export async function settlePending(
 
         const { wfrpPending: _done, ...rest } = resources;
 
+        const left = remainder > 0 ? { corruption: remainder } : undefined;
+
         await saveSettled(
             tx,
             character.id,
@@ -79,7 +84,7 @@ export async function settlePending(
                     downtime: { ...downtime, ailments },
                 }),
             },
-            rest
+            left ? { ...rest, wfrpPending: left } : rest
         );
 
         if (delta < 0 || queue.length > 0)
@@ -90,15 +95,17 @@ export async function settlePending(
                     actorUserId: access.userId,
                     kind: 'corruption',
                     data: {
-                        reason: 'battle',
-                        points: delta,
+                        settle: true,
+                        purged: delta < 0 ? -delta : 0,
                         total: characteristics.corruption?.points ?? 0,
-                        mutation: false,
                         ailments: queue.length,
                     },
                 },
             ]);
 
-        return { corruption: delta, ailments: queue.length };
+        return {
+            corruption: delta > 0 ? applied : delta,
+            ailments: queue.length,
+        };
     });
 }

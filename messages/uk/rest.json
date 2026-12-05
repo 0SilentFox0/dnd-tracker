@@ -145,6 +145,7 @@
     "corruption": "☠ Порча +{points} ({total}/{threshold}){hasReason, select, yes { · {reason}} other {}}{testState, select, passed { · Витривалість {roll} проти {target}, РУ {sl}: успіх} failed { · Витривалість {roll} проти {target}, РУ {sl}: провал} other {}}",
     "corruptionMutation": "☠ Порча +{points} ({total}/{threshold}){hasReason, select, yes { · {reason}} other {}}{testState, select, passed { · Витривалість {roll} проти {target}, РУ {sl}: успіх} failed { · Витривалість {roll} проти {target}, РУ {sl}: провал} other {}} — мутація: {mutationText}",
     "corruptionUndo": "↩ Відкат порчі",
+    "corruptionSettled": "☠ Черга застосована{purged, plural, =0 {} other { · порча −#}}{ailments, plural, =0 {} other { · недуги: #}} (порча {total})",
     "careerSet": "🧭 Кар'єра призначена: {name}",
     "careerAdvance": "🧭 Новий рівень кар'єри: {tier}",
     "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)"
