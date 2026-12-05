@@ -89,8 +89,6 @@ export function terrainTitle(
         : null;
 }
 
-export const GRID_LINE_OPACITY = 0.1;
-
 export const GRID_COLORS = {
     barrierHatch: 'rgba(255,255,255,.28)',
     difficultHatch: 'rgba(190,140,70,.7)',

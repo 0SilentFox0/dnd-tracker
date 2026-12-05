@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from 'react';
 
-import { GRID_LINE_OPACITY, markFill, type MarkValue } from './grid-style';
+import { markFill, type MarkValue } from './grid-style';
 
 import {
     cellPolygon,
@@ -137,7 +137,7 @@ export const GridMarks = memo(function GridMarks({
                     d={lines}
                     fill="none"
                     stroke="rgba(255,255,255,1)"
-                    strokeOpacity={GRID_LINE_OPACITY}
+                    strokeOpacity={map.opacity}
                     strokeWidth={1.5}
                     vectorEffect="non-scaling-stroke"
                     mask={staticMask ? `url(#${maskId})` : undefined}
