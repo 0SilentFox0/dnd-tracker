@@ -255,9 +255,16 @@ export function applyFortune<T extends { roll: number }>(
     fortune: FortuneInput | undefined,
     isSuccess: (r: T) => boolean,
     firstPreset?: number,
-    opts: { repeat?: boolean } = {}
-): { result: T; fortune?: FortuneUse } {
-    const first = test(firstPreset);
+    opts: { repeat?: boolean; free?: boolean } = {}
+): { result: T; fortune?: FortuneUse; free?: { firstRoll: number } } {
+    const start = test(firstPreset);
+
+    const freed =
+        opts.free && !isSuccess(start) ? test(undefined, start) : undefined;
+
+    const first = freed ?? start;
+
+    const free = freed ? { free: { firstRoll: start.roll } } : {};
 
     if (fortune?.kind === 'reroll' && !isSuccess(first)) {
         const limit = opts.repeat ? (fortune.rerolls ?? 1) : 1;
@@ -280,6 +287,7 @@ export function applyFortune<T extends { roll: number }>(
 
         return {
             result,
+            ...free,
             fortune: {
                 kind: 'reroll',
                 firstRoll: first.roll,
@@ -290,6 +298,6 @@ export function applyFortune<T extends { roll: number }>(
     }
 
     return fortune?.kind === 'sl' || fortune?.kind === 'notFail'
-        ? { result: first, fortune: { kind: fortune.kind, spent: 1 } }
-        : { result: first };
+        ? { result: first, ...free, fortune: { kind: fortune.kind, spent: 1 } }
+        : { result: first, ...free };
 }

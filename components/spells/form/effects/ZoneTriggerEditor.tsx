@@ -2,17 +2,22 @@
 
 import { EffectListEditor } from './EffectListEditor';
 
-import { useFieldErrors } from '@/components/abilities/editor/editor-context';
+import {
+    useAbilityEditor,
+    useFieldErrors,
+} from '@/components/abilities/editor/editor-context';
 import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
+import { useRuleSystem } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema/effects';
 import type { ZoneEffect, ZoneTrigger } from '@/lib/utils/spells/model/schema';
 
-type Check = 'none' | 'save' | 'attack';
+type Check = 'none' | 'save' | 'attack' | 'systemTest';
 
 const CHECKS: Check[] = ['none', 'save', 'attack'];
 
@@ -25,7 +30,7 @@ interface ZoneTriggerEditorProps {
 }
 
 const checkOf = (v: ZoneTrigger): Check =>
-    v.save ? 'save' : v.attack ? 'attack' : 'none';
+    v.save ? 'save' : v.attack ? 'attack' : v.systemTest ? 'systemTest' : 'none';
 
 export function ZoneTriggerEditor({
     value,
@@ -40,15 +45,25 @@ export function ZoneTriggerEditor({
 
     const errors = useFieldErrors(path);
 
+    const { campaignId } = useAbilityEditor();
+
+    const hasTests = !!useRuleSystem({ campaignId }).system?.magic.tested
+        ?.resistTest;
+
+    const checks = hasTests ? [...CHECKS, 'systemTest' as const] : CHECKS;
+
     const withCheck = (
         v: ZoneTrigger,
         check: Check,
         ability: AbilityKey = v.save?.ability ?? 'dexterity'
     ): ZoneTrigger => {
-        const { save: _save, attack: _attack, ...rest } = v;
+        const { save: _save, attack: _attack, systemTest: _test, ...rest } = v;
 
         return {
             ...rest,
+            ...(check === 'systemTest' && {
+                systemTest: v.systemTest ?? { test: '' },
+            }),
             ...(check === 'save' && { save: { ability } }),
             ...(check === 'attack' && { attack: 'spell' as const }),
         };
@@ -79,7 +94,7 @@ export function ZoneTriggerEditor({
                             <SelectField
                                 id={`${path}.check`}
                                 value={checkOf(value)}
-                                options={CHECKS.map((c) => ({
+                                options={checks.map((c) => ({
                                     value: c,
                                     label: t(`spellEffects.zone.checks.${c}`),
                                 }))}
@@ -118,6 +133,54 @@ export function ZoneTriggerEditor({
                             </div>
                         )}
                     </div>
+                    {value.systemTest && (
+                        <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
+                            <div>
+                                <Label
+                                    htmlFor={`${path}.test`}
+                                    className="text-xs text-muted-foreground"
+                                >
+                                    {t('spellEffects.zone.test')}
+                                </Label>
+                                <Input
+                                    id={`${path}.test`}
+                                    value={value.systemTest.test}
+                                    onChange={(e) =>
+                                        onChange({
+                                            ...value,
+                                            systemTest: {
+                                                ...value.systemTest,
+                                                test: e.target.value,
+                                            },
+                                        })
+                                    }
+                                />
+                            </div>
+                            <div>
+                                <Label
+                                    htmlFor={`${path}.difficulty`}
+                                    className="text-xs text-muted-foreground"
+                                >
+                                    {t('spellEffects.zone.testDifficulty')}
+                                </Label>
+                                <Input
+                                    id={`${path}.difficulty`}
+                                    value={value.systemTest.difficulty ?? ''}
+                                    onChange={(e) =>
+                                        onChange({
+                                            ...value,
+                                            systemTest: {
+                                                test: value.systemTest?.test ?? '',
+                                                ...(e.target.value && {
+                                                    difficulty: e.target.value,
+                                                }),
+                                            },
+                                        })
+                                    }
+                                />
+                            </div>
+                        </div>
+                    )}
                     {allowPull && (
                         <div className="flex items-center gap-2">
                             <Switch

@@ -4,6 +4,11 @@ import type { Mutation, MutationKind } from '../corruption/types';
 import { applyBurden, asBurdenTier } from '../equipment/burden';
 import { burdenedMove } from '../equipment/encumbrance';
 import {
+    isPendingEmpty,
+    pendingOf,
+    type WfrpPending,
+} from '../magic/spell-state';
+import {
     parseSkillAdvanceKey,
     SKILL_CATALOG,
     skillAdvanceKey,
@@ -62,6 +67,8 @@ export interface SheetWfrpBlock {
         mutations: Mutation[];
         soulLost?: MutationKind;
     };
+    /** Corruption and ailments earned in battle, waiting to be applied */
+    pending?: WfrpPending;
 }
 
 export const wfrpSheetBlock = (input: SheetBlockInput): SystemSlot =>
@@ -123,6 +130,8 @@ function buildBlock({
             `${a.key}:${a.spec ?? ''}`.localeCompare(`${b.key}:${b.spec ?? ''}`)
     );
 
+    const pending = pendingOf(resources);
+
     const mods = modifiersOf(c.corruption);
 
     const move = burdenedMove(moveOf(c), tier);
@@ -153,5 +162,6 @@ function buildBlock({
             mutations: c.corruption?.mutations ?? [],
             ...(c.corruption?.soulLost && { soulLost: c.corruption.soulLost }),
         },
+        ...(!isPendingEmpty(pending) && { pending }),
     };
 }

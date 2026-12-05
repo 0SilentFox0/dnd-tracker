@@ -74,6 +74,13 @@
   },
   "errors": {
     "grantFailed": "Не вдалося нарахувати порчу",
-    "undoFailed": "Не вдалося скасувати нарахування"
+    "undoFailed": "Не вдалося скасувати нарахування",
+    "settleFailed": "Не вдалося застосувати чергу"
+  },
+  "pending": {
+    "title": "До застосування",
+    "corruption": "Порча {delta}",
+    "ailment": "{op, select, cure {Зняти} other {Накласти}}: {kind, select, festering {гнійна рана} other {хвороба}}",
+    "apply": "Застосувати"
   }
 }

@@ -471,6 +471,25 @@ describe('spellIssues {cast}', () => {
         ).toEqual([]);
     });
 
+    it('requires consumeOnUse on a wfrpReroll grant', () => {
+        const reroll = {
+            ...grant(1),
+            ability: {
+                ...grant(1).ability,
+                effects: [
+                    { kind: 'wfrpReroll', on: 'failedTest', mode: 'reroll' },
+                ],
+            },
+        };
+
+        expect(spellIssues(grantRow([reroll])).join('\n')).toContain(
+            'wfrpReroll must be a one-shot grant'
+        );
+        expect(
+            spellIssues(grantRow([{ ...reroll, consumeOnUse: true }]))
+        ).toEqual([]);
+    });
+
     it('rejects {cast} in a top-level modifyStat', () => {
         const issues = spellIssues(
             grantRow([
@@ -566,6 +585,110 @@ describe('spellIssues wfrpCleanse', () => {
             spellIssues({ ...cleanseRow([heal, cleanse], ally), dice: 1 })
         ).toEqual([]);
         expect(spellIssues(cleanseRow([cleanse, grant], ally))).toEqual([]);
+    });
+});
+
+describe('spellIssues crit, corruption and ailment effects', () => {
+    const bodyRow = (effects: unknown[], targeting: unknown): Row => ({
+        name: 'Fixture Mercy',
+        level: 1,
+        cost: 'action',
+        description: 'A quiet prayer that closes what the blade opened.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting,
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const ally = { kind: 'ally', range: 30 };
+
+    it('accepts heal, stabilise, corruption and ailment effects without duration', () => {
+        for (const e of [
+            { kind: 'wfrpCrit', op: 'heal', count: 1, perSl: 2 },
+            { kind: 'wfrpCrit', op: 'stabilise', rounds: { formula: 'fb' } },
+            { kind: 'wfrpCorruption', delta: -1, perSl: 2 },
+            { kind: 'wfrpAilment', ailment: 'disease', op: 'cure' },
+        ])
+            expect(spellIssues(bodyRow([e], ally))).toEqual([]);
+    });
+
+    it('rejects an unknown test or difficulty', () => {
+        const bad = (test: unknown) =>
+            spellIssues(bodyRow([{ kind: 'wfrpCorruption', delta: 1, test }], ally)).join('\n');
+
+        expect(bad({ test: 'nope' })).toMatch(/not allowed/);
+        expect(bad({ test: 'endurance', difficulty: 'brutal' })).toMatch(/not allowed/);
+    });
+
+    it('stabilise needs rounds and heal takes none', () => {
+        expect(spellIssues(bodyRow([{ kind: 'wfrpCrit', op: 'stabilise' }], ally)).join('\n')).toMatch(
+            /not allowed/
+        );
+    });
+
+    it('wfrpOnCritTaken is valid only inside a grant', () => {
+        const reaction = {
+            kind: 'wfrpOnCritTaken',
+            test: 'endurance',
+            difficulty: 'average',
+            onFail: [{ condition: 'prone' }],
+        };
+
+        const grant = (effects: unknown[]) => ({
+            kind: 'grantAbility',
+            target: 'targets',
+            duration: { rounds: 3 },
+            ability: { id: 'g', name: 'Pain', trigger: { event: 'passive' }, effects },
+        });
+
+        expect(spellIssues(bodyRow([grant([reaction])], ally))).toEqual([]);
+        expect(spellIssues(bodyRow([reaction], ally)).join('\n')).toMatch(/not allowed/);
+        expect(
+            spellIssues(
+                bodyRow([grant([{ ...reaction, onFail: [{ condition: 'nonsense' }] }])], ally)
+            ).join('\n')
+        ).toMatch(/not honoured/);
+    });
+});
+
+describe('spellIssues global test mods and small effects', () => {
+    const row = (effects: unknown[]): Row => ({
+        name: 'Fixture Calm',
+        level: 1,
+        cost: 'action',
+        description: 'A hush that dulls what would rattle the mind.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting: { kind: 'ally', range: 30 },
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const grant = (effect: unknown) => ({
+        kind: 'grantAbility',
+        target: 'targets',
+        duration: { rounds: 3 },
+        ability: { id: 'g', name: 'Calm', trigger: { event: 'passive' }, effects: [effect] },
+    });
+
+    it('accepts the flags, the aura and ignoreImmunity inside a grant', () => {
+        for (const e of [
+            { kind: 'wfrpIgnoreConditionMods', scope: 'mental' },
+            { kind: 'wfrpNoFortune' },
+            { kind: 'wfrpAdvantageDrain', rangeFt: { cast: 'wpb*3' } },
+            { kind: 'wfrpPsychology', psychology: 'fear', value: 1, ignoreImmunity: ['undead'] },
+        ])
+            expect(spellIssues(row([grant(e)]))).toEqual([]);
+    });
+
+    it('rejects a bad scope, an out-of-range aura and a stray field', () => {
+        for (const e of [
+            { kind: 'wfrpIgnoreConditionMods', scope: 'physical' },
+            { kind: 'wfrpAdvantageDrain', rangeFt: 1 },
+            { kind: 'wfrpNoFortune', extra: true },
+        ])
+            expect(spellIssues(row([grant(e)])).join('\n')).toMatch(/not honoured/);
     });
 });
 

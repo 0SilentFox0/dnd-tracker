@@ -33,6 +33,9 @@ import {
     FORTUNE_INPUT,
     spentFor,
 } from '@/systems/wfrp/rules/percentile/fortune';
+import {
+    withoutFreeReroll,
+} from '@/systems/wfrp/rules/percentile/free-reroll';
 import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
@@ -221,6 +224,27 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
             !forced && fumbleFrom !== undefined && roll >= fumbleFrom,
         dangerous: (roll, passed) =>
             fumbles && !passed && qualityDangerousFumble(refs, roll, gear),
+    };
+}
+
+export function markFree(
+    s: AttackSetup,
+    r: ResolvedAttack,
+    free?: ReturnType<typeof applyFortune>['free']
+): ResolvedAttack {
+    if (!free) return r;
+
+    return {
+        ...r,
+        lines: [
+            ...r.lines,
+            textRef('battleWfrp.log.freeReroll', {
+                name: s.ctx.attacker.basicInfo.name,
+                first: free.firstRoll,
+            }),
+        ],
+        attackerUpdate: (p) =>
+            withoutFreeReroll(r.attackerUpdate?.(p) ?? p, 'failedTest'),
     };
 }
 

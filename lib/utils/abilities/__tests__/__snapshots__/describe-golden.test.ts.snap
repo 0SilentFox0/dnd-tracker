@@ -115,10 +115,15 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-170-rollModifier": "Пасивно (завжди) · Кидок шкоди: кожна кістка щонайменше 3",
   "effect-171-wfrpTestMod": "Пасивно (завжди) · lore:law SL 1, перевага",
   "effect-172-wfrpCastMod": "Пасивно (завжди) · касти на нього SL -2",
-  "effect-173-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
-  "effect-174-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
-  "effect-175-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
+  "effect-173-wfrpOnCritTaken": "Пасивно (завжди) · Після критичної рани: тест endurance (average), провал накладає стани",
+  "effect-174-wfrpNoFortune": "Пасивно (завжди) · Не може витрачати Fortune",
+  "effect-175-wfrpIgnoreConditionMods": "Пасивно (завжди) · Ігнорує ментальні штрафи станів",
+  "effect-176-wfrpAdvantageDrain": "Пасивно (завжди) · Вороги в радіусі {wpb*3} фт щоразу втрачають Advantage",
+  "effect-177-wfrpReroll": "Пасивно (завжди) · Безкоштовно перекидає наступний провалений тест",
+  "effect-178-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
+  "effect-179-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
   "effect-18-copySpellBuffs": "Основна дія (кнопка) · копіює бафи закляття, накладені на союзника",
+  "effect-180-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
   "effect-19-repeatSave": "Основна дія (кнопка) · повторює рятунок від станів цього наданого вміння",
   "effect-2-flag-guaranteedHit": "Пасивно (завжди) · гарантоване влучання",
   "effect-20-endEffect": "Основна дія (кнопка) · закінчує мітку «prey»",
@@ -966,6 +971,38 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpCleanse",
     "Знімає 1 рівень (+1 за 2 SL): fatigued, stunned",
+  ],
+  [
+    "wfrpCrit",
+    "Лікує 1 критичну рану (+1 за 2 SL)",
+  ],
+  [
+    "wfrpCorruption",
+    "Порча -1 (+1 за 2 SL)",
+  ],
+  [
+    "wfrpAilment",
+    "Знімає хворобу (поранені цілі)",
+  ],
+  [
+    "wfrpOnCritTaken",
+    "Після критичної рани: тест endurance (average), провал накладає стани",
+  ],
+  [
+    "wfrpNoFortune",
+    "Не може витрачати Fortune",
+  ],
+  [
+    "wfrpIgnoreConditionMods",
+    "Ігнорує ментальні штрафи станів",
+  ],
+  [
+    "wfrpAdvantageDrain",
+    "Вороги в радіусі {wpb*3} фт щоразу втрачають Advantage",
+  ],
+  [
+    "wfrpReroll",
+    "Безкоштовно перекидає наступний провалений тест",
   ],
   [
     "wfrpSpellList",

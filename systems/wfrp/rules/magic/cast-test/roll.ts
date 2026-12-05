@@ -9,6 +9,7 @@ import {
     applyFortune,
     forcedOf,
 } from '@/systems/wfrp/rules/percentile/fortune';
+import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
 
 export function rollCast(ctx: CastTestCtx, s: CastSetup) {
     const { rng, presetRoll } = ctx;
@@ -37,7 +38,7 @@ export function rollCast(ctx: CastTestCtx, s: CastSetup) {
 
     const passes = (t: PercentileTestResult) => testPassed(t) && t.sl >= cn;
 
-    const { result: test, fortune } = applyFortune(
+    const { result: test, fortune, free } = applyFortune(
         (preset) =>
             resolvePercentileTest({
                 target,
@@ -52,7 +53,10 @@ export function rollCast(ctx: CastTestCtx, s: CastSetup) {
         s.fortuneInput,
         passes,
         presetRoll,
-        { repeat: fateSpendsOn(ctx.rules) }
+        {
+            repeat: fateSpendsOn(ctx.rules),
+            free: freeRerollOf(ctx.caster, 'failedTest'),
+        }
     );
 
     const success = passes(test);
@@ -68,7 +72,7 @@ export function rollCast(ctx: CastTestCtx, s: CastSetup) {
         ? testPassed(test) && test.outcome === 'critical' && !s.petty
         : success && test.outcome === 'critical';
 
-    return { test, fortune, success, fumbled, critical };
+    return { test, fortune, free, success, fumbled, critical };
 }
 
 export type CastRoll = ReturnType<typeof rollCast>;

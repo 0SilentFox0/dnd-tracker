@@ -74,6 +74,13 @@
   },
   "errors": {
     "grantFailed": "Could not grant corruption",
-    "undoFailed": "Could not undo the grant"
+    "undoFailed": "Could not undo the grant",
+    "settleFailed": "Could not apply the queue"
+  },
+  "pending": {
+    "title": "To apply",
+    "corruption": "Corruption {delta}",
+    "ailment": "{op, select, cure {Cure} other {Inflict}}: {kind, select, festering {festering wound} other {disease}}",
+    "apply": "Apply"
   }
 }

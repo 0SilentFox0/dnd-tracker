@@ -16,6 +16,7 @@ export const WFRP_ROUTES: NonNullable<SystemServer['routes']> = {
         'career.trapping': { POST: { operation: 'career.trapping' } },
         corruption: { POST: { operation: 'corruption.grant' } },
         'corruption.undo': { POST: { operation: 'corruption.undo' } },
+        'pending.settle': { POST: { operation: 'pending.settle' } },
         downtime: { PUT: { operation: 'downtime.set' } },
     },
     campaign: {

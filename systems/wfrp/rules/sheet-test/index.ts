@@ -22,6 +22,7 @@ import {
     forcedOf,
     type FortuneInput,
 } from '../percentile/fortune';
+import { cannotSpendFortune } from '../percentile/no-fortune';
 import { resolvePercentileTest } from '../percentile/resolve';
 import {
     difficultyStepSl,
@@ -163,6 +164,9 @@ export function rollWfrpSheetTest({
             spend === 'notFail' ? WFRP_ERRORS.NO_FATE : WFRP_ERRORS.NO_FORTUNE,
             409
         );
+
+    if (spend && spend !== 'notFail' && cannotSpendFortune(participant))
+        throw new ContentError(WFRP_ERRORS.NO_FORTUNE, 409);
 
     const reverse = edition.advantageModel === 'reverse';
 

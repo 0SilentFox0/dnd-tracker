@@ -189,9 +189,13 @@ function walkMove(
         const landed =
             findParticipant(ended.participants, moved.basicInfo.id) ?? moved;
 
-        const hazard = isActive(landed)
-            ? hazardOnMove(map, participants, mover, data.to, cost, rules)
-            : null;
+        const reached =
+            cellKey(landed.battleData.position ?? data.to) === cellKey(data.to);
+
+        const hazard =
+            reached && isActive(landed)
+                ? hazardOnMove(map, participants, mover, data.to, cost, rules)
+                : null;
 
         return finishMove(ctx, {
             participants: ended.participants,
@@ -200,7 +204,7 @@ function walkMove(
             messages: ended.messages,
             events: [],
             from: mover.battleData.position,
-            trail: { from: mover.battleData.position, path },
+            trail: { from: mover.battleData.position, path: reached ? path : [] },
         });
     }
 
@@ -219,21 +223,16 @@ function walkMove(
         sceneState: ctx.scene.sceneState,
     });
 
+    const { destination, spent } = out;
+
     const hazard = isActive(out.moved)
-        ? hazardOnMove(
-              map,
-              participants,
-              mover,
-              out.destination,
-              out.spent,
-              rules
-          )
+        ? hazardOnMove(map, participants, mover, destination, spent, rules)
         : null;
 
     const full = pathFrom(search, mover, data.to) ?? [];
 
     const stopAt = full.findIndex(
-        (c) => cellKey(c) === cellKey(out.destination)
+        (c) => cellKey(c) === cellKey(destination)
     );
 
     return finishMove(ctx, {

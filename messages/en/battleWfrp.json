@@ -116,6 +116,8 @@
     "trapBladeBroken": "{name} traps the {weapon} of {attacker} and snaps it",
     "outOfRange": "{name}: {target} is beyond Extreme range, no shot",
     "swarmBite": "{swarm} swarms over {target}: {damage} Wound",
+    "advantageDrained": "{source} drains the Advantage of {name}",
+    "freeReroll": "{name} rerolls for free (first roll {first})",
     "regenerates": "{name} regenerates {amount} Wounds",
     "regenCrit": "{name} heals a Critical Wound",
     "attackMod": "{mod}: {sl} SL",
@@ -142,6 +144,7 @@
     "runDeclared": "{name} runs: the Movement of this turn doubles",
     "sprintResult": "{name} sprints (SL {sl}): {yards} extra yards of Movement",
     "sprintFailed": "{name} fails to sprint (SL {sl})",
+    "moveTestFailed": "{name} fails the test while moving and is stopped, tripping on the spot",
     "chargeMomentum": "{name} charges {target} from {yards} yards and gains Momentum; the Action must be a melee attack",
     "chargeDeclared": "{name} charges {target}; the Action must be a melee attack",
     "leadershipFailed": "{name} spends Momentum: Leadership failed (SL {sl})",
@@ -154,7 +157,13 @@
     "fumbleNote": "{name}: {note}",
     "fumbleAlly": "{name} strikes {ally} by mistake (units die {sl} SL, resolve the hit by hand)",
     "fumbleAllyNone": "{name} has no ally in reach and hits themselves in the face",
-    "targetSurrounded": "{name} is surrounded: no route of escape"
+    "targetSurrounded": "{name} is surrounded: no route of escape",
+    "critHealed": "{target}: {count, plural, one {# critical wound} other {# critical wounds}} healed",
+    "stabilised": "{target} is stabilised",
+    "pendingCorruption": "{target}: corruption {delta} to settle after the battle",
+    "pendingAilment": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} to settle after the battle",
+    "critReaction": "{name} fails to shrug off the pain",
+    "critReacted": "{crit} ({note})"
   },
   "passion": {
     "frenzy": "Frenzy",

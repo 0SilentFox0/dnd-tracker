@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CorruptionBlock } from '../CorruptionBlock';
@@ -10,6 +10,9 @@ import { render } from '@/lib/i18n/test/render-uk';
 import type { CharacterSheet } from '@/types/characters';
 
 enableRealIntl();
+
+const settle = vi.hoisted(() => vi.fn(() => Promise.resolve(true)));
+
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useConfirm: () => vi.fn(),
@@ -22,6 +25,7 @@ vi.mock('@/systems/wfrp/hooks', async (orig) => ({
     ...(await orig<object>()),
     useGrantCorruption: () => ({ mutateOk: vi.fn(), isPending: false }),
     useUndoCorruption: () => ({ mutateOk: vi.fn(), isPending: false }),
+    useSettlePending: () => ({ mutateOk: settle, isPending: false }),
 }));
 
 type Corruption = {
@@ -35,7 +39,8 @@ const mount = (
     corruption: Corruption | undefined,
     isDM = false,
     wfrp = true,
-    pending = false
+    pending = false,
+    queue?: unknown
 ) =>
     render(
         <ProfileProvider
@@ -48,7 +53,10 @@ const mount = (
                     viewer: { isDM, isOwner: !isDM },
                     review: { pending },
                     ...(wfrp && {
-                        systemSlot: { key: 'wfrp', data: { corruption } },
+                        systemSlot: {
+                            key: 'wfrp',
+                            data: { corruption, pending: queue },
+                        },
                     }),
                 } as unknown as CharacterSheet
             }
@@ -142,5 +150,27 @@ describe('CorruptionBlock', () => {
         const { container } = mount(undefined, false, false);
 
         expect(container.textContent).toBe('');
+    });
+
+    it('shows the battle queue with an apply button for the owner', () => {
+        mount({ points: 1, threshold: 6, mutations: [] }, false, true, false, {
+            corruption: -2,
+            ailments: [{ kind: 'festering', op: 'inflict' }],
+        });
+
+        expect(screen.getByText('Порча -2')).toBeTruthy();
+        expect(screen.getByText(/Накласти: гнійна рана/)).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Застосувати' }));
+
+        expect(settle).toHaveBeenCalledTimes(1);
+    });
+
+    it('hides the queue block when nothing is pending', () => {
+        mount({ points: 1, threshold: 6, mutations: [] });
+
+        expect(
+            screen.queryByRole('button', { name: 'Застосувати' })
+        ).toBeNull();
     });
 });

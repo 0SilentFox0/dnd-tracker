@@ -240,6 +240,37 @@ export function fireTrigger(
         halved = res.success;
     }
 
+    if (trigger.systemTest) {
+        const resist = ruleSystemOf(ctx.rules).magic.tested?.resistTest;
+
+        if (!resist) {
+            messages.push(
+                textRef('battleLog.spellFx.zoneTestUnsupported', {
+                    target: target.basicInfo.name,
+                    spell: src.spellName,
+                })
+            );
+
+            return { participants: next, messages, failed: false };
+        }
+
+        const tested = resist({
+            target: findParticipant(next, targetId) ?? target,
+            caster: owner,
+            participants: next,
+            test: trigger.systemTest.test,
+            difficulty: trigger.systemTest.difficulty,
+            castSl: 0,
+            rules: ctx.rules,
+            map: ctx.map,
+            rng: ctx.rng,
+        });
+
+        messages.push(...tested.lines);
+
+        if (tested.passed) return { participants: next, messages, failed: false };
+    }
+
     const zoneAttack = ruleSystemOf(ctx.rules).combat.zoneAttack;
 
     // system rule: a base without combat.zoneAttack auto-hits, and the log says so

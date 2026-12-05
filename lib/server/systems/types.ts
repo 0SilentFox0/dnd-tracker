@@ -316,4 +316,12 @@ export interface SystemServer {
         character?: Record<string, SystemRoute>;
     };
     ai?: SystemAi;
+    /** Out-of-combat cast: returns a resources patch for what the spell's effects queue for the sheet (merged over the stored resources) */
+    utilityCast?: (input: {
+        participant: BattleParticipant;
+        effects: readonly { kind: string }[];
+        sl: number;
+        resources: Record<string, unknown>;
+        rules: Ruleset;
+    }) => Record<string, unknown> | undefined;
 }

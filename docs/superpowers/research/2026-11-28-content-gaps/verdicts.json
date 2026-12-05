@@ -2684,20 +2684,18 @@
       "gentle-hands": {
         "verdict": "PARTIAL",
         "keys": [
-          "CRIT"
+          "CHOICE"
         ]
       },
       "mending-gleam": {
         "verdict": "PARTIAL",
         "keys": [
-          "CRIT"
+          "RT"
         ]
       },
       "rotten-stream": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CRIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "falling-star": {
         "verdict": "PARTIAL",
@@ -2767,10 +2765,8 @@
         ]
       },
       "murk-bank": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVE_TEST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "howling-skull": {
         "verdict": "PARTIAL",
@@ -2865,40 +2861,32 @@
         "keys": []
       },
       "cleansed-slate": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "CRIT"
+          "SELF_ONLY_OOC"
         ]
       },
       "cruel-cut-boon": {
-        "verdict": "NONE",
-        "keys": [
-          "CRIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "draw-the-poison": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "CRIT"
+          "SELF_DAMAGE"
         ]
       },
       "merciful-tears": {
-        "verdict": "NONE",
-        "keys": [
-          "CRIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "reprieve": {
-        "verdict": "NONE",
-        "keys": [
-          "CRIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "septic-bloom": {
-        "verdict": "NONE",
-        "keys": [
-          "CRIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "burrow-pool": {
         "verdict": "NONE",
@@ -2968,10 +2956,8 @@
         ]
       },
       "deck-heave": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MOVE_TEST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "drowse-touch": {
         "verdict": "FULL",
@@ -2984,10 +2970,8 @@
         ]
       },
       "monk-fortitude": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "IGNORE_COND_MODS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "pinprick-doll": {
         "verdict": "PARTIAL",
@@ -3339,10 +3323,8 @@
         ]
       },
       "pain-turned-sweet": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "CRIT_TAKEN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "plague-mist": {
         "verdict": "NONE",
@@ -3375,11 +3357,8 @@
         ]
       },
       "warping-coil": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MC-ENDTEST",
-          "CRIT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unmake-minor-fiend": {
         "verdict": "NONE",
@@ -3483,22 +3462,16 @@
         ]
       },
       "calm-mind": {
-        "verdict": "NONE",
-        "keys": [
-          "TM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "second-chance-boon": {
-        "verdict": "NONE",
-        "keys": [
-          "TM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "snapped-laces-hex": {
-        "verdict": "NONE",
-        "keys": [
-          "TM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "unswayed-judge": {
         "verdict": "NARRATIVE",
@@ -3571,10 +3544,8 @@
         "keys": []
       },
       "reaper-mien": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "IMMUNITY_OVERRIDE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "sky-lift": {
         "verdict": "FULL",
@@ -3597,10 +3568,8 @@
         "keys": []
       },
       "winter-glare": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ADVANTAGE_STRIP"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "cinder-mantle": {
         "verdict": "PARTIAL",

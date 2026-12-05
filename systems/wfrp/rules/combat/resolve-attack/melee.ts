@@ -28,6 +28,7 @@ import {
 import {
     type AttackSetup,
     markFortune,
+    markFree,
 } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { withBlackpowder } from '@/systems/wfrp/rules/combat/resolve-attack/steps/blackpowder';
 import { resolveHelplessFor } from '@/systems/wfrp/rules/combat/resolve-attack/steps/helpless';
@@ -53,6 +54,7 @@ import {
     qualityParry,
 } from '@/systems/wfrp/rules/equipment/quality-effects';
 import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
+import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
 import {
     DODGE_REF,
     mergeModes,
@@ -330,7 +332,8 @@ function meleeOnce(
                       tracked,
                       counterCrit,
                       edition,
-                      attacker.basicInfo.name
+                      attacker.basicInfo.name,
+                      ctx
                   )
                 : tracked,
         trap,
@@ -353,7 +356,8 @@ function settleTrap(s: AttackSetup, r: MeleeOnce): ResolvedAttack {
             r.resolved,
             r.trap.crit,
             s.edition,
-            attacker.basicInfo.name
+            attacker.basicInfo.name,
+            s.ctx
         );
 
     const { attackerUpdate, line } = trapBladeResult({
@@ -379,7 +383,7 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
 
     const m = meleeContextOf(s);
 
-    const { result, fortune } = applyFortune<MeleeOnce>(
+    const { result, fortune, free } = applyFortune<MeleeOnce>(
         (preset, first) =>
             meleeOnce(
                 s,
@@ -391,7 +395,10 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
         s.fortuneInput,
         (r) => r.resolved.isHit,
         ctx.manualRoll,
-        { repeat: fateSpendsOn(ctx.rules) }
+        {
+            repeat: fateSpendsOn(ctx.rules),
+            free: freeRerollOf(ctx.attacker, 'failedTest'),
+        }
     );
 
     return withBlackpowder(
@@ -400,7 +407,7 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
         s.refs,
         markFortune(
             s,
-            negateByFate(ctx, settleTrap(s, result), edition),
+            markFree(s, negateByFate(ctx, settleTrap(s, result), edition), free),
             fortune
         )
     );

@@ -116,6 +116,8 @@
     "trapBladeBroken": "{name} ловить {weapon} бійця {attacker} і ламає її",
     "outOfRange": "{name}: {target} поза межею Extreme, пострілу немає",
     "swarmBite": "{swarm} обліплює {target}: {damage} рана",
+    "advantageDrained": "{source} забирає Advantage в {name}",
+    "freeReroll": "{name} безкоштовно перекидає (перший кидок {first})",
     "regenerates": "{name} регенерує {amount} ран",
     "regenCrit": "{name} загоює критичну рану",
     "attackMod": "{mod}: {sl} SL",
@@ -142,6 +144,7 @@
     "runDeclared": "{name} біжить: рух цього ходу подвоєно",
     "sprintResult": "{name} робить спринт (РУ {sl}): додатково {yards} ярдів руху",
     "sprintFailed": "{name} не вдається спринт (РУ {sl})",
+    "moveTestFailed": "{name} провалює тест під час руху і зупиняється на місці",
     "chargeMomentum": "{name} біжить на {target} з {yards} ярдів і отримує Momentum; дія має бути ближньою атакою",
     "chargeDeclared": "{name} біжить на {target}; дія має бути ближньою атакою",
     "leadershipFailed": "{name} витрачає Momentum: Лідерство провалено (РУ {sl})",
@@ -154,7 +157,13 @@
     "fumbleNote": "{name}: {note}",
     "fumbleAlly": "{name} помилково б'є {ally} (кубик одиниць: {sl} SL, влучання розв'язати вручну)",
     "fumbleAllyNone": "{name} не має союзника поруч і б'є сам себе по обличчю",
-    "targetSurrounded": "{name} в оточенні: шляху відступу немає"
+    "targetSurrounded": "{name} в оточенні: шляху відступу немає",
+    "critHealed": "{target}: вилікувано {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}",
+    "stabilised": "{target} стабілізовано",
+    "pendingCorruption": "{target}: порча {delta} — зарахувати після бою",
+    "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",
+    "critReaction": "{name} не витримує болю",
+    "critReacted": "{crit} ({note})"
   },
   "passion": {
     "frenzy": "Шал",

@@ -201,7 +201,10 @@ export const wfrpSoakSpellDamage: NonNullable<
                 const burned = fire ? withFireWounds(p, amount) : p;
 
                 return crit
-                    ? applyWfrpCrit(burned, crit, round, edition)
+                    ? applyWfrpCrit(burned, crit, round, edition, {
+                          rng: c.rng,
+                          rules: c.rules,
+                      })
                     : { participant: burned, message: '' };
             },
         }),

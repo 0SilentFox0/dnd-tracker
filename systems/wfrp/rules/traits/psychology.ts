@@ -5,10 +5,11 @@ import { resolvePercentileTest } from '../percentile';
 import type { FearEntry } from '../slots';
 import { wfrpState, withWfrpState } from '../state';
 import { PSYCHOLOGY_PASS_SL } from './constants';
+import { isUndead } from './creature';
 import { isFrenzied } from './frenzy';
 import { hatesTarget, isPsychImmune } from './passions';
 import { coolTarget, isSuccess, selfTest } from './psych-test';
-import { psychologyOf } from './read';
+import { frightensUndead, psychologyOf } from './read';
 
 import {
     dynamicTextRef,
@@ -260,12 +261,24 @@ export function wfrpPsychology(
         if (
             !inPlay(tester) ||
             psychologyOf(tester).length > 0 ||
-            isFrenzied(tester) ||
-            isPsychImmune(ps, tester.basicInfo.id, ctx.rules)
+            isFrenzied(tester)
         )
             continue;
 
-        testTester(tester, { ctx, edition, extended, fresh, threats, st });
+        const immune = isPsychImmune(ps, tester.basicInfo.id, ctx.rules);
+
+        const piercing = threats.filter((t) => frightensUndead(t.source));
+
+        if (immune && (!isUndead(tester) || piercing.length === 0)) continue;
+
+        testTester(tester, {
+            ctx,
+            edition,
+            extended,
+            fresh,
+            threats: immune ? piercing : threats,
+            st,
+        });
     }
 
     return st;
@@ -415,10 +428,19 @@ export function wfrpFearRound(
             Object.entries(fear).filter(([src]) => live.has(src))
         );
 
+        const immune =
+            isPsychImmune(ps, id, ctx.rules) &&
+            !(
+                isUndead(p) &&
+                Object.keys(kept).every((src) => {
+                    const source = ps.find((o) => o.basicInfo.id === src);
+
+                    return !!source && frightensUndead(source);
+                })
+            );
+
         const cleared =
-            !live.has(id) ||
-            isPsychImmune(ps, id, ctx.rules) ||
-            Object.keys(kept).length === 0;
+            !live.has(id) || immune || Object.keys(kept).length === 0;
 
         const cut = cleared ? undefined : kept;
 

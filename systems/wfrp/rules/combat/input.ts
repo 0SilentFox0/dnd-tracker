@@ -1,4 +1,5 @@
 import { FORTUNE_INPUT } from '../percentile/fortune';
+import { cannotSpendFortune } from '../percentile/no-fortune';
 import { wfrpState } from '../state';
 import { fateLeftOf } from './fate';
 
@@ -23,6 +24,9 @@ export function assertWfrpInput(system: SystemSlot, ctx: SystemInputCtx): void {
     const isFate = input.kind === 'notFail';
 
     const left = isFate ? fateLeftOf(actor) : (wfrpState(actor).fortune ?? 0);
+
+    if (!isFate && cannotSpendFortune(actor))
+        throw ruleErrorOf('action_rejected', WFRP_ERRORS.NO_FORTUNE);
 
     const need = input.kind === 'reroll' ? (input.rerolls ?? 1) : 1;
 

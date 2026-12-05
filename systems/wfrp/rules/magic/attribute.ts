@@ -5,6 +5,7 @@ import {
 } from '../conditions/catalog';
 import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
+import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { withConditionRule } from './condition-rules';
 import { wfrpResistTest } from './resist-test';
@@ -116,6 +117,7 @@ export function wfrpLoreAttribute(
             ...(entry.endTest && { endTest: entry.endTest }),
             ...(entry.lock && { lock: true as const }),
             ...(entry.roundTest && { roundTest: entry.roundTest }),
+            ...(entry.moveTest && { moveTest: entry.moveTest }),
             ...(entry.then && {
                 then: {
                     condition: entry.then.condition,
@@ -187,5 +189,19 @@ export function wfrpLoreAttribute(
         messages.push(...r.messages);
     }
 
-    return { participants, messages };
+    const body = applyWfrpBodyEffects(participants, cast?.effects ?? [], {
+        casterId: cast?.casterId,
+        targetIds,
+        woundedIds: cast?.woundedIds,
+        sl: cast?.sl ?? 0,
+        round,
+        rules,
+        rng: cast?.rng,
+        map: cast?.map,
+    });
+
+    return {
+        participants: body.participants,
+        messages: [...messages, ...body.messages],
+    };
 }

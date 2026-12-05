@@ -30,7 +30,7 @@ import type {
     CorruptionUndoInput,
 } from '@/systems/wfrp/server/corruption-schemas';
 
-function prepare({ access, character }: CharacterGate) {
+export function prepare({ access, character }: CharacterGate) {
     const corruption = ruleSystemOf(access.campaign.rules).corruption;
 
     if (!corruption)
@@ -42,15 +42,15 @@ function prepare({ access, character }: CharacterGate) {
     return { planGrant, planUndo: planCorruptionUndo };
 }
 
-type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+export type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 
-type LockedCharacter = NonNullable<
+export type LockedCharacter = NonNullable<
     Awaited<ReturnType<typeof lockCharacters>> extends Map<string, infer V>
         ? V
         : never
 >;
 
-function withLockedCharacter<T>(
+export function withLockedCharacter<T>(
     { access, character }: CharacterGate,
     run: (tx: Tx, locked: LockedCharacter) => Promise<T>
 ) {
@@ -72,7 +72,7 @@ function withLockedCharacter<T>(
     });
 }
 
-async function saveCorruption(
+export async function saveCorruption(
     tx: Tx,
     characterId: string,
     locked: LockedCharacter,
@@ -93,89 +93,65 @@ export async function grantCorruption(
     gate: CharacterGate,
     input: CorruptionGrantInput
 ): Promise<CorruptionGrantResult> {
-    const { access, character } = gate;
-
-    const corruption = prepare(gate);
-
-    const campaignId = access.campaign.id;
+    prepare(gate);
 
     if (
         'exposure' in input &&
-        editionOf(access.campaign.rules).magicModel !== 'canon5e'
+        editionOf(gate.access.campaign.rules).magicModel !== 'canon5e'
     )
         throw new ContentError(
             WFRP_ERRORS.CORRUPTION_EXPOSURE_UNSUPPORTED,
             409
         );
 
-    return withLockedCharacter(gate, async (tx, locked) => {
-        const grantId = randomUUID();
+    return withLockedCharacter(gate, (tx, locked) =>
+        grantCorruptionIn(gate, tx, locked, input)
+    );
+}
 
-        const characteristics = readCharacteristics(locked);
+export async function grantCorruptionIn(
+    gate: CharacterGate,
+    tx: Tx,
+    locked: LockedCharacter,
+    input: CorruptionGrantInput
+): Promise<CorruptionGrantResult> {
+    const { access, character } = gate;
 
-        const at = new Date().toISOString();
+    const corruption = prepare(gate);
 
-        const plan =
-            'exposure' in input
-                ? planExposureTest({
-                      characteristics,
-                      ...input.exposure,
-                      rng: Math.random,
-                  })
-                : undefined;
+    const campaignId = access.campaign.id;
 
-        const exposure =
-            plan && 'exposure' in input
-                ? { ...input.exposure, test: plan.test }
-                : undefined;
+    const grantId = randomUUID();
 
-        const points = plan
-            ? plan.points
-            : (input as { points: number }).points;
+    const characteristics = readCharacteristics(locked);
 
-        if (points === 0) {
-            const current = characteristics.corruption ?? EMPTY_CORRUPTION;
+    const at = new Date().toISOString();
 
-            const summary = {
-                points: 0,
-                total: current.points,
-                threshold: corruptionThreshold(characteristics),
-                exposure,
-            };
+    const plan =
+        'exposure' in input
+            ? planExposureTest({
+                  characteristics,
+                  ...input.exposure,
+                  rng: Math.random,
+              })
+            : undefined;
 
-            await writeCharacterLog(tx, [
-                {
-                    campaignId,
-                    characterId: character.id,
-                    actorUserId: access.userId,
-                    kind: 'corruption',
-                    data: {
-                        reason: input.reason,
-                        points: 0,
-                        total: summary.total,
-                        threshold: summary.threshold,
-                        mutation: false,
-                        summary,
-                    },
-                },
-            ]);
+    const exposure =
+        plan && 'exposure' in input
+            ? { ...input.exposure, test: plan.test }
+            : undefined;
 
-            return { corruption: current, summary };
-        }
+    const points = plan ? plan.points : (input as { points: number }).points;
 
-        const { state, summary } = corruption.planGrant({
-            characteristics,
-            rules: access.campaign.rules,
-            points,
-            reason: input.reason,
+    if (points === 0) {
+        const current = characteristics.corruption ?? EMPTY_CORRUPTION;
+
+        const summary = {
+            points: 0,
+            total: current.points,
+            threshold: corruptionThreshold(characteristics),
             exposure,
-            rng: Math.random,
-            species: corruptionSpeciesOf({ name: character.race }),
-            id: grantId,
-            at,
-        });
-
-        await saveCorruption(tx, character.id, locked, state);
+        };
 
         await writeCharacterLog(tx, [
             {
@@ -184,20 +160,53 @@ export async function grantCorruption(
                 actorUserId: access.userId,
                 kind: 'corruption',
                 data: {
-                    grantId,
                     reason: input.reason,
-                    points,
+                    points: 0,
                     total: summary.total,
                     threshold: summary.threshold,
-                    mutation: !!summary.mutation,
-                    ...(summary.soulLost && { soulLost: summary.soulLost }),
+                    mutation: false,
                     summary,
                 },
             },
         ]);
 
-        return { grantId, corruption: state, summary };
+        return { corruption: current, summary };
+    }
+
+    const { state, summary } = corruption.planGrant({
+        characteristics,
+        rules: access.campaign.rules,
+        points,
+        reason: input.reason,
+        exposure,
+        rng: Math.random,
+        species: corruptionSpeciesOf({ name: character.race }),
+        id: grantId,
+        at,
     });
+
+    await saveCorruption(tx, character.id, locked, state);
+
+    await writeCharacterLog(tx, [
+        {
+            campaignId,
+            characterId: character.id,
+            actorUserId: access.userId,
+            kind: 'corruption',
+            data: {
+                grantId,
+                reason: input.reason,
+                points,
+                total: summary.total,
+                threshold: summary.threshold,
+                mutation: !!summary.mutation,
+                ...(summary.soulLost && { soulLost: summary.soulLost }),
+                summary,
+            },
+        },
+    ]);
+
+    return { grantId, corruption: state, summary };
 }
 
 export async function undoCorruption(
@@ -234,3 +243,18 @@ export async function undoCorruption(
         return { corruption: result.state };
     });
 }
+
+/** One write for the sheet columns the settle step touches */
+export const saveSettled = (
+    tx: Tx,
+    characterId: string,
+    characteristics: object,
+    resources: Record<string, unknown>
+) =>
+    tx.character.update({
+        where: { id: characterId },
+        data: {
+            characteristics: characteristicsJson(characteristics),
+            resources: characteristicsJson(resources),
+        },
+    });

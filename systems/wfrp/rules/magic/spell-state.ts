@@ -1,10 +1,91 @@
+import { AILMENTS_MAX } from '../downtime/types';
+
+import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/is-record';
 
 interface WfrpRoundTest {
     test: string;
     difficulty?: string;
     at: 'roundStart' | 'roundEnd';
-    onFail: 'loseTurn' | { condition: string; levels?: number };
+    onFail: 'loseTurn' | { condition: string; levels?: number } | { pending: number };
+}
+
+export interface WfrpMoveTest {
+    test: string;
+    difficulty?: string;
+    onFail: { condition: string; levels?: number };
+}
+
+export interface WfrpPendingAilment {
+    kind: 'festering' | 'disease';
+    op: 'inflict' | 'cure';
+    label?: string;
+}
+
+/** Corruption and ailments a battle earned; written to `resources.wfrpPending` and settled on the sheet */
+export interface WfrpPending {
+    corruption?: number;
+    ailments?: WfrpPendingAilment[];
+}
+
+const QUEUE_BOUND = 99;
+
+/** The resources schema drops a queue value beyond this bound */
+const clampQueue = (n: number) => clamp(n, -QUEUE_BOUND, QUEUE_BOUND);
+
+const readAilment = (a: unknown): WfrpPendingAilment[] =>
+    isRecord(a) &&
+    (a.kind === 'festering' || a.kind === 'disease') &&
+    (a.op === 'inflict' || a.op === 'cure')
+        ? [
+              {
+                  kind: a.kind,
+                  op: a.op,
+                  ...(typeof a.label === 'string' && { label: a.label.slice(0, 60) }),
+              },
+          ]
+        : [];
+
+export function readPending(raw: unknown): WfrpPending {
+    if (!isRecord(raw)) return {};
+
+    const ailments = Array.isArray(raw.ailments)
+        ? raw.ailments.flatMap(readAilment).slice(0, AILMENTS_MAX)
+        : [];
+
+    return {
+        ...(typeof raw.corruption === 'number' &&
+            Number.isInteger(raw.corruption) &&
+            raw.corruption !== 0 && { corruption: clampQueue(raw.corruption) }),
+        ...(ailments.length > 0 && { ailments }),
+    };
+}
+
+export const pendingOf = (
+    resources: Record<string, unknown> | null | undefined
+): WfrpPending => readPending(resources?.wfrpPending);
+
+export const isPendingEmpty = (p: WfrpPending): boolean =>
+    p.corruption === undefined && !p.ailments?.length;
+
+export function mergePending(a: WfrpPending, b: WfrpPending): WfrpPending {
+    const corruption = clampQueue((a.corruption ?? 0) + (b.corruption ?? 0));
+
+    const ailments = [...(a.ailments ?? []), ...(b.ailments ?? [])].slice(0, AILMENTS_MAX);
+
+    return {
+        ...(corruption !== 0 && { corruption }),
+        ...(ailments.length > 0 && { ailments }),
+    };
+}
+
+export interface WfrpSpellState {
+    /** Spell rules attached to the bearer's conditions, by condition key */
+    conditionRules?: WfrpConditionRules;
+    /** Round until which the death timer of a stabilised fighter stands still */
+    stabilisedUntil?: number;
+    /** Corruption and ailments earned in this battle */
+    pending?: WfrpPending;
 }
 
 /** Rules a spell attached to one condition of the bearer; erased with the condition */
@@ -12,6 +93,7 @@ export interface WfrpConditionRule {
     endTest?: string;
     lock?: true;
     roundTest?: WfrpRoundTest;
+    moveTest?: WfrpMoveTest;
     then?: { condition: string; levels?: number; rounds?: number };
     /** Round from which `then` may fire */
     untilRound?: number;
@@ -31,6 +113,8 @@ function readRule(raw: unknown): WfrpConditionRule | undefined {
 
     const then = raw.then;
 
+    const mt = raw.moveTest;
+
     const rule: WfrpConditionRule = {
         ...(str(raw.endTest) && { endTest: raw.endTest }),
         ...(raw.lock === true && { lock: true as const }),
@@ -38,7 +122,8 @@ function readRule(raw: unknown): WfrpConditionRule | undefined {
             str(rt.test) &&
             (rt.at === 'roundStart' || rt.at === 'roundEnd') &&
             (rt.onFail === 'loseTurn' ||
-                (isRecord(rt.onFail) && str(rt.onFail.condition))) && {
+                (isRecord(rt.onFail) &&
+                    (str(rt.onFail.condition) || num(rt.onFail.pending)))) && {
                 roundTest: {
                     test: rt.test,
                     ...(str(rt.difficulty) && { difficulty: rt.difficulty }),
@@ -46,7 +131,12 @@ function readRule(raw: unknown): WfrpConditionRule | undefined {
                     onFail:
                         rt.onFail === 'loseTurn'
                             ? ('loseTurn' as const)
-                            : {
+                            : num((rt.onFail as { pending?: unknown }).pending)
+                              ? {
+                                    pending: (rt.onFail as { pending: number })
+                                        .pending,
+                                }
+                              : {
                                   condition: (rt.onFail as { condition: string })
                                       .condition,
                                   ...(num((rt.onFail as { levels?: unknown }).levels) && {
@@ -54,6 +144,19 @@ function readRule(raw: unknown): WfrpConditionRule | undefined {
                                           .levels,
                                   }),
                               },
+                },
+            }),
+        ...(isRecord(mt) &&
+            str(mt.test) &&
+            isRecord(mt.onFail) &&
+            str(mt.onFail.condition) && {
+                moveTest: {
+                    test: mt.test,
+                    ...(str(mt.difficulty) && { difficulty: mt.difficulty }),
+                    onFail: {
+                        condition: mt.onFail.condition,
+                        ...(num(mt.onFail.levels) && { levels: mt.onFail.levels }),
+                    },
                 },
             }),
         ...(isRecord(then) &&
@@ -70,18 +173,22 @@ function readRule(raw: unknown): WfrpConditionRule | undefined {
     return Object.keys(rule).length > 0 ? rule : undefined;
 }
 
-export function readSpellState(raw: Record<string, unknown>): {
-    conditionRules?: WfrpConditionRules;
-} {
-    if (!isRecord(raw.conditionRules)) return {};
+export function readSpellState(raw: Record<string, unknown>): WfrpSpellState {
+    const rules = isRecord(raw.conditionRules)
+        ? Object.fromEntries(
+              Object.entries(raw.conditionRules).flatMap(([k, v]) => {
+                  const rule = readRule(v);
 
-    const rules = Object.fromEntries(
-        Object.entries(raw.conditionRules).flatMap(([k, v]) => {
-            const rule = readRule(v);
+                  return rule ? [[k, rule]] : [];
+              })
+          )
+        : {};
 
-            return rule ? [[k, rule]] : [];
-        })
-    );
+    const pending = readPending(raw.pending);
 
-    return Object.keys(rules).length > 0 ? { conditionRules: rules } : {};
+    return {
+        ...(Object.keys(rules).length > 0 && { conditionRules: rules }),
+        ...(num(raw.stabilisedUntil) && { stabilisedUntil: raw.stabilisedUntil }),
+        ...(!isPendingEmpty(pending) && { pending }),
+    };
 }

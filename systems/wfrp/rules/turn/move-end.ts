@@ -8,6 +8,7 @@ import { wfrpState, withWfrpState } from '../state';
 import { isSwarm } from '../traits/creature';
 import { frenzyMoveAllowed, isFrenzied } from '../traits/frenzy';
 import { isBiggerThan } from '../traits/size';
+import { wfrpMoveTest } from './move-test';
 
 import { EffectMarker } from '@/lib/constants/battle';
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
@@ -100,7 +101,21 @@ function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {
 
 /** Moving loses the Aim bonus (p165) */
 export function wfrpOnMoveEnd(ctx: MoveEndCtx): TurnHookResult {
-    const out = moveEndChecks(ctx);
+    const checked = moveEndChecks(ctx);
+
+    const tested = wfrpMoveTest({
+        ...ctx,
+        participants: checked.participants,
+        mover:
+            checked.participants.find(
+                (p) => p.basicInfo.id === ctx.mover.basicInfo.id
+            ) ?? ctx.mover,
+    });
+
+    const out = {
+        participants: tested.participants,
+        messages: [...checked.messages, ...tested.messages],
+    };
 
     if (
         editionOf(ctx.rules).actionsModel !== 'canon' ||

@@ -54,6 +54,13 @@ export const psychologyOf = (
             : []
     );
 
+/** A Fear or Terror source that also frightens Undead despite their immunity */
+export const frightensUndead = (p: BattleParticipant): boolean =>
+    traitEffects(resolvedAbilitiesOf(p)).some(
+        (e) =>
+            e.kind === 'wfrpPsychology' && e.ignoreImmunity?.includes('undead')
+    );
+
 export const CANON_SIZES = [
     'small',
     'average',

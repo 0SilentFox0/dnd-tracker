@@ -3,7 +3,7 @@ import { fateLeftOf } from './fate';
 import { participantStats } from './participant';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/utils/battle/kit';
+import { removeEffects, textRef } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -77,13 +77,21 @@ export function startDeathTimer(p: BattleParticipant): BattleParticipant {
     return tb <= 0 ? kill(p) : withWfrpState(p, { dyingRounds: tb });
 }
 
-/** One round of the death timer for an unconscious fighter; null when none runs */
+/** One round of the death timer for an unconscious fighter; null when none runs or a stabilising spell holds it */
 export function tickDeathTimer(
-    p: BattleParticipant
+    p: BattleParticipant,
+    round?: number
 ): { participant: BattleParticipant; died: boolean; left: number } | null {
-    const left = wfrpState(p).dyingRounds;
+    const { dyingRounds: left, stabilisedUntil } = wfrpState(p);
 
     if (left === undefined || isOutOfFight(p)) return null;
+
+    if (
+        stabilisedUntil !== undefined &&
+        round !== undefined &&
+        round < stabilisedUntil
+    )
+        return null;
 
     if (left <= 1) {
         const participant = kill(withWfrpState(p, { dyingRounds: undefined }));
@@ -106,3 +114,42 @@ export const clearDeathTimer = (p: BattleParticipant): BattleParticipant =>
     wfrpState(p).dyingRounds === undefined
         ? p
         : withWfrpState(p, { dyingRounds: undefined });
+
+const CRIT_KEY = 'wfrp:crit:';
+
+const isAmputation = (key: string) => key.split(':')[3] === 'amputated';
+
+/** Heals `n` Critical Wounds: the newest crit effects go (never an amputation) and a count within TB ends the death timer */
+export function healCritWounds(p: BattleParticipant, n: number): BattleParticipant {
+    const ids: string[] = [];
+
+    for (const e of [...p.battleData.activeEffects].reverse()) {
+        const key = e.abilityKey ?? '';
+
+        if (!key.startsWith(CRIT_KEY) || isAmputation(key)) continue;
+
+        const crit = key.split(':')[2];
+
+        if (!ids.includes(crit)) ids.push(crit);
+    }
+
+    const gone = new Set(ids.slice(0, n));
+
+    const stripped = removeEffects(p, (e) => {
+        const key = e.abilityKey ?? '';
+
+        return (
+            key.startsWith(CRIT_KEY) &&
+            !isAmputation(key) &&
+            gone.has(key.split(':')[2])
+        );
+    }).participant;
+
+    const wounds = Math.max(0, critWoundsOf(stripped) - n);
+
+    const next = withWfrpState(stripped, { critWounds: wounds || undefined });
+
+    return wounds <= (participantStats(next)?.tb ?? 0)
+        ? clearDeathTimer(next)
+        : next;
+}

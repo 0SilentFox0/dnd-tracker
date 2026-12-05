@@ -51,6 +51,7 @@ const WfrpPsychologySchema = z.strictObject({
     kind: z.literal('wfrpPsychology'),
     psychology: z.enum(PSYCHOLOGY_KINDS),
     value: WfrpRatingSchema,
+    ignoreImmunity: z.array(z.literal('undead')).min(1).max(1).optional(),
 });
 
 const WfrpPassionSchema = z
@@ -149,6 +150,67 @@ export const WfrpCleanseSchema = z
         }
     );
 
+const small = (min: number, max: number) =>
+    z.number().refine((n) => Number.isInteger(n) && n >= min && n <= max);
+
+const word = <T extends string>(...values: T[]) =>
+    z.string().refine((v): v is T => values.includes(v as T));
+
+const text = (max: number) =>
+    z.string().refine((s) => s.length > 0 && s.length <= max);
+
+/** Validated in full but published as `{}`: nested shapes would not fit the OpenAPI size budget */
+const opaque = <S extends z.ZodType>(schema: S) =>
+    z.custom<z.infer<S>>((v) => schema.safeParse(v).success);
+
+const TestSchema = z.strictObject({
+    test: z.string().min(1).max(40),
+    difficulty: z.string().min(1).max(20).optional(),
+});
+
+export const WfrpCritSchema = z
+    .strictObject({
+        kind: z.literal('wfrpCrit'),
+        op: word('heal', 'stabilise'),
+        count: small(1, 3).optional(),
+        perSl: small(1, 6).optional(),
+        rounds: opaque(EntryRoundsSchema).optional(),
+    })
+    .refine((e) => (e.op === 'stabilise') === (e.rounds !== undefined), {
+        message: 'validation.invalid',
+        path: ['rounds'],
+    });
+
+export const WfrpCorruptionSchema = z.strictObject({
+    kind: z.literal('wfrpCorruption'),
+    delta: z.number().refine((n) => Number.isInteger(n) && n !== 0 && Math.abs(n) <= 3),
+    perSl: small(1, 6).optional(),
+    test: opaque(TestSchema).optional(),
+});
+
+export const AILMENT_KINDS = ['festering', 'disease'] as const;
+
+export const WfrpAilmentSchema = z.strictObject({
+    kind: z.literal('wfrpAilment'),
+    ailment: word(...AILMENT_KINDS),
+    op: word('inflict', 'cure'),
+    label: text(60).optional(),
+    when: word('wounded').optional(),
+    test: opaque(TestSchema).optional(),
+});
+
+const OnFailSchema = z.strictObject({
+    condition: z.string().min(1).max(40),
+    levels: small(1, 3).optional(),
+});
+
+export const WfrpOnCritTakenSchema = z.strictObject({
+    kind: z.literal('wfrpOnCritTaken'),
+    test: text(40),
+    difficulty: text(20).optional(),
+    onFail: opaque(z.array(OnFailSchema).min(1).max(3)),
+});
+
 export const WfrpTestModSchema = z
     .strictObject({
         kind: z.literal('wfrpTestMod'),
@@ -166,6 +228,26 @@ export const WfrpTestModSchema = z
             e.difficultyStep !== undefined,
         { message: 'abilities.validation.testModEmpty' }
     );
+
+export const WfrpNoFortuneSchema = z.strictObject({
+    kind: z.literal('wfrpNoFortune'),
+});
+
+export const WfrpIgnoreConditionModsSchema = z.strictObject({
+    kind: z.literal('wfrpIgnoreConditionMods'),
+    scope: z.enum(['all', 'mental']),
+});
+
+export const WfrpRerollSchema = z.strictObject({
+    kind: z.literal('wfrpReroll'),
+    on: z.enum(['failedTest', 'critInflicted']),
+    mode: z.enum(['reroll', 'keepBetter']),
+});
+
+export const WfrpAdvantageDrainSchema = z.strictObject({
+    kind: z.literal('wfrpAdvantageDrain'),
+    rangeFt: withCast(z.number().int().min(5).max(600)),
+});
 
 export const WfrpWeaponQualitySchema = z
     .strictObject({
@@ -243,9 +325,19 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCastModSchema,
     WfrpFortuneSchema,
     WfrpCleanseSchema,
+    WfrpCritSchema,
+    WfrpCorruptionSchema,
+    WfrpAilmentSchema,
+    WfrpOnCritTakenSchema,
+    WfrpNoFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpAdvantageDrainSchema,
+    WfrpRerollSchema,
     WfrpWeaponQualitySchema,
     WfrpSpellListSchema,
     WfrpDowntimeModSchema,
 ] as const;
+
+export type WfrpReroll = z.infer<typeof WfrpRerollSchema>;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

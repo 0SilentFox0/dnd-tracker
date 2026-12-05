@@ -3,7 +3,9 @@ import { spellPowerIssues } from './spell-damage';
 import {
     castValueIssues,
     CHAR_STAT_KEYS,
+    grantMiscOk,
     isSelfCleanse,
+    onCritTakenOk,
     type SupportEffect,
     supportKindOf,
     UNTIMED_SUPPORTS,
@@ -28,6 +30,8 @@ import {
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
+
+const UTILITY_BODY_KINDS = ['wfrpCorruption', 'wfrpAilment', 'wfrpCrit'];
 
 export const GRIM_SPELL_KINDS = [
     'petty',
@@ -282,6 +286,12 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
     if (!ability || nested.length === 0)
         return void issues.push('grantAbility needs an ability with effects');
 
+    if (
+        rec.consumeOnUse !== true &&
+        nested.some((n) => isRecord(n) && n.kind === 'wfrpReroll')
+    )
+        issues.push('wfrpReroll must be a one-shot grant (consumeOnUse)');
+
     for (const n of nested) {
         const e = isRecord(n) ? n : {};
 
@@ -292,6 +302,8 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 GRANT_TRAIT_KINDS.includes(e.kind)) ||
             (e.kind === 'wfrpTestMod' &&
                 WfrpTestModSchema.safeParse(e).success) ||
+            (e.kind === 'wfrpOnCritTaken' && onCritTakenOk(e)) ||
+            grantMiscOk(e) ||
             (e.kind === 'wfrpCastMod' &&
                 WfrpCastModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpWeaponQuality' &&
@@ -426,7 +438,7 @@ function targetingIssues(
 
     if (effect.supports.length > 0) {
         const hostileOnly =
-            effect.supports.every((s) => s === 'grant') &&
+            effect.supports.every((s) => s === 'grant' || s === 'body') &&
             (kind === 'enemy' ||
                 ((kind === 'area' || kind === 'template') && side === 'enemy'));
 
@@ -448,7 +460,9 @@ function targetingIssues(
             const fits =
                 support === 'charm'
                     ? kind === 'enemy'
-                    : support === 'fortune' ||
+                    : support === 'body'
+                      ? true
+                      : support === 'fortune' ||
                         support === 'summon' ||
                         support === 'choice'
                       ? kind === 'self'
@@ -689,8 +703,17 @@ export function spellIssues(row: Row): string[] {
     )
         issues.push('concentration must be a boolean on a native spell');
 
+    const tabled = effects.filter(
+        (e) =>
+            !(
+                row.executionMode === 'utility' &&
+                isRecord(e) &&
+                UTILITY_BODY_KINDS.includes(String(e.kind))
+            )
+    );
+
     if (manual) {
-        if (effects.length > 0 || attribute || dice !== 0 || flat)
+        if (tabled.length > 0 || attribute || dice !== 0 || flat)
             issues.push(
                 'manual spells carry no effect, attribute, dice or damageBonus (the table resolves them)'
             );

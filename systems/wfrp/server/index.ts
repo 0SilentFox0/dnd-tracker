@@ -1,8 +1,23 @@
 import type { SystemServer } from '@/lib/server/systems/types';
 import { hitModelHeroStats, hitModelUnitStats } from '@/lib/utils/battle/kit';
 import {
+    WfrpAdvantageDrainSchema,
+    WfrpAilmentSchema,
     WfrpApValueSchema,
+    WfrpCastModSchema,
+    WfrpCleanseSchema,
+    WfrpCorruptionSchema,
+    WfrpCritSchema,
+    WfrpDowntimeModSchema,
+    WfrpFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpNoFortuneSchema,
+    WfrpOnCritTakenSchema,
     WfrpRatingSchema,
+    WfrpRerollSchema,
+    WfrpSpellListSchema,
+    WfrpTestModSchema,
+    WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import {
     CharacteristicsSchema,
@@ -29,6 +44,7 @@ import { WFRP_LEGACY_INPUT } from '@/systems/wfrp/server/legacy-input';
 import { WFRP_OPERATIONS } from '@/systems/wfrp/server/operations';
 import { wfrpLearnedSpells } from '@/systems/wfrp/server/participant/learned-spells';
 import { WFRP_ROUTES } from '@/systems/wfrp/server/routes';
+import { wfrpUtilityCast } from '@/systems/wfrp/server/utility-cast';
 
 export const WFRP_MODULE_SERVER: SystemServer = {
     participant: {
@@ -61,6 +77,21 @@ export const WFRP_MODULE_SERVER: SystemServer = {
                 [WfrpApValueSchema, 'WfrpApValue'],
                 [WfrpRatingSchema, 'WfrpRating'],
                 [QualityRefSchema, 'WfrpQualityRef'],
+                [WfrpCleanseSchema, 'WfrpCleanse'],
+                [WfrpCritSchema, 'WfrpCrit'],
+                [WfrpCorruptionSchema, 'WfrpCorruption'],
+                [WfrpAilmentSchema, 'WfrpAilment'],
+                [WfrpOnCritTakenSchema, 'WfrpOnCritTaken'],
+                [WfrpNoFortuneSchema, 'WfrpNoFortune'],
+                [WfrpIgnoreConditionModsSchema, 'WfrpIgnoreConditionMods'],
+                [WfrpAdvantageDrainSchema, 'WfrpAdvantageDrain'],
+                [WfrpRerollSchema, 'WfrpReroll'],
+                [WfrpFortuneSchema, 'WfrpFortune'],
+                [WfrpTestModSchema, 'WfrpTestMod'],
+                [WfrpCastModSchema, 'WfrpCastMod'],
+                [WfrpWeaponQualitySchema, 'WfrpWeaponQuality'],
+                [WfrpSpellListSchema, 'WfrpSpellList'],
+                [WfrpDowntimeModSchema, 'WfrpDowntimeMod'],
             ],
         },
     },
@@ -85,4 +116,5 @@ export const WFRP_MODULE_SERVER: SystemServer = {
     routes: WFRP_ROUTES,
     battle: WFRP_BATTLE_ROUTES,
     ai: WFRP_AI,
+    utilityCast: wfrpUtilityCast,
 };

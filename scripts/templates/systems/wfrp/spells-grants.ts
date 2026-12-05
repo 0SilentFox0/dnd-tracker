@@ -4,11 +4,22 @@ import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { expandDice } from '@/lib/utils/common/dice';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
+    WfrpAdvantageDrainSchema,
+    WfrpAilmentSchema,
     WfrpCleanseSchema,
+    WfrpCorruptionSchema,
+    WfrpCritSchema,
     WfrpFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpNoFortuneSchema,
+    WfrpOnCritTakenSchema,
+    WfrpRerollSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
+import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
+import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 
 const FUNCTIONS = ['floor', 'ceil', 'round', 'max', 'min', 'abs'];
 
@@ -65,6 +76,7 @@ export type SupportEffect =
     | 'stat'
     | 'fortune'
     | 'cleanse'
+    | 'body'
     | 'summon'
     | 'choice';
 
@@ -73,6 +85,7 @@ export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
     'summon',
     'choice',
     'cleanse',
+    'body',
 ];
 
 export const CHAR_STAT_KEYS: readonly string[] = Object.values(CHAR_STATS);
@@ -82,6 +95,45 @@ export const isSelfCleanse = (e: Record<string, unknown>): boolean =>
     e.kind === 'wfrpCleanse' &&
     e.affects === 'self' &&
     WfrpCleanseSchema.safeParse(e).success;
+
+const BODY_SCHEMAS = [WfrpCritSchema, WfrpCorruptionSchema, WfrpAilmentSchema];
+
+const testOk = (test: unknown, difficulty: unknown): boolean =>
+    typeof test === 'string' &&
+    WFRP_TEST_KEYS.includes(test) &&
+    (difficulty === undefined ||
+        (typeof difficulty === 'string' && difficulty in DIFFICULTY_SL));
+
+/** Crit, corruption and ailment effects: tests must be wfrp tests with a known difficulty */
+export function bodyEffectOk(e: Record<string, unknown>): boolean {
+    if (!BODY_SCHEMAS.some((s) => s.safeParse(e).success)) return false;
+
+    return !isRecord(e.test) || testOk(e.test.test, e.test.difficulty);
+}
+
+const MISC_GRANT_SCHEMAS = [
+    WfrpNoFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpAdvantageDrainSchema,
+    WfrpRerollSchema,
+];
+
+/** Test-mod flags, the Advantage drain aura */
+export const grantMiscOk = (e: Record<string, unknown>): boolean =>
+    MISC_GRANT_SCHEMAS.some((s) => s.safeParse(e).success);
+
+/** A grant's crit reaction: a wfrp test, known difficulty, wfrp conditions */
+export const onCritTakenOk = (e: Record<string, unknown>): boolean => {
+    const parsed = WfrpOnCritTakenSchema.safeParse(e);
+
+    return (
+        parsed.success &&
+        testOk(parsed.data.test, parsed.data.difficulty) &&
+        parsed.data.onFail.every((f) =>
+            (WFRP_CONDITION_KEYS as readonly string[]).includes(f.condition)
+        )
+    );
+};
 
 /** Non-damage effects the wfrp engine honours: sense flag and speed modifier (timed, on self or an ally), charm (on an enemy) */
 export function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
@@ -111,6 +163,12 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
 
     if (e.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(e).success)
         return 'cleanse';
+
+    if (
+        (e.kind === 'wfrpCrit' || e.kind === 'wfrpCorruption' || e.kind === 'wfrpAilment') &&
+        bodyEffectOk(e)
+    )
+        return 'body';
 
     if (e.kind === 'summon') return 'summon';
 

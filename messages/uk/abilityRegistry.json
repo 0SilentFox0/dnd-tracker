@@ -128,150 +128,6 @@
         }
       }
     },
-    "wfrpArmour": {
-      "label": "WFRP: Броня",
-      "fields": {
-        "head": "Голова",
-        "body": "Тулуб",
-        "arm": "Руки",
-        "leg": "Ноги"
-      }
-    },
-    "wfrpWard": {
-      "label": "WFRP: Оберіг (Ward)",
-      "fields": {
-        "value": "Поріг (d10 ≥)",
-        "vs": {
-          "magical": "Лише магія",
-          "ranged": "Лише дальні"
-        }
-      }
-    },
-    "wfrpSize": {
-      "label": "WFRP: Розмір",
-      "fields": {
-        "size": "Розмір"
-      },
-      "options": {
-        "size": {
-          "tiny": "Крихітний",
-          "little": "Малий",
-          "small": "Дрібний",
-          "average": "Середній",
-          "large": "Великий",
-          "enormous": "Величезний",
-          "monstrous": "Монструозний"
-        }
-      }
-    },
-    "wfrpPsychology": {
-      "label": "WFRP: Психологія",
-      "fields": {
-        "psychology": "Вид",
-        "value": "Значення (X)"
-      },
-      "options": {
-        "psychology": {
-          "fear": "Страх",
-          "terror": "Жах"
-        }
-      }
-    },
-    "wfrpPassion": {
-      "label": "WFRP: Пристрасть",
-      "fields": {
-        "passion": "Вид",
-        "group": "Цільова група"
-      },
-      "options": {
-        "passion": {
-          "frenzy": "Шал",
-          "hatred": "Ненависть",
-          "animosity": "Ворожість"
-        }
-      }
-    },
-    "wfrpAttack": {
-      "label": "WFRP: Атака-риса",
-      "fields": {
-        "attack": "Атака",
-        "damage": "Шкода +X",
-        "rangeFt": "Дальність, фути",
-        "magical": "Магічна",
-        "breath": "Тип дихання",
-        "free": "Вільна атака"
-      },
-      "options": {
-        "attack": {
-          "bite": "Укус",
-          "claw": "Кіготь",
-          "breath": "Дихання",
-          "weapon": "Зброя",
-          "ranged": "Дальня"
-        },
-        "breath": {
-          "acid": "Кислота",
-          "cold": "Холод",
-          "electricity": "Електрика",
-          "fire": "Вогонь",
-          "poison": "Отрута",
-          "smoke": "Дим"
-        }
-      }
-    },
-    "wfrpTalent": {
-      "label": "WFRP: Талант",
-      "fields": {
-        "talent": "Талант"
-      },
-      "options": {
-        "talent": {
-          "ambidextrous": "Амбідекстр",
-          "dualWielder": "Двозбройний",
-          "trickRider": "Майстер верхової їзди"
-        }
-      }
-    },
-    "wfrpCreature": {
-      "label": "WFRP: Риса істоти",
-      "fields": {
-        "trait": "Риса",
-        "rating": "Рейтинг"
-      },
-      "options": {
-        "trait": {
-          "swarm": "Рій",
-          "fly": "Політ",
-          "painless": "Безболісний",
-          "undead": "Нежить"
-        }
-      }
-    },
-    "wfrpTestMod": {
-      "label": "WFRP: Модифікатор тесту",
-      "fields": {
-        "test": "Ключ тесту (напр. lore, lore:law, wp, magick)",
-        "sl": "SL",
-        "advantage": "Режим",
-        "difficultyStep": "Кроки складності (+ легше)",
-        "target": "Кому",
-        "rangeFt": "Аура (фт)"
-      },
-      "options": {
-        "advantage": {
-          "advantage": "Перевага",
-          "disadvantage": "Недолік"
-        },
-        "target": {
-          "self": "Собі",
-          "allAllies": "Усім союзникам",
-          "allEnemies": "Усім ворогам"
-        }
-      }
-    },
-    "wfrpRegenerate": {
-      "label": "WFRP: Регенерація"
-    },
     "forcedAction": {
       "label": "Примусова дія"
     },
@@ -306,104 +162,6 @@
           "floor": "Мінімальне значення",
           "missToHit": "Промах стає влучанням",
           "addDice": "Додати кістки"
-        }
-      }
-    },
-    "wfrpCastMod": {
-      "label": "WFRP: Модифікатор касту",
-      "fields": {
-        "direction": "Застосовується до",
-        "sl": "SL",
-        "target": "Кому"
-      },
-      "options": {
-        "direction": {
-          "outgoing": "Власний каст",
-          "incoming": "Касти, спрямовані на носія",
-          "dispel": "Розвіювання"
-        },
-        "target": {
-          "self": "Собі",
-          "allAllies": "Усім союзникам",
-          "allEnemies": "Усім ворогам"
-        }
-      }
-    },
-    "wfrpFortune": {
-      "label": "WFRP: Тимчасова Фортуна",
-      "fields": {
-        "pool": "Пул",
-        "gain": "Очки",
-        "perSl": "Додатково за кожні N SL",
-        "rounds": "Раундів"
-      },
-      "options": {
-        "pool": {
-          "fortune": "Фортуна",
-          "fate": "Доля"
-        }
-      }
-    },
-    "wfrpCleanse": {
-      "label": "WFRP: Зняття станів",
-      "fields": {
-        "conditions": "Стани (ключі, any, psychology)",
-        "levels": "Рівнів (1-5)",
-        "perSl": "+1 рівень за N SL",
-        "affects": "Кого"
-      },
-      "options": {
-        "affects": {
-          "self": "Кастера",
-          "targets": "Цілі"
-        }
-      }
-    },
-    "wfrpDowntimeMod": {
-      "label": "WFRP: Модифікатор простою",
-      "fields": {
-        "endeavour": "Заняття",
-        "skill": "Ключ навичка (необов'язково)",
-        "sl": "SL",
-        "unitsSl": "Кістка одиниць як SL",
-        "coins": "Додаткові монети (заробіток)",
-        "altSkills": "Альтернативні навички (заробіток)"
-      },
-      "options": {
-        "endeavour": {
-          "earn": "Заробіток",
-          "train": "Навчання",
-          "tend": "Догляд",
-          "any": "Будь-яке"
-        }
-      }
-    },
-    "wfrpSpellList": {
-      "label": "WFRP: Списки заклинань",
-      "fields": {
-        "spellLists": "Списки заклинань"
-      }
-    },
-    "wfrpWeaponQuality": {
-      "label": "WFRP: Якість зброї",
-      "fields": {
-        "appliesTo": "Застосовується до",
-        "damage": "Формула шкоди",
-        "damageMode": "Режим шкоди",
-        "qualities": "Якості",
-        "ignoreAp": "Ігнорує AP",
-        "magical": "Магічна"
-      },
-      "options": {
-        "appliesTo": {
-          "melee": "Ближні атаки",
-          "ranged": "Дальні атаки",
-          "all": "Усі атаки",
-          "unarmed": "Атаки без зброї"
-        },
-        "damageMode": {
-          "add": "Додати до шкоди",
-          "set": "Замінити шкоду"
         }
       }
     },
@@ -746,16 +504,6 @@
     "minTargets": "мін. цілей",
     "maxTargets": "макс. цілей",
     "spellSlots": "слоти заклинань",
-    "wfrpWs": "Володіння зброєю",
-    "wfrpBs": "Стрільба",
-    "wfrpS": "Сила",
-    "wfrpT": "Статура",
-    "wfrpI": "Ініціатива",
-    "wfrpAg": "Спритність",
-    "wfrpDex": "Моторика",
-    "wfrpInt": "Інтелект",
-    "wfrpWp": "Воля",
-    "wfrpFel": "Чарівність",
     "strength": "Сила",
     "dexterity": "Спритність",
     "constitution": "Статура",
@@ -873,53 +621,6 @@
       "sleightOfHand": "Спритність рук",
       "stealth": "Скритність",
       "survival": "Виживання"
-    },
-    "wfrpSkills": {
-      "athletics": "Атлетика",
-      "charm": "Чарівність",
-      "climb": "Лазіння",
-      "cool": "Витримка",
-      "drink": "Витривалість до хмелю",
-      "dodge": "Ухилення",
-      "drive": "Керування возом",
-      "endurance": "Витривалість",
-      "entertain": "Розваги",
-      "gamble": "Азартні ігри",
-      "gossip": "Пліткування",
-      "haggle": "Торгування",
-      "intimidate": "Залякування",
-      "intuition": "Інтуїція",
-      "leadership": "Лідерство",
-      "navigation": "Навігація",
-      "survival": "Виживання просто неба",
-      "perception": "Сприйняття",
-      "ride": "Верхова їзда",
-      "row": "Веслування",
-      "stealth": "Скритність",
-      "swim": "Плавання",
-      "melee": "Ближній бій",
-      "ranged": "Дальній бій",
-      "animal-care": "Догляд за тваринами",
-      "channelling": "Скерування",
-      "evaluate": "Оцінювання",
-      "heal": "Лікування",
-      "lockpicking": "Злам замків",
-      "pray": "Молитва",
-      "research": "Дослідження",
-      "signs": "Таємні знаки",
-      "traps": "Пастки",
-      "sleight-of-hand": "Спритність рук",
-      "track": "Вистежування",
-      "lore": "Знання",
-      "language": "Мова",
-      "trade": "Ремесло",
-      "art": "Мистецтво",
-      "performance": "Виступ",
-      "bribery": "Підкуп",
-      "charm-animal": "Чарування тварин",
-      "animal-training": "Дресирування",
-      "sail": "Плавання під вітрилами",
-      "play": "Гра на інструменті"
     },
     "kinds": {
       "light": "легка броня",
@@ -1188,16 +889,6 @@
       "pull": "підтягнути на {feet} фт до кастера",
       "moveTo": "перемістити до {feet} фт до обраної клітинки",
       "teleportTo": "телепортувати до {feet} фт в обрану клітинку",
-      "wfrpArmour": "Броня {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+{vs, select, magical {, магія} ranged {, дальні} both {, магія й дальні} other {}}",
-      "wfrpSize": "Розмір: {size}",
-      "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
-      "wfrpAttack": "{attack} +{damage}{magical, select, yes {, магічна} other {}}",
-      "wfrpTalent": "{talent}",
-      "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
-      "wfrpRegenerate": "Регенерація",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}",
       "forcedAction": "примус на початку ходу: {action}",
       "randomOfWeighted": "випадок на {sides}: {items}",
       "randomOfItem": "{range} — {effect}",
@@ -1211,13 +902,6 @@
         "missToHit": "{roll}: промах до {maxMiss} стає влучанням{hasRange, select, yes { у межах {rangeFeet} фт} other {}}",
         "addDice": "{roll}: додати або відняти {dice}{hasRange, select, yes { у межах {rangeFeet} фт} other {}}"
       },
-      "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}",
-      "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}",
-      "wfrpSkillSpec": "{skill} ({spec})",
-      "wfrpDowntimeMod": "{endeavour, select, earn {Заробіток} train {Навчання} tend {Догляд} other {Будь-яке заняття}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {монета} few {монети} many {монет} other {монети}}} other {}}{hasAlt, select, yes {, або через {alt}} other {}}",
-      "wfrpCleanse": "Знімає {all, select, yes {усі рівні} other {{levels, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}: {conditions}",
-      "wfrpSpellList": "Відкриває списки заклинань: {lists}",
-      "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}",
       "movementMode": {
         "fly": "може літати",
         "climb": "може лазити",

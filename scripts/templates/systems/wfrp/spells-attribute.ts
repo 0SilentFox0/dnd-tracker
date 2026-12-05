@@ -40,7 +40,7 @@ export function attributeEntryIssues(
     if (isRecord(entry.roundTest)) {
         const { onFail, at } = entry.roundTest;
 
-        if (isRecord(onFail)) {
+        if (isRecord(onFail) && onFail.pending === undefined) {
             const issue = conditionIssue('attribute roundTest onFail', onFail.condition, allowed);
 
             if (issue) issues.push(issue);

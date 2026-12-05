@@ -9,6 +9,8 @@ import {
     useTimeZone,
 } from 'next-intl';
 
+import { deepMerge, type Tree } from './deep-merge';
+
 export function ExtendMessages({
     messages,
     children,
@@ -23,7 +25,8 @@ export function ExtendMessages({
     const timeZone = useTimeZone();
 
     const merged = useMemo(
-        () => ({ ...outer, ...messages }),
+        () =>
+            deepMerge(outer as Tree, messages as Tree) as AbstractIntlMessages,
         [outer, messages]
     );
 
