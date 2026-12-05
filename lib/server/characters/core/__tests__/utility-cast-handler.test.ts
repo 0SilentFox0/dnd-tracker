@@ -615,7 +615,7 @@ describe('castUtilityFor', () => {
             targetFindMany.mockResolvedValue([{ id: 'd', name: 'Ally' }]);
             allyLocks();
 
-            const hook = vi.fn(() => ({
+            const hook = vi.fn((_arg: { targets?: unknown[]; mishap?: boolean }) => ({
                 d: { wfrpPending: { corruption: 1 } },
             }));
 
@@ -676,7 +676,9 @@ describe('castUtilityFor', () => {
                 })
             );
 
-            const hook = vi.fn(() => ({ c: { wfrpPending: { corruption: 4 } } }));
+            const hook = vi.fn((_arg: { targets?: unknown[]; mishap?: boolean }) => ({
+                c: { wfrpPending: { corruption: 4 } },
+            }));
 
             utilityCast.mockReturnValue(hook);
 
