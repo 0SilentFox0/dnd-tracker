@@ -379,6 +379,7 @@
       "spell": "Spell damage",
       "wpb": "Willpower bonus",
       "spellScale": "Spell bonus",
+      "tagged": "Bonus against the tagged",
       "overcast": "Overcast"
     },
     "total": "Total damage"

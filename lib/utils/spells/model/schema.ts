@@ -28,7 +28,10 @@ import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
-import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
+import {
+    type SpellMagic,
+    SpellMagicSchema,
+} from '@/lib/utils/spells/model/magic-schema';
 import {
     MAP_EFFECT_SCHEMAS,
     SetWeatherSchema,
@@ -61,44 +64,13 @@ export const SPELL_COSTS = [
     'long',
 ] as const;
 
-export const SPELL_MAGIC_KINDS = [
-    'petty',
-    'arcane',
-    'hedge',
-    'witchcraft',
-    'chaos',
-    'blessing',
-    'miracle',
-] as const;
-
-export type SpellMagicKind = (typeof SPELL_MAGIC_KINDS)[number];
-
 export type { AttributeEntry } from '@/lib/utils/spells/model/attribute-schema';
-
-export const SpellMagicSchema = z.object({
-    cn: z.number().int().min(0).max(30),
-    kind: z.enum(SPELL_MAGIC_KINDS),
-    overcast: z.enum(['dice', 'targets']).nullable().default(null),
-    attribute: z
-        .union([
-            AttributeEntrySchema,
-            z.array(AttributeEntrySchema).min(1).max(4),
-        ])
-        .optional(),
-    /** Damage is a magic missile: the caster's power bonus is added and the cast roll picks the hit location */
-    missile: z.boolean().optional(),
-    /** Armour (`ap`) or toughness and armour (`tbAp`) the damage ignores */
-    ignore: z.enum(['ap', 'tbAp']).optional(),
-    /** The cast roll's SL is added to the dice damage */
-    slBonus: z.boolean().optional(),
-    /** Characteristic whose bonus the flat damage or heal adds */
-    scale: z
-        .string()
-        .regex(/^[a-z]{1,4}$/)
-        .optional(),
-});
-
-export type SpellMagic = z.infer<typeof SpellMagicSchema>;
+export {
+    SPELL_MAGIC_KINDS,
+    type SpellMagic,
+    type SpellMagicKind,
+    SpellMagicSchema,
+} from '@/lib/utils/spells/model/magic-schema';
 
 // stored spell key stays `slBonus`
 export const degreeBonusOf = (magic: SpellMagic) => !!magic.slBonus;

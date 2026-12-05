@@ -116,7 +116,13 @@
           "swarm": "Swarm",
           "fly": "Fly",
           "painless": "Painless",
-          "undead": "Undead"
+          "undead": "Undead",
+          "daemonic": "Daemonic",
+          "bestial": "Bestial",
+          "construct": "Construct",
+          "mutant": "Mutant",
+          "unstable": "Unstable",
+          "ethereal": "Ethereal"
         }
       }
     },

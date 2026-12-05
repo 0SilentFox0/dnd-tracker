@@ -6,6 +6,7 @@ import {
 import { conditionLevel } from '../conditions/levels';
 import { editionOf } from '../edition';
 import { applyWfrpArmourWear } from './armour-wear';
+import { entryReaches } from './attribute-tags';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { withConditionRule } from './condition-rules';
@@ -15,12 +16,15 @@ import type { WfrpConditionRule } from './spell-state';
 import {
     type AttributeEntry,
     attributesOf,
+    castFormulaContext,
     dynamicTextRef,
+    freezeCastValues,
     replaceParticipant,
     roundsValue,
     type Ruleset,
     type SpellMagic,
 } from '@/lib/utils/battle/kit';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import {
@@ -68,6 +72,25 @@ function resists(
     return r.passed;
 }
 
+const MAX_CAST_LEVELS = 6;
+
+/** A cast formula is frozen with the cast's SL and clamped to 1..6 */
+function levelsOf(
+    levels: AttributeEntry['levels'],
+    caster: BattleParticipant | undefined,
+    sl = 0
+): number {
+    if (levels === undefined) return 1;
+
+    if (typeof levels === 'number') return levels;
+
+    if (!caster) return 1;
+
+    const n = Number(freezeCastValues<unknown>(levels, castFormulaContext(caster, sl)));
+
+    return clamp(n, 1, MAX_CAST_LEVELS);
+}
+
 export function wfrpLoreAttribute(
     ps: BattleParticipant[],
     targetIds: string[],
@@ -100,7 +123,7 @@ export function wfrpLoreAttribute(
 
         const levels = entry.perSl
             ? Math.max(1, Math.floor((cast?.sl ?? 0) / entry.perSl))
-            : (entry.levels ?? 1);
+            : levelsOf(entry.levels, caster, cast?.sl);
 
         const rounds =
             entry.rounds === undefined
@@ -135,7 +158,7 @@ export function wfrpLoreAttribute(
         for (const id of targetIds) {
             const target = participants.find((p) => p.basicInfo.id === id);
 
-            if (!target) continue;
+            if (!target || !entryReaches(entry, target)) continue;
 
             if (resists(entry.resist, target, participants, messages, cast, caster, rules))
                 continue;

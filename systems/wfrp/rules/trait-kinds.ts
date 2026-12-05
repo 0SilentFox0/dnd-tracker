@@ -50,7 +50,18 @@ export const TALENT_KINDS = [
     'trickRider',
 ] as const;
 
-export const CREATURE_TRAITS = ['swarm', 'fly', 'painless', 'undead'] as const;
+export const CREATURE_TRAITS = [
+    'swarm',
+    'fly',
+    'painless',
+    'undead',
+    'daemonic',
+    'bestial',
+    'construct',
+    'mutant',
+    'unstable',
+    'ethereal',
+] as const;
 
 export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpArmour',

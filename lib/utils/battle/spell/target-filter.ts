@@ -1,3 +1,4 @@
+import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
 import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { canFly } from '@/lib/utils/battle/grid/movement-modes';
@@ -5,6 +6,7 @@ import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
+    sizeIndex,
     sizeWithin,
 } from '@/lib/utils/battle/participant/size';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -13,6 +15,21 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
+
+/** Resolves `max: 'belowCaster'` to the size one step under the caster's; undefined = nothing is small enough */
+function sizeRange(
+    sizes: NonNullable<SpellTargetFilter['sizes']>,
+    caster: BattleParticipant | undefined,
+    rules: Pick<Ruleset, 'system'> | undefined
+): { min?: CreatureSize; max?: CreatureSize } | undefined {
+    if (sizes.max !== 'belowCaster') return { min: sizes.min, max: sizes.max };
+
+    if (!caster) return { min: sizes.min };
+
+    const below = MONSTER_SIZES[sizeIndex(participantSize(caster, rules)) - 1];
+
+    return below ? { min: sizes.min, max: below } : undefined;
+}
 
 export function matchesTargetFilter(
     p: BattleParticipant,
@@ -42,7 +59,12 @@ export function matchesTargetFilter(
     if (excludeCreatureTypes && creatureTypeIn(excludeCreatureTypes, type))
         return false;
 
-    if (sizes && !sizeWithin(participantSize(p, rules), sizes)) return false;
+    if (sizes) {
+        const range = sizeRange(sizes, scene?.caster, rules);
+
+        if (!range || !sizeWithin(participantSize(p, rules), range))
+            return false;
+    }
 
     if (
         conditions &&

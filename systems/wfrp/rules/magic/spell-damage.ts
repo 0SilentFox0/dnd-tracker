@@ -11,9 +11,11 @@ import {
 } from '../combat/participant';
 import { editionOf } from '../edition';
 import { ACTION_SLOT } from '../slots';
+import { targetHasTag } from '../traits/creature';
 import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
 import { wardRoll } from '../traits/size';
+import { entryReaches } from './attribute-tags';
 
 import type { SpellMagic } from '@/lib/utils/battle/kit';
 import { stepRow } from '@/lib/utils/battle/kit';
@@ -101,8 +103,14 @@ const step = (key: string, value: number): MitigateStep => ({
 
 const totalLabel = textRef('battleWfrp.damage.total');
 
-const isFireSpell = (spell: SpellPowerSource, magic: SpellMagic): boolean =>
-    attributesOf(magic).some((a) => a.condition === 'ablaze') ||
+const isFireSpell = (
+    spell: SpellPowerSource,
+    magic: SpellMagic,
+    target: BattleParticipant
+): boolean =>
+    attributesOf(magic).some(
+        (a) => a.condition === 'ablaze' && entryReaches(a, target)
+    ) ||
     spell.definition.effects.some((e) => e.damageType === 'fire');
 
 function ignoredOf(magic: SpellMagic | undefined) {
@@ -121,6 +129,25 @@ export const wfrpSoakSpellDamage: NonNullable<
     if (!magic || c.amount <= 0) return undefined;
 
     const { target } = c;
+
+    const tagged = magic.tagged;
+
+    const hits = (tags: readonly string[] | undefined) =>
+        !!tags?.some((t) => targetHasTag(target, t));
+
+    if (
+        (tagged?.only && !hits(tagged.only)) ||
+        (tagged?.except && hits(tagged.except))
+    )
+        return { amount: 0, steps: [], totalLabel };
+
+    const taggedBonus =
+        tagged?.bonus && hits(tagged.bonus.tags)
+            ? Math.floor(
+                  (ACTION_SLOT.read(c.castDetails)?.cast?.sl ?? 0) /
+                      tagged.bonus.perSl
+              )
+            : 0;
 
     const ward = wardRoll(target, c.rng, { magical: true, ranged: true });
 
@@ -161,6 +188,7 @@ export const wfrpSoakSpellDamage: NonNullable<
         ap: ignored.ap
             ? 0
             : Math.max(apAt(stats, location), grantedApAt(target, location)),
+        extra: taggedBonus ? [{ key: 'tagged', value: taggedBonus }] : [],
     });
 
     const steps = base.steps
@@ -190,7 +218,7 @@ export const wfrpSoakSpellDamage: NonNullable<
 
     const amount = base.total + (crit?.bonusDamage ?? 0);
 
-    const fire = amount > 0 && isFireSpell(c.spell, magic);
+    const fire = amount > 0 && isFireSpell(c.spell, magic, target);
 
     return {
         amount,

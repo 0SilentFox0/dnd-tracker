@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CastObjectSchema } from '@/lib/utils/abilities/schema/cast-value';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 
 // refines keep the generated JSON schema (OpenAPI, AI tools) small
@@ -12,7 +13,7 @@ const small = (min: number, max: number) =>
 const flag = z.boolean().refine((v) => v);
 
 /** Validated in full but published as `{}`: the nested shapes would not fit the OpenAPI and AI-tool size budgets */
-const opaque = <S extends z.ZodType>(schema: S) =>
+export const opaque = <S extends z.ZodType>(schema: S) =>
     z.custom<z.infer<S>>((v) => schema.safeParse(v).success);
 
 const key = text(40);
@@ -40,10 +41,20 @@ const MoveTestSchema = TestSchema.extend({
 
 const ENTRY_INVALID = { message: 'validation.invalid' };
 
+const tagList = z.array(key).min(1).max(6);
+
 export const AttributeEntrySchema = z
     .object({
         condition: key,
-        levels,
+        /** A number, or a cast formula frozen at the cast and clamped to 1..6 */
+        levels: z.union([small(1, 3), opaque(CastObjectSchema)]).optional(),
+        /** Entry lands only on targets carrying one of `only` and none of `except` */
+        tags: opaque(
+            z.strictObject({
+                only: tagList.optional(),
+                except: tagList.optional(),
+            })
+        ).optional(),
         /** +1 level per N cast SL, at least 1 level */
         perSl: small(1, 6).optional(),
         rounds: EntryRoundsSchema.optional(),
