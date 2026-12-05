@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import srdRules from '@/data/templates/srd-5.2/rules.json';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type {
@@ -125,9 +127,12 @@ type Deep<T> = { [K in keyof T]: T[K] extends string ? string : Deep<T[K]> };
 
 export type DemoIds = Deep<typeof DEMO_ID_SUFFIXES> & { campaign: string };
 
+export const scopedId = (campaignId: string, suffix: string): string =>
+    `d${createHash('sha1').update(`${campaignId}:${suffix}`).digest('hex').slice(0, 24)}`;
+
 const scoped = <T>(node: T, campaignId: string): Deep<T> =>
     (typeof node === 'string'
-        ? `${campaignId}:${node}`
+        ? scopedId(campaignId, node)
         : Object.fromEntries(
               Object.entries(node as object).map(([k, v]) => [
                   k,

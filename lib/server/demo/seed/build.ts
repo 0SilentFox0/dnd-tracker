@@ -8,7 +8,7 @@ import { copySrdLibraries } from './libraries';
 import { seedScenario } from './scenario';
 import { seedWorld } from './world';
 
-import { DEMO_RULES } from '@/data/example-demo-content';
+import { DEMO_CAMPAIGN, DEMO_RULES } from '@/data/example-demo-content';
 import { prisma } from '@/lib/db';
 
 export async function buildDemoCampaign({
@@ -27,6 +27,10 @@ export async function buildDemoCampaign({
     await prisma.campaign.update({
         where: { id: campaignId },
         data: {
+            name: DEMO_CAMPAIGN.name,
+            description: DEMO_CAMPAIGN.description,
+            credits: DEMO_CAMPAIGN.credits,
+            locale: 'en',
             maxLevel: 20,
             rules: json(DEMO_RULES),
             allowPlayerEdit: false,

@@ -8,6 +8,7 @@ const h = vi.hoisted(() => {
 
     return {
         calls,
+        update: vi.fn(),
         demoSeeds: undefined as unknown,
         hook: {
             ownedTables: ['owned'],
@@ -25,7 +26,7 @@ vi.mock('@/lib/server/systems/registry', async (importOriginal) => ({
 }));
 vi.mock('@/lib/db', () => ({
     prisma: {
-        campaign: { update: vi.fn() },
+        campaign: { update: h.update },
         $transaction: (fn: (tx: object) => Promise<void>) => fn(
                 new Proxy(
                     {},
@@ -82,5 +83,26 @@ describe('demo seed module hooks', () => {
         await buildDemoCampaign({ campaignId: 'c1', userId: 'u1' });
 
         expect(calls).toEqual(['world', 'extras']);
+    });
+
+    it('restores the demo name, description, credits and locale on every build', async () => {
+        h.demoSeeds = undefined;
+        h.update.mockClear();
+
+        const { buildDemoCampaign } = await import('@/lib/server/demo/seed/build');
+
+        const { DEMO_CAMPAIGN } = await import('@/data/example-demo-content');
+
+        await buildDemoCampaign({ campaignId: 'c1', userId: 'u1' });
+
+        expect(h.update).toHaveBeenCalledWith({
+            where: { id: 'c1' },
+            data: expect.objectContaining({
+                name: DEMO_CAMPAIGN.name,
+                description: DEMO_CAMPAIGN.description,
+                credits: DEMO_CAMPAIGN.credits,
+                locale: 'en',
+            }),
+        });
     });
 });
