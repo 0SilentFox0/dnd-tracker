@@ -217,3 +217,8 @@ export async function prepareTourStep(
     )
         onTall(item.id);
 }
+
+export const endsOnMissingLastTarget = (
+    event: { type: string; index: number },
+    stepCount: number
+) => event.type === 'error:target_not_found' && event.index >= stepCount - 1;

@@ -114,9 +114,9 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
             clickFromTarget: 'world.more',
             placement: 'left',
         }),
-        step('world', 'zoom', { placement: 'top' }),
         step('world', 'places', { optional: true, placement: 'bottom' }),
         step('world', 'travel', { optional: true, placement: 'left' }),
+        step('world', 'zoom', { placement: 'top' }),
     ]),
     tour('music', '/dm/music', [
         step('music', 'library', { route: '/dm/music' }),
@@ -126,6 +126,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('music', 'tools', {
             routeFromTarget: 'battle.open',
             anchor: 'battle.dm-sound',
+            optional: true,
             placement: 'left',
         }),
         step('music', 'dock', {
@@ -134,16 +135,8 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
             optional: true,
             placement: 'left',
         }),
-        step('music', 'transport', {
-            clickFromTarget: 'music.expand',
-            placement: 'right',
-        }),
-        step('music', 'playlist', { placement: 'right' }),
-        step('music', 'collapse', {
-            clickFromTarget: 'music.collapse',
-            anchor: 'music.expand',
-            placement: 'right',
-        }),
+        step('music', 'transport', { optional: true, placement: 'right' }),
+        step('music', 'playlist', { optional: true, placement: 'right' }),
     ]),
     tour('libraries', '/dm/spells', [
         step('libraries', 'filters', { route: '/dm/spells' }),

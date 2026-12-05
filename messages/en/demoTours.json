@@ -213,10 +213,6 @@
       "playlist": {
         "title": "Playlist",
         "description": "Search the library and filter by type. Clicking a track plays it for everyone."
-      },
-      "collapse": {
-        "title": "Collapse",
-        "description": "The panel is collapsed into a “Music” chip — the sound keeps playing. Clicking the chip expands the player again."
       }
     },
     "libraries": {

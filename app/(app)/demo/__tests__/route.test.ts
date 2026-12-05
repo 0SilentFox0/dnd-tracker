@@ -10,10 +10,10 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/auth', () => ({ getSessionUserId: h.getSessionUserId }));
 vi.mock('@/lib/server/demo', () => ({ ensureDemoCopy: h.ensureDemoCopy }));
 
-const call = () => GET(new Request('http://localhost/demo'));
+const call = () => GET();
 
 const locationOf = (res: Response) =>
-    new URL(res.headers.get('location') ?? '');
+    new URL(res.headers.get('location') ?? '', 'http://x');
 
 describe('GET /demo', () => {
     beforeEach(() => {
@@ -30,6 +30,15 @@ describe('GET /demo', () => {
         expect(locationOf(res).pathname).toBe('/sign-in');
         expect(locationOf(res).searchParams.get('next')).toBe('/demo');
         expect(h.ensureDemoCopy).not.toHaveBeenCalled();
+    });
+
+    it('redirects with a relative Location so the host never changes', async () => {
+        h.getSessionUserId.mockResolvedValue('u1');
+        h.ensureDemoCopy.mockResolvedValue({ campaignId: 'c1' });
+
+        const res = await call();
+
+        expect(res.headers.get('location')).toBe('/campaigns/c1');
     });
 
     it('redirects to the personal copy', async () => {

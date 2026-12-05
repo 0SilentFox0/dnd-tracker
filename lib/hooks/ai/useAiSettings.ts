@@ -6,6 +6,7 @@ import { aiKeys } from './keys';
 
 import { getAiSettings, saveAiSettings } from '@/lib/api/ai';
 import { useOptionalNotify } from '@/lib/hooks/common';
+import { useIsDemoCopy } from '@/lib/hooks/demo';
 
 export function useAiSettings(campaignId: string) {
     const queryClient = useQueryClient();
@@ -14,9 +15,12 @@ export function useAiSettings(campaignId: string) {
 
     const key = aiKeys.settings(campaignId);
 
+    const demoCopy = useIsDemoCopy();
+
     const query = useQuery({
         queryKey: key,
         queryFn: () => getAiSettings(campaignId),
+        enabled: !demoCopy,
     });
 
     const mutation = useMutation({

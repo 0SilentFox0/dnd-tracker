@@ -66,10 +66,13 @@ export default async function CampaignDetailPage({
 
     const rules = parseRules(campaign.rules);
 
+    const demoCopy = isDemoCopy(campaign);
+
     const hiddenKeys = dashboardHiddenKeys({
         isDM,
         hasWorld: !!player?.hasWorld,
         acquaintancesEnabled: campaign.acquaintancesEnabled,
+        demoCopy,
     });
 
     const context = campaignSectionContext(campaign);
@@ -167,7 +170,7 @@ export default async function CampaignDetailPage({
                     </>
                 )}
 
-                {isDemoCopy(campaign) && (
+                {demoCopy && (
                     <div className="min-w-0 lg:col-span-12">
                         <DemoTourMenu />
                     </div>
@@ -176,7 +179,10 @@ export default async function CampaignDetailPage({
                 {hasMembership && (
                     <DashboardMembersPanel
                         campaignId={id}
-                        campaign={campaign}
+                        campaign={{
+                            ...campaign,
+                            inviteCode: demoCopy ? null : campaign.inviteCode,
+                        }}
                         state={{ isDM, isTemplate }}
                         userId={user.id}
                         narrow={isDM && !isTemplate && !!dm}

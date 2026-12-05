@@ -94,12 +94,15 @@ export function dashboardHiddenKeys({
     isDM,
     hasWorld,
     acquaintancesEnabled,
+    demoCopy = false,
 }: {
     isDM: boolean;
     hasWorld: boolean;
     acquaintancesEnabled: boolean;
+    demoCopy?: boolean;
 }): string[] {
     return [
+        ...(demoCopy ? ['ai'] : []),
         ...(hasWorld ? [] : ['player-world']),
         ...(isDM || acquaintancesEnabled ? [] : ['acquaintances']),
     ];

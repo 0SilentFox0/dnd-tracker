@@ -1,5 +1,3 @@
-import { NextResponse } from 'next/server';
-
 import { getSessionUserId } from '@/lib/auth';
 import { ensureDemoCopy } from '@/lib/server/demo';
 import { DEMO_FAILED_NOTICE } from '@/lib/utils/campaigns/notice';
@@ -7,8 +5,9 @@ import { DEMO_FAILED_NOTICE } from '@/lib/utils/campaigns/notice';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-export async function GET(req: Request) {
-    const to = (path: string) => NextResponse.redirect(new URL(path, req.url));
+export async function GET() {
+    const to = (path: string) =>
+        new Response(null, { status: 307, headers: { Location: path } });
 
     const userId = await getSessionUserId();
 

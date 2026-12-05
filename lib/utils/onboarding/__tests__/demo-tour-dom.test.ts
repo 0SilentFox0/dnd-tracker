@@ -2,7 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DemoTourStep } from '@/lib/onboarding/demo-tours';
-import { prepareTourStep } from '@/lib/utils/onboarding/demo-tour-dom';
+import {
+    endsOnMissingLastTarget,
+    prepareTourStep,
+} from '@/lib/utils/onboarding/demo-tour-dom';
 
 const step = (patch: Partial<DemoTourStep> = {}): DemoTourStep => ({
     id: 's',
@@ -68,5 +71,28 @@ describe('prepareTourStep with a missing anchor', () => {
         await vi.advanceTimersByTimeAsync(8000);
 
         expect(done).toHaveBeenCalled();
+    });
+});
+
+describe('endsOnMissingLastTarget', () => {
+    it('ends the tour when the last step anchor is missing', () => {
+        expect(
+            endsOnMissingLastTarget(
+                { type: 'error:target_not_found', index: 8 },
+                9
+            )
+        ).toBe(true);
+    });
+
+    it('keeps going for a missing middle anchor or other events', () => {
+        expect(
+            endsOnMissingLastTarget(
+                { type: 'error:target_not_found', index: 3 },
+                9
+            )
+        ).toBe(false);
+        expect(endsOnMissingLastTarget({ type: 'tooltip', index: 8 }, 9)).toBe(
+            false
+        );
     });
 });

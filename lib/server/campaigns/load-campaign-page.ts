@@ -1,5 +1,5 @@
 import 'server-only';
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
 import { requireCampaignWithMembers } from '@/lib/server/campaigns/access';
 import {
     readDmDashboard,
@@ -37,7 +37,10 @@ export async function loadCampaignPage(id: string) {
         isPlayer,
         hasMembership,
         showDmBlocks,
-        dm: dmRead,
+        dm:
+            dmRead && isDemoCopy(campaign)
+                ? { ...dmRead, sourceUpdate: null }
+                : dmRead,
         player,
         onboarding,
     };
