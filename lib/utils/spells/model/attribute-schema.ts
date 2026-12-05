@@ -32,34 +32,47 @@ const RoundTestSchema = TestSchema.extend({
     ]),
 });
 
-export const AttributeEntrySchema = z.object({
-    condition: key,
-    levels,
-    /** +1 level per N cast SL, at least 1 level */
-    perSl: small(1, 6).optional(),
-    rounds: EntryRoundsSchema.optional(),
-    /** Test key the bearer rolls at round end to shed the condition */
-    endTest: key.optional(),
-    /** Only the entry's own endTest or the end of `rounds` removes it */
-    lock: flag.optional(),
-    roundTest: opaque(RoundTestSchema).optional(),
-    /** A test each target rolls before the entry lands; `wounded` limits it to targets the cast hurt */
-    resist: opaque(
-        TestSchema.extend({ when: z.literal('wounded').optional() })
-    ).optional(),
-    /** Applied once when `rounds` run out */
-    then: opaque(
-        z.strictObject({
-            condition: key,
-            levels,
-            rounds: EntryRoundsSchema.optional(),
-        })
-    ).optional(),
-    /** Strength of a hold, counted from the caster */
-    strength: opaque(EntryRoundsSchema).optional(),
-    /** A target already carrying `condition` gets `swap` instead */
-    ifState: opaque(z.strictObject({ condition: key, swap: key })).optional(),
-    breakOnDamage: flag.optional(),
-});
+const ENTRY_INVALID = { message: 'validation.invalid' };
+
+export const AttributeEntrySchema = z
+    .object({
+        condition: key,
+        levels,
+        /** +1 level per N cast SL, at least 1 level */
+        perSl: small(1, 6).optional(),
+        rounds: EntryRoundsSchema.optional(),
+        /** Test key the bearer rolls at round end to shed the condition */
+        endTest: key.optional(),
+        /** Only the entry's own endTest or the end of `rounds` removes it */
+        lock: flag.optional(),
+        roundTest: opaque(RoundTestSchema).optional(),
+        /** A test each target rolls before the entry lands; `wounded` limits it to targets the cast hurt */
+        resist: opaque(
+            TestSchema.extend({ when: z.literal('wounded').optional() })
+        ).optional(),
+        /** Applied once when `rounds` run out */
+        then: opaque(
+            z.strictObject({
+                condition: key,
+                levels,
+                rounds: EntryRoundsSchema.optional(),
+            })
+        ).optional(),
+        /** Strength of a hold, counted from the caster */
+        strength: opaque(EntryRoundsSchema).optional(),
+        /** A target already carrying `condition` gets `swap` instead */
+        ifState: opaque(z.strictObject({ condition: key, swap: key })).optional(),
+        breakOnDamage: flag.optional(),
+    })
+    .refine(
+        (e) => !e.lock || e.rounds !== undefined || e.endTest !== undefined,
+        ENTRY_INVALID
+    )
+    .refine((e) => !e.then || e.rounds !== undefined, ENTRY_INVALID)
+    .refine(
+        (e) =>
+            e.roundTest?.onFail !== 'loseTurn' || e.roundTest.at === 'roundStart',
+        ENTRY_INVALID
+    );
 
 export type AttributeEntry = z.infer<typeof AttributeEntrySchema>;

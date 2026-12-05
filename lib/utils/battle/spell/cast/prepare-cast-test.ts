@@ -112,6 +112,7 @@ export function prepareCastTest(input: PrepareCastTestInput): CastTestPhase {
                       targets: castCells,
                       occupants,
                       participants: params.allParticipants,
+                      map: params.map,
                       round: params.currentRound,
                       targeting: input.spell.definition.targeting,
                   },

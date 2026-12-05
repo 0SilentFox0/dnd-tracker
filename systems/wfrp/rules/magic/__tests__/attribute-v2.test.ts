@@ -198,6 +198,22 @@ describe('endTest and lock', () => {
         expect(r.success).toBe(true);
     });
 
+    it('a lock without its own endTest ignores the registry test and stand', () => {
+        const locked = { condition: 'stunned', levels: 2, rounds: 5, lock: true as const };
+
+        const landed = get(cast(locked, [caster(), target('t')], ['t']), 't');
+
+        const r = attemptWfrpConditionEnd([landed], 't', 'stunned', {
+            round: 2,
+            rng: LOW,
+            rules: WFRP_RULES,
+            presetRoll: 1,
+        });
+
+        expect(r.success).toBe(false);
+        expect(conditionLevel(get(r, 't'), 'stunned')).toBe(2);
+    });
+
     it('an old entry without lock still applies as before', () => {
         const r = cast({ condition: 'bleeding', levels: 1 }, [caster(), target('t')], ['t']);
 

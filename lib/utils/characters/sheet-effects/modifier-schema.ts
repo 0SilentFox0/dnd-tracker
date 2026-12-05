@@ -3,15 +3,15 @@ import {
     SYSTEM_EFFECT_ROWS,
 } from '@/lib/utils/abilities/registry/effects/system-rows';
 import {
-    type AnyEffect,
+    type Effect,
     EffectSchema,
     type StaticEffect,
 } from '@/lib/utils/abilities/schema/effects';
-import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 
-export type SheetModifier = StaticEffect | SystemEffect;
+// system kinds exist at runtime only, so the static type stays the base union (see AnyEffect)
+export type SheetModifier = StaticEffect;
 
-const isStaticModifier = (e: AnyEffect): e is SheetModifier =>
+const isStaticModifier = (e: Effect): e is SheetModifier =>
     e.kind === 'modifyStat' ||
     e.kind === 'damageBonus' ||
     e.kind === 'flag' ||

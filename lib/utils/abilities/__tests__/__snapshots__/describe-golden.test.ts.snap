@@ -965,7 +965,7 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   ],
   [
     "wfrpCleanse",
-    "Знімає 1 рівень (+1 за кожні 2 SL): fatigued, stunned, з цілей",
+    "Знімає 1 рівень (+1 за 2 SL): fatigued, stunned",
   ],
   [
     "wfrpSpellList",

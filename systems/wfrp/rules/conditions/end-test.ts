@@ -38,6 +38,8 @@ export function attemptWfrpConditionEnd(
 
     const rule = conditionRuleOf(p, key);
 
+    if (rule?.lock && !rule.endTest) return none;
+
     const endTest = rule?.endTest
         ? endTestOf(rule.endTest)
         : WFRP_CONDITION_REGISTRY[key].endTest;

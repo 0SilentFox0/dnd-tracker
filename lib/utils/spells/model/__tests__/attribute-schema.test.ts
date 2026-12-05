@@ -29,4 +29,13 @@ describe('AttributeEntrySchema v2', () => {
         expect(parse({ condition: 'a', ifState: { condition: 'b' } })).toBe(false);
         expect(parse({ condition: 'a', then: { condition: 'b', levels: 4 } })).toBe(false);
     });
+
+    it('rejects a lock without rounds or endTest, a then without rounds, a loseTurn at round end', () => {
+        expect(parse({ condition: 'a', lock: true })).toBe(false);
+        expect(parse({ condition: 'a', lock: true, endTest: 'int' })).toBe(true);
+        expect(parse({ condition: 'a', then: { condition: 'b' } })).toBe(false);
+        expect(
+            parse({ condition: 'a', roundTest: { test: 'x', at: 'roundEnd', onFail: 'loseTurn' } })
+        ).toBe(false);
+    });
 });

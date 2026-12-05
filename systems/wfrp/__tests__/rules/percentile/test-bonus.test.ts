@@ -236,6 +236,13 @@ describe('wfrpTestBonus auras (Distracting)', () => {
         expect(wfrpTestBonus(mixed, 'h', WS, geo).sl).toBe(0);
     });
 
+    it('a ranged aura of another does not reach anyone without a map', () => {
+        const near = [hero(0), aura('d', 2, 'enemy')];
+
+        expect(wfrpTestBonus(near, 'h', WS).sl).toBe(0);
+        expect(wfrpTestBonus(near, 'h', WS, { map: null, rules: DEFAULT_RULES }).sl).toBe(0);
+    });
+
     it("'*' matches every test", () => {
         expect(testKeyMatches('*', WS)).toBe(true);
         expect(WfrpTestModSchema.safeParse(mod('*')).success).toBe(true);

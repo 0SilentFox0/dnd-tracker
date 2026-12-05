@@ -120,10 +120,17 @@ export function wfrpTestBonus(
 
         const owner = ps.find((p) => p.basicInfo.id === e.ownerId);
 
-        if (effect.rangeFt !== undefined && owner && bearer && geo) {
-            const feet = feetBetween(owner, bearer, geo.map, geo.rules);
+        if (effect.rangeFt !== undefined && owner !== bearer) {
+            const feet =
+                owner && bearer && geo
+                    ? feetBetween(owner, bearer, geo.map, geo.rules)
+                    : null;
 
-            if (feet !== null && feet > castValueOr(effect.rangeFt, owner, [5, 600]))
+            if (
+                feet === null ||
+                !owner ||
+                feet > castValueOr(effect.rangeFt, owner, [5, 600])
+            )
                 continue;
         }
 

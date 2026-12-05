@@ -4,8 +4,11 @@ import { BLESSING_OVERCAST } from '../../rules/magic/constants';
 import type { FortuneInput } from '../../rules/percentile/fortune';
 
 import { HudButton } from '@/components/hud';
+import { clamp } from '@/lib/utils/common/clamp';
 
 type Prayer = NonNullable<FortuneInput['prayer']>;
+
+const MAX_STEPS = 20;
 
 interface PrayerOvercastPickerProps {
     value: Prayer | undefined;
@@ -23,7 +26,7 @@ export function PrayerOvercastPicker({
     const step = (dim: keyof Prayer, by: 1 | -1) => {
         const { [dim]: _dropped, ...rest } = prayer;
 
-        const next = Math.max(0, (prayer[dim] ?? 0) + by);
+        const next = clamp((prayer[dim] ?? 0) + by, 0, MAX_STEPS);
 
         const merged = next > 0 ? { ...rest, [dim]: next } : rest;
 
@@ -56,6 +59,7 @@ export function PrayerOvercastPicker({
                         <HudButton
                             type="button"
                             aria-label={t('overcastMore', { dim: dimName })}
+                            disabled={(prayer[dimension] ?? 0) >= MAX_STEPS}
                             onClick={() => step(dimension, 1)}
                         >
                             +

@@ -36,6 +36,8 @@ export interface CastTestCtx {
     round?: number;
     /** Everyone in the battle, so auras on others reach the cast */
     participants?: readonly BattleParticipant[];
+    /** Battle map; auras with a range need it to reach anyone but their owner */
+    map?: BattleMapConfig | null;
     /** The system's own input of the request, parsed by `SystemServer.schemas.castInput` */
     system?: SystemSlot;
     /** The spell's resolved targeting, for extensions that depend on its shape */
@@ -146,6 +148,7 @@ export interface ResistTestCtx {
     opposed?: boolean;
     castSl: number;
     rules: Ruleset;
+    map?: BattleMapConfig | null;
     rng: Rng;
     presetRoll?: number;
 }
@@ -208,6 +211,7 @@ export interface RuleSystemTestedMagic {
             sl?: number;
             casterId?: string;
             rng?: Rng;
+            map?: BattleMapConfig | null;
             /** The cast spell's effects, for system effects that act at the attribute step */
             effects?: readonly { kind: string }[];
             /** Targets that took damage from this cast */

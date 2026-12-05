@@ -71,6 +71,7 @@ function runRoundTest(
         difficulty: test.difficulty,
         castSl: 0,
         rules: ctx.rules,
+        map: ctx.map,
         rng: ctx.rng,
     });
 

@@ -3122,8 +3122,10 @@
         "keys": []
       },
       "hearth-cheer": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "HOSTILITY_STOP"
+        ]
       },
       "huntmaster-trail": {
         "verdict": "PARTIAL",
@@ -3282,8 +3284,10 @@
         "keys": []
       },
       "warding-knot": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "TEST_SCOPE"
+        ]
       },
       "web-of-seeming": {
         "verdict": "NARRATIVE",
@@ -3329,8 +3333,10 @@
         ]
       },
       "honeyed-surrender": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "CARRIER_CONDITION"
+        ]
       },
       "pain-turned-sweet": {
         "verdict": "PARTIAL",
@@ -3597,8 +3603,10 @@
         ]
       },
       "cinder-mantle": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "DAMAGE_TYPE_WARD"
+        ]
       },
       "mantle-ward": {
         "verdict": "FULL",
@@ -3655,8 +3663,10 @@
         ]
       },
       "frostbite-bolt": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "STOP_BLEEDING"
+        ]
       },
       "hallowed-edge-boon": {
         "verdict": "FULL",

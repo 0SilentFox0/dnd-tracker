@@ -13,6 +13,7 @@ import { ATTACK_SLOT } from '../slots';
 import { breathDamage } from '../traits/breath';
 import { BREATH_CONDITION } from '../traits/constants';
 import { FRENZY_DAMAGE_BONUS, isFrenzied } from '../traits/frenzy';
+import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
 import {
     attackWardSource,
@@ -236,9 +237,12 @@ function baseDamage(
         ? 0
         : Math.max(
               0,
-              (breath === 'electricity'
-                  ? nonMetalApAt(stats, location)
-                  : apAt(stats, location)) - ignoredAp
+              Math.max(
+                  breath === 'electricity'
+                      ? nonMetalApAt(stats, location)
+                      : apAt(stats, location),
+                  grantedApAt(target, location)
+              ) - ignoredAp
           );
 
     const { effect, steps: qualitySteps } = qualityEffects(

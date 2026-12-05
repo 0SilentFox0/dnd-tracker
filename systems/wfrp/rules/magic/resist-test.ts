@@ -90,7 +90,7 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
         [...participants],
         target.basicInfo.id,
         resolved.ref,
-        { rules }
+        { rules, map: ctx.map }
     );
 
     const modeOf = resolveModeSources({

@@ -53,7 +53,6 @@ export function wfrpUnitBuild(
                     ward = Math.min(ward ?? effect.value, effect.value);
 
                 break;
-                break;
             case 'wfrpSize':
                 if (
                     size === undefined ||

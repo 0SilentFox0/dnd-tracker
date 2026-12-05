@@ -18,9 +18,7 @@ export function CastValueField({
     value,
     onChange,
 }: FieldProps<CastValue | undefined>) {
-    const t = useTranslations('abilities.fields');
-
-    const tEditor = useTranslations('abilityEditor.fields');
+    const t = useTranslations('abilityEditor.fields');
 
     const { campaignId } = useAbilityEditor();
 
@@ -54,7 +52,7 @@ export function CastValueField({
                 onBlur={() => setDraft(null)}
             />
             <p className="text-xs text-muted-foreground">
-                {tEditor('castValueHint', { list: [...variables, 'sl'].join(', ') })}
+                {t('castValueHint', { list: [...variables, 'sl'].join(', ') })}
             </p>
         </div>
     );

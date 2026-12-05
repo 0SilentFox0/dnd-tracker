@@ -23,6 +23,7 @@ import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import { WfrpCleanseSchema } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 /** A `wounded` resist only tests targets the cast hurt; the rest keep out of the entry */
@@ -53,6 +54,7 @@ function resists(
         difficulty: resist.difficulty,
         castSl: cast.sl ?? 0,
         rules,
+        map: cast.map,
         rng: cast.rng,
     });
 
@@ -73,6 +75,7 @@ export function wfrpLoreAttribute(
         rng?: Rng;
         effects?: readonly { kind: string }[];
         woundedIds?: readonly string[];
+        map?: BattleMapConfig | null;
     }
 ): SystemConditionResult {
     const entries = attributesOf(magic).filter(
@@ -158,9 +161,12 @@ export function wfrpLoreAttribute(
 
             participants = replaceParticipant(
                 participants,
-                conditionLevel(applied.participant, applyKey) > 0 &&
-                    Object.keys(rule).length > 0
-                    ? withConditionRule(applied.participant, applyKey, rule)
+                conditionLevel(applied.participant, applyKey) > 0
+                    ? withConditionRule(
+                          applied.participant,
+                          applyKey,
+                          Object.keys(rule).length > 0 ? rule : undefined
+                      )
                     : applied.participant
             );
         }

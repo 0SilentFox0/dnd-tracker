@@ -11,6 +11,7 @@ import {
 } from '../combat/participant';
 import { editionOf } from '../edition';
 import { ACTION_SLOT } from '../slots';
+import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
 import { wardRoll } from '../traits/size';
 
@@ -157,7 +158,9 @@ export const wfrpSoakSpellDamage: NonNullable<
         sb: 0,
         netSl: 0,
         tb: ignored.tb ? 0 : (stats?.tb ?? 0),
-        ap: ignored.ap ? 0 : apAt(stats, location),
+        ap: ignored.ap
+            ? 0
+            : Math.max(apAt(stats, location), grantedApAt(target, location)),
     });
 
     const steps = base.steps
