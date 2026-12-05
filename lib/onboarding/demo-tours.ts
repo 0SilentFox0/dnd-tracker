@@ -12,7 +12,7 @@ export type DemoTourStep = {
     clickFromTarget?: string;
     /** Repeat the click until the target appears (bounded). */
     clickUntilTarget?: boolean;
-    /** Target depends on app state (read-only demo, battle already started): wait briefly, then move on. */
+    /** Target depends on app state (battle already started, panel closed): wait briefly, then move on. */
     optional?: boolean;
     placement?: DemoTourPlacement;
     titleKey: string;
@@ -73,7 +73,6 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
     tour('dashboard', '', [
         step('dashboard', 'header', { route: '' }),
         step('dashboard', 'summary', { placement: 'left' }),
-        step('dashboard', 'notice'),
         step('dashboard', 'party'),
         step('dashboard', 'quests', { placement: 'left' }),
         step('dashboard', 'dm-prep', { placement: 'left' }),
@@ -81,6 +80,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('dashboard', 'tours', { placement: 'left' }),
         step('dashboard', 'sections'),
         step('dashboard', 'group-libraries'),
+        step('dashboard', 'reset', { anchor: 'demo.reset' }),
     ]),
     tour('scenario', '/dm/scenario', [
         step('scenario', 'search', { route: '/dm/scenario' }),
@@ -97,13 +97,13 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('show', 'deck-card'),
         step('show', 'start', { optional: true }),
         step('show', 'present'),
-        step('show', 'stage', { routeFromTarget: 'show.present' }),
-        step('show', 'nav', { placement: 'top' }),
+        step('show', 'editor', { routeFromTarget: 'show.present' }),
+        step('show', 'add'),
         step('show', 'back'),
         step('show', 'header', { placement: 'bottom' }),
     ]),
-    tour('world', '/world', [
-        step('world', 'crumbs', { route: '/world' }),
+    tour('world', '/dm/world', [
+        step('world', 'crumbs', { route: '/dm/world' }),
         step('world', 'map'),
         step('world', 'marker'),
         step('world', 'bubble', {
@@ -115,16 +115,13 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
             placement: 'left',
         }),
         step('world', 'zoom', { placement: 'top' }),
-        step('world', 'places', { placement: 'right' }),
-        step('world', 'journal', {
-            clickFromTarget: 'world.journal-open',
-            placement: 'left',
-        }),
+        step('world', 'places', { optional: true, placement: 'bottom' }),
+        step('world', 'travel', { optional: true, placement: 'left' }),
     ]),
     tour('music', '/dm/music', [
         step('music', 'library', { route: '/dm/music' }),
         step('music', 'play'),
-        step('music', 'source'),
+        step('music', 'source', { optional: true }),
         step('music', 'battle', { route: BATTLES, anchor: 'battle.open' }),
         step('music', 'tools', {
             routeFromTarget: 'battle.open',
@@ -195,6 +192,5 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
             optional: true,
             placement: 'left',
         }),
-        step('battle', 'reset', { optional: true, placement: 'left' }),
     ]),
 ];

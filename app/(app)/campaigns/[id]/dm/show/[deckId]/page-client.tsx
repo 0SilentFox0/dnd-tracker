@@ -67,7 +67,11 @@ export function DeckEditorPageClient({
             header={{
                 title: t('deckEditor.title'),
                 aside: (
-                    <Link href={`${base}/dm/show`} className="underline">
+                    <Link
+                        href={`${base}/dm/show`}
+                        className="underline"
+                        data-tour="show.back"
+                    >
                         {t('deckEditor.back')}
                     </Link>
                 ),
@@ -103,7 +107,7 @@ export function DeckEditorPageClient({
                     </>
                 }
             >
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-4" data-tour="show.editor">
                     <Input
                         aria-label={t('deckEditor.nameLabel')}
                         placeholder={t('deckEditor.nameLabel')}
@@ -114,12 +118,14 @@ export function DeckEditorPageClient({
                         }
                     />
                     <DeckSceneSelect campaignId={campaignId} deck={live} />
-                    <AddSlidesBar
-                        campaignId={campaignId}
-                        upload={editor.upload}
-                        count={draft.slides.length}
-                        onTextAdded={setEditingId}
-                    />
+                    <div data-tour="show.add">
+                        <AddSlidesBar
+                            campaignId={campaignId}
+                            upload={editor.upload}
+                            count={draft.slides.length}
+                            onTextAdded={setEditingId}
+                        />
+                    </div>
                     {draft.slides.length === 0 ? (
                         <EmptyState
                             icon={Images}

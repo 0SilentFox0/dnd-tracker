@@ -38,6 +38,7 @@ export function EditorToolbarRow({
             >
                 <div className="world-editor-sections">
                     <HudToggleChip
+                        data-tour="world.places"
                         active={treeShown}
                         onClick={() => dialogs.tree.set(!treeShown)}
                     >

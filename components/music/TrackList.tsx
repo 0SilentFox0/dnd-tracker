@@ -34,12 +34,19 @@ function kindLabel(track: CampaignTrack, fileLabel: string) {
     return trackFormatOfUrl(track.url)?.toUpperCase() ?? fileLabel;
 }
 
-function TrackLink({ track }: { track: CampaignTrack }) {
+function TrackLink({
+    track,
+    tour,
+}: {
+    track: CampaignTrack;
+    tour?: boolean;
+}) {
     const href = trackLink(track);
 
     return href ? (
         <a
             href={href}
+            data-tour={tour ? 'music.source' : undefined}
             target="_blank"
             rel="noreferrer noopener"
             className="block truncate text-center text-xs text-hud-muted underline-offset-2 hover:text-hud-bone hover:underline"
@@ -64,6 +71,8 @@ export function TrackList({
 
     const fileKind = t('music.list.fileKind');
 
+    const linkTourId = tracks.find((track) => trackLink(track))?.id;
+
     return (
         <ol className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2">
             {tracks.map((track, i) => {
@@ -85,6 +94,7 @@ export function TrackList({
                                         : t('music.list.play')
                                 }
                                 aria-pressed={playing}
+                                data-tour={i === 0 ? 'music.play' : undefined}
                                 className="h-14 w-full bg-white/5"
                                 onClick={() => preview.toggle(track)}
                             >
@@ -102,7 +112,7 @@ export function TrackList({
                                 }
                                 className="w-full text-center"
                             />
-                            <TrackLink track={track} />
+                            <TrackLink track={track} tour={track.id === linkTourId} />
                             <div className="flex flex-wrap items-center justify-center gap-x-2 text-xs text-hud-muted">
                                 <span className="rounded-sm bg-white/5 px-1.5 py-0.5">
                                     {kindLabel(track, fileKind)}
