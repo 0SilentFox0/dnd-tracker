@@ -14,11 +14,5 @@ export default async function DMShowPage({
 
     const initialDecks = await listDecks(id);
 
-    return (
-        <DMShowPageClient
-            campaignId={id}
-            initialDecks={initialDecks}
-            canEdit
-        />
-    );
+    return <DMShowPageClient campaignId={id} initialDecks={initialDecks} />;
 }

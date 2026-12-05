@@ -34,7 +34,7 @@ export default async function DMBattlesPage({
             />
             <OnboardingHint id="dm.battles" />
 
-            <BattleList battles={battles} campaignId={id} canEdit />
+            <BattleList battles={battles} campaignId={id} />
         </HudPage>
     );
 }

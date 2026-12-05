@@ -78,19 +78,4 @@ describe('ActiveBattleBanner', () => {
         ).toBeNull();
         expect(screen.getByText('battleSetup.list.card.stop')).toBeTruthy();
     });
-
-    it('demo mode only opens', () => {
-        render(
-            <ActiveBattleBanner
-                battle={battle}
-                campaignId="c1"
-                canEdit={false}
-            />
-        );
-
-        expect(
-            screen.getByRole('link', { name: 'battleSetup.list.card.open' })
-        ).toBeTruthy();
-        expect(screen.queryAllByRole('button')).toHaveLength(0);
-    });
 });

@@ -18,12 +18,10 @@ import type { BattleListCardData } from '@/types/battle';
 export function ActiveBattleBanner({
     battle,
     campaignId,
-    canEdit = true,
     'data-tour': dataTour,
 }: {
     battle: BattleListCardData;
     campaignId: string;
-    canEdit?: boolean;
     'data-tour'?: string;
 }) {
     const t = useTranslations('battleSetup.list.card');
@@ -76,44 +74,39 @@ export function ActiveBattleBanner({
                 <div className="mt-auto flex items-center gap-2">
                     <Button asChild size="sm">
                         <Link href={playHref} data-tour="battle.open">
-                            {canEdit ? t('continue') : t('open')}
+                            {t('continue')}
                         </Link>
                     </Button>
-                    {canEdit && (
-                        <>
-                            {wide && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={isResetting}
-                                    onClick={() => void onReset()}
-                                >
-                                    {t('stop')}
-                                </Button>
-                            )}
-                            <ActionsMenu
-                                label={t('more')}
-                                actions={[
-                                    ...(wide
-                                        ? []
-                                        : [
-                                              {
-                                                  label: t('stop'),
-                                                  icon: Square,
-                                                  disabled: isResetting,
-                                                  onSelect: () =>
-                                                      void onReset(),
-                                              },
-                                          ]),
-                                    deleteBattleAction(
-                                        t('delete'),
-                                        { isDeleting, onDelete },
-                                        !wide
-                                    ),
-                                ]}
-                            />
-                        </>
+                    {wide && (
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={isResetting}
+                            onClick={() => void onReset()}
+                        >
+                            {t('stop')}
+                        </Button>
                     )}
+                    <ActionsMenu
+                        label={t('more')}
+                        actions={[
+                            ...(wide
+                                ? []
+                                : [
+                                      {
+                                          label: t('stop'),
+                                          icon: Square,
+                                          disabled: isResetting,
+                                          onSelect: () => void onReset(),
+                                      },
+                                  ]),
+                            deleteBattleAction(
+                                t('delete'),
+                                { isDeleting, onDelete },
+                                !wide
+                            ),
+                        ]}
+                    />
                 </div>
             </div>
         </article>

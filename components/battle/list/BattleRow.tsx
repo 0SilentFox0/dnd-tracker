@@ -16,12 +16,10 @@ import type { BattleListCardData } from '@/types/battle';
 export function BattleRow({
     battle,
     campaignId,
-    canEdit = true,
     'data-tour': dataTour,
 }: {
     battle: BattleListCardData;
     campaignId: string;
-    canEdit?: boolean;
     'data-tour'?: string;
 }) {
     const t = useTranslations('battleSetup.list.card');
@@ -41,9 +39,7 @@ export function BattleRow({
         { dateStyle: 'medium' }
     );
 
-    const viewHref = canEdit
-        ? `/campaigns/${campaignId}/dm/battles/${battle.id}`
-        : `/campaigns/${campaignId}/battles/${battle.id}`;
+    const viewHref = `/campaigns/${campaignId}/dm/battles/${battle.id}`;
 
     return (
         <div
@@ -78,27 +74,25 @@ export function BattleRow({
             <div className="relative z-10 flex shrink-0 items-center gap-2">
                 <Button asChild variant="outline" size="sm">
                     <Link href={viewHref} data-tour="battle.open">
-                        {canEdit ? t('view') : t('open')}
+                        {t('view')}
                     </Link>
                 </Button>
-                {canEdit && (
-                    <ActionsMenu
-                        label={t('more')}
-                        actions={[
-                            {
-                                label: t('replay'),
-                                icon: RotateCcw,
-                                disabled: isResetting,
-                                onSelect: () => void onReset(),
-                            },
-                            deleteBattleAction(
-                                t('delete'),
-                                { isDeleting, onDelete },
-                                true
-                            ),
-                        ]}
-                    />
-                )}
+                <ActionsMenu
+                    label={t('more')}
+                    actions={[
+                        {
+                            label: t('replay'),
+                            icon: RotateCcw,
+                            disabled: isResetting,
+                            onSelect: () => void onReset(),
+                        },
+                        deleteBattleAction(
+                            t('delete'),
+                            { isDeleting, onDelete },
+                            true
+                        ),
+                    ]}
+                />
             </div>
         </div>
     );

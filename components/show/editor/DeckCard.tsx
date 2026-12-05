@@ -15,15 +15,13 @@ export function DeckCard({
     href,
     actions,
     pending = false,
-    canEdit = true,
     scene,
     'data-tour': dataTour,
 }: {
     deck: SlideDeckSummary;
     href: string;
-    actions?: { start(): void; remove(): void };
+    actions: { start(): void; remove(): void };
     pending?: boolean;
-    canEdit?: boolean;
     scene?: string;
     'data-tour'?: string;
 }) {
@@ -41,7 +39,7 @@ export function DeckCard({
             destructive: true,
         });
 
-        if (ok) actions?.remove();
+        if (ok) actions.remove();
     };
 
     return (
@@ -75,29 +73,25 @@ export function DeckCard({
             <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm" variant="outline">
                     <Link href={href} data-tour="show.present">
-                        {canEdit ? tc('actions.edit') : t('decksPage.preview')}
+                        {tc('actions.edit')}
                     </Link>
                 </Button>
-                {canEdit && (
-                    <Button
-                        size="sm"
-                        data-tour={dataTour ? 'show.start' : undefined}
-                        disabled={deck.slideCount === 0 || pending}
-                        onClick={actions?.start}
-                    >
-                        {t('startShow')}
-                    </Button>
-                )}
-                {canEdit && (
-                    <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={pending}
-                        onClick={() => void askRemove()}
-                    >
-                        {tc('actions.delete')}
-                    </Button>
-                )}
+                <Button
+                    size="sm"
+                    data-tour={dataTour ? 'show.start' : undefined}
+                    disabled={deck.slideCount === 0 || pending}
+                    onClick={actions.start}
+                >
+                    {t('startShow')}
+                </Button>
+                <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => void askRemove()}
+                >
+                    {tc('actions.delete')}
+                </Button>
             </div>
         </HudCard>
     );
