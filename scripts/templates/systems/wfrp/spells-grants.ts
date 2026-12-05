@@ -76,6 +76,12 @@ export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
 
 export const CHAR_STAT_KEYS: readonly string[] = Object.values(CHAR_STATS);
 
+/** A cleanse of the caster alone does not constrain who the spell targets (a drain heals the caster) */
+export const isSelfCleanse = (e: Record<string, unknown>): boolean =>
+    e.kind === 'wfrpCleanse' &&
+    e.affects === 'self' &&
+    WfrpCleanseSchema.safeParse(e).success;
+
 /** Non-damage effects the wfrp engine honours: sense flag and speed modifier (timed, on self or an ally), charm (on an enemy) */
 export function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
     if (e.kind === 'flag' && e.flag === 'sense') return 'sense';

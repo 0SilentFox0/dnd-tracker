@@ -3,6 +3,7 @@ import { spellPowerIssues } from './spell-damage';
 import {
     castValueIssues,
     CHAR_STAT_KEYS,
+    isSelfCleanse,
     type SupportEffect,
     supportKindOf,
     UNTIMED_SUPPORTS,
@@ -266,8 +267,10 @@ const immunityOk = (conditions: unknown): boolean =>
     conditions === 'all' ||
     (Array.isArray(conditions) &&
         conditions.length > 0 &&
-        conditions.every((c) =>
-            (WFRP_CONDITION_KEYS as readonly unknown[]).includes(c)
+        conditions.every(
+            (c) =>
+                c === 'fear' ||
+                (WFRP_CONDITION_KEYS as readonly unknown[]).includes(c)
         ));
 
 function grantIssues(rec: Record<string, unknown>, issues: string[]) {
@@ -294,6 +297,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
             (e.kind === 'wfrpWeaponQuality' &&
                 WfrpWeaponQualitySchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
+            (e.kind === 'flag' && e.flag === 'noSpellcasting') ||
             (e.kind === 'flag' &&
                 e.flag === 'conditionImmunity' &&
                 immunityOk(e.conditions)) ||
@@ -341,6 +345,8 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
         const rec = isRecord(e) ? e : {};
 
         const k = rec.kind;
+
+        if (isSelfCleanse(rec)) continue;
 
         const support = supportKindOf(rec);
 
@@ -419,7 +425,12 @@ function targetingIssues(
         issues.push('template targeting must be a "circle"');
 
     if (effect.supports.length > 0) {
-        if (hasAttribute)
+        const hostileOnly =
+            effect.supports.every((s) => s === 'grant') &&
+            (kind === 'enemy' ||
+                ((kind === 'area' || kind === 'template') && side === 'enemy'));
+
+        if (hasAttribute && !hostileOnly)
             issues.push('a support spell cannot carry an attribute');
 
         for (const support of new Set(effect.supports)) {

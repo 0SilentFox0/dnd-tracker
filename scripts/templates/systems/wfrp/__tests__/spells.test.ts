@@ -605,12 +605,10 @@ describe('spellIssues wider grants', () => {
         ).toEqual([]);
     });
 
-    it('rejects a hostile grant that carries an attribute', () => {
+    it('lets a hostile grant carry an attribute, but not an allied one', () => {
         const hex = grantOf([{ kind: 'wfrpTestMod', test: '*', sl: -1 }]);
 
-        const base = row([hex], enemy);
-
-        const issues = spellIssues({
+        const withAttribute = (base: Record<string, unknown>) => ({
             ...base,
             casting: {
                 magic: {
@@ -622,7 +620,30 @@ describe('spellIssues wider grants', () => {
             },
         });
 
+        expect(spellIssues(withAttribute(row([hex], enemy)))).toEqual([]);
+
+        const issues = spellIssues(
+            withAttribute(row([hex], { kind: 'ally', range: 30 }))
+        );
+
         expect(issues.join('\n')).toMatch(/cannot carry an attribute/);
+    });
+
+    it('does not tie a self cleanse to the spell targeting', () => {
+        const drain = row(
+            [
+                { kind: 'dealDamage', amount: { spellRoll: 100 }, damageType: 'magic' },
+                {
+                    kind: 'wfrpCleanse',
+                    conditions: ['fatigued'],
+                    levels: 'all',
+                    affects: 'self',
+                },
+            ],
+            enemy
+        );
+
+        expect(spellIssues({ ...drain, damageBonus: 6 })).toEqual([]);
     });
 
     it('accepts regenerate, a granted attack and condition immunity', () => {
