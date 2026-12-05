@@ -1,16 +1,11 @@
-import { json, type SeedCtx, type Tx } from './lib';
+import { type SeedCtx, type Tx } from './lib';
 
-import { demoArtifacts, demoArtifactSet, demoQuests, demoTracks } from '@/data/example-demo-extra';
-import { AbilitiesSchema } from '@/lib/utils/abilities/schema/ability';
+import { demoQuests, demoTracks } from '@/data/example-demo-extra';
 
 export async function seedExtras(tx: Tx, { campaignId, ids }: SeedCtx) {
     const tracksList = demoTracks(ids);
 
     const quests = demoQuests(ids);
-
-    const artifacts = demoArtifacts(ids);
-
-    const artifactSet = demoArtifactSet(ids);
 
         await tx.campaignTrack.createMany({
             data: [
@@ -44,21 +39,5 @@ export async function seedExtras(tx: Tx, { campaignId, ids }: SeedCtx) {
                     sortOrder: index,
                 }))
             ),
-        });
-        await tx.artifactSet.create({
-            data: {
-                id: artifactSet.id,
-                campaignId: campaignId,
-                name: artifactSet.name,
-                description: artifactSet.description,
-                abilities: json(AbilitiesSchema.parse(artifactSet.abilities)),
-            },
-        });
-        await tx.artifact.createMany({
-            data: artifacts.map((artifact) => ({
-                ...artifact,
-                campaignId: campaignId,
-                abilities: json(AbilitiesSchema.parse(artifact.abilities)),
-            })),
         });
 }

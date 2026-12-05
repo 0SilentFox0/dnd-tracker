@@ -1,6 +1,7 @@
 #!/usr/bin/env tsx
 import { assertSeedTarget } from './seed-library-lib';
 
+import '@/lib/server/systems/registry';
 import '@/lib/utils/rules/systems/registry';
 import { DEMO_CAMPAIGN } from '@/data/example-demo-content';
 import { CampaignKind } from '@/lib/constants/campaigns';

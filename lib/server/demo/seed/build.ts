@@ -1,5 +1,6 @@
 import { seedBattles } from './battles';
 import { seedExtras } from './extras';
+import { demoSeedHooks } from './hooks';
 import type { DemoIds } from './ids';
 import { demoIds } from './ids';
 import { json, type NamedRow, targetId } from './lib';
@@ -21,6 +22,8 @@ export async function buildDemoCampaign({
 
     const ctx = { campaignId, userId, ids };
 
+    const hooks = demoSeedHooks();
+
     await prisma.campaign.update({
         where: { id: campaignId },
         data: {
@@ -31,7 +34,7 @@ export async function buildDemoCampaign({
         },
     });
 
-    const srd = await copySrdLibraries(campaignId, userId, ids);
+    const srd = await copySrdLibraries(campaignId, userId, ids, hooks);
 
     const unitId = (name: string) =>
         targetId(srd.bundle.units as NamedRow[], srd.idMap, name, 'unit');
@@ -58,11 +61,11 @@ export async function buildDemoCampaign({
             await tx.worldMap.deleteMany({ where: { campaignId } });
             await tx.campaignTrack.deleteMany({ where: { campaignId } });
             await tx.quest.deleteMany({ where: { campaignId } });
-            await tx.artifact.deleteMany({ where: { campaignId } });
-            await tx.artifactSet.deleteMany({ where: { campaignId } });
+            for (const hook of hooks) await hook.reset(tx, ctx);
 
             await seedWorld(tx, ctx);
             await seedExtras(tx, ctx);
+            for (const hook of hooks) await hook.seed(tx, ctx);
             await seedBattles(tx, ctx, unitParticipants);
             await seedScenario(tx, ctx, { unit: unitId, spell: spellId });
         },

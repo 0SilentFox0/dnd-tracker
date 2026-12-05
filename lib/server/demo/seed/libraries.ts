@@ -2,9 +2,10 @@ import { clericSpellNames,extraHeroSheets, upsertHero } from './heroes';
 import type { DemoIds } from './ids';
 import { json, named, type NamedRow, picked, targetId } from './lib';
 
-import { DEMO_CAMPAIGN, DEMO_RULES } from '@/data/example-demo-content';
+import { DEMO_CAMPAIGN, DEMO_EPIC_BOON, DEMO_RULES, DEMO_SRD_TEMPLATE_KEY } from '@/data/example-demo-content';
 import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
+import type { DemoSeedHook } from '@/lib/server/systems/types';
 import { type Bundle, BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { importBundle } from '@/lib/server/templates/import-bundle';
@@ -69,7 +70,7 @@ function rangerAtLevel20(bundle: Bundle, idMap: ReadonlyMap<string, string>) {
     const epicBoonId = targetId(
         bundle.feats as NamedRow[],
         idMap,
-        'Boon of Fate',
+        DEMO_EPIC_BOON,
         'feat'
     );
 
@@ -133,18 +134,19 @@ function rangerAtLevel20(bundle: Bundle, idMap: ReadonlyMap<string, string>) {
 export async function copySrdLibraries(
     campaignId: string,
     userId: string,
-    ids: DemoIds
+    ids: DemoIds,
+    hooks: readonly DemoSeedHook[]
 ) {
     const source = await prisma.campaign.findFirst({
         where: {
             kind: CampaignKind.TEMPLATE,
             visibility: CampaignVisibility.OFFICIAL,
-            AND: [templateKeyWhere(['srd-5.2']), templateLocaleWhere()],
+            AND: [templateKeyWhere([DEMO_SRD_TEMPLATE_KEY]), templateLocaleWhere()],
         },
         select: { id: true, credits: true },
     });
 
-    if (!source) throw new Error(`Official template “srd-5.2” was not found.`);
+    if (!source) throw new Error(`Official template “${DEMO_SRD_TEMPLATE_KEY}” was not found.`);
 
     const sourceBundle = await exportCampaign(prisma, source.id);
 
@@ -202,7 +204,9 @@ export async function copySrdLibraries(
         spells: (sourceBundle.spells as NamedRow[]).filter((spell) =>
             usedSpellIds.has(spell.id)
         ) as Bundle['spells'],
-        artifacts: [],
+        ...Object.fromEntries(
+            hooks.flatMap((hook) => hook.ownedTables).map((key) => [key, []])
+        ),
     };
 
     const campaignBundle: Bundle = {
@@ -217,9 +221,6 @@ export async function copySrdLibraries(
 
     return prisma.$transaction(
         async (tx) => {
-            await tx.characterSkills.deleteMany({
-                where: { character: { campaignId } },
-            });
             await tx.character.updateMany({
                 where: { campaignId },
                 data: {

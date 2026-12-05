@@ -140,6 +140,10 @@ export const demoIds = (campaignId: string): DemoIds => ({
     campaign: campaignId,
 });
 
+export const DEMO_SRD_TEMPLATE_KEY = 'srd-5.2';
+
+export const DEMO_EPIC_BOON = 'Boon of Fate';
+
 export const DEMO_RULES = RulesetSchema.parse({
     ...srdRules,
     system: { key: 'dnd5e', modules: ['artifactsets'] },
