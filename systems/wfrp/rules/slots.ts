@@ -5,10 +5,7 @@ import { WEAPON_REACHES } from './equipment/constants';
 import { qualityList } from './equipment/guard';
 import type { QualityRef } from './equipment/qualities';
 import type { WfrpWeaponStats } from './equipment/stats';
-import {
-    readSpellState,
-    type WfrpConditionRules,
-} from './magic/spell-state';
+import { readSpellState, type WfrpSpellState } from './magic/spell-state';
 import type {
     PercentileAttackDetails,
     PercentileCastDetails,
@@ -133,7 +130,7 @@ export const SCENE_SLOT = defineSlot<SceneMomentum>('wfrp', (raw) => {
 
 export type WfrpMoveMode = 'run' | 'sprint' | 'charge' | 'flee';
 
-export interface WfrpParticipantState {
+export interface WfrpParticipantState extends WfrpSpellState {
     fortune?: number;
     /** Current Fate where Fate is its own pool (canon5e) */
     fate?: number;
@@ -205,8 +202,6 @@ export interface WfrpParticipantState {
     frenzyTried?: number;
     /** Hatred (must attack the group) or Animosity (`kind`: must insult or attack it) the fighter failed to master, canon5e (p183-184); `round` is when it took hold */
     compelled?: Record<string, CompelEntry>;
-    /** Spell rules attached to the bearer's conditions, by condition key */
-    conditionRules?: WfrpConditionRules;
 }
 
 export interface LastCast {

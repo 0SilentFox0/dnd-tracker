@@ -1,7 +1,11 @@
 import { editionOf } from '../edition';
 import { conditionRulesOf, withConditionRule } from '../magic/condition-rules';
 import { wfrpResistTest } from '../magic/resist-test';
-import type { WfrpConditionRule } from '../magic/spell-state';
+import {
+    mergePending,
+    type WfrpConditionRule,
+} from '../magic/spell-state';
+import { wfrpState, withWfrpState } from '../state';
 import { applyWfrpConditionTo } from './apply';
 import { isWfrpConditionKey } from './catalog';
 import { conditionLevel } from './levels';
@@ -84,6 +88,16 @@ function runRoundTest(
 
         return { participant: p, loseTurn: true };
     }
+
+    if ('pending' in test.onFail)
+        return {
+            participant: withWfrpState(p, {
+                pending: mergePending(wfrpState(p).pending ?? {}, {
+                    corruption: test.onFail.pending,
+                }),
+            }),
+            loseTurn: false,
+        };
 
     const { condition, levels } = test.onFail;
 

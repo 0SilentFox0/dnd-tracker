@@ -176,7 +176,7 @@ export function wfrpSkippedTurn(
     )
         return { participants: ps, messages: [] };
 
-    const timer = tickDeathTimer(p);
+    const timer = tickDeathTimer(p, ctx.round);
 
     if (timer) {
         const saved = notTodayLine(p, timer.participant);

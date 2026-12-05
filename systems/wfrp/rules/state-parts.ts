@@ -1,5 +1,6 @@
 import { fortuneMax } from './characteristics/keys';
 import { expireFortune } from './magic/fortune-spell';
+import { isPendingEmpty, mergePending, pendingOf } from './magic/spell-state';
 import { isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
@@ -41,6 +42,11 @@ export const wfrpPersist: PersistPart = ({ participant }, acc) => {
     const settled =
         expireFortune(participant, Number.POSITIVE_INFINITY) ?? participant;
 
+    const pending = mergePending(
+        pendingOf(acc.resources),
+        wfrpState(settled).pending ?? {}
+    );
+
     return {
         resources: {
             ...acc.resources,
@@ -48,6 +54,7 @@ export const wfrpPersist: PersistPart = ({ participant }, acc) => {
                 wfrpState(settled).fortune ??
                 poolValue(acc.resources, 'fortune'),
             fate: wfrpState(settled).fate ?? poolValue(acc.resources, 'fate'),
+            wfrpPending: isPendingEmpty(pending) ? undefined : pending,
         },
     };
 };

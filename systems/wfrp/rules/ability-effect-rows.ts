@@ -1,4 +1,10 @@
 import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
+import {
+    ailment,
+    corruption,
+    crit,
+    onCritTaken,
+} from './ability-effect-rows-body';
 import { cleanse, fortune, spellList } from './ability-effect-rows-spell';
 
 import {
@@ -426,6 +432,10 @@ export const WFRP_EFFECT_ROWS = [
     castMod,
     fortune,
     cleanse,
+    crit,
+    corruption,
+    ailment,
+    onCritTaken,
     weaponQuality,
     spellList,
     downtimeMod,

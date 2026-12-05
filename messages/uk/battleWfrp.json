@@ -154,7 +154,13 @@
     "fumbleNote": "{name}: {note}",
     "fumbleAlly": "{name} помилково б'є {ally} (кубик одиниць: {sl} SL, влучання розв'язати вручну)",
     "fumbleAllyNone": "{name} не має союзника поруч і б'є сам себе по обличчю",
-    "targetSurrounded": "{name} в оточенні: шляху відступу немає"
+    "targetSurrounded": "{name} в оточенні: шляху відступу немає",
+    "critHealed": "{target}: вилікувано {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}",
+    "stabilised": "{target} стабілізовано",
+    "pendingCorruption": "{target}: порча {delta} — зарахувати після бою",
+    "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",
+    "critReaction": "{name} не витримує болю",
+    "critReacted": "{crit} ({note})"
   },
   "passion": {
     "frenzy": "Шал",

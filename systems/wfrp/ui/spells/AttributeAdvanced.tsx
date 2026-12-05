@@ -50,7 +50,9 @@ export function AttributeAdvanced({
             ? ''
             : onFail === 'loseTurn'
               ? 'loseTurn'
-              : onFail.condition;
+              : 'condition' in onFail
+                ? onFail.condition
+                : '';
 
     const setRoundTest = (change: Partial<NonNullable<typeof roundTest>>) =>
         patch({

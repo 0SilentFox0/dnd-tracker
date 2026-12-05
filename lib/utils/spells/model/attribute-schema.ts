@@ -29,6 +29,8 @@ const RoundTestSchema = TestSchema.extend({
     onFail: z.union([
         z.literal('loseTurn'),
         z.strictObject({ condition: key, levels }),
+        /** Corruption points the bearer's system queues for the sheet */
+        z.strictObject({ pending: small(1, 3) }),
     ]),
 });
 

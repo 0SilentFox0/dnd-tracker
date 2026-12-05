@@ -449,6 +449,60 @@
         "bright": "Bright light radius (ft)",
         "dim": "Additional dim light (ft)"
       }
+    },
+    "wfrpCrit": {
+      "label": "WFRP: Heal or stabilise crits",
+      "fields": {
+        "op": "Action",
+        "count": "Crits healed",
+        "perSl": "+1 per N SL",
+        "rounds": "Rounds (stabilise)"
+      },
+      "options": {
+        "op": {
+          "heal": "Heal",
+          "stabilise": "Stabilise"
+        }
+      }
+    },
+    "wfrpCorruption": {
+      "label": "WFRP: Corruption",
+      "fields": {
+        "delta": "Change (-3..3)",
+        "perSl": "+1 per N SL",
+        "test": "Resist test (data)"
+      }
+    },
+    "wfrpAilment": {
+      "label": "WFRP: Ailment",
+      "fields": {
+        "ailment": "Ailment",
+        "op": "Action",
+        "label": "Name (optional)",
+        "when": "Only",
+        "test": "Resist test (data)"
+      },
+      "options": {
+        "ailment": {
+          "festering": "Festering wound",
+          "disease": "Disease"
+        },
+        "op": {
+          "inflict": "Inflict",
+          "cure": "Cure"
+        },
+        "when": {
+          "wounded": "Wounded targets"
+        }
+      }
+    },
+    "wfrpOnCritTaken": {
+      "label": "WFRP: Reaction to a crit",
+      "fields": {
+        "test": "Test",
+        "difficulty": "Difficulty",
+        "onFail": "On failure (data)"
+      }
     }
   },
   "triggers": {
@@ -1235,7 +1289,11 @@
         "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
         "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round} other {}}"
       },
-      "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further"
+      "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further",
+      "wfrpCrit": "{op, select, stabilise {Stabilises the dying} other {Heals {count, plural, one {# critical wound} other {# critical wounds}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}}}",
+      "wfrpCorruption": "Corruption {delta}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
+      "wfrpAilment": "{op, select, cure {Cures} other {Inflicts}} {ailment, select, festering {a festering wound} other {a disease}}{wounded, select, yes { (wounded targets)} other {}}",
+      "wfrpOnCritTaken": "After a critical wound: {test} test ({difficulty}), failure applies conditions"
     },
     "flags": {
       "sense": "{sense} {range} ft",

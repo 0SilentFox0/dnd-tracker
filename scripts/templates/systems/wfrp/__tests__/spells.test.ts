@@ -569,6 +569,70 @@ describe('spellIssues wfrpCleanse', () => {
     });
 });
 
+describe('spellIssues crit, corruption and ailment effects', () => {
+    const bodyRow = (effects: unknown[], targeting: unknown): Row => ({
+        name: 'Fixture Mercy',
+        level: 1,
+        cost: 'action',
+        description: 'A quiet prayer that closes what the blade opened.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting,
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const ally = { kind: 'ally', range: 30 };
+
+    it('accepts heal, stabilise, corruption and ailment effects without duration', () => {
+        for (const e of [
+            { kind: 'wfrpCrit', op: 'heal', count: 1, perSl: 2 },
+            { kind: 'wfrpCrit', op: 'stabilise', rounds: { formula: 'fb' } },
+            { kind: 'wfrpCorruption', delta: -1, perSl: 2 },
+            { kind: 'wfrpAilment', ailment: 'disease', op: 'cure' },
+        ])
+            expect(spellIssues(bodyRow([e], ally))).toEqual([]);
+    });
+
+    it('rejects an unknown test or difficulty', () => {
+        const bad = (test: unknown) =>
+            spellIssues(bodyRow([{ kind: 'wfrpCorruption', delta: 1, test }], ally)).join('\n');
+
+        expect(bad({ test: 'nope' })).toMatch(/not allowed/);
+        expect(bad({ test: 'endurance', difficulty: 'brutal' })).toMatch(/not allowed/);
+    });
+
+    it('stabilise needs rounds and heal takes none', () => {
+        expect(spellIssues(bodyRow([{ kind: 'wfrpCrit', op: 'stabilise' }], ally)).join('\n')).toMatch(
+            /not allowed/
+        );
+    });
+
+    it('wfrpOnCritTaken is valid only inside a grant', () => {
+        const reaction = {
+            kind: 'wfrpOnCritTaken',
+            test: 'endurance',
+            difficulty: 'average',
+            onFail: [{ condition: 'prone' }],
+        };
+
+        const grant = (effects: unknown[]) => ({
+            kind: 'grantAbility',
+            target: 'targets',
+            duration: { rounds: 3 },
+            ability: { id: 'g', name: 'Pain', trigger: { event: 'passive' }, effects },
+        });
+
+        expect(spellIssues(bodyRow([grant([reaction])], ally))).toEqual([]);
+        expect(spellIssues(bodyRow([reaction], ally)).join('\n')).toMatch(/not allowed/);
+        expect(
+            spellIssues(
+                bodyRow([grant([{ ...reaction, onFail: [{ condition: 'nonsense' }] }])], ally)
+            ).join('\n')
+        ).toMatch(/not honoured/);
+    });
+});
+
 describe('spellIssues wider grants', () => {
     const row = (effects: unknown[], targeting: unknown): Row => ({
         name: 'Fixture Hex',

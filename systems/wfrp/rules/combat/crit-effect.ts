@@ -1,6 +1,7 @@
 import { bonus } from '../characteristics/derive';
 import { applyWfrpConditionTo } from '../conditions/apply';
 import type { EditionProfile } from '../edition';
+import { critTakenReaction } from '../magic/crit-reaction';
 import { isPainless } from '../traits/creature';
 import type { CritResult } from './crit-table';
 import { notTodayLine, recordCritWound } from './critical';
@@ -8,7 +9,13 @@ import { sidedMarker, spotOf } from './location';
 import { participantChars } from './participant';
 import { resolveRounds } from './rounds-formula';
 
-import { PERMANENT_ROUNDS, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
+import {
+    PERMANENT_ROUNDS,
+    type Ruleset,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
+import type { Rng } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine, TextRef } from '@/types/text';
 
@@ -27,7 +34,9 @@ export function applyWfrpCrit(
     round: number,
     /** Canon5e counts Critical Wounds and can die from them (p172) */
     edition?: Pick<EditionProfile, 'woundModel' | 'conditionModel'> &
-        Partial<Pick<EditionProfile, 'traitModel'>>
+        Partial<Pick<EditionProfile, 'traitModel'>>,
+    /** Lets a `wfrpOnCritTaken` ability of the target roll its test */
+    react?: { rng: Rng; rules: Ruleset }
 ): { participant: BattleParticipant; message: LogLine } {
     const counted = edition?.woundModel === 'critical';
 
@@ -103,8 +112,16 @@ export function applyWfrpCrit(
         ? recordCritWound(participant, crit.death)
         : participant;
 
+    const reaction = react
+        ? critTakenReaction(final, { ...react, round, edition })
+        : undefined;
+
+    const line = notTodayLine(target, final) ?? base;
+
     return {
-        participant: final,
-        message: notTodayLine(target, final) ?? base,
+        participant: reaction?.participant ?? final,
+        message: reaction
+            ? textRef('battleWfrp.log.critReacted', { crit: line, note: reaction.note })
+            : line,
     };
 }

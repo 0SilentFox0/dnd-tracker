@@ -138,6 +138,7 @@ function mitigationAfterHit({
     fire,
     crit,
     total,
+    react,
 }: {
     attacker: MitigateCtx['attacker'];
     edition: ReturnType<typeof editionOf>;
@@ -147,6 +148,7 @@ function mitigationAfterHit({
     fire: boolean;
     crit: CritResult | undefined;
     total: number;
+    react: { rng: MitigateCtx['rng']; rules: MitigateCtx['rules'] };
 }): NonNullable<MitigateResult['afterHit']> {
     return (p, round) => {
         let participant = wear ? withArmourWear(p, location, wear) : p;
@@ -175,7 +177,7 @@ function mitigationAfterHit({
         if (fire) participant = withFireWounds(participant, total);
 
         if (crit) {
-            const applied = applyWfrpCrit(participant, crit, round, edition);
+            const applied = applyWfrpCrit(participant, crit, round, edition, react);
 
             participant = applied.participant;
 
@@ -404,6 +406,7 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
             fire: breath === 'fire' && hit,
             crit,
             total: base.total + (crit?.bonusDamage ?? 0),
+            react: { rng: ctx.rng, rules: ctx.rules },
         }),
     };
 }

@@ -70,7 +70,8 @@ function criticalOnZeroHp(ctx: ZeroHpCtx): DamageConsequencesResult {
                 participantStats(next)?.tb ?? 0
             ),
             ctx.round ?? 0,
-            editionOf(ctx.rules)
+            editionOf(ctx.rules),
+            { rng: ctx.rng, rules: ctx.rules }
         );
 
         next = applied.participant;

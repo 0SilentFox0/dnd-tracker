@@ -4,6 +4,7 @@ import {
     castValueIssues,
     CHAR_STAT_KEYS,
     isSelfCleanse,
+    onCritTakenOk,
     type SupportEffect,
     supportKindOf,
     UNTIMED_SUPPORTS,
@@ -292,6 +293,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 GRANT_TRAIT_KINDS.includes(e.kind)) ||
             (e.kind === 'wfrpTestMod' &&
                 WfrpTestModSchema.safeParse(e).success) ||
+            (e.kind === 'wfrpOnCritTaken' && onCritTakenOk(e)) ||
             (e.kind === 'wfrpCastMod' &&
                 WfrpCastModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpWeaponQuality' &&
@@ -426,7 +428,7 @@ function targetingIssues(
 
     if (effect.supports.length > 0) {
         const hostileOnly =
-            effect.supports.every((s) => s === 'grant') &&
+            effect.supports.every((s) => s === 'grant' || s === 'body') &&
             (kind === 'enemy' ||
                 ((kind === 'area' || kind === 'template') && side === 'enemy'));
 
@@ -448,7 +450,9 @@ function targetingIssues(
             const fits =
                 support === 'charm'
                     ? kind === 'enemy'
-                    : support === 'fortune' ||
+                    : support === 'body'
+                      ? true
+                      : support === 'fortune' ||
                         support === 'summon' ||
                         support === 'choice'
                       ? kind === 'self'

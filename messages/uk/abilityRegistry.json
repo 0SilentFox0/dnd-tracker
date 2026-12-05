@@ -449,6 +449,60 @@
         "bright": "Радіус яскравого світла (фт)",
         "dim": "Додатково тьмяне світло (фт)"
       }
+    },
+    "wfrpCrit": {
+      "label": "WFRP: Лікування чи стабілізація критів",
+      "fields": {
+        "op": "Дія",
+        "count": "Критів",
+        "perSl": "+1 за N SL",
+        "rounds": "Раунди (стабілізація)"
+      },
+      "options": {
+        "op": {
+          "heal": "Лікувати",
+          "stabilise": "Стабілізувати"
+        }
+      }
+    },
+    "wfrpCorruption": {
+      "label": "WFRP: Порча",
+      "fields": {
+        "delta": "Зміна (-3..3)",
+        "perSl": "+1 за N SL",
+        "test": "Тест опору (дані)"
+      }
+    },
+    "wfrpAilment": {
+      "label": "WFRP: Хвороба",
+      "fields": {
+        "ailment": "Хвороба",
+        "op": "Дія",
+        "label": "Назва (необов'язково)",
+        "when": "Лише",
+        "test": "Тест опору (дані)"
+      },
+      "options": {
+        "ailment": {
+          "festering": "Гнійна рана",
+          "disease": "Хвороба"
+        },
+        "op": {
+          "inflict": "Накласти",
+          "cure": "Зняти"
+        },
+        "when": {
+          "wounded": "Поранені цілі"
+        }
+      }
+    },
+    "wfrpOnCritTaken": {
+      "label": "WFRP: Реакція на крит",
+      "fields": {
+        "test": "Тест",
+        "difficulty": "Складність",
+        "onFail": "При провалі (дані)"
+      }
     }
   },
   "triggers": {
@@ -1235,7 +1289,11 @@
         "ethereal": "переходить в Ефірний план × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}",
         "engulfed": "проковтнуто × {rounds}{hasEscape, select, yes { (втеча: {ability} СК {dc})} other {}}{hasDot, select, yes {, {type} {amount}/раунд} other {}}"
       },
-      "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт"
+      "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт",
+      "wfrpCrit": "{op, select, stabilise {Стабілізує вмираючого} other {Лікує {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}}}",
+      "wfrpCorruption": "Порча {delta}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}",
+      "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
+      "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани"
     },
     "flags": {
       "sense": "{sense} {range} фт",

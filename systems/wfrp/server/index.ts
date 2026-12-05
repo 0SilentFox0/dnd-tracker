@@ -1,8 +1,19 @@
 import type { SystemServer } from '@/lib/server/systems/types';
 import { hitModelHeroStats, hitModelUnitStats } from '@/lib/utils/battle/kit';
 import {
+    WfrpAilmentSchema,
     WfrpApValueSchema,
+    WfrpCastModSchema,
+    WfrpCleanseSchema,
+    WfrpCorruptionSchema,
+    WfrpCritSchema,
+    WfrpDowntimeModSchema,
+    WfrpFortuneSchema,
+    WfrpOnCritTakenSchema,
     WfrpRatingSchema,
+    WfrpSpellListSchema,
+    WfrpTestModSchema,
+    WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import {
     CharacteristicsSchema,
@@ -61,6 +72,17 @@ export const WFRP_MODULE_SERVER: SystemServer = {
                 [WfrpApValueSchema, 'WfrpApValue'],
                 [WfrpRatingSchema, 'WfrpRating'],
                 [QualityRefSchema, 'WfrpQualityRef'],
+                [WfrpCleanseSchema, 'WfrpCleanse'],
+                [WfrpCritSchema, 'WfrpCrit'],
+                [WfrpCorruptionSchema, 'WfrpCorruption'],
+                [WfrpAilmentSchema, 'WfrpAilment'],
+                [WfrpOnCritTakenSchema, 'WfrpOnCritTaken'],
+                [WfrpFortuneSchema, 'WfrpFortune'],
+                [WfrpTestModSchema, 'WfrpTestMod'],
+                [WfrpCastModSchema, 'WfrpCastMod'],
+                [WfrpWeaponQualitySchema, 'WfrpWeaponQuality'],
+                [WfrpSpellListSchema, 'WfrpSpellList'],
+                [WfrpDowntimeModSchema, 'WfrpDowntimeMod'],
             ],
         },
     },

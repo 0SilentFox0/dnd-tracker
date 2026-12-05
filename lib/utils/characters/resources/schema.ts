@@ -27,9 +27,32 @@ const shape = {
 
 const poolValue = z.number().int().min(0).max(99);
 
+const PendingSchema = z.record(
+    z.string().max(30),
+    z.union([
+        z.number().int().min(-99).max(99),
+        z
+            .array(
+                z.object({
+                    kind: z.string().max(30),
+                    op: z.string().max(30),
+                    label: z.string().max(60).optional(),
+                })
+            )
+            .max(20),
+    ])
+);
+
+/** A system's queue of changes the sheet settles later; validated here, published as `{}` to keep OpenAPI small */
+const pendingValue = z.custom<z.infer<typeof PendingSchema>>(
+    (v) => PendingSchema.safeParse(v).success
+);
+
+const catchall = z.union([poolValue, pendingValue]);
+
 export const CharacterResourcesSchema = z
     .object(shape)
-    .catchall(poolValue) as unknown as z.ZodType<CharacterResources>;
+    .catchall(catchall) as unknown as z.ZodType<CharacterResources>;
 
 export function readResources(raw: unknown): CharacterResources {
     const whole = CharacterResourcesSchema.safeParse(raw ?? {});
@@ -39,7 +62,7 @@ export function readResources(raw: unknown): CharacterResources {
     if (typeof raw !== 'object' || raw === null) return {};
 
     const kept = Object.keys(raw).flatMap((key) => {
-        const field = (shape as Record<string, z.ZodType>)[key] ?? poolValue;
+        const field = (shape as Record<string, z.ZodType>)[key] ?? catchall;
 
         const parsed = field.safeParse((raw as Record<string, unknown>)[key]);
 

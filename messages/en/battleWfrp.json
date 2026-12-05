@@ -154,7 +154,13 @@
     "fumbleNote": "{name}: {note}",
     "fumbleAlly": "{name} strikes {ally} by mistake (units die {sl} SL, resolve the hit by hand)",
     "fumbleAllyNone": "{name} has no ally in reach and hits themselves in the face",
-    "targetSurrounded": "{name} is surrounded: no route of escape"
+    "targetSurrounded": "{name} is surrounded: no route of escape",
+    "critHealed": "{target}: {count, plural, one {# critical wound} other {# critical wounds}} healed",
+    "stabilised": "{target} is stabilised",
+    "pendingCorruption": "{target}: corruption {delta} to settle after the battle",
+    "pendingAilment": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} to settle after the battle",
+    "critReaction": "{name} fails to shrug off the pain",
+    "critReacted": "{crit} ({note})"
   },
   "passion": {
     "frenzy": "Frenzy",
