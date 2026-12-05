@@ -1,9 +1,10 @@
-import { findFlags, inPlay, type Ruleset } from '@/lib/utils/battle/kit';
+import { inPlay, type Ruleset } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { isSwarm } from '@/systems/wfrp/rules/traits/creature';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
+import { psychBlocked } from '@/systems/wfrp/rules/traits/passions/blocked';
 import {
     compelTargets,
     groupsOf,
@@ -18,14 +19,7 @@ export function isPsychImmune(
     id: string,
     rules?: Ruleset
 ): boolean {
-    if (
-        findFlags(ps, id, 'conditionImmunity').some(
-            (f) =>
-                f.conditions === 'all' ||
-                (f.conditions as string[]).includes('fear')
-        )
-    )
-        return true;
+    if (psychBlocked(ps, id, 'fear')) return true;
 
     const p = ps.find((o) => o.basicInfo.id === id);
 
@@ -40,7 +34,13 @@ export function animosityDue(
     p: BattleParticipant,
     map?: BattleMapConfig | null
 ): { key: string; group: string }[] {
-    if (!inPlay(p) || isFrenzied(p) || isAfraid(p)) return [];
+    if (
+        !inPlay(p) ||
+        isFrenzied(p) ||
+        isAfraid(p) ||
+        psychBlocked(ps, p.basicInfo.id, 'animosity')
+    )
+        return [];
 
     return Object.entries(wfrpState(p).compelled ?? {}).flatMap(([key, e]) =>
         isAnimosity(e) && compelTargets(ps, p, e.group, map).length > 0

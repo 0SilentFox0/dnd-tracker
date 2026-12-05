@@ -11,6 +11,7 @@ export {
     assertCampaignRefs,
     type RefKindSpec,
 } from '@/lib/server/campaigns/campaign-refs';
+export { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 export {
     type CharacterGate,
     type CharacterRow,

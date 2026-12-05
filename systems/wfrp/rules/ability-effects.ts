@@ -5,6 +5,7 @@ import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { QualityRefSchema } from '@/systems/wfrp/rules/equipment/stats';
+import { isTestGroup } from '@/systems/wfrp/rules/percentile/test-groups';
 import {
     BREATH_KINDS,
     CREATURE_TRAITS,
@@ -247,7 +248,12 @@ export const WfrpOnCritTakenSchema = z.strictObject({
 export const WfrpTestModSchema = z
     .strictObject({
         kind: z.literal('wfrpTestMod'),
-        test: z.string().refine((v) => v === '*' || SKILL_ADVANCE_KEY_RE.test(v)),
+        test: z
+            .string()
+            .refine(
+                (v) =>
+                    v === '*' || SKILL_ADVANCE_KEY_RE.test(v) || isTestGroup(v)
+            ),
         sl: withCast(z.number().int().min(-6).max(6)).optional(),
         advantage: z.enum(['advantage', 'disadvantage']).optional(),
         difficultyStep: z.number().int().min(-3).max(3).optional(),

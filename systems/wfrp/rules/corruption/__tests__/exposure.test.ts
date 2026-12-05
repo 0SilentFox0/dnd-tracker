@@ -52,3 +52,32 @@ describe('planExposureTest', () => {
         expect(r.test.outcome).toBe('failure');
     });
 });
+
+describe('planExposureTest sheet effects', () => {
+    const at = (effects: object[], presetRoll: number) =>
+        planExposureTest({
+            characteristics: {
+                ...DEFAULT_CHARACTERISTICS,
+                base: { ...DEFAULT_CHARACTERISTICS.base, t: 60 },
+            },
+            degree: 'major',
+            skill: 'endurance',
+            rng: () => 0.5,
+            presetRoll,
+            effects: [{ abilityEffects: effects }] as never,
+        });
+
+    it('a corruption-group test mod adds SL to the test', () => {
+        const mod = { kind: 'wfrpTestMod', test: 'corruption', sl: 2 };
+
+        expect(at([], rollForSl(0)).test.sl).toBe(0);
+        expect(at([mod], rollForSl(0)).test.sl).toBe(2);
+    });
+
+    it('ignores other groups', () => {
+        const mod = { kind: 'wfrpTestMod', test: 'resistMagic', sl: 2 };
+
+        expect(at([mod], rollForSl(0)).test.sl).toBe(at([], rollForSl(0)).test.sl);
+    });
+});
+

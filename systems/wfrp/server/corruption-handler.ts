@@ -4,6 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
+    advanceGameClock,
     assertNotInActiveBattle,
     type CharacterGate,
     ContentError,
@@ -11,6 +12,8 @@ import {
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
+import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
+import { sheetActiveEffects } from '@/lib/utils/characters/sheet-effects/to-active';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
@@ -109,6 +112,23 @@ export async function grantCorruption(
     );
 }
 
+async function sheetEffectsOf(
+    tx: Tx,
+    campaignId: string,
+    locked: LockedCharacter
+) {
+    if (!Array.isArray(locked.sheetEffects) || !locked.sheetEffects.length)
+        return [];
+
+    const gameMinutes = await advanceGameClock(tx, campaignId, 0);
+
+    return sheetActiveEffects(
+        readSheetEffects(locked.sheetEffects, gameMinutes),
+        gameMinutes,
+        1
+    );
+}
+
 export async function grantCorruptionIn(
     gate: CharacterGate,
     tx: Tx,
@@ -133,6 +153,7 @@ export async function grantCorruptionIn(
                   characteristics,
                   ...input.exposure,
                   rng: Math.random,
+                  effects: await sheetEffectsOf(tx, campaignId, locked),
               })
             : undefined;
 

@@ -276,6 +276,9 @@ const immunityOk = (conditions: unknown): boolean =>
         conditions.every(
             (c) =>
                 c === 'fear' ||
+                c === 'hatred' ||
+                c === 'animosity' ||
+                c === 'psychology' ||
                 (WFRP_CONDITION_KEYS as readonly unknown[]).includes(c)
         ));
 

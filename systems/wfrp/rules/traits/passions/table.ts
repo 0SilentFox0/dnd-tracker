@@ -1,5 +1,6 @@
 import { inPlay, isHostile,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { PassionKind } from '@/systems/wfrp/rules/trait-kinds';
+import { psychBlocked } from '@/systems/wfrp/rules/traits/passions/blocked';
 import { traitEffects } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -13,7 +14,8 @@ interface Passion {
 
 export const passionsOf = (p: BattleParticipant): Passion[] =>
     traitEffects(resolvedAbilitiesOf(p)).flatMap((e) =>
-        e.kind === 'wfrpPassion'
+        e.kind === 'wfrpPassion' &&
+        (e.passion === 'frenzy' || !psychBlocked([p], p.basicInfo.id, e.passion))
             ? [{ passion: e.passion, ...(e.group && { group: e.group }) }]
             : []
     );

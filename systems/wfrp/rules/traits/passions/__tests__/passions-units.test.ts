@@ -623,3 +623,34 @@ describe('passion tests on join and at round start', () => {
         ).toBe(old);
     });
 });
+
+describe('conditionImmunity psychology keys', () => {
+    const immune = (...conditions: string[]) => ({
+        kind: 'flag',
+        flag: 'conditionImmunity',
+        conditions,
+    });
+
+    it('hatred and animosity keys drop the passion; psychology drops both', () => {
+        const base = [passion('hatred', 'Goblin'), passion('animosity', 'Goblin')];
+
+        expect(passionsOf(dwarf(...base, immune('hatred')))).toEqual([
+            { passion: 'animosity', group: 'Goblin' },
+        ]);
+        expect(passionsOf(dwarf(...base, immune('psychology')))).toEqual([]);
+        expect(hatesTarget(dwarf(...base, immune('hatred')), goblin())).toBe(
+            false
+        );
+        expect(hatesTarget(dwarf(...base), goblin())).toBe(true);
+    });
+
+    it('psychology blocks Fear but a frenzy stays', () => {
+        const p = dwarf(passion('frenzy'), immune('psychology'));
+
+        expect(passionsOf(p)).toEqual([{ passion: 'frenzy' }]);
+        expect(isPsychImmune([p], 'd')).toBe(true);
+        expect(
+            isPsychImmune([dwarf(immune('fear'))], 'd')
+        ).toBe(true);
+    });
+});
