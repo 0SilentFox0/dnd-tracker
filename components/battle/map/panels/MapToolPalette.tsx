@@ -201,7 +201,7 @@ export function MapToolPalette({
                 HUD_GLASS,
                 'pointer-events-auto absolute z-20 flex items-center gap-1 p-1',
                 phone
-                    ? 'top-[3.5rem] right-2 left-16 flex-row overflow-x-auto rounded-xl'
+                    ? 'top-[3.5rem] right-[8.75rem] left-16 flex-row overflow-x-auto rounded-xl'
                     : 'top-14 left-3 max-h-[calc(100%-14.5rem)] flex-col overflow-y-auto rounded-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             )}
         >
