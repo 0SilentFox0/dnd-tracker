@@ -19,7 +19,6 @@ export default async function DMMainSkillsPage({
             campaignId={id}
             section="main-skills"
             system={parseRules(campaign.rules).system}
-            canEdit
             data={mainSkills.map((skill) => ({
                 ...skill,
                 createdAt: skill.createdAt.toISOString(),

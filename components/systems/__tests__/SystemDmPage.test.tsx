@@ -21,7 +21,6 @@ const page = (section: string) => (
         campaignId="c"
         section={section}
         system={{ key: 'dnd5e' }}
-        canEdit
         view={{ type: 'edit', id: 'x' }}
         data="payload"
     />

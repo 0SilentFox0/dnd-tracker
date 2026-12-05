@@ -16,13 +16,7 @@ import type { CareerData } from '@/systems/wfrp/rules/careers/types';
 import { CareerEditPage } from '@/systems/wfrp/ui/careers/CareerEditPage';
 import { CareerCard } from '@/systems/wfrp/ui/dm/CareerCard';
 
-export function CareersPage({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function CareersPage({ campaignId }: { campaignId: string }) {
     const t = useTranslations('wfrpCareers');
 
     const tc = useTranslations('common.actions');
@@ -48,10 +42,10 @@ export function CareersPage({
 
     const editing = careers.find((c) => c.id === selected);
 
-    if (canEdit && selected === 'new')
+    if (selected === 'new')
         return <CareerEditPage campaignId={campaignId} listHref={listHref} />;
 
-    if (canEdit && editing)
+    if (editing)
         return (
             <CareerEditPage
                 campaignId={campaignId}
@@ -84,21 +78,19 @@ export function CareersPage({
                 title={t('page.title')}
                 subtitle={t('page.subtitle', { count: careers.length })}
                 actions={
-                    canEdit && (
-                        <>
-                            <ContentCopyButton
-                                campaignId={campaignId}
-                                kind="careers"
-                            />
-                            <Button
-                                onClick={() => open('new')}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus className="h-4 w-4" />
-                                {t('page.create')}
-                            </Button>
-                        </>
-                    )
+                    <>
+                        <ContentCopyButton
+                            campaignId={campaignId}
+                            kind="careers"
+                        />
+                        <Button
+                            onClick={() => open('new')}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus className="h-4 w-4" />
+                            {t('page.create')}
+                        </Button>
+                    </>
                 }
             />
 
@@ -118,7 +110,6 @@ export function CareersPage({
                         <CareerCard
                             key={career.id}
                             career={career}
-                            canEdit={canEdit}
                             onOpen={() => open(career.id)}
                             onDelete={() => void onDelete(career)}
                         />

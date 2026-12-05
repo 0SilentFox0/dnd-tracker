@@ -53,7 +53,6 @@ describe('DM system section page (server)', () => {
         expect(el.props).toMatchObject({
             campaignId: 'c1',
             section: 'careers',
-            canEdit: true,
         });
     });
 
@@ -99,9 +98,7 @@ describe('DM system section page (server)', () => {
     });
 
     it('propagates a guard error', async () => {
-        mocks.requireCampaignDM.mockRejectedValue(
-            new Error('NEXT_REDIRECT')
-        );
+        mocks.requireCampaignDM.mockRejectedValue(new Error('NEXT_REDIRECT'));
 
         await expect(call('careers')).rejects.toThrow('NEXT_REDIRECT');
     });

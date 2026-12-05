@@ -25,21 +25,11 @@ const renameDialog = {
 
 it('renders children and the rename dialog when editable', () => {
     render(
-        <GroupAccordion groupName="G" canEdit renameDialog={renameDialog}>
+        <GroupAccordion groupName="G" renameDialog={renameDialog}>
             <span>body</span>
         </GroupAccordion>
     );
 
     expect(screen.getByText('body')).toBeTruthy();
     expect(screen.getByTestId('rename').textContent).toBe('G');
-});
-
-it('omits the rename dialog when read-only', () => {
-    render(
-        <GroupAccordion groupName="G" canEdit={false} renameDialog={renameDialog}>
-            <span>body</span>
-        </GroupAccordion>
-    );
-
-    expect(screen.queryByTestId('rename')).toBeNull();
 });

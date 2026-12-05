@@ -26,14 +26,11 @@ describe('DM graph page (server)', () => {
         expect(el.props).toMatchObject({
             campaignId: 'c1',
             campaignName: 'Кампанія',
-            canEdit: true,
         });
     });
 
     it('не-DM: помилка гарда прокидається', async () => {
-        mocks.requireCampaignDM.mockRejectedValue(
-            new Error('NEXT_REDIRECT')
-        );
+        mocks.requireCampaignDM.mockRejectedValue(new Error('NEXT_REDIRECT'));
 
         await expect(
             DMGraphPage({ params: Promise.resolve({ id: 'c1' }) })

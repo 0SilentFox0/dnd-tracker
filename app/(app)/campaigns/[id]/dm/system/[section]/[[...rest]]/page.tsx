@@ -39,7 +39,6 @@ export default async function DMSystemSectionPage({
             campaignId={id}
             section={section}
             system={system}
-            canEdit
             view={page?.view}
             data={page?.data}
         />

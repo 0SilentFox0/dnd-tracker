@@ -14,14 +14,10 @@ export interface GroupRenameActions {
 
 export function groupRenameParts(
     actions: GroupRenameActions,
-    {
-        groupId,
-        groupKey,
-        canEdit,
-    }: { groupId?: string; groupKey: string; canEdit: boolean }
+    { groupId, groupKey }: { groupId?: string; groupKey: string }
 ) {
     const menu =
-        canEdit && !isUngroupedKey(groupKey) && groupId
+        !isUngroupedKey(groupKey) && groupId
             ? {
                   onRename: actions.handlers.openRenameDialog,
                   onRemoveAll: () => void actions.handlers.confirmRemoveAll(),

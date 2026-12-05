@@ -30,7 +30,6 @@ interface SpellLevelAccordionProps {
     campaignId: string;
     spellGroups: SpellGroup[];
     actions?: SpellGroupItemActions;
-    canEdit?: boolean;
     tour?: boolean;
 }
 
@@ -40,7 +39,6 @@ export function SpellLevelAccordion({
     campaignId,
     spellGroups,
     actions,
-    canEdit = true,
     tour = false,
 }: SpellLevelAccordionProps) {
     const t = useTranslations('spells.list');
@@ -97,7 +95,7 @@ export function SpellLevelAccordion({
                             </HudPill>
                         </div>
                     </AccordionTrigger>
-                    {canEdit && spells.length > 0 && (
+                    {spells.length > 0 && (
                         <div
                             className="absolute top-1/2 right-3 z-10 -translate-y-1/2 sm:right-4"
                             onClick={(e) => e.stopPropagation()}
@@ -124,7 +122,6 @@ export function SpellLevelAccordion({
                                 campaignId={campaignId}
                                 spellGroups={spellGroups}
                                 actions={actions}
-                                canEdit={canEdit}
                                 data-tour={
                                     tour && i === 0
                                         ? 'libraries.card'

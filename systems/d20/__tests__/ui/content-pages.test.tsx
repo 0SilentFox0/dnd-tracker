@@ -22,7 +22,7 @@ vi.mock('@/systems/d20/ui/content/backgrounds/BackgroundsList', () => ({
 import { BackgroundsPage } from '@/systems/d20/ui/content/BackgroundsPage';
 import { ClassesPage } from '@/systems/d20/ui/content/ClassesPage';
 
-const base = { campaignId: 'c', canEdit: true };
+const base = { campaignId: 'c' };
 
 describe('d20 content pages', () => {
     it('ClassesPage renders the list without a view and the form for edit', () => {

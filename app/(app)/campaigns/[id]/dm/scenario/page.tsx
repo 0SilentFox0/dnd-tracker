@@ -25,7 +25,6 @@ export default async function DMScenarioPage({
             <ScenarioIndexPageClient
                 campaignId={id}
                 campaignName={campaign.name}
-                canEdit
             />
         </PrefetchedQuery>
     );

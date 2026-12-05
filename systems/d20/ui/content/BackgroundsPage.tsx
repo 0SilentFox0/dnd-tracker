@@ -4,12 +4,7 @@ import { BackgroundsList } from './backgrounds/BackgroundsList';
 import type { DmPageProps } from '@/components/systems/types';
 import type { BackgroundData } from '@/types/backgrounds';
 
-export function BackgroundsPage({
-    campaignId,
-    canEdit,
-    view,
-    data,
-}: DmPageProps) {
+export function BackgroundsPage({ campaignId, view, data }: DmPageProps) {
     if (view?.type === 'edit')
         return (
             <BackgroundForm
@@ -18,5 +13,5 @@ export function BackgroundsPage({
             />
         );
 
-    return <BackgroundsList campaignId={campaignId} canEdit={canEdit} />;
+    return <BackgroundsList campaignId={campaignId} />;
 }

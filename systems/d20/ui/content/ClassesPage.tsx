@@ -4,7 +4,7 @@ import { ClassForm } from './classes/ClassForm';
 import type { DmPageProps } from '@/components/systems/types';
 import type { GameClassData } from '@/types/classes';
 
-export function ClassesPage({ campaignId, canEdit, view, data }: DmPageProps) {
+export function ClassesPage({ campaignId, view, data }: DmPageProps) {
     if (view?.type === 'edit')
         return (
             <ClassForm
@@ -13,5 +13,5 @@ export function ClassesPage({ campaignId, canEdit, view, data }: DmPageProps) {
             />
         );
 
-    return <ClassesList campaignId={campaignId} canEdit={canEdit} />;
+    return <ClassesList campaignId={campaignId} />;
 }

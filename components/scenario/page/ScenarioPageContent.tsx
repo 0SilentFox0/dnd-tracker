@@ -22,7 +22,6 @@ import type { ScenarioPage } from '@/types/scenario';
 type Props = {
     campaignId: string;
     page: ScenarioPage;
-    canEdit: boolean;
     play: ScenarioPlay | undefined;
     reading: {
         progress: ReturnType<typeof useSectionProgress>;
@@ -64,14 +63,11 @@ function SummarySection({
 export function ScenarioPageContent({
     campaignId,
     page,
-    canEdit,
     play,
     reading,
     toc,
 }: Props) {
     const { progress, played, collapse } = reading;
-
-    const t = useTranslations('scenario.pageBody');
 
     return (
         <ScenarioLayout
@@ -87,40 +83,27 @@ export function ScenarioPageContent({
                 />
             }
         >
-            {canEdit && page.kind === 'scene' && (
+            {page.kind === 'scene' && (
                 <SummarySection campaignId={campaignId} pageId={page.id} />
             )}
             <ScenarioPageView
                 page={page}
                 campaignId={campaignId}
                 play={play}
-                progress={
-                    canEdit
-                        ? {
-                              onPlayed: (id, v) => {
-                                  collapse.expand(id);
-                                  void progress
-                                      .setPlayed(id, v)
-                                      .catch(() => {});
-                              },
-                              onRevealed: (id, v) => {
-                                  collapse.expand(id);
-                                  void progress
-                                      .setRevealed(id, v)
-                                      .catch(() => {});
-                              },
-                              pending: progress.isPending,
-                              played,
-                          }
-                        : undefined
-                }
+                progress={{
+                    onPlayed: (id, v) => {
+                        collapse.expand(id);
+                        void progress.setPlayed(id, v).catch(() => {});
+                    },
+                    onRevealed: (id, v) => {
+                        collapse.expand(id);
+                        void progress.setRevealed(id, v).catch(() => {});
+                    },
+                    pending: progress.isPending,
+                    played,
+                }}
                 collapse={collapse}
             />
-            {!canEdit && (
-                <aside className="mt-4 rounded-lg border border-hud-line bg-hud-panel/70 p-3 text-sm text-hud-muted">
-                    {t('demoPlaybackReadOnly')}
-                </aside>
-            )}
         </ScenarioLayout>
     );
 }

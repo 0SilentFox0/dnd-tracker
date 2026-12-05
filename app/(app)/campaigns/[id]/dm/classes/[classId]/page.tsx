@@ -30,7 +30,6 @@ export default async function EditClassPage({
                 campaignId={id}
                 section="classes"
                 system={parseRules(campaign.rules).system}
-                canEdit
                 view={{ type: 'edit', id: classId }}
                 data={toGameClassData(row)}
             />

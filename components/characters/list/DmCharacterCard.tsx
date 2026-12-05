@@ -27,7 +27,6 @@ interface DmCharacterCardProps {
     busy: boolean;
     maxLevel?: number;
     actions: { onLevelUp?: () => void; onDelete: () => void };
-    canEdit?: boolean;
     compact?: boolean;
 }
 
@@ -37,7 +36,6 @@ export function DmCharacterCard({
     busy,
     maxLevel = 20,
     actions,
-    canEdit = true,
     compact = false,
 }: DmCharacterCardProps) {
     const t = useTranslations('characters.card');
@@ -158,39 +156,35 @@ export function DmCharacterCard({
                         )}
                     </div>
                 </div>
-                {canEdit && (
-                    <ActionsMenu
-                        label={t('actions')}
-                        triggerClassName="h-8 w-8 shrink-0 rounded-full text-hud-muted hover:bg-transparent hover:text-hud-ink"
-                        onTriggerClick={(e) => e.preventDefault()}
-                        actions={[
-                            {
-                                label: tc('edit'),
-                                icon: Pencil,
-                                href: `/campaigns/${campaignId}/dm/characters/${character.id}`,
-                            },
-                            ...(actions.onLevelUp &&
-                            !classPick &&
-                            !hideProgression
-                                ? [
-                                      {
-                                          label: t('levelUp'),
-                                          icon: TrendingUp,
-                                          onSelect: actions.onLevelUp,
-                                          disabled: busy,
-                                      },
-                                  ]
-                                : []),
-                            {
-                                label: tc('delete'),
-                                icon: Trash2,
-                                onSelect: actions.onDelete,
-                                destructive: true,
-                                separatorBefore: true,
-                            },
-                        ]}
-                    />
-                )}
+                <ActionsMenu
+                    label={t('actions')}
+                    triggerClassName="h-8 w-8 shrink-0 rounded-full text-hud-muted hover:bg-transparent hover:text-hud-ink"
+                    onTriggerClick={(e) => e.preventDefault()}
+                    actions={[
+                        {
+                            label: tc('edit'),
+                            icon: Pencil,
+                            href: `/campaigns/${campaignId}/dm/characters/${character.id}`,
+                        },
+                        ...(actions.onLevelUp && !classPick && !hideProgression
+                            ? [
+                                  {
+                                      label: t('levelUp'),
+                                      icon: TrendingUp,
+                                      onSelect: actions.onLevelUp,
+                                      disabled: busy,
+                                  },
+                              ]
+                            : []),
+                        {
+                            label: tc('delete'),
+                            icon: Trash2,
+                            onSelect: actions.onDelete,
+                            destructive: true,
+                            separatorBefore: true,
+                        },
+                    ]}
+                />
             </div>
             <div className={cn('flex gap-1.5', compact && 'shrink-0')}>
                 {!hideProgression && (

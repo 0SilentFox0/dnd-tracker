@@ -24,7 +24,6 @@ export interface SkillCardProps {
     campaignId: string;
     actions?: SkillCardActions;
     printMode?: boolean;
-    canEdit?: boolean;
 }
 
 function SkillCardShell({
@@ -50,7 +49,6 @@ export function SkillCard({
     campaignId,
     actions,
     printMode = false,
-    canEdit = true,
 }: SkillCardProps) {
     const t = useTranslations();
 
@@ -123,7 +121,7 @@ export function SkillCard({
                             </h3>
                         </div>
                     </div>
-                    {!printMode && canEdit && (
+                    {!printMode && (
                         <SkillCardActionsMenu
                             currentMainSkillId={skill.mainSkillId ?? null}
                             mainSkills={mainSkills}
@@ -185,9 +183,7 @@ export function SkillCard({
                     <Link
                         href={`/campaigns/${campaignId}/dm/skills/${skillId}`}
                     >
-                        {canEdit
-                            ? t('common.actions.edit')
-                            : t('onboarding.demoTours.viewDetails')}
+                        {t('common.actions.edit')}
                     </Link>
                 </Button>
             )}

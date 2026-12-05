@@ -21,11 +21,9 @@ import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 export function DMRacesPageClient({
     campaignId,
     system,
-    canEdit = true,
 }: {
     campaignId: string;
     system: SystemSelection;
-    canEdit?: boolean;
 }) {
     const t = useTranslations('races');
 
@@ -45,21 +43,17 @@ export function DMRacesPageClient({
                 subtitle={t('page.subtitle', { count: total })}
                 actions={
                     <>
-                        {canEdit && (
-                            <ContentTransferButtons
-                                campaignId={campaignId}
-                                kind="races"
-                            />
-                        )}
-                        {canEdit && (
-                            <Button
-                                onClick={() => list.createDialog.setOpen(true)}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus className="h-4 w-4" />
-                                {t('page.create')}
-                            </Button>
-                        )}
+                        <ContentTransferButtons
+                            campaignId={campaignId}
+                            kind="races"
+                        />
+                        <Button
+                            onClick={() => list.createDialog.setOpen(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus className="h-4 w-4" />
+                            {t('page.create')}
+                        </Button>
                     </>
                 }
             />
@@ -95,12 +89,7 @@ export function DMRacesPageClient({
                                     key={race.id}
                                     race={race}
                                     campaignId={campaignId}
-                                    onDelete={
-                                        canEdit
-                                            ? list.actions.deleteRace
-                                            : undefined
-                                    }
-                                    canEdit={canEdit}
+                                    onDelete={list.actions.deleteRace}
                                     useSkillSummary={useSkillSummary}
                                 />
                             ))}
@@ -109,15 +98,13 @@ export function DMRacesPageClient({
                 </>
             </DmListBody>
 
-            {canEdit && (
-                <CreateRaceDialog
-                    open={list.createDialog.open}
-                    onOpenChange={list.createDialog.setOpen}
-                    campaignId={campaignId}
-                    onCreateRace={list.actions.createRace}
-                    status={list.createDialog.status}
-                />
-            )}
+            <CreateRaceDialog
+                open={list.createDialog.open}
+                onOpenChange={list.createDialog.setOpen}
+                campaignId={campaignId}
+                onCreateRace={list.actions.createRace}
+                status={list.createDialog.status}
+            />
         </HudPage>
     );
 }

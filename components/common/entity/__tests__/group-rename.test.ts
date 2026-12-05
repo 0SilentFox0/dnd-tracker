@@ -15,19 +15,17 @@ const actions = {
     pending: { isRenaming: false },
 } as unknown as Parameters<typeof groupRenameParts>[0];
 
-it('builds the menu only for an editable real group', () => {
+it('builds the menu only for a real group', () => {
     const real = groupRenameParts(actions, {
         groupId: 'g',
         groupKey: 'A',
-        canEdit: true,
     });
 
     expect(real.menu?.onRename).toBe(actions.handlers.openRenameDialog);
 
     for (const args of [
-        { groupId: 'g', groupKey: UNGROUPED_KEY, canEdit: true },
-        { groupId: undefined, groupKey: 'A', canEdit: true },
-        { groupId: 'g', groupKey: 'A', canEdit: false },
+        { groupId: 'g', groupKey: UNGROUPED_KEY },
+        { groupId: undefined, groupKey: 'A' },
     ])
         expect(groupRenameParts(actions, args).menu).toBeUndefined();
 });
@@ -35,7 +33,6 @@ it('builds the menu only for an editable real group', () => {
 it('maps dialog and rename state', () => {
     const { renameDialog } = groupRenameParts(actions, {
         groupKey: 'A',
-        canEdit: true,
     });
 
     expect(renameDialog.dialog.open).toBe(true);

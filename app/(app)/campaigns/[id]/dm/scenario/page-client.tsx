@@ -20,11 +20,9 @@ import { filterPages, indexStats } from '@/lib/utils/scenario/index-filter';
 export function ScenarioIndexPageClient({
     campaignId,
     campaignName,
-    canEdit = true,
 }: {
     campaignId: string;
     campaignName: string;
-    canEdit?: boolean;
 }) {
     const t = useTranslations('scenario.indexPage');
 
@@ -43,26 +41,16 @@ export function ScenarioIndexPageClient({
             <div className="sb-index">
                 <h1>{campaignName}</h1>
                 <p className="lead">{t('lead')}</p>
-                {canEdit && (
-                    <OnboardingHint
-                        id="dm.scenario"
-                        className="my-3 text-left"
-                    />
-                )}
+                <OnboardingHint id="dm.scenario" className="my-3 text-left" />
                 <div className="sb-tools">
                     <ScenarioSearch
                         campaignId={campaignId}
                         onQueryChange={setFilter}
                     />
-                    {canEdit && (
-                        <Button
-                            onClick={() => setCreating(true)}
-                            className="gap-2"
-                        >
-                            <Plus className="size-4" />
-                            {t('newPage')}
-                        </Button>
-                    )}
+                    <Button onClick={() => setCreating(true)} className="gap-2">
+                        <Plus className="size-4" />
+                        {t('newPage')}
+                    </Button>
                 </div>
                 <QueryState
                     query={pages}
@@ -71,15 +59,13 @@ export function ScenarioIndexPageClient({
                             title={t('emptyTitle')}
                             description={t('emptyDescription')}
                             action={
-                                canEdit ? (
-                                    <Button
-                                        onClick={() => setCreating(true)}
-                                        className="gap-2"
-                                    >
-                                        <Plus className="size-4" />
-                                        {t('newPage')}
-                                    </Button>
-                                ) : undefined
+                                <Button
+                                    onClick={() => setCreating(true)}
+                                    className="gap-2"
+                                >
+                                    <Plus className="size-4" />
+                                    {t('newPage')}
+                                </Button>
                             }
                         />
                     }
@@ -107,7 +93,7 @@ export function ScenarioIndexPageClient({
                                             new Set(visible.map((p) => p.id))
                                         }
                                         onMove={
-                                            canEdit && !filter.trim()
+                                            !filter.trim()
                                                 ? (id, dir, siblings) =>
                                                       void actions
                                                           .move(

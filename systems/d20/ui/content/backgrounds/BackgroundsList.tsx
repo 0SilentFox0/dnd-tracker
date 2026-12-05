@@ -12,13 +12,7 @@ import { useBackgroundsList } from '@/lib/hooks/backgrounds';
 import { BackgroundCard } from '@/systems/d20/ui/content/backgrounds/BackgroundCard';
 import { CreateBackgroundDialog } from '@/systems/d20/ui/content/backgrounds/CreateBackgroundDialog';
 
-export function BackgroundsList({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function BackgroundsList({ campaignId }: { campaignId: string }) {
     const t = useTranslations('backgrounds');
 
     const list = useBackgroundsList(campaignId);
@@ -32,20 +26,14 @@ export function BackgroundsList({
                 subtitle={t('page.subtitle', { count: backgrounds.length })}
                 actions={
                     <>
-                        {canEdit && (
-                            <ContentTransferButtons
-                                campaignId={campaignId}
-                                kind="backgrounds"
-                            />
-                        )}
-                        {canEdit && (
-                            <Button
-                                onClick={() => list.createDialog.setOpen(true)}
-                            >
-                                <Plus className="mr-2 h-4 w-4" />
-                                {t('page.create')}
-                            </Button>
-                        )}
+                        <ContentTransferButtons
+                            campaignId={campaignId}
+                            kind="backgrounds"
+                        />
+                        <Button onClick={() => list.createDialog.setOpen(true)}>
+                            <Plus className="mr-2 h-4 w-4" />
+                            {t('page.create')}
+                        </Button>
                     </>
                 }
             />
@@ -67,19 +55,16 @@ export function BackgroundsList({
                             key={background.id}
                             background={background}
                             campaignId={campaignId}
-                            onDelete={canEdit ? list.remove : undefined}
-                            canEdit={canEdit}
+                            onDelete={list.remove}
                         />
                     ))}
                 </DmCardGrid>
             </DmListBody>
-            {canEdit && (
-                <CreateBackgroundDialog
-                    open={list.createDialog.open}
-                    onOpenChange={list.createDialog.setOpen}
-                    onCreateBackground={list.create}
-                />
-            )}
+            <CreateBackgroundDialog
+                open={list.createDialog.open}
+                onOpenChange={list.createDialog.setOpen}
+                onCreateBackground={list.create}
+            />
         </HudPage>
     );
 }

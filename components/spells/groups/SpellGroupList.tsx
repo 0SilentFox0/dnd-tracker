@@ -13,13 +13,7 @@ import { useSpellGroups } from '@/lib/hooks/spells';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import type { SpellGroup } from '@/types/spells';
 
-export function SpellGroupList({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function SpellGroupList({ campaignId }: { campaignId: string }) {
     const t = useTranslations('common.actions');
 
     const query = useSpellGroups(campaignId);
@@ -49,17 +43,13 @@ export function SpellGroupList({
                                         <span className="min-w-0 flex-1 truncate">
                                             {group.name}
                                         </span>
-                                        {canEdit && (
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                onClick={() =>
-                                                    setEditing(group)
-                                                }
-                                            >
-                                                {t('edit')}
-                                            </Button>
-                                        )}
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => setEditing(group)}
+                                        >
+                                            {t('edit')}
+                                        </Button>
                                     </div>
                                 </HudCard>
                             );
@@ -67,7 +57,7 @@ export function SpellGroupList({
                     </div>
                 )}
             </QueryState>
-            {canEdit && editing && (
+            {editing && (
                 <SpellGroupDialog
                     key={editing.id}
                     campaignId={campaignId}

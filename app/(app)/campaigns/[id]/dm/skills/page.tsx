@@ -26,7 +26,6 @@ export default async function DMSkillsPage({
                 campaignId={id}
                 section="skills"
                 system={parseRules(campaign.rules).system}
-                canEdit
             />
         </PrefetchedQuery>
     );

@@ -11,7 +11,7 @@ export interface SkillFormData {
     mainSkills: MainSkill[];
 }
 
-export function SkillsPage({ campaignId, canEdit, view, data }: DmPageProps) {
+export function SkillsPage({ campaignId, view, data }: DmPageProps) {
     const form = data as SkillFormData;
 
     if (view?.type === 'new')
@@ -27,5 +27,5 @@ export function SkillsPage({ campaignId, canEdit, view, data }: DmPageProps) {
             />
         );
 
-    return <SkillsList campaignId={campaignId} canEdit={canEdit} />;
+    return <SkillsList campaignId={campaignId} />;
 }

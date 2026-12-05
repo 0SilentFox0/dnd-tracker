@@ -11,11 +11,5 @@ export default async function DMGraphPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    return (
-        <GraphPageClient
-            campaignId={id}
-            campaignName={campaign.name}
-            canEdit
-        />
-    );
+    return <GraphPageClient campaignId={id} campaignName={campaign.name} />;
 }

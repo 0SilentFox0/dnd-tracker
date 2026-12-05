@@ -11,15 +11,9 @@ interface ClassCardProps {
     gameClass: GameClassData;
     campaignId: string;
     onDelete?: (classId: string) => void;
-    canEdit?: boolean;
 }
 
-export function ClassCard({
-    gameClass,
-    campaignId,
-    onDelete,
-    canEdit = true,
-}: ClassCardProps) {
+export function ClassCard({ gameClass, campaignId, onDelete }: ClassCardProps) {
     const t = useTranslations();
 
     return (
@@ -29,7 +23,6 @@ export function ClassCard({
             accent={gameClass.color ?? undefined}
             icon={gameClass.icon}
             onDelete={() => onDelete?.(gameClass.id)}
-            canEdit={canEdit}
         >
             <HudPill>d{gameClass.hitDie}</HudPill>
             <HudPill>{t(`classes.casters.${gameClass.caster}`)}</HudPill>

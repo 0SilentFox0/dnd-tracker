@@ -27,7 +27,6 @@ export default async function DMBackgroundsPage({
             campaignId={id}
             section="backgrounds"
             system={parseRules(campaign.rules).system}
-            canEdit
         />
     );
 }

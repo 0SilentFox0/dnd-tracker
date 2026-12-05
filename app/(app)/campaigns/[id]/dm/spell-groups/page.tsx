@@ -28,7 +28,7 @@ export default async function DMSpellGroupsPage({
                     />
                 }
             />
-            <SpellGroupList campaignId={id} canEdit />
+            <SpellGroupList campaignId={id} />
         </HudPage>
     );
 }

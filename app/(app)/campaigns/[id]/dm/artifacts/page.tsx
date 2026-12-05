@@ -26,7 +26,6 @@ export default async function DMArtifactsPage({
             <DMArtifactsPageClient
                 campaignId={id}
                 system={parseRules(campaign.rules).system}
-                canEdit
             />
         </PrefetchedQuery>
     );

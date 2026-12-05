@@ -12,13 +12,7 @@ import { useClassesList } from '@/lib/hooks/classes';
 import { ClassCard } from '@/systems/d20/ui/content/classes/ClassCard';
 import { CreateClassDialog } from '@/systems/d20/ui/content/classes/CreateClassDialog';
 
-export function ClassesList({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function ClassesList({ campaignId }: { campaignId: string }) {
     const t = useTranslations('classes');
 
     const list = useClassesList(campaignId);
@@ -32,21 +26,17 @@ export function ClassesList({
                 subtitle={t('page.subtitle', { count: classes.length })}
                 actions={
                     <>
-                        {canEdit && (
-                            <ContentTransferButtons
-                                campaignId={campaignId}
-                                kind="classes"
-                            />
-                        )}
-                        {canEdit && (
-                            <Button
-                                onClick={() => list.createDialog.setOpen(true)}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus className="h-4 w-4" />
-                                {t('page.newClass')}
-                            </Button>
-                        )}
+                        <ContentTransferButtons
+                            campaignId={campaignId}
+                            kind="classes"
+                        />
+                        <Button
+                            onClick={() => list.createDialog.setOpen(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus className="h-4 w-4" />
+                            {t('page.newClass')}
+                        </Button>
                     </>
                 }
             />
@@ -69,22 +59,17 @@ export function ClassesList({
                             key={gameClass.id}
                             gameClass={gameClass}
                             campaignId={campaignId}
-                            onDelete={
-                                canEdit ? list.actions.deleteClass : undefined
-                            }
-                            canEdit={canEdit}
+                            onDelete={list.actions.deleteClass}
                         />
                     ))}
                 </DmCardGrid>
             </DmListBody>
 
-            {canEdit && (
-                <CreateClassDialog
-                    open={list.createDialog.open}
-                    onOpenChange={list.createDialog.setOpen}
-                    onCreateClass={list.actions.createClass}
-                />
-            )}
+            <CreateClassDialog
+                open={list.createDialog.open}
+                onOpenChange={list.createDialog.setOpen}
+                onCreateClass={list.actions.createClass}
+            />
         </HudPage>
     );
 }

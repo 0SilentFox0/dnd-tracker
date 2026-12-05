@@ -11,5 +11,5 @@ export default async function DMFeatsPage({
 
     await requireCampaignDM(id);
 
-    return <DMFeatsPageClient campaignId={id} canEdit />;
+    return <DMFeatsPageClient campaignId={id} />;
 }

@@ -36,14 +36,12 @@ interface UnitCardProps {
     unit: Unit;
     campaignId: string;
     onDelete?: (unitId: string) => void;
-    canEdit?: boolean;
 }
 
 export const UnitCard = memo(function UnitCard({
     unit,
     campaignId,
     onDelete,
-    canEdit = true,
 }: UnitCardProps) {
     const t = useTranslations('units.card');
 
@@ -75,19 +73,15 @@ export const UnitCard = memo(function UnitCard({
 
     return (
         <HudCard
-            link={
-                canEdit
-                    ? {
-                          href: `/campaigns/${campaignId}/dm/units/${unit.id}`,
-                          label: unit.name,
-                      }
-                    : undefined
-            }
+            link={{
+                href: `/campaigns/${campaignId}/dm/units/${unit.id}`,
+                label: unit.name,
+            }}
             className="group/card relative flex flex-col justify-between space-y-3"
         >
             <div
-                draggable={canEdit}
-                onDragStart={canEdit ? handleDragStart : undefined}
+                draggable
+                onDragStart={handleDragStart}
                 className="absolute top-2 left-1 cursor-grab touch-none text-muted-foreground hover:text-foreground active:cursor-grabbing"
                 title={t('dragTitle')}
             >
@@ -136,16 +130,14 @@ export const UnitCard = memo(function UnitCard({
                     </div>
                 </div>
 
-                {canEdit && (
-                    <div className="mt-3 mb-3">
-                        <UnitQuickStatsEditor
-                            unit={unit}
-                            campaignId={campaignId}
-                            primaryAttackIndex={primaryIdx}
-                            primaryAttackName={primaryAttack?.name}
-                        />
-                    </div>
-                )}
+                <div className="mt-3 mb-3">
+                    <UnitQuickStatsEditor
+                        unit={unit}
+                        campaignId={campaignId}
+                        primaryAttackIndex={primaryIdx}
+                        primaryAttackName={primaryAttack?.name}
+                    />
+                </div>
 
                 {unit.cr != null && unit.statblock && (
                     <MonsterStatblock block={unit.statblock} />
@@ -196,37 +188,35 @@ export const UnitCard = memo(function UnitCard({
                 )}
             </div>
 
-            {canEdit && (
-                <div className="flex gap-2 pl-5">
-                    <Link
-                        href={`/campaigns/${campaignId}/dm/units/${unit.id}`}
-                        className="flex-1"
-                    >
-                        <Button variant="outline" size="sm" className="w-full">
-                            {tActions('edit')}
-                        </Button>
-                    </Link>
-                    <Button
-                        variant="destructive"
-                        size="sm"
-                        aria-label={t('deleteLabel', { name: unit.name })}
-                        onClick={async () => {
-                            if (
-                                await confirm({
-                                    title: t('deleteTitle', {
-                                        name: unit.name,
-                                    }),
-                                    confirmLabel: tActions('delete'),
-                                    destructive: true,
-                                })
-                            )
-                                onDelete?.(unit.id);
-                        }}
-                    >
-                        <X className="h-4 w-4" />
+            <div className="flex gap-2 pl-5">
+                <Link
+                    href={`/campaigns/${campaignId}/dm/units/${unit.id}`}
+                    className="flex-1"
+                >
+                    <Button variant="outline" size="sm" className="w-full">
+                        {tActions('edit')}
                     </Button>
-                </div>
-            )}
+                </Link>
+                <Button
+                    variant="destructive"
+                    size="sm"
+                    aria-label={t('deleteLabel', { name: unit.name })}
+                    onClick={async () => {
+                        if (
+                            await confirm({
+                                title: t('deleteTitle', {
+                                    name: unit.name,
+                                }),
+                                confirmLabel: tActions('delete'),
+                                destructive: true,
+                            })
+                        )
+                            onDelete?.(unit.id);
+                    }}
+                >
+                    <X className="h-4 w-4" />
+                </Button>
+            </div>
         </HudCard>
     );
 });

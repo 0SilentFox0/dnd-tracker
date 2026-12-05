@@ -14,7 +14,6 @@ import type { IdName } from '@/types/common';
 type ArtifactSetCardProps = {
     set: ArtifactSetCardData;
     campaignId: string;
-    canEdit?: boolean;
 } & (
     | { variant: 'withArtifacts'; artifacts: ArtifactCardData[] }
     | { variant: 'summary'; artifacts: IdName[] }
@@ -25,7 +24,7 @@ export function ArtifactSetCard(props: ArtifactSetCardProps) {
 
     const tc = useTranslations('common.actions');
 
-    const { set, campaignId, canEdit = true } = props;
+    const { set, campaignId } = props;
 
     const editHref = `/campaigns/${campaignId}/dm/system/artifact-sets/${set.id}`;
 
@@ -33,7 +32,7 @@ export function ArtifactSetCard(props: ArtifactSetCardProps) {
 
     return (
         <HudCard
-            link={canEdit ? { href: editHref, label: set.name } : undefined}
+            link={{ href: editHref, label: set.name }}
             className="min-w-0 space-y-4 p-4"
         >
             <div className="flex items-start justify-between gap-2">
@@ -59,7 +58,7 @@ export function ArtifactSetCard(props: ArtifactSetCardProps) {
                         )}
                     </div>
                 </div>
-                {canEdit && props.variant === 'summary' && (
+                {props.variant === 'summary' && (
                     <Button size="sm" variant="outline" asChild>
                         <Link href={editHref}>{tc('edit')}</Link>
                     </Button>
@@ -84,20 +83,17 @@ export function ArtifactSetCard(props: ArtifactSetCardProps) {
                                 campaignId={campaignId}
                                 artifact={artifact}
                                 variant="compact"
-                                canEdit={canEdit}
                             />
                         ))}
                     </div>
-                    {canEdit && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="flex w-full sm:ml-auto sm:w-fit"
-                            asChild
-                        >
-                            <Link href={editHref}>{t('editSet')}</Link>
-                        </Button>
-                    )}
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex w-full sm:ml-auto sm:w-fit"
+                        asChild
+                    >
+                        <Link href={editHref}>{t('editSet')}</Link>
+                    </Button>
                 </>
             ) : (
                 <>

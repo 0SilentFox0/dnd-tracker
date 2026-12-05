@@ -25,7 +25,6 @@ export default async function EditMainSkillPage({
             campaignId={id}
             section="main-skills"
             system={parseRules(campaign.rules).system}
-            canEdit
             view={{ type: 'edit', id: mainSkillId }}
             data={{
                 ...mainSkill,

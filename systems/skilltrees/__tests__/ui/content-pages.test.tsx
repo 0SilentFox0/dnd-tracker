@@ -4,8 +4,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/systems/skilltrees/ui/content/skills/SkillsList', () => ({
-    SkillsList: (p: { campaignId: string; canEdit: boolean }) => (
-        <p>{`skills-list:${p.campaignId}:${p.canEdit}`}</p>
+    SkillsList: (p: { campaignId: string }) => (
+        <p>{`skills-list:${p.campaignId}`}</p>
     ),
 }));
 vi.mock('@/systems/skilltrees/ui/content/skills/EditSkill', () => ({
@@ -36,7 +36,7 @@ vi.mock(
     })
 );
 vi.mock('@/systems/skilltrees/ui/content/skill-tree/SkillTreesList', () => ({
-    SkillTreesList: (p: { canEdit: boolean }) => <p>{`trees:${p.canEdit}`}</p>,
+    SkillTreesList: () => <p>trees</p>,
 }));
 
 import type { DmPageProps } from '@/components/systems/types';
@@ -52,9 +52,7 @@ const renderPage = (section: string, props: Partial<DmPageProps>) => {
 
     if (!Page) throw new Error(`no page for ${section}`);
 
-    return render(
-        <Page campaignId="c" canEdit={true} data={undefined} {...props} />
-    );
+    return render(<Page campaignId="c" data={undefined} {...props} />);
 };
 
 const formData = {
@@ -65,10 +63,10 @@ const formData = {
 describe('skilltrees content pages', () => {
     afterEach(cleanup);
 
-    it('skills section shows the list by default with the edit permission', () => {
-        renderPage('skills', { data: formData, canEdit: false });
+    it('skills section shows the list by default', () => {
+        renderPage('skills', { data: formData });
 
-        expect(screen.getByText('skills-list:c:false')).toBeTruthy();
+        expect(screen.getByText('skills-list:c')).toBeTruthy();
     });
 
     it('skills new view hands the spell options to the create form', () => {
@@ -100,10 +98,10 @@ describe('skilltrees content pages', () => {
         expect(screen.getByText('ms-edit:Magic')).toBeTruthy();
     });
 
-    it('skill trees section forwards the edit permission', () => {
-        renderPage('skill-trees', { canEdit: true });
+    it('skill trees section renders the list', () => {
+        renderPage('skill-trees', {});
 
-        expect(screen.getByText('trees:true')).toBeTruthy();
+        expect(screen.getByText('trees')).toBeTruthy();
     });
 
     it('declares a page for each of its dm sections', () => {

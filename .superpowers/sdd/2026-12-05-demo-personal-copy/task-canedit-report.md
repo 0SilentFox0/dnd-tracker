@@ -1,0 +1,93 @@
+# canEdit chain removal
+
+Before: 295 mentions / 91 files (excl. tests). After: 71 mentions / 33 files.
+
+## Touched
+- app/(app)/campaigns/[id]/dm/artifacts/page-client.tsx
+- app/(app)/campaigns/[id]/dm/artifacts/page.tsx
+- app/(app)/campaigns/[id]/dm/backgrounds/[backgroundId]/page.tsx
+- app/(app)/campaigns/[id]/dm/backgrounds/page.tsx
+- app/(app)/campaigns/[id]/dm/characters/page-client.tsx
+- app/(app)/campaigns/[id]/dm/characters/page.tsx
+- app/(app)/campaigns/[id]/dm/classes/[classId]/page.tsx
+- app/(app)/campaigns/[id]/dm/classes/page.tsx
+- app/(app)/campaigns/[id]/dm/feats/page-client.tsx
+- app/(app)/campaigns/[id]/dm/feats/page.tsx
+- app/(app)/campaigns/[id]/dm/graph/__tests__/page.test.tsx
+- app/(app)/campaigns/[id]/dm/graph/page-client.tsx
+- app/(app)/campaigns/[id]/dm/graph/page.tsx
+- app/(app)/campaigns/[id]/dm/main-skills/[mainSkillId]/page.tsx
+- app/(app)/campaigns/[id]/dm/main-skills/page.tsx
+- app/(app)/campaigns/[id]/dm/races/page-client.tsx
+- app/(app)/campaigns/[id]/dm/races/page.tsx
+- app/(app)/campaigns/[id]/dm/scenario/[pageId]/page-client.tsx
+- app/(app)/campaigns/[id]/dm/scenario/[pageId]/page.tsx
+- app/(app)/campaigns/[id]/dm/scenario/page-client.tsx
+- app/(app)/campaigns/[id]/dm/scenario/page.tsx
+- app/(app)/campaigns/[id]/dm/skills/[skillId]/page.tsx
+- app/(app)/campaigns/[id]/dm/skills/new/page.tsx
+- app/(app)/campaigns/[id]/dm/skills/page.tsx
+- app/(app)/campaigns/[id]/dm/spell-groups/page.tsx
+- app/(app)/campaigns/[id]/dm/spells/page-client.tsx
+- app/(app)/campaigns/[id]/dm/spells/page.tsx
+- app/(app)/campaigns/[id]/dm/system/[section]/[[...rest]]/__tests__/page.test.tsx
+- app/(app)/campaigns/[id]/dm/system/[section]/[[...rest]]/page.tsx
+- app/(app)/campaigns/[id]/dm/units/page-client.tsx
+- app/(app)/campaigns/[id]/dm/units/page.tsx
+- components/artifacts/ArtifactCard.tsx
+- components/characters/list/DmCharacterCard.tsx
+- components/common/entity/GroupAccordion.tsx
+- components/common/entity/__tests__/GroupAccordion.test.tsx
+- components/common/entity/__tests__/group-rename.test.ts
+- components/common/entity/group-rename.ts
+- components/scenario/page/ScenarioPageActions.tsx
+- components/scenario/page/ScenarioPageContent.tsx
+- components/skills/list/SkillCard.tsx
+- components/spells/groups/SpellGroupList.tsx
+- components/spells/list/SpellCard.tsx
+- components/spells/list/SpellGroupAccordion.tsx
+- components/spells/list/SpellLevelAccordion.tsx
+- components/systems/__tests__/SystemDmPage.test.tsx
+- components/systems/types.ts
+- components/units/list/UnitCard.tsx
+- components/units/list/UnitGroupAccordion.tsx
+- messages/en/artifacts.json
+- messages/en/scenario.json
+- messages/uk/artifacts.json
+- messages/uk/scenario.json
+- scripts/constructor/assistant-check/constructor-ui.tsx
+- systems/artifactsets/__tests__/ui-content-pages.test.tsx
+- systems/artifactsets/__tests__/ui/content-parts.test.tsx
+- systems/artifactsets/ui/content/ArtifactSetCard.tsx
+- systems/artifactsets/ui/content/ArtifactSetsCatalogParts.tsx
+- systems/d20/__tests__/ui/content-pages.test.tsx
+- systems/d20/ui/content/BackgroundsPage.tsx
+- systems/d20/ui/content/ClassesPage.tsx
+- systems/d20/ui/content/backgrounds/BackgroundsList.tsx
+- systems/d20/ui/content/classes/ClassCard.tsx
+- systems/d20/ui/content/classes/ClassesList.tsx
+- systems/d20/ui/content/classes/__tests__/class-list-cards.test.tsx
+- systems/skilltrees/__tests__/ui/content-pages.test.tsx
+- systems/skilltrees/ui/content/SkillTreesPage.tsx
+- systems/skilltrees/ui/content/SkillsPage.tsx
+- systems/skilltrees/ui/content/skill-tree/SkillTreesList.tsx
+- systems/skilltrees/ui/content/skill-tree/editor/EditorHeader.tsx
+- systems/skilltrees/ui/content/skill-tree/editor/SkillTreeEditor.tsx
+- systems/skilltrees/ui/content/skills/SkillsList.tsx
+- systems/skilltrees/ui/content/skills/__tests__/SkillGroupAccordion.test.tsx
+- systems/skilltrees/ui/content/skills/list/SkillGroupAccordion.tsx
+- systems/skilltrees/ui/content/skills/list/SkillGroupAccordionItem.tsx
+- systems/wfrp/__tests__/ui/dm/CareersPage.test.tsx
+- systems/wfrp/ui/dm/CareerCard.tsx
+- systems/wfrp/ui/dm/CareersPage.tsx
+
+## Remaining and why
+- Live DM/character sources: character/page.tsx (canEdit={isDM}), dm/characters/[characterId]/page.tsx (bare canEdit into the same CharacterProfile/ProfileProvider that character/page.tsx feeds isDM), GearDialog (ProfileProvider canEdit), CharacterProfile, ProfileContext, HeroPortrait, PendingChoicesBadge, BackgroundSection, SpellPicksNudge, SheetNotices, GoalItem/GoalList, MagicTab, SkillsTab, wfrp MagicTab: all read useProfile().canEdit (fed by isDM elsewhere).
+- SkillReferenceDetail, SpellReferenceDetail, AppearanceBlock: canEdit={isDM}.
+- FeatCard, RaceCard, BackgroundCard + DmEntityCard: FeatForm/RaceEditForm/BackgroundForm pass canEdit={false} to the preview cards; DmEntityCard is reached through FeatCard/BackgroundCard (the other callers, ClassCard etc., now omit it).
+- world notes/map (canEdit(n), canEditVertices), build-sheet/sheet-handler/types/choices (choices.canEdit), goals.ts (canEditGoal): unrelated live logic.
+## Notes
+- Also removed now-orphaned i18n keys: scenario.pageBody.demoPlaybackReadOnly, artifacts.page.emptyHintReadOnly (uk+en), and the dead slotLabel/read-only branches in ArtifactCard.
+- Left: demoTours.viewDetails key in messages/*/onboarding.json (SkillCard no longer uses it; the demoTours namespace belongs to the demo-tours cleanup), useScenarioPlay `readOnly` option and EditorTable `readOnly` prop (now always false, outside the canEdit scope).
+- Prettier re-formatted a few unrelated lines in SpellCard/DmCharacterCard/SpellGroupList (files were not prettier-clean).
+- Tests: removed canEdit=false cases for GroupAccordion, ClassCard/ClassesList/BackgroundsList, SkillGroupAccordion, CareersPage; adjusted others.

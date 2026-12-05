@@ -25,7 +25,6 @@ export function ArtifactSetsLink({ campaignId }: ItemGroupsLinkProps) {
 
 export function ArtifactSetsPanel({
     campaignId,
-    canEdit,
     groups,
 }: ItemGroupsPanelProps) {
     const t = useTranslations('artifacts.page');
@@ -43,7 +42,6 @@ export function ArtifactSetsPanel({
                             campaignId={campaignId}
                             set={group}
                             artifacts={artifacts}
-                            canEdit={canEdit}
                         />
                     ))}
                 </div>

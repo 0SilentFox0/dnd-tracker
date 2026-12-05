@@ -19,13 +19,11 @@ import type { Unit } from '@/types/units';
 interface DMUnitsPageClientProps {
     campaignId: string;
     initialUnits: Unit[];
-    canEdit?: boolean;
 }
 
 export function DMUnitsPageClient({
     campaignId,
     initialUnits,
-    canEdit = true,
 }: DMUnitsPageClientProps) {
     const t = useTranslations('units');
 
@@ -38,50 +36,40 @@ export function DMUnitsPageClient({
                 subtitle={t('page.subtitle', { count: list.units.length })}
                 actions={
                     <>
-                        {canEdit && (
-                            <ContentTransferButtons
-                                campaignId={campaignId}
-                                kind="units"
-                            />
-                        )}
-                        {canEdit && (
-                            <Button
-                                variant="outline"
-                                className="text-xs whitespace-nowrap sm:text-sm"
-                                asChild
+                        <ContentTransferButtons
+                            campaignId={campaignId}
+                            kind="units"
+                        />
+                        <Button
+                            variant="outline"
+                            className="text-xs whitespace-nowrap sm:text-sm"
+                            asChild
+                        >
+                            <Link href={`/campaigns/${campaignId}/dm/races`}>
+                                {t('page.addRace')}
+                            </Link>
+                        </Button>
+                        <Button
+                            className="text-xs whitespace-nowrap sm:text-sm"
+                            asChild
+                        >
+                            <Link
+                                href={`/campaigns/${campaignId}/dm/units/new`}
                             >
-                                <Link
-                                    href={`/campaigns/${campaignId}/dm/races`}
-                                >
-                                    {t('page.addRace')}
-                                </Link>
-                            </Button>
-                        )}
-                        {canEdit && (
-                            <Button
-                                className="text-xs whitespace-nowrap sm:text-sm"
-                                asChild
-                            >
-                                <Link
-                                    href={`/campaigns/${campaignId}/dm/units/new`}
-                                >
-                                    {t('page.create')}
-                                </Link>
-                            </Button>
-                        )}
-                        {canEdit && (
-                            <DeleteAllButton
-                                count={list.units.length}
-                                noun={t('deleteAll.noun')}
-                                confirm={{
-                                    label: t('deleteAll.label'),
-                                    description: t('deleteAll.description', {
-                                        count: list.units.length,
-                                    }),
-                                }}
-                                actions={{ onConfirm: list.actions.removeAll }}
-                            />
-                        )}
+                                {t('page.create')}
+                            </Link>
+                        </Button>
+                        <DeleteAllButton
+                            count={list.units.length}
+                            noun={t('deleteAll.noun')}
+                            confirm={{
+                                label: t('deleteAll.label'),
+                                description: t('deleteAll.description', {
+                                    count: list.units.length,
+                                }),
+                            }}
+                            actions={{ onConfirm: list.actions.removeAll }}
+                        />
                     </>
                 }
             >
@@ -95,7 +83,7 @@ export function DMUnitsPageClient({
                     />
                 )}
             </HudPageHeader>
-            {canEdit && <OnboardingHint id="dm.units" />}
+            <OnboardingHint id="dm.units" />
 
             {list.isLoading && list.units.length === 0 ? (
                 <LoadingState count={6} label={t('page.loading')} />
@@ -121,11 +109,8 @@ export function DMUnitsPageClient({
                             key={group.key}
                             group={group}
                             campaignId={campaignId}
-                            onDeleteUnit={
-                                canEdit ? list.actions.deleteUnit : undefined
-                            }
-                            onDrop={canEdit ? list.actions.drop : undefined}
-                            canEdit={canEdit}
+                            onDeleteUnit={list.actions.deleteUnit}
+                            onDrop={list.actions.drop}
                         />
                     ))}
                 </Accordion>

@@ -20,7 +20,7 @@ import { ARTIFACTSETS_META } from '@/systems/artifactsets/meta';
 import { ARTIFACTSETS_MODULE_UI } from '@/systems/artifactsets/ui';
 import { ArtifactSetsPage } from '@/systems/artifactsets/ui/content/ArtifactSetsPage';
 
-const base = { campaignId: 'c', canEdit: true };
+const base = { campaignId: 'c' };
 
 describe('artifactsets content page', () => {
     it('dispatches list, new and edit', () => {

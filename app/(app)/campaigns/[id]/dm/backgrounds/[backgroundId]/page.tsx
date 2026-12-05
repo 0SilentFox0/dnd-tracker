@@ -36,7 +36,6 @@ export default async function EditBackgroundPage({
                 campaignId={id}
                 section="backgrounds"
                 system={parseRules(campaign.rules).system}
-                canEdit
                 view={{ type: 'edit', id: backgroundId }}
                 data={toBackgroundData(row)}
             />

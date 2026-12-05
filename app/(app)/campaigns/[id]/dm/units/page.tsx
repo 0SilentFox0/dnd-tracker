@@ -16,7 +16,6 @@ export default async function DMUnitsPage({
         <DMUnitsPageClient
             campaignId={id}
             initialUnits={await getCachedUnits(id)}
-            canEdit
         />
     );
 }

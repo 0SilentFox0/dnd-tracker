@@ -3,7 +3,15 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Copy, type LucideIcon, Move, Pencil, Sparkles, X } from 'lucide-react';
+import {
+    ChevronDown,
+    Copy,
+    type LucideIcon,
+    Move,
+    Pencil,
+    Sparkles,
+    X,
+} from 'lucide-react';
 
 import { SpellPrintCard } from './SpellPrintCard';
 
@@ -35,7 +43,6 @@ interface SpellCardProps {
         onRemoveFromGroup?: (spellId: string) => void;
         onMoveToGroup?: (spellId: string, groupId: string | null) => void;
     };
-    canEdit?: boolean;
     printMode?: boolean;
     'data-tour'?: string;
 }
@@ -62,7 +69,10 @@ function SpellCardDetails({
     return (
         <>
             <div className="flex-1 text-sm text-hud-muted [&_p]:mb-1.5">
-                <ScenarioRichText doc={descriptionDoc} campaignId={campaignId} />
+                <ScenarioRichText
+                    doc={descriptionDoc}
+                    campaignId={campaignId}
+                />
             </div>
 
             <SpellComponentsLine spell={spell} />
@@ -98,7 +108,6 @@ export function SpellCard({
     campaignId,
     spellGroups,
     actions,
-    canEdit = true,
     printMode = false,
     'data-tour': dataTour,
 }: SpellCardProps) {
@@ -123,14 +132,10 @@ export function SpellCard({
     return (
         <HudCard
             data-tour={dataTour}
-            link={
-                canEdit
-                    ? {
-                          href: `/campaigns/${campaignId}/dm/spells/${spell.id}`,
-                          label: spell.name,
-                      }
-                    : undefined
-            }
+            link={{
+                href: `/campaigns/${campaignId}/dm/spells/${spell.id}`,
+                label: spell.name,
+            }}
             className="flex flex-col gap-2 [contain-intrinsic-size:auto_80px] [content-visibility:auto]"
         >
             <div className="flex items-start gap-3">
@@ -194,73 +199,66 @@ export function SpellCard({
                             )}
                         />
                     </Button>
-                    {canEdit && (
-                        <>
+                    <>
+                        <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            className={ICON_BTN}
+                            asChild
+                        >
+                            <Link
+                                href={`/campaigns/${campaignId}/dm/spells/${spell.id}`}
+                                aria-label={ta('edit')}
+                                title={ta('edit')}
+                            >
+                                <Pencil className="size-3.5" />
+                            </Link>
+                        </Button>
+                        {spell.spellGroup && (
                             <Button
                                 variant="ghost"
                                 size="icon-sm"
                                 className={ICON_BTN}
-                                asChild
+                                onClick={() => onRemoveFromGroup?.(spell.id)}
+                                aria-label={t('removeFromGroup')}
+                                title={t('removeFromGroup')}
                             >
-                                <Link
-                                    href={`/campaigns/${campaignId}/dm/spells/${spell.id}`}
-                                    aria-label={ta('edit')}
-                                    title={ta('edit')}
-                                >
-                                    <Pencil className="size-3.5" />
-                                </Link>
+                                <X className="size-3.5" />
                             </Button>
-                            {spell.spellGroup && (
+                        )}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
                                 <Button
                                     variant="ghost"
-                                    size="icon-sm"
+                                    size="icon"
                                     className={ICON_BTN}
-                                    onClick={() =>
-                                        onRemoveFromGroup?.(spell.id)
-                                    }
-                                    aria-label={t('removeFromGroup')}
-                                    title={t('removeFromGroup')}
+                                    aria-label={t('moveToGroup')}
+                                    title={t('moveToGroup')}
                                 >
-                                    <X className="size-3.5" />
+                                    <Move className="size-3.5" />
                                 </Button>
-                            )}
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className={ICON_BTN}
-                                        aria-label={t('moveToGroup')}
-                                        title={t('moveToGroup')}
-                                    >
-                                        <Move className="size-3.5" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                    onClick={() =>
+                                        onMoveToGroup?.(spell.id, null)
+                                    }
+                                >
+                                    {tg('ungrouped.spellGroup')}
+                                </DropdownMenuItem>
+                                {spellGroups.map((group) => (
                                     <DropdownMenuItem
+                                        key={group.id}
                                         onClick={() =>
-                                            onMoveToGroup?.(spell.id, null)
+                                            onMoveToGroup?.(spell.id, group.id)
                                         }
                                     >
-                                        {tg('ungrouped.spellGroup')}
+                                        {group.name}
                                     </DropdownMenuItem>
-                                    {spellGroups.map((group) => (
-                                        <DropdownMenuItem
-                                            key={group.id}
-                                            onClick={() =>
-                                                onMoveToGroup?.(
-                                                    spell.id,
-                                                    group.id
-                                                )
-                                            }
-                                        >
-                                            {group.name}
-                                        </DropdownMenuItem>
-                                    ))}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </>
-                    )}
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </>
                 </div>
             </div>
 

@@ -10,12 +10,10 @@ type Editor = ReturnType<typeof useSkillTreeEditor>;
 export function EditorHeader({
     state,
     actions,
-    canEdit,
     hasErrors,
 }: {
     state: Editor['state'];
     actions: Editor['actions'];
-    canEdit: boolean;
     hasErrors: boolean;
 }) {
     const t = useTranslations('skillTree');
@@ -31,7 +29,6 @@ export function EditorHeader({
                 value={state.race ?? ''}
                 onValueChange={(v) => void actions.setRace(v)}
                 triggerClassName="w-40"
-                disabled={!canEdit}
             >
                 {state.races.map((r) => (
                     <SelectItem key={r.id} value={r.name}>
@@ -39,29 +36,27 @@ export function EditorHeader({
                     </SelectItem>
                 ))}
             </SelectField>
-            {canEdit && state.dirty && (
+            {state.dirty && (
                 <span className="text-xs text-hud-ink italic">
                     {t('editor.unsaved')}
                 </span>
             )}
             <span className="flex-1" />
-            {canEdit && (
-                <>
-                    <Button
-                        variant="outline"
-                        onClick={actions.cancel}
-                        disabled={!state.dirty}
-                    >
-                        {tc('cancel')}
-                    </Button>
-                    <Button
-                        onClick={() => void actions.save()}
-                        disabled={!state.dirty || state.isSaving || hasErrors}
-                    >
-                        {tc('save')}
-                    </Button>
-                </>
-            )}
+            <>
+                <Button
+                    variant="outline"
+                    onClick={actions.cancel}
+                    disabled={!state.dirty}
+                >
+                    {tc('cancel')}
+                </Button>
+                <Button
+                    onClick={() => void actions.save()}
+                    disabled={!state.dirty || state.isSaving || hasErrors}
+                >
+                    {tc('save')}
+                </Button>
+            </>
         </div>
     );
 }

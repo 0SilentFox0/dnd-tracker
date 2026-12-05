@@ -161,9 +161,7 @@ describe('catalog parts', () => {
             artifacts: [],
         });
 
-        const empty = render(
-            <ArtifactSetsPanel campaignId="c1" canEdit groups={[]} />
-        );
+        const empty = render(<ArtifactSetsPanel campaignId="c1" groups={[]} />);
 
         expect(empty.container.textContent).toBe('');
         empty.unmount();
@@ -171,7 +169,6 @@ describe('catalog parts', () => {
         render(
             <ArtifactSetsPanel
                 campaignId="c1"
-                canEdit
                 groups={[group('1'), group('2')]}
             />
         );

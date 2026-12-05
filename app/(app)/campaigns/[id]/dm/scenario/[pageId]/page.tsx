@@ -46,7 +46,6 @@ export default async function DMScenarioPageRoute({
                 pageId={pageId}
                 playedPages={playedPages}
                 aiEnabled={isAiConfigured()}
-                canEdit
                 startEditing={edit === '1'}
             />
         </PrefetchedQuery>

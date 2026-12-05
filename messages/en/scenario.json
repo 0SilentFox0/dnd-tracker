@@ -185,7 +185,6 @@
     "revealHint": "Shows this section to the player"
   },
   "pageBody": {
-    "demoPlaybackReadOnly": "Show controls affect what every player sees, so they are disabled in the demo: bindings are visible, the show buttons are hidden.",
     "collapsePlayed": "Collapse played",
     "darkTheme": "Dark theme",
     "edit": "Edit",

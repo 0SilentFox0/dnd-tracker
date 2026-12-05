@@ -235,7 +235,6 @@ export function ConstructorUiCheck({ flow }: { flow: string }) {
                         campaignId="synthetic"
                         section="backgrounds"
                         system={DEFAULT_RULES.system}
-                        canEdit
                         view={{ type: 'edit', id: browserBackground.id }}
                         data={browserBackground}
                     />
@@ -244,7 +243,6 @@ export function ConstructorUiCheck({ flow }: { flow: string }) {
                         campaignId="synthetic"
                         section="classes"
                         system={DEFAULT_RULES.system}
-                        canEdit
                         view={{ type: 'edit', id: browserClass.id }}
                         data={browserClass}
                     />

@@ -16,7 +16,6 @@ export default async function DMClassesPage({
             campaignId={id}
             section="classes"
             system={parseRules(campaign.rules).system}
-            canEdit
         />
     );
 }

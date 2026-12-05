@@ -22,7 +22,7 @@ export default async function DMSpellsPage({
 
     return (
         <PrefetchedQuery queryKey={spellKeys.list(id)} data={spells}>
-            <DMSpellsPageClient campaignId={id} canEdit />
+            <DMSpellsPageClient campaignId={id} />
         </PrefetchedQuery>
     );
 }
