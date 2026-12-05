@@ -1,6 +1,7 @@
-import type { Prisma, WorldLocationPage } from '@prisma/client';
+import type { WorldLocationPage } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
+import { jsonContentInput } from '@/lib/utils/common/json';
 import type { RichDoc } from '@/types/scenario';
 import type {
     LocationFacts,
@@ -29,12 +30,12 @@ export const toLocationPage = (row: WorldLocationPage): LocationPage => ({
     bannerUrl: row.bannerUrl,
     gallery: row.gallery as string[],
     kind: row.kind,
-    lore: row.lore as unknown as RichDoc,
-    facts: row.facts as unknown as LocationFacts,
-    inside: row.inside as unknown as RichDoc,
+    lore: row.lore as RichDoc,
+    facts: row.facts as LocationFacts,
+    inside: row.inside as RichDoc,
     battleIds: row.battleIds,
     trackIds: row.trackIds,
-    rollTables: row.rollTables as unknown as LocationRollTable[],
+    rollTables: row.rollTables as LocationRollTable[],
     version: row.version,
 });
 
@@ -54,11 +55,14 @@ export type LocationPagePatch = {
     inside?: RichDoc;
 };
 
+const jsonField = <T>(v: T | undefined) =>
+    v === undefined ? undefined : jsonContentInput(v);
+
 const toData = (patch: LocationPagePatch) => ({
     ...patch,
-    lore: patch.lore as unknown as Prisma.InputJsonValue | undefined,
-    facts: patch.facts as unknown as Prisma.InputJsonValue | undefined,
-    inside: patch.inside as unknown as Prisma.InputJsonValue | undefined,
+    lore: jsonField(patch.lore),
+    facts: jsonField(patch.facts),
+    inside: jsonField(patch.inside),
 });
 
 /** Returns null on a version mismatch (stale write or a concurrent first save). */

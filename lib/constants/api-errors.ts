@@ -288,7 +288,6 @@ export const API_ERRORS = {
     CRIT_EFFECT_UNKNOWN: 'errors.critEffectUnknown',
     WORLD_MAP_NOT_FOUND: 'errors.worldMapNotFound',
     WORLD_MARKER_NOT_FOUND: 'errors.worldMarkerNotFound',
-    WORLD_LOCATION_CONFLICT: 'errors.worldLocationConflict',
     WORLD_ROOT_EXISTS: 'errors.worldRootExists',
     WORLD_NESTED_EXISTS: 'validation.worldNestedExists',
     WORLD_MOVE_CYCLE: 'validation.worldMoveCycle',

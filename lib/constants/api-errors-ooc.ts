@@ -8,4 +8,5 @@ export const OOC_API_ERRORS = {
     OOC_CAST_BAD_DESTINATION: 'errors.oocCastBadDestination',
     OOC_CAST_TRAVEL_REQUIRED: 'errors.oocCastTravelRequired',
     RESOURCE_POOL_UNKNOWN: 'errors.resourcePoolUnknown',
+    WORLD_LOCATION_CONFLICT: 'errors.worldLocationConflict',
 } as const;
