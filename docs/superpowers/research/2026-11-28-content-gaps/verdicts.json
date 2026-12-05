@@ -2861,8 +2861,10 @@
         "keys": []
       },
       "cleansed-slate": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "SELF_ONLY_OOC"
+        ]
       },
       "cruel-cut-boon": {
         "verdict": "FULL",
