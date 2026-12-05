@@ -76,6 +76,7 @@ export interface CastSpellResult {
     reason?: 'systemMismatch';
     fizzled?: boolean;
     details?: SystemSlot;
+    castSl?: number;
     spellDamage?: TerrainDamage;
     spellDice?: string;
     concentration?: { casterId: string; castId: string };

@@ -2678,7 +2678,7 @@
       "cleansing-burn": {
         "verdict": "PARTIAL",
         "keys": [
-          "CRIT"
+          "SUSTAIN_CHANNEL"
         ]
       },
       "gentle-hands": {
@@ -2702,8 +2702,7 @@
       "falling-star": {
         "verdict": "PARTIAL",
         "keys": [
-          "DT",
-          "MC"
+          "DT"
         ]
       },
       "blinding-standard": {
@@ -2719,52 +2718,39 @@
         ]
       },
       "vital-siphon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "binding-wrap": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ENTSTR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "brine-lungs": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "STAGED"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lattice-snare": {
         "verdict": "PARTIAL",
         "keys": [
-          "MOVE",
           "IMM"
         ]
       },
       "mending-surge": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "pale-mending": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "sear-seal": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "throttling-dark": {
         "verdict": "PARTIAL",
         "keys": [
-          "NARR"
+          "SUFFOCATE"
         ]
       },
       "ore-wrench": {
@@ -2783,14 +2769,13 @@
       "murk-bank": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "MOVE_TEST"
         ]
       },
       "howling-skull": {
         "verdict": "PARTIAL",
         "keys": [
-          "TB",
-          "RT"
+          "TB"
         ]
       },
       "briar-thicket": {
@@ -2808,8 +2793,7 @@
       "carrion-cloud": {
         "verdict": "PARTIAL",
         "keys": [
-          "ZMOVE",
-          "MC"
+          "ZMOVE"
         ]
       },
       "fickle-gift": {
@@ -2823,83 +2807,58 @@
         "keys": []
       },
       "clear-head-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "deft-fingers-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "feral-surge": {
         "verdict": "PARTIAL",
         "keys": [
-          "TRAIT_GRANT",
           "SK_BAN"
         ]
       },
       "iron-hide-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "keen-hand-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "light-fingers-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TRAIT_GRANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "light-foot-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "owl-counsel": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TRAIT_GRANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "silver-tongue-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "stalker-pelt": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TRAIT_GRANT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "stout-heart-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "strong-arm-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "sure-aim-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "quicksilver-mind": {
         "verdict": "FULL",
@@ -3011,14 +2970,12 @@
       "deck-heave": {
         "verdict": "PARTIAL",
         "keys": [
-          "NARR"
+          "MOVE_TEST"
         ]
       },
       "drowse-touch": {
-        "verdict": "NONE",
-        "keys": [
-          "MC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "gentle-beast": {
         "verdict": "PARTIAL",
@@ -3027,9 +2984,9 @@
         ]
       },
       "monk-fortitude": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "IGNORE_COND_MODS"
         ]
       },
       "pinprick-doll": {
@@ -3039,10 +2996,8 @@
         ]
       },
       "rallying-embers": {
-        "verdict": "NONE",
-        "keys": [
-          "MC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "shaft-turning": {
         "verdict": "NONE",
@@ -3051,16 +3006,14 @@
         ]
       },
       "soothing-hush": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "MC"
+          "SLEEP_MINUTES"
         ]
       },
       "age-mask": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "barren-touch": {
         "verdict": "NARRATIVE",
@@ -3069,7 +3022,7 @@
       "beastsense": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION_FORMULA"
+          "SENSE"
         ]
       },
       "bond-blessing": {
@@ -3077,16 +3030,12 @@
         "keys": []
       },
       "borrowed-face": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "borrowed-mask": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "candle-gust": {
         "verdict": "NARRATIVE",
@@ -3099,7 +3048,7 @@
       "charged-draught": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION_FORMULA"
+          "CRIT"
         ]
       },
       "clear-cup": {
@@ -3121,28 +3070,20 @@
         "keys": []
       },
       "dreamless-cup": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "dry-cloak": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fading-memory": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fang-and-feather-speech": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "favouring-gale": {
         "verdict": "NARRATIVE",
@@ -3157,10 +3098,8 @@
         "keys": []
       },
       "frost-pelt": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fruitful-plea": {
         "verdict": "NARRATIVE",
@@ -3179,15 +3118,13 @@
         "keys": []
       },
       "haunted-hearth": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "hearth-cheer": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION_FORMULA"
+          "HOSTILITY_STOP"
         ]
       },
       "huntmaster-trail": {
@@ -3199,7 +3136,7 @@
       "hush-field": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION_FORMULA"
+          "ZONE_CAST_MOD"
         ]
       },
       "lantern-glow": {
@@ -3207,16 +3144,12 @@
         "keys": []
       },
       "larder-keeping": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "last-whisper": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "leaf-light-tread": {
         "verdict": "PARTIAL",
@@ -3225,16 +3158,12 @@
         ]
       },
       "loam-meal": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "lost-flock-sight": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "mire-stride": {
         "verdict": "PARTIAL",
@@ -3267,10 +3196,8 @@
         "keys": []
       },
       "plain-veil": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "prowler-sight": {
         "verdict": "PARTIAL",
@@ -3285,10 +3212,8 @@
         ]
       },
       "reforge-edge": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "root-survey": {
         "verdict": "FULL",
@@ -3335,10 +3260,8 @@
         "keys": []
       },
       "thought-slip": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "thumb-spring": {
         "verdict": "NARRATIVE",
@@ -3363,7 +3286,7 @@
       "warding-knot": {
         "verdict": "PARTIAL",
         "keys": [
-          "SHEET_DURATION_FORMULA"
+          "TEST_SCOPE"
         ]
       },
       "web-of-seeming": {
@@ -3371,10 +3294,8 @@
         "keys": []
       },
       "weight-shift": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "wilt-mending": {
         "verdict": "NARRATIVE",
@@ -3385,10 +3306,8 @@
         "keys": []
       },
       "witness-aura": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SHEET_DURATION_FORMULA"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "acid-veins": {
         "verdict": "NONE",
@@ -3404,10 +3323,8 @@
         ]
       },
       "honest-heart-boon": {
-        "verdict": "NONE",
-        "keys": [
-          "RT"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "honest-tongue": {
         "verdict": "NONE",
@@ -3418,13 +3335,13 @@
       "honeyed-surrender": {
         "verdict": "PARTIAL",
         "keys": [
-          "MC-ENDTEST"
+          "CARRIER_CONDITION"
         ]
       },
       "pain-turned-sweet": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "RT"
+          "CRIT_TAKEN"
         ]
       },
       "plague-mist": {
@@ -3471,10 +3388,8 @@
         ]
       },
       "ribbon-guard": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SD-SCALE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "shame-ward-boon": {
         "verdict": "NONE",
@@ -3586,16 +3501,13 @@
         ]
       },
       "unswayed-judge": {
-        "verdict": "NONE",
-        "keys": [
-          "TM"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "cradle-relief": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TM",
-          "MC"
+          "CLEAN_BONUS"
         ]
       },
       "battle-fury": {
@@ -3603,76 +3515,60 @@
         "keys": []
       },
       "betrayal-whisper": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "ADVANTAGE_PASS"
         ]
       },
       "brow-blaze": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "WAR_LEADER"
         ]
       },
       "dread-mantle": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SL_SCALING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "dusk-shroud": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SL_SCALING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fang-gift": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "flicker-wreath": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "hate-the-wicked": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "KILL_TRIGGER"
         ]
       },
       "held-breath-boon": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "NARRATIVE",
+        "keys": []
       },
       "menace-mantle": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SL_SCALING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "mirage-swirl": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "overhead-bastion": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "WARD_FROM_OUTSIDE"
         ]
       },
       "radiant-zeal": {
-        "verdict": "NONE",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "reaper-mien": {
         "verdict": "PARTIAL",
@@ -3707,9 +3603,9 @@
         ]
       },
       "cinder-mantle": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "DAMAGE_TYPE_WARD"
         ]
       },
       "mantle-ward": {
@@ -3727,9 +3623,9 @@
         "keys": []
       },
       "static-cage": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "TT"
+          "AP_MATERIAL"
         ]
       },
       "pack-frenzy": {
@@ -3739,22 +3635,17 @@
         ]
       },
       "claw-bloom": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "NARR",
-          "WQ"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "conjured-edge": {
-        "verdict": "NONE",
-        "keys": [
-          "WQ"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "reaper-blade": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "WQ"
+          "UNDEAD_ADVANTAGE"
         ]
       },
       "blaze-brand": {
@@ -3774,14 +3665,12 @@
       "frostbite-bolt": {
         "verdict": "PARTIAL",
         "keys": [
-          "WQ"
+          "STOP_BLEEDING"
         ]
       },
       "hallowed-edge-boon": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OVERCAST"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "hallowed-hammer": {
         "verdict": "FULL",
@@ -3800,14 +3689,11 @@
         ]
       },
       "owl-eyes": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SENSE",
-          "DUR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "quick-wits-boon": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "short-step": {
@@ -3815,7 +3701,7 @@
         "keys": []
       },
       "shrug-it-off-boon": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       }
     },

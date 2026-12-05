@@ -245,6 +245,12 @@ export interface RuleSystemTraits {
         abilities: readonly ResolvedAbility[],
         rules?: Ruleset
     ): UnitBuild;
+    /** Attacks a granted ability gives its holder (ids `granted:<source id>:<n>`) */
+    grantedAttacks?(
+        abilities: readonly ResolvedAbility[],
+        holder: BattleParticipant,
+        rules?: Ruleset
+    ): ExtractedAttack[];
 }
 
 export interface RuleSystemAdvancement {

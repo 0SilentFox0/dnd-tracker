@@ -35,4 +35,30 @@ describe('SheetEffectEditor', () => {
             duration: { amount: 8, unit: 'hour' },
         });
     });
+
+    it('a non-numeric amount becomes a formula', () => {
+        const onChange = vi.fn();
+
+        const effect = newSpellOnlyEffect(
+            'sheetEffect'
+        ) as SheetEffectSpellEffect;
+
+        render(
+            <SheetEffectEditor
+                effect={effect}
+                path="effects.0"
+                onChange={onChange}
+            />
+        );
+
+        fireEvent.change(
+            document.getElementById('effects.0.duration.amount') as Element,
+            { target: { value: 'wpb' } }
+        );
+
+        expect(onChange).toHaveBeenCalledWith({
+            ...effect,
+            duration: { amount: { formula: 'wpb' }, unit: 'hour' },
+        });
+    });
 });

@@ -140,7 +140,11 @@
     "wfrpWard": {
       "label": "WFRP: Оберіг (Ward)",
       "fields": {
-        "value": "Поріг (d10 ≥)"
+        "value": "Поріг (d10 ≥)",
+        "vs": {
+          "magical": "Лише магія",
+          "ranged": "Лише дальні"
+        }
       }
     },
     "wfrpSize": {
@@ -249,12 +253,19 @@
         "test": "Ключ тесту (напр. lore, lore:law, wp, magick)",
         "sl": "SL",
         "advantage": "Режим",
-        "difficultyStep": "Кроки складності (+ легше)"
+        "difficultyStep": "Кроки складності (+ легше)",
+        "target": "Кому",
+        "rangeFt": "Аура (фт)"
       },
       "options": {
         "advantage": {
           "advantage": "Перевага",
           "disadvantage": "Недолік"
+        },
+        "target": {
+          "self": "Собі",
+          "allAllies": "Усім союзникам",
+          "allEnemies": "Усім ворогам"
         }
       }
     },
@@ -330,6 +341,21 @@
         "pool": {
           "fortune": "Фортуна",
           "fate": "Доля"
+        }
+      }
+    },
+    "wfrpCleanse": {
+      "label": "WFRP: Зняття станів",
+      "fields": {
+        "conditions": "Стани (ключі, any, psychology)",
+        "levels": "Рівнів (1-5)",
+        "perSl": "+1 рівень за N SL",
+        "affects": "Кого"
+      },
+      "options": {
+        "affects": {
+          "self": "Кастера",
+          "targets": "Цілі"
         }
       }
     },
@@ -1163,7 +1189,7 @@
       "moveTo": "перемістити до {feet} фт до обраної клітинки",
       "teleportTo": "телепортувати до {feet} фт в обрану клітинку",
       "wfrpArmour": "Броня {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+",
+      "wfrpWard": "Ward {value}+{vs, select, magical {, магія} ranged {, дальні} both {, магія й дальні} other {}}",
       "wfrpSize": "Розмір: {size}",
       "wfrpPsychology": "{psychology} {value}",
       "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
@@ -1171,7 +1197,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Регенерація",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}",
       "forcedAction": "примус на початку ходу: {action}",
       "randomOfWeighted": "випадок на {sides}: {items}",
       "randomOfItem": "{range} — {effect}",
@@ -1189,6 +1215,7 @@
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Заробіток} train {Навчання} tend {Догляд} other {Будь-яке заняття}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {монета} few {монети} many {монет} other {монети}}} other {}}{hasAlt, select, yes {, або через {alt}} other {}}",
+      "wfrpCleanse": "Знімає {all, select, yes {усі рівні} other {{levels, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}: {conditions}",
       "wfrpSpellList": "Відкриває списки заклинань: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}",
       "movementMode": {
@@ -1389,7 +1416,7 @@
       "transform": "перетворює ціль на {hasMenu, select, yes {одну з {count} форм} other {{picks, select, yes {обрану заклиначем форму ({type}, {capKind, select, fixed {CR до {cap}} casterLevel {CR до рівня заклинача} other {CR до CR або рівня цілі}})} other {форму юніта}}}}{perTarget, select, yes {, окремо для кожної цілі} other {}} на {rounds}; {tempHp, select, yes {форма дає тимчасові HP і закінчується, коли вони вичерпані} other {на 0 HP форми — відкат, надлишок шкоди переходить на звичайну форму}}",
       "phantom": "створює двійника цілі на боці кастера (ті ж характеристики й вміння, 1 HP); гине від першої шкоди",
       "interruptCast": "перериває закляття цілі, якщо вона провалила спас",
-      "sheetEffect": "на аркуші {amount} {unit, select, minute {хв} hour {год} day {діб} other {}}",
+      "sheetEffect": "на аркуші {amount} {unit, select, round {раунд.} minute {хв} hour {год} day {діб} other {}}",
       "askDm": "ДМ відповідає в журналі",
       "moveSelf": "кастер переміщується до цілі",
       "teleportSelf": "заклиначка телепортується в обрану клітинку",

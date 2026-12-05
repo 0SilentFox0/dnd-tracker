@@ -1,4 +1,8 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import {
+    castFormulaContext,
+    freezeCastValues,
+} from '@/lib/utils/abilities/engine/core/cast-values';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
@@ -11,10 +15,12 @@ import {
 import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
+import { syncGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
 import {
     grantAbilitiesOf,
     type Outcome,
 } from '@/lib/utils/battle/spell/cast/state';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 
@@ -28,6 +34,7 @@ interface GrantAbilityInput {
     saveDc: number | undefined;
     round: number;
     optionIndex?: number;
+    castSl?: number;
 }
 
 export const withCasterDc = (a: Ability, dc: number | undefined): Ability =>
@@ -43,6 +50,7 @@ export function applyGrantAbilities({
     saveDc,
     round,
     optionIndex,
+    castSl,
 }: GrantAbilityInput): void {
     for (const { effect, slot } of grantAbilitiesOf(effects, optionIndex)) {
         const holders =
@@ -62,9 +70,24 @@ export function applyGrantAbilities({
             flow.ctx.rng
         );
 
+        const caster = findParticipant(flow.ps, casterId);
+
+        const frozen = caster
+            ? castFormulaContext(caster, castSl ?? 0)
+            : undefined;
+
+        const frozenAbility = frozen
+            ? freezeCastValues(effect.ability, frozen)
+            : effect.ability;
+
+        const frozenModifiers =
+            frozen && effect.modifiers
+                ? freezeCastValues(effect.modifiers, frozen)
+                : effect.modifiers;
+
         const granted: ResolvedAbility = {
             ...withCasterDc(
-                effect.ability,
+                frozenAbility,
                 effect.useCasterDc ? saveDc : undefined
             ),
             key: `grant:${ability.key}#${slot}:${effect.ability.id}`,
@@ -89,6 +112,12 @@ export function applyGrantAbilities({
                     holder
                 );
 
+            const attacks = ruleSystemOf(flow.ctx.rules).traits?.grantedAttacks?.(
+                [granted],
+                holder,
+                flow.ctx.rules
+            );
+
             const next = upsertTimedEffect(
                 holder,
                 {
@@ -107,8 +136,8 @@ export function applyGrantAbilities({
                                 dc: saveDc,
                             },
                         }),
-                    ...(effect.modifiers && {
-                        abilityEffects: effect.modifiers.map(
+                    ...(frozenModifiers && {
+                        abilityEffects: frozenModifiers.map(
                             ({ duration: _d, target: _t, ...rest }) => rest
                         ) as StaticEffect[],
                     }),
@@ -122,6 +151,7 @@ export function applyGrantAbilities({
                         findParticipant(flow.ps, casterId),
                         ability
                     ),
+                    ...(attacks?.length && { grantedAttacks: attacks }),
                     granted: {
                         abilities: [granted],
                         casterId,
@@ -131,7 +161,7 @@ export function applyGrantAbilities({
                 round
             );
 
-            flow.ps = replaceParticipant(flow.ps, next);
+            flow.ps = replaceParticipant(flow.ps, syncGrantedAttacks(next));
             flow.messages.push(
                 textRef('battleLog.spellFx.abilityGranted', {
                     holder: holder.basicInfo.name,

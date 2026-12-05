@@ -65,6 +65,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpTestMod',
     'wfrpCastMod',
     'wfrpFortune',
+    'wfrpCleanse',
     'wfrpWeaponQuality',
     'wfrpSpellList',
     'wfrpDowntimeMod',

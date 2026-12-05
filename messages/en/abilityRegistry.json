@@ -140,7 +140,11 @@
     "wfrpWard": {
       "label": "WFRP: Ward",
       "fields": {
-        "value": "Threshold (d10 ≥)"
+        "value": "Threshold (d10 ≥)",
+        "vs": {
+          "magical": "Magical only",
+          "ranged": "Ranged only"
+        }
       }
     },
     "wfrpSize": {
@@ -249,12 +253,19 @@
         "test": "Test key (e.g. lore, lore:law, wp, magick)",
         "sl": "SL",
         "advantage": "Mode",
-        "difficultyStep": "Difficulty steps (+ easier)"
+        "difficultyStep": "Difficulty steps (+ easier)",
+        "target": "Who",
+        "rangeFt": "Aura (ft)"
       },
       "options": {
         "advantage": {
           "advantage": "Advantage",
           "disadvantage": "Disadvantage"
+        },
+        "target": {
+          "self": "Self",
+          "allAllies": "All allies",
+          "allEnemies": "All enemies"
         }
       }
     },
@@ -330,6 +341,21 @@
         "pool": {
           "fortune": "Fortune",
           "fate": "Fate"
+        }
+      }
+    },
+    "wfrpCleanse": {
+      "label": "WFRP: Remove conditions",
+      "fields": {
+        "conditions": "Conditions (keys, any, psychology)",
+        "levels": "Levels (1-5)",
+        "perSl": "+1 level per N SL",
+        "affects": "Whom"
+      },
+      "options": {
+        "affects": {
+          "self": "Caster",
+          "targets": "Targets"
         }
       }
     },
@@ -1163,7 +1189,7 @@
       "moveTo": "move up to {feet} ft toward the chosen cell",
       "teleportTo": "teleport up to {feet} ft to the chosen cell",
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+",
+      "wfrpWard": "Ward {value}+{vs, select, magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
       "wfrpSize": "Size: {size}",
       "wfrpPsychology": "{psychology} {value}",
       "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
@@ -1171,7 +1197,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Regenerate",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}",
       "forcedAction": "forced at turn start: {action}",
       "randomOfWeighted": "random d{sides}: {items}",
       "randomOfItem": "{range}: {effect}",
@@ -1189,6 +1215,7 @@
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {coin} other {coins}}} other {}}{hasAlt, select, yes {, or via {alt}} other {}}",
+      "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions}",
       "wfrpSpellList": "Opens spell lists: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
       "movementMode": {
@@ -1389,7 +1416,7 @@
       "transform": "transforms the target into {hasMenu, select, yes {one of {count} forms} other {{picks, select, yes {a {type} picked by the caster ({capKind, select, fixed {CR up to {cap}} casterLevel {CR up to the caster level} other {CR up to the target CR or level}})} other {a unit form}}}}{perTarget, select, yes {, chosen per target} other {}} for {rounds}; {tempHp, select, yes {the form grants temporary HP and reverts when they run out} other {at 0 HP of the form it reverts and excess damage carries over to the normal form}}",
       "phantom": "creates a double of the target on the caster's side (same stats and abilities, 1 HP); dies on the first damage",
       "interruptCast": "interrupts the target's spell being cast if it fails the save",
-      "sheetEffect": "on the sheet for {amount} {unit, select, minute {min} hour {h} day {d} other {}}",
+      "sheetEffect": "on the sheet for {amount} {unit, select, round {rounds} minute {min} hour {h} day {d} other {}}",
       "askDm": "the DM answers in the log",
       "moveSelf": "the caster moves next to the target",
       "teleportSelf": "the caster teleports to the aimed cell",

@@ -10,6 +10,8 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
+import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
@@ -90,6 +92,105 @@ const cast = (
 
 const byId = (ps: BattleParticipant[], id: string) =>
     ps.find((p) => p.basicInfo.id === id) as BattleParticipant;
+
+const wfrpPerson = (p: BattleParticipant, wp: number): BattleParticipant => ({
+    ...p,
+    abilities: {
+        ...p.abilities,
+        system: slotOf({
+            ...DEFAULT_CHARACTERISTICS,
+            base: { ...DEFAULT_CHARACTERISTICS.base, wp },
+        }),
+    },
+});
+
+const castGrant = (
+    abilityEffects: unknown[],
+    duration: unknown = { rounds: 5 }
+) =>
+    grant({
+        ability: {
+            id: 'g',
+            name: 'Granted',
+            trigger: { event: 'passive' },
+            effects: abilityEffects,
+        },
+        duration,
+    } as never);
+
+describe('grantAbility cast values', () => {
+    it('freezes { cast } from the caster, not the holder', () => {
+        const c = wfrpPerson(caster(), 42);
+
+        const t = wfrpPerson(ally(), 22);
+
+        const ps = cast(
+            [castGrant([{ kind: 'wfrpArmour', head: { cast: 'wpb' }, body: 1, arm: 1, leg: 1 }])],
+            c,
+            [c, t],
+            ['t']
+        );
+
+        expect(grantedAbilitiesOf(byId(ps, 't'))[0].effects[0]).toMatchObject({
+            head: 4,
+        });
+    });
+
+    it('sl comes from the cast margin (0 without a test)', () => {
+        const c = caster();
+
+        const ps = cast(
+            [castGrant([{ kind: 'wfrpPsychology', psychology: 'fear', value: { cast: '1+floor(sl/2)' } }])],
+            c,
+            [c, ally()],
+            ['t']
+        );
+
+        expect(grantedAbilitiesOf(byId(ps, 't'))[0].effects[0]).toMatchObject({
+            value: 1,
+        });
+    });
+
+    it('a { formula } duration is still computed from the caster', () => {
+        const c = wfrpPerson(caster(), 42);
+
+        const ps = cast(
+            [castGrant([{ kind: 'wfrpTalent', talent: 'x' }], { rounds: { formula: 'wpb' } })],
+            c,
+            [c, ally()],
+            ['t']
+        );
+
+        expect(byId(ps, 't').battleData.activeEffects[0].duration).toBe(4);
+    });
+
+    it('an ability without { cast } keeps the authored reference', () => {
+        const c = caster();
+
+        const effect = grant();
+
+        const ps = cast([effect], c, [c, ally()], ['t']);
+
+        expect(grantedAbilitiesOf(byId(ps, 't'))[0].effects).toBe(
+            (effect as { ability: { effects: unknown } }).ability.effects
+        );
+    });
+});
+
+describe('grantAbility granted attacks', () => {
+    it('a system without the grantedAttacks hook writes none', () => {
+        const c = caster();
+
+        const ps = cast(
+            [castGrant([{ kind: 'wfrpAttack', attack: 'melee', damage: 3 }])],
+            c,
+            [c, ally()],
+            ['t']
+        );
+
+        expect(byId(ps, 't').battleData.activeEffects[0].grantedAttacks).toBeUndefined();
+    });
+});
 
 describe('grantAbility cast', () => {
     it('attaches the ability to the targets for the duration', () => {

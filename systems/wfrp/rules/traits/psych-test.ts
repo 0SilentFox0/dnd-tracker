@@ -32,11 +32,12 @@ export function selfTest(
     rng: Rng,
     base: number = coolTarget(p),
     presetRoll?: number,
-    ref: WfrpTestRef = COOL_REF
+    ref: WfrpTestRef = COOL_REF,
+    field?: BattleParticipant[]
 ) {
     const target = base + selfTestMod(p, 'test', edition);
 
-    const bonus = wfrpTestBonus([p], p.basicInfo.id, ref);
+    const bonus = wfrpTestBonus(field ?? [p], p.basicInfo.id, ref);
 
     const modeOf = resolveModeSources(bonus.modes);
 

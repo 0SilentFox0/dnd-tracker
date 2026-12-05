@@ -18,6 +18,7 @@ import {
     AbilitySchema,
     LimitsSchema,
 } from '@/lib/utils/abilities/schema/ability';
+import { CastObjectSchema } from '@/lib/utils/abilities/schema/cast-value';
 import {
     AbilityTargetSchema,
     AmountSchema,
@@ -41,6 +42,7 @@ import { capitalize } from '@/lib/utils/common/text';
 import { ItemStatsSchema } from '@/lib/utils/items/item-stats';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
+import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
 import {
     GrantAbilitySchema,
     NaturalWeaponSchema,
@@ -98,6 +100,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
         (s): Entry => [s, `Effect.${effectKind(s)}`]
     ),
     [FormulaSchema, 'Formula'],
+    [CastObjectSchema, 'CastValue'],
     [ScaleSchema, 'Scale'],
     [FlatSchema, 'Flat'],
     [AmountSchema, 'Amount'],
@@ -116,6 +119,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [UnitStatblockSchema, 'UnitStatblock'],
     [UnitSpellcastingSchema, 'UnitSpellcasting'],
     [UnitSpellGrantSchema, 'UnitSpellGrant'],
+    [AttributeEntrySchema, 'SpellAttributeEntry'],
 ];
 
 export const sharedSchemas = (): ReadonlyArray<Entry> => [

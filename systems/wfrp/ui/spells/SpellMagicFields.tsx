@@ -74,7 +74,7 @@ export function SpellMagicFields({
         if (needsNormalising) normalise();
     }, [needsNormalising]);
 
-    const te = (key: string) => t(`wfrpMagic.ui.editor.${key}`);
+    const te = (key: string) => t(`wfrpMagicEditor.${key}`);
 
     const set = (patch: Partial<typeof magic>) =>
         setFormData(withSpellMagic(formData, { ...magic, ...patch }));

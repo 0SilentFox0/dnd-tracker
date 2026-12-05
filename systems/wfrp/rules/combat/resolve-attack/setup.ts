@@ -14,6 +14,7 @@ import { OFFHAND_SL_PENALTY } from '@/systems/wfrp/rules/combat/constants';
 import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
 import { asLocation } from '@/systems/wfrp/rules/combat/location';
 import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
+import { attackTestRef } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
 import {
     canonWeaponUse,
     type WeaponUse,
@@ -32,6 +33,7 @@ import {
     FORTUNE_INPUT,
     spentFor,
 } from '@/systems/wfrp/rules/percentile/fortune';
+import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import {
@@ -126,9 +128,17 @@ function slBonusOf(
             ? HATRED_SL_BONUS
             : 0;
 
+    const auraSl = wfrpTestBonus(
+        withSelf(participants, attacker),
+        attacker.basicInfo.id,
+        attackTestRef(attack),
+        { map: ctx.map, rules: ctx.rules }
+    ).sl;
+
     return (
         (fortuneEdge && !reverse ? 1 : 0) +
         talentSl +
+        auraSl +
         hatred -
         offHandPenalty +
         attackSl.penalty

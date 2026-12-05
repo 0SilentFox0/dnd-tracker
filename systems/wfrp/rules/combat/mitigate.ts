@@ -13,8 +13,14 @@ import { ATTACK_SLOT } from '../slots';
 import { breathDamage } from '../traits/breath';
 import { BREATH_CONDITION } from '../traits/constants';
 import { FRENZY_DAMAGE_BONUS, isFrenzied } from '../traits/frenzy';
+import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
-import { sizeDamageBonus, sizeMeleeDamage, wardRoll } from '../traits/size';
+import {
+    attackWardSource,
+    sizeDamageBonus,
+    sizeMeleeDamage,
+    wardRoll,
+} from '../traits/size';
 import { helplessKillsOf, isHelpless } from './attack-mods/helpless';
 import { applyWfrpCrit } from './crit-effect';
 import { type CritResult, rollCrit } from './crit-table';
@@ -76,9 +82,10 @@ const totalLabel = textRef('battleWfrp.damage.total');
 
 const wardResult = (
     target: MitigateCtx['target'],
-    rng: MitigateCtx['rng']
+    rng: MitigateCtx['rng'],
+    attack: MitigateCtx['attack']
 ): MitigateResult | undefined => {
-    const ward = wardRoll(target, rng);
+    const ward = wardRoll(target, rng, attackWardSource(attack));
 
     if (!ward?.saved) return undefined;
 
@@ -90,7 +97,7 @@ const wardResult = (
                 value: 0,
                 label: textRef('battleWfrp.damage.steps.ward', {
                     roll: ward.roll,
-                    ward: participantStats(target)?.ward ?? 0,
+                    ward: ward.threshold,
                 }),
                 side: 'target',
             },
@@ -230,9 +237,12 @@ function baseDamage(
         ? 0
         : Math.max(
               0,
-              (breath === 'electricity'
-                  ? nonMetalApAt(stats, location)
-                  : apAt(stats, location)) - ignoredAp
+              Math.max(
+                  breath === 'electricity'
+                      ? nonMetalApAt(stats, location)
+                      : apAt(stats, location),
+                  grantedApAt(target, location)
+              ) - ignoredAp
           );
 
     const { effect, steps: qualitySteps } = qualityEffects(
@@ -316,7 +326,7 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
     if (edition.gearModel === 'canon' && isBrokenWeapon(attacker, ctx.attack))
         return { amount: 0, steps: [], totalLabel };
 
-    const warded = wardResult(target, ctx.rng);
+    const warded = wardResult(target, ctx.rng, ctx.attack);
 
     if (warded) return warded;
 

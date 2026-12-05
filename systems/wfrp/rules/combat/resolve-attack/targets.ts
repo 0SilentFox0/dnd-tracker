@@ -14,6 +14,7 @@ import {
     weaponSkillLabel,
     weaponSkillTarget,
 } from '@/systems/wfrp/rules/edition/attack-skill';
+import type { WfrpTestRef } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -81,6 +82,19 @@ export function parryTargetOf(
         );
     }, ws);
 }
+
+/** The test an attack rolls, for modifiers that name a skill or characteristic */
+export const attackTestRef = (attack: BattleAttack): WfrpTestRef => {
+    const characteristic = attackCharacteristicOf(attack);
+
+    const spec = ATTACK_SLOT.read(attack.system)?.group;
+
+    return {
+        skill: characteristic === 'bs' ? 'ranged' : 'melee',
+        ...(spec && { spec }),
+        characteristic,
+    };
+};
 
 export const wfrpAttackTarget = (
     attacker: BattleParticipant,

@@ -53,6 +53,10 @@
     "applied": "{target}: {condition}{level, plural, =1 {} other { ×#}} ({source})",
     "appliedHidden": "{target}: {condition} ({source})",
     "removed": "{target}: {condition} знято",
+    "immune": "{target}: імунітет до {condition}",
+    "cleansed": "{target}: {condition} знято (−{levels})",
+    "roundTestSkip": "{name} втрачає хід",
+    "fearCleansed": "{target}: страх розвіяно",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
       "bleedOut": "{name} стікає кров'ю і помирає",

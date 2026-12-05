@@ -432,9 +432,390 @@ describe('summon and chooseOne', () => {
                     },
                 ])
             )
-        ).toContain('is not allowed (summon or transform only)');
+        ).toContain('is not allowed (summon, transform or grantAbility only)');
         expect(issuesOf(row([summon], { kind: 'enemy', range: 30 }))).toContain(
             'does not fit a summon spell'
         );
+    });
+});
+
+describe('spellIssues {cast}', () => {
+    const grantRow = (effects: unknown[]): Row => ({
+        name: 'Fixture Ward',
+        level: 1,
+        cost: 'action',
+        description: 'A quiet ward that hardens the skin of an ally.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting: { kind: 'ally', range: 30 },
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const grant = (ward: unknown) => ({
+        kind: 'grantAbility',
+        target: 'targets',
+        duration: { rounds: 3 },
+        ability: {
+            id: 'g',
+            name: 'Ward',
+            trigger: { event: 'passive' },
+            effects: [{ kind: 'wfrpWard', value: ward }],
+        },
+    });
+
+    it('accepts {cast} inside a grantAbility', () => {
+        expect(spellIssues(grantRow([grant({ cast: 'wpb' })]))).toEqual([]);
+        expect(
+            spellIssues(grantRow([grant({ cast: '1+floor(sl/2)' })]))
+        ).toEqual([]);
+    });
+
+    it('rejects {cast} in a top-level modifyStat', () => {
+        const issues = spellIssues(
+            grantRow([
+                {
+                    kind: 'modifyStat',
+                    stat: 'initiative',
+                    flat: { cast: 'wpb' },
+                    duration: { rounds: 3 },
+                },
+            ])
+        );
+
+        expect(issues.join('\n')).toMatch(/\{cast\} is allowed only/);
+    });
+
+    it('rejects an unknown variable', () => {
+        expect(
+            spellIssues(grantRow([grant({ cast: 'foo' })])).join('\n')
+        ).toMatch(/unknown variable "foo"/);
+    });
+});
+
+describe('spellIssues wfrpCleanse', () => {
+    const cleanseRow = (effects: unknown[], targeting: unknown): Row => ({
+        name: 'Fixture Mending',
+        level: 1,
+        cost: 'action',
+        description: 'A warm touch that eases an ally of what ails them.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting,
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const cleanse = {
+        kind: 'wfrpCleanse',
+        conditions: ['fatigued'],
+        levels: 1,
+        affects: 'targets',
+    };
+
+    const ally = { kind: 'ally', range: 30 };
+
+    it('accepts a cleanse without a duration', () => {
+        expect(spellIssues(cleanseRow([cleanse], ally))).toEqual([]);
+    });
+
+    it('rejects a duration', () => {
+        expect(
+            spellIssues(
+                cleanseRow([{ ...cleanse, duration: { rounds: 3 } }], ally)
+            ).join('\n')
+        ).toMatch(/wfrpCleanse/);
+    });
+
+    it('rejects an enemy target', () => {
+        expect(
+            spellIssues(
+                cleanseRow([cleanse], { kind: 'enemy', range: 30 })
+            ).join('\n')
+        ).toMatch(/does not fit a cleanse spell/);
+    });
+
+    it('accepts an allied area', () => {
+        expect(
+            spellIssues(
+                cleanseRow([cleanse], {
+                    kind: 'area',
+                    side: 'ally',
+                    range: 30,
+                })
+            )
+        ).toEqual([]);
+    });
+
+    it('goes with a heal and with a grantAbility', () => {
+        const heal = { kind: 'heal', amount: { spellRoll: 100 } };
+
+        const grant = {
+            kind: 'grantAbility',
+            target: 'targets',
+            duration: { rounds: 3 },
+            ability: {
+                id: 'g',
+                name: 'Ward',
+                trigger: { event: 'passive' },
+                effects: [{ kind: 'wfrpWard', value: 1 }],
+            },
+        };
+
+        expect(
+            spellIssues({ ...cleanseRow([heal, cleanse], ally), dice: 1 })
+        ).toEqual([]);
+        expect(spellIssues(cleanseRow([cleanse, grant], ally))).toEqual([]);
+    });
+});
+
+describe('spellIssues wider grants', () => {
+    const row = (effects: unknown[], targeting: unknown): Row => ({
+        name: 'Fixture Hex',
+        level: 1,
+        cost: 'action',
+        description: 'A petty curse that tangles the footing of a foe.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting,
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const grantOf = (effects: unknown[], target = 'targets') => ({
+        kind: 'grantAbility',
+        target,
+        duration: { rounds: 3 },
+        ability: {
+            id: 'g',
+            name: 'Granted',
+            trigger: { event: 'passive' },
+            effects,
+        },
+    });
+
+    const enemy = { kind: 'enemy', range: 30 };
+
+    it('accepts a hostile grant on an enemy and on an enemy area', () => {
+        const hex = grantOf([{ kind: 'wfrpTestMod', test: '*', sl: -1 }]);
+
+        expect(spellIssues(row([hex], enemy))).toEqual([]);
+        expect(
+            spellIssues(row([hex], { kind: 'area', side: 'enemy', range: 30 }))
+        ).toEqual([]);
+    });
+
+    it('lets a hostile grant carry an attribute, but not an allied one', () => {
+        const hex = grantOf([{ kind: 'wfrpTestMod', test: '*', sl: -1 }]);
+
+        const withAttribute = (base: Record<string, unknown>) => ({
+            ...base,
+            casting: {
+                magic: {
+                    cn: 4,
+                    kind: 'arcane',
+                    overcast: null,
+                    attribute: { condition: 'prone', levels: 1 },
+                },
+            },
+        });
+
+        expect(spellIssues(withAttribute(row([hex], enemy)))).toEqual([]);
+
+        const issues = spellIssues(
+            withAttribute(row([hex], { kind: 'ally', range: 30 }))
+        );
+
+        expect(issues.join('\n')).toMatch(/cannot carry an attribute/);
+    });
+
+    it('does not tie a self cleanse to the spell targeting', () => {
+        const drain = row(
+            [
+                { kind: 'dealDamage', amount: { spellRoll: 100 }, damageType: 'magic' },
+                {
+                    kind: 'wfrpCleanse',
+                    conditions: ['fatigued'],
+                    levels: 'all',
+                    affects: 'self',
+                },
+            ],
+            enemy
+        );
+
+        expect(spellIssues({ ...drain, damageBonus: 6 })).toEqual([]);
+    });
+
+    it('accepts regenerate, a granted attack and condition immunity', () => {
+        const ally = { kind: 'ally', range: 30 };
+
+        expect(
+            spellIssues(row([grantOf([{ kind: 'wfrpRegenerate' }])], ally))
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                row(
+                    [
+                        grantOf([
+                            {
+                                kind: 'wfrpAttack',
+                                attack: 'melee',
+                                damage: 3,
+                                magical: true,
+                            },
+                        ]),
+                    ],
+                    ally
+                )
+            )
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                row(
+                    [
+                        grantOf([
+                            {
+                                kind: 'flag',
+                                flag: 'conditionImmunity',
+                                conditions: ['ablaze'],
+                            },
+                        ]),
+                    ],
+                    ally
+                )
+            )
+        ).toEqual([]);
+    });
+
+    it('rejects an unknown immunity condition', () => {
+        const issues = spellIssues(
+            row(
+                [
+                    grantOf([
+                        {
+                            kind: 'flag',
+                            flag: 'conditionImmunity',
+                            conditions: ['nope'],
+                        },
+                    ]),
+                ],
+                { kind: 'ally', range: 30 }
+            )
+        );
+
+        expect(issues.join('\n')).toMatch(/not honoured/);
+    });
+
+    it('chooseOne takes grantAbility options and rejects others', () => {
+        const quality = (damage: string) =>
+            grantOf(
+                [
+                    {
+                        kind: 'wfrpWeaponQuality',
+                        appliesTo: 'melee',
+                        damage,
+                        damageMode: 'set',
+                        magical: true,
+                    },
+                ],
+                'self'
+            );
+
+        const self = { kind: 'self' };
+
+        expect(
+            spellIssues(
+                row(
+                    [
+                        {
+                            kind: 'chooseOne',
+                            options: [quality('4'), quality('5'), quality('6')],
+                        },
+                    ],
+                    self
+                )
+            )
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                row(
+                    [
+                        {
+                            kind: 'chooseOne',
+                            options: [
+                                quality('4'),
+                                { kind: 'heal', amount: { spellRoll: 100 } },
+                            ],
+                        },
+                    ],
+                    self
+                )
+            ).join('\n')
+        ).toMatch(/chooseOne option "heal" is not allowed/);
+    });
+});
+
+describe('spellIssues attribute v2', () => {
+    const withAttribute = (attribute: Record<string, unknown>): Row => ({
+        ...emberDart,
+        dice: undefined,
+        upcastDice: undefined,
+        spellEffects: [],
+        casting: {
+            magic: { cn: 4, kind: 'arcane', overcast: null, attribute },
+        },
+    });
+
+    const issuesOf = (attribute: Record<string, unknown>) =>
+        spellIssues(withAttribute(attribute)).join('\n');
+
+    it('accepts swap unconscious, lock with an endTest and a roundTest', () => {
+        expect(
+            issuesOf({
+                condition: 'prone',
+                rounds: 2,
+                ifState: { condition: 'prone', swap: 'unconscious' },
+            })
+        ).not.toMatch(/attribute/);
+        expect(
+            issuesOf({
+                condition: 'stunned',
+                rounds: 3,
+                endTest: 'int',
+                lock: true,
+                roundTest: {
+                    test: 'endurance',
+                    at: 'roundStart',
+                    onFail: 'loseTurn',
+                },
+            })
+        ).not.toMatch(/attribute/);
+    });
+
+    it('rejects unconscious as the condition', () => {
+        expect(issuesOf({ condition: 'unconscious' })).toMatch(
+            /attribute condition "unconscious" is not allowed/
+        );
+    });
+
+    it('rejects an unknown roundTest test', () => {
+        expect(
+            issuesOf({
+                condition: 'stunned',
+                roundTest: { test: 'foo', at: 'roundEnd', onFail: 'loseTurn' },
+            })
+        ).toMatch(/roundTest test "foo"/);
+    });
+
+    it('rejects unconscious as then, a then without rounds and strength off entangled', () => {
+        const text = issuesOf({
+            condition: 'fatigued',
+            then: { condition: 'unconscious' },
+            strength: 30,
+        });
+
+        expect(text).toMatch(/attribute then "unconscious"/);
+        expect(text).toMatch(/attribute then needs rounds/);
+        expect(text).toMatch(/strength is only for entangled/);
     });
 });

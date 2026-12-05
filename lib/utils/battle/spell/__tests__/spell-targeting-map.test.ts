@@ -326,6 +326,27 @@ describe('resolveSpellTargets на карті', () => {
         });
     });
 
+    it('rangeAddFt widens a touch spell and a ranged one, rangeMul skips touch', () => {
+        const touch: SpellTargeting = { kind: 'ally', range: 5 };
+
+        const base = { rules: DEFAULT_RULES, map };
+
+        expect(resolve(touch, ['a'], base).ok).toBe(false);
+        expect(
+            resolve(touch, ['a'], { ...base, extension: { rangeAddFt: 18 } }).ok
+        ).toBe(true);
+        expect(
+            resolve(touch, ['a'], { ...base, extension: { rangeMul: 4 } }).ok
+        ).toBe(false);
+
+        const bolt: SpellTargeting = { kind: 'enemy', range: 20 };
+
+        expect(resolve(bolt, ['far'], base).ok).toBe(false);
+        expect(
+            resolve(bolt, ['e1'], { ...base, extension: { rangeAddFt: 10 } }).ok
+        ).toBe(true);
+    });
+
     it('area з range перевіряє кожну обрану ціль; ціль без позиції не перевіряється', () => {
         const area: SpellTargeting = {
             kind: 'area',

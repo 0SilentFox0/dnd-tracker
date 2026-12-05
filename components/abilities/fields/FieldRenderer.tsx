@@ -1,6 +1,7 @@
 'use client';
 
 import { AmountField } from './AmountField';
+import { CastValueField } from './CastValueField';
 import { DistanceDiceField } from './DistanceDiceField';
 import { DurationField } from './DurationField';
 import { EscapeDcField } from './EscapeDcField';
@@ -113,6 +114,8 @@ export function FieldRenderer({
                 return <AmountField {...props} />;
             case 'flat':
                 return <FlatField {...props} />;
+            case 'castValue':
+                return <CastValueField {...props} />;
             case 'duration':
                 return <DurationField {...props} />;
             case 'numberList':

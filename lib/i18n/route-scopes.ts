@@ -209,6 +209,8 @@ const ROUTE_SYSTEM_PAGE: Partial<Record<RouteKey, SystemScopeSlot>> = {
     '[id]/dm/characters/[characterId]': 'dmCharacter',
     '[id]/dm/characters': 'dmCharacters',
     '[id]/dm/rules': 'dmRules',
+    '[id]/dm/spells/new': 'dmSpells',
+    '[id]/dm/spells/[spellId]': 'dmSpells',
 };
 
 export { systemPackScope };

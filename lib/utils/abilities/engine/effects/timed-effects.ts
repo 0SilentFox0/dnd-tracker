@@ -1,4 +1,3 @@
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 export interface TimedEffectInput {
@@ -8,7 +7,7 @@ export interface TimedEffectInput {
     rounds: number;
     stackable: boolean;
     maxStacks?: number;
-    abilityEffects?: StaticEffect[];
+    abilityEffects?: ActiveEffect['abilityEffects'];
     effects?: ActiveEffect['effects'];
     dotDamage?: ActiveEffect['dotDamage'];
     hotHeal?: ActiveEffect['hotHeal'];

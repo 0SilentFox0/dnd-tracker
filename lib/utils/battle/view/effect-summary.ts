@@ -3,7 +3,7 @@ import type { Translator } from '@/lib/i18n/translator';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
-import type { Effect } from '@/lib/utils/abilities/schema';
+import type { AnyEffect, Effect } from '@/lib/utils/abilities/schema';
 import { flowSegments, joinSegments } from '@/lib/utils/abilities/segments';
 import { summarizeAbility } from '@/lib/utils/abilities/summarize-ability';
 import { durationRef } from '@/lib/utils/duration/format';
@@ -49,9 +49,12 @@ export function effectLines(
             })
         );
 
-    const text = (x: Effect) =>
+    const text = (x: AnyEffect) =>
         capitalizeLine(
-            joinSegments(t, describeEffect(withOwnerValues(x, owner)))
+            joinSegments(
+                t,
+                describeEffect(withOwnerValues(x as Effect, owner))
+            )
         );
 
     return uniqueLines([

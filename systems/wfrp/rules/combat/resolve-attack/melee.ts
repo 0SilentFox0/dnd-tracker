@@ -121,18 +121,21 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
 
     const { personal, spent, held, defence } = m;
 
+    const geo = { map: s.ctx.map, rules: s.ctx.rules };
+
     const parryBonus = wfrpTestBonus(participants, target.basicInfo.id, {
         skill: 'melee',
         ...(defence?.weapon && {
             spec: ATTACK_SLOT.read(defence.weapon.system)?.group,
         }),
         characteristic: 'ws',
-    });
+    }, geo);
 
     const dodgeBonus = wfrpTestBonus(
         participants,
         target.basicInfo.id,
-        DODGE_REF
+        DODGE_REF,
+        geo
     );
 
     const bonusSl = { parry: parryBonus.sl, dodge: dodgeBonus.sl };

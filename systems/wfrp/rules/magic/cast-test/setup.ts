@@ -61,7 +61,8 @@ export function castSetup(ctx: CastTestCtx) {
                   spec: CAST_SKILL.spec,
                   characteristic: 'int',
                   groups: [WFRP_TEST_GROUPS.magick],
-              }
+              },
+        { rules: ctx.rules, map: ctx.map }
     );
 
     const modeOf = resolveModeSources({

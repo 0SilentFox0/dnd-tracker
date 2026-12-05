@@ -10,3 +10,13 @@ export function spellAttackType(targeting: CastTargeting): AttackType {
         ? AttackType.MELEE
         : AttackType.RANGED;
 }
+
+/** Range in feet after an extension: the multiplier skips touch, the flat addition does not */
+export function extendedRangeFeet(
+    range: number,
+    ext: { rangeMul?: number; rangeAddFt?: number }
+): number {
+    const mul = range > TOUCH_FEET ? (ext.rangeMul ?? 1) : 1;
+
+    return range * mul + (ext.rangeAddFt ?? 0);
+}

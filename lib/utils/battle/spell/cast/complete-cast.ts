@@ -91,6 +91,7 @@ export function completeCast({
 
     return {
         ...result,
+        ...(state.castMargin !== undefined && { castSl: state.castMargin }),
         ...(tag && { concentration: tag }),
         ...(interruptedIds.length > 0 && { interruptedIds }),
     };

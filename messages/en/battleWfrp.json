@@ -53,6 +53,10 @@
     "applied": "{target}: {condition}{level, plural, =1 {} other { ×#}} ({source})",
     "appliedHidden": "{target}: {condition} ({source})",
     "removed": "{target}: {condition} removed",
+    "immune": "{target}: immune to {condition}",
+    "cleansed": "{target}: {condition} cleansed (−{levels})",
+    "roundTestSkip": "{name} loses the turn",
+    "fearCleansed": "{target}: fear dispelled",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
       "bleedOut": "{name} bleeds out",

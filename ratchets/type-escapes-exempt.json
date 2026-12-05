@@ -80,7 +80,7 @@
     "systems/lair/rules/state.ts#asUnknownAs": 1,
     "systems/morale/rules/state.ts#asUnknownAs": 1,
     "systems/skilltrees/hooks/useSkillTreeTransfer.ts#asUnknownAs": 1,
-    "systems/wfrp/rules/ability-effect-rows.ts#asNever": 1,
+    "systems/wfrp/rules/ability-effect-row-kit.ts#asNever": 1,
     "systems/wfrp/rules/slots.ts#asUnknownAs": 1,
     "systems/wfrp/rules/traits/recipes.ts#asUnknownAs": 1,
     "systems/wfrp/server/draft/create-wfrp-draft.ts#asNever": 1,

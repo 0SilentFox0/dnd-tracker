@@ -1,0 +1,83 @@
+import { apply, num, type Of, options } from './ability-effect-row-kit';
+
+import { seg, type Segment } from '@/lib/utils/battle/kit';
+
+export const fortune = {
+    kind: 'wfrpFortune',
+    row: {
+        kind: 'wfrpFortune',
+        static: false,
+        pickable: false,
+        fields: [
+            {
+                name: 'pool',
+                input: 'select',
+                options: options(['fortune', 'fate']),
+            },
+            num('gain'),
+            num('perSl', true),
+            num('rounds', true),
+        ],
+        describe: (e: Of<'wfrpFortune'>): Segment[] => [
+            seg('summary.effects.wfrpFortune', {
+                pool: e.pool,
+                gain: e.gain,
+                hasPerSl: e.perSl ? 'yes' : 'no',
+                perSl: e.perSl ?? 0,
+            }),
+        ],
+        apply,
+    },
+    defaults: { pool: 'fortune', gain: 1 },
+} as const;
+
+export const cleanse = {
+    kind: 'wfrpCleanse',
+    row: {
+        kind: 'wfrpCleanse',
+        static: false,
+        pickable: false,
+        fields: [
+            { name: 'conditions', input: 'strings' },
+            num('levels'),
+            num('perSl', true),
+            {
+                name: 'affects',
+                input: 'select',
+                options: options(['self', 'targets']),
+            },
+        ],
+        describe: (e: Of<'wfrpCleanse'>): Segment[] => [
+            seg('summary.effects.wfrpCleanse', {
+                conditions:
+                    typeof e.conditions === 'string'
+                        ? e.conditions
+                        : e.conditions.join(', '),
+                levels: e.levels === 'all' ? 0 : e.levels,
+                all: e.levels === 'all' ? 'yes' : 'no',
+                hasPerSl: e.perSl ? 'yes' : 'no',
+                perSl: e.perSl ?? 0,
+                target: e.affects,
+            }),
+        ],
+        apply,
+    },
+    defaults: { conditions: ['fatigued'], levels: 1, affects: 'targets' },
+} as const;
+
+export const spellList = {
+    kind: 'wfrpSpellList',
+    row: {
+        kind: 'wfrpSpellList',
+        static: true,
+        pickable: false,
+        fields: [{ name: 'spellLists', input: 'strings' }],
+        describe: (e: Of<'wfrpSpellList'>): Segment[] => [
+            seg('summary.effects.wfrpSpellList', {
+                lists: e.spellLists.join(', '),
+            }),
+        ],
+        apply,
+    },
+    defaults: { spellLists: [] },
+} as const;

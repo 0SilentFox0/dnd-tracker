@@ -70,9 +70,10 @@
         "aoe": "Area",
         "duration": "Duration"
       },
+      "prayerTitle": "Prayer overcast: steps per dimension (2 SL each)",
+      "prayerHint": "Steps beyond the SL rolled are cut after the roll",
       "overcastMore": "More {dim}",
       "overcastLess": "Less {dim}",
-      "blessing": "Blessing overcast",
       "blessings": {
         "rangeYards": "Range",
         "targets": "Targets",
@@ -133,51 +134,6 @@
       "chaos": "Chaos",
       "blessing": "Blessing",
       "miracle": "Miracle"
-    },
-    "editor": {
-      "title": "d100 magic",
-      "cn": "Casting Number (CN)",
-      "kind": "Kind",
-      "overcast": "Overcast",
-      "overcastNone": "None",
-      "overcastDice": "Extra dice",
-      "overcastTargets": "Extra targets",
-      "attribute": "Applies a condition",
-      "attributeNone": "None",
-      "resistTest": "Target's test",
-      "resistDifficulty": "Test difficulty",
-      "resistOpposed": "Opposed by the cast SL",
-      "resistOnPass": "On a passed test",
-      "onPass_none": "No effect",
-      "onPass_half": "Half effect",
-      "attributeLevels": "Levels",
-      "attributePerSl": "Per N cast SL (+1 level)",
-      "attributeRounds": "Rounds (0 = default)",
-      "attributeAdd": "Add a condition",
-      "attributeRemove": "Remove the condition",
-      "condition": {
-        "bleeding": "Bleeding",
-        "fatigued": "Fatigued",
-        "poisoned": "Poisoned",
-        "stunned": "Stunned",
-        "ablaze": "Ablaze",
-        "broken": "Broken",
-        "entangled": "Entangled",
-        "prone": "Prone",
-        "surprised": "Surprised",
-        "blinded": "Blinded",
-        "deafened": "Deafened",
-        "unconscious": "Unconscious"
-      },
-      "ignore": "Damage ignores",
-      "ignoreNone": "Nothing",
-      "ignore_ap": "Armour",
-      "ignore_tbAp": "Toughness and armour",
-      "scale": "Damage or healing adds bonus of",
-      "scaleNone": "None",
-      "missile": "Magic missile (power bonus, hit location from the cast roll)",
-      "slBonus": "Cast SL adds to dice damage",
-      "targetTag_undead": "Targets only the Undead"
     }
   }
 }

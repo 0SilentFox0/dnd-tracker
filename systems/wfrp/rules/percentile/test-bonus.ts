@@ -6,10 +6,16 @@ import {
     type DifficultyKey,
 } from './difficulty';
 
-import { collectModifiers } from '@/lib/utils/battle/kit';
+import {
+    castValueOr,
+    collectModifiers,
+    feetBetween,
+    type Ruleset,
+} from '@/lib/utils/battle/kit';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const WFRP_TEST_GROUPS = { magick: 'magick' } as const;
 
@@ -35,8 +41,10 @@ export const mergeModes = (a: ModeSources, b: ModeSources): ModeSources => ({
     disadvantage: (a.disadvantage ?? 0) + (b.disadvantage ?? 0),
 });
 
-/** `skill` catches every spec of it, `skill:spec` one spec; a characteristic key or a group key is matched too */
+/** `*` catches every test, `skill` catches every spec of it, `skill:spec` one spec; a characteristic key or a group key is matched too */
 export function testKeyMatches(key: string, ref: WfrpTestRef): boolean {
+    if (key === '*') return true;
+
     const [skill, spec] = key.split(':');
 
     if (spec !== undefined) return ref.skill === skill && ref.spec === spec;
@@ -48,10 +56,44 @@ export function testKeyMatches(key: string, ref: WfrpTestRef): boolean {
     );
 }
 
+type TestModEffect = Extract<WfrpEffect, { kind: 'wfrpTestMod' }>;
+
+interface TestBonusGeo {
+    map?: BattleMapConfig | null;
+    rules: Ruleset;
+}
+
+const isAura = (e: TestModEffect) =>
+    e.target === 'allAllies' || e.target === 'allEnemies';
+
+/** Auras with the same test key never stack: the worst one for the bearer counts (canon p358) */
+function dedupeAuras(
+    found: { effect: TestModEffect; sl: number }[]
+): TestModEffect[] {
+    const worst = new Map<string, { effect: TestModEffect; sl: number }>();
+
+    const plain: TestModEffect[] = [];
+
+    for (const f of found) {
+        if (!isAura(f.effect)) {
+            plain.push(f.effect);
+
+            continue;
+        }
+
+        const kept = worst.get(f.effect.test);
+
+        if (!kept || f.sl < kept.sl) worst.set(f.effect.test, f);
+    }
+
+    return [...plain, ...[...worst.values()].map((w) => w.effect)];
+}
+
 export function wfrpTestBonus(
     ps: BattleParticipant[],
     id: string | undefined,
-    ref: WfrpTestRef
+    ref: WfrpTestRef,
+    geo?: TestBonusGeo
 ): WfrpTestBonus {
     const out: WfrpTestBonus = {
         sl: 0,
@@ -67,14 +109,45 @@ export function wfrpTestBonus(
 
     const { entries } = collectModifiers(ps, id, { systemKind: 'wfrpTestMod' });
 
+    const bearer = ps.find((p) => p.basicInfo.id === id);
+
+    const found: { effect: TestModEffect; sl: number }[] = [];
+
     for (const e of entries) {
-        const effect = e.effect as
-            | Extract<WfrpEffect, { kind: 'wfrpTestMod' }>
-            | undefined;
+        const effect = e.effect as TestModEffect | undefined;
 
         if (!effect || !testKeyMatches(effect.test, ref)) continue;
 
-        out.sl += effect.sl ?? 0;
+        const owner = ps.find((p) => p.basicInfo.id === e.ownerId);
+
+        if (effect.rangeFt !== undefined && owner !== bearer) {
+            const feet =
+                owner && bearer && geo
+                    ? feetBetween(owner, bearer, geo.map, geo.rules)
+                    : null;
+
+            if (
+                feet === null ||
+                !owner ||
+                feet > castValueOr(effect.rangeFt, owner, [5, 600])
+            )
+                continue;
+        }
+
+        found.push({
+            effect,
+            sl:
+                effect.sl === undefined || !bearer
+                    ? 0
+                    : castValueOr(effect.sl, bearer, [-6, 6]),
+        });
+    }
+
+    for (const effect of dedupeAuras(found)) {
+        out.sl +=
+            effect.sl === undefined || !bearer
+                ? 0
+                : castValueOr(effect.sl, bearer, [-6, 6]);
         out.difficultyStep += effect.difficultyStep ?? 0;
 
         if (effect.advantage === 'advantage') advantage += 1;

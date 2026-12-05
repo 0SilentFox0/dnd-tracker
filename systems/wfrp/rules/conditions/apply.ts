@@ -2,6 +2,7 @@ import { isOutOfFight } from '../combat/critical';
 import { loseMomentum } from '../combat/momentum';
 import { participantStats } from '../combat/participant';
 import { editionOf, type EditionProfile } from '../edition';
+import { conditionLocked, withConditionRule } from '../magic/condition-rules';
 import { wfrpState, withWfrpState } from '../state';
 import {
     isWfrpConditionKey,
@@ -13,7 +14,14 @@ import {
 import { conditionLevel } from './levels';
 
 import { CombatStatus, EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef, PERMANENT_ROUNDS, removeEffects, textRef, upsertLabeled } from '@/lib/utils/battle/kit';
+import {
+    dynamicTextRef,
+    findFlags,
+    PERMANENT_ROUNDS,
+    removeEffects,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
 import type {
     SystemConditionApply,
     SystemConditionResult,
@@ -31,7 +39,10 @@ const labelKey = (key: WfrpConditionKey) =>
 function withConditionEffect(
     current: BattleParticipant,
     p: BattleParticipant,
-    input: SystemConditionApply & { key: WfrpConditionKey },
+    input: SystemConditionApply & {
+        key: WfrpConditionKey;
+        breakOnDamage?: true;
+    },
     {
         effectKey,
         levels,
@@ -92,6 +103,9 @@ function withConditionEffect(
                           ...e,
                           description,
                           icon: `ui:${key}`,
+                          ...(input.breakOnDamage && {
+                              breakOnDamage: true as const,
+                          }),
                           ...(input.concealed && {
                               concealed: true as const,
                           }),
@@ -102,11 +116,21 @@ function withConditionEffect(
     };
 }
 
+const isImmune = (p: BattleParticipant, key: WfrpConditionKey): boolean =>
+    findFlags([p], p.basicInfo.id, 'conditionImmunity').some(
+        (f) =>
+            f.conditions === 'all' ||
+            (f.conditions as readonly string[]).includes(key)
+    );
+
 export function applyWfrpConditionTo(
     p: BattleParticipant,
     input: SystemConditionApply & {
         key: WfrpConditionKey;
         edition?: Pick<EditionProfile, 'conditionModel'>;
+        /** Unconscious as a mere state: the fighter stays in the fight (a sleep spell) */
+        asleep?: true;
+        breakOnDamage?: true;
     }
 ): { participant: BattleParticipant; messages: LogLine[] } {
     const { key } = input;
@@ -117,6 +141,17 @@ export function applyWfrpConditionTo(
         p.combatStats.status !== CombatStatus.ACTIVE
     )
         return { participant: p, messages: [] };
+
+    if (isImmune(p, key))
+        return {
+            participant: p,
+            messages: [
+                textRef('battleWfrp.log.immune', {
+                    target: p.basicInfo.name,
+                    condition: dynamicTextRef(labelKey(key)),
+                }),
+            ],
+        };
 
     const def = WFRP_CONDITION_REGISTRY[key];
 
@@ -167,7 +202,11 @@ export function applyWfrpConditionTo(
             stackable: !!def.leveled,
         });
 
-    if (key === 'unconscious' && next.combatStats.status !== CombatStatus.DEAD)
+    if (
+        key === 'unconscious' &&
+        !input.asleep &&
+        next.combatStats.status !== CombatStatus.DEAD
+    )
         next = {
             ...next,
             combatStats: {
@@ -270,6 +309,8 @@ function reduceOnce(
 
     const removed = conditionLevel(next, key) === 0;
 
+    if (removed) next = withConditionRule(next, key, undefined);
+
     if (removed && key === 'entangled' && wfrpState(next).entangledStrength)
         next = withWfrpState(next, { entangledStrength: undefined });
 
@@ -319,7 +360,7 @@ export function reduceWfrpConditionIn(
 ): SystemConditionResult & { removed: boolean } {
     const target = ps.find((p) => p.basicInfo.id === targetId);
 
-    if (!target || !isWfrpConditionKey(key))
+    if (!target || !isWfrpConditionKey(key) || conditionLocked(target, key))
         return { participants: ps, messages: [], removed: false };
 
     const { participant, removed } = reduceWfrpCondition(target, key, by);

@@ -1,10 +1,12 @@
+import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
+import { cleanse, fortune, spellList } from './ability-effect-rows-spell';
+
 import {
-    type FieldMeta,
+    castLabel,
     seg,
     type Segment,
     type SystemEffectRowInput,
 } from '@/lib/utils/battle/kit';
-import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import {
     BREATH_KINDS,
@@ -18,33 +20,24 @@ import {
     TRAIT_SIZES,
 } from '@/systems/wfrp/rules/trait-kinds';
 
-type Of<K extends WfrpEffect['kind']> = Extract<WfrpEffect, { kind: K }>;
-
-const num = (name: string, optional?: boolean): FieldMeta => ({
-    name,
-    input: 'number',
-    ...(optional && { optional }),
-});
-
-const options = (values: readonly string[]) =>
-    values.map((value) => ({ value }));
-
-const apply = (input: { participants: unknown }) =>
-    ({ participants: input.participants, messages: [] }) as never;
-
 const armour = {
     kind: 'wfrpArmour',
     row: {
         kind: 'wfrpArmour',
         static: true,
         pickable: false,
-        fields: [num('head'), num('body'), num('arm'), num('leg')],
+        fields: [
+            castNum('head'),
+            castNum('body'),
+            castNum('arm'),
+            castNum('leg'),
+        ],
         describe: (e: Of<'wfrpArmour'>): Segment[] => [
             seg('summary.effects.wfrpArmour', {
-                head: e.head,
-                arm: e.arm,
-                body: e.body,
-                leg: e.leg,
+                head: castLabel(e.head),
+                arm: castLabel(e.arm),
+                body: castLabel(e.body),
+                leg: castLabel(e.leg),
             }),
         ],
         apply,
@@ -58,9 +51,23 @@ const ward = {
         kind: 'wfrpWard',
         static: true,
         pickable: false,
-        fields: [num('value')],
+        fields: [
+            castNum('value'),
+            { name: 'vs.magical', input: 'toggle', optional: true },
+            { name: 'vs.ranged', input: 'toggle', optional: true },
+        ],
         describe: (e: Of<'wfrpWard'>): Segment[] => [
-            seg('summary.effects.wfrpWard', { value: e.value }),
+            seg('summary.effects.wfrpWard', {
+                value: castLabel(e.value),
+                vs:
+                    e.vs?.magical && e.vs.ranged
+                        ? 'both'
+                        : e.vs?.magical
+                          ? 'magical'
+                          : e.vs?.ranged
+                            ? 'ranged'
+                            : 'none',
+            }),
         ],
         apply,
     },
@@ -98,14 +105,14 @@ const psychology = {
                 input: 'select',
                 options: options(PSYCHOLOGY_KINDS),
             },
-            num('value'),
+            castNum('value'),
         ],
         describe: (e: Of<'wfrpPsychology'>): Segment[] => [
             seg('summary.effects.wfrpPsychology', {
                 psychology: seg(
                     `effects.wfrpPsychology.options.psychology.${e.psychology}`
                 ),
-                value: e.value,
+                value: castLabel(e.value),
             }),
         ],
         apply,
@@ -253,7 +260,7 @@ const testMod = {
         static: true,
         fields: [
             { name: 'test', input: 'text' },
-            { ...num('sl', true) },
+            castNum('sl', true),
             {
                 name: 'advantage',
                 input: 'select',
@@ -261,15 +268,25 @@ const testMod = {
                 options: options(['advantage', 'disadvantage']),
             },
             num('difficultyStep', true),
+            {
+                name: 'target',
+                input: 'select',
+                optional: true,
+                options: options(['self', 'allAllies', 'allEnemies']),
+            },
+            castNum('rangeFt', true),
         ],
         describe: (e: Of<'wfrpTestMod'>): Segment[] => [
             seg('summary.effects.wfrpTestMod', {
                 test: e.test,
                 hasSl: e.sl ? 'yes' : 'no',
-                sl: e.sl ?? 0,
+                sl: e.sl === undefined ? 0 : castLabel(e.sl),
                 mode: e.advantage ?? 'none',
                 hasStep: e.difficultyStep ? 'yes' : 'no',
                 step: e.difficultyStep ?? 0,
+                who: e.target ?? 'self',
+                hasRange: e.rangeFt ? 'yes' : 'no',
+                range: e.rangeFt === undefined ? 0 : castLabel(e.rangeFt),
             }),
         ],
         apply,
@@ -288,7 +305,7 @@ const castMod = {
                 input: 'select',
                 options: options(['outgoing', 'incoming', 'dispel']),
             },
-            num('sl'),
+            castNum('sl'),
             {
                 name: 'target',
                 input: 'select',
@@ -299,7 +316,7 @@ const castMod = {
         describe: (e: Of<'wfrpCastMod'>): Segment[] => [
             seg('summary.effects.wfrpCastMod', {
                 direction: e.direction,
-                sl: e.sl,
+                sl: castLabel(e.sl),
             }),
         ],
         apply,
@@ -335,7 +352,9 @@ const weaponQuality = {
                 appliesTo: e.appliesTo,
                 detail: [
                     ...(e.qualities ?? []).map((q) => q.key),
-                    ...(e.damage ? [e.damage] : []),
+                    ...(e.damage !== undefined
+                        ? [typeof e.damage === 'string' ? e.damage : castLabel(e.damage)]
+                        : []),
                 ].join(', '),
                 ignoreAp: e.ignoreAp ? 'yes' : 'no',
             }),
@@ -343,52 +362,6 @@ const weaponQuality = {
         apply,
     },
     defaults: { appliesTo: 'all', ignoreAp: true },
-} as const;
-
-const fortune = {
-    kind: 'wfrpFortune',
-    row: {
-        kind: 'wfrpFortune',
-        static: false,
-        pickable: false,
-        fields: [
-            {
-                name: 'pool',
-                input: 'select',
-                options: options(['fortune', 'fate']),
-            },
-            num('gain'),
-            num('perSl', true),
-            num('rounds', true),
-        ],
-        describe: (e: Of<'wfrpFortune'>): Segment[] => [
-            seg('summary.effects.wfrpFortune', {
-                pool: e.pool,
-                gain: e.gain,
-                hasPerSl: e.perSl ? 'yes' : 'no',
-                perSl: e.perSl ?? 0,
-            }),
-        ],
-        apply,
-    },
-    defaults: { pool: 'fortune', gain: 1 },
-} as const;
-
-const spellList = {
-    kind: 'wfrpSpellList',
-    row: {
-        kind: 'wfrpSpellList',
-        static: true,
-        pickable: false,
-        fields: [{ name: 'spellLists', input: 'strings' }],
-        describe: (e: Of<'wfrpSpellList'>): Segment[] => [
-            seg('summary.effects.wfrpSpellList', {
-                lists: e.spellLists.join(', '),
-            }),
-        ],
-        apply,
-    },
-    defaults: { spellLists: [] },
 } as const;
 
 const skillSeg = (key: string): Segment => {
@@ -452,6 +425,7 @@ export const WFRP_EFFECT_ROWS = [
     testMod,
     castMod,
     fortune,
+    cleanse,
     weaponQuality,
     spellList,
     downtimeMod,

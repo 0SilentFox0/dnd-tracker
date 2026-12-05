@@ -1,4 +1,5 @@
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import { diceAverage } from '@/lib/utils/common/dice';
 
 export function strengthOf(
@@ -26,5 +27,11 @@ export function strengthOf(
     );
 }
 
-export const numericStrength = (effect: StaticEffect): number =>
-    strengthOf(effect, (v) => (typeof v === 'number' ? v : 0));
+export const numericStrength = (
+    effect: StaticEffect | SystemEffect
+): number =>
+    effect.kind !== 'modifyStat' &&
+    effect.kind !== 'damageBonus' &&
+    effect.kind !== 'flag'
+        ? 0
+        : strengthOf(effect, (v) => (typeof v === 'number' ? v : 0));

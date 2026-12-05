@@ -2,6 +2,8 @@
 
 import { Plus, X } from 'lucide-react';
 
+import { AttributeAdvanced } from './AttributeAdvanced';
+
 import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
@@ -142,6 +144,13 @@ export function AttributeRows({
                                 />
                             )}
                         </div>
+                        <AttributeAdvanced
+                            entry={entry}
+                            index={i}
+                            patch={(change) => patch(i, change)}
+                            conditions={conditions}
+                            te={te}
+                        />
                         <div className="flex items-end">
                             <Button
                                 type="button"

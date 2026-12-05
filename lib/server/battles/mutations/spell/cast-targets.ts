@@ -205,6 +205,7 @@ export function resolveCastTargets(
                   system,
                   magic,
                   rules: ctx.meta.rules,
+                  targeting,
               })
             : undefined;
 

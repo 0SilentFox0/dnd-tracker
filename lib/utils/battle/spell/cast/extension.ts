@@ -6,7 +6,10 @@ import type { Rounds } from '@/lib/utils/abilities/schema';
 import { footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import { areaRadiusCells, feetToCells } from '@/lib/utils/battle/grid/template';
-import { TOUCH_FEET } from '@/lib/utils/battle/spell/attack-type';
+import {
+    extendedRangeFeet,
+    TOUCH_FEET,
+} from '@/lib/utils/battle/spell/attack-type';
 import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
@@ -16,12 +19,13 @@ import type { LogLine } from '@/types/text';
 
 type ChosenEffect = ChosenSpell['definition']['effects'][number];
 
-const scaled = (rounds: number, mul: number) =>
-    Math.min(MAX_DURATION_ROUNDS, Math.round(rounds * mul));
+const scaled = (rounds: number, mul: number, add: number) =>
+    Math.min(MAX_DURATION_ROUNDS, Math.round(rounds * mul) + add);
 
 function withDuration(
     e: ChosenEffect,
     mul: number,
+    add: number,
     caster: BattleParticipant
 ): ChosenEffect {
     if ('duration' in e) {
@@ -32,13 +36,13 @@ function withDuration(
                 ...e,
                 duration: {
                     ...own,
-                    rounds: scaled(roundsValue(own.rounds, caster), mul),
+                    rounds: scaled(roundsValue(own.rounds, caster), mul, add),
                 },
             } as typeof e;
     }
 
     return 'rounds' in e && typeof e.rounds === 'number' && e.rounds > 0
-        ? ({ ...e, rounds: scaled(e.rounds, mul) } as typeof e)
+        ? ({ ...e, rounds: scaled(e.rounds, mul, add) } as typeof e)
         : e;
 }
 
@@ -72,13 +76,15 @@ export function applyCastExtension(
 
     const mul = actual.durationMul ?? 1;
 
+    const add = actual.durationAddRounds ?? 0;
+
     const next =
-        mul > 1
+        mul > 1 || add > 0
             ? {
                   ...spell,
                   definition: {
                       ...def,
-                      effects: def.effects.map((e) => withDuration(e, mul, ctx.caster)),
+                      effects: def.effects.map((e) => withDuration(e, mul, add, ctx.caster)),
                   },
               }
             : spell;
@@ -101,10 +107,11 @@ export function applyCastExtension(
 
     const reach =
         'range' in t &&
-        t.range !== undefined &&
-        t.range > TOUCH_FEET &&
-        (declared.rangeMul ?? 1) > (actual.rangeMul ?? 1)
-            ? feetToCells(t.range * (actual.rangeMul ?? 1), ctx.rules)
+        typeof t.range === 'number' &&
+        (((declared.rangeMul ?? 1) > (actual.rangeMul ?? 1) &&
+            t.range > TOUCH_FEET) ||
+            (declared.rangeAddFt ?? 0) > (actual.rangeAddFt ?? 0))
+            ? feetToCells(extendedRangeFeet(t.range, actual), ctx.rules)
             : undefined;
 
     const radius =

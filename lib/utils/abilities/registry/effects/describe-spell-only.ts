@@ -302,7 +302,10 @@ export function describeSpellOnly(
         case 'sheetEffect':
             return [
                 seg('summary.spellOnly.sheetEffect', {
-                    amount: effect.duration.amount,
+                    amount:
+                        typeof effect.duration.amount === 'number'
+                            ? effect.duration.amount
+                            : effect.duration.amount.formula,
                     unit: effect.duration.unit,
                 }),
             ];

@@ -120,3 +120,73 @@ describe('formula duration on cast', () => {
         expect(effects[0].duration.rounds).toBe(8);
     });
 });
+
+describe('applyCastExtension flat additions', () => {
+    const caster = wfrpCaster('c');
+
+    const run = (
+        targeting: object,
+        actual: object,
+        declared?: object,
+        rounds = 6
+    ) =>
+        applyCastExtension(
+            {
+                definition: {
+                    targeting,
+                    effects: [{ kind: 'grantAbility', duration: { rounds } }],
+                },
+            } as never,
+            [],
+            declared as never,
+            actual as never,
+            { caster, participants: [caster], rules: DEFAULT_RULES }
+        );
+
+    const roundsOf = (out: ReturnType<typeof run>) =>
+        (
+            out.spell as unknown as {
+                definition: { effects: { duration: { rounds: number } }[] };
+            }
+        ).definition.effects[0].duration.rounds;
+
+    it('durationAddRounds adds after the multiplier', () => {
+        expect(roundsOf(run({ kind: 'self' }, { durationAddRounds: 6 }))).toBe(12);
+        expect(
+            roundsOf(run({ kind: 'self' }, { durationMul: 2, durationAddRounds: 6 }))
+        ).toBe(18);
+    });
+
+    it('durationAddRounds is clamped to the duration cap', () => {
+        expect(
+            roundsOf(run({ kind: 'self' }, { durationAddRounds: 99999 }, undefined, 6))
+        ).toBeLessThan(99999);
+    });
+});
+
+describe('applyCastExtension reach', () => {
+    const at = (id: string, x: number): BattleParticipant => {
+        const p = makeParticipant({ id });
+
+        return { ...p, battleData: { ...p.battleData, position: { x, y: 0 } } };
+    };
+
+    it('drops targets beyond the range the roll paid for', () => {
+        const caster = at('c', 0);
+
+        const near = at('near', 1);
+
+        const far = at('far', 3);
+
+        const out = applyCastExtension(
+            { name: 'B', definition: { targeting: { kind: 'ally', range: 5 }, effects: [] } } as never,
+            ['near', 'far'],
+            { rangeAddFt: 36 },
+            { rangeAddFt: 5 },
+            { caster, participants: [caster, near, far], rules: DEFAULT_RULES, map: { cols: 10, rows: 10, background: null, opacity: 0.3 } }
+        );
+
+        expect(out.targetIds).toEqual(['near']);
+        expect(out.dropped).toBe(true);
+    });
+});

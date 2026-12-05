@@ -279,6 +279,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
     { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, target: 'allAllies' },
     { kind: 'wfrpFortune', pool: 'fortune', gain: 1, perSl: 2, rounds: 3 },
+    { kind: 'wfrpCleanse', conditions: ['fatigued', 'stunned'], levels: 1, perSl: 2, affects: 'targets' },
     { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
     { kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 2, altSkills: ['bribery'] },
     {

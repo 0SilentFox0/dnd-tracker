@@ -7,6 +7,7 @@ import {
     gateOptions,
 } from '../operation-runner';
 
+import '@/lib/server/systems/registry';
 import { removeSheetEffectFor } from '@/lib/server/characters/core/sheet-effects-handler';
 
 export const sheetEffectsDeleteOperation = defineCharacterOperation({

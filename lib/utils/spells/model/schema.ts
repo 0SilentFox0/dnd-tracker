@@ -28,6 +28,7 @@ import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
+import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
 import {
     MAP_EFFECT_SCHEMAS,
     SetWeatherSchema,
@@ -37,7 +38,6 @@ import {
     orFormula,
     SpellTargetFilterSchema,
 } from '@/lib/utils/spells/model/primitives';
-import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import {
     ATTACK_TARGET_ISSUE,
     attackNeedsEnemy,
@@ -67,17 +67,7 @@ export const SPELL_MAGIC_KINDS = [
 
 export type SpellMagicKind = (typeof SPELL_MAGIC_KINDS)[number];
 
-export const AttributeEntrySchema = z.object({
-    condition: z.string().min(1).max(40),
-    levels: z.number().int().min(1).max(3).optional(),
-    /** +1 level per N cast SL, at least 1 level */
-    perSl: z.number().int().min(1).max(6).optional(),
-    rounds: EntryRoundsSchema.optional(),
-    /** Test key the bearer rolls at round end to shed the condition */
-    endTest: z.string().max(40).optional(),
-});
-
-export type AttributeEntry = z.infer<typeof AttributeEntrySchema>;
+export type { AttributeEntry } from '@/lib/utils/spells/model/attribute-schema';
 
 export const SpellMagicSchema = z.object({
     cn: z.number().int().min(0).max(30),

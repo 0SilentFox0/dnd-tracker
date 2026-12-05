@@ -23,6 +23,7 @@ export type SystemPageScope =
     | 'dmCharacters'
     | 'dmCharacter'
     | 'dmRules'
+    | 'dmSpells'
     | 'draft';
 
 export type PackKey =

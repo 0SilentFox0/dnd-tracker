@@ -6,6 +6,11 @@ export {
     textRef,
 } from '@/lib/i18n/text-ref';
 export {
+    castFormulaContext,
+    castValueOr,
+    freezeCastValues,
+} from '@/lib/utils/abilities/engine/core/cast-values';
+export {
     collectModifiers,
     collectStatDeltas,
     findFlags,
@@ -60,6 +65,14 @@ export {
     type StrikeRiderEffect,
     type Trigger,
 } from '@/lib/utils/abilities/schema';
+export {
+    castLabel,
+    CastObjectSchema,
+    type CastValue,
+    CastValueSchema,
+    isCastValue,
+    withCast,
+} from '@/lib/utils/abilities/schema/cast-value';
 export { seg, type Segment } from '@/lib/utils/abilities/segments';
 export type {
     ParamDef,
@@ -113,6 +126,7 @@ export {
 export { stepRow } from '@/lib/utils/battle/damage/rows';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
+export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
 export { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 export type {
     BattleMutationContext,
@@ -148,4 +162,7 @@ export {
 export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 export type { SectionsContribution } from '@/lib/utils/rules/sections';
 export { attributesOf } from '@/lib/utils/spells/model/attributes';
-export type { SpellMagic } from '@/lib/utils/spells/model/schema';
+export type {
+    AttributeEntry,
+    SpellMagic,
+} from '@/lib/utils/spells/model/schema';

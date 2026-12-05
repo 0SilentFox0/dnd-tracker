@@ -4,7 +4,7 @@ import { applyWfrpConditionTo, reduceWfrpCondition } from '../apply';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
-import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 
 const src = textRef('battleWfrp.log.removed', { target: 'x', condition: 'y' });
@@ -81,5 +81,66 @@ describe('reduceWfrpCondition unconscious', () => {
         const r = reduceWfrpCondition(downed(true), 'unconscious', 'all');
 
         expect(r.participant.combatStats.status).toBe(CombatStatus.UNCONSCIOUS);
+    });
+});
+
+describe('applyWfrpConditionTo immunity', () => {
+    const immune = (conditions: unknown) => {
+        const p = makeParticipant({ id: 'a', hp: 20, maxHp: 20 });
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: [
+                    resolved({
+                        id: 'imm',
+                        trigger: { event: 'passive' },
+                        effects: [
+                            { kind: 'flag', flag: 'conditionImmunity', conditions },
+                        ],
+                    } as never),
+                ],
+            },
+        };
+    };
+
+    const ablaze = { key: 'ablaze', round: 1, sourceName: src } as const;
+
+    it('a listed condition is not applied and an immune line is logged', () => {
+        const p = immune(['ablaze']);
+
+        const r = applyWfrpConditionTo(p, ablaze);
+
+        expect(r.participant).toBe(p);
+        expect(r.messages).toHaveLength(1);
+        expect(JSON.stringify(r.messages[0])).toContain('battleWfrp.log.immune');
+    });
+
+    it('other conditions still apply to a partial immunity', () => {
+        const r = applyWfrpConditionTo(immune(['ablaze']), {
+            ...ablaze,
+            key: 'bleeding',
+        });
+
+        expect(r.participant.battleData.activeEffects).toHaveLength(1);
+    });
+
+    it("'all' blocks every condition", () => {
+        const r = applyWfrpConditionTo(immune('all'), {
+            ...ablaze,
+            key: 'stunned',
+        });
+
+        expect(r.participant.battleData.activeEffects).toHaveLength(0);
+    });
+
+    it('applies as before without the flag', () => {
+        const r = applyWfrpConditionTo(
+            makeParticipant({ id: 'a', hp: 20, maxHp: 20 }),
+            ablaze
+        );
+
+        expect(r.participant.battleData.activeEffects).toHaveLength(1);
     });
 });

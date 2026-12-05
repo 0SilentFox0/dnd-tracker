@@ -9,6 +9,7 @@ import { dynamicTextRef } from '@/lib/i18n/text-ref';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
 import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
+import { conditionRuleOf } from '@/systems/wfrp/rules/magic/condition-rules';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -51,7 +52,10 @@ export function useConditionTestPanel(
         .flatMap(({ key }): ConditionTestItem[] => {
             const info = conditions.catalog.find((c) => c.key === key);
 
-            const testable = !!info?.endTest && !tried.includes(key);
+            const ruleTest = conditionRuleOf(hero, key)?.endTest;
+
+            const testable =
+                (!!info?.endTest || !!ruleTest) && !tried.includes(key);
 
             if (!info || (!testable && !canRemoveWithFortune)) return [];
 
@@ -59,7 +63,7 @@ export function useConditionTestPanel(
                 {
                     key,
                     label: dynamicTextRef(info.label),
-                    stand: info.endTest === 'stand',
+                    stand: info.endTest === 'stand' && !ruleTest,
                     testable,
                 },
             ];

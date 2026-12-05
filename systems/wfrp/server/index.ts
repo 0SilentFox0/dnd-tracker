@@ -1,11 +1,18 @@
 import type { SystemServer } from '@/lib/server/systems/types';
 import { hitModelHeroStats, hitModelUnitStats } from '@/lib/utils/battle/kit';
 import {
+    WfrpApValueSchema,
+    WfrpRatingSchema,
+} from '@/systems/wfrp/rules/ability-effects';
+import {
     CharacteristicsSchema,
     UnitCharacteristicsSchema,
 } from '@/systems/wfrp/rules/characteristics/schema';
 import { wfrpHitModel } from '@/systems/wfrp/rules/combat/hit-model';
-import { WfrpItemStatsSchema } from '@/systems/wfrp/rules/equipment/stats';
+import {
+    QualityRefSchema,
+    WfrpItemStatsSchema,
+} from '@/systems/wfrp/rules/equipment/stats';
 import {
     MutationRowSchema,
     RowSchema,
@@ -51,6 +58,9 @@ export const WFRP_MODULE_SERVER: SystemServer = {
                 [careerTierSchema, 'CareerTier'],
                 [RowSchema, 'WfrpTableRow'],
                 [MutationRowSchema, 'WfrpMutationRow'],
+                [WfrpApValueSchema, 'WfrpApValue'],
+                [WfrpRatingSchema, 'WfrpRating'],
+                [QualityRefSchema, 'WfrpQualityRef'],
             ],
         },
     },

@@ -10,6 +10,7 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
+    CastTargeting,
     SpellMagic,
     SpellMagicKind,
 } from '@/lib/utils/spells/model/schema';
@@ -35,8 +36,12 @@ export interface CastTestCtx {
     round?: number;
     /** Everyone in the battle, so auras on others reach the cast */
     participants?: readonly BattleParticipant[];
+    /** Battle map; auras with a range need it to reach anyone but their owner */
+    map?: BattleMapConfig | null;
     /** The system's own input of the request, parsed by `SystemServer.schemas.castInput` */
     system?: SystemSlot;
+    /** The spell's resolved targeting, for extensions that depend on its shape */
+    targeting?: CastTargeting;
 }
 
 /** What an overcast adds beyond the spell's listed range, targets, area and duration; absent fields change nothing */
@@ -45,6 +50,10 @@ export interface CastExtension {
     extraTargets?: number;
     areaMul?: number;
     durationMul?: number;
+    /** Flat range added after `rangeMul`; also widens a touch spell */
+    rangeAddFt?: number;
+    /** Flat rounds added to the duration after `durationMul` */
+    durationAddRounds?: number;
 }
 
 export interface CastTestResult {
@@ -139,6 +148,7 @@ export interface ResistTestCtx {
     opposed?: boolean;
     castSl: number;
     rules: Ruleset;
+    map?: BattleMapConfig | null;
     rng: Rng;
     presetRoll?: number;
 }
@@ -163,6 +173,7 @@ export interface RuleSystemTestedMagic {
         system?: SystemSlot;
         magic: SpellMagic;
         rules: Ruleset;
+        targeting?: CastTargeting;
     }): CastExtension | undefined;
     /** Numbers a caster sees before rolling: casting and channelling targets, banked SL and armour penalty */
     castPreview(
@@ -196,7 +207,16 @@ export interface RuleSystemTestedMagic {
         magic: SpellMagic,
         round: number,
         rules?: Ruleset,
-        cast?: { sl?: number; casterId?: string; rng?: Rng }
+        cast?: {
+            sl?: number;
+            casterId?: string;
+            rng?: Rng;
+            map?: BattleMapConfig | null;
+            /** The cast spell's effects, for system effects that act at the attribute step */
+            effects?: readonly { kind: string }[];
+            /** Targets that took damage from this cast */
+            woundedIds?: readonly string[];
+        }
     ): SystemConditionResult;
     /** Token badge for banked channelling */
     badge(p: BattleParticipant): ActiveEffect | null;

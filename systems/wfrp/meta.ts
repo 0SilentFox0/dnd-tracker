@@ -63,6 +63,7 @@ export const WFRP_META = {
             draft: ['wfrpCreation', 'wfrpStory'],
             dmCharacter: ['wfrpDowntime', 'wfrpCorruption'],
             dmCharacters: ['wfrpDowntime'],
+            dmSpells: ['wfrpMagicEditor'],
             dmRules: [
                 'battleWfrp',
                 'wfrpDowntime',

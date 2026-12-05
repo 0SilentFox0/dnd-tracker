@@ -5,7 +5,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
-import { DURATION_UNIT_MINUTES } from '@/lib/constants/game-clock';
 import { prisma } from '@/lib/db';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
@@ -25,6 +24,7 @@ import { castMishap } from '@/lib/utils/battle/spell/cast/cast-test';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
 import { readResources } from '@/lib/utils/characters/resources/schema';
+import { sheetDuration } from '@/lib/utils/characters/sheet-effects/duration';
 import {
     readSheetEffects,
     upsertSheetEffect,
@@ -266,9 +266,11 @@ export async function castUtilityFor(
                 0
             );
 
-            const sheetMinutes =
-                sheet.duration.amount *
-                DURATION_UNIT_MINUTES[sheet.duration.unit];
+            const { minutes: sheetMinutes } = sheetDuration(
+                sheet,
+                participant,
+                cast?.margin ?? 0
+            );
 
             for (const id of lockIds) {
                 const target = targets.find((t) => t.id === id);

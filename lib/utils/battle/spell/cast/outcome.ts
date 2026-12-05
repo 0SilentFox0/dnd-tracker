@@ -60,6 +60,7 @@ function resolveSystemTest(
         opposed,
         castSl: state.castMargin ?? 0,
         rules: flow.ctx.rules,
+        map: flow.ctx.map,
         rng: state.rng,
         presetRoll: state.saveRolls.find(
             (s) => s.participantId === target.basicInfo.id

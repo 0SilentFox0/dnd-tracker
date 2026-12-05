@@ -176,3 +176,75 @@ describe('composition ownership', () => {
         ).toBe(false);
     });
 });
+
+describe('wfrpTestBonus auras (Distracting)', () => {
+    const WS = { skill: 'melee', characteristic: 'ws' } as const;
+
+    const map = { cols: 40, rows: 10, background: null, opacity: 0.3 };
+
+    const aura = (id: string, x: number, side: 'enemy' | 'ally', rest: object = {}) => {
+        const p = makeParticipant({ id, side: side === 'enemy' ? 'ENEMY' : 'ALLY' } as never);
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                position: { x, y: 5 },
+                resolvedAbilities: [
+                    resolved({
+                        id: `d-${id}`,
+                        trigger: { event: 'passive' },
+                        effects: [
+                            {
+                                kind: 'wfrpTestMod',
+                                test: '*',
+                                sl: -2,
+                                target: 'allEnemies',
+                                rangeFt: 15,
+                                ...rest,
+                            },
+                        ],
+                    } as never),
+                ],
+            },
+        };
+    };
+
+    const hero = (x: number) => {
+        const p = makeParticipant({ id: 'h', side: 'ALLY' } as never);
+
+        return { ...p, battleData: { ...p.battleData, position: { x, y: 5 } } };
+    };
+
+    const geo = { map, rules: DEFAULT_RULES };
+
+    it('-2 SL on any test of an enemy in range, nothing beyond it', () => {
+        const near = [hero(0), aura('d', 2, 'enemy')];
+
+        expect(wfrpTestBonus(near, 'h', WS, geo).sl).toBe(-2);
+        expect(wfrpTestBonus(near, 'h', COOL_REF, geo).sl).toBe(-2);
+        expect(wfrpTestBonus([hero(0), aura('d', 9, 'enemy')], 'h', WS, geo).sl).toBe(0);
+    });
+
+    it('two sources do not stack and an ally is not affected', () => {
+        const two = [hero(0), aura('d1', 1, 'enemy'), aura('d2', 2, 'enemy')];
+
+        expect(wfrpTestBonus(two, 'h', WS, geo).sl).toBe(-2);
+
+        const mixed = [hero(0), aura('d1', 1, 'ally')];
+
+        expect(wfrpTestBonus(mixed, 'h', WS, geo).sl).toBe(0);
+    });
+
+    it('a ranged aura of another does not reach anyone without a map', () => {
+        const near = [hero(0), aura('d', 2, 'enemy')];
+
+        expect(wfrpTestBonus(near, 'h', WS).sl).toBe(0);
+        expect(wfrpTestBonus(near, 'h', WS, { map: null, rules: DEFAULT_RULES }).sl).toBe(0);
+    });
+
+    it("'*' matches every test", () => {
+        expect(testKeyMatches('*', WS)).toBe(true);
+        expect(WfrpTestModSchema.safeParse(mod('*')).success).toBe(true);
+    });
+});
