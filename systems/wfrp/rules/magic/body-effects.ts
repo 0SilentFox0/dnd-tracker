@@ -4,6 +4,7 @@ import { wfrpState, withWfrpState } from '../state';
 import { wfrpResistTest } from './resist-test';
 import { mergePending, type WfrpPending } from './spell-state';
 
+import { ParticipantSourceType } from '@/lib/constants/battle';
 import {
     replaceParticipant,
     roundsValue,
@@ -135,6 +136,18 @@ function applyOne(
             if (e.when === 'wounded' && !ctx.woundedIds?.includes(id)) continue;
 
             if (resisted(e, target, participants, ctx, lines)) continue;
+
+            if (target.basicInfo.sourceType !== ParticipantSourceType.CHARACTER) {
+                lines.push(
+                    textRef('battleWfrp.log.ailmentNpc', {
+                        target: name,
+                        ailment: e.ailment,
+                        op: e.op,
+                    })
+                );
+
+                continue;
+            }
 
             if ((wfrpState(target).pending?.ailments?.length ?? 0) >= AILMENTS_MAX)
                 continue;

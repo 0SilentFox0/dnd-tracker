@@ -49,7 +49,11 @@ import {
     wfrpSheetSpends,
     wfrpSheetStaleError,
 } from './rules/sheet-test/extra';
-import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
+import {
+    wfrpFromStored,
+    wfrpPersist,
+    wfrpPersistPending,
+} from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
 import { WFRP_TURN } from './rules/turn';
 
@@ -63,6 +67,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     participant: {
         fromStored: [wfrpFromStored],
         persist: [wfrpPersist],
+        persistAlways: [wfrpPersistPending],
         redactSlot: [redactWfrpSlot],
     },
     progression: {

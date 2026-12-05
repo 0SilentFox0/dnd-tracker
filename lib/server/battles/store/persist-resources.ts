@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { isDeepStrictEqual } from 'node:util';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterLogKind } from '@/lib/constants/character-log';
@@ -11,6 +12,7 @@ import {
     battleResultLogData,
     battleResultOutcome,
 } from '@/lib/utils/characters/resources/battle';
+import { compactResources } from '@/lib/utils/characters/resources/hp';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -52,15 +54,18 @@ export async function persistCharacterResources(
 ): Promise<void> {
     const { persistResources } = battle.rules.outOfCombat;
 
-    const hasParts =
-        (ruleSystemOf(battle.rules).participant?.persist ?? []).length > 0;
+    const system = ruleSystemOf(battle.rules).participant;
 
-    if (!persistResources && !hasParts) return;
+    const hasAlways = (system?.persistAlways ?? []).length > 0;
+
+    if (!persistResources && !(system?.persist ?? []).length && !hasAlways)
+        return;
 
     // the sheet is read only for heroes that have something to write back
     const heroes = persistedHeroes(participants).filter(
         (h) =>
             persistResources ||
+            hasAlways ||
             battleResultOutcome({}, h, battle.rules).clearInspiration
     );
 
@@ -98,6 +103,17 @@ export async function persistCharacterResources(
                     resources: outcome.resources as Prisma.InputJsonValue,
                 },
             });
+        else if (hasAlways) {
+            const kept = battleResultOutcome(before, hero, battle.rules, {
+                alwaysOnly: true,
+            }).resources;
+
+            if (!isDeepStrictEqual(kept, compactResources(before)))
+                await tx.character.update({
+                    where: { id: row.id },
+                    data: { resources: kept as Prisma.InputJsonValue },
+                });
+        }
 
         const token = ruleSystemOf(battle.rules).combat.rerollToken;
 

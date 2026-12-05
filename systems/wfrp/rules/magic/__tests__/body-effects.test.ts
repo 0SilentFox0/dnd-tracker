@@ -4,7 +4,7 @@ import { conditionLevel } from '../../conditions/levels';
 import { wfrpSpellRulesTurnEnd } from '../../conditions/spell-rules';
 import { WFRP_RULES } from '../../rules-preset';
 import { wfrpState, withWfrpState } from '../../state';
-import { wfrpPersist } from '../../state-parts';
+import { wfrpPersistPending } from '../../state-parts';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpBodyEffects } from '../body-effects';
 import { critTakenReaction } from '../crit-reaction';
@@ -142,14 +142,35 @@ describe('pending corruption and ailments', () => {
         expect(wfrpState(get(r, 'u')).pending).toBeUndefined();
     });
 
-    it('wfrpPersist merges into the stored queue instead of replacing it', () => {
+    it('an ailment on an NPC logs a separate line and queues nothing', () => {
+        const base = target('t');
+
+        const as = (sourceType: 'character' | 'unit') => ({
+            ...base,
+            basicInfo: { ...base.basicInfo, sourceType },
+        });
+
+        const effect = { kind: 'wfrpAilment', ailment: 'festering', op: 'inflict' };
+
+        const onUnit = run([as('unit'), caster()], effect);
+
+        expect(wfrpState(get(onUnit, 't')).pending).toBeUndefined();
+        expect(JSON.stringify(onUnit.messages)).toContain('battleWfrp.log.ailmentNpc');
+
+        const onHero = run([as('character'), caster()], effect);
+
+        expect(wfrpState(get(onHero, 't')).pending?.ailments).toEqual([{ kind: 'festering', op: 'inflict' }]);
+        expect(JSON.stringify(onHero.messages)).toContain('battleWfrp.log.pendingAilment');
+    });
+
+    it('wfrpPersistPending merges into the stored queue instead of replacing it', () => {
         const p = withWfrpState(target('t'), {
             pending: { corruption: 1, ailments: [{ kind: 'festering', op: 'inflict' }] },
         });
 
         const resources = { wfrpPending: { corruption: 2, ailments: [{ kind: 'disease', op: 'cure' }] } };
 
-        const saved = wfrpPersist({ participant: p } as never, { resources } as never);
+        const saved = wfrpPersistPending({ participant: p } as never, { resources } as never);
 
         expect(pendingOf(saved.resources)).toEqual({
             corruption: 3,
@@ -161,7 +182,7 @@ describe('pending corruption and ailments', () => {
     });
 
     it('an empty battle leaves no queue key', () => {
-        const saved = wfrpPersist({ participant: target('t') } as never, { resources: {} } as never);
+        const saved = wfrpPersistPending({ participant: target('t') } as never, { resources: {} } as never);
 
         expect(saved.resources?.wfrpPending).toBeUndefined();
     });

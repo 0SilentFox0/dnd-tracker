@@ -42,11 +42,6 @@ export const wfrpPersist: PersistPart = ({ participant }, acc) => {
     const settled =
         expireFortune(participant, Number.POSITIVE_INFINITY) ?? participant;
 
-    const pending = mergePending(
-        pendingOf(acc.resources),
-        wfrpState(settled).pending ?? {}
-    );
-
     return {
         resources: {
             ...acc.resources,
@@ -54,6 +49,20 @@ export const wfrpPersist: PersistPart = ({ participant }, acc) => {
                 wfrpState(settled).fortune ??
                 poolValue(acc.resources, 'fortune'),
             fate: wfrpState(settled).fate ?? poolValue(acc.resources, 'fate'),
+        },
+    };
+};
+
+/** The queue outlives the `persistResources` toggle: it holds corruption and ailments the sheet has not seen yet */
+export const wfrpPersistPending: PersistPart = ({ participant }, acc) => {
+    const pending = mergePending(
+        pendingOf(acc.resources),
+        wfrpState(participant).pending ?? {}
+    );
+
+    return {
+        resources: {
+            ...acc.resources,
             wfrpPending: isPendingEmpty(pending) ? undefined : pending,
         },
     };

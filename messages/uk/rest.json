@@ -103,7 +103,9 @@
     "xpNext": " / {next}",
     "levelUp": "· доступне підвищення рівня",
     "fortune": "Удача {current}/{max}",
-    "fate": "Доля {current}"
+    "fate": "Доля {current}",
+    "pendingCorruption": "До зарахування: ☠ {delta, number, ::sign-always}",
+    "pendingAilments": "До зарахування: {count, plural, one {# хвороба} few {# хвороби} many {# хвороб} other {# хвороби}}"
   },
   "dm": {
     "resources": "Ресурси"

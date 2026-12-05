@@ -161,6 +161,7 @@
     "critHealed": "{target}: {count, plural, one {# critical wound} other {# critical wounds}} healed",
     "stabilised": "{target} is stabilised",
     "pendingCorruption": "{target}: corruption {delta} to settle after the battle",
+    "ailmentNpc": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} on a non-player target; nothing is queued",
     "pendingAilment": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} to settle after the battle",
     "critReaction": "{name} fails to shrug off the pain",
     "critReacted": "{crit} ({note})"
