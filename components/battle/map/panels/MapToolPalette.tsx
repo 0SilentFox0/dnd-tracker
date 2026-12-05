@@ -80,19 +80,22 @@ export function MapToolPalette({
 
     if (!paletteOpen)
         return (
-            <HudIconButton
-                size="md"
-                aria-label={t('show')}
-                title={t('show')}
-                onClick={() => setPaletteOpen(true)}
+            <div
                 className={cn(
                     HUD_GLASS,
-                    'pointer-events-auto absolute z-20 flex items-center justify-center rounded-xl',
-                    phone ? 'top-[3.5rem] left-2' : 'top-14 left-3'
+                    'pointer-events-auto z-20 rounded-xl p-0.5',
+                    phone ? 'relative' : 'absolute top-14 left-3'
                 )}
             >
-                <PLACE_ICON className="size-5" aria-hidden />
-            </HudIconButton>
+                <HudIconButton
+                    aria-label={t('show')}
+                    title={t('show')}
+                    onClick={() => setPaletteOpen(true)}
+                    className="size-8 rounded-lg bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)] pointer-coarse:min-h-8 pointer-coarse:min-w-8"
+                >
+                    <PLACE_ICON className="size-4" aria-hidden />
+                </HudIconButton>
+            </div>
         );
 
     const brushTile = ({ id, icon, brush }: BrushTool, edge = false) => {
@@ -199,12 +202,20 @@ export function MapToolPalette({
             aria-label={t('title')}
             className={cn(
                 HUD_GLASS,
-                'pointer-events-auto absolute z-20 flex items-center gap-1 p-1',
+                'pointer-events-auto z-20 flex items-center gap-1 p-0.5',
                 phone
-                    ? 'top-[3.5rem] right-[8.75rem] left-16 flex-row overflow-x-auto rounded-xl'
-                    : 'top-14 left-3 max-h-[calc(100%-14.5rem)] flex-col overflow-y-auto rounded-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
+                    ? 'relative w-fit max-w-full flex-row flex-wrap rounded-xl *:shrink-0 motion-safe:animate-[motion-reveal-from-start_var(--motion-slow)_var(--ease-out)]'
+                    : 'absolute top-14 left-3 max-h-[calc(100%-14.5rem)] flex-col overflow-y-auto rounded-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             )}
         >
+            <HudIconButton
+                aria-label={t('hide')}
+                title={t('hide')}
+                onClick={() => setPaletteOpen(false)}
+                className="size-8 shrink-0 text-[var(--ink)] hover:bg-white/10 pointer-coarse:min-h-8 pointer-coarse:min-w-8"
+            >
+                <ChevronLeft className="size-4" aria-hidden />
+            </HudIconButton>
             {groups.map((group, i) => (
                 <Fragment key={i}>
                     {i > 0 && (
@@ -219,14 +230,6 @@ export function MapToolPalette({
                     {group}
                 </Fragment>
             ))}
-            <HudIconButton
-                aria-label={t('hide')}
-                title={t('hide')}
-                onClick={() => setPaletteOpen(false)}
-                className="shrink-0 text-[var(--ink)] hover:bg-white/10"
-            >
-                <ChevronLeft className="size-4" aria-hidden />
-            </HudIconButton>
         </div>
     );
 }

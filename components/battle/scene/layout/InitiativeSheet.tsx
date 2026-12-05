@@ -41,8 +41,8 @@ export function InitiativeSheet({
                 onOpenChange={setOpen}
                 title={t('title')}
             >
-                <div className="flex max-h-[60vh] justify-center overflow-y-auto">
-                    <InitiativeTrack vertical onReorder={onReorder} />
+                <div className="max-h-[60vh] overflow-y-auto">
+                    <InitiativeTrack wrap onReorder={onReorder} />
                 </div>
             </ResponsiveDialog>
         </>

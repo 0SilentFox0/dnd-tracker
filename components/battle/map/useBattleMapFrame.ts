@@ -24,6 +24,8 @@ export const MAP_EDGE_PAD = 16;
 
 const PHONE_EDGE_PAD = 0;
 
+const PHONE_MAX_CROP = 0.5;
+
 export function useBattleMapFrame(
     map: BattleMapConfig,
     avail: { width: number; height: number },
@@ -61,7 +63,7 @@ export function useBattleMapFrame(
                 minCell: phone ? PHONE_FOCUS_CELL_PX : MIN_TAP_CELL_PX,
                 maxCell: phone && grid !== 'hex' ? MAX_FIT_CELL_PX : 0,
                 grid,
-                cover: phone ? undefined : Infinity,
+                cover: phone ? PHONE_MAX_CROP : Infinity,
             }),
         [inner, win, phone, grid]
     );
@@ -79,7 +81,7 @@ export function useBattleMapFrame(
                       taller: 1,
                       maxCell: phone && grid !== 'hex' ? MAX_FIT_CELL_PX : 0,
                       grid,
-                      cover: phone ? undefined : Infinity,
+                      cover: phone ? PHONE_MAX_CROP : Infinity,
                   })
                 : fit,
         [cameraMode, inner, win, fit, phone, grid]

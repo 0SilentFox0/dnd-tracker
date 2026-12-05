@@ -29,7 +29,6 @@ import {
     useSceneDrawers,
     useTrackReorder,
 } from '@/lib/hooks/battle';
-import { cn } from '@/lib/utils';
 import { myTurnKey } from '@/lib/utils/battle/view';
 
 const ActionResultCard = dynamic(
@@ -113,10 +112,7 @@ export function MobileBattleLayout({
                     <div className="pointer-events-none absolute inset-x-2 top-1 bottom-[7.5rem] z-20">
                         <InitiativeSheet
                             onReorder={onReorder}
-                            className={cn(
-                                'absolute left-0',
-                                dmActive ? 'top-[6.25rem]' : 'top-[2.5rem]'
-                            )}
+                            className="absolute top-[3.25rem] left-0 size-9 pointer-coarse:min-h-9 pointer-coarse:min-w-9"
                         />
                     </div>
                     <SceneNotices />

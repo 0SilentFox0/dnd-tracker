@@ -978,7 +978,7 @@ describe('BattleMap — поворот у портреті', () => {
     });
 
     it('phone: рамка — лише ігрові клітинки, карта зсунута на поля', () => {
-        avail = { width: 600, height: 300 };
+        avail = { width: 600, height: (3 * 600) / 7 };
 
         const blocked = [
             '0:0',

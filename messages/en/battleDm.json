@@ -412,6 +412,8 @@
   "palette": {
     "title": "Map palette",
     "hide": "Hide palette",
+    "hideTool": "Hide tool settings",
+    "showTool": "Tool settings",
     "show": "Palette",
     "brush": "Brush",
     "done": "Done",

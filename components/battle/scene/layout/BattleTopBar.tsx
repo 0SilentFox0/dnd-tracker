@@ -69,7 +69,7 @@ export function RoundBadge({ className }: { className?: string }) {
                     aria-label={hint}
                     title={hint}
                     onClick={() => actions.nextTurn.mutate({})}
-                    className="hud-sc pointer-events-auto relative -my-1 -mr-1.5 flex items-center gap-1.5 rounded-lg px-2.5 text-sm tracking-[.06em] text-hud-ink before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:bg-hud-panel-2 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:my-0 max-md:-mr-1 max-md:px-2 max-md:py-1 max-md:text-xs max-md:leading-4 md:h-8 md:pointer-coarse:min-h-8"
+                    className="hud-sc pointer-events-auto relative -my-1 -mr-1.5 flex items-center gap-1.5 rounded-lg px-2.5 text-sm tracking-[.06em] text-hud-ink before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:bg-hud-panel-2 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 max-md:my-0 max-md:-mr-1 max-md:px-1.5 max-md:py-0.5 max-md:text-xs max-md:leading-4 md:h-8 md:pointer-coarse:min-h-8"
                 >
                     {pending ? (
                         <Loader2
@@ -91,6 +91,6 @@ export function BattleTopBar() {
     useTurnTimer();
 
     return (
-        <RoundBadge className="pointer-events-none absolute top-3 left-3 z-20 rounded-xl px-3 py-1.5 max-md:top-[7px] max-md:left-2 max-md:rounded-lg max-md:px-2 max-md:py-0.5" />
+        <RoundBadge className="pointer-events-none absolute top-3 left-3 z-20 rounded-xl px-3 py-1.5 max-md:top-1 max-md:left-2 max-md:h-8 max-md:rounded-xl max-md:px-2 max-md:py-0" />
     );
 }

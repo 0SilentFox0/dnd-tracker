@@ -1,14 +1,15 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import { MapFogToolbar } from '../fog/MapFogToolbar';
 import { MapBackgroundPanel } from './MapBackgroundPanel';
 import { MapMotionPanel } from './MapMotionPanel';
 
 import { modeUiOf } from '@/components/battle/modes';
-import { HudToolbar } from '@/components/hud';
+import { HUD_GLASS, HudButton, HudToolbar } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
@@ -20,6 +21,7 @@ import {
     type MapTerrainTool,
     MAX_BARRIER_ROUNDS,
 } from '@/lib/hooks/battle';
+import { cn } from '@/lib/utils';
 import { clamp } from '@/lib/utils/common/clamp';
 
 function TerrainFields({ tool }: { tool: MapTerrainTool }) {
@@ -107,6 +109,10 @@ export function BrushSettingsCard({
     const { terrainTool, fogTool, backgroundTool, motionTool, modeTools } =
         scene;
 
+    const t = useTranslations('battleDm.palette');
+
+    const [collapsed, setCollapsed] = useState(false);
+
     const ui = modeUiOf(scene.map);
 
     const hasTerrainFields =
@@ -142,11 +148,27 @@ export function BrushSettingsCard({
             data-slot="brush-settings-card"
             className={
                 phone
-                    ? 'pointer-events-auto absolute top-[6.5rem] right-14 left-16 z-20 flex flex-col gap-1.5'
+                    ? 'pointer-events-auto relative z-20 flex w-full flex-col gap-1.5'
                     : 'pointer-events-auto absolute top-14 left-[3.75rem] z-20 flex max-w-[min(420px,calc(100%-5rem))] flex-col gap-1.5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-left-2'
             }
         >
-            {content}
+            <HudButton
+                aria-label={t(collapsed ? 'showTool' : 'hideTool')}
+                aria-expanded={!collapsed}
+                onClick={() => setCollapsed((v) => !v)}
+                className={cn(
+                    HUD_GLASS,
+                    'flex h-8 items-center gap-1.5 self-start rounded-xl px-3 text-sm text-[var(--ink)] hover:bg-white/10'
+                )}
+            >
+                {t('showTool')}
+                {collapsed ? (
+                    <ChevronDown className="size-4" aria-hidden />
+                ) : (
+                    <ChevronUp className="size-4" aria-hidden />
+                )}
+            </HudButton>
+            {!collapsed && content}
         </div>
     );
 }

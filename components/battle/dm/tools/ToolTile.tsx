@@ -58,7 +58,9 @@ export function ToolTile({
             data-tour={dataTour}
             className={cn(
                 'flex items-center justify-center gap-2 rounded-lg border border-transparent px-2 text-sm',
-                compact ? 'size-8 px-0' : 'min-h-9 flex-1',
+                compact
+                    ? 'size-8 px-0 pointer-coarse:min-h-8 pointer-coarse:min-w-8'
+                    : 'min-h-9 flex-1',
                 active
                     ? 'border-hud-accent bg-hud-accent text-hud-accent-ink'
                     : 'bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)]',

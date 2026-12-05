@@ -23,7 +23,7 @@ export function BrushHud({
         <div
             role="status"
             data-slot="brush-hud"
-            className={`${HUD_GLASS} pointer-events-auto absolute left-1/2 ${phone ? 'bottom-[10rem]' : 'bottom-3'} z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1 text-sm text-hud-ink motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2`}
+            className={`${HUD_GLASS} pointer-events-auto absolute left-1/2 ${phone ? 'bottom-[10rem]' : 'bottom-3'} z-30 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl px-3 py-1 text-sm text-hud-ink motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2`}
         >
             <span className="text-hud-muted">{t('brush')}:</span>
             <b>{name}</b>

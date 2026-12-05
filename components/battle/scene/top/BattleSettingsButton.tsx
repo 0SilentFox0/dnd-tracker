@@ -107,6 +107,7 @@ export function BattleSettingsButton({
                     <section className="flex flex-col gap-1.5">
                         <h3 className={SECTION}>{td('view')}</h3>
                         <HudChipTabs
+                            wrap
                             ariaLabel={ts('viewMode')}
                             items={[
                                 ...(hasMap

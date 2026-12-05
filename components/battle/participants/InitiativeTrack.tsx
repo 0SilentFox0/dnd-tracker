@@ -15,9 +15,14 @@ import { Portrait } from '@/components/battle/hud';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { ROMAN_NUMERALS } from '@/lib/constants/spells';
 import { useBattleSceneData, useInitiativeDrag } from '@/lib/hooks/battle';
-import { useFlip, useReducedMotion } from '@/lib/hooks/common';
+import {
+    useElementSize,
+    useFlip,
+    useReducedMotion,
+} from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { currentRoundQueue, queueKeys } from '@/lib/utils/battle/view';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const roman = (n: number) => ROMAN_NUMERALS[n] ?? String(n);
 
@@ -25,10 +30,12 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     onReorder,
     compact = false,
     vertical = false,
+    wrap = false,
 }: {
     onReorder?: (order: string[]) => void;
     compact?: boolean;
     vertical?: boolean;
+    wrap?: boolean;
 }) {
     const {
         battle,
@@ -54,7 +61,9 @@ export const InitiativeTrack = memo(function InitiativeTrack({
 
     const keys = queueKeys(queue);
 
-    const track = useRef<HTMLDivElement>(null);
+    const { ref: track, size: trackSize } = useElementSize<HTMLDivElement>({
+        contentBox: true,
+    });
 
     const reduceMotion = useReducedMotion();
 
@@ -68,6 +77,53 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     const currentIndex = queue.findIndex(
         (e) => e.kind !== 'round' && e.current
     );
+
+    const wrapSize = useMemo(() => {
+        if (!wrap || trackSize.width <= 0) return 38;
+
+        let slots = 1;
+
+        let row = 0;
+
+        let hasCurrent = false;
+
+        const close = () => {
+            slots = Math.max(slots, row + (hasCurrent ? 1 : 0));
+            row = 0;
+            hasCurrent = false;
+        };
+
+        for (const e of queue) {
+            if (e.kind === 'round') close();
+            else {
+                row += 1;
+                hasCurrent ||= e.current;
+            }
+        }
+
+        close();
+
+        const fit = (trackSize.width - 16 - (slots - 1) * 4) / slots - 8;
+
+        return clamp(Math.floor(fit), 16, 38);
+    }, [wrap, trackSize.width, queue]);
+
+    const itemSize = (current: boolean) =>
+        compact
+            ? vertical
+                ? current
+                    ? 46
+                    : 40
+                : current
+                  ? 24
+                  : 19
+            : wrap
+              ? current
+                  ? wrapSize + 6
+                  : wrapSize
+              : current
+                ? 48
+                : 38;
 
     const currentKey = currentIndex < 0 ? null : keys[currentIndex];
 
@@ -85,7 +141,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
             block: vertical ? 'center' : 'nearest',
             behavior: reduceMotion || first ? 'auto' : 'smooth',
         });
-    }, [currentKey, reduceMotion, vertical]);
+    }, [currentKey, reduceMotion, vertical, track]);
 
     return (
         <div
@@ -99,12 +155,30 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                 'pointer-events-auto relative flex [scrollbar-width:none]',
                 vertical
                     ? 'max-h-full w-fit flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-0.5 py-1'
-                    : 'w-full items-center overflow-x-auto overflow-y-hidden',
+                    : wrap
+                      ? 'w-full flex-wrap items-center justify-center gap-1 px-2 py-1.5'
+                      : 'w-full items-center overflow-x-auto overflow-y-hidden',
                 !vertical &&
+                    !wrap &&
                     (compact ? 'gap-1 px-1.5 py-0.5' : 'gap-2 px-3 py-1.5')
             )}
         >
             {queue.map((e, i) => {
+                if (e.kind === 'round' && wrap)
+                    return (
+                        <span
+                            key="round"
+                            data-flip="round"
+                            data-round-divider=""
+                            aria-hidden
+                            className="relative my-2 h-px basis-full bg-white/20"
+                        >
+                            <span className="hud-sc absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-[color-mix(in_srgb,var(--palette-art-shadow)_72%,transparent)] px-1 text-xs text-[var(--hud-ink)]">
+                                {roman(e.round)}
+                            </span>
+                        </span>
+                    );
+
                 if (e.kind === 'round')
                     return (
                         <span
@@ -156,19 +230,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                                         'animate-[hud-turn_.6s_ease-out]'
                                 )}
                                 participant={e.participant}
-                                size={
-                                    compact
-                                        ? vertical
-                                            ? e.current
-                                                ? 46
-                                                : 40
-                                            : e.current
-                                              ? 24
-                                              : 19
-                                        : e.current
-                                          ? 48
-                                          : 38
-                                }
+                                size={itemSize(e.current)}
                                 current={e.current}
                                 me={
                                     !e.current &&
@@ -192,6 +254,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                     </HudButton>
                 );
             })}
+            {wrap && <span aria-hidden className="basis-full" />}
             {!onReorder && hasNext && (
                 <HudIconButton
                     type="button"

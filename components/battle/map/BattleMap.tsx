@@ -281,7 +281,6 @@ export function BattleMap({
             className={cn(
                 'flex h-full w-full',
                 'relative',
-                phone && 'pt-11',
                 !cameraMode && (phone || scrolls) && 'overflow-auto',
                 !cameraMode && !phone && !scrolls && 'overflow-hidden',
                 !cameraMode && phone && '[scrollbar-gutter:stable]',

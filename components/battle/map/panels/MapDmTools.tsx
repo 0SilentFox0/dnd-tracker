@@ -59,7 +59,7 @@ export function MapDmTools({
             : t(`${active}.name`)
         : null;
 
-    return (
+    const palette = (
         <>
             <MapToolPalette
                 scene={scene}
@@ -73,6 +73,18 @@ export function MapDmTools({
                     phone={phone}
                     fogControls={fogControls}
                 />
+            )}
+        </>
+    );
+
+    return (
+        <>
+            {phone ? (
+                <div className="pointer-events-none absolute inset-x-2 top-[6.25rem] z-20 flex flex-col items-start gap-1.5">
+                    {palette}
+                </div>
+            ) : (
+                palette
             )}
             {name && paletteOpen && (
                 <BrushHud name={name} phone={phone} onDone={closeTools} />
