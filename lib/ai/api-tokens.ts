@@ -7,7 +7,7 @@ import {
     isApiTokenScope,
     READ_ONLY_API_TOKEN_SCOPES,
 } from '@/lib/constants/ai';
-import { isDemoKind } from '@/lib/constants/campaigns';
+import { isDemoCopy, isDemoKind } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { isLocale, type Locale } from '@/lib/i18n/config';
 import { isDmMember } from '@/lib/utils/api/is-dm';
@@ -177,11 +177,15 @@ export async function verifyApiToken(
             revokedAt: true,
             expiresAt: true,
             scopes: true,
-            campaign: { select: { kind: true, dmUserId: true } },
+            campaign: {
+                select: { kind: true, dmUserId: true, demoOwnerId: true },
+            },
         },
     });
 
     if (!row || row.revokedAt) return null;
+
+    if (row.campaign && isDemoCopy(row.campaign)) return null;
 
     if (!isTokenActive(row)) return 'expired';
 

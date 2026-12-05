@@ -11,14 +11,14 @@ import {
     listProposalSummaries,
     rejectProposal,
 } from '@/lib/server/assistant/proposals';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
+import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
 
 export const listProposalsHandler = (req: Request, campaignId: string) =>
     guarded(
         'list ai proposals',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async (access) => {
             const query = listProposalsQuerySchema.safeParse(
                 Object.fromEntries(new URL(req.url).searchParams)
@@ -63,7 +63,7 @@ export const listProposalsHandler = (req: Request, campaignId: string) =>
 export const applyProposalHandler = (campaignId: string, proposalId: string) =>
     guarded(
         'apply ai proposal',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async (access) => {
             const result = await applyProposal(
                 campaignId,
@@ -84,7 +84,7 @@ export const applyProposalHandler = (campaignId: string, proposalId: string) =>
 export const rejectProposalHandler = (campaignId: string, proposalId: string) =>
     guarded(
         'reject ai proposal',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async () => {
             const row = await rejectProposal(campaignId, proposalId);
 

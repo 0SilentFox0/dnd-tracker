@@ -80,6 +80,7 @@ describe('getJoinPreview', () => {
         [null, API_ERRORS.CAMPAIGN_NOT_FOUND],
         [campaign({ kind: 'template' }), API_ERRORS.TEMPLATE_NOT_JOINABLE],
         [campaign({ kind: 'demo' }), API_ERRORS.DEMO_NOT_JOINABLE],
+        [campaign({ demoOwnerId: 'owner' }), API_ERRORS.DEMO_NOT_JOINABLE],
         [campaign({ status: 'archived' }), API_ERRORS.CAMPAIGN_NOT_ACTIVE],
     ])('rejects %#', async (found, error) => {
         db.campaign.findUnique.mockResolvedValue(found);
@@ -88,5 +89,20 @@ describe('getJoinPreview', () => {
             ok: false,
             error,
         });
+    });
+});
+
+describe('joinCampaignByCode demo copy', () => {
+    it('refuses a demo copy and creates no membership', async () => {
+        db.campaign.findUnique.mockResolvedValue(
+            campaign({ demoOwnerId: 'owner' })
+        );
+
+        expect(await joinCampaignByCode('u1', {} as never, 'X')).toMatchObject({
+            ok: false,
+            error: API_ERRORS.DEMO_NOT_JOINABLE,
+            status: 403,
+        });
+        expect(db.campaignMember.create).not.toHaveBeenCalled();
     });
 });

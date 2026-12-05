@@ -41,6 +41,7 @@ export interface CampaignAccessResult extends AuthResult {
         maxLevel: number;
         rules: Ruleset;
         allowPlayerEdit: boolean;
+        demoOwnerId?: string | null;
         members: Array<{ userId: string; role: string }>;
     };
 }
@@ -97,6 +98,7 @@ export async function requireCampaignAccess(
             maxLevel: true,
             rules: true,
             allowPlayerEdit: true,
+            demoOwnerId: true,
             members: {
                 where: { userId },
                 select: { userId: true, role: true },
@@ -142,6 +144,7 @@ export async function requireCampaignAccess(
             maxLevel: campaign.maxLevel,
             rules: parseRules(campaign.rules),
             allowPlayerEdit: campaign.allowPlayerEdit,
+            demoOwnerId: campaign.demoOwnerId,
             members: campaign.members.map((m) => ({
                 userId: m.userId,
                 role: m.role,

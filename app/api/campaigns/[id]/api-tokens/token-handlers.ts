@@ -13,6 +13,7 @@ import { createApiTokenSchema } from '@/lib/schemas/ai';
 import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
 
 export const listApiTokensHandler = (campaignId: string) =>
     guarded(
@@ -25,7 +26,7 @@ export const listApiTokensHandler = (campaignId: string) =>
 export const createApiTokenHandler = (req: Request, campaignId: string) =>
     guarded(
         'create api token',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async (access) => {
             const body = await parseBody(createApiTokenSchema, req);
 
@@ -57,7 +58,7 @@ export const revokeApiTokenHandler = (campaignId: string, tokenId: string) =>
 export const rotateApiTokenHandler = (campaignId: string, tokenId: string) =>
     guarded(
         'rotate api token',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async (access) => {
             const rotated = await rotateApiToken(
                 campaignId,

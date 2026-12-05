@@ -11,9 +11,9 @@ import {
     discardGeneratedImageSchema,
     generateSlideImageSchema,
 } from '@/lib/schemas/ai';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
 
 export const generateSlideImageHandler = (req: Request, campaignId: string) =>
     guarded(
@@ -55,7 +55,7 @@ export const discardGeneratedImageHandler = (
 ) =>
     guarded(
         'discard generated image',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async () => {
             const body = await parseBody(discardGeneratedImageSchema, req);
 

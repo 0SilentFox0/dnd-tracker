@@ -1,0 +1,61 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+
+const hoisted = vi.hoisted(() => ({
+    session: vi.fn(),
+    findCampaign: vi.fn(),
+}));
+
+vi.mock('@/lib/auth', () => ({ getSessionUserId: hoisted.session }));
+vi.mock('@/lib/db', () => ({
+    prisma: { campaign: { findUnique: hoisted.findCampaign } },
+}));
+vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
+
+import { aiGuard } from '../guard';
+import { listThreadsHandler } from '../threads';
+
+const found = (demoOwnerId: string | null) =>
+    hoisted.findCampaign.mockResolvedValue({
+        id: 'c1',
+        kind: 'campaign',
+        maxLevel: 20,
+        rules: { system: { key: 'homm' } },
+        allowPlayerEdit: false,
+        demoOwnerId,
+        members: [{ userId: 'u1', role: 'dm' }],
+    });
+
+beforeEach(() => {
+    vi.clearAllMocks();
+    hoisted.session.mockResolvedValue('u1');
+});
+
+describe('AI entry points on a demo copy', () => {
+    it('aiGuard refuses with 403 DEMO_FEATURE_DISABLED', async () => {
+        found('u1');
+
+        const res = await aiGuard('c1');
+
+        expect(res).toBeInstanceOf(Response);
+        expect((res as Response).status).toBe(403);
+        expect(await (res as Response).json()).toMatchObject({
+            error: API_ERRORS.DEMO_FEATURE_DISABLED,
+        });
+    });
+
+    it('aiGuard passes an ordinary campaign', async () => {
+        found(null);
+
+        expect(await aiGuard('c1')).toMatchObject({ userId: 'u1' });
+    });
+
+    it('the thread list handler is refused', async () => {
+        found('u1');
+
+        const res = await listThreadsHandler(new Request('http://x'), 'c1');
+
+        expect(res.status).toBe(403);
+    });
+});

@@ -16,6 +16,7 @@ const AUTH_CALLS = [
     'requireAuthUser',
     'requireCampaignAccess',
     'requireDM',
+    'requireNonDemoDM',
     'requireCampaignDMOrDemoAccess',
     'getAuthUser',
     'getAuthUserOptional',

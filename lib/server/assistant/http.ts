@@ -12,11 +12,12 @@ import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { assistantPolicySchema } from '@/lib/schemas/assistant';
 import { ContentError } from '@/lib/server/content/errors';
-import { requireAuth, requireDM } from '@/lib/utils/api/api-auth';
+import { requireAuth } from '@/lib/utils/api/api-auth';
 import { privateJson } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
 import { isSameOriginRequest } from '@/lib/utils/api/same-origin';
 import { apiErrorJson } from '@/lib/utils/api/translate-error';
 
@@ -152,7 +153,7 @@ export function assistantRoute(mode: RouteMode) {
                 if (early) return early;
             }
 
-            const access = await requireDM(campaignId);
+            const access = await requireNonDemoDM(campaignId);
 
             if (access instanceof NextResponse) return privateResponse(access);
 

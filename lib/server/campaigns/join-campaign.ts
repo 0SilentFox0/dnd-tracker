@@ -4,6 +4,7 @@ import {
     CampaignKind,
     CampaignRole,
     CampaignStatus,
+    isDemoCopy,
     isDemoKind,
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
@@ -26,6 +27,7 @@ const failure = (
 type JoinTarget = {
     kind: string;
     status: string;
+    demoOwnerId?: string | null;
     members: Array<{ userId: string }>;
 };
 
@@ -38,7 +40,7 @@ export function checkJoinable(
     if (campaign.kind === CampaignKind.TEMPLATE)
         return failure(API_ERRORS.TEMPLATE_NOT_JOINABLE, 403);
 
-    if (isDemoKind(campaign.kind))
+    if (isDemoKind(campaign.kind) || isDemoCopy(campaign))
         return failure(API_ERRORS.DEMO_NOT_JOINABLE, 403);
 
     if (campaign.status !== CampaignStatus.ACTIVE)
@@ -70,6 +72,7 @@ export async function getJoinPreview(
             kind: true,
             status: true,
             dmUserId: true,
+            demoOwnerId: true,
             members: {
                 select: {
                     userId: true,

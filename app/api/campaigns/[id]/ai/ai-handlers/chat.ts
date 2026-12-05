@@ -12,11 +12,11 @@ import { assistantRequestIdSchema, chatRequestSchema } from '@/lib/schemas/ai';
 import { chatCaller } from '@/lib/server/assistant/caller';
 import { cancelAssistantRun } from '@/lib/server/assistant/runs';
 import { ContentError } from '@/lib/server/content/errors';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
 
 export const chatHandler = (
     req: Request,
@@ -63,7 +63,7 @@ export const recoverChatHandler = (
 ) =>
     guarded(
         'recover ai chat',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async (access) =>
             runResponse(async () => {
                 const caller = chatCaller(
@@ -91,7 +91,7 @@ export const cancelChatHandler = (
 ) =>
     guarded(
         'cancel ai chat',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async (access) =>
             runResponse(async () => {
                 const id = assistantRequestIdSchema.safeParse(

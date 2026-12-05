@@ -4,20 +4,20 @@ import { guarded } from '@/lib/ai/guarded';
 import { getAiSettings, saveAiSettings } from '@/lib/ai/settings';
 import { AI_BODY_LIMITS } from '@/lib/constants/ai';
 import { aiSettingsSchema } from '@/lib/schemas/ai';
-import { requireDM } from '@/lib/utils/api/api-auth';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
 
 export const getSettingsHandler = (campaignId: string) =>
     guarded(
         'get ai settings',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async () => NextResponse.json(await getAiSettings(campaignId))
     );
 
 export const putSettingsHandler = (req: Request, campaignId: string) =>
     guarded(
         'save ai settings',
-        () => requireDM(campaignId),
+        () => requireNonDemoDM(campaignId),
         async () => {
             const body = await parseBody(aiSettingsSchema, req, undefined, {
                 maxBytes: AI_BODY_LIMITS.settings,
