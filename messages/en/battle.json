@@ -484,6 +484,8 @@
     "close": "Close"
   },
   "initiative": {
+    "open": "Initiative order",
+    "title": "Initiative order",
     "showNextRound": "Show next round",
     "hideNextRound": "Hide next round"
   },

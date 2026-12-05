@@ -33,7 +33,7 @@ vi.mock('@/components/battle/participants/hero/HeroCluster', () => ({
     HeroCluster: () => null,
 }));
 vi.mock('@/components/battle/participants/InitiativeTrack', () => ({
-    InitiativeTrack: () => null,
+    InitiativeTrack: () => <div data-testid="initiative-track" />,
 }));
 vi.mock('@/components/battle/participants/ParticipantList', () => ({
     ParticipantList: ({ side }: { side: string }) => (
@@ -100,6 +100,21 @@ describe('MobileBattleLayout', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Журнал' }));
 
         expect(mounts.n).toBe(1);
+    });
+
+    it('initiative is not inline; its button opens it in a dialog', () => {
+        const { wrapper } = fakeScene({ map: MAP });
+
+        render(<MobileBattleLayout />, { wrapper });
+
+        expect(screen.queryByTestId('initiative-track')).toBeNull();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Черга ініціативи' })
+        );
+
+        expect(screen.getByRole('dialog')).toBeTruthy();
+        expect(screen.getByTestId('initiative-track')).toBeTruthy();
     });
 
     it('the DM panel and its reopen button exist only for the DM', async () => {

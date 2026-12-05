@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock } from './HudBlock';
+import { InitiativeSheet } from './InitiativeSheet';
 import {
     SceneDrawers,
     SceneNotices,
@@ -15,7 +16,6 @@ import { AudioDock } from '@/components/audio/AudioDock';
 import { TokenBubble } from '@/components/battle/map/bubble/TokenBubble';
 import { BattleMapPanel } from '@/components/battle/map/panels/BattleMapPanel';
 import { HeroCluster } from '@/components/battle/participants/hero/HeroCluster';
-import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { TurnDock } from '@/components/battle/turn/dock/TurnDock';
 import { ParticipantSide } from '@/lib/constants/battle';
@@ -111,24 +111,13 @@ export function MobileBattleLayout({
                     )}
                     <BattleTopBar />
                     <div className="pointer-events-none absolute inset-x-2 top-1 bottom-[7.5rem] z-20">
-                        <HudBlock
-                            ignoreAll
-                            block="initiative"
-                            edge="top"
-                            detachedButton="relative mt-1 shrink-0"
+                        <InitiativeSheet
+                            onReorder={onReorder}
                             className={cn(
-                                'absolute bottom-0 left-0 items-start',
-                                dmActive ? 'top-[5.75rem]' : 'top-[2.5rem]'
+                                'absolute left-0',
+                                dmActive ? 'top-[6.25rem]' : 'top-[2.5rem]'
                             )}
-                        >
-                            <div className="flex min-h-0 items-start">
-                                <InitiativeTrack
-                                    compact
-                                    vertical
-                                    onReorder={onReorder}
-                                />
-                            </div>
-                        </HudBlock>
+                        />
                     </div>
                     <SceneNotices />
                     <TokenBubble mapBusy={mapBusy} />
