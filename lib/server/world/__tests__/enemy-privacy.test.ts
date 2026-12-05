@@ -79,7 +79,7 @@ const root = {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    m.access.mockResolvedValue({ userId: 'u2', isDM: false, isDemo: false });
+    m.access.mockResolvedValue({ userId: 'u2', isDM: false});
     m.listMaps.mockResolvedValue([root]);
     m.detail.mockResolvedValue({ map: root, markers: [] });
     m.heroes.mockResolvedValue([

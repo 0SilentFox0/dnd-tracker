@@ -121,9 +121,7 @@ async function heroNamesOf(
 
 export async function viewHandler(req: Request, campaignId: string) {
     try {
-        const access = await requireCampaignAccess(campaignId, false, {
-            allowDemo: true,
-        });
+        const access = await requireCampaignAccess(campaignId, false);
 
         if (access instanceof NextResponse) return access;
 
@@ -173,8 +171,7 @@ export async function viewHandler(req: Request, campaignId: string) {
                       }),
             ]);
 
-        const allowed =
-            access.isDemo || asHero ? new Set(allMaps.map((m) => m.id)) : known;
+        const allowed = asHero ? new Set(allMaps.map((m) => m.id)) : known;
 
         const shownMapId = (
             shown?.world as { mapId?: string } | null | undefined
@@ -223,7 +220,6 @@ export async function viewHandler(req: Request, campaignId: string) {
                     userId: access.userId,
                     heroIds,
                     asHero,
-                    isDemo: access.isDemo,
                 },
             })
         );

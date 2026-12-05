@@ -27,9 +27,7 @@ const samePoint = (p: StoredPoint | null, mapId: string): MapPoint | null =>
 
 export async function trailHandler(req: Request, campaignId: string) {
     try {
-        const access = await requireCampaignAccess(campaignId, false, {
-            allowDemo: true,
-        });
+        const access = await requireCampaignAccess(campaignId, false);
 
         if (access instanceof NextResponse) return access;
 
@@ -64,10 +62,9 @@ export async function trailHandler(req: Request, campaignId: string) {
                   }),
         ]);
 
-        const allowed =
-            access.isDM || access.isDemo
-                ? new Set(scope.allMaps.map((m) => m.id))
-                : scope.allowed;
+        const allowed = access.isDM
+            ? new Set(scope.allMaps.map((m) => m.id))
+        : scope.allowed;
 
         const shownMapId = (
             shown?.world as { mapId?: string } | null | undefined

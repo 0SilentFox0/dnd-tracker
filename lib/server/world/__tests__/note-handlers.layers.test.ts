@@ -110,7 +110,7 @@ const req = () =>
 describe('createNoteHandler with layers', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        m.access.mockReturnValue({ userId: 'u1', isDM: false, isDemo: false });
+        m.access.mockReturnValue({ userId: 'u1', isDM: false});
         m.ownedMarker.mockResolvedValue({ id: 'mk1', mapId: 'root' });
         m.heroes.mockResolvedValue([{ id: 'h1' }]);
         m.scope.mockResolvedValue({ reveals: [], allowed: new Set(['root']) });

@@ -267,30 +267,11 @@ describe('exitHandler rest', () => {
 });
 
 describe('logHandler', () => {
-    it('lets a demo visitor read the whole campaign log like a DM', async () => {
-        vi.mocked(requireCampaignAccess).mockResolvedValueOnce({
-            userId: 'u1',
-            campaign: { id: 'c1' },
-            isDM: false,
-            isDemo: true,
-        } as never);
-        m.readTravelLog.mockResolvedValueOnce([{ id: 'l1' }]);
-
-        const res = await logHandler('c1');
-
-        expect(requireCampaignAccess).toHaveBeenCalledWith('c1', false, {
-            allowDemo: true,
-        });
-        expect(m.readTravelLog).toHaveBeenCalledWith('c1', expect.any(Number));
-        expect(await res.json()).toEqual([{ id: 'l1' }]);
-    });
-
     it('limits a player to entries of their own heroes', async () => {
         vi.mocked(requireCampaignAccess).mockResolvedValueOnce({
             userId: 'u1',
             campaign: { id: 'c1' },
             isDM: false,
-            isDemo: false,
         } as never);
         m.readTravelLog.mockResolvedValueOnce([]);
 

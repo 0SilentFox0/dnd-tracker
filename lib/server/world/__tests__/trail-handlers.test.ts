@@ -64,10 +64,10 @@ const call = (mapId = 'm1') =>
     );
 
 const asDM = () =>
-    m.access.mockResolvedValue({ userId: 'u1', isDM: true, isDemo: false });
+    m.access.mockResolvedValue({ userId: 'u1', isDM: true});
 
 const asPlayer = () =>
-    m.access.mockResolvedValue({ userId: 'u2', isDM: false, isDemo: false });
+    m.access.mockResolvedValue({ userId: 'u2', isDM: false});
 
 beforeEach(() => {
     vi.clearAllMocks();

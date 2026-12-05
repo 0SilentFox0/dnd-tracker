@@ -61,7 +61,6 @@ export interface WorldViewInput {
         userId: string;
         heroIds: string[];
         asHero?: boolean;
-        isDemo?: boolean;
     };
 }
 
@@ -260,9 +259,7 @@ export function buildWorldView(input: WorldViewInput): WorldView {
         markers,
         heroes,
         reveals: shapes,
-        maps: viewer.isDemo
-            ? allMaps
-            : allMaps.filter((m) => withPath.has(m.id)),
+        maps: allMaps.filter((m) => withPath.has(m.id)),
         notes,
         layers,
         fog,
