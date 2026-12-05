@@ -36,15 +36,9 @@ export async function listCampaignsForUser(userId: string, archived: boolean) {
         orderBy: { updatedAt: 'desc' },
     });
 
-    const demoQuery = prisma.campaign.findFirst({
-        where: { kind: CampaignKind.DEMO, status: CampaignStatus.ACTIVE },
-        select: {
-            id: true,
-            name: true,
-            description: true,
-            maxLevel: true,
-            coverImage: true,
-        },
+    const demoCopyQuery = prisma.campaign.findUnique({
+        where: { demoOwnerId: userId },
+        select: { id: true },
     });
 
     const campaignsQuery = prisma.campaign.findMany({
@@ -52,16 +46,17 @@ export async function listCampaignsForUser(userId: string, archived: boolean) {
             members: { some: { userId } },
             status: archived ? CampaignStatus.ARCHIVED : CampaignStatus.ACTIVE,
             kind: CampaignKind.CAMPAIGN,
+            demoOwnerId: null,
         },
         include: { members: { include: { user: true } } },
         omit: { aiInstructions: true },
         orderBy: { updatedAt: 'desc' },
     });
 
-    const [templateRows, campaigns, demoCampaign] = await Promise.all([
+    const [templateRows, campaigns, demoCopy] = await Promise.all([
         templatesQuery,
         campaignsQuery,
-        demoQuery,
+        demoCopyQuery,
     ]);
 
     const templates = visibleTemplates(templateRows).flatMap(
@@ -74,5 +69,5 @@ export async function listCampaignsForUser(userId: string, archived: boolean) {
         }
     );
 
-    return { campaigns, templates, demoCampaign };
+    return { campaigns, templates, demoCopyId: demoCopy?.id ?? null };
 }

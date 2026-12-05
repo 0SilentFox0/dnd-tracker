@@ -2,9 +2,13 @@ export const CAMPAIGN_NOTICES = [
     'dmOnly',
     'mapLibraryDisabled',
     'demoReadOnly',
+    'demoFailed',
 ] as const;
 
+
 export type CampaignNotice = (typeof CAMPAIGN_NOTICES)[number];
+
+export const DEMO_FAILED_NOTICE = 'demoFailed' satisfies CampaignNotice;
 
 export const CAMPAIGN_NOTICE_PARAM = 'notice';
 

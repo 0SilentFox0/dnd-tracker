@@ -10,7 +10,7 @@ import { fakeModule } from '@/lib/test/fake-modules';
 
 const findMany = vi.fn();
 
-const findFirst = vi.fn();
+const findUnique = vi.fn();
 
 fakeModule('@/lib/auth', () => ({
     getAuthUser: async () => ({ id: 'owner' }),
@@ -19,7 +19,7 @@ fakeModule('@/lib/db', () => ({
     prisma: {
         campaign: {
             findMany: (...args: unknown[]) => findMany(...args),
-            findFirst: (...args: unknown[]) => findFirst(...args),
+            findUnique: (...args: unknown[]) => findUnique(...args),
         },
     },
 }));
@@ -61,7 +61,7 @@ describe('campaign owner template tiles', () => {
                 { ...srd, id: 'private', visibility: 'private', locale: 'uk' },
             ])
             .mockResolvedValueOnce([]);
-        findFirst.mockResolvedValue(null);
+        findUnique.mockResolvedValue(null);
 
         expect(
             tileProps(
@@ -77,18 +77,12 @@ describe('campaign owner template tiles', () => {
         });
     });
 
-    it('shows the one shared Demo campaign as a direct link', async () => {
+    it('links the Demo card to /demo and keeps the copy out of the list', async () => {
         findMany
             .mockReset()
             .mockResolvedValueOnce([])
             .mockResolvedValueOnce([]);
-        findFirst.mockResolvedValueOnce({
-            id: 'demo-1',
-            name: 'Demo',
-            description: 'Try the adventure',
-            kind: 'demo',
-            maxLevel: 5,
-        });
+        findUnique.mockResolvedValueOnce({ id: 'copy-1' });
 
         const tree = await CampaignsPage({ searchParams: Promise.resolve({}) });
 
@@ -113,12 +107,15 @@ describe('campaign owner template tiles', () => {
         visit(tree);
 
         expect(links).toContainEqual(
-            expect.objectContaining({ href: '/campaigns/demo-1' })
+            expect.objectContaining({ href: '/demo' })
         );
+        expect(findMany.mock.calls[1][0].where).toMatchObject({
+            demoOwnerId: null,
+        });
     });
     it('lists the signed-in member’s archived campaigns when requested', async () => {
         findMany.mockReset().mockResolvedValue([]);
-        findFirst.mockResolvedValue(null);
+        findUnique.mockResolvedValue(null);
 
         await CampaignsPage({
             searchParams: Promise.resolve({ archived: 'true' }),
