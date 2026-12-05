@@ -38,6 +38,10 @@ vi.mock('@/lib/db', () => ({
         },
     },
 }));
+vi.mock('@/lib/server/scenario/index-store', () => ({
+    ensureFreshIndex: vi.fn(),
+    refreshPageFacts: vi.fn(),
+}));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: m.access,
     requireDM: m.dm,

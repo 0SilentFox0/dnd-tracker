@@ -56,9 +56,10 @@ export async function refreshPageFacts(
     }
 }
 
-async function loadFacts(
+async function syncFacts(
     campaignId: string,
-    pages: { id: string; version: number }[]
+    pages: { id: string; version: number }[],
+    keepFacts: boolean
 ): Promise<Map<string, PageFacts>> {
     const facts = new Map<string, PageFacts>();
 
@@ -79,8 +80,9 @@ async function loadFacts(
                 ? pageFactsSchema.safeParse(row.facts)
                 : null;
 
-        if (parsed?.success) facts.set(page.id, parsed.data);
-        else stale.push(page.id);
+        if (parsed?.success) {
+            if (keepFacts) facts.set(page.id, parsed.data);
+        } else stale.push(page.id);
     }
 
     for (let i = 0; i < stale.length; i += BATCH) {
@@ -93,7 +95,8 @@ async function loadFacts(
             rows.map(async (row) => {
                 const pageFacts = extractPageFacts(readContent(row.content));
 
-                facts.set(row.id, pageFacts);
+                if (keepFacts) facts.set(row.id, pageFacts);
+
                 await upsertPageFacts(
                     row.id,
                     campaignId,
@@ -105,6 +108,21 @@ async function loadFacts(
     }
 
     return facts;
+}
+
+const loadFacts = (
+    campaignId: string,
+    pages: { id: string; version: number }[]
+) => syncFacts(campaignId, pages, true);
+
+/** Rebuilds stale or missing index rows without returning facts. */
+export async function ensureFreshIndex(campaignId: string): Promise<void> {
+    const pages = await prisma.scenarioPage.findMany({
+        where: { campaignId },
+        select: { id: true, version: true },
+    });
+
+    await syncFacts(campaignId, pages, false);
 }
 
 async function resolveEntities(

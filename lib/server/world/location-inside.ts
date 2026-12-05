@@ -2,6 +2,7 @@ import { LOCATION_INSIDE_MAX } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
 import { pageFactsSchema } from '@/lib/schemas/scenario-index';
 import { questScope } from '@/lib/server/quests/store';
+import { ensureFreshIndex } from '@/lib/server/scenario/index-store';
 import type {
     LocationMarkerRow,
     PlayerLocationScope,
@@ -14,6 +15,8 @@ async function loadScenes(
     campaignId: string,
     markerId: string
 ): Promise<NonNullable<LocationCollected['scenes']>> {
+    await ensureFreshIndex(campaignId);
+
     const rows = await prisma.$queryRaw<
         { pageId: string; title: string; facts: unknown }[]
     >`SELECT i."pageId", p.title, i.facts FROM scenario_page_index i JOIN scenario_pages p ON p.id = i."pageId"

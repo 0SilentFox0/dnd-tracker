@@ -6,11 +6,21 @@ const queryRaw = vi.fn();
 
 const executeRaw = vi.fn();
 
+const indexFindMany = vi.fn();
+
+const pageFindMany = vi.fn();
+
 fakeModule('@/lib/db', () => ({
-    prisma: { $queryRaw: queryRaw, $executeRaw: executeRaw },
+    prisma: {
+        $queryRaw: queryRaw,
+        $executeRaw: executeRaw,
+        scenarioPageIndex: { findMany: indexFindMany },
+        scenarioPage: { findMany: pageFindMany },
+    },
 }));
 
 import {
+    ensureFreshIndex,
     loadSummaryRelations,
     refreshPageFacts,
 } from '@/lib/server/scenario/index-store';
@@ -97,5 +107,95 @@ describe('refreshPageFacts', () => {
         await expect(
             refreshPageFacts('p1', 'camp', 4, content)
         ).resolves.toBeUndefined();
+    });
+});
+
+describe('ensureFreshIndex', () => {
+    const pageContent = (markerId: string | null) => ({
+        legend: [],
+        sections: [
+            {
+                id: 's1',
+                title: 'Scene',
+                played: false,
+                rows: [
+                    {
+                        id: 'r1',
+                        notes: { type: 'doc', content: [] },
+                        story: {
+                            type: 'doc',
+                            content: markerId
+                                ? [
+                                      {
+                                          type: 'paragraph',
+                                          content: [
+                                              {
+                                                  type: 'mention',
+                                                  attrs: {
+                                                      type: 'marker',
+                                                      id: markerId,
+                                                      label: 'M',
+                                                  },
+                                              },
+                                          ],
+                                      },
+                                  ]
+                                : [],
+                        },
+                    },
+                ],
+            },
+        ],
+    });
+
+    it('rebuilds stale and missing rows, skips fresh ones', async () => {
+        pageFindMany
+            .mockResolvedValueOnce([
+                { id: 'fresh', version: 1 },
+                { id: 'stale', version: 3 },
+                { id: 'missing', version: 1 },
+            ])
+            .mockResolvedValueOnce([
+                { id: 'stale', version: 3, content: pageContent(null) },
+                { id: 'missing', version: 1, content: pageContent('k9') },
+            ]);
+        indexFindMany.mockResolvedValueOnce([
+            { pageId: 'fresh', version: 1, facts: { sections: [] } },
+            {
+                pageId: 'stale',
+                version: 2,
+                facts: {
+                    sections: [
+                        {
+                            id: 's1',
+                            title: 'Scene',
+                            refs: [{ type: 'marker', id: 'old' }],
+                        },
+                    ],
+                },
+            },
+        ]);
+        executeRaw.mockClear();
+        executeRaw.mockResolvedValue(1);
+
+        await ensureFreshIndex('camp');
+
+        expect(pageFindMany.mock.calls[1][0].where.id.in).toEqual([
+            'stale',
+            'missing',
+        ]);
+
+        const writes = executeRaw.mock.calls.map((c) => ({
+            page: c[c.length - 1],
+            facts: c[3] as string,
+        }));
+
+        expect(writes).toHaveLength(2);
+        expect(writes.find((w) => w.page === 'stale')?.facts).not.toContain(
+            '"id":"old"'
+        );
+        expect(writes.find((w) => w.page === 'missing')?.facts).toContain(
+            '"id":"k9"'
+        );
     });
 });

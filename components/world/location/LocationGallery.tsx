@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
@@ -27,6 +27,12 @@ export function LocationGallery({
 
     const { upload, uploading } = useLocationImageUpload(campaignId);
 
+    const urlsRef = useRef(urls);
+
+    useEffect(() => {
+        urlsRef.current = urls;
+    }, [urls]);
+
     const [zoomed, setZoomed] = useState<number | null>(null);
 
     if (!onChange && !urls.length) return null;
@@ -35,7 +41,9 @@ export function LocationGallery({
 
     const add = async (file: File) => {
         try {
-            onChange?.([...urls, await upload(file, 'inline')]);
+            const uploaded = await upload(file, 'inline');
+
+            onChange?.([...urlsRef.current, uploaded]);
         } catch (e) {
             notify(e instanceof Error ? e.message : t('uploadFailed'));
         }
