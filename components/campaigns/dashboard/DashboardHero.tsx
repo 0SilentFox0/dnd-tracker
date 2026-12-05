@@ -12,7 +12,7 @@ import type { CampaignSettings } from '@/types/campaigns';
 interface HeroCampaign extends CampaignSettings {
     createdFromId: string | null;
     credits: string | null;
-    inviteCode: string;
+    inviteCode: string | null;
     members: unknown[];
 }
 

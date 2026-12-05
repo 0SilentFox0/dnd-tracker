@@ -12,8 +12,9 @@ export function useResetDemo(campaignId: string) {
 
     return useMutation({
         mutationFn: () => resetDemo(campaignId),
-        onSuccess: () => {
-            queryClient.clear();
+        onSuccess: async () => {
+            // drop every cached entity (name, onboarding, ...) and refetch active ones before the server tree refreshes
+            await queryClient.resetQueries();
             router.refresh();
         },
     });

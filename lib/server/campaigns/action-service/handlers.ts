@@ -19,6 +19,7 @@ import { actionResult } from '@/lib/server/assistant/json';
 import type { ActionResult } from '@/lib/server/assistant/types';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
+import { readDemoCopyFlag } from '@/lib/server/onboarding/campaign';
 import { readOnboardingSnapshot } from '@/lib/server/onboarding/facts';
 import { BUNDLE_FORMAT_VERSION } from '@/lib/server/templates/bundle';
 import { listTemplates } from '@/lib/server/templates/list-templates';
@@ -193,13 +194,12 @@ export async function onboardingResult({
     actor,
     locale,
 }: Omit<CampaignRun, 'loaded' | 'input'>) {
-    const { facts, checklistFlag } = await readOnboardingSnapshot(
-        actor.campaignId,
-        actor.userId,
-        true
-    );
+    const [{ facts, checklistFlag }, demoCopy] = await Promise.all([
+        readOnboardingSnapshot(actor.campaignId, actor.userId, true),
+        readDemoCopyFlag(actor.campaignId),
+    ]);
 
-    const progress = checklistProgress(facts, actor.campaignId);
+    const progress = checklistProgress(facts, actor.campaignId, { demoCopy });
 
     const t = await getTranslator(locale, 'onboarding');
 

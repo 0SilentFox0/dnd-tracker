@@ -108,7 +108,10 @@ export default async function CampaignDetailPage({
             </Suspense>
             <DashboardHero
                 campaignId={id}
-                campaign={campaign}
+                campaign={{
+                    ...campaign,
+                    inviteCode: demoCopy ? null : campaign.inviteCode,
+                }}
                 heroItems={heroItems}
                 state={{ isDM, isTemplate }}
                 ruleSystemKey={rules.system.key}

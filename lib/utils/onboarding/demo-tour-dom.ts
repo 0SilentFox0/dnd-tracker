@@ -2,7 +2,7 @@ import type { DemoTourStep } from '@/lib/onboarding/demo-tours';
 
 const TOOLTIP_ROOM_PX = 220;
 
-const BEFORE_TIMEOUT_MS = 20000;
+const BEFORE_TIMEOUT_MS = 10000;
 
 export const SCROLL_OFFSET_PX = 120;
 
