@@ -6,6 +6,7 @@ import { markerVisibleToPlayer } from '@/lib/server/world/location-page-access';
 import { updateLocationPageSchema } from '@/lib/server/world/location-page-schema';
 import {
     readLocationPage,
+    readLocationPageMeta,
     saveLocationPage,
 } from '@/lib/server/world/location-page-store';
 import { ownedMarker } from '@/lib/server/world/map-handlers';
@@ -33,9 +34,9 @@ function locationImagesOwned(
     return [patch.lore, patch.inside, patch.facts?.text].every(
         (doc) =>
             !doc ||
-            imageSrcs({ type: 'doc', content: doc.content }).every((src) =>
-                ownedLocationPath(campaignId, src)
-            )
+            doc.content
+                .flatMap(imageSrcs)
+                .every((src) => ownedLocationPath(campaignId, src))
     );
 }
 
@@ -88,24 +89,25 @@ export function putLocationPageHandler(
 
         const { expectedVersion, ...patch } = body;
 
-        if (patch.bannerUrl && !ownedLocationPath(campaignId, patch.bannerUrl))
-            return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
-
-        if (!locationImagesOwned(campaignId, patch))
+        if (
+            (patch.bannerUrl &&
+                !ownedLocationPath(campaignId, patch.bannerUrl)) ||
+            !locationImagesOwned(campaignId, patch)
+        )
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
         const previousBanner =
             patch.bannerUrl === undefined
                 ? null
-                : (await readLocationPage(markerId)).bannerUrl;
+                : (await readLocationPageMeta(markerId)).bannerUrl;
 
         const saved = await saveLocationPage(markerId, expectedVersion, patch);
 
         if (!saved) {
-            const current = await readLocationPage(markerId);
+            const { version } = await readLocationPageMeta(markerId);
 
             return errorResponse(API_ERRORS.WORLD_LOCATION_CONFLICT, 409, {
-                currentVersion: current.version,
+                currentVersion: version,
             });
         }
 

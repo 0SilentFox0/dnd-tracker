@@ -31,26 +31,22 @@ function LocationPageEditor({
         response,
     });
 
+    const editable = !status.readOnly;
+
     return (
         <div className="space-y-3">
             <LocationBanner
                 campaignId={campaignId}
                 marker={marker}
                 bannerUrl={values.bannerUrl}
-                onBanner={
-                    status.readOnly
-                        ? undefined
-                        : (bannerUrl) => edit({ bannerUrl })
-                }
+                onBanner={editable ? (bannerUrl) => edit({ bannerUrl }) : undefined}
             />
             <LocationTabs active={tab} onSelect={setTab} />
             {tab === 'lore' ? (
                 <LocationLoreTab
                     campaignId={campaignId}
                     doc={values.lore}
-                    onChange={
-                        status.readOnly ? undefined : (lore) => edit({ lore })
-                    }
+                    onChange={editable ? (lore) => edit({ lore }) : undefined}
                 />
             ) : null}
             <LocationSaveStatus

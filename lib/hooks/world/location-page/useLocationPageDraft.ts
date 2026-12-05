@@ -43,6 +43,14 @@ const pick = (page: LocationPageResponse['page']): LocationDraftValues => ({
 
 const hasPending = (r: DraftRef) => Object.keys(r.pending).length > 0;
 
+async function settle(r: DraftRef) {
+    if (r.timer) clearTimeout(r.timer);
+
+    r.timer = null;
+
+    while (r.inFlight) await r.inFlight;
+}
+
 export function useLocationPageDraft({
     campaignId,
     markerId,
@@ -122,11 +130,7 @@ export function useLocationPageDraft({
     const flush = useCallback(async (): Promise<boolean> => {
         const r = ref.current;
 
-        if (r.timer) clearTimeout(r.timer);
-
-        r.timer = null;
-
-        while (r.inFlight) await r.inFlight;
+        await settle(r);
 
         if (hasPending(r) && !r.conflict) {
             r.inFlight = save().finally(() => {
@@ -162,11 +166,7 @@ export function useLocationPageDraft({
     const reload = useCallback(async () => {
         const r = ref.current;
 
-        if (r.timer) clearTimeout(r.timer);
-
-        r.timer = null;
-
-        while (r.inFlight) await r.inFlight;
+        await settle(r);
 
         try {
             const fresh = await getLocationPage(campaignId, markerId);

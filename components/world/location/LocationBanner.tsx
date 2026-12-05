@@ -12,6 +12,8 @@ import { useOptionalNotify } from '@/lib/hooks/common';
 import { useLocationImageUpload } from '@/lib/hooks/world';
 import type { WorldMarker } from '@/types/world';
 
+const BANNER_ACTION = 'rounded-lg border border-hud-rule px-2 py-1 text-xs';
+
 export function LocationBanner({
     campaignId,
     marker,
@@ -70,13 +72,13 @@ export function LocationBanner({
                 {onBanner && bannerUrl && !showDropzone ? (
                     <>
                         <HudButton
-                            className="rounded-lg border border-hud-rule px-2 py-1 text-xs"
+                            className={BANNER_ACTION}
                             onClick={() => setReplacing(true)}
                         >
                             {t('replace')}
                         </HudButton>
                         <HudButton
-                            className="rounded-lg border border-hud-rule px-2 py-1 text-xs"
+                            className={BANNER_ACTION}
                             onClick={() => onBanner(null)}
                         >
                             {t('remove')}
@@ -85,7 +87,7 @@ export function LocationBanner({
                 ) : null}
                 {showDropzone && bannerUrl ? (
                     <HudButton
-                        className="rounded-lg border border-hud-rule px-2 py-1 text-xs"
+                        className={BANNER_ACTION}
                         onClick={() => setReplacing(false)}
                     >
                         {t('cancel')}

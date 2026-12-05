@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { discardWorldMapUpload, uploadLocationImage } from '@/lib/api/world';
+import { uploadLocationImage } from '@/lib/api/world';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     LOCATION_BANNER_MAX_EDGE_PX,
@@ -60,11 +60,5 @@ export function useLocationImageUpload(campaignId: string) {
         [campaignId, t]
     );
 
-    const discard = useCallback(
-        (url: string) =>
-            discardWorldMapUpload(campaignId, url).catch(() => undefined),
-        [campaignId]
-    );
-
-    return { upload, discard, uploading };
+    return { upload, uploading };
 }

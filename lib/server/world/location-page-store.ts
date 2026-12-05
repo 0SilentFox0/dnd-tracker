@@ -47,6 +47,15 @@ export async function readLocationPage(markerId: string) {
     return row ? toLocationPage(row) : emptyLocationPage(markerId);
 }
 
+export async function readLocationPageMeta(markerId: string) {
+    const row = await prisma.worldLocationPage.findUnique({
+        where: { markerId },
+        select: { bannerUrl: true, version: true },
+    });
+
+    return row ?? { bannerUrl: null, version: 0 };
+}
+
 export type LocationPagePatch = {
     bannerUrl?: string | null;
     kind?: string | null;

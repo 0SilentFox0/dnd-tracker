@@ -13,7 +13,6 @@ import { resizeImageToBlob } from '@/lib/utils/common/image-resize';
 
 vi.mock('@/lib/api/world', () => ({
     uploadLocationImage: vi.fn(),
-    discardWorldMapUpload: vi.fn(),
 }));
 vi.mock('@/lib/utils/common/image-resize', async (orig) => ({
     ...(await orig<object>()),
