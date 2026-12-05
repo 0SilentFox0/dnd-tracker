@@ -3,7 +3,12 @@ export {
     useWorldEditorData,
     useWorldSelection,
 } from './editor-page';
-export { worldKeys } from './keys';
+export { locationPageKeys, worldKeys } from './keys';
+export {
+    useLocationImageUpload,
+    useLocationPage,
+    useLocationPageDraft,
+} from './location-page';
 export {
     type HintPointer,
     useWorldMapGeometry,

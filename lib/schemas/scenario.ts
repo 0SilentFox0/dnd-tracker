@@ -31,39 +31,47 @@ const srcOk = (v: unknown) =>
     (typeof v === 'string' &&
         (isHostedOnProjectStorage(v) || isBundledStaticAsset(v)));
 
-const imageAttrsOk = (attrs: Record<string, unknown> | undefined) => {
-    const { mediaId, src, alt, caption } = attrs ?? {};
+type ImageAttrs = Record<string, unknown> | undefined;
 
-    const short = (v: unknown) =>
-        v == null || (typeof v === 'string' && v.length <= 300);
+export const shortImageText = (v: unknown) =>
+    v == null || (typeof v === 'string' && v.length <= 300);
+
+const imageAttrsOk = (attrs: ImageAttrs) => {
+    const { mediaId, src, alt, caption } = attrs ?? {};
 
     return (
         typeof mediaId === 'string' &&
         MEDIA_ID.test(mediaId) &&
         srcOk(src) &&
-        short(alt) &&
-        short(caption)
+        shortImageText(alt) &&
+        shortImageText(caption)
     );
 };
 
-export const richNodeSchema: z.ZodType<RichNode> = z.lazy(() =>
-    z
-        .object({
-            type: z.enum(NODE_TYPES),
-            attrs: attrsSchema.optional(),
-            content: z.array(richNodeSchema).optional(),
-            marks: z.array(markSchema).optional(),
-            text: z.string().optional(),
-        })
-        .refine((n) => n.type !== 'image' || imageAttrsOk(n.attrs), {
-            message: 'scenario.validation.image',
-        })
-);
+/** A rich-doc schema whose image nodes must pass `imageOk`. */
+export function richDocSchemaWith(
+    imageOk: (attrs: ImageAttrs) => boolean,
+    message: string
+) {
+    const node: z.ZodType<RichNode> = z.lazy(() =>
+        z
+            .object({
+                type: z.enum(NODE_TYPES),
+                attrs: attrsSchema.optional(),
+                content: z.array(node).optional(),
+                marks: z.array(markSchema).optional(),
+                text: z.string().optional(),
+            })
+            .refine((n) => n.type !== 'image' || imageOk(n.attrs), { message })
+    );
 
-const docSchema = z.object({
-    type: z.literal('doc'),
-    content: z.array(richNodeSchema),
-});
+    return z.object({ type: z.literal('doc'), content: z.array(node) });
+}
+
+const richDocSchema = richDocSchemaWith(
+    imageAttrsOk,
+    'scenario.validation.image'
+);
 
 const idSchema = z.string().min(1).max(40);
 
@@ -80,8 +88,8 @@ const markerRefSchema = z.object({ mapId: idSchema, markerId: idSchema });
 
 const rowSchema = z.object({
     id: idSchema,
-    story: docSchema,
-    notes: docSchema,
+    story: richDocSchema,
+    notes: richDocSchema,
     slide: z
         .object({ deckId: idSchema, slideId: z.string().min(1).max(64) })
         .optional(),

@@ -26,10 +26,14 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
     ),
     removeWorldMapFiles: vi.fn(async () => undefined),
     createWorldMapUploadTicket: vi.fn(),
+    createLocationUploadTicket: vi.fn(),
+    ownedLocationPath: vi.fn(() => null),
+    removeLocationFiles: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/db', () => {
     const prisma: Record<string, unknown> = {
         $executeRaw: vi.fn(async () => 1),
+        worldLocationPage: { count: vi.fn(async () => 0) },
         $transaction: async (fn: (tx: unknown) => unknown) => fn(prisma),
         worldMap: {
             findMany: vi.fn(async () => []),
@@ -400,6 +404,52 @@ describe('world API', () => {
         });
     });
 
+    describe('POST upload-url', () => {
+        const upload = () =>
+            import('@/app/api/campaigns/[id]/world/upload-url/route');
+
+        const ticket = { ok: true, value: { path: 'p' } };
+
+        it('issues a location ticket for kind location', async () => {
+            vi.mocked(storage.createLocationUploadTicket).mockResolvedValue(
+                ticket as never
+            );
+
+            const res = await (
+                await upload()
+            ).POST(
+                json('POST', {
+                    size: 10,
+                    contentType: 'image/webp',
+                    kind: 'location',
+                }),
+                ctx()
+            );
+
+            expect(res.status).toBe(200);
+            expect(storage.createLocationUploadTicket).toHaveBeenCalledWith(
+                'c1',
+                'image/webp'
+            );
+            expect(storage.createWorldMapUploadTicket).not.toHaveBeenCalled();
+        });
+
+        it('defaults to the map ticket', async () => {
+            vi.mocked(storage.createWorldMapUploadTicket).mockResolvedValue(
+                ticket as never
+            );
+
+            await (
+                await upload()
+            ).POST(json('POST', { size: 10, contentType: 'image/webp' }), ctx());
+
+            expect(storage.createWorldMapUploadTicket).toHaveBeenCalledWith(
+                'c1',
+                'image/webp'
+            );
+        });
+    });
+
     describe('POST discard-upload', () => {
         const discard = () =>
             import('@/app/api/campaigns/[id]/world/discard-upload/route');
@@ -415,6 +465,33 @@ describe('world API', () => {
             expect(storage.removeWorldMapFiles).toHaveBeenCalledWith('c1', [
                 img('z'),
             ]);
+        });
+
+        it('removes an unused location image through the location owner', async () => {
+            vi.mocked(storage.ownedLocationPath).mockReturnValueOnce('p');
+
+            expect(
+                (
+                    await (
+                        await discard()
+                    ).POST(json('POST', { imageUrl: img('loc') }), ctx())
+                ).status
+            ).toBe(200);
+            expect(storage.removeLocationFiles).toHaveBeenCalledWith('c1', [
+                img('loc'),
+            ]);
+            expect(storage.removeWorldMapFiles).not.toHaveBeenCalled();
+        });
+
+        it('keeps a location image used as a banner', async () => {
+            vi.mocked(storage.ownedLocationPath).mockReturnValueOnce('p');
+            vi.mocked(prisma.worldLocationPage.count).mockResolvedValueOnce(1);
+
+            await (
+                await discard()
+            ).POST(json('POST', { imageUrl: img('loc') }), ctx());
+
+            expect(storage.removeLocationFiles).not.toHaveBeenCalled();
         });
 
         it('не чіпає файл, який використовує карта', async () => {

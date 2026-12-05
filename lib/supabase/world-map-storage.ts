@@ -1,4 +1,5 @@
 import {
+    LOCATION_UPLOAD_PREFIX,
     MAX_WORLD_MAP_BYTES,
     WORLD_MAP_FORMATS,
     WORLD_MAP_UPLOAD_TYPES,
@@ -21,3 +22,15 @@ export const createWorldMapUploadTicket = (
 ) => worldMaps.createTicket(campaignId, contentType);
 export const ownedWorldMapPath = worldMaps.ownedPath;
 export const removeWorldMapFiles = worldMaps.remove;
+
+const locationOwner = (campaignId: string) =>
+    `${campaignId}/${LOCATION_UPLOAD_PREFIX}`;
+
+export const createLocationUploadTicket = (
+    campaignId: string,
+    contentType: WorldUploadRequest['contentType']
+) => worldMaps.createTicket(locationOwner(campaignId), contentType);
+export const ownedLocationPath = (campaignId: string, url: string) =>
+    worldMaps.ownedPath(locationOwner(campaignId), url);
+export const removeLocationFiles = (campaignId: string, urls: string[]) =>
+    worldMaps.remove(locationOwner(campaignId), urls);

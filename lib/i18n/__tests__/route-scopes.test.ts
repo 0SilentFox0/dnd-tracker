@@ -98,7 +98,7 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/world',
-        ns: ['scenario', 'scenarioGraph', 'show', 'acquaintances', 'music', 'maps', 'tileLabels', 'quests', 'rest', 'contentCopy'],
+        ns: ['scenarioGraph', 'show', 'acquaintances', 'music', 'maps', 'tileLabels', 'quests', 'rest', 'contentCopy'],
         reason: PACK,
     },
     {

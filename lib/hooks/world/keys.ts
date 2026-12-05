@@ -14,3 +14,8 @@ export const worldKeys = {
     trail: (campaignId: string, mapId: string) =>
         ['world-trail', campaignId, mapId] as const,
 };
+
+export const locationPageKeys = {
+    detail: (campaignId: string, markerId: string) =>
+        ['world-location-page', campaignId, markerId] as const,
+};

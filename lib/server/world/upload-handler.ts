@@ -5,9 +5,12 @@ import {
     worldDiscardUploadSchema,
     worldUploadRequestSchema,
 } from '@/lib/schemas/world';
+import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
 import { worldImageInUse } from '@/lib/server/world/map-store';
 import {
+    createLocationUploadTicket,
     createWorldMapUploadTicket,
+    ownedLocationPath,
     ownedWorldMapPath,
     removeWorldMapFiles,
 } from '@/lib/supabase/world-map-storage';
@@ -21,10 +24,12 @@ export function issueWorldUploadHandler(req: Request, campaignId: string) {
 
         if (body instanceof NextResponse) return body;
 
-        const ticket = await createWorldMapUploadTicket(
-            campaignId,
-            body.contentType
-        );
+        const issue =
+            body.kind === 'location'
+                ? createLocationUploadTicket
+                : createWorldMapUploadTicket;
+
+        const ticket = await issue(campaignId, body.contentType);
 
         return ticket.ok
             ? NextResponse.json(ticket.value)
@@ -37,6 +42,12 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
         const body = await parseBody(worldDiscardUploadSchema, req);
 
         if (body instanceof NextResponse) return body;
+
+        if (ownedLocationPath(campaignId, body.imageUrl)) {
+            await discardUnusedLocationFile(campaignId, body.imageUrl);
+
+            return NextResponse.json({ ok: true });
+        }
 
         if (!ownedWorldMapPath(campaignId, body.imageUrl))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);

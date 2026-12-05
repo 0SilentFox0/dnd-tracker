@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { LocationPageDialog } from '@/components/world/location/LocationPageDialog';
 import {
     BUBBLE_ACTIONS,
     bubbleButton,
@@ -43,6 +44,8 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
 
     const [creating, setCreating] = useState(false);
 
+    const [pageOpen, setPageOpen] = useState(false);
+
     const sheet = useIsMobile();
 
     const onMap = useMediaQuery(DESKTOP_QUERY);
@@ -57,21 +60,35 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
         ? maps.find((x) => x.id === marker.childMapId)
         : undefined;
 
+    const pageDialog = (
+        <LocationPageDialog
+            campaignId={campaignId}
+            marker={marker}
+            open={pageOpen}
+            onOpenChange={setPageOpen}
+        />
+    );
+
+    const bubbleActions = { ...actions, onOpenPage: () => setPageOpen(true) };
+
     if (onMap)
         return (
-            <MarkerBubble
-                marker={shown}
-                actions={{
-                    ...actions,
-                    onOpenMap: marker.childMapId
-                        ? () => m.openMap(marker.childMapId)
-                        : undefined,
-                }}
-            />
+            <>
+                <MarkerBubble
+                    marker={shown}
+                    actions={{
+                        ...bubbleActions,
+                        onOpenMap: marker.childMapId
+                            ? () => m.openMap(marker.childMapId)
+                            : undefined,
+                    }}
+                />
+                {pageDialog}
+            </>
         );
 
     return (
-        <MarkerBubble marker={shown} actions={actions} embedded={sheet}>
+        <MarkerBubble marker={shown} actions={bubbleActions} embedded={sheet}>
             <div className="min-w-0 flex-1 space-y-2">
                 <Input
                     aria-label={t('name')}
@@ -222,6 +239,7 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
                 onOpenChange={setCreating}
                 parentMarker={{ id: marker.id, name: marker.name }}
             />
+            {pageDialog}
         </MarkerBubble>
     );
 }

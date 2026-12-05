@@ -88,3 +88,17 @@ export const WORLD_DEFAULT_POINT_NAMES: readonly string[] = [
     '\u041d\u043e\u0432\u0430 \u0442\u043e\u0447\u043a\u0430',
 ];
 /* eslint-enable no-restricted-syntax */
+
+export const LOCATION_BANNER_MAX_EDGE_PX = 2000;
+export const LOCATION_BANNER_UPLOAD_QUALITY = 0.82;
+export const LOCATION_IMAGE_MAX_EDGE_PX = 1600;
+export const LOCATION_UPLOAD_PREFIX = 'location';
+export const LOCATION_PAGE_MAX_BYTES = 512 * 1024;
+export const LOCATION_KIND_MAX = 40;
+export const LOCATION_TAGS_MAX = 20;
+export const LOCATION_TAG_MAX = 40;
+export const LOCATION_FIELDS_MAX = 30;
+export const LOCATION_FIELD_KEY_MAX = 60;
+export const LOCATION_FIELD_VALUE_MAX = 300;
+export const LOCATION_AUTOSAVE_MS = 1500;
+export const LOCATION_PAGE_STALE_MS = 5 * 60_000;

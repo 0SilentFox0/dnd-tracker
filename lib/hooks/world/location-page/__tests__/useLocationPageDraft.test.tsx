@@ -1,0 +1,190 @@
+// @vitest-environment happy-dom
+import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useLocationPageDraft } from '../useLocationPageDraft';
+
+import { ApiError } from '@/lib/api/client';
+import { getLocationPage, saveLocationPage } from '@/lib/api/world';
+import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
+import type {
+    LocationPage,
+    LocationPageResponse,
+} from '@/types/world-location';
+
+vi.mock('@/lib/api/world', () => ({
+    getLocationPage: vi.fn(),
+    saveLocationPage: vi.fn(),
+}));
+
+const doc = (text: string) => ({
+    type: 'doc' as const,
+    content: [
+        {
+            type: 'paragraph' as const,
+            content: [{ type: 'text' as const, text }],
+        },
+    ],
+});
+
+const page = (over: Partial<LocationPage> = {}): LocationPage => ({
+    markerId: 'k1',
+    bannerUrl: null,
+    gallery: [],
+    kind: null,
+    lore: doc('a'),
+    facts: { tags: [], fields: [], text: doc('') },
+    inside: doc(''),
+    battleIds: [],
+    trackIds: [],
+    rollTables: [],
+    version: 1,
+    ...over,
+});
+
+const response = (canEdit = true, over: Partial<LocationPage> = {}) =>
+    ({ page: page(over), canEdit }) as LocationPageResponse;
+
+const setup = (res: LocationPageResponse) => {
+    const client = new QueryClient();
+
+    const wrapper = ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+
+    return renderHook(
+        () =>
+            useLocationPageDraft({
+                campaignId: 'c1',
+                markerId: 'k1',
+                response: res,
+            }),
+        { wrapper }
+    );
+};
+
+const conflict = () =>
+    new ApiError('conflict', 409, '/x', { issues: { currentVersion: 4 } });
+
+describe('useLocationPageDraft', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.mocked(saveLocationPage).mockImplementation(async (_c, _m, body) =>
+            response(true, { version: body.expectedVersion + 1 })
+        );
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.clearAllMocks();
+    });
+
+    it('debounces edits into one save with expectedVersion', async () => {
+        const { result } = setup(response());
+
+        act(() => result.current.edit({ lore: doc('b') }));
+        act(() => result.current.edit({ kind: 'city' }));
+
+        expect(result.current.status.state).toBe('dirty');
+        expect(saveLocationPage).not.toHaveBeenCalled();
+
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(saveLocationPage).toHaveBeenCalledOnce();
+        expect(saveLocationPage).toHaveBeenCalledWith('c1', 'k1', {
+            expectedVersion: 1,
+            lore: doc('b'),
+            kind: 'city',
+        });
+        expect(result.current.status.state).toBe('saved');
+    });
+
+    it('sends the next save with the bumped version', async () => {
+        const { result } = setup(response());
+
+        act(() => result.current.edit({ kind: 'a' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+        act(() => result.current.edit({ kind: 'b' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(vi.mocked(saveLocationPage).mock.calls[1][2]).toEqual({
+            expectedVersion: 2,
+            kind: 'b',
+        });
+    });
+
+    it('surfaces a conflict and stops autosaving', async () => {
+        vi.mocked(saveLocationPage).mockRejectedValueOnce(conflict());
+
+        const { result } = setup(response());
+
+        act(() => result.current.edit({ kind: 'a' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(result.current.status.state).toBe('conflict');
+
+        act(() => result.current.edit({ kind: 'b' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(saveLocationPage).toHaveBeenCalledOnce();
+        expect(result.current.status.state).toBe('conflict');
+        expect(result.current.values.kind).toBe('b');
+    });
+
+    it('reload replaces local values with the server page and clears the conflict', async () => {
+        vi.mocked(saveLocationPage).mockRejectedValueOnce(conflict());
+        vi.mocked(getLocationPage).mockResolvedValue(
+            response(true, { version: 4, kind: 'server' })
+        );
+
+        const { result } = setup(response());
+
+        act(() => result.current.edit({ kind: 'mine' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+        await act(() => result.current.actions.reload());
+
+        expect(result.current.status.state).toBe('saved');
+        expect(result.current.values.kind).toBe('server');
+
+        act(() => result.current.edit({ kind: 'next' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(vi.mocked(saveLocationPage).mock.calls[1][2]).toMatchObject({
+            expectedVersion: 4,
+        });
+    });
+
+    it('keeps the edit and reports an error on a failed save', async () => {
+        vi.mocked(saveLocationPage).mockRejectedValueOnce(
+            new ApiError('boom', 500, '/x')
+        );
+
+        const { result } = setup(response());
+
+        act(() => result.current.edit({ kind: 'a' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(result.current.status.state).toBe('error');
+
+        await act(() => result.current.actions.flush());
+
+        expect(vi.mocked(saveLocationPage).mock.calls[1][2]).toMatchObject({
+            kind: 'a',
+        });
+        expect(result.current.status.state).toBe('saved');
+    });
+
+    it('is read-only for players: edits are ignored and nothing is saved', async () => {
+        const { result } = setup(response(false));
+
+        act(() => result.current.edit({ lore: doc('hack') }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(result.current.status.readOnly).toBe(true);
+        expect(result.current.status.state).toBe('saved');
+        expect(result.current.values.lore).toEqual(doc('a'));
+        expect(saveLocationPage).not.toHaveBeenCalled();
+    });
+});

@@ -33,6 +33,7 @@ export function WorldPlayScene({
         marker && !play.details.open ? (
             <PlayerMarkerBubble
                 key={marker.id}
+                campaignId={campaignId}
                 marker={applyLayerStyle([marker], play.layers.items)[0]}
                 embedded={!isDesktop}
                 actions={{

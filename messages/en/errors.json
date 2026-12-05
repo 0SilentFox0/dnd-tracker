@@ -277,6 +277,7 @@
   "critEffectUnknown": "Unknown crit effect",
   "worldMapNotFound": "Map not found",
   "worldMarkerNotFound": "Marker not found",
+  "worldLocationConflict": "The location page was changed in another tab — reload it",
   "worldRootExists": "The root map already exists",
   "worldMapsLimit": "Too many maps",
   "worldMarkersLimit": "Too many markers on the map",

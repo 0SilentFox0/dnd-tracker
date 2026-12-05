@@ -241,6 +241,10 @@
         "heading": "Layers",
         "b0": "On the \"Layers\" panel (\"Build\" mode) create a layer: name, color and visibility, which is DM only, everyone or chosen heroes. A new marker goes into the active layer; a marker's layer can be changed in its card. A layer can carry an overlay image: upload it, press \"Position\" and drag it or resize by the corners, and the slider sets opacity. Fog clips the image the same way it clips the map.",
         "b1": "When deleting a layer with markers, choose to keep the markers (they become visible to everyone who sees the map) or delete them with the layer. \"Through the hero's eyes\" shows layers exactly as the hero sees them."
+      },
+      "s7": {
+        "heading": "Location page",
+        "b0": "Click “Open page” in a marker bubble: a banner and a Lore tab with rich text, tables and images. Text marked as a secret is hidden from players, and the page is visible exactly when its marker is. Changes save automatically; if the page was changed in another tab meanwhile, the editor offers to reload it."
       }
     }
   },

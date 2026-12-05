@@ -1127,7 +1127,7 @@ model WorldMap {
 
 model WorldMarker {
   quests        Quest[]
-  id            String           @id @default(cuid())
+  id            String             @id @default(cuid())
   mapId         String
   kind          String
   x             Float
@@ -1138,22 +1138,43 @@ model WorldMarker {
   color         String?
   dmNote        String?
   description   String?
-  alwaysVisible Boolean          @default(false)
-  sortOrder     Int              @default(0)
+  alwaysVisible Boolean            @default(false)
+  sortOrder     Int                @default(0)
   layerId       String?
   labelMode     String?
   fillOpacity   Float?
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
-  map           WorldMap         @relation("MapMarkers", fields: [mapId], references: [id], onDelete: Cascade)
-  layer         WorldLayer?      @relation(fields: [layerId], references: [id], onDelete: NoAction)
-  childMap      WorldMap?        @relation("NestedMap")
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  map           WorldMap           @relation("MapMarkers", fields: [mapId], references: [id], onDelete: Cascade)
+  layer         WorldLayer?        @relation(fields: [layerId], references: [id], onDelete: NoAction)
+  childMap      WorldMap?          @relation("NestedMap")
   notes         WorldNote[]
   arrivals      WorldTravelLog[]
+  locationPage  WorldLocationPage?
 
   @@index([mapId, sortOrder])
   @@index([layerId])
   @@map("world_markers")
+}
+
+model WorldLocationPage {
+  id         String      @id @default(cuid())
+  markerId   String      @unique
+  bannerUrl  String?
+  gallery    Json        @default("[]")
+  kind       String?
+  lore       Json        @default("{\"type\":\"doc\",\"content\":[]}")
+  facts      Json        @default("{\"tags\":[],\"fields\":[],\"text\":{\"type\":\"doc\",\"content\":[]}}")
+  inside     Json        @default("{\"type\":\"doc\",\"content\":[]}")
+  battleIds  String[]    @default([])
+  trackIds   String[]    @default([])
+  rollTables Json        @default("[]")
+  version    Int         @default(1)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  marker     WorldMarker @relation(fields: [markerId], references: [id], onDelete: Cascade)
+
+  @@map("world_location_pages")
 }
 
 model WorldLayer {
