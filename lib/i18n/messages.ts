@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE, type Locale, LOCALES, type Namespace } from './config';
 import { localSource } from './local-source';
 
 import { WHATS_NEW_SHOWN } from '@/lib/onboarding/whats-new';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 type Messages = Record<string, unknown>;
 
@@ -24,7 +25,15 @@ function deepMerge(base: Messages, override: Messages): Messages {
     return result;
 }
 
-export async function loadMessages(
+const MERGES: readonly (readonly [string, string])[] = [
+    ...new Map(
+        (SYSTEM_META as readonly SystemMeta[]).flatMap(({ i18n }) =>
+            Object.entries(i18n.merge ?? {})
+        )
+    ),
+];
+
+async function loadMessagesRaw(
     locale: Locale,
     namespaces: readonly Namespace[]
 ): Promise<Messages> {
@@ -45,6 +54,27 @@ export async function loadMessages(
     );
 
     return Object.fromEntries(entries);
+}
+
+export async function loadMessages(
+    locale: Locale,
+    namespaces: readonly Namespace[]
+): Promise<Messages> {
+    const loaded = await loadMessagesRaw(locale, namespaces);
+
+    for (const [source, target] of MERGES) {
+        const own = loaded[source];
+
+        if (!isPlainObject(own)) continue;
+
+        delete loaded[source];
+
+        const base = loaded[target];
+
+        loaded[target] = deepMerge(isPlainObject(base) ? base : {}, own);
+    }
+
+    return loaded;
 }
 
 export function trimWhatsNew(messages: Messages): Messages {

@@ -128,151 +128,6 @@
         }
       }
     },
-    "wfrpArmour": {
-      "label": "WFRP: Armour",
-      "fields": {
-        "head": "Head",
-        "body": "Body",
-        "arm": "Arms",
-        "leg": "Legs"
-      }
-    },
-    "wfrpWard": {
-      "label": "WFRP: Ward",
-      "fields": {
-        "value": "Threshold (d10 ≥)",
-        "vs": {
-          "magical": "Magical only",
-          "ranged": "Ranged only"
-        }
-      }
-    },
-    "wfrpSize": {
-      "label": "WFRP: Size",
-      "fields": {
-        "size": "Size"
-      },
-      "options": {
-        "size": {
-          "tiny": "Tiny",
-          "little": "Little",
-          "small": "Small",
-          "average": "Average",
-          "large": "Large",
-          "enormous": "Enormous",
-          "monstrous": "Monstrous"
-        }
-      }
-    },
-    "wfrpPsychology": {
-      "label": "WFRP: Psychology",
-      "fields": {
-        "psychology": "Kind",
-        "value": "Value (X)",
-        "ignoreImmunity": "Also frightens (undead)"
-      },
-      "options": {
-        "psychology": {
-          "fear": "Fear",
-          "terror": "Terror"
-        }
-      }
-    },
-    "wfrpPassion": {
-      "label": "WFRP: Passion",
-      "fields": {
-        "passion": "Kind",
-        "group": "Target group"
-      },
-      "options": {
-        "passion": {
-          "frenzy": "Frenzy",
-          "hatred": "Hatred",
-          "animosity": "Animosity"
-        }
-      }
-    },
-    "wfrpAttack": {
-      "label": "WFRP: Trait attack",
-      "fields": {
-        "attack": "Attack",
-        "damage": "Damage +X",
-        "rangeFt": "Range, feet",
-        "magical": "Magical",
-        "breath": "Breath type",
-        "free": "Free attack"
-      },
-      "options": {
-        "attack": {
-          "bite": "Bite",
-          "claw": "Claw",
-          "breath": "Breath",
-          "weapon": "Weapon",
-          "ranged": "Ranged"
-        },
-        "breath": {
-          "acid": "Acid",
-          "cold": "Cold",
-          "electricity": "Electricity",
-          "fire": "Fire",
-          "poison": "Poison",
-          "smoke": "Smoke"
-        }
-      }
-    },
-    "wfrpTalent": {
-      "label": "WFRP: Talent",
-      "fields": {
-        "talent": "Talent"
-      },
-      "options": {
-        "talent": {
-          "ambidextrous": "Ambidextrous",
-          "dualWielder": "Dual Wielder",
-          "trickRider": "Trick Rider"
-        }
-      }
-    },
-    "wfrpCreature": {
-      "label": "WFRP: Creature trait",
-      "fields": {
-        "trait": "Trait",
-        "rating": "Rating"
-      },
-      "options": {
-        "trait": {
-          "swarm": "Swarm",
-          "fly": "Fly",
-          "painless": "Painless",
-          "undead": "Undead"
-        }
-      }
-    },
-    "wfrpTestMod": {
-      "label": "WFRP: Test modifier",
-      "fields": {
-        "test": "Test key (e.g. lore, lore:law, wp, magick)",
-        "sl": "SL",
-        "advantage": "Mode",
-        "difficultyStep": "Difficulty steps (+ easier)",
-        "target": "Who",
-        "rangeFt": "Aura (ft)"
-      },
-      "options": {
-        "advantage": {
-          "advantage": "Advantage",
-          "disadvantage": "Disadvantage"
-        },
-        "target": {
-          "self": "Self",
-          "allAllies": "All allies",
-          "allEnemies": "All enemies"
-        }
-      }
-    },
-    "wfrpRegenerate": {
-      "label": "WFRP: Regenerate"
-    },
     "forcedAction": {
       "label": "Forced action"
     },
@@ -307,104 +162,6 @@
           "floor": "Minimum value",
           "missToHit": "Miss becomes hit",
           "addDice": "Add dice"
-        }
-      }
-    },
-    "wfrpCastMod": {
-      "label": "WFRP: Casting modifier",
-      "fields": {
-        "direction": "Applies to",
-        "sl": "SL",
-        "target": "Who gets it"
-      },
-      "options": {
-        "direction": {
-          "outgoing": "Own casting",
-          "incoming": "Casts aimed at the bearer",
-          "dispel": "Dispelling"
-        },
-        "target": {
-          "self": "Self",
-          "allAllies": "All allies",
-          "allEnemies": "All enemies"
-        }
-      }
-    },
-    "wfrpFortune": {
-      "label": "WFRP: Temporary Fortune",
-      "fields": {
-        "pool": "Pool",
-        "gain": "Points",
-        "perSl": "Extra point per N SL",
-        "rounds": "Rounds"
-      },
-      "options": {
-        "pool": {
-          "fortune": "Fortune",
-          "fate": "Fate"
-        }
-      }
-    },
-    "wfrpCleanse": {
-      "label": "WFRP: Remove conditions",
-      "fields": {
-        "conditions": "Conditions (keys, any, psychology)",
-        "levels": "Levels (1-5)",
-        "perSl": "+1 level per N SL",
-        "affects": "Whom"
-      },
-      "options": {
-        "affects": {
-          "self": "Caster",
-          "targets": "Targets"
-        }
-      }
-    },
-    "wfrpDowntimeMod": {
-      "label": "WFRP: Downtime modifier",
-      "fields": {
-        "endeavour": "Endeavour",
-        "skill": "Skill key (optional)",
-        "sl": "SL",
-        "unitsSl": "Unit die as SL",
-        "coins": "Extra coins (earn)",
-        "altSkills": "Alternative skills (earn)"
-      },
-      "options": {
-        "endeavour": {
-          "earn": "Earn",
-          "train": "Train",
-          "tend": "Tend",
-          "any": "Any"
-        }
-      }
-    },
-    "wfrpSpellList": {
-      "label": "WFRP: Spell lists",
-      "fields": {
-        "spellLists": "Spell lists"
-      }
-    },
-    "wfrpWeaponQuality": {
-      "label": "WFRP: Weapon quality",
-      "fields": {
-        "appliesTo": "Applies to",
-        "damage": "Damage formula",
-        "damageMode": "Damage mode",
-        "qualities": "Qualities",
-        "ignoreAp": "Ignores AP",
-        "magical": "Magical"
-      },
-      "options": {
-        "appliesTo": {
-          "melee": "Melee attacks",
-          "ranged": "Ranged attacks",
-          "all": "All attacks",
-          "unarmed": "Unarmed attacks"
-        },
-        "damageMode": {
-          "add": "Add to damage",
-          "set": "Replace damage"
         }
       }
     },
@@ -449,98 +206,6 @@
       "fields": {
         "bright": "Bright light radius (ft)",
         "dim": "Additional dim light (ft)"
-      }
-    },
-    "wfrpCrit": {
-      "label": "WFRP: Heal or stabilise crits",
-      "fields": {
-        "op": "Action",
-        "count": "Crits healed",
-        "perSl": "+1 per N SL",
-        "rounds": "Rounds (stabilise)"
-      },
-      "options": {
-        "op": {
-          "heal": "Heal",
-          "stabilise": "Stabilise"
-        }
-      }
-    },
-    "wfrpCorruption": {
-      "label": "WFRP: Corruption",
-      "fields": {
-        "delta": "Change (-3..3)",
-        "perSl": "+1 per N SL",
-        "test": "Resist test (data)"
-      }
-    },
-    "wfrpAilment": {
-      "label": "WFRP: Ailment",
-      "fields": {
-        "ailment": "Ailment",
-        "op": "Action",
-        "label": "Name (optional)",
-        "when": "Only",
-        "test": "Resist test (data)"
-      },
-      "options": {
-        "ailment": {
-          "festering": "Festering wound",
-          "disease": "Disease"
-        },
-        "op": {
-          "inflict": "Inflict",
-          "cure": "Cure"
-        },
-        "when": {
-          "wounded": "Wounded targets"
-        }
-      }
-    },
-    "wfrpOnCritTaken": {
-      "label": "WFRP: Reaction to a crit",
-      "fields": {
-        "test": "Test",
-        "difficulty": "Difficulty",
-        "onFail": "On failure (data)"
-      }
-    },
-    "wfrpNoFortune": {
-      "label": "WFRP: No Fortune"
-    },
-    "wfrpIgnoreConditionMods": {
-      "label": "WFRP: Ignore condition penalties",
-      "fields": {
-        "scope": "Scope"
-      },
-      "options": {
-        "scope": {
-          "all": "All conditions",
-          "mental": "Mental"
-        }
-      }
-    },
-    "wfrpAdvantageDrain": {
-      "label": "WFRP: Drain Advantage",
-      "fields": {
-        "rangeFt": "Range (ft)"
-      }
-    },
-    "wfrpReroll": {
-      "label": "WFRP: Free reroll",
-      "fields": {
-        "on": "Applies to",
-        "mode": "Mode"
-      },
-      "options": {
-        "on": {
-          "failedTest": "Failed test",
-          "critInflicted": "Critical inflicted"
-        },
-        "mode": {
-          "reroll": "Reroll",
-          "keepBetter": "Keep better"
-        }
       }
     }
   },
@@ -839,16 +504,6 @@
     "minTargets": "min targets",
     "maxTargets": "max targets",
     "spellSlots": "spell slots",
-    "wfrpWs": "Weapon Skill",
-    "wfrpBs": "Ballistic Skill",
-    "wfrpS": "Strength",
-    "wfrpT": "Toughness",
-    "wfrpI": "Initiative",
-    "wfrpAg": "Agility",
-    "wfrpDex": "Dexterity",
-    "wfrpInt": "Intelligence",
-    "wfrpWp": "Willpower",
-    "wfrpFel": "Fellowship",
     "strength": "Strength",
     "dexterity": "Dexterity",
     "constitution": "Constitution",
@@ -966,53 +621,6 @@
       "sleightOfHand": "Sleight of Hand",
       "stealth": "Stealth",
       "survival": "Survival"
-    },
-    "wfrpSkills": {
-      "athletics": "Athletics",
-      "charm": "Charm",
-      "climb": "Climb",
-      "cool": "Cool",
-      "drink": "Drink",
-      "dodge": "Dodge",
-      "drive": "Drive",
-      "endurance": "Endurance",
-      "entertain": "Entertain",
-      "gamble": "Gamble",
-      "gossip": "Gossip",
-      "haggle": "Haggle",
-      "intimidate": "Intimidate",
-      "intuition": "Intuition",
-      "leadership": "Leadership",
-      "navigation": "Navigation",
-      "survival": "Outdoor survival",
-      "perception": "Perception",
-      "ride": "Ride",
-      "row": "Row",
-      "stealth": "Stealth",
-      "swim": "Swim",
-      "melee": "Melee",
-      "ranged": "Ranged",
-      "animal-care": "Animal care",
-      "channelling": "Channelling",
-      "evaluate": "Evaluate",
-      "heal": "Heal",
-      "lockpicking": "Lockpicking",
-      "pray": "Pray",
-      "research": "Research",
-      "signs": "Secret signs",
-      "traps": "Set trap",
-      "sleight-of-hand": "Sleight of hand",
-      "track": "Track",
-      "lore": "Lore",
-      "language": "Language",
-      "trade": "Trade",
-      "art": "Art",
-      "performance": "Performance",
-      "bribery": "Bribery",
-      "charm-animal": "Charm animal",
-      "animal-training": "Animal training",
-      "sail": "Sail",
-      "play": "Play"
     },
     "kinds": {
       "light": "light armor",
@@ -1281,16 +889,6 @@
       "pull": "pull {feet} ft toward the caster",
       "moveTo": "move up to {feet} ft toward the chosen cell",
       "teleportTo": "teleport up to {feet} ft to the chosen cell",
-      "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+{vs, select, magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
-      "wfrpSize": "Size: {size}",
-      "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
-      "wfrpAttack": "{attack} +{damage}{magical, select, yes {, magical} other {}}",
-      "wfrpTalent": "{talent}",
-      "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
-      "wfrpRegenerate": "Regenerate",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}",
       "forcedAction": "forced at turn start: {action}",
       "randomOfWeighted": "random d{sides}: {items}",
       "randomOfItem": "{range}: {effect}",
@@ -1304,13 +902,6 @@
         "missToHit": "{roll}: a miss by up to {maxMiss} becomes a hit{hasRange, select, yes { within {rangeFeet} ft} other {}}",
         "addDice": "{roll}: add or subtract {dice}{hasRange, select, yes { within {rangeFeet} ft} other {}}"
       },
-      "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
-      "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
-      "wfrpSkillSpec": "{skill} ({spec})",
-      "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {coin} other {coins}}} other {}}{hasAlt, select, yes {, or via {alt}} other {}}",
-      "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions}",
-      "wfrpSpellList": "Opens spell lists: {lists}",
-      "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
       "movementMode": {
         "fly": "can fly",
         "climb": "can climb",
@@ -1328,15 +919,7 @@
         "ethereal": "moves to the Ethereal Plane × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}",
         "engulfed": "swallowed × {rounds}{hasEscape, select, yes { (escape: {ability} DC {dc})} other {}}{hasDot, select, yes {, {type} {amount}/round} other {}}"
       },
-      "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further",
-      "wfrpCrit": "{op, select, stabilise {Stabilises the dying} other {Heals {count, plural, one {# critical wound} other {# critical wounds}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}}}",
-      "wfrpCorruption": "Corruption {delta}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
-      "wfrpAilment": "{op, select, cure {Cures} other {Inflicts}} {ailment, select, festering {a festering wound} other {a disease}}{wounded, select, yes { (wounded targets)} other {}}",
-      "wfrpOnCritTaken": "After a critical wound: {test} test ({difficulty}), failure applies conditions",
-      "wfrpNoFortune": "Cannot spend Fortune",
-      "wfrpIgnoreConditionMods": "Ignores {scope, select, mental {mental} other {all}} condition penalties",
-      "wfrpAdvantageDrain": "Enemies within {range} ft lose Advantage each round",
-      "wfrpReroll": "{on, select, critInflicted {Rolls the critical table twice, keeps the better} other {Rerolls the next failed test for free}}"
+      "emitLight": "sheds bright light {bright} ft and dim light {dim} ft further"
     },
     "flags": {
       "sense": "{sense} {range} ft",

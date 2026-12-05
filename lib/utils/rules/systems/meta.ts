@@ -47,6 +47,8 @@ export type PackKey =
 export interface SystemI18n {
     /** Namespaces the module adds to a core namespace pack; a route loads them when it loads the pack */
     packs?: Partial<Record<PackKey, readonly string[]>>;
+    /** Namespace -> core namespace it is merged into at load time, so module-owned labels share the core key paths without shipping with every route */
+    merge?: Readonly<Record<string, string>>;
     /** Texts of the module's rules-form sections: loaded on the rules page for every installed module, because the wizard lists sections of modules that are still off */
     rules?: readonly string[];
     /** Scopes with the module's stored battle-log texts: loaded for every installed module so old logs render with the module off */
@@ -226,6 +228,14 @@ export const isRuleSystemKey = (k: unknown): k is string =>
 
 export const metaOf = (key: string): SystemMeta | undefined =>
     (SYSTEM_META as readonly SystemMeta[]).find((m) => m.keys.includes(key));
+
+/** Module namespaces merged into `target` when it is loaded */
+export const mergedInto = (target: string): readonly string[] =>
+    (SYSTEM_META as readonly SystemMeta[]).flatMap(({ i18n }) =>
+        Object.entries(i18n.merge ?? {})
+            .filter(([, to]) => to === target)
+            .map(([ns]) => ns)
+    );
 
 export const systemNamespaces = (): readonly string[] => [
     ...new Set(

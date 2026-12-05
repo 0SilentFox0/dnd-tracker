@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 
 import { LOCALES, type Namespace } from '@/lib/i18n/config';
-import { localSource } from '@/lib/i18n/local-source';
+import { loadMessages } from '@/lib/i18n/messages';
+import { mergedInto } from '@/lib/utils/rules/systems/meta';
 
 const lookup = (tree: Record<string, unknown>, path: string) =>
     path
@@ -22,7 +23,12 @@ export function expectLabelKeys(
 ): void {
     for (const locale of LOCALES) {
         it(`${locale}: ${ns}.${prefix}`, async () => {
-            const tree = await localSource.load(locale, ns);
+            const tree = (
+                await loadMessages(locale, [
+                    ns,
+                    ...(mergedInto(ns) as Namespace[]),
+                ])
+            )[ns] as Record<string, unknown>;
 
             for (const value of values)
                 expect(

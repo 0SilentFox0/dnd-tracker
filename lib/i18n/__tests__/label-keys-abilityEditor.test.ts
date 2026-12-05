@@ -5,6 +5,7 @@ import { expectLabelKeys } from '../test/label-keys';
 import { optionSetKey } from '@/components/abilities/fields/registry-labels';
 import { LOCALES } from '@/lib/i18n/config';
 import { localSource } from '@/lib/i18n/local-source';
+import { loadMessages } from '@/lib/i18n/messages';
 import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/conditions';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import {
@@ -78,7 +79,9 @@ describe('ability editor labels have translations', () => {
 
     for (const locale of LOCALES) {
         it(`${locale}: every field label and option resolves (own key or shared)`, async () => {
-            const registry = await localSource.load(locale, 'abilityRegistry');
+            const registry = (
+                await loadMessages(locale, ['abilityRegistry', 'wfrpRegistry'])
+            ).abilityRegistry;
 
             const editor = await localSource.load(locale, 'abilityEditor');
 

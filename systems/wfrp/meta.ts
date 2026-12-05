@@ -40,7 +40,9 @@ export const WFRP_META = {
     },
     i18n: {
         server: ['wfrpErrors'],
+        merge: { wfrpRegistry: 'abilityRegistry' },
         packs: {
+            abilityDisplay: ['wfrpRegistry'],
             battle: ['battleWfrp', 'wfrpMagic'],
             characterSheet: [
                 'battleWfrp',
