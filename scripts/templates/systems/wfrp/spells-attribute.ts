@@ -68,6 +68,13 @@ export function attributeEntryIssues(
         if (issue) issues.push(issue);
     }
 
+    if (
+        entry.condition === 'spellbound' &&
+        !isRecord(entry.roundTest) &&
+        !isRecord(entry.moveTest)
+    )
+        issues.push('attribute spellbound needs a roundTest or a moveTest');
+
     if (entry.strength !== undefined && entry.condition !== 'entangled')
         issues.push('attribute strength is only for entangled');
 

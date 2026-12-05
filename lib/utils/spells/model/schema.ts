@@ -51,6 +51,7 @@ import {
     utilityOnlyKindsAllowed,
 } from '@/lib/utils/spells/model/utility-effects';
 import {
+    AnchoredZoneSchema,
     type ZoneEffect,
     type ZoneTrigger,
     zoneTriggerConflicts,
@@ -124,7 +125,7 @@ export const TEMPLATE_SHAPES = [
 
 export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
-export { type ZoneEffect, type ZoneTrigger,ZoneTriggerSchema };
+export { AnchoredZoneSchema, type ZoneEffect, type ZoneTrigger,ZoneTriggerSchema };
 
 export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 
@@ -485,18 +486,6 @@ export const SuppressConditionsSchema = z.object({
     kind: z.literal('suppressConditions'),
     conditions: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
     rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS),
-});
-
-export const AnchoredZoneSchema = z.object({
-    kind: z.literal('anchoredZone'),
-    radiusFeet: z.number().int().min(5).max(60),
-    side: z.enum(['enemies', 'allies', 'all']),
-    excludeBearer: z.boolean().optional(),
-    onEnter: ZoneTriggerSchema.optional(),
-    onTurnStart: ZoneTriggerSchema.optional(),
-    suppress: z.literal('magic').optional(),
-    endsWhenStartOutside: z.boolean().optional(),
-    duration: DurationSchema,
 });
 
 const BurstSchema = z.object({

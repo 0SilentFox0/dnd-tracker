@@ -47,6 +47,14 @@
     "unconscious": {
       "label": "Unconscious",
       "description": "Cannot act or move"
+    },
+    "spellbound": {
+      "label": "Spellbound",
+      "description": "Held by a spell; its round rules apply, no penalties to tests"
+    },
+    "nausea": {
+      "label": "Nausea",
+      "description": "After a strenuous turn (an attack or a run) an Average Endurance test; a failure adds a Stunned"
     }
   },
   "log": {

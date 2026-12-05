@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { withCast } from '@/lib/utils/abilities/schema/cast-value';
+import { DurationSchema } from '@/lib/utils/abilities/schema/common';
 import {
     BASE_EFFECTS,
     WhenSchema,
@@ -11,7 +13,14 @@ const SystemTestSchema = z.strictObject({
     difficulty: z.string().max(20).optional(),
 });
 
+const WhoSchema = z.strictObject({
+    tags: z.array(z.string().min(1).max(40)).min(1).max(8).optional(),
+    exceptTags: z.array(z.string().min(1).max(40)).min(1).max(8).optional(),
+});
+
 export const ZoneTriggerSchema = z.object({
+    /** Tag filter on the creature the trigger fires for (tags are system-defined) */
+    who: WhoSchema.optional(),
     save: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
     /** A test of the rule system; published as `{}` to keep the OpenAPI doc small */
     systemTest: z
@@ -25,6 +34,18 @@ export const ZoneTriggerSchema = z.object({
     pull: z.literal('centre').optional(),
     attack: z.literal('spell').optional(),
     saveHalf: z.literal(true).optional(),
+});
+
+export const AnchoredZoneSchema = z.object({
+    kind: z.literal('anchoredZone'),
+    radiusFeet: withCast(z.number().int().min(5).max(60)),
+    side: z.enum(['enemies', 'allies', 'all']),
+    excludeBearer: z.boolean().optional(),
+    onEnter: ZoneTriggerSchema.optional(),
+    onTurnStart: ZoneTriggerSchema.optional(),
+    suppress: z.literal('magic').optional(),
+    endsWhenStartOutside: z.boolean().optional(),
+    duration: DurationSchema,
 });
 
 export type ZoneTrigger = z.infer<typeof ZoneTriggerSchema>;

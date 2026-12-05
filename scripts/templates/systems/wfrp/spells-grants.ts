@@ -65,7 +65,11 @@ export function castValueIssues(effects: unknown[]): string[] {
     const issues: string[] = [];
 
     for (const e of effects)
-        walk(e, isRecord(e) && e.kind === 'grantAbility', issues);
+        walk(
+            e,
+            isRecord(e) && (e.kind === 'grantAbility' || e.kind === 'anchoredZone'),
+            issues
+        );
 
     return [...new Set(issues)];
 }
@@ -80,7 +84,8 @@ export type SupportEffect =
     | 'cleanse'
     | 'body'
     | 'summon'
-    | 'choice';
+    | 'choice'
+    | 'zone';
 
 export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
     'fortune',
@@ -187,6 +192,8 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
 
     if (e.kind === 'wfrpArmourWear' && WfrpArmourWearSchema.safeParse(e).success)
         return 'body';
+
+    if (e.kind === 'anchoredZone') return 'zone';
 
     if (e.kind === 'summon') return 'summon';
 

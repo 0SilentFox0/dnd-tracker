@@ -13,6 +13,7 @@ import {
 } from './spells-grants';
 export type { SupportEffect };
 import { attributeEntryIssues } from './spells-attribute';
+import { anchoredZoneIssues, templateZoneIssues } from './spells-zone';
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -388,6 +389,8 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
 
             if (support === 'grant') grantIssues(rec, issues);
 
+            if (support === 'zone') anchoredZoneIssues(rec, issues);
+
             continue;
         }
 
@@ -474,7 +477,9 @@ function targetingIssues(
             const fits =
                 support === 'charm'
                     ? kind === 'enemy'
-                    : support === 'body'
+                    : support === 'zone'
+                  ? kind === 'self'
+                  : support === 'body'
                       ? true
                       : support === 'choice' && effect.choiceAlly
                         ? kind === 'self' || kind === 'ally'
@@ -706,6 +711,10 @@ export function spellIssues(row: Row): string[] {
 
     const flat = row.damageBonus !== undefined;
 
+    const zone = isRecord(row.targeting) ? row.targeting.zone : undefined;
+
+    templateZoneIssues(zone, issues);
+
     if (
         row.executionMode !== undefined &&
         row.executionMode !== 'native' &&
@@ -745,7 +754,7 @@ export function spellIssues(row: Row): string[] {
         if (flat && !Number.isInteger(row.damageBonus))
             issues.push('damageBonus must be an integer');
 
-        if (effects.length === 0 && !attribute)
+        if (effects.length === 0 && !attribute && !isRecord(zone))
             issues.push('spell has neither an effect nor an attribute');
     }
 

@@ -1,7 +1,6 @@
 import { describeCondition } from '../conditions';
 import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
 import {
-    conditionKeysAll,
     conditionKeySegment,
     limitsSegments,
 } from '../labels';
@@ -11,6 +10,7 @@ import {
     applyBreakConcentration,
     describeBreakConcentration,
 } from './concentration';
+import { APPLY_CONDITION_FIELDS } from './condition-fields';
 import {
     applyBerserk,
     applyCharm,
@@ -87,9 +87,7 @@ import type {
     EffectKind,
 } from '@/lib/utils/abilities/schema';
 import {
-    CONDITION_ENDS_ON,
     FORCED_ACTIONS,
-    isMechanicalConditionKey,
     LEAVE_MAP_MODES,
     MANEUVERS,
     MOVEMENT_MODES,
@@ -297,58 +295,7 @@ const BASE_EFFECT_REGISTRY: {
     applyCondition: {
         kind: 'applyCondition',
         static: false,
-        fields: [
-            {
-                name: 'condition',
-                input: 'select',
-                get options() {
-                    return conditionKeysAll().map((value) => ({ value }));
-                },
-            },
-            {
-                name: 'levels',
-                input: 'number',
-                optional: true,
-                visibleWhen: (v) => v.condition === 'exhaustion',
-            },
-            {
-                name: 'saveEnds',
-                input: 'saveEnds',
-                optional: true,
-                visibleWhen: (v) =>
-                    !isMechanicalConditionKey(String(v.condition)),
-            },
-            {
-                name: 'percent',
-                input: 'number',
-                optional: true,
-                visibleWhen: (v) => v.condition === 'skip_action',
-            },
-            { name: 'breakOnDamage', input: 'toggle', optional: true },
-            {
-                name: 'breakOnDamageFrom',
-                input: 'select',
-                optional: true,
-                options: [{ value: 'sourceSide' }],
-                visibleWhen: (v) => v.breakOnDamage === true,
-            },
-            {
-                name: 'escapeDc',
-                input: 'escapeDc',
-                optional: true,
-                visibleWhen: (v) =>
-                    v.condition === 'grappled' || v.condition === 'restrained',
-            },
-            {
-                name: 'endsOn',
-                input: 'multiselect',
-                optional: true,
-                options: CONDITION_ENDS_ON.map((value) => ({ value })),
-            },
-            { name: 'onlyIfAffected', input: 'toggle', optional: true },
-            TARGET_FIELD,
-            REQUIRED_DURATION,
-        ],
+        fields: APPLY_CONDITION_FIELDS,
         describe: (e) => [
             seg('summary.effects.applyCondition', {
                 condition: conditionKeySegment(e.condition),

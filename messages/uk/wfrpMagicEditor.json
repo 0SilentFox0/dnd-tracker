@@ -46,7 +46,9 @@
     "surprised": "Захоплений зненацька",
     "blinded": "Осліплений",
     "deafened": "Оглушений звуком",
-    "unconscious": "Непритомний"
+    "unconscious": "Непритомний",
+    "spellbound": "Зачарований",
+    "nausea": "Нудота"
   },
   "ignore": "Шкода ігнорує",
   "ignoreNone": "Нічого",

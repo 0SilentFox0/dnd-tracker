@@ -227,6 +227,7 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         saveDc: state.saveDc,
         dice: spellDiceOf(state),
         round: params.currentRound,
+        castSl: state.castMargin,
     });
 
     applyBursts({

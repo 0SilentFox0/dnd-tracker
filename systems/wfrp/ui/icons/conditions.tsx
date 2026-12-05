@@ -5,8 +5,10 @@ import {
     EyeOff,
     Flame,
     FlaskConical,
+    Frown,
     HeartCrack,
     Moon,
+    Sparkles,
     TriangleAlert,
 } from 'lucide-react';
 
@@ -63,4 +65,6 @@ export const CONDITION_ICONS: Record<WfrpConditionKey, WfrpIcon> = {
     blinded: fromLucide(EyeOff),
     deafened: fromLucide(EarOff),
     unconscious: fromLucide(Moon),
+    spellbound: fromLucide(Sparkles),
+    nausea: fromLucide(Frown),
 };

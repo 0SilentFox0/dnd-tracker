@@ -12,8 +12,8 @@
     "lib/utils/abilities/registry/conditions.ts": 588,
     "lib/utils/abilities/registry/effects/flags.ts": 529,
     "lib/utils/abilities/registry/effects/hp.ts": 664,
-    "lib/utils/abilities/registry/effects/index.ts": 838,
-    "lib/utils/abilities/schema/effects.ts": 831,
+    "lib/utils/abilities/registry/effects/index.ts": 785,
+    "lib/utils/abilities/schema/effects.ts": 829,
     "lib/utils/battle/attack-phase/run-attack-phase.ts": 551,
     "lib/utils/battle/attack/process/run.ts": 592,
     "lib/utils/battle/balance/fair.ts": 587,
@@ -21,5 +21,5 @@
     "lib/utils/battle/turn/run-advance-turn-loop.ts": 525,
     "lib/utils/battle/turn/turn-start.ts": 635,
     "lib/utils/rules/systems/types-combat.ts": 538,
-    "lib/utils/spells/model/schema.ts": 777
+    "lib/utils/spells/model/schema.ts": 766
 }

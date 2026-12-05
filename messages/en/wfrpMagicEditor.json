@@ -46,7 +46,9 @@
     "surprised": "Surprised",
     "blinded": "Blinded",
     "deafened": "Deafened",
-    "unconscious": "Unconscious"
+    "unconscious": "Unconscious",
+    "spellbound": "Spellbound",
+    "nausea": "Nausea"
   },
   "ignore": "Damage ignores",
   "ignoreNone": "Nothing",

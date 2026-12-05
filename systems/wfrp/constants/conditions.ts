@@ -13,6 +13,8 @@ export const WFRP_CONDITION_KEYS = [
     'blinded',
     'deafened',
     'unconscious',
+    'spellbound',
+    'nausea',
 ] as const;
 
 export type WfrpConditionKey = (typeof WFRP_CONDITION_KEYS)[number];
