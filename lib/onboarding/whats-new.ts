@@ -6,6 +6,7 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     { id: '2026-12-05-grim-spells-core', date: '2026-12-05', audience: 'all' },
+    { id: '2026-12-05-grim-spells-body', date: '2026-12-05', audience: 'all' },
     { id: '2026-12-07-traits-lores', date: '2026-12-07', audience: 'all' },
     { id: '2026-12-06-map-spells', date: '2026-12-06', audience: 'all' },
     { id: '2026-12-05-game-clock', date: '2026-12-05', audience: 'all' },

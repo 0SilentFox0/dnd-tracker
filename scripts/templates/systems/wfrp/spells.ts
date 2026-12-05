@@ -31,6 +31,8 @@ import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 
+const UTILITY_BODY_KINDS = ['wfrpCorruption', 'wfrpAilment', 'wfrpCrit'];
+
 export const GRIM_SPELL_KINDS = [
     'petty',
     'arcane',
@@ -695,8 +697,17 @@ export function spellIssues(row: Row): string[] {
     )
         issues.push('concentration must be a boolean on a native spell');
 
+    const tabled = effects.filter(
+        (e) =>
+            !(
+                row.executionMode === 'utility' &&
+                isRecord(e) &&
+                UTILITY_BODY_KINDS.includes(String(e.kind))
+            )
+    );
+
     if (manual) {
-        if (effects.length > 0 || attribute || dice !== 0 || flat)
+        if (tabled.length > 0 || attribute || dice !== 0 || flat)
             issues.push(
                 'manual spells carry no effect, attribute, dice or damageBonus (the table resolves them)'
             );

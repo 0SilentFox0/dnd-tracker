@@ -3,6 +3,10 @@
     "title": "Grim d100 spells",
     "body": "Spell values scale with the cast, prayer overcast works, and new spells lift conditions and hold targets."
   },
+  "2026-12-05-grim-spells-body": {
+    "title": "Corruption and disease from Grim spells",
+    "body": "Grim spells can now heal critical wounds, steady the dying, and inflict or cure festering wounds and diseases. Corruption and ailments earned in battle are queued, and the character sheet shows the queue with an Apply button that settles it once the fight is over. New spell mods and one-shot rerolls round it out."
+  },
   "2026-12-07-traits-lores": {
     "title": "Feats, lores and trades",
     "body": "Alert lets you swap initiative with a willing ally, Inspiring Leader grants the party temp HP after a rest, Magic Initiate and Irresistible Offense now use the ability you chose, and Spell Recall restores the very slot you spent. In Grim d100, school and rite talents unlock spell lists and economy talents change downtime earnings."
