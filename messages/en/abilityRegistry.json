@@ -168,7 +168,8 @@
       "label": "WFRP: Psychology",
       "fields": {
         "psychology": "Kind",
-        "value": "Value (X)"
+        "value": "Value (X)",
+        "ignoreImmunity": "Also frightens (undead)"
       },
       "options": {
         "psychology": {
@@ -502,6 +503,27 @@
         "test": "Test",
         "difficulty": "Difficulty",
         "onFail": "On failure (data)"
+      }
+    },
+    "wfrpNoFortune": {
+      "label": "WFRP: No Fortune"
+    },
+    "wfrpIgnoreConditionMods": {
+      "label": "WFRP: Ignore condition penalties",
+      "fields": {
+        "scope": "Scope"
+      },
+      "options": {
+        "scope": {
+          "all": "All conditions",
+          "mental": "Mental"
+        }
+      }
+    },
+    "wfrpAdvantageDrain": {
+      "label": "WFRP: Drain Advantage",
+      "fields": {
+        "rangeFt": "Range (ft)"
       }
     }
   },
@@ -1293,7 +1315,10 @@
       "wfrpCrit": "{op, select, stabilise {Stabilises the dying} other {Heals {count, plural, one {# critical wound} other {# critical wounds}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}}}",
       "wfrpCorruption": "Corruption {delta}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Cures} other {Inflicts}} {ailment, select, festering {a festering wound} other {a disease}}{wounded, select, yes { (wounded targets)} other {}}",
-      "wfrpOnCritTaken": "After a critical wound: {test} test ({difficulty}), failure applies conditions"
+      "wfrpOnCritTaken": "After a critical wound: {test} test ({difficulty}), failure applies conditions",
+      "wfrpNoFortune": "Cannot spend Fortune",
+      "wfrpIgnoreConditionMods": "Ignores {scope, select, mental {mental} other {all}} condition penalties",
+      "wfrpAdvantageDrain": "Enemies within {range} ft lose Advantage each round"
     },
     "flags": {
       "sense": "{sense} {range} ft",

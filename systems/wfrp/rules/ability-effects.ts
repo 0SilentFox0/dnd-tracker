@@ -51,6 +51,7 @@ const WfrpPsychologySchema = z.strictObject({
     kind: z.literal('wfrpPsychology'),
     psychology: z.enum(PSYCHOLOGY_KINDS),
     value: WfrpRatingSchema,
+    ignoreImmunity: z.array(z.literal('undead')).min(1).max(1).optional(),
 });
 
 const WfrpPassionSchema = z
@@ -228,6 +229,20 @@ export const WfrpTestModSchema = z
         { message: 'abilities.validation.testModEmpty' }
     );
 
+export const WfrpNoFortuneSchema = z.strictObject({
+    kind: z.literal('wfrpNoFortune'),
+});
+
+export const WfrpIgnoreConditionModsSchema = z.strictObject({
+    kind: z.literal('wfrpIgnoreConditionMods'),
+    scope: z.enum(['all', 'mental']),
+});
+
+export const WfrpAdvantageDrainSchema = z.strictObject({
+    kind: z.literal('wfrpAdvantageDrain'),
+    rangeFt: withCast(z.number().int().min(5).max(600)),
+});
+
 export const WfrpWeaponQualitySchema = z
     .strictObject({
         kind: z.literal('wfrpWeaponQuality'),
@@ -308,6 +323,9 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCorruptionSchema,
     WfrpAilmentSchema,
     WfrpOnCritTakenSchema,
+    WfrpNoFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpAdvantageDrainSchema,
     WfrpWeaponQualitySchema,
     WfrpSpellListSchema,
     WfrpDowntimeModSchema,

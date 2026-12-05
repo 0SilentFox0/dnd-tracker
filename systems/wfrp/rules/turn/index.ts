@@ -13,6 +13,7 @@ import {
     wfrpPassionsRoundStart,
 } from '../traits/passions';
 import { wfrpFearRound, wfrpPsychology } from '../traits/psychology';
+import { wfrpAdvantageDrain } from './advantage-drain';
 import { wfrpBurdenRefresh } from './burden-refresh';
 import { wfrpRegenerate, wfrpSwarmRoundEnd } from './creature-hooks';
 import { wfrpEngagementAge } from './engagement-age';
@@ -47,6 +48,7 @@ export const WFRP_TURN: RuleSystemTurn = {
         wfrpSwarmRoundEnd,
         wfrpEngagementAge,
         wfrpRoundOrder,
+        wfrpAdvantageDrain,
         (ctx) => wfrpFearRound(ctx.participants, ctx),
         (ctx) => wfrpFrenzyRoundStart(ctx.participants, ctx),
         (ctx) => wfrpPassionsRoundStart(ctx.participants, ctx),

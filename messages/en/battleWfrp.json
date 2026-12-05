@@ -116,6 +116,7 @@
     "trapBladeBroken": "{name} traps the {weapon} of {attacker} and snaps it",
     "outOfRange": "{name}: {target} is beyond Extreme range, no shot",
     "swarmBite": "{swarm} swarms over {target}: {damage} Wound",
+    "advantageDrained": "{source} drains the Advantage of {name}",
     "regenerates": "{name} regenerates {amount} Wounds",
     "regenCrit": "{name} heals a Critical Wound",
     "attackMod": "{mod}: {sl} SL",

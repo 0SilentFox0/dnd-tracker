@@ -289,6 +289,9 @@ const TRAIT_FIXTURES = [
         difficulty: 'average',
         onFail: [{ condition: 'prone' }],
     },
+    { kind: 'wfrpNoFortune' },
+    { kind: 'wfrpIgnoreConditionMods', scope: 'mental' },
+    { kind: 'wfrpAdvantageDrain', rangeFt: { cast: 'wpb*3' } },
     { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
     { kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 2, altSkills: ['bribery'] },
     {

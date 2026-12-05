@@ -6,11 +6,14 @@ import { expandDice } from '@/lib/utils/common/dice';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
+    WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
     WfrpCleanseSchema,
     WfrpCorruptionSchema,
     WfrpCritSchema,
     WfrpFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
@@ -106,6 +109,16 @@ export function bodyEffectOk(e: Record<string, unknown>): boolean {
 
     return !isRecord(e.test) || testOk(e.test.test, e.test.difficulty);
 }
+
+const MISC_GRANT_SCHEMAS = [
+    WfrpNoFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpAdvantageDrainSchema,
+];
+
+/** Test-mod flags, the Advantage drain aura */
+export const grantMiscOk = (e: Record<string, unknown>): boolean =>
+    MISC_GRANT_SCHEMAS.some((s) => s.safeParse(e).success);
 
 /** A grant's crit reaction: a wfrp test, known difficulty, wfrp conditions */
 export const onCritTakenOk = (e: Record<string, unknown>): boolean => {

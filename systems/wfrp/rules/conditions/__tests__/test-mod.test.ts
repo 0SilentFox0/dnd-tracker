@@ -4,9 +4,10 @@ import { wfrpAbilitiesOf } from '../../combat/participant';
 import { wfrpAttackTarget } from '../../combat/resolve-attack';
 import { EDITION_PROFILES } from '../../edition';
 import { WFRP_RULES } from '../../rules-preset';
+import { trait } from '../../traits/__tests__/fixtures';
 import { applyWfrpConditionTo } from '../apply';
 import type { WfrpConditionKey } from '../catalog';
-import { againstMod, selfTestMod } from '../test-mod';
+import { againstMod, selfSlMod, selfTestMod } from '../test-mod';
 
 import { AttackType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -93,5 +94,40 @@ describe('wfrpAttackTarget', () => {
         expect(
             wfrpAttackTarget(attacker(withConds(['fatigued', 1])), sword, WFRP_RULES).target
         ).toBe(wfrpAttackTarget(attacker(base), sword, WFRP_RULES).target - 10);
+    });
+});
+
+describe('wfrpIgnoreConditionMods', () => {
+    const waive = (scope: 'all' | 'mental', ...conds: Array<[WfrpConditionKey, number?]>) => {
+        const p = withConds(...conds);
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: [
+                    trait([{ kind: 'wfrpIgnoreConditionMods', scope }]),
+                ],
+            },
+        };
+    };
+
+    it('mental waives stunned and broken but not fatigued', () => {
+        const legacy = EDITION_PROFILES.legacy;
+
+        expect(selfTestMod(waive('mental', ['stunned', 1], ['broken', 1]), 'test', legacy)).toBe(0);
+        expect(selfTestMod(waive('mental', ['fatigued', 1]), 'test', legacy)).toBe(-10);
+        expect(selfTestMod(waive('mental', ['stunned', 1], ['fatigued', 1]), 'test', legacy)).toBe(-10);
+    });
+
+    it('all waives every condition, in both models', () => {
+        const p = waive('all', ['stunned', 1], ['fatigued', 2]);
+
+        expect(selfTestMod(p, 'test', EDITION_PROFILES.legacy)).toBe(0);
+        expect(selfSlMod(p, EDITION_PROFILES.canon5e)).toBe(0);
+    });
+
+    it('without the effect the penalty stays', () => {
+        expect(selfSlMod(withConds(['fatigued', 2]), EDITION_PROFILES.canon5e)).toBe(-2);
     });
 });

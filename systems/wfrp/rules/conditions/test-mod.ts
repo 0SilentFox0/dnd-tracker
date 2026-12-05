@@ -4,6 +4,8 @@ import { wfrpState } from '../state';
 import { WFRP_CONDITION_KEYS, WFRP_CONDITION_REGISTRY } from './catalog';
 import { conditionLevel } from './levels';
 
+import { collectModifiers } from '@/lib/utils/battle/kit';
+import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 
 type Model = Pick<EditionProfile, 'conditionModel'>;
@@ -22,6 +24,29 @@ const levelsOf = (p: BattleParticipant | undefined) =>
           })).filter((c) => c.level > 0)
         : [];
 
+const MENTAL_CONDITIONS: readonly string[] = ['stunned', 'broken'];
+
+/** The bearer's own penalties, minus what `wfrpIgnoreConditionMods` waives */
+function selfLevels(p: BattleParticipant | undefined) {
+    const all = levelsOf(p);
+
+    if (all.length === 0 || !p) return all;
+
+    const scopes = collectModifiers([p], p.basicInfo.id, {
+        systemKind: 'wfrpIgnoreConditionMods',
+    }).entries.map(
+        (e) =>
+            (e.effect as Extract<WfrpEffect, { kind: 'wfrpIgnoreConditionMods' }>)
+                .scope
+    );
+
+    if (scopes.includes('all')) return [];
+
+    return scopes.includes('mental')
+        ? all.filter((c) => !MENTAL_CONDITIONS.includes(c.key))
+        : all;
+}
+
 const isSl = (edition: Model) => edition.conditionModel === 'sl';
 
 const OOPS_SL = -1;
@@ -38,7 +63,7 @@ export function selfTestMod(
 ): number {
     if (isSl(edition)) return 0;
 
-    return levelsOf(p).reduce((sum, { key, level }) => {
+    return selfLevels(p).reduce((sum, { key, level }) => {
         const mod = WFRP_CONDITION_REGISTRY[key].testMod;
 
         return (
@@ -56,7 +81,7 @@ export function selfSlMod(
 ): number {
     if (!isSl(edition)) return 0;
 
-    const worst = levelsOf(p).reduce(
+    const worst = selfLevels(p).reduce(
         (max, { key, level }) =>
             WFRP_CONDITION_REGISTRY[key].slPenalty ? Math.max(max, level) : max,
         0

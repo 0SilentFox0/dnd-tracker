@@ -3,6 +3,7 @@ import { spellPowerIssues } from './spell-damage';
 import {
     castValueIssues,
     CHAR_STAT_KEYS,
+    grantMiscOk,
     isSelfCleanse,
     onCritTakenOk,
     type SupportEffect,
@@ -294,6 +295,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
             (e.kind === 'wfrpTestMod' &&
                 WfrpTestModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpOnCritTaken' && onCritTakenOk(e)) ||
+            grantMiscOk(e) ||
             (e.kind === 'wfrpCastMod' &&
                 WfrpCastModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpWeaponQuality' &&

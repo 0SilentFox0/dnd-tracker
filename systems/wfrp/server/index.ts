@@ -1,6 +1,7 @@
 import type { SystemServer } from '@/lib/server/systems/types';
 import { hitModelHeroStats, hitModelUnitStats } from '@/lib/utils/battle/kit';
 import {
+    WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
     WfrpApValueSchema,
     WfrpCastModSchema,
@@ -9,6 +10,8 @@ import {
     WfrpCritSchema,
     WfrpDowntimeModSchema,
     WfrpFortuneSchema,
+    WfrpIgnoreConditionModsSchema,
+    WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
     WfrpRatingSchema,
     WfrpSpellListSchema,
@@ -78,6 +81,9 @@ export const WFRP_MODULE_SERVER: SystemServer = {
                 [WfrpCorruptionSchema, 'WfrpCorruption'],
                 [WfrpAilmentSchema, 'WfrpAilment'],
                 [WfrpOnCritTakenSchema, 'WfrpOnCritTaken'],
+                [WfrpNoFortuneSchema, 'WfrpNoFortune'],
+                [WfrpIgnoreConditionModsSchema, 'WfrpIgnoreConditionMods'],
+                [WfrpAdvantageDrainSchema, 'WfrpAdvantageDrain'],
                 [WfrpFortuneSchema, 'WfrpFortune'],
                 [WfrpTestModSchema, 'WfrpTestMod'],
                 [WfrpCastModSchema, 'WfrpCastMod'],

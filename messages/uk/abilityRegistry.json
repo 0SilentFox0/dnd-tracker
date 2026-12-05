@@ -168,7 +168,8 @@
       "label": "WFRP: Психологія",
       "fields": {
         "psychology": "Вид",
-        "value": "Значення (X)"
+        "value": "Значення (X)",
+        "ignoreImmunity": "Лякає також (undead)"
       },
       "options": {
         "psychology": {
@@ -502,6 +503,27 @@
         "test": "Тест",
         "difficulty": "Складність",
         "onFail": "При провалі (дані)"
+      }
+    },
+    "wfrpNoFortune": {
+      "label": "WFRP: Без Fortune"
+    },
+    "wfrpIgnoreConditionMods": {
+      "label": "WFRP: Ігнорує штрафи станів",
+      "fields": {
+        "scope": "Обсяг"
+      },
+      "options": {
+        "scope": {
+          "all": "Усі стани",
+          "mental": "Ментальні"
+        }
+      }
+    },
+    "wfrpAdvantageDrain": {
+      "label": "WFRP: Втрата Advantage",
+      "fields": {
+        "rangeFt": "Радіус (фт)"
       }
     }
   },
@@ -1293,7 +1315,10 @@
       "wfrpCrit": "{op, select, stabilise {Стабілізує вмираючого} other {Лікує {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}}}",
       "wfrpCorruption": "Порча {delta}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
-      "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани"
+      "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани",
+      "wfrpNoFortune": "Не може витрачати Fortune",
+      "wfrpIgnoreConditionMods": "Ігнорує {scope, select, mental {ментальні} other {усі}} штрафи станів",
+      "wfrpAdvantageDrain": "Вороги в радіусі {range} фт щоразу втрачають Advantage"
     },
     "flags": {
       "sense": "{sense} {range} фт",

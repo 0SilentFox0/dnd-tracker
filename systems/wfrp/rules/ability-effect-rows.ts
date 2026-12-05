@@ -5,6 +5,11 @@ import {
     crit,
     onCritTaken,
 } from './ability-effect-rows-body';
+import {
+    advantageDrain,
+    ignoreConditionMods,
+    noFortune,
+} from './ability-effect-rows-mods';
 import { cleanse, fortune, spellList } from './ability-effect-rows-spell';
 
 import {
@@ -112,6 +117,7 @@ const psychology = {
                 options: options(PSYCHOLOGY_KINDS),
             },
             castNum('value'),
+            { name: 'ignoreImmunity', input: 'strings', optional: true },
         ],
         describe: (e: Of<'wfrpPsychology'>): Segment[] => [
             seg('summary.effects.wfrpPsychology', {
@@ -436,6 +442,9 @@ export const WFRP_EFFECT_ROWS = [
     corruption,
     ailment,
     onCritTaken,
+    noFortune,
+    ignoreConditionMods,
+    advantageDrain,
     weaponQuality,
     spellList,
     downtimeMod,

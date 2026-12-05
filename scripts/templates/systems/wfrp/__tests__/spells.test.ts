@@ -633,6 +633,46 @@ describe('spellIssues crit, corruption and ailment effects', () => {
     });
 });
 
+describe('spellIssues global test mods and small effects', () => {
+    const row = (effects: unknown[]): Row => ({
+        name: 'Fixture Calm',
+        level: 1,
+        cost: 'action',
+        description: 'A hush that dulls what would rattle the mind.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting: { kind: 'ally', range: 30 },
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const grant = (effect: unknown) => ({
+        kind: 'grantAbility',
+        target: 'targets',
+        duration: { rounds: 3 },
+        ability: { id: 'g', name: 'Calm', trigger: { event: 'passive' }, effects: [effect] },
+    });
+
+    it('accepts the flags, the aura and ignoreImmunity inside a grant', () => {
+        for (const e of [
+            { kind: 'wfrpIgnoreConditionMods', scope: 'mental' },
+            { kind: 'wfrpNoFortune' },
+            { kind: 'wfrpAdvantageDrain', rangeFt: { cast: 'wpb*3' } },
+            { kind: 'wfrpPsychology', psychology: 'fear', value: 1, ignoreImmunity: ['undead'] },
+        ])
+            expect(spellIssues(row([grant(e)]))).toEqual([]);
+    });
+
+    it('rejects a bad scope, an out-of-range aura and a stray field', () => {
+        for (const e of [
+            { kind: 'wfrpIgnoreConditionMods', scope: 'physical' },
+            { kind: 'wfrpAdvantageDrain', rangeFt: 1 },
+            { kind: 'wfrpNoFortune', extra: true },
+        ])
+            expect(spellIssues(row([grant(e)])).join('\n')).toMatch(/not honoured/);
+    });
+});
+
 describe('spellIssues wider grants', () => {
     const row = (effects: unknown[], targeting: unknown): Row => ({
         name: 'Fixture Hex',

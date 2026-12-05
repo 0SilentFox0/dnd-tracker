@@ -116,9 +116,12 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-171-wfrpTestMod": "Пасивно (завжди) · lore:law SL 1, перевага",
   "effect-172-wfrpCastMod": "Пасивно (завжди) · касти на нього SL -2",
   "effect-173-wfrpOnCritTaken": "Пасивно (завжди) · Після критичної рани: тест endurance (average), провал накладає стани",
-  "effect-174-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
-  "effect-175-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
-  "effect-176-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
+  "effect-174-wfrpNoFortune": "Пасивно (завжди) · Не може витрачати Fortune",
+  "effect-175-wfrpIgnoreConditionMods": "Пасивно (завжди) · Ігнорує ментальні штрафи станів",
+  "effect-176-wfrpAdvantageDrain": "Пасивно (завжди) · Вороги в радіусі {wpb*3} фт щоразу втрачають Advantage",
+  "effect-177-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
+  "effect-178-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
+  "effect-179-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
   "effect-18-copySpellBuffs": "Основна дія (кнопка) · копіює бафи закляття, накладені на союзника",
   "effect-19-repeatSave": "Основна дія (кнопка) · повторює рятунок від станів цього наданого вміння",
   "effect-2-flag-guaranteedHit": "Пасивно (завжди) · гарантоване влучання",
@@ -983,6 +986,18 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpOnCritTaken",
     "Після критичної рани: тест endurance (average), провал накладає стани",
+  ],
+  [
+    "wfrpNoFortune",
+    "Не може витрачати Fortune",
+  ],
+  [
+    "wfrpIgnoreConditionMods",
+    "Ігнорує ментальні штрафи станів",
+  ],
+  [
+    "wfrpAdvantageDrain",
+    "Вороги в радіусі {wpb*3} фт щоразу втрачають Advantage",
   ],
   [
     "wfrpSpellList",
