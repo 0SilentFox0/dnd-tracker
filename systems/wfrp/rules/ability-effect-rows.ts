@@ -388,6 +388,40 @@ const fortune = {
     defaults: { pool: 'fortune', gain: 1 },
 } as const;
 
+const cleanse = {
+    kind: 'wfrpCleanse',
+    row: {
+        kind: 'wfrpCleanse',
+        static: false,
+        pickable: false,
+        fields: [
+            { name: 'conditions', input: 'strings' },
+            num('levels'),
+            num('perSl', true),
+            {
+                name: 'affects',
+                input: 'select',
+                options: options(['self', 'targets']),
+            },
+        ],
+        describe: (e: Of<'wfrpCleanse'>): Segment[] => [
+            seg('summary.effects.wfrpCleanse', {
+                conditions:
+                    typeof e.conditions === 'string'
+                        ? e.conditions
+                        : e.conditions.join(', '),
+                levels: e.levels === 'all' ? 0 : e.levels,
+                all: e.levels === 'all' ? 'yes' : 'no',
+                hasPerSl: e.perSl ? 'yes' : 'no',
+                perSl: e.perSl ?? 0,
+                target: e.affects,
+            }),
+        ],
+        apply,
+    },
+    defaults: { conditions: ['fatigued'], levels: 1, affects: 'targets' },
+} as const;
+
 const spellList = {
     kind: 'wfrpSpellList',
     row: {
@@ -466,6 +500,7 @@ export const WFRP_EFFECT_ROWS = [
     testMod,
     castMod,
     fortune,
+    cleanse,
     weaponQuality,
     spellList,
     downtimeMod,

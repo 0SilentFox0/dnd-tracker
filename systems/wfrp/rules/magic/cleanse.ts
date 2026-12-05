@@ -1,0 +1,147 @@
+import { reduceWfrpCondition } from '../conditions/apply';
+import {
+    isWfrpConditionKey,
+    WFRP_CONDITION_KEYS,
+    type WfrpConditionKey,
+} from '../conditions/catalog';
+import { conditionLevel } from '../conditions/levels';
+import { wfrpState, withWfrpState } from '../state';
+
+import { dynamicTextRef, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
+import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
+import type { BattleParticipant } from '@/types/battle';
+import type { LogLine } from '@/types/text';
+
+export type WfrpCleanseEffect = Extract<WfrpEffect, { kind: 'wfrpCleanse' }>;
+
+/** Replaced by the spell-state reader once conditions can be locked */
+export const conditionLocked = (
+    _p: BattleParticipant,
+    _key: WfrpConditionKey
+): boolean => false;
+
+function worstCondition(p: BattleParticipant): WfrpConditionKey | null {
+    let worst: WfrpConditionKey | null = null;
+
+    let top = 0;
+
+    for (const key of WFRP_CONDITION_KEYS) {
+        if (key === 'unconscious' || conditionLocked(p, key)) continue;
+
+        const level = conditionLevel(p, key);
+
+        if (level > top) {
+            top = level;
+            worst = key;
+        }
+    }
+
+    return worst;
+}
+
+function reduceLogged(
+    p: BattleParticipant,
+    key: WfrpConditionKey,
+    by: number | 'all',
+    messages: LogLine[]
+): BattleParticipant {
+    if (conditionLocked(p, key)) return p;
+
+    const before = conditionLevel(p, key);
+
+    const { participant } = reduceWfrpCondition(p, key, by);
+
+    const cut = before - conditionLevel(participant, key);
+
+    if (cut > 0)
+        messages.push(
+            textRef('battleWfrp.log.cleansed', {
+                target: p.basicInfo.name,
+                condition: dynamicTextRef(`battleWfrp.conditions.${key}.label`),
+                levels: cut,
+            })
+        );
+
+    return participant;
+}
+
+function cleanseOne(
+    p: BattleParticipant,
+    effect: WfrpCleanseEffect,
+    levels: number | 'all',
+    messages: LogLine[]
+): BattleParticipant {
+    const { conditions } = effect;
+
+    if (conditions === 'psychology') {
+        let next = reduceLogged(p, 'broken', levels, messages);
+
+        if (wfrpState(next).fear) {
+            next = withWfrpState(next, { fear: undefined });
+            messages.push(
+                textRef('battleWfrp.log.fearCleansed', {
+                    target: p.basicInfo.name,
+                })
+            );
+        }
+
+        return next;
+    }
+
+    if (conditions === 'any') {
+        let next = p;
+
+        for (let i = 0; i < (levels === 'all' ? 1 : levels); i++) {
+            const key = worstCondition(next);
+
+            if (!key) break;
+
+            next = reduceLogged(next, key, levels === 'all' ? 'all' : 1, messages);
+        }
+
+        return next;
+    }
+
+    if (typeof conditions === 'string') return p;
+
+    return conditions
+        .filter(isWfrpConditionKey)
+        .reduce((acc, key) => reduceLogged(acc, key, levels, messages), p);
+}
+
+/** Removes the effect's conditions from the caster or the cast's affected targets */
+export function applyWfrpCleanse(
+    ps: BattleParticipant[],
+    effect: WfrpCleanseEffect,
+    ctx: { casterId?: string; targetIds: readonly string[]; sl: number }
+): SystemConditionResult {
+    const ids =
+        effect.affects === 'self'
+            ? ctx.casterId
+                ? [ctx.casterId]
+                : []
+            : ctx.targetIds;
+
+    const levels =
+        effect.levels === 'all'
+            ? 'all'
+            : effect.levels +
+              (effect.perSl ? Math.floor(Math.max(0, ctx.sl) / effect.perSl) : 0);
+
+    const messages: LogLine[] = [];
+
+    let participants = ps;
+
+    for (const id of new Set(ids)) {
+        const target = participants.find((p) => p.basicInfo.id === id);
+
+        if (!target) continue;
+
+        const next = cleanseOne(target, effect, levels, messages);
+
+        if (next !== target) participants = replaceParticipant(participants, next);
+    }
+
+    return { participants, messages };
+}

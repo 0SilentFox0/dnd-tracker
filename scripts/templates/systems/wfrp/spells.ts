@@ -1,6 +1,13 @@
 import { descriptionIssues, type Row } from './common';
 import { spellPowerIssues } from './spell-damage';
-import { castValueIssues } from './spells-grants';
+import {
+    castValueIssues,
+    CHAR_STAT_KEYS,
+    type SupportEffect,
+    supportKindOf,
+    UNTIMED_SUPPORTS,
+} from './spells-grants';
+export type { SupportEffect };
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -9,11 +16,9 @@ import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
     WfrpCastModSchema,
-    WfrpFortuneSchema,
     WfrpTestModSchema,
     WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
-import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
@@ -155,51 +160,6 @@ export function spellMagicOf(row: Row): { cn: number; kind: string } | null {
 }
 
 const SPELL_ROLL = { spellRoll: 100 };
-
-export type SupportEffect =
-    | 'sense'
-    | 'speed'
-    | 'charm'
-    | 'grant'
-    | 'stat'
-    | 'fortune'
-    | 'summon'
-    | 'choice';
-
-const CHAR_STAT_KEYS: readonly string[] = Object.values(CHAR_STATS);
-
-/** Non-damage effects the wfrp engine honours: sense flag and speed modifier (timed, on self or an ally), charm (on an enemy) */
-function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
-    if (e.kind === 'flag' && e.flag === 'sense') return 'sense';
-
-    if (
-        e.kind === 'modifyStat' &&
-        e.stat === 'speed' &&
-        typeof e.flat === 'number' &&
-        e.flat > 0
-    )
-        return 'speed';
-
-    if (
-        e.kind === 'modifyStat' &&
-        typeof e.stat === 'string' &&
-        (CHAR_STAT_KEYS.includes(e.stat) || e.stat === 'initiative') &&
-        typeof e.flat === 'number' &&
-        e.flat !== 0
-    )
-        return 'stat';
-
-    if (e.kind === 'grantAbility') return 'grant';
-
-    if (e.kind === 'wfrpFortune' && WfrpFortuneSchema.safeParse(e).success)
-        return 'fortune';
-
-    if (e.kind === 'summon') return 'summon';
-
-    if (e.kind === 'chooseOne') return 'choice';
-
-    return e.kind === 'charm' ? 'charm' : null;
-}
 
 const SUMMON_KEYS: readonly string[] = [
     'kind',
@@ -372,12 +332,7 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
         if (support) {
             found.supports.push(support);
 
-            if (
-                support !== 'fortune' &&
-                support !== 'summon' &&
-                support !== 'choice' &&
-                !isRecord(rec.duration)
-            )
+            if (!UNTIMED_SUPPORTS.includes(support) && !isRecord(rec.duration))
                 issues.push(`${support} effect needs a duration`);
 
             if (support === 'summon') summonIssues(rec, issues);
@@ -454,7 +409,7 @@ function targetingIssues(
 
         for (const support of new Set(effect.supports)) {
             const alliedArea =
-                support === 'grant' &&
+                (support === 'grant' || support === 'cleanse') &&
                 (kind === 'area' || kind === 'template') &&
                 side === 'ally';
 

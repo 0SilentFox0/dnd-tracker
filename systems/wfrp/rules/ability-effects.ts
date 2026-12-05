@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { CastObjectSchema, withCast } from '@/lib/utils/abilities/schema/cast-value';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
+import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { QualityRefSchema } from '@/systems/wfrp/rules/equipment/stats';
 import {
@@ -114,6 +115,30 @@ export const WfrpFortuneSchema = z.strictObject({
     rounds: EntryRoundsSchema.optional(),
 });
 
+const CLEANSE_WORDS: readonly string[] = ['any', 'psychology'];
+
+/** `conditions` is a key list or one of `any` / `psychology`; checked by the refine, not the JSON schema, to stay compact in OpenAPI */
+export const WfrpCleanseSchema = z
+    .strictObject({
+        kind: z.literal('wfrpCleanse'),
+        conditions: z.union([z.string(), z.array(z.string()).min(1).max(6)]),
+        levels: z.union([z.number().int().min(1).max(5), z.literal('all')]),
+        perSl: z.number().int().min(1).max(6).optional(),
+        affects: z.enum(['self', 'targets']),
+    })
+    .refine(
+        (e) =>
+            typeof e.conditions === 'string'
+                ? CLEANSE_WORDS.includes(e.conditions)
+                : e.conditions.every((k) =>
+                      (WFRP_CONDITION_KEYS as readonly string[]).includes(k)
+                  ),
+        {
+            message: 'abilities.validation.cleanseConditions',
+            path: ['conditions'],
+        }
+    );
+
 export const WfrpTestModSchema = z
     .strictObject({
         kind: z.literal('wfrpTestMod'),
@@ -205,6 +230,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpTestModSchema,
     WfrpCastModSchema,
     WfrpFortuneSchema,
+    WfrpCleanseSchema,
     WfrpWeaponQualitySchema,
     WfrpSpellListSchema,
     WfrpDowntimeModSchema,

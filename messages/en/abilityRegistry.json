@@ -333,6 +333,21 @@
         }
       }
     },
+    "wfrpCleanse": {
+      "label": "WFRP: Remove conditions",
+      "fields": {
+        "conditions": "Conditions (keys, or any / psychology)",
+        "levels": "Levels removed (1-5)",
+        "perSl": "Extra level per N SL",
+        "affects": "Cleanses"
+      },
+      "options": {
+        "affects": {
+          "self": "The caster",
+          "targets": "The targets"
+        }
+      }
+    },
     "wfrpDowntimeMod": {
       "label": "WFRP: Downtime modifier",
       "fields": {
@@ -1189,6 +1204,7 @@
       "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {coin} other {coins}}} other {}}{hasAlt, select, yes {, or via {alt}} other {}}",
+      "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions} from {target, select, self {the caster} other {the targets}}",
       "wfrpSpellList": "Opens spell lists: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
       "movementMode": {

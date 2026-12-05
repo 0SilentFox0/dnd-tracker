@@ -204,7 +204,15 @@ export interface RuleSystemTestedMagic {
         magic: SpellMagic,
         round: number,
         rules?: Ruleset,
-        cast?: { sl?: number; casterId?: string; rng?: Rng }
+        cast?: {
+            sl?: number;
+            casterId?: string;
+            rng?: Rng;
+            /** The cast spell's effects, for system effects that act at the attribute step */
+            effects?: readonly { kind: string }[];
+            /** Targets that took damage from this cast */
+            woundedIds?: readonly string[];
+        }
     ): SystemConditionResult;
     /** Token badge for banked channelling */
     badge(p: BattleParticipant): ActiveEffect | null;

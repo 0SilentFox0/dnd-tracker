@@ -333,6 +333,21 @@
         }
       }
     },
+    "wfrpCleanse": {
+      "label": "WFRP: Зняття станів",
+      "fields": {
+        "conditions": "Стани (ключі, або any / psychology)",
+        "levels": "Знімає рівнів (1-5)",
+        "perSl": "Додатковий рівень за кожні N SL",
+        "affects": "Очищує"
+      },
+      "options": {
+        "affects": {
+          "self": "Кастера",
+          "targets": "Цілі"
+        }
+      }
+    },
     "wfrpDowntimeMod": {
       "label": "WFRP: Модифікатор простою",
       "fields": {
@@ -1189,6 +1204,7 @@
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Заробіток} train {Навчання} tend {Догляд} other {Будь-яке заняття}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {монета} few {монети} many {монет} other {монети}}} other {}}{hasAlt, select, yes {, або через {alt}} other {}}",
+      "wfrpCleanse": "Знімає {all, select, yes {усі рівні} other {{levels, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}}}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}: {conditions}, з {target, select, self {кастера} other {цілей}}",
       "wfrpSpellList": "Відкриває списки заклинань: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}",
       "movementMode": {

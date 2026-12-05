@@ -492,3 +492,79 @@ describe('spellIssues {cast}', () => {
         ).toMatch(/unknown variable "foo"/);
     });
 });
+
+describe('spellIssues wfrpCleanse', () => {
+    const cleanseRow = (effects: unknown[], targeting: unknown): Row => ({
+        name: 'Fixture Mending',
+        level: 1,
+        cost: 'action',
+        description: 'A warm touch that eases an ally of what ails them.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting,
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const cleanse = {
+        kind: 'wfrpCleanse',
+        conditions: ['fatigued'],
+        levels: 1,
+        affects: 'targets',
+    };
+
+    const ally = { kind: 'ally', range: 30 };
+
+    it('accepts a cleanse without a duration', () => {
+        expect(spellIssues(cleanseRow([cleanse], ally))).toEqual([]);
+    });
+
+    it('rejects a duration', () => {
+        expect(
+            spellIssues(
+                cleanseRow([{ ...cleanse, duration: { rounds: 3 } }], ally)
+            ).join('\n')
+        ).toMatch(/wfrpCleanse/);
+    });
+
+    it('rejects an enemy target', () => {
+        expect(
+            spellIssues(
+                cleanseRow([cleanse], { kind: 'enemy', range: 30 })
+            ).join('\n')
+        ).toMatch(/does not fit a cleanse spell/);
+    });
+
+    it('accepts an allied area', () => {
+        expect(
+            spellIssues(
+                cleanseRow([cleanse], {
+                    kind: 'area',
+                    side: 'ally',
+                    range: 30,
+                })
+            )
+        ).toEqual([]);
+    });
+
+    it('goes with a heal and with a grantAbility', () => {
+        const heal = { kind: 'heal', amount: { spellRoll: 100 } };
+
+        const grant = {
+            kind: 'grantAbility',
+            target: 'targets',
+            duration: { rounds: 3 },
+            ability: {
+                id: 'g',
+                name: 'Ward',
+                trigger: { event: 'passive' },
+                effects: [{ kind: 'wfrpWard', value: 1 }],
+            },
+        };
+
+        expect(
+            spellIssues({ ...cleanseRow([heal, cleanse], ally), dice: 1 })
+        ).toEqual([]);
+        expect(spellIssues(cleanseRow([cleanse, grant], ally))).toEqual([]);
+    });
+});

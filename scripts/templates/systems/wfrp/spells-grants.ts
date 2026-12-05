@@ -3,6 +3,11 @@ import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { expandDice } from '@/lib/utils/common/dice';
 import { isRecord } from '@/lib/utils/common/is-record';
+import {
+    WfrpCleanseSchema,
+    WfrpFortuneSchema,
+} from '@/systems/wfrp/rules/ability-effects';
+import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 
 const FUNCTIONS = ['floor', 'ceil', 'round', 'max', 'min', 'abs'];
 
@@ -50,3 +55,60 @@ export function castValueIssues(effects: unknown[]): string[] {
 
     return [...new Set(issues)];
 }
+
+export type SupportEffect =
+    | 'sense'
+    | 'speed'
+    | 'charm'
+    | 'grant'
+    | 'stat'
+    | 'fortune'
+    | 'cleanse'
+    | 'summon'
+    | 'choice';
+
+export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
+    'fortune',
+    'summon',
+    'choice',
+    'cleanse',
+];
+
+export const CHAR_STAT_KEYS: readonly string[] = Object.values(CHAR_STATS);
+
+/** Non-damage effects the wfrp engine honours: sense flag and speed modifier (timed, on self or an ally), charm (on an enemy) */
+export function supportKindOf(e: Record<string, unknown>): SupportEffect | null {
+    if (e.kind === 'flag' && e.flag === 'sense') return 'sense';
+
+    if (
+        e.kind === 'modifyStat' &&
+        e.stat === 'speed' &&
+        typeof e.flat === 'number' &&
+        e.flat > 0
+    )
+        return 'speed';
+
+    if (
+        e.kind === 'modifyStat' &&
+        typeof e.stat === 'string' &&
+        (CHAR_STAT_KEYS.includes(e.stat) || e.stat === 'initiative') &&
+        typeof e.flat === 'number' &&
+        e.flat !== 0
+    )
+        return 'stat';
+
+    if (e.kind === 'grantAbility') return 'grant';
+
+    if (e.kind === 'wfrpFortune' && WfrpFortuneSchema.safeParse(e).success)
+        return 'fortune';
+
+    if (e.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(e).success)
+        return 'cleanse';
+
+    if (e.kind === 'summon') return 'summon';
+
+    if (e.kind === 'chooseOne') return 'choice';
+
+    return e.kind === 'charm' ? 'charm' : null;
+}
+

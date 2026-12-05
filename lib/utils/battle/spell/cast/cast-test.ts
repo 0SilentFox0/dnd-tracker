@@ -48,6 +48,10 @@ export function applyCastAttribute(
             sl: state.castMargin,
             casterId: state.caster.basicInfo.id,
             rng: state.rng,
+            effects: state.spell.definition.effects,
+            woundedIds: Object.entries(state.dealtTo ?? {})
+                .filter(([, n]) => n > 0)
+                .map(([id]) => id),
         }
     );
 

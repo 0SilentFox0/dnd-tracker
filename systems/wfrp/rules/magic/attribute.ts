@@ -4,6 +4,7 @@ import {
     type WfrpConditionKey,
 } from '../conditions/catalog';
 import { editionOf } from '../edition';
+import { applyWfrpCleanse } from './cleanse';
 
 import {
     attributesOf,
@@ -15,6 +16,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
+import { WfrpCleanseSchema } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -24,7 +26,13 @@ export function wfrpLoreAttribute(
     magic: SpellMagic,
     round: number,
     rules?: Ruleset,
-    cast?: { sl?: number; casterId?: string; rng?: Rng }
+    cast?: {
+        sl?: number;
+        casterId?: string;
+        rng?: Rng;
+        effects?: readonly { kind: string }[];
+        woundedIds?: readonly string[];
+    }
 ): SystemConditionResult {
     const entries = attributesOf(magic).filter((e) =>
         isWfrpConditionKey(e.condition)
@@ -71,6 +79,21 @@ export function wfrpLoreAttribute(
 
             messages.push(...applied.messages);
         }
+    }
+
+    for (const e of cast?.effects ?? []) {
+        const parsed = WfrpCleanseSchema.safeParse(e);
+
+        if (!parsed.success) continue;
+
+        const r = applyWfrpCleanse(participants, parsed.data, {
+            casterId: cast?.casterId,
+            targetIds,
+            sl: cast?.sl ?? 0,
+        });
+
+        participants = r.participants;
+        messages.push(...r.messages);
     }
 
     return { participants, messages };

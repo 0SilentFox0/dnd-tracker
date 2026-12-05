@@ -964,6 +964,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
     "Фортуна +1 (+1 за кожні 2 SL)",
   ],
   [
+    "wfrpCleanse",
+    "Знімає 1 рівень (+1 за кожні 2 SL): fatigued, stunned, з цілей",
+  ],
+  [
     "wfrpSpellList",
     "Відкриває списки заклинань: School of Embers",
   ],

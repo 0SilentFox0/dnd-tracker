@@ -53,6 +53,8 @@
     "applied": "{target}: {condition}{level, plural, =1 {} other { ×#}} ({source})",
     "appliedHidden": "{target}: {condition} ({source})",
     "removed": "{target}: {condition} знято",
+    "cleansed": "{target}: {condition} знято (−{levels})",
+    "fearCleansed": "{target}: страх розвіяно",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
       "bleedOut": "{name} стікає кров'ю і помирає",
