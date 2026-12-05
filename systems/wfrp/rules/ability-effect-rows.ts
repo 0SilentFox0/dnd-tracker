@@ -1,11 +1,12 @@
+import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
+import { cleanse, fortune, spellList } from './ability-effect-rows-spell';
+
 import {
     castLabel,
-    type FieldMeta,
     seg,
     type Segment,
     type SystemEffectRowInput,
 } from '@/lib/utils/battle/kit';
-import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import {
     BREATH_KINDS,
@@ -18,26 +19,6 @@ import {
     TRAIT_ATTACKS,
     TRAIT_SIZES,
 } from '@/systems/wfrp/rules/trait-kinds';
-
-type Of<K extends WfrpEffect['kind']> = Extract<WfrpEffect, { kind: K }>;
-
-const num = (name: string, optional?: boolean): FieldMeta => ({
-    name,
-    input: 'number',
-    ...(optional && { optional }),
-});
-
-const castNum = (name: string, optional?: boolean): FieldMeta => ({
-    name,
-    input: 'castValue',
-    ...(optional && { optional }),
-});
-
-const options = (values: readonly string[]) =>
-    values.map((value) => ({ value }));
-
-const apply = (input: { participants: unknown }) =>
-    ({ participants: input.participants, messages: [] }) as never;
 
 const armour = {
     kind: 'wfrpArmour',
@@ -381,86 +362,6 @@ const weaponQuality = {
         apply,
     },
     defaults: { appliesTo: 'all', ignoreAp: true },
-} as const;
-
-const fortune = {
-    kind: 'wfrpFortune',
-    row: {
-        kind: 'wfrpFortune',
-        static: false,
-        pickable: false,
-        fields: [
-            {
-                name: 'pool',
-                input: 'select',
-                options: options(['fortune', 'fate']),
-            },
-            num('gain'),
-            num('perSl', true),
-            num('rounds', true),
-        ],
-        describe: (e: Of<'wfrpFortune'>): Segment[] => [
-            seg('summary.effects.wfrpFortune', {
-                pool: e.pool,
-                gain: e.gain,
-                hasPerSl: e.perSl ? 'yes' : 'no',
-                perSl: e.perSl ?? 0,
-            }),
-        ],
-        apply,
-    },
-    defaults: { pool: 'fortune', gain: 1 },
-} as const;
-
-const cleanse = {
-    kind: 'wfrpCleanse',
-    row: {
-        kind: 'wfrpCleanse',
-        static: false,
-        pickable: false,
-        fields: [
-            { name: 'conditions', input: 'strings' },
-            num('levels'),
-            num('perSl', true),
-            {
-                name: 'affects',
-                input: 'select',
-                options: options(['self', 'targets']),
-            },
-        ],
-        describe: (e: Of<'wfrpCleanse'>): Segment[] => [
-            seg('summary.effects.wfrpCleanse', {
-                conditions:
-                    typeof e.conditions === 'string'
-                        ? e.conditions
-                        : e.conditions.join(', '),
-                levels: e.levels === 'all' ? 0 : e.levels,
-                all: e.levels === 'all' ? 'yes' : 'no',
-                hasPerSl: e.perSl ? 'yes' : 'no',
-                perSl: e.perSl ?? 0,
-                target: e.affects,
-            }),
-        ],
-        apply,
-    },
-    defaults: { conditions: ['fatigued'], levels: 1, affects: 'targets' },
-} as const;
-
-const spellList = {
-    kind: 'wfrpSpellList',
-    row: {
-        kind: 'wfrpSpellList',
-        static: true,
-        pickable: false,
-        fields: [{ name: 'spellLists', input: 'strings' }],
-        describe: (e: Of<'wfrpSpellList'>): Segment[] => [
-            seg('summary.effects.wfrpSpellList', {
-                lists: e.spellLists.join(', '),
-            }),
-        ],
-        apply,
-    },
-    defaults: { spellLists: [] },
 } as const;
 
 const skillSeg = (key: string): Segment => {
