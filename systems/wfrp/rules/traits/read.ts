@@ -1,6 +1,10 @@
 import { AVERAGE_SIZE } from './constants';
 
-import { type AnyEffect,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
+import {
+    type AnyEffect,
+    castValueOr,
+    resolvedAbilitiesOf,
+} from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import {
     isWfrpEffectKind,
@@ -41,7 +45,12 @@ export const psychologyOf = (
 ): { kind: PsychologyKind; value: number }[] =>
     traitEffects(resolvedAbilitiesOf(p)).flatMap((e) =>
         e.kind === 'wfrpPsychology'
-            ? [{ kind: e.psychology, value: e.value }]
+            ? [
+                  {
+                      kind: e.psychology,
+                      value: castValueOr(e.value, p, [1, 10]),
+                  },
+              ]
             : []
     );
 

@@ -438,3 +438,57 @@ describe('summon and chooseOne', () => {
         );
     });
 });
+
+describe('spellIssues {cast}', () => {
+    const grantRow = (effects: unknown[]): Row => ({
+        name: 'Fixture Ward',
+        level: 1,
+        cost: 'action',
+        description: 'A quiet ward that hardens the skin of an ally.',
+        casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+        targeting: { kind: 'ally', range: 30 },
+        dice: 0,
+        spellEffects: effects,
+        lists: ['School of Embers'],
+    });
+
+    const grant = (ward: unknown) => ({
+        kind: 'grantAbility',
+        target: 'targets',
+        duration: { rounds: 3 },
+        ability: {
+            id: 'g',
+            name: 'Ward',
+            trigger: { event: 'passive' },
+            effects: [{ kind: 'wfrpWard', value: ward }],
+        },
+    });
+
+    it('accepts {cast} inside a grantAbility', () => {
+        expect(spellIssues(grantRow([grant({ cast: 'wpb' })]))).toEqual([]);
+        expect(
+            spellIssues(grantRow([grant({ cast: '1+floor(sl/2)' })]))
+        ).toEqual([]);
+    });
+
+    it('rejects {cast} in a top-level modifyStat', () => {
+        const issues = spellIssues(
+            grantRow([
+                {
+                    kind: 'modifyStat',
+                    stat: 'initiative',
+                    flat: { cast: 'wpb' },
+                    duration: { rounds: 3 },
+                },
+            ])
+        );
+
+        expect(issues.join('\n')).toMatch(/\{cast\} is allowed only/);
+    });
+
+    it('rejects an unknown variable', () => {
+        expect(
+            spellIssues(grantRow([grant({ cast: 'foo' })])).join('\n')
+        ).toMatch(/unknown variable "foo"/);
+    });
+});

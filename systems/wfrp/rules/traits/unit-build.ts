@@ -102,11 +102,19 @@ export function wfrpUnitBuild(
         switch (effect.kind) {
             case 'wfrpArmour':
                 armoured = true;
-                for (const l of LOCATIONS)
-                    ap[l] = Math.min(AP_CAP, Math.max(ap[l], effect[l]));
+                for (const l of LOCATIONS) {
+                    const v = effect[l];
+
+                    if (typeof v === 'number')
+                        ap[l] = Math.min(AP_CAP, Math.max(ap[l], v));
+                }
+
                 break;
             case 'wfrpWard':
-                ward = Math.min(ward ?? effect.value, effect.value);
+                if (typeof effect.value === 'number')
+                    ward = Math.min(ward ?? effect.value, effect.value);
+
+                break;
                 break;
             case 'wfrpSize':
                 if (

@@ -1,5 +1,6 @@
 import { descriptionIssues, type Row } from './common';
 import { spellPowerIssues } from './spell-damage';
+import { castValueIssues } from './spells-grants';
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -667,6 +668,8 @@ export function spellIssues(row: Row): string[] {
     );
 
     const effect = effectIssues(effects, issues);
+
+    issues.push(...castValueIssues(effects));
 
     const hasPower = effect.power !== null;
 

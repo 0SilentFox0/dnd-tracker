@@ -18,6 +18,7 @@ import {
     AbilitySchema,
     LimitsSchema,
 } from '@/lib/utils/abilities/schema/ability';
+import { CastObjectSchema } from '@/lib/utils/abilities/schema/cast-value';
 import {
     AbilityTargetSchema,
     AmountSchema,
@@ -98,6 +99,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
         (s): Entry => [s, `Effect.${effectKind(s)}`]
     ),
     [FormulaSchema, 'Formula'],
+    [CastObjectSchema, 'CastValue'],
     [ScaleSchema, 'Scale'],
     [FlatSchema, 'Flat'],
     [AmountSchema, 'Amount'],

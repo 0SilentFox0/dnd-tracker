@@ -1,4 +1,4 @@
-import { collectModifiers } from '@/lib/utils/battle/kit';
+import { castValueOr, collectModifiers } from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
@@ -14,12 +14,15 @@ export function wfrpCastModSl(
         systemKind: 'wfrpCastMod',
     });
 
+    const bearer = ps.find((p) => p.basicInfo.id === id);
+
     let sl = 0;
 
     for (const e of entries) {
         const effect = e.effect as CastModEffect | undefined;
 
-        if (effect?.direction === direction) sl += effect.sl;
+        if (effect?.direction === direction)
+            sl += bearer ? castValueOr(effect.sl, bearer, [-6, 6]) : 0;
     }
 
     return sl;

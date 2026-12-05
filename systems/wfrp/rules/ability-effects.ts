@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { CastObjectSchema, withCast } from '@/lib/utils/abilities/schema/cast-value';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { QualityRefSchema } from '@/systems/wfrp/rules/equipment/stats';
@@ -15,7 +16,7 @@ import {
     TRAIT_SIZES,
 } from '@/systems/wfrp/rules/trait-kinds';
 
-const ap = z.number().int().min(0).max(12);
+const ap = withCast(z.number().int().min(0).max(12));
 
 const WfrpArmourSchema = z.strictObject({
     kind: z.literal('wfrpArmour'),
@@ -27,7 +28,7 @@ const WfrpArmourSchema = z.strictObject({
 
 const WfrpWardSchema = z.strictObject({
     kind: z.literal('wfrpWard'),
-    value: z.number().int().min(1).max(10),
+    value: withCast(z.number().int().min(1).max(10)),
 });
 
 const WfrpSizeSchema = z.strictObject({
@@ -38,7 +39,7 @@ const WfrpSizeSchema = z.strictObject({
 const WfrpPsychologySchema = z.strictObject({
     kind: z.literal('wfrpPsychology'),
     psychology: z.enum(PSYCHOLOGY_KINDS),
-    value: z.number().int().min(1).max(10),
+    value: withCast(z.number().int().min(1).max(10)),
 });
 
 const WfrpPassionSchema = z
@@ -94,12 +95,14 @@ const WfrpRegenerateSchema = z.strictObject({
 export const WfrpCastModSchema = z.strictObject({
     kind: z.literal('wfrpCastMod'),
     direction: z.enum(['incoming', 'outgoing', 'dispel']),
-    sl: z
-        .number()
-        .int()
-        .min(-6)
-        .max(6)
-        .refine((n) => n !== 0),
+    sl: withCast(
+        z
+            .number()
+            .int()
+            .min(-6)
+            .max(6)
+            .refine((n) => n !== 0)
+    ),
     target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
 });
 
@@ -115,7 +118,7 @@ export const WfrpTestModSchema = z
     .strictObject({
         kind: z.literal('wfrpTestMod'),
         test: z.string().regex(SKILL_ADVANCE_KEY_RE),
-        sl: z.number().int().min(-6).max(6).optional(),
+        sl: withCast(z.number().int().min(-6).max(6)).optional(),
         advantage: z.enum(['advantage', 'disadvantage']).optional(),
         difficultyStep: z.number().int().min(-3).max(3).optional(),
     })
@@ -132,7 +135,7 @@ export const WfrpWeaponQualitySchema = z
         kind: z.literal('wfrpWeaponQuality'),
         appliesTo: z.enum(['melee', 'ranged', 'all', 'unarmed']),
         qualities: z.array(QualityRefSchema).min(1).max(8).optional(),
-        damage: z.string().min(1).max(60).optional(),
+        damage: z.union([z.string().min(1).max(60), CastObjectSchema]).optional(),
         damageMode: z.enum(['add', 'set']).optional(),
         ignoreAp: z.literal(true).optional(),
         magical: z.literal(true).optional(),

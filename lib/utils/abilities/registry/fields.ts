@@ -5,6 +5,7 @@ export type FieldInput =
     | 'multiselect'
     | 'amount'
     | 'flat'
+    | 'castValue'
     | 'target'
     | 'duration'
     | 'effects'

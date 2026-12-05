@@ -5,6 +5,7 @@ import { UNARMED_ID } from './extract-attacks';
 import { AttackType } from '@/lib/constants/battle';
 import {
     attackKindOf,
+    castValueOr,
     collectModifiers,
     resolveFlat,
 } from '@/lib/utils/battle/kit';
@@ -90,7 +91,11 @@ export function weaponDamageOf(
     const effects = weaponEffectsOf(wielder, attack, participants);
 
     const formula = (e: WeaponQualityEffect) =>
-        e.damage ? resolveFlat({ formula: e.damage }, wielder) : 0;
+        e.damage === undefined
+            ? 0
+            : typeof e.damage === 'string'
+              ? resolveFlat({ formula: e.damage }, wielder)
+              : castValueOr(e.damage, wielder);
 
     const set = effects.filter((e) => e.damageMode === 'set');
 

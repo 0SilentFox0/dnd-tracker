@@ -141,6 +141,7 @@
     "diceSides": "Die type",
     "classRefOutside": "A class table reference is allowed only in class abilities",
     "variables": "Variables: {list}",
+    "castValueHint": "Number, or a formula evaluated at cast time from the caster; variables: {list} (sl = cast SL)",
     "formulaDice": "Dice: 1d4, 2d6 — rolled when applied, averaged in summaries",
     "classColumn": "Class table column",
     "unitsLoading": "Loading units...",

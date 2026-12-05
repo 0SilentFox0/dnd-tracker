@@ -58,7 +58,8 @@ export function downtimeModsOf(
 
                 if (!testKeyMatches(effect.test, ref)) continue;
 
-                out.sl += effect.sl ?? 0;
+                // No battle participant in downtime: unresolved cast-time values count as 0.
+                out.sl += typeof effect.sl === 'number' ? effect.sl : 0;
                 out.difficultyStep += effect.difficultyStep ?? 0;
 
                 if (effect.advantage === 'advantage') advantage += 1;

@@ -165,6 +165,7 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
         saveDc: state.saveDc,
         round: params.currentRound,
         optionIndex: params.optionIndex,
+        castSl: state.castMargin,
     });
 
     applyNaturalWeapons({

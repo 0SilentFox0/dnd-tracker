@@ -1,4 +1,5 @@
 import {
+    castLabel,
     type FieldMeta,
     seg,
     type Segment,
@@ -26,6 +27,12 @@ const num = (name: string, optional?: boolean): FieldMeta => ({
     ...(optional && { optional }),
 });
 
+const castNum = (name: string, optional?: boolean): FieldMeta => ({
+    name,
+    input: 'castValue',
+    ...(optional && { optional }),
+});
+
 const options = (values: readonly string[]) =>
     values.map((value) => ({ value }));
 
@@ -38,13 +45,18 @@ const armour = {
         kind: 'wfrpArmour',
         static: true,
         pickable: false,
-        fields: [num('head'), num('body'), num('arm'), num('leg')],
+        fields: [
+            castNum('head'),
+            castNum('body'),
+            castNum('arm'),
+            castNum('leg'),
+        ],
         describe: (e: Of<'wfrpArmour'>): Segment[] => [
             seg('summary.effects.wfrpArmour', {
-                head: e.head,
-                arm: e.arm,
-                body: e.body,
-                leg: e.leg,
+                head: castLabel(e.head),
+                arm: castLabel(e.arm),
+                body: castLabel(e.body),
+                leg: castLabel(e.leg),
             }),
         ],
         apply,
@@ -58,9 +70,9 @@ const ward = {
         kind: 'wfrpWard',
         static: true,
         pickable: false,
-        fields: [num('value')],
+        fields: [castNum('value')],
         describe: (e: Of<'wfrpWard'>): Segment[] => [
-            seg('summary.effects.wfrpWard', { value: e.value }),
+            seg('summary.effects.wfrpWard', { value: castLabel(e.value) }),
         ],
         apply,
     },
@@ -98,14 +110,14 @@ const psychology = {
                 input: 'select',
                 options: options(PSYCHOLOGY_KINDS),
             },
-            num('value'),
+            castNum('value'),
         ],
         describe: (e: Of<'wfrpPsychology'>): Segment[] => [
             seg('summary.effects.wfrpPsychology', {
                 psychology: seg(
                     `effects.wfrpPsychology.options.psychology.${e.psychology}`
                 ),
-                value: e.value,
+                value: castLabel(e.value),
             }),
         ],
         apply,
@@ -253,7 +265,7 @@ const testMod = {
         static: true,
         fields: [
             { name: 'test', input: 'text' },
-            { ...num('sl', true) },
+            castNum('sl', true),
             {
                 name: 'advantage',
                 input: 'select',
@@ -266,7 +278,7 @@ const testMod = {
             seg('summary.effects.wfrpTestMod', {
                 test: e.test,
                 hasSl: e.sl ? 'yes' : 'no',
-                sl: e.sl ?? 0,
+                sl: e.sl === undefined ? 0 : castLabel(e.sl),
                 mode: e.advantage ?? 'none',
                 hasStep: e.difficultyStep ? 'yes' : 'no',
                 step: e.difficultyStep ?? 0,
@@ -288,7 +300,7 @@ const castMod = {
                 input: 'select',
                 options: options(['outgoing', 'incoming', 'dispel']),
             },
-            num('sl'),
+            castNum('sl'),
             {
                 name: 'target',
                 input: 'select',
@@ -299,7 +311,7 @@ const castMod = {
         describe: (e: Of<'wfrpCastMod'>): Segment[] => [
             seg('summary.effects.wfrpCastMod', {
                 direction: e.direction,
-                sl: e.sl,
+                sl: castLabel(e.sl),
             }),
         ],
         apply,
@@ -335,7 +347,9 @@ const weaponQuality = {
                 appliesTo: e.appliesTo,
                 detail: [
                     ...(e.qualities ?? []).map((q) => q.key),
-                    ...(e.damage ? [e.damage] : []),
+                    ...(e.damage !== undefined
+                        ? [typeof e.damage === 'string' ? e.damage : castLabel(e.damage)]
+                        : []),
                 ].join(', '),
                 ignoreAp: e.ignoreAp ? 'yes' : 'no',
             }),

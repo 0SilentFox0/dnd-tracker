@@ -6,7 +6,7 @@ import {
     type DifficultyKey,
 } from './difficulty';
 
-import { collectModifiers } from '@/lib/utils/battle/kit';
+import { castValueOr, collectModifiers } from '@/lib/utils/battle/kit';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
@@ -67,6 +67,8 @@ export function wfrpTestBonus(
 
     const { entries } = collectModifiers(ps, id, { systemKind: 'wfrpTestMod' });
 
+    const bearer = ps.find((p) => p.basicInfo.id === id);
+
     for (const e of entries) {
         const effect = e.effect as
             | Extract<WfrpEffect, { kind: 'wfrpTestMod' }>
@@ -74,7 +76,10 @@ export function wfrpTestBonus(
 
         if (!effect || !testKeyMatches(effect.test, ref)) continue;
 
-        out.sl += effect.sl ?? 0;
+        out.sl +=
+            effect.sl === undefined || !bearer
+                ? 0
+                : castValueOr(effect.sl, bearer, [-6, 6]);
         out.difficultyStep += effect.difficultyStep ?? 0;
 
         if (effect.advantage === 'advantage') advantage += 1;

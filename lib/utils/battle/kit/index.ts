@@ -6,6 +6,11 @@ export {
     textRef,
 } from '@/lib/i18n/text-ref';
 export {
+    castFormulaContext,
+    castValueOr,
+    freezeCastValues,
+} from '@/lib/utils/abilities/engine/core/cast-values';
+export {
     collectModifiers,
     collectStatDeltas,
     findFlags,
@@ -60,6 +65,14 @@ export {
     type StrikeRiderEffect,
     type Trigger,
 } from '@/lib/utils/abilities/schema';
+export {
+    castLabel,
+    CastObjectSchema,
+    type CastValue,
+    CastValueSchema,
+    isCastValue,
+    withCast,
+} from '@/lib/utils/abilities/schema/cast-value';
 export { seg, type Segment } from '@/lib/utils/abilities/segments';
 export type {
     ParamDef,
