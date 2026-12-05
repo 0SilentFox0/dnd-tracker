@@ -1,5 +1,6 @@
 import { AILMENTS_MAX } from '../downtime/types';
 
+import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/is-record';
 
 interface WfrpRoundTest {
@@ -27,6 +28,11 @@ export interface WfrpPending {
     ailments?: WfrpPendingAilment[];
 }
 
+const QUEUE_BOUND = 99;
+
+/** The resources schema drops a queue value beyond this bound */
+const clampQueue = (n: number) => clamp(n, -QUEUE_BOUND, QUEUE_BOUND);
+
 const readAilment = (a: unknown): WfrpPendingAilment[] =>
     isRecord(a) &&
     (a.kind === 'festering' || a.kind === 'disease') &&
@@ -50,7 +56,7 @@ export function readPending(raw: unknown): WfrpPending {
     return {
         ...(typeof raw.corruption === 'number' &&
             Number.isInteger(raw.corruption) &&
-            raw.corruption !== 0 && { corruption: raw.corruption }),
+            raw.corruption !== 0 && { corruption: clampQueue(raw.corruption) }),
         ...(ailments.length > 0 && { ailments }),
     };
 }
@@ -63,7 +69,7 @@ export const isPendingEmpty = (p: WfrpPending): boolean =>
     p.corruption === undefined && !p.ailments?.length;
 
 export function mergePending(a: WfrpPending, b: WfrpPending): WfrpPending {
-    const corruption = (a.corruption ?? 0) + (b.corruption ?? 0);
+    const corruption = clampQueue((a.corruption ?? 0) + (b.corruption ?? 0));
 
     const ailments = [...(a.ailments ?? []), ...(b.ailments ?? [])].slice(0, AILMENTS_MAX);
 

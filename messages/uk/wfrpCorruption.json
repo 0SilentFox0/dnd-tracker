@@ -78,7 +78,7 @@
     "settleFailed": "Не вдалося застосувати чергу"
   },
   "pending": {
-    "title": "З бою",
+    "title": "До застосування",
     "corruption": "Порча {delta}",
     "ailment": "{op, select, cure {Зняти} other {Накласти}}: {kind, select, festering {гнійна рана} other {хвороба}}",
     "apply": "Застосувати"

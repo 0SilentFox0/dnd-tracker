@@ -27,7 +27,7 @@ export function PendingQueue({
                     <li>{t('corruption', { delta: pending.corruption })}</li>
                 )}
                 {pending.ailments?.map((a, i) => (
-                    <li key={i}>
+                    <li key={`${a.op}-${a.kind}-${a.label ?? ''}-${i}`}>
                         {t('ailment', { kind: a.kind, op: a.op })}
                         {a.label ? ` (${a.label})` : ''}
                     </li>

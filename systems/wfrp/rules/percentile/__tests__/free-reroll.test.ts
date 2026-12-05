@@ -5,6 +5,8 @@ import { rollCrit } from '../../combat/crit-table';
 import { mitigateWfrpDamage } from '../../combat/mitigate';
 import { wfrpAbilitiesOf } from '../../combat/participant';
 import { resolveWfrpAttack } from '../../combat/resolve-attack';
+import { caster as castTarget } from '../../magic/__tests__/fixtures';
+import { wfrpCastTest } from '../../magic/cast-test';
 import { WFRP_RULES } from '../../rules-preset';
 import { trait } from '../../traits/__tests__/fixtures';
 import { applyFortune } from '../fortune';
@@ -255,5 +257,94 @@ describe('mitigation crit with a keepBetter grant', () => {
     it('keeps it without a crit, and adds nothing without a grant', () => {
         expect(hit(granted(CRIT), false).attackerUpdate).toBeUndefined();
         expect(hit(granted(REROLL), true).attackerUpdate).toBeUndefined();
+    });
+});
+
+describe('ranged with a free reroll grant', () => {
+    const bow: BattleAttack = {
+        id: 'bw',
+        name: 'Bow',
+        type: AttackType.RANGED,
+        attackBonus: 0,
+        damageDice: '1d6',
+        damageType: 'piercing',
+    };
+
+    const run = (attacker: BattleParticipant, manualRoll: number) => {
+        const target = makeParticipant({ id: 't', hp: 20, maxHp: 20 });
+
+        return resolveWfrpAttack({
+            attacker,
+            target,
+            attack: bow,
+            participants: [attacker, target],
+            rules: WFRP_RULES,
+            rng: () => 0.05,
+            manualRoll,
+            sceneState: undefined,
+        });
+    };
+
+    it('a failed shot rerolls and consumes the grant', () => {
+        const a = granted(REROLL);
+
+        const r = run(a, 95);
+
+        expect(JSON.stringify(r.lines)).toContain('battleWfrp.log.freeReroll');
+        expect(freeRerollOf(r.attackerUpdate?.(a) ?? a, 'failedTest')).toBe(
+            false
+        );
+    });
+});
+
+describe('cast with a free reroll grant', () => {
+    const withGrant = (): BattleParticipant => {
+        const base = castTarget();
+
+        return {
+            ...base,
+            battleData: {
+                ...base.battleData,
+                activeEffects: granted(REROLL).battleData.activeEffects,
+            },
+        };
+    };
+
+    const cast = (c: BattleParticipant, presetRoll: number) =>
+        wfrpCastTest({
+            caster: c,
+            spell: {
+                id: 's',
+                name: 'Bolt',
+                level: 1,
+                groupId: null,
+                definition: {},
+            } as never,
+            magic: { cn: 2, kind: 'arcane', overcast: null },
+            rules: WFRP_RULES,
+            rng: () => 0.05,
+            presetRoll,
+        });
+
+    it('a failed cast test rerolls and consumes the grant', () => {
+        const c = withGrant();
+
+        const r = cast(c, 95);
+
+        expect(freeRerollOf(c, 'failedTest')).toBe(true);
+        expect(r.success).toBe(true);
+        expect(
+            freeRerollOf(r.casterUpdate?.(c) ?? c, 'failedTest')
+        ).toBe(false);
+    });
+
+    it('a passed cast test keeps the grant', () => {
+        const c = withGrant();
+
+        const r = cast(c, 5);
+
+        expect(freeRerollOf(r.casterUpdate?.(c) ?? c, 'failedTest')).toBe(
+            true
+        );
     });
 });
