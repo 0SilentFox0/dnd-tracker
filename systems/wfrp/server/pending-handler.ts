@@ -48,6 +48,7 @@ export async function settlePending(
         if (delta > 0) {
             const granted = await grantCorruptionIn(gate, tx, locked, {
                 points: applied,
+                reason: '',
             });
 
             characteristics = {

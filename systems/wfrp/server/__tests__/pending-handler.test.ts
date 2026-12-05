@@ -103,7 +103,7 @@ describe('settlePending', () => {
             gate,
             db,
             expect.anything(),
-            { points: 2 }
+            { points: 2, reason: '' }
         );
         expect(written().characteristics.corruption?.points).toBe(5);
         expect(written().resources).toEqual({ other: 1 });
@@ -165,7 +165,7 @@ describe('settlePending', () => {
             gate,
             db,
             expect.anything(),
-            { points: 10 }
+            { points: 10, reason: '' }
         );
         expect(r.corruption).toBe(10);
         expect(written().resources).toEqual({
