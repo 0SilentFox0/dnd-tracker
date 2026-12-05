@@ -162,4 +162,7 @@ export {
 export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 export type { SectionsContribution } from '@/lib/utils/rules/sections';
 export { attributesOf } from '@/lib/utils/spells/model/attributes';
-export type { SpellMagic } from '@/lib/utils/spells/model/schema';
+export type {
+    AttributeEntry,
+    SpellMagic,
+} from '@/lib/utils/spells/model/schema';

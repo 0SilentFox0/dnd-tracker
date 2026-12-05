@@ -1,3 +1,4 @@
+import '@/lib/utils/rules/systems/registry';
 import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/flat';
 import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';

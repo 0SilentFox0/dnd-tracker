@@ -11,6 +11,7 @@ import { wfrpResistTest } from './resist-test';
 import type { WfrpConditionRule } from './spell-state';
 
 import {
+    type AttributeEntry,
     attributesOf,
     dynamicTextRef,
     replaceParticipant,
@@ -20,7 +21,6 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import type { AttributeEntry } from '@/lib/utils/spells/model/schema';
 import { WfrpCleanseSchema } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

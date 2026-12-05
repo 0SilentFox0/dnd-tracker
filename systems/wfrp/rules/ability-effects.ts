@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CastObjectSchema, withCast } from '@/lib/utils/abilities/schema/cast-value';
+import { CastObjectSchema, withCast } from '@/lib/utils/battle/kit/schema-only';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
