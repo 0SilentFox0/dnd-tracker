@@ -229,13 +229,18 @@ export const isRuleSystemKey = (k: unknown): k is string =>
 export const metaOf = (key: string): SystemMeta | undefined =>
     (SYSTEM_META as readonly SystemMeta[]).find((m) => m.keys.includes(key));
 
+/** [module namespace, core namespace] pairs, deduped */
+export const MERGES: readonly (readonly [string, string])[] = [
+    ...new Map(
+        (SYSTEM_META as readonly SystemMeta[]).flatMap(({ i18n }) =>
+            Object.entries(i18n.merge ?? {})
+        )
+    ),
+];
+
 /** Module namespaces merged into `target` when it is loaded */
 export const mergedInto = (target: string): readonly string[] =>
-    (SYSTEM_META as readonly SystemMeta[]).flatMap(({ i18n }) =>
-        Object.entries(i18n.merge ?? {})
-            .filter(([, to]) => to === target)
-            .map(([ns]) => ns)
-    );
+    MERGES.filter(([, to]) => to === target).map(([ns]) => ns);
 
 export const systemNamespaces = (): readonly string[] => [
     ...new Set(

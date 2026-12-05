@@ -1,37 +1,11 @@
 import { DEFAULT_LOCALE, type Locale, LOCALES, type Namespace } from './config';
+import { deepMerge, isTree as isPlainObject } from './deep-merge';
 import { localSource } from './local-source';
 
 import { WHATS_NEW_SHOWN } from '@/lib/onboarding/whats-new';
-import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
+import { MERGES } from '@/lib/utils/rules/systems/meta';
 
 type Messages = Record<string, unknown>;
-
-function isPlainObject(value: unknown): value is Messages {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function deepMerge(base: Messages, override: Messages): Messages {
-    const result: Messages = { ...base };
-
-    for (const [key, value] of Object.entries(override)) {
-        const current = result[key];
-
-        result[key] =
-            isPlainObject(current) && isPlainObject(value)
-                ? deepMerge(current, value)
-                : value;
-    }
-
-    return result;
-}
-
-const MERGES: readonly (readonly [string, string])[] = [
-    ...new Map(
-        (SYSTEM_META as readonly SystemMeta[]).flatMap(({ i18n }) =>
-            Object.entries(i18n.merge ?? {})
-        )
-    ),
-];
 
 async function loadMessagesRaw(
     locale: Locale,
