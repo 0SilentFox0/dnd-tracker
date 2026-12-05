@@ -152,43 +152,43 @@ export async function commitTravel(args: {
 
     const write = (sessionId: string | null) =>
         prisma.$transaction([
-        ...plan.moves.map((m) =>
-            prisma.worldPosition.upsert({
-                where: { characterId: m.characterId },
-                create: {
-                    characterId: m.characterId,
+            ...plan.moves.map((m) =>
+                prisma.worldPosition.upsert({
+                    where: { characterId: m.characterId },
+                    create: {
+                        characterId: m.characterId,
+                        campaignId,
+                        mapId: dest.id,
+                        x: m.to.x,
+                        y: m.to.y,
+                    },
+                    update: { mapId: dest.id, x: m.to.x, y: m.to.y },
+                })
+            ),
+            prisma.worldReveal.createMany({
+                data: reveals.map((r) => ({
+                    mapId: dest.id,
+                    characterId: r.characterId,
+                    shape: r.shape,
+                })),
+            }),
+            prisma.worldTravelLog.create({
+                data: {
                     campaignId,
                     mapId: dest.id,
-                    x: m.to.x,
-                    y: m.to.y,
+                    characterIds: plan.moves.map((m) => m.characterId),
+                    from: from
+                        ? { mapId: from.mapId, x: from.x, y: from.y }
+                        : undefined,
+                    to: { mapId: dest.id, x: first.to.x, y: first.to.y },
+                    toMarkerId: args.toMarkerId,
+                    rest: args.rest,
+                    kind: args.kind,
+                    byUserId: args.userId,
+                    sessionId,
                 },
-                update: { mapId: dest.id, x: m.to.x, y: m.to.y },
-            })
-        ),
-        prisma.worldReveal.createMany({
-            data: reveals.map((r) => ({
-                mapId: dest.id,
-                characterId: r.characterId,
-                shape: r.shape,
-            })),
-        }),
-        prisma.worldTravelLog.create({
-            data: {
-                campaignId,
-                mapId: dest.id,
-                characterIds: plan.moves.map((m) => m.characterId),
-                from: from
-                    ? { mapId: from.mapId, x: from.x, y: from.y }
-                    : undefined,
-                to: { mapId: dest.id, x: first.to.x, y: first.to.y },
-                toMarkerId: args.toMarkerId,
-                rest: args.rest,
-                kind: args.kind,
-                byUserId: args.userId,
-                sessionId,
-            },
-        }),
-    ]);
+            }),
+        ]);
 
     await withSessionRetry(activeSessionId(campaignId), write);
 }

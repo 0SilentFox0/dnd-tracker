@@ -1,4 +1,4 @@
-import { after,NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';

@@ -1,18 +1,17 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { prisma } from '@/lib/db';
 import {
     worldDiscardUploadSchema,
     worldUploadRequestSchema,
 } from '@/lib/schemas/world';
+import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
 import { worldImageInUse } from '@/lib/server/world/map-store';
 import {
     createLocationUploadTicket,
     createWorldMapUploadTicket,
     ownedLocationPath,
     ownedWorldMapPath,
-    removeLocationFiles,
     removeWorldMapFiles,
 } from '@/lib/supabase/world-map-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -45,15 +44,7 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
         if (body instanceof NextResponse) return body;
 
         if (ownedLocationPath(campaignId, body.imageUrl)) {
-            const used = await prisma.worldLocationPage.count({
-                where: {
-                    bannerUrl: body.imageUrl,
-                    marker: { map: { campaignId } },
-                },
-            });
-
-            if (used === 0)
-                await removeLocationFiles(campaignId, [body.imageUrl]);
+            await discardUnusedLocationFile(campaignId, body.imageUrl);
 
             return NextResponse.json({ ok: true });
         }

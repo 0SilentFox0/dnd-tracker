@@ -1,4 +1,7 @@
-import { restMinutesOf, tickGameClock } from '@/lib/server/campaigns/game-clock';
+import {
+    restMinutesOf,
+    tickGameClock,
+} from '@/lib/server/campaigns/game-clock';
 import { restParty } from '@/lib/server/characters/core/rest-handler';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import type { TravelRest } from '@/types/world';

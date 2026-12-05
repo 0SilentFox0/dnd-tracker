@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { updateLocationPageSchema } from '../location-page-schema';
 
@@ -73,5 +73,37 @@ describe('updateLocationPageSchema', () => {
                 facts: { tags: [], fields, text: doc },
             }).success
         ).toBe(false);
+    });
+});
+
+describe('updateLocationPageSchema images', () => {
+    const image = (attrs: Record<string, unknown>) => ({
+        type: 'doc',
+        content: [{ type: 'image', attrs }],
+    });
+
+    const parse = (attrs: Record<string, unknown>) =>
+        updateLocationPageSchema.safeParse({
+            expectedVersion: 1,
+            lore: image(attrs),
+        }).success;
+
+    const host = 'https://abc.supabase.co';
+
+    beforeEach(() => {
+        vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', host);
+    });
+
+    it('accepts an image without a media id from project storage', () => {
+        expect(
+            parse({
+                src: `${host}/storage/v1/object/public/world-maps/c/location/a.webp`,
+            })
+        ).toBe(true);
+    });
+
+    it('rejects an image without src or from a foreign host', () => {
+        expect(parse({ alt: 'x' })).toBe(false);
+        expect(parse({ src: 'https://evil.example/a.webp' })).toBe(false);
     });
 });

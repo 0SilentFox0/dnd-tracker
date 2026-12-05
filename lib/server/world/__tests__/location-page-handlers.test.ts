@@ -14,6 +14,8 @@ const m = vi.hoisted(() => ({
     scope: vi.fn(),
     layers: vi.fn(),
     ownedPath: vi.fn(),
+    removeFiles: vi.fn(),
+    countBanner: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -24,6 +26,7 @@ vi.mock('@/lib/db', () => ({
             findUnique: m.findPage,
             create: m.createPage,
             updateMany: m.updateManyPage,
+            count: m.countBanner,
         },
     },
 }));
@@ -45,6 +48,7 @@ vi.mock('@/lib/server/world/layer-store', () => ({
 }));
 vi.mock('@/lib/supabase/world-map-storage', () => ({
     ownedLocationPath: m.ownedPath,
+    removeLocationFiles: m.removeFiles,
 }));
 
 import {
@@ -319,6 +323,88 @@ describe('PUT location page', () => {
         );
 
         expect(res.status).toBe(200);
+    });
+
+    it('discards the replaced banner file after a successful save', async () => {
+        m.ownedPath.mockReturnValue('c1/location/x');
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+        m.findPage
+            .mockResolvedValueOnce({
+                ...pageRow(1),
+                bannerUrl: 'https://s/old.jpg',
+            })
+            .mockResolvedValue({
+                ...pageRow(2),
+                bannerUrl: 'https://s/new.jpg',
+            });
+        m.countBanner.mockResolvedValue(0);
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 1, bannerUrl: 'https://s/new.jpg' }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.removeFiles).toHaveBeenCalledWith('c1', ['https://s/old.jpg']);
+    });
+
+    it('keeps the old banner file when the save conflicts', async () => {
+        m.ownedPath.mockReturnValue('c1/location/x');
+        m.updateManyPage.mockResolvedValue({ count: 0 });
+        m.findPage.mockResolvedValue({
+            ...pageRow(3),
+            bannerUrl: 'https://s/old.jpg',
+        });
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 1, bannerUrl: 'https://s/new.jpg' }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(409);
+        expect(m.removeFiles).not.toHaveBeenCalled();
+    });
+
+    it('does not touch files when the banner is not in the patch', async () => {
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+        m.findPage.mockResolvedValue(pageRow(2));
+
+        await putLocationPageHandler(
+            putReq({ expectedVersion: 1, kind: 'city' }),
+            'c1',
+            'k1'
+        );
+
+        expect(m.removeFiles).not.toHaveBeenCalled();
+    });
+
+    it('rejects an inline image outside this campaign location storage', async () => {
+        vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://abc.supabase.co');
+        m.ownedPath.mockReturnValue(null);
+
+        const res = await putLocationPageHandler(
+            putReq({
+                expectedVersion: 1,
+                lore: {
+                    type: 'doc',
+                    content: [
+                        {
+                            type: 'image',
+                            attrs: {
+                                src: 'https://abc.supabase.co/storage/v1/object/public/world-maps/other/location/a.webp',
+                            },
+                        },
+                    ],
+                },
+            }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(400);
+        expect(m.updateManyPage).not.toHaveBeenCalled();
     });
 
     it('is blocked for non-DMs by requireDM', async () => {

@@ -257,6 +257,7 @@
     "pointNoPolygon": "Точка не має контуру",
     "fileTooLarge": "Файл завеликий",
     "locationTooLarge": "Сторінка локації завелика",
+    "locationImage": "Зображення не зі сховища цього світу",
     "heroesRequired": "Оберіть хоча б одного героя",
     "heroesMax": "Забагато героїв (максимум {maximum})",
     "heroesUnique": "Герої не мають повторюватися",

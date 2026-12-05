@@ -38,7 +38,9 @@ export async function markerVisibleToPlayer(
     const shownMapId = (shown?.world as { mapId?: string } | null)?.mapId;
 
     const known =
-        viewer.isDemo || row.mapId === shownMapId || scope.allowed.has(row.mapId);
+        viewer.isDemo ||
+        row.mapId === shownMapId ||
+        scope.allowed.has(row.mapId);
 
     if (!known) return false;
 

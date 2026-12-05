@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
 import { markerVisibleToPlayer } from '@/lib/server/world/location-page-access';
 import { updateLocationPageSchema } from '@/lib/server/world/location-page-schema';
 import {
@@ -15,7 +16,28 @@ import { withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { toPlayerPage } from '@/lib/utils/world/location-page-view';
+import type { RichDoc, RichNode } from '@/types/scenario';
 import type { LocationPageResponse } from '@/types/world-location';
+
+const imageSrcs = (node: RichNode): string[] => [
+    ...(node.type === 'image' && typeof node.attrs?.src === 'string'
+        ? [node.attrs.src]
+        : []),
+    ...(node.content ?? []).flatMap(imageSrcs),
+];
+
+function locationImagesOwned(
+    campaignId: string,
+    patch: { lore?: RichDoc; inside?: RichDoc; facts?: { text: RichDoc } }
+) {
+    return [patch.lore, patch.inside, patch.facts?.text].every(
+        (doc) =>
+            !doc ||
+            imageSrcs({ type: 'doc', content: doc.content }).every((src) =>
+                ownedLocationPath(campaignId, src)
+            )
+    );
+}
 
 export async function getLocationPageHandler(
     campaignId: string,
@@ -69,6 +91,14 @@ export function putLocationPageHandler(
         if (patch.bannerUrl && !ownedLocationPath(campaignId, patch.bannerUrl))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
+        if (!locationImagesOwned(campaignId, patch))
+            return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
+
+        const previousBanner =
+            patch.bannerUrl === undefined
+                ? null
+                : (await readLocationPage(markerId)).bannerUrl;
+
         const saved = await saveLocationPage(markerId, expectedVersion, patch);
 
         if (!saved) {
@@ -78,6 +108,15 @@ export function putLocationPageHandler(
                 currentVersion: current.version,
             });
         }
+
+        if (
+            previousBanner &&
+            previousBanner !== saved.bannerUrl &&
+            ownedLocationPath(campaignId, previousBanner)
+        )
+            await discardUnusedLocationFile(campaignId, previousBanner).catch(
+                () => undefined
+            );
 
         const response: LocationPageResponse = { page: saved, canEdit: true };
 

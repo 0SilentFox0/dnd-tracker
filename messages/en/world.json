@@ -257,6 +257,7 @@
     "pointNoPolygon": "A point has no outline",
     "fileTooLarge": "The file is too large",
     "locationTooLarge": "The location page is too large",
+    "locationImage": "The image is not from this world storage",
     "heroesRequired": "Choose at least one hero",
     "heroesMax": "Too many heroes (maximum {maximum})",
     "heroesUnique": "Heroes must not repeat",
