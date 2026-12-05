@@ -4,12 +4,16 @@ import { randomUUID } from 'node:crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignRole } from '@/lib/constants/campaigns';
 import { CharacterLogKind } from '@/lib/constants/character-log';
-import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
+import {
+    buildTargetParticipants,
+    patchesByCharacter,
+    resolveCastTargets,
+} from '@/lib/server/characters/core/utility-cast-targets';
 import {
     commitSpellTravel,
     prepareSpellTravel,
@@ -42,36 +46,6 @@ import {
     sheetTargetLimit,
 } from '@/lib/utils/spells/model/execution';
 
-async function resolveSheetTargets(
-    { character }: CharacterGate,
-    requested: string[] | undefined,
-    limit: number,
-    selfOnly: boolean
-): Promise<{ id: string; name: string }[]> {
-    const own = { id: character.id, name: character.name };
-
-    const ids = [...new Set(requested ?? [character.id])];
-
-    if (ids.length > limit || (selfOnly && ids.some((i) => i !== character.id)))
-        throw new ContentError(API_ERRORS.OOC_CAST_BAD_TARGETS, 422);
-
-    if (ids.length === 1 && ids[0] === character.id) return [own];
-
-    const found = await prisma.character.findMany({
-        where: {
-            id: { in: ids },
-            campaignId: character.campaignId,
-            ...ACTIVE_CHARACTER,
-        },
-        select: { id: true, name: true },
-    });
-
-    if (found.length !== ids.length)
-        throw new ContentError(API_ERRORS.OOC_CAST_BAD_TARGETS, 422);
-
-    return found;
-}
-
 export async function castUtilityFor(
     { access, character }: CharacterGate,
     body: UtilityCastInput
@@ -93,8 +67,15 @@ export async function castUtilityFor(
 
     const sheet = utility ? sheetEffectOf(spell.definition) : undefined;
 
-    const targets = sheet
-        ? await resolveSheetTargets(
+    const hookKinds = systemServerOf(rules).utilityCastKinds;
+
+    const bodyCast =
+        !!systemServerOf(rules).utilityCast &&
+        !!hookKinds &&
+        spell.definition.effects.some((e) => hookKinds.includes(e.kind));
+
+    const targets = sheet || bodyCast
+        ? await resolveCastTargets(
               { access, character },
               body.targetCharacterIds,
               sheetTargetLimit(spell.definition.targeting),
@@ -119,6 +100,10 @@ export async function castUtilityFor(
 
     if (!participant.spellcasting.knownSpells.includes(spell.id))
         throw new ContentError(API_ERRORS.OOC_CAST_UNKNOWN_SPELL, 422);
+
+    const targetPeople = bodyCast
+        ? await buildTargetParticipants(targets, participant, { maxLevel, rules })
+        : undefined;
 
     if (body.ritual && !spell.definition.ritual)
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_RITUAL, 422);
@@ -216,7 +201,7 @@ export async function castUtilityFor(
         const lockIds = [
             ...new Set([
                 character.id,
-                ...(applySheet ? targets.map((t) => t.id) : []),
+                ...(applySheet || bodyCast ? targets.map((t) => t.id) : []),
                 ...concentrating.map((c) => c.id),
             ]),
         ];
@@ -241,21 +226,58 @@ export async function castUtilityFor(
         )
             throw new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
 
-        const queued =
-            !test || test.success
+        const patches = patchesByCharacter(
+            !test || test.success || test.mishap
                 ? systemServerOf(rules).utilityCast?.({
                       participant,
                       effects: spell.definition.effects,
                       sl: cast?.margin ?? 0,
                       resources: current,
                       rules,
+                      mishap: !!test?.mishap,
+                      ...(targetPeople && {
+                          targets: targets.flatMap((t) => {
+                              const p = targetPeople.get(t.id);
+
+                              return p
+                                  ? [
+                                        {
+                                            participant: p,
+                                            resources:
+                                                t.id === character.id
+                                                    ? current
+                                                    : (locked.get(t.id)?.resources ?? {}),
+                                        },
+                                    ]
+                                  : [];
+                          }),
+                      }),
                   })
-                : undefined;
+                : undefined,
+            character.id,
+            lockIds
+        );
+
+        const queued = patches[character.id];
 
         const resources =
             slotsSpent || queued
                 ? { ...current, ...(slotsSpent && { slotsSpent }), ...queued }
                 : current;
+
+        for (const [id, patch] of Object.entries(patches)) {
+            if (id === character.id) continue;
+
+            await tx.character.update({
+                where: { id },
+                data: {
+                    resources: {
+                        ...(locked.get(id)?.resources ?? {}),
+                        ...patch,
+                    } as Prisma.InputJsonValue,
+                },
+            });
+        }
 
         if (resources !== current)
             await tx.character.update({

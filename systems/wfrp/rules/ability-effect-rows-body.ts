@@ -37,6 +37,7 @@ export const corruption = {
             num('delta'),
             num('perSl', true),
             { name: 'test', input: 'text', optional: true },
+            { name: 'onFumble', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpCorruption'>): Segment[] => [
             seg('summary.effects.wfrpCorruption', {

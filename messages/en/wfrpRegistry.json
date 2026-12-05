@@ -264,7 +264,8 @@
       "fields": {
         "delta": "Change (-3..3)",
         "perSl": "+1 per N SL",
-        "test": "Resist test (data)"
+        "test": "Resist test (data)",
+        "onFumble": "Backfire on mishap (data)"
       }
     },
     "wfrpAilment": {

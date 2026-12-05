@@ -70,7 +70,10 @@ const utilityCast = vi.fn();
 
 vi.mock('@/lib/server/systems/lookup', async (orig) => ({
     ...(await orig<object>()),
-    systemServerOf: () => ({ utilityCast: utilityCast() }),
+    systemServerOf: () => ({
+        utilityCast: utilityCast(),
+        utilityCastKinds: ['wfrpCorruption'],
+    }),
 }));
 
 const built = vi.fn();
@@ -587,6 +590,149 @@ describe('castUtilityFor', () => {
                 kind: CharacterLogKind.SPELL_CAST,
             });
             expect(notifyPlayers).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('body targets', () => {
+        const bodyRow = (over: Record<string, unknown> = {}) =>
+            row({
+                level: 0,
+                targeting: { kind: 'ally', range: 5 },
+                spellEffects: [{ kind: 'wfrpCorruption', delta: -1 }],
+                ...over,
+            });
+
+        const allyLocks = () =>
+            lockCharacters.mockResolvedValue(
+                new Map([
+                    ['c', { resources: {}, sheetEffects: [] }],
+                    ['d', { resources: { wfrpPending: { corruption: 2 } } }],
+                ])
+            );
+
+        it('resolves the ally, locks both rows and writes the ally patch only', async () => {
+            spellFindFirst.mockResolvedValue(bodyRow());
+            targetFindMany.mockResolvedValue([{ id: 'd', name: 'Ally' }]);
+            allyLocks();
+
+            const hook = vi.fn(() => ({
+                d: { wfrpPending: { corruption: 1 } },
+            }));
+
+            utilityCast.mockReturnValue(hook);
+
+            await castUtilityFor(gate(), {
+                spellId: 's1',
+                targetCharacterIds: ['d'],
+            });
+
+            expect(lockCharacters.mock.calls[0][1]).toEqual(['c', 'd']);
+            expect(hook.mock.calls[0][0].targets).toEqual([
+                expect.objectContaining({ resources: { wfrpPending: { corruption: 2 } } }),
+            ]);
+            expect(tx.character.update).toHaveBeenCalledTimes(1);
+            expect(tx.character.update.mock.calls[0][0]).toMatchObject({
+                where: { id: 'd' },
+                data: { resources: { wfrpPending: { corruption: 1 } } },
+            });
+        });
+
+        it('a spell without body effects resolves no targets', async () => {
+            spellFindFirst.mockResolvedValue(
+                bodyRow({ spellEffects: [{ kind: 'damage' }] })
+            );
+
+            await castUtilityFor(gate(), { spellId: 's1' });
+
+            expect(targetFindMany).not.toHaveBeenCalled();
+        });
+
+        it('passes the mishap flag and still runs the hook on a failed test', async () => {
+            const tested = ruleSystemOf(WFRP_RULES).magic?.tested;
+
+            if (!tested) throw new Error('wfrp magic is not tested');
+
+            const original = tested.castTest;
+
+            tested.castTest = (ctx) => ({
+                ...original(ctx),
+                success: false,
+                miscast: 'minor',
+            });
+            built.mockImplementation(() => {
+                const p = withWfrpState(createMockParticipant(), {
+                    fortune: 2,
+                    fate: 2,
+                });
+
+                return {
+                    ...p,
+                    spellcasting: { ...p.spellcasting, knownSpells: ['s1'] },
+                };
+            });
+            spellFindFirst.mockResolvedValue(
+                bodyRow({
+                    casting: { magic: { cn: 4, kind: 'miracle', overcast: null } },
+                })
+            );
+
+            const hook = vi.fn(() => ({ c: { wfrpPending: { corruption: 4 } } }));
+
+            utilityCast.mockReturnValue(hook);
+
+            try {
+                const res = await castUtilityFor(gate({ ...WFRP_RULES }), {
+                    spellId: 's1',
+                });
+
+                expect(res.resources.wfrpPending).toEqual({ corruption: 4 });
+            } finally {
+                tested.castTest = original;
+            }
+
+            expect(hook.mock.calls[0][0].mishap).toBe(true);
+        });
+
+        it('a failed cast without a mishap does not run the hook', async () => {
+            const tested = ruleSystemOf(WFRP_RULES).magic?.tested;
+
+            if (!tested) throw new Error('wfrp magic is not tested');
+
+            const original = tested.castTest;
+
+            tested.castTest = (ctx) => ({
+                ...original(ctx),
+                success: false,
+                miscast: null,
+            });
+            built.mockImplementation(() => {
+                const p = withWfrpState(createMockParticipant(), {
+                    fortune: 2,
+                    fate: 2,
+                });
+
+                return {
+                    ...p,
+                    spellcasting: { ...p.spellcasting, knownSpells: ['s1'] },
+                };
+            });
+            spellFindFirst.mockResolvedValue(
+                bodyRow({
+                    casting: { magic: { cn: 4, kind: 'miracle', overcast: null } },
+                })
+            );
+
+            const hook = vi.fn(() => undefined);
+
+            utilityCast.mockReturnValue(hook);
+
+            try {
+                await castUtilityFor(gate({ ...WFRP_RULES }), { spellId: 's1' });
+            } finally {
+                tested.castTest = original;
+            }
+
+            expect(hook).not.toHaveBeenCalled();
         });
     });
 

@@ -193,6 +193,12 @@ export const WfrpCorruptionSchema = z.strictObject({
     delta: z.number().refine((n) => Number.isInteger(n) && n !== 0 && Math.abs(n) <= 3),
     perSl: small(1, 6).optional(),
     test: opaque(TestSchema).optional(),
+    onFumble: z
+        .strictObject({
+            roll: z.literal('1d10'),
+            who: z.literal('casterAndTargets'),
+        })
+        .optional(),
 });
 
 export const AILMENT_KINDS = ['festering', 'disease'] as const;
