@@ -16,6 +16,7 @@
     "cycles": "tsx scripts/shared/cycles.ts",
     "hooks:install": "git config core.hooksPath scripts/git-hooks && git config core.sshCommand \"ssh -o ServerAliveInterval=20 -o ServerAliveCountMax=30\"",
     "ratchet:cyrillic-comments": "tsx scripts/shared/cyrillic-comments.ts",
+    "ratchet:demo-branches": "tsx scripts/shared/demo-branches.ts",
     "ratchet:raw-controls": "tsx scripts/shared/raw-controls-baseline.mjs",
     "ratchets:vs-main": "tsx scripts/shared/ratchet-vs-main.ts",
     "ratchet:type-escapes": "tsx scripts/shared/type-escapes.ts",

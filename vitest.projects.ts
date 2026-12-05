@@ -9,6 +9,7 @@ export const RATCHET_TESTS = [
     'lib/__tests__/clamp-inline-baseline.test.ts',
     'lib/__tests__/client-entry-imports.test.ts',
     'lib/__tests__/cyrillic-comments.test.ts',
+    'lib/__tests__/demo-branches.test.ts',
     'lib/__tests__/escape-listeners.test.ts',
     'lib/__tests__/grid-barrel-no-interaction.test.ts',
     'lib/__tests__/grid-calls.test.ts',
