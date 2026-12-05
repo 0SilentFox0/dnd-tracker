@@ -1,0 +1,362 @@
+import { NextResponse } from 'next/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const m = vi.hoisted(() => ({
+    access: vi.fn(),
+    dm: vi.fn(),
+    ownedMarker: vi.fn(),
+    findMarker: vi.fn(),
+    findPage: vi.fn(),
+    createPage: vi.fn(),
+    updateManyPage: vi.fn(),
+    show: vi.fn(),
+    heroes: vi.fn(),
+    scope: vi.fn(),
+    layers: vi.fn(),
+    ownedPath: vi.fn(),
+}));
+
+vi.mock('@/lib/db', () => ({
+    prisma: {
+        worldMarker: { findUnique: m.findMarker },
+        campaignShow: { findUnique: m.show },
+        worldLocationPage: {
+            findUnique: m.findPage,
+            create: m.createPage,
+            updateMany: m.updateManyPage,
+        },
+    },
+}));
+vi.mock('@/lib/utils/api/api-auth', () => ({
+    requireCampaignAccess: m.access,
+    requireDM: m.dm,
+}));
+vi.mock('@/lib/server/world/map-handlers', () => ({
+    ownedMarker: m.ownedMarker,
+}));
+vi.mock('@/lib/server/world/travel-store', () => ({
+    activePlayerHeroes: m.heroes,
+}));
+vi.mock('@/lib/server/world/view-handlers', () => ({
+    readViewerScope: m.scope,
+}));
+vi.mock('@/lib/server/world/layer-store', () => ({
+    listLayerInputs: m.layers,
+}));
+vi.mock('@/lib/supabase/world-map-storage', () => ({
+    ownedLocationPath: m.ownedPath,
+}));
+
+import {
+    getLocationPageHandler,
+    putLocationPageHandler,
+} from '../location-page-handlers';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+
+const doc = (visible: string) => ({
+    type: 'doc',
+    content: [
+        {
+            type: 'paragraph',
+            content: [
+                { type: 'text', text: visible },
+                { type: 'text', text: 'LEAK', marks: [{ type: 'secret' }] },
+            ],
+        },
+    ],
+});
+
+const pageRow = (version = 2) => ({
+    markerId: 'k1',
+    bannerUrl: null,
+    gallery: [],
+    kind: null,
+    lore: doc('lore'),
+    facts: { tags: [], fields: [], text: doc('facts') },
+    inside: doc('inside'),
+    battleIds: ['b1'],
+    trackIds: ['t1'],
+    rollTables: [{ id: 'r', title: 'R', rows: [] }],
+    version,
+});
+
+const markerRow = (over: { fog?: boolean; alwaysVisible?: boolean } = {}) => ({
+    id: 'k1',
+    mapId: 'map1',
+    kind: 'point',
+    x: 0.5,
+    y: 0.5,
+    polygon: null,
+    name: 'Tavern',
+    icon: null,
+    color: null,
+    dmNote: null,
+    description: null,
+    alwaysVisible: over.alwaysVisible ?? false,
+    sortOrder: 0,
+    layerId: null,
+    labelMode: null,
+    fillOpacity: null,
+    childMap: null,
+    map: {
+        id: 'map1',
+        campaignId: 'c1',
+        name: 'M',
+        parentMarkerId: null,
+        imageUrl: '/m.svg',
+        width: 100,
+        height: 100,
+        fogEnabled: over.fog ?? false,
+        revealRadius: 0.1,
+        entryX: 0.5,
+        entryY: 0.5,
+        updatedAt: new Date(0),
+    },
+});
+
+const json = async (res: Response) => res.json();
+
+const putReq = (body: unknown) =>
+    new Request('http://x', {
+        method: 'PUT',
+        body: JSON.stringify(body),
+        headers: { 'content-type': 'application/json' },
+    });
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    m.ownedMarker.mockResolvedValue({ id: 'k1', campaignId: 'c1' });
+    m.heroes.mockResolvedValue([{ id: 'h1' }]);
+    m.scope.mockResolvedValue({
+        allowed: new Set(['map1']),
+        reveals: [],
+        allMaps: [],
+        positions: [],
+    });
+    m.layers.mockResolvedValue([]);
+    m.show.mockResolvedValue(null);
+});
+
+describe('GET location page', () => {
+    it('gives the DM the full page', async () => {
+        m.access.mockResolvedValue({ isDM: true, userId: 'u1' });
+        m.findPage.mockResolvedValue(pageRow());
+
+        const res = await getLocationPageHandler('c1', 'k1');
+
+        const body = await json(res);
+
+        expect(body.canEdit).toBe(true);
+        expect(body.page.battleIds).toEqual(['b1']);
+        expect(JSON.stringify(body)).toContain('LEAK');
+    });
+
+    it('strips secrets and DM-only keys for a player', async () => {
+        m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
+        m.findMarker.mockResolvedValue(markerRow());
+        m.findPage.mockResolvedValue(pageRow());
+
+        const res = await getLocationPageHandler('c1', 'k1');
+
+        const text = JSON.stringify(await json(res));
+
+        expect(res.status).toBe(200);
+        expect(text).not.toContain('LEAK');
+        expect(text).not.toContain('"secret"');
+        expect(text).not.toContain('battleIds');
+        expect(text).not.toContain('rollTables');
+        expect(text).toContain('lore');
+    });
+
+    it('returns an empty version-0 page when none was saved yet', async () => {
+        m.access.mockResolvedValue({ isDM: true, userId: 'u1' });
+        m.findPage.mockResolvedValue(null);
+
+        const body = await json(await getLocationPageHandler('c1', 'k1'));
+
+        expect(body.page.version).toBe(0);
+        expect(body.page.lore.content).toEqual([]);
+    });
+
+    it('404s a player on a fogged marker', async () => {
+        m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
+        m.findMarker.mockResolvedValue(markerRow({ fog: true }));
+
+        const res = await getLocationPageHandler('c1', 'k1');
+
+        expect(res.status).toBe(404);
+        expect(m.findPage).not.toHaveBeenCalled();
+    });
+
+    it('lets a player in on a fogged alwaysVisible marker', async () => {
+        m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
+        m.findMarker.mockResolvedValue(
+            markerRow({ fog: true, alwaysVisible: true })
+        );
+        m.findPage.mockResolvedValue(null);
+
+        expect((await getLocationPageHandler('c1', 'k1')).status).toBe(200);
+    });
+
+    it('404s a player when the map is not known to them', async () => {
+        m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
+        m.findMarker.mockResolvedValue(markerRow());
+        m.scope.mockResolvedValue({ allowed: new Set(), reveals: [] });
+
+        expect((await getLocationPageHandler('c1', 'k1')).status).toBe(404);
+    });
+
+    it('404s a player when the layer is hidden from them', async () => {
+        m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
+        m.findMarker.mockResolvedValue({ ...markerRow(), layerId: 'l1' });
+        m.layers.mockResolvedValue([
+            { id: 'l1', visibility: 'dm', heroIds: [] },
+        ]);
+
+        expect((await getLocationPageHandler('c1', 'k1')).status).toBe(404);
+    });
+
+    it('passes through the ownership error for another campaign marker', async () => {
+        m.access.mockResolvedValue({ isDM: true, userId: 'u1' });
+        m.ownedMarker.mockResolvedValue(
+            NextResponse.json({ error: API_ERRORS.FORBIDDEN }, { status: 403 })
+        );
+
+        expect((await getLocationPageHandler('c1', 'k9')).status).toBe(403);
+        expect(m.findPage).not.toHaveBeenCalled();
+    });
+});
+
+describe('PUT location page', () => {
+    beforeEach(() => {
+        m.dm.mockResolvedValue({ isDM: true, userId: 'u1' });
+    });
+
+    it('creates the first version with expectedVersion 0', async () => {
+        m.createPage.mockResolvedValue(pageRow(1));
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 0, lore: doc('x') }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.createPage).toHaveBeenCalledOnce();
+        expect((await json(res)).page.version).toBe(1);
+    });
+
+    it('updates with a matching version and bumps it', async () => {
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+        m.findPage.mockResolvedValue(pageRow(3));
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 2, kind: 'city' }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.updateManyPage).toHaveBeenCalledWith({
+            where: { markerId: 'k1', version: 2 },
+            data: { kind: 'city', version: { increment: 1 } },
+        });
+    });
+
+    it('returns 409 with the current version on a mismatch', async () => {
+        m.updateManyPage.mockResolvedValue({ count: 0 });
+        m.findPage.mockResolvedValue(pageRow(5));
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 2, kind: 'city' }),
+            'c1',
+            'k1'
+        );
+
+        const body = await json(res);
+
+        expect(res.status).toBe(409);
+        expect(body.error).toBe(API_ERRORS.WORLD_LOCATION_CONFLICT);
+        expect(body.issues).toEqual({ currentVersion: 5 });
+    });
+
+    it('returns 409 when a concurrent first save wins', async () => {
+        m.createPage.mockRejectedValue({ code: 'P2002' });
+        m.findPage.mockResolvedValue(pageRow(1));
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 0 }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(409);
+    });
+
+    it('rejects a banner that is not in this campaign storage', async () => {
+        m.ownedPath.mockReturnValue(null);
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 1, bannerUrl: 'https://evil/x.jpg' }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(400);
+        expect(m.updateManyPage).not.toHaveBeenCalled();
+    });
+
+    it('accepts an owned banner', async () => {
+        m.ownedPath.mockReturnValue('c1/location/a.jpg');
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+        m.findPage.mockResolvedValue(pageRow(2));
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 1, bannerUrl: 'https://s/a.jpg' }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+    });
+
+    it('is blocked for non-DMs by requireDM', async () => {
+        m.dm.mockResolvedValue(
+            NextResponse.json({ error: API_ERRORS.FORBIDDEN }, { status: 403 })
+        );
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 0 }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(403);
+        expect(m.createPage).not.toHaveBeenCalled();
+    });
+
+    it('rejects a malformed body with 400', async () => {
+        const res = await putLocationPageHandler(
+            putReq({ lore: doc('x') }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(400);
+    });
+
+    it('404/403s another campaign marker', async () => {
+        m.ownedMarker.mockResolvedValue(
+            NextResponse.json({ error: API_ERRORS.FORBIDDEN }, { status: 403 })
+        );
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 0 }),
+            'c1',
+            'k9'
+        );
+
+        expect(res.status).toBe(403);
+    });
+});

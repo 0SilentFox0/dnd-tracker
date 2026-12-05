@@ -40,6 +40,10 @@ import type {
     WorldUploadRequest,
     WorldView,
 } from '@/types/world';
+import type {
+    LocationPageResponse,
+    LocationPageUpdate,
+} from '@/types/world-location';
 
 export const getWorldMaps = (campaignId: string) =>
     campaignGet<WorldMapSummary[]>(campaignId, '/world/maps', {
@@ -78,14 +82,16 @@ export const deleteWorldMarker = (campaignId: string, markerId: string) =>
     campaignDelete<{ ok: true }>(campaignId, `/world/markers/${markerId}`);
 
 /** The file goes from the browser straight to Storage: the request body to Vercel is capped at 4.5 MB. */
-export async function uploadWorldMapImage(
+async function uploadWorldImage(
     campaignId: string,
     blob: Blob,
-    uploadFailed: (message: string) => string
+    uploadFailed: (message: string) => string,
+    kind: NonNullable<WorldUploadRequest['kind']>
 ): Promise<string> {
     const request: WorldUploadRequest = {
         size: blob.size,
         contentType: blob.type as WorldUploadRequest['contentType'],
+        kind,
     };
 
     const ticket = await campaignPost<SlideUploadTicket>(
@@ -105,6 +111,36 @@ export async function uploadWorldMapImage(
 
     return ticket.publicUrl;
 }
+
+export const uploadWorldMapImage = (
+    campaignId: string,
+    blob: Blob,
+    uploadFailed: (message: string) => string
+) => uploadWorldImage(campaignId, blob, uploadFailed, 'map');
+
+export const uploadLocationImage = (
+    campaignId: string,
+    blob: Blob,
+    uploadFailed: (message: string) => string
+) => uploadWorldImage(campaignId, blob, uploadFailed, 'location');
+
+export const getLocationPage = (campaignId: string, markerId: string) =>
+    campaignGet<LocationPageResponse>(
+        campaignId,
+        `/world/markers/${markerId}/page`,
+        { cache: 'no-store' }
+    );
+
+export const saveLocationPage = (
+    campaignId: string,
+    markerId: string,
+    data: LocationPageUpdate
+) =>
+    campaignPut<LocationPageResponse>(
+        campaignId,
+        `/world/markers/${markerId}/page`,
+        data
+    );
 
 export const discardWorldMapUpload = (campaignId: string, imageUrl: string) =>
     campaignPost<{ ok: true }>(campaignId, '/world/discard-upload', {

@@ -1,14 +1,18 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { prisma } from '@/lib/db';
 import {
     worldDiscardUploadSchema,
     worldUploadRequestSchema,
 } from '@/lib/schemas/world';
 import { worldImageInUse } from '@/lib/server/world/map-store';
 import {
+    createLocationUploadTicket,
     createWorldMapUploadTicket,
+    ownedLocationPath,
     ownedWorldMapPath,
+    removeLocationFiles,
     removeWorldMapFiles,
 } from '@/lib/supabase/world-map-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -21,10 +25,12 @@ export function issueWorldUploadHandler(req: Request, campaignId: string) {
 
         if (body instanceof NextResponse) return body;
 
-        const ticket = await createWorldMapUploadTicket(
-            campaignId,
-            body.contentType
-        );
+        const issue =
+            body.kind === 'location'
+                ? createLocationUploadTicket
+                : createWorldMapUploadTicket;
+
+        const ticket = await issue(campaignId, body.contentType);
 
         return ticket.ok
             ? NextResponse.json(ticket.value)
@@ -37,6 +43,20 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
         const body = await parseBody(worldDiscardUploadSchema, req);
 
         if (body instanceof NextResponse) return body;
+
+        if (ownedLocationPath(campaignId, body.imageUrl)) {
+            const used = await prisma.worldLocationPage.count({
+                where: {
+                    bannerUrl: body.imageUrl,
+                    marker: { map: { campaignId } },
+                },
+            });
+
+            if (used === 0)
+                await removeLocationFiles(campaignId, [body.imageUrl]);
+
+            return NextResponse.json({ ok: true });
+        }
 
         if (!ownedWorldMapPath(campaignId, body.imageUrl))
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
