@@ -1269,6 +1269,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'planned',
     },
     {
+        route: 'campaigns/[id]/demo/reset',
+        methods: ['POST'],
+        task: 18,
+        adapter: 'ui-only demo reset',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/dm-requests',
         methods: ['GET'],
         task: 9,
