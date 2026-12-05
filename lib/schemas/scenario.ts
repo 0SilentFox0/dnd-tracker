@@ -60,7 +60,7 @@ export const richNodeSchema: z.ZodType<RichNode> = z.lazy(() =>
         })
 );
 
-const docSchema = z.object({
+export const richDocSchema = z.object({
     type: z.literal('doc'),
     content: z.array(richNodeSchema),
 });
@@ -80,8 +80,8 @@ const markerRefSchema = z.object({ mapId: idSchema, markerId: idSchema });
 
 const rowSchema = z.object({
     id: idSchema,
-    story: docSchema,
-    notes: docSchema,
+    story: richDocSchema,
+    notes: richDocSchema,
     slide: z
         .object({ deckId: idSchema, slideId: z.string().min(1).max(64) })
         .optional(),

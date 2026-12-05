@@ -256,6 +256,7 @@
     "zoneNeedsPolygon": "A zone needs an outline",
     "pointNoPolygon": "A point has no outline",
     "fileTooLarge": "The file is too large",
+    "locationTooLarge": "The location page is too large",
     "heroesRequired": "Choose at least one hero",
     "heroesMax": "Too many heroes (maximum {maximum})",
     "heroesUnique": "Heroes must not repeat",
