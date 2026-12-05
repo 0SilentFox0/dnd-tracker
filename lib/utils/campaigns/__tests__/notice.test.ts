@@ -14,7 +14,6 @@ describe('campaign notice', () => {
     });
 
     it('parses known keys only', () => {
-        expect(parseCampaignNotice('demoReadOnly')).toBe('demoReadOnly');
         expect(parseCampaignNotice('bogus')).toBeNull();
         expect(parseCampaignNotice(null)).toBeNull();
     });

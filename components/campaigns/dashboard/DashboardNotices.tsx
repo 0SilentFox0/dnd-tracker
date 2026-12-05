@@ -18,7 +18,7 @@ export function DashboardNotices({
         createdFromId: string | null;
         baseSourceId: string | null;
     };
-    state: { isDM: boolean; isDemo: boolean; isTemplate: boolean };
+    state: { isDM: boolean; isTemplate: boolean };
     t: Translator;
 }) {
     return (
@@ -53,16 +53,6 @@ export function DashboardNotices({
                 </HudPanel>
             )}
 
-            {state.isDemo && (
-                <HudPanel
-                    className="border-hud-line"
-                    data-tour="dashboard.notice"
-                >
-                    <p className="text-sm text-hud-bone">
-                        {t('page.demoNotice')}
-                    </p>
-                </HudPanel>
-            )}
         </>
     );
 }

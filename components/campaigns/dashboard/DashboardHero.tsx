@@ -28,7 +28,7 @@ export function DashboardHero({
     campaignId: string;
     campaign: HeroCampaign;
     heroItems: { id: string; href: string; label: string }[];
-    state: { isDM: boolean; isDemo: boolean; isTemplate: boolean };
+    state: { isDM: boolean; isTemplate: boolean };
     ruleSystemKey: string;
     t: Translator;
     tGameTerms: Translator;
@@ -83,9 +83,6 @@ export function DashboardHero({
                             {campaign.description}
                         </p>
                     )}
-                    {state.isDemo && (
-                        <span className="text-sm">{t('page.demoDmRole')}</span>
-                    )}
                 </div>
                 <CampaignSummaryPanel
                     campaign={{
@@ -94,13 +91,9 @@ export function DashboardHero({
                             state.isDM && !state.isTemplate ? campaign.inviteCode : null,
                     }}
                     isDM={state.isDM}
-                    memberCount={
-                        state.isDemo
-                            ? null
-                            : t('page.members.count', {
-                                  count: campaign.members.length,
-                              })
-                    }
+                    memberCount={t('page.members.count', {
+                        count: campaign.members.length,
+                    })}
                 />
                 {heroItems.length > 0 && (
                     <div className="dashboard-hero-actions">

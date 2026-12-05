@@ -40,11 +40,11 @@ export default async function CampaignLayout({
 
     const isCopy = !!campaign && isDemoCopy(campaign);
 
-    const isDemo = isDemoKind(campaign?.kind) || isCopy;
+    const inSandbox = isDemoKind(campaign?.kind) || isCopy;
 
     if (isCopy) void touchDemoCopy(id).catch(() => undefined);
 
-    const content = isDemo ? (
+    const content = inSandbox ? (
         <ExtendLocaleScope namespaces={['demoTours']}>
             <DemoTourCoordinator campaignId={id}>
                 {isCopy && <DemoBanner campaignId={id} />}
@@ -60,7 +60,7 @@ export default async function CampaignLayout({
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
             {content}
-            {!isDemo && <NotificationsHost campaignId={id} userId={userId} />}
+            {!inSandbox && <NotificationsHost campaignId={id} userId={userId} />}
         </PrefetchedQuery>
     );
 }

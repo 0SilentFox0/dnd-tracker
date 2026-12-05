@@ -1,7 +1,6 @@
 export const CAMPAIGN_NOTICES = [
     'dmOnly',
     'mapLibraryDisabled',
-    'demoReadOnly',
     'demoFailed',
 ] as const;
 

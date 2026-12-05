@@ -60,13 +60,11 @@ export function RulesBook({
     title,
     rules,
     form,
-    readOnly,
 }: {
     campaignId: string;
     title: ReactNode;
     rules: ReturnType<typeof useRulesForm>;
     form: RulesFormState;
-    readOnly: boolean;
 }) {
     const t = useTranslator('rules');
 
@@ -121,15 +119,6 @@ export function RulesBook({
         />
     );
 
-    const guard = (node: ReactNode) =>
-        readOnly ? (
-            <fieldset disabled className="contents">
-                {node}
-            </fieldset>
-        ) : (
-            node
-        );
-
     const tabs = groupSectionKeys(keys, active).flatMap(
         ({ group, keys: inGroup }) =>
             inGroup.map((key) => ({
@@ -144,17 +133,15 @@ export function RulesBook({
     const panelOf = (key: string) => {
         const Section = editors[key as MechanicKey];
 
-        return guard(
-            key === 'system' ? (
-                <SystemSection
-                    form={form}
-                    locked={systemLocked}
-                    modules={modules}
-                    dirty={isDirty}
-                />
-            ) : (
-                Section && <Section form={form} />
-            )
+        return key === 'system' ? (
+            <SystemSection
+                form={form}
+                locked={systemLocked}
+                modules={modules}
+                dirty={isDirty}
+            />
+        ) : (
+            Section && <Section form={form} />
         );
     };
 
@@ -181,7 +168,7 @@ export function RulesBook({
     const onSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
-        if (!readOnly) void save();
+        void save();
     };
 
     const resetSection = (key: string) =>
@@ -220,28 +207,16 @@ export function RulesBook({
                                     <RulesSide
                                         changed={dirtyKeys as string[]}
                                         reset={resetSection}
-                                        actions={
-                                            readOnly
-                                                ? undefined
-                                                : {
-                                                      formId: FORM_ID,
-                                                      canSave: isDirty,
-                                                      isSaving,
-                                                      onCancel: reset,
-                                                  }
-                                        }
+                                        actions={{
+                                            formId: FORM_ID,
+                                            canSave: isDirty,
+                                            isSaving,
+                                            onCancel: reset,
+                                        }}
                                     />
                                 ),
                             }}
                         >
-                            {readOnly && (
-                                <p
-                                    role="status"
-                                    className="mb-3 rounded-xl border border-hud-rule px-4 py-2 text-sm text-hud-muted"
-                                >
-                                    {t('page.demoReadOnly')}
-                                </p>
-                            )}
                             {section && (
                                 <Button
                                     type="button"

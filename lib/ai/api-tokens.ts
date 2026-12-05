@@ -200,9 +200,9 @@ export async function verifyApiToken(
         }),
     ]);
 
-    const isDemo = isDemoKind(row.campaign?.kind);
+    const legacyDemo = isDemoKind(row.campaign?.kind);
 
-    const ownerOk = isDemo
+    const ownerOk = legacyDemo
         ? row.userId === row.campaign?.dmUserId
         : isDmMember(members);
 
@@ -229,7 +229,7 @@ export async function verifyApiToken(
         id: row.id,
         campaignId: row.campaignId,
         userId: row.userId,
-        scopes: isDemo
+        scopes: legacyDemo
             ? scopes.filter((s) => READ_ONLY_API_TOKEN_SCOPES.includes(s))
             : scopes,
         locale: isLocale(owner?.locale) ? owner.locale : 'en',

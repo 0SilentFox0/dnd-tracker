@@ -8,7 +8,6 @@ import {
     type DashboardContext,
     type DashboardSection,
     DEFAULT_DASHBOARD_CONTEXT,
-    demoDashboardSectionsFor,
     DM_HOSTED_SECTION_KEYS,
     dmDashboardSectionsFor,
     PLAYER_DASHBOARD_SECTIONS,
@@ -28,7 +27,6 @@ const libraryGrid = (count: number) =>
 export function DashboardGroups({
     campaignId,
     isDM,
-    isDemo = false,
     pendingDrafts,
     context = DEFAULT_DASHBOARD_CONTEXT,
     layout,
@@ -36,7 +34,6 @@ export function DashboardGroups({
 }: {
     campaignId: string;
     isDM: boolean;
-    isDemo?: boolean;
     pendingDrafts: number;
     context?: DashboardContext;
     layout?: { hiddenKeys?: string[]; hostsDmBlocks?: boolean };
@@ -46,7 +43,7 @@ export function DashboardGroups({
 
     const tTerms = useTranslator('gameTerms');
 
-    const isPlayer = !isDM && !isDemo;
+    const isPlayer = !isDM;
 
     const hostsDmBlocks = layout?.hostsDmBlocks ?? false;
 
@@ -54,11 +51,9 @@ export function DashboardGroups({
         enabled: isPlayer,
     });
 
-    const sections = isDemo
-        ? demoDashboardSectionsFor(context)
-        : isDM
-          ? dmDashboardSectionsFor(context)
-          : PLAYER_DASHBOARD_SECTIONS;
+    const sections = isDM
+        ? dmDashboardSectionsFor(context)
+        : PLAYER_DASHBOARD_SECTIONS;
 
     const base = useMemo(
         () => sections.filter((s) => !layout?.hiddenKeys?.includes(s.key)),
