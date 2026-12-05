@@ -117,6 +117,7 @@
     "outOfRange": "{name}: {target} is beyond Extreme range, no shot",
     "swarmBite": "{swarm} swarms over {target}: {damage} Wound",
     "advantageDrained": "{source} drains the Advantage of {name}",
+    "freeReroll": "{name} rerolls for free (first roll {first})",
     "regenerates": "{name} regenerates {amount} Wounds",
     "regenCrit": "{name} heals a Critical Wound",
     "attackMod": "{mod}: {sl} SL",

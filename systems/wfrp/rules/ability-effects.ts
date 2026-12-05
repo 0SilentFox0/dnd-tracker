@@ -238,6 +238,12 @@ export const WfrpIgnoreConditionModsSchema = z.strictObject({
     scope: z.enum(['all', 'mental']),
 });
 
+export const WfrpRerollSchema = z.strictObject({
+    kind: z.literal('wfrpReroll'),
+    on: z.enum(['failedTest', 'critInflicted']),
+    mode: z.enum(['reroll', 'keepBetter']),
+});
+
 export const WfrpAdvantageDrainSchema = z.strictObject({
     kind: z.literal('wfrpAdvantageDrain'),
     rangeFt: withCast(z.number().int().min(5).max(600)),
@@ -326,9 +332,12 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpNoFortuneSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,
+    WfrpRerollSchema,
     WfrpWeaponQualitySchema,
     WfrpSpellListSchema,
     WfrpDowntimeModSchema,
 ] as const;
+
+export type WfrpReroll = z.infer<typeof WfrpRerollSchema>;
 
 export type WfrpEffect = z.infer<(typeof WFRP_EFFECT_SCHEMAS)[number]>;

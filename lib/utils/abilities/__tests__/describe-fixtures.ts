@@ -292,6 +292,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpNoFortune' },
     { kind: 'wfrpIgnoreConditionMods', scope: 'mental' },
     { kind: 'wfrpAdvantageDrain', rangeFt: { cast: 'wpb*3' } },
+    { kind: 'wfrpReroll', on: 'failedTest', mode: 'reroll' },
     { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
     { kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 2, altSkills: ['bribery'] },
     {

@@ -86,7 +86,6 @@ export interface ResolvedAttack {
     attackRoll: AttackRollResult;
     /** Written to actionDetails.targetAC (0 when there is no defence value) */
     defenseValue?: number;
-    /** Test lines for the log */
     lines: LogLine[];
     /** Next scene state; absent = unchanged */
     scene?: SystemSlot;
@@ -134,6 +133,7 @@ export interface MitigateResult {
         target: BattleParticipant,
         round: number
     ): { participant: BattleParticipant; message: LogLine };
+    attackerUpdate?(attacker: BattleParticipant): BattleParticipant;
 }
 
 export interface DamageCtx {

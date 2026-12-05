@@ -15,6 +15,7 @@ import {
     WfrpIgnoreConditionModsSchema,
     WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
+    WfrpRerollSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
@@ -114,6 +115,7 @@ const MISC_GRANT_SCHEMAS = [
     WfrpNoFortuneSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,
+    WfrpRerollSchema,
 ];
 
 /** Test-mod flags, the Advantage drain aura */

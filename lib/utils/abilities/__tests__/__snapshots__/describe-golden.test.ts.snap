@@ -119,10 +119,11 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-174-wfrpNoFortune": "Пасивно (завжди) · Не може витрачати Fortune",
   "effect-175-wfrpIgnoreConditionMods": "Пасивно (завжди) · Ігнорує ментальні штрафи станів",
   "effect-176-wfrpAdvantageDrain": "Пасивно (завжди) · Вороги в радіусі {wpb*3} фт щоразу втрачають Advantage",
-  "effect-177-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
-  "effect-178-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
-  "effect-179-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
+  "effect-177-wfrpReroll": "Пасивно (завжди) · Безкоштовно перекидає наступний провалений тест",
+  "effect-178-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
+  "effect-179-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
   "effect-18-copySpellBuffs": "Основна дія (кнопка) · копіює бафи закляття, накладені на союзника",
+  "effect-180-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
   "effect-19-repeatSave": "Основна дія (кнопка) · повторює рятунок від станів цього наданого вміння",
   "effect-2-flag-guaranteedHit": "Пасивно (завжди) · гарантоване влучання",
   "effect-20-endEffect": "Основна дія (кнопка) · закінчує мітку «prey»",
@@ -998,6 +999,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpAdvantageDrain",
     "Вороги в радіусі {wpb*3} фт щоразу втрачають Advantage",
+  ],
+  [
+    "wfrpReroll",
+    "Безкоштовно перекидає наступний провалений тест",
   ],
   [
     "wfrpSpellList",

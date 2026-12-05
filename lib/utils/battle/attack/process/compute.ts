@@ -247,6 +247,9 @@ export function computeHitDamage(
     if (mitigated) {
         state.steps = mitigated.steps;
         damageCalculation.breakdown = mitigated.rows;
+
+        if (mitigated.attackerUpdate)
+            updatedAttacker = mitigated.attackerUpdate(updatedAttacker);
     }
 
     const targetDamage = mitigated
@@ -409,6 +412,7 @@ function mitigateHit(
     steps: DamageStep[];
     rows: DamageRow[];
     afterHit?: MitigateResult['afterHit'];
+    attackerUpdate?: MitigateResult['attackerUpdate'];
 } | null {
     const { margin, location, totalAttackValue } = params.attackRoll;
 
@@ -454,5 +458,11 @@ function mitigateHit(
         totalRow(result.totalLabel, result.amount),
     ];
 
-    return { amount: result.amount, steps, rows, afterHit: result.afterHit };
+    return {
+        amount: result.amount,
+        steps,
+        rows,
+        afterHit: result.afterHit,
+        attackerUpdate: result.attackerUpdate,
+    };
 }

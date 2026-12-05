@@ -23,6 +23,7 @@ import {
 import {
     type AttackSetup,
     markFortune,
+    markFree,
 } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { withBlackpowder } from '@/systems/wfrp/rules/combat/resolve-attack/steps/blackpowder';
 import { breathOf } from '@/systems/wfrp/rules/combat/resolve-attack/steps/breath';
@@ -45,6 +46,7 @@ import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
+import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
 import {
     DODGE_REF,
     mergeModes,
@@ -312,18 +314,25 @@ export function resolveRanged(s: AttackSetup): ResolvedAttack {
             ? rangedOpposed(s, shot, opposition, presetRoll, presetDefender)
             : rangedUnopposed(s, shot, presetRoll);
 
-    const { result, fortune } = applyFortune<RangedOnce>(
+    const { result, fortune, free } = applyFortune<RangedOnce>(
         (preset, first) => once(preset, first?.defenderRaw),
         s.fortuneInput,
         (r) => r.result.isHit,
         manualRoll,
-        { repeat: fateSpendsOn(ctx.rules) }
+        {
+            repeat: fateSpendsOn(ctx.rules),
+            free: freeRerollOf(ctx.attacker, 'failedTest'),
+        }
     );
 
     return withBlackpowder(
         ctx,
         edition,
         s.refs,
-        markFortune(s, negateByFate(ctx, result.result, edition), fortune)
+        markFortune(
+            s,
+            markFree(s, negateByFate(ctx, result.result, edition), free),
+            fortune
+        )
     );
 }

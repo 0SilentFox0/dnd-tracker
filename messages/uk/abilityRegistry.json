@@ -525,6 +525,23 @@
       "fields": {
         "rangeFt": "Радіус (фт)"
       }
+    },
+    "wfrpReroll": {
+      "label": "WFRP: Безкоштовне перекидання",
+      "fields": {
+        "on": "Застосовується до",
+        "mode": "Режим"
+      },
+      "options": {
+        "on": {
+          "failedTest": "Провалений тест",
+          "critInflicted": "Завданий крит"
+        },
+        "mode": {
+          "reroll": "Перекинути",
+          "keepBetter": "Залишити кращий"
+        }
+      }
     }
   },
   "triggers": {
@@ -1318,7 +1335,8 @@
       "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани",
       "wfrpNoFortune": "Не може витрачати Fortune",
       "wfrpIgnoreConditionMods": "Ігнорує {scope, select, mental {ментальні} other {усі}} штрафи станів",
-      "wfrpAdvantageDrain": "Вороги в радіусі {range} фт щоразу втрачають Advantage"
+      "wfrpAdvantageDrain": "Вороги в радіусі {range} фт щоразу втрачають Advantage",
+      "wfrpReroll": "{on, select, critInflicted {Кидає таблицю критів двічі, бере кращий} other {Безкоштовно перекидає наступний провалений тест}}"
     },
     "flags": {
       "sense": "{sense} {range} фт",

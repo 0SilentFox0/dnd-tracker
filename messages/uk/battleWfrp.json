@@ -117,6 +117,7 @@
     "outOfRange": "{name}: {target} поза межею Extreme, пострілу немає",
     "swarmBite": "{swarm} обліплює {target}: {damage} рана",
     "advantageDrained": "{source} забирає Advantage в {name}",
+    "freeReroll": "{name} безкоштовно перекидає (перший кидок {first})",
     "regenerates": "{name} регенерує {amount} ран",
     "regenCrit": "{name} загоює критичну рану",
     "attackMod": "{mod}: {sl} SL",

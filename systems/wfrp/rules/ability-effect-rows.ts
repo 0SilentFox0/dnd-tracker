@@ -9,6 +9,7 @@ import {
     advantageDrain,
     ignoreConditionMods,
     noFortune,
+    reroll,
 } from './ability-effect-rows-mods';
 import { cleanse, fortune, spellList } from './ability-effect-rows-spell';
 
@@ -445,6 +446,7 @@ export const WFRP_EFFECT_ROWS = [
     noFortune,
     ignoreConditionMods,
     advantageDrain,
+    reroll,
     weaponQuality,
     spellList,
     downtimeMod,

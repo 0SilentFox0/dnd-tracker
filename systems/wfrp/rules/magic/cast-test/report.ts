@@ -9,6 +9,7 @@ import {
 } from '@/systems/wfrp/rules/magic/fortune-spell';
 import type { CritBonus } from '@/systems/wfrp/rules/percentile/fortune';
 import { spentFor } from '@/systems/wfrp/rules/percentile/fortune';
+import { withoutFreeReroll } from '@/systems/wfrp/rules/percentile/free-reroll';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle-grid';
@@ -21,7 +22,7 @@ export function castLines(
 ) {
     const { caster, spell } = ctx;
 
-    const { test, fortune, success, critical } = r;
+    const { test, fortune, free, success, critical } = r;
 
     const params = {
         name: caster.basicInfo.name,
@@ -42,6 +43,14 @@ export function castLines(
             params
         ),
     ];
+
+    if (free)
+        lines.push(
+            textRef('battleWfrp.log.freeReroll', {
+                name: caster.basicInfo.name,
+                first: free.firstRoll,
+            })
+        );
 
     if (fortune)
         lines.push(
@@ -83,7 +92,7 @@ export function casterUpdateOf(
 ) {
     const { canon, channelled } = s;
 
-    const { test, fortune, success } = r;
+    const { test, fortune, free, success } = r;
 
     const spendFortune = Boolean(fortune);
 
@@ -103,6 +112,7 @@ export function casterUpdateOf(
         : [];
 
     return spendFortune ||
+        free ||
         dropChannelled ||
         markCast ||
         remember ||
@@ -115,7 +125,7 @@ export function casterUpdateOf(
                   ? spentFor(p, fortune.kind, fortune.spent)
                   : {};
 
-              return withWfrpState(p, {
+              return withWfrpState(free ? withoutFreeReroll(p, 'failedTest') : p, {
                   ...applyFortuneGains(p, spent, gains),
                   ...(dropChannelled && { channelledSl: undefined }),
                   ...(canon && { aim: undefined }),

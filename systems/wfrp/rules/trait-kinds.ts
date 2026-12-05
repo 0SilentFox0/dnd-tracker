@@ -73,6 +73,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpNoFortune',
     'wfrpIgnoreConditionMods',
     'wfrpAdvantageDrain',
+    'wfrpReroll',
     'wfrpWeaponQuality',
     'wfrpSpellList',
     'wfrpDowntimeMod',

@@ -52,3 +52,29 @@ export const advantageDrain = {
     },
     defaults: { rangeFt: 30 },
 } as const;
+
+export const reroll = {
+    kind: 'wfrpReroll',
+    row: {
+        kind: 'wfrpReroll',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'on',
+                input: 'select',
+                options: options(['failedTest', 'critInflicted']),
+            },
+            {
+                name: 'mode',
+                input: 'select',
+                options: options(['reroll', 'keepBetter']),
+            },
+        ],
+        describe: (e: Of<'wfrpReroll'>): Segment[] => [
+            seg('summary.effects.wfrpReroll', { on: e.on }),
+        ],
+        apply,
+    },
+    defaults: { on: 'failedTest', mode: 'reroll' },
+} as const;

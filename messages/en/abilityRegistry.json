@@ -525,6 +525,23 @@
       "fields": {
         "rangeFt": "Range (ft)"
       }
+    },
+    "wfrpReroll": {
+      "label": "WFRP: Free reroll",
+      "fields": {
+        "on": "Applies to",
+        "mode": "Mode"
+      },
+      "options": {
+        "on": {
+          "failedTest": "Failed test",
+          "critInflicted": "Critical inflicted"
+        },
+        "mode": {
+          "reroll": "Reroll",
+          "keepBetter": "Keep better"
+        }
+      }
     }
   },
   "triggers": {
@@ -1318,7 +1335,8 @@
       "wfrpOnCritTaken": "After a critical wound: {test} test ({difficulty}), failure applies conditions",
       "wfrpNoFortune": "Cannot spend Fortune",
       "wfrpIgnoreConditionMods": "Ignores {scope, select, mental {mental} other {all}} condition penalties",
-      "wfrpAdvantageDrain": "Enemies within {range} ft lose Advantage each round"
+      "wfrpAdvantageDrain": "Enemies within {range} ft lose Advantage each round",
+      "wfrpReroll": "{on, select, critInflicted {Rolls the critical table twice, keeps the better} other {Rerolls the next failed test for free}}"
     },
     "flags": {
       "sense": "{sense} {range} ft",

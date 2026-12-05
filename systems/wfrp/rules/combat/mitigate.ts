@@ -50,6 +50,11 @@ import type {
     MitigateResult,
     MitigateStep,
 } from '@/lib/utils/rules/systems/types';
+import {
+    freeRerollOf,
+    withoutFreeReroll,
+} from '@/systems/wfrp/rules/percentile/free-reroll';
+import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 const step = (key: string, value: number): MitigateStep => ({
@@ -109,7 +114,7 @@ const wardResult = (
 const rollMitigationCrit = (
     ctx: MitigateCtx,
     tb: number,
-    { twice }: { twice: boolean }
+    { twice, keepBetter }: { twice: boolean; keepBetter: boolean }
 ): CritResult => {
     const rollOnce = () =>
         rollCrit(
@@ -119,7 +124,8 @@ const rollMitigationCrit = (
             undefined,
             0,
             sideOf(ctx.location),
-            tb
+            tb,
+            keepBetter
         );
 
     if (!twice) return rollOnce();
@@ -355,12 +361,15 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
         isOddDouble(ctx.attackRoll) &&
         markedApAt(stats, 'impenetrable', location) > 0;
 
+    const keepBetter = freeRerollOf(attacker, 'critInflicted');
+
     const crit =
         ctx.crit &&
         !impenetrable &&
         (counted || target.combatStats.currentHp > 0)
             ? rollMitigationCrit(ctx, stats?.tb ?? 0, {
                   twice: effect.minDamage === 0 && gear === 'canon',
+                  keepBetter,
               })
             : undefined;
 
@@ -397,6 +406,11 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
         amount: base.total + (crit?.bonusDamage ?? 0),
         steps,
         totalLabel,
+        ...(crit &&
+            keepBetter && {
+                attackerUpdate: (a: BattleParticipant) =>
+                    withoutFreeReroll(a, 'critInflicted'),
+            }),
         afterHit: mitigationAfterHit({
             attacker,
             edition,
