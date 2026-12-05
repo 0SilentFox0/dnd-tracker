@@ -9,12 +9,19 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
-import type { StaticEffect, Trigger } from '@/lib/utils/abilities/schema';
+import { allowedEffectKinds } from '@/lib/utils/abilities/editor';
+import type { Effect, Trigger } from '@/lib/utils/abilities/schema';
+import type { SheetModifier } from '@/lib/utils/characters/sheet-effects/modifier-schema';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
+import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
 
-const UNITS = ['minute', 'hour', 'day'] as const;
+const UNITS = ['round', 'minute', 'hour', 'day'] as const;
 
-const MODIFIER_KINDS = ['modifyStat', 'damageBonus', 'flag'] as const;
+const amountText = (a: SheetEffectSpellEffect['duration']['amount']) =>
+    typeof a === 'number' ? String(a) : a.formula;
+
+const parseAmount = (v: string): SheetEffectSpellEffect['duration']['amount'] =>
+    /^\d+$/.test(v.trim()) ? Number(v) : { formula: v };
 
 const PASSIVE: Trigger = { event: 'passive' };
 
@@ -24,6 +31,10 @@ export function SheetEffectEditor({
     onChange,
 }: SpellOnlyEditorProps<'sheetEffect'>) {
     const t = useTranslator('editors');
+
+    const modifierKinds = allowedEffectKinds(PASSIVE).filter(
+        (k) => k !== 'note'
+    );
 
     return (
         <>
@@ -36,16 +47,13 @@ export function SheetEffectEditor({
                 </Label>
                 <Input
                     id={`${path}.duration.amount`}
-                    type="number"
-                    min={1}
-                    max={99}
-                    value={effect.duration.amount}
+                    value={amountText(effect.duration.amount)}
                     onChange={(e) =>
                         onChange({
                             ...effect,
                             duration: {
                                 ...effect.duration,
-                                amount: Number(e.target.value),
+                                amount: parseAmount(e.target.value),
                             },
                         })
                     }
@@ -76,7 +84,7 @@ export function SheetEffectEditor({
                     }
                 />
             </div>
-            <NestedEffectsEditor<StaticEffect>
+            <NestedEffectsEditor<SheetModifier>
                 effects={effect.modifiers ?? []}
                 path={`${path}.modifiers`}
                 limits={{ min: 0, max: 6 }}
@@ -85,20 +93,20 @@ export function SheetEffectEditor({
                     add: t('spellEffects.fields.sheetEffect.addModifier'),
                 }}
                 create={() =>
-                    newEffect('modifyStat', PASSIVE) as StaticEffect
+                    newEffect('modifyStat', PASSIVE) as SheetModifier
                 }
                 onChange={(modifiers) =>
                     onChange(pruneEmpty({ ...effect, modifiers }))
                 }
                 renderCard={({ effect: mod, path: p, actions }) => (
                     <EffectCard
-                        effect={mod}
+                        effect={mod as Effect}
                         trigger={PASSIVE}
                         path={p}
-                        kinds={[...MODIFIER_KINDS]}
+                        kinds={modifierKinds}
                         actions={{
                             onChange: (next) =>
-                                actions.onChange(next as StaticEffect),
+                                actions.onChange(next as SheetModifier),
                             onRemove: actions.onRemove,
                         }}
                     />

@@ -1,11 +1,10 @@
-import { MAX_DURATION_ROUNDS, ROUNDS_PER_MINUTE } from '@/lib/constants/duration';
-import { DURATION_UNIT_MINUTES } from '@/lib/constants/game-clock';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { ChosenSpell } from '@/lib/utils/battle/spell/cast/state';
 import type {
     CastSpellParams,
     CastSpellResult,
 } from '@/lib/utils/battle/types/spell-process';
+import { sheetDuration } from '@/lib/utils/characters/sheet-effects/duration';
 import {
     battleMapEffectsOf,
     sheetEffectOf,
@@ -46,7 +45,11 @@ export function castUtility(
 
     if (!sheet || !result.success || result.fizzled) return result;
 
-    const { amount, unit } = sheet.duration;
+    const { rounds } = sheetDuration(
+        sheet,
+        params.caster,
+        result.castSl ?? 0
+    );
 
     const withTimer = upsertTimedEffect(
         result.casterUpdated,
@@ -54,10 +57,7 @@ export function castUtility(
             timedKey: `sheet:${spell.id}`,
             name: spell.name,
             type: 'buff',
-            rounds: Math.min(
-                amount * DURATION_UNIT_MINUTES[unit] * ROUNDS_PER_MINUTE,
-                MAX_DURATION_ROUNDS
-            ),
+            rounds,
             stackable: false,
             ...(sheet.modifiers && { abilityEffects: sheet.modifiers }),
             source: {

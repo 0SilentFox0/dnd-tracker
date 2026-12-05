@@ -23,6 +23,7 @@ import type {
     RestrictedActionKind,
     SaveTally,
 } from '@/lib/utils/abilities/schema';
+import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
@@ -105,7 +106,7 @@ export interface ActiveEffect {
     abilityKey?: string;
     /** Stripped server-side from non-DM views of participants whose stats the viewer cannot see (e.g. a concealed miscast condition) */
     concealed?: true;
-    abilityEffects?: StaticEffect[];
+    abilityEffects?: (StaticEffect | SystemEffect)[];
     source?: {
         participantId: string;
         name: string;

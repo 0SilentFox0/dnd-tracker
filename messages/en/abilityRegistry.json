@@ -1389,7 +1389,7 @@
       "transform": "transforms the target into {hasMenu, select, yes {one of {count} forms} other {{picks, select, yes {a {type} picked by the caster ({capKind, select, fixed {CR up to {cap}} casterLevel {CR up to the caster level} other {CR up to the target CR or level}})} other {a unit form}}}}{perTarget, select, yes {, chosen per target} other {}} for {rounds}; {tempHp, select, yes {the form grants temporary HP and reverts when they run out} other {at 0 HP of the form it reverts and excess damage carries over to the normal form}}",
       "phantom": "creates a double of the target on the caster's side (same stats and abilities, 1 HP); dies on the first damage",
       "interruptCast": "interrupts the target's spell being cast if it fails the save",
-      "sheetEffect": "on the sheet for {amount} {unit, select, minute {min} hour {h} day {d} other {}}",
+      "sheetEffect": "on the sheet for {amount} {unit, select, round {rounds} minute {min} hour {h} day {d} other {}}",
       "askDm": "the DM answers in the log",
       "moveSelf": "the caster moves next to the target",
       "teleportSelf": "the caster teleports to the aimed cell",

@@ -19,6 +19,15 @@ describe('sheetEffect / askDm describe', () => {
         expect(r.params).toMatchObject({ amount: 2, unit: 'hour' });
     });
 
+    it('a formula amount is shown as its text', () => {
+        const r = run({
+            kind: 'sheetEffect',
+            duration: { amount: { formula: 'wpb' }, unit: 'round' },
+        });
+
+        expect(r.params).toMatchObject({ amount: 'wpb', unit: 'round' });
+    });
+
     it('askDm has a key', () => {
         expect(run({ kind: 'askDm' }).key).toBe('summary.spellOnly.askDm');
     });

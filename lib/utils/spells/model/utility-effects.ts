@@ -1,14 +1,17 @@
 import { z } from 'zod';
 
-import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
+import { SheetModifierSchema } from '@/lib/utils/characters/sheet-effects/modifier-schema';
+
+export const SheetDurationSchema = z.object({
+    amount: z.union([z.number().int().min(1).max(99), FormulaSchema]),
+    unit: z.enum(['round', 'minute', 'hour', 'day']),
+});
 
 export const SheetEffectSchema = z.object({
     kind: z.literal('sheetEffect'),
-    duration: z.object({
-        amount: z.number().int().min(1).max(99),
-        unit: z.enum(['minute', 'hour', 'day']),
-    }),
-    modifiers: z.array(StaticEffectSchema).max(6).optional(),
+    duration: SheetDurationSchema,
+    modifiers: z.array(SheetModifierSchema).max(6).optional(),
 });
 
 export const AskDmSchema = z.object({ kind: z.literal('askDm') });

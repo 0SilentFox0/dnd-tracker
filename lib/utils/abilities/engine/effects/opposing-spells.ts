@@ -1,6 +1,5 @@
 import { type TimedEffectInput, upsertTimedEffect } from './timed-effects';
 
-import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const SPELL_KEY = 'spell:';
@@ -12,8 +11,10 @@ interface Axis {
     sign: number;
 }
 
-function axisOf(e: StaticEffect): Axis | null {
-    if (e.kind === 'flag') return null;
+type Modifier = NonNullable<ActiveEffect['abilityEffects']>[number];
+
+function axisOf(e: Modifier): Axis | null {
+    if (e.kind !== 'modifyStat' && e.kind !== 'damageBonus') return null;
 
     const sign = signOf(e.flat) || signOf(e.percent);
 
@@ -28,7 +29,7 @@ function axisOf(e: StaticEffect): Axis | null {
     };
 }
 
-const axesOf = (effects: readonly StaticEffect[]) =>
+const axesOf = (effects: readonly Modifier[]) =>
     effects.flatMap((e) => axisOf(e) ?? []);
 
 const clash = (xs: Axis[], ys: Axis[]) =>
@@ -39,7 +40,7 @@ const spellFamily = (timedKey: string) => timedKey.split('#')[0];
 function dropOpposingSpellEffects(
     p: BattleParticipant,
     abilityKey: string,
-    effects: readonly StaticEffect[]
+    effects: readonly Modifier[]
 ): { participant: BattleParticipant; removed: ActiveEffect[] } {
     if (!abilityKey.startsWith(SPELL_KEY))
         return { participant: p, removed: [] };

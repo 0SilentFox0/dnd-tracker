@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { SheetModifierSchema } from './modifier-schema';
 
 export const SheetEffectEntrySchema = z.object({
     id: z.string().min(1),
@@ -8,7 +8,7 @@ export const SheetEffectEntrySchema = z.object({
     name: z.string(),
     casterId: z.string().min(1),
     casterName: z.string(),
-    modifiers: z.array(StaticEffectSchema).max(6).optional(),
+    modifiers: z.array(SheetModifierSchema).max(6).optional(),
     expiresAt: z.number().int(),
     concentration: z.literal(true).optional(),
 });

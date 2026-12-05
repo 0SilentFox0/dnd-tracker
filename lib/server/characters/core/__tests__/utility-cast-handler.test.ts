@@ -591,6 +591,34 @@ describe('castUtilityFor', () => {
             });
         });
 
+        it('a formula duration is evaluated from the caster', async () => {
+            built.mockImplementation(() => {
+                const c = caster();
+
+                return { ...c, abilities: { ...c.abilities, level: 3 } };
+            });
+            spellFindFirst.mockResolvedValue(
+                sheetRow({
+                    spellEffects: [
+                        {
+                            kind: 'sheetEffect',
+                            duration: {
+                                amount: { formula: 'hero_level' },
+                                unit: 'hour',
+                            },
+                        },
+                    ],
+                })
+            );
+
+            await castUtilityFor(gate(), { spellId: 's1' });
+
+            expect(sheetWrites()[0].data.sheetEffects[0].expiresAt).toBe(280);
+            expect(writeCharacterLog.mock.calls[0][1][0].data.sheetMinutes).toBe(
+                180
+            );
+        });
+
         it('writes onto every chosen target', async () => {
             spellFindFirst.mockResolvedValue(
                 sheetRow({

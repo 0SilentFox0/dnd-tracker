@@ -158,6 +158,44 @@ describe('utility spell with a sheetEffect', () => {
         );
     });
 
+    it('a formula in rounds is counted from the caster', () => {
+        const r = cast(
+            spellOf({
+                effects: [
+                    {
+                        kind: 'sheetEffect',
+                        duration: {
+                            amount: { formula: '2+hero_level' },
+                            unit: 'round',
+                        },
+                    },
+                ],
+            } as never)
+        );
+
+        expect(r.casterUpdated.battleData.activeEffects[0].duration).toBe(3);
+    });
+
+    it('carries a static system modifier onto the effect', () => {
+        const mod = { kind: 'wfrpTestMod', test: 'animal-care', sl: 2 };
+
+        const r = cast(
+            spellOf({
+                effects: [
+                    {
+                        kind: 'sheetEffect',
+                        duration: { amount: 1, unit: 'minute' },
+                        modifiers: [mod],
+                    },
+                ],
+            } as never)
+        );
+
+        expect(
+            r.casterUpdated.battleData.activeEffects[0].abilityEffects
+        ).toEqual([mod]);
+    });
+
     it('adds nothing when the cast is refused', () => {
         const r = cast(sheetSpell('minute', 3), {
             '1': { max: 2, current: 0 },
