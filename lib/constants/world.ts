@@ -100,3 +100,5 @@ export const LOCATION_TAG_MAX = 40;
 export const LOCATION_FIELDS_MAX = 30;
 export const LOCATION_FIELD_KEY_MAX = 60;
 export const LOCATION_FIELD_VALUE_MAX = 300;
+export const LOCATION_AUTOSAVE_MS = 1500;
+export const LOCATION_PAGE_STALE_MS = 5 * 60_000;

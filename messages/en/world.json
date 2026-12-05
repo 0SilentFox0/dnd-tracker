@@ -415,5 +415,55 @@
       "opacity": "Zone opacity",
       "opacityReset": "Inherit"
     }
+  },
+  "location": {
+    "draft": {
+      "notSaved": "Could not save. Retrying on the next change",
+      "reloadFailed": "Could not reload the page",
+      "conflict": "This page was changed elsewhere. Reload to continue editing",
+      "reload": "Reload",
+      "saved": "Saved",
+      "saving": "Saving",
+      "dirty": "Unsaved changes"
+    },
+    "dialog": {
+      "title": "Location page",
+      "loading": "Loading the page",
+      "loadFailed": "Could not load the page"
+    },
+    "banner": {
+      "add": "Add banner",
+      "replace": "Replace banner",
+      "remove": "Remove banner",
+      "uploading": "Uploading",
+      "uploadFailed": "Could not upload the banner",
+      "alt": "Banner of {name}"
+    },
+    "tabs": {
+      "label": "Page sections",
+      "lore": "Lore",
+      "facts": "Facts",
+      "inside": "Inside"
+    },
+    "lore": {
+      "empty": "Nothing is known about this place yet",
+      "editorLabel": "Location lore"
+    },
+    "editor": {
+      "formatting": "Formatting",
+      "heading": "Heading",
+      "list": "List",
+      "table": "Table",
+      "secret": "Secret for the DM",
+      "readAloud": "Read aloud",
+      "callout": "Callout",
+      "image": "Insert image",
+      "mention": "Mention",
+      "imageFailed": "Could not insert the image",
+      "imageAlt": "Illustration"
+    },
+    "bubble": {
+      "openPage": "Open page"
+    }
   }
 }
