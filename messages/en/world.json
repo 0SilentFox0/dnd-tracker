@@ -427,9 +427,7 @@
       "dirty": "Unsaved changes"
     },
     "dialog": {
-      "title": "Location page",
-      "loading": "Loading the page",
-      "loadFailed": "Could not load the page"
+      "title": "Location page"
     },
     "banner": {
       "add": "Add banner",
@@ -437,13 +435,12 @@
       "remove": "Remove banner",
       "uploading": "Uploading",
       "uploadFailed": "Could not upload the banner",
-      "alt": "Banner of {name}"
+      "alt": "Banner of {name}",
+      "cancel": "Cancel"
     },
     "tabs": {
       "label": "Page sections",
-      "lore": "Lore",
-      "facts": "Facts",
-      "inside": "Inside"
+      "lore": "Lore"
     },
     "lore": {
       "empty": "Nothing is known about this place yet",

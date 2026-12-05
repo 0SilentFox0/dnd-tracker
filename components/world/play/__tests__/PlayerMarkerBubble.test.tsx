@@ -24,13 +24,21 @@ describe('PlayerMarkerBubble', () => {
             onClose: vi.fn(),
         };
 
-        render(<PlayerMarkerBubble marker={marker} actions={actions} />);
+        render(
+            <PlayerMarkerBubble
+                campaignId="c1"
+                marker={marker}
+                actions={actions}
+            />
+        );
 
         expect(screen.getByText('Town')).toBeTruthy();
 
-        fireEvent.click(screen.getByRole('button', { name: /more|Докладніше/ }));
         fireEvent.click(
-            screen.getByRole('button', { name: /open|Відкрити/i })
+            screen.getByRole('button', { name: /more|Докладніше/ })
+        );
+        fireEvent.click(
+            screen.getByRole('button', { name: /openMap|open map|Відкрити карту/i })
         );
         fireEvent.click(screen.getByRole('button', { name: /close|Закрити/i }));
 
@@ -42,11 +50,14 @@ describe('PlayerMarkerBubble', () => {
     it('omits open-map without the action', () => {
         render(
             <PlayerMarkerBubble
+                campaignId="c1"
                 marker={marker}
                 actions={{ onMore: vi.fn(), onClose: vi.fn() }}
             />
         );
 
-        expect(screen.queryByRole('button', { name: /open|Відкрити/i })).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: /openMap|open map|Відкрити карту/i })
+        ).toBeNull();
     });
 });

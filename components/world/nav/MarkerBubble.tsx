@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { FolderOpen, MapPin, PanelRight, X } from 'lucide-react';
+import { BookOpen, FolderOpen, MapPin, PanelRight, X } from 'lucide-react';
 
 import { HudButton, HudIconButton } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
@@ -20,6 +20,7 @@ interface MarkerBubbleProps {
     >;
     actions: {
         onMore(): void;
+        onOpenPage?(): void;
         onOpenMap?(): void;
         onClose(): void;
     };
@@ -34,6 +35,8 @@ export function MarkerBubble({
     embedded = false,
 }: MarkerBubbleProps) {
     const t = useTranslations('world.bubble');
+
+    const tPage = useTranslations('world.location.bubble');
 
     const Icon = (marker.icon && MARKER_ICON[marker.icon]) || MapPin;
 
@@ -58,6 +61,17 @@ export function MarkerBubble({
                 >
                     {marker.name}
                 </p>
+                {actions.onOpenPage ? (
+                    <HudIconButton
+                        size="sm"
+                        tone="muted"
+                        aria-label={tPage('openPage')}
+                        title={tPage('openPage')}
+                        onClick={actions.onOpenPage}
+                    >
+                        <BookOpen className="size-4" />
+                    </HudIconButton>
+                ) : null}
                 <HudIconButton
                     size="sm"
                     tone="muted"
@@ -149,7 +163,7 @@ export function MarkerBubble({
                 className={cn(
                     summary && 'mt-2',
                     embedded
-                        ? actions.onOpenMap
+                        ? actions.onOpenMap || actions.onOpenPage
                             ? 'grid grid-cols-2 gap-2'
                             : 'grid'
                         : BUBBLE_ACTIONS
@@ -168,6 +182,15 @@ export function MarkerBubble({
                     <PanelRight className="size-3.5 shrink-0" aria-hidden />
                     <span className="truncate">{t('more')}</span>
                 </HudButton>
+                {actions.onOpenPage ? (
+                    <HudButton
+                        className={bubbleButton(false, mobileAction)}
+                        onClick={actions.onOpenPage}
+                    >
+                        <BookOpen className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{tPage('openPage')}</span>
+                    </HudButton>
+                ) : null}
                 {actions.onOpenMap ? (
                     <HudButton
                         className={bubbleButton(false, mobileAction)}
