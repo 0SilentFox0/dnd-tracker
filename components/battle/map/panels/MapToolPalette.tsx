@@ -91,7 +91,7 @@ export function MapToolPalette({
                     aria-label={t('show')}
                     title={t('show')}
                     onClick={() => setPaletteOpen(true)}
-                    className="size-8 rounded-lg bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)] pointer-coarse:min-h-8 pointer-coarse:min-w-8"
+                    className="rounded-lg bg-[color-mix(in_srgb,var(--hud-bone)_5%,transparent)] text-[var(--ink)] pointer-coarse:min-h-8 pointer-coarse:min-w-8"
                 >
                     <PLACE_ICON className="size-4" aria-hidden />
                 </HudIconButton>
@@ -212,7 +212,7 @@ export function MapToolPalette({
                 aria-label={t('hide')}
                 title={t('hide')}
                 onClick={() => setPaletteOpen(false)}
-                className="size-8 shrink-0 text-[var(--ink)] hover:bg-white/10 pointer-coarse:min-h-8 pointer-coarse:min-w-8"
+                className="shrink-0 text-[var(--ink)] hover:bg-white/10 pointer-coarse:min-h-8 pointer-coarse:min-w-8"
             >
                 <ChevronLeft className="size-4" aria-hidden />
             </HudIconButton>

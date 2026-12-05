@@ -44,12 +44,12 @@ export function MapCameraControls({
         >
             <Button
                 type="button"
-                size="icon"
+                size={phone ? 'icon-sm' : 'icon'}
                 variant="ghost"
                 aria-label={t('zoomOut')}
                 onClick={onZoomOut}
                 className={cn(
-                    phone && 'size-8 pointer-coarse:min-h-8 pointer-coarse:min-w-8'
+                    phone && 'pointer-coarse:min-h-8 pointer-coarse:min-w-8'
                 )}
             >
                 <Minus />
@@ -66,12 +66,12 @@ export function MapCameraControls({
             </span>
             <Button
                 type="button"
-                size="icon"
+                size={phone ? 'icon-sm' : 'icon'}
                 variant="ghost"
                 aria-label={t('zoomIn')}
                 onClick={onZoomIn}
                 className={cn(
-                    phone && 'size-8 pointer-coarse:min-h-8 pointer-coarse:min-w-8'
+                    phone && 'pointer-coarse:min-h-8 pointer-coarse:min-w-8'
                 )}
             >
                 <Plus />
@@ -79,14 +79,14 @@ export function MapCameraControls({
             {canRecenter && (
                 <Button
                     type="button"
-                    size="icon"
+                    size={phone ? 'icon-sm' : 'icon'}
                     variant="ghost"
                     aria-label={t('recenter')}
                     aria-pressed={userMoved}
                     onClick={onRecenter}
                     className={cn(
                         phone &&
-                            'size-8 pointer-coarse:min-h-8 pointer-coarse:min-w-8',
+                            'pointer-coarse:min-h-8 pointer-coarse:min-w-8',
                         userMoved && 'text-hud-accent-fg'
                     )}
                 >
