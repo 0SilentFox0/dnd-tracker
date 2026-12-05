@@ -66,6 +66,13 @@ vi.mock('@/lib/server/characters/core/utility-cast-travel', () => ({
     travelLogOf: () => ({ markerName: 'Keep', companions: 1 }),
 }));
 
+const utilityCast = vi.fn();
+
+vi.mock('@/lib/server/systems/lookup', async (orig) => ({
+    ...(await orig<object>()),
+    systemServerOf: () => ({ utilityCast: utilityCast() }),
+}));
+
 const built = vi.fn();
 
 vi.mock('@/lib/server/characters/participant', () => ({
@@ -118,6 +125,7 @@ const gate = (rules: unknown = rulesOf(true), isDM = false) =>
 describe('castUtilityFor', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        utilityCast.mockReturnValue(undefined);
         assertNotInActiveBattle.mockResolvedValue(undefined);
         spellFindFirst.mockResolvedValue(row());
         built.mockReturnValue(caster());
@@ -138,6 +146,36 @@ describe('castUtilityFor', () => {
         expect(writeCharacterLog.mock.calls[0][1][0]).toMatchObject({
             kind: CharacterLogKind.SPELL_CAST,
             data: { spellId: 's1', castLevel: 1, spent: '1' },
+        });
+    });
+
+    it('merges the system hook patch into the resources', async () => {
+        const hook = vi.fn(() => ({ wfrpPending: { corruption: -2 } }));
+
+        utilityCast.mockReturnValue(hook);
+
+        const res = await castUtilityFor(gate(), { spellId: 's1' });
+
+        expect(hook).toHaveBeenCalledWith(
+            expect.objectContaining({
+                sl: 0,
+                resources: { slotsSpent: { '1': 1 } },
+            })
+        );
+        expect(tx.character.update.mock.calls[0][0].data.resources).toEqual({
+            slotsSpent: { '1': 2 },
+            wfrpPending: { corruption: -2 },
+        });
+        expect(res.resources.wfrpPending).toEqual({ corruption: -2 });
+    });
+
+    it('without a system hook the handler behaves as before', async () => {
+        utilityCast.mockReturnValue(undefined);
+
+        await castUtilityFor(gate(), { spellId: 's1' });
+
+        expect(tx.character.update.mock.calls[0][0].data.resources).toEqual({
+            slotsSpent: { '1': 2 },
         });
     });
 
@@ -436,7 +474,9 @@ describe('castUtilityFor', () => {
         it('a failed cast test logs but does not travel', async () => {
             spellFindFirst.mockResolvedValue(
                 travelRow({
-                    casting: { magic: { cn: 4, kind: 'arcane', overcast: null } },
+                    casting: {
+                        magic: { cn: 4, kind: 'arcane', overcast: null },
+                    },
                 })
             );
             built.mockImplementation(() => {
@@ -465,9 +505,7 @@ describe('castUtilityFor', () => {
         });
 
         it('a native spell without worldTravel stays rejected', async () => {
-            spellFindFirst.mockResolvedValue(
-                travelRow({ spellEffects: [] })
-            );
+            spellFindFirst.mockResolvedValue(travelRow({ spellEffects: [] }));
 
             await expect(
                 castUtilityFor(gate(), { spellId: 's1' })
@@ -614,9 +652,9 @@ describe('castUtilityFor', () => {
             await castUtilityFor(gate(), { spellId: 's1' });
 
             expect(sheetWrites()[0].data.sheetEffects[0].expiresAt).toBe(280);
-            expect(writeCharacterLog.mock.calls[0][1][0].data.sheetMinutes).toBe(
-                180
-            );
+            expect(
+                writeCharacterLog.mock.calls[0][1][0].data.sheetMinutes
+            ).toBe(180);
         });
 
         it('writes onto every chosen target', async () => {

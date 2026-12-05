@@ -13,6 +13,7 @@ import { corruptionUndoOperation } from './corruption-undo';
 import { downtimeSetOperation } from './downtime';
 import { downtimePeriodOperation } from './downtime-period';
 import { downtimePeriodUndoOperation } from './downtime-period-undo';
+import { pendingSettleOperation } from './pending';
 
 import {
     asSystemOperation,
@@ -72,6 +73,10 @@ export const WFRP_OPERATIONS: Record<string, SystemOperation> = {
     'corruption.undo': {
         operation: asSystemOperation(corruptionUndoOperation),
         input: withCharacterId(corruptionUndoSchema),
+    },
+    'pending.settle': {
+        operation: asSystemOperation(pendingSettleOperation),
+        input: characterIdSchema,
     },
     'downtime.set': {
         operation: asSystemOperation(downtimeSetOperation),

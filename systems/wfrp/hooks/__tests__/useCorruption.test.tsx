@@ -9,6 +9,7 @@ const notify = vi.hoisted(() => vi.fn());
 vi.mock('@/systems/wfrp/api/corruption', () => ({
     postCorruptionGrant: vi.fn(),
     postCorruptionUndo: vi.fn(),
+    postPendingSettle: vi.fn(),
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
@@ -19,8 +20,13 @@ import { ApiError } from '@/lib/api/client';
 import {
     postCorruptionGrant,
     postCorruptionUndo,
+    postPendingSettle,
 } from '@/systems/wfrp/api/corruption';
-import { useGrantCorruption, useUndoCorruption } from '@/systems/wfrp/hooks';
+import {
+    useGrantCorruption,
+    useSettlePending,
+    useUndoCorruption,
+} from '@/systems/wfrp/hooks';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider
@@ -63,5 +69,18 @@ describe('useCorruption errors', () => {
             false
         );
         expect(notify).toHaveBeenLastCalledWith('Stale grant');
+    });
+
+    it('shows the server text of a settle rejected by a running battle', async () => {
+        vi.mocked(postPendingSettle).mockRejectedValueOnce(
+            new ApiError('In battle', 409, '/u', { error: 'In battle' })
+        );
+
+        const { result } = renderHook(() => useSettlePending('c', 'h'), {
+            wrapper,
+        });
+
+        expect(await act(() => result.current.mutateOk())).toBe(false);
+        expect(notify).toHaveBeenLastCalledWith('In battle');
     });
 });

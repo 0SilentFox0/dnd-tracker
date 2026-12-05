@@ -40,6 +40,7 @@ import { WFRP_LEGACY_INPUT } from '@/systems/wfrp/server/legacy-input';
 import { WFRP_OPERATIONS } from '@/systems/wfrp/server/operations';
 import { wfrpLearnedSpells } from '@/systems/wfrp/server/participant/learned-spells';
 import { WFRP_ROUTES } from '@/systems/wfrp/server/routes';
+import { wfrpUtilityCast } from '@/systems/wfrp/server/utility-cast';
 
 export const WFRP_MODULE_SERVER: SystemServer = {
     participant: {
@@ -107,4 +108,5 @@ export const WFRP_MODULE_SERVER: SystemServer = {
     routes: WFRP_ROUTES,
     battle: WFRP_BATTLE_ROUTES,
     ai: WFRP_AI,
+    utilityCast: wfrpUtilityCast,
 };

@@ -20,6 +20,7 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { notifyPlayers } from '@/lib/server/notifications/notify';
+import { systemServerOf } from '@/lib/server/systems/lookup';
 import { castMishap } from '@/lib/utils/battle/spell/cast/cast-test';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
@@ -240,9 +241,23 @@ export async function castUtilityFor(
         )
             throw new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
 
-        const resources = slotsSpent ? { ...current, slotsSpent } : current;
+        const queued =
+            !test || test.success
+                ? systemServerOf(rules).utilityCast?.({
+                      participant,
+                      effects: spell.definition.effects,
+                      sl: cast?.margin ?? 0,
+                      resources: current,
+                      rules,
+                  })
+                : undefined;
 
-        if (slotsSpent)
+        const resources =
+            slotsSpent || queued
+                ? { ...current, ...(slotsSpent && { slotsSpent }), ...queued }
+                : current;
+
+        if (resources !== current)
             await tx.character.update({
                 where: { id: character.id },
                 data: { resources: resources as Prisma.InputJsonValue },

@@ -5,7 +5,11 @@ export {
     useArtifactStatsDraft,
 } from './useArtifactStatsDraft';
 export { useCareerOps } from './useCareerOps';
-export { useGrantCorruption, useUndoCorruption } from './useCorruption';
+export {
+    useGrantCorruption,
+    useSettlePending,
+    useUndoCorruption,
+} from './useCorruption';
 export { type DispelPanel, useDispelPanel } from './useDispelPanel';
 export {
     useDowntime,
