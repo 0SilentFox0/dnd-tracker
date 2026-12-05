@@ -103,9 +103,9 @@ export function useLocationPageDraft({
             });
 
             r.version = saved.page.version;
-            queryClient.setQueryData(
+            queryClient.setQueryData<LocationPageResponse>(
                 locationPageKeys.detail(campaignId, markerId),
-                saved
+                (old) => (old ? { ...old, ...saved } : old)
             );
             setState(hasPending(r) ? 'dirty' : 'saved');
         } catch (e) {

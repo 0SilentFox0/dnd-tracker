@@ -12,9 +12,10 @@ import {
 } from '@/lib/constants/world-location-templates';
 import en from '@/messages/en/world.json';
 import uk from '@/messages/uk/world.json';
+import type { RichDoc } from '@/types/scenario';
 import type { LocationFacts } from '@/types/world-location';
 
-const empty = { type: 'doc', content: [] } as const;
+const empty: RichDoc = { type: 'doc', content: [] };
 
 const facts = (keys: string[]): LocationFacts => ({
     tags: ['t'],
