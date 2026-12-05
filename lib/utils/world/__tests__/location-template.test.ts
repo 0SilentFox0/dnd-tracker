@@ -27,13 +27,12 @@ describe('location templates', () => {
     it.each([
         ['uk', uk],
         ['en', en],
-    ])('has %s labels for every key, field and tag', (_l, messages) => {
+    ])('has %s labels for every key and field', (_l, messages) => {
         const templates = messages.templates as Record<
             string,
             {
                 name: string;
                 fields: Record<string, string>;
-                tags: Record<string, string>;
             }
         >;
 
@@ -44,9 +43,6 @@ describe('location templates', () => {
 
             for (const id of LOCATION_TEMPLATES[key].fields)
                 expect(t.fields[id]).toBeTruthy();
-
-            for (const id of LOCATION_TEMPLATES[key].tags)
-                expect(t.tags[id]).toBeTruthy();
         }
     });
 

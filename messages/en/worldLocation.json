@@ -57,11 +57,6 @@
         "faction": "Faction",
         "trade": "Trade",
         "danger": "Danger"
-      },
-      "tags": {
-        "walls": "Walled",
-        "market": "Market",
-        "guild": "Guilds"
       }
     },
     "village": {
@@ -71,10 +66,6 @@
         "elder": "Elder",
         "trade": "Trade",
         "danger": "Danger"
-      },
-      "tags": {
-        "farms": "Farms",
-        "quiet": "Quiet"
       }
     },
     "castle": {
@@ -84,10 +75,6 @@
         "garrison": "Garrison",
         "faction": "Faction",
         "danger": "Danger"
-      },
-      "tags": {
-        "fortified": "Fortified",
-        "noble": "Noble"
       }
     },
     "dungeon": {
@@ -97,10 +84,6 @@
         "danger": "Danger",
         "treasure": "Treasure",
         "entrance": "Entrance"
-      },
-      "tags": {
-        "underground": "Underground",
-        "trapped": "Trapped"
       }
     },
     "portal": {
@@ -110,10 +93,6 @@
         "guardian": "Guardian",
         "activation": "Activation",
         "danger": "Danger"
-      },
-      "tags": {
-        "arcane": "Arcane",
-        "unstable": "Unstable"
       }
     },
     "camp": {
@@ -123,10 +102,6 @@
         "faction": "Faction",
         "supplies": "Supplies",
         "danger": "Danger"
-      },
-      "tags": {
-        "temporary": "Temporary",
-        "hidden": "Hidden"
       }
     },
     "landmark": {
@@ -135,10 +110,6 @@
         "origin": "Origin",
         "legend": "Legend",
         "danger": "Danger"
-      },
-      "tags": {
-        "ancient": "Ancient",
-        "sacred": "Sacred"
       }
     },
     "region": {
@@ -149,10 +120,6 @@
         "faction": "Faction",
         "danger": "Danger",
         "travelTime": "Travel time"
-      },
-      "tags": {
-        "borderland": "Borderland",
-        "trade-route": "Trade route"
       }
     },
     "tavern": {
@@ -162,10 +129,6 @@
         "specialty": "Specialty",
         "rumors": "Rumors",
         "rooms": "Rooms"
-      },
-      "tags": {
-        "inn": "Inn",
-        "gossip": "Gossip"
       }
     },
     "wilds": {
@@ -175,10 +138,6 @@
         "creatures": "Creatures",
         "danger": "Danger",
         "resources": "Resources"
-      },
-      "tags": {
-        "untamed": "Untamed",
-        "hunting": "Hunting"
       }
     }
   }

@@ -57,11 +57,6 @@
         "faction": "Фракція",
         "trade": "Торгівля",
         "danger": "Небезпека"
-      },
-      "tags": {
-        "walls": "Мури",
-        "market": "Ринок",
-        "guild": "Гільдії"
       }
     },
     "village": {
@@ -71,10 +66,6 @@
         "elder": "Староста",
         "trade": "Торгівля",
         "danger": "Небезпека"
-      },
-      "tags": {
-        "farms": "Ферми",
-        "quiet": "Тихе"
       }
     },
     "castle": {
@@ -84,10 +75,6 @@
         "garrison": "Гарнізон",
         "faction": "Фракція",
         "danger": "Небезпека"
-      },
-      "tags": {
-        "fortified": "Укріплений",
-        "noble": "Шляхетний"
       }
     },
     "dungeon": {
@@ -97,10 +84,6 @@
         "danger": "Небезпека",
         "treasure": "Скарб",
         "entrance": "Вхід"
-      },
-      "tags": {
-        "underground": "Під землею",
-        "trapped": "З пастками"
       }
     },
     "portal": {
@@ -110,10 +93,6 @@
         "guardian": "Вартовий",
         "activation": "Активація",
         "danger": "Небезпека"
-      },
-      "tags": {
-        "arcane": "Магічний",
-        "unstable": "Нестабільний"
       }
     },
     "camp": {
@@ -123,10 +102,6 @@
         "faction": "Фракція",
         "supplies": "Припаси",
         "danger": "Небезпека"
-      },
-      "tags": {
-        "temporary": "Тимчасовий",
-        "hidden": "Прихований"
       }
     },
     "landmark": {
@@ -135,10 +110,6 @@
         "origin": "Походження",
         "legend": "Легенда",
         "danger": "Небезпека"
-      },
-      "tags": {
-        "ancient": "Прадавня",
-        "sacred": "Священна"
       }
     },
     "region": {
@@ -149,10 +120,6 @@
         "faction": "Фракція",
         "danger": "Небезпека",
         "travelTime": "Час у дорозі"
-      },
-      "tags": {
-        "borderland": "Прикордоння",
-        "trade-route": "Торговий шлях"
       }
     },
     "tavern": {
@@ -162,10 +129,6 @@
         "specialty": "Фірмова страва",
         "rumors": "Чутки",
         "rooms": "Кімнати"
-      },
-      "tags": {
-        "inn": "Заїжджий двір",
-        "gossip": "Пересуди"
       }
     },
     "wilds": {
@@ -175,10 +138,6 @@
         "creatures": "Істоти",
         "danger": "Небезпека",
         "resources": "Ресурси"
-      },
-      "tags": {
-        "untamed": "Дика",
-        "hunting": "Мисливські угіддя"
       }
     }
   }

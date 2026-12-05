@@ -61,8 +61,8 @@ Spec: `docs/superpowers/specs/2026-12-05-world-location-page-design.md`. Stage 1
   ```ts
   export const LOCATION_TEMPLATE_KEYS = ['city','village','castle','dungeon','portal','camp','landmark','region','tavern','wilds'] as const;
   export type LocationTemplateKey = (typeof LOCATION_TEMPLATE_KEYS)[number];
-  export const LOCATION_TEMPLATES: Record<LocationTemplateKey, { fields: readonly string[]; tags: readonly string[] }>;
-  // fields/tags are i18n leaf ids under world.location.templates.<key>.{fields,tags}.<id>
+  export const LOCATION_TEMPLATES: Record<LocationTemplateKey, { fields: readonly string[] }>;
+  // fields are i18n leaf ids under world.location.templates.<key>.fields.<id>
   ```
 - `lib/utils/world/location-template.ts` (логіка поза константами):
   ```ts
@@ -130,7 +130,7 @@ Spec: `docs/superpowers/specs/2026-12-05-world-location-page-design.md`. Stage 1
 ## Task 6 — галерея + i18n + whatsNew
 
 - `components/world/location/LocationGallery.tsx`: сітка `OptimizedImage`, клік → `ImageZoomDialog`; ДМ: `FileDropZone` + `useLocationImageUpload(campaignId)` (`'inline'`), видалення `HudIconButton`, ліміт `LOCATION_GALLERY_MAX`. Вставляється в `LocationLoreTab`.
-- `messages/{uk,en}/world.json`: `world.location.tabs.{facts,inside}`, `world.location.facts.*`, `world.location.inside.*` (назви розділів, порожні стани, «Назад»), `world.location.gallery.*`, `world.location.templates.<key>.{name,fields.*,tags.*}`.
+- `messages/{uk,en}/world.json`: `world.location.tabs.{facts,inside}`, `world.location.facts.*`, `world.location.inside.*` (назви розділів, порожні стани, «Назад»), `world.location.gallery.*`, `world.location.templates.<key>.{name,fields.*}`.
 - **Бюджет i18n:** `ROUTE_BUDGETS_KB['[id]/world']` і `['[id]/dm/world']` = 41.8 KB. Шаблони додадуть ~1–1.5 KB gzip. Імплементер **не піднімає бюджет сам**: якщо `route-budgets` тест падає — зупинитись і передати контролеру цифри; підняття — лише зі згоди власника (див. питання 1).
 - `whatsNew.2026-12-05-location-page.body` (uk+en) — згадати факти, «всередині», галерею; абзац «Location page» у `messages/*/help.json`.
 
