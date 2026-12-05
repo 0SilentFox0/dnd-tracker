@@ -1,6 +1,6 @@
 import { isRecord } from '@/lib/utils/common/is-record';
 
-export interface WfrpRoundTest {
+interface WfrpRoundTest {
     test: string;
     difficulty?: string;
     at: 'roundStart' | 'roundEnd';

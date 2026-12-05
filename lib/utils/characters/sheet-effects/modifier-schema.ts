@@ -18,7 +18,7 @@ const isStaticModifier = (e: Effect): e is SheetModifier =>
     (isSystemEffectKind(e.kind) &&
         !!SYSTEM_EFFECT_ROWS.find((r) => r.kind === e.kind)?.row.static);
 
-export const SHEET_MODIFIER_ISSUE = {
+const SHEET_MODIFIER_ISSUE = {
     message: 'validation.invalid',
 };
 

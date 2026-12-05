@@ -11,9 +11,9 @@ import {
 import type { ExtractedAttack } from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 
-export type AttackEffect = Extract<WfrpEffect, { kind: 'wfrpAttack' }>;
+type AttackEffect = Extract<WfrpEffect, { kind: 'wfrpAttack' }>;
 
-export function attackProfile(
+function attackProfile(
     e: AttackEffect,
     breather?: { sb: number; tb: number }
 ): WeaponProfile {
