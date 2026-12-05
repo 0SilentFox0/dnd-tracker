@@ -1,17 +1,18 @@
 import type { Prisma } from '@prisma/client';
 
+import type { DemoIds } from './ids';
 import {
     json,
     type NamedRow,
     picked,
     targetId,
-} from './demo-seed-lib';
+} from './lib';
 
-import { DEMO_IDS } from '@/data/example-demo-content';
 import { deriveClassApplication } from '@/lib/utils/characters/classes/application';
 import { toGameClassData } from '@/lib/utils/characters/classes/row';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { d20RowData } from '@/scripts/shared/d20-row-data';
+import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { CharacterClassEntry } from '@/types/classes';
 
 type Scores = Record<
@@ -47,6 +48,16 @@ export interface HeroSheet {
 
 type Tx = Prisma.TransactionClient;
 
+function heroRowData<T extends object>(data: T, rules: Ruleset) {
+    const characteristics = splitColumnView(
+        data as Record<string, unknown>,
+        ruleSystemOf(rules),
+        undefined
+    ).characteristics;
+
+    return characteristics ? { ...data, characteristics } : data;
+}
+
 export async function upsertHero(
     tx: Tx,
     sheet: HeroSheet,
@@ -78,7 +89,7 @@ export async function upsertHero(
     if (!applied.ok || !applied.data)
         throw new Error(`Could not derive the class progression of ${sheet.name}.`);
 
-    const data = d20RowData({
+    const data = heroRowData({
         campaignId: ctx.campaignId,
         controlledBy: ctx.userId,
         type: 'player',
@@ -106,7 +117,7 @@ export async function upsertHero(
         backgroundFeatPicks: sheet.backgroundFeatPicks ?? json({}),
         raceChoices: sheet.raceChoices ?? json({}),
         status: 'active',
-    });
+    }, ctx.rules);
 
     await tx.character.upsert({
         where: { id: sheet.id },
@@ -139,7 +150,8 @@ export const clericSpellNames = [
 
 export function extraHeroSheets(
     bundle: { classes: unknown[]; feats: unknown[]; backgrounds: unknown[]; spells: unknown[] },
-    idMap: ReadonlyMap<string, string>
+    idMap: ReadonlyMap<string, string>,
+    ids: DemoIds
 ): HeroSheet[] {
     const classes = bundle.classes as NamedRow[];
 
@@ -172,7 +184,7 @@ export function extraHeroSheets(
 
     return [
         {
-            id: DEMO_IDS.characters.fighter,
+            id: ids.characters.fighter,
             name: 'Brask Stonehelm, shield captain',
             race: 'Dwarf',
             background: 'Criminal',
@@ -219,7 +231,7 @@ export function extraHeroSheets(
             }),
         },
         {
-            id: DEMO_IDS.characters.cleric,
+            id: ids.characters.cleric,
             name: 'Pip Thistledown, bell-keeper',
             race: 'Halfling',
             background: 'Soldier',
@@ -266,7 +278,7 @@ export function extraHeroSheets(
             }),
         },
         {
-            id: DEMO_IDS.characters.rogue,
+            id: ids.characters.rogue,
             name: 'Sable Quill, lantern runner',
             race: 'Elf',
             background: 'Criminal',

@@ -1,6 +1,6 @@
 import {
     callout,
-    DEMO_IDS,
+    type DemoIds,
     doc,
     mentionOf,
     p,
@@ -8,24 +8,24 @@ import {
 } from '@/data/example-demo-content';
 import type { ScenarioContent } from '@/types/scenario';
 
-export const DEMO_TRACKS = [
+export const demoTracks = (ids: DemoIds) => [
     {
-        id: DEMO_IDS.tracks.campfire,
+        id: ids.tracks.campfire,
         title: 'Campfire in the Forest',
         youtubeId: '8KrLtLr-Gy8',
     },
     {
-        id: DEMO_IDS.tracks.choir,
+        id: ids.tracks.choir,
         title: 'Choir of the Grove',
         youtubeId: '1FRMWSraCfY',
     },
     {
-        id: DEMO_IDS.tracks.whisper,
+        id: ids.tracks.whisper,
         title: 'Whispers in the Roots',
         youtubeId: '8T-f-e6hZZg',
     },
     {
-        id: DEMO_IDS.tracks.battle,
+        id: ids.tracks.battle,
         title: 'Epic Evil 2',
         youtubeId: '4NDfNmfdhTM',
     },
@@ -38,9 +38,9 @@ const passive = (id: string, name: string, note: string) => ({
     effects: [{ kind: 'note', text: note }],
 });
 
-export const DEMO_ARTIFACTS = [
+export const demoArtifacts = (ids: DemoIds) => [
     {
-        id: DEMO_IDS.artifacts.pin,
+        id: ids.artifacts.pin,
         name: "Ivo's Tuning Pin",
         description:
             'A small brass pin Ivo Pell uses to tune bells. Pressed against a damaged fork, it hums the missing note.',
@@ -55,13 +55,13 @@ export const DEMO_ARTIFACTS = [
         ],
     },
     {
-        id: DEMO_IDS.artifacts.hammer,
+        id: ids.artifacts.hammer,
         name: "Bellmaker's Hammer",
         description:
             'A balanced hammer whose head rings a clear spring note when it strikes true.',
         rarity: 'rare',
         slot: 'weapon',
-        setId: DEMO_IDS.artifactSet,
+        setId: ids.artifactSet,
         abilities: [
             passive(
                 'clear-note',
@@ -71,13 +71,13 @@ export const DEMO_ARTIFACTS = [
         ],
     },
     {
-        id: DEMO_IDS.artifacts.leaf,
+        id: ids.artifacts.leaf,
         name: "Keeper's Silver Leaf",
         description:
             'A leaf of silver moss worked into a pendant. The grove gate answers to it.',
         rarity: 'rare',
         slot: 'amulet',
-        setId: DEMO_IDS.artifactSet,
+        setId: ids.artifactSet,
         abilities: [
             passive(
                 'keepers-mark',
@@ -87,13 +87,13 @@ export const DEMO_ARTIFACTS = [
         ],
     },
     {
-        id: DEMO_IDS.artifacts.ring,
+        id: ids.artifacts.ring,
         name: 'Ring of Listening Roots',
         description:
             'A ring of knotted root that lets the wearer feel footsteps through the ground.',
         rarity: 'uncommon',
         slot: 'ring',
-        setId: DEMO_IDS.artifactSet,
+        setId: ids.artifactSet,
         abilities: [
             passive(
                 'root-sense',
@@ -103,7 +103,7 @@ export const DEMO_ARTIFACTS = [
         ],
     },
     {
-        id: DEMO_IDS.artifacts.lantern,
+        id: ids.artifacts.lantern,
         name: 'Silverglass Lantern',
         description:
             'A lantern that casts light without a reflection. Tamsin saw one cross the creek against the wind.',
@@ -119,8 +119,8 @@ export const DEMO_ARTIFACTS = [
     },
 ] as const;
 
-export const DEMO_ARTIFACT_SET = {
-    id: DEMO_IDS.artifactSet,
+export const demoArtifactSet = (ids: DemoIds) => ({
+    id: ids.artifactSet,
     name: 'Keeper of the Three Notes',
     description:
         "The hammer, the leaf and the ring once belonged to Alderwake's first bellmakers. Together they sound a full triad.",
@@ -131,11 +131,11 @@ export const DEMO_ARTIFACT_SET = {
             'With all three pieces worn, the Briar Warden treats the wearer as a keeper.'
         ),
     ],
-} as const;
+} as const);
 
-export const DEMO_QUESTS = [
+export const demoQuests = (ids: DemoIds) => [
     {
-        id: DEMO_IDS.quests.bell,
+        id: ids.quests.bell,
         title: 'Restore the silent bell',
         description:
             "Alderwake's three bells have gone mute. Find out why and make the village ring again.",
@@ -144,7 +144,7 @@ export const DEMO_QUESTS = [
         visible: true,
         notes: 'Ivo suspects the broken fork beyond the creek.',
         reward: 'The thanks of Alderwake and the Bellmaker’s Hammer',
-        markerId: DEMO_IDS.markers.village,
+        markerId: ids.markers.village,
         objectives: [
             { title: 'Speak with Ivo Pell and Tamsin Reed', completed: true },
             { title: 'Solve the three listening bowls', completed: false },
@@ -152,7 +152,7 @@ export const DEMO_QUESTS = [
         ],
     },
     {
-        id: DEMO_IDS.quests.creek,
+        id: ids.quests.creek,
         title: 'Cross Silver Creek',
         description:
             'Tamsin saw a lantern cross the creek without a reflection. Find a safe crossing.',
@@ -161,14 +161,14 @@ export const DEMO_QUESTS = [
         visible: true,
         notes: '',
         reward: 'Silverglass Lantern',
-        markerId: DEMO_IDS.markers.crossing,
+        markerId: ids.markers.crossing,
         objectives: [
             { title: 'Find the old stone crossing', completed: true },
             { title: 'Follow the lantern light to the grove', completed: true },
         ],
     },
     {
-        id: DEMO_IDS.quests.warden,
+        id: ids.quests.warden,
         title: 'Who built the Warden?',
         description:
             'The first bellmakers built the Warden to guard the spring. Mara knows more than she says.',
@@ -177,7 +177,7 @@ export const DEMO_QUESTS = [
         visible: false,
         notes: 'Reveal only after the party meets Mara in the grove.',
         reward: 'Keeper of the Three Notes set',
-        markerId: DEMO_IDS.markers.vault,
+        markerId: ids.markers.vault,
         objectives: [
             { title: "Read Mara's hidden warning", completed: false },
             { title: 'Reach the dais in the Root Vault', completed: false },
@@ -192,7 +192,10 @@ type Resolver = {
 
 const mention = mentionOf;
 
-export function demoExtraPages({ unit, spell }: Resolver): Array<{
+export function demoExtraPages(
+    ids: DemoIds,
+    { unit, spell }: Resolver
+): Array<{
     id: string;
     kind: 'scene' | 'note';
     title: string;
@@ -210,8 +213,8 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                 played: false,
                 icon: 'prep',
                 marker: {
-                    mapId: DEMO_IDS.maps.world,
-                    markerId: DEMO_IDS.markers.village,
+                    mapId: ids.maps.world,
+                    markerId: ids.markers.village,
                 },
                 rows: [
                     {
@@ -221,13 +224,13 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                                 text('Stalls sell lamp oil, rope and bell wire. '),
                                 mention(
                                     'acquaintance',
-                                    DEMO_IDS.acquaintances.ivo,
+                                    ids.acquaintances.ivo,
                                     'Ivo Pell'
                                 ),
                                 text(' lends the party '),
                                 mention(
                                     'artifact',
-                                    DEMO_IDS.artifacts.pin,
+                                    ids.artifacts.pin,
                                     "Ivo's Tuning Pin"
                                 ),
                                 text(' and warns that a '),
@@ -256,8 +259,8 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                 played: false,
                 icon: 'journey',
                 marker: {
-                    mapId: DEMO_IDS.maps.world,
-                    markerId: DEMO_IDS.markers.crossing,
+                    mapId: ids.maps.world,
+                    markerId: ids.markers.crossing,
                 },
                 rows: [
                     {
@@ -267,13 +270,13 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                                 text('A moss-covered crossing lies where the creek bends. '),
                                 mention(
                                     'acquaintance',
-                                    DEMO_IDS.acquaintances.tamsin,
+                                    ids.acquaintances.tamsin,
                                     'Tamsin Reed'
                                 ),
                                 text(' points out a lantern, the '),
                                 mention(
                                     'artifact',
-                                    DEMO_IDS.artifacts.lantern,
+                                    ids.artifacts.lantern,
                                     'Silverglass Lantern',
                                 ),
                                 text(', abandoned on a flat stone.')
@@ -294,14 +297,14 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                 played: false,
                 icon: 'secret',
                 marker: {
-                    mapId: DEMO_IDS.maps.world,
-                    markerId: DEMO_IDS.markers.tower,
+                    mapId: ids.maps.world,
+                    markerId: ids.markers.tower,
                 },
                 rows: [
                     {
                         id: 'demo-road-row-tower',
                         slide: {
-                            deckId: DEMO_IDS.deckRoad,
+                            deckId: ids.deckRoad,
                             slideId: 'road-tower',
                         },
                         story: doc(
@@ -309,7 +312,7 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                                 text('Inside the ruined tower hangs a cracked bell. '),
                                 mention(
                                     'character',
-                                    DEMO_IDS.characters.scout,
+                                    ids.characters.scout,
                                     'Lark'
                                 ),
                                 text(' notices fresh marks of a tuning fork on the stones.')
@@ -338,13 +341,13 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                 played: false,
                 icon: 'dialogue',
                 marker: {
-                    mapId: DEMO_IDS.maps.world,
-                    markerId: DEMO_IDS.markers.vault,
+                    mapId: ids.maps.world,
+                    markerId: ids.markers.vault,
                 },
                 rows: [
                     {
                         id: 'demo-epi-row-warden',
-                        battleId: DEMO_IDS.battles.grove,
+                        battleId: ids.battles.grove,
                         story: doc(
                             p(
                                 text('The '),
@@ -354,19 +357,19 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                                 ),
                                 mention(
                                     'artifact',
-                                    DEMO_IDS.artifacts.hammer,
+                                    ids.artifacts.hammer,
                                     "Bellmaker's Hammer"
                                 ),
                                 text(', '),
                                 mention(
                                     'artifact',
-                                    DEMO_IDS.artifacts.leaf,
+                                    ids.artifacts.leaf,
                                     "Keeper's Silver Leaf"
                                 ),
                                 text(' and '),
                                 mention(
                                     'artifact',
-                                    DEMO_IDS.artifacts.ring,
+                                    ids.artifacts.ring,
                                     'Ring of Listening Roots'
                                 ),
                                 text('.')
@@ -388,13 +391,13 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                 played: false,
                 icon: 'battle',
                 marker: {
-                    mapId: DEMO_IDS.maps.world,
-                    markerId: DEMO_IDS.markers.vault,
+                    mapId: ids.maps.world,
+                    markerId: ids.markers.vault,
                 },
                 rows: [
                     {
                         id: 'demo-epi-row-lich',
-                        battleId: DEMO_IDS.battles.maze,
+                        battleId: ids.battles.maze,
                         story: doc(
                             p(
                                 text('A '),
@@ -423,7 +426,7 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                                 text('Back in Alderwake, '),
                                 mention(
                                     'acquaintance',
-                                    DEMO_IDS.acquaintances.mara,
+                                    ids.acquaintances.mara,
                                     'Mara Venn'
                                 ),
                                 text(' stands beside Ivo as the three bells ring the old triad.')
@@ -445,8 +448,8 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                 played: false,
                 icon: 'prep',
                 marker: {
-                    mapId: DEMO_IDS.maps.world,
-                    markerId: DEMO_IDS.markers.village,
+                    mapId: ids.maps.world,
+                    markerId: ids.markers.village,
                 },
                 rows: [
                     {
@@ -472,7 +475,7 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                                                 text('Mara Venn was last seen walking toward '),
                                                 mention(
                                                     'marker',
-                                                    DEMO_IDS.markers.grove,
+                                                    ids.markers.grove,
                                                     'the Listening Grove'
                                                 ),
                                                 text('.')
@@ -486,7 +489,7 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
                                                 text('Travellers hear a fourth note near '),
                                                 mention(
                                                     'marker',
-                                                    DEMO_IDS.markers.vault,
+                                                    ids.markers.vault,
                                                     'the Root Vault'
                                                 ),
                                                 text('.')
@@ -515,7 +518,7 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
 
     return [
         row(
-            DEMO_IDS.pages.road,
+            ids.pages.road,
             'scene',
             'The Road to the Grove',
             'Supplies, a crossing and a ruined tower',
@@ -524,7 +527,7 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
             'Alderwake bazaar Ivo Tamsin crossing lantern bell tower Lark'
         ),
         row(
-            DEMO_IDS.pages.epilogue,
+            ids.pages.epilogue,
             'scene',
             'Echoes of the Warden',
             'Keeper marks, the lich and the ringing bell',
@@ -533,7 +536,7 @@ export function demoExtraPages({ unit, spell }: Resolver): Array<{
             'Warden Treant hammer leaf ring lich Mara bell'
         ),
         row(
-            DEMO_IDS.pages.handouts,
+            ids.pages.handouts,
             'note',
             'Handouts and rumours',
             'What the village says',
