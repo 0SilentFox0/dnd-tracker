@@ -17,10 +17,12 @@ import type { RichDoc } from '@/types/scenario';
 export function LocationRichEditor({
     campaignId,
     doc,
+    label,
     onChange,
 }: {
     campaignId: string;
     doc: RichDoc;
+    label?: string;
     onChange: (doc: RichDoc) => void;
 }) {
     const t = useTranslations('world.location');
@@ -86,7 +88,7 @@ export function LocationRichEditor({
                 <div className="text-hud-ink">
                     <RichTextEditor
                         doc={doc}
-                        label={t('lore.editorLabel')}
+                        label={label ?? t('lore.editorLabel')}
                         mentions={mentions}
                         onChange={onChange}
                         onReady={setEditor}

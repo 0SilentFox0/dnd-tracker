@@ -1,0 +1,185 @@
+{
+  "tabs": {
+    "facts": "Facts",
+    "inside": "Inside"
+  },
+  "facts": {
+    "tags": "Tags",
+    "fields": "Fields",
+    "text": "Description",
+    "editorLabel": "Location facts",
+    "fieldKey": "Field name",
+    "fieldValue": "Value",
+    "addField": "Add field",
+    "removeField": "Remove field",
+    "secretHint": "Tags and fields are visible to all players. Put hidden details in the description with the secret mark.",
+    "empty": "No facts about this place yet",
+    "template": {
+      "label": "Template",
+      "none": "No template",
+      "apply": "Apply",
+      "suggested": "Suggested: {name}"
+    }
+  },
+  "inside": {
+    "back": "Back",
+    "markers": "Places",
+    "quests": "Quests",
+    "enemies": "Enemies",
+    "scenes": "Scenes",
+    "childMap": "Nested map",
+    "openMap": "Open map: {name}",
+    "manual": "Notes",
+    "editorLabel": "What is inside",
+    "empty": "Nothing here yet",
+    "questStatus": {
+      "active": "Active",
+      "completed": "Completed",
+      "failed": "Failed"
+    }
+  },
+  "gallery": {
+    "title": "Gallery",
+    "drop": "Add an image",
+    "hint": "JPEG, PNG or WebP",
+    "alt": "Illustration {index}",
+    "remove": "Remove image",
+    "zoom": "Enlarge image",
+    "limit": "Limit reached: {max}",
+    "uploadFailed": "Could not upload the image"
+  },
+  "templates": {
+    "city": {
+      "name": "City",
+      "fields": {
+        "population": "Population",
+        "ruler": "Ruler",
+        "faction": "Faction",
+        "trade": "Trade",
+        "danger": "Danger"
+      },
+      "tags": {
+        "walls": "Walled",
+        "market": "Market",
+        "guild": "Guilds"
+      }
+    },
+    "village": {
+      "name": "Village",
+      "fields": {
+        "population": "Population",
+        "elder": "Elder",
+        "trade": "Trade",
+        "danger": "Danger"
+      },
+      "tags": {
+        "farms": "Farms",
+        "quiet": "Quiet"
+      }
+    },
+    "castle": {
+      "name": "Castle",
+      "fields": {
+        "lord": "Lord",
+        "garrison": "Garrison",
+        "faction": "Faction",
+        "danger": "Danger"
+      },
+      "tags": {
+        "fortified": "Fortified",
+        "noble": "Noble"
+      }
+    },
+    "dungeon": {
+      "name": "Dungeon",
+      "fields": {
+        "inhabitants": "Inhabitants",
+        "danger": "Danger",
+        "treasure": "Treasure",
+        "entrance": "Entrance"
+      },
+      "tags": {
+        "underground": "Underground",
+        "trapped": "Trapped"
+      }
+    },
+    "portal": {
+      "name": "Portal",
+      "fields": {
+        "destination": "Destination",
+        "guardian": "Guardian",
+        "activation": "Activation",
+        "danger": "Danger"
+      },
+      "tags": {
+        "arcane": "Arcane",
+        "unstable": "Unstable"
+      }
+    },
+    "camp": {
+      "name": "Camp",
+      "fields": {
+        "occupants": "Occupants",
+        "faction": "Faction",
+        "supplies": "Supplies",
+        "danger": "Danger"
+      },
+      "tags": {
+        "temporary": "Temporary",
+        "hidden": "Hidden"
+      }
+    },
+    "landmark": {
+      "name": "Landmark",
+      "fields": {
+        "origin": "Origin",
+        "legend": "Legend",
+        "danger": "Danger"
+      },
+      "tags": {
+        "ancient": "Ancient",
+        "sacred": "Sacred"
+      }
+    },
+    "region": {
+      "name": "Region",
+      "fields": {
+        "climate": "Climate",
+        "ruler": "Ruler",
+        "faction": "Faction",
+        "danger": "Danger",
+        "travelTime": "Travel time"
+      },
+      "tags": {
+        "borderland": "Borderland",
+        "trade-route": "Trade route"
+      }
+    },
+    "tavern": {
+      "name": "Tavern",
+      "fields": {
+        "owner": "Owner",
+        "specialty": "Specialty",
+        "rumors": "Rumors",
+        "rooms": "Rooms"
+      },
+      "tags": {
+        "inn": "Inn",
+        "gossip": "Gossip"
+      }
+    },
+    "wilds": {
+      "name": "Wilds",
+      "fields": {
+        "terrain": "Terrain",
+        "creatures": "Creatures",
+        "danger": "Danger",
+        "resources": "Resources"
+      },
+      "tags": {
+        "untamed": "Untamed",
+        "hunting": "Hunting"
+      }
+    }
+  }
+}

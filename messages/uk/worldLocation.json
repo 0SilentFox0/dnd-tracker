@@ -1,0 +1,185 @@
+{
+  "tabs": {
+    "facts": "Факти",
+    "inside": "Усередині"
+  },
+  "facts": {
+    "tags": "Теги",
+    "fields": "Поля",
+    "text": "Опис",
+    "editorLabel": "Факти про локацію",
+    "fieldKey": "Назва поля",
+    "fieldValue": "Значення",
+    "addField": "Додати поле",
+    "removeField": "Видалити поле",
+    "secretHint": "Тег і поле бачать усі гравці. Приховане пишіть у описі з міткою таємниці.",
+    "empty": "Фактів про це місце ще немає",
+    "template": {
+      "label": "Шаблон",
+      "none": "Без шаблону",
+      "apply": "Застосувати",
+      "suggested": "Рекомендовано: {name}"
+    }
+  },
+  "inside": {
+    "back": "Назад",
+    "markers": "Місця",
+    "quests": "Квести",
+    "enemies": "Вороги",
+    "scenes": "Сцени",
+    "childMap": "Вкладена карта",
+    "openMap": "Відкрити карту: {name}",
+    "manual": "Нотатки",
+    "editorLabel": "Що всередині",
+    "empty": "Тут поки нічого немає",
+    "questStatus": {
+      "active": "Триває",
+      "completed": "Виконано",
+      "failed": "Провалено"
+    }
+  },
+  "gallery": {
+    "title": "Галерея",
+    "drop": "Додати зображення",
+    "hint": "JPEG, PNG або WebP",
+    "alt": "Ілюстрація {index}",
+    "remove": "Прибрати зображення",
+    "zoom": "Збільшити зображення",
+    "limit": "Досягнуто ліміт: {max}",
+    "uploadFailed": "Не вдалося завантажити зображення"
+  },
+  "templates": {
+    "city": {
+      "name": "Місто",
+      "fields": {
+        "population": "Населення",
+        "ruler": "Правитель",
+        "faction": "Фракція",
+        "trade": "Торгівля",
+        "danger": "Небезпека"
+      },
+      "tags": {
+        "walls": "Мури",
+        "market": "Ринок",
+        "guild": "Гільдії"
+      }
+    },
+    "village": {
+      "name": "Село",
+      "fields": {
+        "population": "Населення",
+        "elder": "Староста",
+        "trade": "Торгівля",
+        "danger": "Небезпека"
+      },
+      "tags": {
+        "farms": "Ферми",
+        "quiet": "Тихе"
+      }
+    },
+    "castle": {
+      "name": "Замок",
+      "fields": {
+        "lord": "Лорд",
+        "garrison": "Гарнізон",
+        "faction": "Фракція",
+        "danger": "Небезпека"
+      },
+      "tags": {
+        "fortified": "Укріплений",
+        "noble": "Шляхетний"
+      }
+    },
+    "dungeon": {
+      "name": "Підземелля",
+      "fields": {
+        "inhabitants": "Мешканці",
+        "danger": "Небезпека",
+        "treasure": "Скарб",
+        "entrance": "Вхід"
+      },
+      "tags": {
+        "underground": "Під землею",
+        "trapped": "З пастками"
+      }
+    },
+    "portal": {
+      "name": "Портал",
+      "fields": {
+        "destination": "Куди веде",
+        "guardian": "Вартовий",
+        "activation": "Активація",
+        "danger": "Небезпека"
+      },
+      "tags": {
+        "arcane": "Магічний",
+        "unstable": "Нестабільний"
+      }
+    },
+    "camp": {
+      "name": "Табір",
+      "fields": {
+        "occupants": "Мешканці",
+        "faction": "Фракція",
+        "supplies": "Припаси",
+        "danger": "Небезпека"
+      },
+      "tags": {
+        "temporary": "Тимчасовий",
+        "hidden": "Прихований"
+      }
+    },
+    "landmark": {
+      "name": "Пам’ятка",
+      "fields": {
+        "origin": "Походження",
+        "legend": "Легенда",
+        "danger": "Небезпека"
+      },
+      "tags": {
+        "ancient": "Прадавня",
+        "sacred": "Священна"
+      }
+    },
+    "region": {
+      "name": "Регіон",
+      "fields": {
+        "climate": "Клімат",
+        "ruler": "Правитель",
+        "faction": "Фракція",
+        "danger": "Небезпека",
+        "travelTime": "Час у дорозі"
+      },
+      "tags": {
+        "borderland": "Прикордоння",
+        "trade-route": "Торговий шлях"
+      }
+    },
+    "tavern": {
+      "name": "Таверна",
+      "fields": {
+        "owner": "Власник",
+        "specialty": "Фірмова страва",
+        "rumors": "Чутки",
+        "rooms": "Кімнати"
+      },
+      "tags": {
+        "inn": "Заїжджий двір",
+        "gossip": "Пересуди"
+      }
+    },
+    "wilds": {
+      "name": "Глушина",
+      "fields": {
+        "terrain": "Місцевість",
+        "creatures": "Істоти",
+        "danger": "Небезпека",
+        "resources": "Ресурси"
+      },
+      "tags": {
+        "untamed": "Дика",
+        "hunting": "Мисливські угіддя"
+      }
+    }
+  }
+}

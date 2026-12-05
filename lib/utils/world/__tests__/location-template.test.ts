@@ -10,8 +10,8 @@ import {
     LOCATION_TEMPLATE_KEYS,
     LOCATION_TEMPLATES,
 } from '@/lib/constants/world-location-templates';
-import en from '@/messages/en/worldTemplates.json';
-import uk from '@/messages/uk/worldTemplates.json';
+import en from '@/messages/en/worldLocation.json';
+import uk from '@/messages/uk/worldLocation.json';
 import type { RichDoc } from '@/types/scenario';
 import type { LocationFacts } from '@/types/world-location';
 
@@ -28,7 +28,7 @@ describe('location templates', () => {
         ['uk', uk],
         ['en', en],
     ])('has %s labels for every key, field and tag', (_l, messages) => {
-        const templates = messages as Record<
+        const templates = messages.templates as Record<
             string,
             {
                 name: string;

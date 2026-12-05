@@ -13,7 +13,7 @@ export const LOCATION_TEMPLATE_KEYS = [
 
 export type LocationTemplateKey = (typeof LOCATION_TEMPLATE_KEYS)[number];
 
-/** Leaf ids under `worldTemplates.<key>.{fields,tags}.<id>`. */
+/** Leaf ids under `worldLocation.templates.<key>.{fields,tags}.<id>`. */
 export const LOCATION_TEMPLATES: Record<
     LocationTemplateKey,
     { fields: readonly string[]; tags: readonly string[] }

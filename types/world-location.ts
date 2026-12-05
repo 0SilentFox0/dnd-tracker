@@ -1,5 +1,5 @@
 import type { RichDoc } from '@/types/scenario';
-import type { MarkerKind } from '@/types/world';
+import type { MarkerKind, WorldMarker } from '@/types/world';
 
 export interface LocationField {
     key: string;
@@ -71,3 +71,9 @@ export interface LocationPageResponse {
 }
 
 export type LocationPageSaveResponse = Omit<LocationPageResponse, 'collected'>;
+
+export type LocationTab = 'lore' | 'facts' | 'inside';
+
+export type LocationMarkerRef = Pick<WorldMarker, 'id' | 'name' | 'icon'> & {
+    kind?: MarkerKind;
+};

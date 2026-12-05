@@ -37,7 +37,7 @@ export type PackKey =
     | 'contentTransfer'
     | 'story'
     | 'mapStamps'
-    | 'worldTemplates'
+    | 'worldLocation'
     | 'battle'
     | 'battlePlan'
     | 'ai'

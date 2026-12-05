@@ -3,35 +3,50 @@
 import { useState } from 'react';
 
 import { LocationBanner } from './LocationBanner';
-import { LocationLoreTab } from './LocationLoreTab';
 import { LocationSaveStatus } from './LocationSaveStatus';
-import { type LocationTab, LocationTabs } from './LocationTabs';
+import { LocationTabPanel } from './LocationTabPanel';
+import { LocationTabs } from './LocationTabs';
 
 import { QueryState } from '@/components/common/states';
 import { useLocationPage, useLocationPageDraft } from '@/lib/hooks/world';
-import type { WorldMarker } from '@/types/world';
-import type { LocationPageResponse } from '@/types/world-location';
+import { visibleLocationTabs } from '@/lib/utils/world/location-tabs';
+import type {
+    LocationMarkerRef,
+    LocationPageResponse,
+    LocationTab,
+} from '@/types/world-location';
 
-type Marker = Pick<WorldMarker, 'id' | 'name' | 'icon'>;
+type Actions = { onOpenMarker: (marker: LocationMarkerRef) => void };
 
 function LocationPageEditor({
     campaignId,
     marker,
     response,
+    actions,
 }: {
     campaignId: string;
-    marker: Marker;
+    marker: LocationMarkerRef;
     response: LocationPageResponse;
+    actions: Actions;
 }) {
-    const [tab, setTab] = useState<LocationTab>('lore');
+    const [selected, setTab] = useState<LocationTab>('lore');
 
-    const { values, edit, status, actions } = useLocationPageDraft({
+    const { values, edit, status, actions: draftActions } = useLocationPageDraft({
         campaignId,
         markerId: marker.id,
         response,
     });
 
     const editable = !status.readOnly;
+
+    const tabs = visibleLocationTabs({
+        canEdit: response.canEdit,
+        facts: values.facts,
+        inside: values.inside,
+        collected: response.collected,
+    });
+
+    const tab = tabs.includes(selected) ? selected : 'lore';
 
     return (
         <div className="space-y-3">
@@ -41,17 +56,18 @@ function LocationPageEditor({
                 bannerUrl={values.bannerUrl}
                 onBanner={editable ? (bannerUrl) => edit({ bannerUrl }) : undefined}
             />
-            <LocationTabs active={tab} onSelect={setTab} />
-            {tab === 'lore' ? (
-                <LocationLoreTab
-                    campaignId={campaignId}
-                    doc={values.lore}
-                    onChange={editable ? (lore) => edit({ lore }) : undefined}
-                />
-            ) : null}
+            <LocationTabs active={tab} tabs={tabs} onSelect={setTab} />
+            <LocationTabPanel
+                campaignId={campaignId}
+                tab={tab}
+                marker={marker}
+                draft={{ values, edit: editable ? edit : undefined }}
+                collected={response.collected}
+                actions={actions}
+            />
             <LocationSaveStatus
                 status={status}
-                reload={() => void actions.reload()}
+                reload={() => void draftActions.reload()}
             />
         </div>
     );
@@ -60,9 +76,11 @@ function LocationPageEditor({
 export function LocationPageBody({
     campaignId,
     marker,
+    actions,
 }: {
     campaignId: string;
-    marker: Marker;
+    marker: LocationMarkerRef;
+    actions: Actions;
 }) {
     const query = useLocationPage(campaignId, marker.id);
 
@@ -73,6 +91,7 @@ export function LocationPageBody({
                     campaignId={campaignId}
                     marker={marker}
                     response={response}
+                    actions={actions}
                 />
             )}
         </QueryState>
