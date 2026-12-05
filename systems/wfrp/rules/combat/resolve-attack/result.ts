@@ -87,13 +87,19 @@ export function withCounterCrit(
     r: ResolvedAttack,
     crit: CritResult,
     edition: Pick<EditionProfile, 'woundModel' | 'conditionModel'>,
-    name: string
+    name: string,
+    ctx?: Pick<ResolveAttackCtx, 'rng' | 'rules'>
 ): ResolvedAttack {
     return {
         ...r,
         attackerUpdate: (p) =>
-            applyWfrpCrit(r.attackerUpdate?.(p) ?? p, crit, 0, edition)
-                .participant,
+            applyWfrpCrit(
+                r.attackerUpdate?.(p) ?? p,
+                crit,
+                0,
+                edition,
+                ctx && { rng: ctx.rng, rules: ctx.rules }
+            ).participant,
         lines: [
             ...r.lines,
             textRef('battleWfrp.log.counterCrit', { name, text: crit.text }),

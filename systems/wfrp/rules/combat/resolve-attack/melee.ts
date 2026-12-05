@@ -332,7 +332,8 @@ function meleeOnce(
                       tracked,
                       counterCrit,
                       edition,
-                      attacker.basicInfo.name
+                      attacker.basicInfo.name,
+                      ctx
                   )
                 : tracked,
         trap,
@@ -355,7 +356,8 @@ function settleTrap(s: AttackSetup, r: MeleeOnce): ResolvedAttack {
             r.resolved,
             r.trap.crit,
             s.edition,
-            attacker.basicInfo.name
+            attacker.basicInfo.name,
+            s.ctx
         );
 
     const { attackerUpdate, line } = trapBladeResult({
