@@ -142,6 +142,7 @@
     "runDeclared": "{name} біжить: рух цього ходу подвоєно",
     "sprintResult": "{name} робить спринт (РУ {sl}): додатково {yards} ярдів руху",
     "sprintFailed": "{name} не вдається спринт (РУ {sl})",
+    "moveTestFailed": "{name} провалює тест під час руху і зупиняється на місці",
     "chargeMomentum": "{name} біжить на {target} з {yards} ярдів і отримує Momentum; дія має бути ближньою атакою",
     "chargeDeclared": "{name} біжить на {target}; дія має бути ближньою атакою",
     "leadershipFailed": "{name} витрачає Momentum: Лідерство провалено (РУ {sl})",

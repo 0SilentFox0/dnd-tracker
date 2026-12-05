@@ -364,12 +364,15 @@
     "zone": {
       "check": "Check",
       "checks": {
+        "systemTest": "System test",
         "none": "No check",
         "save": "Saving throw",
         "attack": "Spell attack"
       },
       "ability": "Ability",
       "pull": "Pulls to the centre",
+      "test": "Test",
+      "testDifficulty": "Test difficulty",
       "effects": "Effects",
       "addEffect": "+ effect",
       "light": "Light in the zone",

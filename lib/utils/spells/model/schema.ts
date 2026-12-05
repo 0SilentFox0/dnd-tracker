@@ -47,6 +47,12 @@ import {
     UTILITY_ONLY_ISSUE,
     utilityOnlyKindsAllowed,
 } from '@/lib/utils/spells/model/utility-effects';
+import {
+    type ZoneEffect,
+    type ZoneTrigger,
+    zoneTriggerConflicts,
+    ZoneTriggerSchema,
+} from '@/lib/utils/spells/model/zone-schema';
 
 export const SPELL_COSTS = [
     'action',
@@ -146,19 +152,7 @@ export const TEMPLATE_SHAPES = [
 
 export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
-export const ZoneTriggerSchema = z.object({
-    save: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
-    effects: z
-        .array(z.discriminatedUnion('kind', [...BASE_EFFECTS, WhenSchema]))
-        .max(4),
-    pull: z.literal('centre').optional(),
-    attack: z.literal('spell').optional(),
-    saveHalf: z.literal(true).optional(),
-});
-
-export type ZoneTrigger = z.infer<typeof ZoneTriggerSchema>;
-
-export type ZoneEffect = ZoneTrigger['effects'][number];
+export { type ZoneEffect, type ZoneTrigger,ZoneTriggerSchema };
 
 export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 
@@ -210,6 +204,10 @@ const zoneSchema = <N extends z.ZodType>(rounds: N) =>
         .refine((z) => !(z.barrier && z.move), {
             message: 'spells.zone.barrierMove',
             path: ['barrier'],
+        })
+        .refine((z) => !zoneTriggerConflicts(z), {
+            message: 'spells.zone.saveAndTest',
+            path: ['onEnter'],
         });
 
 export const SpellZoneSchema = zoneSchema(orFormula(bounded('zoneRounds')));

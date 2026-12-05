@@ -117,6 +117,7 @@ export function wfrpLoreAttribute(
             ...(entry.endTest && { endTest: entry.endTest }),
             ...(entry.lock && { lock: true as const }),
             ...(entry.roundTest && { roundTest: entry.roundTest }),
+            ...(entry.moveTest && { moveTest: entry.moveTest }),
             ...(entry.then && {
                 then: {
                     condition: entry.then.condition,

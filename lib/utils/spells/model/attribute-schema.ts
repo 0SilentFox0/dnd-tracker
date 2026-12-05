@@ -34,6 +34,10 @@ const RoundTestSchema = TestSchema.extend({
     ]),
 });
 
+const MoveTestSchema = TestSchema.extend({
+    onFail: z.strictObject({ condition: key, levels }),
+});
+
 const ENTRY_INVALID = { message: 'validation.invalid' };
 
 export const AttributeEntrySchema = z
@@ -48,6 +52,8 @@ export const AttributeEntrySchema = z
         /** Only the entry's own endTest or the end of `rounds` removes it */
         lock: flag.optional(),
         roundTest: opaque(RoundTestSchema).optional(),
+        /** A test the bearer rolls when it moves; a failure stops it where it stood */
+        moveTest: opaque(MoveTestSchema).optional(),
         /** A test each target rolls before the entry lands; `wounded` limits it to targets the cast hurt */
         resist: opaque(
             TestSchema.extend({ when: z.literal('wounded').optional() })

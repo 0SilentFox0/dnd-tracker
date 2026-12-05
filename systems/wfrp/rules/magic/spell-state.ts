@@ -9,6 +9,12 @@ interface WfrpRoundTest {
     onFail: 'loseTurn' | { condition: string; levels?: number } | { pending: number };
 }
 
+export interface WfrpMoveTest {
+    test: string;
+    difficulty?: string;
+    onFail: { condition: string; levels?: number };
+}
+
 export interface WfrpPendingAilment {
     kind: 'festering' | 'disease';
     op: 'inflict' | 'cure';
@@ -81,6 +87,7 @@ export interface WfrpConditionRule {
     endTest?: string;
     lock?: true;
     roundTest?: WfrpRoundTest;
+    moveTest?: WfrpMoveTest;
     then?: { condition: string; levels?: number; rounds?: number };
     /** Round from which `then` may fire */
     untilRound?: number;
@@ -99,6 +106,8 @@ function readRule(raw: unknown): WfrpConditionRule | undefined {
     const rt = raw.roundTest;
 
     const then = raw.then;
+
+    const mt = raw.moveTest;
 
     const rule: WfrpConditionRule = {
         ...(str(raw.endTest) && { endTest: raw.endTest }),
@@ -129,6 +138,19 @@ function readRule(raw: unknown): WfrpConditionRule | undefined {
                                           .levels,
                                   }),
                               },
+                },
+            }),
+        ...(isRecord(mt) &&
+            str(mt.test) &&
+            isRecord(mt.onFail) &&
+            str(mt.onFail.condition) && {
+                moveTest: {
+                    test: mt.test,
+                    ...(str(mt.difficulty) && { difficulty: mt.difficulty }),
+                    onFail: {
+                        condition: mt.onFail.condition,
+                        ...(num(mt.onFail.levels) && { levels: mt.onFail.levels }),
+                    },
                 },
             }),
         ...(isRecord(then) &&

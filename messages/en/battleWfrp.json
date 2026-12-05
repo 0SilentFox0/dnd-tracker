@@ -142,6 +142,7 @@
     "runDeclared": "{name} runs: the Movement of this turn doubles",
     "sprintResult": "{name} sprints (SL {sl}): {yards} extra yards of Movement",
     "sprintFailed": "{name} fails to sprint (SL {sl})",
+    "moveTestFailed": "{name} fails the test while moving and is stopped, tripping on the spot",
     "chargeMomentum": "{name} charges {target} from {yards} yards and gains Momentum; the Action must be a melee attack",
     "chargeDeclared": "{name} charges {target}; the Action must be a melee attack",
     "leadershipFailed": "{name} spends Momentum: Leadership failed (SL {sl})",

@@ -124,6 +124,7 @@ export {
     type DamageConsequencesResult,
 } from '@/lib/utils/battle/damage/consequences';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
+export { movementBudget } from '@/lib/utils/battle/grid/path';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/granted-attacks';
