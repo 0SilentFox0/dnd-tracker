@@ -55,7 +55,7 @@ vi.mock('@/lib/utils/api/api-auth', async () => {
         requireDM: m.requireDM.mockImplementation(async () =>
             NextResponse.json({ error: 'x' }, { status: 403 })
         ),
-        requireCampaignDMOrDemoAccess: (id: string) => m.requireDM(id),
+        requireDM: (id: string) => m.requireDM(id),
     };
 });
 vi.mock('@/lib/server/templates/import-bundle', () => ({

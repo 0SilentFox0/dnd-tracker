@@ -10,9 +10,7 @@ import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
 async function listQuestsImpl(campaignId: string) {
-    const access = await requireCampaignAccess(campaignId, false, {
-        allowDemo: true,
-    });
+    const access = await requireCampaignAccess(campaignId, false);
 
     if (access instanceof NextResponse) return access;
 

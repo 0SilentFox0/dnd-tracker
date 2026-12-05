@@ -20,7 +20,7 @@ const auth = vi.hoisted(() => {
     return {
         requireDM,
         requireCampaignAccess: vi.fn(),
-        requireCampaignDMOrDemoAccess: vi.fn((id: string) => requireDM(id)),
+        requireDM: vi.fn((id: string) => requireDM(id)),
     };
 });
 
@@ -46,7 +46,7 @@ vi.mock('@/lib/utils/api/api-auth', async (orig) => ({
     ...(await orig<object>()),
     requireDM: auth.requireDM,
     requireCampaignAccess: auth.requireCampaignAccess,
-    requireCampaignDMOrDemoAccess: auth.requireCampaignDMOrDemoAccess,
+    requireDM: auth.requireDM,
 }));
 
 import { dispatchedRoute } from './dispatched-route';

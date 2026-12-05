@@ -1,8 +1,7 @@
 import { DMMusicPageClient } from './page-client';
 
-import { ReadOnlyMusicPage } from '@/components/music/ReadOnlyMusicPage';
 import { listTracks } from '@/lib/server/audio/track-store';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function DMMusicPage({
     params,
@@ -11,13 +10,9 @@ export default async function DMMusicPage({
 }) {
     const { id } = await params;
 
-    const { isDemo } = await requireCampaignDMOrDemo(id);
+    await requireCampaignDM(id);
 
     const tracks = await listTracks(id);
 
-    return isDemo ? (
-        <ReadOnlyMusicPage tracks={tracks} />
-    ) : (
-        <DMMusicPageClient campaignId={id} initialTracks={tracks} />
-    );
+    return <DMMusicPageClient campaignId={id} initialTracks={tracks} />;
 }

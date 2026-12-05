@@ -16,19 +16,18 @@ export default async function AcquaintancesPage({
 }) {
     const [{ id }, { focus }] = await Promise.all([params, searchParams]);
 
-    const { campaign, isDM, isDemo, userId } = await requireCampaignMember(id);
+    const { campaign, isDM, userId } = await requireCampaignMember(id);
 
-    if (!isDM && !isDemo && !campaign.acquaintancesEnabled)
+    if (!isDM && !campaign.acquaintancesEnabled)
         redirect(`/campaigns/${id}`);
 
-    const data = await readAcquaintances(id, { userId, isDM: isDM || isDemo });
+    const data = await readAcquaintances(id, { userId, isDM });
 
     return (
         <PrefetchedQuery queryKey={acquaintanceKeys.list(id)} data={data}>
             <AcquaintancesPageClient
                 campaignId={id}
-                isDM={isDM || isDemo}
-                isDemo={isDemo}
+                isDM={isDM}
                 focusId={focus}
             />
         </PrefetchedQuery>

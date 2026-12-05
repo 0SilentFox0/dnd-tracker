@@ -1,4 +1,3 @@
-import { NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
@@ -19,7 +18,6 @@ import {
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/actor';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import {
     type RuleSystemDefinition,
     ruleSystemOf,
@@ -174,7 +172,7 @@ export const listOperation = defineCharacterOperation({
             select: pending
                 ? { ...LIST_SELECT, reviewNote: true }
                 : LIST_SELECT,
-            withBaked: !!maxHp && (access.isDM || !!access.isDemo) && !pending,
+            withBaked: !!maxHp && access.isDM && !pending,
             campaignId,
         });
 
@@ -211,44 +209,5 @@ export async function listCharacters(
 ) {
     if (actor) return list(request, campaignId, undefined, actor);
 
-    const access = await requireCampaignAccess(campaignId, false, {
-        allowDemo: true,
-    });
-
-    if (access instanceof NextResponse) return access;
-
-    if (!access.isDemo) return list(request, campaignId);
-
-    const search = new URL(request.url).searchParams;
-
-    const type = search.get('type');
-
-    const compact =
-        search.get('compact') === '1' || search.get('compact') === 'true';
-
-    const { rows, baked } = await fetchRows({
-        where: {
-            campaignId,
-            status: CharacterStatus.ACTIVE,
-            ...(type === CharacterType.PLAYER || type === CharacterType.NPC_HERO
-                ? { type }
-                : {}),
-        },
-        select: compact ? COMPACT_SELECT : LIST_SELECT,
-        withBaked: search.get('maxHp') === '1' && !compact,
-        campaignId,
-    });
-
-    return NextResponse.json(
-        compact
-            ? rows
-            : redactListedLedgers(
-                  rows,
-                  access,
-                  ruleSystemOf(access.campaign.rules)
-              ).map((row) => ({
-                  ...row,
-                  ...(baked?.has(row.id) && baked.get(row.id)),
-              }))
-    );
+    return list(request, campaignId);
 }

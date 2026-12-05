@@ -1,6 +1,6 @@
 import { DMShowPageClient } from './page-client';
 
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { listDecks } from '@/lib/server/show/deck-store';
 
 export default async function DMShowPage({
@@ -10,7 +10,7 @@ export default async function DMShowPage({
 }) {
     const { id } = await params;
 
-    const { isDemo } = await requireCampaignDMOrDemo(id);
+    await requireCampaignDM(id);
 
     const initialDecks = await listDecks(id);
 
@@ -18,7 +18,7 @@ export default async function DMShowPage({
         <DMShowPageClient
             campaignId={id}
             initialDecks={initialDecks}
-            canEdit={!isDemo}
+            canEdit
         />
     );
 }

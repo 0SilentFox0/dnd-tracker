@@ -70,11 +70,10 @@ describe('listCharacters status filter', () => {
 });
 
 describe('listCharacters baked maxHp', () => {
-    const access = (isDM: boolean, isDemo = false) =>
+    const access = (isDM: boolean) =>
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue({
             userId: 'u',
             isDM,
-            isDemo,
             campaign: { rules: DEFAULT_RULES, maxLevel: 20 },
         } as never);
 
@@ -102,14 +101,6 @@ describe('listCharacters baked maxHp', () => {
         const body = await (await list('?maxHp=1')).json();
 
         expect(body[0].armorClass).toBe(14);
-    });
-
-    it('demo viewer gets the baked values too', async () => {
-        access(false, true);
-
-        const body = await (await list('?maxHp=1')).json();
-
-        expect(body[0].maxHp).toBe(15);
     });
 
     it('no flag or non-DM: no maxHp', async () => {

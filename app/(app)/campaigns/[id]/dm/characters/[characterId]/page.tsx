@@ -3,7 +3,7 @@ import { CharacterProfile } from '@/components/character-profile';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { characterKeys } from '@/lib/hooks/characters';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { loadRules } from '@/lib/server/campaigns/rules';
 import { readCharacterSheet } from '@/lib/server/characters/core/read-sheet';
 import { readOkJson } from '@/lib/utils/api/read-json';
@@ -21,7 +21,7 @@ export default async function DmCharacterPage({
         searchParams,
     ]);
 
-    const { isDemo, campaign, userId } = await requireCampaignDMOrDemo(id);
+    const { campaign, userId } = await requireCampaignDM(id);
 
     const rules = await loadRules(id);
 
@@ -29,17 +29,6 @@ export default async function DmCharacterPage({
         await readCharacterSheet({
             id,
             characterId,
-            ...(isDemo
-                ? {
-                      known: {
-                          userId,
-                          isDM: true,
-                          maxLevel: campaign.maxLevel,
-                          rules,
-                          allowPlayerEdit: false,
-                      },
-                  }
-                : {}),
         })
     );
 
@@ -52,7 +41,7 @@ export default async function DmCharacterPage({
                 <CharacterProfile
                     campaignId={id}
                     characterId={characterId}
-                    canEdit={!isDemo}
+                    canEdit
                     initialTab={tab}
                 />
             </PrefetchedQuery>
@@ -62,7 +51,7 @@ export default async function DmCharacterPage({
     return (
         <CampaignGameShell
             campaign={campaign}
-            viewer={{ isDM: true, isDemo, userId }}
+            viewer={{ isDM: true, userId }}
             active="character"
         >
             {profile}

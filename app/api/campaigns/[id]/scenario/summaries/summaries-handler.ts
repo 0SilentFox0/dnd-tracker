@@ -4,13 +4,13 @@ import { isAiConfigured } from '@/lib/ai/crypto';
 import { readDmSmartAvailability } from '@/lib/ai/dm-model';
 import { guarded } from '@/lib/ai/guarded';
 import { loadSummaries } from '@/lib/server/scenario/summary-store';
-import { requireCampaignDMOrDemoAccess } from '@/lib/utils/api/api-auth';
+import { requireDM } from '@/lib/utils/api/api-auth';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 
 export const listSummariesHandler = (campaignId: string) =>
     guarded(
         'list scenario summaries',
-        () => requireCampaignDMOrDemoAccess(campaignId),
+        () => requireDM(campaignId),
         async () =>
             NextResponse.json(
                 {

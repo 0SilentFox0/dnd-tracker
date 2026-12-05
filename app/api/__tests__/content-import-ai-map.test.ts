@@ -18,6 +18,9 @@ vi.mock('ai', () => ({
     APICallError: { isInstance: () => false },
     RetryError: { isInstance: () => false },
 }));
+vi.mock('@/lib/server/campaigns/demo-guard', () => ({
+    assertNotDemoCopy: vi.fn(async () => undefined),
+}));
 vi.mock('@/lib/ai/dm-model', () => ({ pickDmTextModel, readDmAiAvailability }));
 vi.mock('@/lib/utils/api/rate-limit', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/utils/api/rate-limit')>()),

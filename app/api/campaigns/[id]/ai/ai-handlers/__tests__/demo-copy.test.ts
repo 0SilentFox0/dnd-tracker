@@ -14,6 +14,7 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
 
 import { aiGuard } from '../guard';
+import { generateSlideImageHandler } from '../images';
 import { listThreadsHandler } from '../threads';
 
 const found = (demoOwnerId: string | null) =>
@@ -55,6 +56,17 @@ describe('AI entry points on a demo copy', () => {
         found('u1');
 
         const res = await listThreadsHandler(new Request('http://x'), 'c1');
+
+        expect(res.status).toBe(403);
+    });
+
+    it('the slide image handler is refused', async () => {
+        found('u1');
+
+        const res = await generateSlideImageHandler(
+            new Request('http://x', { method: 'POST', body: '{}' }),
+            'c1'
+        );
 
         expect(res.status).toBe(403);
     });

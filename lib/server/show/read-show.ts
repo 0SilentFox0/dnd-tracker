@@ -8,9 +8,7 @@ import type { ShowResponse } from '@/types/show';
 
 export async function readShow(campaignId: string): Promise<NextResponse> {
     try {
-        const access = await requireCampaignAccess(campaignId, false, {
-            allowDemo: true,
-        });
+        const access = await requireCampaignAccess(campaignId, false);
 
         if (access instanceof NextResponse) return access;
 

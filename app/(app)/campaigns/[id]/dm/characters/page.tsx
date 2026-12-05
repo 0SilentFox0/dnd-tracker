@@ -1,7 +1,7 @@
 import { DMCharactersClient } from './page-client';
 
 import { CharacterType } from '@/lib/constants/characters';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function DMCharactersPage({
     params,
@@ -14,7 +14,7 @@ export default async function DMCharactersPage({
 
     const { type } = await searchParams;
 
-    const { campaign, isDemo } = await requireCampaignDMOrDemo(id);
+    const { campaign } = await requireCampaignDM(id);
 
     return (
         <DMCharactersClient
@@ -25,7 +25,7 @@ export default async function DMCharactersPage({
                     ? type
                     : undefined
             }
-            canEdit={!isDemo}
+            canEdit
         />
     );
 }

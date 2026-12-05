@@ -17,7 +17,7 @@ vi.mock('@/lib/utils/api/api-auth', () => {
     return {
         requireDM,
         requireCampaignAccess: vi.fn(),
-        requireCampaignDMOrDemoAccess: vi.fn((id: string) => requireDM(id)),
+        requireDM: vi.fn((id: string) => requireDM(id)),
     };
 });
 vi.mock('@/lib/ai/api-tokens', () => ({ verifyApiToken: vi.fn() }));

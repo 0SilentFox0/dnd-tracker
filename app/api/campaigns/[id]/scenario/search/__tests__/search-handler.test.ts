@@ -8,7 +8,7 @@ vi.mock('@/lib/server/scenario/search', () => ({
     searchScenarioPages: mocks.search,
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
-    requireCampaignDMOrDemoAccess: mocks.access,
+    requireDM: mocks.access,
 }));
 
 describe('scenario search read access', () => {
@@ -16,13 +16,12 @@ describe('scenario search read access', () => {
         vi.clearAllMocks();
         mocks.access.mockResolvedValue({
             userId: 'u1',
-            isDM: false,
-            isDemo: true,
+            isDM: true,
         });
         mocks.search.mockResolvedValue([{ pageId: 'demo-page' }]);
     });
 
-    it('searches read-only Demo scenario pages', async () => {
+    it('searches DM scenario pages', async () => {
         const response = await searchScenarioHandler(
             new Request('http://localhost?q=bell'),
             'demo'

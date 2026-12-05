@@ -20,14 +20,14 @@ export async function CampaignGameShell({
     children,
 }: {
     campaign: Awaited<ReturnType<typeof requireCampaignMember>>['campaign'];
-    viewer: { isDM: boolean; isDemo?: boolean; userId: string };
+    viewer: { isDM: boolean; userId: string };
     active: Section;
     hasWorld?: boolean;
     children: ReactNode;
 }) {
     const [t, player] = await Promise.all([
         getTranslator(await getRequestLocale(), 'common'),
-        viewer.isDM || viewer.isDemo
+        viewer.isDM
             ? null
             : readPlayerNavState(campaign.id, viewer.userId).catch(() => null),
     ]);

@@ -20,9 +20,8 @@ vi.mock('@/lib/server/scenario/read-scenario', () => ({
     getScenarioPageHandler: mocks.getScenarioPageHandler,
 }));
 vi.mock('@/lib/server/campaigns/access', () => ({
-    requireCampaignDMOrDemo: vi.fn(async () => ({
+    requireCampaignDM: vi.fn(async () => ({
         campaign: { name: 'Кампанія' },
-        isDemo: false,
     })),
 }));
 vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));

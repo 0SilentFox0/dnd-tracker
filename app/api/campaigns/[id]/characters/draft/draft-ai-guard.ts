@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole, isDemoCopy } from '@/lib/constants/campaigns';
 import { countActiveCharactersOf } from '@/lib/server/characters/draft-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
@@ -18,6 +18,9 @@ export async function guardDraftAi(
     const access = await requireCampaignAccess(campaignId);
 
     if (access instanceof NextResponse) return access;
+
+    if (isDemoCopy(access.campaign))
+        return errorResponse(API_ERRORS.DEMO_FEATURE_DISABLED, 403);
 
     if (!access.isDM) {
         const role = access.campaign.members.find(

@@ -17,16 +17,15 @@ vi.mock('@/lib/server/scenario/summary-store', () => ({
     loadSummaries: h.load,
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
-    requireCampaignDMOrDemoAccess: vi.fn(),
+    requireDM: vi.fn(),
 }));
 
 describe('listSummariesHandler', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(apiAuth.requireCampaignDMOrDemoAccess).mockResolvedValue({
+        vi.mocked(apiAuth.requireDM).mockResolvedValue({
             userId: 'u1',
             isDM: true,
-            isDemo: false,
         } as never);
         h.configured.mockReturnValue(true);
         h.available.mockResolvedValue(true);
@@ -36,23 +35,12 @@ describe('listSummariesHandler', () => {
     });
 
     it('player gets 403', async () => {
-        vi.mocked(apiAuth.requireCampaignDMOrDemoAccess).mockResolvedValue(
+        vi.mocked(apiAuth.requireDM).mockResolvedValue(
             NextResponse.json({ error: 'x' }, { status: 403 })
         );
 
         expect((await listSummariesHandler('c1')).status).toBe(403);
         expect(h.load).not.toHaveBeenCalled();
-    });
-
-    it('returns summaries to an authenticated Demo visitor', async () => {
-        vi.mocked(apiAuth.requireCampaignDMOrDemoAccess).mockResolvedValue({
-            userId: 'u1',
-            isDM: false,
-            isDemo: true,
-        } as never);
-
-        expect((await listSummariesHandler('demo')).status).toBe(200);
-        expect(h.load).toHaveBeenCalledWith('demo');
     });
 
     it('returns availability and stale entries, scoped to the campaign, no-store', async () => {

@@ -31,7 +31,6 @@ export default async function JournalPage({
                     entry={entry}
                     campaignId={id}
                     isDM={access.isDM}
-                    readOnly={access.isDemo}
                 />
             </SystemGate>
         </PrefetchedQuery>

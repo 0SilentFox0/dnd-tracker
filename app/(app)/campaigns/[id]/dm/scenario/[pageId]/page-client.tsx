@@ -45,7 +45,6 @@ export function ScenarioPageClient({
     playedPages,
     aiEnabled,
     canEdit = true,
-    isDemo = false,
     startEditing = false,
 }: {
     campaignId: string;
@@ -53,7 +52,6 @@ export function ScenarioPageClient({
     playedPages: PlayedPages;
     aiEnabled: boolean;
     canEdit?: boolean;
-    isDemo?: boolean;
     startEditing?: boolean;
 }) {
     const query = useScenarioPage(campaignId, pageId);
@@ -67,7 +65,6 @@ export function ScenarioPageClient({
                     playedPages={playedPages}
                     aiEnabled={aiEnabled}
                     canEdit={canEdit}
-                    isDemo={isDemo}
                     startEditing={startEditing}
                 />
             )}
@@ -81,7 +78,6 @@ function ScenarioPageBody({
     playedPages,
     aiEnabled,
     canEdit,
-    isDemo,
     startEditing,
 }: {
     campaignId: string;
@@ -89,7 +85,6 @@ function ScenarioPageBody({
     playedPages: PlayedPages;
     aiEnabled: boolean;
     canEdit: boolean;
-    isDemo: boolean;
     startEditing: boolean;
 }) {
     const t = useTranslations('scenario.pageBody');
@@ -123,7 +118,7 @@ function ScenarioPageBody({
     const [tocOpen, setTocOpen] = useState(false);
 
     const playEnabled =
-        page.kind === 'scene' && !edit.base && (canEdit || isDemo);
+        page.kind === 'scene' && !edit.base && canEdit;
 
     const play = useScenarioPlay(campaignId, page.content, playEnabled, {
         readOnly: !canEdit,

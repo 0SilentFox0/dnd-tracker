@@ -8,7 +8,7 @@ vi.mock('@/lib/server/scenario/index-store', () => ({
     loadScenarioIndex: mocks.load,
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
-    requireCampaignDMOrDemoAccess: mocks.access,
+    requireDM: mocks.access,
 }));
 
 describe('scenario index read access', () => {
@@ -16,13 +16,12 @@ describe('scenario index read access', () => {
         vi.clearAllMocks();
         mocks.access.mockResolvedValue({
             userId: 'u1',
-            isDM: false,
-            isDemo: true,
+            isDM: true,
         });
         mocks.load.mockResolvedValue({ nodes: [{ id: 'demo-page' }] });
     });
 
-    it('returns the scenario graph index for an authenticated Demo visitor', async () => {
+    it('returns the scenario graph index for the DM', async () => {
         const response = await scenarioIndexHandler('demo');
 
         expect(response.status).toBe(200);

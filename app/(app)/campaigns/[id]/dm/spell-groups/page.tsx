@@ -3,7 +3,7 @@ import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { SpellGroupList } from '@/components/spells/groups/SpellGroupList';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function DMSpellGroupsPage({
     params,
@@ -12,7 +12,7 @@ export default async function DMSpellGroupsPage({
 }) {
     const { id } = await params;
 
-    const { isDemo } = await requireCampaignDMOrDemo(id);
+    await requireCampaignDM(id);
 
     const t = await getTranslator(await getRequestLocale(), 'spells');
 
@@ -22,15 +22,13 @@ export default async function DMSpellGroupsPage({
                 title={t('schools.title')}
                 subtitle={t('schools.subtitle')}
                 actions={
-                    !isDemo && (
-                        <ContentTransferButtons
-                            campaignId={id}
-                            kind="spell-groups"
-                        />
-                    )
+                    <ContentTransferButtons
+                        campaignId={id}
+                        kind="spell-groups"
+                    />
                 }
             />
-            <SpellGroupList campaignId={id} canEdit={!isDemo} />
+            <SpellGroupList campaignId={id} canEdit />
         </HudPage>
     );
 }

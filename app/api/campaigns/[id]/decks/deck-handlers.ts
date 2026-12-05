@@ -31,7 +31,7 @@ import {
     removeSlideFiles,
 } from '@/lib/supabase/scene-slide-storage';
 import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM, withDMOrDemo } from '@/lib/utils/api/as-dm';
+import { withDM, withDM } from '@/lib/utils/api/as-dm';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { removedSlideUrls } from '@/lib/utils/show/deck-files';
 import {
@@ -112,7 +112,7 @@ async function endShowOfDeck(
 }
 
 export function getDecksHandler(campaignId: string) {
-    return withDMOrDemo(campaignId, 'list decks', async () =>
+    return withDM(campaignId, 'list decks', async () =>
         NextResponse.json(await listDecks(campaignId), {
             headers: { 'Cache-Control': 'no-store' },
         })
@@ -132,7 +132,7 @@ export function createDeckHandler(req: Request, campaignId: string) {
 }
 
 export function getDeckHandler(campaignId: string, deckId: string) {
-    return withDMOrDemo(campaignId, 'get deck', async () => {
+    return withDM(campaignId, 'get deck', async () => {
         const deck = await loadOwnedDeck(campaignId, deckId);
 
         if (deck instanceof NextResponse) return deck;

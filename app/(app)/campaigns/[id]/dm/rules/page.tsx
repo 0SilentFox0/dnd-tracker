@@ -1,8 +1,7 @@
 import { RulesForm } from '@/components/rules/RulesForm';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
-import { parseRules } from '@/lib/utils/rules/schema';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function DMRulesPage({
     params,
@@ -11,16 +10,11 @@ export default async function DMRulesPage({
 }) {
     const { id } = await params;
 
-    const { campaign, isDemo } = await requireCampaignDMOrDemo(id);
+    await requireCampaignDM(id);
 
     const t = await getTranslator(await getRequestLocale(), 'rules');
 
     return (
-        <RulesForm
-            campaignId={id}
-            title={t('page.title')}
-            readOnly={isDemo}
-            initial={isDemo ? parseRules(campaign.rules) : undefined}
-        />
+        <RulesForm campaignId={id} title={t('page.title')} />
     );
 }
