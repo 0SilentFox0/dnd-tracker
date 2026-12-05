@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { locationPageKeys } from '../../keys';
 import { useLocationPageDraft } from '../useLocationPageDraft';
 
 import { ApiError } from '@/lib/api/client';
@@ -47,9 +48,7 @@ const page = (over: Partial<LocationPage> = {}): LocationPage => ({
 const response = (canEdit = true, over: Partial<LocationPage> = {}) =>
     ({ page: page(over), canEdit }) as LocationPageResponse;
 
-const setup = (res: LocationPageResponse) => {
-    const client = new QueryClient();
-
+const setup = (res: LocationPageResponse, client = new QueryClient()) => {
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
@@ -99,6 +98,37 @@ describe('useLocationPageDraft', () => {
             kind: 'city',
         });
         expect(result.current.status.state).toBe('saved');
+    });
+
+    it('saves facts and gallery in one request and keeps collected in the cache', async () => {
+        const client = new QueryClient();
+
+        const collected = { childMap: null, markers: [], quests: [] };
+
+        client.setQueryData(locationPageKeys.detail('c1', 'k1'), {
+            ...response(),
+            collected,
+        });
+
+        const { result } = setup(response(), client);
+
+        const facts = { tags: ['a'], fields: [], text: doc('x') };
+
+        act(() => result.current.edit({ facts }));
+        act(() => result.current.edit({ gallery: ['/u/1.webp'] }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS));
+
+        expect(saveLocationPage).toHaveBeenCalledOnce();
+        expect(saveLocationPage).toHaveBeenCalledWith('c1', 'k1', {
+            expectedVersion: 1,
+            facts,
+            gallery: ['/u/1.webp'],
+        });
+        expect(
+            client.getQueryData<LocationPageResponse>(
+                locationPageKeys.detail('c1', 'k1')
+            )?.collected
+        ).toEqual(collected);
     });
 
     it('sends the next save with the bumped version', async () => {
