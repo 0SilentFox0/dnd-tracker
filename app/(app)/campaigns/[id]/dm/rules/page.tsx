@@ -14,7 +14,5 @@ export default async function DMRulesPage({
 
     const t = await getTranslator(await getRequestLocale(), 'rules');
 
-    return (
-        <RulesForm campaignId={id} title={t('page.title')} />
-    );
+    return <RulesForm campaignId={id} title={t('page.title')} />;
 }

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { demoGmNotes, demoIds, demoSceneContent } from '@/data/example-demo-content';
+import {
+    demoGmNotes,
+    demoIds,
+    demoSceneContent,
+} from '@/data/example-demo-content';
 import { demoExtraPages } from '@/data/example-demo-extra';
 import { scenarioContentSchema } from '@/lib/schemas/scenario';
 
@@ -26,7 +30,9 @@ describe('seeded demo scenario content', () => {
     it.each(pages.map((page) => [page.title, page.content] as const))(
         'page %s passes scenarioContentSchema',
         (_title, content) => {
-            expect(scenarioContentSchema.safeParse(content).error).toBeUndefined();
+            expect(
+                scenarioContentSchema.safeParse(content).error
+            ).toBeUndefined();
         }
     );
 });

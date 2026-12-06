@@ -52,7 +52,6 @@ export function DashboardNotices({
                     )}
                 </HudPanel>
             )}
-
         </>
     );
 }

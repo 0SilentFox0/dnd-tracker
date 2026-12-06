@@ -36,7 +36,11 @@ export const mentionOf = (
 const mention = (id: string, label: string): RichNode =>
     mentionOf('acquaintance', id, label);
 
-export const callout = (kind: string, title: string, body: string): RichNode => ({
+export const callout = (
+    kind: string,
+    title: string,
+    body: string
+): RichNode => ({
     type: 'callout',
     attrs: { kind, title },
     content: [p(text(body))],
@@ -216,10 +220,7 @@ export const demoSceneContent = (ids: DemoIds): ScenarioContent => ({
                             text(
                                 'Courier Tamsin heard a fourth note from beyond the creek. '
                             ),
-                            mention(
-                                ids.acquaintances.tamsin,
-                                'Tamsin Reed'
-                            ),
+                            mention(ids.acquaintances.tamsin, 'Tamsin Reed'),
                             text(' points toward the listening grove.')
                         ),
                         callout(

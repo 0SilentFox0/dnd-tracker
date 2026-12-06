@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEMO_PROVISIONING_STATUS, isDemoCopy } from '@/lib/constants/campaigns';
+import {
+    DEMO_PROVISIONING_STATUS,
+    isDemoCopy,
+} from '@/lib/constants/campaigns';
 
 describe('isDemoCopy', () => {
     it('is true when demoOwnerId is set', () => {

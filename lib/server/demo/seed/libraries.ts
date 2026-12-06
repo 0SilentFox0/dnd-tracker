@@ -1,20 +1,28 @@
 import type { Prisma } from '@prisma/client';
 
-import { clericSpellNames,extraHeroSheets, upsertHero } from './heroes';
+import { clericSpellNames, extraHeroSheets, upsertHero } from './heroes';
 import type { DemoIds } from './ids';
 import { json, named, type NamedRow, picked, targetId } from './lib';
 
-import { DEMO_CAMPAIGN, DEMO_EPIC_BOON, DEMO_RULES, DEMO_SRD_TEMPLATE_KEY } from '@/data/example-demo-content';
+import {
+    DEMO_CAMPAIGN,
+    DEMO_EPIC_BOON,
+    DEMO_RULES,
+    DEMO_SRD_TEMPLATE_KEY,
+} from '@/data/example-demo-content';
 import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import type { DemoSeedHook } from '@/lib/server/systems/types';
-import { type Bundle, BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
+import {
+    type Bundle,
+    BUNDLE_TABLES,
+    delegateOf,
+} from '@/lib/server/templates/bundle';
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { importBundle } from '@/lib/server/templates/import-bundle';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
 import { templateKeyWhere } from '@/lib/utils/templates/registry';
-
 
 const DEMO_UNIT_NAMES = [
     'Scout',
@@ -24,7 +32,6 @@ const DEMO_UNIT_NAMES = [
     'Giant Wolf Spider',
     'Lich',
 ] as const;
-
 
 function removeMissingSpellChoices(
     value: unknown,
@@ -154,12 +161,18 @@ export async function copySrdLibraries(
         where: {
             kind: CampaignKind.TEMPLATE,
             visibility: CampaignVisibility.OFFICIAL,
-            AND: [templateKeyWhere([DEMO_SRD_TEMPLATE_KEY]), templateLocaleWhere()],
+            AND: [
+                templateKeyWhere([DEMO_SRD_TEMPLATE_KEY]),
+                templateLocaleWhere(),
+            ],
         },
         select: { id: true, credits: true },
     });
 
-    if (!source) throw new Error(`Official template “${DEMO_SRD_TEMPLATE_KEY}” was not found.`);
+    if (!source)
+        throw new Error(
+            `Official template “${DEMO_SRD_TEMPLATE_KEY}” was not found.`
+        );
 
     const sourceBundle = await exportCampaign(prisma, source.id);
 
@@ -356,7 +369,11 @@ export async function copySrdLibraries(
                 heroCtx
             );
 
-            for (const sheet of extraHeroSheets(demoBundle, imported.idMap, ids))
+            for (const sheet of extraHeroSheets(
+                demoBundle,
+                imported.idMap,
+                ids
+            ))
                 await upsertHero(tx, sheet, heroCtx);
 
             return {
@@ -370,4 +387,3 @@ export async function copySrdLibraries(
         { timeout: 120_000, maxWait: 10_000 }
     );
 }
-

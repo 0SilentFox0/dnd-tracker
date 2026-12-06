@@ -64,7 +64,7 @@ export async function trailHandler(req: Request, campaignId: string) {
 
         const allowed = access.isDM
             ? new Set(scope.allMaps.map((m) => m.id))
-        : scope.allowed;
+            : scope.allowed;
 
         const shownMapId = (
             shown?.world as { mapId?: string } | null | undefined
@@ -162,9 +162,7 @@ export async function trailHandler(req: Request, campaignId: string) {
 
         return NextResponse.json({
             sessions: visible
-                ? sessions
-                      .filter((s) => visible.has(s.id))
-                      .map(toPlayerSession)
+                ? sessions.filter((s) => visible.has(s.id)).map(toPlayerSession)
                 : sessions,
             entries,
         } satisfies WorldTrailData);

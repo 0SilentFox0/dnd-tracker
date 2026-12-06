@@ -4,7 +4,6 @@ export const CAMPAIGN_NOTICES = [
     'demoFailed',
 ] as const;
 
-
 export type CampaignNotice = (typeof CAMPAIGN_NOTICES)[number];
 
 export const DEMO_FAILED_NOTICE = 'demoFailed' satisfies CampaignNotice;

@@ -86,11 +86,10 @@ export default async function CampaignDetailPage({
         label: (section) => tCommon(`gameNavigation.${section}`),
     });
 
-    const heroItems = navItems.filter(
-        (item) =>
-            isDM
-                ? ['battle', 'world', 'scenario'].includes(item.id)
-                : ['battle', 'world', 'character'].includes(item.id)
+    const heroItems = navItems.filter((item) =>
+        isDM
+            ? ['battle', 'world', 'scenario'].includes(item.id)
+            : ['battle', 'world', 'character'].includes(item.id)
     );
 
     const quickSectionKeys = dmDashboardSectionsFor(context)

@@ -88,7 +88,9 @@ export function DashboardHero({
                     campaign={{
                         ...settings,
                         inviteCode:
-                            state.isDM && !state.isTemplate ? campaign.inviteCode : null,
+                            state.isDM && !state.isTemplate
+                                ? campaign.inviteCode
+                                : null,
                     }}
                     isDM={state.isDM}
                     memberCount={t('page.members.count', {

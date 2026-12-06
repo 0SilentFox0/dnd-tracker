@@ -27,12 +27,8 @@ vi.mock('@/lib/server/systems/registry', async (importOriginal) => ({
 vi.mock('@/lib/db', () => ({
     prisma: {
         campaign: { update: h.update },
-        $transaction: (fn: (tx: object) => Promise<void>) => fn(
-                new Proxy(
-                    {},
-                    { get: () => ({ deleteMany: vi.fn() }) }
-                )
-            ),
+        $transaction: (fn: (tx: object) => Promise<void>) =>
+            fn(new Proxy({}, { get: () => ({ deleteMany: vi.fn() }) })),
     },
 }));
 vi.mock('@/lib/server/demo/seed/libraries', () => ({
@@ -64,7 +60,9 @@ describe('demo seed module hooks', () => {
     it('calls reset before the core seed and seed after it, with campaign and ids', async () => {
         h.demoSeeds = [hook];
 
-        const { buildDemoCampaign } = await import('@/lib/server/demo/seed/build');
+        const { buildDemoCampaign } = await import(
+            '@/lib/server/demo/seed/build'
+        );
 
         await buildDemoCampaign({ campaignId: 'c1', userId: 'u1' });
 
@@ -78,7 +76,9 @@ describe('demo seed module hooks', () => {
     it('calls nothing when the composition has no hooks', async () => {
         h.demoSeeds = undefined;
 
-        const { buildDemoCampaign } = await import('@/lib/server/demo/seed/build');
+        const { buildDemoCampaign } = await import(
+            '@/lib/server/demo/seed/build'
+        );
 
         await buildDemoCampaign({ campaignId: 'c1', userId: 'u1' });
 
@@ -89,7 +89,9 @@ describe('demo seed module hooks', () => {
         h.demoSeeds = undefined;
         h.update.mockClear();
 
-        const { buildDemoCampaign } = await import('@/lib/server/demo/seed/build');
+        const { buildDemoCampaign } = await import(
+            '@/lib/server/demo/seed/build'
+        );
 
         const { DEMO_CAMPAIGN } = await import('@/data/example-demo-content');
 

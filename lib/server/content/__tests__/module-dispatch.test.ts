@@ -219,10 +219,7 @@ describe('module content dispatcher', () => {
 
     it('session access: write routes need DM-level write, reads need membership', async () => {
         await call('GET', ['skills']);
-        expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith(
-            'c1',
-            false
-        );
+        expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith('c1', false);
 
         await call('POST', ['skills', 'k1', 'duplicate']);
         await call('DELETE', ['skills']);

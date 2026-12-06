@@ -161,7 +161,9 @@ describe('demo copy service', () => {
             });
 
             expect(h.create).not.toHaveBeenCalled();
-            expect(h.db.campaign.updateMany.mock.calls[0][0].where).toMatchObject({
+            expect(
+                h.db.campaign.updateMany.mock.calls[0][0].where
+            ).toMatchObject({
                 id: 'c3',
                 status: DEMO_PROVISIONING_STATUS,
             });
@@ -337,9 +339,9 @@ describe('demo copy service', () => {
 
             await cleanupStaleDemoCopies(NOW, 0);
 
-            expect(
-                h.db.campaign.findMany.mock.calls[0][0].where.OR[0]
-            ).toEqual({ demoSeenAt: { lt: NOW } });
+            expect(h.db.campaign.findMany.mock.calls[0][0].where.OR[0]).toEqual(
+                { demoSeenAt: { lt: NOW } }
+            );
         });
     });
 
@@ -355,7 +357,11 @@ describe('demo copy service', () => {
                     demoOwnerId: { not: null },
                     OR: [
                         { demoSeenAt: null },
-                        { demoSeenAt: { lt: new Date(NOW.getTime() - 86_400_000) } },
+                        {
+                            demoSeenAt: {
+                                lt: new Date(NOW.getTime() - 86_400_000),
+                            },
+                        },
                     ],
                 },
                 data: { demoSeenAt: NOW },

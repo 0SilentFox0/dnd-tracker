@@ -25,7 +25,10 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 }));
 
 import { verifyApiToken } from '@/lib/ai/api-tokens';
-import { collectionRoutes, itemRoutes } from '@/lib/server/content/content-routes';
+import {
+    collectionRoutes,
+    itemRoutes,
+} from '@/lib/server/content/content-routes';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
 import * as apiAuth from '@/lib/utils/api/api-auth';
@@ -105,19 +108,14 @@ describe('content routes', () => {
     it('GET списку — доступ учасника, private no-store', async () => {
         const res = await col.GET(req('GET'), ctx);
 
-        expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith(
-            'c1',
-            false
-        );
+        expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith('c1', false);
         expect(res.headers.get('Cache-Control')).toBe('private, no-store');
         expect(await res.json()).toEqual([{ id: 'a' }]);
     });
 
     it('GET запису з access.item = dm вимагає ДМ', async () => {
         await one.GET(req('GET'), ctxOne('a'));
-        expect(apiAuth.requireDM).toHaveBeenCalledWith(
-            'c1'
-        );
+        expect(apiAuth.requireDM).toHaveBeenCalledWith('c1');
     });
 
     it('відмова доступу повертається як є', async () => {

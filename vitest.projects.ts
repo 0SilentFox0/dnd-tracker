@@ -67,7 +67,8 @@ export const TEST_EXCLUDE = [
 const NEEDS_ISOLATION =
     /\bvi\.(mock|doMock|unmock|doUnmock|hoisted|resetModules|importMock|importActual)\(/;
 
-const MUTATES_ENV = /process\.env(\.\w+|\[[^\]]+\])\s*=(?!=)|delete process\.env/;
+const MUTATES_ENV =
+    /process\.env(\.\w+|\[[^\]]+\])\s*=(?!=)|delete process\.env/;
 
 const DOM_ENV = /@vitest-environment\s+happy-dom/;
 
@@ -77,12 +78,17 @@ function listTestFiles(root: string): string[] {
     const files: string[] = [];
 
     const walk = (dir: string) => {
-        for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+        for (const entry of fs.readdirSync(path.join(root, dir), {
+            withFileTypes: true,
+        })) {
             const rel = dir ? `${dir}/${entry.name}` : entry.name;
 
             if (entry.isDirectory()) {
                 if (!SKIP_DIRS.has(entry.name)) walk(rel);
-            } else if (/\.test\.tsx?$/.test(entry.name) && !entry.name.endsWith('.integration.test.ts')) {
+            } else if (
+                /\.test\.tsx?$/.test(entry.name) &&
+                !entry.name.endsWith('.integration.test.ts')
+            ) {
                 files.push(rel);
             }
         }
@@ -103,14 +109,21 @@ export type TestBuckets = {
 export function classifyTests(root: string): TestBuckets {
     const ratchets = new Set(RATCHET_TESTS);
 
-    const buckets: TestBuckets = { unit: [], dom: [], isolated: [], ratchets: [] };
+    const buckets: TestBuckets = {
+        unit: [],
+        dom: [],
+        isolated: [],
+        ratchets: [],
+    };
 
     const files = listTestFiles(root);
 
     const missing = RATCHET_TESTS.filter((f) => !files.includes(f));
 
     if (missing.length)
-        throw new Error(`RATCHET_TESTS lists missing files: ${missing.join(', ')}`);
+        throw new Error(
+            `RATCHET_TESTS lists missing files: ${missing.join(', ')}`
+        );
 
     for (const file of files) {
         if (ratchets.has(file)) {
@@ -123,7 +136,8 @@ export function classifyTests(root: string): TestBuckets {
         if (NEEDS_ISOLATION.test(source) || MUTATES_ENV.test(source))
             buckets.isolated.push(file);
         else if (DOM_ENV.test(source)) buckets.dom.push(file);
-        else if (/@vitest-environment/.test(source)) buckets.isolated.push(file);
+        else if (/@vitest-environment/.test(source))
+            buckets.isolated.push(file);
         else buckets.unit.push(file);
     }
 

@@ -24,9 +24,7 @@ const campaign = (over: Record<string, unknown> = {}) => ({
     kind: 'campaign',
     status: 'active',
     dmUserId: 'dm',
-    members: [
-        { userId: 'dm', role: 'dm', user: { displayName: 'Master' } },
-    ],
+    members: [{ userId: 'dm', role: 'dm', user: { displayName: 'Master' } }],
     ...over,
 });
 

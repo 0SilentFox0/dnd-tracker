@@ -23,7 +23,10 @@ describe('demo branches ratchet', () => {
 
     it('reports growth and stale entries', () =>
         expect(
-            demoBranchesProblems({ 'a.ts': 3, 'b.ts': 1 }, { 'a.ts': 2, 'c.ts': 1 })
+            demoBranchesProblems(
+                { 'a.ts': 3, 'b.ts': 1 },
+                { 'a.ts': 2, 'c.ts': 1 }
+            )
         ).toEqual([
             'new demo branches: a.ts has 3',
             'new demo branches: b.ts has 1',

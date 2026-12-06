@@ -18,8 +18,7 @@ export default async function AcquaintancesPage({
 
     const { campaign, isDM, userId } = await requireCampaignMember(id);
 
-    if (!isDM && !campaign.acquaintancesEnabled)
-        redirect(`/campaigns/${id}`);
+    if (!isDM && !campaign.acquaintancesEnabled) redirect(`/campaigns/${id}`);
 
     const data = await readAcquaintances(id, { userId, isDM });
 

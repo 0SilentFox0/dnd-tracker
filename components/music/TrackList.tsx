@@ -34,13 +34,7 @@ function kindLabel(track: CampaignTrack, fileLabel: string) {
     return trackFormatOfUrl(track.url)?.toUpperCase() ?? fileLabel;
 }
 
-function TrackLink({
-    track,
-    tour,
-}: {
-    track: CampaignTrack;
-    tour?: boolean;
-}) {
+function TrackLink({ track, tour }: { track: CampaignTrack; tour?: boolean }) {
     const href = trackLink(track);
 
     return href ? (
@@ -112,7 +106,10 @@ export function TrackList({
                                 }
                                 className="w-full text-center"
                             />
-                            <TrackLink track={track} tour={track.id === linkTourId} />
+                            <TrackLink
+                                track={track}
+                                tour={track.id === linkTourId}
+                            />
                             <div className="flex flex-wrap items-center justify-center gap-x-2 text-xs text-hud-muted">
                                 <span className="rounded-sm bg-white/5 px-1.5 py-0.5">
                                     {kindLabel(track, fileKind)}

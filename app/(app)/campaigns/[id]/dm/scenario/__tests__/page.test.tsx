@@ -111,7 +111,7 @@ describe('DM scenario pages (server)', () => {
         await expect(
             DMScenarioPageRoute({
                 params: Promise.resolve({ id: 'c1', pageId: 'p1' }),
-            searchParams: Promise.resolve({}),
+                searchParams: Promise.resolve({}),
             })
         ).rejects.toThrow('NEXT_NOT_FOUND');
     });

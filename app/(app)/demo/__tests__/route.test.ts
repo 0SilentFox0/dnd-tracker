@@ -58,9 +58,7 @@ describe('GET /demo', () => {
         const res = await call();
 
         expect(h.ensureDemoCopy).toHaveBeenCalledWith('u1');
-        expect(locationOf(res).pathname).toBe(
-            '/campaigns/c1'
-        );
+        expect(locationOf(res).pathname).toBe('/campaigns/c1');
     });
 
     it('falls back to the list with a notice on failure', async () => {

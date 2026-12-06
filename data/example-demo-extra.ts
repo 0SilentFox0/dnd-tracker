@@ -8,80 +8,88 @@ import {
 } from '@/data/example-demo-content';
 import type { ScenarioContent } from '@/types/scenario';
 
-export const demoTracks = (ids: DemoIds) => [
-    {
-        id: ids.tracks.campfire,
-        title: 'Campfire in the Forest',
-        youtubeId: '8KrLtLr-Gy8',
-    },
-    {
-        id: ids.tracks.choir,
-        title: 'Choir of the Grove',
-        youtubeId: '1FRMWSraCfY',
-    },
-    {
-        id: ids.tracks.whisper,
-        title: 'Whispers in the Roots',
-        youtubeId: '8T-f-e6hZZg',
-    },
-    {
-        id: ids.tracks.battle,
-        title: 'Epic Evil 2',
-        youtubeId: '4NDfNmfdhTM',
-    },
-] as const;
+export const demoTracks = (ids: DemoIds) =>
+    [
+        {
+            id: ids.tracks.campfire,
+            title: 'Campfire in the Forest',
+            youtubeId: '8KrLtLr-Gy8',
+        },
+        {
+            id: ids.tracks.choir,
+            title: 'Choir of the Grove',
+            youtubeId: '1FRMWSraCfY',
+        },
+        {
+            id: ids.tracks.whisper,
+            title: 'Whispers in the Roots',
+            youtubeId: '8T-f-e6hZZg',
+        },
+        {
+            id: ids.tracks.battle,
+            title: 'Epic Evil 2',
+            youtubeId: '4NDfNmfdhTM',
+        },
+    ] as const;
 
-export const demoQuests = (ids: DemoIds) => [
-    {
-        id: ids.quests.bell,
-        title: 'Restore the silent bell',
-        description:
-            "Alderwake's three bells have gone mute. Find out why and make the village ring again.",
-        kind: 'main',
-        status: 'active',
-        visible: true,
-        notes: 'Ivo suspects the broken fork beyond the creek.',
-        reward: 'The thanks of Alderwake and the Bellmaker’s Hammer',
-        markerId: ids.markers.village,
-        objectives: [
-            { title: 'Speak with Ivo Pell and Tamsin Reed', completed: true },
-            { title: 'Solve the three listening bowls', completed: false },
-            { title: 'Quiet or repair the Briar Warden', completed: false },
-        ],
-    },
-    {
-        id: ids.quests.creek,
-        title: 'Cross Silver Creek',
-        description:
-            'Tamsin saw a lantern cross the creek without a reflection. Find a safe crossing.',
-        kind: 'side',
-        status: 'completed',
-        visible: true,
-        notes: '',
-        reward: 'Silverglass Lantern',
-        markerId: ids.markers.crossing,
-        objectives: [
-            { title: 'Find the old stone crossing', completed: true },
-            { title: 'Follow the lantern light to the grove', completed: true },
-        ],
-    },
-    {
-        id: ids.quests.warden,
-        title: 'Who built the Warden?',
-        description:
-            'The first bellmakers built the Warden to guard the spring. Mara knows more than she says.',
-        kind: 'main',
-        status: 'active',
-        visible: false,
-        notes: 'Reveal only after the party meets Mara in the grove.',
-        reward: 'Keeper of the Three Notes set',
-        markerId: ids.markers.vault,
-        objectives: [
-            { title: "Read Mara's hidden warning", completed: false },
-            { title: 'Reach the dais in the Root Vault', completed: false },
-        ],
-    },
-] as const;
+export const demoQuests = (ids: DemoIds) =>
+    [
+        {
+            id: ids.quests.bell,
+            title: 'Restore the silent bell',
+            description:
+                "Alderwake's three bells have gone mute. Find out why and make the village ring again.",
+            kind: 'main',
+            status: 'active',
+            visible: true,
+            notes: 'Ivo suspects the broken fork beyond the creek.',
+            reward: 'The thanks of Alderwake and the Bellmaker’s Hammer',
+            markerId: ids.markers.village,
+            objectives: [
+                {
+                    title: 'Speak with Ivo Pell and Tamsin Reed',
+                    completed: true,
+                },
+                { title: 'Solve the three listening bowls', completed: false },
+                { title: 'Quiet or repair the Briar Warden', completed: false },
+            ],
+        },
+        {
+            id: ids.quests.creek,
+            title: 'Cross Silver Creek',
+            description:
+                'Tamsin saw a lantern cross the creek without a reflection. Find a safe crossing.',
+            kind: 'side',
+            status: 'completed',
+            visible: true,
+            notes: '',
+            reward: 'Silverglass Lantern',
+            markerId: ids.markers.crossing,
+            objectives: [
+                { title: 'Find the old stone crossing', completed: true },
+                {
+                    title: 'Follow the lantern light to the grove',
+                    completed: true,
+                },
+            ],
+        },
+        {
+            id: ids.quests.warden,
+            title: 'Who built the Warden?',
+            description:
+                'The first bellmakers built the Warden to guard the spring. Mara knows more than she says.',
+            kind: 'main',
+            status: 'active',
+            visible: false,
+            notes: 'Reveal only after the party meets Mara in the grove.',
+            reward: 'Keeper of the Three Notes set',
+            markerId: ids.markers.vault,
+            objectives: [
+                { title: "Read Mara's hidden warning", completed: false },
+                { title: 'Reach the dais in the Root Vault', completed: false },
+            ],
+        },
+    ] as const;
 
 type Resolver = {
     unit: (name: string) => string;
@@ -119,7 +127,9 @@ export function demoExtraPages(
                         id: 'demo-road-row-bazaar',
                         story: doc(
                             p(
-                                text('Stalls sell lamp oil, rope and bell wire. '),
+                                text(
+                                    'Stalls sell lamp oil, rope and bell wire. '
+                                ),
                                 mention(
                                     'acquaintance',
                                     ids.acquaintances.ivo,
@@ -133,7 +143,9 @@ export function demoExtraPages(
                                 ),
                                 text(' and warns that a '),
                                 mention('unit', unit('Scout'), 'Scout'),
-                                text(' went into the wood and has not returned.')
+                                text(
+                                    ' went into the wood and has not returned.'
+                                )
                             ),
                             callout(
                                 'artifact',
@@ -165,7 +177,9 @@ export function demoExtraPages(
                         id: 'demo-road-row-crossing',
                         story: doc(
                             p(
-                                text('A moss-covered crossing lies where the creek bends. '),
+                                text(
+                                    'A moss-covered crossing lies where the creek bends. '
+                                ),
                                 mention(
                                     'acquaintance',
                                     ids.acquaintances.tamsin,
@@ -175,7 +189,7 @@ export function demoExtraPages(
                                 mention(
                                     'artifact',
                                     ids.artifacts.lantern,
-                                    'Silverglass Lantern',
+                                    'Silverglass Lantern'
                                 ),
                                 text(', abandoned on a flat stone.')
                             ),
@@ -207,13 +221,17 @@ export function demoExtraPages(
                         },
                         story: doc(
                             p(
-                                text('Inside the ruined tower hangs a cracked bell. '),
+                                text(
+                                    'Inside the ruined tower hangs a cracked bell. '
+                                ),
                                 mention(
                                     'character',
                                     ids.characters.scout,
                                     'Lark'
                                 ),
-                                text(' notices fresh marks of a tuning fork on the stones.')
+                                text(
+                                    ' notices fresh marks of a tuning fork on the stones.'
+                                )
                             )
                         ),
                         notes: doc(
@@ -304,7 +322,9 @@ export function demoExtraPages(
                                     ' is bound to the vault by the same notes. Lark can set an '
                                 ),
                                 mention('spell', spell('Alarm'), 'Alarm'),
-                                text(' ward at the entrance while the party closes in.')
+                                text(
+                                    ' ward at the entrance while the party closes in.'
+                                )
                             )
                         ),
                         notes: doc(),
@@ -327,7 +347,9 @@ export function demoExtraPages(
                                     ids.acquaintances.mara,
                                     'Mara Venn'
                                 ),
-                                text(' stands beside Ivo as the three bells ring the old triad.')
+                                text(
+                                    ' stands beside Ivo as the three bells ring the old triad.'
+                                )
                             )
                         ),
                         notes: doc(),
@@ -352,51 +374,53 @@ export function demoExtraPages(
                 rows: [
                     {
                         id: 'demo-handouts-row-rumours',
-                        story: doc(
-                            {
-                                type: 'bulletList',
-                                content: [
-                                    {
-                                        type: 'listItem',
-                                        content: [
-                                            p(
-                                                text(
-                                                    'The bells fell silent the night the spring dried.'
-                                                )
+                        story: doc({
+                            type: 'bulletList',
+                            content: [
+                                {
+                                    type: 'listItem',
+                                    content: [
+                                        p(
+                                            text(
+                                                'The bells fell silent the night the spring dried.'
+                                            )
+                                        ),
+                                    ],
+                                },
+                                {
+                                    type: 'listItem',
+                                    content: [
+                                        p(
+                                            text(
+                                                'Mara Venn was last seen walking toward '
                                             ),
-                                        ],
-                                    },
-                                    {
-                                        type: 'listItem',
-                                        content: [
-                                            p(
-                                                text('Mara Venn was last seen walking toward '),
-                                                mention(
-                                                    'marker',
-                                                    ids.markers.grove,
-                                                    'the Listening Grove'
-                                                ),
-                                                text('.')
+                                            mention(
+                                                'marker',
+                                                ids.markers.grove,
+                                                'the Listening Grove'
                                             ),
-                                        ],
-                                    },
-                                    {
-                                        type: 'listItem',
-                                        content: [
-                                            p(
-                                                text('Travellers hear a fourth note near '),
-                                                mention(
-                                                    'marker',
-                                                    ids.markers.vault,
-                                                    'the Root Vault'
-                                                ),
-                                                text('.')
+                                            text('.')
+                                        ),
+                                    ],
+                                },
+                                {
+                                    type: 'listItem',
+                                    content: [
+                                        p(
+                                            text(
+                                                'Travellers hear a fourth note near '
                                             ),
-                                        ],
-                                    },
-                                ],
-                            }
-                        ),
+                                            mention(
+                                                'marker',
+                                                ids.markers.vault,
+                                                'the Root Vault'
+                                            ),
+                                            text('.')
+                                        ),
+                                    ],
+                                },
+                            ],
+                        }),
                         notes: doc(),
                     },
                 ],

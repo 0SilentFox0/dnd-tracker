@@ -20,7 +20,12 @@ describe('dashboard sections', () => {
             const rel = href.replace(/^\/campaigns\/x/, '');
 
             const pageOf = (r: string) =>
-                path.join(process.cwd(), 'app/(app)/campaigns/[id]', r, 'page.tsx');
+                path.join(
+                    process.cwd(),
+                    'app/(app)/campaigns/[id]',
+                    r,
+                    'page.tsx'
+                );
 
             const catchAll = '/dm/system/[section]/[[...rest]]';
 
@@ -131,5 +136,4 @@ describe('dashboard tiles follow the DM section menu', () => {
             expect.arrayContaining(['skills', 'skill-trees'])
         );
     });
-
 });

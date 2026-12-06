@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    demoGmNotes,
-    demoIds,
-    demoSceneContent,
-} from './example-demo-content';
+import { demoGmNotes, demoIds, demoSceneContent } from './example-demo-content';
 
 import {
     CALLOUT_KINDS,

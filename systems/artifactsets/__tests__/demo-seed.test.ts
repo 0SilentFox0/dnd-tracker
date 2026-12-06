@@ -31,7 +31,10 @@ describe('artifact sets demo seed', () => {
     });
 
     it('resets by campaign', async () => {
-        await artifactSetsDemoSeed.reset(tx as never, { campaignId: 'c1', ids });
+        await artifactSetsDemoSeed.reset(tx as never, {
+            campaignId: 'c1',
+            ids,
+        });
 
         expect(tx.artifact.deleteMany).toHaveBeenCalledWith({
             where: { campaignId: 'c1' },

@@ -2,10 +2,7 @@ import type { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { isDemoCopy } from '@/lib/constants/campaigns';
-import {
-    type CampaignAccessResult,
-    requireDM,
-} from '@/lib/utils/api/api-auth';
+import { type CampaignAccessResult, requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 
 /** `requireDM` for features a demo copy must not use (AI, API tokens). */

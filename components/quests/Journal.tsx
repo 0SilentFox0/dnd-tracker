@@ -143,7 +143,9 @@ function JournalBook({
                                                 <QuestListItem
                                                     key={q.id}
                                                     quest={q}
-                                                    selected={quest?.id === q.id}
+                                                    selected={
+                                                        quest?.id === q.id
+                                                    }
                                                     onSelect={() =>
                                                         setSelected(q.id)
                                                     }
@@ -172,7 +174,7 @@ function JournalBook({
                                             tracked: !quest.tracked,
                                         }),
                                     pending: actions.track.isPending,
-                                                                }}
+                                }}
                             />
                         ) : (
                             <p className="p-6 text-hud-muted">{t('select')}</p>

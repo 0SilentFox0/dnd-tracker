@@ -1,12 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import type { DemoIds } from './ids';
-import {
-    json,
-    type NamedRow,
-    picked,
-    targetId,
-} from './lib';
+import { json, type NamedRow, picked, targetId } from './lib';
 
 import { deriveClassApplication } from '@/lib/utils/characters/classes/application';
 import { toGameClassData } from '@/lib/utils/characters/classes/row';
@@ -61,7 +56,12 @@ function heroRowData<T extends object>(data: T, rules: Ruleset) {
 export async function upsertHero(
     tx: Tx,
     sheet: HeroSheet,
-    ctx: { campaignId: string; userId: string; rules: Ruleset; maxLevel: number }
+    ctx: {
+        campaignId: string;
+        userId: string;
+        rules: Ruleset;
+        maxLevel: number;
+    }
 ) {
     const row = await tx.gameClass.findUniqueOrThrow({
         where: { id: sheet.entry.classId },
@@ -72,7 +72,9 @@ export async function upsertHero(
     const subclass = cls.subclasses.find((s) => s.name === sheet.subclassName);
 
     if (!subclass)
-        throw new Error(`Missing subclass ${sheet.subclassName} of ${cls.name}.`);
+        throw new Error(
+            `Missing subclass ${sheet.subclassName} of ${cls.name}.`
+        );
 
     const entry = { ...sheet.entry, subclassId: subclass.id };
 
@@ -87,41 +89,49 @@ export async function upsertHero(
     );
 
     if (!applied.ok || !applied.data)
-        throw new Error(`Could not derive the class progression of ${sheet.name}.`);
+        throw new Error(
+            `Could not derive the class progression of ${sheet.name}.`
+        );
 
-    const data = heroRowData({
-        campaignId: ctx.campaignId,
-        controlledBy: ctx.userId,
-        type: 'player',
-        name: sheet.name,
-        class: applied.data.class,
-        subclass: applied.data.subclass,
-        classes: json([entry]),
-        race: sheet.race,
-        background: sheet.background,
-        backgroundId: sheet.backgroundId,
-        level: entry.level,
-        ...sheet.scores,
-        armorClass: sheet.armorClass,
-        initiative: sheet.initiative,
-        speed: 30,
-        savingThrows: json(sheet.savingThrows),
-        skills: json(sheet.skills),
-        spellcastingAbility: sheet.spellcastingAbility ?? null,
-        spellSlots: json(applied.data.spellSlots),
-        knownSpells: json(sheet.knownSpells ?? []),
-        proficiencies: json(cls.proficiencies),
-        languages: json(sheet.languages),
-        feats: json([]),
-        backgroundChoices: sheet.backgroundChoices,
-        backgroundFeatPicks: sheet.backgroundFeatPicks ?? json({}),
-        raceChoices: sheet.raceChoices ?? json({}),
-        status: 'active',
-    }, ctx.rules);
+    const data = heroRowData(
+        {
+            campaignId: ctx.campaignId,
+            controlledBy: ctx.userId,
+            type: 'player',
+            name: sheet.name,
+            class: applied.data.class,
+            subclass: applied.data.subclass,
+            classes: json([entry]),
+            race: sheet.race,
+            background: sheet.background,
+            backgroundId: sheet.backgroundId,
+            level: entry.level,
+            ...sheet.scores,
+            armorClass: sheet.armorClass,
+            initiative: sheet.initiative,
+            speed: 30,
+            savingThrows: json(sheet.savingThrows),
+            skills: json(sheet.skills),
+            spellcastingAbility: sheet.spellcastingAbility ?? null,
+            spellSlots: json(applied.data.spellSlots),
+            knownSpells: json(sheet.knownSpells ?? []),
+            proficiencies: json(cls.proficiencies),
+            languages: json(sheet.languages),
+            feats: json([]),
+            backgroundChoices: sheet.backgroundChoices,
+            backgroundFeatPicks: sheet.backgroundFeatPicks ?? json({}),
+            raceChoices: sheet.raceChoices ?? json({}),
+            status: 'active',
+        },
+        ctx.rules
+    );
 
     await tx.character.upsert({
         where: { id: sheet.id },
-        create: { id: sheet.id, ...data } as Prisma.CharacterUncheckedCreateInput,
+        create: {
+            id: sheet.id,
+            ...data,
+        } as Prisma.CharacterUncheckedCreateInput,
         update: data as Prisma.CharacterUncheckedUpdateInput,
     });
 
@@ -149,7 +159,12 @@ export const clericSpellNames = [
 ];
 
 export function extraHeroSheets(
-    bundle: { classes: unknown[]; feats: unknown[]; backgrounds: unknown[]; spells: unknown[] },
+    bundle: {
+        classes: unknown[];
+        feats: unknown[];
+        backgrounds: unknown[];
+        spells: unknown[];
+    },
     idMap: ReadonlyMap<string, string>,
     ids: DemoIds
 ): HeroSheet[] {
@@ -201,7 +216,9 @@ export function extraHeroSheets(
                         { id: 'javelin' },
                         { id: 'longbow' },
                     ],
-                    'ability-score-improvement-4': [asi('strength', 'strength')],
+                    'ability-score-improvement-4': [
+                        asi('strength', 'strength'),
+                    ],
                 },
             },
             scores: {
@@ -290,7 +307,9 @@ export function extraHeroSheets(
                 choices: {
                     'expertise-1': [{ id: 'stealth' }, { id: 'perception' }],
                     'weapon-mastery-1': [{ id: 'dagger' }, { id: 'shortbow' }],
-                    'ability-score-improvement-4': [asi('dexterity', 'dexterity')],
+                    'ability-score-improvement-4': [
+                        asi('dexterity', 'dexterity'),
+                    ],
                 },
             },
             scores: {

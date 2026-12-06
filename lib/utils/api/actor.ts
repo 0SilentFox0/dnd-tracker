@@ -4,10 +4,7 @@ import { verifyApiToken } from '@/lib/ai/api-tokens';
 import { type ActionScope, type ApiTokenScope } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Locale } from '@/lib/i18n/config';
-import {
-    requireCampaignAccess,
-    requireDM,
-} from '@/lib/utils/api/api-auth';
+import { requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
 import { needFailure } from '@/lib/utils/api/need';
