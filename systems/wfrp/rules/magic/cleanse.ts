@@ -1,3 +1,4 @@
+import { WfrpTestModSchema } from '../ability-effects';
 import { reduceWfrpCondition } from '../conditions/apply';
 import {
     isWfrpConditionKey,
@@ -128,8 +129,11 @@ const cleanBonus = (
             rounds: ifClean.rounds,
             stackable: false,
             abilityEffects: [
-                { kind: 'wfrpTestMod', ...ifClean.testMod },
-            ] as never,
+                WfrpTestModSchema.parse({
+                    kind: 'wfrpTestMod',
+                    ...ifClean.testMod,
+                }),
+            ],
         },
         round
     );

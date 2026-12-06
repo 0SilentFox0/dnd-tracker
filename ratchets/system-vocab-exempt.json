@@ -34,7 +34,7 @@
   "lib/utils/rules/systems/types-magic.ts": 6,
   "lib/utils/rules/systems/types.ts": 1,
   "lib/utils/spells/model/form.ts": 1,
-  "lib/utils/spells/model/schema.ts": 1,
+  "lib/utils/spells/model/magic-schema.ts": 1,
   "scripts/db/content-kinds-report.ts": 2,
   "scripts/db/gen-base-models.ts": 1,
   "scripts/sim/battle-sweep/template-campaign.ts": 1,
