@@ -35,7 +35,7 @@ function Tool({
             aria-label={label}
             aria-pressed={active}
             disabled={disabled}
-            className={active ? 'text-hud-accent-fg' : undefined}
+            tone={active ? 'gold' : 'muted'}
             onMouseDown={(e) => e.preventDefault()}
             onClick={onClick}
         >
@@ -72,7 +72,7 @@ export function LocationEditorToolbar({
     const run = (fn: (e: Editor) => void) => editor && fn(editor);
 
     return (
-        <HudToolbar label={t('formatting')}>
+        <HudToolbar label={t('formatting')} className="bg-transparent">
             <Tool
                 label={t('heading')}
                 active={state?.heading}
