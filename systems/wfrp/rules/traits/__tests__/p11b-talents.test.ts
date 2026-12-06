@@ -192,7 +192,15 @@ describe('E-WL: War Leader', () => {
         const ally = round(field(make('hero', ParticipantSide.ALLY, [warLeader], {}, { fel: 80 })));
 
         expect(wfrpState(ally).fear).toBeUndefined();
-        expect(wfrpState(ally).fearTestBy).toBeUndefined();
+    });
+
+    it('the leader mark outlasts the round: a later Fear re-test still uses Leadership', () => {
+        const first = wfrpFearRound(
+            field(make('hero', ParticipantSide.ALLY, [warLeader], {}, { fel: 80 })),
+            { round: 1, rng: () => 0.495, rules: canonRules }
+        ).participants;
+
+        expect(wfrpState(first.find((p) => p.basicInfo.id === 'ally')!).fearTestBy).toBe('hero');
     });
 
     it('a Broken leader falls back to the ally Cool', () => {

@@ -29,6 +29,8 @@ export interface BodyCtx {
     casterId?: string;
     targetIds: readonly string[];
     woundedIds?: readonly string[];
+    /** Items a cleanse in the same cast already removed; a cure shares the spell's budget */
+    itemsSpent?: number;
     sl: number;
     round: number;
     rules?: Ruleset;
@@ -178,8 +180,14 @@ function applyOne(
             if ((wfrpState(target).pending?.ailments?.length ?? 0) >= AILMENTS_MAX)
                 continue;
 
+            const total = e.count ? bonusFor(e.count, e.perSl, ctx.sl) : 1;
+
+            const left = e.op === 'cure' ? total - (ctx.itemsSpent ?? 0) : total;
+
+            if (left <= 0) continue;
+
             const entries = Array.from(
-                { length: e.count ? bonusFor(e.count, e.perSl, ctx.sl) : 1 },
+                { length: left },
                 () => ({
                     kind: e.ailment,
                     op: e.op,

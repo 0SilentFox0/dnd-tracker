@@ -457,12 +457,5 @@ export function wfrpFearRound(
             });
     }
 
-    return {
-        participants: participants.map((p) =>
-            wfrpState(p).fearTestBy
-                ? withWfrpState(p, { fearTestBy: undefined })
-                : p
-        ),
-        messages,
-    };
+    return { participants, messages };
 }

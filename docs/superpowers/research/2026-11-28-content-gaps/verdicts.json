@@ -2696,10 +2696,8 @@
         ]
       },
       "blinding-standard": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "BLINDED_LEVELS"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "soul-draw": {
         "verdict": "FULL",
@@ -2850,8 +2848,10 @@
         "keys": []
       },
       "draw-the-poison": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "DISEASE_COST"
+        ]
       },
       "merciful-tears": {
         "verdict": "FULL",
@@ -3073,8 +3073,10 @@
         "keys": []
       },
       "hearth-cheer": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "PSY_AURA"
+        ]
       },
       "huntmaster-trail": {
         "verdict": "PARTIAL",

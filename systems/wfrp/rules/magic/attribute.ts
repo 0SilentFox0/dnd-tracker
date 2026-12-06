@@ -201,6 +201,8 @@ export function wfrpLoreAttribute(
         }
     }
 
+    let itemsSpent = 0;
+
     for (const e of cast?.effects ?? []) {
         const parsed = WfrpCleanseSchema.safeParse(e);
 
@@ -216,6 +218,7 @@ export function wfrpLoreAttribute(
         });
 
         participants = r.participants;
+        itemsSpent += r.removed;
         messages.push(...r.messages);
     }
 
@@ -237,6 +240,7 @@ export function wfrpLoreAttribute(
         casterId: cast?.casterId,
         targetIds,
         woundedIds: cast?.woundedIds,
+        itemsSpent,
         sl: cast?.sl ?? 0,
         round,
         rules,

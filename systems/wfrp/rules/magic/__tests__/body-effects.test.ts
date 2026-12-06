@@ -354,4 +354,16 @@ describe('caster-gated corruption, ailment counts and caster cost', () => {
 
         expect(get(r, 'c').combatStats.currentHp).toBe(20);
     });
+
+    it('a cure shares the spell budget with items a cleanse already removed', () => {
+        const cure = { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2 };
+
+        const spent = run([target('t'), caster()], cure, { sl: 0, itemsSpent: 1 });
+
+        expect(wfrpState(get(spent, 't')).pending?.ailments).toBeUndefined();
+
+        const left = run([target('t'), caster()], cure, { sl: 2, itemsSpent: 1 });
+
+        expect(wfrpState(get(left, 't')).pending?.ailments).toHaveLength(1);
+    });
 });

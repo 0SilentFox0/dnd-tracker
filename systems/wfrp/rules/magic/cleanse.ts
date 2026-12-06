@@ -150,7 +150,7 @@ export function applyWfrpCleanse(
         rng?: Rng;
         round?: number;
     }
-): SystemConditionResult {
+): SystemConditionResult & { removed: number } {
     const ids =
         effect.affects === 'self'
             ? ctx.casterId
@@ -167,6 +167,8 @@ export function applyWfrpCleanse(
     const messages: LogLine[] = [];
 
     let participants = ps;
+
+    let removed = 0;
 
     for (const id of new Set(ids)) {
         const target = participants.find((p) => p.basicInfo.id === id);
@@ -192,19 +194,18 @@ export function applyWfrpCleanse(
                 textRef('battleWfrp.log.cleanBonus', { target: target.basicInfo.name })
             );
 
-        const paid = applyCasterCost(
-            participants,
-            ctx.casterId,
-            effect.casterCost,
-            WFRP_CONDITION_KEYS.filter(
-                (k) => conditionLevel(next, k) < conditionLevel(target, k)
-            ).length,
-            ctx
+        const cut = WFRP_CONDITION_KEYS.reduce(
+            (n, k) => n + Math.max(0, conditionLevel(target, k) - conditionLevel(next, k)),
+            0
         );
+
+        removed += cut;
+
+        const paid = applyCasterCost(participants, ctx.casterId, effect.casterCost, cut, ctx);
 
         participants = paid.participants;
         messages.push(...paid.messages);
     }
 
-    return { participants, messages };
+    return { participants, messages, removed };
 }

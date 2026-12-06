@@ -103,7 +103,7 @@ export const WFRP_CONDITION_REGISTRY: Record<
         rounds: 1,
     },
     blinded: {
-        leveled: false,
+        leveled,
         markers: [],
         testMod: {
             selfAttack: BLINDED_SELF_ATTACK,

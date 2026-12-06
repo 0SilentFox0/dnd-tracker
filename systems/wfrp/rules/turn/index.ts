@@ -1,3 +1,4 @@
+import { wfrpBlindedTurnEnd } from '../conditions/blinded';
 import { wfrpNauseaTurnEnd } from '../conditions/nausea';
 import {
     wfrpSpellRulesTurnEnd,
@@ -41,6 +42,7 @@ export const WFRP_TURN: RuleSystemTurn = {
     onMoveEnd: [wfrpOnMoveEnd],
     onTurnEnd: [
         wfrpNauseaTurnEnd,
+        wfrpBlindedTurnEnd,
         wfrpEndTurnState,
         wfrpSpellRulesTurnEnd,
         (ctx) =>
