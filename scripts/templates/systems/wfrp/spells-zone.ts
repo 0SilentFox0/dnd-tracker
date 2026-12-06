@@ -53,6 +53,23 @@ function effectIssues(
             issues.push(`${what} heal formula does not evaluate`);
 }
 
+function testIssues(what: string, t: unknown, issues: string[]) {
+    if (!isRecord(t)) return;
+
+    const { test, difficulty } = t;
+
+    if (typeof test !== 'string' || !WFRP_TEST_KEYS.includes(test))
+        issues.push(`${what} test "${String(test)}" is not a wfrp test`);
+
+    if (
+        difficulty !== undefined &&
+        !(typeof difficulty === 'string' && difficulty in DIFFICULTY_SL)
+    )
+        issues.push(
+            `${what} difficulty "${String(difficulty)}" is not a wfrp difficulty`
+        );
+}
+
 function triggerIssues(
     what: string,
     t: unknown,
@@ -61,20 +78,7 @@ function triggerIssues(
 ) {
     if (!isRecord(t)) return;
 
-    if (isRecord(t.systemTest)) {
-        const { test, difficulty } = t.systemTest;
-
-        if (typeof test !== 'string' || !WFRP_TEST_KEYS.includes(test))
-            issues.push(`${what} test "${String(test)}" is not a wfrp test`);
-
-        if (
-            difficulty !== undefined &&
-            !(typeof difficulty === 'string' && difficulty in DIFFICULTY_SL)
-        )
-            issues.push(
-                `${what} difficulty "${String(difficulty)}" is not a wfrp difficulty`
-            );
-    }
+    testIssues(what, t.systemTest, issues);
 
     if (isRecord(t.who) && Object.keys(t.who).length === 0)
         issues.push(`${what} who needs tags or exceptTags`);
@@ -104,4 +108,7 @@ export function templateZoneIssues(zone: unknown, issues: string[]) {
 
     for (const key of TRIGGERS)
         triggerIssues(`zone ${key}`, zone[key], false, issues);
+
+    if (isRecord(zone.barrier))
+        testIssues('zone barrier', zone.barrier.test, issues);
 }

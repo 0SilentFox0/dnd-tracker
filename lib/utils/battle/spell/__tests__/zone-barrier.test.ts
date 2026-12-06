@@ -69,6 +69,25 @@ describe('zone barriers', () => {
         expect(reachable(map, [orc], orc, 7).has('3:0')).toBe(true);
     });
 
+    it('a barrier with a test stays absolute without a rule system test', () => {
+        const map = mapWith(
+            {
+                blocks: 'enter',
+                who: { tags: ['fiend'] },
+                test: { test: 'cool', difficulty: 'hard' },
+            },
+            ['3:0']
+        );
+
+        const fiend = placed('f', { at: { x: 0, y: 0 } });
+
+        fiend.abilities.race = 'Fiend';
+
+        expect(
+            barrierBlocks(map, [fiend], fiend, { x: 2, y: 0 }, { x: 3, y: 0 })
+        ).toBe(true);
+    });
+
     it('no barriers leaves paths unchanged', () => {
         const plain = testMap(8, 1);
 

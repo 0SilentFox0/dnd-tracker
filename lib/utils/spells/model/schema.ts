@@ -52,6 +52,7 @@ import {
 } from '@/lib/utils/spells/model/utility-effects';
 import {
     AnchoredZoneSchema,
+    ZoneBarrierSchema,
     type ZoneEffect,
     type ZoneTrigger,
     zoneTriggerConflicts,
@@ -132,16 +133,6 @@ export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 const ZoneMoveSchema = z.object({
     feet: z.number().int().min(5).max(120),
     by: z.enum(['action', 'bonusAction', 'drift']),
-});
-
-const ZoneBarrierSchema = z.object({
-    blocks: z.enum(['enter', 'exit', 'both']),
-    who: z.union([
-        z.enum(['enemies', 'all']),
-        z.object({
-            tags: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
-        }),
-    ]),
 });
 
 const zoneSchema = <N extends z.ZodType>(rounds: N) =>

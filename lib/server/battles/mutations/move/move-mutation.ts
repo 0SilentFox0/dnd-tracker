@@ -41,6 +41,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
 import { hasAnchors } from '@/lib/utils/battle/spell/anchored-zone';
+import { barrierCrossingTest } from '@/lib/utils/battle/spell/zone-barrier';
 import { zoneMove } from '@/lib/utils/battle/spell/zone-triggers';
 import {
     BattleRuleError,
@@ -186,8 +187,18 @@ function walkMove(
             }
         );
 
+        const crossing = barrierCrossingTest({
+            map,
+            participants: ended.participants,
+            mover: moved,
+            start: mover.battleData.position ?? null,
+            path,
+            rules,
+            rng: rngOf(ctx),
+        });
+
         const landed =
-            findParticipant(ended.participants, moved.basicInfo.id) ?? moved;
+            findParticipant(crossing.participants, moved.basicInfo.id) ?? moved;
 
         const reached =
             cellKey(landed.battleData.position ?? data.to) === cellKey(data.to);
@@ -198,10 +209,10 @@ function walkMove(
                 : null;
 
         return finishMove(ctx, {
-            participants: ended.participants,
+            participants: crossing.participants,
             moved: landed,
             hazard,
-            messages: ended.messages,
+            messages: [...ended.messages, ...crossing.lines],
             events: [],
             from: mover.battleData.position,
             trail: { from: mover.battleData.position, path: reached ? path : [] },

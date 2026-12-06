@@ -223,6 +223,7 @@ export interface SpellZoneRuntime {
     barrier?: {
         blocks: 'enter' | 'exit' | 'both';
         who: 'enemies' | 'all' | { tags: string[] };
+        test?: { test: string; difficulty?: string; exceptTags?: string[] };
     };
     hidden?: true;
     consumeOnFire?: true;

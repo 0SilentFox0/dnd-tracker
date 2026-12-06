@@ -461,8 +461,8 @@ function targetingIssues(
         issues.push('template targeting must be a "circle" or a "line"');
 
     if (isBarrierZone(targeting.zone)) {
-        if (kind !== 'template' || shape !== 'circle' || side !== 'all')
-            issues.push('a barrier zone needs a circle template with side "all"');
+        if (kind !== 'template' || side !== 'all')
+            issues.push('a barrier zone needs a template with side "all"');
 
         if (targeting.range !== TOUCH_FEET)
             issues.push(`a barrier zone is cast at range ${TOUCH_FEET}`);
