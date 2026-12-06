@@ -16,6 +16,8 @@ export const worldKeys = {
 };
 
 export const locationPageKeys = {
+    all: (campaignId: string) =>
+        ['world-location-page', campaignId] as const,
     detail: (campaignId: string, markerId: string) =>
         ['world-location-page', campaignId, markerId] as const,
 };
