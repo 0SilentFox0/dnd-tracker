@@ -24,6 +24,7 @@ import { DEMO_TOURS } from '@/lib/onboarding/demo-tours';
 import { demoTourFlagKey, type DemoTourId } from '@/lib/onboarding/flag-keys';
 import {
     endsOnMissingLastTarget,
+    OPTIONAL_TARGET_WAIT_MS,
     prepareTourStep,
     SCROLL_OFFSET_PX,
     stepWait,
@@ -122,6 +123,9 @@ export function DemoTourCoordinator({
                     ? 'center'
                     : (item.placement ?? 'bottom'),
                 beforeTimeout: stepWait(item),
+                ...(item.optional && {
+                    targetWaitTimeout: OPTIONAL_TARGET_WAIT_MS,
+                }),
                 before: () =>
                     prepareTourStep(item, {
                         campaignPath,

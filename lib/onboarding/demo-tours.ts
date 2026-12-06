@@ -81,7 +81,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('dashboard', 'dm-prep', { placement: 'left' }),
         step('dashboard', 'world-map', { placement: 'top' }),
         step('dashboard', 'tours', { placement: 'left' }),
-        step('dashboard', 'sections'),
+        step('dashboard', 'sections', { optional: true }),
         step('dashboard', 'group-libraries'),
         step('dashboard', 'reset', { anchor: 'demo.reset' }),
     ]),

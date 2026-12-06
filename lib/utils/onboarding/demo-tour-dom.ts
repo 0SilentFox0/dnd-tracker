@@ -8,6 +8,9 @@ export const SCROLL_OFFSET_PX = 120;
 
 const OPTIONAL_WAIT_MS = 2000;
 
+/** `prepareTourStep` already waited for an optional target, so joyride must not wait again. */
+export const OPTIONAL_TARGET_WAIT_MS = 300;
+
 const SLOW_OPTIONAL_WAIT_MS = 15000;
 
 const CLICK_SOURCE_WAIT_MS = 4000;
