@@ -2,6 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
+import { freezeCastValues } from '@/lib/utils/abilities/engine/core/cast-values';
+
 interface Ability {
     effects: Record<string, unknown>[];
 }
@@ -96,5 +98,13 @@ describe('11b-2 summon units and rows', () => {
         expect(spell('fickle-gift').spellEffects[0]).toMatchObject({
             kind: 'grantSpell',
         });
+    });
+
+    it('bone-binding raises (wpb + sl) * (1 + floor(sl / 2)) bodies, frozen at cast', () => {
+        const [effect] = spell('bone-binding').spellEffects;
+
+        const frozen = freezeCastValues(effect, { wpb: 3, sl: 4 });
+
+        expect(frozen.count).toBe(21);
     });
 });

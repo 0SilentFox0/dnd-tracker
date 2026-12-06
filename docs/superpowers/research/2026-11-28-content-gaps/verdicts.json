@@ -3307,8 +3307,10 @@
         "keys": []
       },
       "bone-binding": {
-        "verdict": "FULL",
-        "keys": []
+        "verdict": "PARTIAL",
+        "keys": [
+          "SM"
+        ]
       },
       "crawling-plague": {
         "verdict": "FULL",
