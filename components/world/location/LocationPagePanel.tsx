@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 
@@ -13,7 +13,11 @@ import { SideSheet } from '@/components/ui/side-sheet';
 import { useIsMobile } from '@/lib/hooks/common';
 import type { LocationMarkerRef } from '@/types/world-location';
 
-const DESKTOP_CLASS = 'hud-form right-0 top-[var(--app-header-h)] w-[min(46rem,65vw)] min-w-[22rem]';
+/** Mirrors DESKTOP_CLASS width; read by the map's top-right controls to step aside. */
+const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';
+
+const DESKTOP_CLASS =
+    'hud-form right-0 top-[var(--app-header-h)] w-[min(46rem,65vw)] min-w-[22rem]';
 
 const MOBILE_CLASS =
     'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0';
@@ -40,6 +44,20 @@ export function LocationPagePanel({
     const [trail, setTrail] = useState<LocationMarkerRef[]>([]);
 
     const current = trail.at(-1) ?? marker;
+
+    const docked = open && !isMobile;
+
+    useEffect(() => {
+        if (!docked) return;
+
+        const root = document.documentElement;
+
+        root.style.setProperty('--world-location-w', PANEL_WIDTH);
+
+        return () => {
+            root.style.removeProperty('--world-location-w');
+        };
+    }, [docked]);
 
     return (
         <HudPortalClassProvider value={HUD_SURFACE}>
