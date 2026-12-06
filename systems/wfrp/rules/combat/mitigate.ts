@@ -29,6 +29,7 @@ import { applyWfrpCrit } from './crit-effect';
 import { type CritResult, rollCrit } from './crit-table';
 import { computeWfrpDamage } from './damage';
 import { asLocation, sideOf } from './location';
+import { martyrRedirect } from './martyr';
 import { chargeSb } from './mounted';
 import {
     apAt,
@@ -205,6 +206,7 @@ function mitigationAfterHit({
 
 function baseDamage(
     ctx: MitigateCtx,
+    soakBonus: number,
     edition: ReturnType<typeof editionOf>,
     location: ReturnType<typeof asLocation>
 ) {
@@ -303,7 +305,7 @@ function baseDamage(
         sb: appliedSb,
         netSl: margin,
         size,
-        tb: stats?.tb ?? 0,
+        tb: (stats?.tb ?? 0) + soakBonus,
         ap,
         extra: [
             ...qualitySteps,
@@ -323,8 +325,28 @@ function baseDamage(
     return { base, steps, refs, effect, breath, stats };
 }
 
-export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
+export function mitigateWfrpDamage(
+    ctx: MitigateCtx,
+    soakBonus = 0
+): MitigateResult {
     const { attacker, target } = ctx;
+
+    const martyr = martyrRedirect(
+        target,
+        ctx.participants,
+        attacker.basicInfo.id
+    );
+
+    if (martyr) {
+        const taken = mitigateWfrpDamage(
+            { ...ctx, target: martyr.guardian, participants: undefined },
+            martyr.soakBonus
+        );
+
+        return taken.amount > 0
+            ? { ...taken, redirectTo: martyr.guardian.basicInfo.id }
+            : taken;
+    }
 
     const location = asLocation(ctx.location);
 
@@ -347,7 +369,7 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
 
     if (warded) return warded;
 
-    const computed = baseDamage(ctx, edition, location);
+    const computed = baseDamage(ctx, soakBonus, edition, location);
 
     if (!computed) return { amount: 0, steps: [], totalLabel };
 

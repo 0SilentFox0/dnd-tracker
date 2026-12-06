@@ -9,6 +9,7 @@ export interface SpellSoak {
     steps: DamageStep[];
     afterHit: MitigateResult['afterHit'];
     attackerUpdate: MitigateResult['attackerUpdate'];
+    redirectTo?: string;
 }
 
 /** The system's soak of one target's spell damage; undefined when the system has none for this spell */
@@ -27,6 +28,7 @@ export function soakSpellHit(
         castDetails: state.castDetails,
         rules: flow.ctx.rules,
         rng: state.rng,
+        participants: flow.ps,
     });
 
     if (!result) return undefined;
@@ -37,6 +39,7 @@ export function soakSpellHit(
         amount: result.amount,
         afterHit: result.afterHit,
         attackerUpdate: result.attackerUpdate,
+        ...(result.redirectTo && { redirectTo: result.redirectTo }),
         steps: result.steps.map((s) => {
             running += s.value;
 

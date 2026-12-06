@@ -32,6 +32,8 @@ const durationOf = (slug: string) =>
     row(slug).spellEffects?.map((e) => e.duration);
 
 const FORMULA_ROWS = [
+    'shouldered-pain',
+    'acid-veins',
     'crawling-plague',
     'fickle-gift',
     'short-step',

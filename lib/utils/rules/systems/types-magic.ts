@@ -377,6 +377,7 @@ export interface RuleSystemMagic {
         castDetails?: SystemSlot;
         rules: Ruleset;
         rng: Rng;
+        participants?: BattleParticipant[];
     }): MitigateResult | undefined;
     /** Derived save DC and attack bonus of a caster; none means the system has no such derivation */
     spellcasting?(

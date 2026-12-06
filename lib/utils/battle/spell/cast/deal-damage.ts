@@ -288,6 +288,8 @@ export function dealSpellDamage(
 
     const soak = lethal ? undefined : soakSpellHit(state, id, planned);
 
+    const victim = soak?.redirectTo ? getP(flow, soak.redirectTo) : target;
+
     const resisted = lethal
         ? {
               finalDamage: planned,
@@ -296,7 +298,7 @@ export function dealSpellDamage(
               perTurnSpent: false,
           }
         : applyResistance(
-              target,
+              victim,
               soak?.amount ?? planned,
               effect.damageType ?? 'magic',
               {
@@ -310,7 +312,7 @@ export function dealSpellDamage(
               }
           );
 
-    commitSpellDamage(state, effect, target, resisted, soak);
+    commitSpellDamage(state, effect, victim, resisted, soak);
 }
 
 const DICE_COUNT = /^(\d+)d(\d+)$/;

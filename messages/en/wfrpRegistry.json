@@ -127,7 +127,8 @@
           "mutant": "Mutant",
           "unstable": "Unstable",
           "belligerent": "Belligerent",
-          "ethereal": "Ethereal"
+          "ethereal": "Ethereal",
+          "corrosiveBlood": "Corrosive Blood"
         }
       }
     },
@@ -316,6 +317,10 @@
         "noRaise": "Cannot be raised as undead"
       }
     },
+    "wfrpMartyr": {
+      "label": "WFRP: Martyr",
+      "fields": {}
+    },
     "wfrpArmourWear": {
       "label": "WFRP: Wear armour",
       "fields": {
@@ -478,6 +483,7 @@
       "wfrpCorruption": "Corruption {delta}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Cures} other {Inflicts}} {ailment, select, festering {a festering wound} other {a disease}}{wounded, select, yes { (wounded targets)} other {}}",
       "wfrpSlay": "Slays the target{zero, select, yes { if it is at 0 Wounds} other {}}{noRaise, select, yes { (cannot be raised as undead)} other {}}",
+      "wfrpMartyr": "Damage dealt to the bearer is suffered by the caster, adding Fellowship Bonus to Toughness Bonus",
       "wfrpArmourWear": "Wears {soft, select, yes {soft armour} other {armour}} by {amount} AP on a random location",
       "wfrpOnCritTaken": "After a critical wound: {test} test ({difficulty}), failure applies conditions",
       "wfrpNoFortune": "Cannot spend Fortune",

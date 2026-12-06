@@ -83,7 +83,7 @@ export function resolveHit(p: ResolveHitParams): {
     put(flow, hitDamage.updatedAttacker);
     put(flow, hitDamage.updatedTarget);
 
-    if (hitDamage.afterHit) {
+    if (hitDamage.afterHit && !hitDamage.redirectTo) {
         const applied = hitDamage.afterHit(
             getP(flow, targetId),
             p.currentRound
@@ -93,28 +93,32 @@ export function resolveHit(p: ResolveHitParams): {
         flow.messages.push(applied.message);
     }
 
-    const guarded = splitGuardedDamage(
-        flow.ps,
-        targetId,
-        hitDamage.totalFinalDamage
-    );
+    const guarded = hitDamage.redirectTo
+        ? {
+              targetDamage: 0,
+              guardianId: hitDamage.redirectTo,
+              guardianDamage: hitDamage.totalFinalDamage,
+          }
+        : splitGuardedDamage(flow.ps, targetId, hitDamage.totalFinalDamage);
 
     const targetBefore = getP(flow, targetId);
 
-    put(flow, applyDamageToTarget(
+    if (!hitDamage.redirectTo) {
+        put(flow, applyDamageToTarget(
             targetBefore,
             guarded.targetDamage,
             flow.ctx.rules
         ));
-    applyFlowDamage(
-        flow,
-        targetBefore,
-        guarded.targetDamage,
-        p.attackRoll.isCritical,
-        p.attackRoll.location,
-        attack.damageType,
-        attackerId
-    );
+        applyFlowDamage(
+            flow,
+            targetBefore,
+            guarded.targetDamage,
+            p.attackRoll.isCritical,
+            p.attackRoll.location,
+            attack.damageType,
+            attackerId
+        );
+    }
 
     if (hitDamage.perTurnSpent)
         put(flow, markPerTurnSpent(getP(flow, targetId)));

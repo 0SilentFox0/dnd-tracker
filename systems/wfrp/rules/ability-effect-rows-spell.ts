@@ -152,3 +152,16 @@ export const slay = {
     },
     defaults: {},
 } as const;
+
+export const martyr = {
+    kind: 'wfrpMartyr',
+    row: {
+        kind: 'wfrpMartyr',
+        static: false,
+        pickable: false,
+        fields: [],
+        describe: (): Segment[] => [seg('summary.effects.wfrpMartyr')],
+        apply,
+    },
+    defaults: {},
+} as const;

@@ -39,6 +39,7 @@ export {
     withinLimits,
 } from '@/lib/utils/abilities/engine/core/usage';
 export type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
+export { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 export {
     ABILITY_OPTIONS,
     flagSeg,

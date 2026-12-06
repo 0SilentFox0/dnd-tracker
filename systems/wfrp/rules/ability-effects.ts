@@ -239,6 +239,8 @@ export const WfrpSlaySchema = z.strictObject({
     noRaise: z.literal(true).optional(),
 });
 
+export const WfrpMartyrSchema = z.strictObject({ kind: z.literal('wfrpMartyr') });
+
 export const WfrpArmourWearSchema = z.strictObject({
     kind: z.literal('wfrpArmourWear'),
     amount: small(1, 3),
@@ -402,6 +404,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCorruptionSchema,
     WfrpAilmentSchema,
     WfrpSlaySchema,
+    WfrpMartyrSchema,
     WfrpArmourWearSchema,
     WfrpOnCritTakenSchema,
     WfrpNoFortuneSchema,
