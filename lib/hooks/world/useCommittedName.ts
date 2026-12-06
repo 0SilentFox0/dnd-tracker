@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useSyncedState } from '@/lib/hooks/common';
 
 export function useCommittedName(
     current: string,
     save: (name: string) => unknown
 ) {
-    const [name, setName] = useState(current);
+    const [name, setName] = useSyncedState(current);
 
     const commitName = () => {
         const next = name.trim();

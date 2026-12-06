@@ -32,6 +32,7 @@ export { useFlip } from './useFlip';
 export { useCloudMotion, useFogCanvas } from './useFogCanvas';
 export { type FogQuality, useFogCompact, useFogQuality } from './useFogQuality';
 export { type GhostFlash, useGhostValue } from './useGhostValue';
+export { useSyncedState } from './useSyncedState';
 export { useHydrated } from './useHydrated';
 export { useImageSize } from './useImageSize';
 export { flipDelta, useIndicatorFlip } from './useIndicatorFlip';

@@ -16,7 +16,7 @@ import {
     WORLD_DM_NOTE_MAX,
     WORLD_NAME_MAX,
 } from '@/lib/constants/world';
-import { useDebouncedCommit } from '@/lib/hooks/common';
+import { useDebouncedCommit, useSyncedState } from '@/lib/hooks/common';
 import { useCommittedName } from '@/lib/hooks/world';
 import type { UpdateEnemyData, WorldEnemyPin } from '@/types/world';
 
@@ -28,7 +28,7 @@ interface EnemyTabProps {
 export function EnemyNotesTab({ enemy, onSave }: EnemyTabProps) {
     const te = useTranslations('world.enemy');
 
-    const [note, setNote] = useState(enemy.dmNote ?? '');
+    const [note, setNote] = useSyncedState(enemy.dmNote ?? '');
 
     return (
         <Textarea
