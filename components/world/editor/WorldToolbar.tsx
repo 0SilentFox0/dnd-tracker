@@ -1,9 +1,10 @@
 'use client';
 
-import type { MouseEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     CornerLeftUp,
+    Filter,
     LogIn,
     type LucideIcon,
     Magnet,
@@ -11,7 +12,6 @@ import {
     MousePointer2,
     Navigation,
     Pentagon,
-    Pin,
     Settings2,
     Skull,
     Undo2,
@@ -21,12 +21,13 @@ import { CornerControl } from './CornerControl';
 import { useWorldEditorContext } from './WorldEditorContext';
 
 import { HudButton } from '@/components/hud';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+    TOOL_BUTTON,
+    TOOL_SEPARATOR,
+    ToolButton,
+    ToolPopover,
+} from '@/components/world/nav/ToolButton';
 import {
     MODE_TOOLS,
     type useMapDrawing,
@@ -46,71 +47,6 @@ const TOOLS = [
 
 const PINNABLE: readonly WorldTool[] = ['point', 'zone', 'entry', 'enemy'];
 
-const BUTTON =
-    'relative inline-flex size-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-lg border border-transparent bg-hud-field text-hud-ink transition-colors hover:bg-hud-raised';
-
-const ACTIVE = 'border-hud-accent bg-hud-accent text-hud-accent-ink hover:bg-hud-accent';
-
-const SEPARATOR = (
-    <span aria-hidden className="mx-0.5 h-6 w-px shrink-0 bg-hud-line" />
-);
-
-function ToolButton({
-    label,
-    hotkey,
-    Icon,
-    tip,
-    active,
-    pinned,
-    disabled,
-    onClick,
-    onDoubleClick,
-}: {
-    label: string;
-    hotkey?: string;
-    tip?: string;
-    Icon: LucideIcon;
-    active?: boolean;
-    pinned?: boolean;
-    disabled?: boolean;
-    onClick(e: MouseEvent): void;
-    onDoubleClick?(): void;
-}) {
-    return (
-        <Tooltip>
-            <TooltipTrigger asChild>
-                <HudButton
-                    type="button"
-                    aria-label={label}
-                    aria-pressed={active}
-                    disabled={disabled}
-                    data-pinned={pinned || undefined}
-                    onClick={onClick}
-                    onDoubleClick={onDoubleClick}
-                    className={cn(BUTTON, active && ACTIVE)}
-                >
-                    <Icon className="size-4" aria-hidden />
-                    {pinned ? (
-                        <Pin
-                            className="absolute -top-0.5 -right-0.5 size-3"
-                            aria-hidden
-                        />
-                    ) : null}
-                </HudButton>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-                {label}
-                {hotkey ? (
-                    <kbd className="ml-2 rounded-sm border border-white/30 px-1 font-mono">
-                        {hotkey}
-                    </kbd>
-                ) : null}
-                {tip ? <span className="block text-xs">{tip}</span> : null}
-            </TooltipContent>
-        </Tooltip>
-    );
-}
-
 export function WorldToolbar({
     drawing,
     mode = 'build',
@@ -118,6 +54,7 @@ export function WorldToolbar({
     readOnly = false,
     layout,
     onSettings,
+    filters,
 }: {
     drawing: ReturnType<typeof useMapDrawing>;
     mode?: WorldMode;
@@ -125,10 +62,13 @@ export function WorldToolbar({
     readOnly?: boolean;
     layout: { open: boolean; set(open: boolean): void };
     onSettings?(): void;
+    filters?: ReactNode;
 }) {
     const { detail, maps, openMap } = useWorldEditorContext();
 
     const t = useTranslations('world.toolbar');
+
+    const tj = useTranslations('world.journey');
 
     const { tool, setTool, pinned, draft, undoVertex } = drawing;
 
@@ -164,12 +104,16 @@ export function WorldToolbar({
                             <ToolButton
                                 key={key}
                                 label={t(key)}
-                                hotkey={hotkey}
-                                tip={pinnable ? t('pinHint') : undefined}
+                                hint={{
+                                    hotkey,
+                                    tip: pinnable ? t('pinHint') : undefined,
+                                }}
                                 Icon={Icon}
-                                active={tool === key}
-                                pinned={tool === key && pinned.value}
-                                disabled={readOnly}
+                                state={{
+                                    active: tool === key,
+                                    pinned: tool === key && pinned.value,
+                                    disabled: readOnly,
+                                }}
                                 onClick={(e) =>
                                     setTool(key, pinnable && e.shiftKey)
                                 }
@@ -183,19 +127,19 @@ export function WorldToolbar({
                     })}
                     {tool === 'zone' ? (
                         <>
-                            {SEPARATOR}
+                            {TOOL_SEPARATOR}
                             <ToolButton
                                 label={t('undoVertex')}
-                                hotkey="⌫"
+                                hint={{ hotkey: '⌫' }}
                                 Icon={Undo2}
-                                disabled={draft.length === 0}
+                                state={{ disabled: draft.length === 0 }}
                                 onClick={undoVertex}
                             />
                         </>
                     ) : null}
                     {parent ? (
                         <>
-                            {SEPARATOR}
+                            {TOOL_SEPARATOR}
                             <HudButton
                                 type="button"
                                 aria-label={t('toParent', {
@@ -203,7 +147,7 @@ export function WorldToolbar({
                                 })}
                                 onClick={() => openMap(parent.id)}
                                 className={cn(
-                                    BUTTON,
+                                    TOOL_BUTTON,
                                     'w-auto max-w-36 gap-1 px-2 text-xs'
                                 )}
                             >
@@ -217,13 +161,15 @@ export function WorldToolbar({
                     ) : null}
                     {snap && mode === 'build' ? (
                         <>
-                            {SEPARATOR}
+                            {TOOL_SEPARATOR}
                             <ToolButton
                                 label={t('snap')}
-                                tip={t('snapHint')}
+                                hint={{ tip: t('snapHint') }}
                                 Icon={Magnet}
-                                active={snap.enabled}
-                                disabled={readOnly}
+                                state={{
+                                    active: snap.enabled,
+                                    disabled: readOnly,
+                                }}
                                 onClick={() => snap.setEnabled(!snap.enabled)}
                             />
                         </>
@@ -232,9 +178,20 @@ export function WorldToolbar({
                         <ToolButton
                             label={t('settings')}
                             Icon={Settings2}
-                            disabled={readOnly}
+                            state={{ disabled: readOnly }}
                             onClick={onSettings}
                         />
+                    ) : null}
+                    {filters ? (
+                        <>
+                            {TOOL_SEPARATOR}
+                            <ToolPopover
+                                label={tj('filters')}
+                                Icon={Filter}
+                            >
+                                {filters}
+                            </ToolPopover>
+                        </>
                     ) : null}
                 </div>
             </CornerControl>

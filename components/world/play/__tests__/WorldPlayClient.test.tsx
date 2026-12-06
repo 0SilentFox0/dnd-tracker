@@ -242,6 +242,9 @@ describe('WorldPlayClient', () => {
             await screen.findByRole('button', { name: 'Town' })
         ).toBeTruthy();
 
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Шари й сліди' })
+        );
         fireEvent.click(screen.getByRole('button', { name: /Sea/ }));
 
         await waitFor(() =>

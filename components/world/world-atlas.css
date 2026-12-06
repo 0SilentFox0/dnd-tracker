@@ -238,8 +238,8 @@
   font-size: 12px;
   line-height: 14px;
   white-space: nowrap;
-  color: #fff;
-  background: #b91c1c;
+  color: var(--color-hud-accent-ink);
+  background: var(--color-hud-accent);
   border: 1px solid var(--atlas-paper);
 }
 
@@ -292,7 +292,7 @@
 .world-journey-rows {
   display: flex;
   min-width: 0;
-  max-height: min(23rem, 47dvh);
+  max-height: min(31rem, 60dvh);
   flex-direction: column;
   gap: .25rem;
   overflow: auto;
@@ -406,16 +406,6 @@
 }
 
 .world-scene-heading [aria-current="page"] {
-  color: var(--color-hud-ink);
-}
-
-.world-game-page .world-map-filter-legend {
-  top: 3.8rem;
-  max-width: min(23rem, calc(100% - 4rem));
-}
-
-.world-filter-trigger:hover {
-  background: var(--color-hud-field);
   color: var(--color-hud-ink);
 }
 
@@ -675,8 +665,7 @@
     min-height: 44px;
   }
 
-  .world-scene-heading button,
-  [data-slot="world-view-controls"] [data-slot="select-trigger"][role="combobox"] {
+  .world-scene-heading button {
     min-height: 44px;
   }
 

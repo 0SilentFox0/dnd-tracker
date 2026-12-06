@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 
+import { editorFilters } from './editor-filters';
 import { EditorBuildHud } from './EditorBuildHud';
 import { EditorBuildMap } from './EditorBuildMap';
 import { EditorHeroEyesMap } from './EditorHeroEyesMap';
-import { EditorLegends } from './EditorLegends';
 import { EditorViewControls } from './EditorViewControls';
 import type { EditorPage } from './types';
 
@@ -74,6 +74,7 @@ export function EditorViewport({
                 mode={mode.value}
                 snap={snap}
                 readOnly={!!eyes.asHeroId}
+                filters={editorFilters(page)}
                 layout={layout.tools}
                 onSettings={() => {
                     editor.selected.select(null);
@@ -85,7 +86,6 @@ export function EditorViewport({
                 treeShown={treeShown}
                 layout={layout.view}
             />
-            <EditorLegends page={page} />
             {!eyes.asHeroId && <EditorBuildHud page={page} d={d} />}
             {drawing.tool === 'zone' && drawing.draft.length > 0 ? (
                 <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">
