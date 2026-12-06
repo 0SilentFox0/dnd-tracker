@@ -5,16 +5,13 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { WfrpAttackGateSchema } from '@/systems/wfrp/rules/ability-effects';
+import {
+    grantedEffects,
+    grantHasKind,
+} from '@/systems/wfrp/rules/granted-effects';
 import { wfrpResistTest } from '@/systems/wfrp/rules/magic/resist-test';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-
-const grantedEffects = (p: BattleParticipant, kind: string) =>
-    p.battleData.activeEffects.flatMap((e) =>
-        (e.granted?.abilities ?? []).flatMap((a) =>
-            a.effects.filter((x) => x.kind === kind)
-        )
-    );
 
 export const isInvisible = (p: BattleParticipant): boolean =>
     grantedEffects(p, 'wfrpInvisible').length > 0;
@@ -23,11 +20,8 @@ export const isInvisible = (p: BattleParticipant): boolean =>
 export const withoutInvisibility = (p: BattleParticipant): BattleParticipant =>
     !isInvisible(p)
         ? p
-        : removeEffects(p, (e) =>
-              !!e.granted?.abilities.some((a) =>
-                  a.effects.some((x) => (x.kind as string) === 'wfrpInvisible')
-              )
-          ).participant;
+        : removeEffects(p, (e) => grantHasKind(e.granted, 'wfrpInvisible'))
+              .participant;
 
 /** Invisible bearers cannot be picked by enemies; an attack gate (Blessing of Protection, p221) costs the enemy a test, and a failure spends nothing */
 export function wfrpTargetable(ctx: TargetableCtx): TargetableResult {

@@ -2,6 +2,7 @@ import { bonus } from '../characteristics/derive';
 import { participantChars } from './participant';
 
 import { isActive } from '@/lib/utils/battle/kit';
+import { grantHasKind } from '@/systems/wfrp/rules/granted-effects';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface MartyrRedirect {
@@ -24,9 +25,7 @@ export function martyrRedirect(
             !id ||
             id === target.basicInfo.id ||
             id === exceptId ||
-            !e.granted?.abilities.some((a) =>
-                a.effects.some((x) => (x.kind as string) === 'wfrpMartyr')
-            )
+            !grantHasKind(e.granted, 'wfrpMartyr')
         )
             continue;
 
