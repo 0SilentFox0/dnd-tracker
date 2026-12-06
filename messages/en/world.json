@@ -81,6 +81,8 @@
     "colorDefault": "Default"
   },
   "toolbar": {
+    "show": "Show tools",
+    "hide": "Hide tools",
     "group": "Tools",
     "select": "Select",
     "point": "Point",
@@ -294,6 +296,10 @@
     "kindPoint": "Points",
     "kindZone": "Zones",
     "legend": "Filters"
+  },
+  "viewControls": {
+    "show": "Show map controls",
+    "hide": "Hide map controls"
   },
   "mode": {
     "label": "Mode",

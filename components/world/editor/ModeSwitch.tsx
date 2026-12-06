@@ -21,7 +21,7 @@ export function ModeSwitch({
             data-slot="world-mode-switch"
             role="group"
             aria-label={t('label')}
-            className="flex gap-1"
+            className="flex gap-0.5 rounded-lg border border-hud-rule bg-hud-field p-0.5"
         >
             {MODES.map((m) => (
                 <HudToggleChip

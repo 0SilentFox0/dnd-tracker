@@ -211,6 +211,12 @@ afterEach(() => {
     replace.mockReset();
 });
 
+const openViewControls = () => {
+    const toggle = screen.queryByLabelText('world.viewControls.show');
+
+    if (toggle) fireEvent.click(toggle);
+};
+
 describe('WorldEditorPageClient', () => {
     it('після «Вийти» відкриває батьківську карту, інструмент лишається «Переміщення»', () => {
         render(
@@ -272,6 +278,7 @@ describe('WorldEditorPageClient', () => {
             />
         );
 
+        openViewControls();
         fireEvent.click(screen.getByText('mode-play'));
 
         expect(screen.getByText('tool:move')).toBeTruthy();
@@ -287,6 +294,7 @@ describe('WorldEditorPageClient', () => {
             />
         );
 
+        openViewControls();
         fireEvent.click(screen.getByText('world.tree.toggle'));
         fireEvent.click(screen.getByText('tree-open-m1'));
 

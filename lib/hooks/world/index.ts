@@ -49,6 +49,7 @@ export { useShowWorld } from './useShowWorld';
 export { type SelectedTrailNode, useTrailView } from './useTrailView';
 export { useTravelLog } from './useTravelLog';
 export { type TravelMoved, useTravelPanel } from './useTravelPanel';
+export { useWorldControlsLayout } from './useWorldControlsLayout';
 export { useWorldDive } from './useWorldDive';
 export { useWorldEditor } from './useWorldEditor';
 export { useWorldEditorPage } from './useWorldEditorPage';

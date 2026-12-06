@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -39,7 +39,7 @@ const renderBar = (
     d: ReturnType<typeof useMapDrawing>,
     parentMapId: string | null = null,
     onSettings?: () => void,
-    extra?: ReactNode,
+    layout = { open: true, set: vi.fn() },
     readOnly = false,
     props: Partial<ComponentProps<typeof WorldToolbar>> = {}
 ) =>
@@ -49,10 +49,9 @@ const renderBar = (
                 drawing={d}
                 readOnly={readOnly}
                 onSettings={onSettings}
+                layout={layout}
                 {...props}
-            >
-                {extra}
-            </WorldToolbar>
+            />
         </WorldEditorContext.Provider>
     );
 
@@ -76,18 +75,6 @@ describe('WorldToolbar', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Точка входу' }));
 
         expect(d.setTool).toHaveBeenCalledWith('entry', false);
-    });
-
-    it('shows text labels next to icons and keeps aria-labels for narrow screens', () => {
-        renderBar(drawing());
-
-        const button = screen.getByRole('button', { name: 'Зона' });
-
-        const label = button.querySelector('span') as HTMLElement;
-
-        expect(label.textContent).toBe('Зона');
-        expect(label.className).toContain('hidden');
-        expect(label.className).toContain('xl:inline');
     });
 
     it('Shift-click pins a tool, a plain click does not', () => {
@@ -222,15 +209,37 @@ describe('WorldToolbar', () => {
         expect(onSettings).toHaveBeenCalled();
     });
 
-    it('renders extra slot content', () => {
-        renderBar(
-            drawing(),
-            null,
-            undefined,
-            <button type="button">Відпочинок</button>
+    it('collapses to the current tool icon and toggles via the chevron', () => {
+        const set = vi.fn();
+
+        renderBar(drawing({ tool: 'zone' }), null, undefined, {
+            open: false,
+            set,
+        });
+
+        expect(screen.queryByRole('button', { name: 'Вибір' })).toBeNull();
+
+        const toggle = screen.getByRole('button', {
+            name: 'Показати інструменти',
+        });
+
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+        fireEvent.click(toggle);
+
+        expect(set).toHaveBeenCalledWith(true);
+    });
+
+    it('hides the tools from the expanded pill', () => {
+        const set = vi.fn();
+
+        renderBar(drawing(), null, undefined, { open: true, set });
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Сховати інструменти' })
         );
 
-        expect(screen.getByRole('button', { name: 'Відпочинок' })).toBeTruthy();
+        expect(set).toHaveBeenCalledWith(false);
     });
 });
 
@@ -247,19 +256,5 @@ describe('WorldToolHint', () => {
         expect(screen.getByRole('status').textContent).toContain(
             'двічі клікніть'
         );
-    });
-
-    it('puts the extras on their own full-width row below lg, inline on lg', () => {
-        renderBar(drawing(), null, undefined, <span>eyes</span>);
-
-        const row = screen.getByText('eyes').parentElement as HTMLElement;
-
-        expect(row.getAttribute('data-slot')).toBe('toolbar-extras');
-        expect(row.className).toContain('border-t');
-        expect(row.className).toContain('lg:border-t-0');
-        expect(row.className).toContain('min-w-0');
-        expect(row.className).toContain('overflow-hidden');
-        expect(row.parentElement?.className).toContain('flex-col');
-        expect(row.parentElement?.className).toContain('lg:flex-row');
     });
 });

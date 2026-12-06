@@ -2,7 +2,6 @@
 
 import { EditorBody } from './EditorBody';
 import { EditorMobileDialogs } from './EditorMobileDialogs';
-import { EditorToolbarRow } from './EditorToolbarRow';
 import type { EditorFlags, EditorPage, EditorParts } from './types';
 
 import { DmMarkerBubble } from '@/components/world/editor/DmMarkerBubble';
@@ -125,7 +124,6 @@ export function EditorFrame({
     return (
         <>
             <div className="world-game-editor-frame">
-                <EditorToolbarRow page={page} treeShown={flags.treeShown} />
                 <EditorBody
                     page={page}
                     d={d}
