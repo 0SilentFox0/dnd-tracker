@@ -100,6 +100,17 @@ export default async function CampaignDetailPage({
         )
         .map((section) => section.key);
 
+    const checklist = hasMembership && (
+        <div className="min-w-0 lg:col-span-12">
+            <PrefetchedQuery
+                queryKey={onboardingKeys.campaign(id)}
+                data={onboarding}
+            >
+                <OnboardingChecklist campaignId={id} />
+            </PrefetchedQuery>
+        </div>
+    );
+
     const page = (
         <HudPage className="campaign-dashboard hud-wide">
             <Suspense fallback={null}>
@@ -125,6 +136,8 @@ export default async function CampaignDetailPage({
             />
 
             <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
+                {demoCopy && checklist}
+
                 <div
                     className={`min-w-0 [&>*]:h-full ${isTemplate ? 'lg:col-span-12' : 'lg:col-span-8'}`}
                 >
@@ -163,7 +176,9 @@ export default async function CampaignDetailPage({
                                 worldMap={dm.worldMap}
                             />
                         </div>
-                        <div className="min-w-0 lg:col-span-4 [&>*]:h-full">
+                        <div
+                            className={`min-w-0 [&>*]:h-full ${demoCopy ? 'lg:col-span-7' : 'lg:col-span-4'}`}
+                        >
                             <DmNextSteps
                                 campaignId={id}
                                 sectionKeys={quickSectionKeys}
@@ -178,7 +193,7 @@ export default async function CampaignDetailPage({
                     </div>
                 )}
 
-                {hasMembership && (
+                {hasMembership && !demoCopy && (
                     <DashboardMembersPanel
                         campaignId={id}
                         campaign={{
@@ -192,16 +207,7 @@ export default async function CampaignDetailPage({
                     />
                 )}
 
-                {hasMembership && (
-                    <div className="min-w-0 lg:col-span-12">
-                        <PrefetchedQuery
-                            queryKey={onboardingKeys.campaign(id)}
-                            data={onboarding}
-                        >
-                            <OnboardingChecklist campaignId={id} />
-                        </PrefetchedQuery>
-                    </div>
-                )}
+                {!demoCopy && checklist}
 
                 <div className="min-w-0 lg:col-span-12">
                     <DashboardGroups
