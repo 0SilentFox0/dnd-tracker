@@ -8,16 +8,19 @@ import { useRovingIndex } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { LocationTab } from '@/types/world-location';
 
-export const locationTabId = (tab: LocationTab) => `location-tab-${tab}`;
+export const locationTabId = (base: string, tab: LocationTab) =>
+    `${base}-tab-${tab}`;
 
-export const locationTabPanelId = (tab: LocationTab) =>
-    `location-tabpanel-${tab}`;
+export const locationTabPanelId = (base: string, tab: LocationTab) =>
+    `${base}-tabpanel-${tab}`;
 
 export function LocationTabs({
+    idBase,
     active,
     tabs,
     onSelect,
 }: {
+    idBase: string;
     active: LocationTab;
     tabs: LocationTab[];
     onSelect: (tab: LocationTab) => void;
@@ -47,10 +50,10 @@ export function LocationTabs({
                 <HudButton
                     key={tab}
                     ref={roving.itemRef(i)}
-                    id={locationTabId(tab)}
+                    id={locationTabId(idBase, tab)}
                     role="tab"
                     aria-selected={tab === active}
-                    aria-controls={locationTabPanelId(tab)}
+                    aria-controls={locationTabPanelId(idBase, tab)}
                     tabIndex={roving.tabIndex(i)}
                     onClick={() => onSelect(tab)}
                     className={cn(

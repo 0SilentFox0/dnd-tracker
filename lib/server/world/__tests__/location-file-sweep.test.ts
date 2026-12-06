@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const m = vi.hoisted(() => ({
     list: vi.fn(),
     remove: vi.fn(),
-    pages: vi.fn(),
+    referenced: vi.fn(),
     maps: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
     prisma: {
-        worldLocationPage: { findMany: m.pages },
+        $queryRaw: m.referenced,
         worldMap: { findMany: m.maps },
     },
 }));
@@ -71,9 +71,7 @@ describe('sweepOrphanLocationFiles', () => {
             { name: `${id('a')}.webp`, createdAt: 0 },
             { name: `${id('b')}.webp`, createdAt: 0 },
         ]);
-        m.pages.mockResolvedValue([
-            { bannerUrl: null, gallery: [`https://s/${id('a')}.webp`] },
-        ]);
+        m.referenced.mockResolvedValue([{ name: `${id('a')}.webp` }]);
 
         expect(await sweepOrphanLocationFiles('c1')).toEqual({ deleted: 1 });
         expect(m.remove).toHaveBeenCalledWith('c1', [`${id('b')}.webp`]);
@@ -83,7 +81,7 @@ describe('sweepOrphanLocationFiles', () => {
         m.list.mockResolvedValue([]);
 
         expect(await sweepOrphanLocationFiles('c1')).toEqual({ deleted: 0 });
-        expect(m.pages).not.toHaveBeenCalled();
+        expect(m.referenced).not.toHaveBeenCalled();
     });
 });
 
@@ -93,7 +91,7 @@ describe('sweepAllOrphanLocationFiles', () => {
         m.list
             .mockRejectedValueOnce(new Error('boom'))
             .mockResolvedValueOnce([{ name: `${id('a')}.jpg`, createdAt: 0 }]);
-        m.pages.mockResolvedValue([]);
+        m.referenced.mockResolvedValue([]);
 
         expect(await sweepAllOrphanLocationFiles()).toEqual({
             locationFilesDeleted: 1,

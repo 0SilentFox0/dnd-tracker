@@ -71,6 +71,12 @@ export function useLocationLinks({
         battles: byId(battleIds, briefs.data),
         tracks: byId(trackIds, tracks.data),
         loading: briefs.isLoading || tracks.isLoading,
+        error: briefs.error ?? tracks.error,
+        retry: () => {
+            if (briefs.isError) void briefs.refetch();
+
+            if (tracks.isError) void tracks.refetch();
+        },
         actions: {
             launchBattle: battleLaunch.launch,
             playTrack: (trackId: string) =>

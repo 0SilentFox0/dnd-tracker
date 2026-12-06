@@ -51,7 +51,7 @@ export function EnemySettingsTab({
     enemy,
     onSave,
     onDelete,
-}: EnemyTabProps & { onDelete(): void }) {
+}: EnemyTabProps & { onDelete(): void | Promise<void> }) {
     const te = useTranslations('world.enemy');
 
     const { name, setName, commitName } = useCommittedName(enemy.name, (next) =>
@@ -91,7 +91,7 @@ export function EnemySettingsTab({
                 />
                 {te('color')}
             </div>
-            <HudButton className={bubbleButton(true)} onClick={onDelete}>
+            <HudButton className={bubbleButton(true)} onClick={() => void onDelete()}>
                 <Trash2 className="size-3.5 shrink-0" aria-hidden />
                 <span className="truncate">{te('delete')}</span>
             </HudButton>

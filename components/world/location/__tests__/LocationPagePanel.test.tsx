@@ -278,6 +278,8 @@ describe('LocationPagePanel non-modal behaviour', () => {
     it('docks flush below the real header bottom and cleans up', async () => {
         const header = document.createElement('header');
 
+        header.setAttribute('data-app-header', '');
+
         header.getBoundingClientRect = () => ({ bottom: 69 }) as DOMRect;
         document.body.append(header);
 

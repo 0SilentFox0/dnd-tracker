@@ -1,10 +1,11 @@
 import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
-import { locationPagesOfCampaign } from '@/lib/server/world/location-file-discard';
+import { campaignLocationPagesFrom } from '@/lib/server/world/location-file-discard';
 import {
     listLocationFiles,
     removeLocationObjects,
 } from '@/lib/supabase/world-map-storage';
+import { logger } from '@/lib/utils/common/logger';
 
 const OBJECT_NAME = /[a-f0-9]{32}\.[a-z]+/g;
 
@@ -36,20 +37,21 @@ export async function sweepOrphanLocationFiles(
 
     if (files.length === 0) return { deleted: 0 };
 
-    const pages = await prisma.worldLocationPage.findMany({
-        where: locationPagesOfCampaign(campaignId),
-        select: {
-            bannerUrl: true,
-            gallery: true,
-            lore: true,
-            facts: true,
-            inside: true,
-        },
-    });
+    const names = files.map((f) => f.name);
+
+    const referenced = await prisma.$queryRaw<{ name: string }[]>`
+        SELECT n.name FROM unnest(${names}::text[]) AS n(name)
+        WHERE EXISTS (
+            SELECT 1 ${campaignLocationPagesFrom(campaignId)}
+            AND (position(n.name in p."bannerUrl") > 0
+              OR position(n.name in p.gallery::text) > 0
+              OR position(n.name in p.lore::text) > 0
+              OR position(n.name in p.facts::text) > 0
+              OR position(n.name in p.inside::text) > 0))`;
 
     const orphans = pickOrphanLocationFiles(
         files,
-        pages.map((p) => JSON.stringify(p)),
+        referenced.map((r) => r.name),
         Date.now(),
         olderThanMs
     );
@@ -71,7 +73,11 @@ export async function sweepAllOrphanLocationFiles(): Promise<{
 
     for (const { campaignId } of maps) {
         const { deleted } = await sweepOrphanLocationFiles(campaignId).catch(
-            () => ({ deleted: 0 })
+            (err) => {
+                logger.warn('[world] location file sweep failed', { campaignId }, err);
+
+                return { deleted: 0 };
+            }
         );
 
         locationFilesDeleted += deleted;

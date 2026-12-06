@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { LocationBanner } from './LocationBanner';
 import { LocationSaveStatus } from './LocationSaveStatus';
@@ -34,6 +34,8 @@ function LocationPageEditor({
     actions: Actions;
     dm: DmTabs;
 }) {
+    const idBase = useId();
+
     const [selected, setTab] = useState<LocationTab>('lore');
 
     const { values, edit, status, actions: draftActions } = useLocationPageDraft({
@@ -63,10 +65,11 @@ function LocationPageEditor({
                 page={{ bannerUrl: values.bannerUrl, kind: values.kind }}
                 onBanner={editable ? (bannerUrl) => edit({ bannerUrl }) : undefined}
             />
-            <LocationTabs active={tab} tabs={tabs} onSelect={setTab} />
+            <LocationTabs idBase={idBase} active={tab} tabs={tabs} onSelect={setTab} />
             <div className="space-y-4 px-5 pt-7 pb-4">
                 <LocationTabPanel
                     campaignId={campaignId}
+                    idBase={idBase}
                     tab={tab}
                     marker={marker}
                     draft={{ values, edit: editable ? edit : undefined }}

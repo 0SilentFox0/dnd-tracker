@@ -64,6 +64,21 @@ describe('useLocationLinks', () => {
         );
     });
 
+    it('exposes the query error and retries it', async () => {
+        vi.mocked(battlesApi.getBattleBriefs).mockRejectedValueOnce(
+            new Error('boom')
+        );
+
+        const { result } = setup();
+
+        await waitFor(() => expect(result.current.error).toBeTruthy());
+
+        act(() => result.current.retry());
+
+        await waitFor(() => expect(result.current.error).toBeNull());
+        expect(result.current.battles[0].item?.name).toBe('Ambush');
+    });
+
     it('does not fetch when disabled', () => {
         setup(false);
 

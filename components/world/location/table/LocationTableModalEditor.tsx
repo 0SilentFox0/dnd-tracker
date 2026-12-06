@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Editor, JSONContent } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 
@@ -11,6 +11,8 @@ import { buildExtensions } from '@/components/scenario/editor/rich-text/extensio
 
 const noMentions = async () => [];
 
+const WRITE_BACK_MS = 400;
+
 export function LocationTableModalEditor({
     table,
     source,
@@ -20,18 +22,47 @@ export function LocationTableModalEditor({
 }) {
     const extensions = useMemo(() => buildExtensions(noMentions), []);
 
+    const pending = useRef<{ next: JSONContent; timer: number } | null>(null);
+
+    const sourceRef = useRef(source);
+
+    useEffect(() => {
+        sourceRef.current = source;
+    });
+
+    const flush = useCallback(() => {
+        const job = pending.current;
+
+        if (!job) return;
+
+        window.clearTimeout(job.timer);
+        pending.current = null;
+
+        const { editor: main, getPos } = sourceRef.current;
+
+        const pos = getPos();
+
+        if (pos !== undefined) replaceTableNode(main, pos, job.next);
+    }, []);
+
+    useEffect(() => flush, [flush]);
+
     const editor = useEditor({
         extensions,
         content: { type: 'doc', content: [table] },
         immediatelyRender: false,
         editorProps: { attributes: { class: 'sb-editor' } },
         onUpdate: ({ editor: mini }) => {
-            const pos = source.getPos();
-
             const next = mini.getJSON().content?.[0];
 
-            if (pos !== undefined && next)
-                replaceTableNode(source.editor, pos, next);
+            if (!next) return;
+
+            if (pending.current) window.clearTimeout(pending.current.timer);
+
+            pending.current = {
+                next,
+                timer: window.setTimeout(flush, WRITE_BACK_MS),
+            };
         },
     });
 

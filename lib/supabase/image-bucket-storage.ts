@@ -8,6 +8,8 @@ import type { SlideUploadTicket } from '@/types/show';
 
 const LIST_PAGE = 100;
 
+const LIST_MAX_PAGES = 100;
+
 type Admin = ReturnType<typeof createAdminClient>;
 
 interface ImageBucketConfig<T extends string> {
@@ -119,7 +121,9 @@ export function imageBucketStorage<T extends string>({
 
         const files: { name: string; createdAt: number }[] = [];
 
-        for (let offset = 0; ; offset += LIST_PAGE) {
+        for (let page = 0; page < LIST_MAX_PAGES; page += 1) {
+            const offset = page * LIST_PAGE;
+
             const { data, error } = await storage.list(ownerId, {
                 limit: LIST_PAGE,
                 offset,
@@ -134,8 +138,10 @@ export function imageBucketStorage<T extends string>({
                         createdAt: Date.parse(f.created_at ?? '') || Date.now(),
                     });
 
-            if ((data?.length ?? 0) < LIST_PAGE) return files;
+            if ((data?.length ?? 0) < LIST_PAGE) break;
         }
+
+        return files;
     }
 
     async function removeNames(ownerId: string, names: string[]) {

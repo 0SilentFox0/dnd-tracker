@@ -6,6 +6,7 @@ import { Music, Plus, Swords } from 'lucide-react';
 
 import { LocationLinkRow } from './LocationLinkRow';
 
+import { ErrorState } from '@/components/common/states';
 import { BattlePickerDialog } from '@/components/scenario/editor/dialogs/BattlePickerDialog';
 import { SectionTrackDialog } from '@/components/scenario/editor/dialogs/SectionTrackDialog';
 import { Button } from '@/components/ui/button';
@@ -28,7 +29,7 @@ export function LocationBattleTrackBlock({
 
     const { battleIds, trackIds } = links;
 
-    const { battles, tracks, actions, pending } = useLocationLinks({
+    const { battles, tracks, actions, pending, error, retry } = useLocationLinks({
         campaignId,
         battleIds,
         trackIds,
@@ -45,10 +46,11 @@ export function LocationBattleTrackBlock({
 
     return (
         <div className="space-y-4">
+            {error ? <ErrorState error={error} onRetry={retry} /> : null}
             <section className="space-y-2">
                 <h3 className="hud-label">{t('battles')}</h3>
                 <ul className="space-y-1.5">
-                    {battles.map(({ id, item }) => (
+                    {(error ? [] : battles).map(({ id, item }) => (
                         <LocationLinkRow
                             key={id}
                             name={item?.name ?? ''}
@@ -89,7 +91,7 @@ export function LocationBattleTrackBlock({
             <section className="space-y-2">
                 <h3 className="hud-label">{t('tracks')}</h3>
                 <ul className="space-y-1.5">
-                    {tracks.map(({ id, item }) => (
+                    {(error ? [] : tracks).map(({ id, item }) => (
                         <LocationLinkRow
                             key={id}
                             name={item?.title ?? ''}

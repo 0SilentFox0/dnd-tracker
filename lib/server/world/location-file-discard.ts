@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import { prisma } from '@/lib/db';
 import { removeLocationFiles } from '@/lib/supabase/world-map-storage';
 
@@ -7,6 +9,13 @@ export const locationPagesOfCampaign = (campaignId: string) => ({
         { enemyPin: { map: { campaignId } } },
     ],
 });
+
+export const campaignLocationPagesFrom = (campaignId: string) => Prisma.sql`
+    FROM world_location_pages p
+    LEFT JOIN world_markers m ON m.id = p."markerId"
+    LEFT JOIN world_enemy_pins e ON e.id = p."enemyPinId"
+    JOIN world_maps w ON w.id = COALESCE(m."mapId", e."mapId")
+    WHERE w."campaignId" = ${campaignId}`;
 
 /** Removes a location upload unless a page still uses it as banner, gallery item or inline image. */
 export async function discardUnusedLocationFile(
@@ -23,11 +32,7 @@ export async function discardUnusedLocationFile(
     if (used > 0) return;
 
     const inline = await prisma.$queryRaw<{ n: number }[]>`
-        SELECT 1 AS n FROM world_location_pages p
-        LEFT JOIN world_markers m ON m.id = p."markerId"
-        LEFT JOIN world_enemy_pins e ON e.id = p."enemyPinId"
-        JOIN world_maps w ON w.id = COALESCE(m."mapId", e."mapId")
-        WHERE w."campaignId" = ${campaignId}
+        SELECT 1 AS n ${campaignLocationPagesFrom(campaignId)}
         AND (position(${url} in p.lore::text) > 0
           OR position(${url} in p.facts::text) > 0
           OR position(${url} in p.inside::text) > 0)

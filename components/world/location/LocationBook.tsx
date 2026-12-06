@@ -18,10 +18,10 @@ export function LocationBook({
 
     const te = useTranslations('world.location.editor');
 
-    const labels = {
+    const labels: CSSProperties & Record<`--${string}`, string> = {
         '--loc-read-label': JSON.stringify(te('readAloud')),
         '--loc-secret-label': JSON.stringify(t('secret')),
-    } as CSSProperties;
+    };
 
     return (
         <div className={cn('loc-book', lore && 'loc-book--lore')} style={labels}>

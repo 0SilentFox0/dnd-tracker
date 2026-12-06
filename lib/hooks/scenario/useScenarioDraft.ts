@@ -85,6 +85,7 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
             r.version = version;
             void queryClient.invalidateQueries({
                 queryKey: locationPageKeys.all(campaignId),
+                refetchType: 'none',
             });
             queryClient.setQueryData<ScenarioPage>(
                 scenarioKeys.page(campaignId, page.id),

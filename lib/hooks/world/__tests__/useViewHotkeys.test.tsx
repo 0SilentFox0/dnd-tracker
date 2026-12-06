@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { modeOfHotkey, useViewHotkeys } from '../useViewHotkeys';
 
-const press = (key: string, init: KeyboardEventInit = {}, el?: HTMLElement) =>
+const press = (code: string, init: KeyboardEventInit = {}, el?: HTMLElement) =>
     (el ?? window).dispatchEvent(
-        new KeyboardEvent('keydown', { key, bubbles: true, ...init })
+        new KeyboardEvent('keydown', { code, bubbles: true, ...init })
     );
 
 afterEach(() => {
@@ -14,15 +14,15 @@ afterEach(() => {
 });
 
 describe('useViewHotkeys', () => {
-    it('maps latin and ukrainian letters to the view controls', () => {
+    it('maps physical keys to the view controls', () => {
         const run = vi.fn();
 
         renderHook(() => useViewHotkeys(true, run));
-        press('t');
-        press('д');
-        press('B');
-        press('п');
-        press('h');
+        press('KeyT', { key: 't' });
+        press('KeyL', { key: 'x' });
+        press('KeyB', { key: 'B' });
+        press('KeyG', { key: 'y' });
+        press('KeyH', { key: 'h' });
 
         expect(run.mock.calls.map(([k]) => k)).toEqual([
             'tree',
@@ -48,11 +48,11 @@ describe('useViewHotkeys', () => {
 
         dialog.append(inner);
         document.body.append(input, dialog);
-        press('t', { ctrlKey: true });
-        press('t', { metaKey: true });
-        press('t', {}, input);
-        press('t', {}, inner);
-        press('q');
+        press('KeyT', { ctrlKey: true });
+        press('KeyT', { metaKey: true });
+        press('KeyT', {}, input);
+        press('KeyT', {}, inner);
+        press('KeyQ');
 
         expect(run).not.toHaveBeenCalled();
     });
@@ -61,7 +61,7 @@ describe('useViewHotkeys', () => {
         const run = vi.fn();
 
         renderHook(() => useViewHotkeys(false, run));
-        press('t');
+        press('KeyT');
 
         expect(run).not.toHaveBeenCalled();
     });

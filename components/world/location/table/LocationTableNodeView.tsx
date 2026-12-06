@@ -41,7 +41,7 @@ export function LocationTableNodeView({
                 barOpen={editing}
             >
                 <table>
-                    <NodeViewContent as={"tbody" as "div"} />
+                    <NodeViewContent<'tbody'> as="tbody" />
                 </table>
             </LocationTableFrame>
             <LocationTableModal open={open} onOpenChange={setOpen}>

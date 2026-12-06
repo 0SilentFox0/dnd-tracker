@@ -13,15 +13,8 @@ import type {
     LocationTab,
 } from '@/types/world-location';
 
-function TabContent({
-    campaignId,
-    tab,
-    marker,
-    draft,
-    collected,
-    actions,
-    dm,
-}: {
+interface LocationTabPanelProps {
+    idBase: string;
     campaignId: string;
     tab: LocationTab;
     marker: LocationMarkerRef;
@@ -32,7 +25,17 @@ function TabContent({
     collected: LocationCollected;
     actions: { onOpenMarker: (marker: LocationMarkerRef) => void };
     dm?: LocationDmTabs;
-}) {
+}
+
+function TabContent({
+    campaignId,
+    tab,
+    marker,
+    draft,
+    collected,
+    actions,
+    dm,
+}: LocationTabPanelProps) {
     const { values, edit } = draft;
 
     if (dm && tab === 'notes') return dm.notes;
@@ -80,14 +83,14 @@ function TabContent({
     );
 }
 
-export function LocationTabPanel(props: Parameters<typeof TabContent>[0]) {
+export function LocationTabPanel(props: LocationTabPanelProps) {
     return (
         <div
             key={props.tab}
             className="animate-[tab-panel-in_180ms_var(--ease-out)] motion-reduce:animate-none"
             role="tabpanel"
-            id={locationTabPanelId(props.tab)}
-            aria-labelledby={locationTabId(props.tab)}
+            id={locationTabPanelId(props.idBase, props.tab)}
+            aria-labelledby={locationTabId(props.idBase, props.tab)}
         >
             <TabContent {...props} />
         </div>

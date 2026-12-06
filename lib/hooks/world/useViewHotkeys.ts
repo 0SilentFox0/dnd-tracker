@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import type { WorldMode } from './useMapDrawing';
 
@@ -16,24 +16,25 @@ export const VIEW_HOTKEYS = {
 
 export type ViewHotkey = keyof typeof VIEW_HOTKEYS;
 
-// the Ukrainian letters sit on the same physical keys
-const BY_KEY: Record<string, ViewHotkey> = {
-    t: 'tree',
-    е: 'tree',
-    l: 'layers',
-    д: 'layers',
-    b: 'build',
-    и: 'build',
-    g: 'play',
-    п: 'play',
-    h: 'eyes',
-    р: 'eyes',
+// physical keys, so the shortcuts work on any keyboard layout
+const BY_CODE: Record<string, ViewHotkey> = {
+    KeyT: 'tree',
+    KeyL: 'layers',
+    KeyB: 'build',
+    KeyG: 'play',
+    KeyH: 'eyes',
 };
 
 export function useViewHotkeys(
     enabled: boolean,
     run: (key: ViewHotkey) => void
 ) {
+    const runRef = useRef(run);
+
+    useEffect(() => {
+        runRef.current = run;
+    });
+
     useEffect(() => {
         if (!enabled) return;
 
@@ -49,15 +50,15 @@ export function useViewHotkeys(
             )
                 return;
 
-            const key = BY_KEY[e.key.toLowerCase()];
+            const key = BY_CODE[e.code];
 
-            if (key) run(key);
+            if (key) runRef.current(key);
         };
 
         window.addEventListener('keydown', onKey);
 
         return () => window.removeEventListener('keydown', onKey);
-    }, [enabled, run]);
+    }, [enabled]);
 }
 
 export const modeOfHotkey = (key: ViewHotkey): WorldMode | null =>

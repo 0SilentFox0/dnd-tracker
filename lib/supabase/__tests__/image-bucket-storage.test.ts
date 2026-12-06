@@ -8,6 +8,8 @@ const remove = vi.fn();
 
 const listBuckets = vi.fn();
 
+const list = vi.fn();
+
 const createBucket = vi.fn();
 
 vi.mock('@/lib/supabase/admin', () => ({
@@ -16,6 +18,7 @@ vi.mock('@/lib/supabase/admin', () => ({
             from: () => ({
                 createSignedUploadUrl,
                 remove,
+                list,
                 getPublicUrl: (path: string) => ({
                     data: {
                         publicUrl: `https://p.supabase.co/storage/v1/object/public/test-bucket/${path}`,
@@ -106,5 +109,33 @@ describe('imageBucketStorage', () => {
         await store.remove('c1', [url(`c2/${id}.webp`)]);
 
         expect(remove).not.toHaveBeenCalled();
+    });
+
+    describe('list', () => {
+        const page = (n: number) =>
+            Array.from({ length: n }, () => ({
+                name: `${id}.webp`,
+                created_at: '2026-01-01T00:00:00Z',
+            }));
+
+        it('reads pages until a short one', async () => {
+            list.mockResolvedValueOnce({ data: page(100), error: null })
+                .mockResolvedValueOnce({ data: page(3), error: null });
+
+            expect(await store.list('c1')).toHaveLength(103);
+            expect(list).toHaveBeenCalledTimes(2);
+            expect(list).toHaveBeenLastCalledWith('c1', {
+                limit: 100,
+                offset: 100,
+            });
+        });
+
+        it('stops at the page cap', async () => {
+            list.mockResolvedValue({ data: page(100), error: null });
+
+            await store.list('c1');
+
+            expect(list).toHaveBeenCalledTimes(100);
+        });
     });
 });

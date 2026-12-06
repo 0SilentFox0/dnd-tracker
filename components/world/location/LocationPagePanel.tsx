@@ -27,6 +27,8 @@ const MOBILE_CLASS =
     SHEET_MOTION +
     ' inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom';
 
+let dockedPanels = 0;
+
 export function LocationPagePanel({
     campaignId,
     marker,
@@ -57,9 +59,11 @@ export function LocationPagePanel({
 
         const root = document.documentElement;
 
+        dockedPanels += 1;
+
         root.style.setProperty('--world-location-w', PANEL_WIDTH);
 
-        const header = document.querySelector<HTMLElement>('header');
+        const header = document.querySelector<HTMLElement>('[data-app-header]');
 
         const syncTop = () =>
             root.style.setProperty(
@@ -78,6 +82,10 @@ export function LocationPagePanel({
         return () => {
             observer.disconnect();
             window.removeEventListener('resize', syncTop);
+            dockedPanels -= 1;
+
+            if (dockedPanels > 0) return;
+
             root.style.removeProperty('--world-location-w');
             root.style.removeProperty('--world-location-top');
         };

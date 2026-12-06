@@ -61,6 +61,13 @@ type PreviousPage = {
     trackIds: string[]
 };
 
+const EMPTY_PREVIOUS: PreviousPage = {
+    bannerUrl: null,
+    gallery: [],
+    battleIds: [],
+    trackIds: [],
+};
+
 async function readPreviousPage(
     subject: LocationSubject
 ): Promise<PreviousPage> {
@@ -168,7 +175,15 @@ export async function saveSubjectPage(
     )
         return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-    const previous = await readPreviousPage(subject);
+    const needsPrevious =
+        'bannerUrl' in patch ||
+        'gallery' in patch ||
+        'battleIds' in patch ||
+        'trackIds' in patch;
+
+    const previous = needsPrevious
+        ? await readPreviousPage(subject)
+        : EMPTY_PREVIOUS;
 
     if (!(await linksOwned(campaignId, patch, previous)))
         return errorResponse(API_ERRORS.WORLD_LINK_FOREIGN, 400);
