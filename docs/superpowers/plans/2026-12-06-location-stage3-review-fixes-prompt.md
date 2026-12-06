@@ -1,6 +1,6 @@
 # Промпт: виконати всі знахідки frontend-рев'ю (етап 3 сторінки локації)
 
-Нова сесія, `/model sonnet`. Спілкуйся українською. Працюй у worktree `/Users/silentfox/Work/dnd-tracker-loc3`, гілка `feat/world-location-stage3` (не пушити, не мерджити, не чіпати основний checkout).
+Нова сесія, `/model sonnet`. Спілкуйся українською. Працюй в основному репо `/Users/silentfox/Work/dnd-tracker` (worktree не використовуй: його прибрано, інші сесії не працюють), гілка `feat/world-location-stage3` має бути checked out (`git branch --show-current`; якщо ні, `git checkout feat/world-location-stage3`, але лише при чистому `git status`). Не пушити й не мерджити.
 
 ## Контекст
 
