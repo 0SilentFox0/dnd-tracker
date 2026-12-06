@@ -3,7 +3,7 @@ export {
     useWorldEditorData,
     useWorldSelection,
 } from './editor-page';
-export { locationPageKeys, worldKeys } from './keys';
+export { enemyPageKeys, locationPageKeys, worldKeys } from './keys';
 export {
     type LocationDraftValues,
     type LocationLinkRow,

@@ -9,7 +9,14 @@ export async function discardUnusedLocationFile(
     const used = await prisma.worldLocationPage.count({
         where: {
             OR: [{ bannerUrl: url }, { gallery: { array_contains: url } }],
-            marker: { map: { campaignId } },
+            AND: [
+                {
+                    OR: [
+                        { marker: { map: { campaignId } } },
+                        { enemyPin: { map: { campaignId } } },
+                    ],
+                },
+            ],
         },
     });
 
@@ -17,8 +24,9 @@ export async function discardUnusedLocationFile(
 
     const inline = await prisma.$queryRaw<{ n: number }[]>`
         SELECT 1 AS n FROM world_location_pages p
-        JOIN world_markers m ON m.id = p."markerId"
-        JOIN world_maps w ON w.id = m."mapId"
+        LEFT JOIN world_markers m ON m.id = p."markerId"
+        LEFT JOIN world_enemy_pins e ON e.id = p."enemyPinId"
+        JOIN world_maps w ON w.id = COALESCE(m."mapId", e."mapId")
         WHERE w."campaignId" = ${campaignId}
         AND (position(${url} in p.lore::text) > 0
           OR position(${url} in p.facts::text) > 0

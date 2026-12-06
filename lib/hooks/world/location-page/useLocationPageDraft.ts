@@ -4,10 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { locationPageKeys } from '../keys';
+import { enemyPageKeys, locationPageKeys } from '../keys';
 
 import { ApiError } from '@/lib/api/client';
-import { getLocationPage, saveLocationPage } from '@/lib/api/world';
+import {
+    getEnemyPage,
+    getLocationPage,
+    saveEnemyPage,
+    saveLocationPage,
+} from '@/lib/api/world';
 import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
 import type {
     LocationPage,
@@ -66,12 +71,26 @@ async function settle(r: DraftRef) {
 export function useLocationPageDraft({
     campaignId,
     markerId,
+    enemy = false,
     response,
 }: {
     campaignId: string;
     markerId: string;
+    enemy?: boolean;
     response: LocationPageResponse;
 }) {
+    const read = enemy ? getEnemyPage : getLocationPage;
+
+    const write = enemy ? saveEnemyPage : saveLocationPage;
+
+    const keyOf = useCallback(
+        () =>
+            enemy
+                ? enemyPageKeys.detail(campaignId, markerId)
+                : locationPageKeys.detail(campaignId, markerId),
+        [enemy, campaignId, markerId]
+    );
+
     const queryClient = useQueryClient();
 
     const t = useTranslations('world.location.draft');
@@ -109,14 +128,14 @@ export function useLocationPageDraft({
         setState('saving');
 
         try {
-            const saved = await saveLocationPage(campaignId, markerId, {
+            const saved = await write(campaignId, markerId, {
                 expectedVersion: r.version,
                 ...sent,
             });
 
             r.version = saved.page.version;
             queryClient.setQueryData<LocationPageResponse>(
-                locationPageKeys.detail(campaignId, markerId),
+                keyOf(),
                 (old) => (old ? { ...old, ...saved } : old)
             );
             setState(hasPending(r) ? 'dirty' : 'saved');
@@ -137,7 +156,7 @@ export function useLocationPageDraft({
             );
             setState('error');
         }
-    }, [campaignId, markerId, queryClient]);
+    }, [campaignId, markerId, write, keyOf, queryClient]);
 
     const flush = useCallback(async (): Promise<boolean> => {
         const r = ref.current;
@@ -181,12 +200,9 @@ export function useLocationPageDraft({
         await settle(r);
 
         try {
-            const fresh = await getLocationPage(campaignId, markerId);
+            const fresh = await read(campaignId, markerId);
 
-            queryClient.setQueryData(
-                locationPageKeys.detail(campaignId, markerId),
-                fresh
-            );
+            queryClient.setQueryData(keyOf(), fresh);
             r.values = pick(fresh.page);
             r.pending = {};
             r.version = fresh.page.version;
@@ -197,7 +213,7 @@ export function useLocationPageDraft({
         } catch {
             setError(tRef.current('reloadFailed'));
         }
-    }, [campaignId, markerId, queryClient]);
+    }, [campaignId, markerId, read, keyOf, queryClient]);
 
     useEffect(() => {
         const warn = (e: BeforeUnloadEvent) => {

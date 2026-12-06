@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { ReactNode } from 'react';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +10,23 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldEnemyPin } from '@/types/world';
 
 enableRealIntl();
+
+vi.mock('@/components/world/location/LocationPagePanel', () => ({
+    LocationPagePanel: ({
+        open,
+        marker,
+        dm,
+    }: {
+        open: boolean;
+        marker: { id: string; enemy?: boolean };
+        dm?: { notes: ReactNode; settings: ReactNode };
+    }) =>
+        open ? (
+            <div data-testid="page-panel">
+                {marker.id}:{String(marker.enemy)}:{dm ? 'dm' : 'none'}
+            </div>
+        ) : null,
+}));
 
 afterEach(cleanup);
 
@@ -26,75 +44,47 @@ const enemy: WorldEnemyPin = {
 const setup = () => {
     const actions = { onSave: vi.fn(), onDelete: vi.fn(), onClose: vi.fn() };
 
-    render(<EnemyCard enemy={enemy} actions={actions} />);
+    render(<EnemyCard enemy={enemy} actions={actions} campaignId="c1" />);
 
     return actions;
 };
 
 describe('EnemyCard', () => {
-    it('shows the DM-only badge and the stored values', () => {
+    it('uses the compact marker bar with the DM-only badge', () => {
         setup();
 
         expect(screen.getByText('лише ДМ')).toBeTruthy();
-        expect((screen.getByLabelText('Назва') as HTMLInputElement).value).toBe(
-            'Огр'
-        );
-        expect(
-            (screen.getByLabelText('Нотатка ДМ') as HTMLTextAreaElement).value
-        ).toBe('Спить');
+        expect(screen.getByText('Огр')).toBeTruthy();
+        expect(screen.getByRole('dialog', { name: 'Огр' })).toBeTruthy();
     });
 
-    it('saves a renamed enemy on blur', () => {
-        const { onSave } = setup();
-
-        const input = screen.getByLabelText('Назва');
-
-        fireEvent.change(input, { target: { value: 'Тролль' } });
-        fireEvent.blur(input);
-
-        expect(onSave).toHaveBeenCalledWith({ name: 'Тролль' });
-    });
-
-    it('does not save an unchanged or empty name', () => {
-        const { onSave } = setup();
-
-        const input = screen.getByLabelText('Назва');
-
-        fireEvent.blur(input);
-        fireEvent.change(input, { target: { value: '  ' } });
-        fireEvent.blur(input);
-
-        expect(onSave).not.toHaveBeenCalled();
-    });
-
-    it('saves the note on blur', () => {
-        const { onSave } = setup();
-
-        const note = screen.getByLabelText('Нотатка ДМ');
-
-        fireEvent.change(note, { target: { value: 'Прокинувся' } });
-        fireEvent.blur(note);
-
-        expect(onSave).toHaveBeenCalledWith({ dmNote: 'Прокинувся' });
-    });
-
-    it('saves a picked icon', () => {
-        const { onSave } = setup();
-
-        fireEvent.click(screen.getByRole('button', { name: 'Замок' }));
-
-        expect(onSave).toHaveBeenCalledWith({ icon: 'castle' });
-    });
-
-    it('deletes and closes', () => {
-        const { onDelete, onClose } = setup();
+    it('deletes through an icon button', () => {
+        const { onDelete } = setup();
 
         fireEvent.click(
             screen.getByRole('button', { name: 'Видалити ворога' })
         );
-        fireEvent.click(screen.getByRole('button', { name: 'Закрити' }));
 
         expect(onDelete).toHaveBeenCalled();
+    });
+
+    it('opens the enemy page with the DM tabs', () => {
+        setup();
+
+        expect(screen.queryByTestId('page-panel')).toBeNull();
+
+        fireEvent.click(
+            screen.getByLabelText('Відкрити сторінку')
+        );
+
+        expect(screen.getByTestId('page-panel').textContent).toBe('e1:true:dm');
+    });
+
+    it('closes', () => {
+        const { onClose } = setup();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Закрити' }));
+
         expect(onClose).toHaveBeenCalled();
     });
 });

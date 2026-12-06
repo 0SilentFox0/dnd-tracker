@@ -20,6 +20,30 @@ const marker = {
 };
 
 describe('MarkerBubble', () => {
+    it('has no More button unless onMore is given', () => {
+        render(<MarkerBubble marker={marker} actions={{ onClose: vi.fn() }} />);
+
+        expect(screen.queryByLabelText('Докладніше')).toBeNull();
+    });
+
+    it('shows a badge and a delete icon button when asked', () => {
+        const onDelete = vi.fn();
+
+        render(
+            <MarkerBubble
+                marker={marker}
+                badge="лише ДМ"
+                actions={{ onDelete, onClose: vi.fn() }}
+            />
+        );
+
+        expect(screen.getByText('лише ДМ')).toBeTruthy();
+
+        fireEvent.click(screen.getByLabelText('Видалити ворога'));
+
+        expect(onDelete).toHaveBeenCalled();
+    });
+
     it('desktop label shows the name and icon actions without the description', () => {
         const onMore = vi.fn();
 

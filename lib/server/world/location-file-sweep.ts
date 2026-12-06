@@ -36,7 +36,12 @@ export async function sweepOrphanLocationFiles(
     if (files.length === 0) return { deleted: 0 };
 
     const pages = await prisma.worldLocationPage.findMany({
-        where: { marker: { map: { campaignId } } },
+        where: {
+            OR: [
+                { marker: { map: { campaignId } } },
+                { enemyPin: { map: { campaignId } } },
+            ],
+        },
         select: {
             bannerUrl: true,
             gallery: true,

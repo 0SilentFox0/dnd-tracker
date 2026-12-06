@@ -84,4 +84,6 @@ export interface LocationDmTabs {
 
 export type LocationMarkerRef = Pick<WorldMarker, 'id' | 'name' | 'icon'> & {
     kind?: MarkerKind;
+    /** The id is a DM-only enemy pin, not a marker. */
+    enemy?: boolean;
 };

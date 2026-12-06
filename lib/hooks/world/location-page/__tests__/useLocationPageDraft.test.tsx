@@ -4,11 +4,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { locationPageKeys } from '../../keys';
+import { enemyPageKeys, locationPageKeys } from '../../keys';
 import { useLocationPageDraft } from '../useLocationPageDraft';
 
 import { ApiError } from '@/lib/api/client';
-import { getLocationPage, saveLocationPage } from '@/lib/api/world';
+import {
+    getLocationPage,
+    saveEnemyPage,
+    saveLocationPage,
+} from '@/lib/api/world';
 import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
 import type {
     LocationPage,
@@ -18,6 +22,8 @@ import type {
 vi.mock('@/lib/api/world', () => ({
     getLocationPage: vi.fn(),
     saveLocationPage: vi.fn(),
+    getEnemyPage: vi.fn(),
+    saveEnemyPage: vi.fn(),
 }));
 
 const doc = (text: string) => ({
@@ -47,7 +53,11 @@ const page = (over: Partial<LocationPage> = {}): LocationPage => ({
 const response = (canEdit = true, over: Partial<LocationPage> = {}) =>
     ({ page: page(over), canEdit }) as LocationPageResponse;
 
-const setup = (res: LocationPageResponse, client = new QueryClient()) => {
+const setup = (
+    res: LocationPageResponse,
+    client = new QueryClient(),
+    enemy = false
+) => {
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
@@ -57,6 +67,7 @@ const setup = (res: LocationPageResponse, client = new QueryClient()) => {
             useLocationPageDraft({
                 campaignId: 'c1',
                 markerId: 'k1',
+                enemy,
                 response: res,
             }),
         { wrapper }
@@ -215,5 +226,38 @@ describe('useLocationPageDraft', () => {
         expect(result.current.status.state).toBe('saved');
         expect(result.current.values.lore).toEqual(doc('a'));
         expect(saveLocationPage).not.toHaveBeenCalled();
+    });
+
+    it('saves an enemy page through the enemy endpoint and its own query key', async () => {
+        vi.useFakeTimers();
+
+        const client = new QueryClient();
+
+        vi.mocked(saveEnemyPage).mockResolvedValue({
+            page: page({ version: 2 }),
+            canEdit: true,
+        });
+
+        client.setQueryData(enemyPageKeys.detail('c1', 'k1'), response());
+
+        const { result } = setup(response(), client, true);
+
+        act(() => result.current.edit({ kind: 'city' }));
+        await act(() => vi.advanceTimersByTimeAsync(LOCATION_AUTOSAVE_MS + 10));
+
+        expect(saveEnemyPage).toHaveBeenCalledWith('c1', 'k1', {
+            expectedVersion: 1,
+            kind: 'city',
+        });
+        expect(saveLocationPage).not.toHaveBeenCalled();
+        expect(
+            client.getQueryData<LocationPageResponse>(
+                enemyPageKeys.detail('c1', 'k1')
+            )?.page.version
+        ).toBe(2);
+        expect(
+            client.getQueryData(locationPageKeys.detail('c1', 'k1'))
+        ).toBeUndefined();
+        vi.useRealTimers();
     });
 });

@@ -39,6 +39,7 @@ function LocationPageEditor({
     const { values, edit, status, actions: draftActions } = useLocationPageDraft({
         campaignId,
         markerId: marker.id,
+        enemy: marker.enemy,
         response,
     });
 
@@ -93,7 +94,7 @@ export function LocationPageBody({
     actions: Actions;
     dm?: DmTabs;
 }) {
-    const query = useLocationPage(campaignId, marker.id);
+    const query = useLocationPage(campaignId, marker.id, marker.enemy);
 
     return (
         <QueryState query={query}>

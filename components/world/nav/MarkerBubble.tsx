@@ -2,7 +2,14 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { BookOpen, FolderOpen, MapPin, PanelRight, X } from 'lucide-react';
+import {
+    BookOpen,
+    FolderOpen,
+    MapPin,
+    PanelRight,
+    Trash2,
+    X,
+} from 'lucide-react';
 
 import { HudButton, HudIconButton } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
@@ -22,19 +29,33 @@ interface MarkerBubbleProps {
         onMore?(): void;
         onOpenPage?(): void;
         onOpenMap?(): void;
+        onDelete?(): void;
         onClose(): void;
     };
+    /** Small restrained chip, e.g. "DM only". */
+    badge?: string;
     children?: ReactNode;
     embedded?: boolean;
+}
+
+function BubbleBadge({ children }: { children: ReactNode }) {
+    return (
+        <span className="shrink-0 rounded-full border border-hud-rule px-1.5 text-[10px] leading-4 text-hud-muted">
+            {children}
+        </span>
+    );
 }
 
 export function MarkerBubble({
     marker,
     actions,
+    badge,
     children,
     embedded = false,
 }: MarkerBubbleProps) {
     const t = useTranslations('world.bubble');
+
+    const te = useTranslations('world.enemy');
 
     const tPage = useTranslations('world.location.bubble');
 
@@ -52,7 +73,10 @@ export function MarkerBubble({
                     actions.onClose();
                 }}
                 data-tour="world.bubble"
-                className="flex w-52 max-w-full items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg"
+                className={cn(
+                    'flex max-w-full items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg',
+                    badge ? 'w-72' : 'w-52'
+                )}
             >
                 <Icon className="ml-1 size-4 shrink-0 text-hud-ink" />
                 <p
@@ -61,6 +85,7 @@ export function MarkerBubble({
                 >
                     {marker.name}
                 </p>
+                {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
                 {actions.onOpenPage ? (
                     <HudIconButton
                         size="sm"
@@ -96,6 +121,17 @@ export function MarkerBubble({
                         <FolderOpen className="size-4" />
                     </HudIconButton>
                 ) : null}
+                {actions.onDelete ? (
+                    <HudIconButton
+                        size="sm"
+                        tone="muted"
+                        aria-label={te('delete')}
+                        title={te('delete')}
+                        onClick={actions.onDelete}
+                    >
+                        <Trash2 className="size-4" />
+                    </HudIconButton>
+                ) : null}
                 <HudIconButton
                     size="sm"
                     tone="muted"
@@ -108,7 +144,8 @@ export function MarkerBubble({
             </div>
         );
 
-    const summary = !embedded || !!children || !!marker.description;
+    const summary =
+        !embedded || !!children || !!marker.description || !!badge;
 
     const mobileAction = embedded ? 'min-h-11 text-sm' : undefined;
 
@@ -141,6 +178,7 @@ export function MarkerBubble({
                                         {marker.name}
                                     </p>
                                 )}
+                                {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
                                 {marker.description ? (
                                     <p className="mt-1 line-clamp-4 text-xs break-words text-hud-muted">
                                         {marker.description}
@@ -204,6 +242,15 @@ export function MarkerBubble({
                     >
                         <FolderOpen className="size-3.5 shrink-0" aria-hidden />
                         <span className="truncate">{t('openMap')}</span>
+                    </HudButton>
+                ) : null}
+                {actions.onDelete ? (
+                    <HudButton
+                        className={bubbleButton(true, mobileAction)}
+                        onClick={actions.onDelete}
+                    >
+                        <Trash2 className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{te('delete')}</span>
                     </HudButton>
                 ) : null}
             </div>

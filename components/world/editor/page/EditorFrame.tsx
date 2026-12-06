@@ -70,6 +70,7 @@ function buildParts(page: EditorPage, d: WorldMapDetail): EditorParts {
                     key={enemy.selected.id}
                     enemy={enemy.selected}
                     actions={enemy.card.actions}
+                    campaignId={campaignId}
                     embedded={!isDesktop}
                 />
             ) : null,
