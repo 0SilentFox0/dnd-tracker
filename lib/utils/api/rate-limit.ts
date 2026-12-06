@@ -121,6 +121,8 @@ const FAIL_CLOSED_SCOPES: ReadonlySet<string> = new Set([
     'content-import',
     'template-publish',
     'content-copy',
+    'demo-reset',
+    'demo-create',
     'map-background-upload',
 ]);
 
