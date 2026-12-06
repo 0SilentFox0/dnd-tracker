@@ -1,5 +1,6 @@
 export { showKeys } from './keys';
 export { writeShowSnapshot } from './show-snapshot';
+export { type BattleLaunch, useBattleLaunch } from './useBattleLaunch';
 export { useDeckEditor } from './useDeckEditor';
 export { useDeck, useDeckMutations, useDecks, useDeckScene } from './useDecks';
 export { useGenerateSlide } from './useGenerateSlide';

@@ -23,7 +23,15 @@ export type LocationDraftState =
 
 export type LocationDraftValues = Pick<
     LocationPage,
-    'bannerUrl' | 'kind' | 'lore' | 'facts' | 'inside' | 'gallery'
+    | 'bannerUrl'
+    | 'kind'
+    | 'lore'
+    | 'facts'
+    | 'inside'
+    | 'gallery'
+    | 'battleIds'
+    | 'trackIds'
+    | 'rollTables'
 >;
 
 type DraftRef = {
@@ -42,6 +50,9 @@ const pick = (page: LocationPageResponse['page']): LocationDraftValues => ({
     facts: page.facts,
     inside: page.inside,
     gallery: page.gallery,
+    battleIds: 'battleIds' in page ? page.battleIds : [],
+    trackIds: 'trackIds' in page ? page.trackIds : [],
+    rollTables: 'rollTables' in page ? page.rollTables : [],
 });
 
 const hasPending = (r: DraftRef) => Object.keys(r.pending).length > 0;

@@ -80,15 +80,15 @@ export function rowSlideState(
     };
 }
 
-export function rowBattleState(
-    row: ScenarioRow,
-    lookup: PlayLookup
+export function battleStateOf(
+    battleId: string | undefined,
+    lookup: Pick<PlayLookup, 'battles' | 'show'>
 ): RowBattleState {
-    if (!row.battleId) return { kind: 'none' };
+    if (!battleId) return { kind: 'none' };
 
     if (!lookup.battles) return { kind: 'loading' };
 
-    const battle = lookup.battles.get(row.battleId);
+    const battle = lookup.battles.get(battleId);
 
     if (!battle) return { kind: 'missing' };
 
@@ -98,6 +98,11 @@ export function rowBattleState(
         called: lookup.show?.battle?.id === battle.id,
     };
 }
+
+export const rowBattleState = (
+    row: ScenarioRow,
+    lookup: PlayLookup
+): RowBattleState => battleStateOf(row.battleId, lookup);
 
 export function battleAction(state: RowBattleState): BattleAction {
     if (state.kind !== 'ready') return 'none';

@@ -296,7 +296,6 @@ export const API_ERRORS = {
     WORLD_MAPS_LIMIT: 'errors.worldMapsLimit',
     WORLD_MARKERS_LIMIT: 'errors.worldMarkersLimit',
     WORLD_IMAGE_FOREIGN: 'errors.worldImageForeign',
-    WORLD_LINK_FOREIGN: 'errors.worldLinkForeign',
     WORLD_POLYGON_INVALID: 'errors.worldPolygonInvalid',
     WORLD_HERO_INVALID: 'errors.worldHeroInvalid',
     WORLD_NOTE_FORBIDDEN: 'errors.worldNoteForbidden',

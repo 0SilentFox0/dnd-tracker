@@ -2,34 +2,30 @@
 
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 
-import { startBattle } from '@/lib/api/battles';
 import { ApiError } from '@/lib/api/client';
 import { getDeck } from '@/lib/api/decks';
-import { BattleStatus } from '@/lib/constants/battle';
-import { battleKeys, useBattleBriefs } from '@/lib/hooks/battles';
+import { useBattleBriefs } from '@/lib/hooks/battles';
 import { useNotify } from '@/lib/hooks/common';
 import {
     type ShowControl,
     showKeys,
+    useBattleLaunch,
     usePusherShowSync,
     useShowControl,
     useShowState,
 } from '@/lib/hooks/show';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import {
-    battleAction,
     boundDeckIds,
     currentSlideRow,
     hasBattleBindings,
     nextSlideRow,
     type PlayLookup,
-    rowBattleState,
     rowSlideState,
     sectionTrackToPlay,
 } from '@/lib/utils/scenario/play';
-import type { BattleBrief } from '@/types/battle-actions';
 import type {
     ScenarioContent,
     ScenarioMarkerRef,
@@ -55,8 +51,6 @@ export function useScenarioPlay(
     content: ScenarioContent,
     enabled = true
 ): ScenarioPlay {
-    const queryClient = useQueryClient();
-
     const notify = useNotify();
 
     const t = useTranslations('scenario.play');
@@ -99,52 +93,12 @@ export function useScenarioPlay(
 
     const lookup: PlayLookup = { decks, battles, show };
 
-    const battleRun = useMutation({
-        mutationFn: async (row: ScenarioRow) => {
-            const fresh = queryClient.getQueryData<BattleBrief[]>(
-                battleKeys.briefs(campaignId)
-            );
-
-            const action = battleAction(
-                rowBattleState(row, {
-                    ...lookup,
-                    battles: fresh
-                        ? new Map(fresh.map((b) => [b.id, b]))
-                        : lookup.battles,
-                })
-            );
-
-            if (action === 'none' || !row.battleId) return;
-
-            if (action === 'start')
-                await startBattle(campaignId, row.battleId, {});
-
-            await control.send({ action: 'battle', battleId: row.battleId });
-        },
-        onSuccess: (_data, row) => {
-            queryClient.setQueryData<BattleBrief[]>(
-                battleKeys.briefs(campaignId),
-                (old) =>
-                    old?.map((b) =>
-                        b.id === row.battleId &&
-                        b.status === BattleStatus.PREPARED
-                            ? { ...b, status: BattleStatus.ACTIVE }
-                            : b
-                    )
-            );
-        },
-        onSettled: () => {
-            void queryClient.invalidateQueries({
-                queryKey: battleKeys.list(campaignId),
-            });
-            void queryClient.invalidateQueries({
-                queryKey: battleKeys.briefs(campaignId),
-            });
-            void queryClient.invalidateQueries({
-                queryKey: battleKeys.active(),
-            });
-        },
-        onError: (error) => void notify(errorMessage(error, t('battleFailed'))),
+    const battleRun = useBattleLaunch({
+        campaignId,
+        control,
+        lookup,
+        onError: (error) =>
+            void notify(errorMessage(error, t('battleFailed'))),
     });
 
     return {
@@ -197,9 +151,9 @@ export function useScenarioPlay(
         currentRow: currentSlideRow(content, lookup),
         nextRow: nextSlideRow(content, lookup),
         runBattle: (row) => {
-            battleRun.mutate(row);
+            if (row.battleId) battleRun.launch(row.battleId);
         },
-        pending: control.pending || battleRun.isPending,
+        pending: control.pending || battleRun.pending,
         control,
     };
 }
