@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { after } from 'next/server';
 
 import { DemoBanner } from '@/components/campaigns/demo';
 import { ErrorState } from '@/components/common/states';
@@ -43,7 +44,7 @@ export default async function CampaignLayout({
 
     const inSandbox = isDemoKind(campaign?.kind) || isCopy;
 
-    if (isCopy) void touchDemoCopy(id).catch(() => undefined);
+    if (isCopy) after(() => touchDemoCopy(id).catch(() => undefined));
 
     const content = inSandbox ? (
         <ExtendLocaleScope namespaces={['demoTours']}>
@@ -63,7 +64,9 @@ export default async function CampaignLayout({
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
             {content}
-            {!inSandbox && <NotificationsHost campaignId={id} userId={userId} />}
+            {!inSandbox && (
+                <NotificationsHost campaignId={id} userId={userId} />
+            )}
         </PrefetchedQuery>
     );
 }

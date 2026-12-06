@@ -157,6 +157,9 @@ export function DemoTourCoordinator({
                 lastStepShown.current = true;
 
             if (endsOnMissingLastTarget(event, steps.length)) {
+                if (activeTour && event.index > 0)
+                    setFlag(demoTourFlagKey(activeTour), 'complete');
+
                 lastStepShown.current = false;
                 setRun(false);
                 setActiveTour(null);

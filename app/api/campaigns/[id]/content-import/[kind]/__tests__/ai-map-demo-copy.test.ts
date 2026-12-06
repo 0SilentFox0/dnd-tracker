@@ -63,12 +63,13 @@ describe('import AI mapping on a demo copy', () => {
         expect(hoisted.aiMapResponse).not.toHaveBeenCalled();
     });
 
-    it('GET availability is refused too', async () => {
+    it('GET reports AI as unavailable instead of failing', async () => {
         hoisted.findCampaign.mockResolvedValue({ demoOwnerId: 'u1' });
 
         const res = await GET(new Request('http://x'), ctx);
 
-        expect(res.status).toBe(403);
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ available: false });
         expect(hoisted.aiMapAvailable).not.toHaveBeenCalled();
     });
 

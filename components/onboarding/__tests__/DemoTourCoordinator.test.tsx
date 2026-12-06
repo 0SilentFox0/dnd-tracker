@@ -405,12 +405,16 @@ describe('DemoTourCoordinator', () => {
         expect(mocks.setFlag).not.toHaveBeenCalled();
     });
 
-    it('does not complete when the final target is missing', () => {
+    it('completes when only the final target is missing after earlier steps', () => {
         renderCoordinator();
         fireEvent.click(screen.getByRole('button', { name: 'launch' }));
         emit(EVENTS.TARGET_NOT_FOUND, LAST, STATUS.RUNNING, ACTIONS.UPDATE);
         emit(EVENTS.TOUR_END, LAST, STATUS.FINISHED, ACTIONS.UPDATE);
 
-        expect(mocks.setFlag).not.toHaveBeenCalled();
+        expect(mocks.setFlag).toHaveBeenCalledTimes(1);
+        expect(mocks.setFlag).toHaveBeenCalledWith(
+            'demo-tour:dashboard',
+            'complete'
+        );
     });
 });

@@ -7,9 +7,20 @@ import { prisma } from '@/lib/db';
 import { ensureDemoCopy, resetDemoCopy } from '@/lib/server/demo';
 
 async function seed(userId: string) {
+    const existing = await prisma.campaign.findUnique({
+        where: { demoOwnerId: userId },
+        select: { id: true },
+    });
+
+    if (existing) {
+        await resetDemoCopy({ campaignId: existing.id, userId });
+        console.info(`Reset personal Demo copy: ${existing.id}`);
+
+        return;
+    }
+
     const { campaignId } = await ensureDemoCopy(userId);
 
-    await resetDemoCopy({ campaignId, userId });
     console.info(`Seeded personal Demo copy: ${campaignId}`);
 }
 

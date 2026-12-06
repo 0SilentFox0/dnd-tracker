@@ -48,12 +48,7 @@ describe('GET /api/campaigns/active-battles', () => {
             expect.objectContaining({
                 where: {
                     deckId: { not: null },
-                    campaign: {
-                        OR: [
-                            { members: { some: { userId: 'u1' } } },
-                            { kind: 'demo' },
-                        ],
-                    },
+                    campaign: { members: { some: { userId: 'u1' } } },
                 },
             })
         );

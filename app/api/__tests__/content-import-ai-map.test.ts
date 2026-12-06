@@ -20,6 +20,7 @@ vi.mock('ai', () => ({
 }));
 vi.mock('@/lib/server/campaigns/demo-guard', () => ({
     assertNotDemoCopy: vi.fn(async () => undefined),
+    isDemoCopyCampaign: vi.fn(async () => false),
 }));
 vi.mock('@/lib/ai/dm-model', () => ({ pickDmTextModel, readDmAiAvailability }));
 vi.mock('@/lib/utils/api/rate-limit', async (importOriginal) => ({

@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 
 import { aiMapRequestSchema } from '@/lib/schemas/content-import';
-import { assertNotDemoCopy } from '@/lib/server/campaigns/demo-guard';
+import {
+    assertNotDemoCopy,
+    isDemoCopyCampaign,
+} from '@/lib/server/campaigns/demo-guard';
 import { type RouteCtx, runContent } from '@/lib/server/content/content-routes';
 import {
     aiMapAvailable,
@@ -19,7 +22,8 @@ export const GET = (req: Request, ctx: RouteCtx) =>
         async (actor, params) => {
             importKindOf(params.kind);
 
-            await assertNotDemoCopy(actor.campaignId);
+            if (await isDemoCopyCampaign(actor.campaignId))
+                return NextResponse.json({ available: false });
 
             return NextResponse.json({
                 available: await aiMapAvailable(actor),

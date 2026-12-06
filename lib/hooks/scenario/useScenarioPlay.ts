@@ -48,14 +48,12 @@ export interface ScenarioPlay {
     runBattle(row: ScenarioRow): void;
     pending: boolean;
     control: ShowControl;
-    readOnly: boolean;
 }
 
 export function useScenarioPlay(
     campaignId: string,
     content: ScenarioContent,
-    enabled = true,
-    { readOnly = false }: { readOnly?: boolean } = {}
+    enabled = true
 ): ScenarioPlay {
     const queryClient = useQueryClient();
 
@@ -156,7 +154,6 @@ export function useScenarioPlay(
             const state = rowSlideState(row, lookup);
 
             if (
-                readOnly ||
                 !row.slide ||
                 state.kind !== 'ready' ||
                 state.active
@@ -184,27 +181,25 @@ export function useScenarioPlay(
                 });
         },
         playSectionTrack: ({ trackId }) => {
-            if (!readOnly && trackId)
+            if (trackId)
                 void control.send({
                     action: 'audio',
                     command: { action: 'play', trackId },
                 });
         },
         showMarker: ({ mapId, markerId }) => {
-            if (!readOnly)
-                void control.send({
-                    action: 'world',
-                    mapId,
-                    focusMarkerId: markerId,
-                });
+            void control.send({
+                action: 'world',
+                mapId,
+                focusMarkerId: markerId,
+            });
         },
         currentRow: currentSlideRow(content, lookup),
         nextRow: nextSlideRow(content, lookup),
         runBattle: (row) => {
-            if (!readOnly) battleRun.mutate(row);
+            battleRun.mutate(row);
         },
         pending: control.pending || battleRun.isPending,
         control,
-        readOnly,
     };
 }
