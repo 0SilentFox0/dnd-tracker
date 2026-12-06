@@ -141,7 +141,7 @@
 
 ## 11b-2 (сесія 2)
 
-**Очікувано після 11b-2:** **183/27/8/34** (FULL 83,9 %, F+P 96,3 %).
+**Очікувано після 11b-2:** ~~183/27/8/34~~ перераховано 2026-12-06 від факту 11b-1 (160/33/25/34): +21 FULL і shame-ward-boon (AG-1) → **182/29/8/34** (FULL 83,5 %, F+P 96,8 %).
 
 ### Task 11: заклинання-бар'єри й лінія (TB-1, LINE-1, DMGTAG-1)
 
@@ -196,13 +196,14 @@
 - [ ] acid-veins: носія поранено → один кидок 1d10 кожному в Engage; не поранено → нічого.
 - [ ] `pnpm test:related` → PASS. Коміт `feat(p11b2): martyr damage redirect and corrosive blood`.
 
-### Task 17: невидимість WFRP (INV-1)
+### Task 17: невидимість WFRP і тест, щоб атакувати (INV-1, AG-1)
 
 **Files:** `lib/utils/rules/systems/types-magic.ts` (`targetable?(attacker, target)`), перевірка цілі в атаці WFRP і в `resolveSpellTargets` (через хук), зняття стану після атаки або касту носія, валідатор, i18n. Дані: cloak-of-nothing.
 
 - [ ] Ворог не може обрати носія ціллю атаки чи закляття; союзник може.
 - [ ] Носій атакує → стан знято.
 - [ ] d20 `invisible` → як раніше.
+- [ ] AG-1 shame-ward-boon (грант `wfrpAttackGate {test:'cool', difficulty:'average'}`, той самий хук цілі): ворог цілить носія атакою чи закляттям → тест Cool; провал — дію не витрачено, лог `attackGateFailed`; успіх — атака йде. Союзник — без тесту. Дані рядка.
 - [ ] `pnpm test:related` → PASS. Коміт `feat(p11b2): wfrp invisibility`.
 
 ### Task 18: щит від стріл (AS-1)
@@ -216,8 +217,8 @@
 
 **Files:** `spells.json` (steadfast-ranks: грант `note` Drilled), `verdicts.json`, `docs/architecture/*.md`, `docs/STATUS.md`.
 
-- [ ] Вердикти: 21 рядок → FULL; steadfast-ranks, fickle-gift, burrow-pool → PARTIAL; ключі shaft-turning `MISSILE_WARD`, slip-grip `DISARM`.
-- [ ] `pnpm content:coverage --template grim-d100` → **183/27/8/34**. Якщо розбіжність більша за ±2, записати перелік рядків.
+- [ ] Вердикти: 22 рядки → FULL (з shame-ward-boon); steadfast-ranks, fickle-gift, burrow-pool → PARTIAL; ключі shaft-turning `MISSILE_WARD`, slip-grip `DISARM`.
+- [ ] `pnpm content:coverage --template grim-d100` → **182/29/8/34**. Якщо розбіжність більша за ±2, записати перелік рядків.
 - [ ] Тести пакета й coverage → PASS. Коміт `chore(p11b2): grim spell data, verdicts, coverage and docs for 11b-2`.
 
 **Після 11b-2 (контролер):** гейти, Opus-рев'ю, `/simplify`, `git mv` спеки й плану в `docs/archive/superpowers/` у коміті злиття, деплой, публікація шаблону Grim, живий прогін (plague-mist, spirit-pyre, quiet-circle, short-step, cloak-of-nothing).

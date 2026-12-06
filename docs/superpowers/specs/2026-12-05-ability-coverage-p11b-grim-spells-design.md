@@ -121,6 +121,7 @@
 | RDR-1 | **WFRP-локально замість ядрового `guard.mode`:** грант `wfrpMartyr {}` на союзнику, джерело гранту = кастер | `mitigateWfrpDamage` і `wfrpSoakSpellDamage`: шкода носію до поглинання переходить джерелу; той поглинає TB + FB + AP своєї локації | shouldered-pain |
 | CB-1 | `CREATURE_TRAITS` += `corrosiveBlood` | при пораненні носія (`MitigateResult.attackerUpdate`/хук пошкодження) — один кидок 1d10 усім в Engage. Валідатор: `chooseOne` з опціями `grantAbility` і `wfrpAilment cure` | acid-veins |
 | INV-1 | грант `applyCondition invisible` (ядровий стан уже ховає жетон) | WFRP: атаки й ворожі закляття не можуть цілити носія (перевірка цілі в атаці й `resolveSpellTargets` через системний хук `magic.targetable?`); стан знімається після атаки або касту носія. Second Sight — `note` | cloak-of-nothing (ключ `INV`) |
+| AG-1 (додано 2026-12-06, запас за NONE) | грант `wfrpAttackGate { test: 'cool', difficulty: 'average' }` (WFRP spell-ефект) | той самий хук `magic.targetable?`/перевірка цілі, що й INV-1: при оголошенні атаки чи ворожого закляття на носія атакувальник кидає тест; провал — дію не витрачено, лог `battleWfrp.log.attackGateFailed`, треба обрати іншу ціль. Overcast тривалості — як у благословень 11a | shame-ward-boon (ключ `ATTACK_GATE`, N → F) |
 | AS-1 | `zone.blocksMissiles?: { groups: string[] }` (ядро, ключі груп непрозорі) | WFRP ranged: якщо ціль у такій зоні або відрізок атакувальник–ціль перетинає її коло, а група атаки є в `groups`, — шкоди немає. Лог `battleWfrp.log.missileBlocked` | shaft-turning (ключ `MC` → `MISSILE_WARD`) |
 | Юніти | `units.json`: `shadow-steed` (кінь + `sense darkvision`, `wfrpPsychology fear 1`, `wfrpCreature painless`, `wfrpWard 9`, атаки `magical`), `white-wolf` (на основі `gaunt-wolf`: WS 45, WP 35, `wfrpPassion frenzy`, `wfrpSize large`, укус +6 `magical`); риси-теги юнітам (`daemonic` у 3 фієндів, `bestial` у Beasts, `construct`) | валідатор юнітів | night-mount, pack-howl |
 
@@ -136,7 +137,7 @@
 
 **11b-1, вердикти й ключі:** honest-tongue, truth-bind → NARRATIVE (ключ `NARR`, соціальний допит). Ключі: furnace-burst `MC` → `CENTRE,ZONE_DMG`, slip-grip `NARR` → `DISARM`, shame-ward-boon `NARR` → `ATTACK_GATE` (лишається NONE), threshold-line `NARR` → `TB`.
 
-**11b-2, FULL (21):** night-mount, pack-howl, wild-ally (`fb*10` → `fb*6`), quiet-circle, eightfold-seal, sanctum-glow, spirit-whirl, howling-skull, mercy-stroke, unmake-minor-fiend, short-step, dark-door, grave-rising, bone-binding, slip-grip, crawling-plague, shouldered-pain, acid-veins, threshold-line, cloak-of-nothing, shaft-turning.
+**11b-2, FULL (21):** night-mount, pack-howl, wild-ally (`fb*10` → `fb*6`), quiet-circle, eightfold-seal, sanctum-glow, spirit-whirl, howling-skull, mercy-stroke, unmake-minor-fiend, short-step, dark-door, grave-rising, bone-binding, slip-grip, crawling-plague, shouldered-pain, acid-veins, threshold-line, cloak-of-nothing, shaft-turning, shame-ward-boon (AG-1, додано 2026-12-06 — 22 рядки).
 
 **11b-2, N→P (3):** steadfast-ranks (грант `note` «Drilled» → native), fickle-gift (GS-1), burrow-pool (DT-1, миттєвий телепорт; відкладений вихід DT-2 — поза 11b).
 
