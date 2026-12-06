@@ -1,10 +1,10 @@
 # Промпт: виконати всі знахідки frontend-рев'ю (етап 3 сторінки локації)
 
-Нова сесія, `/model sonnet`. Спілкуйся українською. Працюй в основному репо `/Users/silentfox/Work/dnd-tracker` (worktree не використовуй: його прибрано, інші сесії не працюють), гілка `feat/world-location-stage3` має бути checked out (`git branch --show-current`; якщо ні, `git checkout feat/world-location-stage3`, але лише при чистому `git status`). Не пушити й не мерджити.
+Нова сесія, `/model sonnet`. Спілкуйся українською. Працюй в основному репо `/Users/silentfox/Work/dnd-tracker` прямо на `main` (гілку `feat/world-location-stage3` уже змерджено локально в main, worktree нема, інші сесії не працюють; `git branch --show-current` має бути `main`, `git status` чистий). Коміти роби прямо в main. Не пушити (епіки ability+Q відкриті).
 
 ## Контекст
 
-Звіт рев'ю: `/Users/silentfox/.claude/jobs/842f4054/tmp/fe-review.md` (21 пункт; якщо файлу вже нема, відновити зі змісту нижче). Гілка вже має `/simplify` (`bf10a48be`, `927c5527d`). Інший агент міг уже виконати частину пунктів: **спочатку** `git log --oneline main..HEAD` і `git status`; пункт, що вже виправлений, не повторюй, лише переконайся тестом, що він працює.
+Звіт рев'ю: `/Users/silentfox/.claude/jobs/842f4054/tmp/fe-review.md` (21 пункт; якщо файлу вже нема, відновити зі змісту нижче). Гілка вже має `/simplify` (`bf10a48be`, `927c5527d`). Інший агент міг уже виконати частину пунктів: **спочатку** `git log --oneline -40` (шукай коміт `wip(world): partial review fixes`: це частково зроблені, НЕПЕРЕВІРЕНІ фікси; прогони по них тести/tsc і доведи до кінця) і `git status`; пункт, що вже виправлений, не повторюй, лише переконайся тестом, що він працює.
 
 ## Правила
 
