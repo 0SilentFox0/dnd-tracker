@@ -40,7 +40,7 @@ interface MarkerBubbleProps {
 
 function BubbleBadge({ children }: { children: ReactNode }) {
     return (
-        <span className="shrink-0 rounded-full border border-hud-rule px-1.5 text-[10px] leading-4 text-hud-muted">
+        <span className="shrink-0 rounded-full border border-hud-rule px-1.5 text-xs leading-4 text-hud-muted">
             {children}
         </span>
     );

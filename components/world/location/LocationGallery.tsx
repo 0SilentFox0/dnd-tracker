@@ -1,16 +1,85 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type DragEvent, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
+import { Loader2, Upload, X } from 'lucide-react';
 
 import { ImageZoomDialog } from '@/components/common/entity/ImageZoomDialog';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
-import { FileDropZone } from '@/components/common/fields/FileDropZone';
 import { HudButton, HudIconButton } from '@/components/hud';
+import { HiddenFileInput } from '@/components/ui/file-button';
 import { LOCATION_GALLERY_MAX } from '@/lib/constants/world';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { useLocationImageUpload } from '@/lib/hooks/world';
+import { cn } from '@/lib/utils';
+
+function AddTile({
+    label,
+    disabled,
+    busy,
+    onFile,
+}: {
+    label: string;
+    disabled: boolean;
+    busy: boolean;
+    onFile: (f: File) => void;
+}) {
+    const input = useRef<HTMLInputElement>(null);
+
+    const [over, setOver] = useState(false);
+
+    const locked = disabled || busy;
+
+    const hover = (e: DragEvent) => {
+        e.preventDefault();
+
+        if (!locked) setOver(true);
+    };
+
+    return (
+        <div
+            data-over={over || undefined}
+            className={cn(
+                'ds-inset flex h-full border-2 border-dashed border-hud-accent/40 transition-colors hover:border-hud-accent data-[over]:border-hud-accent',
+                locked && 'opacity-60'
+            )}
+            onDragEnter={hover}
+            onDragOver={hover}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+                e.preventDefault();
+                setOver(false);
+
+                const dropped = e.dataTransfer.files[0];
+
+                if (!locked && dropped) onFile(dropped);
+            }}
+        >
+            <HiddenFileInput
+                ref={input}
+                accept="image/jpeg,image/png,image/webp"
+                inputLabel={label}
+                disabled={locked}
+                onFile={onFile}
+            />
+            <HudButton
+                disabled={locked}
+                className="flex w-full flex-1 flex-col items-center justify-center gap-2 rounded-xl p-2 text-center disabled:cursor-not-allowed"
+                onClick={() => input.current?.click()}
+            >
+                {busy ? (
+                    <Loader2
+                        className="size-8 animate-spin text-hud-accent-fg"
+                        aria-hidden
+                    />
+                ) : (
+                    <Upload className="size-8 text-hud-accent-fg" aria-hidden />
+                )}
+                <span className="text-sm text-hud-ink">{label}</span>
+            </HudButton>
+        </div>
+    );
+}
 
 export function LocationGallery({
     campaignId,
@@ -84,9 +153,7 @@ export function LocationGallery({
                     ))}
                     {onChange ? (
                         <li className="h-28" title={full ? t('limit', { max: LOCATION_GALLERY_MAX }) : t('hint')}>
-                            <FileDropZone
-                                compact
-                                accept="image/jpeg,image/png,image/webp"
+                            <AddTile
                                 label={t('drop')}
                                 disabled={full}
                                 busy={uploading}

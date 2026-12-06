@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { LocationGallery } from '../LocationGallery';
@@ -15,11 +15,16 @@ vi.mock('@/lib/hooks/world', () => ({
 vi.mock('@/components/common/entity/OptimizedImage', () => ({
     OptimizedImage: () => <span />,
 }));
-vi.mock('@/components/common/fields/FileDropZone', () => ({
-    FileDropZone: ({ onFile }: { onFile: (f: File) => void }) => (
-        <button
+vi.mock('@/components/ui/file-button', () => ({
+    HiddenFileInput: ({ onFile }: { onFile: (f: File) => void }) => (
+        <input
+            type="file"
             data-testid="drop"
-            onClick={() => onFile(new File(['x'], 'a.png'))}
+            onChange={(e) => {
+                const f = e.target.files?.[0];
+
+                if (f) onFile(f);
+            }}
         />
     ),
 }));
@@ -38,7 +43,9 @@ describe('LocationGallery', () => {
             />
         );
 
-        screen.getByTestId('drop').click();
+        fireEvent.change(screen.getByTestId('drop'), {
+            target: { files: [new File(['x'], 'a.png')] },
+        });
         rerender(
             <LocationGallery campaignId="c" urls={['a']} onChange={onChange} />
         );
