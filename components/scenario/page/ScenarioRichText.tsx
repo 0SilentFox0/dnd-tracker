@@ -15,6 +15,7 @@ type Ctx = {
     campaignId: string;
     linkMentions: boolean;
     missingMediaLabel?: string;
+    renderTable?: (rows: ReactNode) => ReactNode;
 };
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -127,12 +128,18 @@ function renderNode(node: RichNode, ctx: Ctx): ReactNode {
             return <ol>{children(node, ctx)}</ol>;
         case 'listItem':
             return <li>{children(node, ctx)}</li>;
-        case 'table':
-            return (
+        case 'table': {
+            const rows = children(node, ctx);
+
+            return ctx.renderTable ? (
+                ctx.renderTable(rows)
+            ) : (
                 <table>
-                    <tbody>{children(node, ctx)}</tbody>
+                    <tbody>{rows}</tbody>
                 </table>
             );
+        }
+
         case 'tableRow':
             return <tr>{children(node, ctx)}</tr>;
         case 'tableCell':
@@ -149,17 +156,19 @@ export function ScenarioRichText({
     campaignId,
     linkMentions = false,
     missingMediaLabel,
+    renderTable,
 }: {
     doc: RichDoc;
     campaignId: string;
     linkMentions?: boolean;
     missingMediaLabel?: string;
+    renderTable?: (rows: ReactNode) => ReactNode;
 }) {
     return (
         <>
             {children(
                 { type: 'doc', content: doc.content },
-                { campaignId, linkMentions, missingMediaLabel }
+                { campaignId, linkMentions, missingMediaLabel, renderTable }
             )}
         </>
     );

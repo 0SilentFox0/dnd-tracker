@@ -40,3 +40,11 @@
   float: left; font-family: var(--font-hud-sc), serif; font-weight: 700; font-size: 3.3em; line-height: .82;
   margin: .06em .08em 0 0; color: var(--hud-accent-fg);
 }
+
+.loc-book .scenario-book .loc-table-scroll { overflow-x: auto; max-width: 100%; }
+.loc-book .scenario-book .loc-table-scroll table { width: max-content; min-width: 100%; border-collapse: collapse; margin: 0; font-size: .9375rem; }
+.loc-book .scenario-book .loc-table-scroll td,
+.loc-book .scenario-book .loc-table-scroll th { min-width: 8rem; max-width: 24rem; padding: 6px 10px; border: 1px solid var(--rule); vertical-align: top; }
+.loc-book .scenario-book .loc-table-scroll th { background: color-mix(in srgb, var(--ink) 6%, transparent); font-weight: 700; }
+.loc-book .scenario-book .loc-table-scroll .selectedCell { background: color-mix(in srgb, var(--hud-accent) 14%, transparent); }
+.loc-book .scenario-book .loc-table-scroll .tableWrapper { overflow: visible; }

@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 
+import { LocationTable } from './table/location-table';
 import { LocationBook } from './LocationBook';
 import { LocationEditorToolbar } from './LocationEditorToolbar';
 
@@ -90,6 +91,7 @@ export function LocationRichEditor({
                 <RichTextEditor
                     doc={doc}
                     label={label ?? t('lore.editorLabel')}
+                    tableNode={LocationTable}
                     mentions={mentions}
                     onChange={onChange}
                     onReady={setEditor}

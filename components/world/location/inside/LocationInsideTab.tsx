@@ -5,11 +5,11 @@ import { Boxes, Lock } from 'lucide-react';
 
 import { LocationBook } from '../LocationBook';
 import { LocationRichEditor } from '../LocationRichEditor';
+import { LocationRichText } from '../LocationRichText';
 import { LocationBattleTrackBlock } from './LocationBattleTrackBlock';
 import { LocationCollectedList } from './LocationCollectedList';
 
 import { EmptyState } from '@/components/common/states';
-import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import type { LocationDraftValues } from '@/lib/hooks/world';
 import { hasCollected, hasDoc } from '@/lib/utils/world/location-tabs';
 import type { RichDoc } from '@/types/scenario';
@@ -78,7 +78,7 @@ export function LocationInsideTab({
             ) : null}
             {!onChange && hasManual ? (
                 <LocationBook>
-                    <ScenarioRichText doc={inside} campaignId={campaignId} />
+                    <LocationRichText doc={inside} campaignId={campaignId} />
                 </LocationBook>
             ) : null}
         </div>

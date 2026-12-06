@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import type { Editor } from '@tiptap/core';
+import type { AnyExtension, Editor } from '@tiptap/core';
 import { EditorContent, useEditor } from '@tiptap/react';
 
 import { setAutoMentionIndex } from './auto-mention';
@@ -22,16 +22,18 @@ export function RichTextEditor({
     onReady,
     mentions,
     label,
+    tableNode,
 }: {
     doc: RichDoc;
     onChange: (doc: RichDoc) => void;
     onReady: (editor: Editor | null) => void;
     mentions: MentionSources;
     label: string;
+    tableNode?: AnyExtension;
 }) {
     const extensions = useMemo(
-        () => buildExtensions(mentions.search),
-        [mentions.search]
+        () => buildExtensions(mentions.search, tableNode),
+        [mentions.search, tableNode]
     );
 
     const editor = useEditor({

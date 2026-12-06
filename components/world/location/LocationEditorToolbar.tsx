@@ -11,9 +11,11 @@ import {
     ImagePlus,
     List,
     Megaphone,
-    Table,
     VenetianMask,
 } from 'lucide-react';
+
+import { TableInsertPicker } from './table/TableInsertPicker';
+import { TableToolbar } from './table/TableToolbar';
 
 import { HudIconButton, HudToolbar } from '@/components/hud';
 
@@ -72,6 +74,7 @@ export function LocationEditorToolbar({
     const run = (fn: (e: Editor) => void) => editor && fn(editor);
 
     return (
+        <>
         <HudToolbar label={t('formatting')} className="bg-transparent">
             <Tool
                 label={t('heading')}
@@ -95,25 +98,22 @@ export function LocationEditorToolbar({
             >
                 <List className="size-4" />
             </Tool>
-            <Tool
-                label={t('table')}
+            <TableInsertPicker
                 disabled={off}
-                onClick={() =>
+                onInsert={({ rows, cols, header }) =>
                     run((e) =>
                         e
                             .chain()
                             .focus()
                             .insertTable({
-                                rows: 3,
-                                cols: 2,
-                                withHeaderRow: false,
+                                rows,
+                                cols,
+                                withHeaderRow: header,
                             })
                             .run()
                     )
                 }
-            >
-                <Table className="size-4" />
-            </Tool>
+            />
             <Tool
                 label={t('secret')}
                 active={state?.secret}
@@ -170,5 +170,7 @@ export function LocationEditorToolbar({
                 <AtSign className="size-4" />
             </Tool>
         </HudToolbar>
+        <TableToolbar editor={editor} />
+        </>
     );
 }

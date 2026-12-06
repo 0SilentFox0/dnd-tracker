@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 
 import { LocationBook } from '../LocationBook';
 import { LocationRichEditor } from '../LocationRichEditor';
+import { LocationRichText } from '../LocationRichText';
 import { LocationFieldsEditor } from './LocationFieldsEditor';
 import { LocationTemplatePicker } from './LocationTemplatePicker';
 
 import { HudPill } from '@/components/hud/page';
-import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import { CommaListInput } from '@/components/ui/comma-list-input';
 import { hasDoc, hasFacts } from '@/lib/utils/world/location-tabs';
 import { applyTemplate } from '@/lib/utils/world/location-template';
@@ -116,7 +116,7 @@ export function LocationFactsTab({
             ) : null}
             {hasDoc(facts.text) ? (
                 <LocationBook>
-                    <ScenarioRichText doc={facts.text} campaignId={campaignId} />
+                    <LocationRichText doc={facts.text} campaignId={campaignId} />
                 </LocationBook>
             ) : null}
         </div>

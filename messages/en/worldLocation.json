@@ -160,7 +160,19 @@
     }
   },
   "book": {
-    "read": "Read aloud",
     "secret": "Secret · visible to the DM only"
+  },
+  "table": {
+    "rowBefore": "Row above",
+    "rowAfter": "Row below",
+    "columnBefore": "Column left",
+    "columnAfter": "Column right",
+    "deleteRow": "Delete row",
+    "deleteColumn": "Delete column",
+    "deleteTable": "Delete table",
+    "hint": "Click a cell to change rows and columns.",
+    "expand": "Expand table",
+    "title": "Table",
+    "header": "Header row"
   }
 }

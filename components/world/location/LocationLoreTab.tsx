@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { LocationBook } from './LocationBook';
 import { LocationGallery } from './LocationGallery';
 import { LocationRichEditor } from './LocationRichEditor';
+import { LocationRichText } from './LocationRichText';
 
-import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import type { RichDoc } from '@/types/scenario';
 
 export function LocationLoreTab({
@@ -34,7 +34,7 @@ export function LocationLoreTab({
             ) : (
                 <LocationBook lore>
                     {doc.content.length ? (
-                        <ScenarioRichText doc={doc} campaignId={campaignId} />
+                        <LocationRichText doc={doc} campaignId={campaignId} />
                     ) : (
                         <p className="text-sm text-hud-muted">{t('empty')}</p>
                     )}

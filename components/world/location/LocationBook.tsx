@@ -16,8 +16,10 @@ export function LocationBook({
 }) {
     const t = useTranslations('worldLocation.book');
 
+    const te = useTranslations('world.location.editor');
+
     const labels = {
-        '--loc-read-label': JSON.stringify(t('read')),
+        '--loc-read-label': JSON.stringify(te('readAloud')),
         '--loc-secret-label': JSON.stringify(t('secret')),
     } as CSSProperties;
 
