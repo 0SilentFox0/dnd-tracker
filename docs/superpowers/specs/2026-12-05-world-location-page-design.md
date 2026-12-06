@@ -59,7 +59,7 @@ Route → `lib/api/world.ts` → hook → types.
 
 ## UI (`components/world/location/`)
 
-`LocationPageDialog` (ResponsiveDialog + HUD), `LocationBanner`, `LocationTabs`, `LocationLoreTab`, `LocationFactsTab` (templates in `lib/constants/world-location-templates.ts`), `LocationInsideTab` (auto sections, manual text, DM block with battles/tracks and `RollTableBlock`), `LocationGallery`, `LocationRichEditor` (wrapper over `RichTextEditor` with a compact toolbar: heading, list, table, secret, read-aloud, callout, image, mention).
+`LocationPagePanel` (ResponsiveDialog + HUD), `LocationBanner`, `LocationTabs`, `LocationLoreTab`, `LocationFactsTab` (templates in `lib/constants/world-location-templates.ts`), `LocationInsideTab` (auto sections, manual text, DM block with battles/tracks and `RollTableBlock`), `LocationGallery`, `LocationRichEditor` (wrapper over `RichTextEditor` with a compact toolbar: heading, list, table, secret, read-aloud, callout, image, mention).
 
 Hooks in `lib/hooks/world/` (`useLocationPage`, `useLocationPageDraft`, `useLocationImageUpload`), keys in `keys.ts`. Components never import `lib/api`. The window opens from the "more" button of `MarkerBubble` for DM and players (players: read-only). The "where next" list stays as is.
 

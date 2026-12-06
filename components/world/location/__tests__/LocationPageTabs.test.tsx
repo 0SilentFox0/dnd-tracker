@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LocationPageDialog } from '../LocationPageDialog';
+import { LocationPagePanel } from '../LocationPagePanel';
 
 import { getLocationPage } from '@/lib/api/world';
 import type { WorldMarker } from '@/types/world';
@@ -74,7 +74,7 @@ const marker = { id: 'k1', name: 'Town', icon: 'city' } as WorldMarker;
 const open = () =>
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <LocationPageDialog
+            <LocationPagePanel
                 campaignId="c1"
                 marker={marker}
                 open
@@ -151,7 +151,7 @@ describe('location page tabs', () => {
         );
     });
 
-    it('opens an inside marker page in the same dialog and goes back', async () => {
+    it('opens an inside marker page in the same panel and goes back', async () => {
         vi.mocked(getLocationPage).mockImplementation(async (_c, id) =>
             id === 'k1'
                 ? response(false, {

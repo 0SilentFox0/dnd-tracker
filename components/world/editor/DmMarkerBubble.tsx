@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { LocationPageDialog } from '@/components/world/location/LocationPageDialog';
+import { LocationPagePanel } from '@/components/world/location/LocationPagePanel';
 import {
     BUBBLE_ACTIONS,
     bubbleButton,
@@ -60,8 +60,8 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
         ? maps.find((x) => x.id === marker.childMapId)
         : undefined;
 
-    const pageDialog = (
-        <LocationPageDialog
+    const pagePanel = (
+        <LocationPagePanel
             campaignId={campaignId}
             marker={marker}
             open={pageOpen}
@@ -83,7 +83,7 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
                             : undefined,
                     }}
                 />
-                {pageDialog}
+                {pagePanel}
             </>
         );
 
@@ -239,7 +239,7 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
                 onOpenChange={setCreating}
                 parentMarker={{ id: marker.id, name: marker.name }}
             />
-            {pageDialog}
+            {pagePanel}
         </MarkerBubble>
     );
 }

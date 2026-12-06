@@ -7,10 +7,18 @@ import { ArrowLeft } from 'lucide-react';
 import { LocationPageBody } from './LocationPageBody';
 
 import { HudButton } from '@/components/hud';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { HUD_SURFACE } from '@/components/hud/surface';
+import { HudPortalClassProvider } from '@/components/ui/portal-class';
+import { SideSheet } from '@/components/ui/side-sheet';
+import { useIsMobile } from '@/lib/hooks/common';
 import type { LocationMarkerRef } from '@/types/world-location';
 
-export function LocationPageDialog({
+const DESKTOP_CLASS = 'hud-form right-0 w-[min(32rem,45vw)] min-w-[22rem]';
+
+const MOBILE_CLASS =
+    'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0';
+
+export function LocationPagePanel({
     campaignId,
     marker,
     open,
@@ -25,23 +33,28 @@ export function LocationPageDialog({
 
     const tl = useTranslations('worldLocation');
 
+    const tc = useTranslations('common.ui');
+
+    const isMobile = useIsMobile();
+
     const [trail, setTrail] = useState<LocationMarkerRef[]>([]);
 
     const current = trail.at(-1) ?? marker;
 
     return (
-        <ResponsiveDialog
-            hud
-            size="lg"
-            open={open}
-            onOpenChange={(next) => {
-                if (!next) setTrail([]);
+        <HudPortalClassProvider value={HUD_SURFACE}>
+            <SideSheet
+                open={open}
+                onOpenChange={(next) => {
+                    if (!next) setTrail([]);
 
-                onOpenChange(next);
-            }}
-            title={t('dialog.title')}
-        >
-            {open ? (
+                    onOpenChange(next);
+                }}
+                title={t('dialog.title')}
+                closeLabel={tc('close')}
+                onInteractOutside={(e) => e.preventDefault()}
+                className={isMobile ? MOBILE_CLASS : DESKTOP_CLASS}
+            >
                 <div className="space-y-3">
                     {trail.length ? (
                         <HudButton
@@ -62,7 +75,7 @@ export function LocationPageDialog({
                         }}
                     />
                 </div>
-            ) : null}
-        </ResponsiveDialog>
+            </SideSheet>
+        </HudPortalClassProvider>
     );
 }

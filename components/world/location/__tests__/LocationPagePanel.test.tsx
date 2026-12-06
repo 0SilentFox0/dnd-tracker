@@ -10,7 +10,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LocationPageDialog } from '../LocationPageDialog';
+import { LocationPagePanel } from '../LocationPagePanel';
 
 import { PlayerMarkerBubble } from '@/components/world/play/PlayerMarkerBubble';
 import { getLocationPage } from '@/lib/api/world';
@@ -68,11 +68,11 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe('LocationPageDialog', () => {
+describe('LocationPagePanel', () => {
     it('loads nothing while closed', () => {
         render(
             wrap(
-                <LocationPageDialog
+                <LocationPagePanel
                     campaignId="c1"
                     marker={marker}
                     open={false}
@@ -87,7 +87,7 @@ describe('LocationPageDialog', () => {
     it('shows the lore read-only for a player', async () => {
         render(
             wrap(
-                <LocationPageDialog
+                <LocationPagePanel
                     campaignId="c1"
                     marker={marker}
                     open
@@ -108,7 +108,7 @@ describe('LocationPageDialog', () => {
 
         render(
             wrap(
-                <LocationPageDialog
+                <LocationPagePanel
                     campaignId="c1"
                     marker={marker}
                     open
@@ -127,7 +127,7 @@ describe('LocationPageDialog', () => {
 
         render(
             wrap(
-                <LocationPageDialog
+                <LocationPagePanel
                     campaignId="c1"
                     marker={marker}
                     open
@@ -141,7 +141,7 @@ describe('LocationPageDialog', () => {
 });
 
 describe('PlayerMarkerBubble page action', () => {
-    it('opens the page dialog from the bubble', async () => {
+    it('opens the page panel from the bubble', async () => {
         render(
             wrap(
                 <PlayerMarkerBubble
@@ -162,5 +162,64 @@ describe('PlayerMarkerBubble page action', () => {
             expect(getLocationPage).toHaveBeenCalledWith('c1', 'k1')
         );
         expect(await screen.findByText('Founded by dwarves')).toBeTruthy();
+    });
+});
+
+describe('LocationPagePanel non-modal behaviour', () => {
+    const renderOpen = (onOpenChange = vi.fn()) =>
+        render(
+            wrap(
+                <div>
+                    <button type="button">map-marker</button>
+                    <LocationPagePanel
+                        campaignId="c1"
+                        marker={marker}
+                        open
+                        onOpenChange={onOpenChange}
+                    />
+                </div>
+            )
+        );
+
+    it('does not block the map: no overlay, outside click keeps it open', async () => {
+        const onOpenChange = vi.fn();
+
+        renderOpen(onOpenChange);
+        await screen.findByText('Founded by dwarves');
+
+        expect(
+            document.querySelector('[data-slot="dialog-overlay"]')
+        ).toBeNull();
+
+        fireEvent.pointerDown(screen.getByText('map-marker'));
+        fireEvent.click(screen.getByText('map-marker'));
+
+        expect(onOpenChange).not.toHaveBeenCalled();
+        expect(document.body.style.pointerEvents).not.toBe('none');
+    });
+
+    it('closes with the close button and Escape', async () => {
+        const onOpenChange = vi.fn();
+
+        renderOpen(onOpenChange);
+        await screen.findByText('Founded by dwarves');
+
+        fireEvent.click(screen.getByRole('button', { name: /close/i }));
+
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+
+        onOpenChange.mockClear();
+        fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+
+    it('labels the panel by its title', async () => {
+        renderOpen();
+        await screen.findByText('Founded by dwarves');
+
+        expect(
+            screen.getByRole('dialog', { name: /dialog.title|Location page/ })
+        ).toBeTruthy();
     });
 });
