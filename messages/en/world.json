@@ -81,6 +81,8 @@
     "colorDefault": "Default"
   },
   "toolbar": {
+    "show": "Show tools",
+    "hide": "Hide tools",
     "group": "Tools",
     "select": "Select",
     "point": "Point",
@@ -130,7 +132,7 @@
   },
   "removeMarker": {
     "title": "Delete “{name}”?",
-    "descriptionPlain": "The marker will be deleted.",
+    "descriptionPlain": "The marker and its page will be deleted.",
     "descriptionChild": "The linked map and all nested maps, with their markers and images, will be deleted together with the marker."
   },
   "notes": {
@@ -278,11 +280,7 @@
     "more": "Read more",
     "openMap": "Open map",
     "close": "Close",
-    "createMap": "Create a map for this place",
-    "open": "Open",
-    "moveMap": "Move map…",
-    "redraw": "Redraw",
-    "mapBlock": "Nested map"
+    "moveMap": "Move map…"
   },
   "moveMap": {
     "title": "Move map to a place"
@@ -294,6 +292,17 @@
     "kindPoint": "Points",
     "kindZone": "Zones",
     "legend": "Filters"
+  },
+  "viewControls": {
+    "show": "Show map controls",
+    "hide": "Hide map controls",
+    "tips": {
+      "tree": "Show or hide the map tree",
+      "layers": "Show or hide the layers panel",
+      "build": "Draw and edit markers, zones and layers",
+      "play": "Move heroes and run travel",
+      "eyes": "See the map as a hero does; the key cycles heroes"
+    }
   },
   "mode": {
     "label": "Mode",
@@ -426,9 +435,6 @@
       "saving": "Saving",
       "dirty": "Unsaved changes"
     },
-    "dialog": {
-      "title": "Location page"
-    },
     "banner": {
       "add": "Add banner",
       "replace": "Replace banner",
@@ -450,7 +456,6 @@
       "formatting": "Formatting",
       "heading": "Heading",
       "list": "List",
-      "table": "Table",
       "secret": "Secret for the DM",
       "readAloud": "Read aloud",
       "callout": "Callout",

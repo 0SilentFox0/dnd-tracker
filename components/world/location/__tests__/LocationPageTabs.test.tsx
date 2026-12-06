@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LocationPageDialog } from '../LocationPageDialog';
+import { LocationPagePanel } from '../LocationPagePanel';
 
 import { getLocationPage } from '@/lib/api/world';
 import type { WorldMarker } from '@/types/world';
@@ -74,7 +74,7 @@ const marker = { id: 'k1', name: 'Town', icon: 'city' } as WorldMarker;
 const open = () =>
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <LocationPageDialog
+            <LocationPagePanel
                 campaignId="c1"
                 marker={marker}
                 open
@@ -84,7 +84,7 @@ const open = () =>
     );
 
 const tabNames = () =>
-    screen.queryAllByRole('button').map((b) => b.textContent ?? '');
+    screen.queryAllByRole('tab').map((b) => b.textContent ?? '');
 
 beforeEach(() => {
     vi.mocked(getLocationPage).mockResolvedValue(response(false));
@@ -151,7 +151,7 @@ describe('location page tabs', () => {
         );
     });
 
-    it('opens an inside marker page in the same dialog and goes back', async () => {
+    it('opens an inside marker page in the same panel and goes back', async () => {
         vi.mocked(getLocationPage).mockImplementation(async (_c, id) =>
             id === 'k1'
                 ? response(false, {
@@ -181,5 +181,41 @@ describe('location page tabs', () => {
         expect(
             await screen.findByText('worldLocation.tabs.inside')
         ).toBeTruthy();
+    });
+
+    it('renders an accessible tab ribbon with roving keyboard selection', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(response(true));
+        open();
+
+        await screen.findByTestId('editor');
+
+        const tabs = screen.getAllByRole('tab');
+
+        expect(screen.getByRole('tablist')).toBeTruthy();
+        expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+        expect(tabs[0].getAttribute('tabindex')).toBe('0');
+        expect(tabs[1].getAttribute('tabindex')).toBe('-1');
+
+        fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
+
+        const after = screen.getAllByRole('tab');
+
+        expect(after[1].getAttribute('aria-selected')).toBe('true');
+        expect(
+            screen.getByRole('tabpanel').getAttribute('aria-labelledby')
+        ).toBe(after[1].id);
+    });
+
+    it('shows the name once in the title row and a kind chip on the banner', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(
+            response(false, { kind: 'city' })
+        );
+        open();
+
+        expect(
+            await screen.findByText('worldLocation.templates.city.name')
+        ).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Town' })).toBeTruthy();
+        expect(screen.getAllByText('Town')).toHaveLength(1);
     });
 });

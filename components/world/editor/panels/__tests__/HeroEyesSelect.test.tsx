@@ -13,15 +13,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HeroEyesSelect } from '../HeroEyesSelect';
 
-import { render } from '@/components/ui/__tests__/uk-intl';
+import { render as renderUk } from '@/components/ui/__tests__/uk-intl';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import * as api from '@/lib/api/world';
 import { useHeroEyes } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-
-vi.mock(
-    '@/components/ui/select-field',
-    () => import('@/components/ui/__tests__/select-field-mock')
-);
 
 enableRealIntl();
 
@@ -32,46 +28,44 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+const render = (ui: React.ReactElement) =>
+    renderUk(<TooltipProvider>{ui}</TooltipProvider>);
+
 const heroes = [{ id: 'h1', name: 'Aria', avatar: null }];
 
 describe('HeroEyesSelect', () => {
-    it('reports the chosen hero and null for the DM view', () => {
+    it('is an icon button whose popover lists the DM view and heroes', () => {
         const onChange = vi.fn();
 
         render(
             <HeroEyesSelect heroes={heroes} value={null} onChange={onChange} />
         );
-        fireEvent.change(screen.getByLabelText('Очима героя'), {
-            target: { value: 'h1' },
-        });
+
+        const trigger = screen.getByRole('button', { name: 'Очима героя' });
+
+        expect(trigger.textContent).toBe('');
+
+        fireEvent.click(trigger);
+        fireEvent.click(screen.getByRole('radio', { name: 'Aria' }));
 
         expect(onChange).toHaveBeenLastCalledWith('h1');
+    });
 
-        cleanup();
+    it('marks the chosen hero and returns to the DM view with null', () => {
+        const onChange = vi.fn();
+
         render(
             <HeroEyesSelect heroes={heroes} value="h1" onChange={onChange} />
         );
-        fireEvent.change(screen.getByLabelText('Очима героя'), {
-            target: { value: '' },
-        });
+        fireEvent.click(screen.getByRole('button', { name: 'Очима героя' }));
+
+        expect(
+            screen.getByRole('radio', { name: 'Aria' }).getAttribute('aria-checked')
+        ).toBe('true');
+
+        fireEvent.click(screen.getByRole('radio', { name: 'Вигляд ДМ' }));
 
         expect(onChange).toHaveBeenLastCalledWith(null);
-    });
-});
-
-describe('HeroEyesSelect layout', () => {
-    it('is full width below lg and shrinks to content on lg', () => {
-        render(
-            <HeroEyesSelect heroes={heroes} value={null} onChange={vi.fn()} />
-        );
-
-        const label = screen.getByLabelText('Очима героя')
-            .parentElement as HTMLElement;
-
-        expect(label.className).toContain('w-full');
-        expect(label.className).toContain('lg:w-auto');
-        expect(label.className).toContain('min-w-0');
-        expect(label.className).toContain('max-w-full');
     });
 });
 

@@ -4,10 +4,10 @@ import type { EditorPage } from './types';
 
 import { LayerLegend } from '@/components/world/nav/LayerLegend';
 import { TrailLegend } from '@/components/world/nav/TrailLegend';
-import { WorldFilterLegend } from '@/components/world/nav/WorldFilterLegend';
 
-export function EditorLegends({ page }: { page: EditorPage }) {
-    const { editor, trail, isDesktop } = page;
+/** Layer and trail filter chips for the toolbar popover; null when the map has nothing to filter. */
+export function editorFilters(page: EditorPage) {
+    const { editor, trail } = page;
 
     const { eyes } = editor.tools;
 
@@ -27,7 +27,7 @@ export function EditorLegends({ page }: { page: EditorPage }) {
     if (legendLayers.items.length === 0 && !showTrailLegend) return null;
 
     return (
-        <WorldFilterLegend compact={!isDesktop}>
+        <div className="world-map-filter-sheet">
             <LayerLegend
                 layers={legendLayers.items}
                 hidden={legendLayers.hidden}
@@ -42,6 +42,6 @@ export function EditorLegends({ page }: { page: EditorPage }) {
                     onToggle={trail.toggle}
                 />
             )}
-        </WorldFilterLegend>
+        </div>
     );
 }

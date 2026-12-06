@@ -8,6 +8,7 @@ import { toEnemyPin } from '@/lib/server/world/enemy-store';
 import { ownedMap } from '@/lib/server/world/map-handlers';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
+import { loadOwned } from '@/lib/utils/api/load-owned';
 import { parseBody } from '@/lib/utils/api/parse-body';
 
 async function ownedEnemy(campaignId: string, mapId: string, enemyId: string) {
@@ -24,6 +25,18 @@ async function ownedEnemy(campaignId: string, mapId: string, enemyId: string) {
 
     return enemy;
 }
+
+export const ownedEnemyPin = (campaignId: string, enemyId: string) =>
+    loadOwned(
+        prisma.worldEnemyPin
+            .findUnique({
+                where: { id: enemyId },
+                include: { map: { select: { campaignId: true } } },
+            })
+            .then((e) => e && { ...e, campaignId: e.map.campaignId }),
+        campaignId,
+        API_ERRORS.WORLD_ENEMY_NOT_FOUND
+    );
 
 export function enemyCreateHandler(
     req: Request,

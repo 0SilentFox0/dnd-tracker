@@ -39,21 +39,14 @@ const POINT_DEBOUNCE_MS = 400;
 
 const POINT_DEBOUNCE_DIST = 0.02;
 
-// the Ukrainian letters sit on the same physical keys
-
+// physical keys, so the shortcuts work on any keyboard layout
 export const TOOL_HOTKEYS: Record<string, WorldTool> = {
-    v: 'select',
-    м: 'select',
-    p: 'point',
-    з: 'point',
-    z: 'zone',
-    я: 'zone',
-    e: 'entry',
-    у: 'entry',
-    m: 'move',
-    ь: 'move',
-    x: 'enemy',
-    ч: 'enemy',
+    KeyV: 'select',
+    KeyP: 'point',
+    KeyZ: 'zone',
+    KeyE: 'entry',
+    KeyM: 'move',
+    KeyX: 'enemy',
 };
 
 export function useMapDrawing(
@@ -103,7 +96,7 @@ export function useMapDrawing(
             )
                 return;
 
-            const hotkey = TOOL_HOTKEYS[e.key.toLowerCase()];
+            const hotkey = TOOL_HOTKEYS[e.code];
 
             if (hotkey) {
                 if (allowed.includes(hotkey)) setTool(hotkey);

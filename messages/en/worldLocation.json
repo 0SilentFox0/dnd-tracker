@@ -1,7 +1,8 @@
 {
   "tabs": {
     "facts": "Facts",
-    "inside": "Inside"
+    "inside": "Inside",
+    "settings": "Settings"
   },
   "facts": {
     "tags": "Tags",
@@ -36,7 +37,8 @@
       "active": "Active",
       "completed": "Completed",
       "failed": "Failed"
-    }
+    },
+    "dmOnly": "DM only"
   },
   "gallery": {
     "title": "Gallery",
@@ -140,5 +142,37 @@
         "resources": "Resources"
       }
     }
+  },
+  "links": {
+    "battles": "Battles",
+    "tracks": "Music",
+    "addBattle": "Add battle",
+    "addTrack": "Add track",
+    "launch": "Launch",
+    "show": "Show on screen",
+    "play": "Play",
+    "remove": "Remove",
+    "missing": "Missing",
+    "battleFailed": "Could not launch the battle",
+    "status": {
+      "prepared": "Prepared",
+      "active": "Active",
+      "completed": "Completed"
+    }
+  },
+  "book": {
+    "secret": "Secret · visible to the DM only"
+  },
+  "table": {
+    "rowBefore": "Row above",
+    "rowAfter": "Row below",
+    "columnBefore": "Column left",
+    "columnAfter": "Column right",
+    "deleteRow": "Delete row",
+    "deleteColumn": "Delete column",
+    "deleteTable": "Delete table",
+    "expand": "Expand table",
+    "title": "Table",
+    "header": "Header row"
   }
 }

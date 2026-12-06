@@ -47,7 +47,7 @@ describe('FileDropZone', () => {
         const onFile = vi.fn();
 
         const { container } = render(
-            <FileDropZone accept=".json" onFile={onFile} label="Drop" disabled />
+            <FileDropZone accept=".json" onFile={onFile} label="Drop" state={{ disabled: true }} />
         );
 
         drop(container.firstElementChild as Element, [json]);

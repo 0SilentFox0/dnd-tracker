@@ -22,7 +22,7 @@ export function FileStep({ wizard }: { wizard: CompendiumImportController }) {
                 accept=".json,application/json"
                 label={t('drop')}
                 hint={t('csvHint')}
-                busy={busy}
+                state={{ busy }}
                 file={
                     file
                         ? {

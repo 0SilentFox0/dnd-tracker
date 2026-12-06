@@ -2,6 +2,7 @@
 
 import { type ReactNode, useRef } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { XIcon } from 'lucide-react';
 
 import { useHudPortalClass } from '@/components/ui/portal-class';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,7 @@ export function SideSheet({
     title,
     onInteractOutside,
     keepMounted,
+    closeLabel,
     className,
     children,
 }: {
@@ -20,6 +22,7 @@ export function SideSheet({
     title: ReactNode;
     onInteractOutside?: (e: Event) => void;
     keepMounted?: boolean;
+    closeLabel?: string;
     className?: string;
     children?: ReactNode;
 }) {
@@ -45,14 +48,25 @@ export function SideSheet({
                         contentRef.current?.focus();
                     }}
                     className={cn(
-                        'fixed inset-y-0 z-40 flex flex-col border-l border-hud-line bg-hud-panel shadow-[-12px_0_40px_rgba(0,0,0,.6)] outline-none data-[state=closed]:hidden',
+                        'fixed inset-y-0 z-40 flex flex-col border-l border-hud-line bg-hud-panel shadow-[-12px_0_40px_rgba(0,0,0,.6)] outline-none',
+                        keepMounted && 'data-[state=closed]:hidden',
                         hudClass,
                         className
                     )}
                 >
-                    <DialogPrimitive.Title className="hud-sc h-12 shrink-0 border-b border-hud-line px-4 text-xl leading-[48px] font-normal text-hud-ink">
-                        {title}
-                    </DialogPrimitive.Title>
+                    <div className="flex shrink-0 items-center border-b border-hud-line">
+                        <DialogPrimitive.Title className="hud-sc h-12 min-w-0 flex-1 truncate px-4 text-xl leading-[48px] font-normal text-hud-ink">
+                            {title}
+                        </DialogPrimitive.Title>
+                        {closeLabel ? (
+                            <DialogPrimitive.Close
+                                aria-label={closeLabel}
+                                className="ds-interactive mr-2 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:text-hud-ink"
+                            >
+                                <XIcon className="size-4" aria-hidden />
+                            </DialogPrimitive.Close>
+                        ) : null}
+                    </div>
                     <div className="min-h-0 flex-1 overflow-y-auto p-4">
                         {children}
                     </div>

@@ -6,6 +6,7 @@ import { cleanupBattleSnapshots } from '@/lib/server/battles/cleanup';
 import { cleanupStaleDemoCopies } from '@/lib/server/demo';
 import { cleanupReadNotifications } from '@/lib/server/notifications/cleanup';
 import { rollupAndPrune } from '@/lib/server/ops/rollup';
+import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { bearerToken } from '@/lib/utils/api/bearer';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -32,6 +33,12 @@ export async function GET(request: Request) {
 
         const demoCopies = await cleanupStaleDemoCopies();
 
+        const locationFiles = await sweepAllOrphanLocationFiles().catch((err) => {
+            logger.warn('[world] location sweep failed', {}, err);
+
+            return { locationFilesDeleted: 0 };
+        });
+
         await rollupAndPrune(new Date(), { lookbackHours: 47 }).catch((err) =>
             logger.warn('[ops] rollup safety net failed', {}, err)
         );
@@ -42,6 +49,7 @@ export async function GET(request: Request) {
             ...notifications,
             battleSnapshotsDeleted: battleSnapshots.snapshots,
             demoCopiesDeleted: demoCopies.deleted,
+            ...locationFiles,
         });
     } catch (error) {
         return handleApiError(error, { action: 'assistant cleanup' });

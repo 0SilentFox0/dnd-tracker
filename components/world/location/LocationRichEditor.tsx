@@ -4,11 +4,12 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 
+import { LocationTable } from './table/location-table';
+import { LocationBook } from './LocationBook';
 import { LocationEditorToolbar } from './LocationEditorToolbar';
 
-import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextEditor';
-import { Input } from '@/components/ui/input';
+import { HiddenFileInput } from '@/components/ui/file-button';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { useAutoMentionIndex, useMentionSearch } from '@/lib/hooks/scenario';
 import { useLocationImageUpload } from '@/lib/hooks/world';
@@ -18,11 +19,13 @@ export function LocationRichEditor({
     campaignId,
     doc,
     label,
+    lore = false,
     onChange,
 }: {
     campaignId: string;
     doc: RichDoc;
     label?: string;
+    lore?: boolean;
     onChange: (doc: RichDoc) => void;
 }) {
     const t = useTranslations('world.location');
@@ -44,8 +47,8 @@ export function LocationRichEditor({
 
     const input = useRef<HTMLInputElement>(null);
 
-    const onFile = async (file: File | undefined) => {
-        if (!file || !editor) return;
+    const onFile = async (file: File) => {
+        if (!editor) return;
 
         try {
             const src = await upload(file, 'inline');
@@ -72,29 +75,22 @@ export function LocationRichEditor({
                     onInsert: () => input.current?.click(),
                 }}
             />
-            <Input
+            <HiddenFileInput
                 ref={input}
-                type="file"
                 accept="image/jpeg,image/png,image/webp"
-                aria-label={t('editor.image')}
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                    void onFile(e.target.files?.[0]);
-                    e.target.value = '';
-                }}
+                inputLabel={t('editor.image')}
+                onFile={(f) => void onFile(f)}
             />
-            <ScenarioBook variant="inline" theme="dark">
-                <div className="text-hud-ink">
-                    <RichTextEditor
-                        doc={doc}
-                        label={label ?? t('lore.editorLabel')}
-                        mentions={mentions}
-                        onChange={onChange}
-                        onReady={setEditor}
-                    />
-                </div>
-            </ScenarioBook>
+            <LocationBook lore={lore}>
+                <RichTextEditor
+                    doc={doc}
+                    label={label ?? t('lore.editorLabel')}
+                    tableNode={LocationTable}
+                    mentions={mentions}
+                    onChange={onChange}
+                    onReady={setEditor}
+                />
+            </LocationBook>
         </div>
     );
 }

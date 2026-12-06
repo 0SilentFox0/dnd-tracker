@@ -15,7 +15,14 @@ export const worldKeys = {
         ['world-trail', campaignId, mapId] as const,
 };
 
+export const enemyPageKeys = {
+    detail: (campaignId: string, enemyId: string) =>
+        ['world-enemy-page', campaignId, enemyId] as const,
+};
+
 export const locationPageKeys = {
+    all: (campaignId: string) =>
+        ['world-location-page', campaignId] as const,
     detail: (campaignId: string, markerId: string) =>
         ['world-location-page', campaignId, markerId] as const,
 };

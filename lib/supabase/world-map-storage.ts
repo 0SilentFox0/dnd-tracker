@@ -34,3 +34,7 @@ export const ownedLocationPath = (campaignId: string, url: string) =>
     worldMaps.ownedPath(locationOwner(campaignId), url);
 export const removeLocationFiles = (campaignId: string, urls: string[]) =>
     worldMaps.remove(locationOwner(campaignId), urls);
+export const listLocationFiles = (campaignId: string) =>
+    worldMaps.list(locationOwner(campaignId));
+export const removeLocationObjects = (campaignId: string, names: string[]) =>
+    worldMaps.removeNames(locationOwner(campaignId), names);

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { RichDoc } from '@/types/scenario';
 import type { MarkerKind, WorldMarker } from '@/types/world';
 
@@ -12,12 +14,6 @@ export interface LocationFacts {
     text: RichDoc;
 }
 
-export interface LocationRollTable {
-    id: string;
-    title: string;
-    rows: string[];
-}
-
 export interface LocationPage {
     markerId: string;
     bannerUrl: string | null;
@@ -28,19 +24,25 @@ export interface LocationPage {
     inside: RichDoc;
     battleIds: string[];
     trackIds: string[];
-    rollTables: LocationRollTable[];
     version: number;
 }
 
 export type LocationPageForPlayer = Omit<
     LocationPage,
-    'battleIds' | 'trackIds' | 'rollTables'
+    'battleIds' | 'trackIds'
 >;
 
 export type LocationPageUpdate = Partial<
     Pick<
         LocationPage,
-        'bannerUrl' | 'gallery' | 'kind' | 'lore' | 'facts' | 'inside'
+        | 'bannerUrl'
+        | 'gallery'
+        | 'kind'
+        | 'lore'
+        | 'facts'
+        | 'inside'
+        | 'battleIds'
+        | 'trackIds'
     >
 > & { expectedVersion: number };
 
@@ -72,8 +74,16 @@ export interface LocationPageResponse {
 
 export type LocationPageSaveResponse = Omit<LocationPageResponse, 'collected'>;
 
-export type LocationTab = 'lore' | 'facts' | 'inside';
+export type LocationTab = 'lore' | 'facts' | 'inside' | 'notes' | 'settings';
+
+/** DM-only tab content injected by the editor; absent for players and nested pages. */
+export interface LocationDmTabs {
+    notes: ReactNode;
+    settings: ReactNode;
+}
 
 export type LocationMarkerRef = Pick<WorldMarker, 'id' | 'name' | 'icon'> & {
     kind?: MarkerKind;
+    /** The id is a DM-only enemy pin, not a marker. */
+    enemy?: boolean;
 };

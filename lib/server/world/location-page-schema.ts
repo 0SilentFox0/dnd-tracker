@@ -5,6 +5,7 @@ import {
     LOCATION_FIELD_VALUE_MAX,
     LOCATION_FIELDS_MAX,
     LOCATION_GALLERY_MAX,
+    LOCATION_LINKS_MAX,
     LOCATION_PAGE_MAX_BYTES,
     LOCATION_TAG_MAX,
     LOCATION_TAGS_MAX,
@@ -46,6 +47,11 @@ const factsSchema = z.object({
     text: richDocSchema,
 });
 
+const uniqueIds = z
+    .array(z.string().min(1).max(40))
+    .max(LOCATION_LINKS_MAX)
+    .refine((ids) => new Set(ids).size === ids.length);
+
 export const updateLocationPageSchema = z
     .object({
         expectedVersion: z.number().int().min(0),
@@ -58,6 +64,8 @@ export const updateLocationPageSchema = z
         lore: richDocSchema.optional(),
         facts: factsSchema.optional(),
         inside: richDocSchema.optional(),
+        battleIds: uniqueIds.optional(),
+        trackIds: uniqueIds.optional(),
     })
     .refine(
         (b) =>

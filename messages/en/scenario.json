@@ -41,7 +41,12 @@
   },
   "battlePicker": {
     "empty": "No battles",
-    "title": "Battle for the paragraph"
+    "title": "Battle for the paragraph",
+    "status": {
+      "prepared": "prepared",
+      "active": "in progress",
+      "completed": "completed"
+    }
   },
   "bindings": {
     "battle": "Battle",

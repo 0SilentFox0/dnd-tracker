@@ -78,7 +78,7 @@ describe('demo visual tours', () => {
             clickFromTarget: 'world.marker',
         });
         expect(by('world', 'notes')).toMatchObject({
-            clickFromTarget: 'world.more',
+            clickFromTarget: 'world.page',
         });
         expect(by('battle', 'topbar')).toMatchObject({
             clickFromTarget: 'battle.start',

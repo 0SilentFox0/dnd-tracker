@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { LocationPageDialog } from '@/components/world/location/LocationPageDialog';
+import { LocationPagePanel } from '@/components/world/location/LocationPagePanel';
 import { MarkerBubble } from '@/components/world/nav/MarkerBubble';
 import type { WorldMarker } from '@/types/world';
 
@@ -28,7 +28,7 @@ export function PlayerMarkerBubble({
                 actions={{ ...actions, onOpenPage: () => setPageOpen(true) }}
                 embedded={embedded}
             />
-            <LocationPageDialog
+            <LocationPagePanel
                 campaignId={campaignId}
                 marker={marker}
                 open={pageOpen}

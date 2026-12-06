@@ -2,13 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 
+import { LocationBook } from '../LocationBook';
 import { LocationRichEditor } from '../LocationRichEditor';
+import { LocationRichText } from '../LocationRichText';
 import { LocationFieldsEditor } from './LocationFieldsEditor';
 import { LocationTemplatePicker } from './LocationTemplatePicker';
 
 import { HudPill } from '@/components/hud/page';
-import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
-import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import { CommaListInput } from '@/components/ui/comma-list-input';
 import { hasDoc, hasFacts } from '@/lib/utils/world/location-tabs';
 import { applyTemplate } from '@/lib/utils/world/location-template';
@@ -90,7 +90,7 @@ export function LocationFactsTab({
     return (
         <div className="space-y-4">
             {facts.tags.length ? (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap justify-center gap-1.5">
                     {facts.tags.map((tag) => (
                         <HudPill key={tag} tone="meta">
                             {tag}
@@ -99,24 +99,25 @@ export function LocationFactsTab({
                 </div>
             ) : null}
             {facts.fields.length ? (
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                <dl className="space-y-1.5 text-sm">
                     {facts.fields.map((f, i) => (
-                        <div key={i} className="contents">
+                        <div key={i} className="flex items-baseline gap-2">
                             <dt className="text-hud-muted">{f.key}</dt>
-                            <dd className="text-hud-ink">{f.value}</dd>
+                            <span
+                                aria-hidden
+                                className="flex-1 border-b border-dotted border-hud-faint-deco"
+                            />
+                            <dd className="text-right text-hud-ink">
+                                {f.value}
+                            </dd>
                         </div>
                     ))}
                 </dl>
             ) : null}
             {hasDoc(facts.text) ? (
-                <ScenarioBook variant="inline" theme="dark">
-                    <div className="text-hud-ink">
-                        <ScenarioRichText
-                            doc={facts.text}
-                            campaignId={campaignId}
-                        />
-                    </div>
-                </ScenarioBook>
+                <LocationBook>
+                    <LocationRichText doc={facts.text} campaignId={campaignId} />
+                </LocationBook>
             ) : null}
         </div>
     );

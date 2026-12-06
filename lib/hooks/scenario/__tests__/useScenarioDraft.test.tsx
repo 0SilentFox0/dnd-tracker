@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api/client';
 import * as api from '@/lib/api/scenario';
 import { useScenarioDraft } from '@/lib/hooks/scenario';
+import { locationPageKeys } from '@/lib/hooks/world';
 import type { ScenarioPage } from '@/types/scenario';
 
 vi.mock('@/lib/api/scenario', () => ({
@@ -65,6 +66,29 @@ describe('useScenarioDraft', () => {
             content: rename('ab')(page.content),
         });
         expect(result.current.state).toBe('saved');
+    });
+
+    it('збереження сторінки інвалідує кеш сторінок локацій кампанії', async () => {
+        vi.mocked(api.saveScenarioContent).mockResolvedValue({ version: 2 });
+
+        const client = new QueryClient();
+
+        const spy = vi.spyOn(client, 'invalidateQueries');
+
+        const { result } = renderHook(() => useScenarioDraft('c', page), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>
+                    {children}
+                </QueryClientProvider>
+            ),
+        });
+
+        act(() => result.current.setContent(rename('a')));
+        await act(async () => vi.advanceTimersByTimeAsync(1500));
+
+        expect(spy).toHaveBeenCalledWith({
+            queryKey: locationPageKeys.all('c'),
+        });
     });
 
     it('правка під час збереження йде другим PUT з новою версією', async () => {

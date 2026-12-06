@@ -143,6 +143,24 @@ export const saveLocationPage = (
         data
     );
 
+export const getEnemyPage = (campaignId: string, enemyId: string) =>
+    campaignGet<LocationPageResponse>(
+        campaignId,
+        `/world/enemies/${enemyId}/page`,
+        { cache: 'no-store' }
+    );
+
+export const saveEnemyPage = (
+    campaignId: string,
+    enemyId: string,
+    data: LocationPageUpdate
+) =>
+    campaignPut<LocationPageSaveResponse>(
+        campaignId,
+        `/world/enemies/${enemyId}/page`,
+        data
+    );
+
 export const discardWorldMapUpload = (campaignId: string, imageUrl: string) =>
     campaignPost<{ ok: true }>(campaignId, '/world/discard-upload', {
         imageUrl,

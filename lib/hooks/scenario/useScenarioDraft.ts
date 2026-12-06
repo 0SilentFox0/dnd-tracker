@@ -11,6 +11,7 @@ import { getScenarioPage, saveScenarioContent } from '@/lib/api/scenario';
 import { SCENARIO_AUTOSAVE_MS } from '@/lib/constants/scenario';
 import { registerAssistantBeforeApply } from '@/lib/hooks/ai/useAssistantEffects';
 import { useOptionalNotify } from '@/lib/hooks/common';
+import { locationPageKeys } from '@/lib/hooks/world';
 import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
 
 export type DraftState = 'saved' | 'dirty' | 'saving' | 'error' | 'conflict';
@@ -82,6 +83,10 @@ export function useScenarioDraft(campaignId: string, page: ScenarioPage) {
             }
 
             r.version = version;
+            void queryClient.invalidateQueries({
+                queryKey: locationPageKeys.all(campaignId),
+                refetchType: 'none',
+            });
             queryClient.setQueryData<ScenarioPage>(
                 scenarioKeys.page(campaignId, page.id),
                 (old) => old && { ...old, content: sent, version }

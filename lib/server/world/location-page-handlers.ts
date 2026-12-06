@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { prisma } from '@/lib/db';
 import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
 import { loadLocationCollected } from '@/lib/server/world/location-inside';
 import {
@@ -9,8 +10,9 @@ import {
 } from '@/lib/server/world/location-page-access';
 import { updateLocationPageSchema } from '@/lib/server/world/location-page-schema';
 import {
+    type LocationSubject,
     readLocationPage,
-    readLocationPageMeta,
+    readLocationPageVersion,
     saveLocationPage,
 } from '@/lib/server/world/location-page-store';
 import { ownedMarker } from '@/lib/server/world/map-handlers';
@@ -20,6 +22,7 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { fromJson } from '@/lib/utils/common/json';
 import { toPlayerPage } from '@/lib/utils/world/location-page-view';
 import type { RichDoc, RichNode } from '@/types/scenario';
 import type {
@@ -51,6 +54,70 @@ function locationImagesOwned(
     );
 }
 
+type PreviousPage = {
+    bannerUrl: string | null
+    gallery: string[]
+    battleIds: string[]
+    trackIds: string[]
+};
+
+const EMPTY_PREVIOUS: PreviousPage = {
+    bannerUrl: null,
+    gallery: [],
+    battleIds: [],
+    trackIds: [],
+};
+
+async function readPreviousPage(
+    subject: LocationSubject
+): Promise<PreviousPage> {
+    const row = await prisma.worldLocationPage.findUnique({
+        where: subject,
+        select: {
+            bannerUrl: true,
+            gallery: true,
+            battleIds: true,
+            trackIds: true,
+        },
+    });
+
+    return {
+        bannerUrl: row?.bannerUrl ?? null,
+        gallery: row ? fromJson<string[]>(row.gallery) : [],
+        battleIds: row?.battleIds ?? [],
+        trackIds: row?.trackIds ?? [],
+    };
+}
+
+async function linksOwned(
+    campaignId: string,
+    patch: { battleIds?: string[]; trackIds?: string[] },
+    previous: Pick<PreviousPage, 'battleIds' | 'trackIds'>
+) {
+    const battleIds = (patch.battleIds ?? []).filter(
+        (id) => !previous.battleIds.includes(id)
+    );
+
+    const trackIds = (patch.trackIds ?? []).filter(
+        (id) => !previous.trackIds.includes(id)
+    );
+
+    const [battles, tracks] = await Promise.all([
+        battleIds.length
+            ? prisma.battleScene.count({
+                  where: { campaignId, id: { in: battleIds } },
+              })
+            : 0,
+        trackIds.length
+            ? prisma.campaignTrack.count({
+                  where: { campaignId, id: { in: trackIds } },
+              })
+            : 0,
+    ]);
+
+    return battles === battleIds.length && tracks === trackIds.length;
+}
+
 export async function getLocationPageHandler(
     campaignId: string,
     markerId: string
@@ -76,7 +143,7 @@ export async function getLocationPageHandler(
             return errorResponse(API_ERRORS.WORLD_MARKER_NOT_FOUND, 404);
 
         const [page, collected] = await Promise.all([
-            readLocationPage(markerId),
+            readLocationPage({ markerId }),
             loadLocationCollected(campaignId, row, scope),
         ]);
 
@@ -90,6 +157,74 @@ export async function getLocationPageHandler(
     }
 }
 
+export async function saveSubjectPage(
+    req: Request,
+    campaignId: string,
+    subject: LocationSubject
+) {
+    const body = await parseBody(updateLocationPageSchema, req);
+
+    if (body instanceof NextResponse) return body;
+
+    const { expectedVersion, ...patch } = body;
+
+    if (
+        (patch.bannerUrl && !ownedLocationPath(campaignId, patch.bannerUrl)) ||
+        patch.gallery?.some((url) => !ownedLocationPath(campaignId, url)) ||
+        !locationImagesOwned(campaignId, patch)
+    )
+        return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
+
+    const needsPrevious =
+        'bannerUrl' in patch ||
+        'gallery' in patch ||
+        'battleIds' in patch ||
+        'trackIds' in patch;
+
+    const previous = needsPrevious
+        ? await readPreviousPage(subject)
+        : EMPTY_PREVIOUS;
+
+    if (!(await linksOwned(campaignId, patch, previous)))
+        return errorResponse(API_ERRORS.WORLD_LINK_FOREIGN, 400);
+
+    const trackFiles = 'bannerUrl' in patch || 'gallery' in patch;
+
+    const saved = await saveLocationPage(subject, expectedVersion, patch);
+
+    if (!saved) {
+        return errorResponse(API_ERRORS.WORLD_LOCATION_CONFLICT, 409, {
+            currentVersion: await readLocationPageVersion(subject),
+        });
+    }
+
+    const kept = new Set([saved.bannerUrl, ...saved.gallery]);
+
+    const dropped = trackFiles
+        ? [
+              ...(patch.bannerUrl !== undefined && previous.bannerUrl
+                  ? [previous.bannerUrl]
+                  : []),
+              ...(patch.gallery ? previous.gallery : []),
+          ].filter(
+              (url) => !kept.has(url) && ownedLocationPath(campaignId, url)
+          )
+        : [];
+
+    await Promise.all(
+        [...new Set(dropped)].map((url) =>
+            discardUnusedLocationFile(campaignId, url).catch(() => undefined)
+        )
+    );
+
+    const response: LocationPageSaveResponse = {
+        page: saved,
+        canEdit: true,
+    };
+
+    return NextResponse.json(response);
+}
+
 export function putLocationPageHandler(
     req: Request,
     campaignId: string,
@@ -100,62 +235,6 @@ export function putLocationPageHandler(
 
         if (owned instanceof NextResponse) return owned;
 
-        const body = await parseBody(updateLocationPageSchema, req);
-
-        if (body instanceof NextResponse) return body;
-
-        const { expectedVersion, ...patch } = body;
-
-        if (
-            (patch.bannerUrl &&
-                !ownedLocationPath(campaignId, patch.bannerUrl)) ||
-            patch.gallery?.some((url) => !ownedLocationPath(campaignId, url)) ||
-            !locationImagesOwned(campaignId, patch)
-        )
-            return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
-
-        const previous =
-            patch.bannerUrl === undefined && patch.gallery === undefined
-                ? null
-                : await readLocationPageMeta(markerId);
-
-        const saved = await saveLocationPage(markerId, expectedVersion, patch);
-
-        if (!saved) {
-            const { version } = await readLocationPageMeta(markerId);
-
-            return errorResponse(API_ERRORS.WORLD_LOCATION_CONFLICT, 409, {
-                currentVersion: version,
-            });
-        }
-
-        const dropped = previous
-            ? [
-                  ...(patch.bannerUrl !== undefined && previous.bannerUrl
-                      ? [previous.bannerUrl]
-                      : []),
-                  ...previous.gallery,
-              ].filter(
-                  (url) =>
-                      url !== saved.bannerUrl &&
-                      !saved.gallery.includes(url) &&
-                      ownedLocationPath(campaignId, url)
-              )
-            : [];
-
-        await Promise.all(
-            [...new Set(dropped)].map((url) =>
-                discardUnusedLocationFile(campaignId, url).catch(
-                    () => undefined
-                )
-            )
-        );
-
-        const response: LocationPageSaveResponse = {
-            page: saved,
-            canEdit: true,
-        };
-
-        return NextResponse.json(response);
+        return saveSubjectPage(req, campaignId, { markerId });
     });
 }

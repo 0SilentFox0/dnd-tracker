@@ -66,12 +66,11 @@ export function useWorldEditorPage({
         openMap: actions.openMap,
     });
 
-    const { card, enemy, openDetails } = useWorldEditorCards({
+    const { card, enemy } = useWorldEditorCards({
         data,
         tools,
         selection,
         details: dialogs.details,
-        view: { exitFullscreen: fullscreen.exit, focusPoint },
     });
 
     const { maps, detail, roster, editor, eyes, moveTarget } = data;
@@ -129,7 +128,6 @@ export function useWorldEditorPage({
         actions: {
             openMap: actions.openMap,
             changeEyes: actions.changeEyes,
-            openDetails,
             focusMarker: actions.focusMarker,
         },
         view: { focus, fullscreen },

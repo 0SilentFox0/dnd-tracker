@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { BattleStatus } from '@/lib/constants/battle';
 import { useBattleBriefs } from '@/lib/hooks/battles';
-import { useTranslator } from '@/lib/i18n/use-translator';
 
 export function BattlePickerDialog({
     campaignId,
@@ -22,8 +21,6 @@ export function BattlePickerDialog({
     onPick(battleId: string): void;
 }) {
     const t = useTranslations('scenario.battlePicker');
-
-    const tAll = useTranslator();
 
     const { data: briefs = [], isLoading } = useBattleBriefs(campaignId, {
         enabled: open,
@@ -60,9 +57,7 @@ export function BattlePickerDialog({
                             }}
                         >
                             {b.name} ·{' '}
-                            {tAll.has(`dashboard.battleStatus.${b.status}`)
-                                ? tAll(`dashboard.battleStatus.${b.status}`)
-                                : b.status}
+                            {t(`status.${b.status}`)}
                         </Button>
                     ))}
                 </div>

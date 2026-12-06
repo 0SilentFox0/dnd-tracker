@@ -68,6 +68,10 @@ vi.mock('@/components/world/travel/SessionsPanel', () => ({
 vi.mock('@/components/world/editor/EnemyCard', () => ({
     EnemyCard: () => null,
 }));
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<typeof import('@/lib/hooks/common')>()),
+    useConfirm: () => vi.fn(),
+}));
 vi.mock('@/lib/hooks/world/useRemoveMarker', () => ({
     useRemoveMarker: () => undefined,
 }));
@@ -168,13 +172,10 @@ vi.mock('@/components/world/editor/DmMarkerBubble', () => ({
     DmMarkerBubble: ({
         actions,
     }: {
-        actions: { onMore(): void; onClose(): void };
+        actions: { onClose(): void };
     }) => (
         <div>
             <span>bubble</span>
-            <button type="button" onClick={actions.onMore}>
-                more
-            </button>
             <button type="button" onClick={actions.onClose}>
                 close-bubble
             </button>
@@ -211,6 +212,12 @@ afterEach(() => {
     replace.mockReset();
 });
 
+const openViewControls = () => {
+    const toggle = screen.queryByLabelText('world.viewControls.show');
+
+    if (toggle) fireEvent.click(toggle);
+};
+
 describe('WorldEditorPageClient', () => {
     it('після «Вийти» відкриває батьківську карту, інструмент лишається «Переміщення»', () => {
         render(
@@ -229,7 +236,7 @@ describe('WorldEditorPageClient', () => {
         expect(screen.getByText('travel-panel')).toBeTruthy();
     });
 
-    it('initialSelectedId показує бульбашку, «Докладніше» відкриває панель маркера', () => {
+    it('initialSelectedId показує бульбашку без окремої панелі маркера', () => {
         render(
             <WorldEditorPageClient
                 campaignId="c1"
@@ -241,11 +248,6 @@ describe('WorldEditorPageClient', () => {
 
         expect(screen.getByText('bubble')).toBeTruthy();
         expect(screen.queryByText('marker-panel')).toBeNull();
-
-        fireEvent.click(screen.getByText('more'));
-
-        expect(screen.getByText('marker-panel')).toBeTruthy();
-        expect(screen.queryByText('bubble')).toBeNull();
     });
 
     it('закриття бульбашки знімає вибір', () => {
@@ -272,6 +274,7 @@ describe('WorldEditorPageClient', () => {
             />
         );
 
+        openViewControls();
         fireEvent.click(screen.getByText('mode-play'));
 
         expect(screen.getByText('tool:move')).toBeTruthy();
@@ -287,7 +290,10 @@ describe('WorldEditorPageClient', () => {
             />
         );
 
-        fireEvent.click(screen.getByText('world.tree.toggle'));
+        openViewControls();
+        fireEvent.click(
+            document.querySelector('[data-tour="world.places"]') as HTMLElement
+        );
         fireEvent.click(screen.getByText('tree-open-m1'));
 
         expect(replace).toHaveBeenCalledWith('/campaigns/c1/dm/world?map=m1');
@@ -334,15 +340,9 @@ describe('WorldEditorPageClient', () => {
                 />
             );
 
-        it('details close first, then the bubble: one step per press', () => {
+        it('Esc closes the bubble in one step', () => {
             renderSelected();
-            fireEvent.click(screen.getByText('more'));
 
-            expect(screen.getByText('marker-panel')).toBeTruthy();
-
-            esc();
-
-            expect(screen.queryByText('marker-panel')).toBeNull();
             expect(screen.getByText('bubble')).toBeTruthy();
 
             esc();

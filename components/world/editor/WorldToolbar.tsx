@@ -1,9 +1,10 @@
 'use client';
 
-import type { MouseEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     CornerLeftUp,
+    Filter,
     LogIn,
     type LucideIcon,
     Magnet,
@@ -11,21 +12,22 @@ import {
     MousePointer2,
     Navigation,
     Pentagon,
-    Pin,
     Settings2,
     Skull,
     Undo2,
 } from 'lucide-react';
 
+import { CornerControl } from './CornerControl';
 import { useWorldEditorContext } from './WorldEditorContext';
 
 import { HudButton } from '@/components/hud';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
+    TOOL_BUTTON,
+    TOOL_SEPARATOR,
+    ToolButton,
+    ToolPopover,
+} from '@/components/world/nav/ToolButton';
 import {
     MODE_TOOLS,
     type useMapDrawing,
@@ -45,92 +47,28 @@ const TOOLS = [
 
 const PINNABLE: readonly WorldTool[] = ['point', 'zone', 'entry', 'enemy'];
 
-const BUTTON =
-    'inline-flex size-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 items-center justify-center rounded-lg border border-hud-rule bg-[rgba(46,36,26,.95)] text-hud-ink transition-colors hover:bg-[rgba(70,54,38,.98)] disabled:opacity-50 disabled:hover:bg-[rgba(46,36,26,.95)]';
-
-const LABELLED = 'xl:w-auto xl:gap-1.5 xl:px-3 xl:text-sm';
-
-function ToolButton({
-    label,
-    hotkey,
-    Icon,
-    tip,
-    active,
-    pinned,
-    labelled,
-    disabled,
-    onClick,
-    onDoubleClick,
-}: {
-    label: string;
-    hotkey?: string;
-    tip?: string;
-    Icon: LucideIcon;
-    active?: boolean;
-    pinned?: boolean;
-    labelled?: boolean;
-    disabled?: boolean;
-    onClick(e: MouseEvent): void;
-    onDoubleClick?(): void;
-}) {
-    return (
-        <Tooltip>
-            <TooltipTrigger asChild>
-                <HudButton
-                    type="button"
-                    aria-label={label}
-                    aria-pressed={active}
-                    disabled={disabled}
-                    data-pinned={pinned || undefined}
-                    onClick={onClick}
-                    onDoubleClick={onDoubleClick}
-                    className={cn(
-                        BUTTON,
-                        labelled && LABELLED,
-                        active &&
-                            'metal-gold metal-fill border-hud-accent hover:bg-transparent'
-                    )}
-                >
-                    <Icon className="size-5" aria-hidden />
-                    {labelled ? (
-                        <span className="hidden xl:inline">{label}</span>
-                    ) : null}
-                    {pinned ? (
-                        <Pin className="size-3 shrink-0" aria-hidden />
-                    ) : null}
-                </HudButton>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-                {label}
-                {hotkey ? (
-                    <kbd className="ml-2 rounded-sm border border-white/30 px-1 font-mono">
-                        {hotkey}
-                    </kbd>
-                ) : null}
-                {tip ? <span className="block text-xs">{tip}</span> : null}
-            </TooltipContent>
-        </Tooltip>
-    );
-}
-
 export function WorldToolbar({
     drawing,
     mode = 'build',
     snap,
     readOnly = false,
+    layout,
     onSettings,
-    children,
+    filters,
 }: {
     drawing: ReturnType<typeof useMapDrawing>;
     mode?: WorldMode;
     snap?: { enabled: boolean; setEnabled(v: boolean): void };
     readOnly?: boolean;
+    layout: { open: boolean; set(open: boolean): void };
     onSettings?(): void;
-    children?: ReactNode;
+    filters?: ReactNode;
 }) {
     const { detail, maps, openMap } = useWorldEditorContext();
 
     const t = useTranslations('world.toolbar');
+
+    const tj = useTranslations('world.journey');
 
     const { tool, setTool, pinned, draft, undoVertex } = drawing;
 
@@ -138,117 +76,125 @@ export function WorldToolbar({
         ? maps.find((m) => m.id === detail.map.parentMapId)
         : undefined;
 
+    const CurrentIcon =
+        TOOLS.find(({ key }) => key === tool)?.Icon ?? MousePointer2;
+
     return (
         <TooltipProvider delayDuration={300}>
-            <div
+            <CornerControl
+                side="left"
                 data-slot="world-toolbar"
-                className="rounded-lg border border-hud-rule bg-hud-page/97"
+                open={layout.open}
+                onOpenChange={layout.set}
+                icon={CurrentIcon}
+                labels={{ show: t('show'), hide: t('hide') }}
             >
-                <div className="flex flex-col lg:flex-row lg:items-center">
-                    <div
-                        data-slot="world-tools"
-                        role="group"
-                        aria-label={t('group')}
-                        className="hud-scroll-x flex w-full items-center gap-1 overflow-x-auto p-1 lg:min-w-0 lg:flex-1"
-                    >
-                        {TOOLS.filter(({ key }) =>
-                            MODE_TOOLS[mode].includes(key)
-                        ).map(({ key, hotkey, Icon }) => {
-                            const pinnable = PINNABLE.includes(key);
+                <div
+                    data-slot="world-tools"
+                    role="group"
+                    aria-label={t('group')}
+                    className="flex min-w-0 flex-wrap items-center gap-1"
+                >
+                    {TOOLS.filter(({ key }) =>
+                        MODE_TOOLS[mode].includes(key)
+                    ).map(({ key, hotkey, Icon }) => {
+                        const pinnable = PINNABLE.includes(key);
 
-                            return (
-                                <ToolButton
-                                    key={key}
-                                    label={t(key)}
-                                    hotkey={hotkey}
-                                    tip={pinnable ? t('pinHint') : undefined}
-                                    Icon={Icon}
-                                    labelled
-                                    active={tool === key}
-                                    pinned={tool === key && pinned.value}
-                                    disabled={readOnly}
-                                    onClick={(e) =>
-                                        setTool(key, pinnable && e.shiftKey)
-                                    }
-                                    onDoubleClick={
-                                        pinnable
-                                            ? () => setTool(key, true)
-                                            : undefined
-                                    }
-                                />
-                            );
-                        })}
-                        {tool === 'zone' ? (
-                            <>
-                                <span
+                        return (
+                            <ToolButton
+                                key={key}
+                                label={t(key)}
+                                hint={{
+                                    hotkey,
+                                    tip: pinnable ? t('pinHint') : undefined,
+                                }}
+                                Icon={Icon}
+                                state={{
+                                    active: tool === key,
+                                    pinned: tool === key && pinned.value,
+                                    disabled: readOnly,
+                                }}
+                                onClick={(e) =>
+                                    setTool(key, pinnable && e.shiftKey)
+                                }
+                                onDoubleClick={
+                                    pinnable
+                                        ? () => setTool(key, true)
+                                        : undefined
+                                }
+                            />
+                        );
+                    })}
+                    {tool === 'zone' ? (
+                        <>
+                            {TOOL_SEPARATOR}
+                            <ToolButton
+                                label={t('undoVertex')}
+                                hint={{ hotkey: '⌫' }}
+                                Icon={Undo2}
+                                state={{ disabled: draft.length === 0 }}
+                                onClick={undoVertex}
+                            />
+                        </>
+                    ) : null}
+                    {parent ? (
+                        <>
+                            {TOOL_SEPARATOR}
+                            <HudButton
+                                type="button"
+                                aria-label={t('toParent', {
+                                    name: parent.name,
+                                })}
+                                onClick={() => openMap(parent.id)}
+                                className={cn(
+                                    TOOL_BUTTON,
+                                    'w-auto max-w-36 gap-1 px-2 text-xs'
+                                )}
+                            >
+                                <CornerLeftUp
+                                    className="size-4 shrink-0"
                                     aria-hidden
-                                    className="mx-0.5 h-6 w-px shrink-0 bg-hud-rule"
                                 />
-                                <ToolButton
-                                    label={t('undoVertex')}
-                                    hotkey="⌫"
-                                    Icon={Undo2}
-                                    disabled={draft.length === 0}
-                                    onClick={undoVertex}
-                                />
-                            </>
-                        ) : null}
-                        {parent ? (
-                            <>
-                                <span
-                                    aria-hidden
-                                    className="mx-0.5 h-6 w-px shrink-0 bg-hud-rule"
-                                />
-                                <HudButton
-                                    type="button"
-                                    aria-label={t('toParent', {
-                                        name: parent.name,
-                                    })}
-                                    onClick={() => openMap(parent.id)}
-                                    className={cn(
-                                        BUTTON,
-                                        'w-auto max-w-40 gap-1 px-2 text-xs lg:w-auto'
-                                    )}
-                                >
-                                    <CornerLeftUp
-                                        className="size-4 shrink-0"
-                                        aria-hidden
-                                    />
-                                    <span className="truncate">
-                                        {parent.name}
-                                    </span>
-                                </HudButton>
-                            </>
-                        ) : null}
-                        {snap && mode === 'build' ? (
+                                <span className="truncate">{parent.name}</span>
+                            </HudButton>
+                        </>
+                    ) : null}
+                    {snap && mode === 'build' ? (
+                        <>
+                            {TOOL_SEPARATOR}
                             <ToolButton
                                 label={t('snap')}
-                                tip={t('snapHint')}
+                                hint={{ tip: t('snapHint') }}
                                 Icon={Magnet}
-                                active={snap.enabled}
-                                disabled={readOnly}
+                                state={{
+                                    active: snap.enabled,
+                                    disabled: readOnly,
+                                }}
                                 onClick={() => snap.setEnabled(!snap.enabled)}
                             />
-                        ) : null}
-                        {onSettings && mode === 'build' ? (
-                            <ToolButton
-                                label={t('settings')}
-                                Icon={Settings2}
-                                disabled={readOnly}
-                                onClick={onSettings}
-                            />
-                        ) : null}
-                    </div>
-                    {children ? (
-                        <div
-                            data-slot="toolbar-extras"
-                            className="flex max-w-full min-w-0 shrink-0 items-center gap-1 overflow-hidden border-t border-hud-rule p-1 lg:overflow-visible lg:border-t-0 lg:pl-2"
-                        >
-                            {children}
-                        </div>
+                        </>
+                    ) : null}
+                    {onSettings && mode === 'build' ? (
+                        <ToolButton
+                            label={t('settings')}
+                            Icon={Settings2}
+                            state={{ disabled: readOnly }}
+                            onClick={onSettings}
+                        />
+                    ) : null}
+                    {filters ? (
+                        <>
+                            {TOOL_SEPARATOR}
+                            <ToolPopover
+                                label={tj('filters')}
+                                Icon={Filter}
+                            >
+                                {filters}
+                            </ToolPopover>
+                        </>
                     ) : null}
                 </div>
-            </div>
+            </CornerControl>
         </TooltipProvider>
     );
 }

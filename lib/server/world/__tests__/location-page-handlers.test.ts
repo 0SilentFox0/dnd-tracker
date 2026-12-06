@@ -20,6 +20,8 @@ const m = vi.hoisted(() => ({
     findQuests: vi.fn(),
     findPins: vi.fn(),
     queryRaw: vi.fn(),
+    countBattles: vi.fn(),
+    countTracks: vi.fn(),
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -29,6 +31,8 @@ vi.mock('@/lib/db', () => ({
         quest: { findMany: m.findQuests },
         worldEnemyPin: { findMany: m.findPins },
         $queryRaw: m.queryRaw,
+        battleScene: { count: m.countBattles },
+        campaignTrack: { count: m.countTracks },
         campaignShow: { findUnique: m.show },
         worldLocationPage: {
             findUnique: m.findPage,
@@ -81,6 +85,11 @@ const doc = (visible: string) => ({
             ],
         },
     ],
+});
+
+const imgDoc = (src: string) => ({
+    type: 'doc',
+    content: [{ type: 'image', attrs: { src } }],
 });
 
 const pageRow = (version = 2) => ({
@@ -207,6 +216,32 @@ describe('GET location page', () => {
         expect(text).not.toContain('battleIds');
         expect(text).not.toContain('rollTables');
         expect(text).toContain('lore');
+    });
+
+    it('leaks none of battleIds, trackIds to a player at any depth', async () => {
+        m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
+        m.findPage.mockResolvedValue({
+            ...pageRow(),
+            battleIds: ['b1'],
+            trackIds: ['t1'],
+        });
+
+        const body = await json(await getLocationPageHandler('c1', 'k1'));
+
+        const keys = new Set<string>();
+
+        const walk = (v: unknown) => {
+            if (Array.isArray(v)) v.forEach(walk);
+            else if (v && typeof v === 'object')
+                for (const [k, x] of Object.entries(v)) {
+                    keys.add(k);
+                    walk(x);
+                }
+        };
+
+        walk(body);
+        expect(keys.has('battleIds')).toBe(false);
+        expect(keys.has('trackIds')).toBe(false);
     });
 
     it('returns an empty version-0 page when none was saved yet', async () => {
@@ -385,6 +420,23 @@ describe('PUT location page', () => {
         expect(m.removeFiles).toHaveBeenCalledWith('c1', ['https://s/old.jpg']);
     });
 
+    it('leaves an inline image removed from the lore to the deferred sweep', async () => {
+        m.ownedPath.mockReturnValue('c1/location/x');
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+        m.findPage
+            .mockResolvedValueOnce({ ...pageRow(1), lore: imgDoc('https://s/i.png') })
+            .mockResolvedValue({ ...pageRow(2), lore: doc('x') });
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 1, lore: doc('x') }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.removeFiles).not.toHaveBeenCalled();
+    });
+
     it('keeps the old banner file when the save conflicts', async () => {
         m.ownedPath.mockReturnValue('c1/location/x');
         m.updateManyPage.mockResolvedValue({ count: 0 });
@@ -456,6 +508,83 @@ describe('PUT location page', () => {
 
         expect(res.status).toBe(403);
         expect(m.createPage).not.toHaveBeenCalled();
+    });
+
+    it('rejects battle or track ids of another campaign', async () => {
+        m.countBattles.mockResolvedValue(1);
+        m.countTracks.mockResolvedValue(0);
+
+        const res = await putLocationPageHandler(
+            putReq({
+                expectedVersion: 1,
+                battleIds: ['b1'],
+                trackIds: ['foreign'],
+            }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(400);
+        expect((await json(res)).error).toBe(API_ERRORS.WORLD_LINK_FOREIGN);
+        expect(m.countTracks).toHaveBeenCalledWith({
+            where: { campaignId: 'c1', id: { in: ['foreign'] } },
+        });
+        expect(m.updateManyPage).not.toHaveBeenCalled();
+    });
+
+    it('ignores an already-attached deleted battle and accepts a new owned one', async () => {
+        m.findPage.mockResolvedValue(pageRow(2));
+        m.countBattles.mockResolvedValue(1);
+        m.countTracks.mockResolvedValue(0);
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 2, battleIds: ['b1', 'new'] }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.countBattles).toHaveBeenCalledWith({
+            where: { campaignId: 'c1', id: { in: ['new'] } },
+        });
+    });
+
+    it('rejects a foreign new id even when other ids are already attached', async () => {
+        m.findPage.mockResolvedValue(pageRow(2));
+        m.countBattles.mockResolvedValue(0);
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 2, battleIds: ['b1', 'foreign'] }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(400);
+        expect((await json(res)).error).toBe(API_ERRORS.WORLD_LINK_FOREIGN);
+    });
+
+    it('saves owned battle ids, track ids and roll tables', async () => {
+        m.countBattles.mockResolvedValue(1);
+        m.countTracks.mockResolvedValue(1);
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+        m.findPage.mockResolvedValue(pageRow(3));
+
+        const res = await putLocationPageHandler(
+            putReq({
+                expectedVersion: 2,
+                battleIds: ['b1'],
+                trackIds: ['t1'],
+            }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.updateManyPage.mock.calls[0][0].data).toMatchObject({
+            battleIds: ['b1'],
+            trackIds: ['t1'],
+        });
     });
 
     it('rejects a malformed body with 400', async () => {

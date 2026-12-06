@@ -52,7 +52,7 @@ export function LocationGallery({
     return (
         <section className="space-y-2">
             <h3 className="hud-label">{t('title')}</h3>
-            {urls.length ? (
+            {urls.length || onChange ? (
                 <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {urls.map((url, i) => (
                         <li key={url} className="relative">
@@ -82,21 +82,18 @@ export function LocationGallery({
                             ) : null}
                         </li>
                     ))}
+                    {onChange ? (
+                        <li className="h-28" title={full ? t('limit', { max: LOCATION_GALLERY_MAX }) : t('hint')}>
+                            <FileDropZone
+                                compact
+                                accept="image/jpeg,image/png,image/webp"
+                                label={t('drop')}
+                                state={{ disabled: full, busy: uploading }}
+                                onFile={(f) => void add(f)}
+                            />
+                        </li>
+                    ) : null}
                 </ul>
-            ) : null}
-            {onChange ? (
-                <FileDropZone
-                    accept="image/jpeg,image/png,image/webp"
-                    label={t('drop')}
-                    hint={
-                        full
-                            ? t('limit', { max: LOCATION_GALLERY_MAX })
-                            : t('hint')
-                    }
-                    disabled={full}
-                    busy={uploading}
-                    onFile={(f) => void add(f)}
-                />
             ) : null}
             {zoomed !== null && urls[zoomed] ? (
                 <ImageZoomDialog

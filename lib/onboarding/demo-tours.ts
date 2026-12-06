@@ -114,7 +114,8 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
             placement: 'top',
         }),
         step('world', 'notes', {
-            clickFromTarget: 'world.more',
+            clickFromTarget: 'world.page',
+            anchor: 'world.page-tabs',
             placement: 'left',
         }),
         step('world', 'places', { optional: true, placement: 'bottom' }),

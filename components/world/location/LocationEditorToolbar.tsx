@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
@@ -11,11 +11,14 @@ import {
     ImagePlus,
     List,
     Megaphone,
-    Table,
     VenetianMask,
 } from 'lucide-react';
 
+import { TableInsertPicker } from './table/TableInsertPicker';
+import { toggleLocationHeading } from './split-heading';
+
 import { HudIconButton, HudToolbar } from '@/components/hud';
+import { useCssVarHeight } from '@/lib/hooks/common';
 
 function Tool({
     label,
@@ -35,7 +38,7 @@ function Tool({
             aria-label={label}
             aria-pressed={active}
             disabled={disabled}
-            className={active ? 'text-hud-accent-fg' : undefined}
+            tone={active ? 'gold' : 'muted'}
             onMouseDown={(e) => e.preventDefault()}
             onClick={onClick}
         >
@@ -67,21 +70,26 @@ export function LocationEditorToolbar({
             },
     });
 
+    const bar = useRef<HTMLDivElement>(null);
+
+    useCssVarHeight(bar, '--loc-bar-h');
+
     const off = !editor || !state;
 
     const run = (fn: (e: Editor) => void) => editor && fn(editor);
 
     return (
-        <HudToolbar label={t('formatting')}>
+        <div
+            ref={bar}
+            data-slot="location-editor-bar"
+            className="sticky -top-4 z-10 -mx-5 border-b border-hud-line bg-hud-panel px-5 py-1"
+        >
+        <HudToolbar label={t('formatting')} className="rounded-none border-0 bg-transparent p-0">
             <Tool
                 label={t('heading')}
                 active={state?.heading}
                 disabled={off}
-                onClick={() =>
-                    run((e) =>
-                        e.chain().focus().toggleHeading({ level: 3 }).run()
-                    )
-                }
+                onClick={() => run(toggleLocationHeading)}
             >
                 <Heading3 className="size-4" />
             </Tool>
@@ -95,25 +103,22 @@ export function LocationEditorToolbar({
             >
                 <List className="size-4" />
             </Tool>
-            <Tool
-                label={t('table')}
+            <TableInsertPicker
                 disabled={off}
-                onClick={() =>
+                onInsert={({ rows, cols, header }) =>
                     run((e) =>
                         e
                             .chain()
                             .focus()
                             .insertTable({
-                                rows: 3,
-                                cols: 2,
-                                withHeaderRow: false,
+                                rows,
+                                cols,
+                                withHeaderRow: header,
                             })
                             .run()
                     )
                 }
-            >
-                <Table className="size-4" />
-            </Tool>
+            />
             <Tool
                 label={t('secret')}
                 active={state?.secret}
@@ -170,5 +175,6 @@ export function LocationEditorToolbar({
                 <AtSign className="size-4" />
             </Tool>
         </HudToolbar>
+        </div>
     );
 }

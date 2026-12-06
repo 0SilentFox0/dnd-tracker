@@ -1,4 +1,10 @@
-import { type Extensions, Mark, mergeAttributes, Node } from '@tiptap/core';
+import {
+    type AnyExtension,
+    type Extensions,
+    Mark,
+    mergeAttributes,
+    Node,
+} from '@tiptap/core';
 import Mention from '@tiptap/extension-mention';
 import { TableKit } from '@tiptap/extension-table';
 import StarterKit from '@tiptap/starter-kit';
@@ -127,7 +133,8 @@ const ScenarioMention = Mention.extend({
 });
 
 export function buildExtensions(
-    searchMentions: (q: string) => Promise<MentionOption[]>
+    searchMentions: (q: string) => Promise<MentionOption[]>,
+    tableNode?: AnyExtension
 ): Extensions {
     return [
         StarterKit.configure({
@@ -140,7 +147,8 @@ export function buildExtensions(
             underline: false,
             link: false,
         }),
-        TableKit.configure({ table: { resizable: false } }),
+        TableKit.configure({ table: tableNode ? false : { resizable: false } }),
+        ...(tableNode ? [tableNode] : []),
         Secret,
         ReadAloud,
         Say,

@@ -2,15 +2,18 @@
 
 import { useTranslations } from 'next-intl';
 
+import { editorFilters } from './editor-filters';
 import { EditorBuildHud } from './EditorBuildHud';
 import { EditorBuildMap } from './EditorBuildMap';
 import { EditorHeroEyesMap } from './EditorHeroEyesMap';
-import { EditorLegends } from './EditorLegends';
+import { EditorViewControls } from './EditorViewControls';
 import type { EditorPage } from './types';
 
 import { Button } from '@/components/ui/button';
+import { WorldToolbar } from '@/components/world/editor/WorldToolbar';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
 import { WorldSceneHeading } from '@/components/world/nav/WorldJourneyHud';
+import { useWorldControlsLayout } from '@/lib/hooks/world';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
 import type { WorldMapDetail } from '@/types/world';
 
@@ -18,16 +21,22 @@ export function EditorViewport({
     page,
     d,
     card,
+    treeShown,
 }: {
     page: EditorPage;
     d: WorldMapDetail;
     card: PickedCard | undefined;
+    treeShown: boolean;
 }) {
     const t = useTranslations('world');
 
-    const { editor } = page;
+    const { editor, isDesktop } = page;
 
-    const { eyes, drawing } = editor.tools;
+    const { eyes, drawing, mode, snap } = editor.tools;
+
+    const { dialogs } = editor;
+
+    const layout = useWorldControlsLayout(isDesktop, !isDesktop);
 
     const { full } = editor.view.fullscreen;
 
@@ -60,7 +69,23 @@ export function EditorViewport({
             ) : (
                 <EditorBuildMap page={page} d={d} card={card} />
             )}
-            <EditorLegends page={page} />
+            <WorldToolbar
+                drawing={drawing}
+                mode={mode.value}
+                snap={snap}
+                readOnly={!!eyes.asHeroId}
+                filters={editorFilters(page)}
+                layout={layout.tools}
+                onSettings={() => {
+                    editor.selected.select(null);
+                    dialogs.details.set(true);
+                }}
+            />
+            <EditorViewControls
+                page={page}
+                treeShown={treeShown}
+                layout={layout.view}
+            />
             {!eyes.asHeroId && <EditorBuildHud page={page} d={d} />}
             {drawing.tool === 'zone' && drawing.draft.length > 0 ? (
                 <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">

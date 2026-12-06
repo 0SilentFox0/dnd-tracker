@@ -6,6 +6,10 @@ import { bucketObjectPath } from '@/lib/utils/common/image-url';
 import type { Result } from '@/types/common';
 import type { SlideUploadTicket } from '@/types/show';
 
+const LIST_PAGE = 100;
+
+const LIST_MAX_PAGES = 100;
+
 type Admin = ReturnType<typeof createAdminClient>;
 
 interface ImageBucketConfig<T extends string> {
@@ -110,5 +114,47 @@ export function imageBucketStorage<T extends string>({
         }
     }
 
-    return { ensure, createTicket, ownedPath, remove };
+    async function list(
+        ownerId: string
+    ): Promise<{ name: string; createdAt: number }[]> {
+        const storage = createAdminClient().storage.from(bucket);
+
+        const files: { name: string; createdAt: number }[] = [];
+
+        for (let page = 0; page < LIST_MAX_PAGES; page += 1) {
+            const offset = page * LIST_PAGE;
+
+            const { data, error } = await storage.list(ownerId, {
+                limit: LIST_PAGE,
+                offset,
+            });
+
+            if (error) throw new Error('Failed to list media');
+
+            for (const f of data ?? [])
+                if (objectName.test(f.name))
+                    files.push({
+                        name: f.name,
+                        createdAt: Date.parse(f.created_at ?? '') || Date.now(),
+                    });
+
+            if ((data?.length ?? 0) < LIST_PAGE) break;
+        }
+
+        return files;
+    }
+
+    async function removeNames(ownerId: string, names: string[]) {
+        const valid = names.filter((n) => objectName.test(n));
+
+        if (valid.length === 0) return;
+
+        const { error } = await createAdminClient()
+            .storage.from(bucket)
+            .remove(valid.map((n) => `${ownerId}/${n}`));
+
+        if (error) throw new Error('Failed to clean up media');
+    }
+
+    return { ensure, createTicket, ownedPath, remove, list, removeNames };
 }

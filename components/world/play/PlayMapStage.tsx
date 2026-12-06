@@ -47,7 +47,7 @@ export function PlayMapStage({ view, state, bubbles }: PlayMapStageProps) {
             data-tour="world.map"
         >
             {(play.layers.items.length > 0 || trail.trails.length > 0) && (
-                <WorldFilterLegend compact={!isDesktop}>
+                <WorldFilterLegend>
                     <LayerLegend
                         layers={play.layers.items}
                         hidden={play.layers.hidden}

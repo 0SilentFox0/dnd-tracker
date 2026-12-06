@@ -3,22 +3,18 @@
 import { LocationFactsTab } from './facts/LocationFactsTab';
 import { LocationInsideTab } from './inside/LocationInsideTab';
 import { LocationLoreTab } from './LocationLoreTab';
+import { locationTabId, locationTabPanelId } from './LocationTabs';
 
 import type { LocationDraftValues } from '@/lib/hooks/world';
 import type {
     LocationCollected,
+    LocationDmTabs,
     LocationMarkerRef,
     LocationTab,
 } from '@/types/world-location';
 
-export function LocationTabPanel({
-    campaignId,
-    tab,
-    marker,
-    draft,
-    collected,
-    actions,
-}: {
+interface LocationTabPanelProps {
+    idBase: string;
     campaignId: string;
     tab: LocationTab;
     marker: LocationMarkerRef;
@@ -28,8 +24,23 @@ export function LocationTabPanel({
     };
     collected: LocationCollected;
     actions: { onOpenMarker: (marker: LocationMarkerRef) => void };
-}) {
+    dm?: LocationDmTabs;
+}
+
+function TabContent({
+    campaignId,
+    tab,
+    marker,
+    draft,
+    collected,
+    actions,
+    dm,
+}: LocationTabPanelProps) {
     const { values, edit } = draft;
+
+    if (dm && tab === 'notes') return dm.notes;
+
+    if (dm && tab === 'settings') return dm.settings;
 
     if (tab === 'facts')
         return (
@@ -55,6 +66,7 @@ export function LocationTabPanel({
                 collected={collected}
                 actions={actions}
                 onChange={edit && ((inside) => edit({ inside }))}
+                dm={edit && { values, edit }}
             />
         );
 
@@ -68,5 +80,19 @@ export function LocationTabPanel({
             }}
             onChange={edit && ((lore) => edit({ lore }))}
         />
+    );
+}
+
+export function LocationTabPanel(props: LocationTabPanelProps) {
+    return (
+        <div
+            key={props.tab}
+            className="animate-[tab-panel-in_180ms_var(--ease-out)] motion-reduce:animate-none"
+            role="tabpanel"
+            id={locationTabPanelId(props.idBase, props.tab)}
+            aria-labelledby={locationTabId(props.idBase, props.tab)}
+        >
+            <TabContent {...props} />
+        </div>
     );
 }

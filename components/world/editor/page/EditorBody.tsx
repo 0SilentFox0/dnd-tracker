@@ -47,7 +47,12 @@ export function EditorBody({
                     {parts.layersPanel}
                 </aside>
             ) : null}
-            <EditorViewport page={page} d={d} card={card} />
+            <EditorViewport
+                page={page}
+                d={d}
+                card={card}
+                treeShown={treeShown}
+            />
             {isDesktop && detailsOpen ? (
                 <aside className="world-glass world-game-side-panel world-game-details p-3">
                     <div className="mb-2 flex justify-end">

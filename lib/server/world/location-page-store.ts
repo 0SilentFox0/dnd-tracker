@@ -6,13 +6,18 @@ import type { RichDoc } from '@/types/scenario';
 import type {
     LocationFacts,
     LocationPage,
-    LocationRollTable,
 } from '@/types/world-location';
 
 const EMPTY_DOC: RichDoc = { type: 'doc', content: [] };
 
-export const emptyLocationPage = (markerId: string): LocationPage => ({
-    markerId,
+export type LocationSubject = { markerId: string } | { enemyPinId: string };
+
+const subjectId = (s: LocationSubject) =>
+    'markerId' in s ? s.markerId : s.enemyPinId;
+
+/** `markerId` carries the subject id: a marker, or an enemy pin for DM-only enemy pages. */
+export const emptyLocationPage = (id: string): LocationPage => ({
+    markerId: id,
     bannerUrl: null,
     gallery: [],
     kind: null,
@@ -21,12 +26,11 @@ export const emptyLocationPage = (markerId: string): LocationPage => ({
     inside: EMPTY_DOC,
     battleIds: [],
     trackIds: [],
-    rollTables: [],
     version: 0,
 });
 
 export const toLocationPage = (row: WorldLocationPage): LocationPage => ({
-    markerId: row.markerId,
+    markerId: row.markerId ?? row.enemyPinId ?? '',
     bannerUrl: row.bannerUrl,
     gallery: fromJson<string[]>(row.gallery),
     kind: row.kind,
@@ -35,27 +39,24 @@ export const toLocationPage = (row: WorldLocationPage): LocationPage => ({
     inside: fromJson<RichDoc>(row.inside),
     battleIds: row.battleIds,
     trackIds: row.trackIds,
-    rollTables: fromJson<LocationRollTable[]>(row.rollTables),
     version: row.version,
 });
 
-export async function readLocationPage(markerId: string) {
+export async function readLocationPage(subject: LocationSubject) {
     const row = await prisma.worldLocationPage.findUnique({
-        where: { markerId },
+        where: subject,
     });
 
-    return row ? toLocationPage(row) : emptyLocationPage(markerId);
+    return row ? toLocationPage(row) : emptyLocationPage(subjectId(subject));
 }
 
-export async function readLocationPageMeta(markerId: string) {
+export async function readLocationPageVersion(subject: LocationSubject) {
     const row = await prisma.worldLocationPage.findUnique({
-        where: { markerId },
-        select: { bannerUrl: true, gallery: true, version: true },
+        where: subject,
+        select: { version: true },
     });
 
-    return row
-        ? { ...row, gallery: fromJson<string[]>(row.gallery) }
-        : { bannerUrl: null, gallery: [], version: 0 };
+    return row?.version ?? 0;
 }
 
 export type LocationPagePatch = {
@@ -65,6 +66,8 @@ export type LocationPagePatch = {
     lore?: RichDoc;
     facts?: LocationFacts;
     inside?: RichDoc;
+    battleIds?: string[];
+    trackIds?: string[];
 };
 
 const jsonField = <T>(v: T | undefined) =>
@@ -80,7 +83,7 @@ const toData = (patch: LocationPagePatch) => ({
 
 /** Returns null on a version mismatch (stale write or a concurrent first save). */
 export async function saveLocationPage(
-    markerId: string,
+    subject: LocationSubject,
     expectedVersion: number,
     patch: LocationPagePatch
 ): Promise<LocationPage | null> {
@@ -89,7 +92,7 @@ export async function saveLocationPage(
     if (expectedVersion === 0) {
         try {
             const row = await prisma.worldLocationPage.create({
-                data: { markerId, ...data },
+                data: { ...subject, ...data },
             });
 
             return toLocationPage(row);
@@ -101,9 +104,9 @@ export async function saveLocationPage(
     }
 
     const { count } = await prisma.worldLocationPage.updateMany({
-        where: { markerId, version: expectedVersion },
+        where: { ...subject, version: expectedVersion },
         data: { ...data, version: { increment: 1 } },
     });
 
-    return count === 0 ? null : readLocationPage(markerId);
+    return count === 0 ? null : readLocationPage(subject);
 }

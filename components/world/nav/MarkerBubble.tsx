@@ -1,8 +1,15 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { BookOpen, FolderOpen, MapPin, PanelRight, X } from 'lucide-react';
+import {
+    BookOpen,
+    Map as MapIcon,
+    MapPin,
+    PanelRight,
+    Trash2,
+    X,
+} from 'lucide-react';
 
 import { HudButton, HudIconButton } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
@@ -19,80 +26,112 @@ interface MarkerBubbleProps {
         'name' | 'description' | 'icon' | 'kind' | 'childMapId'
     >;
     actions: {
-        onMore(): void;
+        onMore?(): void;
         onOpenPage?(): void;
         onOpenMap?(): void;
+        onDelete?(): void;
         onClose(): void;
     };
+    /** Small restrained chip, e.g. "DM only". */
+    badge?: string;
+    deleteLabel?: string;
     children?: ReactNode;
     embedded?: boolean;
+}
+
+function BubbleBadge({ children }: { children: ReactNode }) {
+    return (
+        <span className="mb-1 block text-xs leading-4 tracking-wide text-hud-accent-fg">
+            {children}
+        </span>
+    );
 }
 
 export function MarkerBubble({
     marker,
     actions,
+    badge,
+    deleteLabel,
     children,
     embedded = false,
 }: MarkerBubbleProps) {
     const t = useTranslations('world.bubble');
 
+    const tc = useTranslations('common.actions');
+
+    const delLabel = deleteLabel ?? tc('delete');
+
     const tPage = useTranslations('world.location.bubble');
 
     const Icon = (marker.icon && MARKER_ICON[marker.icon]) || MapPin;
+
+    const onEscape = (e: KeyboardEvent) => {
+        if (e.key !== 'Escape') return;
+
+        e.preventDefault();
+        actions.onClose();
+    };
+
+    const iconActions = [
+        {
+            key: 'page',
+            Icon: BookOpen,
+            label: tPage('openPage'),
+            tour: 'world.page',
+            onClick: actions.onOpenPage,
+        },
+        {
+            key: 'more',
+            Icon: PanelRight,
+            label: t('more'),
+            tour: 'world.more',
+            onClick: actions.onMore,
+        },
+        {
+            key: 'map',
+            Icon: MapIcon,
+            label: t('openMap'),
+            tour: undefined,
+            onClick: actions.onOpenMap,
+        },
+        {
+            key: 'delete',
+            Icon: Trash2,
+            label: delLabel,
+            tour: undefined,
+            onClick: actions.onDelete,
+        },
+    ].filter((a) => a.onClick);
 
     if (!children && !embedded)
         return (
             <div
                 role="dialog"
                 aria-label={marker.name}
-                onKeyDown={(e) => {
-                    if (e.key !== 'Escape') return;
-
-                    e.preventDefault();
-                    actions.onClose();
-                }}
+                onKeyDown={onEscape}
                 data-tour="world.bubble"
-                className="flex w-52 max-w-full items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg"
+                className="animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none flex w-fit max-w-[min(20rem,100%)] min-w-52 items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg"
             >
                 <Icon className="ml-1 size-4 shrink-0 text-hud-ink" />
-                <p
-                    className="min-w-0 flex-1 truncate font-medium"
-                    title={marker.name}
-                >
-                    {marker.name}
-                </p>
-                {actions.onOpenPage ? (
+                <div className="min-w-0 flex-1">
+                    {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
+                    <p className="text-balance break-words font-medium">
+                        {marker.name}
+                    </p>
+                </div>
+                {iconActions.map(({ key, Icon: ActionIcon, label, tour, onClick }) => (
                     <HudIconButton
+                        key={key}
                         size="sm"
                         tone="muted"
-                        aria-label={tPage('openPage')}
-                        title={tPage('openPage')}
-                        onClick={actions.onOpenPage}
+                        data-tour={tour}
+                        aria-label={label}
+                        title={label}
+                        onClick={onClick}
                     >
-                        <BookOpen className="size-4" />
+                        <ActionIcon className="size-4" />
                     </HudIconButton>
-                ) : null}
-                <HudIconButton
-                    size="sm"
-                    tone="muted"
-                    data-tour="world.more"
-                    aria-label={t('more')}
-                    title={t('more')}
-                    onClick={actions.onMore}
-                >
-                    <PanelRight className="size-4" />
-                </HudIconButton>
-                {actions.onOpenMap ? (
-                    <HudIconButton
-                        size="sm"
-                        tone="muted"
-                        aria-label={t('openMap')}
-                        title={t('openMap')}
-                        onClick={actions.onOpenMap}
-                    >
-                        <FolderOpen className="size-4" />
-                    </HudIconButton>
-                ) : null}
+                ))}
                 <HudIconButton
                     size="sm"
                     tone="muted"
@@ -105,7 +144,8 @@ export function MarkerBubble({
             </div>
         );
 
-    const summary = !embedded || !!children || !!marker.description;
+    const summary =
+        !embedded || !!children || !!marker.description || !!badge;
 
     const mobileAction = embedded ? 'min-h-11 text-sm' : undefined;
 
@@ -113,15 +153,11 @@ export function MarkerBubble({
         <div
             role={embedded ? undefined : 'dialog'}
             aria-label={embedded ? undefined : marker.name}
-            onKeyDown={(e) => {
-                if (e.key !== 'Escape') return;
-
-                e.preventDefault();
-                actions.onClose();
-            }}
+            onKeyDown={onEscape}
             data-tour="world.bubble"
             className={cn(
                 'text-sm text-hud-ink',
+                !embedded && 'animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none',
                 embedded
                     ? 'w-full'
                     : 'w-64 max-w-full rounded-lg border border-hud-rule bg-black/90 p-3 shadow-lg'
@@ -138,6 +174,7 @@ export function MarkerBubble({
                                         {marker.name}
                                     </p>
                                 )}
+                                {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
                                 {marker.description ? (
                                     <p className="mt-1 line-clamp-4 text-xs break-words text-hud-muted">
                                         {marker.description}
@@ -169,21 +206,24 @@ export function MarkerBubble({
                         : BUBBLE_ACTIONS
                 )}
             >
-                <HudButton
-                    data-tour="world.more"
-                    className={bubbleButton(
-                        false,
-                        embedded
-                            ? 'min-h-11 border-hud-accent bg-hud-accent text-sm text-hud-accent-ink hover:bg-hud-accent-2'
-                            : undefined
-                    )}
-                    onClick={actions.onMore}
-                >
-                    <PanelRight className="size-3.5 shrink-0" aria-hidden />
-                    <span className="truncate">{t('more')}</span>
-                </HudButton>
+                {actions.onMore ? (
+                    <HudButton
+                        data-tour="world.more"
+                        className={bubbleButton(
+                            false,
+                            embedded
+                                ? 'min-h-11 border-hud-accent bg-hud-accent text-sm text-hud-accent-ink hover:bg-hud-accent-2'
+                                : undefined
+                        )}
+                        onClick={actions.onMore}
+                    >
+                        <PanelRight className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{t('more')}</span>
+                    </HudButton>
+                ) : null}
                 {actions.onOpenPage ? (
                     <HudButton
+                        data-tour="world.page"
                         className={bubbleButton(false, mobileAction)}
                         onClick={actions.onOpenPage}
                     >
@@ -196,8 +236,17 @@ export function MarkerBubble({
                         className={bubbleButton(false, mobileAction)}
                         onClick={actions.onOpenMap}
                     >
-                        <FolderOpen className="size-3.5 shrink-0" aria-hidden />
+                        <MapIcon className="size-3.5 shrink-0" aria-hidden />
                         <span className="truncate">{t('openMap')}</span>
+                    </HudButton>
+                ) : null}
+                {actions.onDelete ? (
+                    <HudButton
+                        className={bubbleButton(true, mobileAction)}
+                        onClick={actions.onDelete}
+                    >
+                        <Trash2 className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{delLabel}</span>
                     </HudButton>
                 ) : null}
             </div>

@@ -41,7 +41,12 @@
   },
   "battlePicker": {
     "empty": "Немає боїв",
-    "title": "Бій для абзацу"
+    "title": "Бій для абзацу",
+    "status": {
+      "prepared": "підготовлений",
+      "active": "йде",
+      "completed": "завершений"
+    }
   },
   "bindings": {
     "battle": "Бій",

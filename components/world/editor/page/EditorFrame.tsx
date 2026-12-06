@@ -2,7 +2,6 @@
 
 import { EditorBody } from './EditorBody';
 import { EditorMobileDialogs } from './EditorMobileDialogs';
-import { EditorToolbarRow } from './EditorToolbarRow';
 import type { EditorFlags, EditorPage, EditorParts } from './types';
 
 import { DmMarkerBubble } from '@/components/world/editor/DmMarkerBubble';
@@ -61,7 +60,6 @@ function buildParts(page: EditorPage, d: WorldMapDetail): EditorParts {
                     key={marker.id}
                     marker={marker}
                     actions={{
-                        onMore: editor.actions.openDetails,
                         onClose: editor.selected.close,
                     }}
                 />
@@ -72,6 +70,7 @@ function buildParts(page: EditorPage, d: WorldMapDetail): EditorParts {
                     key={enemy.selected.id}
                     enemy={enemy.selected}
                     actions={enemy.card.actions}
+                    campaignId={campaignId}
                     embedded={!isDesktop}
                 />
             ) : null,
@@ -125,7 +124,6 @@ export function EditorFrame({
     return (
         <>
             <div className="world-game-editor-frame">
-                <EditorToolbarRow page={page} treeShown={flags.treeShown} />
                 <EditorBody
                     page={page}
                     d={d}

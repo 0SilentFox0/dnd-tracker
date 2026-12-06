@@ -162,11 +162,11 @@
       },
       "bubble": {
         "title": "Marker card",
-        "description": "The card shows the place, a short description and a \"More\" link; a place with its own map also has an \"Open map\" button."
+        "description": "The card shows the place, a short description and an \"Open page\" button; a place with its own map also has an \"Open map\" button."
       },
       "notes": {
-        "title": "Place notes",
-        "description": "“More” opens the details. Shared notes are visible to everyone, “Mine” only to you. Add your own to try it."
+        "title": "Place page",
+        "description": "\"Open page\" opens the place page. Its Notes and Settings tabs hold your notes, player notes and the marker parameters."
       },
       "zoom": {
         "title": "Zoom",

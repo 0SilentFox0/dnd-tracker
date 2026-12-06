@@ -1163,22 +1163,25 @@ model WorldMarker {
 }
 
 model WorldLocationPage {
-  id         String      @id @default(cuid())
-  markerId   String      @unique
+  id         String         @id @default(cuid())
+  markerId   String?        @unique
+  enemyPinId String?        @unique
   bannerUrl  String?
-  gallery    Json        @default("[]")
+  gallery    Json           @default("[]")
   kind       String?
-  lore       Json        @default("{\"type\":\"doc\",\"content\":[]}")
-  facts      Json        @default("{\"tags\":[],\"fields\":[],\"text\":{\"type\":\"doc\",\"content\":[]}}")
-  inside     Json        @default("{\"type\":\"doc\",\"content\":[]}")
-  battleIds  String[]    @default([])
-  trackIds   String[]    @default([])
-  rollTables Json        @default("[]")
-  version    Int         @default(1)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  marker     WorldMarker @relation(fields: [markerId], references: [id], onDelete: Cascade)
+  lore       Json           @default("{\"type\":\"doc\",\"content\":[]}")
+  facts      Json           @default("{\"tags\":[],\"fields\":[],\"text\":{\"type\":\"doc\",\"content\":[]}}")
+  inside     Json           @default("{\"type\":\"doc\",\"content\":[]}")
+  battleIds  String[]       @default([])
+  trackIds   String[]       @default([])
+  rollTables Json           @default("[]")
+  version    Int            @default(1)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  marker     WorldMarker?   @relation(fields: [markerId], references: [id], onDelete: Cascade)
+  enemyPin   WorldEnemyPin? @relation(fields: [enemyPinId], references: [id], onDelete: Cascade)
 
+  // exactly one of markerId / enemyPinId is set: CHECK world_location_pages_subject_one in SQL
   @@map("world_location_pages")
 }
 
@@ -1294,17 +1297,18 @@ model WorldSession {
 }
 
 model WorldEnemyPin {
-  id        String   @id @default(cuid())
-  mapId     String
-  name      String
-  icon      String?
-  color     String?
-  dmNote    String?
-  x         Float
-  y         Float
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  map       WorldMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  id           String             @id @default(cuid())
+  mapId        String
+  name         String
+  icon         String?
+  color        String?
+  dmNote       String?
+  x            Float
+  y            Float
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  map          WorldMap           @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  locationPage WorldLocationPage?
 
   @@index([mapId])
   @@map("world_enemy_pins")
