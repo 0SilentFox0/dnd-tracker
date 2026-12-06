@@ -23,7 +23,7 @@ export type LocationDraftState =
 
 export type LocationDraftValues = Pick<
     LocationPage,
-    'bannerUrl' | 'kind' | 'lore'
+    'bannerUrl' | 'kind' | 'lore' | 'facts' | 'inside' | 'gallery'
 >;
 
 type DraftRef = {
@@ -39,6 +39,9 @@ const pick = (page: LocationPageResponse['page']): LocationDraftValues => ({
     bannerUrl: page.bannerUrl,
     kind: page.kind,
     lore: page.lore,
+    facts: page.facts,
+    inside: page.inside,
+    gallery: page.gallery,
 });
 
 const hasPending = (r: DraftRef) => Object.keys(r.pending).length > 0;
@@ -103,9 +106,9 @@ export function useLocationPageDraft({
             });
 
             r.version = saved.page.version;
-            queryClient.setQueryData(
+            queryClient.setQueryData<LocationPageResponse>(
                 locationPageKeys.detail(campaignId, markerId),
-                saved
+                (old) => (old ? { ...old, ...saved } : old)
             );
             setState(hasPending(r) ? 'dirty' : 'saved');
         } catch (e) {

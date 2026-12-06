@@ -40,6 +40,7 @@ const doc = (text: string) => ({
 const response = (canEdit: boolean, lore = doc('Founded by dwarves')) =>
     ({
         canEdit,
+        collected: { childMap: null, markers: [], quests: [] },
         page: {
             markerId: 'k1',
             bannerUrl: null,

@@ -1,0 +1,185 @@
+// @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { LocationPageDialog } from '../LocationPageDialog';
+
+import { getLocationPage } from '@/lib/api/world';
+import type { WorldMarker } from '@/types/world';
+import type {
+    LocationCollected,
+    LocationPageResponse,
+} from '@/types/world-location';
+
+vi.mock('@/lib/api/world', () => ({
+    getLocationPage: vi.fn(),
+    saveLocationPage: vi.fn(),
+    uploadLocationImage: vi.fn(),
+    discardWorldMapUpload: vi.fn(),
+}));
+vi.mock('../LocationRichEditor', () => ({
+    LocationRichEditor: () => <div data-testid="editor" />,
+}));
+vi.mock('next/navigation', () => ({ usePathname: () => '/campaigns/c1/world' }));
+vi.mock('@/components/ui/select-field', () =>
+    import('@/components/ui/__tests__/select-field-mock')
+);
+
+const doc = (text?: string) => ({
+    type: 'doc' as const,
+    content: text
+        ? [
+              {
+                  type: 'paragraph' as const,
+                  content: [{ type: 'text' as const, text }],
+              },
+          ]
+        : [],
+});
+
+const emptyCollected: LocationCollected = {
+    childMap: null,
+    markers: [],
+    quests: [],
+};
+
+const response = (
+    canEdit: boolean,
+    over: { kind?: string | null; tags?: string[]; collected?: LocationCollected } = {}
+) =>
+    ({
+        canEdit,
+        collected: over.collected ?? emptyCollected,
+        page: {
+            markerId: 'k1',
+            bannerUrl: null,
+            gallery: [],
+            kind: over.kind ?? null,
+            lore: doc('Lore text'),
+            facts: { tags: over.tags ?? [], fields: [], text: doc() },
+            inside: doc(),
+            version: 1,
+        },
+    }) as LocationPageResponse;
+
+const marker = { id: 'k1', name: 'Town', icon: 'city' } as WorldMarker;
+
+const open = () =>
+    render(
+        <QueryClientProvider client={new QueryClient()}>
+            <LocationPageDialog
+                campaignId="c1"
+                marker={marker}
+                open
+                onOpenChange={vi.fn()}
+            />
+        </QueryClientProvider>
+    );
+
+const tabNames = () =>
+    screen.queryAllByRole('button').map((b) => b.textContent ?? '');
+
+beforeEach(() => {
+    vi.mocked(getLocationPage).mockResolvedValue(response(false));
+});
+
+afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+});
+
+describe('location page tabs', () => {
+    it('gives the DM all three tabs', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(response(true));
+        open();
+
+        await screen.findByTestId('editor');
+
+        expect(tabNames()).toEqual(
+            expect.arrayContaining([
+                'world.location.tabs.lore',
+                'worldLocation.tabs.facts',
+                'worldLocation.tabs.inside',
+            ])
+        );
+    });
+
+    it('hides empty facts and inside from a player', async () => {
+        open();
+
+        await screen.findByText('Lore text');
+
+        expect(screen.queryByText('worldLocation.tabs.facts')).toBeNull();
+        expect(screen.queryByText('worldLocation.tabs.inside')).toBeNull();
+    });
+
+    it('shows facts read-only to a player without edit controls', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(
+            response(false, { tags: ['Walls'] })
+        );
+        open();
+
+        fireEvent.click(await screen.findByText('worldLocation.tabs.facts'));
+
+        expect(await screen.findByText('Walls')).toBeTruthy();
+        expect(screen.queryByTestId('editor')).toBeNull();
+        expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('applies the chosen template as empty fields', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(
+            response(true, { kind: 'city' })
+        );
+        open();
+
+        fireEvent.click(await screen.findByText('worldLocation.tabs.facts'));
+        fireEvent.click(
+            await screen.findByText('worldLocation.facts.template.apply')
+        );
+
+        const keys = screen.getAllByLabelText('worldLocation.facts.fieldKey');
+
+        expect(keys.map((k) => (k as HTMLInputElement).value)).toContain(
+            'worldLocation.templates.city.fields.population'
+        );
+    });
+
+    it('opens an inside marker page in the same dialog and goes back', async () => {
+        vi.mocked(getLocationPage).mockImplementation(async (_c, id) =>
+            id === 'k1'
+                ? response(false, {
+                      collected: {
+                          ...emptyCollected,
+                          markers: [
+                              { id: 'k2', name: 'Tavern', icon: null, kind: 'point' },
+                          ],
+                      },
+                  })
+                : response(false)
+        );
+        open();
+
+        fireEvent.click(await screen.findByText('worldLocation.tabs.inside'));
+        fireEvent.click(await screen.findByText('Tavern'));
+
+        await waitFor(() =>
+            expect(getLocationPage).toHaveBeenCalledWith('c1', 'k2')
+        );
+
+        fireEvent.click(await screen.findByText('worldLocation.inside.back'));
+
+        await waitFor(() =>
+            expect(screen.queryByText('worldLocation.inside.back')).toBeNull()
+        );
+        expect(
+            await screen.findByText('worldLocation.tabs.inside')
+        ).toBeTruthy();
+    });
+});

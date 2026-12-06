@@ -1,4 +1,5 @@
 import type { RichDoc } from '@/types/scenario';
+import type { MarkerKind, WorldMarker } from '@/types/world';
 
 export interface LocationField {
     key: string;
@@ -37,10 +38,42 @@ export type LocationPageForPlayer = Omit<
 >;
 
 export type LocationPageUpdate = Partial<
-    Pick<LocationPage, 'bannerUrl' | 'kind' | 'lore' | 'facts' | 'inside'>
+    Pick<
+        LocationPage,
+        'bannerUrl' | 'gallery' | 'kind' | 'lore' | 'facts' | 'inside'
+    >
 > & { expectedVersion: number };
+
+export interface LocationInsideItem {
+    id: string;
+    name: string;
+    icon: string | null;
+}
+
+export interface LocationCollected {
+    childMap: { id: string; name: string } | null;
+    markers: (LocationInsideItem & { kind: MarkerKind })[];
+    quests: {
+        id: string;
+        title: string;
+        status: 'active' | 'completed' | 'failed';
+    }[];
+    /** DM only: absent for players. */
+    enemies?: LocationInsideItem[];
+    /** DM only: absent for players. */
+    scenes?: { pageId: string; title: string; sectionIds: string[] }[];
+}
 
 export interface LocationPageResponse {
     page: LocationPage | LocationPageForPlayer;
     canEdit: boolean;
+    collected: LocationCollected;
 }
+
+export type LocationPageSaveResponse = Omit<LocationPageResponse, 'collected'>;
+
+export type LocationTab = 'lore' | 'facts' | 'inside';
+
+export type LocationMarkerRef = Pick<WorldMarker, 'id' | 'name' | 'icon'> & {
+    kind?: MarkerKind;
+};

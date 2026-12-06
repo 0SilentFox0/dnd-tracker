@@ -5,6 +5,7 @@ export {
 } from './editor-page';
 export { locationPageKeys, worldKeys } from './keys';
 export {
+    type LocationDraftValues,
     useLocationImageUpload,
     useLocationPage,
     useLocationPageDraft,

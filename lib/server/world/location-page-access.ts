@@ -1,25 +1,59 @@
+import type {
+    WorldMap as WorldMapRow,
+    WorldMarker as WorldMarkerRow,
+} from '@prisma/client';
+
 import { prisma } from '@/lib/db';
 import { listLayerInputs } from '@/lib/server/world/layer-store';
-import { toWorldMap, toWorldMarker } from '@/lib/server/world/map-store';
+import {
+    readWorldMapDetail,
+    toWorldMap,
+    toWorldMarker,
+} from '@/lib/server/world/map-store';
 import { activePlayerHeroes } from '@/lib/server/world/travel-store';
 import { readViewerScope } from '@/lib/server/world/view-handlers';
 import {
     isEmptyPlaceholder,
     visibleMarkerIds,
 } from '@/lib/utils/world/player-view';
+import type { WorldMarker } from '@/types/world';
 
-/** Same fog / layer / alwaysVisible / known-map rules as `buildWorldView`. */
-export async function markerVisibleToPlayer(
-    campaignId: string,
-    markerId: string,
-    viewer: { userId: string }
-): Promise<boolean> {
-    const row = await prisma.worldMarker.findUnique({
+export type LocationMarkerRow = WorldMarkerRow & {
+    map: WorldMapRow;
+    childMap: { id: string; name: string } | null;
+};
+
+export const readLocationMarkerRow = (markerId: string) =>
+    prisma.worldMarker.findUnique({
         where: { id: markerId },
-        include: { map: true, childMap: { select: { id: true } } },
+        include: {
+            map: true,
+            childMap: { select: { id: true, name: true } },
+        },
     });
 
-    if (!row || row.map.campaignId !== campaignId) return false;
+export interface PlayerLocationScope {
+    visible: boolean;
+    visibleIds: Set<string>;
+    allowedMaps: Set<string>;
+    /** Whole map for a zone, just the marker itself for a point. */
+    mapMarkers: WorldMarker[];
+}
+
+/** Same fog / layer / alwaysVisible / known-map rules as `buildWorldView`, evaluated for the whole map. */
+export async function playerLocationScope(
+    campaignId: string,
+    row: LocationMarkerRow,
+    viewer: { userId: string }
+): Promise<PlayerLocationScope> {
+    const hidden: PlayerLocationScope = {
+        visible: false,
+        visibleIds: new Set(),
+        allowedMaps: new Set(),
+        mapMarkers: [],
+    };
+
+    if (row.map.campaignId !== campaignId) return hidden;
 
     const heroes = await activePlayerHeroes(campaignId, {
         controlledBy: viewer.userId,
@@ -39,19 +73,35 @@ export async function markerVisibleToPlayer(
 
     const known = row.mapId === shownMapId || scope.allowed.has(row.mapId);
 
-    if (!known) return false;
+    const allowedMaps = new Set(scope.allowed);
 
-    const marker = toWorldMarker(row);
+    if (shownMapId) allowedMaps.add(shownMapId);
 
-    if (isEmptyPlaceholder(marker)) return false;
+    if (!known) return { ...hidden, allowedMaps };
 
-    const layers = await listLayerInputs(row.mapId);
+    const self = toWorldMarker(row);
 
-    return visibleMarkerIds({
+    if (isEmptyPlaceholder(self)) return { ...hidden, allowedMaps };
+
+    const [layers, detail] = await Promise.all([
+        listLayerInputs(row.mapId),
+        self.kind === 'zone' ? readWorldMapDetail(row.mapId) : null,
+    ]);
+
+    const mapMarkers = detail?.markers ?? [self];
+
+    const visibleIds = visibleMarkerIds({
         map: toWorldMap(row.map),
-        markers: [marker],
+        markers: mapMarkers,
         layers,
         reveals: scope.reveals,
         viewer: { userId: viewer.userId, heroIds },
-    }).has(markerId);
+    });
+
+    return {
+        visible: visibleIds.has(row.id),
+        visibleIds,
+        allowedMaps,
+        mapMarkers,
+    };
 }
