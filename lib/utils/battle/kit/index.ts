@@ -123,6 +123,7 @@ export {
 export {
     applyDamageConsequences,
     type DamageConsequencesResult,
+    settleStatusChange,
 } from '@/lib/utils/battle/damage/consequences';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
 export { movementBudget } from '@/lib/utils/battle/grid/path';

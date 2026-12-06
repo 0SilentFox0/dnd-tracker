@@ -1,6 +1,8 @@
 import { CombatStatus } from '@/lib/constants/battle';
 import {
     replaceParticipant,
+    type Ruleset,
+    settleStatusChange,
     textRef,
 } from '@/lib/utils/battle/kit';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
@@ -12,7 +14,8 @@ import type { LogLine } from '@/types/text';
 export function applyWfrpSlay(
     ps: BattleParticipant[],
     effects: readonly { kind: string }[],
-    targetIds: readonly string[]
+    targetIds: readonly string[],
+    rules?: Ruleset
 ): SystemConditionResult {
     const messages: LogLine[] = [];
 
@@ -37,7 +40,7 @@ export function applyWfrpSlay(
                 continue;
             }
 
-            participants = replaceParticipant(participants, {
+            const dead = {
                 ...target,
                 combatStats: {
                     ...target.combatStats,
@@ -45,9 +48,23 @@ export function applyWfrpSlay(
                     tempHp: 0,
                     status: CombatStatus.DEAD,
                 },
-            });
+            };
+
+            participants = replaceParticipant(participants, dead);
 
             messages.push(textRef('battleWfrp.log.slain', target$));
+
+            if (!rules) continue;
+
+            const settled = settleStatusChange(
+                target,
+                dead,
+                participants,
+                rules
+            );
+
+            participants = settled.participants;
+            messages.push(...settled.messages);
         }
     }
 

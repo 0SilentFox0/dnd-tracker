@@ -141,7 +141,10 @@ export function resolveHit(p: ResolveHitParams): {
             attackerId
         );
 
-        if (hitDamage.afterHit && guarded.guardianDamage > 0) {
+        if (
+            hitDamage.afterHit &&
+            (hitDamage.redirectTo || guarded.guardianDamage > 0)
+        ) {
             const applied = hitDamage.afterHit(
                 getP(flow, guarded.guardianId),
                 p.currentRound

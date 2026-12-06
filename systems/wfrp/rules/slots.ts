@@ -190,6 +190,8 @@ export interface WfrpParticipantState extends WfrpSpellState {
     /** Rounds left before a critically wounded, unconscious fighter dies (p172) */
     dyingRounds?: number;
     sin?: number;
+    /** Bearers of an attack gate this fighter failed against this turn: they cannot be picked again until its turn ends (p221) */
+    gateFailed?: string[];
     /** Under a Malignant Influence: a Minor miscast becomes Major, canon5e (p237) */
     malignant?: true;
     conditionTests?: string[];
@@ -244,6 +246,11 @@ const readFlags = (
     return {
         ...(finite(raw.fortune) && { fortune: raw.fortune }),
         ...(finite(raw.fate) && { fate: raw.fate }),
+        ...(Array.isArray(raw.gateFailed) && {
+            gateFailed: raw.gateFailed.filter(
+                (v): v is string => typeof v === 'string'
+            ),
+        }),
         ...(Array.isArray(raw.fortuneTemp) && {
             fortuneTemp: raw.fortuneTemp.flatMap((t: unknown) =>
                 isRecord(t) &&

@@ -118,7 +118,7 @@ export const AI_LIMITS = {
     imageGenerationMs: 110_000,
     cancelPollMs: 2500,
     slimOutputChars: 2000,
-    toolResultChars: 30_300,
+    toolResultChars: 30_310,
     toolResultJsonChars: 20_000,
     toolOutputBoundChars: 22_000,
     keptReadingChars: 60_000,

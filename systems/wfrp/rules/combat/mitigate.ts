@@ -343,9 +343,7 @@ export function mitigateWfrpDamage(
             martyr.soakBonus
         );
 
-        return taken.amount > 0
-            ? { ...taken, redirectTo: martyr.guardian.basicInfo.id }
-            : taken;
+        return { ...taken, redirectTo: martyr.guardian.basicInfo.id };
     }
 
     const location = asLocation(ctx.location);

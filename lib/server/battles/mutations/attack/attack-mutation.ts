@@ -322,10 +322,10 @@ export function createAttackMutation(
 
         if (blocked)
             return {
-                participants: ctx.participants,
+                participants: blocked.participants,
                 pending: ctx.pending,
                 events: [
-                    systemEvent(ctx.scene.round, lineText(blocked, ' | ')),
+                    systemEvent(ctx.scene.round, lineText(blocked.log, ' | ')),
                 ],
             };
 

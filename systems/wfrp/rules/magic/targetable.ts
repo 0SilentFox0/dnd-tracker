@@ -6,6 +6,7 @@ import type {
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { WfrpAttackGateSchema } from '@/systems/wfrp/rules/ability-effects';
 import { wfrpResistTest } from '@/systems/wfrp/rules/magic/resist-test';
+import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const grantedEffects = (p: BattleParticipant, kind: string) =>
@@ -24,7 +25,7 @@ export const withoutInvisibility = (p: BattleParticipant): BattleParticipant =>
         ? p
         : removeEffects(p, (e) =>
               !!e.granted?.abilities.some((a) =>
-                  a.effects.some((x) => x.kind === 'wfrpInvisible')
+                  a.effects.some((x) => (x.kind as string) === 'wfrpInvisible')
               )
           ).participant;
 
@@ -35,7 +36,15 @@ export function wfrpTargetable(ctx: TargetableCtx): TargetableResult {
     if (isInvisible(target))
         return { ok: false, refuse: WFRP_ERRORS.TARGET_INVISIBLE };
 
-    for (const raw of grantedEffects(target, 'wfrpAttackGate')) {
+    const gates = grantedEffects(target, 'wfrpAttackGate');
+
+    if (
+        gates.length > 0 &&
+        wfrpState(attacker).gateFailed?.includes(target.basicInfo.id)
+    )
+        return { ok: false, refuse: WFRP_ERRORS.GATE_FAILED };
+
+    for (const raw of gates) {
         const gate = WfrpAttackGateSchema.safeParse(raw);
 
         if (!gate.success) continue;
@@ -55,6 +64,12 @@ export function wfrpTargetable(ctx: TargetableCtx): TargetableResult {
         if (!res.passed)
             return {
                 ok: false,
+                attacker: withWfrpState(attacker, {
+                    gateFailed: [
+                        ...(wfrpState(attacker).gateFailed ?? []),
+                        target.basicInfo.id,
+                    ],
+                }),
                 blocked: [
                     textRef('battleWfrp.log.attackGateFailed', {
                         name: attacker.basicInfo.name,

@@ -592,6 +592,16 @@ describe('spellIssues {cast}', () => {
         ).toMatch(/\{cast\} is allowed only/);
     });
 
+    it('rejects sl in a maxTargets {cast}, which resolves before the roll', () => {
+        expect(
+            castValueIssues([], {
+                kind: 'area',
+                side: 'enemy',
+                maxTargets: { cast: 'wpb+sl' },
+            }).join('\n')
+        ).toMatch(/maxTargets resolves before the cast roll/);
+    });
+
     it('rejects a teleportSelf outside a circle template of side all', () => {
         const row = grantRow([
             { kind: 'teleportSelf', feet: { cast: 'wp*3' } },

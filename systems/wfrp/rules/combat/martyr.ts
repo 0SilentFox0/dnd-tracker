@@ -25,7 +25,7 @@ export function martyrRedirect(
             id === target.basicInfo.id ||
             id === exceptId ||
             !e.granted?.abilities.some((a) =>
-                a.effects.some((x) => x.kind === 'wfrpMartyr')
+                a.effects.some((x) => (x.kind as string) === 'wfrpMartyr')
             )
         )
             continue;

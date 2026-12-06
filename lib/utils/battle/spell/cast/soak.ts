@@ -71,7 +71,10 @@ export function applySoakAfterHit(
 
     if (!soak.afterHit) return;
 
-    const applied = soak.afterHit(getP(flow, targetId), flow.ctx.round);
+    const applied = soak.afterHit(
+        getP(flow, soak.redirectTo ?? targetId),
+        flow.ctx.round
+    );
 
     put(flow, applied.participant);
     flow.messages.push(applied.message);

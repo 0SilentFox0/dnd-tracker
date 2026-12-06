@@ -14,9 +14,10 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { withEngagement } from '@/systems/wfrp/rules/combat/engagement';
-import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
+import { participantStats, wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const RULES = RulesetSchema.parse({ ...WFRP_RULES, edition: { preset: 'canon5e' } });
@@ -125,7 +126,7 @@ describe('shouldered-pain (Martyr)', () => {
         expect(
             get(ps, 'w').battleData.activeEffects.some((e) =>
                 e.granted?.abilities.some((a) =>
-                    a.effects.some((x) => x.kind === 'wfrpMartyr')
+                    a.effects.some((x) => (x.kind as string) === 'wfrpMartyr')
                 )
             )
         ).toBe(true);
@@ -152,9 +153,9 @@ describe('shouldered-pain (Martyr)', () => {
             rules: RULES,
         });
 
-        const bearer = get(r.allParticipantsUpdated, 'w');
+        const bearer = get((r.allParticipantsUpdated ?? []), 'w');
 
-        const after = get(r.allParticipantsUpdated, 'c');
+        const after = get((r.allParticipantsUpdated ?? []), 'c');
 
         expect(bearer.combatStats.currentHp).toBe(30);
         expect(after.combatStats.currentHp).toBeLessThan(
@@ -187,11 +188,47 @@ describe('shouldered-pain (Martyr)', () => {
 
             return (
                 get(ps, 'c').combatStats.currentHp -
-                get(r.allParticipantsUpdated, 'c').combatStats.currentHp
+                get((r.allParticipantsUpdated ?? []), 'c').combatStats.currentHp
             );
         };
 
         expect(run(70)).toBeLessThan(run(20));
+    });
+
+    it('a critical on a fully soaked blow lands on the caster, not on the bearer', () => {
+        const ps = warded().map((p) =>
+            p.basicInfo.id === 'c'
+                ? mage({ base: { int: 70, wp: 60, fel: 40, t: 90 } })
+                : p
+        );
+
+        const foe = fighter('a', ParticipantSide.ENEMY, { s: 30 });
+
+        const r = processAttack({
+            attacker: foe,
+            target: get(ps, 'w'),
+            attack: sword,
+            d20Roll: 11,
+            damageRolls: [1],
+            allParticipants: [...ps, foe],
+            currentRound: 1,
+            battleId: 'b',
+            rng: seq(0.3),
+            rules: RULES,
+        });
+
+        const out = (r.allParticipantsUpdated ?? []);
+
+        const critsOf = (p: BattleParticipant) => wfrpState(p).critWounds ?? 0;
+
+        expect(get(out, 'w').combatStats.currentHp).toBe(
+            get(ps, 'w').combatStats.currentHp
+        );
+        expect(critsOf(get(out, 'c'))).toBeGreaterThan(critsOf(get(ps, 'c')));
+        expect(critsOf(get(out, 'w'))).toBe(critsOf(get(ps, 'w')));
+        expect(get(out, 'w').battleData.activeEffects).toEqual(
+            get(ps, 'w').battleData.activeEffects
+        );
     });
 
     it('spell damage is redirected the same way', () => {
@@ -288,7 +325,9 @@ describe('acid-veins (Corrosive Blood)', () => {
             effects.some((e) =>
                 e.granted?.abilities.some((a) =>
                     a.effects.some(
-                        (x) => x.kind === 'wfrpCreature' && x.trait === 'corrosiveBlood'
+                        (x) =>
+                            (x.kind as string) === 'wfrpCreature' &&
+                            (x as unknown as { trait: string }).trait === 'corrosiveBlood'
                     )
                 )
             )
@@ -305,9 +344,12 @@ describe('acid-veins (Corrosive Blood)', () => {
         const lost = (id: string) =>
             get(ps, id).combatStats.currentHp - get(out, id).combatStats.currentHp;
 
-        expect(lost('e1')).toBeGreaterThan(0);
+        const tb = participantStats(get(ps, 'e1'))?.tb ?? 0;
+
+        // seq(0.35) rolls a 4 on the d10, then the victim's Toughness Bonus soaks
+        expect(tb).toBeGreaterThan(0);
+        expect(lost('e1')).toBe(Math.max(0, 4 - tb));
         expect(lost('e1')).toBe(lost('e2'));
-        expect(lost('e1')).toBeLessThanOrEqual(10);
     });
 
     it('not wounded: nothing happens', () => {
@@ -328,7 +370,7 @@ describe('acid-veins (Corrosive Blood)', () => {
         expect(
             effects.some((e) =>
                 e.granted?.abilities.some((a) =>
-                    a.effects.some((x) => x.kind === 'wfrpCreature')
+                    a.effects.some((x) => (x.kind as string) === 'wfrpCreature')
                 )
             )
         ).toBe(false);

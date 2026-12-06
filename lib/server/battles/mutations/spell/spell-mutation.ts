@@ -51,6 +51,9 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
+/** Only a creature picked by name can be refused; a template or area hits whoever stands in it */
+const PICKED_KINDS = new Set(['ally', 'enemy']);
+
 const defaultDeps: SpellMutationDeps = {
     loadSpell: (id, campaignId) =>
         prisma.spell.findFirst({ where: { id, campaignId } }),
@@ -109,7 +112,9 @@ export function createSpellMutation(
                 : targetGate({
                       participants: order,
                       actorId: data.casterId,
-                      targetIds: data.targetIds,
+                      targetIds: PICKED_KINDS.has(definition.targeting.kind)
+                          ? data.targetIds
+                          : [],
                       rules: ctx.meta.rules,
                       map: ctx.meta.map,
                       rng: rngOf(ctx),
@@ -117,10 +122,10 @@ export function createSpellMutation(
 
         if (blocked)
             return {
-                participants: order,
+                participants: blocked.participants,
                 pending: ctx.pending,
                 events: [
-                    systemEvent(ctx.scene.round, lineText(blocked, ' | ')),
+                    systemEvent(ctx.scene.round, lineText(blocked.log, ' | ')),
                 ],
             };
 

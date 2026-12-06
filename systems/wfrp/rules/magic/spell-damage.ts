@@ -143,9 +143,9 @@ export const wfrpSoakSpellDamage = (
             martyr.soakBonus
         );
 
-        return taken && taken.amount > 0
-            ? { ...taken, redirectTo: martyr.guardian.basicInfo.id }
-            : taken;
+        return (
+            taken && { ...taken, redirectTo: martyr.guardian.basicInfo.id }
+        );
     }
 
     const { target } = c;

@@ -1,5 +1,6 @@
 import { hasCreatureTrait } from '../traits/creature';
 import { engagedFoes, engagementJournal } from './engagement';
+import { participantStats } from './participant';
 
 import {
     applyDamageConsequences,
@@ -12,7 +13,7 @@ import type { DamagedHook } from '@/lib/utils/rules/systems/types';
 
 const CORROSIVE_TYPE = 'corrosive-blood';
 
-/** Corrosive Blood (p357): each time the bearer is wounded, everyone Engaged with it takes one shared 1d10 */
+/** Corrosive Blood (p357): each time the bearer is wounded, everyone Engaged with it takes one shared 1d10 Damage, soaked by its Toughness Bonus */
 export const wfrpCorrosiveBlood: DamagedHook = (ctx, result) => {
     const bearer = result.participant;
 
@@ -32,13 +33,17 @@ export const wfrpCorrosiveBlood: DamagedHook = (ctx, result) => {
 
     if (victims.length === 0) return result;
 
-    const amount = rollDie(10, ctx.rng);
+    const rolled = rollDie(10, ctx.rng);
 
     let { participants } = result;
 
     const messages = [...result.messages];
 
     for (const victim of victims) {
+        const amount = rolled - (participantStats(victim)?.tb ?? 0);
+
+        if (amount <= 0) continue;
+
         const hurt = applyRawDamage(victim, amount);
 
         const c = applyDamageConsequences({

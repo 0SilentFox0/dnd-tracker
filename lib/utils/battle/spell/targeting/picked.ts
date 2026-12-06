@@ -1,4 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { isDying } from '@/lib/utils/battle/death-saves';
@@ -37,11 +38,14 @@ function sideError(
         ? (targeting as Extract<PickedTargeting, { side: string }>).side
         : targeting.kind;
 
+    const downed = !isMulti(targeting) && !!targeting.filter?.downed;
+
     const bad = picked.some(
         (p) =>
             !(
                 isActive(p) ||
-                ((wanted === 'ally' || wanted === 'all') && isDying(p))
+                ((wanted === 'ally' || wanted === 'all') && isDying(p)) ||
+                (downed && p.combatStats.status === CombatStatus.UNCONSCIOUS)
             ) ||
             (wanted !== 'all' &&
                 !isHostile(map, caster, p) !== (wanted === 'ally'))

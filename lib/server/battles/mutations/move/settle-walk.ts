@@ -27,31 +27,38 @@ export function settleWalk(input: SettleWalkInput): {
 
     const { rules } = ctx.meta;
 
-    const ended = runTurnHooks(ruleSystemOf(rules).combat.turn?.onMoveEnd ?? [], {
+    const start = mover.battleData.position ?? null;
+
+    const crossing = barrierCrossingTest({
+        map,
         participants: replaceParticipant(participants, moved),
+        mover: moved,
+        start,
+        path,
+        rules,
+        rng: rngOf(ctx),
+    });
+
+    const stopped = crossing.walked !== undefined;
+
+    const walked = stopped ? path.slice(0, crossing.walked) : path;
+
+    const ended = runTurnHooks(ruleSystemOf(rules).combat.turn?.onMoveEnd ?? [], {
+        participants: crossing.participants,
         round: ctx.scene.round,
         rng: rngOf(ctx),
         rules,
         map,
-        mover: moved,
-        start: mover.battleData.position ?? null,
-        path,
-        cost,
-    });
-
-    const crossing = barrierCrossingTest({
-        map,
-        participants: ended.participants,
-        mover: moved,
-        start: mover.battleData.position ?? null,
-        path,
-        rules,
-        rng: rngOf(ctx),
+        mover:
+            findParticipant(crossing.participants, moved.basicInfo.id) ?? moved,
+        start,
+        path: walked,
+        cost: stopped ? Math.min(cost, walked.length) : cost,
     });
 
     return {
-        participants: crossing.participants,
-        landed: findParticipant(crossing.participants, moved.basicInfo.id) ?? moved,
-        messages: [...ended.messages, ...crossing.lines],
+        participants: ended.participants,
+        landed: findParticipant(ended.participants, moved.basicInfo.id) ?? moved,
+        messages: [...crossing.lines, ...ended.messages],
     };
 }

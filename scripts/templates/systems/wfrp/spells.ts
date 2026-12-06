@@ -6,22 +6,28 @@ import {
     channelGainOk,
     CHAR_STAT_KEYS,
     choiceEffectOk,
+    giftSpellIssues,
     grantMiscOk,
     isRiderChoice,
     isSelfCleanse,
     onCritTakenOk,
+    slPenaltyIssues,
     type SupportEffect,
     supportKindOf,
+    teleportIssues,
     UNTIMED_SUPPORTS,
 } from './spells-grants';
 export type { SupportEffect };
 import { attributeEntryIssues } from './spells-attribute';
-import { anchoredZoneIssues, templateZoneIssues } from './spells-zone';
+import {
+    anchoredZoneIssues,
+    barrierZoneIssues,
+    templateZoneIssues,
+} from './spells-zone';
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import { BATTLE_MAP_KINDS } from '@/lib/utils/spells/model/execution';
-import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
@@ -156,12 +162,6 @@ const TARGETING_KINDS: readonly string[] = [
     'template',
 ];
 
-const TOUCH_FEET = 5;
-
-const isBarrierZone = (zone: unknown): boolean =>
-    isRecord(zone) &&
-    (isRecord(zone.barrier) || isRecord(zone.blocksMissiles));
-
 const isGrimKind = (kind: unknown): kind is GrimSpellKind =>
     (GRIM_SPELL_KINDS as readonly unknown[]).includes(kind);
 
@@ -222,19 +222,6 @@ function summonIssues(rec: Record<string, unknown>, issues: string[]) {
         );
     else if (FORBIDDEN_CONDITIONS.includes(start))
         issues.push(`summon startCondition "${start}" is not allowed`);
-}
-
-function giftSpellIssues(rec: Record<string, unknown>, issues: string[]) {
-    if (!GrantSpellSchema.safeParse(rec).success)
-        issues.push('grantSpell needs maxLevel and a duration');
-}
-
-const TELEPORT_KEYS: readonly string[] = ['kind', 'feet'];
-
-function teleportIssues(rec: Record<string, unknown>, issues: string[]) {
-    for (const key of Object.keys(rec))
-        if (!TELEPORT_KEYS.includes(key))
-            issues.push(`teleportSelf field "${key}" is not used by Grim spells`);
 }
 
 function transformIssues(rec: Record<string, unknown>, issues: string[]) {
@@ -499,15 +486,7 @@ function targetingIssues(
     if (kind === 'template' && shape !== 'circle' && shape !== 'line')
         issues.push('template targeting must be a "circle" or a "line"');
 
-    if (isBarrierZone(targeting.zone)) {
-        if (kind !== 'template' || side !== 'all')
-            issues.push('a barrier zone needs a template with side "all"');
-
-        if (targeting.range !== TOUCH_FEET)
-            issues.push(`a barrier zone is cast at range ${TOUCH_FEET}`);
-
-        return;
-    }
+    if (barrierZoneIssues(targeting, issues)) return;
 
     if (effect.supports.length > 0) {
         const hostileOnly =
@@ -670,11 +649,7 @@ function resolutionIssues(resolution: unknown, issues: string[]) {
             `systemTest difficulty "${String(r.difficulty)}" is not a wfrp difficulty`
         );
 
-    if (
-        r.slPenaltyPer !== undefined &&
-        !(Number.isInteger(r.slPenaltyPer) && (r.slPenaltyPer as number) >= 1)
-    )
-        issues.push('systemTest slPenaltyPer must be a positive integer');
+    slPenaltyIssues(r, issues);
 
     if (r.onPass !== undefined && r.onPass !== 'none' && r.onPass !== 'half')
         issues.push(`systemTest onPass "${String(r.onPass)}" is not allowed`);

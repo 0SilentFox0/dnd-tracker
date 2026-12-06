@@ -9,10 +9,12 @@ import {
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/battle/kit';
 import { castSpell } from '@/lib/utils/battle/spell';
+import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
 import { wfrpResistTest } from '@/systems/wfrp/rules/magic/resist-test';
+import { applyWfrpSlay } from '@/systems/wfrp/rules/magic/slay';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
@@ -106,6 +108,37 @@ describe('mercy-stroke', () => {
     });
 });
 
+describe('mercy-stroke death path', () => {
+    it('settles the kill through the status-change consequences and the slain summoner takes its summons along', () => {
+        const summoner = foe('s', 0);
+
+        const minion = {
+            ...foe('m', 10),
+            battleData: {
+                ...foe('m', 10).battleData,
+                summonLife: { casterId: 's' },
+            },
+        } as BattleParticipant;
+
+        const slain = applyWfrpSlay(
+            [summoner, minion],
+            row('mercy-stroke').spellEffects as { kind: string }[],
+            ['s'],
+            RULES
+        );
+
+        expect(get(slain.participants, 's').combatStats.status).toBe(
+            CombatStatus.DEAD
+        );
+
+        const after = dismissExpiredSummons(slain.participants, 1, RULES);
+
+        expect(get(after.participants, 'm').combatStats.status).toBe(
+            CombatStatus.DEAD
+        );
+    });
+});
+
 describe('unmake-minor-fiend', () => {
     const grants = (ps: BattleParticipant[]) =>
         get(ps, 'c').battleData.activeEffects.filter(
@@ -159,8 +192,8 @@ describe('slip-grip', () => {
     });
 
     it('each 2 SL of the cast costs the target 1 SL', () => {
-        const run = (slPenaltyPer?: number, castSl = 4) =>
-            wfrpResistTest({
+        const slOf = (slPenaltyPer?: number, castSl = 4) => {
+            const [line] = wfrpResistTest({
                 target: foe('t', 20),
                 caster: mage(),
                 participants: [mage(), foe('t', 20)],
@@ -168,13 +201,16 @@ describe('slip-grip', () => {
                 difficulty: 'challenging',
                 slPenaltyPer,
                 castSl,
+                presetRoll: 20,
                 rules: RULES,
                 rng: () => 0.5,
-            });
+            }).lines as unknown as { params: { sl: number } }[];
 
-        const plain = run().lines.length;
+            return line.params.sl;
+        };
 
-        expect(plain).toBeGreaterThan(0);
-        expect(JSON.stringify(run(2).lines)).not.toBe(JSON.stringify(run().lines));
+        expect(slOf()).toBe(slOf(2) + 2);
+        expect(slOf(2, 5)).toBe(slOf() - 2);
     });
+
 });

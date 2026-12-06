@@ -1,5 +1,5 @@
 import { cellKey, footprint, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
+import { canStand, footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -137,7 +137,7 @@ export function barrierStepper(
     return (from, to) => active.some((b) => crosses(b, from, to));
 }
 
-/** Rolls the crossing test of every tested barrier the walked path enters or leaves; a failure puts the mover back on the start cell (movement stays spent) */
+/** Rolls the crossing test of every tested barrier the walked path enters or leaves; a failure stops the mover on the last standable cell before the line (else the start cell), `walked` = path cells completed (movement stays spent) */
 export function barrierCrossingTest(args: {
     map: BattleMapConfig;
     participants: BattleParticipant[];
@@ -146,7 +146,7 @@ export function barrierCrossingTest(args: {
     path: GridPoint[];
     rules: Ruleset;
     rng: Rng;
-}): { participants: BattleParticipant[]; lines: LogLine[] } {
+}): { participants: BattleParticipant[]; lines: LogLine[]; walked?: number } {
     const { map, participants, mover, start, path, rules, rng } = args;
 
     const resist = ruleSystemOf(rules).magic.tested?.resistTest;
@@ -170,7 +170,7 @@ export function barrierCrossingTest(args: {
 
         if (!test) continue;
 
-        for (const [from, to] of steps) {
+        for (const [at, [from, to]] of steps.entries()) {
             if (!crosses(b, from, to)) continue;
 
             const r = resist({
@@ -187,18 +187,26 @@ export function barrierCrossingTest(args: {
 
             lines.push(...r.lines);
 
-            if (!r.passed)
+            if (!r.passed) {
+                const standable = path
+                    .slice(0, at)
+                    .findLastIndex((c) => canStand(map, participants, mover, c));
+
+                const stop = standable >= 0 ? path[standable] : start;
+
                 return {
                     lines,
+                    walked: standable + 1,
                     participants: participants.map((p) =>
                         p.basicInfo.id === mover.basicInfo.id
                             ? {
                                   ...p,
-                                  battleData: { ...p.battleData, position: start },
+                                  battleData: { ...p.battleData, position: stop },
                               }
                             : p
                     ),
                 };
+            }
         }
     }
 

@@ -2948,9 +2948,7 @@
       },
       "shaft-turning": {
         "verdict": "FULL",
-        "keys": [
-          "MISSILE_WARD"
-        ]
+        "keys": []
       },
       "soothing-hush": {
         "verdict": "FULL",
@@ -3278,9 +3276,7 @@
       },
       "slip-grip": {
         "verdict": "FULL",
-        "keys": [
-          "DISARM"
-        ]
+        "keys": []
       },
       "threshold-line": {
         "verdict": "FULL",

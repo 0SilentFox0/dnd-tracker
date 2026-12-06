@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import spells from '@/data/templates/grim-d100/spells.json';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { settleWalk } from '@/lib/server/battles/mutations/move/settle-walk';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { RulesetSchema } from '@/lib/utils/battle/kit';
@@ -94,5 +96,62 @@ describe('threshold-line: crossing test', () => {
 
         expect(barrierStepper(map, [human], human, RULES)).toBeNull();
         expect(cross(human, FAIL)).toEqual({ failed: false, lines: [] });
+    });
+});
+
+describe('threshold-line: stopping before the line', () => {
+    const long: GridPoint[] = [
+        { x: 2, y: 0 },
+        { x: 3, y: 0 },
+        { x: 4, y: 0 },
+    ];
+
+    const run = (rng: () => number) => {
+        const dead = unit('u', 'undead');
+
+        return barrierCrossingTest({
+            map,
+            participants: [dead],
+            mover: dead,
+            start: { x: 1, y: 0 },
+            path: long,
+            rules: RULES,
+            rng,
+        });
+    };
+
+    it('a failed test stops the mover on the last cell before the line, not on the start', () => {
+        const out = run(FAIL);
+
+        expect(out.walked).toBe(1);
+        expect(out.participants[0].battleData.position).toEqual({ x: 2, y: 0 });
+    });
+
+    it('a passed test leaves the walk whole', () => {
+        const out = run(PASS);
+
+        expect(out.walked).toBeUndefined();
+        expect(out.participants[0].battleData.position).toEqual({ x: 4, y: 0 });
+    });
+
+    it('the move-end hooks run for the cell the mover actually reached', () => {
+        const dead = unit('u', 'undead');
+
+        const ctx = context({ participants: [dead] });
+
+        const from = { ...dead, battleData: { ...dead.battleData, position: { x: 1, y: 0 } } };
+
+        const out = settleWalk({
+            ctx: { ...ctx, rng: FAIL, meta: { ...ctx.meta, rules: RULES } },
+            map,
+            participants: [from],
+            mover: from,
+            moved: dead,
+            path: long,
+            cost: 3,
+        });
+
+        expect(out.landed.battleData.position).toEqual({ x: 2, y: 0 });
+        expect(out.messages.length).toBeGreaterThan(0);
     });
 });

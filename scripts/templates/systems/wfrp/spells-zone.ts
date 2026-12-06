@@ -112,3 +112,25 @@ export function templateZoneIssues(zone: unknown, issues: string[]) {
     if (isRecord(zone.barrier))
         testIssues('zone barrier', zone.barrier.test, issues);
 }
+
+const TOUCH_FEET = 5;
+
+const isBarrierZone = (zone: unknown): boolean =>
+    isRecord(zone) &&
+    (isRecord(zone.barrier) || isRecord(zone.blocksMissiles));
+
+/** Returns true when the targeting carries a barrier zone (the rest of the targeting rules then do not apply) */
+export function barrierZoneIssues(
+    targeting: Record<string, unknown>,
+    issues: string[]
+): boolean {
+    if (!isBarrierZone(targeting.zone)) return false;
+
+    if (targeting.kind !== 'template' || targeting.side !== 'all')
+        issues.push('a barrier zone needs a template with side "all"');
+
+    if (targeting.range !== TOUCH_FEET)
+        issues.push(`a barrier zone is cast at range ${TOUCH_FEET}`);
+
+    return true;
+}

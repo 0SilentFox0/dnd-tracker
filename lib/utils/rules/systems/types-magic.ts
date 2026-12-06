@@ -31,7 +31,7 @@ export interface TargetableCtx {
 export type TargetableResult =
     | { ok: true }
     | { ok: false; refuse: string }
-    | { ok: false; blocked: LogLine[] };
+    | { ok: false; blocked: LogLine[]; attacker?: BattleParticipant };
 
 export interface CastTestCtx {
     caster: BattleParticipant;

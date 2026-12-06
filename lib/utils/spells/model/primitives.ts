@@ -50,5 +50,7 @@ export const SpellTargetFilterSchema = z.object({
         .max(10)
         .optional(),
     requiresLineOfSight: z.literal(true).optional(),
+    /** Also pickable while knocked out (unconscious, not dead) */
+    downed: z.literal(true).optional(),
 });
 

@@ -222,7 +222,12 @@ export function wfrpLoreAttribute(
             );
         }
 
-    const slain = applyWfrpSlay(participants, cast?.effects ?? [], targetIds);
+    const slain = applyWfrpSlay(
+        participants,
+        cast?.effects ?? [],
+        targetIds,
+        rules
+    );
 
     participants = slain.participants;
     messages.push(...slain.messages);

@@ -4,6 +4,7 @@ import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { expandDice } from '@/lib/utils/common/dice';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
     WfrpAdvantageDrainSchema,
@@ -76,8 +77,17 @@ const CAST_FIELDS: Record<string, string> = {
 };
 
 function walkFields(e: Record<string, unknown>, kind: string, issues: string[]) {
-    for (const [key, value] of Object.entries(e))
+    for (const [key, value] of Object.entries(e)) {
         walk(value, key === CAST_FIELDS[kind], issues);
+
+        if (
+            kind === 'targeting' &&
+            key === 'maxTargets' &&
+            isCastValue(value) &&
+            /\bsl\b/.test(value.cast)
+        )
+            issues.push('{cast} in maxTargets resolves before the cast roll, so "sl" is not available there');
+    }
 }
 
 /** `{cast}` is frozen only by a spell grant, an anchored zone or a named top-level field, so it is valid nowhere else; formulas must evaluate with the caster variables and `sl` */
@@ -273,3 +283,23 @@ export const castModOk = (e: Record<string, unknown>): boolean =>
 /** Damage rider banking the caster's channelling pool */
 export const channelGainOk = (e: Record<string, unknown>): boolean =>
     WfrpChannelGainSchema.safeParse(e).success;
+
+export function giftSpellIssues(rec: Record<string, unknown>, issues: string[]) {
+    if (!GrantSpellSchema.safeParse(rec).success)
+        issues.push('grantSpell needs maxLevel and a duration');
+}
+
+const TELEPORT_KEYS: readonly string[] = ['kind', 'feet'];
+
+export function teleportIssues(rec: Record<string, unknown>, issues: string[]) {
+    for (const key of Object.keys(rec))
+        if (!TELEPORT_KEYS.includes(key))
+            issues.push(`teleportSelf field "${key}" is not used by Grim spells`);
+}
+
+export function slPenaltyIssues(resolution: Record<string, unknown>, issues: string[]) {
+    const v = resolution.slPenaltyPer;
+
+    if (v !== undefined && !(Number.isInteger(v) && (v as number) >= 1))
+        issues.push('systemTest slPenaltyPer must be a positive integer');
+}

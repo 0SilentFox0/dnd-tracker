@@ -175,7 +175,7 @@ describe('cloak-of-nothing (INV-1)', () => {
             rules: RULES,
         });
 
-        expect(grantedKind(get(r.allParticipantsUpdated, 'w'), 'wfrpInvisible')).toBe(
+        expect(grantedKind(get((r.allParticipantsUpdated ?? []), 'w'), 'wfrpInvisible')).toBe(
             false
         );
     });

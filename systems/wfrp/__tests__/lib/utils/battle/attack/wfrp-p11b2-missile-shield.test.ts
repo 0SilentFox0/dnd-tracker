@@ -125,4 +125,12 @@ describe('arrow shield zone', () => {
             expect(JSON.stringify(r.lines)).not.toContain('groupForbidden');
         }
     });
+
+    it('does not stop an archer standing inside the zone', () => {
+        expect(blocked(run('bow', 10, ['0:0', '1:0', '2:0']))).toBe(false);
+    });
+
+    it('still stops a shot aimed into the zone from outside it', () => {
+        expect(blocked(run('bow', 10, ['9:0', '10:0']))).toBe(true);
+    });
 });

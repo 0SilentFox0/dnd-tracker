@@ -314,7 +314,7 @@
       "label": "WFRP: Страта",
       "fields": {
         "ifZeroWounds": "Лише ціль на 0 Ран",
-        "noRaise": "Не може бути піднята як нежить"
+        "noRaise": "Примітка: не може бути піднята як нежить (не застосовується)"
       }
     },
     "wfrpMartyr": {
@@ -493,7 +493,7 @@
       "wfrpCrit": "{op, select, stabilise {Стабілізує вмираючого} other {Лікує {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}}}",
       "wfrpCorruption": "Порча {delta}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
-      "wfrpSlay": "Страчує ціль{zero, select, yes { на 0 Ран} other {}}{noRaise, select, yes { (не піднімається як нежить)} other {}}",
+      "wfrpSlay": "Страчує ціль{zero, select, yes { на 0 Ран} other {}}{noRaise, select, yes { (примітка: не піднімається як нежить)} other {}}",
       "wfrpMartyr": "Шкоду, завдану носієві, отримує заклинач; до Бонусу Статури додається Бонус Чарівності",
       "wfrpInvisible": "Невидимість: вороги не можуть обрати носія ціллю атаки чи закляття; закінчується, коли носій атакує чи кастує",
       "wfrpAttackGate": "Вороги мають скласти тест {test} ({difficulty}), щоб атакувати чи кастувати на носія; провал не витрачає дію, і вони обирають іншу ціль",

@@ -18,7 +18,10 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
+import {
+    castLabel,
+    isCastValue,
+} from '@/lib/utils/abilities/schema/cast-value';
 import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
 import type { TemplateShape } from '@/types/battle-grid';
 import type { SpellResolution, SpellTargeting } from '@/types/spells';
@@ -236,26 +239,34 @@ export function SpellTargetingFields({
                                     : 'maxTargets'
                             )}
                         </Label>
-                        <NumberOrFormulaInput
-                            id={id('targeting-max')}
-                            bounds={{
-                                min: TARGETING_BOUNDS.maxTargets[0],
-                                max: TARGETING_BOUNDS.maxTargets[1],
-                            }}
-                            value={
-                                isCastValue(targeting.maxTargets)
-                                    ? undefined
-                                    : targeting.maxTargets
-                            }
-                            variables={variables}
-                            onChange={(v) =>
-                                v !== undefined &&
-                                onChange({
-                                    ...value,
-                                    targeting: { ...targeting, maxTargets: v },
-                                })
-                            }
-                        />
+                        {isCastValue(targeting.maxTargets) ? (
+                            <p
+                                id={id('targeting-max')}
+                                className="text-muted-foreground text-sm"
+                            >
+                                {castLabel(targeting.maxTargets)}
+                            </p>
+                        ) : (
+                            <NumberOrFormulaInput
+                                id={id('targeting-max')}
+                                bounds={{
+                                    min: TARGETING_BOUNDS.maxTargets[0],
+                                    max: TARGETING_BOUNDS.maxTargets[1],
+                                }}
+                                value={targeting.maxTargets}
+                                variables={variables}
+                                onChange={(v) =>
+                                    v !== undefined &&
+                                    onChange({
+                                        ...value,
+                                        targeting: {
+                                            ...targeting,
+                                            maxTargets: v,
+                                        },
+                                    })
+                                }
+                            />
+                        )}
                     </div>
                 </>
             )}
