@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { Eye } from 'lucide-react';
 
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
-import type { RosterHero } from '@/lib/hooks/world';
+import { HudButton } from '@/components/hud';
+import { ToolPopover } from '@/components/world/nav/ToolButton';
+import { type RosterHero, VIEW_HOTKEYS } from '@/lib/hooks/world';
+import { cn } from '@/lib/utils';
 
 interface HeroEyesSelectProps {
     heroes: RosterHero[];
@@ -20,23 +21,38 @@ export function HeroEyesSelect({
 }: HeroEyesSelectProps) {
     const t = useTranslations('world.eyes');
 
+    const tips = useTranslations('world.viewControls.tips');
+
+    const options = [
+        { id: null, name: t('dm') },
+        ...heroes.map((h) => ({ id: h.id, name: h.name })),
+    ];
+
     return (
-        <Label
-            variant="plain"
-            data-slot="world-hero-eyes"
-            className="flex h-10 w-full max-w-full min-w-0 shrink-0 items-center gap-1.5 rounded-lg border border-hud-rule bg-black/40 px-2 text-xs text-hud-muted lg:w-auto"
-        >
-            <Eye className="size-4 shrink-0" aria-hidden />
-            <span className="sr-only">{t('label')}</span>
-            <SelectField
-                aria-label={t('label')}
-                value={value ?? ''}
-                onValueChange={(v) => onChange(v || null)}
-                allowNone
-                noneLabel={t('dm')}
-                options={heroes.map((h) => ({ value: h.id, label: h.name }))}
-                triggerClassName="h-auto min-w-0 border-0 bg-transparent px-0 py-0 text-sm text-hud-ink shadow-none data-[size=default]:h-auto max-lg:flex-1 lg:max-w-36 dark:bg-transparent"
-            />
-        </Label>
+        <span data-slot="world-hero-eyes" className="inline-flex">
+            <ToolPopover
+                label={t('label')}
+                Icon={Eye}
+                active={value !== null}
+                hint={{ hotkey: VIEW_HOTKEYS.eyes, tip: tips('eyes') }}
+            >
+                <div role="radiogroup" aria-label={t('label')} className="grid">
+                    {options.map(({ id, name }) => (
+                        <HudButton
+                            key={id ?? 'dm'}
+                            role="radio"
+                            aria-checked={id === value}
+                            onClick={() => onChange(id)}
+                            className={cn(
+                                'min-h-9 truncate rounded-md px-2 text-left text-sm hover:bg-hud-raised',
+                                id === value && 'text-hud-accent-fg'
+                            )}
+                        >
+                            {name}
+                        </HudButton>
+                    ))}
+                </div>
+            </ToolPopover>
+        </span>
     );
 }

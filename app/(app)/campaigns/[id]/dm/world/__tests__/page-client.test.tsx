@@ -287,7 +287,9 @@ describe('WorldEditorPageClient', () => {
         );
 
         openViewControls();
-        fireEvent.click(screen.getByText('world.tree.toggle'));
+        fireEvent.click(
+            document.querySelector('[data-tour="world.places"]') as HTMLElement
+        );
         fireEvent.click(screen.getByText('tree-open-m1'));
 
         expect(replace).toHaveBeenCalledWith('/campaigns/c1/dm/world?map=m1');

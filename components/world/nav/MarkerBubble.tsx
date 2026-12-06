@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     BookOpen,
-    FolderOpen,
+    Map as MapIcon,
     MapPin,
     PanelRight,
     Trash2,
@@ -40,7 +40,7 @@ interface MarkerBubbleProps {
 
 function BubbleBadge({ children }: { children: ReactNode }) {
     return (
-        <span className="shrink-0 rounded-full border border-hud-rule px-1.5 text-xs leading-4 text-hud-muted">
+        <span className="block text-xs leading-4 tracking-wide text-hud-accent-fg">
             {children}
         </span>
     );
@@ -73,19 +73,18 @@ export function MarkerBubble({
                     actions.onClose();
                 }}
                 data-tour="world.bubble"
-                className={cn(
-                    'flex max-w-full items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg',
-                    badge ? 'w-72' : 'w-52'
-                )}
+                className="flex w-52 max-w-full items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg"
             >
                 <Icon className="ml-1 size-4 shrink-0 text-hud-ink" />
-                <p
-                    className="min-w-0 flex-1 truncate font-medium"
+                <div className="min-w-0 flex-1">
+                    {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
+                    <p
+                    className="truncate font-medium"
                     title={marker.name}
                 >
                     {marker.name}
                 </p>
-                {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
+                </div>
                 {actions.onOpenPage ? (
                     <HudIconButton
                         size="sm"
@@ -118,7 +117,7 @@ export function MarkerBubble({
                         title={t('openMap')}
                         onClick={actions.onOpenMap}
                     >
-                        <FolderOpen className="size-4" />
+                        <MapIcon className="size-4" />
                     </HudIconButton>
                 ) : null}
                 {actions.onDelete ? (
@@ -240,7 +239,7 @@ export function MarkerBubble({
                         className={bubbleButton(false, mobileAction)}
                         onClick={actions.onOpenMap}
                     >
-                        <FolderOpen className="size-3.5 shrink-0" aria-hidden />
+                        <MapIcon className="size-3.5 shrink-0" aria-hidden />
                         <span className="truncate">{t('openMap')}</span>
                     </HudButton>
                 ) : null}

@@ -1,14 +1,22 @@
 'use client';
 
+import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
-import { Hammer, Play } from 'lucide-react';
+import { Hammer, Layers2, ListTree, Play } from 'lucide-react';
 
 import type { EditorPage } from './types';
 
-import { HudToggleChip } from '@/components/hud';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { CornerControl } from '@/components/world/editor/CornerControl';
 import { ModeSwitch } from '@/components/world/editor/ModeSwitch';
 import { HeroEyesSelect } from '@/components/world/editor/panels/HeroEyesSelect';
+import { ToolButton } from '@/components/world/nav/ToolButton';
+import {
+    modeOfHotkey,
+    useViewHotkeys,
+    VIEW_HOTKEYS,
+    type ViewHotkey,
+} from '@/lib/hooks/world';
 
 export function EditorViewControls({
     page,
@@ -27,41 +35,75 @@ export function EditorViewControls({
 
     const { layers, dialogs } = editor;
 
+    const tips = useTranslations('world.viewControls.tips');
+
+    const { heroes } = editor.data.roster;
+
+    const { changeEyes } = editor.actions;
+
+    const canLayers = mode.value === 'build' && !eyes.asHeroId;
+
+    const run = useCallback(
+        (key: ViewHotkey) => {
+            const next = modeOfHotkey(key);
+
+            if (next) mode.set(next);
+            else if (key === 'tree') dialogs.tree.set(!dialogs.tree.open);
+            else if (key === 'layers') {
+                if (canLayers) layers.panel.set(!layers.panel.open);
+            } else if (heroes.length) {
+                const ids = [null, ...heroes.map((h) => h.id)];
+
+                changeEyes(ids[(ids.indexOf(eyes.asHeroId) + 1) % ids.length]);
+            }
+        },
+        [mode, dialogs.tree, layers.panel, canLayers, heroes, changeEyes, eyes.asHeroId]
+    );
+
+    useViewHotkeys(true, run);
+
     return (
-        <CornerControl
-            side="right"
-            data-slot="world-view-controls"
-            open={layout.open}
-            onOpenChange={layout.set}
-            icon={mode.value === 'build' ? Hammer : Play}
-            labels={{
-                show: t('viewControls.show'),
-                hide: t('viewControls.hide'),
-            }}
-        >
-            <div className="flex min-w-0 flex-wrap items-center gap-1">
-                <HudToggleChip
-                    data-tour="world.places"
-                    active={treeShown}
-                    onClick={() => dialogs.tree.set(!treeShown)}
-                >
-                    {t('tree.toggle')}
-                </HudToggleChip>
-                {mode.value === 'build' && !eyes.asHeroId ? (
-                    <HudToggleChip
-                        active={layers.panel.open}
-                        onClick={() => layers.panel.set(!layers.panel.open)}
-                    >
-                        {t('layers.toggle')}
-                    </HudToggleChip>
-                ) : null}
-                <ModeSwitch value={mode.value} onChange={mode.set} />
-                <HeroEyesSelect
-                    heroes={editor.data.roster.heroes}
-                    value={eyes.asHeroId}
-                    onChange={editor.actions.changeEyes}
-                />
-            </div>
-        </CornerControl>
+        <TooltipProvider delayDuration={300}>
+            <CornerControl
+                side="right"
+                data-slot="world-view-controls"
+                open={layout.open}
+                onOpenChange={layout.set}
+                icon={mode.value === 'build' ? Hammer : Play}
+                labels={{
+                    show: t('viewControls.show'),
+                    hide: t('viewControls.hide'),
+                }}
+            >
+                <div className="flex min-w-0 flex-wrap items-center gap-1">
+                    <ToolButton
+                        label={t('tree.toggle')}
+                        Icon={ListTree}
+                        tour="world.places"
+                        hint={{ hotkey: VIEW_HOTKEYS.tree, tip: tips('tree') }}
+                        state={{ active: treeShown }}
+                        onClick={() => dialogs.tree.set(!treeShown)}
+                    />
+                    {mode.value === 'build' && !eyes.asHeroId ? (
+                        <ToolButton
+                            label={t('layers.toggle')}
+                            Icon={Layers2}
+                            hint={{
+                                hotkey: VIEW_HOTKEYS.layers,
+                                tip: tips('layers'),
+                            }}
+                            state={{ active: layers.panel.open }}
+                            onClick={() => layers.panel.set(!layers.panel.open)}
+                        />
+                    ) : null}
+                    <ModeSwitch value={mode.value} onChange={mode.set} />
+                    <HeroEyesSelect
+                        heroes={editor.data.roster.heroes}
+                        value={eyes.asHeroId}
+                        onChange={editor.actions.changeEyes}
+                    />
+                </div>
+            </CornerControl>
+        </TooltipProvider>
     );
 }

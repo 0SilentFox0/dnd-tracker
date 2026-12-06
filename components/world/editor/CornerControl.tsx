@@ -47,16 +47,16 @@ export function CornerControl({
             aria-expanded={open}
             onClick={() => onOpenChange(!open)}
             className={cn(
-                'shrink-0 text-hud-ink',
-                !open && 'w-auto gap-0.5 px-2'
+                'inline-flex h-10 min-w-0 shrink-0 items-center justify-center p-0 leading-none text-hud-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11',
+                open ? 'w-10' : 'w-auto gap-0.5 px-2'
             )}
         >
             {open ? (
-                <Collapse className="size-6" strokeWidth={2.25} aria-hidden />
+                <Collapse className="block size-6" strokeWidth={2.25} aria-hidden />
             ) : (
                 <>
-                    <Icon className="size-5" aria-hidden />
-                    <Expand className="size-5 text-hud-muted" strokeWidth={2.25} aria-hidden />
+                    <Icon className="block size-5" aria-hidden />
+                    <Expand className="block size-5 text-hud-muted" strokeWidth={2.25} aria-hidden />
                 </>
             )}
         </HudIconButton>

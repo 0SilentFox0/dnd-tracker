@@ -295,7 +295,14 @@
   },
   "viewControls": {
     "show": "Show map controls",
-    "hide": "Hide map controls"
+    "hide": "Hide map controls",
+    "tips": {
+      "tree": "Show or hide the map tree",
+      "layers": "Show or hide the layers panel",
+      "build": "Draw and edit markers, zones and layers",
+      "play": "Move heroes and run travel",
+      "eyes": "See the map as a hero does; the key cycles heroes"
+    }
   },
   "mode": {
     "label": "Mode",
@@ -427,9 +434,6 @@
       "saved": "Saved",
       "saving": "Saving",
       "dirty": "Unsaved changes"
-    },
-    "dialog": {
-      "title": "Location page"
     },
     "banner": {
       "add": "Add banner",
