@@ -10,6 +10,7 @@ import {
 } from '@/lib/server/world/location-page-access';
 import { updateLocationPageSchema } from '@/lib/server/world/location-page-schema';
 import {
+    type LocationPagePatch,
     readLocationPage,
     readLocationPageMeta,
     saveLocationPage,
@@ -52,6 +53,16 @@ function locationImagesOwned(
                 .every((src) => ownedLocationPath(campaignId, src))
     );
 }
+
+const docSrcs = (
+    page: LocationPage,
+    only: Partial<Pick<LocationPagePatch, 'lore' | 'inside' | 'facts'>> | null
+) =>
+    [
+        only?.lore ? page.lore : null,
+        only?.inside ? page.inside : null,
+        only?.facts ? page.facts.text : null,
+    ].flatMap((doc) => doc?.content.flatMap(imageSrcs) ?? []);
 
 async function linksOwned(
     campaignId: string,
@@ -156,13 +167,6 @@ export function putLocationPageHandler(
                 currentVersion: version,
             });
         }
-
-        const docSrcs = (page: LocationPage, only: typeof patch | null) =>
-            [
-                only?.lore ? page.lore : null,
-                only?.inside ? page.inside : null,
-                only?.facts ? page.facts.text : null,
-            ].flatMap((doc) => doc?.content.flatMap(imageSrcs) ?? []);
 
         const kept = new Set([
             saved.bannerUrl,
