@@ -36,7 +36,7 @@ html[data-palette] {
   --sidebar-accent-foreground: var(--palette-foreground);
   --sidebar-border: var(--hud-line);
   --sidebar-ring: var(--hud-ink);
-  --reach-stroke: #2fd3c4;
+  --reach-stroke: #167a50;
   --range-stroke: #4ade80;
   --path-label-ink: #f3f6fb;
   --path-label-halo: #0c1118;
