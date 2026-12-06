@@ -245,7 +245,7 @@
       "s7": {
         "heading": "Location page",
         "b0": "Click “Open page” in a marker bubble: a banner and a Lore tab with rich text, tables and images. Text marked as a secret is hidden from players, and the page is visible exactly when its marker is. Changes save automatically; if the page was changed in another tab meanwhile, the editor offers to reload it.",
-        "b1": "The Facts tab: a template for the place type adds empty fields; tags and fields are visible to all players, so put hidden details in the description with the secret mark. The Inside tab collects places in a zone, the location's quests and the nested map by itself (the DM also sees enemies and scenes that mention the place). A gallery sits under the lore text."
+        "b1": "The Facts tab: a template for the place type adds empty fields; tags and fields are visible to all players, so put hidden details in the description with the secret mark. The Inside tab collects places in a zone, the location's quests and the nested map by itself (the DM also sees enemies and scenes that mention the place). A gallery sits under the lore text. On the Inside tab the DM can also attach existing battles (the Launch button starts a prepared battle and shows it on screen) and music tracks (Play), and keep roll tables: add one result per line and press Roll. Players never see these blocks."
       }
     }
   },

@@ -140,5 +140,31 @@
         "resources": "Resources"
       }
     }
+  },
+  "links": {
+    "battles": "Battles",
+    "tracks": "Music",
+    "addBattle": "Add battle",
+    "addTrack": "Add track",
+    "launch": "Launch",
+    "show": "Show on screen",
+    "play": "Play",
+    "remove": "Remove",
+    "missing": "Missing",
+    "battleFailed": "Could not launch the battle",
+    "status": {
+      "prepared": "Prepared",
+      "active": "Active",
+      "completed": "Completed"
+    }
+  },
+  "rolls": {
+    "heading": "Roll tables",
+    "add": "Add table",
+    "title": "Table title",
+    "rows": "Rows",
+    "rowsHint": "One result per line",
+    "roll": "Roll",
+    "remove": "Delete table"
   }
 }

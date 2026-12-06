@@ -1,7 +1,7 @@
 {
   "2026-12-05-location-page": {
     "title": "Location page",
-    "body": "A world marker now has its own page: a banner and a lore tab with tables, images and secret passages. A Facts tab (tags, fields, templates by place type), an Inside tab (places, quests and the nested map collected automatically) and an image gallery. Players see it only for visible places and never the hidden text."
+    "body": "A world marker now has its own page: a banner and a lore tab with tables, images and secret passages. A Facts tab (tags, fields, templates by place type), an Inside tab (places, quests and the nested map collected automatically) and an image gallery. Players see it only for visible places and never the hidden text. The DM also gets battles and music on the Inside tab (launch a battle or play a track in one click) and roll tables."
   },
   "2026-12-05-demo-sandbox": {
     "title": "Your own demo sandbox",
