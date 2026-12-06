@@ -1,5 +1,10 @@
 import { json, MAPS, type SeedCtx, type Tx } from './lib';
 
+import {
+    DEMO_LOCATION_KEYS,
+    DEMO_LOCATION_PAGES,
+} from '@/data/example-demo-locations';
+
 export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
     const world = await tx.worldMap.create({
         data: {
@@ -194,6 +199,20 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
             },
         });
     }
+
+    await tx.worldLocationPage.createMany({
+        data: DEMO_LOCATION_KEYS.map((key) => {
+            const { bannerUrl, kind, lore, facts } = DEMO_LOCATION_PAGES[key];
+
+            return {
+                markerId: ids.markers[key],
+                bannerUrl,
+                kind,
+                lore: json(lore),
+                facts: json(facts),
+            };
+        }),
+    });
 
     const heroIds = Object.values(ids.characters);
 

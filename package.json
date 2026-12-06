@@ -62,6 +62,7 @@
     "srd:build": "pnpm template build srd-5.2",
     "admin:seed": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/admin/seed-fake-activity.ts",
     "seed-library": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/seed/seed-library.ts",
+    "demo:backfill-locations": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/demo/backfill-location-pages.ts",
     "seed-world-map": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/seed/seed-world-map.ts",
     "demo:retire-shared": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/demo/retire-shared-demo.ts",
     "seed:example-demo": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/seed/seed-example-demo.ts",
