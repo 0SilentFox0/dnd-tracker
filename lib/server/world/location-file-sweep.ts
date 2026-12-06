@@ -1,0 +1,80 @@
+import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
+import { prisma } from '@/lib/db';
+import {
+    listLocationFiles,
+    removeLocationObjects,
+} from '@/lib/supabase/world-map-storage';
+
+const OBJECT_NAME = /[a-f0-9]{32}\.[a-z]+/g;
+
+export type LocationFileInfo = { name: string; createdAt: number };
+
+export function pickOrphanLocationFiles(
+    files: LocationFileInfo[],
+    referencedText: string[],
+    now: number,
+    olderThanMs: number
+): string[] {
+    const referenced = new Set(
+        referencedText.flatMap((t) => t.match(OBJECT_NAME) ?? [])
+    );
+
+    return files
+        .filter(
+            (f) => !referenced.has(f.name) && now - f.createdAt >= olderThanMs
+        )
+        .map((f) => f.name);
+}
+
+/** Removes campaign location uploads that no page references and that are old enough to be safe from undo and open drafts. */
+export async function sweepOrphanLocationFiles(
+    campaignId: string,
+    { olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS } = {}
+): Promise<{ deleted: number }> {
+    const files = await listLocationFiles(campaignId);
+
+    if (files.length === 0) return { deleted: 0 };
+
+    const pages = await prisma.worldLocationPage.findMany({
+        where: { marker: { map: { campaignId } } },
+        select: {
+            bannerUrl: true,
+            gallery: true,
+            lore: true,
+            facts: true,
+            inside: true,
+        },
+    });
+
+    const orphans = pickOrphanLocationFiles(
+        files,
+        pages.map((p) => JSON.stringify(p)),
+        Date.now(),
+        olderThanMs
+    );
+
+    await removeLocationObjects(campaignId, orphans);
+
+    return { deleted: orphans.length };
+}
+
+export async function sweepAllOrphanLocationFiles(): Promise<{
+    locationFilesDeleted: number
+}> {
+    const maps = await prisma.worldMap.findMany({
+        select: { campaignId: true },
+        distinct: ['campaignId'],
+    });
+
+    let locationFilesDeleted = 0;
+
+    for (const { campaignId } of maps) {
+        const { deleted } = await sweepOrphanLocationFiles(campaignId).catch(
+            () => ({ deleted: 0 })
+        );
+
+        locationFilesDeleted += deleted;
+    }
+
+    return { locationFilesDeleted };
+}

@@ -93,6 +93,7 @@ export const LOCATION_BANNER_MAX_EDGE_PX = 2000;
 export const LOCATION_BANNER_UPLOAD_QUALITY = 0.82;
 export const LOCATION_IMAGE_MAX_EDGE_PX = 1600;
 export const LOCATION_UPLOAD_PREFIX = 'location';
+export const LOCATION_ORPHAN_MIN_AGE_MS = 24 * 60 * 60 * 1000;
 export const LOCATION_PAGE_MAX_BYTES = 512 * 1024;
 export const LOCATION_TAGS_MAX = 20;
 export const LOCATION_TAG_MAX = 40;

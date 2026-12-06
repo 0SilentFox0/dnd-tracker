@@ -423,11 +423,9 @@ describe('PUT location page', () => {
         expect(m.removeFiles).toHaveBeenCalledWith('c1', ['https://s/old.jpg']);
     });
 
-    it('discards an inline image removed from the lore', async () => {
+    it('leaves an inline image removed from the lore to the deferred sweep', async () => {
         m.ownedPath.mockReturnValue('c1/location/x');
         m.updateManyPage.mockResolvedValue({ count: 1 });
-        m.queryRaw.mockResolvedValue([]);
-        m.countBanner.mockResolvedValue(0);
         m.findPage
             .mockResolvedValueOnce({ ...pageRow(1), lore: imgDoc('https://s/i.png') })
             .mockResolvedValue({ ...pageRow(2), lore: doc('x') });
@@ -439,40 +437,6 @@ describe('PUT location page', () => {
         );
 
         expect(res.status).toBe(200);
-        expect(m.removeFiles).toHaveBeenCalledWith('c1', ['https://s/i.png']);
-    });
-
-    it('keeps a removed inline image still used elsewhere', async () => {
-        m.ownedPath.mockReturnValue('c1/location/x');
-        m.updateManyPage.mockResolvedValue({ count: 1 });
-        m.queryRaw.mockResolvedValue([{ n: 1 }]);
-        m.countBanner.mockResolvedValue(0);
-        m.findPage
-            .mockResolvedValueOnce({ ...pageRow(1), lore: imgDoc('https://s/i.png') })
-            .mockResolvedValue({ ...pageRow(2), lore: doc('x') });
-
-        await putLocationPageHandler(
-            putReq({ expectedVersion: 1, lore: doc('x') }),
-            'c1',
-            'k1'
-        );
-
-        expect(m.removeFiles).not.toHaveBeenCalled();
-    });
-
-    it('keeps an inline image that stays in the saved doc', async () => {
-        m.ownedPath.mockReturnValue('c1/location/x');
-        m.updateManyPage.mockResolvedValue({ count: 1 });
-        m.findPage
-            .mockResolvedValueOnce({ ...pageRow(1), lore: imgDoc('https://s/i.png') })
-            .mockResolvedValue({ ...pageRow(2), lore: imgDoc('https://s/i.png') });
-
-        await putLocationPageHandler(
-            putReq({ expectedVersion: 1, lore: imgDoc('https://s/i.png') }),
-            'c1',
-            'k1'
-        );
-
         expect(m.removeFiles).not.toHaveBeenCalled();
     });
 
