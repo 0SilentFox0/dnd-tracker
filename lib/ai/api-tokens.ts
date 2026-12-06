@@ -5,9 +5,8 @@ import {
     API_TOKEN_PREFIX,
     type ApiTokenScope,
     isApiTokenScope,
-    READ_ONLY_API_TOKEN_SCOPES,
 } from '@/lib/constants/ai';
-import { isDemoCopy, isDemoKind } from '@/lib/constants/campaigns';
+import { isDemoCopy } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { isLocale, type Locale } from '@/lib/i18n/config';
 import { isDmMember } from '@/lib/utils/api/is-dm';
@@ -178,7 +177,7 @@ export async function verifyApiToken(
             expiresAt: true,
             scopes: true,
             campaign: {
-                select: { kind: true, dmUserId: true, demoOwnerId: true },
+                select: { demoOwnerId: true },
             },
         },
     });
@@ -200,13 +199,7 @@ export async function verifyApiToken(
         }),
     ]);
 
-    const legacyDemo = isDemoKind(row.campaign?.kind);
-
-    const ownerOk = legacyDemo
-        ? row.userId === row.campaign?.dmUserId
-        : isDmMember(members);
-
-    if (!ownerOk) return null;
+    if (!isDmMember(members)) return null;
 
     await prisma.apiToken.updateMany({
         where: {
@@ -229,9 +222,7 @@ export async function verifyApiToken(
         id: row.id,
         campaignId: row.campaignId,
         userId: row.userId,
-        scopes: legacyDemo
-            ? scopes.filter((s) => READ_ONLY_API_TOKEN_SCOPES.includes(s))
-            : scopes,
+        scopes,
         locale: isLocale(owner?.locale) ? owner.locale : 'en',
     };
 }

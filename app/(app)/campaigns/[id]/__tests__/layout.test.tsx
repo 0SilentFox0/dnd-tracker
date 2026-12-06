@@ -3,23 +3,28 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     userId: 'u1',
-    kind: 'demo',
+    demoOwnerId: 'u1' as string | null,
     wfrp: false,
     role: 'player',
     key: undefined as string | null | undefined,
 }));
 
+vi.mock('next/server', () => ({ after: vi.fn() }));
+vi.mock('@/lib/server/demo', () => ({ touchDemoCopy: vi.fn() }));
 vi.mock('@/lib/auth', () => ({
     getSessionUserId: () => Promise.resolve(mocks.userId),
 }));
 vi.mock('@/lib/server/campaigns/access', () => ({
     getCampaignForLayout: () =>
-        Promise.resolve({ kind: mocks.kind, members: [{ role: mocks.role }] }),
+        Promise.resolve({ demoOwnerId: mocks.demoOwnerId, members: [{ role: mocks.role }] }),
 }));
 vi.mock('@/components/onboarding/DemoTourCoordinator', () => ({
     DemoTourCoordinator: ({ children }: { children: React.ReactNode }) => (
         <div data-testid="tour-coordinator">{children}</div>
     ),
+}));
+vi.mock('@/components/campaigns/demo', () => ({
+    DemoBanner: () => <div data-testid="demo-banner" />,
 }));
 vi.mock('@/lib/server/systems/campaign-system', () => ({
     systemOfCampaign: () => {
@@ -74,7 +79,7 @@ vi.mock('@/components/notifications/NotificationsHost', () => ({
 import CampaignLayout from '@/app/(app)/campaigns/[id]/layout';
 
 afterEach(() => {
-    mocks.kind = 'demo';
+    mocks.demoOwnerId = 'u1';
     mocks.wfrp = false;
     mocks.role = 'player';
     mocks.key = undefined;
@@ -98,7 +103,7 @@ describe('CampaignLayout', () => {
     });
 
     it('keeps the notifications host on regular campaigns and does not mount tours', async () => {
-        mocks.kind = 'campaign';
+        mocks.demoOwnerId = null;
 
         const markup = await html();
 
@@ -107,7 +112,7 @@ describe('CampaignLayout', () => {
     });
 
     it('seeds the campaign system for the header from the layout read', async () => {
-        mocks.kind = 'campaign';
+        mocks.demoOwnerId = null;
 
         const markup = await html();
 
@@ -118,7 +123,7 @@ describe('CampaignLayout', () => {
     });
 
     it('shows the unknown-system message instead of the page when rules carry no valid system', async () => {
-        mocks.kind = 'campaign';
+        mocks.demoOwnerId = null;
 
         for (const key of [null, 'nope']) {
             mocks.key = key;

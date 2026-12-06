@@ -6,7 +6,7 @@ import { ErrorState } from '@/components/common/states';
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
 import { DemoTourCoordinator } from '@/components/onboarding/DemoTourCoordinator';
 import { getSessionUserId } from '@/lib/auth';
-import { isDemoCopy, isDemoKind } from '@/lib/constants/campaigns';
+import { isDemoCopy } from '@/lib/constants/campaigns';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { DemoCopyProvider } from '@/lib/hooks/demo';
 import { ExtendLocaleScope } from '@/lib/i18n/extend-locale-scope';
@@ -42,15 +42,13 @@ export default async function CampaignLayout({
 
     const isCopy = !!campaign && isDemoCopy(campaign);
 
-    const inSandbox = isDemoKind(campaign?.kind) || isCopy;
-
     if (isCopy) after(() => touchDemoCopy(id).catch(() => undefined));
 
-    const content = inSandbox ? (
+    const content = isCopy ? (
         <ExtendLocaleScope namespaces={['demoTours']}>
             <DemoCopyProvider value={isCopy}>
                 <DemoTourCoordinator campaignId={id}>
-                    {isCopy && <DemoBanner campaignId={id} />}
+                    <DemoBanner campaignId={id} />
                     {children}
                 </DemoTourCoordinator>
             </DemoCopyProvider>
@@ -64,7 +62,7 @@ export default async function CampaignLayout({
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
             {content}
-            {!inSandbox && (
+            {!isCopy && (
                 <NotificationsHost campaignId={id} userId={userId} />
             )}
         </PrefetchedQuery>
