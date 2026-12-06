@@ -173,9 +173,6 @@
       }
     }
   },
-  "demoTours": {
-    "viewDetails": "View details"
-  },
   "ui": {
     "howTo": "How does it work?",
     "go": "Go",

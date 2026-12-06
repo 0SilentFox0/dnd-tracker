@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+
+import srdRules from '@/data/templates/srd-5.2/rules.json';
+import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type {
     MentionType,
     RichDoc,
@@ -32,14 +36,17 @@ export const mentionOf = (
 const mention = (id: string, label: string): RichNode =>
     mentionOf('acquaintance', id, label);
 
-export const callout = (kind: string, title: string, body: string): RichNode => ({
+export const callout = (
+    kind: string,
+    title: string,
+    body: string
+): RichNode => ({
     type: 'callout',
     attrs: { kind, title },
     content: [p(text(body))],
 });
 
-export const DEMO_IDS = {
-    campaign: 'example-demo-5e',
+const DEMO_ID_SUFFIXES = {
     pages: {
         scene: 'demo-bell-scene',
         notes: 'demo-gm-notes',
@@ -120,6 +127,37 @@ export const DEMO_IDS = {
     },
 } as const;
 
+type Deep<T> = { [K in keyof T]: T[K] extends string ? string : Deep<T[K]> };
+
+export type DemoIds = Deep<typeof DEMO_ID_SUFFIXES> & { campaign: string };
+
+export const scopedId = (campaignId: string, suffix: string): string =>
+    `d${createHash('sha1').update(`${campaignId}:${suffix}`).digest('hex').slice(0, 24)}`;
+
+const scoped = <T>(node: T, campaignId: string): Deep<T> =>
+    (typeof node === 'string'
+        ? scopedId(campaignId, node)
+        : Object.fromEntries(
+              Object.entries(node as object).map(([k, v]) => [
+                  k,
+                  scoped(v, campaignId),
+              ])
+          )) as Deep<T>;
+
+export const demoIds = (campaignId: string): DemoIds => ({
+    ...scoped(DEMO_ID_SUFFIXES, campaignId),
+    campaign: campaignId,
+});
+
+export const DEMO_SRD_TEMPLATE_KEY = 'srd-5.2';
+
+export const DEMO_EPIC_BOON = 'Boon of Fate';
+
+export const DEMO_RULES = RulesetSchema.parse({
+    ...srdRules,
+    system: { key: 'dnd5e', modules: ['artifactsets'] },
+});
+
 export const DEMO_CAMPAIGN = {
     name: 'Example Demo · The Bell Beneath Briarwood',
     description:
@@ -128,7 +166,7 @@ export const DEMO_CAMPAIGN = {
         'Adventure hook inspired by Divine Golem Expedition (https://www.worldanvil.com/w/one-shot-adventures-kefkejaco/a/divine-golem-expedition-article); original adventure text. Maps: global map sourced from https://vttrpgmanager.com/wp-content/uploads/2026/08/20240703_MAP-social-media-SMALL-dnd-village-map-2.jpg; Alderwake map sourced from https://i.pinimg.com/736x/7b/b9/06/7bb9061c0431c447c7f8f848f695a4ae.jpg; Listening Grove map sourced from https://i.redd.it/yb590r6t8ff81.jpg; Root Vault map sourced from https://www.worldanvil.com/uploads/maps/29c3383c7d2742232edc4ed0863ed57a.jpg; battle map sourced from https://i.redd.it/xe89fenv5orf1.jpeg. Music: Enchanted Forest by Celestial Aeon Project (https://www.youtube.com/watch?v=uHD_AnjCRtc); all rights reserved, linked stream only; source https://mattipaalanen.bandcamp.com/track/enchanted-forest. Additional ambience, choir, whisper and battle tracks are linked YouTube streams only (Campfire in the Forest, Choir of the Grove, Whispers in the Roots, Epic Evil 2); all rights belong to their owners.',
 } as const;
 
-export const DEMO_SCENE_CONTENT: ScenarioContent = {
+export const demoSceneContent = (ids: DemoIds): ScenarioContent => ({
     legend: [
         { kind: 'read', label: 'Read aloud', color: '#d8c99e' },
         { kind: 'choice', label: 'Player choice', color: '#7ca995' },
@@ -136,18 +174,18 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
     ],
     sections: [
         {
-            id: DEMO_IDS.sections.village,
+            id: ids.sections.village,
             title: 'A bell that cannot ring',
             played: false,
             icon: 'scene',
             marker: {
-                mapId: DEMO_IDS.maps.world,
-                markerId: DEMO_IDS.markers.village,
+                mapId: ids.maps.world,
+                markerId: ids.markers.village,
             },
             reveal: { mode: 'manual' },
             rows: [
                 {
-                    id: DEMO_IDS.rows.village,
+                    id: ids.rows.village,
                     story: doc(
                         {
                             type: 'readAloud',
@@ -173,7 +211,7 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
                             text(
                                 'Bellmaker Ivo Pell keeps a brass tuning pin in his apron. '
                             ),
-                            mention(DEMO_IDS.acquaintances.ivo, 'Ivo Pell'),
+                            mention(ids.acquaintances.ivo, 'Ivo Pell'),
                             text(
                                 ' says the old tones name spring, branch, then stone.'
                             )
@@ -182,10 +220,7 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
                             text(
                                 'Courier Tamsin heard a fourth note from beyond the creek. '
                             ),
-                            mention(
-                                DEMO_IDS.acquaintances.tamsin,
-                                'Tamsin Reed'
-                            ),
+                            mention(ids.acquaintances.tamsin, 'Tamsin Reed'),
                             text(' points toward the listening grove.')
                         ),
                         callout(
@@ -206,17 +241,17 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
             ],
         },
         {
-            id: DEMO_IDS.sections.puzzle,
+            id: ids.sections.puzzle,
             title: 'The three listening bowls',
             played: false,
             icon: 'choice',
             marker: {
-                mapId: DEMO_IDS.maps.world,
-                markerId: DEMO_IDS.markers.grove,
+                mapId: ids.maps.world,
+                markerId: ids.markers.grove,
             },
             rows: [
                 {
-                    id: DEMO_IDS.rows.puzzle,
+                    id: ids.rows.puzzle,
                     story: doc(
                         p(
                             text(
@@ -331,24 +366,24 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
             ],
         },
         {
-            id: DEMO_IDS.sections.grove,
+            id: ids.sections.grove,
             title: 'The Warden stirs',
             played: false,
             icon: 'battle',
             reveal: {
                 mode: 'afterSection',
-                pageId: DEMO_IDS.pages.scene,
-                sectionId: DEMO_IDS.sections.puzzle,
+                pageId: ids.pages.scene,
+                sectionId: ids.sections.puzzle,
             },
             rows: [
                 {
-                    id: DEMO_IDS.rows.battle,
-                    battleId: DEMO_IDS.battles.grove,
-                    slide: { deckId: DEMO_IDS.deck, slideId: 'grove-slide' },
+                    id: ids.rows.battle,
+                    battleId: ids.battles.grove,
+                    slide: { deckId: ids.deck, slideId: 'grove-slide' },
                     story: doc(
                         p(
                             text('The roots part. '),
-                            mention(DEMO_IDS.acquaintances.mara, 'Mara Venn'),
+                            mention(ids.acquaintances.mara, 'Mara Venn'),
                             text(
                                 ' is bound inside a silver-glass clearing while the Briar Warden guards the broken fork.'
                             )
@@ -367,25 +402,25 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
                         )
                     ),
                     marker: {
-                        mapId: DEMO_IDS.maps.world,
-                        markerId: DEMO_IDS.markers.grove,
+                        mapId: ids.maps.world,
+                        markerId: ids.markers.grove,
                     },
                 },
             ],
         },
         {
-            id: DEMO_IDS.sections.finale,
+            id: ids.sections.finale,
             title: 'Through the root maze',
             played: false,
             icon: 'journey',
             marker: {
-                mapId: DEMO_IDS.maps.world,
-                markerId: DEMO_IDS.markers.vault,
+                mapId: ids.maps.world,
+                markerId: ids.markers.vault,
             },
             rows: [
                 {
-                    id: DEMO_IDS.rows.maze,
-                    battleId: DEMO_IDS.battles.maze,
+                    id: ids.rows.maze,
+                    battleId: ids.battles.maze,
                     story: doc(
                         p(
                             text(
@@ -444,7 +479,7 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
             ],
         },
         {
-            id: DEMO_IDS.sections.dialogue,
+            id: ids.sections.dialogue,
             title: "Tamsin's lantern tale",
             played: false,
             icon: 'dialogue',
@@ -469,7 +504,7 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
             ],
         },
         {
-            id: DEMO_IDS.sections.rest,
+            id: ids.sections.rest,
             title: 'A pause by Silver Creek',
             played: false,
             icon: 'rest',
@@ -494,7 +529,7 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
             ],
         },
         {
-            id: DEMO_IDS.sections.secret,
+            id: ids.sections.secret,
             title: "Mara's hidden warning",
             played: false,
             icon: 'secret',
@@ -519,7 +554,7 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
             ],
         },
         {
-            id: DEMO_IDS.sections.prep,
+            id: ids.sections.prep,
             title: 'Before the trail',
             played: false,
             icon: 'prep',
@@ -544,13 +579,13 @@ export const DEMO_SCENE_CONTENT: ScenarioContent = {
             ],
         },
     ],
-};
+});
 
-export const DEMO_GM_NOTES: ScenarioContent = {
+export const demoGmNotes = (ids: DemoIds): ScenarioContent => ({
     legend: [],
     sections: [
         {
-            id: DEMO_IDS.sections.notes,
+            id: ids.sections.notes,
             title: 'Running the one-shot',
             played: false,
             icon: 'prep',
@@ -650,4 +685,4 @@ export const DEMO_GM_NOTES: ScenarioContent = {
             ],
         },
     ],
-};
+});

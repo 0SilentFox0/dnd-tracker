@@ -11,6 +11,7 @@ import {
     saveAiCredential,
 } from '@/lib/api/ai';
 import { useOptionalNotify } from '@/lib/hooks/common';
+import { useIsDemoCopy } from '@/lib/hooks/demo';
 import type { AiProvider } from '@/types/ai';
 
 export function useAiCredentials() {
@@ -20,7 +21,13 @@ export function useAiCredentials() {
 
     const key = aiKeys.credentials();
 
-    const query = useQuery({ queryKey: key, queryFn: getAiCredentials });
+    const demoCopy = useIsDemoCopy();
+
+    const query = useQuery({
+        queryKey: key,
+        queryFn: getAiCredentials,
+        enabled: !demoCopy,
+    });
 
     const options = {
         onError: (e: Error) => notify(e.message),

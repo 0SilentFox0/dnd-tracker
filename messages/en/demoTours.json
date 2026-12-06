@@ -17,7 +17,7 @@
     },
     "show": {
       "title": "Slide show",
-      "description": "Slide decks and the scene preview."
+      "description": "Slide decks and the deck editor."
     },
     "world": {
       "title": "World map",
@@ -40,15 +40,11 @@
     "dashboard": {
       "header": {
         "title": "Campaign",
-        "description": "Name, description and your role. In the demo you see the campaign as a DM, but the data is protected from changes."
+        "description": "Name, description and your role. This is your personal copy of the demo: change anything you like, it never affects other users."
       },
       "summary": {
         "title": "Campaign settings",
         "description": "Maximum level, player edit rights, DM crit choice and other settings."
-      },
-      "notice": {
-        "title": "What the demo allows",
-        "description": "Every section is open for browsing. Battles can be started and reset; the rest of the content is read-only."
       },
       "party": {
         "title": "Party",
@@ -77,6 +73,10 @@
       "group-libraries": {
         "title": "Libraries",
         "description": "Campaign references: units, spells, artifacts, races, classes, rules. Each tile opens its own list."
+      },
+      "reset": {
+        "title": "Start over",
+        "description": "The banner at the top resets the demo to its original state at any time. Try things out freely."
       }
     },
     "scenario": {
@@ -102,7 +102,7 @@
       },
       "bindings": {
         "title": "Show bindings",
-        "description": "Text rows drive the show: a slide, a map marker or a battle is bound to a row. In a DM campaign the “Show” and “Call to battle” buttons live here; the demo hides them because the show is shared."
+        "description": "Text rows drive the show: bind a slide, a map marker or a battle to a row. The “Show” and “Call to battle” buttons live here; try them on this scene."
       },
       "notes": {
         "title": "DM notes",
@@ -110,7 +110,7 @@
       },
       "dock": {
         "title": "Show dock",
-        "description": "What the players see right now and the show music. In a DM campaign this also holds slide switching (N key) and the deck's slide strip."
+        "description": "What the players see right now and the show music. It also holds slide switching (N key) and the deck's slide strip."
       }
     },
     "show": {
@@ -124,27 +124,27 @@
       },
       "start": {
         "title": "Start the show",
-        "description": "This button puts the deck on the players’ show screen. It is disabled in the demo."
+        "description": "This button puts the deck on the players’ show screen. Try it with your own deck."
       },
       "present": {
-        "title": "Open the preview",
-        "description": "In the demo a deck opens in a private preview. Let's go there."
+        "title": "Open the deck",
+        "description": "Edit opens the deck editor. Let's go there."
       },
-      "stage": {
-        "title": "Slide stage",
-        "description": "This is how players see the slide on the show screen: image and caption."
+      "editor": {
+        "title": "Deck editor",
+        "description": "Rename the deck, bind it to a scenario scene and arrange slides: drag to reorder, click a slide to edit it."
       },
-      "nav": {
-        "title": "Paging",
-        "description": "Back and next switch slides, the counter shows the position in the deck."
+      "add": {
+        "title": "Add slides",
+        "description": "Upload images or add a text slide. Changes apply when you press Save."
       },
       "back": {
         "title": "Back to decks",
-        "description": "The live show for players starts from the “Show” screen — it is disabled in the demo."
+        "description": "Back to the deck list. The live show for players starts from there or from the editor with “Start show”."
       },
       "header": {
         "title": "“Show” button",
-        "description": "While a live show is running, this button in the header takes players to the show screen. In the demo it is a placeholder."
+        "description": "While a live show is running, this button in the header takes players to the show screen."
       }
     },
     "world": {
@@ -166,7 +166,7 @@
       },
       "notes": {
         "title": "Place notes",
-        "description": "\"More\" opens the details. Shared notes are visible to everyone, “Mine” only to you. Writing is disabled in the demo."
+        "description": "“More” opens the details. Shared notes are visible to everyone, “Mine” only to you. Add your own to try it."
       },
       "zoom": {
         "title": "Zoom",
@@ -174,11 +174,11 @@
       },
       "places": {
         "title": "Map tree",
-        "description": "All maps as a tree; click one to open it. Places can be searched above the map."
+        "description": "The Maps button opens all maps as a tree; click one to open it. Places can be searched above the map."
       },
-      "journal": {
-        "title": "Travel log",
-        "description": "Hero travel between places and rests are recorded here automatically."
+      "travel": {
+        "title": "Travel",
+        "description": "Move heroes between places and let them rest; every trip is recorded in the travel log."
       }
     },
     "music": {
@@ -213,10 +213,6 @@
       "playlist": {
         "title": "Playlist",
         "description": "Search the library and filter by type. Clicking a track plays it for everyone."
-      },
-      "collapse": {
-        "title": "Collapse",
-        "description": "The panel is collapsed into a “Music” chip — the sound keeps playing. Clicking the chip expands the player again."
       }
     },
     "libraries": {
@@ -238,7 +234,7 @@
       },
       "card": {
         "title": "Spell card",
-        "description": "Name, level, tags and a short description. In a DM campaign the card opens the editor."
+        "description": "Name, level, tags and a short description. The card opens the editor."
       },
       "print": {
         "title": "Print",
@@ -313,10 +309,6 @@
       "audio": {
         "title": "Music",
         "description": "The battle player, in the Sound block of the DM panel."
-      },
-      "reset": {
-        "title": "Reset the battle",
-        "description": "Advanced mode, Battle block: returns the battle to the prepared state. Press it to leave the demo clean for the next time."
       }
     }
   },
@@ -326,5 +318,15 @@
     "skip": "Skip tour",
     "close": "Close tour",
     "last": "Finish"
+  },
+  "banner": {
+    "title": "Sandbox.",
+    "description": "This is your personal copy of the demo: edit anything, it never affects other users.",
+    "reset": "Reset",
+    "confirmTitle": "Reset the demo?",
+    "confirmDescription": "All your changes will be lost and the demo returns to its original state.",
+    "confirm": "Reset",
+    "success": "The demo is back to its original state.",
+    "error": "Could not reset the demo. Try again."
   }
 }

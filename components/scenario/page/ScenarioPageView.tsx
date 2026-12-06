@@ -175,13 +175,8 @@ export function ScenarioPageView({
                                                 <SectionTrackChip
                                                     campaignId={campaignId}
                                                     trackId={s.trackId}
-                                                    onPlay={
-                                                        play.readOnly
-                                                            ? undefined
-                                                            : () =>
-                                                                  play.playSectionTrack(
-                                                                      s
-                                                                  )
+                                                    onPlay={() =>
+                                                        play.playSectionTrack(s)
                                                     }
                                                     disabled={play.pending}
                                                 />

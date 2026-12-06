@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 
 import 'server-only';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { dmSectionsOf } from '@/lib/utils/rules/systems/catalog';
 
@@ -17,7 +17,7 @@ export const dmSectionLayout = (section: string) =>
     }): Promise<ReactNode> {
         const { id } = await params;
 
-        const { campaign } = await requireCampaignDMOrDemo(id);
+        const { campaign } = await requireCampaignDM(id);
 
         if (!dmSectionsOf(parseRules(campaign.rules).system).has(section))
             notFound();

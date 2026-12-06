@@ -10,7 +10,6 @@ const m = vi.hoisted(() => ({
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: m.requireDM,
     requireCampaignAccess: m.requireCampaignAccess,
-    requireCampaignDMOrDemoAccess: vi.fn(),
 }));
 vi.mock('@/lib/server/campaigns/game-clock', () => ({
     readGameClock: m.readGameClock,

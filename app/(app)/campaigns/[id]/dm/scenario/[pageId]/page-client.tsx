@@ -44,16 +44,12 @@ export function ScenarioPageClient({
     pageId,
     playedPages,
     aiEnabled,
-    canEdit = true,
-    isDemo = false,
     startEditing = false,
 }: {
     campaignId: string;
     pageId: string;
     playedPages: PlayedPages;
     aiEnabled: boolean;
-    canEdit?: boolean;
-    isDemo?: boolean;
     startEditing?: boolean;
 }) {
     const query = useScenarioPage(campaignId, pageId);
@@ -66,8 +62,6 @@ export function ScenarioPageClient({
                     page={page}
                     playedPages={playedPages}
                     aiEnabled={aiEnabled}
-                    canEdit={canEdit}
-                    isDemo={isDemo}
                     startEditing={startEditing}
                 />
             )}
@@ -80,16 +74,12 @@ function ScenarioPageBody({
     page,
     playedPages,
     aiEnabled,
-    canEdit,
-    isDemo,
     startEditing,
 }: {
     campaignId: string;
     page: ScenarioPage;
     playedPages: PlayedPages;
     aiEnabled: boolean;
-    canEdit: boolean;
-    isDemo: boolean;
     startEditing: boolean;
 }) {
     const t = useTranslations('scenario.pageBody');
@@ -107,7 +97,7 @@ function ScenarioPageBody({
     const { start: startEdit } = edit;
 
     const openOnArrival = useEffectEvent(() => {
-        if (startEditing && canEdit) startEdit(page);
+        if (startEditing) startEdit(page);
     });
 
     useEffect(() => {
@@ -122,12 +112,9 @@ function ScenarioPageBody({
 
     const [tocOpen, setTocOpen] = useState(false);
 
-    const playEnabled =
-        page.kind === 'scene' && !edit.base && (canEdit || isDemo);
+    const playEnabled = page.kind === 'scene' && !edit.base;
 
-    const play = useScenarioPlay(campaignId, page.content, playEnabled, {
-        readOnly: !canEdit,
-    });
+    const play = useScenarioPlay(campaignId, page.content, playEnabled);
 
     const ai = useScenarioPageAi(campaignId, page, {
         enabled: aiEnabled,
@@ -164,7 +151,7 @@ function ScenarioPageBody({
             icon: dark ? Sun : Moon,
             onSelect: () => setTheme(dark ? 'light' : 'dark'),
         },
-        ...(edit.base || !canEdit
+        ...(edit.base
             ? []
             : [
                   {
@@ -213,7 +200,7 @@ function ScenarioPageBody({
                     <ScenarioPageActions
                         campaignId={campaignId}
                         page={page}
-                        flags={{ canEdit, aiEnabled, editing: !!edit.base }}
+                        flags={{ aiEnabled, editing: !!edit.base }}
                         summary={summary}
                         proposals={{ pendingCount: ai.proposals.pendingCount }}
                         on={{
@@ -242,7 +229,6 @@ function ScenarioPageBody({
                 <ScenarioPageContent
                     campaignId={campaignId}
                     page={page}
-                    canEdit={canEdit}
                     play={playEnabled ? play : undefined}
                     reading={{ progress, played, collapse }}
                     toc={toc}

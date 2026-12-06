@@ -66,40 +66,6 @@ const child = {
     updatedAt: '',
 };
 
-describe('world view Demo access', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-        mocks.access.mockResolvedValue({
-            userId: 'u1',
-            isDM: false,
-            isDemo: true,
-        });
-        mocks.listMaps.mockResolvedValue([root, child]);
-        mocks.positions.mockResolvedValue([]);
-        mocks.reveals.mockResolvedValue([]);
-        mocks.heroes.mockResolvedValue([]);
-        mocks.show.mockResolvedValue(null);
-        mocks.notes.mockResolvedValue([]);
-        mocks.layers.mockResolvedValue([]);
-        mocks.detail.mockResolvedValue({ map: child, markers: [] });
-    });
-
-    it('lets Demo open a child map and returns the full campaign map list', async () => {
-        const response = await viewHandler(
-            new Request(
-                'http://localhost/api/campaigns/demo/world/view?mapId=child'
-            ),
-            'demo'
-        );
-
-        expect(response.status).toBe(200);
-        expect(mocks.detail).toHaveBeenCalledWith('child');
-        expect(
-            (await response.json()).maps.map((map: { id: string }) => map.id)
-        ).toEqual(['root', 'child']);
-    });
-});
-
 describe('world view asParty', () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -128,7 +94,6 @@ describe('world view asParty', () => {
         mocks.access.mockResolvedValue({
             userId: 'u1',
             isDM: true,
-            isDemo: false,
         });
 
         const response = await call();
@@ -146,7 +111,6 @@ describe('world view asParty', () => {
         mocks.access.mockResolvedValue({
             userId: 'u1',
             isDM: false,
-            isDemo: false,
         });
 
         expect((await call()).status).toBe(403);
@@ -211,7 +175,6 @@ describe('world view layers', () => {
         mocks.access.mockResolvedValue({
             userId: 'u1',
             isDM: false,
-            isDemo: false,
         });
         mocks.heroes.mockResolvedValue([
             { id: 'h1', name: 'A', avatar: null, controlledBy: 'u1' },
@@ -236,7 +199,6 @@ describe('world view layers', () => {
         mocks.access.mockResolvedValue({
             userId: 'u2',
             isDM: false,
-            isDemo: false,
         });
 
         const asPlayer = await (await call()).json();
@@ -244,7 +206,6 @@ describe('world view layers', () => {
         mocks.access.mockResolvedValue({
             userId: 'dm',
             isDM: true,
-            isDemo: false,
         });
 
         const asDm = await (await call('&asHeroId=h2')).json();
@@ -252,21 +213,5 @@ describe('world view layers', () => {
         expect(asDm.markers).toEqual(asPlayer.markers);
         expect(asDm.layers).toEqual(asPlayer.layers);
         expect(asDm.layers.map((l: { id: string }) => l.id)).toEqual(['l1']);
-    });
-
-    it('a demo campaign without layers does not fail', async () => {
-        mocks.access.mockResolvedValue({
-            userId: 'u1',
-            isDM: false,
-            isDemo: true,
-        });
-        mocks.heroes.mockResolvedValue([]);
-        mocks.layers.mockResolvedValue([]);
-        mocks.detail.mockResolvedValue({ map: root, markers: [] });
-
-        const res = await call();
-
-        expect(res.status).toBe(200);
-        expect((await res.json()).layers).toEqual([]);
     });
 });

@@ -1,11 +1,6 @@
-import { notFound } from 'next/navigation';
-
-import { HudPage, HudPageHeader } from '@/components/hud/page';
-import { SkillCard } from '@/components/skills/list/SkillCard';
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { prisma } from '@/lib/db';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
-import { readSkill } from '@/lib/server/skills/read-skills-list';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { MainSkill } from '@/types/main-skills';
 
@@ -16,29 +11,7 @@ export default async function EditSkillPage({
 }) {
     const { id: campaignId, skillId } = await params;
 
-    const { campaign, isDemo } = await requireCampaignDMOrDemo(campaignId);
-
-    if (isDemo) {
-        const skill = await readSkill(campaignId, skillId);
-
-        if (!skill) notFound();
-
-        return (
-            <HudPage>
-                <HudPageHeader
-                    title={skill.name}
-                    subtitle={skill.spell?.name ?? undefined}
-                />
-                <div className="max-w-2xl">
-                    <SkillCard
-                        skill={skill}
-                        campaignId={campaignId}
-                        printMode
-                    />
-                </div>
-            </HudPage>
-        );
-    }
+    const { campaign } = await requireCampaignDM(campaignId);
 
     const [spells, mainSkills] = await Promise.all([
         prisma.spell.findMany({
@@ -67,7 +40,6 @@ export default async function EditSkillPage({
             campaignId={campaignId}
             section="skills"
             system={parseRules(campaign.rules).system}
-            canEdit
             view={{ type: 'edit', id: skillId }}
             data={{ spells, mainSkills: initialMainSkills }}
         />

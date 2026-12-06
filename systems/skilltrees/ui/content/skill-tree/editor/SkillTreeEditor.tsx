@@ -48,13 +48,7 @@ const refLabel = (
     }
 };
 
-export function SkillTreeEditor({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function SkillTreeEditor({ campaignId }: { campaignId: string }) {
     const { state, view, actions } = useSkillTreeEditor(campaignId);
 
     const t = useTranslations('skillTree');
@@ -97,7 +91,6 @@ export function SkillTreeEditor({
             <EditorHeader
                 state={state}
                 actions={actions}
-                canEdit={canEdit}
                 hasErrors={view.errors.length > 0}
             />
             <EditorErrorList errors={view.errors} skillsById={skillsById} />
@@ -106,7 +99,6 @@ export function SkillTreeEditor({
                 tree={tree}
                 skillsById={skillsById}
                 errorIds={errorIds}
-                readOnly={!canEdit}
                 actions={{
                     onCell: (ref, label) => setPicking({ ref, label }),
                     onMove: actions.moveBranch,

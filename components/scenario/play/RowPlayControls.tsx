@@ -38,7 +38,7 @@ export function MarkerPlay({
             action={(available) =>
                 onScreen ? (
                     <span className="sb-bind-live">{t('onScreen')}</span>
-                ) : play.readOnly ? null : (
+                ) : (
                     <HudButton
                         type="button"
                         className="toggle"
@@ -96,7 +96,7 @@ export function RowPlayControls({
                     </span>
                     {slide.active ? (
                         <span className="sb-bind-live">{t('onScreen')}</span>
-                    ) : play.readOnly ? null : (
+                    ) : (
                         <HudButton
                             type="button"
                             className="toggle"
@@ -152,7 +152,7 @@ export function RowPlayControls({
                                 : battle.battle.status}
                         </small>
                     </span>
-                    {action !== 'none' && !play.readOnly && (
+                    {action !== 'none' && (
                         <HudButton
                             type="button"
                             className="toggle"

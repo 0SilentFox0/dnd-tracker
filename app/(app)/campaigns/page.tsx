@@ -19,6 +19,7 @@ import {
     isDbUnreachable,
     listCampaignsForUser,
 } from '@/lib/server/campaigns/list-for-user';
+import { DEMO_FAILED_NOTICE } from '@/lib/utils/campaigns/notice';
 
 const COVER_CARD =
     'relative overflow-hidden !p-0 after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-hud-line after:transition-colors hover:after:border-hud-muted  data-[tone=active]:after:border-hud-line';
@@ -26,9 +27,11 @@ const COVER_CARD =
 export default async function CampaignsPage({
     searchParams,
 }: {
-    searchParams: Promise<{ archived?: string }>;
+    searchParams: Promise<{ archived?: string; notice?: string }>;
 }) {
-    const archived = (await searchParams).archived === 'true';
+    const query = await searchParams;
+
+    const archived = query.archived === 'true';
 
     const locale = await getRequestLocale();
 
@@ -102,7 +105,7 @@ export default async function CampaignsPage({
         throw error;
     }
 
-    const { campaigns, templates, demoCampaign } = data;
+    const { campaigns, templates, demoCopyId } = data;
 
     return renderPage(
         <HudPage className="hud-wide">
@@ -147,38 +150,33 @@ export default async function CampaignsPage({
                 </div>
             </header>
 
+            {query.notice === DEMO_FAILED_NOTICE && (
+                <p role="alert" className="mb-4 text-sm text-hud-bone">
+                    {t('demo.failed')}
+                </p>
+            )}
+
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {demoCampaign && (
-                    <HudCard asChild tone="active" className={COVER_CARD}>
-                        <Link
-                            href={`/campaigns/${demoCampaign.id}`}
-                            className="flex h-full flex-col"
-                        >
-                            {cover(demoCampaign.coverImage)}
-                            <div className="relative -mt-5 flex flex-1 flex-col gap-2 p-4">
-                                <h2 className="hud-sc text-lg text-hud-ink">
-                                    {t('demo.title')}
-                                </h2>
-                                <p className="text-sm text-hud-muted">
-                                    {t('demo.description')}
-                                </p>
-                                {demoCampaign.description && (
-                                    <p className="text-sm text-hud-bone">
-                                        {demoCampaign.description}
-                                    </p>
-                                )}
-                                <p className="text-sm text-hud-muted">
-                                    {t('card.level', {
-                                        level: demoCampaign.maxLevel,
-                                    })}
-                                </p>
-                                <span className="mt-auto flex min-h-10 items-center justify-center rounded-sm border border-hud-line px-4 text-sm font-medium text-hud-ink">
-                                    {t('card.continue')}
-                                </span>
-                            </div>
-                        </Link>
-                    </HudCard>
-                )}
+                <HudCard asChild tone="active" className={COVER_CARD}>
+                    <Link
+                        href="/demo"
+                        prefetch={false}
+                        className="flex h-full flex-col"
+                    >
+                        {cover(null)}
+                        <div className="relative -mt-5 flex flex-1 flex-col gap-2 p-4">
+                            <h2 className="hud-sc text-lg text-hud-ink">
+                                {t('demo.title')}
+                            </h2>
+                            <p className="text-sm text-hud-muted">
+                                {t('demo.description')}
+                            </p>
+                            <span className="mt-auto flex min-h-10 items-center justify-center rounded-sm border border-hud-line px-4 text-sm font-medium text-hud-ink">
+                                {t(demoCopyId ? 'card.continue' : 'demo.start')}
+                            </span>
+                        </div>
+                    </Link>
+                </HudCard>
                 {campaigns.map((campaign) => {
                     const userMember = campaign.members.find(
                         (m) => m.userId === userId

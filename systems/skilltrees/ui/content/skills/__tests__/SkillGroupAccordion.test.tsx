@@ -125,20 +125,4 @@ describe('SkillGroupAccordion', () => {
         expect(lastProps().groupMenu).toBeUndefined();
         expect(lastProps().accent).toBeUndefined();
     });
-
-    it('canEdit=false drops the menu and the rename dialog', () => {
-        render(
-            <SkillGroupAccordion
-                groupName="Combat"
-                skills={[]}
-                campaignId="c1"
-                spellGroups={groups}
-                canEdit={false}
-            />
-        );
-
-        expect(lastProps().groupMenu).toBeUndefined();
-        expect(lastProps().canEdit).toBe(false);
-        expect(screen.queryByTestId('rename')).not.toBeInTheDocument();
-    });
 });

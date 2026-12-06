@@ -2,7 +2,7 @@ import type { DemoTourStep } from '@/lib/onboarding/demo-tours';
 
 const TOOLTIP_ROOM_PX = 220;
 
-const BEFORE_TIMEOUT_MS = 20000;
+const BEFORE_TIMEOUT_MS = 10000;
 
 export const SCROLL_OFFSET_PX = 120;
 
@@ -217,3 +217,8 @@ export async function prepareTourStep(
     )
         onTall(item.id);
 }
+
+export const endsOnMissingLastTarget = (
+    event: { type: string; index: number },
+    stepCount: number
+) => event.type === 'error:target_not_found' && event.index >= stepCount - 1;

@@ -7,6 +7,7 @@ import { guardDraftAi, limitDraftAi } from '../draft-ai-guard';
 import { pickDmTextModel, readDmAiAvailability } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { isDemoCopy } from '@/lib/constants/campaigns';
 import { GoalKind } from '@/lib/constants/characters';
 import { HERO_ARCHETYPE_KEYS } from '@/lib/constants/hero-archetypes';
 import type { Locale } from '@/lib/i18n/config';
@@ -61,6 +62,9 @@ export async function readBackstoryAvailability(
     const access = await requireCampaignAccess(campaignId);
 
     if (access instanceof NextResponse) return access;
+
+    if (isDemoCopy(access.campaign))
+        return NextResponse.json({ available: false, image: false });
 
     const { text, image } = await readDmAiAvailability(campaignId);
 

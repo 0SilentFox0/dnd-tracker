@@ -13,9 +13,8 @@ vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     verifyApiToken: vi.fn(),
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
-    requireDM: vi.fn(async () => ({ userId: 'dm' })),
     requireCampaignAccess: vi.fn(async () => ({ userId: 'p', isDM: false })),
-    requireCampaignDMOrDemoAccess: vi.fn(async () => ({ userId: 'dm' })),
+    requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
 vi.mock('@/lib/server/content/service', () => ({
     listContent: vi.fn(async () => [{ id: 'listed' }]),
@@ -220,11 +219,7 @@ describe('module content dispatcher', () => {
 
     it('session access: write routes need DM-level write, reads need membership', async () => {
         await call('GET', ['skills']);
-        expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith(
-            'c1',
-            false,
-            { allowDemo: true }
-        );
+        expect(apiAuth.requireCampaignAccess).toHaveBeenCalledWith('c1', false);
 
         await call('POST', ['skills', 'k1', 'duplicate']);
         await call('DELETE', ['skills']);

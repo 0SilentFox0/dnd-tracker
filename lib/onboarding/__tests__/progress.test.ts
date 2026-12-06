@@ -33,6 +33,17 @@ describe('checklistProgress', () => {
         expect(p.steps[0].href).toContain('/campaigns/c1/');
     });
 
+    it('demo copy drops invitations and AI from the steps and the required count', () => {
+        const p = checklistProgress({ role: 'dm', dm }, 'c1', {
+            demoCopy: true,
+        });
+
+        expect(p.steps.map((s) => s.id)).not.toContain('players');
+        expect(p.steps.map((s) => s.id)).not.toContain('ai');
+        expect(p.requiredTotal).toBe(5);
+        expect(p.requiredDone).toBe(2);
+    });
+
     it('чернетки на схваленні — variant pending з count, без них — без variant', () => {
         const pending = checklistProgress(
             { role: 'dm', dm: { ...dm, pendingDrafts: 2 } },

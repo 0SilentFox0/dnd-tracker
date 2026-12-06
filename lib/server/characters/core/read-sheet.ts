@@ -33,7 +33,7 @@ export async function readCharacterSheet(
             ? null
             : actor
               ? await operationAccess(id, false, actor)
-              : await requireCampaignAccess(id, false, { allowDemo: true });
+              : await requireCampaignAccess(id, false);
 
         if (access instanceof NextResponse) return access;
 
@@ -44,9 +44,7 @@ export async function readCharacterSheet(
 
         const userId = known?.userId ?? access?.userId;
 
-        const isDM = known
-            ? known.isDM
-            : access?.isDM === true || access?.isDemo === true;
+        const isDM = known ? known.isDM : access?.isDM === true;
 
         const isOwner = character.controlledBy === userId;
 

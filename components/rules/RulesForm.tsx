@@ -11,12 +11,10 @@ import type { CampaignRulesView } from '@/types/campaigns';
 export function RulesForm({
     campaignId,
     title,
-    readOnly = false,
     initial,
 }: {
     campaignId: string;
     title: ReactNode;
-    readOnly?: boolean;
     initial?: CampaignRulesView;
 }) {
     const rules = useRulesForm(campaignId, { initial });
@@ -32,7 +30,6 @@ export function RulesForm({
             title={title}
             rules={rules}
             form={rules.form}
-            readOnly={readOnly}
         />
     );
 }

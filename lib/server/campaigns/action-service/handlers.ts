@@ -193,13 +193,13 @@ export async function onboardingResult({
     actor,
     locale,
 }: Omit<CampaignRun, 'loaded' | 'input'>) {
-    const { facts, checklistFlag } = await readOnboardingSnapshot(
+    const { facts, checklistFlag, demoCopy } = await readOnboardingSnapshot(
         actor.campaignId,
         actor.userId,
         true
     );
 
-    const progress = checklistProgress(facts, actor.campaignId);
+    const progress = checklistProgress(facts, actor.campaignId, { demoCopy });
 
     const t = await getTranslator(locale, 'onboarding');
 

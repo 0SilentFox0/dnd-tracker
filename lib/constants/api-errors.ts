@@ -231,6 +231,7 @@ export const API_ERRORS = {
     TEMPLATE_FORBIDDEN: 'errors.templateForbidden',
     TEMPLATE_NOT_JOINABLE: 'errors.templateNotJoinable',
     DEMO_NOT_JOINABLE: 'errors.demoNotJoinable',
+    DEMO_FEATURE_DISABLED: 'errors.demoFeatureDisabled',
     ACCOUNT_DELETE_BLOCKED: 'errors.accountDeleteBlocked',
     ACCOUNT_EMAIL_MISMATCH: 'errors.accountEmailMismatch',
     ADMIN_SELF_ACTION: 'errors.adminSelfAction',
@@ -601,7 +602,6 @@ export const API_ERRORS = {
 export type ApiErrorKey = (typeof API_ERRORS)[keyof typeof API_ERRORS];
 
 export type ErrorParams = Record<string, string | number>;
-
 export type ErrorIssue = {
     path: (string | number)[];
     message: string;

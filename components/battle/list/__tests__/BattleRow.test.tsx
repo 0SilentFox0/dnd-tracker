@@ -78,15 +78,4 @@ describe('BattleRow', () => {
         expect(onReset).toHaveBeenCalledTimes(1);
         expect(onDelete).toHaveBeenCalledTimes(1);
     });
-
-    it('demo mode has only the open link', () => {
-        render(<BattleRow battle={battle} campaignId="c1" canEdit={false} />);
-
-        expect(
-            screen
-                .getByRole('link', { name: 'battleSetup.list.card.open' })
-                .getAttribute('data-tour')
-        ).toBe('battle.open');
-        expect(screen.queryAllByRole('button')).toHaveLength(0);
-    });
 });

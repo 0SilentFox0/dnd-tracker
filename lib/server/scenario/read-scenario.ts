@@ -8,13 +8,13 @@ import {
     OWNED_WITH_CONTENT_SELECT,
     toPage,
 } from '@/lib/server/scenario/page-store';
-import { requireCampaignDMOrDemoAccess } from '@/lib/utils/api/api-auth';
+import { requireDM } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 
 export async function listScenarioHandler(campaignId: string) {
     try {
-        const access = await requireCampaignDMOrDemoAccess(campaignId);
+        const access = await requireDM(campaignId);
 
         if (access instanceof NextResponse) return access;
 
@@ -29,7 +29,7 @@ export async function getScenarioPageHandler(
     pageId: string
 ) {
     try {
-        const access = await requireCampaignDMOrDemoAccess(campaignId);
+        const access = await requireDM(campaignId);
 
         if (access instanceof NextResponse) return access;
 

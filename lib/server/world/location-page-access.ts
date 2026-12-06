@@ -12,7 +12,7 @@ import {
 export async function markerVisibleToPlayer(
     campaignId: string,
     markerId: string,
-    viewer: { userId: string; isDemo?: boolean }
+    viewer: { userId: string }
 ): Promise<boolean> {
     const row = await prisma.worldMarker.findUnique({
         where: { id: markerId },
@@ -37,10 +37,7 @@ export async function markerVisibleToPlayer(
 
     const shownMapId = (shown?.world as { mapId?: string } | null)?.mapId;
 
-    const known =
-        viewer.isDemo ||
-        row.mapId === shownMapId ||
-        scope.allowed.has(row.mapId);
+    const known = row.mapId === shownMapId || scope.allowed.has(row.mapId);
 
     if (!known) return false;
 

@@ -10,6 +10,7 @@ import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-mu
 import type { CharacterRow } from '@/lib/server/characters/access';
 import type { CharacterOperation } from '@/lib/server/characters/operation-runner';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
+import type { DemoIds } from '@/lib/server/demo/seed/ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
@@ -287,6 +288,19 @@ export type LevelResetWriter = (
     characterId: string
 ) => Promise<void>;
 
+export interface DemoSeedCtx {
+    campaignId: string;
+    ids: DemoIds;
+}
+
+/** A module's share of the demo campaign: `reset` runs before the core seed, `seed` after the core world is written */
+export interface DemoSeedHook {
+    /** Bundle tables the module seeds itself, left out of the imported SRD copy */
+    ownedTables: readonly string[];
+    reset(tx: Prisma.TransactionClient, ctx: DemoSeedCtx): Promise<void>;
+    seed(tx: Prisma.TransactionClient, ctx: DemoSeedCtx): Promise<void>;
+}
+
 export interface SystemServer {
     schemas: SystemSchemas;
     levelResets?: readonly LevelResetWriter[];
@@ -324,4 +338,5 @@ export interface SystemServer {
         resources: Record<string, unknown>;
         rules: Ruleset;
     }) => Record<string, unknown> | undefined;
+    demoSeeds?: readonly DemoSeedHook[];
 }

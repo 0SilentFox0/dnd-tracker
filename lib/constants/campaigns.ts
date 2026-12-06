@@ -50,6 +50,11 @@ export const CampaignKind = {
 export const isDemoKind = (kind: string | null | undefined) =>
     kind === CampaignKind.DEMO;
 
+export const DEMO_PROVISIONING_STATUS = 'provisioning';
+
+export const isDemoCopy = (c: { demoOwnerId?: string | null }) =>
+    !!c.demoOwnerId;
+
 export type CampaignKind = (typeof CampaignKind)[keyof typeof CampaignKind];
 
 export const CampaignVisibility = {

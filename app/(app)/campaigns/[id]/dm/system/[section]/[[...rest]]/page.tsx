@@ -1,9 +1,8 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { systemServerOf } from '@/lib/server/systems/registry';
-import { campaignNoticeUrl } from '@/lib/utils/campaigns/notice';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { dmSectionsOf } from '@/lib/utils/rules/systems/catalog';
 
@@ -14,7 +13,7 @@ export default async function DMSystemSectionPage({
 }) {
     const { id, section, rest = [] } = await params;
 
-    const { campaign, isDemo } = await requireCampaignDMOrDemo(id);
+    const { campaign } = await requireCampaignDM(id);
 
     const rules = parseRules(campaign.rules);
 
@@ -35,15 +34,11 @@ export default async function DMSystemSectionPage({
 
     if (page === null) notFound();
 
-    if (page && page.view.type !== 'list' && isDemo)
-        redirect(campaignNoticeUrl(id, 'demoReadOnly'));
-
     return (
         <SystemDmPage
             campaignId={id}
             section={section}
             system={system}
-            canEdit={!isDemo}
             view={page?.view}
             data={page?.data}
         />

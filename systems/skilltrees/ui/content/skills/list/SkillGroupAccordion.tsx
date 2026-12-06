@@ -15,7 +15,6 @@ interface SkillGroupAccordionProps {
     spellGroups: SpellGroup[];
     mainSkillColor?: string | null;
     actions?: SkillCardActions;
-    canEdit?: boolean;
 }
 
 export function SkillGroupAccordion({
@@ -25,7 +24,6 @@ export function SkillGroupAccordion({
     spellGroups,
     mainSkillColor,
     actions: skillActions,
-    canEdit = true,
 }: SkillGroupAccordionProps) {
     const groupId = spellGroups.find((g) => g.name === groupName)?.id;
 
@@ -34,15 +32,10 @@ export function SkillGroupAccordion({
     const { menu, renameDialog } = groupRenameParts(actions, {
         groupId,
         groupKey: groupName,
-        canEdit,
     });
 
     return (
-        <GroupAccordion
-            groupName={groupName}
-            canEdit={canEdit}
-            renameDialog={renameDialog}
-        >
+        <GroupAccordion groupName={groupName} renameDialog={renameDialog}>
             <SkillGroupAccordionItem
                 groupName={groupName}
                 accent={mainSkillColor || undefined}
@@ -50,7 +43,6 @@ export function SkillGroupAccordion({
                 actions={skillActions}
                 skills={skills}
                 campaignId={campaignId}
-                canEdit={canEdit}
             />
         </GroupAccordion>
     );

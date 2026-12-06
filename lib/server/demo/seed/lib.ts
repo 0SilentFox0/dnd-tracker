@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
+import type { DemoIds } from './ids';
+
 export const json = (value: unknown) => value as Prisma.InputJsonValue;
 
 export type NamedRow = { id: string; name: string; [key: string]: unknown };
@@ -41,3 +43,19 @@ export const picked = (
     id,
     ...(picks && { picks }),
 });
+
+export type SeedCtx = {
+    campaignId: string;
+    userId: string;
+    ids: DemoIds;
+};
+
+export const MAPS = {
+    world: '/example-demo/maps/world.jpg',
+    alderwake: '/example-demo/maps/alderwake.jpg',
+    grove: '/example-demo/maps/grove.jpg',
+    vault: '/example-demo/maps/vault.jpg',
+    battle: '/battle-maps/demo-briarwood.jpg',
+} as const;
+
+export type Tx = Prisma.TransactionClient;

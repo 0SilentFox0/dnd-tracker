@@ -1,7 +1,7 @@
 import 'server-only';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
@@ -21,8 +21,11 @@ export async function publishTemplate(actor: Actor): Promise<PublishResult> {
 
     const campaign = await prisma.campaign.findUnique({
         where: { id: actor.campaignId },
-        select: { kind: true, baseSourceId: true },
+        select: { kind: true, baseSourceId: true, demoOwnerId: true },
     });
+
+    if (campaign && isDemoCopy(campaign))
+        throw new ContentError(API_ERRORS.DEMO_FEATURE_DISABLED, 403);
 
     if (campaign?.kind !== CampaignKind.TEMPLATE)
         throw new ContentError(API_ERRORS.FORBIDDEN, 403);

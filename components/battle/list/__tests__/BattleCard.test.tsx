@@ -69,39 +69,4 @@ describe('BattleCard', () => {
         expect(start.getAttribute('href')).toBe('/campaigns/c1/battles/b1');
         expect(start.getAttribute('data-tour')).toBe('battle.open');
     });
-
-    it('demo mode offers only open', () => {
-        render(<BattleCard battle={battle} campaignId="c1" canEdit={false} />);
-
-        expect(
-            screen.getByRole('link', { name: 'battleSetup.list.card.open' })
-        ).toBeTruthy();
-        expect(
-            screen.queryByRole('link', { name: 'battleSetup.list.card.edit' })
-        ).toBeNull();
-        expect(
-            screen.queryByRole('button', {
-                name: 'battleSetup.list.card.delete',
-            })
-        ).toBeNull();
-    });
-
-    it('renders the placeholder for a battle without a map', () => {
-        const { container } = render(
-            <BattleCard battle={battle} campaignId="c1" />
-        );
-
-        expect(container.querySelector('[data-empty="map"]')).toBeTruthy();
-        expect(screen.getByText('battleSetup.list.card.noMap')).toBeTruthy();
-    });
-
-    it('shows the sides summary label', () => {
-        render(<BattleCard battle={battle} campaignId="c1" />);
-
-        expect(
-            screen.getByRole('img', {
-                name: 'battleSetup.list.card.sides {"ally":2,"enemy":3}',
-            })
-        ).toBeTruthy();
-    });
 });

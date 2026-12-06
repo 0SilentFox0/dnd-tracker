@@ -2,7 +2,7 @@ import { ScenarioIndexPageClient } from './page-client';
 
 import { scenarioKeys } from '@/lib/hooks/scenario';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { listScenarioHandler } from '@/lib/server/scenario/read-scenario';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import type { ScenarioPageSummary } from '@/types/scenario';
@@ -14,7 +14,7 @@ export default async function DMScenarioPage({
 }) {
     const { id } = await params;
 
-    const { campaign, isDemo } = await requireCampaignDMOrDemo(id);
+    const { campaign } = await requireCampaignDM(id);
 
     const pages = await readOkJson<ScenarioPageSummary[]>(
         await listScenarioHandler(id)
@@ -25,7 +25,6 @@ export default async function DMScenarioPage({
             <ScenarioIndexPageClient
                 campaignId={id}
                 campaignName={campaign.name}
-                canEdit={!isDemo}
             />
         </PrefetchedQuery>
     );

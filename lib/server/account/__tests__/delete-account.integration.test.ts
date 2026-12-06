@@ -137,6 +137,18 @@ describe.skipIf(!isLocalDevDatabaseEnv())('deleteAccount', () => {
         expect(rows[0]).toMatchObject({ by: 'admin', emailHash: null });
     });
 
+    it('removes a demo copy together with the account', async () => {
+        await user('a');
+        await campaign('demo', 'a', { demoOwnerId: id('a') });
+        await member('demo', 'a', 'dm');
+
+        await deleteAccount(id('a'), deps());
+
+        expect(
+            await db.campaign.count({ where: { demoOwnerId: id('a') } })
+        ).toBe(0);
+    });
+
     it('writes nothing for a missing user', async () => {
         await deleteAccount(id('ghost'), deps());
 

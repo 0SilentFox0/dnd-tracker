@@ -92,18 +92,19 @@ export const DM_DASHBOARD_SECTIONS: DashboardSection[] = [
 
 export function dashboardHiddenKeys({
     isDM,
-    isDemo = false,
     hasWorld,
     acquaintancesEnabled,
+    demoCopy = false,
 }: {
     isDM: boolean;
-    isDemo?: boolean;
     hasWorld: boolean;
     acquaintancesEnabled: boolean;
+    demoCopy?: boolean;
 }): string[] {
     return [
+        ...(demoCopy ? ['ai'] : []),
         ...(hasWorld ? [] : ['player-world']),
-        ...(isDM || isDemo || acquaintancesEnabled ? [] : ['acquaintances']),
+        ...(isDM || acquaintancesEnabled ? [] : ['acquaintances']),
     ];
 }
 
@@ -154,31 +155,6 @@ export const PLAYER_DASHBOARD_SECTIONS: DashboardSection[] = [
     },
     { key: 'info', href: info, icon: BookOpen, group: 'player' },
 ];
-
-const pick = (list: DashboardSection[], keys: string[]) =>
-    list.filter((s) => keys.includes(s.key));
-
-export const DEMO_DASHBOARD_SECTIONS: DashboardSection[] = [
-    ...DM_DASHBOARD_SECTIONS.filter(
-        (section) => section.key !== 'rules' && section.key !== 'maps'
-    ),
-    ...pick(PLAYER_DASHBOARD_SECTIONS, ['player-world']).map((section) => ({
-        ...section,
-        group: 'game' as const,
-    })),
-];
-
-export function demoDashboardSectionsFor(
-    ctx: DashboardContext
-): DashboardSection[] {
-    const visible = new Set(dmDashboardSectionsFor(ctx).map((s) => s.key));
-
-    return DEMO_DASHBOARD_SECTIONS.filter(
-        (s) =>
-            visible.has(s.key) ||
-            !DM_DASHBOARD_SECTIONS.some((dmSection) => dmSection.key === s.key)
-    );
-}
 
 /** Sections the DM dashboard shows inside hero, squad or quick-actions blocks. */
 export const DM_HOSTED_SECTION_KEYS: readonly string[] = [

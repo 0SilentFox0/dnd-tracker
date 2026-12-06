@@ -23,6 +23,7 @@ import { setActiveDemoTour } from '@/lib/onboarding/active-demo-tour';
 import { DEMO_TOURS } from '@/lib/onboarding/demo-tours';
 import { demoTourFlagKey, type DemoTourId } from '@/lib/onboarding/flag-keys';
 import {
+    endsOnMissingLastTarget,
     prepareTourStep,
     SCROLL_OFFSET_PX,
     stepWait,
@@ -154,6 +155,17 @@ export function DemoTourCoordinator({
                 event.index === steps.length - 1
             )
                 lastStepShown.current = true;
+
+            if (endsOnMissingLastTarget(event, steps.length)) {
+                if (activeTour && event.index > 0)
+                    setFlag(demoTourFlagKey(activeTour), 'complete');
+
+                lastStepShown.current = false;
+                setRun(false);
+                setActiveTour(null);
+
+                return;
+            }
 
             if (event.type === JOYRIDE.TOUR_END) {
                 if (

@@ -1,7 +1,7 @@
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 export default async function DMBackgroundsPage({
@@ -11,9 +11,9 @@ export default async function DMBackgroundsPage({
 }) {
     const { id } = await params;
 
-    const { campaign, isDemo } = await requireCampaignDMOrDemo(id);
+    const { campaign } = await requireCampaignDM(id);
 
-    if (!isDemo && !parseRules(campaign.rules).classes.enabled)
+    if (!parseRules(campaign.rules).classes.enabled)
         return (
             <p className="p-4">
                 {(await getTranslator(await getRequestLocale(), 'backgrounds'))(
@@ -27,7 +27,6 @@ export default async function DMBackgroundsPage({
             campaignId={id}
             section="backgrounds"
             system={parseRules(campaign.rules).system}
-            canEdit={!isDemo}
         />
     );
 }

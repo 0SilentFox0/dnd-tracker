@@ -1,4 +1,5 @@
 import { createCampaignFromBundle } from '../create-campaign';
+import { assertNotDemoCopy } from '../demo-guard';
 import { need } from './shared';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
@@ -23,6 +24,8 @@ export async function saveCampaignAsTemplate(
     assertCan(actor, need(true, true));
 
     const data = parseInput(saveAsTemplateSchema, raw);
+
+    await assertNotDemoCopy(actor.campaignId);
 
     return withCampaignRuntimeWrite(actor.campaignId, async () => {
         const source =

@@ -49,10 +49,21 @@ function statuses<F>(
     }));
 }
 
-export function checklistProgress(facts: OnboardingFacts, campaignId: string) {
+// invitations and the AI assistant are off for demo copies
+const DEMO_COPY_EXCLUDED_STEPS = ['players', 'ai'];
+
+export function checklistProgress(
+    facts: OnboardingFacts,
+    campaignId: string,
+    options: { demoCopy?: boolean } = {}
+) {
+    const dmSteps = options.demoCopy
+        ? DM_STEPS.filter((s) => !DEMO_COPY_EXCLUDED_STEPS.includes(s.id))
+        : DM_STEPS;
+
     const steps =
         facts.role === 'dm'
-            ? statuses(DM_STEPS, facts.dm, campaignId)
+            ? statuses(dmSteps, facts.dm, campaignId)
             : statuses(PLAYER_STEPS, facts.player, campaignId);
 
     const required = steps.filter((s) => !s.optional);

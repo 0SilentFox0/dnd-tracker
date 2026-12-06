@@ -11,13 +11,13 @@ export async function readCampaignOnboarding(
     userId: string,
     isDM: boolean
 ): Promise<CampaignOnboardingResponse> {
-    const { facts, checklistFlag } = await readOnboardingSnapshot(
+    const { facts, checklistFlag, demoCopy } = await readOnboardingSnapshot(
         campaignId,
         userId,
         isDM
     );
 
-    const progress = checklistProgress(facts, campaignId);
+    const progress = checklistProgress(facts, campaignId, { demoCopy });
 
     const now = new Date();
 

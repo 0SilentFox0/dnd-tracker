@@ -42,15 +42,18 @@ export function EditorViewport({
                     ? 'fixed inset-0 z-50 h-dvh bg-black'
                     : 'world-game-viewport relative'
             }
+            data-tour="world.map"
             role={full ? 'region' : undefined}
             aria-label={full ? t('zoom.fullscreen') : undefined}
         >
             <WorldSceneHeading>
-                <WorldCrumbs
-                    maps={crumbMaps}
-                    mapId={d.map.id}
-                    onOpen={editor.actions.openMap}
-                />
+                <span data-tour="world.crumbs">
+                    <WorldCrumbs
+                        maps={crumbMaps}
+                        mapId={d.map.id}
+                        onOpen={editor.actions.openMap}
+                    />
+                </span>
             </WorldSceneHeading>
             {eyes.asHeroId ? (
                 <EditorHeroEyesMap page={page} />

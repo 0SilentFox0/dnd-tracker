@@ -1,13 +1,11 @@
 // @vitest-environment happy-dom
-import { act, cleanup, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RulesForm } from '../RulesForm';
 import { useRulesSection } from '../useRulesSection';
 
 import '@/components/systems/registry';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
-import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const nav = vi.hoisted(() => ({
@@ -57,21 +55,6 @@ afterEach(() => {
     cleanup();
     Object.assign(nav, { search: '', mobile: false });
     vi.clearAllMocks();
-});
-
-describe('read-only rules demo', () => {
-    it('renders disabled fieldsets and a banner, without save or JSON', () => {
-        const { container } = renderWithConfirm(
-            <RulesForm campaignId="c1" title="T" readOnly />
-        );
-
-        expect(container.querySelector('pre')).toBeNull();
-        expect(container.querySelector('fieldset[disabled]')).not.toBeNull();
-        expect(screen.getByText('rules.page.demoReadOnly')).toBeTruthy();
-        expect(
-            screen.queryByRole('button', { name: 'common.actions.save' })
-        ).toBeNull();
-    });
 });
 
 describe('useRulesSection', () => {

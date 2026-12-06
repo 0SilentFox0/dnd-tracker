@@ -20,6 +20,7 @@ model User {
   createdAt           DateTime             @default(now())
   campaignMembers     CampaignMember[]
   dmCampaigns         Campaign[]           @relation("DMCampaigns")
+  demoCopy            Campaign?            @relation("DemoCopies")
   characters          Character[]
   aiCredentials       AiCredential[]
   onboardingFlags     UserOnboardingFlag[]
@@ -102,6 +103,10 @@ model Campaign {
 
   baseSourceId String?
   baseVersion  Int?
+
+  demoOwnerId String?   @unique
+  demoSeenAt  DateTime?
+  demoOwner   User?     @relation("DemoCopies", fields: [demoOwnerId], references: [id], onDelete: Cascade)
 
   @@index([dmUserId])
   @@index([kind, visibility])

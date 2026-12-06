@@ -78,15 +78,6 @@ describe('CareersPage', () => {
         expect(screen.getByRole('button', { name: 'Видалити' })).toBeTruthy();
     });
 
-    it('hides editing in the demo', () => {
-        render(<CareersPage campaignId="c" canEdit={false} />);
-
-        expect(
-            screen.queryByRole('button', { name: "Нова кар'єра" })
-        ).toBeNull();
-        expect(screen.queryByRole('button', { name: 'Видалити' })).toBeNull();
-    });
-
     it('surfaces the in-use refusal from the server', async () => {
         mocks.confirm.mockResolvedValue(true);
         mocks.remove.mockRejectedValue(new Error("Кар'єру мають герої"));

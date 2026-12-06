@@ -30,13 +30,11 @@ function JournalBook({
     items,
     campaignId,
     isDM,
-    readOnly,
     entry,
 }: {
     items: QuestView[];
     campaignId: string;
     isDM: boolean;
-    readOnly: boolean;
     entry: { quest?: string; create?: string };
 }) {
     const t = useTranslations('quests');
@@ -145,7 +143,9 @@ function JournalBook({
                                                 <QuestListItem
                                                     key={q.id}
                                                     quest={q}
-                                                    selected={quest?.id === q.id}
+                                                    selected={
+                                                        quest?.id === q.id
+                                                    }
                                                     onSelect={() =>
                                                         setSelected(q.id)
                                                     }
@@ -174,7 +174,6 @@ function JournalBook({
                                             tracked: !quest.tracked,
                                         }),
                                     pending: actions.track.isPending,
-                                    readOnly,
                                 }}
                             />
                         ) : (
@@ -198,12 +197,10 @@ function JournalBook({
 export function Journal({
     campaignId,
     isDM,
-    readOnly,
     entry,
 }: {
     campaignId: string;
     isDM: boolean;
-    readOnly: boolean;
     entry: { quest?: string; create?: string };
 }) {
     const query = useQuests(campaignId);
@@ -216,7 +213,6 @@ export function Journal({
                         items={data.items}
                         campaignId={campaignId}
                         isDM={isDM}
-                        readOnly={readOnly}
                         entry={entry}
                     />
                 )}

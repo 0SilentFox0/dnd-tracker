@@ -44,20 +44,14 @@ async function dmView(
 }
 
 export function listAcquaintancesHandler(campaignId: string) {
-    return withAccess(
-        campaignId,
-        'list acquaintances',
-        async (access) => {
-            const data = await readAcquaintances(campaignId, access);
+    return withAccess(campaignId, 'list acquaintances', async (access) => {
+        const data = await readAcquaintances(campaignId, access);
 
-            if (!access.isDM && !data.enabled)
-                return errorResponse(API_ERRORS.ACQUAINTANCES_DISABLED, 403);
+        if (!access.isDM && !data.enabled)
+            return errorResponse(API_ERRORS.ACQUAINTANCES_DISABLED, 403);
 
-            return NextResponse.json(data);
-        },
-        false,
-        true
-    );
+        return NextResponse.json(data);
+    });
 }
 
 export function createAcquaintanceHandler(req: Request, campaignId: string) {

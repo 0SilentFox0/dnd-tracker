@@ -14,13 +14,7 @@ import { Button } from '@/components/ui/button';
 import { FEAT_TYPES } from '@/lib/constants/choices';
 import { useFeatsList } from '@/lib/hooks/feats';
 
-export function DMFeatsPageClient({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
     const t = useTranslations('feats');
 
     const list = useFeatsList(campaignId);
@@ -34,21 +28,17 @@ export function DMFeatsPageClient({
                 subtitle={t('page.subtitle', { count: all.length })}
                 actions={
                     <>
-                        {canEdit && (
-                            <ContentTransferButtons
-                                campaignId={campaignId}
-                                kind="feats"
-                            />
-                        )}
-                        {canEdit && (
-                            <Button
-                                onClick={() => list.createDialog.setOpen(true)}
-                                className="flex items-center gap-2"
-                            >
-                                <Plus className="h-4 w-4" />
-                                {t('page.create')}
-                            </Button>
-                        )}
+                        <ContentTransferButtons
+                            campaignId={campaignId}
+                            kind="feats"
+                        />
+                        <Button
+                            onClick={() => list.createDialog.setOpen(true)}
+                            className="flex items-center gap-2"
+                        >
+                            <Plus className="h-4 w-4" />
+                            {t('page.create')}
+                        </Button>
                     </>
                 }
             />
@@ -91,22 +81,17 @@ export function DMFeatsPageClient({
                             key={feat.id}
                             feat={feat}
                             campaignId={campaignId}
-                            onDelete={
-                                canEdit ? list.actions.deleteFeat : undefined
-                            }
-                            canEdit={canEdit}
+                            onDelete={list.actions.deleteFeat}
                         />
                     ))}
                 </DmCardGrid>
             </DmListBody>
 
-            {canEdit && (
-                <CreateFeatDialog
-                    open={list.createDialog.open}
-                    onOpenChange={list.createDialog.setOpen}
-                    onCreateFeat={list.actions.createFeat}
-                />
-            )}
+            <CreateFeatDialog
+                open={list.createDialog.open}
+                onOpenChange={list.createDialog.setOpen}
+                onCreateFeat={list.actions.createFeat}
+            />
         </HudPage>
     );
 }

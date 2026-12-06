@@ -1,7 +1,7 @@
 import { SystemDmPage } from '@/components/systems/SystemDmPage';
 import { skillKeys } from '@/lib/hooks/skills';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { readSkills } from '@/lib/server/skills/read-skills';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -14,7 +14,7 @@ export default async function DMSkillsPage({
 }) {
     const { id } = await params;
 
-    const { campaign, isDemo } = await requireCampaignDMOrDemo(id);
+    const { campaign } = await requireCampaignDM(id);
 
     const skills = await readOkJson<Skill[]>(
         await readSkills({ id, accessChecked: true })
@@ -26,7 +26,6 @@ export default async function DMSkillsPage({
                 campaignId={id}
                 section="skills"
                 system={parseRules(campaign.rules).system}
-                canEdit={!isDemo}
             />
         </PrefetchedQuery>
     );

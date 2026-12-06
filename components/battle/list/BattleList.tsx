@@ -26,11 +26,9 @@ const FILTERS: BattleListFilter[] = ['all', 'prepared', 'completed'];
 export function BattleList({
     battles,
     campaignId,
-    canEdit = true,
 }: {
     battles: BattleListCardData[];
     campaignId: string;
-    canEdit?: boolean;
 }) {
     const t = useTranslations('battleSetup.list');
 
@@ -47,15 +45,11 @@ export function BattleList({
                 title={t('empty.title')}
                 description={t('empty.description')}
                 action={
-                    canEdit && (
-                        <Button asChild>
-                            <Link
-                                href={`/campaigns/${campaignId}/dm/battles/new`}
-                            >
-                                {t('empty.create')}
-                            </Link>
-                        </Button>
-                    )
+                    <Button asChild>
+                        <Link href={`/campaigns/${campaignId}/dm/battles/new`}>
+                            {t('empty.create')}
+                        </Link>
+                    </Button>
                 }
             />
         );
@@ -86,7 +80,6 @@ export function BattleList({
                             key={b.id}
                             battle={b}
                             campaignId={campaignId}
-                            canEdit={canEdit}
                             data-tour={tour(b.id)}
                         />
                     ))}
@@ -133,7 +126,6 @@ export function BattleList({
                             key={b.id}
                             battle={b}
                             campaignId={campaignId}
-                            canEdit={canEdit}
                             data-tour={tour(b.id)}
                         />
                     ))}
@@ -160,7 +152,6 @@ export function BattleList({
                                 key={b.id}
                                 battle={b}
                                 campaignId={campaignId}
-                                canEdit={canEdit}
                                 data-tour={tour(b.id)}
                             />
                         ))}

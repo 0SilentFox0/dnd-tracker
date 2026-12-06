@@ -27,14 +27,12 @@ export function ShowStage({
     campaignId,
     isDM = false,
     userId = '',
-    readOnlyPreview = false,
     readOnly = false,
 }: {
     show: ShowState | null;
     campaignId: string;
     isDM?: boolean;
     userId?: string;
-    readOnlyPreview?: boolean;
     readOnly?: boolean;
 }) {
     const current = visibleSlide(show);
@@ -42,7 +40,6 @@ export function ShowStage({
     const layers = useSlideLayers(current);
 
     const puzzle =
-        !readOnlyPreview &&
         stageMode(show) === 'puzzle' &&
         current?.puzzle &&
         current.imageUrl &&
@@ -115,12 +112,12 @@ export function ShowStage({
                 )}
                 {show?.cover?.slide.imageUrl &&
                     current?.id !== show.cover.slide.id && (
-                    <Image
-                        {...imageProps(show.cover.slide.imageUrl)}
-                        alt=""
-                        loading="eager"
-                    />
-                )}
+                        <Image
+                            {...imageProps(show.cover.slide.imageUrl)}
+                            alt=""
+                            loading="eager"
+                        />
+                    )}
             </div>
         </div>
     );

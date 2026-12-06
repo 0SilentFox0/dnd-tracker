@@ -20,7 +20,7 @@ fakeModule('@/lib/db', () => ({
     },
 }));
 
-const live = { status: 'active', kind: 'campaign' };
+const live = { status: 'active', kind: 'campaign', demoOwnerId: null };
 
 beforeEach(() => {
     vi.clearAllMocks();

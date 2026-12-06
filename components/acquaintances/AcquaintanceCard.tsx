@@ -13,7 +13,6 @@ import type { AcquaintanceView } from '@/types/acquaintances';
 
 interface Flags {
     isDM: boolean;
-    isDemo?: boolean;
     isNew: boolean;
     focused: boolean;
 }
@@ -110,13 +109,11 @@ export function AcquaintanceCard({
                         ))}
                     </ul>
                 )}
-                {!flags.isDemo && (
-                    <AcquaintanceNoteEditor
-                        campaignId={campaignId}
-                        acquaintanceId={item.id}
-                        initial={own?.text ?? ''}
-                    />
-                )}
+                <AcquaintanceNoteEditor
+                    campaignId={campaignId}
+                    acquaintanceId={item.id}
+                    initial={own?.text ?? ''}
+                />
             </HudCard>
         </div>
     );

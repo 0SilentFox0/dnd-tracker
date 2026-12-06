@@ -9,10 +9,9 @@ import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 const readCharacterSheet = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/server/campaigns/access', () => ({
-    requireCampaignDMOrDemo: vi.fn(async () => ({
+    requireCampaignDM: vi.fn(async () => ({
         campaign: { maxLevel: 20 },
         userId: 'u1',
-        isDemo: false,
     })),
 }));
 vi.mock('@/lib/server/characters/core/read-sheet', () => ({

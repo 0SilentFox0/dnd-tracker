@@ -23,7 +23,6 @@ interface SpellGroupAccordionProps {
     campaignId: string;
     spellGroups: SpellGroup[];
     spellActions: SpellGroupItemActions;
-    canEdit?: boolean;
     tour?: boolean;
 }
 
@@ -33,7 +32,6 @@ export function SpellGroupAccordion({
     campaignId,
     spellGroups,
     spellActions,
-    canEdit = true,
     tour = false,
 }: SpellGroupAccordionProps) {
     const t = useTranslations('spells');
@@ -59,7 +57,6 @@ export function SpellGroupAccordion({
     const { menu, renameDialog } = groupRenameParts(actions, {
         groupId,
         groupKey: groupName,
-        canEdit,
     });
 
     const menuActions = menu && [
@@ -76,11 +73,7 @@ export function SpellGroupAccordion({
     ];
 
     return (
-        <GroupAccordion
-            groupName={groupName}
-            canEdit={canEdit}
-            renameDialog={renameDialog}
-        >
+        <GroupAccordion groupName={groupName} renameDialog={renameDialog}>
             <GroupAccordionItem
                 value={groupName}
                 header={{
@@ -109,8 +102,7 @@ export function SpellGroupAccordion({
                                 spells={levelSpells}
                                 campaignId={campaignId}
                                 spellGroups={spellGroups}
-                                actions={canEdit ? spellActions : undefined}
-                                canEdit={canEdit}
+                                actions={spellActions}
                                 tour={tour && levelIndex === 0}
                             />
                         );

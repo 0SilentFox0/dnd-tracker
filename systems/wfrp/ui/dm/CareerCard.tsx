@@ -9,12 +9,10 @@ import type { CareerData } from '@/systems/wfrp/rules/careers/types';
 
 export function CareerCard({
     career,
-    canEdit,
     onOpen,
     onDelete,
 }: {
     career: CareerData;
-    canEdit: boolean;
     onOpen(): void;
     onDelete(): void;
 }) {
@@ -28,30 +26,28 @@ export function CareerCard({
             <p className="text-xs text-hud-muted">
                 {career.tiers.map((tier) => tier.name).join(' › ')}
             </p>
-            {canEdit && (
-                <div className="mt-auto flex gap-2">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="flex-1"
-                        onClick={onOpen}
-                    >
-                        <Edit className="mr-1 h-4 w-4" />
-                        {tc('edit')}
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="min-w-11"
-                        aria-label={tc('delete')}
-                        onClick={onDelete}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                </div>
-            )}
+            <div className="mt-auto flex gap-2">
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={onOpen}
+                >
+                    <Edit className="mr-1 h-4 w-4" />
+                    {tc('edit')}
+                </Button>
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="min-w-11"
+                    aria-label={tc('delete')}
+                    onClick={onDelete}
+                >
+                    <Trash2 className="h-4 w-4" />
+                </Button>
+            </div>
         </HudPanel>
     );
 }

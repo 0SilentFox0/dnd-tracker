@@ -23,7 +23,9 @@
   },
   "demo": {
     "title": "Example Demo",
-    "description": "Read-only 5e adventure showcase"
+    "description": "Your own editable copy of a 5e adventure. Change anything and reset it to the original at any time.",
+    "start": "Open the demo",
+    "failed": "Could not open the demo. Try again."
   },
   "card": {
     "level": "Level: up to {level}",

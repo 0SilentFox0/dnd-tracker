@@ -35,7 +35,6 @@ interface UnitGroupAccordionProps {
     campaignId: string;
     onDeleteUnit?: (unitId: string) => void;
     onDrop?: (unitId: string, data: Partial<Unit>) => void;
-    canEdit?: boolean;
 }
 
 const carriesUnit = (e: React.DragEvent) =>
@@ -46,7 +45,6 @@ export const UnitGroupAccordion = memo(function UnitGroupAccordion({
     campaignId,
     onDeleteUnit,
     onDrop,
-    canEdit = true,
 }: UnitGroupAccordionProps) {
     const t = useTranslations('units.group');
 
@@ -78,7 +76,7 @@ export const UnitGroupAccordion = memo(function UnitGroupAccordion({
 
         e.preventDefault();
 
-        if (canEdit) onDrop?.(payload.unitId, data);
+        onDrop?.(payload.unitId, data);
     };
 
     const highlight = (key: string) =>
@@ -98,16 +96,13 @@ export const UnitGroupAccordion = memo(function UnitGroupAccordion({
                 <AccordionTrigger className="pr-16 pl-4 sm:pr-20 sm:pl-6">
                     <div
                         className={`flex w-full items-center gap-3 rounded-lg text-left transition-colors sm:gap-4 ${highlight('race')}`}
-                        onDragOver={canEdit && raceDrop ? allowDrop : undefined}
+                        onDragOver={raceDrop ? allowDrop : undefined}
                         onDragEnter={(e) =>
-                            canEdit &&
-                            raceDrop &&
-                            carriesUnit(e) &&
-                            setOver('race')
+                            raceDrop && carriesUnit(e) && setOver('race')
                         }
                         onDragLeave={() => setOver(null)}
                         onDrop={
-                            canEdit && raceDrop
+                            raceDrop
                                 ? dropOn({ raceId: raceIdOfGroup(group.key) })
                                 : undefined
                         }
@@ -127,18 +122,16 @@ export const UnitGroupAccordion = memo(function UnitGroupAccordion({
                         </div>
                     </div>
                 </AccordionTrigger>
-                {canEdit && (
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute top-1/2 right-3 -translate-y-1/2"
-                        aria-label={t('edit', { name: title })}
-                        onClick={() => setEditing(true)}
-                    >
-                        <Pencil className="h-4 w-4" />
-                    </Button>
-                )}
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-1/2 right-3 -translate-y-1/2"
+                    aria-label={t('edit', { name: title })}
+                    onClick={() => setEditing(true)}
+                >
+                    <Pencil className="h-4 w-4" />
+                </Button>
             </div>
             {editing && (
                 <UnitGroupDialog
@@ -169,22 +162,15 @@ export const UnitGroupAccordion = memo(function UnitGroupAccordion({
                                     <AccordionTrigger className="px-2 py-2 text-sm font-semibold">
                                         <div
                                             className={`-mx-1 w-full rounded-sm px-1 text-left transition-colors ${highlight(`level-${tier.level}`)}`}
-                                            onDragOver={
-                                                canEdit ? allowDrop : undefined
-                                            }
+                                            onDragOver={allowDrop}
                                             onDragEnter={(e) =>
-                                                canEdit &&
                                                 carriesUnit(e) &&
                                                 setOver(`level-${tier.level}`)
                                             }
                                             onDragLeave={() => setOver(null)}
-                                            onDrop={
-                                                canEdit
-                                                    ? dropOn({
-                                                          level: tier.level,
-                                                      })
-                                                    : undefined
-                                            }
+                                            onDrop={dropOn({
+                                                level: tier.level,
+                                            })}
                                         >
                                             {t('tier', {
                                                 level: tier.level,
@@ -200,7 +186,6 @@ export const UnitGroupAccordion = memo(function UnitGroupAccordion({
                                                     unit={unit}
                                                     campaignId={campaignId}
                                                     onDelete={onDeleteUnit}
-                                                    canEdit={canEdit}
                                                 />
                                             ))}
                                         </div>

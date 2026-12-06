@@ -28,11 +28,9 @@ import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 export function DMArtifactsPageClient({
     campaignId,
     system,
-    canEdit = true,
 }: {
     campaignId: string;
     system: SystemSelection;
-    canEdit?: boolean;
 }) {
     const t = useTranslations('artifacts');
 
@@ -58,24 +56,18 @@ export function DMArtifactsPageClient({
                 subtitle={t('page.subtitle')}
                 actions={
                     <>
-                        {canEdit && (
-                            <ContentTransferButtons
-                                campaignId={campaignId}
-                                kind="artifacts"
-                            />
-                        )}
-                        {canEdit && (
-                            <DeleteAllArtifactsButton
-                                campaignId={campaignId}
-                                artifactsCount={catalog.count}
-                            />
-                        )}
+                        <ContentTransferButtons
+                            campaignId={campaignId}
+                            kind="artifacts"
+                        />
+                        <DeleteAllArtifactsButton
+                            campaignId={campaignId}
+                            artifactsCount={catalog.count}
+                        />
                         {groupsUi && <groupsUi.Link campaignId={campaignId} />}
-                        {canEdit && (
-                            <Button className="whitespace-nowrap" asChild>
-                                <Link href={newHref}>{t('page.create')}</Link>
-                            </Button>
-                        )}
+                        <Button className="whitespace-nowrap" asChild>
+                            <Link href={newHref}>{t('page.create')}</Link>
+                        </Button>
                     </>
                 }
             />
@@ -88,17 +80,11 @@ export function DMArtifactsPageClient({
                     className="bg-hud-panel"
                     illustration={<BlankTome />}
                     title={t('page.emptyTitle')}
-                    description={t(
-                        canEdit ? 'page.emptyHint' : 'page.emptyHintReadOnly'
-                    )}
+                    description={t('page.emptyHint')}
                     action={
-                        canEdit ? (
-                            <Button asChild>
-                                <Link href={newHref}>
-                                    {t('page.createFirst')}
-                                </Link>
-                            </Button>
-                        ) : undefined
+                        <Button asChild>
+                            <Link href={newHref}>{t('page.createFirst')}</Link>
+                        </Button>
                     }
                 />
             ) : (
@@ -118,7 +104,6 @@ export function DMArtifactsPageClient({
                     {groupsUi && (
                         <groupsUi.Panel
                             campaignId={campaignId}
-                            canEdit={canEdit}
                             groups={catalog.view.groups}
                         />
                     )}
@@ -168,9 +153,6 @@ export function DMArtifactsPageClient({
                                                                         artifact
                                                                     }
                                                                     variant="full"
-                                                                    canEdit={
-                                                                        canEdit
-                                                                    }
                                                                 />
                                                             )
                                                         )}

@@ -1,5 +1,5 @@
 import 'server-only';
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
 import { requireCampaignWithMembers } from '@/lib/server/campaigns/access';
 import {
     readDmDashboard,
@@ -10,15 +10,15 @@ import { readCampaignOnboarding } from '@/lib/server/onboarding/campaign';
 export async function loadCampaignPage(id: string) {
     const access = await requireCampaignWithMembers(id);
 
-    const { campaign, isDM, isDemo, authUser: user } = access;
+    const { campaign, isDM, authUser: user } = access;
 
     const isTemplate = campaign.kind === CampaignKind.TEMPLATE;
 
-    const isPlayer = !isDM && !isDemo;
+    const isPlayer = !isDM;
 
-    const hasMembership = !isTemplate && !isDemo;
+    const hasMembership = !isTemplate;
 
-    const showDmBlocks = (isDM || isDemo) && !isTemplate;
+    const showDmBlocks = isDM && !isTemplate;
 
     const [dmRead, player, onboarding] = await Promise.all([
         showDmBlocks ? readDmDashboard(id).catch(() => null) : null,
@@ -29,18 +29,18 @@ export async function loadCampaignPage(id: string) {
             : null,
     ]);
 
-    const dm = dmRead && isDemo ? { ...dmRead, sourceUpdate: null } : dmRead;
-
     return {
         campaign,
         isDM,
-        isDemo,
         user,
         isTemplate,
         isPlayer,
         hasMembership,
         showDmBlocks,
-        dm,
+        dm:
+            dmRead && isDemoCopy(campaign)
+                ? { ...dmRead, sourceUpdate: null }
+                : dmRead,
         player,
         onboarding,
     };

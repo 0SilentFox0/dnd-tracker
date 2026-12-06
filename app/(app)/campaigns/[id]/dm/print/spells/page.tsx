@@ -1,6 +1,6 @@
 import { PrintSpellsPageClient } from './page-client';
 
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { readPrintSpells } from '@/lib/server/spells/print-data';
 import type { Spell } from '@/types/spells';
 
@@ -11,7 +11,7 @@ export default async function PrintSpellsPage({
 }) {
     const { id } = await params;
 
-    const { campaign } = await requireCampaignDMOrDemo(id);
+    const { campaign } = await requireCampaignDM(id);
 
     const [spells, spellGroups] = await readPrintSpells(id);
 

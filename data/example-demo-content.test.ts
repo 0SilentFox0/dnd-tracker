@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEMO_GM_NOTES, DEMO_SCENE_CONTENT } from './example-demo-content';
+import { demoGmNotes, demoIds, demoSceneContent } from './example-demo-content';
 
 import {
     CALLOUT_KINDS,
@@ -30,6 +30,12 @@ function collect(
 }
 
 describe('Example Demo scenario content', () => {
+    const ids = demoIds('demo-test');
+
+    const DEMO_SCENE_CONTENT = demoSceneContent(ids);
+
+    const DEMO_GM_NOTES = demoGmNotes(ids);
+
     it('uses valid full editor content, every rich-text node/mark/callout, and linked music and battles', () => {
         expect(
             scenarioContentSchema.safeParse(DEMO_SCENE_CONTENT).success

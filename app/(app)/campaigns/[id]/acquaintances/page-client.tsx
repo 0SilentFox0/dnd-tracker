@@ -21,14 +21,12 @@ function Grid({
     campaignId,
     items,
     isDM,
-    isDemo,
     focusId,
     fresh,
 }: {
     campaignId: string;
     items: AcquaintanceView[];
     isDM: boolean;
-    isDemo: boolean;
     focusId?: string;
     fresh: ReadonlySet<string>;
 }) {
@@ -43,7 +41,7 @@ function Grid({
                 title={t('page.empty')}
                 description={t(isDM ? 'page.emptyHintDm' : 'page.emptyHint')}
                 action={
-                    isDM && !isDemo ? (
+                    isDM ? (
                         <Button asChild>
                             <Link href={`/campaigns/${campaignId}/dm/scenario`}>
                                 {t('page.add')}
@@ -75,7 +73,6 @@ function Grid({
                             item={a}
                             flags={{
                                 isDM,
-                                isDemo,
                                 isNew: fresh.has(a.id),
                                 focused: a.id === focusId,
                             }}
@@ -90,12 +87,10 @@ function Grid({
 export function AcquaintancesPageClient({
     campaignId,
     isDM,
-    isDemo = false,
     focusId,
 }: {
     campaignId: string;
     isDM: boolean;
-    isDemo?: boolean;
     focusId?: string;
 }) {
     const t = useTranslations('acquaintances');
@@ -122,7 +117,6 @@ export function AcquaintancesPageClient({
                         campaignId={campaignId}
                         items={data.items}
                         isDM={isDM}
-                        isDemo={isDemo}
                         focusId={focusId}
                         fresh={fresh}
                     />

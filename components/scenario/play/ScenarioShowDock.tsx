@@ -146,7 +146,7 @@ function DockBody({
     useCssVarHeight(dockRef, '--sb-dock-h');
     useCssVarHeight(dockRef, '--app-footer-h', 'footer');
 
-    useShowKeys(play.control, play.readOnly ? {} : { KeyN: nextRow });
+    useShowKeys(play.control, { KeyN: nextRow });
 
     return (
         <AudioPlayerProvider host={host}>
@@ -170,51 +170,41 @@ function DockBody({
                                 defaultExpanded={false}
                             />
                         </div>
-                        {!play.readOnly && (
-                            <div className="sb-show-sounds">
-                                <SoundboardPanel campaignId={campaignId} />
-                            </div>
-                        )}
-                        {!play.readOnly && (
-                            <>
-                                <ShowTransport
-                                    campaignId={campaignId}
-                                    show={show}
-                                    control={play.control}
-                                />
-                                <ShowButton
-                                    aria-label={t('nextRow')}
-                                    title={
-                                        play.nextRow
-                                            ? t('nextRowHint')
-                                            : t('noMoreSlides')
-                                    }
-                                    disabled={play.pending || !play.nextRow}
-                                    onClick={nextRow}
-                                >
-                                    <SkipForward className="size-4" />
-                                </ShowButton>
-                                <ShowButton
-                                    aria-expanded={expanded}
-                                    aria-label={
-                                        expanded ? t('collapse') : t('expand')
-                                    }
-                                    title={
-                                        expanded ? t('hideSlides') : t('slides')
-                                    }
-                                    onClick={() => setExpanded(!expanded)}
-                                >
-                                    {expanded ? (
-                                        <ChevronDown className="size-4" />
-                                    ) : (
-                                        <ChevronUp className="size-4" />
-                                    )}
-                                </ShowButton>
-                            </>
-                        )}
+                        <div className="sb-show-sounds">
+                            <SoundboardPanel campaignId={campaignId} />
+                        </div>
+                        <ShowTransport
+                            campaignId={campaignId}
+                            show={show}
+                            control={play.control}
+                        />
+                        <ShowButton
+                            aria-label={t('nextRow')}
+                            title={
+                                play.nextRow
+                                    ? t('nextRowHint')
+                                    : t('noMoreSlides')
+                            }
+                            disabled={play.pending || !play.nextRow}
+                            onClick={nextRow}
+                        >
+                            <SkipForward className="size-4" />
+                        </ShowButton>
+                        <ShowButton
+                            aria-expanded={expanded}
+                            aria-label={expanded ? t('collapse') : t('expand')}
+                            title={expanded ? t('hideSlides') : t('slides')}
+                            onClick={() => setExpanded(!expanded)}
+                        >
+                            {expanded ? (
+                                <ChevronDown className="size-4" />
+                            ) : (
+                                <ChevronUp className="size-4" />
+                            )}
+                        </ShowButton>
                     </div>
                 </div>
-                {expanded && !play.readOnly && (
+                {expanded && (
                     <div className="sb-show-body sans">
                         <ShowDeckStrip
                             campaignId={campaignId}

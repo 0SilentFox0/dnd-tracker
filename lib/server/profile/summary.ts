@@ -11,6 +11,7 @@ const RECENT_CHARACTERS = 6;
 const LIVE_CAMPAIGN = {
     status: CampaignStatus.ACTIVE,
     kind: CampaignKind.CAMPAIGN,
+    demoOwnerId: null,
 };
 
 export async function getProfileSummary(

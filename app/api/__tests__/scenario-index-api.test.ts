@@ -12,7 +12,6 @@ vi.mock('@/lib/utils/api/api-auth', () => {
 
     return {
         requireDM,
-        requireCampaignDMOrDemoAccess: (id: string) => requireDM(id),
     };
 });
 vi.mock('@/lib/server/scenario/index-store', () => ({

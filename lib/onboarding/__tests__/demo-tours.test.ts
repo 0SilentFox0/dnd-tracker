@@ -53,10 +53,10 @@ describe('demo visual tours', () => {
             routeFromTarget: 'scenario.open',
         });
         expect(by('scenario', 'bar').route).toBeUndefined();
-        expect(by('show', 'stage')).toMatchObject({
+        expect(by('show', 'editor')).toMatchObject({
             routeFromTarget: 'show.present',
         });
-        expect(by('show', 'stage').route).toBeUndefined();
+        expect(by('show', 'editor').route).toBeUndefined();
         expect(by('battle', 'arena')).toMatchObject({
             routeFromTarget: 'battle.open',
         });
@@ -114,6 +114,30 @@ describe('demo visual tours', () => {
         }
     });
 
+    it('ends the dashboard tour on the reset banner anchor', () => {
+        const steps = DEMO_TOURS.find((tour) => tour.id === 'dashboard')!.steps;
+
+        expect(steps.at(-1)).toMatchObject({
+            id: 'reset',
+            target: '[data-tour="demo.reset"]',
+        });
+        expect(steps.at(-1)?.placement ?? 'bottom').not.toBe('top');
+    });
+
+    it('opens the world tour on the editor page the DM is redirected to', () => {
+        const world = DEMO_TOURS.find((tour) => tour.id === 'world')!;
+
+        expect(world.startPath).toBe('/dm/world');
+        expect(world.steps[0].route).toBe('/dm/world');
+    });
+
+    it('keeps the copy free of read-only wording', () => {
+        const text = JSON.stringify([english.steps, ukrainian.steps]);
+
+        expect(text).not.toMatch(/read-only|лише для читання|лише перегляд/i);
+        expect(text).not.toMatch(/disabled in the demo|у демо вона вимкнена/i);
+    });
+
     it('provides every tour and step string in both supported locales', () => {
         for (const messages of [english, ukrainian] as const) {
             for (const tour of DEMO_TOURS) {
@@ -151,6 +175,15 @@ describe('demo visual tours', () => {
             ] as const)
                 expect(lookup(messages, 'controls', control)).toBeTruthy();
         }
+    });
+
+    it('has the same step keys in both locales', () => {
+        const keys = (messages: typeof english) =>
+            Object.entries(messages.steps).flatMap(([tourId, steps]) =>
+                Object.keys(steps).map((stepId) => `${tourId}.${stepId}`)
+            );
+
+        expect(keys(ukrainian).sort()).toEqual(keys(english).sort());
     });
 
     it('has no orphan step texts in either locale', () => {

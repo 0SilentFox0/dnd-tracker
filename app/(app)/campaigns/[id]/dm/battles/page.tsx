@@ -5,7 +5,7 @@ import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { getTranslator } from '@/lib/i18n/translator';
 import { loadBattleListCards } from '@/lib/server/battles/list-cards';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function DMBattlesPage({
     params,
@@ -14,9 +14,7 @@ export default async function DMBattlesPage({
 }) {
     const { id } = await params;
 
-    const { isDemo } = await requireCampaignDMOrDemo(id);
-
-    const canEdit = !isDemo;
+    await requireCampaignDM(id);
 
     const t = await getTranslator(await getRequestLocale(), 'battleSetup');
 
@@ -28,17 +26,15 @@ export default async function DMBattlesPage({
                 title={t('list.page.title')}
                 subtitle={t('list.page.subtitle')}
                 actions={
-                    canEdit && (
-                        <BattleListActions
-                            campaignId={id}
-                            battlesCount={battles.length}
-                        />
-                    )
+                    <BattleListActions
+                        campaignId={id}
+                        battlesCount={battles.length}
+                    />
                 }
             />
-            {canEdit && <OnboardingHint id="dm.battles" />}
+            <OnboardingHint id="dm.battles" />
 
-            <BattleList battles={battles} campaignId={id} canEdit={canEdit} />
+            <BattleList battles={battles} campaignId={id} />
         </HudPage>
     );
 }

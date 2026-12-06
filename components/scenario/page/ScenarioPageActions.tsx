@@ -21,7 +21,7 @@ import type { ScenarioPage } from '@/types/scenario';
 type Props = {
     campaignId: string;
     page: ScenarioPage;
-    flags: { canEdit: boolean; aiEnabled: boolean; editing: boolean };
+    flags: { aiEnabled: boolean; editing: boolean };
     summary: {
         pendingPageId: string | null;
         generate: (pageId: string, force: boolean) => void;
@@ -43,7 +43,7 @@ export function ScenarioPageActions({
 
     return (
         <>
-            {!flags.editing && flags.canEdit && (
+            {!flags.editing && (
                 <>
                     <HudButton
                         type="button"

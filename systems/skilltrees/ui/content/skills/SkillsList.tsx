@@ -15,13 +15,7 @@ import { useSkillsList } from '@/systems/skilltrees/hooks';
 import { SkillGroupAccordion } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordion';
 import { SkillsListActions } from '@/systems/skilltrees/ui/content/skills/list/SkillsListActions';
 
-export function SkillsList({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function SkillsList({ campaignId }: { campaignId: string }) {
     const t = useTranslations('skills.page');
 
     const { skills, isLoading, search, groups, actions } =
@@ -59,7 +53,6 @@ export function SkillsList({
                         onDelete: actions.deleteSkill,
                         onDuplicate: actions.duplicateSkill,
                     }}
-                    canEdit={canEdit}
                 />
             ))}
         </Accordion>
@@ -71,17 +64,15 @@ export function SkillsList({
                 title={t('title')}
                 subtitle={t('subtitle')}
                 actions={
-                    canEdit && (
-                        <SkillsListActions
-                            campaignId={campaignId}
-                            newSkillHref={newSkillHref}
-                            skillCount={skills.length}
-                            onDeleteAll={actions.removeAll}
-                        />
-                    )
+                    <SkillsListActions
+                        campaignId={campaignId}
+                        newSkillHref={newSkillHref}
+                        skillCount={skills.length}
+                        onDeleteAll={actions.removeAll}
+                    />
                 }
             />
-            {canEdit && <OnboardingHint id="dm.skills" />}
+            <OnboardingHint id="dm.skills" />
 
             {isLoading && skills.length === 0 ? (
                 <LoadingState count={6} label={t('loading')} />
@@ -91,13 +82,9 @@ export function SkillsList({
                     title={t('emptyTitle')}
                     description={t('emptyDescription')}
                     action={
-                        canEdit && (
-                            <Button asChild>
-                                <Link href={newSkillHref}>
-                                    {t('createFirst')}
-                                </Link>
-                            </Button>
-                        )
+                        <Button asChild>
+                            <Link href={newSkillHref}>{t('createFirst')}</Link>
+                        </Button>
                     }
                 />
             ) : (

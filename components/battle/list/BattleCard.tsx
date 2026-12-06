@@ -15,12 +15,10 @@ import type { BattleListCardData } from '@/types/battle';
 export function BattleCard({
     battle,
     campaignId,
-    canEdit = true,
     'data-tour': dataTour,
 }: {
     battle: BattleListCardData;
     campaignId: string;
-    canEdit?: boolean;
     'data-tour'?: string;
 }) {
     const t = useTranslations('battleSetup.list.card');
@@ -41,7 +39,7 @@ export function BattleCard({
                 <div className="min-w-0 space-y-1">
                     <h3 className="hud-sc min-w-0 truncate text-lg leading-tight text-hud-ink">
                         <Link
-                            href={canEdit ? editHref : playHref}
+                            href={editHref}
                             className="after:absolute after:inset-0 after:content-['']"
                         >
                             {battle.name}
@@ -57,30 +55,26 @@ export function BattleCard({
                 <div className="relative z-10 mt-auto flex items-center gap-2">
                     <Button asChild size="sm" className="flex-1">
                         <Link href={playHref} data-tour="battle.open">
-                            {canEdit ? t('start') : t('open')}
+                            {t('start')}
                         </Link>
                     </Button>
-                    {canEdit && (
-                        <>
-                            <Button
-                                asChild
-                                variant="outline"
-                                size="sm"
-                                className="flex-1"
-                            >
-                                <Link href={editHref}>{t('edit')}</Link>
-                            </Button>
-                            <ActionsMenu
-                                label={t('more')}
-                                actions={[
-                                    deleteBattleAction(t('delete'), {
-                                        isDeleting,
-                                        onDelete,
-                                    }),
-                                ]}
-                            />
-                        </>
-                    )}
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                    >
+                        <Link href={editHref}>{t('edit')}</Link>
+                    </Button>
+                    <ActionsMenu
+                        label={t('more')}
+                        actions={[
+                            deleteBattleAction(t('delete'), {
+                                isDeleting,
+                                onDelete,
+                            }),
+                        ]}
+                    />
                 </div>
             </div>
         </article>

@@ -20,9 +20,8 @@ vi.mock('@/lib/server/scenario/read-scenario', () => ({
     getScenarioPageHandler: mocks.getScenarioPageHandler,
 }));
 vi.mock('@/lib/server/campaigns/access', () => ({
-    requireCampaignDMOrDemo: vi.fn(async () => ({
+    requireCampaignDM: vi.fn(async () => ({
         campaign: { name: 'Кампанія' },
-        isDemo: false,
     })),
 }));
 vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
@@ -112,7 +111,7 @@ describe('DM scenario pages (server)', () => {
         await expect(
             DMScenarioPageRoute({
                 params: Promise.resolve({ id: 'c1', pageId: 'p1' }),
-            searchParams: Promise.resolve({}),
+                searchParams: Promise.resolve({}),
             })
         ).rejects.toThrow('NEXT_NOT_FOUND');
     });

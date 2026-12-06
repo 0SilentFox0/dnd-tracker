@@ -71,22 +71,15 @@ describe('ClassCard', () => {
         expect(screen.getByText('Abjurer')).toBeInTheDocument();
     });
 
-    it('links to the editor only when editable', () => {
+    it('links to the editor', () => {
         const gameClass = makeClass({ id: 'k1', name: 'Rogue' });
 
-        const { rerender } = render(
-            <ClassCard campaignId="c1" gameClass={gameClass} />
-        );
+        render(<ClassCard campaignId="c1" gameClass={gameClass} />);
 
         expect(screen.getByRole('link', { name: 'Rogue' })).toHaveAttribute(
             'href',
             '/campaigns/c1/dm/classes/k1'
         );
-
-        rerender(
-            <ClassCard campaignId="c1" gameClass={gameClass} canEdit={false} />
-        );
-        expect(screen.queryByRole('link')).toBeNull();
     });
 });
 
@@ -151,17 +144,6 @@ describe('ClassesList', () => {
         expect(screen.getByText('class-dialog:false')).toBeInTheDocument();
     });
 
-    it('a viewer gets no create, transfer or dialog, and no edit links', () => {
-        vi.mocked(useClassesList).mockReturnValue(
-            classesList({ classes: [makeClass({ name: 'Monk' })] })
-        );
-        render(<ClassesList campaignId="c1" canEdit={false} />);
-        expect(screen.getByText('Monk')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: /Новий клас/ })).toBeNull();
-        expect(screen.queryByText(/transfer:|class-dialog/)).toBeNull();
-        expect(screen.queryByRole('link')).toBeNull();
-    });
-
     it('shows loading instead of the empty state while the first load runs', () => {
         vi.mocked(useClassesList).mockReturnValue(
             classesList({ isLoading: true })
@@ -208,14 +190,5 @@ describe('BackgroundsList', () => {
         rerender(<BackgroundsList campaignId="c1" />);
         expect(screen.getByText('Acolyte')).toBeInTheDocument();
         expect(screen.getByText('1 у кампанії')).toBeInTheDocument();
-    });
-
-    it('a viewer has no edit controls', () => {
-        vi.mocked(useBackgroundsList).mockReturnValue(bgList([background()]));
-        render(<BackgroundsList campaignId="c1" canEdit={false} />);
-        expect(
-            screen.queryByRole('button', { name: /Нова передісторія/ })
-        ).toBeNull();
-        expect(screen.queryByText(/transfer:|bg-dialog/)).toBeNull();
     });
 });

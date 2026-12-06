@@ -5,7 +5,7 @@ import { ScenarioPageClient } from './page-client';
 import { isAiConfigured } from '@/lib/ai/crypto';
 import { scenarioKeys } from '@/lib/hooks/scenario';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import { requireCampaignDMOrDemo } from '@/lib/server/campaigns/access';
+import { requireCampaignDM } from '@/lib/server/campaigns/access';
 import { loadPlayedSections } from '@/lib/server/scenario/page-store';
 import { getScenarioPageHandler } from '@/lib/server/scenario/read-scenario';
 import { readOkJson } from '@/lib/utils/api/read-json';
@@ -23,7 +23,7 @@ export default async function DMScenarioPageRoute({
 
     const { edit } = await searchParams;
 
-    const { isDemo } = await requireCampaignDMOrDemo(id);
+    await requireCampaignDM(id);
 
     const response = await getScenarioPageHandler(id, pageId);
 
@@ -45,9 +45,7 @@ export default async function DMScenarioPageRoute({
                 campaignId={id}
                 pageId={pageId}
                 playedPages={playedPages}
-                aiEnabled={!isDemo && isAiConfigured()}
-                canEdit={!isDemo}
-                isDemo={isDemo}
+                aiEnabled={isAiConfigured()}
                 startEditing={edit === '1'}
             />
         </PrefetchedQuery>

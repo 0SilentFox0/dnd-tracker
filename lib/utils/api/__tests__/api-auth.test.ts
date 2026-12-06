@@ -5,9 +5,9 @@ import {
     requireAuth,
     requireAuthUser,
     requireCampaignAccess,
-    requireCampaignDMOrDemoAccess,
     requireDM,
 } from '../api-auth';
+import { requireNonDemoDM } from '../require-non-demo-dm';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -118,6 +118,7 @@ describe('api-auth', () => {
                     maxLevel: true,
                     rules: true,
                     allowPlayerEdit: true,
+                    demoOwnerId: true,
                     members: {
                         where: { userId: 'u1' },
                         select: { userId: true, role: true },
@@ -138,24 +139,15 @@ describe('api-auth', () => {
             expect(statusOf(await requireCampaignAccess('c1'))).toBe(403);
         });
 
-        it('Demo не відкриває доступ за замовчуванням', async () => {
-            findCampaign.mockResolvedValue({ ...campaign(), kind: 'demo' });
+        it('a demo copy is a normal DM campaign for its owner', async () => {
+            findCampaign.mockResolvedValue({
+                ...campaign(CampaignRole.DM),
+                demoOwnerId: 'u1',
+            });
 
-            expect(statusOf(await requireCampaignAccess('demo-id'))).toBe(403);
-        });
-
-        it('allowDemo пускає без membership, але не стає DM', async () => {
-            findCampaign.mockResolvedValue({ ...campaign(), kind: 'demo' });
-
-            expect(
-                await requireCampaignAccess('demo-id', false, {
-                    allowDemo: true,
-                })
-            ).toMatchObject({
+            expect(await requireDM('c1')).toMatchObject({
                 userId: 'u1',
-                isDM: false,
-                isDemo: true,
-                campaign: { id: 'c1', kind: 'demo', members: [] },
+                isDM: true,
             });
         });
 
@@ -219,33 +211,33 @@ describe('api-auth', () => {
 
             expect(statusOf(await requireDM('c1'))).toBe(403);
         });
-
-        it('Demo ніколи не надає доступ DM навіть без membership', async () => {
-            findCampaign.mockResolvedValue({ ...campaign(), kind: 'demo' });
-
-            expect(statusOf(await requireDM('demo-id'))).toBe(403);
-        });
     });
 
-    describe('requireCampaignDMOrDemoAccess', () => {
-        it('Demo can read campaign DM content without becoming a DM', async () => {
-            findCampaign.mockResolvedValue({ ...campaign(), kind: 'demo' });
+    describe('requireNonDemoDM', () => {
+        it('DM of an ordinary campaign passes', async () => {
+            findCampaign.mockResolvedValue(campaign(CampaignRole.DM));
 
-            expect(
-                await requireCampaignDMOrDemoAccess('demo-id')
-            ).toMatchObject({ isDemo: true, isDM: false });
+            expect(statusOf(await requireNonDemoDM('c1'))).toBe(200);
         });
 
-        it('campaign players remain blocked while DMs can read', async () => {
-            findCampaign.mockResolvedValue(campaign(CampaignRole.PLAYER));
-            expect(statusOf(await requireCampaignDMOrDemoAccess('c1'))).toBe(
-                403
-            );
+        it('DM of a demo copy gets 403 DEMO_FEATURE_DISABLED', async () => {
+            findCampaign.mockResolvedValue({
+                ...campaign(CampaignRole.DM),
+                demoOwnerId: 'u1',
+            });
 
-            findCampaign.mockResolvedValue(campaign(CampaignRole.DM));
-            expect(statusOf(await requireCampaignDMOrDemoAccess('c1'))).toBe(
-                200
-            );
+            const result = await requireNonDemoDM('c1');
+
+            expect(statusOf(result)).toBe(403);
+            expect(await (result as NextResponse).json()).toMatchObject({
+                error: API_ERRORS.DEMO_FEATURE_DISABLED,
+            });
+        });
+
+        it('keeps the base failures (not a DM, 403)', async () => {
+            findCampaign.mockResolvedValue(campaign(CampaignRole.PLAYER));
+
+            expect(statusOf(await requireNonDemoDM('c1'))).toBe(403);
         });
     });
 });

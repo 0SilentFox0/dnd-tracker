@@ -13,7 +13,7 @@ export function DashboardMembersPanel({
     t,
 }: {
     campaignId: string;
-    campaign: { members: Members; dmUserId: string; inviteCode: string };
+    campaign: { members: Members; dmUserId: string; inviteCode: string | null };
     state: { isDM: boolean; isTemplate: boolean };
     userId: string;
     narrow: boolean;

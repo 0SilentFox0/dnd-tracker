@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
     dashboardHiddenKeys,
-    demoDashboardSectionsFor,
     DM_DASHBOARD_SECTIONS,
     dmDashboardSectionsFor,
     PLAYER_DASHBOARD_SECTIONS,
@@ -21,7 +20,12 @@ describe('dashboard sections', () => {
             const rel = href.replace(/^\/campaigns\/x/, '');
 
             const pageOf = (r: string) =>
-                path.join(process.cwd(), 'app/(app)/campaigns/[id]', r, 'page.tsx');
+                path.join(
+                    process.cwd(),
+                    'app/(app)/campaigns/[id]',
+                    r,
+                    'page.tsx'
+                );
 
             const catchAll = '/dm/system/[section]/[[...rest]]';
 
@@ -118,11 +122,8 @@ describe('dashboard tiles follow the DM section menu', () => {
         system: { key: 'homm' },
     };
 
-    it.each([
-        ['dm', dmDashboardSectionsFor],
-        ['demo', demoDashboardSectionsFor],
-    ])('%s: a bare 5e composition has no skills/skill-trees/careers tiles', (_n, build) => {
-        const k = keys(build(bare));
+    it('a bare 5e composition has no skills/skill-trees/careers tiles', () => {
+        const k = keys(dmDashboardSectionsFor(bare));
 
         for (const hidden of ['skills', 'skill-trees', 'careers'])
             expect(k).not.toContain(hidden);
@@ -130,16 +131,9 @@ describe('dashboard tiles follow the DM section menu', () => {
         expect(k).toEqual(expect.arrayContaining(['classes', 'spells']));
     });
 
-    it.each([
-        ['dm', dmDashboardSectionsFor],
-        ['demo', demoDashboardSectionsFor],
-    ])('%s: a skills composition keeps skills and skill-trees', (_n, build) => {
-        expect(keys(build(homm))).toEqual(
+    it('a skills composition keeps skills and skill-trees', () => {
+        expect(keys(dmDashboardSectionsFor(homm))).toEqual(
             expect.arrayContaining(['skills', 'skill-trees'])
         );
-    });
-
-    it('demo keeps its player-world tile', () => {
-        expect(keys(demoDashboardSectionsFor(bare))).toContain('player-world');
     });
 });

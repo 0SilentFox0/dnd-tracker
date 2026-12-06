@@ -92,7 +92,6 @@ export type DmPageView =
 
 export interface DmPageProps {
     campaignId: string;
-    canEdit: boolean;
     view?: DmPageView;
     /** Server-read payload of the view (the page narrows it itself) */
     data?: unknown;
@@ -105,7 +104,6 @@ export interface ItemGroupsLinkProps {
 
 export interface ItemGroupsPanelProps {
     campaignId: string;
-    canEdit: boolean;
     groups: { group: ItemGroupCardData; artifacts: ArtifactCardData[] }[];
 }
 

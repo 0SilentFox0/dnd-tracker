@@ -34,7 +34,6 @@ export interface BattleReadDeps {
         version: number;
         isMember: boolean;
         isDM?: boolean;
-        isDemo?: boolean;
     } | null>;
     loadEventsBefore(
         battleId: string,
@@ -48,8 +47,7 @@ export interface BattleReadDeps {
     }): Promise<RedactionCtx | null>;
 }
 
-const canRead = (access: { isMember: boolean; isDemo?: boolean }) =>
-    access.isMember || Boolean(access.isDemo);
+const canRead = (access: { isMember: boolean }) => access.isMember;
 
 async function authorize(params: BattleParams, deps: BattleReadDeps) {
     const userId = await deps.getUserId();

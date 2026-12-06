@@ -15,18 +15,16 @@ const ScenarioGraph = dynamic(
 export function GraphPageClient({
     campaignId,
     campaignName,
-    canEdit = true,
 }: {
     campaignId: string;
     campaignName: string;
-    canEdit?: boolean;
 }) {
     const t = useTranslations('dashboard.sections.graph');
 
     return (
         <HudPage className="max-w-[1800px]">
             <HudPageHeader title={t('title')} subtitle={campaignName} />
-            {canEdit && <OnboardingHint id="dm.graph" />}
+            <OnboardingHint id="dm.graph" />
             <ScenarioGraph campaignId={campaignId} />
         </HudPage>
     );

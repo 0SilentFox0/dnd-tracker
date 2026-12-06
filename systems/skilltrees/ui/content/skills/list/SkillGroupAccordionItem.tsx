@@ -18,7 +18,6 @@ export interface SkillGroupAccordionItemProps {
     actions?: SkillCardActions;
     skills: Skill[];
     campaignId: string;
-    canEdit?: boolean;
 }
 
 export function SkillGroupAccordionItem({
@@ -28,7 +27,6 @@ export function SkillGroupAccordionItem({
     actions,
     skills,
     campaignId,
-    canEdit = true,
 }: SkillGroupAccordionItemProps) {
     const t = useTranslations();
 
@@ -65,7 +63,6 @@ export function SkillGroupAccordionItem({
                         skill={skill}
                         campaignId={campaignId}
                         actions={actions}
-                        canEdit={canEdit}
                     />
                 ))}
             </div>

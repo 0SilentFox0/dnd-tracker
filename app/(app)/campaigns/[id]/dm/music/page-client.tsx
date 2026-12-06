@@ -81,17 +81,19 @@ export function DMMusicPageClient({
                     })}
                 />
             ) : (
-                <TrackGroups
-                    tracks={library.tracks}
-                    busy={library.isBusy}
-                    actions={{
-                        onRename: library.rename,
-                        onEdit: setEditing,
-                        onDelete: (t) => void library.remove(t),
-                        onMove: library.move,
-                        onDuration: library.saveDuration,
-                    }}
-                />
+                <div data-tour="music.library">
+                    <TrackGroups
+                        tracks={library.tracks}
+                        busy={library.isBusy}
+                        actions={{
+                            onRename: library.rename,
+                            onEdit: setEditing,
+                            onDelete: (t) => void library.remove(t),
+                            onMove: library.move,
+                            onDuration: library.saveDuration,
+                        }}
+                    />
+                </div>
             )}
             <EditTrackDialog
                 track={editing}

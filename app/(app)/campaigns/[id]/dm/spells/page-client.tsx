@@ -18,13 +18,7 @@ import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { useSpellsList } from '@/lib/hooks/spells';
 
-export function DMSpellsPageClient({
-    campaignId,
-    canEdit = true,
-}: {
-    campaignId: string;
-    canEdit?: boolean;
-}) {
+export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
     const t = useTranslations('spells');
 
     const list = useSpellsList(campaignId);
@@ -40,27 +34,21 @@ export function DMSpellsPageClient({
                 subtitle={t('page.subtitle', { count })}
                 actions={
                     <>
-                        {canEdit && (
-                            <ContentTransferButtons
-                                campaignId={campaignId}
-                                kind="spells"
-                            />
-                        )}
-                        {canEdit && (
-                            <CreateSpellGroupDialog campaignId={campaignId} />
-                        )}
-                        {canEdit && (
-                            <Button
-                                className="text-xs whitespace-nowrap sm:text-sm"
-                                asChild
+                        <ContentTransferButtons
+                            campaignId={campaignId}
+                            kind="spells"
+                        />
+                        <CreateSpellGroupDialog campaignId={campaignId} />
+                        <Button
+                            className="text-xs whitespace-nowrap sm:text-sm"
+                            asChild
+                        >
+                            <Link
+                                href={`/campaigns/${campaignId}/dm/spells/new`}
                             >
-                                <Link
-                                    href={`/campaigns/${campaignId}/dm/spells/new`}
-                                >
-                                    {t('page.create')}
-                                </Link>
-                            </Button>
-                        )}
+                                {t('page.create')}
+                            </Link>
+                        </Button>
                         {count > 0 && (
                             <Button
                                 variant="outline"
@@ -78,23 +66,21 @@ export function DMSpellsPageClient({
                                 </Link>
                             </Button>
                         )}
-                        {canEdit && (
-                            <DeleteAllButton
-                                count={count}
-                                noun={t('deleteAll.noun')}
-                                confirm={{
-                                    label: t('deleteAll.label'),
-                                    description: t('deleteAll.description', {
-                                        count,
-                                    }),
-                                }}
-                                actions={{ onConfirm: list.actions.removeAll }}
-                            />
-                        )}
+                        <DeleteAllButton
+                            count={count}
+                            noun={t('deleteAll.noun')}
+                            confirm={{
+                                label: t('deleteAll.label'),
+                                description: t('deleteAll.description', {
+                                    count,
+                                }),
+                            }}
+                            actions={{ onConfirm: list.actions.removeAll }}
+                        />
                     </>
                 }
             />
-            {canEdit && <OnboardingHint id="dm.spells" />}
+            <OnboardingHint id="dm.spells" />
             {list.listFilter.tags.length > 0 && (
                 <div data-tour="libraries.filters">
                     <HudChipTabs
@@ -166,7 +152,6 @@ export function DMSpellsPageClient({
                                                 onMoveToGroup:
                                                     list.actions.moveToGroup,
                                             }}
-                                            canEdit={canEdit}
                                             tour={index === 0}
                                         />
                                     );

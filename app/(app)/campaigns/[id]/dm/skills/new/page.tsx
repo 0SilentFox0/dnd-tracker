@@ -19,7 +19,6 @@ export default async function NewSkillPage({
             campaignId={id}
             section="skills"
             system={parseRules(campaign.rules).system}
-            canEdit
             view={{ type: 'new' }}
             data={{ spells, mainSkills: [] }}
         />

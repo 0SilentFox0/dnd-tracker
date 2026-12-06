@@ -5,7 +5,6 @@ import { getCampaignId } from './state-common';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { isDemoKind } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
@@ -62,7 +61,6 @@ export async function dmAccess(
     return {
         userId: caller.actor.userId,
         isDM: true,
-        isDemo: isDemoKind(row.kind),
         campaign: { ...row, rules: parseRules(row.rules) },
     };
 }

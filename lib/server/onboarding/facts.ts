@@ -12,10 +12,12 @@ import {
 import type { DmFacts, OnboardingFacts } from '@/lib/onboarding/types';
 
 type ChecklistFlag = { checklistFlag: string | null };
+type DemoCopyFlag = { demoCopy: boolean | null };
 
 export type OnboardingSnapshot = {
     facts: OnboardingFacts;
     checklistFlag: string | null;
+    demoCopy: boolean;
 };
 
 const checklistFlagSql = (campaignId: string, userId: string) =>
@@ -26,9 +28,9 @@ const checklistFlagSql = (campaignId: string, userId: string) =>
 async function readDmRow(
     campaignId: string,
     userId: string
-): Promise<DmFacts & ChecklistFlag> {
+): Promise<DmFacts & ChecklistFlag & DemoCopyFlag> {
     const [row] = await prisma.$queryRaw<
-        (DmFacts & ChecklistFlag)[]
+        (DmFacts & ChecklistFlag & DemoCopyFlag)[]
     >(Prisma.sql`
     SELECT
       (SELECT count(*)::int FROM races WHERE "campaignId" = ${campaignId} AND "sourceId" IS NULL) AS races,
@@ -42,6 +44,7 @@ async function readDmRow(
       (SELECT count(*)::int FROM slide_decks WHERE "campaignId" = ${campaignId}) AS decks,
       (SELECT count(*)::int FROM campaign_tracks WHERE "campaignId" = ${campaignId}) AS tracks,
       (SELECT count(*)::int FROM ai_credentials WHERE "userId" = ${userId}) AS "aiKeys",
+      (SELECT "demoOwnerId" IS NOT NULL FROM campaigns WHERE id = ${campaignId}) AS "demoCopy",
       ${checklistFlagSql(campaignId, userId)}
   `);
 
@@ -78,9 +81,16 @@ export async function readOnboardingSnapshot(
     isDM: boolean
 ): Promise<OnboardingSnapshot> {
     if (isDM) {
-        const { checklistFlag, ...dm } = await readDmRow(campaignId, userId);
+        const { checklistFlag, demoCopy, ...dm } = await readDmRow(
+            campaignId,
+            userId
+        );
 
-        return { facts: { role: 'dm', dm }, checklistFlag };
+        return {
+            facts: { role: 'dm', dm },
+            checklistFlag,
+            demoCopy: !!demoCopy,
+        };
     }
 
     const row = await readPlayerRow(campaignId, userId);
@@ -100,5 +110,6 @@ export async function readOnboardingSnapshot(
             },
         },
         checklistFlag: row.checklistFlag,
+        demoCopy: false,
     };
 }

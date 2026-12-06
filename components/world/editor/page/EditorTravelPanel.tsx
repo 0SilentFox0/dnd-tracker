@@ -25,6 +25,7 @@ export function EditorTravelPanel({
 
     return (
         <div
+            data-tour="world.travel"
             hidden={!isDesktop && !travelPanel.open}
             className="world-glass world-game-side-panel world-game-travel p-2"
         >

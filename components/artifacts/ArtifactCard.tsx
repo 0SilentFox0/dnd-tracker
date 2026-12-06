@@ -22,7 +22,6 @@ import {
     ARTIFACT_RARITY_VALUES,
     ARTIFACT_SLOT_VALUES,
     type ArtifactRarity,
-    type ArtifactSlot,
 } from '@/lib/constants/artifacts';
 import { useUpdateArtifact } from '@/lib/hooks/artifacts';
 import { useNotify } from '@/lib/hooks/common';
@@ -32,14 +31,12 @@ interface ArtifactCardProps {
     campaignId: string;
     artifact: ArtifactCardData;
     variant?: 'full' | 'compact';
-    canEdit?: boolean;
 }
 
 export function ArtifactCard({
     campaignId,
     artifact,
     variant = 'full',
-    canEdit = true,
 }: ArtifactCardProps) {
     const t = useTranslations('artifacts');
 
@@ -54,12 +51,6 @@ export function ArtifactCard({
             ? t(`rarity.${artifact.rarity as ArtifactRarity}`)
             : artifact.rarity
         : null;
-
-    const slotLabel = ARTIFACT_SLOT_VALUES.includes(
-        artifact.slot as ArtifactSlot
-    )
-        ? t(`slots.${artifact.slot as ArtifactSlot}`)
-        : artifact.slot;
 
     const update = useUpdateArtifact(campaignId);
 
@@ -123,29 +114,25 @@ export function ArtifactCard({
                                 {artifact.name}
                             </p>
                             <div className="-mt-1 -mr-1 flex shrink-0">
-                                {canEdit && (
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="size-7 text-hud-muted hover:text-hud-ink"
-                                        asChild
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="size-7 text-hud-muted hover:text-hud-ink"
+                                    asChild
+                                >
+                                    <Link
+                                        href={`/campaigns/${campaignId}/dm/artifacts/${artifact.id}`}
+                                        aria-label={tc('edit')}
+                                        title={tc('edit')}
                                     >
-                                        <Link
-                                            href={`/campaigns/${campaignId}/dm/artifacts/${artifact.id}`}
-                                            aria-label={tc('edit')}
-                                            title={tc('edit')}
-                                        >
-                                            <Pencil className="size-3.5" />
-                                        </Link>
-                                    </Button>
-                                )}
-                                {canEdit && (
-                                    <ArtifactDeleteButton
-                                        campaignId={campaignId}
-                                        artifactId={artifact.id}
-                                        className="size-7"
-                                    />
-                                )}
+                                        <Pencil className="size-3.5" />
+                                    </Link>
+                                </Button>
+                                <ArtifactDeleteButton
+                                    campaignId={campaignId}
+                                    artifactId={artifact.id}
+                                    className="size-7"
+                                />
                             </div>
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -161,11 +148,7 @@ export function ArtifactCard({
                                         : t('card.kindGear')}
                                 </HudPill>
                             )}
-                            {canEdit ? (
-                                slotSelect
-                            ) : (
-                                <HudPill>{slotLabel}</HudPill>
-                            )}
+                            {slotSelect}
                         </div>
                     </div>
                 </div>
@@ -185,14 +168,10 @@ export function ArtifactCard({
 
     return (
         <HudCard
-            link={
-                canEdit
-                    ? {
-                          href: `/campaigns/${campaignId}/dm/artifacts/${artifact.id}`,
-                          label: artifact.name,
-                      }
-                    : undefined
-            }
+            link={{
+                href: `/campaigns/${campaignId}/dm/artifacts/${artifact.id}`,
+                label: artifact.name,
+            }}
             className="space-y-2 p-4"
         >
             <div className="flex items-start gap-3">
@@ -219,7 +198,7 @@ export function ArtifactCard({
                             : t('card.kindGear')}
                     </HudPill>
                 )}
-                {canEdit ? slotSelect : <HudPill>{slotLabel}</HudPill>}
+                {slotSelect}
                 {artifact.artifactSet && (
                     <HudPill>
                         {t('card.set', { name: artifact.artifactSet.name })}
@@ -234,26 +213,19 @@ export function ArtifactCard({
             {artifact.abilitySummary.length > 0 && (
                 <AbilityFlowList lines={artifact.abilitySummary} />
             )}
-            {canEdit && (
-                <div className="flex gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1"
-                        asChild
+            <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="flex-1" asChild>
+                    <Link
+                        href={`/campaigns/${campaignId}/dm/artifacts/${artifact.id}`}
                     >
-                        <Link
-                            href={`/campaigns/${campaignId}/dm/artifacts/${artifact.id}`}
-                        >
-                            {tc('edit')}
-                        </Link>
-                    </Button>
-                    <ArtifactDeleteButton
-                        campaignId={campaignId}
-                        artifactId={artifact.id}
-                    />
-                </div>
-            )}
+                        {tc('edit')}
+                    </Link>
+                </Button>
+                <ArtifactDeleteButton
+                    campaignId={campaignId}
+                    artifactId={artifact.id}
+                />
+            </div>
         </HudCard>
     );
 }

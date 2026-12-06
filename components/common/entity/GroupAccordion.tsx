@@ -11,12 +11,10 @@ type RenameDialogProps = Pick<
 
 export function GroupAccordion({
     groupName,
-    canEdit,
     renameDialog,
     children,
 }: {
     groupName: string;
-    canEdit: boolean;
     renameDialog: RenameDialogProps;
     children: ReactNode;
 }) {
@@ -24,9 +22,7 @@ export function GroupAccordion({
         <>
             {children}
 
-            {canEdit && (
-                <RenameGroupDialog groupName={groupName} {...renameDialog} />
-            )}
+            <RenameGroupDialog groupName={groupName} {...renameDialog} />
         </>
     );
 }

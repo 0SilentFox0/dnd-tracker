@@ -18,7 +18,7 @@ vi.mock('@/lib/server/scenario/page-store', () => ({
     toPage: mocks.toPage,
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
-    requireCampaignDMOrDemoAccess: mocks.access,
+    requireDM: mocks.access,
 }));
 
 describe('scenario content read access', () => {
@@ -26,15 +26,14 @@ describe('scenario content read access', () => {
         vi.clearAllMocks();
         mocks.access.mockResolvedValue({
             userId: 'u1',
-            isDM: false,
-            isDemo: true,
+            isDM: true,
         });
         mocks.list.mockResolvedValue([{ id: 'demo-page' }]);
         mocks.load.mockResolvedValue({ id: 'demo-page' });
         mocks.toPage.mockReturnValue({ id: 'demo-page', title: 'The Demo' });
     });
 
-    it('lists and reads pages for Demo', async () => {
+    it('lists and reads pages for the DM', async () => {
         const list = await listScenarioHandler('demo');
 
         const page = await getScenarioPageHandler('demo', 'demo-page');

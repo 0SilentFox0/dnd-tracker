@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-    requireCampaignDMOrDemo: vi.fn(),
+    requireCampaignDM: vi.fn(),
     notFound: vi.fn(() => {
         throw new Error('NEXT_NOT_FOUND');
     }),
@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/server/campaigns/access', () => ({
-    requireCampaignDMOrDemo: mocks.requireCampaignDMOrDemo,
+    requireCampaignDM: mocks.requireCampaignDM,
 }));
 vi.mock('next/navigation', () => ({
     notFound: mocks.notFound,
@@ -42,9 +42,8 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('DM system section page (server)', () => {
     it('renders the section of a composition that owns it', async () => {
-        mocks.requireCampaignDMOrDemo.mockResolvedValue({
+        mocks.requireCampaignDM.mockResolvedValue({
             campaign: { rules: rulesOf('wfrp') },
-            isDemo: false,
         });
 
         const el = (await call('careers')) as ReactElement<
@@ -54,23 +53,20 @@ describe('DM system section page (server)', () => {
         expect(el.props).toMatchObject({
             campaignId: 'c1',
             section: 'careers',
-            canEdit: true,
         });
     });
 
     it('is not found when the composition lacks the section', async () => {
-        mocks.requireCampaignDMOrDemo.mockResolvedValue({
+        mocks.requireCampaignDM.mockResolvedValue({
             campaign: { rules: rulesOf('dnd5e') },
-            isDemo: false,
         });
 
         await expect(call('careers')).rejects.toThrow('NEXT_NOT_FOUND');
     });
 
     it('is not found for a sub-path of a section without sub-pages', async () => {
-        mocks.requireCampaignDMOrDemo.mockResolvedValue({
+        mocks.requireCampaignDM.mockResolvedValue({
             campaign: { rules: rulesOf('wfrp') },
-            isDemo: false,
         });
 
         await expect(call('careers', ['new'])).rejects.toThrow(
@@ -79,14 +75,13 @@ describe('DM system section page (server)', () => {
     });
 
     it('resolves the new and edit views of a module with sub-pages', async () => {
-        mocks.requireCampaignDMOrDemo.mockResolvedValue({
+        mocks.requireCampaignDM.mockResolvedValue({
             campaign: {
                 rules: {
                     ...DEFAULT_RULES,
                     system: { key: 'dnd5e', modules: ['artifactsets'] },
                 },
             },
-            isDemo: false,
         });
 
         const el = (await call('artifact-sets', ['new'])) as ReactElement<
@@ -103,9 +98,7 @@ describe('DM system section page (server)', () => {
     });
 
     it('propagates a guard error', async () => {
-        mocks.requireCampaignDMOrDemo.mockRejectedValue(
-            new Error('NEXT_REDIRECT')
-        );
+        mocks.requireCampaignDM.mockRejectedValue(new Error('NEXT_REDIRECT'));
 
         await expect(call('careers')).rejects.toThrow('NEXT_REDIRECT');
     });

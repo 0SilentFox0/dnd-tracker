@@ -44,14 +44,12 @@ interface DMCharactersClientProps {
     campaignId: string;
     type?: CharacterTypeValue;
     maxLevel: number;
-    canEdit?: boolean;
 }
 
 export function DMCharactersClient({
     campaignId,
     type,
     maxLevel,
-    canEdit = true,
 }: DMCharactersClientProps) {
     const t = useTranslations('characters.list');
 
@@ -88,38 +86,30 @@ export function DMCharactersClient({
                 subtitle={t('subtitle')}
                 actions={
                     <>
-                        {canEdit && (
-                            <GameClockControl campaignId={campaignId} />
-                        )}
-                        {canEdit && (
-                            <PartyRestActions
-                                campaignId={campaignId}
-                                characters={page.query.data ?? []}
-                            />
-                        )}
-                        {canEdit && (
-                            <DeleteAllButton
-                                count={characterCount}
-                                noun={t('deleteAllNoun')}
-                                confirm={{
-                                    title: t('deleteAllTitle'),
-                                    label: t('deleteAllLabel'),
-                                    description: t('deleteAllDescription'),
-                                }}
-                                view={{
-                                    icon: <Trash2 className="mr-2 h-4 w-4" />,
-                                }}
-                                status={{
-                                    isPending: page.status.isDeletingAll,
-                                }}
-                                actions={{ onConfirm: page.actions.removeAll }}
-                            />
-                        )}
-                        {canEdit && (
-                            <Button className="whitespace-nowrap" asChild>
-                                <Link href={newHref}>{t('create')}</Link>
-                            </Button>
-                        )}
+                        <GameClockControl campaignId={campaignId} />
+                        <PartyRestActions
+                            campaignId={campaignId}
+                            characters={page.query.data ?? []}
+                        />
+                        <DeleteAllButton
+                            count={characterCount}
+                            noun={t('deleteAllNoun')}
+                            confirm={{
+                                title: t('deleteAllTitle'),
+                                label: t('deleteAllLabel'),
+                                description: t('deleteAllDescription'),
+                            }}
+                            view={{
+                                icon: <Trash2 className="mr-2 h-4 w-4" />,
+                            }}
+                            status={{
+                                isPending: page.status.isDeletingAll,
+                            }}
+                            actions={{ onConfirm: page.actions.removeAll }}
+                        />
+                        <Button className="whitespace-nowrap" asChild>
+                            <Link href={newHref}>{t('create')}</Link>
+                        </Button>
                     </>
                 }
             >
@@ -143,9 +133,9 @@ export function DMCharactersClient({
                 />
             </HudPageHeader>
 
-            {canEdit && <PendingDraftsPanel campaignId={campaignId} />}
+            <PendingDraftsPanel campaignId={campaignId} />
 
-            {canEdit && <DmRequestsPanel campaignId={campaignId} />}
+            <DmRequestsPanel campaignId={campaignId} />
 
             <QueryState
                 query={page.query}
@@ -156,13 +146,9 @@ export function DMCharactersClient({
                         title={empty.title}
                         description={empty.description}
                         action={
-                            canEdit ? (
-                                <Button asChild>
-                                    <Link href={newHref}>
-                                        {t('createFirst')}
-                                    </Link>
-                                </Button>
-                            ) : undefined
+                            <Button asChild>
+                                <Link href={newHref}>{t('createFirst')}</Link>
+                            </Button>
                         }
                     />
                 }
@@ -211,7 +197,6 @@ export function DMCharactersClient({
                                                     character
                                                 ),
                                         }}
-                                        canEdit={canEdit}
                                         compact={view === 'list'}
                                     />
                                 ))}
