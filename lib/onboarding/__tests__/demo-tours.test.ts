@@ -60,8 +60,12 @@ describe('demo visual tours', () => {
         expect(by('battle', 'arena')).toMatchObject({
             routeFromTarget: 'battle.open',
         });
-        expect(by('music', 'tools')).toMatchObject({
+        expect(by('music', 'start')).toMatchObject({
             routeFromTarget: 'battle.open',
+            target: '[data-tour="battle.start"]',
+        });
+        expect(by('music', 'tools')).toMatchObject({
+            clickFromTarget: 'battle.start',
             target: '[data-tour="battle.dm-sound"]',
         });
         expect(by('music', 'dock')).toMatchObject({

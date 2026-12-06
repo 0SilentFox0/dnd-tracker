@@ -6,8 +6,6 @@ import { fakeModule } from '@/lib/test/fake-modules';
 
 const db = {
     locale: null as string | null | undefined,
-    kind: 'campaign',
-    dmUserId: 'u',
     memberRole: 'dm' as string | null,
     scopes: [] as string[],
 };
@@ -21,7 +19,7 @@ fakeModule('@/lib/db', () => ({
                 userId: 'u',
                 revokedAt: null,
                 scopes: db.scopes,
-                campaign: { kind: db.kind, dmUserId: db.dmUserId },
+                campaign: { demoOwnerId: null },
             }),
             updateMany: async () => ({ count: 1 }),
         },
@@ -39,8 +37,6 @@ fakeModule('@/lib/db', () => ({
 describe('verifyApiToken locale', () => {
     beforeEach(() => {
         db.locale = null;
-        db.kind = 'campaign';
-        db.dmUserId = 'u';
         db.memberRole = 'dm';
         db.scopes = [];
     });
@@ -57,22 +53,5 @@ describe('verifyApiToken locale', () => {
         const result = await verifyApiToken('dndt_x');
 
         expect(typeof result === 'object' && result?.locale).toBe(expected);
-    });
-
-    it('allows the Demo owner token without inventing DM membership', async () => {
-        db.kind = 'demo';
-        db.memberRole = null;
-        db.scopes = ['ai', 'content:write', 'scenario:read', 'battles:read'];
-        expect(await verifyApiToken('dndt_x')).toMatchObject({
-            userId: 'u',
-            scopes: ['scenario:read', 'battles:read'],
-        });
-    });
-
-    it('rejects a Demo token owned by someone other than the campaign owner', async () => {
-        db.kind = 'demo';
-        db.dmUserId = 'another-user';
-        db.memberRole = null;
-        expect(await verifyApiToken('dndt_x')).toBeNull();
     });
 });

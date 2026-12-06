@@ -5,6 +5,11 @@ import { GET } from '../route';
 const h = vi.hoisted(() => ({
     getSessionUserId: vi.fn(),
     ensureDemoCopy: vi.fn(),
+    limit: vi.fn(),
+}));
+
+vi.mock('@/lib/server/demo/rate-limit', () => ({
+    checkDemoRateLimit: h.limit,
 }));
 
 vi.mock('@/lib/auth', () => ({ getSessionUserId: h.getSessionUserId }));
@@ -19,6 +24,7 @@ const locationOf = (res: Response) =>
 describe('GET /demo', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        h.limit.mockResolvedValue(null);
         vi.spyOn(console, 'error').mockImplementation(() => {});
     });
 
@@ -30,6 +36,16 @@ describe('GET /demo', () => {
         expect(res.status).toBe(307);
         expect(locationOf(res).pathname).toBe('/sign-in');
         expect(locationOf(res).searchParams.get('next')).toBe('/demo');
+        expect(h.ensureDemoCopy).not.toHaveBeenCalled();
+    });
+
+    it('sends a rate-limited user to the campaigns list without building', async () => {
+        h.getSessionUserId.mockResolvedValue('u1');
+        h.limit.mockResolvedValue({ allowed: false });
+
+        const res = await call();
+
+        expect(locationOf(res).pathname).toBe('/campaigns');
         expect(h.ensureDemoCopy).not.toHaveBeenCalled();
     });
 

@@ -21,6 +21,7 @@ import {
 import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { importBundle } from '@/lib/server/templates/import-bundle';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
+import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
 import { templateKeyWhere } from '@/lib/utils/templates/registry';
 
@@ -57,6 +58,32 @@ function removeMissingSpellChoices(
                 : removeMissingSpellChoices(child, spellIds),
         ])
     );
+}
+
+/** Spells reachable from the seed ids through id references (e.g. spellEffects.spellIds); the importer rejects refs to rows outside the bundle. */
+export function spellClosure(
+    spells: readonly NamedRow[],
+    seedIds: ReadonlySet<string>
+) {
+    const byId = new Map(spells.map((spell) => [spell.id, spell]));
+
+    const used = new Set(seedIds);
+
+    const queue = [...seedIds];
+
+    while (queue.length > 0) {
+        const spell = byId.get(queue.pop() as string);
+
+        if (!spell) continue;
+
+        for (const ref of collectKeysAndStrings(spell))
+            if (byId.has(ref) && !used.has(ref)) {
+                used.add(ref);
+                queue.push(ref);
+            }
+    }
+
+    return used;
 }
 
 export async function removeUserCreatedRows(
@@ -214,11 +241,14 @@ export async function copySrdLibraries(
         named(sourceBundle.spells as NamedRow[], name, 'spell')
     );
 
-    const usedSpellIds = new Set([
-        ...rangerSpells.map((spell) => spell.id),
-        ...clericSpells.map((spell) => spell.id),
-        ...battleSpellIds,
-    ]);
+    const usedSpellIds = spellClosure(
+        sourceBundle.spells as NamedRow[],
+        new Set([
+            ...rangerSpells.map((spell) => spell.id),
+            ...clericSpells.map((spell) => spell.id),
+            ...battleSpellIds,
+        ])
+    );
 
     const demoBundle: Bundle = {
         ...sourceBundle,

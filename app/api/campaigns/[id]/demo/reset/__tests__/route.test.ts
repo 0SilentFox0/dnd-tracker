@@ -9,6 +9,11 @@ const h = vi.hoisted(() => ({
     requireDM: vi.fn(),
     resetDemoCopy: vi.fn(),
     invalidate: vi.fn(),
+    limit: vi.fn(),
+}));
+
+vi.mock('@/lib/server/demo/rate-limit', () => ({
+    checkDemoRateLimit: h.limit,
 }));
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: h.requireDM }));
@@ -24,7 +29,23 @@ const call = () =>
     });
 
 describe('POST /api/campaigns/[id]/demo/reset', () => {
-    beforeEach(() => vi.clearAllMocks());
+    beforeEach(() => {
+        vi.clearAllMocks();
+        h.limit.mockResolvedValue(null);
+    });
+
+    it('answers 429 when the reset limit is hit', async () => {
+        h.requireDM.mockResolvedValue({ userId: 'u1' });
+        h.limit.mockResolvedValue({
+            allowed: false,
+            count: 3,
+            limit: 3,
+            retryAfterSeconds: 30,
+        });
+
+        expect((await call()).status).toBe(429);
+        expect(h.resetDemoCopy).not.toHaveBeenCalled();
+    });
 
     it('passes through an auth failure', async () => {
         h.requireDM.mockResolvedValue(

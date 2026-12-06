@@ -77,7 +77,6 @@ describe('getJoinPreview', () => {
     it.each([
         [null, API_ERRORS.CAMPAIGN_NOT_FOUND],
         [campaign({ kind: 'template' }), API_ERRORS.TEMPLATE_NOT_JOINABLE],
-        [campaign({ kind: 'demo' }), API_ERRORS.DEMO_NOT_JOINABLE],
         [campaign({ demoOwnerId: 'owner' }), API_ERRORS.DEMO_NOT_JOINABLE],
         [campaign({ status: 'archived' }), API_ERRORS.CAMPAIGN_NOT_ACTIVE],
     ])('rejects %#', async (found, error) => {

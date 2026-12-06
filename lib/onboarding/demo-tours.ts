@@ -123,8 +123,13 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
         step('music', 'play'),
         step('music', 'source', { optional: true }),
         step('music', 'battle', { route: BATTLES, anchor: 'battle.open' }),
-        step('music', 'tools', {
+        step('music', 'start', {
             routeFromTarget: 'battle.open',
+            anchor: 'battle.start',
+            optional: true,
+        }),
+        step('music', 'tools', {
+            clickFromTarget: 'battle.start',
             anchor: 'battle.dm-sound',
             optional: true,
             placement: 'left',

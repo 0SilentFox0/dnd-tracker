@@ -5,7 +5,6 @@ import {
     CampaignRole,
     CampaignStatus,
     isDemoCopy,
-    isDemoKind,
 } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { ensureDbUser, PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
@@ -40,7 +39,7 @@ export function checkJoinable(
     if (campaign.kind === CampaignKind.TEMPLATE)
         return failure(API_ERRORS.TEMPLATE_NOT_JOINABLE, 403);
 
-    if (isDemoKind(campaign.kind) || isDemoCopy(campaign))
+    if (isDemoCopy(campaign))
         return failure(API_ERRORS.DEMO_NOT_JOINABLE, 403);
 
     if (campaign.status !== CampaignStatus.ACTIVE)

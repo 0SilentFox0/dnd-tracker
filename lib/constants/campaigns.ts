@@ -44,11 +44,7 @@ export type CampaignStatus =
 export const CampaignKind = {
     CAMPAIGN: 'campaign',
     TEMPLATE: 'template',
-    DEMO: 'demo',
 } as const;
-
-export const isDemoKind = (kind: string | null | undefined) =>
-    kind === CampaignKind.DEMO;
 
 export const DEMO_PROVISIONING_STATUS = 'provisioning';
 

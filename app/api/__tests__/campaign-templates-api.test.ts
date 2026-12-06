@@ -414,7 +414,8 @@ describe('campaign templates API', () => {
     it('join за кодом демо-кампанії — 403 DEMO_NOT_JOINABLE, без запису членства', async () => {
         m.db.campaign.findUnique.mockResolvedValue({
             id: 'd1',
-            kind: 'demo',
+            kind: 'campaign',
+            demoOwnerId: 'u1',
             status: 'active',
             members: [],
         });
