@@ -68,3 +68,16 @@ describe('LayerLegend', () => {
         expect(onToggle).toHaveBeenCalledWith('__none__');
     });
 });
+
+describe('LayerLegend layout', () => {
+    it('wraps chips instead of scrolling so none are clipped', () => {
+        render(
+            <LayerLegend layers={layers} hidden={new Set()} onToggle={vi.fn()} />
+        );
+
+        const nav = screen.getByRole('navigation');
+
+        expect(nav.className).toContain('flex-wrap');
+        expect(nav.className).not.toContain('overflow-x-auto');
+    });
+});
