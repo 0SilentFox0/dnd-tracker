@@ -1,19 +1,9 @@
 import 'server-only';
-import { isDemoCopy } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
 import { checklistKey } from '@/lib/onboarding/flag-keys';
 import { checklistProgress, checklistState } from '@/lib/onboarding/progress';
 import { readOnboardingSnapshot } from '@/lib/server/onboarding/facts';
 import type { CampaignOnboardingResponse } from '@/types/onboarding';
-
-export async function readDemoCopyFlag(campaignId: string) {
-    const row = await prisma.campaign.findUnique({
-        where: { id: campaignId },
-        select: { demoOwnerId: true },
-    });
-
-    return !!row && isDemoCopy(row);
-}
 
 /** Caller has already checked campaign membership. */
 export async function readCampaignOnboarding(
@@ -21,10 +11,11 @@ export async function readCampaignOnboarding(
     userId: string,
     isDM: boolean
 ): Promise<CampaignOnboardingResponse> {
-    const [{ facts, checklistFlag }, demoCopy] = await Promise.all([
-        readOnboardingSnapshot(campaignId, userId, isDM),
-        readDemoCopyFlag(campaignId),
-    ]);
+    const { facts, checklistFlag, demoCopy } = await readOnboardingSnapshot(
+        campaignId,
+        userId,
+        isDM
+    );
 
     const progress = checklistProgress(facts, campaignId, { demoCopy });
 

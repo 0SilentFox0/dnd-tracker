@@ -269,6 +269,23 @@ describe('GET /api/campaigns/[id]/onboarding', () => {
         );
     });
 
+    it('копія демо — кроки запрошень і AI не показуються, окремого запиту немає', async () => {
+        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+            access('dm')
+        );
+        vi.mocked(prisma.$queryRaw).mockResolvedValue([
+            { ...dmRow, demoCopy: true },
+        ]);
+
+        const ids = (await (await get()).json()).steps.map(
+            (s: { id: string }) => s.id
+        );
+
+        expect(ids).not.toContain('players');
+        expect(ids).not.toContain('ai');
+        expect(prisma.$queryRaw).toHaveBeenCalledTimes(1);
+    });
+
     it('гравець отримує лише кроки гравця', async () => {
         vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
             access('player')
