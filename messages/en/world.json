@@ -132,7 +132,7 @@
   },
   "removeMarker": {
     "title": "Delete “{name}”?",
-    "descriptionPlain": "The marker will be deleted.",
+    "descriptionPlain": "The marker and its page will be deleted.",
     "descriptionChild": "The linked map and all nested maps, with their markers and images, will be deleted together with the marker."
   },
   "notes": {

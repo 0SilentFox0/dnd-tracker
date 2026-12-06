@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DmMarkerBubble } from '../DmMarkerBubble';
@@ -160,5 +160,22 @@ describe('DmMarkerBubble', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Закрити' }));
 
         expect(actions.onClose).toHaveBeenCalled();
+    });
+
+    it('deletes the location from the bubble after confirmation', async () => {
+        stubViewport(1280);
+        renderBubble(marker());
+
+        fireEvent.click(screen.getByLabelText('Видалити'));
+
+        expect(remove).not.toHaveBeenCalled();
+
+        await screen.findByText('Маркер разом зі сторінкою буде видалено.');
+
+        fireEvent.click(
+            screen.getAllByRole('button', { name: 'Видалити' }).at(-1)!
+        );
+
+        await waitFor(() => expect(remove).toHaveBeenCalledWith('k1'));
     });
 });

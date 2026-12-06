@@ -3,20 +3,22 @@
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 
-import { HudIconButton } from '@/components/hud';
+import { HudButton } from '@/components/hud';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { TOOL_BUTTON } from '@/components/world/nav/ToolButton';
 import { cn } from '@/lib/utils';
 
 const SIDES = {
     left: {
         position: 'top-2 left-2 items-start lg:max-w-[calc(100%-1rem)]',
         Collapse: ChevronLeft,
-        Expand: ChevronRight,
+        enter: 'slide-in-from-left-2',
     },
     right: {
         position:
             'top-2 right-[calc(var(--world-location-w,0px)+0.5rem)] items-start lg:max-w-[calc(100%-var(--world-location-w,0px)-1rem)]',
         Collapse: ChevronRight,
-        Expand: ChevronLeft,
+        enter: 'slide-in-from-right-2',
     },
 } as const;
 
@@ -38,28 +40,38 @@ export function CornerControl({
     children: ReactNode;
     'data-slot'?: string;
 }) {
-    const { position, Collapse, Expand } = SIDES[side];
+    const { position, Collapse, enter } = SIDES[side];
 
     const toggle = (
-        <HudIconButton
-            size="md"
-            aria-label={open ? labels.hide : labels.show}
-            aria-expanded={open}
-            onClick={() => onOpenChange(!open)}
-            className={cn(
-                'inline-flex h-10 min-w-0 shrink-0 items-center justify-center p-0 leading-none text-hud-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11',
-                open ? 'w-10' : 'w-auto gap-0.5 px-2'
-            )}
-        >
-            {open ? (
-                <Collapse className="block size-6" strokeWidth={2.25} aria-hidden />
-            ) : (
-                <>
-                    <Icon className="block size-5" aria-hidden />
-                    <Expand className="block size-5 text-hud-muted" strokeWidth={2.25} aria-hidden />
-                </>
-            )}
-        </HudIconButton>
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <HudButton
+                    type="button"
+                    data-slot="corner-toggle"
+                    aria-label={open ? labels.hide : labels.show}
+                    aria-expanded={open}
+                    onClick={() => onOpenChange(!open)}
+                    className={cn(
+                        TOOL_BUTTON,
+                        'gap-0.5 p-0 leading-none',
+                        !open && 'w-auto px-2'
+                    )}
+                >
+                    {open ? null : <Icon className="block size-5" aria-hidden />}
+                    <Collapse
+                        className={cn(
+                            'block shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none',
+                            open ? 'size-6' : 'size-5 rotate-180 text-hud-muted'
+                        )}
+                        strokeWidth={2.25}
+                        aria-hidden
+                    />
+                </HudButton>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+                {open ? labels.hide : labels.show}
+            </TooltipContent>
+        </Tooltip>
     );
 
     return (
@@ -72,7 +84,16 @@ export function CornerControl({
             )}
         >
             {side === 'left' ? toggle : null}
-            {open ? children : null}
+            {open ? (
+                <div
+                    className={cn(
+                        'min-w-0 animate-in fade-in-0 duration-200 ease-out motion-reduce:animate-none',
+                        enter
+                    )}
+                >
+                    {children}
+                </div>
+            ) : null}
             {side === 'right' ? toggle : null}
         </div>
     );

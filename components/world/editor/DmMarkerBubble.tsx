@@ -39,6 +39,7 @@ export function DmMarkerBubble({ marker, actions }: DmMarkerBubbleProps) {
                 actions={{
                     ...actions,
                     onOpenPage: () => setPageOpen(true),
+                    onDelete: () => void m.remove(),
                     onOpenMap: marker.childMapId
                         ? () => m.openMap(marker.childMapId)
                         : undefined,

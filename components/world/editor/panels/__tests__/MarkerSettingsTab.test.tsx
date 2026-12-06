@@ -190,7 +190,7 @@ describe('MarkerSettingsTab', () => {
 
         expect(remove).not.toHaveBeenCalled();
 
-        await screen.findByText('Маркер буде видалено.');
+        await screen.findByText('Маркер разом зі сторінкою буде видалено.');
 
         fireEvent.click(
             screen.getAllByRole('button', { name: 'Видалити' }).at(-1)!

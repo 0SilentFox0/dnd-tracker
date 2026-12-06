@@ -48,7 +48,8 @@ export function SideSheet({
                         contentRef.current?.focus();
                     }}
                     className={cn(
-                        'fixed inset-y-0 z-40 flex flex-col border-l border-hud-line bg-hud-panel shadow-[-12px_0_40px_rgba(0,0,0,.6)] outline-none data-[state=closed]:hidden',
+                        'fixed inset-y-0 z-40 flex flex-col border-l border-hud-line bg-hud-panel shadow-[-12px_0_40px_rgba(0,0,0,.6)] outline-none',
+                        keepMounted && 'data-[state=closed]:hidden',
                         hudClass,
                         className
                     )}

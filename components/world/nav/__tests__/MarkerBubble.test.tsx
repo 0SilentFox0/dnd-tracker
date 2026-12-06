@@ -26,6 +26,21 @@ describe('MarkerBubble', () => {
         expect(screen.queryByLabelText('Докладніше')).toBeNull();
     });
 
+    it('offers a plain Delete icon button for locations', () => {
+        const onDelete = vi.fn();
+
+        render(
+            <MarkerBubble
+                marker={marker}
+                actions={{ onDelete, onClose: vi.fn() }}
+            />
+        );
+
+        fireEvent.click(screen.getByLabelText('Видалити'));
+
+        expect(onDelete).toHaveBeenCalled();
+    });
+
     it('shows a badge and a delete icon button when asked', () => {
         const onDelete = vi.fn();
 
@@ -33,11 +48,15 @@ describe('MarkerBubble', () => {
             <MarkerBubble
                 marker={marker}
                 badge="лише ДМ"
+                deleteLabel="Видалити ворога"
                 actions={{ onDelete, onClose: vi.fn() }}
             />
         );
 
         expect(screen.getByText('лише ДМ')).toBeTruthy();
+        expect(screen.getByText('лише ДМ').className).toContain('mb-1');
+        expect(screen.getByText('Таверна').className).not.toContain('truncate');
+        expect(screen.getByText('Таверна').className).toContain('break-words');
 
         fireEvent.click(screen.getByLabelText('Видалити ворога'));
 

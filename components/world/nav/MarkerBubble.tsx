@@ -34,13 +34,14 @@ interface MarkerBubbleProps {
     };
     /** Small restrained chip, e.g. "DM only". */
     badge?: string;
+    deleteLabel?: string;
     children?: ReactNode;
     embedded?: boolean;
 }
 
 function BubbleBadge({ children }: { children: ReactNode }) {
     return (
-        <span className="block text-xs leading-4 tracking-wide text-hud-accent-fg">
+        <span className="mb-1 block text-xs leading-4 tracking-wide text-hud-accent-fg">
             {children}
         </span>
     );
@@ -50,12 +51,15 @@ export function MarkerBubble({
     marker,
     actions,
     badge,
+    deleteLabel,
     children,
     embedded = false,
 }: MarkerBubbleProps) {
     const t = useTranslations('world.bubble');
 
-    const te = useTranslations('world.enemy');
+    const tc = useTranslations('common.actions');
+
+    const delLabel = deleteLabel ?? tc('delete');
 
     const tPage = useTranslations('world.location.bubble');
 
@@ -73,14 +77,13 @@ export function MarkerBubble({
                     actions.onClose();
                 }}
                 data-tour="world.bubble"
-                className="flex w-52 max-w-full items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg"
+                className="animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none flex w-fit max-w-[min(20rem,100%)] min-w-52 items-center gap-1 rounded-lg border border-hud-rule bg-black/90 p-1.5 text-sm text-hud-ink shadow-lg"
             >
                 <Icon className="ml-1 size-4 shrink-0 text-hud-ink" />
                 <div className="min-w-0 flex-1">
                     {badge ? <BubbleBadge>{badge}</BubbleBadge> : null}
                     <p
-                    className="truncate font-medium"
-                    title={marker.name}
+                    className="text-balance break-words font-medium"
                 >
                     {marker.name}
                 </p>
@@ -124,8 +127,8 @@ export function MarkerBubble({
                     <HudIconButton
                         size="sm"
                         tone="muted"
-                        aria-label={te('delete')}
-                        title={te('delete')}
+                        aria-label={delLabel}
+                        title={delLabel}
                         onClick={actions.onDelete}
                     >
                         <Trash2 className="size-4" />
@@ -161,6 +164,7 @@ export function MarkerBubble({
             data-tour="world.bubble"
             className={cn(
                 'text-sm text-hud-ink',
+                !embedded && 'animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none',
                 embedded
                     ? 'w-full'
                     : 'w-64 max-w-full rounded-lg border border-hud-rule bg-black/90 p-3 shadow-lg'
@@ -249,7 +253,7 @@ export function MarkerBubble({
                         onClick={actions.onDelete}
                     >
                         <Trash2 className="size-3.5 shrink-0" aria-hidden />
-                        <span className="truncate">{te('delete')}</span>
+                        <span className="truncate">{delLabel}</span>
                     </HudButton>
                 ) : null}
             </div>

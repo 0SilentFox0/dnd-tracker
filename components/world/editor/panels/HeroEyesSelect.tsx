@@ -44,7 +44,7 @@ export function HeroEyesSelect({
                             aria-checked={id === value}
                             onClick={() => onChange(id)}
                             className={cn(
-                                'min-h-9 truncate rounded-md px-2 text-left text-sm hover:bg-hud-raised',
+                                'truncate rounded-lg px-2 py-2 text-left text-sm hover:bg-hud-raised',
                                 id === value && 'text-hud-accent-fg'
                             )}
                         >

@@ -68,6 +68,10 @@ vi.mock('@/components/world/travel/SessionsPanel', () => ({
 vi.mock('@/components/world/editor/EnemyCard', () => ({
     EnemyCard: () => null,
 }));
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<typeof import('@/lib/hooks/common')>()),
+    useConfirm: () => vi.fn(),
+}));
 vi.mock('@/lib/hooks/world/useRemoveMarker', () => ({
     useRemoveMarker: () => undefined,
 }));

@@ -13,7 +13,7 @@ interface EnemyCardProps {
     enemy: WorldEnemyPin;
     actions: {
         onSave(data: UpdateEnemyData): void;
-        onDelete(): void;
+        onDelete(): void | Promise<void>;
         onClose(): void;
     };
     campaignId: string;
@@ -43,6 +43,7 @@ export function EnemyCard({
                     childMapId: null,
                 }}
                 badge={te('dmOnly')}
+                deleteLabel={te('delete')}
                 actions={{
                     onOpenPage: () => setPageOpen(true),
                     onDelete,
