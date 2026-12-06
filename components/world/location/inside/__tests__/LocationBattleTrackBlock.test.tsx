@@ -43,7 +43,7 @@ const hook = (over: Record<string, unknown> = {}) =>
         battles: [
             {
                 id: 'b1',
-                item: { name: 'Ambush', status: BattleStatus.PENDING },
+                item: { name: 'Ambush', status: BattleStatus.PREPARED },
             },
         ],
         tracks: [{ id: 't1', item: { title: 'Theme' } }],

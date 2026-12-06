@@ -107,7 +107,7 @@ export function LocationBattleTrackBlock({
             {error ? <ErrorState error={error} onRetry={retry} /> : null}
             <LinkSection
                 title={t('battles')}
-                rows={rows(battles)}
+                rows={error ? [] : battles}
                 nameOf={(item) => item.name}
                 metaOf={(item) => t(`status.${item.status}`)}
                 missingLabel={t('missing')}
@@ -134,7 +134,7 @@ export function LocationBattleTrackBlock({
             />
             <LinkSection
                 title={t('tracks')}
-                rows={rows(tracks)}
+                rows={error ? [] : tracks}
                 nameOf={(item) => item.title}
                 missingLabel={t('missing')}
                 removeLabel={t('remove')}

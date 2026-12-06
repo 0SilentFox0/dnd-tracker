@@ -4,19 +4,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { enemyPageKeys, locationPageKeys } from '../keys';
+import { LOCATION_SUBJECTS } from './subjects';
 
 import { ApiError } from '@/lib/api/client';
-import {
-    getEnemyPage,
-    getLocationPage,
-    saveEnemyPage,
-    saveLocationPage,
-} from '@/lib/api/world';
 import { LOCATION_AUTOSAVE_MS } from '@/lib/constants/world';
 import type {
     LocationPage,
     LocationPageResponse,
+    LocationSubjectRef,
 } from '@/types/world-location';
 
 export type LocationDraftState =
@@ -70,25 +65,18 @@ async function settle(r: DraftRef) {
 
 export function useLocationPageDraft({
     campaignId,
-    markerId,
-    enemy = false,
+    subject: { kind, id: markerId },
     response,
 }: {
     campaignId: string;
-    markerId: string;
-    enemy?: boolean;
+    subject: LocationSubjectRef;
     response: LocationPageResponse;
 }) {
-    const read = enemy ? getEnemyPage : getLocationPage;
-
-    const write = enemy ? saveEnemyPage : saveLocationPage;
+    const { read, write, key } = LOCATION_SUBJECTS[kind];
 
     const keyOf = useCallback(
-        () =>
-            enemy
-                ? enemyPageKeys.detail(campaignId, markerId)
-                : locationPageKeys.detail(campaignId, markerId),
-        [enemy, campaignId, markerId]
+        () => key(campaignId, markerId),
+        [key, campaignId, markerId]
     );
 
     const queryClient = useQueryClient();
@@ -134,9 +122,8 @@ export function useLocationPageDraft({
             });
 
             r.version = saved.page.version;
-            queryClient.setQueryData<LocationPageResponse>(
-                keyOf(),
-                (old) => (old ? { ...old, ...saved } : old)
+            queryClient.setQueryData<LocationPageResponse>(keyOf(), (old) =>
+                old ? { ...old, ...saved } : old
             );
             setState(hasPending(r) ? 'dirty' : 'saved');
         } catch (e) {

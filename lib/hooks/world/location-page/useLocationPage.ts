@@ -2,22 +2,20 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { enemyPageKeys, locationPageKeys } from '../keys';
+import { LOCATION_SUBJECTS } from './subjects';
 
-import { getEnemyPage, getLocationPage } from '@/lib/api/world';
 import { LOCATION_PAGE_STALE_MS } from '@/lib/constants/world';
+import type { LocationSubjectRef } from '@/types/world-location';
 
 export function useLocationPage(
     campaignId: string,
-    id: string,
-    enemy = false
+    { kind, id }: LocationSubjectRef
 ) {
+    const subject = LOCATION_SUBJECTS[kind];
+
     return useQuery({
-        queryKey: enemy
-            ? enemyPageKeys.detail(campaignId, id)
-            : locationPageKeys.detail(campaignId, id),
-        queryFn: () =>
-            enemy ? getEnemyPage(campaignId, id) : getLocationPage(campaignId, id),
+        queryKey: subject.key(campaignId, id),
+        queryFn: () => subject.read(campaignId, id),
         staleTime: LOCATION_PAGE_STALE_MS,
     });
 }

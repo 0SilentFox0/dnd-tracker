@@ -1,19 +1,20 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 
 import { LocationBanner } from './LocationBanner';
 import { LocationSaveStatus } from './LocationSaveStatus';
 import { LocationTabPanel } from './LocationTabPanel';
 import { LocationTabs } from './LocationTabs';
+import type { LocationDmTabs } from './types';
 
 import { QueryState } from '@/components/common/states';
 import { useLocationPage, useLocationPageDraft } from '@/lib/hooks/world';
 import { visibleLocationTabs } from '@/lib/utils/world/location-tabs';
 import type {
-    LocationDmTabs,
     LocationMarkerRef,
     LocationPageResponse,
+    LocationSubjectRef,
     LocationTab,
 } from '@/types/world-location';
 
@@ -24,12 +25,14 @@ type DmTabs = LocationDmTabs | undefined;
 function LocationPageEditor({
     campaignId,
     marker,
+    subject,
     response,
     actions,
     dm,
 }: {
     campaignId: string;
     marker: LocationMarkerRef;
+    subject: LocationSubjectRef;
     response: LocationPageResponse;
     actions: Actions;
     dm: DmTabs;
@@ -45,8 +48,7 @@ function LocationPageEditor({
         actions: draftActions,
     } = useLocationPageDraft({
         campaignId,
-        markerId: marker.id,
-        enemy: marker.enemy,
+        subject,
         response,
     });
 
@@ -109,7 +111,12 @@ export function LocationPageBody({
     actions: Actions;
     dm?: DmTabs;
 }) {
-    const query = useLocationPage(campaignId, marker.id, marker.enemy);
+    const subject = useMemo(
+        () => ({ kind: marker.subjectKind ?? 'marker', id: marker.id }),
+        [marker.subjectKind, marker.id]
+    );
+
+    const query = useLocationPage(campaignId, subject);
 
     return (
         <QueryState query={query}>
@@ -117,6 +124,7 @@ export function LocationPageBody({
                 <LocationPageEditor
                     campaignId={campaignId}
                     marker={marker}
+                    subject={subject}
                     response={response}
                     actions={actions}
                     dm={response.canEdit ? dm : undefined}

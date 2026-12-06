@@ -4,11 +4,11 @@ import { LocationFactsTab } from './facts/LocationFactsTab';
 import { LocationInsideTab } from './inside/LocationInsideTab';
 import { LocationLoreTab } from './LocationLoreTab';
 import { locationTabId, locationTabPanelId } from './LocationTabs';
+import type { LocationDmTabs } from './types';
 
 import type { LocationDraftValues } from '@/lib/hooks/world';
 import type {
     LocationCollected,
-    LocationDmTabs,
     LocationMarkerRef,
     LocationTab,
 } from '@/types/world-location';

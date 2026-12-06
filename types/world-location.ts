@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import type { RichDoc } from '@/types/scenario';
 import type { MarkerKind, WorldMarker } from '@/types/world';
 
@@ -76,14 +74,15 @@ export type LocationPageSaveResponse = Omit<LocationPageResponse, 'collected'>;
 
 export type LocationTab = 'lore' | 'facts' | 'inside' | 'notes' | 'settings';
 
-/** DM-only tab content injected by the editor; absent for players and nested pages. */
-export interface LocationDmTabs {
-    notes: ReactNode;
-    settings: ReactNode;
+export type LocationSubjectKind = 'marker' | 'enemy';
+
+export interface LocationSubjectRef {
+    kind: LocationSubjectKind;
+    id: string;
 }
 
 export type LocationMarkerRef = Pick<WorldMarker, 'id' | 'name' | 'icon'> & {
     kind?: MarkerKind;
-    /** The id is a DM-only enemy pin, not a marker. */
-    enemy?: boolean;
+    /** Defaults to a marker; an enemy pin is a DM-only page subject. */
+    subjectKind?: LocationSubjectKind;
 };

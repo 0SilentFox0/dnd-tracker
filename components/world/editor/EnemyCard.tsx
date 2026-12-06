@@ -58,7 +58,7 @@ export function EnemyCard({
                     name: enemy.name,
                     icon: enemy.icon,
                     kind: 'point',
-                    enemy: true,
+                    subjectKind: 'enemy',
                 }}
                 open={pageOpen}
                 onOpenChange={setPageOpen}

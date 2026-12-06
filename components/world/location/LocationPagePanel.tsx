@@ -5,13 +5,14 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 
 import { LocationPageBody } from './LocationPageBody';
+import type { LocationDmTabs } from './types';
 
 import { HudButton } from '@/components/hud';
 import { HUD_SURFACE } from '@/components/hud/surface';
 import { HudPortalClassProvider } from '@/components/ui/portal-class';
 import { SideSheet } from '@/components/ui/side-sheet';
 import { useIsMobile } from '@/lib/hooks/common';
-import type { LocationDmTabs, LocationMarkerRef } from '@/types/world-location';
+import type { LocationMarkerRef } from '@/types/world-location';
 
 /** Mirrors DESKTOP_CLASS width; read by the map's top-right controls to step aside. */
 const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';

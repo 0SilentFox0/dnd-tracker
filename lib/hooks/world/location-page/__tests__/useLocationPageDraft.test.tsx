@@ -66,8 +66,7 @@ const setup = (
         () =>
             useLocationPageDraft({
                 campaignId: 'c1',
-                markerId: 'k1',
-                enemy,
+                subject: { kind: enemy ? 'enemy' : 'marker', id: 'k1' },
                 response: res,
             }),
         { wrapper }

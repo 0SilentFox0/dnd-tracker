@@ -18,12 +18,12 @@ vi.mock('@/components/world/location/LocationPagePanel', () => ({
         dm,
     }: {
         open: boolean;
-        marker: { id: string; enemy?: boolean };
+        marker: { id: string; subjectKind?: string };
         dm?: { notes: ReactNode; settings: ReactNode };
     }) =>
         open ? (
             <div data-testid="page-panel">
-                {marker.id}:{String(marker.enemy)}:{dm ? 'dm' : 'none'}
+                {marker.id}:{marker.subjectKind}:{dm ? 'dm' : 'none'}
             </div>
         ) : null,
 }));
@@ -77,7 +77,7 @@ describe('EnemyCard', () => {
             screen.getByLabelText('Відкрити сторінку')
         );
 
-        expect(screen.getByTestId('page-panel').textContent).toBe('e1:true:dm');
+        expect(screen.getByTestId('page-panel').textContent).toBe('e1:enemy:dm');
     });
 
     it('closes', () => {

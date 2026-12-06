@@ -55,7 +55,9 @@ describe('useLocationLinks', () => {
     it('resolves names and marks deleted ids as missing', async () => {
         const { result } = setup();
 
-        await waitFor(() => expect(result.current.battles[0].item).not.toBeNull());
+        await waitFor(() =>
+            expect(result.current.battles[0].item).not.toBeNull()
+        );
 
         expect(result.current.battles[0].item?.name).toBe('Ambush');
         expect(result.current.battles[1]).toEqual({ id: 'gone', item: null });
@@ -88,12 +90,17 @@ describe('useLocationLinks', () => {
     it('starts a prepared battle then shows it', async () => {
         const { result } = setup();
 
-        await waitFor(() => expect(result.current.battles[0].item).not.toBeNull());
+        await waitFor(() =>
+            expect(result.current.battles[0].item).not.toBeNull()
+        );
 
         act(() => result.current.actions.launchBattle('b1'));
 
         await waitFor(() =>
-            expect(send).toHaveBeenCalledWith({ action: 'battle', battleId: 'b1' })
+            expect(send).toHaveBeenCalledWith({
+                action: 'battle',
+                battleId: 'b1',
+            })
         );
         expect(battlesApi.startBattle).toHaveBeenCalledWith('c1', 'b1', {});
     });
