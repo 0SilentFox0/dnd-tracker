@@ -112,7 +112,7 @@ describe('SystemConditionsDialog', () => {
             condition: 'unconscious',
         });
 
-        fireEvent.click(screen.getByRole('radio', { name: /Оглушення/ }));
+        fireEvent.click(screen.getByRole('radio', { name: /^Оглушення/ }));
         expect(document.querySelector('#wfrp-condition-rounds')).not.toBeNull();
     });
 });

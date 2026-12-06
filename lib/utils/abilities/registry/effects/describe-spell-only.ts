@@ -1,5 +1,4 @@
 import { describeTrigger } from '@/lib/utils/abilities/registry/triggers';
-import { castLabel } from '@/lib/utils/abilities/schema/cast-value';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
@@ -178,7 +177,10 @@ export function describeSpellOnly(
         case 'anchoredZone':
             return [
                 seg('summary.spellOnly.anchoredZone', {
-                    radius: castLabel(effect.radiusFeet),
+                    radius:
+                        typeof effect.radiusFeet === 'number'
+                            ? effect.radiusFeet
+                            : `{${effect.radiusFeet.cast}}`,
                     side: seg(`summary.spellOnly.side.${effect.side}`),
                     excludeBearer: yn(effect.excludeBearer),
                     rounds: durationSeg(effect.duration.rounds),

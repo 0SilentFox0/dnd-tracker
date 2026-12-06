@@ -127,6 +127,9 @@ const FORMULA_ROWS = [
     'fang-gift',
     'frost-pelt',
     'witness-aura',
+    'soil-vigour',
+    'scale-mirage',
+    'plague-mist',
 ];
 
 describe('grim-d100 part 5 formulas', () => {

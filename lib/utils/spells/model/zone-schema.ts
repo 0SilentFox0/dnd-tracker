@@ -19,8 +19,12 @@ const WhoSchema = z.strictObject({
 });
 
 export const ZoneTriggerSchema = z.object({
-    /** Tag filter on the creature the trigger fires for (tags are system-defined) */
-    who: WhoSchema.optional(),
+    /** Tag filter on the creature the trigger fires for (tags are system-defined); published as `{}` like systemTest */
+    who: z
+        .custom<z.infer<typeof WhoSchema>>(
+            (v) => WhoSchema.safeParse(v).success
+        )
+        .optional(),
     save: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
     /** A test of the rule system; published as `{}` to keep the OpenAPI doc small */
     systemTest: z

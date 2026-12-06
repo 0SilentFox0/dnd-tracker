@@ -65,7 +65,7 @@ export const SPELL_POWER: Record<string, SpellPowerSpec> = {
     'Mending Moss': flat(1),
     'Hearth Mending': flat(1),
     'Sear Seal': flat(1),
-    'Soil Vigour': flat(0, { scale: 'wp' }),
+    'Soil Vigour': {},
     'Mending Surge': flat(0, { scale: 'wp' }),
     'Mending Gleam': flat(0, { scale: 'int' }),
     'Pale Mending': flat(0, { scale: 'wp' }),

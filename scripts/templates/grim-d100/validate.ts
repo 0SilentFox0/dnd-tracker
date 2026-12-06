@@ -12,6 +12,21 @@ function stringLeaves(value: unknown): string[] {
         : [];
 }
 
+const TAG_KEYS = new Set(['tags', 'exceptTags']);
+
+function withoutTagIds(value: unknown): unknown {
+    if (Array.isArray(value)) return value.map(withoutTagIds);
+
+    if (!value || typeof value !== 'object') return value;
+
+    return Object.fromEntries(
+        Object.entries(value).map(([k, v]) => [
+            k,
+            TAG_KEYS.has(k) ? [] : withoutTagIds(v),
+        ])
+    );
+}
+
 export function forbiddenTermIssues(pack: Pack): PackIssue[] {
     const scan = (
         where: string,
@@ -26,15 +41,19 @@ export function forbiddenTermIssues(pack: Pack): PackIssue[] {
             })
         );
 
-    // The engine kind id `chaos` is a code identifier, not content text.
+    // Engine ids (`chaos` kind, zone tag ids like `nurgle`) are code identifiers, not content text.
     const scanned = (kind: string, row: Record<string, unknown>) => {
         const casting = row.casting as
             | { magic?: { kind?: unknown } }
             | undefined;
 
-        return kind === 'spells' && casting?.magic?.kind === 'chaos'
-            ? { ...row, casting: { magic: { ...casting.magic, kind: '' } } }
-            : row;
+        if (kind !== 'spells') return row;
+
+        const clean = withoutTagIds(row) as Record<string, unknown>;
+
+        return casting?.magic?.kind === 'chaos'
+            ? { ...clean, casting: { magic: { ...casting.magic, kind: '' } } }
+            : clean;
     };
 
     const rowIssues = Object.entries(pack.rows).flatMap(([kind, rows]) =>
