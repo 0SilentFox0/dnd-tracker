@@ -218,13 +218,12 @@ describe('GET location page', () => {
         expect(text).toContain('lore');
     });
 
-    it('leaks none of battleIds, trackIds, rollTables to a player at any depth', async () => {
+    it('leaks none of battleIds, trackIds to a player at any depth', async () => {
         m.access.mockResolvedValue({ isDM: false, userId: 'u2' });
         m.findPage.mockResolvedValue({
             ...pageRow(),
             battleIds: ['b1'],
             trackIds: ['t1'],
-            rollTables: [{ id: 'r1', title: 'Loot', rows: ['gold'] }],
         });
 
         const body = await json(await getLocationPageHandler('c1', 'k1'));
@@ -243,8 +242,6 @@ describe('GET location page', () => {
         walk(body);
         expect(keys.has('battleIds')).toBe(false);
         expect(keys.has('trackIds')).toBe(false);
-        expect(keys.has('rollTables')).toBe(false);
-        expect(JSON.stringify(body)).not.toContain('Loot');
     });
 
     it('returns an empty version-0 page when none was saved yet', async () => {
@@ -578,7 +575,6 @@ describe('PUT location page', () => {
                 expectedVersion: 2,
                 battleIds: ['b1'],
                 trackIds: ['t1'],
-                rollTables: [{ id: 'r', title: 'R', rows: ['a'] }],
             }),
             'c1',
             'k1'

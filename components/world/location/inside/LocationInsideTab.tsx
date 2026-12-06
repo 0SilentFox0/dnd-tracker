@@ -6,7 +6,6 @@ import { Boxes } from 'lucide-react';
 import { LocationRichEditor } from '../LocationRichEditor';
 import { LocationBattleTrackBlock } from './LocationBattleTrackBlock';
 import { LocationCollectedList } from './LocationCollectedList';
-import { RollTableBlock } from './RollTableBlock';
 
 import { EmptyState } from '@/components/common/states';
 import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
@@ -33,7 +32,7 @@ export function LocationInsideTab({
     actions: { onOpenMarker: (marker: LocationMarkerRef) => void };
     onChange?: (doc: RichDoc) => void;
     dm?: {
-        values: Pick<LocationDraftValues, 'battleIds' | 'trackIds' | 'rollTables'>;
+        values: Pick<LocationDraftValues, 'battleIds' | 'trackIds'>;
         edit: (patch: Partial<LocationDraftValues>) => void;
     };
 }) {
@@ -63,17 +62,11 @@ export function LocationInsideTab({
                 </div>
             ) : null}
             {dm ? (
-                <>
-                    <LocationBattleTrackBlock
-                        campaignId={campaignId}
-                        links={dm.values}
-                        onChange={dm.edit}
-                    />
-                    <RollTableBlock
-                        tables={dm.values.rollTables}
-                        onChange={(rollTables) => dm.edit({ rollTables })}
-                    />
-                </>
+                <LocationBattleTrackBlock
+                    campaignId={campaignId}
+                    links={dm.values}
+                    onChange={dm.edit}
+                />
             ) : null}
             {!onChange && hasManual ? (
                 <ScenarioBook variant="inline" theme="dark">

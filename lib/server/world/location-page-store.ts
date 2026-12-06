@@ -6,7 +6,6 @@ import type { RichDoc } from '@/types/scenario';
 import type {
     LocationFacts,
     LocationPage,
-    LocationRollTable,
 } from '@/types/world-location';
 
 const EMPTY_DOC: RichDoc = { type: 'doc', content: [] };
@@ -21,7 +20,6 @@ export const emptyLocationPage = (markerId: string): LocationPage => ({
     inside: EMPTY_DOC,
     battleIds: [],
     trackIds: [],
-    rollTables: [],
     version: 0,
 });
 
@@ -35,7 +33,6 @@ export const toLocationPage = (row: WorldLocationPage): LocationPage => ({
     inside: fromJson<RichDoc>(row.inside),
     battleIds: row.battleIds,
     trackIds: row.trackIds,
-    rollTables: fromJson<LocationRollTable[]>(row.rollTables),
     version: row.version,
 });
 
@@ -67,7 +64,6 @@ export type LocationPagePatch = {
     inside?: RichDoc;
     battleIds?: string[];
     trackIds?: string[];
-    rollTables?: LocationRollTable[];
 };
 
 const jsonField = <T>(v: T | undefined) =>
@@ -79,7 +75,6 @@ const toData = (patch: LocationPagePatch) => ({
     lore: jsonField(patch.lore),
     facts: jsonField(patch.facts),
     inside: jsonField(patch.inside),
-    rollTables: jsonField(patch.rollTables),
 });
 
 /** Returns null on a version mismatch (stale write or a concurrent first save). */

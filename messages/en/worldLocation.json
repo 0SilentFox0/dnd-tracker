@@ -157,14 +157,5 @@
       "active": "Active",
       "completed": "Completed"
     }
-  },
-  "rolls": {
-    "heading": "Roll tables",
-    "add": "Add table",
-    "title": "Table title",
-    "rows": "Rows",
-    "rowsHint": "One result per line",
-    "roll": "Roll",
-    "remove": "Delete table"
   }
 }

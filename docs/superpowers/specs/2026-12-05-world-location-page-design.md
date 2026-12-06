@@ -12,7 +12,7 @@ Click any point or zone on the world map → a large window: banner/photo, locat
 - Visibility: every tab is visible to players; secrets are the inline `secret` mark (as in the scenario) and are stripped on the server.
 - Facts: structured (template per location kind + tags + key/value fields + free rich text). Inside: auto-collected existing entities + manual rich text.
 - Battle/music: manual buttons for the DM only; nothing triggers automatically.
-- Extra ideas, all accepted: scenario back-links, gallery, roll tables, "Show to players" on `/show`, location templates, AI draft, player notes in the window.
+- Extra ideas, all accepted: scenario back-links, gallery, ~~roll tables (dropped in stage 3)~~, "Show to players" on `/show`, location templates, AI draft, player notes in the window.
 
 ## Reuse (what is not rewritten)
 
@@ -30,7 +30,7 @@ Click any point or zone on the world map → a large window: banner/photo, locat
 | Player filter | `buildWorldView` / `sanitizeDmDetail` (`lib/utils/world/player-view.ts`) |
 | Related data | `WorldNote`, `WorldMarker.quests`, `WorldEnemyPin`, nested `WorldMap`, scenario rows with `marker`, tracks (`lib/api/tracks.ts`) |
 
-New because absent: an image-insert command in the editor (the `ScenarioImage` node exists, the insert UI does not), the page model, fact templates, the roll-table block.
+New because absent: an image-insert command in the editor (the `ScenarioImage` node exists, the insert UI does not), the page model, fact templates, ~~the roll-table block~~ (dropped).
 
 ## Data
 
@@ -42,7 +42,7 @@ New because absent: an image-insert command in the editor (the `ScenarioImage` n
 - `lore` Json (RichDoc)
 - `facts` Json `{ tags: string[], fields: {key,value}[], text: RichDoc }`
 - `inside` Json (RichDoc)
-- `battleIds` String[], `trackIds` String[], `rollTables` Json
+- `battleIds` String[], `trackIds` String[], `rollTables` Json (unused/legacy: roll tables were dropped, the column is kept)
 - `version` Int, timestamps
 
 Types in `types/world-location.ts`; Zod schemas next to the handlers.
@@ -52,14 +52,14 @@ Types in `types/world-location.ts`; Zod schemas next to the handlers.
 Route → `lib/api/world.ts` → hook → types.
 
 - `GET|PUT /api/campaigns/[id]/world/markers/[markerId]/page`. PUT takes `expectedVersion`, 409 on conflict. Handler in `lib/server/world/location-page-handlers.ts`, thin `route.ts` (`parseBody`, `requireCampaignAccess`/`requireDM`, `loadOwned`).
-- Player GET goes only through the `buildWorldView` filter: strip `secret` fragments from `lore`, `facts.text`, `inside`; drop `battleIds`, `trackIds`, `rollTables`; same fog/layer/`alwaysVisible` checks as markers.
+- Player GET goes only through the `buildWorldView` filter: strip `secret` fragments from `lore`, `facts.text`, `inside`; drop `battleIds`, `trackIds`; same fog/layer/`alwaysVisible` checks as markers.
 - Banner and in-text images reuse `/world/upload-url` with a new `kind`.
 - "Inside" auto-collection: `lib/utils/world/location-inside.ts` (nested map, points inside the zone polygon, quests, enemy pins, scenario back-links). Returned inside the GET response, no extra requests (egress).
 - AI: a row in `AI_TOOLS` for read and draft (drafts only via `ai_proposals`).
 
 ## UI (`components/world/location/`)
 
-`LocationPagePanel` (ResponsiveDialog + HUD), `LocationBanner`, `LocationTabs`, `LocationLoreTab`, `LocationFactsTab` (templates in `lib/constants/world-location-templates.ts`), `LocationInsideTab` (auto sections, manual text, DM block with battles/tracks and `RollTableBlock`), `LocationGallery`, `LocationRichEditor` (wrapper over `RichTextEditor` with a compact toolbar: heading, list, table, secret, read-aloud, callout, image, mention).
+`LocationPagePanel` (ResponsiveDialog + HUD), `LocationBanner`, `LocationTabs`, `LocationLoreTab`, `LocationFactsTab` (templates in `lib/constants/world-location-templates.ts`), `LocationInsideTab` (auto sections, manual text, DM block with battles/tracks), `LocationGallery`, `LocationRichEditor` (wrapper over `RichTextEditor` with a compact toolbar: heading, list, table, secret, read-aloud, callout, image, mention).
 
 Hooks in `lib/hooks/world/` (`useLocationPage`, `useLocationPageDraft`, `useLocationImageUpload`), keys in `keys.ts`. Components never import `lib/api`. The window opens from the "more" button of `MarkerBubble` for DM and players (players: read-only). The "where next" list stays as is.
 
@@ -69,7 +69,7 @@ i18n in `messages/{uk,en}/world.json`, plus whatsNew and a help article. Comment
 
 1. **Skeleton** — migration + RLS, GET/PUT, window, banner upload, Lore tab with rich editor and image insert, server-side secret stripping, opening from the bubble.
 2. **Facts + Inside** — fact templates/tags, auto-collection, manual text, gallery, back-links.
-3. **Battle and music** — DM block, `BattlePickerDialog`, track picker, launch/play buttons, roll tables.
+3. **Battle and music** — DM block, `BattlePickerDialog`, track picker, launch/play buttons (roll tables dropped).
 4. **Ideas** — "Show to players" on `/show`, location templates, AI draft, player notes in the window.
 
 ## Testing

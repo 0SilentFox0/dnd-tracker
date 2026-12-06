@@ -12,12 +12,6 @@ export interface LocationFacts {
     text: RichDoc;
 }
 
-export interface LocationRollTable {
-    id: string;
-    title: string;
-    rows: string[];
-}
-
 export interface LocationPage {
     markerId: string;
     bannerUrl: string | null;
@@ -28,13 +22,12 @@ export interface LocationPage {
     inside: RichDoc;
     battleIds: string[];
     trackIds: string[];
-    rollTables: LocationRollTable[];
     version: number;
 }
 
 export type LocationPageForPlayer = Omit<
     LocationPage,
-    'battleIds' | 'trackIds' | 'rollTables'
+    'battleIds' | 'trackIds'
 >;
 
 export type LocationPageUpdate = Partial<
@@ -48,7 +41,6 @@ export type LocationPageUpdate = Partial<
         | 'inside'
         | 'battleIds'
         | 'trackIds'
-        | 'rollTables'
     >
 > & { expectedVersion: number };
 

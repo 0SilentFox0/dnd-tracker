@@ -36,7 +36,6 @@ const page: LocationPage = {
     inside: secretDoc('inside'),
     battleIds: ['b1'],
     trackIds: ['t1'],
-    rollTables: [{ id: 'r', title: 'Rumours', rows: ['a'] }],
     version: 4,
 };
 
@@ -51,7 +50,7 @@ describe('toPlayerPage', () => {
     });
 
     it('drops DM-only keys', () => {
-        for (const key of ['battleIds', 'trackIds', 'rollTables'])
+        for (const key of ['battleIds', 'trackIds'])
             expect(out).not.toHaveProperty(key);
     });
 

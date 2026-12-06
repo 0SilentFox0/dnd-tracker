@@ -1,3 +1,5 @@
+> **Roll tables were dropped by owner decision; every roll-table item below (a, `RollTableBlock`, `rollTables`) is void. The DB column `rollTables` stays unused.**
+
 # World location page — stage 3 (battles, music, roll tables) + tails of stages 1–2
 
 Spec: `docs/superpowers/specs/2026-12-05-world-location-page-design.md`. Branch `feat/world-location-stage3`, worktree `../dnd-tracker-loc3`. No push; merge to local main only.

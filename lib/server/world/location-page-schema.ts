@@ -7,10 +7,6 @@ import {
     LOCATION_GALLERY_MAX,
     LOCATION_LINKS_MAX,
     LOCATION_PAGE_MAX_BYTES,
-    LOCATION_ROLL_ROW_MAX,
-    LOCATION_ROLL_ROWS_MAX,
-    LOCATION_ROLL_TABLES_MAX,
-    LOCATION_ROLL_TITLE_MAX,
     LOCATION_TAG_MAX,
     LOCATION_TAGS_MAX,
 } from '@/lib/constants/world';
@@ -56,19 +52,6 @@ const uniqueIds = z
     .max(LOCATION_LINKS_MAX)
     .refine((ids) => new Set(ids).size === ids.length);
 
-const rollTablesSchema = z
-    .array(
-        z.object({
-            id: z.string().min(1).max(40),
-            title: z.string().trim().max(LOCATION_ROLL_TITLE_MAX),
-            rows: z
-                .array(z.string().max(LOCATION_ROLL_ROW_MAX))
-                .max(LOCATION_ROLL_ROWS_MAX),
-        })
-    )
-    .max(LOCATION_ROLL_TABLES_MAX)
-    .refine((tables) => new Set(tables.map((x) => x.id)).size === tables.length);
-
 export const updateLocationPageSchema = z
     .object({
         expectedVersion: z.number().int().min(0),
@@ -83,7 +66,6 @@ export const updateLocationPageSchema = z
         inside: richDocSchema.optional(),
         battleIds: uniqueIds.optional(),
         trackIds: uniqueIds.optional(),
-        rollTables: rollTablesSchema.optional(),
     })
     .refine(
         (b) =>

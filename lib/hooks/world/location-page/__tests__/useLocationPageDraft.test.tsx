@@ -40,7 +40,6 @@ const page = (over: Partial<LocationPage> = {}): LocationPage => ({
     inside: doc(''),
     battleIds: [],
     trackIds: [],
-    rollTables: [],
     version: 1,
     ...over,
 });
