@@ -13,7 +13,7 @@ import { SideSheet } from '@/components/ui/side-sheet';
 import { useIsMobile } from '@/lib/hooks/common';
 import type { LocationMarkerRef } from '@/types/world-location';
 
-const DESKTOP_CLASS = 'hud-form right-0 w-[min(32rem,45vw)] min-w-[22rem]';
+const DESKTOP_CLASS = 'hud-form right-0 w-[min(38.4rem,54vw)] min-w-[22rem]';
 
 const MOBILE_CLASS =
     'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0';
@@ -55,15 +55,17 @@ export function LocationPagePanel({
                 onInteractOutside={(e) => e.preventDefault()}
                 className={isMobile ? MOBILE_CLASS : DESKTOP_CLASS}
             >
-                <div className="space-y-3">
+                <div className="-m-4">
                     {trail.length ? (
-                        <HudButton
-                            className="inline-flex items-center gap-1 text-sm text-hud-accent-fg"
-                            onClick={() => setTrail((p) => p.slice(0, -1))}
-                        >
-                            <ArrowLeft className="size-4" aria-hidden />
-                            {tl('inside.back')}
-                        </HudButton>
+                        <div className="px-3 pt-3">
+                            <HudButton
+                                className="inline-flex items-center gap-1 text-sm text-hud-accent-fg"
+                                onClick={() => setTrail((p) => p.slice(0, -1))}
+                            >
+                                <ArrowLeft className="size-4" aria-hidden />
+                                {tl('inside.back')}
+                            </HudButton>
+                        </div>
                     ) : null}
                     <LocationPageBody
                         key={current.id}

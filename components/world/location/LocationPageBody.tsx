@@ -49,26 +49,28 @@ function LocationPageEditor({
     const tab = tabs.includes(selected) ? selected : 'lore';
 
     return (
-        <div className="space-y-3">
+        <div>
             <LocationBanner
                 campaignId={campaignId}
                 marker={marker}
-                bannerUrl={values.bannerUrl}
+                page={{ bannerUrl: values.bannerUrl, kind: values.kind }}
                 onBanner={editable ? (bannerUrl) => edit({ bannerUrl }) : undefined}
             />
             <LocationTabs active={tab} tabs={tabs} onSelect={setTab} />
-            <LocationTabPanel
-                campaignId={campaignId}
-                tab={tab}
-                marker={marker}
-                draft={{ values, edit: editable ? edit : undefined }}
-                collected={response.collected}
-                actions={actions}
-            />
-            <LocationSaveStatus
-                status={status}
-                reload={() => void draftActions.reload()}
-            />
+            <div className="space-y-4 px-5 pt-7 pb-4">
+                <LocationTabPanel
+                    campaignId={campaignId}
+                    tab={tab}
+                    marker={marker}
+                    draft={{ values, edit: editable ? edit : undefined }}
+                    collected={response.collected}
+                    actions={actions}
+                />
+                <LocationSaveStatus
+                    status={status}
+                    reload={() => void draftActions.reload()}
+                />
+            </div>
         </div>
     );
 }

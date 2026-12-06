@@ -1,14 +1,14 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Boxes } from 'lucide-react';
+import { Boxes, Lock } from 'lucide-react';
 
+import { LocationBook } from '../LocationBook';
 import { LocationRichEditor } from '../LocationRichEditor';
 import { LocationBattleTrackBlock } from './LocationBattleTrackBlock';
 import { LocationCollectedList } from './LocationCollectedList';
 
 import { EmptyState } from '@/components/common/states';
-import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import type { LocationDraftValues } from '@/lib/hooks/world';
 import { hasCollected, hasDoc } from '@/lib/utils/world/location-tabs';
@@ -62,18 +62,24 @@ export function LocationInsideTab({
                 </div>
             ) : null}
             {dm ? (
-                <LocationBattleTrackBlock
-                    campaignId={campaignId}
-                    links={dm.values}
-                    onChange={dm.edit}
-                />
+                <section className="space-y-3 pt-2">
+                    <h3 className="hud-label flex items-center gap-2">
+                        <span aria-hidden className="h-px flex-1 bg-hud-line" />
+                        <Lock className="size-3" aria-hidden />
+                        {t('dmOnly')}
+                        <span aria-hidden className="h-px flex-1 bg-hud-line" />
+                    </h3>
+                    <LocationBattleTrackBlock
+                        campaignId={campaignId}
+                        links={dm.values}
+                        onChange={dm.edit}
+                    />
+                </section>
             ) : null}
             {!onChange && hasManual ? (
-                <ScenarioBook variant="inline" theme="dark">
-                    <div className="text-hud-ink">
-                        <ScenarioRichText doc={inside} campaignId={campaignId} />
-                    </div>
-                </ScenarioBook>
+                <LocationBook>
+                    <ScenarioRichText doc={inside} campaignId={campaignId} />
+                </LocationBook>
             ) : null}
         </div>
     );

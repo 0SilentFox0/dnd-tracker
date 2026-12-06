@@ -84,7 +84,7 @@ const open = () =>
     );
 
 const tabNames = () =>
-    screen.queryAllByRole('button').map((b) => b.textContent ?? '');
+    screen.queryAllByRole('tab').map((b) => b.textContent ?? '');
 
 beforeEach(() => {
     vi.mocked(getLocationPage).mockResolvedValue(response(false));
@@ -180,6 +180,41 @@ describe('location page tabs', () => {
         );
         expect(
             await screen.findByText('worldLocation.tabs.inside')
+        ).toBeTruthy();
+    });
+
+    it('renders an accessible tab ribbon with roving keyboard selection', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(response(true));
+        open();
+
+        await screen.findByTestId('editor');
+
+        const tabs = screen.getAllByRole('tab');
+
+        expect(screen.getByRole('tablist')).toBeTruthy();
+        expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+        expect(tabs[0].getAttribute('tabindex')).toBe('0');
+        expect(tabs[1].getAttribute('tabindex')).toBe('-1');
+
+        fireEvent.keyDown(tabs[0], { key: 'ArrowRight' });
+
+        const after = screen.getAllByRole('tab');
+
+        expect(after[1].getAttribute('aria-selected')).toBe('true');
+        expect(
+            screen.getByRole('tabpanel').getAttribute('aria-labelledby')
+        ).toBe(after[1].id);
+    });
+
+    it('shows the title and a kind chip in the header', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(
+            response(false, { kind: 'city' })
+        );
+        open();
+
+        expect(await screen.findByRole('heading', { name: 'Town' })).toBeTruthy();
+        expect(
+            screen.getByText('worldLocation.templates.city.name')
         ).toBeTruthy();
     });
 });

@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 
+import { LocationBook } from './LocationBook';
 import { LocationGallery } from './LocationGallery';
 import { LocationRichEditor } from './LocationRichEditor';
 
-import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import type { RichDoc } from '@/types/scenario';
 
@@ -26,25 +26,19 @@ export function LocationLoreTab({
         <div className="space-y-4">
             {onChange ? (
                 <LocationRichEditor
+                    lore
                     campaignId={campaignId}
                     doc={doc}
                     onChange={onChange}
                 />
             ) : (
-                <ScenarioBook variant="inline" theme="dark">
-                    <div className="text-hud-ink">
-                        {doc.content.length ? (
-                            <ScenarioRichText
-                                doc={doc}
-                                campaignId={campaignId}
-                            />
-                        ) : (
-                            <p className="text-sm text-hud-muted">
-                                {t('empty')}
-                            </p>
-                        )}
-                    </div>
-                </ScenarioBook>
+                <LocationBook lore>
+                    {doc.content.length ? (
+                        <ScenarioRichText doc={doc} campaignId={campaignId} />
+                    ) : (
+                        <p className="text-sm text-hud-muted">{t('empty')}</p>
+                    )}
+                </LocationBook>
             )}
             <LocationGallery
                 campaignId={campaignId}

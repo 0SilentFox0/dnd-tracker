@@ -36,7 +36,8 @@
       "active": "Active",
       "completed": "Completed",
       "failed": "Failed"
-    }
+    },
+    "dmOnly": "DM only"
   },
   "gallery": {
     "title": "Gallery",
@@ -157,5 +158,9 @@
       "active": "Active",
       "completed": "Completed"
     }
+  },
+  "book": {
+    "read": "Read aloud",
+    "secret": "Secret · visible to the DM only"
   }
 }

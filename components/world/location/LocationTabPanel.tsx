@@ -3,6 +3,7 @@
 import { LocationFactsTab } from './facts/LocationFactsTab';
 import { LocationInsideTab } from './inside/LocationInsideTab';
 import { LocationLoreTab } from './LocationLoreTab';
+import { locationTabId, locationTabPanelId } from './LocationTabs';
 
 import type { LocationDraftValues } from '@/lib/hooks/world';
 import type {
@@ -11,7 +12,7 @@ import type {
     LocationTab,
 } from '@/types/world-location';
 
-export function LocationTabPanel({
+function TabContent({
     campaignId,
     tab,
     marker,
@@ -69,5 +70,17 @@ export function LocationTabPanel({
             }}
             onChange={edit && ((lore) => edit({ lore }))}
         />
+    );
+}
+
+export function LocationTabPanel(props: Parameters<typeof TabContent>[0]) {
+    return (
+        <div
+            role="tabpanel"
+            id={locationTabPanelId(props.tab)}
+            aria-labelledby={locationTabId(props.tab)}
+        >
+            <TabContent {...props} />
+        </div>
     );
 }

@@ -4,9 +4,9 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Editor } from '@tiptap/core';
 
+import { LocationBook } from './LocationBook';
 import { LocationEditorToolbar } from './LocationEditorToolbar';
 
-import { ScenarioBook } from '@/components/scenario/book/ScenarioBook';
 import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextEditor';
 import { Input } from '@/components/ui/input';
 import { useOptionalNotify } from '@/lib/hooks/common';
@@ -18,11 +18,13 @@ export function LocationRichEditor({
     campaignId,
     doc,
     label,
+    lore = false,
     onChange,
 }: {
     campaignId: string;
     doc: RichDoc;
     label?: string;
+    lore?: boolean;
     onChange: (doc: RichDoc) => void;
 }) {
     const t = useTranslations('world.location');
@@ -84,17 +86,15 @@ export function LocationRichEditor({
                     e.target.value = '';
                 }}
             />
-            <ScenarioBook variant="inline" theme="dark">
-                <div className="text-hud-ink">
-                    <RichTextEditor
-                        doc={doc}
-                        label={label ?? t('lore.editorLabel')}
-                        mentions={mentions}
-                        onChange={onChange}
-                        onReady={setEditor}
-                    />
-                </div>
-            </ScenarioBook>
+            <LocationBook lore={lore}>
+                <RichTextEditor
+                    doc={doc}
+                    label={label ?? t('lore.editorLabel')}
+                    mentions={mentions}
+                    onChange={onChange}
+                    onReady={setEditor}
+                />
+            </LocationBook>
         </div>
     );
 }
