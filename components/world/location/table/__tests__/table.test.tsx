@@ -186,6 +186,26 @@ describe('table expand modal', () => {
         expect(screen.getByRole('dialog')).toBeTruthy();
     });
 
+    it('flushes a pending write-back when the dialog closes', async () => {
+        const e = await mountEditor();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'worldLocation.table.expand' })
+        );
+        await screen.findByRole('dialog');
+
+        fireEvent.click(
+            screen.getAllByRole('button', {
+                name: 'worldLocation.table.rowAfter',
+            })[0]
+        );
+
+        fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        expect(rowCount(e)).toBe(3);
+    });
+
     it('closes the dialog', async () => {
         await mountEditor();
         fireEvent.click(
