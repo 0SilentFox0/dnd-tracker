@@ -11,7 +11,7 @@ import { HUD_SURFACE } from '@/components/hud/surface';
 import { HudPortalClassProvider } from '@/components/ui/portal-class';
 import { SideSheet } from '@/components/ui/side-sheet';
 import { useIsMobile } from '@/lib/hooks/common';
-import type { LocationMarkerRef } from '@/types/world-location';
+import type { LocationDmTabs, LocationMarkerRef } from '@/types/world-location';
 
 /** Mirrors DESKTOP_CLASS width; read by the map's top-right controls to step aside. */
 const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';
@@ -27,11 +27,13 @@ export function LocationPagePanel({
     marker,
     open,
     onOpenChange,
+    dm,
 }: {
     campaignId: string;
     marker: LocationMarkerRef;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    dm?: LocationDmTabs;
 }) {
     const t = useTranslations('world.location');
 
@@ -89,6 +91,7 @@ export function LocationPagePanel({
                         key={current.id}
                         campaignId={campaignId}
                         marker={current}
+                        dm={trail.length ? undefined : dm}
                         actions={{
                             onOpenMarker: (next) =>
                                 setTrail((p) => [...p, next]),

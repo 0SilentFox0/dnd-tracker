@@ -1,7 +1,8 @@
 {
   "tabs": {
     "facts": "Facts",
-    "inside": "Inside"
+    "inside": "Inside",
+    "settings": "Settings"
   },
   "facts": {
     "tags": "Tags",

@@ -22,8 +22,12 @@ export function visibleLocationTabs(input: {
     facts: LocationFacts;
     inside: RichDoc;
     collected: LocationCollected;
+    dm?: boolean;
 }): LocationTab[] {
-    if (input.canEdit) return ['lore', 'facts', 'inside'];
+    if (input.canEdit)
+        return input.dm
+            ? ['lore', 'facts', 'inside', 'notes', 'settings']
+            : ['lore', 'facts', 'inside'];
 
     const tabs: LocationTab[] = ['lore'];
 

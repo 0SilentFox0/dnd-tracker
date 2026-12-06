@@ -4,19 +4,14 @@ import type { WorldEditorData } from './useWorldEditorData';
 import type { WorldEditorTools } from './useWorldEditorTools';
 import type { useWorldSelection } from './useWorldSelection';
 
-import { useOpenMarkerDetails } from '@/lib/hooks/world/useOpenMarkerDetails';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import type { MapPoint, UpdateEnemyData } from '@/types/world';
+import type { UpdateEnemyData } from '@/types/world';
 
 interface Options {
     data: WorldEditorData;
     tools: WorldEditorTools;
     selection: ReturnType<typeof useWorldSelection>;
-    details: { open: boolean; set: (open: boolean) => void };
-    view: {
-        exitFullscreen: () => void;
-        focusPoint: (point: MapPoint, zoom?: number) => void;
-    };
+    details: { open: boolean };
 }
 
 export function useWorldEditorCards({
@@ -24,7 +19,6 @@ export function useWorldEditorCards({
     tools,
     selection,
     details,
-    view,
 }: Options) {
     const { markers, eyes, detail, enemyEditor } = data;
 
@@ -35,13 +29,6 @@ export function useWorldEditorCards({
     const selectedMarker = selectedId
         ? markers.find((m) => m.id === selectedId)
         : undefined;
-
-    const openDetails = useOpenMarkerDetails({
-        marker: selectedMarker,
-        exitFullscreen: view.exitFullscreen,
-        focusPoint: view.focusPoint,
-        setDetailsOpen: details.set,
-    });
 
     const bubbleOpen =
         tools.drawing.tool === 'select' &&
@@ -80,5 +67,5 @@ export function useWorldEditorCards({
             : undefined,
     };
 
-    return { card, enemy, openDetails };
+    return { card, enemy };
 }

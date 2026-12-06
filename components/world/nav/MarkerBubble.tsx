@@ -19,7 +19,7 @@ interface MarkerBubbleProps {
         'name' | 'description' | 'icon' | 'kind' | 'childMapId'
     >;
     actions: {
-        onMore(): void;
+        onMore?(): void;
         onOpenPage?(): void;
         onOpenMap?(): void;
         onClose(): void;
@@ -65,6 +65,7 @@ export function MarkerBubble({
                     <HudIconButton
                         size="sm"
                         tone="muted"
+                        data-tour="world.page"
                         aria-label={tPage('openPage')}
                         title={tPage('openPage')}
                         onClick={actions.onOpenPage}
@@ -72,16 +73,18 @@ export function MarkerBubble({
                         <BookOpen className="size-4" />
                     </HudIconButton>
                 ) : null}
-                <HudIconButton
-                    size="sm"
-                    tone="muted"
-                    data-tour="world.more"
-                    aria-label={t('more')}
-                    title={t('more')}
-                    onClick={actions.onMore}
-                >
-                    <PanelRight className="size-4" />
-                </HudIconButton>
+                {actions.onMore ? (
+                    <HudIconButton
+                        size="sm"
+                        tone="muted"
+                        data-tour="world.more"
+                        aria-label={t('more')}
+                        title={t('more')}
+                        onClick={actions.onMore}
+                    >
+                        <PanelRight className="size-4" />
+                    </HudIconButton>
+                ) : null}
                 {actions.onOpenMap ? (
                     <HudIconButton
                         size="sm"
@@ -169,21 +172,24 @@ export function MarkerBubble({
                         : BUBBLE_ACTIONS
                 )}
             >
-                <HudButton
-                    data-tour="world.more"
-                    className={bubbleButton(
-                        false,
-                        embedded
-                            ? 'min-h-11 border-hud-accent bg-hud-accent text-sm text-hud-accent-ink hover:bg-hud-accent-2'
-                            : undefined
-                    )}
-                    onClick={actions.onMore}
-                >
-                    <PanelRight className="size-3.5 shrink-0" aria-hidden />
-                    <span className="truncate">{t('more')}</span>
-                </HudButton>
+                {actions.onMore ? (
+                    <HudButton
+                        data-tour="world.more"
+                        className={bubbleButton(
+                            false,
+                            embedded
+                                ? 'min-h-11 border-hud-accent bg-hud-accent text-sm text-hud-accent-ink hover:bg-hud-accent-2'
+                                : undefined
+                        )}
+                        onClick={actions.onMore}
+                    >
+                        <PanelRight className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">{t('more')}</span>
+                    </HudButton>
+                ) : null}
                 {actions.onOpenPage ? (
                     <HudButton
+                        data-tour="world.page"
                         className={bubbleButton(false, mobileAction)}
                         onClick={actions.onOpenPage}
                     >

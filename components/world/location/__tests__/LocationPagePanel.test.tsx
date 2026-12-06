@@ -138,6 +138,58 @@ describe('LocationPagePanel', () => {
 
         expect(await screen.findByTestId('editor')).toBeTruthy();
     });
+
+    const dm = {
+        notes: <span>dm-notes-content</span>,
+        settings: <span>dm-settings-content</span>,
+    };
+
+    it('adds Notes and Settings tabs for the DM only', async () => {
+        vi.mocked(getLocationPage).mockResolvedValue(response(true));
+
+        render(
+            wrap(
+                <LocationPagePanel
+                    campaignId="c1"
+                    marker={marker}
+                    open
+                    onOpenChange={vi.fn()}
+                    dm={dm}
+                />
+            )
+        );
+
+        await screen.findByTestId('editor');
+
+        expect(screen.getAllByRole('tab')).toHaveLength(5);
+
+        fireEvent.click(document.getElementById('location-tab-notes')!);
+
+        expect(screen.getByText('dm-notes-content')).toBeTruthy();
+
+        fireEvent.click(document.getElementById('location-tab-settings')!);
+
+        expect(screen.getByText('dm-settings-content')).toBeTruthy();
+    });
+
+    it('ignores the DM tabs when the viewer cannot edit', async () => {
+        render(
+            wrap(
+                <LocationPagePanel
+                    campaignId="c1"
+                    marker={marker}
+                    open
+                    onOpenChange={vi.fn()}
+                    dm={dm}
+                />
+            )
+        );
+
+        await screen.findByText('Founded by dwarves');
+
+        expect(document.getElementById('location-tab-notes')).toBeNull();
+        expect(document.getElementById('location-tab-settings')).toBeNull();
+    });
 });
 
 describe('PlayerMarkerBubble page action', () => {

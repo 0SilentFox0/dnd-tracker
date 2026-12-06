@@ -60,7 +60,6 @@ function buildParts(page: EditorPage, d: WorldMapDetail): EditorParts {
                     key={marker.id}
                     marker={marker}
                     actions={{
-                        onMore: editor.actions.openDetails,
                         onClose: editor.selected.close,
                     }}
                 />

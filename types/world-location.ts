@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import type { RichDoc } from '@/types/scenario';
 import type { MarkerKind, WorldMarker } from '@/types/world';
 
@@ -72,7 +74,13 @@ export interface LocationPageResponse {
 
 export type LocationPageSaveResponse = Omit<LocationPageResponse, 'collected'>;
 
-export type LocationTab = 'lore' | 'facts' | 'inside';
+export type LocationTab = 'lore' | 'facts' | 'inside' | 'notes' | 'settings';
+
+/** DM-only tab content injected by the editor; absent for players and nested pages. */
+export interface LocationDmTabs {
+    notes: ReactNode;
+    settings: ReactNode;
+}
 
 export type LocationMarkerRef = Pick<WorldMarker, 'id' | 'name' | 'icon'> & {
     kind?: MarkerKind;

@@ -11,6 +11,7 @@ import { QueryState } from '@/components/common/states';
 import { useLocationPage, useLocationPageDraft } from '@/lib/hooks/world';
 import { visibleLocationTabs } from '@/lib/utils/world/location-tabs';
 import type {
+    LocationDmTabs,
     LocationMarkerRef,
     LocationPageResponse,
     LocationTab,
@@ -18,16 +19,20 @@ import type {
 
 type Actions = { onOpenMarker: (marker: LocationMarkerRef) => void };
 
+type DmTabs = LocationDmTabs | undefined;
+
 function LocationPageEditor({
     campaignId,
     marker,
     response,
     actions,
+    dm,
 }: {
     campaignId: string;
     marker: LocationMarkerRef;
     response: LocationPageResponse;
     actions: Actions;
+    dm: DmTabs;
 }) {
     const [selected, setTab] = useState<LocationTab>('lore');
 
@@ -44,6 +49,7 @@ function LocationPageEditor({
         facts: values.facts,
         inside: values.inside,
         collected: response.collected,
+        dm: !!dm,
     });
 
     const tab = tabs.includes(selected) ? selected : 'lore';
@@ -65,6 +71,7 @@ function LocationPageEditor({
                     draft={{ values, edit: editable ? edit : undefined }}
                     collected={response.collected}
                     actions={actions}
+                    dm={dm}
                 />
                 <LocationSaveStatus
                     status={status}
@@ -79,10 +86,12 @@ export function LocationPageBody({
     campaignId,
     marker,
     actions,
+    dm,
 }: {
     campaignId: string;
     marker: LocationMarkerRef;
     actions: Actions;
+    dm?: DmTabs;
 }) {
     const query = useLocationPage(campaignId, marker.id);
 
@@ -94,6 +103,7 @@ export function LocationPageBody({
                     marker={marker}
                     response={response}
                     actions={actions}
+                    dm={response.canEdit ? dm : undefined}
                 />
             )}
         </QueryState>

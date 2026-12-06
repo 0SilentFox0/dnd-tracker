@@ -168,13 +168,10 @@ vi.mock('@/components/world/editor/DmMarkerBubble', () => ({
     DmMarkerBubble: ({
         actions,
     }: {
-        actions: { onMore(): void; onClose(): void };
+        actions: { onClose(): void };
     }) => (
         <div>
             <span>bubble</span>
-            <button type="button" onClick={actions.onMore}>
-                more
-            </button>
             <button type="button" onClick={actions.onClose}>
                 close-bubble
             </button>
@@ -235,7 +232,7 @@ describe('WorldEditorPageClient', () => {
         expect(screen.getByText('travel-panel')).toBeTruthy();
     });
 
-    it('initialSelectedId показує бульбашку, «Докладніше» відкриває панель маркера', () => {
+    it('initialSelectedId показує бульбашку без окремої панелі маркера', () => {
         render(
             <WorldEditorPageClient
                 campaignId="c1"
@@ -247,11 +244,6 @@ describe('WorldEditorPageClient', () => {
 
         expect(screen.getByText('bubble')).toBeTruthy();
         expect(screen.queryByText('marker-panel')).toBeNull();
-
-        fireEvent.click(screen.getByText('more'));
-
-        expect(screen.getByText('marker-panel')).toBeTruthy();
-        expect(screen.queryByText('bubble')).toBeNull();
     });
 
     it('закриття бульбашки знімає вибір', () => {
@@ -342,15 +334,9 @@ describe('WorldEditorPageClient', () => {
                 />
             );
 
-        it('details close first, then the bubble: one step per press', () => {
+        it('Esc closes the bubble in one step', () => {
             renderSelected();
-            fireEvent.click(screen.getByText('more'));
 
-            expect(screen.getByText('marker-panel')).toBeTruthy();
-
-            esc();
-
-            expect(screen.queryByText('marker-panel')).toBeNull();
             expect(screen.getByText('bubble')).toBeTruthy();
 
             esc();

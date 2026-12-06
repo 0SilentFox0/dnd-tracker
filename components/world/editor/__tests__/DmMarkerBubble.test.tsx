@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
+import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DmMarkerBubble } from '../DmMarkerBubble';
@@ -13,20 +14,19 @@ import type { WorldMapSummary, WorldMarker } from '@/types/world';
 
 enableRealIntl();
 
-vi.mock('@/components/world/editor/maps/NewWorldMapDialog', () => ({
-    NewWorldMapDialog: ({
+vi.mock('@/components/world/location/LocationPagePanel', () => ({
+    LocationPagePanel: ({
         open,
-        parentMarker,
+        dm,
     }: {
         open: boolean;
-        parentMarker?: { id: string };
-    }) => (open ? <span>new-map:{parentMarker?.id}</span> : null),
+        dm?: { notes: ReactNode; settings: ReactNode };
+    }) => (open ? <div data-testid="page-panel">{dm ? 'dm-tabs' : ''}</div> : null),
 }));
 
-vi.mock('@/components/world/editor/MoveMapMenu', () => ({
-    MoveMapMenu: ({ map }: { map: { id: string } }) => (
-        <span>move-menu:{map.id}</span>
-    ),
+vi.mock('@/components/world/editor/panels/MarkerPageTabs', () => ({
+    MarkerNotesTab: () => <span>notes-tab</span>,
+    MarkerSettingsTab: () => <span>settings-tab</span>,
 }));
 
 const update = vi.fn();
@@ -51,7 +51,7 @@ const marker = (over: Partial<WorldMarker> = {}) =>
 
 const renderBubble = (
     m: WorldMarker,
-    actions = { onMore: vi.fn(), onClose: vi.fn() },
+    actions = { onClose: vi.fn() },
     layers: { id: string; name: string }[] = []
 ) => {
     const ctx = {
@@ -113,153 +113,52 @@ afterEach(() => {
 });
 
 describe('DmMarkerBubble', () => {
-    it('on desktop renders the compact label with More and Open', () => {
+    it('has no separate More entry; Open page is the single entry', () => {
         stubViewport(1280);
 
-        const actions = renderBubble(marker({ childMapId: 'm2' }));
+        renderBubble(marker());
 
+        expect(screen.queryByLabelText('Докладніше')).toBeNull();
         expect(screen.queryByLabelText('Назва')).toBeNull();
+        expect(screen.queryByTestId('page-panel')).toBeNull();
 
-        fireEvent.click(screen.getByLabelText('Докладніше'));
+        fireEvent.click(screen.getByLabelText('Відкрити сторінку'));
+
+        expect(screen.getByTestId('page-panel').textContent).toBe('dm-tabs');
+    });
+
+    it('on desktop opens the nested map from the compact label', () => {
+        stubViewport(1280);
+
+        renderBubble(marker({ childMapId: 'm2' }));
+
         fireEvent.click(screen.getByLabelText('Відкрити карту'));
 
-        expect(actions.onMore).toHaveBeenCalled();
         expect(openMap).toHaveBeenCalledWith('m2');
     });
 
-    it('offers the layer picker only when the map has layers', () => {
-        renderBubble(marker());
+    it('on a phone offers Open page and Open map, no inline form', () => {
+        stubViewport(500);
 
-        expect(screen.queryByRole('combobox', { name: 'Шар' })).toBeNull();
-
-        cleanup();
-        renderBubble(marker(), undefined, [{ id: 'l1', name: 'Море' }]);
-
-        expect(screen.getByRole('combobox', { name: 'Шар' })).toBeTruthy();
-    });
-
-    it('without a child map offers to create one for this marker', () => {
-        renderBubble(marker());
-
-        fireEvent.click(
-            screen.getByRole('button', {
-                name: 'Створити карту для цього місця',
-            })
-        );
-
-        expect(screen.getByText('new-map:k1')).toBeTruthy();
-        expect(screen.queryByText(/move-menu/)).toBeNull();
-    });
-
-    it('with a child map opens it and offers moving it', () => {
         renderBubble(marker({ childMapId: 'm2' }));
 
-        fireEvent.click(screen.getByRole('button', { name: 'Відкрити' }));
+        expect(screen.queryByLabelText('Назва')).toBeNull();
+        expect(
+            screen.getByRole('button', { name: 'Відкрити сторінку' })
+        ).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Відкрити карту' }));
 
         expect(openMap).toHaveBeenCalledWith('m2');
-        expect(screen.getByText('move-menu:m2')).toBeTruthy();
     });
 
-    it('saves the name on blur and the known-location switch', () => {
-        renderBubble(marker());
+    it('close goes through the actions', () => {
+        stubViewport(1280);
 
-        const input = screen.getByLabelText('Назва');
-
-        fireEvent.change(input, { target: { value: 'Столиця' } });
-        fireEvent.blur(input);
-
-        expect(update).toHaveBeenCalledWith({
-            id: 'k1',
-            data: { name: 'Столиця' },
-        });
-
-        fireEvent.click(screen.getByRole('switch'));
-
-        expect(update).toHaveBeenCalledWith({
-            id: 'k1',
-            data: { alwaysVisible: true },
-        });
-    });
-
-    it('redraw is offered only for zones', () => {
-        renderBubble(marker());
-
-        expect(
-            screen.queryByRole('button', { name: /Перемалювати/ })
-        ).toBeNull();
-
-        cleanup();
-        renderBubble(marker({ kind: 'zone' }));
-
-        expect(
-            screen.getByRole('button', { name: /Перемалювати/ })
-        ).toBeTruthy();
-    });
-
-    it('delete asks for confirmation first', async () => {
-        renderBubble(marker());
-
-        fireEvent.click(screen.getByRole('button', { name: /Видалити/ }));
-
-        expect(remove).not.toHaveBeenCalled();
-
-        await screen.findByText('Маркер буде видалено.');
-
-        fireEvent.click(
-            screen.getAllByRole('button', { name: 'Видалити' }).at(-1)!
-        );
-
-        await waitFor(() => expect(remove).toHaveBeenCalledWith('k1'));
-    });
-
-    it('Докладніше and close go through the actions', () => {
         const actions = renderBubble(marker());
 
-        fireEvent.click(screen.getByRole('button', { name: 'Докладніше' }));
         fireEvent.click(screen.getByRole('button', { name: 'Закрити' }));
 
-        expect(actions.onMore).toHaveBeenCalled();
         expect(actions.onClose).toHaveBeenCalled();
-    });
-
-    it('edits the public description in place', () => {
-        renderBubble(marker({ description: 'Старе' }));
-
-        const area = screen.getByLabelText('Опис');
-
-        fireEvent.change(area, { target: { value: 'Нове' } });
-        fireEvent.blur(area);
-
-        expect(update).toHaveBeenCalledWith({
-            id: 'k1',
-            data: { description: 'Нове' },
-        });
-    });
-
-    it('picks an icon for points and offers a colour for zones', () => {
-        renderBubble(marker());
-
-        expect(screen.getByRole('group', { name: 'Іконка' })).toBeTruthy();
-        expect(screen.queryByLabelText('Колір зони')).toBeNull();
-
-        cleanup();
-        renderBubble(marker({ kind: 'zone' }));
-
-        expect(screen.queryByRole('group', { name: 'Іконка' })).toBeNull();
-        expect(screen.getByLabelText('Колір зони')).toBeTruthy();
-    });
-
-    it('deletes the nested map after confirmation', async () => {
-        renderBubble(marker({ childMapId: 'm2' }));
-
-        fireEvent.click(screen.getByRole('button', { name: 'Видалити карту' }));
-
-        await screen.findByText(/Маркери й картинка карти будуть видалені/);
-
-        fireEvent.click(
-            screen.getAllByRole('button', { name: 'Видалити' }).at(-1)!
-        );
-
-        await waitFor(() => expect(removeMap).toHaveBeenCalledWith('m2'));
     });
 });

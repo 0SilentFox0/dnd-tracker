@@ -8,6 +8,7 @@ import { locationTabId, locationTabPanelId } from './LocationTabs';
 import type { LocationDraftValues } from '@/lib/hooks/world';
 import type {
     LocationCollected,
+    LocationDmTabs,
     LocationMarkerRef,
     LocationTab,
 } from '@/types/world-location';
@@ -19,6 +20,7 @@ function TabContent({
     draft,
     collected,
     actions,
+    dm,
 }: {
     campaignId: string;
     tab: LocationTab;
@@ -29,8 +31,13 @@ function TabContent({
     };
     collected: LocationCollected;
     actions: { onOpenMarker: (marker: LocationMarkerRef) => void };
+    dm?: LocationDmTabs;
 }) {
     const { values, edit } = draft;
+
+    if (dm && tab === 'notes') return dm.notes;
+
+    if (dm && tab === 'settings') return dm.settings;
 
     if (tab === 'facts')
         return (

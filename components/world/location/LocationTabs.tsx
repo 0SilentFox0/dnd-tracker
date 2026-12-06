@@ -26,6 +26,8 @@ export function LocationTabs({
 
     const tl = useTranslations('worldLocation.tabs');
 
+    const tn = useTranslations('world.notes');
+
     const roving = useRovingIndex({
         count: tabs.length,
         active: Math.max(tabs.indexOf(active), 0),
@@ -38,7 +40,8 @@ export function LocationTabs({
             role="tablist"
             aria-label={t('label')}
             onKeyDown={roving.onKeyDown}
-            className="relative z-10 mt-3 flex justify-center gap-1 border-b border-hud-rule px-4"
+            data-tour="world.page-tabs"
+            className="relative z-10 mt-3 flex flex-wrap justify-center gap-1 border-b border-hud-rule px-4"
         >
             {tabs.map((tab, i) => (
                 <HudButton
@@ -57,7 +60,11 @@ export function LocationTabs({
                             : 'text-hud-muted hover:text-hud-ink'
                     )}
                 >
-                    {tab === 'lore' ? t('lore') : tl(tab)}
+                    {tab === 'lore'
+                        ? t('lore')
+                        : tab === 'notes'
+                          ? tn('tabs')
+                          : tl(tab)}
                 </HudButton>
             ))}
         </div>

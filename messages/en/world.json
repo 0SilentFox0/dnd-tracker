@@ -280,11 +280,7 @@
     "more": "Read more",
     "openMap": "Open map",
     "close": "Close",
-    "createMap": "Create a map for this place",
-    "open": "Open",
-    "moveMap": "Move map…",
-    "redraw": "Redraw",
-    "mapBlock": "Nested map"
+    "moveMap": "Move map…"
   },
   "moveMap": {
     "title": "Move map to a place"
