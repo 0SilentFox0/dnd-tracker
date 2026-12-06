@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const lookupMock = vi.hoisted(() => vi.fn());
 
@@ -73,6 +73,10 @@ const req = (body: unknown) =>
     });
 
 describe('PATCH with an already stored external icon', () => {
+    beforeAll(async () => {
+        await import('@/app/api/campaigns/[id]/artifacts/[artifactId]/route');
+    }, 60_000);
+
     const fetchMock = vi.fn();
 
     beforeEach(() => {

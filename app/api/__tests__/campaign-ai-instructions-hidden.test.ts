@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CampaignStatus } from '@/lib/constants/campaigns';
 import { prisma } from '@/lib/db';
@@ -68,6 +68,14 @@ const campaignRow = {
 };
 
 describe('aiInstructions never reaches members', () => {
+    beforeAll(async () => {
+        await Promise.all([
+            import('@/app/api/campaigns/[id]/route'),
+            import('@/app/api/campaigns/route'),
+            import('@/app/api/campaigns/join/route'),
+        ]);
+    }, 60_000);
+
     beforeEach(() => vi.clearAllMocks());
 
     it('GET /api/campaigns/[id]', async () => {
