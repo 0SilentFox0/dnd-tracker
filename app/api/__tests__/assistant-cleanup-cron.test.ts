@@ -17,6 +17,11 @@ vi.mock('@/lib/server/notifications/cleanup', () => ({
 vi.mock('@/lib/server/battles/cleanup', () => ({
     cleanupBattleSnapshots: cleanupSnapshots,
 }));
+vi.mock('@/lib/server/world/location-file-sweep', () => ({
+    sweepAllOrphanLocationFiles: vi
+        .fn()
+        .mockResolvedValue({ locationFilesDeleted: 7 }),
+}));
 vi.mock('@/lib/server/ops/rollup', () => ({
     rollupAndPrune: vi.fn().mockResolvedValue(undefined),
 }));
@@ -55,6 +60,7 @@ describe('assistant cleanup cron route', () => {
             notificationsDeleted: 5,
             battleSnapshotsDeleted: 4,
             demoCopiesDeleted: 6,
+            locationFilesDeleted: 7,
         });
         expect(cleanup).toHaveBeenCalledOnce();
     });

@@ -14,7 +14,7 @@
   --night: var(--hud-info); --shade: var(--hud-muted);
   --tint-blood: color-mix(in srgb, var(--blood) 10%, transparent);
   --tint-verd: color-mix(in srgb, var(--verdigris) 10%, transparent);
-  --tint-gold: color-mix(in srgb, var(--gold) 10%, transparent);
+  --tint-gold: color-mix(in srgb, var(--hud-accent-fg) 10%, transparent);
   --tint-night: color-mix(in srgb, var(--night) 10%, transparent);
   --tint-shade: color-mix(in srgb, var(--shade) 10%, transparent);
   --tint-rust: color-mix(in srgb, var(--rust) 10%, transparent);

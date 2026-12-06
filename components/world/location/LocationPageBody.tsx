@@ -83,8 +83,7 @@ function LocationPageEditor({
             <div className="space-y-4 px-5 pt-7 pb-4">
                 <LocationTabPanel
                     campaignId={campaignId}
-                    idBase={idBase}
-                    tab={tab}
+                    tab={{ id: tab, idBase }}
                     marker={marker}
                     draft={{ values, edit: editable ? edit : undefined }}
                     collected={response.collected}

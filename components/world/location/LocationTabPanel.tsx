@@ -14,9 +14,8 @@ import type {
 } from '@/types/world-location';
 
 interface LocationTabPanelProps {
-    idBase: string;
     campaignId: string;
-    tab: LocationTab;
+    tab: { id: LocationTab; idBase: string };
     marker: LocationMarkerRef;
     draft: {
         values: LocationDraftValues;
@@ -29,7 +28,7 @@ interface LocationTabPanelProps {
 
 function TabContent({
     campaignId,
-    tab,
+    tab: { id: tab },
     marker,
     draft,
     collected,
@@ -86,11 +85,11 @@ function TabContent({
 export function LocationTabPanel(props: LocationTabPanelProps) {
     return (
         <div
-            key={props.tab}
+            key={props.tab.id}
             className="animate-[tab-panel-in_180ms_var(--ease-out)] motion-reduce:animate-none"
             role="tabpanel"
-            id={locationTabPanelId(props.idBase, props.tab)}
-            aria-labelledby={locationTabId(props.idBase, props.tab)}
+            id={locationTabPanelId(props.tab.idBase, props.tab.id)}
+            aria-labelledby={locationTabId(props.tab.idBase, props.tab.id)}
         >
             <TabContent {...props} />
         </div>

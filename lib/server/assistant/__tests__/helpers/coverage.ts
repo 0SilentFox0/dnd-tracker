@@ -723,6 +723,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'planned',
     },
     {
+        route: 'campaigns/[id]/world/enemies/[enemyId]/page',
+        methods: ['GET', 'PUT'],
+        task: 0,
+        adapter: 'world-map, backlog W1 in premerge-findings',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/world/markers',
         methods: ['POST'],
         task: 0,
