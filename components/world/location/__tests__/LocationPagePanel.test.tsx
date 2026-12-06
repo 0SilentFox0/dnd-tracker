@@ -271,7 +271,33 @@ describe('LocationPagePanel non-modal behaviour', () => {
         await screen.findByText('Founded by dwarves');
 
         expect(
-            screen.getByRole('dialog', { name: /dialog.title|Location page/ })
+            screen.getByRole('dialog', { name: 'Town' })
         ).toBeTruthy();
+    });
+
+    it('docks flush below the real header bottom and cleans up', async () => {
+        const header = document.createElement('header');
+
+        header.getBoundingClientRect = () => ({ bottom: 69 }) as DOMRect;
+        document.body.append(header);
+
+        const { unmount } = renderOpen();
+
+        await screen.findByText('Founded by dwarves');
+
+        expect(
+            document.documentElement.style.getPropertyValue(
+                '--world-location-top'
+            )
+        ).toBe('69px');
+
+        unmount();
+        header.remove();
+
+        expect(
+            document.documentElement.style.getPropertyValue(
+                '--world-location-top'
+            )
+        ).toBe('');
     });
 });

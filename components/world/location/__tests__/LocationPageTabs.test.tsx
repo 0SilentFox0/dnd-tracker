@@ -206,15 +206,16 @@ describe('location page tabs', () => {
         ).toBe(after[1].id);
     });
 
-    it('shows the title and a kind chip in the header', async () => {
+    it('shows the name once in the title row and a kind chip on the banner', async () => {
         vi.mocked(getLocationPage).mockResolvedValue(
             response(false, { kind: 'city' })
         );
         open();
 
-        expect(await screen.findByRole('heading', { name: 'Town' })).toBeTruthy();
         expect(
-            screen.getByText('worldLocation.templates.city.name')
+            await screen.findByText('worldLocation.templates.city.name')
         ).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'Town' })).toBeTruthy();
+        expect(screen.getAllByText('Town')).toHaveLength(1);
     });
 });

@@ -17,7 +17,7 @@ import type { LocationDmTabs, LocationMarkerRef } from '@/types/world-location';
 const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';
 
 const DESKTOP_CLASS =
-    'hud-form right-0 top-[var(--app-header-h)] w-[min(46rem,65vw)] min-w-[22rem]';
+    'hud-form right-0 top-[var(--world-location-top,var(--app-header-h))] w-[min(46rem,65vw)] min-w-[22rem]';
 
 const MOBILE_CLASS =
     'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0';
@@ -35,8 +35,6 @@ export function LocationPagePanel({
     onOpenChange: (open: boolean) => void;
     dm?: LocationDmTabs;
 }) {
-    const t = useTranslations('world.location');
-
     const tl = useTranslations('worldLocation');
 
     const tc = useTranslations('common.ui');
@@ -56,8 +54,27 @@ export function LocationPagePanel({
 
         root.style.setProperty('--world-location-w', PANEL_WIDTH);
 
+        const header = document.querySelector<HTMLElement>('header');
+
+        const syncTop = () =>
+            root.style.setProperty(
+                '--world-location-top',
+                `${Math.max(0, header?.getBoundingClientRect().bottom ?? 0)}px`
+            );
+
+        syncTop();
+
+        const observer = header ? new ResizeObserver(syncTop) : null;
+
+        if (header) observer?.observe(header);
+
+        window.addEventListener('resize', syncTop);
+
         return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', syncTop);
             root.style.removeProperty('--world-location-w');
+            root.style.removeProperty('--world-location-top');
         };
     }, [docked]);
 
@@ -70,7 +87,7 @@ export function LocationPagePanel({
 
                     onOpenChange(next);
                 }}
-                title={t('dialog.title')}
+                title={current.name}
                 closeLabel={tc('close')}
                 onInteractOutside={(e) => e.preventDefault()}
                 className={isMobile ? MOBILE_CLASS : DESKTOP_CLASS}

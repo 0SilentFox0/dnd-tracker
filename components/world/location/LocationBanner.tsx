@@ -93,9 +93,6 @@ export function LocationBanner({
                         {tt(`templates.${kind}.name`)}
                     </HudPill>
                 ) : null}
-                <h2 className="hud-sc text-2xl text-balance text-hud-ink">
-                    {marker.name}
-                </h2>
                 <div
                     aria-hidden
                     className="mx-auto flex w-40 items-center gap-2"
