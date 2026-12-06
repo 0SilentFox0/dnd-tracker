@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client';
+
 import { clericSpellNames,extraHeroSheets, upsertHero } from './heroes';
 import type { DemoIds } from './ids';
 import { json, named, type NamedRow, picked, targetId } from './lib';
@@ -48,6 +50,17 @@ function removeMissingSpellChoices(
                 : removeMissingSpellChoices(child, spellIds),
         ])
     );
+}
+
+export async function removeUserCreatedRows(
+    tx: Pick<Prisma.TransactionClient, 'character' | 'battleMap'>,
+    campaignId: string,
+    keepCharacterIds: string[]
+) {
+    await tx.character.deleteMany({
+        where: { campaignId, id: { notIn: keepCharacterIds } },
+    });
+    await tx.battleMap.deleteMany({ where: { campaignId } });
 }
 
 function rangerAtLevel20(bundle: Bundle, idMap: ReadonlyMap<string, string>) {
@@ -221,6 +234,11 @@ export async function copySrdLibraries(
 
     return prisma.$transaction(
         async (tx) => {
+            await removeUserCreatedRows(
+                tx,
+                campaignId,
+                Object.values(ids.characters)
+            );
             await tx.character.updateMany({
                 where: { campaignId },
                 data: {

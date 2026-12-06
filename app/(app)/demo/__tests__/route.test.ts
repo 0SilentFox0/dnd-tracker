@@ -10,7 +10,8 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/auth', () => ({ getSessionUserId: h.getSessionUserId }));
 vi.mock('@/lib/server/demo', () => ({ ensureDemoCopy: h.ensureDemoCopy }));
 
-const call = () => GET();
+const call = (headers?: Record<string, string>) =>
+    GET(new Request('http://x/demo', { headers }));
 
 const locationOf = (res: Response) =>
     new URL(res.headers.get('location') ?? '', 'http://x');
@@ -29,6 +30,15 @@ describe('GET /demo', () => {
         expect(res.status).toBe(307);
         expect(locationOf(res).pathname).toBe('/sign-in');
         expect(locationOf(res).searchParams.get('next')).toBe('/demo');
+        expect(h.ensureDemoCopy).not.toHaveBeenCalled();
+    });
+
+    it('does nothing for a router prefetch', async () => {
+        h.getSessionUserId.mockResolvedValue('u1');
+
+        const res = await call({ 'next-router-prefetch': '1' });
+
+        expect(res.status).toBe(204);
         expect(h.ensureDemoCopy).not.toHaveBeenCalled();
     });
 

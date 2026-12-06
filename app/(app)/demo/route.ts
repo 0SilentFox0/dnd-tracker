@@ -5,9 +5,15 @@ import { DEMO_FAILED_NOTICE } from '@/lib/utils/campaigns/notice';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-export async function GET() {
+export async function GET(request: Request) {
     const to = (path: string) =>
         new Response(null, { status: 307, headers: { Location: path } });
+
+    if (
+        request.headers.has('next-router-prefetch') ||
+        request.headers.get('purpose') === 'prefetch'
+    )
+        return new Response(null, { status: 204 });
 
     const userId = await getSessionUserId();
 

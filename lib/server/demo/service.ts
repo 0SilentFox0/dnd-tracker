@@ -18,23 +18,25 @@ import { buildDemoCampaign } from '@/lib/server/demo/seed/build';
 
 const STALE_PROVISIONING_MS = 120_000;
 
-const WAIT_TIMEOUT_MS = 30_000;
+const WAIT_TIMEOUT_MS = 25_000;
 
 const POLL_MS = 1000;
 
 const DEFAULT_MAX_IDLE_DAYS = 30;
 
-type CopyRow = { id: string; status: string; createdAt: Date };
+const CLEANUP_BATCH = 50;
+
+type CopyRow = { id: string; status: string; updatedAt: Date };
 
 const isReady = (row: CopyRow) => row.status !== DEMO_PROVISIONING_STATUS;
 
 const isStale = (row: CopyRow) =>
-    Date.now() - row.createdAt.getTime() > STALE_PROVISIONING_MS;
+    Date.now() - row.updatedAt.getTime() > STALE_PROVISIONING_MS;
 
 const findCopy = (userId: string) =>
     prisma.campaign.findUnique({
         where: { demoOwnerId: userId },
-        select: { id: true, status: true, createdAt: true },
+        select: { id: true, status: true, updatedAt: true },
     });
 
 const isOwnerClash = (error: unknown) =>
@@ -43,11 +45,38 @@ const isOwnerClash = (error: unknown) =>
     String(error.meta?.target ?? '').includes('demoOwnerId');
 
 async function populate(campaignId: string, userId: string) {
-    await buildDemoCampaign({ campaignId, userId });
-    await prisma.campaign.update({
-        where: { id: campaignId },
-        data: { status: CampaignStatus.ACTIVE },
+    try {
+        await buildDemoCampaign({ campaignId, userId });
+        await prisma.campaign.update({
+            where: { id: campaignId },
+            data: { status: CampaignStatus.ACTIVE },
+        });
+    } catch (error) {
+        // Epoch updatedAt makes the row claimable immediately by the next caller.
+        await prisma.campaign
+            .updateMany({
+                where: { id: campaignId, status: DEMO_PROVISIONING_STATUS },
+                data: { updatedAt: new Date(0) },
+            })
+            .catch(() => undefined);
+
+        throw error;
+    }
+}
+
+async function claimStale(campaignId: string) {
+    const now = new Date();
+
+    const { count } = await prisma.campaign.updateMany({
+        where: {
+            id: campaignId,
+            status: DEMO_PROVISIONING_STATUS,
+            updatedAt: { lt: new Date(now.getTime() - STALE_PROVISIONING_MS) },
+        },
+        data: { updatedAt: now },
     });
+
+    return count === 1;
 }
 
 async function createShell(userId: string) {
@@ -79,7 +108,7 @@ async function awaitCopy(userId: string): Promise<string> {
 
         if (isReady(row)) return row.id;
 
-        if (isStale(row)) {
+        if (isStale(row) && (await claimStale(row.id))) {
             await populate(row.id, userId);
 
             return row.id;
@@ -99,11 +128,7 @@ export async function ensureDemoCopy(
     if (existing) {
         if (isReady(existing)) return { campaignId: existing.id };
 
-        if (!isStale(existing)) return { campaignId: await awaitCopy(userId) };
-
-        await populate(existing.id, userId);
-
-        return { campaignId: existing.id };
+        return { campaignId: await awaitCopy(userId) };
     }
 
     let campaignId: string;
@@ -137,10 +162,21 @@ export async function resetDemoCopy({
     if (!campaign?.demoOwnerId || campaign.demoOwnerId !== userId)
         throw new DemoCopyForbiddenError();
 
-    await prisma.campaign.update({
-        where: { id: campaignId },
-        data: { status: DEMO_PROVISIONING_STATUS },
+    const { count } = await prisma.campaign.updateMany({
+        where: {
+            id: campaignId,
+            demoOwnerId: userId,
+            status: { not: DEMO_PROVISIONING_STATUS },
+        },
+        data: { status: DEMO_PROVISIONING_STATUS, updatedAt: new Date() },
     });
+
+    if (count === 0) {
+        await awaitCopy(userId);
+
+        return;
+    }
+
     await populate(campaignId, userId);
 }
 
@@ -175,11 +211,23 @@ export async function cleanupStaleDemoCopies(
             ],
         },
         select: { id: true, dmUserId: true },
+        take: CLEANUP_BATCH,
     });
 
-    for (const { id } of stale) await deleteCampaignRows(prisma, id);
+    const deletedOwners: string[] = [];
 
-    await invalidateCampaignLists(stale.map((c) => c.dmUserId));
+    try {
+        for (const { id, dmUserId } of stale) {
+            try {
+                await deleteCampaignRows(prisma, id);
+                deletedOwners.push(dmUserId);
+            } catch (error) {
+                console.error('Demo copy cleanup failed:', id, error);
+            }
+        }
+    } finally {
+        await invalidateCampaignLists(deletedOwners);
+    }
 
-    return { deleted: stale.length };
+    return { deleted: deletedOwners.length };
 }

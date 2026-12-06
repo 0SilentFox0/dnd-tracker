@@ -91,7 +91,7 @@ describe('demo copy service', () => {
             h.db.campaign.findUnique.mockResolvedValue({
                 id: 'c9',
                 status: 'active',
-                createdAt: new Date(0),
+                updatedAt: new Date(0),
             });
 
             await expect(ensureDemoCopy('u1')).resolves.toEqual({
@@ -109,17 +109,17 @@ describe('demo copy service', () => {
                 .mockResolvedValueOnce({
                     id: 'c2',
                     status: DEMO_PROVISIONING_STATUS,
-                    createdAt: new Date(NOW.getTime() - 1000),
+                    updatedAt: new Date(NOW.getTime() - 1000),
                 })
                 .mockResolvedValueOnce({
                     id: 'c2',
                     status: DEMO_PROVISIONING_STATUS,
-                    createdAt: new Date(NOW.getTime() - 1000),
+                    updatedAt: new Date(NOW.getTime() - 1000),
                 })
                 .mockResolvedValue({
                     id: 'c2',
                     status: 'active',
-                    createdAt: new Date(NOW.getTime() - 1000),
+                    updatedAt: new Date(NOW.getTime() - 1000),
                 });
 
             const promise = ensureDemoCopy('u1');
@@ -137,7 +137,7 @@ describe('demo copy service', () => {
                 .mockResolvedValue({
                     id: 'c2',
                     status: DEMO_PROVISIONING_STATUS,
-                    createdAt: new Date(NOW.getTime() - 1000),
+                    updatedAt: new Date(NOW.getTime() - 1000),
                 });
 
             const promise = ensureDemoCopy('u1');
@@ -148,25 +148,67 @@ describe('demo copy service', () => {
             await assertion;
         });
 
-        it('rebuilds a stale provisioning copy', async () => {
+        it('rebuilds a stale provisioning copy when the claim wins', async () => {
             h.db.campaign.findUnique.mockResolvedValue({
                 id: 'c3',
                 status: DEMO_PROVISIONING_STATUS,
-                createdAt: new Date(NOW.getTime() - 121_000),
+                updatedAt: new Date(NOW.getTime() - 121_000),
             });
+            h.db.campaign.updateMany.mockResolvedValue({ count: 1 });
 
             await expect(ensureDemoCopy('u1')).resolves.toEqual({
                 campaignId: 'c3',
             });
 
             expect(h.create).not.toHaveBeenCalled();
-            expect(h.build).toHaveBeenCalledWith({
-                campaignId: 'c3',
-                userId: 'u1',
+            expect(h.db.campaign.updateMany.mock.calls[0][0].where).toMatchObject({
+                id: 'c3',
+                status: DEMO_PROVISIONING_STATUS,
             });
+            expect(h.build).toHaveBeenCalledTimes(1);
             expect(h.db.campaign.update).toHaveBeenLastCalledWith({
                 where: { id: 'c3' },
                 data: { status: 'active' },
+            });
+        });
+
+        it('does not build when another caller claimed the stale row', async () => {
+            h.db.campaign.findUnique
+                .mockResolvedValueOnce({
+                    id: 'c3',
+                    status: DEMO_PROVISIONING_STATUS,
+                    updatedAt: new Date(NOW.getTime() - 121_000),
+                })
+                .mockResolvedValueOnce({
+                    id: 'c3',
+                    status: DEMO_PROVISIONING_STATUS,
+                    updatedAt: new Date(NOW.getTime() - 121_000),
+                })
+                .mockResolvedValue({
+                    id: 'c3',
+                    status: 'active',
+                    updatedAt: NOW,
+                });
+            h.db.campaign.updateMany.mockResolvedValue({ count: 0 });
+
+            const promise = ensureDemoCopy('u1');
+
+            await vi.advanceTimersByTimeAsync(2000);
+
+            await expect(promise).resolves.toEqual({ campaignId: 'c3' });
+            expect(h.build).not.toHaveBeenCalled();
+        });
+
+        it('makes a failed build claimable again', async () => {
+            h.db.campaign.findUnique.mockResolvedValue(null);
+            h.build.mockRejectedValue(new Error('boom'));
+            h.db.campaign.updateMany.mockResolvedValue({ count: 1 });
+
+            await expect(ensureDemoCopy('u1')).rejects.toThrow('boom');
+
+            expect(h.db.campaign.updateMany).toHaveBeenCalledWith({
+                where: { id: 'c1', status: DEMO_PROVISIONING_STATUS },
+                data: { updatedAt: new Date(0) },
             });
         });
     });
@@ -174,6 +216,7 @@ describe('demo copy service', () => {
     describe('resetDemoCopy', () => {
         it('rebuilds the owner copy', async () => {
             h.db.campaign.findUnique.mockResolvedValue({ demoOwnerId: 'u1' });
+            h.db.campaign.updateMany.mockResolvedValue({ count: 1 });
 
             await resetDemoCopy({ campaignId: 'c1', userId: 'u1' });
 
@@ -181,14 +224,51 @@ describe('demo copy service', () => {
                 campaignId: 'c1',
                 userId: 'u1',
             });
-            expect(h.db.campaign.update).toHaveBeenNthCalledWith(1, {
-                where: { id: 'c1' },
-                data: { status: DEMO_PROVISIONING_STATUS },
+            expect(h.db.campaign.updateMany).toHaveBeenCalledWith({
+                where: {
+                    id: 'c1',
+                    demoOwnerId: 'u1',
+                    status: { not: DEMO_PROVISIONING_STATUS },
+                },
+                data: { status: DEMO_PROVISIONING_STATUS, updatedAt: NOW },
             });
             expect(h.db.campaign.update).toHaveBeenLastCalledWith({
                 where: { id: 'c1' },
                 data: { status: 'active' },
             });
+        });
+
+        it('waits instead of building when a build is already running', async () => {
+            h.db.campaign.findUnique
+                .mockResolvedValueOnce({ demoOwnerId: 'u1' })
+                .mockResolvedValue({
+                    id: 'c1',
+                    status: 'active',
+                    updatedAt: NOW,
+                });
+            h.db.campaign.updateMany.mockResolvedValue({ count: 0 });
+
+            await resetDemoCopy({ campaignId: 'c1', userId: 'u1' });
+
+            expect(h.build).not.toHaveBeenCalled();
+        });
+
+        it('ensure during a reset does not start a second build', async () => {
+            h.db.campaign.findUnique.mockResolvedValue({
+                id: 'c1',
+                status: DEMO_PROVISIONING_STATUS,
+                updatedAt: new Date(NOW.getTime() - 1000),
+            });
+
+            const promise = ensureDemoCopy('u1');
+
+            const assertion = expect(promise).rejects.toThrow();
+
+            await vi.advanceTimersByTimeAsync(40_000);
+            await assertion;
+
+            expect(h.build).not.toHaveBeenCalled();
+            expect(h.db.campaign.updateMany).not.toHaveBeenCalled();
         });
 
         it('refuses a foreign copy', async () => {
@@ -233,6 +313,23 @@ describe('demo copy service', () => {
             });
             expect(h.deleteRows).toHaveBeenCalledTimes(2);
             expect(h.invalidate).toHaveBeenCalled();
+        });
+
+        it('continues past a failing delete and still invalidates', async () => {
+            h.db.campaign.findMany.mockResolvedValue([
+                { id: 'a', dmUserId: 'u1' },
+                { id: 'b', dmUserId: 'u2' },
+            ]);
+            h.deleteRows.mockRejectedValueOnce(new Error('fk'));
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+
+            await expect(cleanupStaleDemoCopies(NOW)).resolves.toEqual({
+                deleted: 1,
+            });
+
+            expect(h.deleteRows).toHaveBeenCalledTimes(2);
+            expect(h.invalidate).toHaveBeenCalledWith(['u2']);
+            expect(h.db.campaign.findMany.mock.calls[0][0].take).toBe(50);
         });
 
         it('honours maxIdleDays', async () => {

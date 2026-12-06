@@ -35,6 +35,11 @@ export async function buildDemoCampaign({
             rules: json(DEMO_RULES),
             allowPlayerEdit: false,
             mapLibraryEnabled: false,
+            coverImage: null,
+            xpMultiplier: 2.5,
+            friendlyFire: false,
+            critChoiceByDm: false,
+            aiInstructions: null,
         },
     });
 

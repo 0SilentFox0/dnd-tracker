@@ -158,7 +158,11 @@ export default async function CampaignsPage({
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <HudCard asChild tone="active" className={COVER_CARD}>
-                    <Link href="/demo" className="flex h-full flex-col">
+                    <Link
+                        href="/demo"
+                        prefetch={false}
+                        className="flex h-full flex-col"
+                    >
                         {cover(null)}
                         <div className="relative -mt-5 flex flex-1 flex-col gap-2 p-4">
                             <h2 className="hud-sc text-lg text-hud-ink">
