@@ -117,7 +117,7 @@ const testOk = (test: unknown, difficulty: unknown, by?: unknown): boolean =>
         (typeof difficulty === 'string' && difficulty in DIFFICULTY_SL));
 
 /** A caster cost rolls plain dice (`1d10`); any other token is an unknown variable */
-export const casterCostOk = (e: Record<string, unknown>): boolean =>
+const casterCostOk = (e: Record<string, unknown>): boolean =>
     !isRecord(e.casterCost) ||
     (typeof e.casterCost.damage === 'string' &&
         /^\d{1,2}d\d{1,3}$/.test(e.casterCost.damage));

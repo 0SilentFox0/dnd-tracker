@@ -104,7 +104,7 @@ const step = (key: string, value: number): MitigateStep => ({
 
 const totalLabel = textRef('battleWfrp.damage.total');
 
-export const isFireSpell = (
+const isFireSpell = (
     spell: SpellPowerSource,
     magic: SpellMagic,
     target: BattleParticipant

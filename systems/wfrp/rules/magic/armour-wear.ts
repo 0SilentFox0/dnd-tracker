@@ -7,7 +7,7 @@ import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 
-export type WfrpArmourWearEffect = Extract<WfrpEffect, { kind: 'wfrpArmourWear' }>;
+type WfrpArmourWearEffect = Extract<WfrpEffect, { kind: 'wfrpArmourWear' }>;
 
 /** Wears one random location that still carries matching armour; nothing happens when there is none */
 export function applyWfrpArmourWear(

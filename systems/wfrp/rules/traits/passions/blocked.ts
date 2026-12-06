@@ -1,7 +1,7 @@
 import { findFlags } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
-export type PsychKey = 'fear' | 'hatred' | 'animosity';
+type PsychKey = 'fear' | 'hatred' | 'animosity';
 
 /** `conditionImmunity` keys `fear`/`hatred`/`animosity` block one; `psychology` blocks all three; `all` blocks only Fear */
 export function psychBlocked(

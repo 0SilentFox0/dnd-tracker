@@ -9,13 +9,13 @@ import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 
-export interface CasterCost {
+interface CasterCost {
     damage: string;
     per: 'item';
 }
 
 /** Each removed item costs the caster its roll minus Fellowship bonus, never below zero */
-export function casterCostOf(
+function casterCostOf(
     cost: CasterCost,
     removed: number,
     caster: BattleParticipant,
