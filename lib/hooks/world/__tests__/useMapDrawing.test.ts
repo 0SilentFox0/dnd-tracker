@@ -28,11 +28,17 @@ const dblclick = (
     y: number
 ) => act(() => r.current.handlers.onMapDoubleClick?.({ x, y }));
 
-const key = (k: string, target: EventTarget = document.body) =>
+const codeOf = (k: string) => (k.length === 1 ? `Key${k.toUpperCase()}` : k);
+
+const key = (
+    k: string,
+    target: EventTarget = document.body,
+    code = codeOf(k)
+) =>
     act(
         () =>
             void target.dispatchEvent(
-                new KeyboardEvent('keydown', { key: k, bubbles: true })
+                new KeyboardEvent('keydown', { key: k, code, bubbles: true })
             )
     );
 
@@ -65,7 +71,7 @@ describe('useMapDrawing', () => {
         expect(result.current.tool).toBe('enemy');
 
         act(() => result.current.setTool('select'));
-        key('ч');
+        key('ч', document.body, 'KeyX');
         expect(result.current.tool).toBe('enemy');
     });
 
@@ -167,7 +173,7 @@ describe('useMapDrawing', () => {
 
         expect(result.current.tool).toBe('point');
 
-        key('я');
+        key('я', document.body, 'KeyZ');
 
         expect(result.current.tool).toBe('zone');
 

@@ -88,6 +88,7 @@ describe('useScenarioDraft', () => {
 
         expect(spy).toHaveBeenCalledWith({
             queryKey: locationPageKeys.all('c'),
+            refetchType: 'none',
         });
     });
 

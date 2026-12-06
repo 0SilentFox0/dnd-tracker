@@ -30,27 +30,27 @@ export function HeroEyesSelect({
 
     return (
         <ToolPopover
-                label={t('label')}
-                Icon={Eye}
-                active={value !== null}
-                hint={{ hotkey: VIEW_HOTKEYS.eyes, tip: tips('eyes') }}
-            >
-                <div role="radiogroup" aria-label={t('label')} className="grid">
-                    {options.map(({ id, name }) => (
-                        <HudButton
-                            key={id ?? 'dm'}
-                            role="radio"
-                            aria-checked={id === value}
-                            onClick={() => onChange(id)}
-                            className={cn(
-                                'truncate rounded-lg px-2 py-2 text-left text-sm hover:bg-hud-raised',
-                                id === value && 'text-hud-accent-fg'
-                            )}
-                        >
-                            {name}
-                        </HudButton>
-                    ))}
-                </div>
+            label={t('label')}
+            Icon={Eye}
+            active={value !== null}
+            hint={{ hotkey: VIEW_HOTKEYS.eyes, tip: tips('eyes') }}
+        >
+            <div role="radiogroup" aria-label={t('label')} className="grid">
+                {options.map(({ id, name }) => (
+                    <HudButton
+                        key={id ?? 'dm'}
+                        role="radio"
+                        aria-checked={id === value}
+                        onClick={() => onChange(id)}
+                        className={cn(
+                            'truncate rounded-lg px-2 py-2 text-left text-sm hover:bg-hud-raised',
+                            id === value && 'text-hud-accent-fg'
+                        )}
+                    >
+                        {name}
+                    </HudButton>
+                ))}
+            </div>
         </ToolPopover>
     );
 }

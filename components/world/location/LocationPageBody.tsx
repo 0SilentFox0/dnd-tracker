@@ -38,7 +38,12 @@ function LocationPageEditor({
 
     const [selected, setTab] = useState<LocationTab>('lore');
 
-    const { values, edit, status, actions: draftActions } = useLocationPageDraft({
+    const {
+        values,
+        edit,
+        status,
+        actions: draftActions,
+    } = useLocationPageDraft({
         campaignId,
         markerId: marker.id,
         enemy: marker.enemy,
@@ -63,9 +68,16 @@ function LocationPageEditor({
                 campaignId={campaignId}
                 marker={marker}
                 page={{ bannerUrl: values.bannerUrl, kind: values.kind }}
-                onBanner={editable ? (bannerUrl) => edit({ bannerUrl }) : undefined}
+                onBanner={
+                    editable ? (bannerUrl) => edit({ bannerUrl }) : undefined
+                }
             />
-            <LocationTabs idBase={idBase} active={tab} tabs={tabs} onSelect={setTab} />
+            <LocationTabs
+                idBase={idBase}
+                active={tab}
+                tabs={tabs}
+                onSelect={setTab}
+            />
             <div className="space-y-4 px-5 pt-7 pb-4">
                 <LocationTabPanel
                     campaignId={campaignId}

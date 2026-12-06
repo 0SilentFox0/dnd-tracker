@@ -62,7 +62,7 @@ export async function sweepOrphanLocationFiles(
 }
 
 export async function sweepAllOrphanLocationFiles(): Promise<{
-    locationFilesDeleted: number
+    locationFilesDeleted: number;
 }> {
     const maps = await prisma.worldMap.findMany({
         select: { campaignId: true },
@@ -74,7 +74,11 @@ export async function sweepAllOrphanLocationFiles(): Promise<{
     for (const { campaignId } of maps) {
         const { deleted } = await sweepOrphanLocationFiles(campaignId).catch(
             (err) => {
-                logger.warn('[world] location file sweep failed', { campaignId }, err);
+                logger.warn(
+                    '[world] location file sweep failed',
+                    { campaignId },
+                    err
+                );
 
                 return { deleted: 0 };
             }

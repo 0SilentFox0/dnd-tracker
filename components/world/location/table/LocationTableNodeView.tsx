@@ -13,11 +13,7 @@ import { LocationTableModal } from './LocationTableModal';
 import { LocationTableModalEditor } from './LocationTableModalEditor';
 import { TableToolbar } from './TableToolbar';
 
-export function LocationTableNodeView({
-    editor,
-    node,
-    getPos,
-}: NodeViewProps) {
+export function LocationTableNodeView({ editor, node, getPos }: NodeViewProps) {
     const [open, setOpen] = useState(false);
 
     const editing = useEditorState({

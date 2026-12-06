@@ -40,9 +40,9 @@ const imageSrcs = (node: RichNode): string[] => [
 function locationImagesOwned(
     campaignId: string,
     patch: {
-        lore?: RichDoc
-        inside?: RichDoc
-        facts?: { text: RichDoc }
+        lore?: RichDoc;
+        inside?: RichDoc;
+        facts?: { text: RichDoc };
     }
 ) {
     return [patch.lore, patch.inside, patch.facts?.text].every(
@@ -55,10 +55,10 @@ function locationImagesOwned(
 }
 
 type PreviousPage = {
-    bannerUrl: string | null
-    gallery: string[]
-    battleIds: string[]
-    trackIds: string[]
+    bannerUrl: string | null;
+    gallery: string[];
+    battleIds: string[];
+    trackIds: string[];
 };
 
 const EMPTY_PREVIOUS: PreviousPage = {

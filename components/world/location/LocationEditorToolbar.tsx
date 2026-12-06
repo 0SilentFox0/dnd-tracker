@@ -84,97 +84,102 @@ export function LocationEditorToolbar({
             data-slot="location-editor-bar"
             className="sticky -top-4 z-10 -mx-5 border-b border-hud-line bg-hud-panel px-5 py-1"
         >
-        <HudToolbar label={t('formatting')} className="rounded-none border-0 bg-transparent p-0">
-            <Tool
-                label={t('heading')}
-                active={state?.heading}
-                disabled={off}
-                onClick={() => run(toggleLocationHeading)}
+            <HudToolbar
+                label={t('formatting')}
+                className="rounded-none border-0 bg-transparent p-0"
             >
-                <Heading3 className="size-4" />
-            </Tool>
-            <Tool
-                label={t('list')}
-                active={state?.list}
-                disabled={off}
-                onClick={() =>
-                    run((e) => e.chain().focus().toggleBulletList().run())
-                }
-            >
-                <List className="size-4" />
-            </Tool>
-            <TableInsertPicker
-                disabled={off}
-                onInsert={({ rows, cols, header }) =>
-                    run((e) =>
-                        e
-                            .chain()
-                            .focus()
-                            .insertTable({
-                                rows,
-                                cols,
-                                withHeaderRow: header,
-                            })
-                            .run()
-                    )
-                }
-            />
-            <Tool
-                label={t('secret')}
-                active={state?.secret}
-                disabled={off}
-                onClick={() =>
-                    run((e) => e.chain().focus().toggleMark('secret').run())
-                }
-            >
-                <VenetianMask className="size-4" />
-            </Tool>
-            <Tool
-                label={t('readAloud')}
-                active={state?.read}
-                disabled={off}
-                onClick={() =>
-                    run((e) => e.chain().focus().toggleWrap('readAloud').run())
-                }
-            >
-                <Megaphone className="size-4" />
-            </Tool>
-            <Tool
-                label={t('callout')}
-                active={state?.callout}
-                disabled={off}
-                onClick={() =>
-                    run((e) =>
-                        e
-                            .chain()
-                            .focus()
-                            .toggleWrap('callout', {
-                                kind: 'event',
-                                tag: tCallouts('event'),
-                            })
-                            .run()
-                    )
-                }
-            >
-                <Flag className="size-4" />
-            </Tool>
-            <Tool
-                label={t('image')}
-                disabled={off || image.busy}
-                onClick={image.onInsert}
-            >
-                <ImagePlus className="size-4" />
-            </Tool>
-            <Tool
-                label={t('mention')}
-                disabled={off}
-                onClick={() =>
-                    run((e) => e.chain().focus().insertContent('@').run())
-                }
-            >
-                <AtSign className="size-4" />
-            </Tool>
-        </HudToolbar>
+                <Tool
+                    label={t('heading')}
+                    active={state?.heading}
+                    disabled={off}
+                    onClick={() => run(toggleLocationHeading)}
+                >
+                    <Heading3 className="size-4" />
+                </Tool>
+                <Tool
+                    label={t('list')}
+                    active={state?.list}
+                    disabled={off}
+                    onClick={() =>
+                        run((e) => e.chain().focus().toggleBulletList().run())
+                    }
+                >
+                    <List className="size-4" />
+                </Tool>
+                <TableInsertPicker
+                    disabled={off}
+                    onInsert={({ rows, cols, header }) =>
+                        run((e) =>
+                            e
+                                .chain()
+                                .focus()
+                                .insertTable({
+                                    rows,
+                                    cols,
+                                    withHeaderRow: header,
+                                })
+                                .run()
+                        )
+                    }
+                />
+                <Tool
+                    label={t('secret')}
+                    active={state?.secret}
+                    disabled={off}
+                    onClick={() =>
+                        run((e) => e.chain().focus().toggleMark('secret').run())
+                    }
+                >
+                    <VenetianMask className="size-4" />
+                </Tool>
+                <Tool
+                    label={t('readAloud')}
+                    active={state?.read}
+                    disabled={off}
+                    onClick={() =>
+                        run((e) =>
+                            e.chain().focus().toggleWrap('readAloud').run()
+                        )
+                    }
+                >
+                    <Megaphone className="size-4" />
+                </Tool>
+                <Tool
+                    label={t('callout')}
+                    active={state?.callout}
+                    disabled={off}
+                    onClick={() =>
+                        run((e) =>
+                            e
+                                .chain()
+                                .focus()
+                                .toggleWrap('callout', {
+                                    kind: 'event',
+                                    tag: tCallouts('event'),
+                                })
+                                .run()
+                        )
+                    }
+                >
+                    <Flag className="size-4" />
+                </Tool>
+                <Tool
+                    label={t('image')}
+                    disabled={off || image.busy}
+                    onClick={image.onInsert}
+                >
+                    <ImagePlus className="size-4" />
+                </Tool>
+                <Tool
+                    label={t('mention')}
+                    disabled={off}
+                    onClick={() =>
+                        run((e) => e.chain().focus().insertContent('@').run())
+                    }
+                >
+                    <AtSign className="size-4" />
+                </Tool>
+            </HudToolbar>
         </div>
     );
 }

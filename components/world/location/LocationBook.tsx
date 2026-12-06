@@ -24,7 +24,10 @@ export function LocationBook({
     };
 
     return (
-        <div className={cn('loc-book', lore && 'loc-book--lore')} style={labels}>
+        <div
+            className={cn('loc-book', lore && 'loc-book--lore')}
+            style={labels}
+        >
             <ScenarioBook variant="inline" theme="dark">
                 {children}
             </ScenarioBook>

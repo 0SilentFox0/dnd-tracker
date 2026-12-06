@@ -29,12 +29,13 @@ export function LocationBattleTrackBlock({
 
     const { battleIds, trackIds } = links;
 
-    const { battles, tracks, actions, pending, error, retry } = useLocationLinks({
-        campaignId,
-        battleIds,
-        trackIds,
-        enabled: true,
-    });
+    const { battles, tracks, actions, pending, error, retry } =
+        useLocationLinks({
+            campaignId,
+            battleIds,
+            trackIds,
+            enabled: true,
+        });
 
     const add = (key: 'battleIds' | 'trackIds', id: string | undefined) => {
         if (id && !links[key].includes(id))

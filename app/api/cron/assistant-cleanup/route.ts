@@ -33,11 +33,13 @@ export async function GET(request: Request) {
 
         const demoCopies = await cleanupStaleDemoCopies();
 
-        const locationFiles = await sweepAllOrphanLocationFiles().catch((err) => {
-            logger.warn('[world] location sweep failed', {}, err);
+        const locationFiles = await sweepAllOrphanLocationFiles().catch(
+            (err) => {
+                logger.warn('[world] location sweep failed', {}, err);
 
-            return { locationFilesDeleted: 0 };
-        });
+                return { locationFilesDeleted: 0 };
+            }
+        );
 
         await rollupAndPrune(new Date(), { lookbackHours: 47 }).catch((err) =>
             logger.warn('[ops] rollup safety net failed', {}, err)

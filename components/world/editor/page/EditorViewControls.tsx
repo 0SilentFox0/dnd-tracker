@@ -57,7 +57,15 @@ export function EditorViewControls({
                 changeEyes(ids[(ids.indexOf(eyes.asHeroId) + 1) % ids.length]);
             }
         },
-        [mode, dialogs.tree, layers.panel, canLayers, heroes, changeEyes, eyes.asHeroId]
+        [
+            mode,
+            dialogs.tree,
+            layers.panel,
+            canLayers,
+            heroes,
+            changeEyes,
+            eyes.asHeroId,
+        ]
     );
 
     useViewHotkeys(true, run);

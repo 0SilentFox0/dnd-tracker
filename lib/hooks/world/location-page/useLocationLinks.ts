@@ -15,13 +15,18 @@ export interface LocationLinkRow<T> {
     item: T | null;
 }
 
-const byId = <T extends { id: string }>(ids: string[], items: T[] | undefined) => {
+const byId = <T extends { id: string }>(
+    ids: string[],
+    items: T[] | undefined
+) => {
     const map = new Map(items?.map((i) => [i.id, i]));
 
-    return ids.map((id): LocationLinkRow<T> => ({
-        id,
-        item: map.get(id) ?? null,
-    }));
+    return ids.map(
+        (id): LocationLinkRow<T> => ({
+            id,
+            item: map.get(id) ?? null,
+        })
+    );
 };
 
 export function useLocationLinks({
@@ -52,7 +57,9 @@ export function useLocationLinks({
     const lookup = useMemo(
         () => ({
             battles: briefs.data
-                ? new Map<string, BattleBrief>(briefs.data.map((b) => [b.id, b]))
+                ? new Map<string, BattleBrief>(
+                      briefs.data.map((b) => [b.id, b])
+                  )
                 : null,
             show: null,
         }),
@@ -63,8 +70,7 @@ export function useLocationLinks({
         campaignId,
         control,
         lookup,
-        onError: (error) =>
-            void notify(errorMessage(error, t('battleFailed'))),
+        onError: (error) => void notify(errorMessage(error, t('battleFailed'))),
     });
 
     return {

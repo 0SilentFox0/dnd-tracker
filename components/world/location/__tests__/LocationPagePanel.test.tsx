@@ -163,11 +163,16 @@ describe('LocationPagePanel', () => {
 
         expect(screen.getAllByRole('tab')).toHaveLength(5);
 
-        fireEvent.click(document.getElementById('location-tab-notes')!);
+        const tabByName = (name: string) =>
+            screen
+                .getAllByRole('tab')
+                .find((t) => t.id.endsWith(`-tab-${name}`))!;
+
+        fireEvent.click(tabByName('notes'));
 
         expect(screen.getByText('dm-notes-content')).toBeTruthy();
 
-        fireEvent.click(document.getElementById('location-tab-settings')!);
+        fireEvent.click(tabByName('settings'));
 
         expect(screen.getByText('dm-settings-content')).toBeTruthy();
     });
@@ -270,9 +275,7 @@ describe('LocationPagePanel non-modal behaviour', () => {
         renderOpen();
         await screen.findByText('Founded by dwarves');
 
-        expect(
-            screen.getByRole('dialog', { name: 'Town' })
-        ).toBeTruthy();
+        expect(screen.getByRole('dialog', { name: 'Town' })).toBeTruthy();
     });
 
     it('docks flush below the real header bottom and cleans up', async () => {
