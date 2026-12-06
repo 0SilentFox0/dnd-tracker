@@ -74,6 +74,10 @@ vi.mock('@/lib/i18n/translator', () => ({
 vi.mock('@/lib/db', () => ({
     prisma: { ...h, $transaction: (fn: (db: typeof h) => unknown) => fn(h) },
 }));
+vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+    assertCanCreateCampaign: vi.fn(),
+    canCreateCampaign: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(),
 }));

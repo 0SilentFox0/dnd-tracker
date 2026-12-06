@@ -9,6 +9,10 @@ const db = vi.hoisted(() => ({
 const kvDel = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: db }));
+vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+    assertCanCreateCampaign: vi.fn(),
+    canCreateCampaign: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('@/lib/cache/kv', () => ({ kvDel, kvGet: vi.fn(), kvSet: vi.fn() }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireAuth: vi.fn(),

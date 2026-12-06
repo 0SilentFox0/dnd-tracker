@@ -6,6 +6,7 @@ import { kvGet, kvSet } from '@/lib/cache/kv';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { createCampaignSchema } from '@/lib/schemas';
+import { assertCanCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
 import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
 import { listUserCampaigns } from '@/lib/server/campaigns/read-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
@@ -36,6 +37,8 @@ export async function POST(request: Request) {
         if (daily) return daily;
 
         await ensureDbUser(authUser);
+
+        await assertCanCreateCampaign(userId);
 
         const created = await createCampaignForUser(userId, data, {
             locale: await getRequestLocale(),

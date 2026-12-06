@@ -36,6 +36,7 @@
   "forbidden": "Not enough permissions",
   "notFound": "Not found",
   "campaignNotFound": "Campaign not found",
+  "campaignLimit": "You can own only one campaign. Delete the existing one to create a new one",
   "arcaneRecoveryUnavailable": "The hero has no Arcane Recovery",
   "arcaneRecoveryUsed": "Arcane Recovery already used — until a long rest",
   "arcaneRecoveryInvalid": "Invalid slot choice for Arcane Recovery",

@@ -15,6 +15,7 @@ import { CampaignRole } from '@/lib/constants/campaigns';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { RouteScope } from '@/lib/i18n/route-scope';
 import { getTranslator } from '@/lib/i18n/translator';
+import { canCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
 import {
     isDbUnreachable,
     listCampaignsForUser,
@@ -71,8 +72,13 @@ export default async function CampaignsPage({
 
     let data: Awaited<ReturnType<typeof listCampaignsForUser>>;
 
+    let canCreate: boolean;
+
     try {
-        data = await listCampaignsForUser(userId, archived);
+        [data, canCreate] = await Promise.all([
+            listCampaignsForUser(userId, archived),
+            canCreateCampaign(userId),
+        ]);
     } catch (error: unknown) {
         console.error('Error fetching campaigns:', error);
 
@@ -137,16 +143,22 @@ export default async function CampaignsPage({
                         </Link>
                     </Button>
                     <JoinCampaignDialog />
-                    <Button
-                        size="lg"
-                        className="flex-1 border border-hud-line sm:flex-none"
-                        asChild
-                    >
-                        <Link href="/campaigns/new">
-                            <Plus aria-hidden />
-                            {t('page.new')}
-                        </Link>
-                    </Button>
+                    {canCreate ? (
+                        <Button
+                            size="lg"
+                            className="flex-1 border border-hud-line sm:flex-none"
+                            asChild
+                        >
+                            <Link href="/campaigns/new">
+                                <Plus aria-hidden />
+                                {t('page.new')}
+                            </Link>
+                        </Button>
+                    ) : (
+                        <span className="text-sm text-hud-muted">
+                            {t('page.limitReached')}
+                        </span>
+                    )}
                 </div>
             </header>
 

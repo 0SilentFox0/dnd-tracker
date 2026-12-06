@@ -6,6 +6,7 @@ import {
     importCampaignSchema,
     MAX_BUNDLE_BYTES,
 } from '@/lib/schemas/templates';
+import { assertCanCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
 import { ensureDbUser } from '@/lib/server/users/db-user';
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
         }
 
         await ensureDbUser(authUser);
+
+        await assertCanCreateCampaign(userId);
 
         const { campaign, warnings } = await createCampaignFromBundle({
             userId,

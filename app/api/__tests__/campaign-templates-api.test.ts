@@ -39,6 +39,10 @@ vi.mock('@/lib/db', () => ({
         get: (target, key: string) => target[key] ?? { groupBy: m.groupBy },
     }),
 }));
+vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+    assertCanCreateCampaign: vi.fn(),
+    canCreateCampaign: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('@/lib/cache/kv', () => ({
     kvDel: m.kvDel,
     kvGet: vi.fn(),

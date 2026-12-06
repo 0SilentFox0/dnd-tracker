@@ -20,7 +20,9 @@ fakeModule('@/lib/db', () => ({
         campaign: {
             findMany: (...args: unknown[]) => findMany(...args),
             findUnique: (...args: unknown[]) => findUnique(...args),
+            count: async () => 0,
         },
+        user: { findUnique: async () => ({ id: 'owner', email: null }) },
     },
 }));
 

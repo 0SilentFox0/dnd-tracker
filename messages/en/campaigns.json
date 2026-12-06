@@ -2,6 +2,7 @@
   "page": {
     "title": "My Campaigns",
     "new": "New Campaign",
+    "limitReached": "Limit: one own campaign plus the demo",
     "templates": "My templates",
     "dbError": {
       "title": "Database connection error",

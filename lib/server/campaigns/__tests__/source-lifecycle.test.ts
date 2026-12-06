@@ -30,6 +30,10 @@ vi.mock('@/lib/db', async () => {
         ),
     };
 });
+vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+    assertCanCreateCampaign: vi.fn(),
+    canCreateCampaign: vi.fn().mockResolvedValue(true),
+}));
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(),
 }));

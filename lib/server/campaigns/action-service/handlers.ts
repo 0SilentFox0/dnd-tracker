@@ -1,3 +1,4 @@
+import { assertCanCreateCampaign } from '../campaign-limit';
 import { createCampaignForUser } from '../create-campaign';
 import { loadCampaignMembers, removeCampaignMember } from './members';
 import { deleteCampaign, updateCampaignSettings } from './settings';
@@ -64,6 +65,8 @@ async function createFromSource(
             : undefined;
 
     const data = creation ?? parseInput(cloneCampaignSchema, input);
+
+    await assertCanCreateCampaign(actor.userId);
 
     const created = await createCampaignForUser(
         actor.userId,

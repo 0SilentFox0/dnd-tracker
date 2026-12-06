@@ -36,6 +36,7 @@
   "forbidden": "Недостатньо прав",
   "notFound": "Не знайдено",
   "campaignNotFound": "Кампанію не знайдено",
+  "campaignLimit": "Можна мати лише одну власну кампанію. Видаліть наявну, щоб створити нову",
   "arcaneRecoveryUnavailable": "У героя немає Arcane Recovery",
   "arcaneRecoveryUsed": "Arcane Recovery вже використано — до довгого відпочинку",
   "arcaneRecoveryInvalid": "Некоректний вибір слотів для Arcane Recovery",
