@@ -10,7 +10,9 @@ import { entryReaches } from './attribute-tags';
 import { applyWfrpBodyEffects } from './body-effects';
 import { applyWfrpCleanse } from './cleanse';
 import { withConditionRule } from './condition-rules';
+import { applyDisarmMarker, DISARM_CONDITION } from './disarm-marker';
 import { wfrpResistTest } from './resist-test';
+import { applyWfrpSlay } from './slay';
 import type { WfrpConditionRule } from './spell-state';
 
 import {
@@ -200,6 +202,30 @@ export function wfrpLoreAttribute(
             );
         }
     }
+
+    for (const entry of attributesOf(magic).filter(
+        (e) => e.condition === DISARM_CONDITION
+    ))
+        for (const id of targetIds) {
+            const target = participants.find((p) => p.basicInfo.id === id);
+
+            if (
+                !target ||
+                !entryReaches(entry, target) ||
+                resists(entry.resist, target, participants, messages, cast, caster, rules)
+            )
+                continue;
+
+            participants = replaceParticipant(
+                participants,
+                applyDisarmMarker(target, round, messages)
+            );
+        }
+
+    const slain = applyWfrpSlay(participants, cast?.effects ?? [], targetIds);
+
+    participants = slain.participants;
+    messages.push(...slain.messages);
 
     let itemsSpent = 0;
 

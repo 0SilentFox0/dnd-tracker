@@ -52,15 +52,19 @@ export function applyGrantAbilities({
     optionIndex,
     castSl,
 }: GrantAbilityInput): void {
+    const affected = targetIds.filter((id) => {
+        const o = outcomes?.get(id);
+
+        return !o || (!o.skip && !o.negateEffects);
+    });
+
     for (const { effect, slot } of grantAbilitiesOf(effects, optionIndex)) {
         const holders =
             effect.target === 'self'
-                ? [casterId]
-                : targetIds.filter((id) => {
-                      const o = outcomes?.get(id);
-
-                      return !o || (!o.skip && !o.negateEffects);
-                  });
+                ? effect.onSuccess && affected.length === 0
+                    ? []
+                    : [casterId]
+                : affected;
 
         const timedKey = `${ability.key}#${slot}@${casterId}`;
 

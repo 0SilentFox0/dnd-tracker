@@ -233,6 +233,12 @@ export const WfrpAilmentSchema = z.strictObject({
     casterCost: opaque(CasterCostSchema).optional(),
 });
 
+export const WfrpSlaySchema = z.strictObject({
+    kind: z.literal('wfrpSlay'),
+    ifZeroWounds: z.literal(true).optional(),
+    noRaise: z.literal(true).optional(),
+});
+
 export const WfrpArmourWearSchema = z.strictObject({
     kind: z.literal('wfrpArmourWear'),
     amount: small(1, 3),
@@ -395,6 +401,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpCritSchema,
     WfrpCorruptionSchema,
     WfrpAilmentSchema,
+    WfrpSlaySchema,
     WfrpArmourWearSchema,
     WfrpOnCritTakenSchema,
     WfrpNoFortuneSchema,

@@ -24,6 +24,6 @@ describe('OpenAPI 4f-2', () => {
     });
 
     it('stays compact', () => {
-        expect(json(doc).length).toBeLessThan(224_900); // 11b wfrpDenyAdvantage + wfrpPassion slAfterKill + weapon onHit ~0.6 KB; 11b wfrpSuffocate + wfrpChannelGain + castMod rangeFt + ward fire ~0.8 KB; 11b anchoredZone radius cast + applyCondition strength ~0.15 KB; 11b wfrpArmourWear + onlyAtZero + ifClean ~0.2 KB; 11a wfrpCleanse ~0.95 KB; 10d wfrpSpellList + wfrpDowntimeMod ~2 KB; 10c map effects ~2 KB; 10a utility mode enum ~0.5 KB; 5h-1 trait effects ~1.4 KB, 5h-2 rules.tables ~7.2 KB, 5h-4 downtime actions, 5h-3 mutation slots ~2 KB, 5h-3 corruption actions ~0 KB (total ~193.7 KB), 9b weaponOverride ~1.2 KB, 9b wfrpWeaponQuality ~1.4 KB, 8a zone/terrain fields + suppressConditions ~7 KB
+        expect(json(doc).length).toBeLessThan(225_400); // 11b2 wfrpSlay + grant onSuccess + slPenaltyPer ~0.45 KB; 11b wfrpDenyAdvantage + wfrpPassion slAfterKill + weapon onHit ~0.6 KB; 11b wfrpSuffocate + wfrpChannelGain + castMod rangeFt + ward fire ~0.8 KB; 11b anchoredZone radius cast + applyCondition strength ~0.15 KB; 11b wfrpArmourWear + onlyAtZero + ifClean ~0.2 KB; 11a wfrpCleanse ~0.95 KB; 10d wfrpSpellList + wfrpDowntimeMod ~2 KB; 10c map effects ~2 KB; 10a utility mode enum ~0.5 KB; 5h-1 trait effects ~1.4 KB, 5h-2 rules.tables ~7.2 KB, 5h-4 downtime actions, 5h-3 mutation slots ~2 KB, 5h-3 corruption actions ~0 KB (total ~193.7 KB), 9b weaponOverride ~1.2 KB, 9b wfrpWeaponQuality ~1.4 KB, 8a zone/terrain fields + suppressConditions ~7 KB
     });
 });

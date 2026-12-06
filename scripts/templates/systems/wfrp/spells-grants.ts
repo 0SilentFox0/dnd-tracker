@@ -20,6 +20,7 @@ import {
     WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
     WfrpRerollSchema,
+    WfrpSlaySchema,
     WfrpSuffocateSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
@@ -199,6 +200,9 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     if (e.kind === 'wfrpArmourWear' && WfrpArmourWearSchema.safeParse(e).success)
         return 'body';
 
+    if (e.kind === 'wfrpSlay' && WfrpSlaySchema.safeParse(e).success)
+        return 'body';
+
     if (e.kind === 'anchoredZone') return 'zone';
 
     if (e.kind === 'summon') return 'summon';
@@ -214,6 +218,19 @@ export const choiceEffectOk = (o: Record<string, unknown>): boolean =>
     (o.kind === 'heal' && JSON.stringify(o.amount) === JSON.stringify({ spellRoll: 100 })) ||
     (o.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(o).success && casterCostOk(o)) ||
     (o.kind === 'wfrpAilment' && bodyEffectOk(o));
+
+/** A chooseOne of self grants earned by a won opposed test, cast on an enemy */
+export const isRiderChoice = (e: Record<string, unknown>): boolean =>
+    e.kind === 'chooseOne' &&
+    Array.isArray(e.options) &&
+    e.options.length > 0 &&
+    e.options.every(
+        (o) =>
+            isRecord(o) &&
+            o.kind === 'grantAbility' &&
+            o.target === 'self' &&
+            o.onSuccess === true
+    );
 
 /** A ranged cast aura (`rangeFt`) only makes sense for casts aimed into the area */
 export const castModOk = (e: Record<string, unknown>): boolean =>

@@ -98,6 +98,8 @@ const FORMULA_ROWS = [
     'fang-and-feather-speech',
     'carrion-cloud',
     'reaper-blade',
+    'slip-grip',
+    'unmake-minor-fiend',
     'last-whisper',
     'dusk-shroud',
     'cinder-mantle',

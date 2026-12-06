@@ -146,6 +146,8 @@ export interface ResistTestCtx {
     test: string;
     difficulty?: string;
     opposed?: boolean;
+    /** The target's test loses 1 SL per this many SL of the cast */
+    slPenaltyPer?: number;
     castSl: number;
     rules: Ruleset;
     map?: BattleMapConfig | null;

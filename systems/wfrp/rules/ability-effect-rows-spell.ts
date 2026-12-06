@@ -131,3 +131,24 @@ export const denyAdvantage = {
     },
     defaults: { attackerTags: ['undead'] },
 } as const;
+
+export const slay = {
+    kind: 'wfrpSlay',
+    row: {
+        kind: 'wfrpSlay',
+        static: false,
+        pickable: false,
+        fields: [
+            { name: 'ifZeroWounds', input: 'toggle', optional: true },
+            { name: 'noRaise', input: 'toggle', optional: true },
+        ],
+        describe: (e: Of<'wfrpSlay'>): Segment[] => [
+            seg('summary.effects.wfrpSlay', {
+                zero: e.ifZeroWounds ? 'yes' : 'no',
+                noRaise: e.noRaise ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: {},
+} as const;

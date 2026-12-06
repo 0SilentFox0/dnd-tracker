@@ -17,6 +17,7 @@ import {
     cleanse,
     denyAdvantage,
     fortune,
+    slay,
     spellList,
     suffocate,
 } from './ability-effect-rows-spell';
@@ -475,5 +476,6 @@ export const WFRP_EFFECT_ROWS = [
     suffocate,
     channelGain,
     denyAdvantage,
+    slay,
     downtimeMod,
 ] as const satisfies readonly SystemEffectRowInput[];

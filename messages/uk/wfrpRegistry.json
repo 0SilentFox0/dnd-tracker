@@ -309,6 +309,13 @@
         }
       }
     },
+    "wfrpSlay": {
+      "label": "WFRP: Страта",
+      "fields": {
+        "ifZeroWounds": "Лише ціль на 0 Ран",
+        "noRaise": "Не може бути піднята як нежить"
+      }
+    },
     "wfrpArmourWear": {
       "label": "WFRP: Знос броні",
       "fields": {
@@ -470,6 +477,7 @@
       "wfrpCrit": "{op, select, stabilise {Стабілізує вмираючого} other {Лікує {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}}}",
       "wfrpCorruption": "Порча {delta}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
+      "wfrpSlay": "Страчує ціль{zero, select, yes { на 0 Ран} other {}}{noRaise, select, yes { (не піднімається як нежить)} other {}}",
       "wfrpArmourWear": "Зношує {soft, select, yes {м'яку броню} other {броню}} на {amount} AP на випадковій локації",
       "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани",
       "wfrpNoFortune": "Не може витрачати Fortune",

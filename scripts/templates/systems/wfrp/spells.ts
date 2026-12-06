@@ -7,6 +7,7 @@ import {
     CHAR_STAT_KEYS,
     choiceEffectOk,
     grantMiscOk,
+    isRiderChoice,
     isSelfCleanse,
     onCritTakenOk,
     type SupportEffect,
@@ -30,6 +31,7 @@ import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
 } from '@/systems/wfrp/rules/magic/constants';
+import { DISARM_CONDITION } from '@/systems/wfrp/rules/magic/disarm-marker';
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
@@ -339,6 +341,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
 interface EffectKinds {
     power: string | null;
     choiceAlly: boolean;
+    riderChoice: boolean;
     supports: SupportEffect[];
 }
 
@@ -361,7 +364,12 @@ function riderKindOf(e: Record<string, unknown>): string | null {
 }
 
 function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
-    const found: EffectKinds = { power: null, choiceAlly: false, supports: [] };
+    const found: EffectKinds = {
+        power: null,
+        choiceAlly: false,
+        riderChoice: false,
+        supports: [],
+    };
 
     let powers = 0;
 
@@ -392,6 +400,8 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
                 if (options.some((o) => o.kind === 'heal')) found.power ??= 'heal';
 
                 if (options.some(choiceEffectOk)) found.choiceAlly = true;
+
+                if (isRiderChoice(rec)) found.riderChoice = true;
             }
 
             if (support === 'grant') grantIssues(rec, issues);
@@ -498,6 +508,8 @@ function targetingIssues(
                   ? kind === 'self'
                   : support === 'body'
                       ? true
+                      : support === 'choice' && effect.riderChoice
+                        ? kind === 'enemy'
                       : support === 'choice' && effect.choiceAlly
                         ? kind === 'self' || kind === 'ally'
                         : support === 'fortune' ||
@@ -621,6 +633,12 @@ function resolutionIssues(resolution: unknown, issues: string[]) {
         issues.push(
             `systemTest difficulty "${String(r.difficulty)}" is not a wfrp difficulty`
         );
+
+    if (
+        r.slPenaltyPer !== undefined &&
+        !(Number.isInteger(r.slPenaltyPer) && (r.slPenaltyPer as number) >= 1)
+    )
+        issues.push('systemTest slPenaltyPer must be a positive integer');
 
     if (r.onPass !== undefined && r.onPass !== 'none' && r.onPass !== 'half')
         issues.push(`systemTest onPass "${String(r.onPass)}" is not allowed`);
@@ -777,6 +795,8 @@ export function spellIssues(row: Row): string[] {
 
     for (const entry of attribute ?? []) {
         const condition = String(entry.condition);
+
+        if (condition === DISARM_CONDITION) continue;
 
         if (!(WFRP_CONDITION_KEYS as readonly string[]).includes(condition))
             issues.push(

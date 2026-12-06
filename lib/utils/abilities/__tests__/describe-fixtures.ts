@@ -285,6 +285,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpCrit', op: 'heal', count: 1, perSl: 2 },
     { kind: 'wfrpCorruption', delta: -1, perSl: 2 },
     { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', when: 'wounded' },
+    { kind: 'wfrpSlay', ifZeroWounds: true, noRaise: true },
     { kind: 'wfrpArmourWear', amount: 1, material: 'soft', location: 'random' },
     {
         kind: 'wfrpOnCritTaken',

@@ -28,6 +28,7 @@ import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
+import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import {
     type SpellMagic,
     SpellMagicSchema,
@@ -264,6 +265,7 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         test: z.string().min(1).max(40),
         difficulty: z.string().max(20).optional(),
         opposed: z.boolean().optional(),
+        slPenaltyPer: z.number().int().min(1).max(6).optional(),
         onPass: z.enum(['none', 'half']).default('none'),
     }),
     z.object({
@@ -388,6 +390,7 @@ export const GrantAbilitySchema = z
         duration: DurationSchema,
         useCasterDc: z.literal(true).optional(),
         consumeOnUse: z.literal(true).optional(),
+        onSuccess: z.literal(true).optional(),
         saveEnds: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
         markers: z
             .array(
@@ -611,13 +614,6 @@ export const TransformSchema = z
             });
     });
 
-const GrantSpellSchema = z.object({
-    kind: z.literal('grantSpell'),
-    maxLevel: z.number().int().min(0).max(9),
-    onOption: z.number().int().min(0).max(6).optional(),
-    duration: DurationSchema,
-});
-
 const PhantomSchema = z.object({ kind: z.literal('phantom') });
 
 const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
@@ -643,7 +639,7 @@ const ChooseOneSchema = z.object({
             ])
         )
         .min(2)
-        .max(7),
+        .max(10),
 });
 
 const SPELL_ONLY_EFFECTS = [

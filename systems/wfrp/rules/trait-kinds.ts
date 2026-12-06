@@ -94,6 +94,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpSuffocate',
     'wfrpChannelGain',
     'wfrpDenyAdvantage',
+    'wfrpSlay',
     'wfrpDowntimeMod',
 ];
 
