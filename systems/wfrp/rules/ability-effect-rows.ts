@@ -13,10 +13,14 @@ import {
     reroll,
 } from './ability-effect-rows-mods';
 import {
+    attackGate,
     channelGain,
     cleanse,
     denyAdvantage,
     fortune,
+    invisible,
+    martyr,
+    slay,
     spellList,
     suffocate,
 } from './ability-effect-rows-spell';
@@ -475,5 +479,9 @@ export const WFRP_EFFECT_ROWS = [
     suffocate,
     channelGain,
     denyAdvantage,
+    slay,
+    martyr,
+    invisible,
+    attackGate,
     downtimeMod,
 ] as const satisfies readonly SystemEffectRowInput[];

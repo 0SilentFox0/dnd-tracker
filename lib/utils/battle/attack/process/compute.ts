@@ -81,6 +81,7 @@ export interface ComputeHitDamageResult {
     damageSteps: DamageStep[];
     oldHp: number;
     afterHit?: MitigateResult['afterHit'];
+    redirectTo?: string;
 }
 
 export function computeHitDamage(
@@ -319,6 +320,7 @@ export function computeHitDamage(
         damageSteps: state.steps,
         oldHp: updatedTarget.combatStats.currentHp,
         ...(mitigated?.afterHit && { afterHit: mitigated.afterHit }),
+        ...(mitigated?.redirectTo && { redirectTo: mitigated.redirectTo }),
     };
 }
 
@@ -413,6 +415,7 @@ function mitigateHit(
     rows: DamageRow[];
     afterHit?: MitigateResult['afterHit'];
     attackerUpdate?: MitigateResult['attackerUpdate'];
+    redirectTo?: string;
 } | null {
     const { margin, location, totalAttackValue } = params.attackRoll;
 
@@ -429,6 +432,7 @@ function mitigateHit(
             attackRoll: totalAttackValue,
             attack: params.attack,
             map: params.map,
+            participants: params.allParticipants,
             rng: params.rng ?? Math.random,
             ...(params.offTurn && { offTurn: true }),
         },
@@ -464,5 +468,6 @@ function mitigateHit(
         rows,
         afterHit: result.afterHit,
         attackerUpdate: result.attackerUpdate,
+        ...(result.redirectTo && { redirectTo: result.redirectTo }),
     };
 }

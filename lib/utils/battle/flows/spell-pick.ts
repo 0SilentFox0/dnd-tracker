@@ -24,7 +24,11 @@ import {
     modeTargetHiddenText,
 } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
-import { cellPushOf, inputDiceOf } from '@/lib/utils/battle/spell/cast/state';
+import {
+    cellPushOf,
+    fixedTeleportFeet,
+    inputDiceOf,
+} from '@/lib/utils/battle/spell/cast/state';
 import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/picks-slot';
 import {
@@ -246,9 +250,9 @@ export function buildSpellPick(
         maxTargets,
     } = pickShape({ caster, s, rules, onMap, base, opts });
 
-    const teleportFeet = s.spellEffects?.find(
-        (e) => e.kind === 'teleportSelf'
-    )?.feet;
+    const teleportFeet = fixedTeleportFeet(
+        s.spellEffects?.find((e) => e.kind === 'teleportSelf')
+    );
 
     const targetRange = 'range' in targeting ? targeting.range : undefined;
 

@@ -6,6 +6,7 @@ import {
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import {
     appendToInitiativeEnd,
@@ -249,7 +250,23 @@ export async function applyAbilitySummons(
                 },
             };
 
-            const weakened = banish(next, withOwner);
+            const beside = req.atTargetId
+                ? findParticipant(next, req.atTargetId)?.battleData.position
+                : undefined;
+
+            const cell =
+                opts.map && beside
+                    ? nearestStandable(opts.map, next, withOwner, beside)
+                    : null;
+
+            const placed = cell
+                ? {
+                      ...withOwner,
+                      battleData: { ...withOwner.battleData, position: cell },
+                  }
+                : withOwner;
+
+            const weakened = banish(next, placed);
 
             const started = req.startCondition
                 ? applyStartCondition(

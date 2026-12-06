@@ -69,6 +69,8 @@ export const WFRP_ERRORS = {
     NO_FATE: 'wfrpErrors.noFate',
     FOREIGN_CAREER: 'wfrpErrors.foreignCareer',
     DISPEL_USED: 'wfrpErrors.dispelUsed',
+    TARGET_INVISIBLE: 'wfrpErrors.targetInvisible',
+    GATE_FAILED: 'wfrpErrors.gateFailed',
 } as const;
 
 export type WfrpErrorKey = (typeof WFRP_ERRORS)[keyof typeof WFRP_ERRORS];

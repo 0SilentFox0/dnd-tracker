@@ -19,7 +19,10 @@ import { canonOvercastDamage } from '@/systems/wfrp/rules/magic/cast-test/target
 import { fortuneGateBlocked } from '@/systems/wfrp/rules/magic/fortune-spell';
 import { overcastExtension } from '@/systems/wfrp/rules/magic/overcast';
 import { prayerExtension, prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
+import { isInvisible, withoutInvisibility } from '@/systems/wfrp/rules/magic/targetable';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
+import type { BattleParticipant } from '@/types/battle';
+import type { GridPoint } from '@/types/battle-grid';
 
 export {
     castTargetOf,
@@ -107,6 +110,9 @@ export function wfrpCastTest(ctx: CastTestCtx): CastTestResult {
             },
         }),
         lines: castLines(ctx, s, r, over),
-        ...(casterUpdate && { casterUpdate }),
+        ...((casterUpdate || isInvisible(ctx.caster)) && {
+            casterUpdate: (p: BattleParticipant, final?: { targets: readonly GridPoint[] }) =>
+                withoutInvisibility(casterUpdate ? casterUpdate(p, final) : p),
+        }),
     };
 }

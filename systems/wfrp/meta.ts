@@ -76,10 +76,10 @@ export const WFRP_META = {
         },
         budgetKb: {
             packs: {
-                battle: 8.70,
-                characterSheet: 9.83,
+                battle: 8.89,
+                characterSheet: 10.02,
                 contentLibrary: 9.5,
-                abilityDisplay: 4.85,
+                abilityDisplay: 5.21,
             },
             pages: { character: 4, dmCharacter: 4, dmCharacters: 2 },
         },

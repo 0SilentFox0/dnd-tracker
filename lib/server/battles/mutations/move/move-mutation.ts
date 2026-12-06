@@ -2,6 +2,7 @@ import type { z } from 'zod';
 
 import { mazeMove } from './maze-move';
 import { resolveMover } from './resolve-mover';
+import { settleWalk } from './settle-walk';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { moveSchema } from '@/lib/schemas/battles';
@@ -171,23 +172,17 @@ function walkMove(
 
         const path = pathFrom(search, mover, data.to) ?? [];
 
-        const ended = runTurnHooks(
-            ruleSystemOf(rules).combat.turn?.onMoveEnd ?? [],
-            {
-                participants: replaceParticipant(participants, moved),
-                round: ctx.scene.round,
-                rng: rngOf(ctx),
-                rules,
-                map,
-                mover: moved,
-                start: mover.battleData.position ?? null,
-                path,
-                cost,
-            }
-        );
+        const settled = settleWalk({
+            ctx,
+            map,
+            participants,
+            mover,
+            moved,
+            path,
+            cost,
+        });
 
-        const landed =
-            findParticipant(ended.participants, moved.basicInfo.id) ?? moved;
+        const { landed } = settled;
 
         const reached =
             cellKey(landed.battleData.position ?? data.to) === cellKey(data.to);
@@ -198,10 +193,10 @@ function walkMove(
                 : null;
 
         return finishMove(ctx, {
-            participants: ended.participants,
+            participants: settled.participants,
             moved: landed,
             hazard,
-            messages: ended.messages,
+            messages: settled.messages,
             events: [],
             from: mover.battleData.position,
             trail: { from: mover.battleData.position, path: reached ? path : [] },

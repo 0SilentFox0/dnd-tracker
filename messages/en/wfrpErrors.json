@@ -68,5 +68,7 @@
   "noFortune": "The hero has no Fortune",
   "noFate": "The hero has no Fate",
   "foreignCareer": "The career does not belong to this campaign",
-  "dispelUsed": "Already tried to dispel this round"
+  "dispelUsed": "Already tried to dispel this round",
+  "targetInvisible": "The target is invisible and cannot be chosen",
+  "gateFailed": "The test failed: choose a different target or action"
 }

@@ -45,7 +45,7 @@ function resolveSystemTest(
 
     if (resolution.kind !== 'systemTest') return null;
 
-    const { test, difficulty, opposed, onPass } = resolution;
+    const { test, difficulty, opposed, slPenaltyPer, onPass } = resolution;
 
     const resist = ruleSystemOf(flow.ctx.rules).magic.tested?.resistTest;
 
@@ -58,6 +58,7 @@ function resolveSystemTest(
         test,
         difficulty,
         opposed,
+        slPenaltyPer,
         castSl: state.castMargin ?? 0,
         rules: flow.ctx.rules,
         map: flow.ctx.map,

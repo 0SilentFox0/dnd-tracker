@@ -19,6 +19,7 @@ import { wfrpCastReaction } from './dispel-reaction';
 import { wfrpMiscast } from './miscast';
 import { wfrpResistTest } from './resist-test';
 import { wfrpSoakSpellDamage, wfrpSpellPower } from './spell-damage';
+import { wfrpTargetable } from './targetable';
 
 import type { CreatureSize } from '@/lib/constants/monster';
 import { textRef } from '@/lib/utils/battle/kit';
@@ -110,5 +111,6 @@ export const WFRP_MAGIC: RuleSystemMagic = {
     spellPower: wfrpSpellPower,
     soakSpellDamage: wfrpSoakSpellDamage,
     targetHasTag,
+    targetable: wfrpTargetable,
     targetSize: (target) => WFRP_TO_5E[canonSizeOfParticipant(target)],
 };

@@ -7,6 +7,7 @@ import {
     spellIssues,
     unitSpellIssues,
 } from '../spells';
+import { castValueIssues } from '../spells-grants';
 
 const emberDart: Row = {
     name: 'Fixture Dart',
@@ -384,6 +385,46 @@ describe('summon and chooseOne', () => {
 
     const issuesOf = (r: Row) => spellIssues(r).join('\n');
 
+    it('lets an enemy-side summon through only with at: target', () => {
+        const area = { kind: 'area', side: 'enemy', maxTargets: 3, range: 60 };
+
+        const dur = { duration: { rounds: { formula: 'wpb' } } };
+
+        expect(
+            spellIssues(row([{ ...summon, at: 'target', ...dur }], area))
+        ).toEqual([]);
+        expect(
+            spellIssues(
+                row([{ ...summon, at: 'target', ...dur }], {
+                    kind: 'enemy',
+                    range: 60,
+                })
+            )
+        ).toEqual([]);
+        expect(issuesOf(row([summon], area))).toContain(
+            'does not fit a summon spell'
+        );
+        expect(
+            issuesOf(row([{ ...summon, at: 'self' }], { kind: 'self' }))
+        ).toContain('"at" must be "target"');
+    });
+
+    it('accepts a self grantSpell and rejects it on an enemy', () => {
+        const gift = {
+            kind: 'grantSpell',
+            maxLevel: 9,
+            duration: { rounds: { formula: 'intb*100' } },
+        };
+
+        expect(spellIssues(row([gift]))).toEqual([]);
+        expect(
+            issuesOf(row([gift], { kind: 'enemy', range: 30 }))
+        ).toContain('does not fit a giftSpell spell');
+        expect(
+            issuesOf(row([{ kind: 'grantSpell', maxLevel: 99 }]))
+        ).toContain('grantSpell needs maxLevel');
+    });
+
     it('accepts a unit summon with a wfrp start condition', () => {
         expect(spellIssues(row([summon]))).toEqual([]);
         expect(
@@ -509,6 +550,66 @@ describe('spellIssues {cast}', () => {
         expect(
             spellIssues(grantRow([grant({ cast: 'foo' })])).join('\n')
         ).toMatch(/unknown variable "foo"/);
+    });
+
+    it('allows {cast} in teleportSelf feet, summon count and targeting maxTargets only', () => {
+        const teleportRow = (effect: unknown, maxTargets: unknown = 20): Row => ({
+            ...grantRow([effect]),
+            targeting: {
+                kind: 'template',
+                shape: 'circle',
+                size: 5,
+                side: 'all',
+                maxTargets,
+                exact: true,
+                range: 60,
+            },
+        });
+
+        expect(
+            spellIssues(
+                teleportRow({ kind: 'teleportSelf', feet: { cast: '(wpb+sl)*3' } })
+            )
+        ).toEqual([]);
+
+        expect(
+            castValueIssues(
+                [{ kind: 'summon', unitId: 'u', count: { cast: 'wpb+sl' } }],
+                { kind: 'area', side: 'enemy', maxTargets: { cast: 'wpb' } }
+            )
+        ).toEqual([]);
+
+        expect(
+            castValueIssues([
+                { kind: 'summon', unitId: 'u', duration: { cast: 'wpb' } },
+            ]).join('\n')
+        ).toMatch(/\{cast\} is allowed only/);
+
+        expect(
+            castValueIssues([], { kind: 'area', range: { cast: 'wpb' } }).join(
+                '\n'
+            )
+        ).toMatch(/\{cast\} is allowed only/);
+    });
+
+    it('rejects sl in a maxTargets {cast}, which resolves before the roll', () => {
+        expect(
+            castValueIssues([], {
+                kind: 'area',
+                side: 'enemy',
+                maxTargets: { cast: 'wpb+sl' },
+            }).join('\n')
+        ).toMatch(/maxTargets resolves before the cast roll/);
+    });
+
+    it('rejects a teleportSelf outside a circle template of side all', () => {
+        const row = grantRow([
+            { kind: 'teleportSelf', feet: { cast: 'wp*3' } },
+        ]);
+
+        expect(spellIssues(row).join('\n')).toContain(
+            'does not fit a teleport spell'
+        );
     });
 });
 

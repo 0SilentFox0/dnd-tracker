@@ -4,11 +4,13 @@ import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
 import { tryEvaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { expandDice } from '@/lib/utils/common/dice';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
     WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
     WfrpArmourWearSchema,
+    WfrpAttackGateSchema,
     WfrpCastModSchema,
     WfrpChannelGainSchema,
     WfrpCleanseSchema,
@@ -17,9 +19,12 @@ import {
     WfrpDenyAdvantageSchema,
     WfrpFortuneSchema,
     WfrpIgnoreConditionModsSchema,
+    WfrpInvisibleSchema,
+    WfrpMartyrSchema,
     WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
     WfrpRerollSchema,
+    WfrpSlaySchema,
     WfrpSuffocateSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
@@ -47,7 +52,7 @@ function castFormulaIssue(formula: string): string | null {
 
 function walk(value: unknown, allowed: boolean, issues: string[]) {
     if (isCastValue(value)) {
-        if (!allowed) issues.push('{cast} is allowed only inside a grantAbility');
+        if (!allowed) issues.push('{cast} is allowed only inside a grantAbility, an anchoredZone, a summon count, a teleport feet or a targeting maxTargets');
         else {
             const issue = castFormulaIssue(value.cast);
 
@@ -64,16 +69,44 @@ function walk(value: unknown, allowed: boolean, issues: string[]) {
         for (const v of Object.values(value)) walk(v, allowed, issues);
 }
 
-/** `{cast}` is frozen only by a spell grant, so it is valid nowhere else; formulas must evaluate with the caster variables and `sl` */
-export function castValueIssues(effects: unknown[]): string[] {
+/** Fields outside a grant or zone that the cast freezes: a summon's count, a teleport's feet, a targeting's maxTargets */
+const CAST_FIELDS: Record<string, string> = {
+    summon: 'count',
+    teleportSelf: 'feet',
+    targeting: 'maxTargets',
+};
+
+function walkFields(e: Record<string, unknown>, kind: string, issues: string[]) {
+    for (const [key, value] of Object.entries(e)) {
+        walk(value, key === CAST_FIELDS[kind], issues);
+
+        if (
+            kind === 'targeting' &&
+            key === 'maxTargets' &&
+            isCastValue(value) &&
+            /\bsl\b/.test(value.cast)
+        )
+            issues.push('{cast} in maxTargets resolves before the cast roll, so "sl" is not available there');
+    }
+}
+
+/** `{cast}` is frozen only by a spell grant, an anchored zone or a named top-level field, so it is valid nowhere else; formulas must evaluate with the caster variables and `sl` */
+export function castValueIssues(
+    effects: unknown[],
+    targeting?: unknown
+): string[] {
     const issues: string[] = [];
 
-    for (const e of effects)
-        walk(
-            e,
-            isRecord(e) && (e.kind === 'grantAbility' || e.kind === 'anchoredZone'),
-            issues
-        );
+    for (const e of effects) {
+        if (!isRecord(e)) continue;
+
+        if (typeof e.kind === 'string' && e.kind in CAST_FIELDS)
+            walkFields(e, e.kind, issues);
+        else
+            walk(e, e.kind === 'grantAbility' || e.kind === 'anchoredZone', issues);
+    }
+
+    if (isRecord(targeting)) walkFields(targeting, 'targeting', issues);
 
     return [...new Set(issues)];
 }
@@ -88,12 +121,16 @@ export type SupportEffect =
     | 'cleanse'
     | 'body'
     | 'summon'
+    | 'giftSpell'
+    | 'teleport'
     | 'choice'
     | 'zone';
 
 export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
     'fortune',
     'summon',
+    'giftSpell',
+    'teleport',
     'choice',
     'cleanse',
     'body',
@@ -132,6 +169,8 @@ export function bodyEffectOk(e: Record<string, unknown>): boolean {
 }
 
 const MISC_GRANT_SCHEMAS = [
+    WfrpMartyrSchema,
+    WfrpInvisibleSchema,
     WfrpNoFortuneSchema,
     WfrpSuffocateSchema,
     WfrpDenyAdvantageSchema,
@@ -142,7 +181,8 @@ const MISC_GRANT_SCHEMAS = [
 
 /** Test-mod flags, the Advantage drain aura */
 export const grantMiscOk = (e: Record<string, unknown>): boolean =>
-    MISC_GRANT_SCHEMAS.some((s) => s.safeParse(e).success);
+    MISC_GRANT_SCHEMAS.some((s) => s.safeParse(e).success) ||
+    (WfrpAttackGateSchema.safeParse(e).success && testOk(e.test, e.difficulty));
 
 /** A grant's crit reaction: a wfrp test, known difficulty, wfrp conditions */
 export const onCritTakenOk = (e: Record<string, unknown>): boolean => {
@@ -199,9 +239,16 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     if (e.kind === 'wfrpArmourWear' && WfrpArmourWearSchema.safeParse(e).success)
         return 'body';
 
+    if (e.kind === 'wfrpSlay' && WfrpSlaySchema.safeParse(e).success)
+        return 'body';
+
     if (e.kind === 'anchoredZone') return 'zone';
 
     if (e.kind === 'summon') return 'summon';
+
+    if (e.kind === 'grantSpell') return 'giftSpell';
+
+    if (e.kind === 'teleportSelf') return 'teleport';
 
     if (e.kind === 'chooseOne') return 'choice';
 
@@ -215,6 +262,19 @@ export const choiceEffectOk = (o: Record<string, unknown>): boolean =>
     (o.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(o).success && casterCostOk(o)) ||
     (o.kind === 'wfrpAilment' && bodyEffectOk(o));
 
+/** A chooseOne of self grants earned by a won opposed test, cast on an enemy */
+export const isRiderChoice = (e: Record<string, unknown>): boolean =>
+    e.kind === 'chooseOne' &&
+    Array.isArray(e.options) &&
+    e.options.length > 0 &&
+    e.options.every(
+        (o) =>
+            isRecord(o) &&
+            o.kind === 'grantAbility' &&
+            o.target === 'self' &&
+            o.onSuccess === true
+    );
+
 /** A ranged cast aura (`rangeFt`) only makes sense for casts aimed into the area */
 export const castModOk = (e: Record<string, unknown>): boolean =>
     WfrpCastModSchema.safeParse(e).success &&
@@ -223,3 +283,23 @@ export const castModOk = (e: Record<string, unknown>): boolean =>
 /** Damage rider banking the caster's channelling pool */
 export const channelGainOk = (e: Record<string, unknown>): boolean =>
     WfrpChannelGainSchema.safeParse(e).success;
+
+export function giftSpellIssues(rec: Record<string, unknown>, issues: string[]) {
+    if (!GrantSpellSchema.safeParse(rec).success)
+        issues.push('grantSpell needs maxLevel and a duration');
+}
+
+const TELEPORT_KEYS: readonly string[] = ['kind', 'feet'];
+
+export function teleportIssues(rec: Record<string, unknown>, issues: string[]) {
+    for (const key of Object.keys(rec))
+        if (!TELEPORT_KEYS.includes(key))
+            issues.push(`teleportSelf field "${key}" is not used by Grim spells`);
+}
+
+export function slPenaltyIssues(resolution: Record<string, unknown>, issues: string[]) {
+    const v = resolution.slPenaltyPer;
+
+    if (v !== undefined && !(Number.isInteger(v) && (v as number) >= 1))
+        issues.push('systemTest slPenaltyPer must be a positive integer');
+}

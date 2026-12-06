@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { EffectMarker } from '@/lib/constants/battle';
-import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import {
     GRAPPLED_BY_CASTER,
@@ -10,6 +9,7 @@ import {
     ZONE_MAX_ROUNDS,
 } from '@/lib/constants/spells';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
+import { withCast } from '@/lib/utils/abilities/schema/cast-value';
 import {
     DurationSchema,
     FormulaSchema,
@@ -28,6 +28,7 @@ import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
+import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import {
     type SpellMagic,
     SpellMagicSchema,
@@ -39,6 +40,7 @@ import {
 import {
     bounded,
     orFormula,
+    orFormulaOrCast,
     SpellTargetFilterSchema,
 } from '@/lib/utils/spells/model/primitives';
 import {
@@ -54,9 +56,12 @@ import {
     AnchoredZoneSchema,
     type ZoneEffect,
     type ZoneTrigger,
-    zoneTriggerConflicts,
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/zone-schema';
+import {
+    ZONE_TERRAIN,
+    zoneSchema,
+} from '@/lib/utils/spells/model/zone-schema-factory';
 
 export const SPELL_COSTS = [
     'action',
@@ -125,63 +130,13 @@ export const TEMPLATE_SHAPES = [
 
 export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
-export { AnchoredZoneSchema, type ZoneEffect, type ZoneTrigger,ZoneTriggerSchema };
-
-export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
-
-const ZoneMoveSchema = z.object({
-    feet: z.number().int().min(5).max(120),
-    by: z.enum(['action', 'bonusAction', 'drift']),
-});
-
-const ZoneBarrierSchema = z.object({
-    blocks: z.enum(['enter', 'exit', 'both']),
-    who: z.union([
-        z.enum(['enemies', 'all']),
-        z.object({
-            tags: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
-        }),
-    ]),
-});
-
-const zoneSchema = <N extends z.ZodType>(rounds: N) =>
-    z
-        .object({
-            rounds: rounds.optional(),
-            label: z.string().max(60).optional(),
-            terrain: z.array(z.enum(ZONE_TERRAIN)).min(1).max(3).optional(),
-            light: z.enum(LIGHT_LEVELS).optional(),
-            side: z.enum(['enemies', 'all']).optional(),
-            onEnter: ZoneTriggerSchema.optional(),
-            onTurnStart: ZoneTriggerSchema.optional(),
-            onExit: ZoneTriggerSchema.optional(),
-            onTurnEnd: ZoneTriggerSchema.optional(),
-            onRound: z
-                .array(
-                    ZoneTriggerSchema.extend({
-                        round: z.number().int().min(1).max(20),
-                    })
-                )
-                .min(1)
-                .max(10)
-                .optional(),
-            onMove: ZoneTriggerSchema.extend({
-                perFeet: z.number().int().min(5).max(30),
-            }).optional(),
-            move: ZoneMoveSchema.optional(),
-            barrier: ZoneBarrierSchema.optional(),
-            hidden: z.literal(true).optional(),
-            consumeOnFire: z.literal(true).optional(),
-            suppress: z.literal('magic').optional(),
-        })
-        .refine((z) => !(z.barrier && z.move), {
-            message: 'spells.zone.barrierMove',
-            path: ['barrier'],
-        })
-        .refine((z) => !zoneTriggerConflicts(z), {
-            message: 'spells.zone.saveAndTest',
-            path: ['onEnter'],
-        });
+export {
+    AnchoredZoneSchema,
+    ZONE_TERRAIN,
+    type ZoneEffect,
+    type ZoneTrigger,
+    ZoneTriggerSchema,
+};
 
 export const SpellZoneSchema = zoneSchema(orFormula(bounded('zoneRounds')));
 export const CastZoneSchema = zoneSchema(bounded('zoneRounds'));
@@ -255,7 +210,7 @@ const targetingSchema = <
 export const SpellTargetingSchema = targetingSchema(
     orFormula(bounded('range')),
     orFormula(bounded('size')),
-    orFormula(bounded('maxTargets')),
+    orFormulaOrCast(bounded('maxTargets')),
     SpellZoneSchema
 );
 
@@ -273,6 +228,7 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
         test: z.string().min(1).max(40),
         difficulty: z.string().max(20).optional(),
         opposed: z.boolean().optional(),
+        slPenaltyPer: z.number().int().min(1).max(6).optional(),
         onPass: z.enum(['none', 'half']).default('none'),
     }),
     z.object({
@@ -397,6 +353,7 @@ export const GrantAbilitySchema = z
         duration: DurationSchema,
         useCasterDc: z.literal(true).optional(),
         consumeOnUse: z.literal(true).optional(),
+        onSuccess: z.literal(true).optional(),
         saveEnds: z.object({ ability: z.enum(ABILITY_KEYS) }).optional(),
         markers: z
             .array(
@@ -453,7 +410,9 @@ const MoveSelfSchema = z.object({
 
 const TeleportSelfSchema = z.object({
     kind: z.literal('teleportSelf'),
-    feet: z.number().int().min(5).max(1000).multipleOf(5).optional(),
+    feet: withCast(
+        z.number().int().min(5).max(1000).multipleOf(5)
+    ).optional(),
     passenger: z.literal(true).optional(),
 });
 
@@ -620,13 +579,6 @@ export const TransformSchema = z
             });
     });
 
-const GrantSpellSchema = z.object({
-    kind: z.literal('grantSpell'),
-    maxLevel: z.number().int().min(0).max(9),
-    onOption: z.number().int().min(0).max(6).optional(),
-    duration: DurationSchema,
-});
-
 const PhantomSchema = z.object({ kind: z.literal('phantom') });
 
 const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
@@ -652,7 +604,7 @@ const ChooseOneSchema = z.object({
             ])
         )
         .min(2)
-        .max(7),
+        .max(10),
 });
 
 const SPELL_ONLY_EFFECTS = [

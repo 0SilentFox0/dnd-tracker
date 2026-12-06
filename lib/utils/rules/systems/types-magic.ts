@@ -19,6 +19,20 @@ import type { DamageRow } from '@/types/battle-actions';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
+export interface TargetableCtx {
+    attacker: BattleParticipant;
+    target: BattleParticipant;
+    participants: readonly BattleParticipant[];
+    rules: Ruleset;
+    map?: BattleMapConfig | null;
+    rng: Rng;
+}
+
+export type TargetableResult =
+    | { ok: true }
+    | { ok: false; refuse: string }
+    | { ok: false; blocked: LogLine[]; attacker?: BattleParticipant };
+
 export interface CastTestCtx {
     caster: BattleParticipant;
     spell: CastableSpell;
@@ -146,6 +160,8 @@ export interface ResistTestCtx {
     test: string;
     difficulty?: string;
     opposed?: boolean;
+    /** The target's test loses 1 SL per this many SL of the cast */
+    slPenaltyPer?: number;
     castSl: number;
     rules: Ruleset;
     map?: BattleMapConfig | null;
@@ -365,6 +381,8 @@ export interface RuleSystemMagic {
     targetHasTag?(target: BattleParticipant, tag: string): boolean;
     /** The target's size on the 5e scale when the system models size its own way; undefined = core fallback */
     targetSize?(target: BattleParticipant): CreatureSize | undefined;
+    /** Whether a hostile actor may aim an attack or spell at the target: a refusal, or a failed test that blocks without spending the action */
+    targetable?(ctx: TargetableCtx): TargetableResult;
     /** Per-target soak of a spell's damage; undefined = the generic resistance path alone */
     soakSpellDamage?(ctx: {
         caster: BattleParticipant;
@@ -375,6 +393,7 @@ export interface RuleSystemMagic {
         castDetails?: SystemSlot;
         rules: Ruleset;
         rng: Rng;
+        participants?: BattleParticipant[];
     }): MitigateResult | undefined;
     /** Derived save DC and attack bonus of a caster; none means the system has no such derivation */
     spellcasting?(

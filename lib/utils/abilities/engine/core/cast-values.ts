@@ -1,7 +1,7 @@
 import { formulaContext } from './flat';
 
 import type { CastValue } from '@/lib/utils/abilities/schema/cast-value';
-import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
+import { isCastValue } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { clamp } from '@/lib/utils/common/clamp';
 import { expandDice } from '@/lib/utils/common/dice';
@@ -45,13 +45,17 @@ export function freezeCastValues<T>(value: T, ctx: Record<string, number>): T {
     return changed ? (out as T) : value;
 }
 
-/** Reads a value that may still be `{ cast }` (talent, hand-edited data): formula from the bearer with `sl = 0` */
+/** Reads a value that may still be `{ cast }` (talent, hand-edited data): formula from the bearer, `sl = 0` before the cast roll */
 export function castValueOr(
     v: CastValue,
     bearer: BattleParticipant,
-    clampTo?: readonly [number, number]
+    clampTo?: readonly [number, number],
+    sl = 0
 ): number {
-    const n = typeof v === 'number' ? v : evalCast(v.cast, castFormulaContext(bearer, 0));
+    const n =
+        typeof v === 'number'
+            ? v
+            : evalCast(v.cast, castFormulaContext(bearer, sl));
 
     return clampTo ? clamp(n, clampTo[0], clampTo[1]) : n;
 }

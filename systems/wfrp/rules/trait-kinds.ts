@@ -64,6 +64,7 @@ export const CREATURE_TRAITS = [
     'unstable',
     'ethereal',
     'belligerent',
+    'corrosiveBlood',
 ] as const;
 
 export const WFRP_EFFECT_KINDS: readonly string[] = [
@@ -94,6 +95,10 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpSuffocate',
     'wfrpChannelGain',
     'wfrpDenyAdvantage',
+    'wfrpSlay',
+    'wfrpMartyr',
+    'wfrpInvisible',
+    'wfrpAttackGate',
     'wfrpDowntimeMod',
 ];
 

@@ -115,16 +115,27 @@ export const wfrpEndTurnState: TurnHook<TurnSubjectCtx> = ({
     id,
     rules,
 }) => {
-    const p = findParticipant(participants, id);
+    const found = findParticipant(participants, id);
 
-    if (!p || editionOf(rules).momentumModel !== 'participant')
-        return { participants, messages: [] };
+    if (!found) return { participants, messages: [] };
+
+    const p = wfrpState(found).gateFailed
+        ? withWfrpState(found, { gateFailed: undefined })
+        : found;
+
+    const keep = () => ({
+        participants:
+            p === found ? participants : replaceParticipant(participants, p),
+        messages: [],
+    });
+
+    if (editionOf(rules).momentumModel !== 'participant') return keep();
 
     const { momentumAttack, lastHand, moveMode, meleeHit, breathRoll } =
         wfrpState(p);
 
     if (!momentumAttack && !lastHand && !moveMode && !meleeHit && !breathRoll)
-        return { participants, messages: [] };
+        return keep();
 
     return {
         participants: replaceParticipant(

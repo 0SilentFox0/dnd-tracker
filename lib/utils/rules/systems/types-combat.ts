@@ -122,10 +122,12 @@ export interface MitigateCtx {
     /** A free strike outside the actor's turn */
     offTurn?: boolean;
     map?: BattleMapConfig | null;
+    participants?: BattleParticipant[];
 }
 
 export interface MitigateResult {
     amount: number;
+    redirectTo?: string;
     steps: MitigateStep[];
     totalLabel: LogLine;
     /** Follow-up applied to the target after the hit (e.g. a critical wound) */
@@ -207,9 +209,7 @@ export interface RuleSystemActionDetails {
 }
 
 export interface OffHandRules {
-    /** The attacker may make off-hand attacks at all */
     allowed(attacker: BattleParticipant): boolean;
-    /** An off-hand attack can be made right now */
     ready(attacker: BattleParticipant): boolean;
     /** Records a main-hand attack so that an off-hand follow-up becomes ready */
     arm(attacker: BattleParticipant, attack: BattleAttack): BattleParticipant;

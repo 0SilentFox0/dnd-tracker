@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { MONSTER_SIZES } from '@/lib/constants/monster';
 import { TARGETING_BOUNDS } from '@/lib/constants/spells';
+import { CastObjectSchema } from '@/lib/utils/abilities/schema/cast-value';
 import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
 import { sizeRangeValid } from '@/lib/utils/abilities/schema/conditions';
 
@@ -14,6 +15,9 @@ export const bounded = (key: keyof typeof TARGETING_BOUNDS) =>
 
 export const orFormula = <N extends z.ZodType>(n: N) =>
     z.union([n, FormulaSchema]);
+
+export const orFormulaOrCast = <N extends z.ZodType>(n: N) =>
+    z.union([n, FormulaSchema, CastObjectSchema]);
 
 export const SpellTargetFilterSchema = z.object({
     creatureTypes: z
@@ -46,5 +50,7 @@ export const SpellTargetFilterSchema = z.object({
         .max(10)
         .optional(),
     requiresLineOfSight: z.literal(true).optional(),
+    /** Also pickable while knocked out (unconscious, not dead) */
+    downed: z.literal(true).optional(),
 });
 

@@ -13,6 +13,7 @@ import {
 } from './rules/characteristics/reconcile';
 import { wfrpSheetBlock } from './rules/characteristics/sheet-block';
 import { assertWfrpAction } from './rules/combat/assert-action';
+import { wfrpCorrosiveBlood } from './rules/combat/corrosive-blood';
 import { isOutOfFight, wfrpOnRevived } from './rules/combat/critical';
 import { wfrpActionDetails } from './rules/combat/details';
 import { wfrpAttackBlocked } from './rules/combat/disarm';
@@ -176,7 +177,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             editionOf(rules).woundModel !== 'critical',
         keepsDown: isOutOfFight,
         onRevived: wfrpOnRevived,
-        onDamaged: [wfrpLoseChannelled],
+        onDamaged: [wfrpLoseChannelled, wfrpCorrosiveBlood],
         turn: WFRP_TURN,
         hitModel: wfrpHitModel,
         hitModelFor: wfrpHitModelFor,

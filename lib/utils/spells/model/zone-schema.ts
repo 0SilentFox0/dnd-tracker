@@ -13,6 +13,10 @@ const SystemTestSchema = z.strictObject({
     difficulty: z.string().max(20).optional(),
 });
 
+const BarrierTestSchema = SystemTestSchema.extend({
+    exceptTags: z.array(z.string().trim().min(1).max(40)).min(1).max(8).optional(),
+});
+
 const WhoSchema = z.strictObject({
     tags: z.array(z.string().min(1).max(40)).min(1).max(8).optional(),
     exceptTags: z.array(z.string().min(1).max(40)).min(1).max(8).optional(),
@@ -50,6 +54,29 @@ export const AnchoredZoneSchema = z.object({
     suppress: z.literal('magic').optional(),
     endsWhenStartOutside: z.boolean().optional(),
     duration: DurationSchema,
+});
+
+export const ZoneBarrierSchema = z.object({
+    blocks: z.enum(['enter', 'exit', 'both']),
+    who: z.union([
+        z.enum(['enemies', 'all']),
+        z.object({
+            tags: z.array(z.string().trim().min(1).max(40)).min(1).max(10),
+        }),
+    ]),
+    /** A crossing test of the rule system instead of a wall (`exceptTags` stay blocked); published as `{}` like systemTest */
+    test: z
+        .custom<z.infer<typeof BarrierTestSchema>>(
+            (v) => BarrierTestSchema.safeParse(v).success
+        )
+        .optional(),
+});
+
+export const ZoneMissileSchema = z.object({
+    groups: z
+        .array(z.string().trim().min(1).max(40))
+        .min(1)
+        .max(10),
 });
 
 export type ZoneTrigger = z.infer<typeof ZoneTriggerSchema>;

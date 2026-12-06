@@ -15,6 +15,10 @@ import {
     surroundedNote,
 } from '@/systems/wfrp/rules/combat/resolve-attack/steps/notes';
 import { editionOf } from '@/systems/wfrp/rules/edition';
+import {
+    isInvisible,
+    withoutInvisibility,
+} from '@/systems/wfrp/rules/magic/targetable';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 
@@ -46,14 +50,23 @@ export function resolveWfrpAttack(ctx: ResolveAttackCtx): ResolvedAttack {
 
     const hand = ATTACK_SLOT.read(ctx.attack.system)?.hand;
 
-    if (!hand || editionOf(ctx.rules).momentumModel !== 'participant')
-        return resolved;
+    const remember =
+        !!hand && editionOf(ctx.rules).momentumModel === 'participant';
+
+    const unseen = isInvisible(ctx.attacker);
+
+    if (!remember && !unseen) return resolved;
 
     return {
         ...resolved,
-        attackerUpdate: (p) =>
-            withWfrpState(resolved.attackerUpdate?.(p) ?? p, {
-                lastHand: hand,
-            }),
+        attackerUpdate: (p) => {
+            const updated = resolved.attackerUpdate?.(p) ?? p;
+
+            const next = remember
+                ? withWfrpState(updated, { lastHand: hand })
+                : updated;
+
+            return unseen ? withoutInvisibility(next) : next;
+        },
     };
 }

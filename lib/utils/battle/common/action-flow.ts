@@ -90,6 +90,7 @@ export function applyFlowDamage(
         location,
         round: flow.ctx.round,
         rider: flow.ctx.crit?.rider,
+        map: flow.ctx.map,
     });
 
     flow.ps = r.participants;

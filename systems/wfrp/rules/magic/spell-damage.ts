@@ -4,6 +4,7 @@ import { applyWfrpCrit } from '../combat/crit-effect';
 import { rollCrit } from '../combat/crit-table';
 import { computeWfrpDamage } from '../combat/damage';
 import { asLocation, hitLocation, sideOf } from '../combat/location';
+import { martyrRedirect } from '../combat/martyr';
 import {
     apAt,
     participantChars,
@@ -122,12 +123,30 @@ function ignoredOf(magic: SpellMagic | undefined) {
 }
 
 /** Soak of a spell hit (p235): TB and AP of the struck location, minimum 1, Critical Damage on a critical cast */
-export const wfrpSoakSpellDamage: NonNullable<
-    RuleSystemMagic['soakSpellDamage']
-> = (c: Ctx<'soakSpellDamage'>): MitigateResult | undefined => {
+export const wfrpSoakSpellDamage = (
+    c: Ctx<'soakSpellDamage'>,
+    soakBonus = 0
+): MitigateResult | undefined => {
     const magic = canonMagic(c.rules, c.spell);
 
     if (!magic || c.amount <= 0) return undefined;
+
+    const martyr = martyrRedirect(
+        c.target,
+        c.participants,
+        c.caster.basicInfo.id
+    );
+
+    if (martyr) {
+        const taken = wfrpSoakSpellDamage(
+            { ...c, target: martyr.guardian, participants: undefined },
+            martyr.soakBonus
+        );
+
+        return (
+            taken && { ...taken, redirectTo: martyr.guardian.basicInfo.id }
+        );
+    }
 
     const { target } = c;
 
@@ -189,7 +208,7 @@ export const wfrpSoakSpellDamage: NonNullable<
         weapon: c.amount,
         sb: 0,
         netSl: 0,
-        tb: ignored.tb ? 0 : (stats?.tb ?? 0),
+        tb: ignored.tb ? 0 : (stats?.tb ?? 0) + soakBonus,
         ap: ignored.ap
             ? 0
             : Math.max(apAt(stats, location), grantedApAt(target, location)),

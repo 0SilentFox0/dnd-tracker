@@ -2740,21 +2740,16 @@
         "keys": []
       },
       "spirit-whirl": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "MC",
-          "TB"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "murk-bank": {
         "verdict": "FULL",
         "keys": []
       },
       "howling-skull": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TB"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "briar-thicket": {
         "verdict": "FULL",
@@ -2774,7 +2769,7 @@
         ]
       },
       "fickle-gift": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "CHOICE"
         ]
@@ -2866,16 +2861,15 @@
         "keys": []
       },
       "burrow-pool": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "DT"
         ]
       },
       "dark-door": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "DT",
-          "MC"
+          "DT"
         ]
       },
       "vigour-of-the-dead": {
@@ -2885,10 +2879,8 @@
         ]
       },
       "mercy-stroke": {
-        "verdict": "NONE",
-        "keys": [
-          "EXEC"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "flare-flash": {
         "verdict": "FULL",
@@ -2923,9 +2915,9 @@
         "keys": []
       },
       "cloak-of-nothing": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "INV"
+          "INV_TOKEN"
         ]
       },
       "deck-heave": {
@@ -2955,10 +2947,8 @@
         "keys": []
       },
       "shaft-turning": {
-        "verdict": "NONE",
-        "keys": [
-          "MISSILE_WARD"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "soothing-hush": {
         "verdict": "FULL",
@@ -3251,17 +3241,12 @@
         "keys": []
       },
       "acid-veins": {
-        "verdict": "NONE",
-        "keys": [
-          "NC",
-          "DUR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "shouldered-pain": {
-        "verdict": "NONE",
-        "keys": [
-          "RDR"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "honest-heart-boon": {
         "verdict": "NARRATIVE",
@@ -3290,16 +3275,12 @@
         ]
       },
       "slip-grip": {
-        "verdict": "NONE",
-        "keys": [
-          "DISARM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "threshold-line": {
-        "verdict": "NONE",
-        "keys": [
-          "TB"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "truth-bind": {
         "verdict": "NARRATIVE",
@@ -3310,20 +3291,16 @@
         "keys": []
       },
       "unmake-minor-fiend": {
-        "verdict": "NONE",
-        "keys": [
-          "SM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "ribbon-guard": {
         "verdict": "FULL",
         "keys": []
       },
       "shame-ward-boon": {
-        "verdict": "NONE",
-        "keys": [
-          "ATTACK_GATE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "spellward-shout": {
         "verdict": "FULL",
@@ -3336,16 +3313,12 @@
         ]
       },
       "crawling-plague": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "grave-rising": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "herd-command": {
         "verdict": "PARTIAL",
@@ -3354,23 +3327,16 @@
         ]
       },
       "night-mount": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SM",
-          "MOUNT_RIDING"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "pack-howl": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "wild-ally": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SM"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "wild-shape": {
         "verdict": "NONE",
@@ -3379,10 +3345,8 @@
         ]
       },
       "eightfold-seal": {
-        "verdict": "NONE",
-        "keys": [
-          "TB"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fiend-sunder": {
         "verdict": "NONE",
@@ -3391,16 +3355,12 @@
         ]
       },
       "quiet-circle": {
-        "verdict": "NONE",
-        "keys": [
-          "TB"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "sanctum-glow": {
-        "verdict": "NONE",
-        "keys": [
-          "TB"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "purging-halo": {
         "verdict": "NONE",
@@ -3497,7 +3457,7 @@
         "keys": []
       },
       "steadfast-ranks": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
           "TT"
         ]
@@ -3595,7 +3555,7 @@
         "keys": []
       },
       "short-step": {
-        "verdict": "NONE",
+        "verdict": "FULL",
         "keys": []
       },
       "shrug-it-off-boon": {

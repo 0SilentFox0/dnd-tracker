@@ -260,6 +260,14 @@ export const hasMoveSelf = (effects: SpellEffect[]) =>
 export const teleportSelfOf = (effects: SpellEffect[]) =>
     effects.find((e) => e.kind === 'teleportSelf');
 
+export const TELEPORT_FEET_BOUNDS = [5, 1000] as const;
+
+/** `{ cast }` feet depend on the cast SL, so before the roll only a plain number is a known range */
+export const fixedTeleportFeet = (
+    teleport: ReturnType<typeof teleportSelfOf>
+): number | undefined =>
+    typeof teleport?.feet === 'number' ? teleport.feet : undefined;
+
 export const cellPushOf = (effects: SpellEffect[]) => {
     const found = effects.find((e) => e.kind === 'push' && e.mode === 'toCell');
 

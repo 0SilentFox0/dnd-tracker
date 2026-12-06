@@ -6,16 +6,24 @@ import {
     channelGainOk,
     CHAR_STAT_KEYS,
     choiceEffectOk,
+    giftSpellIssues,
     grantMiscOk,
+    isRiderChoice,
     isSelfCleanse,
     onCritTakenOk,
+    slPenaltyIssues,
     type SupportEffect,
     supportKindOf,
+    teleportIssues,
     UNTIMED_SUPPORTS,
 } from './spells-grants';
 export type { SupportEffect };
 import { attributeEntryIssues } from './spells-attribute';
-import { anchoredZoneIssues, templateZoneIssues } from './spells-zone';
+import {
+    anchoredZoneIssues,
+    barrierZoneIssues,
+    templateZoneIssues,
+} from './spells-zone';
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -30,6 +38,7 @@ import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,
 } from '@/systems/wfrp/rules/magic/constants';
+import { DISARM_CONDITION } from '@/systems/wfrp/rules/magic/disarm-marker';
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
@@ -173,6 +182,7 @@ const SPELL_ROLL = { spellRoll: 100 };
 const SUMMON_KEYS: readonly string[] = [
     'kind',
     'unitId',
+    'at',
     'count',
     'duration',
     'startCondition',
@@ -189,6 +199,9 @@ const TRANSFORM_KEYS: readonly string[] = [
 ];
 
 function summonIssues(rec: Record<string, unknown>, issues: string[]) {
+    if (rec.at !== undefined && rec.at !== 'target')
+        issues.push('summon "at" must be "target"');
+
     if (typeof rec.unitId !== 'string' || rec.unitId === '')
         issues.push('summon needs a unitId (groups and tiers are not used)');
 
@@ -334,6 +347,8 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
 interface EffectKinds {
     power: string | null;
     choiceAlly: boolean;
+    summonAtTarget: boolean;
+    riderChoice: boolean;
     supports: SupportEffect[];
 }
 
@@ -356,7 +371,13 @@ function riderKindOf(e: Record<string, unknown>): string | null {
 }
 
 function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
-    const found: EffectKinds = { power: null, choiceAlly: false, supports: [] };
+    const found: EffectKinds = {
+        power: null,
+        choiceAlly: false,
+        summonAtTarget: false,
+        riderChoice: false,
+        supports: [],
+    };
 
     let powers = 0;
 
@@ -377,7 +398,15 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
             if (!UNTIMED_SUPPORTS.includes(support) && !isRecord(rec.duration))
                 issues.push(`${support} effect needs a duration`);
 
-            if (support === 'summon') summonIssues(rec, issues);
+            if (support === 'summon') {
+                summonIssues(rec, issues);
+
+                if (rec.at === 'target') found.summonAtTarget = true;
+            }
+
+            if (support === 'giftSpell') giftSpellIssues(rec, issues);
+
+            if (support === 'teleport') teleportIssues(rec, issues);
 
             if (support === 'choice') {
                 choiceIssues(rec, issues);
@@ -387,6 +416,8 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
                 if (options.some((o) => o.kind === 'heal')) found.power ??= 'heal';
 
                 if (options.some(choiceEffectOk)) found.choiceAlly = true;
+
+                if (isRiderChoice(rec)) found.riderChoice = true;
             }
 
             if (support === 'grant') grantIssues(rec, issues);
@@ -452,8 +483,10 @@ function targetingIssues(
             `targeting "${String(kind)}" is not used by Grim spells`
         );
 
-    if (kind === 'template' && shape !== 'circle')
-        issues.push('template targeting must be a "circle"');
+    if (kind === 'template' && shape !== 'circle' && shape !== 'line')
+        issues.push('template targeting must be a "circle" or a "line"');
+
+    if (barrierZoneIssues(targeting, issues)) return;
 
     if (effect.supports.length > 0) {
         const hostileOnly =
@@ -481,11 +514,20 @@ function targetingIssues(
                     ? kind === 'enemy'
                     : support === 'zone'
                   ? kind === 'self'
+                  : support === 'summon' && effect.summonAtTarget
+                    ? kind === 'enemy' ||
+                      ((kind === 'area' || kind === 'template') &&
+                          side === 'enemy')
+                  : support === 'teleport'
+                    ? kind === 'template' && shape === 'circle' && side === 'all'
                   : support === 'body'
                       ? true
+                      : support === 'choice' && effect.riderChoice
+                        ? kind === 'enemy'
                       : support === 'choice' && effect.choiceAlly
                         ? kind === 'self' || kind === 'ally'
                         : support === 'fortune' ||
+                            support === 'giftSpell' ||
                             support === 'summon' ||
                             support === 'choice'
                           ? kind === 'self'
@@ -607,6 +649,8 @@ function resolutionIssues(resolution: unknown, issues: string[]) {
             `systemTest difficulty "${String(r.difficulty)}" is not a wfrp difficulty`
         );
 
+    slPenaltyIssues(r, issues);
+
     if (r.onPass !== undefined && r.onPass !== 'none' && r.onPass !== 'half')
         issues.push(`systemTest onPass "${String(r.onPass)}" is not allowed`);
 }
@@ -696,7 +740,7 @@ export function spellIssues(row: Row): string[] {
 
     const effect = effectIssues(effects, issues);
 
-    issues.push(...castValueIssues(effects));
+    issues.push(...castValueIssues(effects, row.targeting));
 
     const hasPower = effect.power !== null;
 
@@ -762,6 +806,8 @@ export function spellIssues(row: Row): string[] {
 
     for (const entry of attribute ?? []) {
         const condition = String(entry.condition);
+
+        if (condition === DISARM_CONDITION) continue;
 
         if (!(WFRP_CONDITION_KEYS as readonly string[]).includes(condition))
             issues.push(

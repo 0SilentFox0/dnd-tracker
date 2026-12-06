@@ -35,8 +35,10 @@ import type {
 import { loadReactionSpells } from '@/lib/server/battles/reactions/load-reaction-spells';
 import { requireActor } from '@/lib/utils/battle/common/control';
 import { assertMayCast } from '@/lib/utils/battle/common/spell-block';
+import { targetGate } from '@/lib/utils/battle/common/targetable';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
+import { lineText } from '@/lib/utils/battle/log/lines';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -44,10 +46,13 @@ import type {
 import { ingredientsGate } from '@/lib/utils/battle/spell/ingredients';
 import { resolveSpellSource } from '@/lib/utils/battle/spell/resolve-source';
 import { splitSaveRolls } from '@/lib/utils/battle/spell/save-rolls';
-import { BattleRuleError } from '@/lib/utils/battle/store';
+import { BattleRuleError, systemEvent } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import type { Rng } from '@/lib/utils/common/rng';
+import { type Rng, rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+
+/** Only a creature picked by name can be refused; a template or area hits whoever stands in it */
+const PICKED_KINDS = new Set(['ally', 'enemy']);
 
 const defaultDeps: SpellMutationDeps = {
     loadSpell: (id, campaignId) =>
@@ -97,6 +102,32 @@ export function createSpellMutation(
         if (data.cancelCasting) return cancelCast(ctx, order, caster);
 
         assertMayCast(caster, order);
+
+        const blocked =
+            data.preview ||
+            resume ||
+            replay?.seed !== undefined ||
+            replay?.counteredBy !== undefined
+                ? undefined
+                : targetGate({
+                      participants: order,
+                      actorId: data.casterId,
+                      targetIds: PICKED_KINDS.has(definition.targeting.kind)
+                          ? data.targetIds
+                          : [],
+                      rules: ctx.meta.rules,
+                      map: ctx.meta.map,
+                      rng: rngOf(ctx),
+                  });
+
+        if (blocked)
+            return {
+                participants: blocked.participants,
+                pending: ctx.pending,
+                events: [
+                    systemEvent(ctx.scene.round, lineText(blocked.log, ' | ')),
+                ],
+            };
 
         const source = resolveSpellSource(ctx, caster, spell, data);
 

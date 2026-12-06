@@ -101,8 +101,13 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
                 0) + (bonus.modes.disadvantage ?? 0),
     });
 
+    const slPenalty = ctx.slPenaltyPer
+        ? Math.floor(Math.max(0, ctx.castSl) / ctx.slPenaltyPer)
+        : 0;
+
     const slModifier =
-        DIFFICULTY_SL[difficulty as DifficultyKey] +
+        DIFFICULTY_SL[difficulty as DifficultyKey] -
+        slPenalty +
         bonus.sl +
         selfSlMod(target, edition) +
         modeOf.slMod;
