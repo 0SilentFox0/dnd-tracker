@@ -3671,6 +3671,8 @@
   "spells/mending-surge/spellEffects[1].ability.name": {"text":"Хвиля зцілення","en":"Mending Surge"},
   "spells/lattice-snare/spellEffects[0].ability.name": {"text":"Ґратчаста пастка","en":"Lattice Snare"},
   "spells/lattice-snare/spellEffects[0].ability.effects[0].text": {"text":"Утрачає Рух, поки сітка тримає.","en":"Loses its Move while the net holds."},
+  "spells/steadfast-ranks/spellEffects[0].ability.name": {"text":"Непохитні лави","en":"Steadfast Ranks"},
+  "spells/steadfast-ranks/spellEffects[0].ability.effects[0].text": {"text":"Вишкіл: вільно відступає від ворога в Engage (не змодельовано).","en":"Drilled: may Disengage freely from an enemy in Engagement (not modelled)."},
   "spells/throttling-dark/spellEffects[0].ability.name": {"text":"Задушлива пітьма","en":"Throttling Dark"},
   "spells/pain-turned-sweet/spellEffects[0].ability.name": {"text":"Солодкий біль","en":"Pain Turned Sweet"},
   "spells/mirage-swirl/spellEffects[0].ability.name": {"text":"Вир марева","en":"Mirage Swirl"},

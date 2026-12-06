@@ -1,6 +1,5 @@
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { textRef } from '@/lib/utils/battle/kit';
-import { missileBlockedBy } from '@/lib/utils/battle/spell/zone-missile';
+import { missileBlockedBy, textRef } from '@/lib/utils/battle/kit';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import {
     skillTarget,

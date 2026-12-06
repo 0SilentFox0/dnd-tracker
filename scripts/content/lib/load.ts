@@ -105,6 +105,7 @@ const hasMagicAttribute = (casting: unknown): boolean =>
 const ZONE_RUNTIME_KEYS = [
     'move',
     'barrier',
+    'blocksMissiles',
     'hidden',
     'consumeOnFire',
     'suppress',

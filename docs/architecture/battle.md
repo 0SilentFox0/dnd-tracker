@@ -596,3 +596,9 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 - **Поглинання й шкода:** хук поглинання повертає `attackerUpdate` (soul-draw), `soak.ts` застосовує його до нападника; `AfterAttackCtx.defenderBefore` дає хуку `afterAttack` знати, що ціль вибула (Hatred після вбивства).
 - **Хід і рух:** `wfrpSuffocate` знімає Wound на початку ходу через `loseWounds` → `applyDamageConsequences`; спринт із `strongLegs` бере `max(sl, одиниці кидка)`; Leadership-передача Momentum пише `fearTestBy` отримувачу.
 - **Каст:** `utilityCast` отримує `targets` і фумбл; `incomingCastSl` враховує носіїв аури за `rangeFt` (вимірює клітинку, у яку цілили); `feetToCells` — спільний хелпер; `resolve-attack` знімає/блокує стани за `onHit` зброї. Нових маршрутів і міграцій немає.
+
+## Бойова частина заклять Grim, Ч11b-2 (покриття здібностей)
+
+- **Зони:** `blocksMissiles { groups }` (поряд з `barrier`, `zone-schema-factory.ts`; рантайм `SpellZoneRuntime.blocksMissiles`, `registerZone` копіює; ядро не знає груп). `missileBlockedBy(map, shooter, target, group)` перевіряє лінію `cellLine` від найближчої клітинки стрільця до цілі на клітинки зони (`terrain.zoneId`), тож стрілець у зоні й ціль за нею теж заблоковані. Бар'єр із `test` — кидок на кожному кроці входу/виходу (`barrierCrossingTest` у `move-mutation`).
+- **Цілі:** `magic.targetable` викликається з атаки (не на продовженні крита) і закляття (не прев'ю/повтор): блок повертає подію з рядками журналу й без зміни учасників, дія не витрачається.
+- **Шкода й призов:** `redirectTo` у `MitigateResult` перенаправляє удар (`hit.ts`, `deal-damage.ts`); `summon.at: 'target'` дає запит на рій на кожну ціль. Нових маршрутів і міграцій немає.

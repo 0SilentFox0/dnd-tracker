@@ -136,6 +136,7 @@ export type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 export { feetBetween, feetToCells } from '@/lib/utils/battle/reaction/offers';
 export { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
+export { missileBlockedBy } from '@/lib/utils/battle/spell/zone-missile';
 export {
     BattleAccessError,
     battleActionToEvent,

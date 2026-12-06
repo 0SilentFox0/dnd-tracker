@@ -67,6 +67,7 @@ const FORMULA_ROWS = [
     'quiet-circle',
     'shaft-turning',
     'cloak-of-nothing',
+    'steadfast-ranks',
     'sanctum-glow',
     'eightfold-seal',
     'howling-skull',
