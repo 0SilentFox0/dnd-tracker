@@ -49,3 +49,10 @@ Ban state and last sign-in come from `auth.users` (`readAuthMeta`, `lib/server/a
 - New action: extend `runUserAction` plus the `admin_actions.action` values and a `ConfirmDialog` in `components/admin/`.
 
 Live check data: `pnpm admin:seed` (`scripts/admin/seed-fake-activity.ts`, local database only, always wipes the four admin tables first, `--clean` only wipes).
+
+## User feedback inbox
+
+- Users post at `/feedback` (`POST /api/feedback`, text up to 5000 chars + up to 5 images; rate limits 5 submissions and 20 uploads per hour). Images go straight to the private `user-feedback` bucket through a signed upload ticket (`POST /api/feedback/upload`); `verifyFeedbackAttachments` re-checks ownership prefix, path shape, duplicates, existence, size and MIME before a row is written.
+- Admin board `/admin/feedback`: `GET /api/admin/feedback?cursor=` (pages of `FEEDBACK_PAGE_SIZE`, cursor = last id, only attachment counts), `GET|PATCH /api/admin/feedback/[id]` (detail with 10-minute signed image URLs, status change). Statuses live in `lib/constants/feedback.ts` and the `feedback_status_check` constraint.
+- Client layering: `lib/api/feedback.ts` → `lib/hooks/feedback/` (`useFeedbackForm`, `useAdminFeedback`, `feedbackKeys`).
+- Orphan uploads (older than a day, referenced by no row) are removed by the daily `assistant-cleanup` cron (`lib/server/feedback/sweep.ts`).

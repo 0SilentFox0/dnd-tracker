@@ -220,6 +220,7 @@
     "actionsEmpty": "No admin actions yet."
   },
   "feedback": {
+    "loadMore": "Load more",
     "title": "Feedback",
     "refresh": "Refresh",
     "empty": "There are no reports in this column yet.",

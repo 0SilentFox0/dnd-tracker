@@ -23,6 +23,11 @@ vi.mock('@/lib/server/world/location-file-sweep', () => ({
         .fn()
         .mockResolvedValue({ locationFilesDeleted: 6 }),
 }));
+vi.mock('@/lib/server/feedback/sweep', () => ({
+    sweepOrphanFeedbackImages: vi
+        .fn()
+        .mockResolvedValue({ feedbackImagesDeleted: 2 }),
+}));
 vi.mock('@/lib/server/demo', () => ({
     cleanupStaleDemoCopies: vi.fn().mockResolvedValue({ deleted: 5 }),
 }));
@@ -74,6 +79,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
             battleSnapshotsDeleted: 4,
             demoCopiesDeleted: 5,
             locationFilesDeleted: 6,
+            feedbackImagesDeleted: 2,
         });
         expect(rollupAndPrune).toHaveBeenCalledWith(expect.any(Date), {
             lookbackHours: 47,

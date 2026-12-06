@@ -5,7 +5,7 @@ import {
     FEEDBACK_MAX_IMAGES,
     FEEDBACK_MAX_MESSAGE_CHARS,
     FEEDBACK_STATUSES,
-} from '@/lib/server/feedback/constants';
+} from '@/lib/constants/feedback';
 
 export const feedbackUploadSchema = z.object({
     contentType: z.enum(['image/png', 'image/jpeg', 'image/webp']),
@@ -20,5 +20,7 @@ export const feedbackStatusSchema = z.object({
     status: z.enum(FEEDBACK_STATUSES),
 });
 
-export const isFeedbackImageType = (value: string): value is keyof typeof FEEDBACK_IMAGE_TYPES =>
+export const isFeedbackImageType = (
+    value: string
+): value is keyof typeof FEEDBACK_IMAGE_TYPES =>
     Object.hasOwn(FEEDBACK_IMAGE_TYPES, value);

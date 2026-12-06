@@ -128,6 +128,8 @@
   "noOffHandWeapon": "Немає зброї в другій руці",
   "attackHandDisabled": "Ця рука виведена з ладу пораненням і не може виконати цю атаку",
   "internal": "Внутрішня помилка сервера",
+  "feedbackAttachmentInvalid": "Не вдалося прийняти вкладення. Завантажте зображення ще раз.",
+  "feedbackImageInvalid": "Підтримуються лише PNG, JPEG і WebP.",
   "dmOnly": "Лише DM",
   "txMismatch": "Невідповідна транзакція",
   "actorMismatch": "Невідповідний actor",

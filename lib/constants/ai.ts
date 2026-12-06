@@ -1,4 +1,4 @@
-export const AI_PROVIDERS = ['anthropic', 'openai', 'google'] as const;
+export const AI_PROVIDERS = ['anthropic', 'openai', 'google', 'openrouter'] as const;
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 
 export const AI_THREAD_MODES = ['scenario', 'live'] as const;
@@ -15,6 +15,7 @@ export const AI_PROVIDER_LABELS: Record<AiProvider, string> = {
     anthropic: 'Claude (Anthropic)',
     openai: 'ChatGPT (OpenAI)',
     google: 'Gemini (Google)',
+    openrouter: 'OpenRouter',
 };
 
 export type AiModelOption = {
@@ -46,6 +47,19 @@ export const AI_MODELS: Record<AiProvider, AiModelOption[]> = {
         },
         { id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash', tier: 'smart' },
         { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', tier: 'smart' },
+    ],
+    openrouter: [
+        {
+            id: 'google/gemini-3.5-flash-lite',
+            label: 'Gemini 3.5 Flash-Lite',
+            tier: 'fast',
+        },
+        {
+            id: 'anthropic/claude-sonnet-5-5',
+            label: 'Claude Sonnet 5.5',
+            tier: 'smart',
+        },
+        { id: 'openai/gpt-5.5', label: 'GPT-5.5', tier: 'smart' },
     ],
 };
 

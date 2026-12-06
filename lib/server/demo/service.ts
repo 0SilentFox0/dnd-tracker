@@ -8,6 +8,7 @@ import {
 } from '@/lib/constants/campaigns';
 import { DAY_MS } from '@/lib/constants/time';
 import { prisma } from '@/lib/db';
+import { getTranslator } from '@/lib/i18n/translator';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
 import { deleteCampaignRows } from '@/lib/server/campaigns/delete-campaign-rows';
 import {
@@ -15,6 +16,7 @@ import {
     DemoCopyTimeoutError,
 } from '@/lib/server/demo/errors';
 import { buildDemoCampaign } from '@/lib/server/demo/seed/build';
+import { localizedDefaultAttacks } from '@/lib/utils/rules/defaults';
 
 const STALE_PROVISIONING_MS = 120_000;
 
@@ -76,6 +78,9 @@ async function createShell(userId: string) {
         bundle: null,
         system: DEMO_RULES.system,
         contentLocale: 'en',
+        defaultAttacks: localizedDefaultAttacks(
+            await getTranslator('en', 'rules')
+        ),
         settings: { maxLevel: 20, allowPlayerEdit: false },
         fields: {
             demoOwnerId: userId,

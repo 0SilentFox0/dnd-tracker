@@ -7,7 +7,6 @@ import { fakeModule } from '@/lib/test/fake-modules';
 const db = {
     memberCount: vi.fn(),
     characterCount: vi.fn(),
-    aggregate: vi.fn(),
     memberFind: vi.fn(),
     characterFind: vi.fn(),
 };
@@ -16,7 +15,6 @@ fakeModule('@/lib/db', () => ({
     prisma: {
         campaignMember: { count: db.memberCount, findMany: db.memberFind },
         character: { count: db.characterCount, findMany: db.characterFind },
-        campaign: { aggregate: db.aggregate },
     },
 }));
 
@@ -26,9 +24,6 @@ beforeEach(() => {
     vi.clearAllMocks();
     db.memberCount.mockResolvedValue(3);
     db.characterCount.mockResolvedValue(2);
-    db.aggregate.mockResolvedValue({
-        _max: { updatedAt: new Date('2026-11-20T10:00:00.000Z') },
-    });
     db.memberFind.mockResolvedValue([]);
     db.characterFind.mockResolvedValue([]);
 });
@@ -48,17 +43,12 @@ describe('getProfileSummary', () => {
                 campaign: live,
             },
         });
-        expect(db.aggregate).toHaveBeenCalledWith({
-            where: { members: { some: { userId: 'u1' } }, ...live },
-            _max: { updatedAt: true },
-        });
     });
 
-    it('returns counts and an ISO last activity', async () => {
+    it('returns counts and empty recent lists', async () => {
         await expect(getProfileSummary('u1')).resolves.toEqual({
             campaigns: 3,
             characters: 2,
-            lastActivity: '2026-11-20T10:00:00.000Z',
             recentCampaigns: [],
             recentCharacters: [],
         });
@@ -126,13 +116,5 @@ describe('getProfileSummary', () => {
             className: 'Wizard',
             campaignName: 'Camp',
         });
-    });
-
-    it('returns null last activity when there are no campaigns', async () => {
-        db.aggregate.mockResolvedValue({ _max: { updatedAt: null } });
-
-        const result = await getProfileSummary('u1');
-
-        expect(result.lastActivity).toBeNull();
     });
 });

@@ -35,10 +35,10 @@ describe('AiSettingsClient en', () => {
         await render(true);
 
         expect(screen.getByText('AI keys')).toBeInTheDocument();
-        expect(screen.getAllByText('Default model')).toHaveLength(3);
+        expect(screen.getAllByText('Default model')).toHaveLength(4);
         expect(
             screen.getAllByRole('button', { name: 'Verify and save' })
-        ).toHaveLength(3);
+        ).toHaveLength(4);
     });
 
     it('explains the key and links to the help article', async () => {

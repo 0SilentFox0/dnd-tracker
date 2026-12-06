@@ -72,6 +72,11 @@ describe('demo copy service', () => {
             expect(h.create.mock.calls[0][0]).toMatchObject({
                 userId: 'u1',
                 bundle: null,
+                contentLocale: 'en',
+                defaultAttacks: {
+                    meleeName: expect.not.stringMatching(/[А-Яа-яІіЇї]/),
+                    rangedName: expect.not.stringMatching(/[А-Яа-яІіЇї]/),
+                },
                 fields: {
                     demoOwnerId: 'u1',
                     status: DEMO_PROVISIONING_STATUS,

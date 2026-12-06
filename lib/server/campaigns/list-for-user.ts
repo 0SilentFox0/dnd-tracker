@@ -17,7 +17,7 @@ export function isDbUnreachable(error: unknown): boolean {
     );
 }
 
-export async function listCampaignsForUser(userId: string, archived: boolean) {
+export async function listCampaignsForUser(userId: string) {
     const templatesQuery = prisma.campaign.findMany({
         where: {
             kind: CampaignKind.TEMPLATE,
@@ -44,7 +44,7 @@ export async function listCampaignsForUser(userId: string, archived: boolean) {
     const campaignsQuery = prisma.campaign.findMany({
         where: {
             members: { some: { userId } },
-            status: archived ? CampaignStatus.ARCHIVED : CampaignStatus.ACTIVE,
+            status: CampaignStatus.ACTIVE,
             kind: CampaignKind.CAMPAIGN,
             demoOwnerId: null,
         },

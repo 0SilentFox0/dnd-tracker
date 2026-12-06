@@ -7,18 +7,23 @@ import { requirePlatformAdmin } from '@/lib/utils/api/require-platform-admin';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
     const auth = await requirePlatformAdmin();
 
     if (auth instanceof NextResponse) return auth;
 
-    try {
-        const rows = await listFeedback();
+    const cursor = new URL(request.url).searchParams.get('cursor') ?? undefined;
 
-        return privateJson(rows.map(({ attachments, ...row }) => ({
-            ...row,
-            attachmentCount: attachments.length,
-        })));
+    try {
+        const { items, next } = await listFeedback(cursor);
+
+        return privateJson({
+            items: items.map(({ attachments, ...row }) => ({
+                ...row,
+                attachmentCount: attachments.length,
+            })),
+            next,
+        });
     } catch (error) {
         return handleApiError(error, { action: 'list admin feedback' });
     }

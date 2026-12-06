@@ -330,12 +330,6 @@
       background-image: url("/bg/vey-strait-4k.webp");
     }
   }
-  .auth-legacy input:-webkit-autofill,
-  .auth-legacy input:-webkit-autofill:focus {
-    -webkit-box-shadow: 0 0 0 1000px #110d0a inset;
-    -webkit-text-fill-color: var(--hud-ink);
-    caret-color: var(--hud-ink);
-  }
   main,
   [role="main"],
   .container {
@@ -381,6 +375,26 @@
 :focus-visible {
   outline: none;
   box-shadow: var(--focus);
+}
+
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
+textarea:focus-visible,
+[data-slot="select-trigger"]:focus-visible {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Chrome paints autofill with a UA background that only an inset shadow can cover */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:focus-visible,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-hud-inset, #110d0a) inset;
+  box-shadow: 0 0 0 1000px var(--color-hud-inset, #110d0a) inset;
+  -webkit-text-fill-color: var(--color-hud-ink, #efe5d2);
+  caret-color: var(--color-hud-ink, #efe5d2);
+  transition: background-color 600000s 0s;
 }
 
 @keyframes tab-panel-in {

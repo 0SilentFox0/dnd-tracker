@@ -20,7 +20,6 @@ vi.mock('@/lib/server/profile/summary', () => ({
     getProfileSummary: async () => ({
         campaigns: 0,
         characters: 0,
-        lastActivity: null,
     }),
 }));
 vi.mock('../page-client', () => ({ ProfileClient: () => null }));

@@ -4,6 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { cleanupAssistantData } from '@/lib/server/assistant/cleanup';
 import { cleanupBattleSnapshots } from '@/lib/server/battles/cleanup';
 import { cleanupStaleDemoCopies } from '@/lib/server/demo';
+import { sweepOrphanFeedbackImages } from '@/lib/server/feedback/sweep';
 import { cleanupReadNotifications } from '@/lib/server/notifications/cleanup';
 import { rollupAndPrune } from '@/lib/server/ops/rollup';
 import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
@@ -41,6 +42,14 @@ export async function GET(request: Request) {
             }
         );
 
+        const feedbackImages = await sweepOrphanFeedbackImages().catch(
+            (err) => {
+                logger.warn('[feedback] image sweep failed', {}, err);
+
+                return { feedbackImagesDeleted: 0 };
+            }
+        );
+
         await rollupAndPrune(new Date(), { lookbackHours: 47 }).catch((err) =>
             logger.warn('[ops] rollup safety net failed', {}, err)
         );
@@ -52,6 +61,7 @@ export async function GET(request: Request) {
             battleSnapshotsDeleted: battleSnapshots.snapshots,
             demoCopiesDeleted: demoCopies.deleted,
             ...locationFiles,
+            ...feedbackImages,
         });
     } catch (error) {
         return handleApiError(error, { action: 'assistant cleanup' });

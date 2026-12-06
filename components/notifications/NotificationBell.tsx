@@ -3,15 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Bell, Gift, Images, Swords } from 'lucide-react';
+import { Bell, Images, Swords } from 'lucide-react';
 
 import { HudButton, HudIconButton } from '@/components/hud';
 import { NOTIFICATION_ICONS } from '@/components/notifications/notification-icons';
-import { WhatsNewDialog } from '@/components/onboarding/WhatsNewDialog';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useJoinBattle, useWatchShow } from '@/lib/hooks/campaigns';
 import { useMarkMyRead, useMyNotifications } from '@/lib/hooks/notifications';
-import { useWhatsNew } from '@/lib/hooks/onboarding';
 import { formatRelative } from '@/lib/utils/common/relative-time';
 
 const ROW =
@@ -28,13 +26,9 @@ export function NotificationBell() {
 
     const [now, setNow] = useState(() => Date.now());
 
-    const [whatsNewOpen, setWhatsNewOpen] = useState(false);
-
     const { data: events = [] } = useMyNotifications();
 
     const { markRead } = useMarkMyRead();
-
-    const { unseen } = useWhatsNew();
 
     const { href: battleHref } = useJoinBattle();
 
@@ -42,7 +36,7 @@ export function NotificationBell() {
 
     const live = !!battleHref || !!showHref;
 
-    const count = events.length + unseen.length;
+    const count = events.length;
 
     return (
         <>
@@ -150,24 +144,8 @@ export function NotificationBell() {
                             </ul>
                         )}
                     </section>
-                    <HudButton
-                        className={`${ROW} w-full`}
-                        onClick={() => {
-                            setOpen(false);
-                            setWhatsNewOpen(true);
-                        }}
-                    >
-                        <Gift className="size-5" />
-                        {unseen.length > 0
-                            ? t('whatsNewCount', { count: unseen.length })
-                            : t('whatsNewRead')}
-                    </HudButton>
                 </div>
             </ResponsiveDialog>
-            <WhatsNewDialog
-                open={whatsNewOpen}
-                onOpenChange={setWhatsNewOpen}
-            />
         </>
     );
 }

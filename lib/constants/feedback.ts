@@ -7,6 +7,8 @@ export const FEEDBACK_IMAGE_TYPES = {
     'image/jpeg': 'jpg',
     'image/webp': 'webp',
 } as const;
+export const FEEDBACK_PAGE_SIZE = 50;
+
 export const FEEDBACK_STATUSES = [
     'todo',
     'in_progress',

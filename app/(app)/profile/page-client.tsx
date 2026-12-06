@@ -25,7 +25,7 @@ export function ProfileClient({ profile }: { profile: Profile }) {
             <OnboardingHint id="profile.avatar" />
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
                 <div className="min-w-0 space-y-4">
-                    <ProfileHeroCard user={user} summary={summary} now={now} />
+                    <ProfileHeroCard user={user} summary={summary} />
                     <ProfileCampaigns
                         campaigns={summary.recentCampaigns}
                         now={now}

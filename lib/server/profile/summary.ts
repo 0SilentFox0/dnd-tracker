@@ -17,7 +17,7 @@ const LIVE_CAMPAIGN = {
 export async function getProfileSummary(
     userId: string
 ): Promise<ProfileSummary> {
-    const [campaigns, characters, activity, recent, heroes] = await Promise.all(
+    const [campaigns, characters, recent, heroes] = await Promise.all(
         [
             prisma.campaignMember.count({
                 where: { userId, campaign: LIVE_CAMPAIGN },
@@ -29,10 +29,6 @@ export async function getProfileSummary(
                     status: CharacterStatus.ACTIVE,
                     campaign: LIVE_CAMPAIGN,
                 },
-            }),
-            prisma.campaign.aggregate({
-                where: { members: { some: { userId } }, ...LIVE_CAMPAIGN },
-                _max: { updatedAt: true },
             }),
             prisma.campaignMember.findMany({
                 where: { userId, campaign: LIVE_CAMPAIGN },
@@ -70,7 +66,6 @@ export async function getProfileSummary(
     return {
         campaigns,
         characters,
-        lastActivity: activity._max.updatedAt?.toISOString() ?? null,
         recentCampaigns: recent.map((m) => ({
             id: m.campaign.id,
             name: m.campaign.name,

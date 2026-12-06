@@ -1,4 +1,8 @@
 {
+  "2026-12-07-feedback": {
+    "title": "Feedback",
+    "body": "You can now send feedback or report a problem right from your profile: add a description and up to five screenshots."
+  },
   "2026-12-06-grim-spells-battle": {
     "title": "Grim spells in battle: new mechanics",
     "body": "Grim spells gain new battle mechanics: suffocation, a fire ward, channelling gain, a spell-resistance aura, hatred after a kill, advantage denial and creature tags. The corruption and ailment queue no longer gets lost when the resource-persistence toggle is off, and the DM sees its badge on the character sheet."

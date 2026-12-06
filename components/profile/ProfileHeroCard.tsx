@@ -1,26 +1,21 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { AvatarEditor } from '@/components/profile/AvatarEditor';
 import type { SessionUser } from '@/lib/hooks/auth';
-import { formatRelativeDays } from '@/lib/utils/common/relative-days';
 import type { ProfileSummary } from '@/types/profile';
 
 export function ProfileHeroCard({
     user,
     summary,
-    now,
 }: {
     user: SessionUser;
     summary: ProfileSummary;
-    now: number;
 }) {
     const t = useTranslations('auth.profileSummary');
 
-    const locale = useLocale();
-
-    const { campaigns, characters, lastActivity } = summary;
+    const { campaigns, characters } = summary;
 
     const tiles = [
         campaigns > 0 && {
@@ -32,11 +27,6 @@ export function ProfileHeroCard({
             key: 'characters',
             value: String(characters),
             label: t('characters', { count: characters }),
-        },
-        lastActivity && {
-            key: 'lastActivity',
-            value: formatRelativeDays(locale, lastActivity, now),
-            label: t('lastActivityLabel'),
         },
     ].filter((x) => typeof x === 'object' && x !== null);
 

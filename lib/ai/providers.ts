@@ -6,6 +6,8 @@ import type { ImageModel, LanguageModel } from 'ai';
 import 'server-only';
 import type { AiProvider } from '@/lib/constants/ai';
 
+const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1';
+
 export function createModel(
     provider: AiProvider,
     apiKey: string,
@@ -14,6 +16,11 @@ export function createModel(
     if (provider === 'anthropic') return createAnthropic({ apiKey })(modelId);
 
     if (provider === 'openai') return createOpenAI({ apiKey })(modelId);
+
+    if (provider === 'openrouter')
+        return createOpenAI({ apiKey, baseURL: OPENROUTER_BASE_URL }).chat(
+            modelId
+        );
 
     return createGoogleGenerativeAI({ apiKey })(modelId);
 }
@@ -31,7 +38,7 @@ export function createImageModel(
     throw new Error(`No image models for ${provider}`);
 }
 
-// listing models is free on all three providers and fails fast on a bad key
+// listing models (OpenRouter: key info) is free and fails fast on a bad key
 const VERIFY: Record<AiProvider, (key: string) => Request> = {
     anthropic: (key) =>
         new Request('https://api.anthropic.com/v1/models?limit=1', {
@@ -46,6 +53,10 @@ const VERIFY: Record<AiProvider, (key: string) => Request> = {
             'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
             { headers: { 'x-goog-api-key': key } }
         ),
+    openrouter: (key) =>
+        new Request(`${OPENROUTER_BASE_URL}/key`, {
+            headers: { authorization: `Bearer ${key}` },
+        }),
 };
 
 export async function verifyProviderKey(

@@ -25,6 +25,10 @@ vi.mock('@/components/notifications/NotificationBell', () => ({
     NotificationBell: () => null,
 }));
 
+vi.mock('@/components/notifications/WhatsNewButton', () => ({
+    WhatsNewButton: () => null,
+}));
+
 import { HeaderActions } from '@/components/layout/HeaderActions';
 
 afterEach(cleanup);

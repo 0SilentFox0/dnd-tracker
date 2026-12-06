@@ -46,7 +46,6 @@ afterEach(cleanup);
 const summary = {
     campaigns: 0,
     characters: 0,
-    lastActivity: null,
     recentCampaigns: [],
     recentCharacters: [],
 };
@@ -85,7 +84,6 @@ describe('ProfileClient', () => {
 
         expect(screen.getByText('2')).toBeTruthy();
         expect(screen.queryByText('campaigns')).toBeNull();
-        expect(screen.queryByText('lastActivity')).toBeNull();
     });
 
     it('shows empty states with a link to campaigns', () => {

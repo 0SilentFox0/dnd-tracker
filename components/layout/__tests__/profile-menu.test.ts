@@ -11,6 +11,7 @@ describe('PROFILE_MENU', () => {
             'subscription',
             'soundLibrary',
             'help',
+            'feedback',
             'switchAccount',
             'signOut',
         ]);

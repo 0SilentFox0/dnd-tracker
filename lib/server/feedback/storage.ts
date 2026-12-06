@@ -2,7 +2,7 @@ import {
     FEEDBACK_BUCKET,
     FEEDBACK_IMAGE_TYPES,
     FEEDBACK_MAX_IMAGE_BYTES,
-} from '@/lib/server/feedback/constants';
+} from '@/lib/constants/feedback';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
 
@@ -39,7 +39,11 @@ export async function verifyFeedbackAttachments(
 ): Promise<boolean> {
     if (paths.length > 5 || new Set(paths).size !== paths.length) return false;
 
-    if (paths.some((path) => !path.startsWith(`${userId}/`) || !pathPattern.test(path)))
+    if (
+        paths.some(
+            (path) => !path.startsWith(`${userId}/`) || !pathPattern.test(path)
+        )
+    )
         return false;
 
     const storage = createAdminClient().storage.from(FEEDBACK_BUCKET);

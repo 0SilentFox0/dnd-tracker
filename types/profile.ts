@@ -18,7 +18,6 @@ export interface ProfileCharacter {
 export interface ProfileSummary {
     campaigns: number;
     characters: number;
-    lastActivity: string | null;
     recentCampaigns: ProfileCampaign[];
     recentCharacters: ProfileCharacter[];
 }

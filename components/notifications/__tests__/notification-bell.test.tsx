@@ -32,6 +32,7 @@ vi.mock('@/components/onboarding/WhatsNewDialog', () => ({
 }));
 
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { WhatsNewButton } from '@/components/notifications/WhatsNewButton';
 
 const event = (id: string) => ({
     id,
@@ -56,13 +57,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('NotificationBell', () => {
-    it('counts unread events plus unseen whats-new entries', () => {
+    it('counts unread events only, not unseen whats-new entries', () => {
         state.events = [event('a'), event('b')];
         state.unseen = [{ id: 'w1' }];
 
         render(<NotificationBell />);
 
-        expect(screen.getByTestId('bell-count').textContent).toBe('3');
+        expect(screen.getByTestId('bell-count').textContent).toBe('2');
     });
 
     it('live sessions add only a dot, not a count', () => {
@@ -123,18 +124,6 @@ describe('NotificationBell', () => {
         expect(markRead).toHaveBeenCalledWith({ all: true });
     });
 
-    it('whats-new row opens the whats-new dialog', () => {
-        state.unseen = [{ id: 'w1' }];
-
-        render(<NotificationBell />);
-        open();
-        fireEvent.click(
-            screen.getByText(/common\.notificationCenter\.whatsNewCount/)
-        );
-
-        expect(screen.getByText('whats-new-open')).toBeTruthy();
-    });
-
     it.each(['dmRequest', 'dmAnswer'])(
         'renders text and icon for %s',
         (type) => {
@@ -150,4 +139,22 @@ describe('NotificationBell', () => {
             expect(link?.querySelector('svg')).toBeTruthy();
         }
     );
+});
+
+describe('WhatsNewButton', () => {
+    it('opens the whats-new dialog and shows the unseen count', () => {
+        state.unseen = [{ id: 'w1' }];
+
+        render(<WhatsNewButton />);
+
+        expect(screen.getByTestId('whats-new-count').textContent).toBe('1');
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /common\.notificationCenter\.whatsNewCount/,
+            })
+        );
+
+        expect(screen.getByText('whats-new-open')).toBeTruthy();
+    });
 });

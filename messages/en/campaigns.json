@@ -18,9 +18,7 @@
     "empty": {
       "title": "You have no campaigns yet",
       "action": "Create your first campaign"
-    },
-    "archived": "Archived",
-    "active": "Active"
+    }
   },
   "demo": {
     "title": "Example Demo",

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Archive, Compass, Map as MapIcon, Plus } from 'lucide-react';
+import { Compass, Map as MapIcon, Plus } from 'lucide-react';
 
 import { CampaignCover } from '@/components/campaigns/CampaignCover';
 import { JoinCampaignDialog } from '@/components/campaigns/join/JoinCampaignDialog';
@@ -28,11 +28,9 @@ const COVER_CARD =
 export default async function CampaignsPage({
     searchParams,
 }: {
-    searchParams: Promise<{ archived?: string; notice?: string }>;
+    searchParams: Promise<{ notice?: string }>;
 }) {
     const query = await searchParams;
-
-    const archived = query.archived === 'true';
 
     const locale = await getRequestLocale();
 
@@ -76,7 +74,7 @@ export default async function CampaignsPage({
 
     try {
         [data, canCreate] = await Promise.all([
-            listCampaignsForUser(userId, archived),
+            listCampaignsForUser(userId),
             canCreateCampaign(userId),
         ]);
     } catch (error: unknown) {
@@ -125,23 +123,6 @@ export default async function CampaignsPage({
                     </h1>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                        variant="ghost"
-                        size="lg"
-                        className="text-hud-bone hover:bg-hud-panel"
-                        asChild
-                    >
-                        <Link
-                            href={
-                                archived
-                                    ? '/campaigns'
-                                    : '/campaigns?archived=true'
-                            }
-                        >
-                            <Archive aria-hidden />
-                            {t(archived ? 'page.active' : 'page.archived')}
-                        </Link>
-                    </Button>
                     <JoinCampaignDialog />
                     {canCreate ? (
                         <Button
@@ -169,7 +150,7 @@ export default async function CampaignsPage({
             )}
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                <HudCard asChild tone="active" className={COVER_CARD}>
+                <HudCard asChild className={COVER_CARD}>
                     <Link
                         href="/demo"
                         prefetch={false}
@@ -183,7 +164,7 @@ export default async function CampaignsPage({
                             <p className="text-sm text-hud-muted">
                                 {t('demo.description')}
                             </p>
-                            <span className="mt-auto flex min-h-10 items-center justify-center rounded-sm border border-hud-line px-4 text-sm font-medium text-hud-ink">
+                            <span className="mt-auto flex min-h-11 items-center justify-center rounded-sm border border-hud-accent bg-hud-field px-4 text-sm font-medium text-hud-ink">
                                 {t(demoCopyId ? 'card.continue' : 'demo.start')}
                             </span>
                         </div>

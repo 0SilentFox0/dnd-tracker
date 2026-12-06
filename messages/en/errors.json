@@ -128,6 +128,8 @@
   "noOffHandWeapon": "No weapon in the off hand",
   "attackHandDisabled": "That hand is disabled by a wound and cannot make this attack",
   "internal": "Internal server error",
+  "feedbackAttachmentInvalid": "The attachment could not be accepted. Upload the image again.",
+  "feedbackImageInvalid": "Only PNG, JPEG and WebP images are supported.",
   "dmOnly": "DM only",
   "txMismatch": "Transaction mismatch",
   "actorMismatch": "Actor mismatch",

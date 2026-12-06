@@ -138,6 +138,8 @@ export const API_ERRORS = {
     NO_OFF_HAND_WEAPON: 'errors.noOffHandWeapon',
     ATTACK_HAND_DISABLED: 'errors.attackHandDisabled',
     INTERNAL: 'errors.internal',
+    FEEDBACK_ATTACHMENT_INVALID: 'errors.feedbackAttachmentInvalid',
+    FEEDBACK_IMAGE_INVALID: 'errors.feedbackImageInvalid',
     DM_ONLY: 'errors.dmOnly',
     TX_MISMATCH: 'errors.txMismatch',
     ACTOR_MISMATCH: 'errors.actorMismatch',

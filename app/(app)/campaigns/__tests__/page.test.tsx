@@ -115,16 +115,14 @@ describe('campaign owner template tiles', () => {
             demoOwnerId: null,
         });
     });
-    it('lists the signed-in member’s archived campaigns when requested', async () => {
+    it('lists only the signed-in member’s active campaigns', async () => {
         findMany.mockReset().mockResolvedValue([]);
         findUnique.mockResolvedValue(null);
 
-        await CampaignsPage({
-            searchParams: Promise.resolve({ archived: 'true' }),
-        });
+        await CampaignsPage({ searchParams: Promise.resolve({}) });
 
         expect(findMany.mock.calls[1][0].where).toMatchObject({
-            status: CampaignStatus.ARCHIVED,
+            status: CampaignStatus.ACTIVE,
             members: { some: { userId: 'owner' } },
         });
     });

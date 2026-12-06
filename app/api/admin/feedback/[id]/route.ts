@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { feedbackStatusSchema } from '@/lib/schemas/feedback';
-import { getFeedback, updateFeedbackStatus } from '@/lib/server/feedback/service';
+import {
+    getFeedback,
+    updateFeedbackStatus,
+} from '@/lib/server/feedback/service';
 import { createFeedbackImageUrls } from '@/lib/server/feedback/storage';
 import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -23,7 +27,7 @@ export async function GET(
     try {
         const row = await getFeedback(id);
 
-        if (!row) return errorResponse('NOT_FOUND', 404);
+        if (!row) return errorResponse(API_ERRORS.NOT_FOUND, 404);
 
         const urls = await createFeedbackImageUrls(row.attachments);
 
@@ -56,6 +60,8 @@ export async function PATCH(
     try {
         return privateJson(await updateFeedbackStatus(id, body.status));
     } catch (error) {
-        return handleApiError(error, { action: 'update admin feedback status' });
+        return handleApiError(error, {
+            action: 'update admin feedback status',
+        });
     }
 }
