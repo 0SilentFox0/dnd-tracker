@@ -55,6 +55,7 @@ export function LocationTabPanel({
                 collected={collected}
                 actions={actions}
                 onChange={edit && ((inside) => edit({ inside }))}
+                dm={edit && { values, edit }}
             />
         );
 

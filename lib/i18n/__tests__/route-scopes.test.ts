@@ -98,7 +98,7 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/world',
-        ns: ['scenarioGraph', 'show', 'acquaintances', 'music', 'maps', 'tileLabels', 'quests', 'rest', 'contentCopy'],
+        ns: ['scenarioGraph', 'acquaintances', 'maps', 'tileLabels', 'quests', 'rest', 'contentCopy'],
         reason: PACK,
     },
     {
@@ -268,7 +268,7 @@ const ROUTE_SCOPE_UNUSED_ALLOWED: {
     },
     {
         route: '[id]/dm/world',
-        ns: ['scenarioGraph', 'show', 'acquaintances', 'music', 'maps', 'tileLabels', 'quests', 'contentCopy'],
+        ns: ['scenarioGraph', 'acquaintances', 'maps', 'tileLabels', 'quests', 'contentCopy'],
         reason: PACK,
     },
     {
