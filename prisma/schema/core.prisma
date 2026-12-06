@@ -32,6 +32,7 @@ model User {
   soundPresets        SoundPreset[]
   access              UserAccess[]
   activityDays        UserActivityDay[]
+  feedback            Feedback[]
 
   @@map("users")
 }
@@ -112,6 +113,21 @@ model Campaign {
   @@index([kind, visibility])
   @@index([createdFromId])
   @@map("campaigns")
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  userId      String
+  message     String
+  attachments Json     @default("[]")
+  status      String   @default("todo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("feedback")
 }
 
 model CampaignMember {

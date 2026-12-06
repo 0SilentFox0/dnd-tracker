@@ -1,0 +1,18 @@
+{
+  "title": "Feedback",
+  "subtitle": "Report a problem or share an idea. Screenshots help us understand it faster.",
+  "message": "Description",
+  "messagePlaceholder": "What happened, or what could be improved?",
+  "images": "Screenshots",
+  "addImages": "Add images",
+  "imageHint": "PNG, JPEG or WebP, up to 5 MB each. Up to 5 images.",
+  "removeImage": "Remove image",
+  "submit": "Send feedback",
+  "sending": "Sending…",
+  "success": "Thank you! Your feedback was sent.",
+  "error": "Could not send feedback. Please try again.",
+  "uploadError": "Could not upload the image.",
+  "imageTypeError": "PNG, JPEG and WebP are supported.",
+  "imageSizeError": "Each image must be 5 MB or smaller.",
+  "emptyError": "Add a description before sending."
+}

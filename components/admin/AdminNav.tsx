@@ -7,6 +7,7 @@ import {
     Activity,
     LayoutDashboard,
     type LucideIcon,
+    MessageSquareText,
     ShieldAlert,
     Users,
 } from 'lucide-react';
@@ -15,13 +16,14 @@ import { HudChipTabs } from '@/components/hud/page';
 import { cn } from '@/lib/utils';
 
 const ITEMS: {
-    key: 'overview' | 'users' | 'security' | 'ops';
+    key: 'overview' | 'users' | 'security' | 'feedback' | 'ops';
     href: string;
     icon: LucideIcon;
 }[] = [
     { key: 'overview', href: '/admin', icon: LayoutDashboard },
     { key: 'users', href: '/admin/users', icon: Users },
     { key: 'security', href: '/admin/security', icon: ShieldAlert },
+    { key: 'feedback', href: '/admin/feedback', icon: MessageSquareText },
     { key: 'ops', href: '/admin/ops', icon: Activity },
 ];
 

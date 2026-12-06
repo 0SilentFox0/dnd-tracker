@@ -5,6 +5,7 @@ import {
     KeyRound,
     LogOut,
     type LucideIcon,
+    MessageSquareText,
     Sparkles,
     UserRoundCog,
     Volume2,
@@ -12,6 +13,7 @@ import {
 
 type ProfileMenuId =
     | 'help'
+    | 'feedback'
     | 'password'
     | 'preferences'
     | 'soundLibrary'
@@ -53,6 +55,12 @@ export const PROFILE_MENU: readonly ProfileMenuEntry[] = [
         href: '/library/sounds',
     },
     { id: 'help', icon: CircleHelp, labelKey: 'help', href: '/help' },
+    {
+        id: 'feedback',
+        icon: MessageSquareText,
+        labelKey: 'feedback',
+        href: '/feedback',
+    },
     {
         id: 'switchAccount',
         icon: UserRoundCog,

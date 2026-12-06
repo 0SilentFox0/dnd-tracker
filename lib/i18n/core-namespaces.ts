@@ -62,6 +62,7 @@ const SITE_NAMESPACES = [
     'demoTours',
     'whatsNew',
     'help',
+    'feedback',
     'quests',
     'ai',
     'assistant',

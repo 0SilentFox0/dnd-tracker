@@ -5,6 +5,7 @@
     "overview": "Overview",
     "users": "Users",
     "security": "Security",
+    "feedback": "Feedback",
     "ops": "Ops"
   },
   "dataSince": "Data since {date}",
@@ -217,5 +218,22 @@
     "reRegisteredAt": "registered {created}, deleted earlier {deleted}",
     "actions": "Recent admin actions",
     "actionsEmpty": "No admin actions yet."
+  },
+  "feedback": {
+    "title": "Feedback",
+    "refresh": "Refresh",
+    "empty": "There are no reports in this column yet.",
+    "loading": "Loading feedback…",
+    "error": "Could not load feedback.",
+    "updateError": "Could not change status.",
+    "author": "From",
+    "images": "Images: {count}",
+    "statuses": {
+      "todo": "Todo",
+      "in_progress": "In progress",
+      "done": "Done",
+      "rejected": "Rejected"
+    },
+    "close": "Close"
   }
 }
