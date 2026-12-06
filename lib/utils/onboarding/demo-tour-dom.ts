@@ -8,6 +8,8 @@ export const SCROLL_OFFSET_PX = 120;
 
 const OPTIONAL_WAIT_MS = 2000;
 
+const SLOW_OPTIONAL_WAIT_MS = 15000;
+
 const CLICK_SOURCE_WAIT_MS = 4000;
 
 const CLICK_UNTIL_ATTEMPTS = 15;
@@ -22,10 +24,13 @@ const SETTLE_ATTEMPTS = 8;
 
 export const stepWait = (item: {
     optional?: boolean;
+    slow?: boolean;
     clickUntilTarget?: boolean;
 }) =>
     item.optional
-        ? OPTIONAL_WAIT_MS + 1000
+        ? item.slow
+            ? SLOW_OPTIONAL_WAIT_MS
+            : OPTIONAL_WAIT_MS + 1000
         : item.clickUntilTarget
           ? CLICK_UNTIL_TIMEOUT_MS
           : BEFORE_TIMEOUT_MS;

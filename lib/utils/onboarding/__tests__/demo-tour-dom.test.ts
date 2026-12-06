@@ -5,6 +5,7 @@ import type { DemoTourStep } from '@/lib/onboarding/demo-tours';
 import {
     endsOnMissingLastTarget,
     prepareTourStep,
+    stepWait,
 } from '@/lib/utils/onboarding/demo-tour-dom';
 
 const step = (patch: Partial<DemoTourStep> = {}): DemoTourStep => ({
@@ -93,6 +94,14 @@ describe('endsOnMissingLastTarget', () => {
         ).toBe(false);
         expect(endsOnMissingLastTarget({ type: 'tooltip', index: 8 }, 9)).toBe(
             false
+        );
+    });
+});
+
+describe('stepWait', () => {
+    it('waits longer for a slow optional step than for a plain optional one', () => {
+        expect(stepWait({ optional: true, slow: true })).toBeGreaterThan(
+            stepWait({ optional: true })
         );
     });
 });

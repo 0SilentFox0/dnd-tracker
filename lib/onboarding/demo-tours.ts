@@ -14,6 +14,8 @@ export type DemoTourStep = {
     clickUntilTarget?: boolean;
     /** Target depends on app state (battle already started, panel closed): wait briefly, then move on. */
     optional?: boolean;
+    /** The click triggers a server round-trip (e.g. starting a battle): give the target longer to appear. */
+    slow?: boolean;
     placement?: DemoTourPlacement;
     titleKey: string;
     descriptionKey: string;
@@ -35,6 +37,7 @@ type StepOptions = Partial<
         | 'clickFromTarget'
         | 'clickUntilTarget'
         | 'optional'
+        | 'slow'
         | 'placement'
     >
 > & { anchor?: string };
@@ -132,6 +135,7 @@ export const DEMO_TOURS: readonly DemoTourDefinition[] = [
             clickFromTarget: 'battle.start',
             anchor: 'battle.dm-sound',
             optional: true,
+            slow: true,
             placement: 'left',
         }),
         step('music', 'dock', {
