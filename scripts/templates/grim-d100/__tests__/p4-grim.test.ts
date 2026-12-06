@@ -37,9 +37,15 @@ describe('grim-d100 part 4 rows', () => {
         }
     });
 
-    it('Spirit Whirl keeps its undead tag filter', () => {
-        const row = spells.find((s) => s.slug === 'spirit-whirl');
+    it('Spirit Whirl limits damage to undead and breaks everyone', () => {
+        const row = spells.find((s) => s.slug === 'spirit-whirl') as
+            | { targeting?: Record<string, unknown>; casting: { magic: { tagged?: unknown; attribute?: unknown } } }
+            | undefined;
 
-        expect(row?.targeting).toMatchObject({ filter: { tags: ['undead'] } });
+        expect(row?.targeting).not.toHaveProperty('filter');
+        expect(row?.casting.magic.tagged).toEqual({ only: ['undead'] });
+        expect(row?.casting.magic.attribute).toMatchObject({
+            condition: 'broken',
+        });
     });
 });
