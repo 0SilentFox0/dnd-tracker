@@ -130,6 +130,7 @@
     "trapBladeCaught": "{name} traps the {weapon} of {attacker}: the weapon is yanked free and dropped",
     "trapBladeBroken": "{name} traps the {weapon} of {attacker} and snaps it",
     "outOfRange": "{name}: {target} is beyond Extreme range, no shot",
+    "missileBlocked": "{name}: the missile is destroyed in the arrow shield, the shot at {target} does no harm",
     "swarmBite": "{swarm} swarms over {target}: {damage} Wound",
     "advantageDrained": "{source} drains the Advantage of {name}",
     "freeReroll": "{name} rerolls for free (first roll {first})",

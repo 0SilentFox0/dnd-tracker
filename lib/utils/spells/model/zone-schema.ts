@@ -72,6 +72,13 @@ export const ZoneBarrierSchema = z.object({
         .optional(),
 });
 
+export const ZoneMissileSchema = z.object({
+    groups: z
+        .array(z.string().trim().min(1).max(40))
+        .min(1)
+        .max(10),
+});
+
 export type ZoneTrigger = z.infer<typeof ZoneTriggerSchema>;
 
 export type ZoneEffect = ZoneTrigger['effects'][number];

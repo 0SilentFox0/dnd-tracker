@@ -73,6 +73,7 @@ const hasExtendedFields = (zone: SpellZone): boolean =>
         zone.onMove ||
         zone.move ||
         zone.barrier ||
+        zone.blocksMissiles ||
         zone.hidden ||
         zone.consumeOnFire ||
         zone.suppress
@@ -136,6 +137,7 @@ export function registerZone({
         ...(zone.onRound && { onRound: zone.onRound }),
         ...(zone.onMove && { onMove: zone.onMove }),
         ...(zone.barrier && { barrier: zone.barrier }),
+        ...(zone.blocksMissiles && { blocksMissiles: zone.blocksMissiles }),
         ...(zone.hidden && { hidden: zone.hidden }),
         ...(zone.consumeOnFire && { consumeOnFire: zone.consumeOnFire }),
         ...(zone.suppress && { suppress: zone.suppress }),

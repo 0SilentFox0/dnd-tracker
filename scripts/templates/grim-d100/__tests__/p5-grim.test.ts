@@ -65,6 +65,8 @@ const FORMULA_ROWS = [
     'reaper-mien',
     'shield-wall-glow',
     'quiet-circle',
+    'shaft-turning',
+    'cloak-of-nothing',
     'sanctum-glow',
     'eightfold-seal',
     'howling-skull',

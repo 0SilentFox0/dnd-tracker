@@ -159,7 +159,8 @@ const TARGETING_KINDS: readonly string[] = [
 const TOUCH_FEET = 5;
 
 const isBarrierZone = (zone: unknown): boolean =>
-    isRecord(zone) && isRecord(zone.barrier);
+    isRecord(zone) &&
+    (isRecord(zone.barrier) || isRecord(zone.blocksMissiles));
 
 const isGrimKind = (kind: unknown): kind is GrimSpellKind =>
     (GRIM_SPELL_KINDS as readonly unknown[]).includes(kind);

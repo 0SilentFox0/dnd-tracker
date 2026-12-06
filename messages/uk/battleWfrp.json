@@ -130,6 +130,7 @@
     "trapBladeCaught": "{name} ловить {weapon} бійця {attacker}: зброю вириває з рук, вона падає",
     "trapBladeBroken": "{name} ловить {weapon} бійця {attacker} і ламає її",
     "outOfRange": "{name}: {target} поза межею Extreme, пострілу немає",
+    "missileBlocked": "{name}: стріла чи болт гинуть у щиті від снарядів, постріл по {target} не завдає шкоди",
     "swarmBite": "{swarm} обліплює {target}: {damage} рана",
     "advantageDrained": "{source} забирає Advantage в {name}",
     "freeReroll": "{name} безкоштовно перекидає (перший кидок {first})",

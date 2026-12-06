@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
 import {
     ZoneBarrierSchema,
+    ZoneMissileSchema,
     zoneTriggerConflicts,
     ZoneTriggerSchema,
 } from '@/lib/utils/spells/model/zone-schema';
@@ -40,6 +41,7 @@ export const zoneSchema = <N extends z.ZodType>(rounds: N) =>
             }).optional(),
             move: ZoneMoveSchema.optional(),
             barrier: ZoneBarrierSchema.optional(),
+            blocksMissiles: ZoneMissileSchema.optional(),
             hidden: z.literal(true).optional(),
             consumeOnFire: z.literal(true).optional(),
             suppress: z.literal('magic').optional(),

@@ -1,5 +1,6 @@
 import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
 import { textRef } from '@/lib/utils/battle/kit';
+import { missileBlockedBy } from '@/lib/utils/battle/spell/zone-missile';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import {
     skillTarget,
@@ -305,6 +306,22 @@ export function resolveRanged(s: AttackSetup): ResolvedAttack {
         return aborted(
             s,
             textRef('battleWfrp.log.outOfRange', {
+                name: attacker.basicInfo.name,
+                target: target.basicInfo.name,
+            })
+        );
+
+    if (
+        missileBlockedBy(
+            ctx.map,
+            attacker,
+            target,
+            ATTACK_SLOT.read(attack.system)?.group
+        )
+    )
+        return aborted(
+            s,
+            textRef('battleWfrp.log.missileBlocked', {
                 name: attacker.basicInfo.name,
                 target: target.basicInfo.name,
             })

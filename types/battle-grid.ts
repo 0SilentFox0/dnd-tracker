@@ -225,6 +225,7 @@ export interface SpellZoneRuntime {
         who: 'enemies' | 'all' | { tags: string[] };
         test?: { test: string; difficulty?: string; exceptTags?: string[] };
     };
+    blocksMissiles?: { groups: string[] };
     hidden?: true;
     consumeOnFire?: true;
     suppress?: 'magic';
