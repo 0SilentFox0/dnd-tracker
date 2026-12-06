@@ -1,6 +1,13 @@
 import { prisma } from '@/lib/db';
 import { removeLocationFiles } from '@/lib/supabase/world-map-storage';
 
+export const locationPagesOfCampaign = (campaignId: string) => ({
+    OR: [
+        { marker: { map: { campaignId } } },
+        { enemyPin: { map: { campaignId } } },
+    ],
+});
+
 /** Removes a location upload unless a page still uses it as banner, gallery item or inline image. */
 export async function discardUnusedLocationFile(
     campaignId: string,
@@ -9,14 +16,7 @@ export async function discardUnusedLocationFile(
     const used = await prisma.worldLocationPage.count({
         where: {
             OR: [{ bannerUrl: url }, { gallery: { array_contains: url } }],
-            AND: [
-                {
-                    OR: [
-                        { marker: { map: { campaignId } } },
-                        { enemyPin: { map: { campaignId } } },
-                    ],
-                },
-            ],
+            AND: [locationPagesOfCampaign(campaignId)],
         },
     });
 

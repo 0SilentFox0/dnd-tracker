@@ -1,5 +1,6 @@
 import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
+import { locationPagesOfCampaign } from '@/lib/server/world/location-file-discard';
 import {
     listLocationFiles,
     removeLocationObjects,
@@ -36,12 +37,7 @@ export async function sweepOrphanLocationFiles(
     if (files.length === 0) return { deleted: 0 };
 
     const pages = await prisma.worldLocationPage.findMany({
-        where: {
-            OR: [
-                { marker: { map: { campaignId } } },
-                { enemyPin: { map: { campaignId } } },
-            ],
-        },
+        where: locationPagesOfCampaign(campaignId),
         select: {
             bannerUrl: true,
             gallery: true,

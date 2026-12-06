@@ -12,7 +12,7 @@ import { updateLocationPageSchema } from '@/lib/server/world/location-page-schem
 import {
     type LocationSubject,
     readLocationPage,
-    readLocationPageMeta,
+    readLocationPageVersion,
     saveLocationPage,
 } from '@/lib/server/world/location-page-store';
 import { ownedMarker } from '@/lib/server/world/map-handlers';
@@ -178,10 +178,8 @@ export async function saveSubjectPage(
     const saved = await saveLocationPage(subject, expectedVersion, patch);
 
     if (!saved) {
-        const { version } = await readLocationPageMeta(subject);
-
         return errorResponse(API_ERRORS.WORLD_LOCATION_CONFLICT, 409, {
-            currentVersion: version,
+            currentVersion: await readLocationPageVersion(subject),
         });
     }
 

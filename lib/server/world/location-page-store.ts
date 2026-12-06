@@ -50,15 +50,13 @@ export async function readLocationPage(subject: LocationSubject) {
     return row ? toLocationPage(row) : emptyLocationPage(subjectId(subject));
 }
 
-export async function readLocationPageMeta(subject: LocationSubject) {
+export async function readLocationPageVersion(subject: LocationSubject) {
     const row = await prisma.worldLocationPage.findUnique({
         where: subject,
-        select: { bannerUrl: true, gallery: true, version: true },
+        select: { version: true },
     });
 
-    return row
-        ? { ...row, gallery: fromJson<string[]>(row.gallery) }
-        : { bannerUrl: null, gallery: [], version: 0 };
+    return row?.version ?? 0;
 }
 
 export type LocationPagePatch = {
