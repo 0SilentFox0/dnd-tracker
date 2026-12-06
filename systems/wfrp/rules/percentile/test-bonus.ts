@@ -17,7 +17,7 @@ import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
-export const WFRP_TEST_GROUPS = { magick: 'magick' } as const;
+export { WFRP_TEST_GROUPS } from './test-groups';
 
 export interface WfrpTestRef {
     skill?: string;

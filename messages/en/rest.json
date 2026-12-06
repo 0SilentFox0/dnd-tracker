@@ -103,7 +103,9 @@
     "xpNext": " / {next}",
     "levelUp": "· level up available",
     "fortune": "Fortune {current}/{max}",
-    "fate": "Fate {current}"
+    "fate": "Fate {current}",
+    "pendingCorruption": "To settle: ☠ {delta, number, ::sign-always}",
+    "pendingAilments": "To settle: {count, plural, one {# ailment} other {# ailments}}"
   },
   "dm": {
     "resources": "Resources"

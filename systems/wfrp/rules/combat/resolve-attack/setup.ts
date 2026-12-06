@@ -11,6 +11,7 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
 import { OFFHAND_SL_PENALTY } from '@/systems/wfrp/rules/combat/constants';
+import { deniesAdvantage } from '@/systems/wfrp/rules/combat/deny-advantage';
 import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
 import { asLocation } from '@/systems/wfrp/rules/combat/location';
 import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
@@ -39,10 +40,7 @@ import {
 import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import {
-    hatesTarget,
-    HATRED_SL_BONUS,
-} from '@/systems/wfrp/rules/traits/passions';
+import { hatredSl } from '@/systems/wfrp/rules/traits/passions';
 import { sizeHitMod } from '@/systems/wfrp/rules/traits/size';
 import { hasTalent } from '@/systems/wfrp/rules/traits/talents';
 
@@ -63,6 +61,7 @@ export interface AttackSetup {
     canonMods: boolean;
     calledLocation?: string;
     slBonus: number;
+    advantageDenied: boolean;
     fortuneAdvantage: number;
     reverse: boolean;
     attackMods?: ReturnType<typeof collectAttackMods>;
@@ -127,9 +126,7 @@ function slBonusOf(
             : 0;
 
     const hatred =
-        edition.psychologyModel === 'extended' && hatesTarget(attacker, target)
-            ? HATRED_SL_BONUS
-            : 0;
+        edition.psychologyModel === 'extended' ? hatredSl(attacker, target) : 0;
 
     const auraSl = wfrpTestBonus(
         withSelf(participants, attacker),
@@ -211,6 +208,7 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
         canonMods,
         calledLocation,
         slBonus: slBonusOf(ctx, edition, fortuneEdge, attackSl),
+        advantageDenied: deniesAdvantage(ctx.target, ctx.attacker),
         fortuneAdvantage: fortuneEdge && reverse ? 1 : 0,
         reverse,
         attackMods,

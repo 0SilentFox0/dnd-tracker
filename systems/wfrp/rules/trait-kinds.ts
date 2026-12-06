@@ -48,9 +48,23 @@ export const TALENT_KINDS = [
     'ambidextrous',
     'dualWielder',
     'trickRider',
+    'strongLegs',
+    'warLeader',
 ] as const;
 
-export const CREATURE_TRAITS = ['swarm', 'fly', 'painless', 'undead'] as const;
+export const CREATURE_TRAITS = [
+    'swarm',
+    'fly',
+    'painless',
+    'undead',
+    'daemonic',
+    'bestial',
+    'construct',
+    'mutant',
+    'unstable',
+    'ethereal',
+    'belligerent',
+] as const;
 
 export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpArmour',
@@ -69,6 +83,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpCrit',
     'wfrpCorruption',
     'wfrpAilment',
+    'wfrpArmourWear',
     'wfrpOnCritTaken',
     'wfrpNoFortune',
     'wfrpIgnoreConditionMods',
@@ -76,6 +91,9 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpReroll',
     'wfrpWeaponQuality',
     'wfrpSpellList',
+    'wfrpSuffocate',
+    'wfrpChannelGain',
+    'wfrpDenyAdvantage',
     'wfrpDowntimeMod',
 ];
 

@@ -47,6 +47,14 @@
     "unconscious": {
       "label": "Непритомний",
       "description": "Не діє й не рухається"
+    },
+    "spellbound": {
+      "label": "Зачарований",
+      "description": "Утримується закляттям; діють його правила раунду, штрафів до тестів немає"
+    },
+    "nausea": {
+      "label": "Нудота",
+      "description": "Після напруженого ходу (атака або біг) тест Витривалості середньої складності; провал додає Оглушення"
     }
   },
   "log": {
@@ -54,11 +62,18 @@
     "appliedHidden": "{target}: {condition} ({source})",
     "removed": "{target}: {condition} знято",
     "immune": "{target}: імунітет до {condition}",
+    "cleanBonus": "{target} повністю чистий: +SL до всіх тестів",
+    "cleanBonusLabel": "Чистота",
+    "armourWear": "{target}: броня на локації {location} зношується (−{amount} AP)",
+    "armourWearNone": "На {target} немає нічого, що могло б зогнити",
     "cleansed": "{target}: {condition} знято (−{levels})",
     "roundTestSkip": "{name} втрачає хід",
     "fearCleansed": "{target}: страх розвіяно",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
+      "suffocate": "{name}: задуха, −{damage} Wound",
+      "suffocateOut": "{name} задихається: непритомність, смерть через {rounds} раундів",
+      "suffocateSource": "Задуха",
       "bleedOut": "{name} стікає кров'ю і помирає",
       "bleeding": "{name}: кровотеча, −{damage} Wounds",
       "ablaze": "{name}: горить, −{damage} Wounds",
@@ -161,6 +176,8 @@
     "critHealed": "{target}: вилікувано {count, plural, one {# критичну рану} few {# критичні рани} many {# критичних ран} other {# критичної рани}}",
     "stabilised": "{target} стабілізовано",
     "pendingCorruption": "{target}: порча {delta} — зарахувати після бою",
+    "casterCost": "{target} втрачає {amount, plural, one {# Рану} few {# Рани} many {# Ран} other {# Рани}} як плату за закляття",
+    "ailmentNpc": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — не для персонажа гравця, у чергу не йде",
     "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",
     "critReaction": "{name} не витримує болю",
     "critReacted": "{crit} ({note})"
@@ -373,6 +390,7 @@
       "spell": "Шкода закляття",
       "wpb": "Бонус Сили Волі",
       "spellScale": "Бонус закляття",
+      "tagged": "Бонус проти цілей",
       "overcast": "Посилення"
     },
     "total": "Усього шкоди"

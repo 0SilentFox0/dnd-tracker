@@ -177,7 +177,10 @@ export function describeSpellOnly(
         case 'anchoredZone':
             return [
                 seg('summary.spellOnly.anchoredZone', {
-                    radius: effect.radiusFeet,
+                    radius:
+                        typeof effect.radiusFeet === 'number'
+                            ? effect.radiusFeet
+                            : `{${effect.radiusFeet.cast}}`,
                     side: seg(`summary.spellOnly.side.${effect.side}`),
                     excludeBearer: yn(effect.excludeBearer),
                     rounds: durationSeg(effect.duration.rounds),

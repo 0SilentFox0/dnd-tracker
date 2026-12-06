@@ -4,7 +4,7 @@ import { conditionLevel } from '../../conditions/levels';
 import { wfrpSpellRulesTurnEnd } from '../../conditions/spell-rules';
 import { WFRP_RULES } from '../../rules-preset';
 import { wfrpState, withWfrpState } from '../../state';
-import { wfrpPersist } from '../../state-parts';
+import { wfrpPersistPending } from '../../state-parts';
 import { wfrpLoreAttribute } from '../attribute';
 import { applyWfrpBodyEffects } from '../body-effects';
 import { critTakenReaction } from '../crit-reaction';
@@ -142,14 +142,35 @@ describe('pending corruption and ailments', () => {
         expect(wfrpState(get(r, 'u')).pending).toBeUndefined();
     });
 
-    it('wfrpPersist merges into the stored queue instead of replacing it', () => {
+    it('an ailment on an NPC logs a separate line and queues nothing', () => {
+        const base = target('t');
+
+        const as = (sourceType: 'character' | 'unit') => ({
+            ...base,
+            basicInfo: { ...base.basicInfo, sourceType },
+        });
+
+        const effect = { kind: 'wfrpAilment', ailment: 'festering', op: 'inflict' };
+
+        const onUnit = run([as('unit'), caster()], effect);
+
+        expect(wfrpState(get(onUnit, 't')).pending).toBeUndefined();
+        expect(JSON.stringify(onUnit.messages)).toContain('battleWfrp.log.ailmentNpc');
+
+        const onHero = run([as('character'), caster()], effect);
+
+        expect(wfrpState(get(onHero, 't')).pending?.ailments).toEqual([{ kind: 'festering', op: 'inflict' }]);
+        expect(JSON.stringify(onHero.messages)).toContain('battleWfrp.log.pendingAilment');
+    });
+
+    it('wfrpPersistPending merges into the stored queue instead of replacing it', () => {
         const p = withWfrpState(target('t'), {
             pending: { corruption: 1, ailments: [{ kind: 'festering', op: 'inflict' }] },
         });
 
         const resources = { wfrpPending: { corruption: 2, ailments: [{ kind: 'disease', op: 'cure' }] } };
 
-        const saved = wfrpPersist({ participant: p } as never, { resources } as never);
+        const saved = wfrpPersistPending({ participant: p } as never, { resources } as never);
 
         expect(pendingOf(saved.resources)).toEqual({
             corruption: 3,
@@ -161,7 +182,7 @@ describe('pending corruption and ailments', () => {
     });
 
     it('an empty battle leaves no queue key', () => {
-        const saved = wfrpPersist({ participant: target('t') } as never, { resources: {} } as never);
+        const saved = wfrpPersistPending({ participant: target('t') } as never, { resources: {} } as never);
 
         expect(saved.resources?.wfrpPending).toBeUndefined();
     });
@@ -257,5 +278,92 @@ describe('wfrpOnCritTaken', () => {
 
     it('a passed test or no ability changes nothing', () => {
         expect(critTakenReaction(target('t'), { rng: HIGH, rules: WFRP_RULES, round: 1 })).toBeUndefined();
+    });
+});
+
+describe('caster-gated corruption, ailment counts and caster cost', () => {
+    const gleam = {
+        kind: 'wfrpCorruption',
+        delta: -1,
+        test: { test: 'wp', difficulty: 'veryHard', by: 'caster' },
+    };
+
+    it('a caster success queues the corruption relief, a failure nothing', () => {
+        const ok = run([target('t'), caster()], gleam, { rng: LOW });
+
+        expect(wfrpState(get(ok, 't')).pending?.corruption).toBe(-1);
+
+        const bad = run([target('t'), caster()], gleam, { rng: HIGH });
+
+        expect(wfrpState(get(bad, 't')).pending).toBeUndefined();
+    });
+
+    it('a grouped skill is rolled on the caster best specialisation', () => {
+        const c = caster({ skillAdvances: { 'channelling:ember': 30 } });
+
+        const r = run([target('t'), c], { ...gleam, test: { test: 'channelling', difficulty: 'veryEasy', by: 'caster' } }, { rng: LOW });
+
+        expect(wfrpState(get(r, 't')).pending?.corruption).toBe(-1);
+    });
+
+    it('without by the target resists as before', () => {
+        const r = run(
+            [target('t'), caster()],
+            { ...gleam, test: { test: 'wp', difficulty: 'veryEasy' } },
+            { rng: LOW }
+        );
+
+        expect(wfrpState(get(r, 't')).pending).toBeUndefined();
+    });
+
+    it('ailment count grows per SL', () => {
+        const r = run(
+            [target('t'), caster()],
+            { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2 },
+            { sl: 4 }
+        );
+
+        expect(wfrpState(get(r, 't')).pending?.ailments).toHaveLength(3);
+    });
+
+    const poison = {
+        kind: 'wfrpAilment',
+        ailment: 'disease',
+        op: 'cure',
+        count: 1,
+        perSl: 1,
+        casterCost: { damage: '1d10', per: 'item' },
+    };
+
+    const rolls = (...faces: number[]) => {
+        const q = [...faces];
+
+        return () => ((q.shift() ?? 1) - 0.5) / 10;
+    };
+
+    it('the caster pays each removed item, roll minus Fellowship bonus', () => {
+        const c = withWfrpState(caster({ base: { fel: 40 } }), {});
+
+        const r = run([target('t'), c], poison, { sl: 1, rng: rolls(7, 3) });
+
+        expect(get(r, 'c').combatStats.currentHp).toBe(20 - 3);
+    });
+
+    it('nothing removed costs nothing', () => {
+        const r = run([target('t'), caster({ base: { fel: 40 } })], { ...poison, op: 'inflict' }, { rng: rolls(9) });
+
+        expect(get(r, 'c').combatStats.currentHp).toBe(20);
+    });
+
+    it('a cure shares the spell budget with items a cleanse already removed', () => {
+        const cure = { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', count: 1, perSl: 2 };
+
+        const spent = run([target('t'), caster()], cure, { sl: 0, itemsSpent: 1 });
+
+        expect(wfrpState(get(spent, 't')).pending?.ailments).toBeUndefined();
+
+        const left = run([target('t'), caster()], cure, { sl: 2, itemsSpent: 1 });
+
+        expect(wfrpState(get(left, 't')).pending?.ailments).toHaveLength(1);
     });
 });

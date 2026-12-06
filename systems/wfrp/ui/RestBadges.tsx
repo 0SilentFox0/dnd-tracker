@@ -9,6 +9,10 @@ export function RestBadges({ sheet }: RestBadgesProps) {
 
     if (!block) return null;
 
+    const pending = sheet.viewer.isDM || sheet.viewer.isOwner ? block.pending : undefined;
+
+    const ailments = pending?.ailments?.length ?? 0;
+
     return (
         <RestPills
             items={[
@@ -22,6 +26,24 @@ export function RestBadges({ sheet }: RestBadgesProps) {
                     tone: 'accent',
                     values: { current: block.fateLeft ?? block.fate },
                 },
+                ...(pending?.corruption
+                    ? [
+                          {
+                              id: 'pendingCorruption' as const,
+                              tone: 'npc' as const,
+                              values: { delta: pending.corruption },
+                          },
+                      ]
+                    : []),
+                ...(ailments
+                    ? [
+                          {
+                              id: 'pendingAilments' as const,
+                              tone: 'npc' as const,
+                              values: { count: ailments },
+                          },
+                      ]
+                    : []),
             ]}
         />
     );

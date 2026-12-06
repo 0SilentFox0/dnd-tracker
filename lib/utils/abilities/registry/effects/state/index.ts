@@ -1,6 +1,7 @@
 import { EffectMarker } from '@/lib/constants/battle';
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
 import {
     findParticipant,
     updateParticipant,
@@ -61,8 +62,34 @@ function applyConditionToTargets(
 
     const timedKey = `${ability.key}#${input.effectIndex}@${input.ownerId}`;
 
+    const system = ruleSystemOf(ctx.rules);
+
+    const strength =
+        owner && effect.strength !== undefined
+            ? resolveFlat(effect.strength, owner)
+            : undefined;
+
     for (const id of input.targetIds) {
-        const result = ruleSystemOf(ctx.rules).conditionSet.apply(ps, id, {
+        if (system.conditions?.catalog.some((c) => c.key === key)) {
+            const applied = system.conditions.apply(ps, id, {
+                key,
+                rounds: roundsTotal,
+                levels: effect.levels,
+                round: ctx.round,
+                source,
+                sourceName: ability.name,
+                ...(strength !== undefined && { strength }),
+                rules: ctx.rules,
+                rng: ctx.rng,
+            });
+
+            ps = applied.participants;
+            messages.push(...applied.messages);
+
+            continue;
+        }
+
+        const result = system.conditionSet.apply(ps, id, {
             key,
             rounds: roundsTotal,
             levels: effect.levels,

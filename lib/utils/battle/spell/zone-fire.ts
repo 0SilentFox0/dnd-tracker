@@ -19,6 +19,7 @@ import type { ConcentrationTag } from '@/lib/utils/battle/concentration';
 import { removeSpellZones } from '@/lib/utils/battle/grid/terrain';
 import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
+import { hasTag } from '@/lib/utils/battle/spell/zone-barrier';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -120,6 +121,19 @@ const sideAllows = (
     side === 'all' ||
     (side === 'enemies') === (target.basicInfo.side !== owner.basicInfo.side);
 
+function whoAllows(
+    who: ZoneTrigger['who'],
+    target: BattleParticipant,
+    rules: Ruleset
+): boolean {
+    if (!who) return true;
+
+    if (who.tags && !who.tags.some((t) => hasTag(target, t, rules)))
+        return false;
+
+    return !who.exceptTags?.some((t) => hasTag(target, t, rules));
+}
+
 export function fireTrigger(
     ps: BattleParticipant[],
     src: FireSource,
@@ -144,7 +158,8 @@ export function fireTrigger(
             ps,
             src.concentrationOf
         ) ||
-        !sideAllows(src.side, target, owner)
+        !sideAllows(src.side, target, owner) ||
+        !whoAllows(trigger.who, target, ctx.rules)
     )
         return none;
 

@@ -40,6 +40,19 @@ export function fortuneGainsOf(
         }));
 }
 
+/** True when a spell with `onlyAtZero` is cast while the caster still holds Fortune */
+export function fortuneGateBlocked(
+    caster: BattleParticipant,
+    effects: readonly { kind: string }[] | undefined
+): boolean {
+    return (
+        (wfrpState(caster).fortune ?? 0) > 0 &&
+        (effects ?? []).some(
+            (e) => e.kind === 'wfrpFortune' && (e as FortuneEffect).onlyAtZero
+        )
+    );
+}
+
 const poolOf = (p: BattleParticipant, pool: FortuneGain['pool']): number =>
     pool === 'fate' ? fateLeftOf(p) : (wfrpState(p).fortune ?? 0);
 

@@ -1,7 +1,7 @@
 import { editionOf } from '../edition';
 import { ACTION_SLOT } from '../slots';
 import { wfrpState } from '../state';
-import { isUndead } from '../traits/creature';
+import { targetHasTag } from '../traits/creature';
 import type { CanonSize } from '../traits/read';
 import { canonSizeOfParticipant } from '../traits/size';
 import { armourSl } from './armour';
@@ -109,6 +109,6 @@ export const WFRP_MAGIC: RuleSystemMagic = {
     tested: WFRP_TESTED_MAGIC,
     spellPower: wfrpSpellPower,
     soakSpellDamage: wfrpSoakSpellDamage,
-    targetHasTag: (target, tag) => tag === 'undead' && isUndead(target),
+    targetHasTag,
     targetSize: (target) => WFRP_TO_5E[canonSizeOfParticipant(target)],
 };

@@ -1,3 +1,4 @@
+import { WfrpTestModSchema } from '../ability-effects';
 import { reduceWfrpCondition } from '../conditions/apply';
 import {
     isWfrpConditionKey,
@@ -6,9 +7,17 @@ import {
 } from '../conditions/catalog';
 import { conditionLevel } from '../conditions/levels';
 import { wfrpState, withWfrpState } from '../state';
+import { applyCasterCost } from './caster-cost';
 import { conditionLocked } from './condition-rules';
 
-import { dynamicTextRef, replaceParticipant, textRef } from '@/lib/utils/battle/kit';
+import type { Ruleset } from '@/lib/utils/battle/kit';
+import {
+    dynamicTextRef,
+    replaceParticipant,
+    textRef,
+    upsertLabeled,
+} from '@/lib/utils/battle/kit';
+import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
@@ -105,12 +114,43 @@ function cleanseOne(
         .reduce((acc, key) => reduceLogged(acc, key, levels, messages), p);
 }
 
+const cleanBonus = (
+    p: BattleParticipant,
+    ifClean: NonNullable<WfrpCleanseEffect['ifClean']>,
+    round: number
+): BattleParticipant =>
+    upsertLabeled(
+        p,
+        {
+            timedKey: 'wfrp:cleanBonus',
+            name: 'wfrp.cleanBonus',
+            label: textRef('battleWfrp.log.cleanBonusLabel'),
+            type: 'buff',
+            rounds: ifClean.rounds,
+            stackable: false,
+            abilityEffects: [
+                WfrpTestModSchema.parse({
+                    kind: 'wfrpTestMod',
+                    ...ifClean.testMod,
+                }),
+            ],
+        },
+        round
+    );
+
 /** Removes the effect's conditions from the caster or the cast's affected targets */
 export function applyWfrpCleanse(
     ps: BattleParticipant[],
     effect: WfrpCleanseEffect,
-    ctx: { casterId?: string; targetIds: readonly string[]; sl: number }
-): SystemConditionResult {
+    ctx: {
+        casterId?: string;
+        targetIds: readonly string[];
+        sl: number;
+        rules?: Ruleset;
+        rng?: Rng;
+        round?: number;
+    }
+): SystemConditionResult & { removed: number } {
     const ids =
         effect.affects === 'self'
             ? ctx.casterId
@@ -128,6 +168,8 @@ export function applyWfrpCleanse(
 
     let participants = ps;
 
+    let removed = 0;
+
     for (const id of new Set(ids)) {
         const target = participants.find((p) => p.basicInfo.id === id);
 
@@ -135,8 +177,35 @@ export function applyWfrpCleanse(
 
         const next = cleanseOne(target, effect, levels, messages);
 
-        if (next !== target) participants = replaceParticipant(participants, next);
+        if (next === target) continue;
+
+        const clean =
+            effect.ifClean && WFRP_CONDITION_KEYS.every((k) => conditionLevel(next, k) === 0);
+
+        participants = replaceParticipant(
+            participants,
+            clean && effect.ifClean
+                ? cleanBonus(next, effect.ifClean, ctx.round ?? 0)
+                : next
+        );
+
+        if (clean)
+            messages.push(
+                textRef('battleWfrp.log.cleanBonus', { target: target.basicInfo.name })
+            );
+
+        const cut = WFRP_CONDITION_KEYS.reduce(
+            (n, k) => n + Math.max(0, conditionLevel(target, k) - conditionLevel(next, k)),
+            0
+        );
+
+        removed += cut;
+
+        const paid = applyCasterCost(participants, ctx.casterId, effect.casterCost, cut, ctx);
+
+        participants = paid.participants;
+        messages.push(...paid.messages);
     }
 
-    return { participants, messages };
+    return { participants, messages, removed };
 }

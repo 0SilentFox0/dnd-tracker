@@ -4,11 +4,14 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { characteristicsJson } from '@/lib/server/characters/core/characteristics-json';
 import {
+    advanceGameClock,
     assertNotInActiveBattle,
     type CharacterGate,
     ContentError,
     lockCharacters,
     prisma,
+    readSheetEffects,
+    sheetActiveEffects,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -109,6 +112,23 @@ export async function grantCorruption(
     );
 }
 
+async function sheetEffectsOf(
+    tx: Tx,
+    campaignId: string,
+    locked: LockedCharacter
+) {
+    if (!Array.isArray(locked.sheetEffects) || !locked.sheetEffects.length)
+        return [];
+
+    const gameMinutes = await advanceGameClock(tx, campaignId, 0);
+
+    return sheetActiveEffects(
+        readSheetEffects(locked.sheetEffects, gameMinutes),
+        gameMinutes,
+        1
+    );
+}
+
 export async function grantCorruptionIn(
     gate: CharacterGate,
     tx: Tx,
@@ -133,6 +153,7 @@ export async function grantCorruptionIn(
                   characteristics,
                   ...input.exposure,
                   rng: Math.random,
+                  effects: await sheetEffectsOf(tx, campaignId, locked),
               })
             : undefined;
 

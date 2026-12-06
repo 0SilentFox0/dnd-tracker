@@ -44,7 +44,7 @@ describe('wfrp ui icons', () => {
             )
         );
 
-        expect(Object.values(actual).flat()).toHaveLength(48);
+        expect(Object.values(actual).flat()).toHaveLength(50);
     }, 60_000);
 
     it('has unique keys across groups so the flat ui: map is lossless', () => {

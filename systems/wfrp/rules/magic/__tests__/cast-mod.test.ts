@@ -158,3 +158,62 @@ describe('wfrpCastMod', () => {
         expect(run(boosted)).toBe((run(base) ?? 0) + 2);
     });
 });
+
+describe('wfrpCastMod rangeFt aura (spellward-shout)', () => {
+    const map = { cols: 40, rows: 40, background: null, opacity: 0.3 };
+
+    const base = withEffects(caster(), 'c', undefined);
+
+    const shout = withEffects(caster(), 'w', { x: 10, y: 10 }, {
+        ...cast(-2, 'incoming'),
+        rangeFt: 15,
+    });
+
+    const ally = (x: number) =>
+        withEffects(caster(), 'a', { x, y: 10 });
+
+    const run = (occupants: string[], at: number, withMap = true) =>
+        castSl(base, {
+            participants: [base, shout, ally(at)],
+            occupants,
+            targets: [{ x: at, y: 10 }],
+            ...(withMap && { map }),
+        });
+
+    const plain = castSl(base);
+
+    it('lowers a cast aimed at someone within the aura range of the bearer', () => {
+        expect(run(['a'], 12)).toBe(plain - 2);
+    });
+
+    it('does nothing for a target beyond the range', () => {
+        expect(run(['a'], 20)).toBe(plain);
+    });
+
+    it('covers the bearer itself, with or without a map', () => {
+        const ctx = {
+            participants: [base, shout],
+            occupants: ['w'],
+            targets: [{ x: 10, y: 10 }],
+        };
+
+        expect(castSl(base, ctx)).toBe(plain - 2);
+        expect(castSl(base, { ...ctx, map })).toBe(plain - 2);
+    });
+
+    it('without a map reaches only the bearer, not a neighbour', () => {
+        expect(run(['a'], 11, false)).toBe(plain);
+    });
+
+    it('an aimed ground cell near the bearer counts', () => {
+        expect(
+            castSl(base, {
+                participants: [base, shout],
+                targets: [{ x: 12, y: 10 }],
+                occupants: [],
+                map,
+            })
+        ).toBe(plain - 2);
+    });
+});
+

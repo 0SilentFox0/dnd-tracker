@@ -42,6 +42,7 @@
   "downtimeUnsupported": "Downtime is not available in this rule system",
   "fateReactionNone": "No Fate reaction is pending",
   "fortuneConditionUnavailable": "A condition cannot be removed with Fortune",
+  "fortuneNotZero": "This spell can only be cast while your Fortune is 0",
   "frenzyCannotEnter": "Cannot enter a Frenzy now",
   "frenzyMeleeOnly": "Frenzied: only melee attacks are possible",
   "frenzyMoveToward": "Frenzied: must move towards the nearest foe",

@@ -32,6 +32,13 @@ const durationOf = (slug: string) =>
     row(slug).spellEffects?.map((e) => e.duration);
 
 const FORMULA_ROWS = [
+    'leaf-light-tread',
+    'hush-field',
+    'surface-stride',
+    'beastsense',
+    'flare-flash',
+    'gilded-javelin',
+    'ore-wrench',
     'quicksilver-mind',
     'bark-hide',
     'feral-surge',
@@ -127,6 +134,9 @@ const FORMULA_ROWS = [
     'fang-gift',
     'frost-pelt',
     'witness-aura',
+    'soil-vigour',
+    'scale-mirage',
+    'plague-mist',
 ];
 
 describe('grim-d100 part 5 formulas', () => {
@@ -156,6 +166,7 @@ describe('grim-d100 part 5 formulas', () => {
             { rounds: { formula: 'fb' } },
         ]);
         expect(durationOf('stag-leap')).toEqual([
+            { rounds: { formula: 'fb' } },
             { rounds: { formula: 'fb' } },
         ]);
         expect(durationOf('gloom-sight')).toEqual([

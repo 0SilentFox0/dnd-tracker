@@ -42,6 +42,7 @@ export const WFRP_ERRORS = {
     DOWNTIME_UNSUPPORTED: 'wfrpErrors.downtimeUnsupported',
     FATE_REACTION_NONE: 'wfrpErrors.fateReactionNone',
     FORTUNE_CONDITION_UNAVAILABLE: 'wfrpErrors.fortuneConditionUnavailable',
+    FORTUNE_NOT_ZERO: 'wfrpErrors.fortuneNotZero',
     FRENZY_CANNOT_ENTER: 'wfrpErrors.frenzyCannotEnter',
     FRENZY_MELEE_ONLY: 'wfrpErrors.frenzyMeleeOnly',
     FRENZY_MOVE_TOWARD: 'wfrpErrors.frenzyMoveToward',

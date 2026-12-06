@@ -18,7 +18,7 @@ interface ActiveBarrier {
     casterSide: string | undefined;
 }
 
-function hasTag(
+export function hasTag(
     p: BattleParticipant,
     tag: string,
     rules: Ruleset | undefined

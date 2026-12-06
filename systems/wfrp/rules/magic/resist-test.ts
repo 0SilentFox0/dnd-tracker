@@ -23,6 +23,7 @@ import {
 } from '@/systems/wfrp/rules/percentile/difficulty';
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile/resolve';
 import {
+    WFRP_TEST_GROUPS,
     wfrpTestBonus,
     type WfrpTestRef,
 } from '@/systems/wfrp/rules/percentile/test-bonus';
@@ -89,7 +90,7 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
     const bonus = wfrpTestBonus(
         [...participants],
         target.basicInfo.id,
-        resolved.ref,
+        { ...resolved.ref, groups: [WFRP_TEST_GROUPS.resistMagic] },
         { rules, map: ctx.map }
     );
 

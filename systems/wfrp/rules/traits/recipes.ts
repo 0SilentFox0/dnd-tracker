@@ -172,6 +172,9 @@ export const TRAIT_RECIPES: readonly Recipe[] = [
         },
     ]),
     creature('undead', 'undead'),
+    creature('daemonic', 'daemonic'),
+    creature('bestial', 'bestial'),
+    creature('construct', 'construct'),
     note('hardy'),
     passive('flier', [], () => [
         trait({ kind: 'wfrpCreature', trait: 'fly' }),

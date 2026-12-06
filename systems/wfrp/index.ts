@@ -49,8 +49,13 @@ import {
     wfrpSheetSpends,
     wfrpSheetStaleError,
 } from './rules/sheet-test/extra';
-import { wfrpFromStored, wfrpPersist } from './rules/state-parts';
+import {
+    wfrpFromStored,
+    wfrpPersist,
+    wfrpPersistPending,
+} from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
+import { wfrpHatredKill } from './rules/traits/passions/kill';
 import { WFRP_TURN } from './rules/turn';
 
 import { COINS } from '@/lib/constants/inventory';
@@ -63,6 +68,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     participant: {
         fromStored: [wfrpFromStored],
         persist: [wfrpPersist],
+        persistAlways: [wfrpPersistPending],
         redactSlot: [redactWfrpSlot],
     },
     progression: {
@@ -151,7 +157,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
-        afterAttack: [wfrpVentAfterAttack],
+        afterAttack: [wfrpVentAfterAttack, wfrpHatredKill],
         judge: 'server',
         dice: 100,
         attacksOf: extractWfrpAttacks,

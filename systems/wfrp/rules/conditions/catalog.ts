@@ -103,7 +103,7 @@ export const WFRP_CONDITION_REGISTRY: Record<
         rounds: 1,
     },
     blinded: {
-        leveled: false,
+        leveled,
         markers: [],
         testMod: {
             selfAttack: BLINDED_SELF_ATTACK,
@@ -117,6 +117,10 @@ export const WFRP_CONDITION_REGISTRY: Record<
         markers: [EffectMarker.SKIP_ACTION, EffectMarker.IMMOBILIZED],
         endTest: null,
     },
+    // neutral carrier of a spell's round rules: no penalties, no markers
+    spellbound: { leveled: false, markers: [], endTest: null },
+    // symptom whose Endurance test after a strenuous turn runs in `conditions/nausea.ts` (p182)
+    nausea: { leveled: false, markers: [], endTest: null },
 };
 
 export const isWfrpConditionKey = (k: string): k is WfrpConditionKey =>

@@ -8,18 +8,24 @@ import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
     WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
+    WfrpArmourWearSchema,
+    WfrpCastModSchema,
+    WfrpChannelGainSchema,
     WfrpCleanseSchema,
     WfrpCorruptionSchema,
     WfrpCritSchema,
+    WfrpDenyAdvantageSchema,
     WfrpFortuneSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
     WfrpRerollSchema,
+    WfrpSuffocateSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
+import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 
 const FUNCTIONS = ['floor', 'ceil', 'round', 'max', 'min', 'abs'];
 
@@ -63,7 +69,11 @@ export function castValueIssues(effects: unknown[]): string[] {
     const issues: string[] = [];
 
     for (const e of effects)
-        walk(e, isRecord(e) && e.kind === 'grantAbility', issues);
+        walk(
+            e,
+            isRecord(e) && (e.kind === 'grantAbility' || e.kind === 'anchoredZone'),
+            issues
+        );
 
     return [...new Set(issues)];
 }
@@ -78,7 +88,8 @@ export type SupportEffect =
     | 'cleanse'
     | 'body'
     | 'summon'
-    | 'choice';
+    | 'choice'
+    | 'zone';
 
 export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
     'fortune',
@@ -98,21 +109,32 @@ export const isSelfCleanse = (e: Record<string, unknown>): boolean =>
 
 const BODY_SCHEMAS = [WfrpCritSchema, WfrpCorruptionSchema, WfrpAilmentSchema];
 
-const testOk = (test: unknown, difficulty: unknown): boolean =>
+const testOk = (test: unknown, difficulty: unknown, by?: unknown): boolean =>
     typeof test === 'string' &&
-    WFRP_TEST_KEYS.includes(test) &&
+    (WFRP_TEST_KEYS.includes(test) ||
+        (by === 'caster' && skillDef(test) !== undefined)) &&
     (difficulty === undefined ||
         (typeof difficulty === 'string' && difficulty in DIFFICULTY_SL));
+
+/** A caster cost rolls plain dice (`1d10`); any other token is an unknown variable */
+const casterCostOk = (e: Record<string, unknown>): boolean =>
+    !isRecord(e.casterCost) ||
+    (typeof e.casterCost.damage === 'string' &&
+        /^\d{1,2}d\d{1,3}$/.test(e.casterCost.damage));
 
 /** Crit, corruption and ailment effects: tests must be wfrp tests with a known difficulty */
 export function bodyEffectOk(e: Record<string, unknown>): boolean {
     if (!BODY_SCHEMAS.some((s) => s.safeParse(e).success)) return false;
 
-    return !isRecord(e.test) || testOk(e.test.test, e.test.difficulty);
+    if (!casterCostOk(e)) return false;
+
+    return !isRecord(e.test) || testOk(e.test.test, e.test.difficulty, e.test.by);
 }
 
 const MISC_GRANT_SCHEMAS = [
     WfrpNoFortuneSchema,
+    WfrpSuffocateSchema,
+    WfrpDenyAdvantageSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,
     WfrpRerollSchema,
@@ -161,7 +183,11 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     if (e.kind === 'wfrpFortune' && WfrpFortuneSchema.safeParse(e).success)
         return 'fortune';
 
-    if (e.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(e).success)
+    if (
+        e.kind === 'wfrpCleanse' &&
+        WfrpCleanseSchema.safeParse(e).success &&
+        casterCostOk(e)
+    )
         return 'cleanse';
 
     if (
@@ -170,6 +196,11 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     )
         return 'body';
 
+    if (e.kind === 'wfrpArmourWear' && WfrpArmourWearSchema.safeParse(e).success)
+        return 'body';
+
+    if (e.kind === 'anchoredZone') return 'zone';
+
     if (e.kind === 'summon') return 'summon';
 
     if (e.kind === 'chooseOne') return 'choice';
@@ -177,3 +208,18 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     return e.kind === 'charm' ? 'charm' : null;
 }
 
+
+/** A chooseOne option the wfrp engine honours besides summon, transform and grant: a spell-roll heal, a cleanse or an ailment/body row */
+export const choiceEffectOk = (o: Record<string, unknown>): boolean =>
+    (o.kind === 'heal' && JSON.stringify(o.amount) === JSON.stringify({ spellRoll: 100 })) ||
+    (o.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(o).success && casterCostOk(o)) ||
+    (o.kind === 'wfrpAilment' && bodyEffectOk(o));
+
+/** A ranged cast aura (`rangeFt`) only makes sense for casts aimed into the area */
+export const castModOk = (e: Record<string, unknown>): boolean =>
+    WfrpCastModSchema.safeParse(e).success &&
+    (e.rangeFt === undefined || e.direction === 'incoming');
+
+/** Damage rider banking the caster's channelling pool */
+export const channelGainOk = (e: Record<string, unknown>): boolean =>
+    WfrpChannelGainSchema.safeParse(e).success;

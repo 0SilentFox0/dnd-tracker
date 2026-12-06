@@ -134,7 +134,7 @@ describe('rule system registry', () => {
 
         const by = (k: string) => catalog.find((c) => c.key === k);
 
-        expect(catalog).toHaveLength(12);
+        expect(catalog).toHaveLength(14);
         expect(by('prone')).toMatchObject({ endTest: 'stand', maxLevel: null });
         expect(by('fatigued')?.endTest).toBeNull();
         expect(by('bleeding')?.maxLevel).toBe(10);

@@ -107,6 +107,10 @@ function oppositionOf(s: AttackSetup, range: Range): Opposition {
     });
 }
 
+const deniedAt = (s: AttackSetup): boolean =>
+    s.advantageDenied &&
+    isAdjacentOnMap(s.ctx.map, s.ctx.attacker, s.ctx.target);
+
 function shotOf(s: AttackSetup): RangedShot {
     const { attacker, target, attack } = s.ctx;
 
@@ -121,7 +125,9 @@ function shotOf(s: AttackSetup): RangedShot {
     return {
         blind,
         mode: resolveModeSources({
-            advantage: s.fortuneAdvantage + (s.attackMods?.advantage ?? 0),
+            advantage: deniedAt(s)
+                ? 0
+                : s.fortuneAdvantage + (s.attackMods?.advantage ?? 0),
             disadvantage:
                 (blind.disadvantage ?? 0) + (s.attackMods?.disadvantage ?? 0),
         }),
@@ -173,7 +179,9 @@ function rangedOpposed(
             },
         }),
         attackerModes: {
-            advantage: s.fortuneAdvantage + (attackMods?.advantage ?? 0),
+            advantage: deniedAt(s)
+                ? 0
+                : s.fortuneAdvantage + (attackMods?.advantage ?? 0),
             disadvantage:
                 (shot.blind.disadvantage ?? 0) +
                 (attackMods?.disadvantage ?? 0),

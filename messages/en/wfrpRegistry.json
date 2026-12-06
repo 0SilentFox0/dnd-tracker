@@ -15,7 +15,8 @@
         "value": "Threshold (d10 ≥)",
         "vs": {
           "magical": "Magical only",
-          "ranged": "Ranged only"
+          "ranged": "Ranged only",
+          "fire": "Fire only"
         }
       }
     },
@@ -54,7 +55,8 @@
       "label": "WFRP: Passion",
       "fields": {
         "passion": "Kind",
-        "group": "Target group"
+        "group": "Target group",
+        "slAfterKill": "SL after a kill"
       },
       "options": {
         "passion": {
@@ -101,7 +103,9 @@
         "talent": {
           "ambidextrous": "Ambidextrous",
           "dualWielder": "Dual Wielder",
-          "trickRider": "Trick Rider"
+          "trickRider": "Trick Rider",
+          "strongLegs": "Strong Legs",
+          "warLeader": "War Leader"
         }
       }
     },
@@ -116,7 +120,14 @@
           "swarm": "Swarm",
           "fly": "Fly",
           "painless": "Painless",
-          "undead": "Undead"
+          "undead": "Undead",
+          "daemonic": "Daemonic",
+          "bestial": "Bestial",
+          "construct": "Construct",
+          "mutant": "Mutant",
+          "unstable": "Unstable",
+          "belligerent": "Belligerent",
+          "ethereal": "Ethereal"
         }
       }
     },
@@ -150,7 +161,8 @@
       "fields": {
         "direction": "Applies to",
         "sl": "SL",
-        "target": "Who gets it"
+        "target": "Who gets it",
+        "rangeFt": "Aura range, ft"
       },
       "options": {
         "direction": {
@@ -171,7 +183,8 @@
         "pool": "Pool",
         "gain": "Points",
         "perSl": "Extra point per N SL",
-        "rounds": "Rounds"
+        "rounds": "Rounds",
+        "onlyAtZero": "Only at 0 Fortune"
       },
       "options": {
         "pool": {
@@ -186,7 +199,9 @@
         "conditions": "Conditions (keys, any, psychology)",
         "levels": "Levels (1-5)",
         "perSl": "+1 level per N SL",
-        "affects": "Whom"
+        "affects": "Whom",
+        "casterCost": "Caster cost (data)",
+        "ifClean": "Bonus when fully clean (data)"
       },
       "options": {
         "affects": {
@@ -228,7 +243,8 @@
         "damageMode": "Damage mode",
         "qualities": "Qualities",
         "ignoreAp": "Ignores AP",
-        "magical": "Magical"
+        "magical": "Magical",
+        "onHit": "On hit (data)"
       },
       "options": {
         "appliesTo": {
@@ -263,7 +279,8 @@
       "fields": {
         "delta": "Change (-3..3)",
         "perSl": "+1 per N SL",
-        "test": "Resist test (data)"
+        "test": "Resist test (data)",
+        "onFumble": "Backfire on mishap (data)"
       }
     },
     "wfrpAilment": {
@@ -273,7 +290,10 @@
         "op": "Action",
         "label": "Name (optional)",
         "when": "Only",
-        "test": "Resist test (data)"
+        "test": "Resist test (data)",
+        "count": "Item count",
+        "perSl": "+1 item per N SL",
+        "casterCost": "Caster cost (data)"
       },
       "options": {
         "ailment": {
@@ -289,12 +309,37 @@
         }
       }
     },
+    "wfrpArmourWear": {
+      "label": "WFRP: Wear armour",
+      "fields": {
+        "amount": "AP lost (1-3)",
+        "material": "Armour",
+        "location": "Location"
+      },
+      "options": {
+        "material": {
+          "soft": "Soft (leather, cloth)"
+        },
+        "location": {
+          "random": "Random"
+        }
+      }
+    },
     "wfrpOnCritTaken": {
       "label": "WFRP: Reaction to a crit",
       "fields": {
         "test": "Test",
         "difficulty": "Difficulty",
         "onFail": "On failure (data)"
+      }
+    },
+    "wfrpSuffocate": {
+      "label": "WFRP: Suffocation"
+    },
+    "wfrpChannelGain": {
+      "label": "WFRP: Channel from damage",
+      "fields": {
+        "perWounds": "Wounds per 1 SL"
       }
     },
     "wfrpNoFortune": {
@@ -316,6 +361,12 @@
       "label": "WFRP: Drain Advantage",
       "fields": {
         "rangeFt": "Range (ft)"
+      }
+    },
+    "wfrpDenyAdvantage": {
+      "label": "WFRP: Deny Advantage",
+      "fields": {
+        "attackerTags": "Attacker tags"
       }
     },
     "wfrpReroll": {
@@ -400,29 +451,33 @@
   "summary": {
     "effects": {
       "wfrpArmour": "Armour {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+{vs, select, magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
+      "wfrpWard": "Ward {value}+{vs, select, fire {, fire} magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
       "wfrpSize": "Size: {size}",
       "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
+      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL after a kill} other {}}",
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, magical} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Regenerate",
       "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, advantage} disadvantage {, disadvantage} other {}}{hasStep, select, yes {, difficulty {step}} other {}}{who, select, allAllies {, allies} allEnemies {, enemies} other {}}{hasRange, select, yes { within {range} ft} other {}}",
-      "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}",
-      "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
+      "wfrpCastMod": "{direction, select, outgoing {casting} incoming {casts aimed at it} dispel {dispelling} other {casting}} SL {sl}{hasRange, select, yes {, within {range} ft} other {}}",
+      "wfrpFortune": "{pool, select, fate {Fate} other {Fortune}} +{gain}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}{zero, select, yes {, only at 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Earn} train {Train} tend {Tend} other {Any endeavour}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, unit die as SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {coin} other {coins}}} other {}}{hasAlt, select, yes {, or via {alt}} other {}}",
-      "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions}",
+      "wfrpCleanse": "Removes {all, select, yes {all levels} other {{levels, plural, one {# level} other {# levels}}}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}} of {conditions}{clean, select, yes {; a fully clean target gains an SL bonus} other {}}",
       "wfrpSpellList": "Opens spell lists: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {melee} ranged {ranged} unarmed {unarmed} other {all attacks}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ignores AP} other {}}",
       "wfrpCrit": "{op, select, stabilise {Stabilises the dying} other {Heals {count, plural, one {# critical wound} other {# critical wounds}}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}}}",
       "wfrpCorruption": "Corruption {delta}{hasPerSl, select, yes { (+1 per {perSl} SL)} other {}}",
       "wfrpAilment": "{op, select, cure {Cures} other {Inflicts}} {ailment, select, festering {a festering wound} other {a disease}}{wounded, select, yes { (wounded targets)} other {}}",
+      "wfrpArmourWear": "Wears {soft, select, yes {soft armour} other {armour}} by {amount} AP on a random location",
       "wfrpOnCritTaken": "After a critical wound: {test} test ({difficulty}), failure applies conditions",
       "wfrpNoFortune": "Cannot spend Fortune",
+      "wfrpSuffocate": "Suffocation: -1 Wound at turn start; at 0 unconscious and death after TB rounds",
+      "wfrpChannelGain": "Every {per} Wounds the target loses add 1 SL to the channelling pool of the caster",
       "wfrpIgnoreConditionMods": "Ignores {scope, select, mental {mental} other {all}} condition penalties",
       "wfrpAdvantageDrain": "Enemies within {range} ft lose Advantage each round",
+      "wfrpDenyAdvantage": "{tags} attackers gain no Advantage against the bearer",
       "wfrpReroll": "{on, select, critInflicted {Rolls the critical table twice, keeps the better} other {Rerolls the next failed test for free}}"
     }
   }

@@ -27,3 +27,7 @@ export const sprintYards = (
     sl: number,
     tier: BurdenTier = 0
 ): number => burdenedMove(moveOf(c), tier) * 4 + Math.max(0, sl);
+
+/** Strong Legs (p127): a Sprint takes the units of the roll when they beat the SL */
+export const strongLegsSl = (sl: number, roll: number): number =>
+    Math.max(sl, roll % 10);

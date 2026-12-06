@@ -31,6 +31,7 @@ export const sizeDamageBonus = (
 export interface WardSource {
     magical: boolean;
     ranged: boolean;
+    fire?: boolean;
 }
 
 /** A granted ward can be limited to magical and/or ranged damage; the best (lowest) applicable threshold counts */
@@ -47,7 +48,11 @@ function wardThreshold(
     for (const { effect } of entries) {
         const e = effect as Extract<WfrpEffect, { kind: 'wfrpWard' }>;
 
-        if ((e.vs?.magical && !source.magical) || (e.vs?.ranged && !source.ranged))
+        if (
+            (e.vs?.magical && !source.magical) ||
+            (e.vs?.ranged && !source.ranged) ||
+            (e.vs?.fire && !source.fire)
+        )
             continue;
 
         const value = castValueOr(e.value, target, [1, 10]);
@@ -63,6 +68,7 @@ export const attackWardSource = (attack: BattleAttack): WardSource => ({
         ATTACK_SLOT.read(attack.system)?.magical === true ||
         attack.properties?.includes('magical') === true,
     ranged: attackKindOf(attack.type) === AttackType.RANGED,
+    fire: ATTACK_SLOT.read(attack.system)?.breath === 'fire',
 });
 
 const PLAIN_HIT: WardSource = { magical: false, ranged: false };

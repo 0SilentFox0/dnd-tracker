@@ -1,7 +1,9 @@
+import { BattleRuleError } from '@/lib/utils/battle/kit';
 import type {
     CastTestCtx,
     CastTestResult,
 } from '@/lib/utils/rules/systems/types';
+import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
     critBonusOf,
     miscastOf,
@@ -14,6 +16,7 @@ import {
 import { rollCast } from '@/systems/wfrp/rules/magic/cast-test/roll';
 import { castSetup } from '@/systems/wfrp/rules/magic/cast-test/setup';
 import { canonOvercastDamage } from '@/systems/wfrp/rules/magic/cast-test/targets';
+import { fortuneGateBlocked } from '@/systems/wfrp/rules/magic/fortune-spell';
 import { overcastExtension } from '@/systems/wfrp/rules/magic/overcast';
 import { prayerExtension, prayerOvercast } from '@/systems/wfrp/rules/magic/prayer-overcast';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
@@ -27,6 +30,9 @@ export {
 
 export function wfrpCastTest(ctx: CastTestCtx): CastTestResult {
     const { magic } = ctx;
+
+    if (fortuneGateBlocked(ctx.caster, ctx.spell.definition?.effects))
+        throw new BattleRuleError('action_rejected', WFRP_ERRORS.FORTUNE_NOT_ZERO);
 
     const s = castSetup(ctx);
 

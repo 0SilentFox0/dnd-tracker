@@ -186,12 +186,13 @@ function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
         ...(m.unopposed && { unopposed: m.unopposed }),
         ...(personal && {
             attackerModes: {
-                advantage:
-                    (spent ? 1 : 0) +
-                    s.fortuneAdvantage +
-                    m.meleeAgainst.advantage +
-                    (attackMods?.advantage ?? 0) +
-                    (isAfraidOf(target, attacker.basicInfo.id) ? 1 : 0),
+                advantage: s.advantageDenied
+                    ? 0
+                    : (spent ? 1 : 0) +
+                      s.fortuneAdvantage +
+                      m.meleeAgainst.advantage +
+                      (attackMods?.advantage ?? 0) +
+                      (isAfraidOf(target, attacker.basicInfo.id) ? 1 : 0),
                 disadvantage:
                     (selfModes(attacker, 'attack', edition).disadvantage ?? 0) +
                     (attackMods?.disadvantage ?? 0),

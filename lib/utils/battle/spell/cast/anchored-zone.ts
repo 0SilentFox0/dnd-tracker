@@ -1,4 +1,8 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import {
+    castFormulaContext,
+    freezeCastValues,
+} from '@/lib/utils/abilities/engine/core/cast-values';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
@@ -8,10 +12,17 @@ import {
     effectSource,
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
+import type { CastValue } from '@/lib/utils/abilities/schema/cast-value';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
 import { anchoredZonesOf } from '@/lib/utils/battle/spell/cast/state';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { ResolvedAbility } from '@/types/abilities';
+import type { BattleParticipant } from '@/types/battle';
+
+const MIN_RADIUS = 5;
+
+const MAX_RADIUS = 60;
 
 interface AnchoredZoneInput {
     flow: ActionFlow;
@@ -23,6 +34,21 @@ interface AnchoredZoneInput {
     saveDc: number | undefined;
     dice?: string;
     round: number;
+    castSl?: number;
+}
+
+function radiusOf(
+    radius: CastValue,
+    caster: BattleParticipant | undefined,
+    sl: number
+): number {
+    if (typeof radius === 'number') return radius;
+
+    const n = caster
+        ? freezeCastValues(radius, castFormulaContext(caster, sl))
+        : MIN_RADIUS;
+
+    return clamp(Number(n), MIN_RADIUS, MAX_RADIUS);
 }
 
 export function applyAnchoredZones({
@@ -35,8 +61,13 @@ export function applyAnchoredZones({
     saveDc,
     dice,
     round,
+    castSl,
 }: AnchoredZoneInput): void {
+    const caster = findParticipant(flow.ps, casterId);
+
     for (const { effect, index } of anchoredZonesOf(effects)) {
+        const radiusFeet = radiusOf(effect.radiusFeet, caster, castSl ?? 0);
+
         const rounds = durationRounds(
             effect.duration,
             findParticipant(flow.ps, casterId),
@@ -66,7 +97,7 @@ export function applyAnchoredZones({
                         spellName: ability.name,
                         ...(saveDc !== undefined && { dc: saveDc }),
                         ...(dice && { dice }),
-                        radiusFeet: effect.radiusFeet,
+                        radiusFeet,
                         side: effect.side,
                         ...(effect.excludeBearer && { excludeBearer: true }),
                         ...(effect.onEnter && { onEnter: effect.onEnter }),
@@ -87,7 +118,7 @@ export function applyAnchoredZones({
                 textRef('battleLog.spellFx.anchoredAura', {
                     holder: holder.basicInfo.name,
                     ability: ability.name,
-                    radius: effect.radiusFeet,
+                    radius: radiusFeet,
                 })
             );
         }

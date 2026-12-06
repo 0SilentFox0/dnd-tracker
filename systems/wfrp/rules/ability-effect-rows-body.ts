@@ -37,6 +37,7 @@ export const corruption = {
             num('delta'),
             num('perSl', true),
             { name: 'test', input: 'text', optional: true },
+            { name: 'onFumble', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpCorruption'>): Segment[] => [
             seg('summary.effects.wfrpCorruption', {
@@ -62,6 +63,9 @@ export const ailment = {
             { name: 'label', input: 'text', optional: true },
             { name: 'when', input: 'select', optional: true, options: options(['wounded']) },
             { name: 'test', input: 'text', optional: true },
+            num('count', true),
+            num('perSl', true),
+            { name: 'casterCost', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpAilment'>): Segment[] => [
             seg('summary.effects.wfrpAilment', {
@@ -73,6 +77,28 @@ export const ailment = {
         apply,
     },
     defaults: { ailment: 'disease', op: 'inflict' },
+} as const;
+
+export const armourWear = {
+    kind: 'wfrpArmourWear',
+    row: {
+        kind: 'wfrpArmourWear',
+        static: false,
+        pickable: false,
+        fields: [
+            num('amount'),
+            { name: 'material', input: 'select', optional: true, options: options(['soft']) },
+            { name: 'location', input: 'select', options: options(['random']) },
+        ],
+        describe: (e: Of<'wfrpArmourWear'>): Segment[] => [
+            seg('summary.effects.wfrpArmourWear', {
+                amount: e.amount,
+                soft: e.material ? 'yes' : 'no',
+            }),
+        ],
+        apply,
+    },
+    defaults: { amount: 1, material: 'soft', location: 'random' },
 } as const;
 
 export const onCritTaken = {

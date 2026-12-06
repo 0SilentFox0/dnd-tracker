@@ -239,8 +239,20 @@ function battleCharges(
 export function battleResultOutcome(
     r: CharacterResources,
     p: BattleParticipant,
-    rules: Ruleset
+    rules: Ruleset,
+    opts: { alwaysOnly?: boolean } = {}
 ): PersistOutcome {
+    const participant = ruleSystemOf(rules).participant;
+
+    if (opts.alwaysOnly) {
+        const only = (participant?.persistAlways ?? []).reduce(
+            (acc, part) => part({ participant: p, rules }, acc),
+            { resources: r } as PersistOutcome
+        );
+
+        return { ...only, resources: compactResources(only.resources) };
+    }
+
     const { maxHp, currentHp: hp, tempHp, status } = p.combatStats;
 
     const dead = status === CombatStatus.DEAD;
@@ -259,7 +271,10 @@ export function battleResultOutcome(
         ? { ...next, hp: 0 }
         : withHp(next, Math.max(0, hp), maxHp);
 
-    const parts = ruleSystemOf(rules).participant?.persist ?? [];
+    const parts = [
+        ...(participant?.persist ?? []),
+        ...(participant?.persistAlways ?? []),
+    ];
 
     const outcome = parts.reduce(
         (acc, part) => part({ participant: p, rules }, acc),

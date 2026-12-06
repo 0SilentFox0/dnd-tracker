@@ -167,6 +167,21 @@
       "hint": "Counts as undead for effects that only work on the undead.",
       "defaultName": "Undead"
     },
+    "daemonic": {
+      "label": "Daemonic",
+      "hint": "Counts as a daemon for spells that name daemons.",
+      "defaultName": "Daemonic"
+    },
+    "bestial": {
+      "label": "Bestial",
+      "hint": "Counts as a beast for spells that name beasts.",
+      "defaultName": "Bestial"
+    },
+    "construct": {
+      "label": "Construct",
+      "hint": "Counts as a construct for spells that name constructs.",
+      "defaultName": "Construct"
+    },
     "hardy": {
       "label": "Hardy",
       "hint": "Narrative trait.",

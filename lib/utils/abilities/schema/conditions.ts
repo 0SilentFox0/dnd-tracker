@@ -68,11 +68,11 @@ const subject = z.enum(CONDITION_SUBJECTS);
 
 export function sizeRangeValid(r: {
     min?: CreatureSize;
-    max?: CreatureSize;
+    max?: CreatureSize | 'belowCaster';
 }): boolean {
     if (!r.min && !r.max) return false;
 
-    if (!r.min || !r.max) return true;
+    if (!r.min || !r.max || r.max === 'belowCaster') return true;
 
     return MONSTER_SIZES.indexOf(r.min) <= MONSTER_SIZES.indexOf(r.max);
 }

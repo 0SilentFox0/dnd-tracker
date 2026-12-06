@@ -29,7 +29,8 @@ export const SpellTargetFilterSchema = z.object({
     sizes: z
         .object({
             min: z.enum(MONSTER_SIZES).optional(),
-            max: z.enum(MONSTER_SIZES).optional(),
+            /** `belowCaster` = smaller than the caster */
+            max: z.enum([...MONSTER_SIZES, 'belowCaster']).optional(),
         })
         .refine(sizeRangeValid, { message: 'abilities.validation.sizeRange' })
         .optional(),

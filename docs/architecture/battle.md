@@ -590,3 +590,9 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 ## Бойова частина заклять Grim, Ч11a-1 (покриття здібностей)
 
 - **Каст:** `CastSpellResult.castSl` і `CastExtension.rangeAddFt`/`durationAddRounds` йдуть у `grant-ability.ts` (заморожування `{cast}`), `targeting/resolve.ts` і `cast/extension.ts`; `declaredExtension` знає `targeting`. Атака з наданої здібності має id `granted:<ключ>:<n>` і чиститься в post-mutation (`syncAllGrantedAttacks`, редакція покрита тестом). Деталі правил WFRP — [rule-systems.md](rule-systems.md#grim-заклинання-ч11a-1-покриття-здібностей).
+
+## Бойова частина заклять Grim, Ч11b-1 (покриття здібностей)
+
+- **Поглинання й шкода:** хук поглинання повертає `attackerUpdate` (soul-draw), `soak.ts` застосовує його до нападника; `AfterAttackCtx.defenderBefore` дає хуку `afterAttack` знати, що ціль вибула (Hatred після вбивства).
+- **Хід і рух:** `wfrpSuffocate` знімає Wound на початку ходу через `loseWounds` → `applyDamageConsequences`; спринт із `strongLegs` бере `max(sl, одиниці кидка)`; Leadership-передача Momentum пише `fearTestBy` отримувачу.
+- **Каст:** `utilityCast` отримує `targets` і фумбл; `incomingCastSl` враховує носіїв аури за `rangeFt` (вимірює клітинку, у яку цілили); `feetToCells` — спільний хелпер; `resolve-attack` знімає/блокує стани за `onHit` зброї. Нових маршрутів і міграцій немає.

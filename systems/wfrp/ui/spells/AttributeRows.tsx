@@ -95,7 +95,7 @@ export function AttributeRows({
                                     id={`magic-attribute-levels-${i}`}
                                     min={1}
                                     max={cap}
-                                    value={entry.levels ?? 1}
+                                    value={typeof entry.levels === 'number' ? entry.levels : 1}
                                     onCommit={(levels) => patch(i, { levels })}
                                     className="w-24"
                                 />

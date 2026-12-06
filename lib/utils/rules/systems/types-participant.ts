@@ -90,4 +90,6 @@ export interface RuleSystemParticipant {
     fromUnit?: readonly ParticipantPart<UnitPartRow>[];
     fromStored?: readonly StoredPart[];
     persist?: readonly PersistPart[];
+    /** Parts that also run when the campaign's `persistResources` is off; they may only touch keys that must survive the battle */
+    persistAlways?: readonly PersistPart[];
 }

@@ -467,21 +467,20 @@ function strikeAt(
 
     st.actions.push(attackResult.battleAction);
 
-    const strikeBack = counterStrikeOf(ctx, st, target, attackResult);
-
     const after = runAfterAttack(
         ruleSystemOf(input.rules).combat.afterAttack ?? [],
         {
             participants: st.order,
             attackerId: ctx.request.attacker.basicInfo.id,
             defenderId: target.basicInfo.id,
+            defenderBefore: victim,
             criticalEffect: attackResult.criticalEffectApplied,
             first: i === 0,
             round: input.battle.currentRound,
             rules: input.rules,
             sceneState: st.sceneState,
             critFail: attackResult.attackRoll?.isCriticalFail,
-            counterStrike: strikeBack,
+            counterStrike: counterStrikeOf(ctx, st, target, attackResult),
         }
     );
 

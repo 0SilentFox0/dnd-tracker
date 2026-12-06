@@ -34,7 +34,10 @@ const grappledBy: SpellTargetFilter = { conditions: ['grappledByCaster'] };
 const fearImmunity: SaveExtras = { immunityAfterSave: { hours: 24 } };
 
 const ifSize = (
-    max: NonNullable<SpellTargetFilter['sizes']>['max'],
+    max: Exclude<
+        NonNullable<SpellTargetFilter['sizes']>['max'],
+        'belowCaster'
+    >,
     then: SpellEffect[]
 ): SpellEffect => ({
     kind: 'when',
@@ -172,7 +175,10 @@ const scorchingSands: Override = {
 };
 
 const constrict = (
-    max: NonNullable<SpellTargetFilter['sizes']>['max'],
+    max: Exclude<
+        NonNullable<SpellTargetFilter['sizes']>['max'],
+        'belowCaster'
+    >,
     ...more: SpellEffect[]
 ): Override => ({
     filter: sizedTo(max),

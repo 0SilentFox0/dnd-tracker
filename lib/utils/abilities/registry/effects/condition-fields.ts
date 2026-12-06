@@ -1,0 +1,67 @@
+import { DURATION_FIELD, type FieldMeta, TARGET_FIELD } from '../fields';
+import { conditionKeysAll } from '../labels';
+
+import {
+    CONDITION_ENDS_ON,
+    isMechanicalConditionKey,
+} from '@/lib/utils/abilities/schema/kinds';
+
+export const APPLY_CONDITION_FIELDS: readonly FieldMeta[] = [
+    {
+        name: 'condition',
+        input: 'select',
+        get options() {
+            return conditionKeysAll().map((value) => ({ value }));
+        },
+    },
+    {
+        name: 'levels',
+        input: 'number',
+        optional: true,
+        visibleWhen: (v) => v.condition === 'exhaustion',
+    },
+    {
+        name: 'saveEnds',
+        input: 'saveEnds',
+        optional: true,
+        visibleWhen: (v) =>
+            !isMechanicalConditionKey(String(v.condition)),
+    },
+    {
+        name: 'strength',
+        input: 'flat',
+        optional: true,
+        visibleWhen: (v) =>
+            !isMechanicalConditionKey(String(v.condition)),
+    },
+    {
+        name: 'percent',
+        input: 'number',
+        optional: true,
+        visibleWhen: (v) => v.condition === 'skip_action',
+    },
+    { name: 'breakOnDamage', input: 'toggle', optional: true },
+    {
+        name: 'breakOnDamageFrom',
+        input: 'select',
+        optional: true,
+        options: [{ value: 'sourceSide' }],
+        visibleWhen: (v) => v.breakOnDamage === true,
+    },
+    {
+        name: 'escapeDc',
+        input: 'escapeDc',
+        optional: true,
+        visibleWhen: (v) =>
+            v.condition === 'grappled' || v.condition === 'restrained',
+    },
+    {
+        name: 'endsOn',
+        input: 'multiselect',
+        optional: true,
+        options: CONDITION_ENDS_ON.map((value) => ({ value })),
+    },
+    { name: 'onlyIfAffected', input: 'toggle', optional: true },
+    TARGET_FIELD,
+    { ...DURATION_FIELD, optional: false },
+];

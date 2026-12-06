@@ -1,5 +1,7 @@
 import { inPlay, isHostile,resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
+import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { PassionKind } from '@/systems/wfrp/rules/trait-kinds';
+import { psychBlocked } from '@/systems/wfrp/rules/traits/passions/blocked';
 import { traitEffects } from '@/systems/wfrp/rules/traits/read';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -9,12 +11,20 @@ export const HATRED_SL_BONUS = 1;
 interface Passion {
     passion: PassionKind;
     group?: string;
+    slAfterKill?: 2;
 }
 
 export const passionsOf = (p: BattleParticipant): Passion[] =>
     traitEffects(resolvedAbilitiesOf(p)).flatMap((e) =>
-        e.kind === 'wfrpPassion'
-            ? [{ passion: e.passion, ...(e.group && { group: e.group }) }]
+        e.kind === 'wfrpPassion' &&
+        (e.passion === 'frenzy' || !psychBlocked([p], p.basicInfo.id, e.passion))
+            ? [
+                  {
+                      passion: e.passion,
+                      ...(e.group && { group: e.group }),
+                      ...(e.slAfterKill && { slAfterKill: e.slAfterKill }),
+                  },
+              ]
             : []
     );
 
@@ -71,6 +81,24 @@ export const hatesTarget = (
     attacker: BattleParticipant,
     target: BattleParticipant
 ): boolean => groupsOf(attacker, 'hatred').some((g) => inGroup(target, g));
+
+/** Hatred SL against the target: +1, or +2 once the fighter has killed a member of a group whose Hatred says so (p227) */
+export function hatredSl(
+    attacker: BattleParticipant,
+    target: BattleParticipant
+): number {
+    const killed = wfrpState(attacker).hatredKill;
+
+    const hated = passionsOf(attacker).filter(
+        (x) => x.passion === 'hatred' && x.group && inGroup(target, x.group)
+    );
+
+    if (hated.length === 0) return 0;
+
+    return hated.some((x) => x.slAfterKill && x.group === killed)
+        ? HATRED_SL_BONUS + 1
+        : HATRED_SL_BONUS;
+}
 
 /** Hated group members still on the field */
 export const compelTargets = (

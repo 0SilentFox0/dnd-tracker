@@ -55,3 +55,17 @@ describe('settlePendingAilments', () => {
         ).toEqual([]);
     });
 });
+
+describe('settlePendingAilments cure counts', () => {
+    it('three cure entries remove the three oldest diseases', () => {
+        const list = [a('d1', 'disease'), a('f', 'festering'), a('d2', 'disease'), a('d3', 'disease'), a('d4', 'disease')];
+
+        const r = settlePendingAilments(
+            list,
+            Array.from({ length: 3 }, () => ({ kind: 'disease' as const, op: 'cure' as const })),
+            () => 'n'
+        );
+
+        expect(r.map((x) => x.id)).toEqual(['f', 'd4']);
+    });
+});

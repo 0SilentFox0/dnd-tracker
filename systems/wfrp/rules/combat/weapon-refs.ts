@@ -9,6 +9,7 @@ import {
     collectModifiers,
     resolveFlat,
 } from '@/lib/utils/battle/kit';
+import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -79,6 +80,24 @@ export function weaponRefsOf(
             weaponEffectsOf(wielder, attack, participants)
         ),
         flaws: slot?.flaws ?? [],
+    };
+}
+
+const unique = <T>(list: T[]): T[] => [...new Set(list)];
+
+/** Conditions the weapon's active effects strip from a struck target and stop the weapon from inflicting */
+export function weaponOnHit(
+    wielder: BattleParticipant,
+    attack: BattleAttack,
+    participants: readonly BattleParticipant[] = [wielder]
+): { remove: WfrpConditionKey[]; block: WfrpConditionKey[] } {
+    const hits = weaponEffectsOf(wielder, attack, participants).flatMap((e) =>
+        e.onHit ? [e.onHit] : []
+    );
+
+    return {
+        remove: unique(hits.flatMap((h) => h.remove ?? [])),
+        block: unique(hits.flatMap((h) => h.block ?? [])),
     };
 }
 

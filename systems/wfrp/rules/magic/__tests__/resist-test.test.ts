@@ -97,4 +97,17 @@ describe('wfrpResistTest', () => {
         expect(r.passed).toBe(false);
         expect(r.lines).toHaveLength(1);
     });
+
+    it('a resistMagic group mod boosts the resist test only', () => {
+        const over = { presetRoll: 45, difficulty: 'hard', rules: canon };
+
+        const knot = withMod(me, {
+            kind: 'wfrpTestMod',
+            test: 'resistMagic',
+            sl: 3,
+        });
+
+        expect(run(knot, { ...over, participants: [knot] }).passed).toBe(true);
+        expect(run(me, over).passed).toBe(false);
+    });
 });

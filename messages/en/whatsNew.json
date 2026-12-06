@@ -1,4 +1,8 @@
 {
+  "2026-12-06-grim-spells-battle": {
+    "title": "Grim spells in battle: new mechanics",
+    "body": "Grim spells gain new battle mechanics: suffocation, a fire ward, channelling gain, a spell-resistance aura, hatred after a kill, advantage denial and creature tags. The corruption and ailment queue no longer gets lost when the resource-persistence toggle is off, and the DM sees its badge on the character sheet."
+  },
   "2026-12-05-location-page": {
     "title": "Location page",
     "body": "A world marker now has its own page: a banner and a lore tab with tables, images and secret passages. A Facts tab (tags, fields, templates by place type), an Inside tab (places, quests and the nested map collected automatically) and an image gallery. Players see it only for visible places and never the hidden text."

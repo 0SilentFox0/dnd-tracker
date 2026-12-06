@@ -17,6 +17,7 @@ export const fortune = {
             num('gain'),
             num('perSl', true),
             num('rounds', true),
+            { name: 'onlyAtZero', input: 'toggle', optional: true },
         ],
         describe: (e: Of<'wfrpFortune'>): Segment[] => [
             seg('summary.effects.wfrpFortune', {
@@ -24,6 +25,7 @@ export const fortune = {
                 gain: e.gain,
                 hasPerSl: e.perSl ? 'yes' : 'no',
                 perSl: e.perSl ?? 0,
+                zero: e.onlyAtZero ? 'yes' : 'no',
             }),
         ],
         apply,
@@ -46,6 +48,8 @@ export const cleanse = {
                 input: 'select',
                 options: options(['self', 'targets']),
             },
+            { name: 'casterCost', input: 'text', optional: true },
+            { name: 'ifClean', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpCleanse'>): Segment[] => [
             seg('summary.effects.wfrpCleanse', {
@@ -58,6 +62,7 @@ export const cleanse = {
                 hasPerSl: e.perSl ? 'yes' : 'no',
                 perSl: e.perSl ?? 0,
                 target: e.affects,
+                clean: e.ifClean ? 'yes' : 'no',
             }),
         ],
         apply,
@@ -80,4 +85,49 @@ export const spellList = {
         apply,
     },
     defaults: { spellLists: [] },
+} as const;
+
+export const suffocate = {
+    kind: 'wfrpSuffocate',
+    row: {
+        kind: 'wfrpSuffocate',
+        static: true,
+        pickable: false,
+        fields: [],
+        describe: (): Segment[] => [seg('summary.effects.wfrpSuffocate')],
+        apply,
+    },
+    defaults: {},
+} as const;
+
+export const channelGain = {
+    kind: 'wfrpChannelGain',
+    row: {
+        kind: 'wfrpChannelGain',
+        static: false,
+        pickable: false,
+        fields: [num('perWounds')],
+        describe: (e: Of<'wfrpChannelGain'>): Segment[] => [
+            seg('summary.effects.wfrpChannelGain', { per: e.perWounds }),
+        ],
+        apply,
+    },
+    defaults: { perWounds: 2 },
+} as const;
+
+export const denyAdvantage = {
+    kind: 'wfrpDenyAdvantage',
+    row: {
+        kind: 'wfrpDenyAdvantage',
+        static: true,
+        pickable: false,
+        fields: [{ name: 'attackerTags', input: 'strings' }],
+        describe: (e: Of<'wfrpDenyAdvantage'>): Segment[] => [
+            seg('summary.effects.wfrpDenyAdvantage', {
+                tags: e.attackerTags.join(', '),
+            }),
+        ],
+        apply,
+    },
+    defaults: { attackerTags: ['undead'] },
 } as const;

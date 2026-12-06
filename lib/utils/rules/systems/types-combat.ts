@@ -162,6 +162,7 @@ export interface AfterAttackCtx {
     participants: BattleParticipant[];
     attackerId: string;
     defenderId: string;
+    defenderBefore?: BattleParticipant;
     criticalEffect?: CriticalEffect;
     /** First strike of the volley */
     first: boolean;
@@ -170,7 +171,6 @@ export interface AfterAttackCtx {
     sceneState?: SystemSlot;
     /** The attack missed critically (natural 1) */
     critFail?: boolean;
-    /** An earlier hook already answered the strike */
     handled?: true;
     /** The target's free strike back at the attacker (core primitive: no limits, no accounting); `provoked` ignores the reaction rules */
     counterStrike(

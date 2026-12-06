@@ -1,6 +1,7 @@
 import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
 import {
     ailment,
+    armourWear,
     corruption,
     crit,
     onCritTaken,
@@ -11,7 +12,14 @@ import {
     noFortune,
     reroll,
 } from './ability-effect-rows-mods';
-import { cleanse, fortune, spellList } from './ability-effect-rows-spell';
+import {
+    channelGain,
+    cleanse,
+    denyAdvantage,
+    fortune,
+    spellList,
+    suffocate,
+} from './ability-effect-rows-spell';
 
 import {
     castLabel,
@@ -67,18 +75,20 @@ const ward = {
             castNum('value'),
             { name: 'vs.magical', input: 'toggle', optional: true },
             { name: 'vs.ranged', input: 'toggle', optional: true },
+            { name: 'vs.fire', input: 'toggle', optional: true },
         ],
         describe: (e: Of<'wfrpWard'>): Segment[] => [
             seg('summary.effects.wfrpWard', {
                 value: castLabel(e.value),
-                vs:
-                    e.vs?.magical && e.vs.ranged
-                        ? 'both'
-                        : e.vs?.magical
-                          ? 'magical'
-                          : e.vs?.ranged
-                            ? 'ranged'
-                            : 'none',
+                vs: e.vs?.fire
+                    ? 'fire'
+                    : e.vs?.magical && e.vs.ranged
+                      ? 'both'
+                      : e.vs?.magical
+                        ? 'magical'
+                        : e.vs?.ranged
+                          ? 'ranged'
+                          : 'none',
             }),
         ],
         apply,
@@ -152,6 +162,11 @@ const passion = {
                 visibleWhen: (v: Record<string, unknown>) =>
                     GROUP_PASSIONS.includes(v.passion as PassionKind),
             },
+            {
+                ...num('slAfterKill', true),
+                visibleWhen: (v: Record<string, unknown>) =>
+                    v.passion === 'hatred',
+            },
         ],
         describe: (e: Of<'wfrpPassion'>): Segment[] => [
             seg('summary.effects.wfrpPassion', {
@@ -160,6 +175,7 @@ const passion = {
                 ),
                 group: e.group ?? '',
                 hasGroup: e.group ? 'yes' : 'no',
+                kill: e.slAfterKill ? 'yes' : 'no',
             }),
         ],
         apply,
@@ -325,11 +341,14 @@ const castMod = {
                 optional: true,
                 options: options(['self', 'allAllies', 'allEnemies']),
             },
+            castNum('rangeFt', true),
         ],
         describe: (e: Of<'wfrpCastMod'>): Segment[] => [
             seg('summary.effects.wfrpCastMod', {
                 direction: e.direction,
                 sl: castLabel(e.sl),
+                hasRange: e.rangeFt ? 'yes' : 'no',
+                range: e.rangeFt === undefined ? 0 : castLabel(e.rangeFt),
             }),
         ],
         apply,
@@ -359,6 +378,7 @@ const weaponQuality = {
             { name: 'qualities', input: 'strings', optional: true },
             { name: 'ignoreAp', input: 'toggle', optional: true },
             { name: 'magical', input: 'toggle', optional: true },
+            { name: 'onHit', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpWeaponQuality'>): Segment[] => [
             seg('summary.effects.wfrpWeaponQuality', {
@@ -368,6 +388,8 @@ const weaponQuality = {
                     ...(e.damage !== undefined
                         ? [typeof e.damage === 'string' ? e.damage : castLabel(e.damage)]
                         : []),
+                    ...(e.onHit?.remove ?? []).map((k) => `-${k}`),
+                    ...(e.onHit?.block ?? []).map((k) => `!${k}`),
                 ].join(', '),
                 ignoreAp: e.ignoreAp ? 'yes' : 'no',
             }),
@@ -442,6 +464,7 @@ export const WFRP_EFFECT_ROWS = [
     crit,
     corruption,
     ailment,
+    armourWear,
     onCritTaken,
     noFortune,
     ignoreConditionMods,
@@ -449,5 +472,8 @@ export const WFRP_EFFECT_ROWS = [
     reroll,
     weaponQuality,
     spellList,
+    suffocate,
+    channelGain,
+    denyAdvantage,
     downtimeMod,
 ] as const satisfies readonly SystemEffectRowInput[];

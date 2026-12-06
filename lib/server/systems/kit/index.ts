@@ -11,6 +11,7 @@ export {
     assertCampaignRefs,
     type RefKindSpec,
 } from '@/lib/server/campaigns/campaign-refs';
+export { advanceGameClock } from '@/lib/server/campaigns/game-clock';
 export {
     type CharacterGate,
     type CharacterRow,
@@ -42,3 +43,5 @@ export {
 } from '@/lib/server/systems/operation-helpers';
 export { errorResponse } from '@/lib/utils/api/api-response';
 export { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
+export { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
+export { sheetActiveEffects } from '@/lib/utils/characters/sheet-effects/to-active';

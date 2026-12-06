@@ -28,7 +28,10 @@ import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { DICE_RE, SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
-import { AttributeEntrySchema } from '@/lib/utils/spells/model/attribute-schema';
+import {
+    type SpellMagic,
+    SpellMagicSchema,
+} from '@/lib/utils/spells/model/magic-schema';
 import {
     MAP_EFFECT_SCHEMAS,
     SetWeatherSchema,
@@ -48,6 +51,7 @@ import {
     utilityOnlyKindsAllowed,
 } from '@/lib/utils/spells/model/utility-effects';
 import {
+    AnchoredZoneSchema,
     type ZoneEffect,
     type ZoneTrigger,
     zoneTriggerConflicts,
@@ -61,44 +65,13 @@ export const SPELL_COSTS = [
     'long',
 ] as const;
 
-export const SPELL_MAGIC_KINDS = [
-    'petty',
-    'arcane',
-    'hedge',
-    'witchcraft',
-    'chaos',
-    'blessing',
-    'miracle',
-] as const;
-
-export type SpellMagicKind = (typeof SPELL_MAGIC_KINDS)[number];
-
 export type { AttributeEntry } from '@/lib/utils/spells/model/attribute-schema';
-
-export const SpellMagicSchema = z.object({
-    cn: z.number().int().min(0).max(30),
-    kind: z.enum(SPELL_MAGIC_KINDS),
-    overcast: z.enum(['dice', 'targets']).nullable().default(null),
-    attribute: z
-        .union([
-            AttributeEntrySchema,
-            z.array(AttributeEntrySchema).min(1).max(4),
-        ])
-        .optional(),
-    /** Damage is a magic missile: the caster's power bonus is added and the cast roll picks the hit location */
-    missile: z.boolean().optional(),
-    /** Armour (`ap`) or toughness and armour (`tbAp`) the damage ignores */
-    ignore: z.enum(['ap', 'tbAp']).optional(),
-    /** The cast roll's SL is added to the dice damage */
-    slBonus: z.boolean().optional(),
-    /** Characteristic whose bonus the flat damage or heal adds */
-    scale: z
-        .string()
-        .regex(/^[a-z]{1,4}$/)
-        .optional(),
-});
-
-export type SpellMagic = z.infer<typeof SpellMagicSchema>;
+export {
+    SPELL_MAGIC_KINDS,
+    type SpellMagic,
+    type SpellMagicKind,
+    SpellMagicSchema,
+} from '@/lib/utils/spells/model/magic-schema';
 
 // stored spell key stays `slBonus`
 export const degreeBonusOf = (magic: SpellMagic) => !!magic.slBonus;
@@ -152,7 +125,7 @@ export const TEMPLATE_SHAPES = [
 
 export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 
-export { type ZoneEffect, type ZoneTrigger,ZoneTriggerSchema };
+export { AnchoredZoneSchema, type ZoneEffect, type ZoneTrigger,ZoneTriggerSchema };
 
 export const ZONE_TERRAIN = ['difficult', 'obscured', 'blocksSight'] as const;
 
@@ -515,18 +488,6 @@ export const SuppressConditionsSchema = z.object({
     rounds: z.number().int().min(1).max(MAX_DURATION_ROUNDS),
 });
 
-export const AnchoredZoneSchema = z.object({
-    kind: z.literal('anchoredZone'),
-    radiusFeet: z.number().int().min(5).max(60),
-    side: z.enum(['enemies', 'allies', 'all']),
-    excludeBearer: z.boolean().optional(),
-    onEnter: ZoneTriggerSchema.optional(),
-    onTurnStart: ZoneTriggerSchema.optional(),
-    suppress: z.literal('magic').optional(),
-    endsWhenStartOutside: z.boolean().optional(),
-    duration: DurationSchema,
-});
-
 const BurstSchema = z.object({
     kind: z.literal('burst'),
     radiusFeet: z.number().int().min(5).max(60),
@@ -670,6 +631,11 @@ const PhantomSchema = z.object({ kind: z.literal('phantom') });
 
 const InterruptCastSchema = z.object({ kind: z.literal('interruptCast') });
 
+// a rule system's cast-time effect (e.g. a cure) as an option; checked against the system schemas, kept opaque to stay out of the OpenAPI size
+const SystemOptionSchema = z.custom<z.infer<typeof NonRandomEffectSchema>>(
+    (v) => SYSTEM_EFFECT_SCHEMAS.some((s) => s.safeParse(v).success)
+);
+
 const ChooseOneSchema = z.object({
     kind: z.literal('chooseOne'),
     options: z
@@ -682,6 +648,7 @@ const ChooseOneSchema = z.object({
                 NaturalWeaponSchema,
                 WeaponOverrideSchema,
                 SetWeatherSchema,
+                SystemOptionSchema,
             ])
         )
         .min(2)

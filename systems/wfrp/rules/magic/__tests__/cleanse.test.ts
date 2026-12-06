@@ -163,4 +163,15 @@ describe('wfrpLoreAttribute with a cleanse effect', () => {
 
         expect(r.participants).toBe(ps);
     });
+
+    it('reports the levels removed as the item count', () => {
+        const r = applyWfrpCleanse(
+            [afflicted('t', { poisoned: 3 })],
+            cleanse({ conditions: ['poisoned'], levels: 1, perSl: 2 }),
+            { targetIds: ['t'], sl: 2 }
+        );
+
+        expect(r.removed).toBe(2);
+        expect(levelsOf(r, 't', 'poisoned')).toBe(1);
+    });
 });

@@ -202,6 +202,10 @@ export interface WfrpParticipantState extends WfrpSpellState {
     frenzyTried?: number;
     /** Hatred (must attack the group) or Animosity (`kind`: must insult or attack it) the fighter failed to master, canon5e (p183-184); `round` is when it took hold */
     compelled?: Record<string, CompelEntry>;
+    /** Hatred group whose member this fighter killed: its `slAfterKill` Hatred then gives +2 SL (p227) */
+    hatredKill?: string;
+    /** The War Leader whose Leadership Test replaces Cool for this fighter's next Fear tests (p128) */
+    fearTestBy?: string;
 }
 
 export interface LastCast {
@@ -436,6 +440,12 @@ const readOutcome = (
             conditionTests: raw.conditionTests.filter(
                 (k): k is string => typeof k === 'string'
             ),
+        }),
+        ...(typeof raw.hatredKill === 'string' && {
+            hatredKill: raw.hatredKill,
+        }),
+        ...(typeof raw.fearTestBy === 'string' && {
+            fearTestBy: raw.fearTestBy,
         }),
         ...(raw.frenzy === true && { frenzy: true as const }),
         ...(finite(raw.frenzyTried) && { frenzyTried: raw.frenzyTried }),

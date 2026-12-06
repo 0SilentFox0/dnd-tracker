@@ -1,8 +1,11 @@
 import { descriptionIssues, type Row } from './common';
 import { spellPowerIssues } from './spell-damage';
 import {
+    castModOk,
     castValueIssues,
+    channelGainOk,
     CHAR_STAT_KEYS,
+    choiceEffectOk,
     grantMiscOk,
     isSelfCleanse,
     onCritTakenOk,
@@ -12,6 +15,7 @@ import {
 } from './spells-grants';
 export type { SupportEffect };
 import { attributeEntryIssues } from './spells-attribute';
+import { anchoredZoneIssues, templateZoneIssues } from './spells-zone';
 import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -19,7 +23,6 @@ import { BATTLE_MAP_KINDS } from '@/lib/utils/spells/model/execution';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
-    WfrpCastModSchema,
     WfrpTestModSchema,
     WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
@@ -240,9 +243,10 @@ function choiceIssues(rec: Record<string, unknown>, issues: string[]) {
         if (option.kind === 'summon') summonIssues(option, issues);
         else if (option.kind === 'transform') transformIssues(option, issues);
         else if (option.kind === 'grantAbility') grantIssues(option, issues);
+        else if (choiceEffectOk(option)) continue;
         else
             issues.push(
-                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform or grantAbility only)`
+                `chooseOne option "${String(option.kind)}" is not allowed (summon, transform, grantAbility, spell-roll heal, wfrpCleanse or wfrpAilment only)`
             );
     }
 }
@@ -274,6 +278,9 @@ const immunityOk = (conditions: unknown): boolean =>
         conditions.every(
             (c) =>
                 c === 'fear' ||
+                c === 'hatred' ||
+                c === 'animosity' ||
+                c === 'psychology' ||
                 (WFRP_CONDITION_KEYS as readonly unknown[]).includes(c)
         ));
 
@@ -304,8 +311,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 WfrpTestModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpOnCritTaken' && onCritTakenOk(e)) ||
             grantMiscOk(e) ||
-            (e.kind === 'wfrpCastMod' &&
-                WfrpCastModSchema.safeParse(e).success) ||
+            (e.kind === 'wfrpCastMod' && castModOk(e)) ||
             (e.kind === 'wfrpWeaponQuality' &&
                 WfrpWeaponQualitySchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
@@ -327,6 +333,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
 
 interface EffectKinds {
     power: string | null;
+    choiceAlly: boolean;
     supports: SupportEffect[];
 }
 
@@ -343,11 +350,13 @@ function riderKindOf(e: Record<string, unknown>): string | null {
     )
         return 'maxHpBoost';
 
+    if (e.kind === 'wfrpChannelGain' && channelGainOk(e)) return 'channelGain';
+
     return e.kind === 'heal' && isPercentOfDamage(e.amount) ? 'heal' : null;
 }
 
 function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
-    const found: EffectKinds = { power: null, supports: [] };
+    const found: EffectKinds = { power: null, choiceAlly: false, supports: [] };
 
     let powers = 0;
 
@@ -370,9 +379,19 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
 
             if (support === 'summon') summonIssues(rec, issues);
 
-            if (support === 'choice') choiceIssues(rec, issues);
+            if (support === 'choice') {
+                choiceIssues(rec, issues);
+
+                const options = (Array.isArray(rec.options) ? rec.options : []).filter(isRecord);
+
+                if (options.some((o) => o.kind === 'heal')) found.power ??= 'heal';
+
+                if (options.some(choiceEffectOk)) found.choiceAlly = true;
+            }
 
             if (support === 'grant') grantIssues(rec, issues);
+
+            if (support === 'zone') anchoredZoneIssues(rec, issues);
 
             continue;
         }
@@ -460,12 +479,16 @@ function targetingIssues(
             const fits =
                 support === 'charm'
                     ? kind === 'enemy'
-                    : support === 'body'
+                    : support === 'zone'
+                  ? kind === 'self'
+                  : support === 'body'
                       ? true
-                      : support === 'fortune' ||
-                        support === 'summon' ||
-                        support === 'choice'
-                      ? kind === 'self'
+                      : support === 'choice' && effect.choiceAlly
+                        ? kind === 'self' || kind === 'ally'
+                        : support === 'fortune' ||
+                            support === 'summon' ||
+                            support === 'choice'
+                          ? kind === 'self'
                       : kind === 'self' ||
                         kind === 'ally' ||
                         alliedArea ||
@@ -690,6 +713,10 @@ export function spellIssues(row: Row): string[] {
 
     const flat = row.damageBonus !== undefined;
 
+    const zone = isRecord(row.targeting) ? row.targeting.zone : undefined;
+
+    templateZoneIssues(zone, issues);
+
     if (
         row.executionMode !== undefined &&
         row.executionMode !== 'native' &&
@@ -729,7 +756,7 @@ export function spellIssues(row: Row): string[] {
         if (flat && !Number.isInteger(row.damageBonus))
             issues.push('damageBonus must be an integer');
 
-        if (effects.length === 0 && !attribute)
+        if (effects.length === 0 && !attribute && !isRecord(zone))
             issues.push('spell has neither an effect nor an attribute');
     }
 

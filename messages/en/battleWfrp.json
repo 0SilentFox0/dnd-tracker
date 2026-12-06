@@ -47,6 +47,14 @@
     "unconscious": {
       "label": "Unconscious",
       "description": "Cannot act or move"
+    },
+    "spellbound": {
+      "label": "Spellbound",
+      "description": "Held by a spell; its round rules apply, no penalties to tests"
+    },
+    "nausea": {
+      "label": "Nausea",
+      "description": "After a strenuous turn (an attack or a run) an Average Endurance test; a failure adds a Stunned"
     }
   },
   "log": {
@@ -54,11 +62,18 @@
     "appliedHidden": "{target}: {condition} ({source})",
     "removed": "{target}: {condition} removed",
     "immune": "{target}: immune to {condition}",
+    "cleanBonus": "{target} is fully clean: +SL on every test",
+    "cleanBonusLabel": "Clean",
+    "armourWear": "{target}: the armour on the {location} wears away (−{amount} AP)",
+    "armourWearNone": "{target} wears nothing that can rot",
     "cleansed": "{target}: {condition} cleansed (−{levels})",
     "roundTestSkip": "{name} loses the turn",
     "fearCleansed": "{target}: fear dispelled",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
+      "suffocate": "{name}: suffocating, −{damage} Wound",
+      "suffocateOut": "{name} suffocates: unconscious, dies in {rounds} rounds",
+      "suffocateSource": "Suffocation",
       "bleedOut": "{name} bleeds out",
       "bleeding": "{name}: bleeding, −{damage} Wounds",
       "ablaze": "{name}: burning, −{damage} Wounds",
@@ -161,6 +176,8 @@
     "critHealed": "{target}: {count, plural, one {# critical wound} other {# critical wounds}} healed",
     "stabilised": "{target} is stabilised",
     "pendingCorruption": "{target}: corruption {delta} to settle after the battle",
+    "casterCost": "{target} loses {amount} Wounds paying for the spell",
+    "ailmentNpc": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} on a non-player target; nothing is queued",
     "pendingAilment": "{target}: {op, select, cure {cure} other {onset}} of {ailment, select, festering {a festering wound} other {a disease}} to settle after the battle",
     "critReaction": "{name} fails to shrug off the pain",
     "critReacted": "{crit} ({note})"
@@ -373,6 +390,7 @@
       "spell": "Spell damage",
       "wpb": "Willpower bonus",
       "spellScale": "Spell bonus",
+      "tagged": "Bonus against the tagged",
       "overcast": "Overcast"
     },
     "total": "Total damage"

@@ -62,11 +62,8 @@ const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 
 export const DiceBonusSchema = z.string().regex(/^[+-]?\d+d\d+$/);
 
-const hasValue = (e: {
-    flat?: unknown;
-    percent?: unknown;
-    roll?: unknown;
-}) => e.flat !== undefined || e.percent !== undefined || e.roll !== undefined;
+const hasValue = (e: { flat?: unknown; percent?: unknown; roll?: unknown }) =>
+    e.flat !== undefined || e.percent !== undefined || e.roll !== undefined;
 
 function atLeastAllowed(e: {
     stat: StatKey;
@@ -517,6 +514,7 @@ const ApplyConditionSchema = z.object({
     condition: z.union([AnyConditionSchema, CustomConditionKeySchema]),
     duration: DurationSchema,
     levels: z.number().int().min(1).max(6).optional(),
+    strength: FlatSchema.optional(),
     saveEnds: z
         .object({
             ability: AbilityKeySchema,
