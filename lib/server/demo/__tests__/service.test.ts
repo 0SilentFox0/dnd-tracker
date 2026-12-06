@@ -201,17 +201,13 @@ describe('demo copy service', () => {
             expect(h.build).not.toHaveBeenCalled();
         });
 
-        it('makes a failed build claimable again', async () => {
+        it('propagates a failed build and leaves the row to the stale claim', async () => {
             h.db.campaign.findUnique.mockResolvedValue(null);
             h.build.mockRejectedValue(new Error('boom'));
-            h.db.campaign.updateMany.mockResolvedValue({ count: 1 });
 
             await expect(ensureDemoCopy('u1')).rejects.toThrow('boom');
 
-            expect(h.db.campaign.updateMany).toHaveBeenCalledWith({
-                where: { id: 'c1', status: DEMO_PROVISIONING_STATUS },
-                data: { updatedAt: new Date(0) },
-            });
+            expect(h.db.campaign.updateMany).not.toHaveBeenCalled();
         });
     });
 
@@ -232,7 +228,7 @@ describe('demo copy service', () => {
                     demoOwnerId: 'u1',
                     status: { not: DEMO_PROVISIONING_STATUS },
                 },
-                data: { status: DEMO_PROVISIONING_STATUS, updatedAt: NOW },
+                data: { status: DEMO_PROVISIONING_STATUS },
             });
             expect(h.db.campaign.update).toHaveBeenLastCalledWith({
                 where: { id: 'c1' },

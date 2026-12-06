@@ -45,23 +45,11 @@ const isOwnerClash = (error: unknown) =>
     String(error.meta?.target ?? '').includes('demoOwnerId');
 
 async function populate(campaignId: string, userId: string) {
-    try {
-        await buildDemoCampaign({ campaignId, userId });
-        await prisma.campaign.update({
-            where: { id: campaignId },
-            data: { status: CampaignStatus.ACTIVE },
-        });
-    } catch (error) {
-        // Epoch updatedAt makes the row claimable immediately by the next caller.
-        await prisma.campaign
-            .updateMany({
-                where: { id: campaignId, status: DEMO_PROVISIONING_STATUS },
-                data: { updatedAt: new Date(0) },
-            })
-            .catch(() => undefined);
-
-        throw error;
-    }
+    await buildDemoCampaign({ campaignId, userId });
+    await prisma.campaign.update({
+        where: { id: campaignId },
+        data: { status: CampaignStatus.ACTIVE },
+    });
 }
 
 async function claimStale(campaignId: string) {
@@ -73,7 +61,8 @@ async function claimStale(campaignId: string) {
             status: DEMO_PROVISIONING_STATUS,
             updatedAt: { lt: new Date(now.getTime() - STALE_PROVISIONING_MS) },
         },
-        data: { updatedAt: now },
+        // @updatedAt stamps the claim time
+        data: { status: DEMO_PROVISIONING_STATUS },
     });
 
     return count === 1;
@@ -168,7 +157,7 @@ export async function resetDemoCopy({
             demoOwnerId: userId,
             status: { not: DEMO_PROVISIONING_STATUS },
         },
-        data: { status: DEMO_PROVISIONING_STATUS, updatedAt: new Date() },
+        data: { status: DEMO_PROVISIONING_STATUS },
     });
 
     if (count === 0) {
