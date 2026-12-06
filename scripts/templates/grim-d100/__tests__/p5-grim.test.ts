@@ -32,6 +32,12 @@ const durationOf = (slug: string) =>
     row(slug).spellEffects?.map((e) => e.duration);
 
 const FORMULA_ROWS = [
+    'leaf-light-tread',
+    'hush-field',
+    'surface-stride',
+    'beastsense',
+    'flare-flash',
+    'gilded-javelin',
     'ore-wrench',
     'quicksilver-mind',
     'bark-hide',

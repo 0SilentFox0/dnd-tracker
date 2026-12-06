@@ -3639,6 +3639,7 @@
   "spells/cinder-mantle/spellEffects[0].ability.name": {"text":"Жарина-плащ","en":"Cinder Mantle"},
   "spells/brow-blaze/spellEffects[0].ability.name": {"text":"Вінець полум'я","en":"Brow Blaze"},
   "spells/static-cage/spellEffects[0].ability.name": {"text":"Клітка іскор","en":"Static Cage"},
+  "spells/static-cage/spellEffects[0].ability.effects[0].text": {"text":"+3 очки броні проти металевої зброї та стріл; нападник із металевою зброєю ближнього бою отримує 6 шкоди в руку (рушій не моделює).","en":"+3 AP against metal weapons and arrows; metal melee attackers take 6 damage to the striking arm (not modelled)."},
   "spells/mending-surge/spellEffects[1].ability.name": {"text":"Хвиля зцілення","en":"Mending Surge"},
   "spells/lattice-snare/spellEffects[0].ability.name": {"text":"Ґратчаста пастка","en":"Lattice Snare"},
   "spells/lattice-snare/spellEffects[0].ability.effects[0].text": {"text":"Утрачає Рух, поки сітка тримає.","en":"Loses its Move while the net holds."},
