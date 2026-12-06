@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Music, Plus, Swords } from 'lucide-react';
 
@@ -13,6 +13,61 @@ import { Button } from '@/components/ui/button';
 import { BattleStatus } from '@/lib/constants/battle';
 import { LOCATION_LINKS_MAX } from '@/lib/constants/world';
 import { useLocationLinks } from '@/lib/hooks/world';
+
+function LinkSection<T>({
+    title,
+    rows,
+    nameOf,
+    metaOf,
+    missingLabel,
+    removeLabel,
+    addLabel,
+    full,
+    onAdd,
+    onRemove,
+    renderAction,
+}: {
+    title: string;
+    rows: { id: string; item: T | null }[];
+    nameOf: (item: T) => string;
+    metaOf?: (item: T) => string;
+    missingLabel: string;
+    removeLabel: string;
+    addLabel: string;
+    full: boolean;
+    onAdd: () => void;
+    onRemove: (id: string) => void;
+    renderAction: (id: string, item: T) => ReactNode;
+}) {
+    return (
+        <section className="space-y-2">
+            <h3 className="hud-label">{title}</h3>
+            <ul className="space-y-1.5">
+                {rows.map(({ id, item }) => (
+                    <LocationLinkRow
+                        key={id}
+                        name={item ? nameOf(item) : ''}
+                        meta={item ? metaOf?.(item) : undefined}
+                        missing={item ? undefined : { label: missingLabel }}
+                        removeLabel={removeLabel}
+                        onRemove={() => onRemove(id)}
+                        action={item ? renderAction(id, item) : null}
+                    />
+                ))}
+            </ul>
+            <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={full}
+                onClick={onAdd}
+            >
+                <Plus aria-hidden />
+                {addLabel}
+            </Button>
+        </section>
+    );
+}
 
 export function LocationBattleTrackBlock({
     campaignId,
@@ -45,87 +100,60 @@ export function LocationBattleTrackBlock({
     const remove = (key: 'battleIds' | 'trackIds', id: string) =>
         onChange({ [key]: links[key].filter((x) => x !== id) });
 
+    const rows = (list: typeof battles | typeof tracks) => (error ? [] : list);
+
     return (
         <div className="space-y-4">
             {error ? <ErrorState error={error} onRetry={retry} /> : null}
-            <section className="space-y-2">
-                <h3 className="hud-label">{t('battles')}</h3>
-                <ul className="space-y-1.5">
-                    {(error ? [] : battles).map(({ id, item }) => (
-                        <LocationLinkRow
-                            key={id}
-                            name={item?.name ?? ''}
-                            meta={item ? t(`status.${item.status}`) : undefined}
-                            missing={item ? undefined : { label: t('missing') }}
-                            removeLabel={t('remove')}
-                            onRemove={() => remove('battleIds', id)}
-                            action={
-                                item &&
-                                item.status !== BattleStatus.COMPLETED ? (
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        disabled={pending}
-                                        onClick={() => actions.launchBattle(id)}
-                                    >
-                                        <Swords aria-hidden />
-                                        {item.status === BattleStatus.ACTIVE
-                                            ? t('show')
-                                            : t('launch')}
-                                    </Button>
-                                ) : null
-                            }
-                        />
-                    ))}
-                </ul>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={battleIds.length >= LOCATION_LINKS_MAX}
-                    onClick={() => setPicker('battle')}
-                >
-                    <Plus aria-hidden />
-                    {t('addBattle')}
-                </Button>
-            </section>
-            <section className="space-y-2">
-                <h3 className="hud-label">{t('tracks')}</h3>
-                <ul className="space-y-1.5">
-                    {(error ? [] : tracks).map(({ id, item }) => (
-                        <LocationLinkRow
-                            key={id}
-                            name={item?.title ?? ''}
-                            missing={item ? undefined : { label: t('missing') }}
-                            removeLabel={t('remove')}
-                            onRemove={() => remove('trackIds', id)}
-                            action={
-                                item ? (
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        disabled={pending}
-                                        onClick={() => actions.playTrack(id)}
-                                    >
-                                        <Music aria-hidden />
-                                        {t('play')}
-                                    </Button>
-                                ) : null
-                            }
-                        />
-                    ))}
-                </ul>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={trackIds.length >= LOCATION_LINKS_MAX}
-                    onClick={() => setPicker('track')}
-                >
-                    <Plus aria-hidden />
-                    {t('addTrack')}
-                </Button>
-            </section>
+            <LinkSection
+                title={t('battles')}
+                rows={rows(battles)}
+                nameOf={(item) => item.name}
+                metaOf={(item) => t(`status.${item.status}`)}
+                missingLabel={t('missing')}
+                removeLabel={t('remove')}
+                addLabel={t('addBattle')}
+                full={battleIds.length >= LOCATION_LINKS_MAX}
+                onAdd={() => setPicker('battle')}
+                onRemove={(id) => remove('battleIds', id)}
+                renderAction={(id, item) =>
+                    item.status !== BattleStatus.COMPLETED ? (
+                        <Button
+                            type="button"
+                            size="sm"
+                            disabled={pending}
+                            onClick={() => actions.launchBattle(id)}
+                        >
+                            <Swords aria-hidden />
+                            {item.status === BattleStatus.ACTIVE
+                                ? t('show')
+                                : t('launch')}
+                        </Button>
+                    ) : null
+                }
+            />
+            <LinkSection
+                title={t('tracks')}
+                rows={rows(tracks)}
+                nameOf={(item) => item.title}
+                missingLabel={t('missing')}
+                removeLabel={t('remove')}
+                addLabel={t('addTrack')}
+                full={trackIds.length >= LOCATION_LINKS_MAX}
+                onAdd={() => setPicker('track')}
+                onRemove={(id) => remove('trackIds', id)}
+                renderAction={(id) => (
+                    <Button
+                        type="button"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => actions.playTrack(id)}
+                    >
+                        <Music aria-hidden />
+                        {t('play')}
+                    </Button>
+                )}
+            />
             <BattlePickerDialog
                 campaignId={campaignId}
                 open={picker === 'battle'}
