@@ -153,6 +153,11 @@ const TARGETING_KINDS: readonly string[] = [
     'template',
 ];
 
+const TOUCH_FEET = 5;
+
+const isBarrierZone = (zone: unknown): boolean =>
+    isRecord(zone) && isRecord(zone.barrier);
+
 const isGrimKind = (kind: unknown): kind is GrimSpellKind =>
     (GRIM_SPELL_KINDS as readonly unknown[]).includes(kind);
 
@@ -452,8 +457,18 @@ function targetingIssues(
             `targeting "${String(kind)}" is not used by Grim spells`
         );
 
-    if (kind === 'template' && shape !== 'circle')
-        issues.push('template targeting must be a "circle"');
+    if (kind === 'template' && shape !== 'circle' && shape !== 'line')
+        issues.push('template targeting must be a "circle" or a "line"');
+
+    if (isBarrierZone(targeting.zone)) {
+        if (kind !== 'template' || shape !== 'circle' || side !== 'all')
+            issues.push('a barrier zone needs a circle template with side "all"');
+
+        if (targeting.range !== TOUCH_FEET)
+            issues.push(`a barrier zone is cast at range ${TOUCH_FEET}`);
+
+        return;
+    }
 
     if (effect.supports.length > 0) {
         const hostileOnly =

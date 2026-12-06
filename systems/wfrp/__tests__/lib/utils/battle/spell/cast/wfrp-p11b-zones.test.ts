@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import spells from '@/data/templates/grim-d100/spells.json';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { RulesetSchema } from '@/lib/utils/battle/kit';
 import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { castSpell } from '@/lib/utils/battle/spell';
+import { barrierBlocks } from '@/lib/utils/battle/spell/zone-barrier';
 import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
 import { zoneTurnStart } from '@/lib/utils/battle/spell/zone-triggers';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition, ZoneTrigger } from '@/lib/utils/spells/model/schema';
@@ -14,8 +17,10 @@ import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { wfrpNauseaTurnEnd } from '@/systems/wfrp/rules/conditions/nausea';
 import { wfrpSpellRulesTurnStart } from '@/systems/wfrp/rules/conditions/spell-rules';
+import { WFRP_MAGIC } from '@/systems/wfrp/rules/magic';
 import { caster as wfrpCaster } from '@/systems/wfrp/rules/magic/__tests__/fixtures';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
@@ -272,5 +277,164 @@ describe('honeyed-surrender: spellbound carrier', () => {
         });
 
         expect(out.skipTurn).toBe(true);
+    });
+});
+
+describe('barrier spells and line templates', () => {
+    const CELLS = ['4:5', '5:5', '6:5'];
+
+    const zoned = (slug: string) => {
+        const r = castSpell({
+            rules: RULES,
+            caster: at(mage(), 0),
+            spell: castable(slug),
+            targetIds: [],
+            allParticipants: [at(mage(), 0)],
+            currentRound: 1,
+            battleId: 'b',
+            diceRolls: [],
+            rng: () => 0.4,
+            map,
+            aim: { x: 5, y: 5 },
+            castTest: { roll: 5 },
+        });
+
+        expect(r.success).toBe(true);
+
+        const m = spellZoneHazard({
+            map: testMap(40, 10),
+            spell: castable(slug),
+            cells: CELLS,
+            round: 1,
+            casterId: 'c',
+            caster: at(mage(), 0),
+            centre: { x: 5, y: 5 },
+        });
+
+        return m ?? testMap(40, 10);
+    };
+
+    const cross = (
+        m: ReturnType<typeof zoned>,
+        mover: BattleParticipant,
+        from: number,
+        to: number
+    ) =>
+        barrierBlocks(m, [at(mage(), 0), mover], mover, { x: from, y: 5 }, { x: to, y: 5 }, RULES);
+
+    it('quiet-circle: zone appears on an empty field and traps only the undead', () => {
+        const m = zoned('quiet-circle');
+
+        expect(Object.keys(m.spellZones ?? {})).toHaveLength(1);
+
+        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+
+        const live = unit('l', ParticipantSide.ENEMY, 2);
+
+        expect(cross(m, dead, 3, 4)).toBe(true);
+        expect(cross(m, dead, 5, 7)).toBe(true);
+        expect(cross(m, live, 3, 4)).toBe(false);
+        expect(cross(m, live, 5, 7)).toBe(false);
+    });
+
+    it('eightfold-seal: daemonic cannot cross, others can', () => {
+        const m = zoned('eightfold-seal');
+
+        const fiend = unit('f', ParticipantSide.ENEMY, 2, { traits: ['daemonic'] });
+
+        expect(cross(m, fiend, 3, 4)).toBe(true);
+        expect(cross(m, unit('l', ParticipantSide.ENEMY, 2), 3, 4)).toBe(false);
+    });
+
+    it('sanctum-glow: blocks entering for fiends, undead and mutants, not leaving or allies', () => {
+        const m = zoned('sanctum-glow');
+
+        for (const t of ['daemonic', 'undead', 'mutant'])
+            expect(cross(m, unit('x', ParticipantSide.ENEMY, 2, { traits: [t] }), 3, 4)).toBe(true);
+
+        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+
+        expect(cross(m, dead, 5, 7)).toBe(false);
+        expect(cross(m, unit('a', ParticipantSide.ALLY, 2), 3, 4)).toBe(false);
+    });
+
+    it('sanctum-glow: tagged creatures inside are Broken at turn start, others are not', () => {
+        const m = zoned('sanctum-glow');
+
+        const ps = [
+            at(mage(), 0),
+            unit('d', ParticipantSide.ENEMY, 5, { traits: ['undead'] }),
+            unit('a', ParticipantSide.ALLY, 5),
+        ];
+
+        const out = zoneTurnStart(m, ps, 'd', { round: 2, rng: FAIL, rules: RULES }).participants;
+
+        expect(conditionLevel(get(out, 'd'), 'broken')).toBe(1);
+
+        const ally = zoneTurnStart(m, ps, 'a', { round: 2, rng: FAIL, rules: RULES }).participants;
+
+        expect(conditionLevel(get(ally, 'a'), 'broken')).toBe(0);
+    });
+
+    const archmage = () => at(wfrpCaster({ base: { int: 100 } }), 0);
+
+    const hit = (slug: string, targets: BattleParticipant[]) =>
+        castSpell({
+            rules: RULES,
+            caster: archmage(),
+            spell: castable(slug),
+            targetIds: targets.map((t) => t.basicInfo.id),
+            allParticipants: [archmage(), ...targets],
+            currentRound: 1,
+            battleId: 'b',
+            diceRolls: [],
+            rng: () => 0.4,
+            map,
+            castTest: { roll: 1 },
+        }).allParticipantsUpdated;
+
+    const soaked = (slug: string, victim: BattleParticipant) =>
+        WFRP_MAGIC.soakSpellDamage?.({
+            caster: mage(),
+            target: victim,
+            amount: 5,
+            spell: {
+                name: slug,
+                definition: {
+                    casting: (row(slug).casting as { magic: unknown }) as never,
+                    effects: [{ kind: 'dealDamage', damageType: 'magic' }],
+                },
+            } as never,
+            castDetails: ACTION_SLOT.write({ cast: { sl: 3, roll: 50 } as never }),
+            rules: RULES,
+            rng: () => 0.5,
+        })?.amount;
+
+    it('spirit-whirl: everyone is Broken, only the undead is hurt', () => {
+        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+
+        const live = unit('l', ParticipantSide.ENEMY, 2);
+
+        const out = hit('spirit-whirl', [dead, live]);
+
+        expect(conditionLevel(get(out, 'd'), 'broken')).toBe(1);
+        expect(conditionLevel(get(out, 'l'), 'broken')).toBe(1);
+        expect(soaked('spirit-whirl', dead)).toBeGreaterThan(0);
+        expect(soaked('spirit-whirl', live)).toBe(0);
+    });
+
+    it('howling-skull: a line hurts and frightens the living, the undead are untouched', () => {
+        expect(row('howling-skull').targeting).toMatchObject({ shape: 'line' });
+
+        const dead = unit('d', ParticipantSide.ENEMY, 2, { traits: ['undead'] });
+
+        const live = unit('l', ParticipantSide.ENEMY, 2);
+
+        expect(soaked('howling-skull', dead)).toBe(0);
+        expect(soaked('howling-skull', live)).toBeGreaterThan(0);
+
+        const out = hit('howling-skull', [dead, live]);
+
+        expect(conditionLevel(get(out, 'd'), 'broken')).toBe(0);
     });
 });
