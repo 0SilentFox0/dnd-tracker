@@ -84,7 +84,7 @@ export function EditorViewControls({
                         state={{ active: treeShown }}
                         onClick={() => dialogs.tree.set(!treeShown)}
                     />
-                    {mode.value === 'build' && !eyes.asHeroId ? (
+                    {canLayers ? (
                         <ToolButton
                             label={t('layers.toggle')}
                             Icon={Layers2}
@@ -98,9 +98,9 @@ export function EditorViewControls({
                     ) : null}
                     <ModeSwitch value={mode.value} onChange={mode.set} />
                     <HeroEyesSelect
-                        heroes={editor.data.roster.heroes}
+                        heroes={heroes}
                         value={eyes.asHeroId}
-                        onChange={editor.actions.changeEyes}
+                        onChange={changeEyes}
                     />
                 </div>
             </CornerControl>

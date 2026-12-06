@@ -9,7 +9,7 @@ import { LocationBook } from './LocationBook';
 import { LocationEditorToolbar } from './LocationEditorToolbar';
 
 import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextEditor';
-import { Input } from '@/components/ui/input';
+import { HiddenFileInput } from '@/components/ui/file-button';
 import { useOptionalNotify } from '@/lib/hooks/common';
 import { useAutoMentionIndex, useMentionSearch } from '@/lib/hooks/scenario';
 import { useLocationImageUpload } from '@/lib/hooks/world';
@@ -47,8 +47,8 @@ export function LocationRichEditor({
 
     const input = useRef<HTMLInputElement>(null);
 
-    const onFile = async (file: File | undefined) => {
-        if (!file || !editor) return;
+    const onFile = async (file: File) => {
+        if (!editor) return;
 
         try {
             const src = await upload(file, 'inline');
@@ -75,17 +75,11 @@ export function LocationRichEditor({
                     onInsert: () => input.current?.click(),
                 }}
             />
-            <Input
+            <HiddenFileInput
                 ref={input}
-                type="file"
                 accept="image/jpeg,image/png,image/webp"
-                aria-label={t('editor.image')}
-                className="sr-only"
-                tabIndex={-1}
-                onChange={(e) => {
-                    void onFile(e.target.files?.[0]);
-                    e.target.value = '';
-                }}
+                inputLabel={t('editor.image')}
+                onFile={(f) => void onFile(f)}
             />
             <LocationBook lore={lore}>
                 <RichTextEditor

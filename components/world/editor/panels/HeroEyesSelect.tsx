@@ -29,8 +29,7 @@ export function HeroEyesSelect({
     ];
 
     return (
-        <span data-slot="world-hero-eyes" className="inline-flex">
-            <ToolPopover
+        <ToolPopover
                 label={t('label')}
                 Icon={Eye}
                 active={value !== null}
@@ -52,7 +51,6 @@ export function HeroEyesSelect({
                         </HudButton>
                     ))}
                 </div>
-            </ToolPopover>
-        </span>
+        </ToolPopover>
     );
 }

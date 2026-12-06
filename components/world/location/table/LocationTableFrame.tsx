@@ -20,7 +20,7 @@ export function LocationTableFrame({
     const t = useTranslations('worldLocation.table');
 
     return (
-        <div className="loc-table relative my-3">
+        <div className="relative my-3">
             {bar ? (
                 <div
                     contentEditable={false}

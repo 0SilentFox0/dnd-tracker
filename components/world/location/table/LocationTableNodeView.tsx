@@ -1,8 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useEditorState } from '@tiptap/react';
-import { NodeViewContent, type NodeViewProps, NodeViewWrapper } from '@tiptap/react';
+import {
+    NodeViewContent,
+    type NodeViewProps,
+    NodeViewWrapper,
+    useEditorState,
+} from '@tiptap/react';
 
 import { LocationTableFrame } from './LocationTableFrame';
 import { LocationTableModal } from './LocationTableModal';
@@ -33,7 +37,7 @@ export function LocationTableNodeView({
         <NodeViewWrapper>
             <LocationTableFrame
                 onExpand={() => setOpen(true)}
-                bar={<TableToolbar editor={editor} always />}
+                bar={<TableToolbar editor={editor} />}
                 barOpen={editing}
             >
                 <table>

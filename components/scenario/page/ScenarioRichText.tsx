@@ -139,7 +139,6 @@ function renderNode(node: RichNode, ctx: Ctx): ReactNode {
                 </table>
             );
         }
-
         case 'tableRow':
             return <tr>{children(node, ctx)}</tr>;
         case 'tableCell':

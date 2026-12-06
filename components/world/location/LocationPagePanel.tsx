@@ -16,11 +16,16 @@ import type { LocationDmTabs, LocationMarkerRef } from '@/types/world-location';
 /** Mirrors DESKTOP_CLASS width; read by the map's top-right controls to step aside. */
 const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';
 
+const SHEET_MOTION =
+    'hud-form duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none';
+
 const DESKTOP_CLASS =
-    'hud-form right-0 top-[var(--world-location-top,var(--app-header-h))] w-[min(46rem,65vw)] min-w-[22rem] duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right';
+    SHEET_MOTION +
+    ' right-0 top-[var(--world-location-top,var(--app-header-h))] w-[min(46rem,65vw)] min-w-[22rem] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right';
 
 const MOBILE_CLASS =
-    'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0 duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom';
+    SHEET_MOTION +
+    ' inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom';
 
 export function LocationPagePanel({
     campaignId,
@@ -64,14 +69,14 @@ export function LocationPagePanel({
 
         syncTop();
 
-        const observer = header ? new ResizeObserver(syncTop) : null;
+        const observer = new ResizeObserver(syncTop);
 
-        if (header) observer?.observe(header);
+        if (header) observer.observe(header);
 
         window.addEventListener('resize', syncTop);
 
         return () => {
-            observer?.disconnect();
+            observer.disconnect();
             window.removeEventListener('resize', syncTop);
             root.style.removeProperty('--world-location-w');
             root.style.removeProperty('--world-location-top');

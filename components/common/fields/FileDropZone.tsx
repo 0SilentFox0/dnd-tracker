@@ -20,20 +20,22 @@ export function FileDropZone({
     label,
     hint,
     file,
-    disabled,
-    busy,
+    state,
+    compact,
 }: {
     accept: string;
     onFile: (f: File) => void;
     label: string;
     hint?: ReactNode;
     file?: DropFile | null;
-    disabled?: boolean;
-    busy?: boolean;
+    state?: { disabled?: boolean; busy?: boolean };
+    compact?: boolean;
 }) {
     const input = useRef<HTMLInputElement>(null);
 
     const [over, setOver] = useState(false);
+
+    const { disabled, busy } = state ?? {};
 
     const locked = !!disabled || !!busy;
 
@@ -58,6 +60,7 @@ export function FileDropZone({
             data-over={over || undefined}
             className={cn(
                 'ds-inset border-2 border-dashed transition-colors',
+                compact && 'flex h-full',
                 over || !locked
                     ? 'border-hud-accent/40 hover:border-hud-accent'
                     : 'border-hud-rule opacity-60',
@@ -112,7 +115,10 @@ export function FileDropZone({
                     />
                     <HudButton
                         disabled={locked}
-                        className="flex w-full flex-col items-center gap-2 rounded-xl p-8 text-center disabled:cursor-not-allowed"
+                        className={cn(
+                            'flex w-full flex-col items-center gap-2 rounded-xl text-center disabled:cursor-not-allowed',
+                            compact ? 'flex-1 justify-center p-2' : 'p-8'
+                        )}
                         onClick={() => input.current?.click()}
                     >
                         {busy ? (
@@ -127,7 +133,7 @@ export function FileDropZone({
                             />
                         )}
                         <span className="text-sm text-hud-ink">{label}</span>
-                        {hint && (
+                        {hint && !compact && (
                             <span className="text-xs text-hud-muted">
                                 {hint}
                             </span>

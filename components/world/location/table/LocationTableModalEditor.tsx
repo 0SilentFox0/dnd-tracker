@@ -38,7 +38,7 @@ export function LocationTableModalEditor({
     return (
         <div className="loc-modal-editor space-y-2">
             <div className="sticky top-0 z-10 bg-hud-panel">
-                <TableToolbar editor={editor} always />
+                <TableToolbar editor={editor} />
             </div>
             <EditorContent editor={editor} />
         </div>

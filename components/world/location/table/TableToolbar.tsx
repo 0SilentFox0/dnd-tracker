@@ -55,25 +55,16 @@ function Action({
     );
 }
 
-export function TableToolbar({
-    editor,
-    always = false,
-}: {
-    editor: Editor | null;
-    always?: boolean;
-}) {
+export function TableToolbar({ editor }: { editor: Editor | null }) {
     const t = useTranslations('worldLocation.table');
 
     const state = useEditorState({
         editor,
         selector: ({ editor: e }) =>
-            e && {
-                inTable: e.isActive('table'),
-                header: e.isActive('tableHeader'),
-            },
+            e && { header: e.isActive('tableHeader') },
     });
 
-    if (!editor || !state || !(state.inTable || always)) return null;
+    if (!editor || !state) return null;
 
     const icon = 'size-4';
 
