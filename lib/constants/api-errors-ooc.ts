@@ -1,4 +1,7 @@
+import { FEEDBACK_API_ERRORS } from './api-errors-feedback';
+
 export const OOC_API_ERRORS = {
+    ...FEEDBACK_API_ERRORS,
     OOC_RESOURCES_DISABLED: 'errors.oocResourcesDisabled',
     OOC_CAST_NOT_UTILITY: 'errors.oocCastNotUtility',
     OOC_CAST_UNKNOWN_SPELL: 'errors.oocCastUnknownSpell',

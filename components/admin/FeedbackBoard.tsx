@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { FEEDBACK_STATUSES } from '@/lib/constants/feedback';
@@ -63,14 +64,13 @@ export function FeedbackBoard() {
                             </header>
                             <div className="space-y-2">
                                 {statusItems.map((item) => (
-                                    <Button
+                                    <HudButton
                                         type="button"
                                         key={item.id}
                                         onClick={() =>
                                             selection.select(item.id)
                                         }
-                                        variant="ghost"
-                                        className="h-auto w-full justify-start rounded-lg border border-hud-line bg-hud-panel px-3 py-3 text-left text-sm whitespace-normal transition-colors hover:border-hud-accent/60 hover:bg-hud-panel"
+                                        className="ds-interactive flex w-full flex-col items-start rounded-lg border border-hud-line bg-hud-panel px-3 py-3 text-left text-sm whitespace-normal hover:border-hud-accent/60"
                                     >
                                         <span className="block w-full">
                                             <span className="line-clamp-4 block whitespace-pre-wrap text-hud-ink">
@@ -97,7 +97,7 @@ export function FeedbackBoard() {
                                                 )}
                                             </span>
                                         </span>
-                                    </Button>
+                                    </HudButton>
                                 ))}
                                 {!loading && statusItems.length === 0 && (
                                     <p className="px-1 py-3 text-xs text-hud-muted">

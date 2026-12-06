@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { ImagePlus, X } from 'lucide-react';
 
+import { HudIconButton } from '@/components/hud';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
@@ -71,21 +72,20 @@ export function FeedbackClient() {
                                         width={144}
                                         height={96}
                                         unoptimized
-                                        className="h-24 w-full rounded object-cover"
+                                        className="h-24 w-full rounded-lg object-cover"
                                     />
                                     <p className="mt-1 text-xs text-hud-muted">
                                         {attachment.label}
                                     </p>
-                                    <Button
+                                    <HudIconButton
                                         type="button"
-                                        size="icon"
-                                        variant="ghost"
+                                        size="sm"
                                         aria-label={t('removeImage')}
-                                        className="absolute top-1 right-1 size-8"
+                                        className="absolute top-1 right-1"
                                         onClick={() => images.remove(index)}
                                     >
                                         <X aria-hidden className="size-4" />
-                                    </Button>
+                                    </HudIconButton>
                                 </div>
                             ))}
                         </div>
