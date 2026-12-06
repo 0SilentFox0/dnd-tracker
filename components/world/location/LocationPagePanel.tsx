@@ -13,7 +13,7 @@ import { SideSheet } from '@/components/ui/side-sheet';
 import { useIsMobile } from '@/lib/hooks/common';
 import type { LocationMarkerRef } from '@/types/world-location';
 
-const DESKTOP_CLASS = 'hud-form right-0 w-[min(38.4rem,54vw)] min-w-[22rem]';
+const DESKTOP_CLASS = 'hud-form right-0 top-[var(--app-header-h)] w-[min(46rem,65vw)] min-w-[22rem]';
 
 const MOBILE_CLASS =
     'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0';
