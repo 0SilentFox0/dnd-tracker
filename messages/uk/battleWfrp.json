@@ -71,6 +71,9 @@
     "fearCleansed": "{target}: страх розвіяно",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
+      "suffocate": "{name}: задуха, −{damage} Wound",
+      "suffocateOut": "{name} задихається: непритомність, смерть через {rounds} раундів",
+      "suffocateSource": "Задуха",
       "bleedOut": "{name} стікає кров'ю і помирає",
       "bleeding": "{name}: кровотеча, −{damage} Wounds",
       "ablaze": "{name}: горить, −{damage} Wounds",

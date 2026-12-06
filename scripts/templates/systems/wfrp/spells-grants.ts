@@ -9,6 +9,8 @@ import {
     WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
     WfrpArmourWearSchema,
+    WfrpCastModSchema,
+    WfrpChannelGainSchema,
     WfrpCleanseSchema,
     WfrpCorruptionSchema,
     WfrpCritSchema,
@@ -17,6 +19,7 @@ import {
     WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
     WfrpRerollSchema,
+    WfrpSuffocateSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { WFRP_TEST_KEYS } from '@/systems/wfrp/rules/magic/test-keys';
@@ -129,6 +132,7 @@ export function bodyEffectOk(e: Record<string, unknown>): boolean {
 
 const MISC_GRANT_SCHEMAS = [
     WfrpNoFortuneSchema,
+    WfrpSuffocateSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,
     WfrpRerollSchema,
@@ -208,3 +212,12 @@ export const choiceEffectOk = (o: Record<string, unknown>): boolean =>
     (o.kind === 'heal' && JSON.stringify(o.amount) === JSON.stringify({ spellRoll: 100 })) ||
     (o.kind === 'wfrpCleanse' && WfrpCleanseSchema.safeParse(o).success && casterCostOk(o)) ||
     (o.kind === 'wfrpAilment' && bodyEffectOk(o));
+
+/** A ranged cast aura (`rangeFt`) only makes sense for casts aimed into the area */
+export const castModOk = (e: Record<string, unknown>): boolean =>
+    WfrpCastModSchema.safeParse(e).success &&
+    (e.rangeFt === undefined || e.direction === 'incoming');
+
+/** Damage rider banking the caster's channelling pool */
+export const channelGainOk = (e: Record<string, unknown>): boolean =>
+    WfrpChannelGainSchema.safeParse(e).success;

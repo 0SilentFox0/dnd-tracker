@@ -71,6 +71,9 @@
     "fearCleansed": "{target}: fear dispelled",
     "reduced": "{target}: {condition} ×{level}",
     "tick": {
+      "suffocate": "{name}: suffocating, −{damage} Wound",
+      "suffocateOut": "{name} suffocates: unconscious, dies in {rounds} rounds",
+      "suffocateSource": "Suffocation",
       "bleedOut": "{name} bleeds out",
       "bleeding": "{name}: bleeding, −{damage} Wounds",
       "ablaze": "{name}: burning, −{damage} Wounds",

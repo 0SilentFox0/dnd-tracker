@@ -39,6 +39,7 @@ const WfrpWardSchema = z.strictObject({
         .strictObject({
             magical: z.literal(true).optional(),
             ranged: z.literal(true).optional(),
+            fire: z.literal(true).optional(),
         })
         .optional(),
 });
@@ -117,6 +118,7 @@ export const WfrpCastModSchema = z.strictObject({
             .refine((n) => n !== 0)
     ),
     target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
+    rangeFt: withCast(z.number().int().min(5).max(120)).optional(),
 });
 
 export const WfrpFortuneSchema = z.strictObject({
@@ -268,6 +270,15 @@ export const WfrpTestModSchema = z
         { message: 'abilities.validation.testModEmpty' }
     );
 
+export const WfrpSuffocateSchema = z.strictObject({
+    kind: z.literal('wfrpSuffocate'),
+});
+
+export const WfrpChannelGainSchema = z.strictObject({
+    kind: z.literal('wfrpChannelGain'),
+    perWounds: z.number().int().min(1).max(6),
+});
+
 export const WfrpNoFortuneSchema = z.strictObject({
     kind: z.literal('wfrpNoFortune'),
 });
@@ -370,6 +381,8 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpArmourWearSchema,
     WfrpOnCritTakenSchema,
     WfrpNoFortuneSchema,
+    WfrpSuffocateSchema,
+    WfrpChannelGainSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,
     WfrpRerollSchema,

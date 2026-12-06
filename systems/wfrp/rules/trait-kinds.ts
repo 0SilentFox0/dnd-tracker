@@ -88,6 +88,8 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpReroll',
     'wfrpWeaponQuality',
     'wfrpSpellList',
+    'wfrpSuffocate',
+    'wfrpChannelGain',
     'wfrpDowntimeMod',
 ];
 

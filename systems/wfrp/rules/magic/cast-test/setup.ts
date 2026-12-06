@@ -78,7 +78,12 @@ export function castSetup(ctx: CastTestCtx) {
         modeOf.slMod +
         bonus.sl +
         wfrpCastModSl(ps, casterId, 'outgoing') +
-        incomingCastSl(ps, ctx);
+        incomingCastSl(ps, {
+            occupants: ctx.occupants,
+            targets: ctx.targets,
+            map: ctx.map,
+            rules: ctx.rules,
+        });
 
     return {
         prayer,

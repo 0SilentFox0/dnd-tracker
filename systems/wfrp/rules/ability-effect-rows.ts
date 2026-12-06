@@ -12,7 +12,13 @@ import {
     noFortune,
     reroll,
 } from './ability-effect-rows-mods';
-import { cleanse, fortune, spellList } from './ability-effect-rows-spell';
+import {
+    channelGain,
+    cleanse,
+    fortune,
+    spellList,
+    suffocate,
+} from './ability-effect-rows-spell';
 
 import {
     castLabel,
@@ -68,18 +74,20 @@ const ward = {
             castNum('value'),
             { name: 'vs.magical', input: 'toggle', optional: true },
             { name: 'vs.ranged', input: 'toggle', optional: true },
+            { name: 'vs.fire', input: 'toggle', optional: true },
         ],
         describe: (e: Of<'wfrpWard'>): Segment[] => [
             seg('summary.effects.wfrpWard', {
                 value: castLabel(e.value),
-                vs:
-                    e.vs?.magical && e.vs.ranged
-                        ? 'both'
-                        : e.vs?.magical
-                          ? 'magical'
-                          : e.vs?.ranged
-                            ? 'ranged'
-                            : 'none',
+                vs: e.vs?.fire
+                    ? 'fire'
+                    : e.vs?.magical && e.vs.ranged
+                      ? 'both'
+                      : e.vs?.magical
+                        ? 'magical'
+                        : e.vs?.ranged
+                          ? 'ranged'
+                          : 'none',
             }),
         ],
         apply,
@@ -326,11 +334,14 @@ const castMod = {
                 optional: true,
                 options: options(['self', 'allAllies', 'allEnemies']),
             },
+            castNum('rangeFt', true),
         ],
         describe: (e: Of<'wfrpCastMod'>): Segment[] => [
             seg('summary.effects.wfrpCastMod', {
                 direction: e.direction,
                 sl: castLabel(e.sl),
+                hasRange: e.rangeFt ? 'yes' : 'no',
+                range: e.rangeFt === undefined ? 0 : castLabel(e.rangeFt),
             }),
         ],
         apply,
@@ -451,5 +462,7 @@ export const WFRP_EFFECT_ROWS = [
     reroll,
     weaponQuality,
     spellList,
+    suffocate,
+    channelGain,
     downtimeMod,
 ] as const satisfies readonly SystemEffectRowInput[];

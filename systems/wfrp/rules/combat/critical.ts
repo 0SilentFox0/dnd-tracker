@@ -77,6 +77,20 @@ export function startDeathTimer(p: BattleParticipant): BattleParticipant {
     return tb <= 0 ? kill(p) : withWfrpState(p, { dyingRounds: tb });
 }
 
+/** Suffocation (p169): unconscious at 0 Wounds dies after TB rounds, with no Critical Wounds needed */
+export function startSuffocationTimer(p: BattleParticipant): BattleParticipant {
+    if (
+        p.combatStats.status !== CombatStatus.UNCONSCIOUS ||
+        wfrpState(p).dyingRounds !== undefined ||
+        isOutOfFight(p)
+    )
+        return p;
+
+    const tb = participantStats(p)?.tb ?? 0;
+
+    return tb <= 0 ? kill(p) : withWfrpState(p, { dyingRounds: tb });
+}
+
 /** One round of the death timer for an unconscious fighter; null when none runs or a stabilising spell holds it */
 export function tickDeathTimer(
     p: BattleParticipant,

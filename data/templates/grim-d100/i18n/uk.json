@@ -2616,6 +2616,7 @@
   "spells/gilt-illusion/ingredients[=copper-slag].name": {"text":"Мідний шлак","en":"Copper Slag"},
   "spells/ore-wrench/name": {"text":"Рудне вивертання","en":"Ore Wrench"},
   "spells/ore-wrench/description": {"text":"Метал виривається з ворогів і землі: усі в зоні отримують важкий удар крізь броню й на бонус Волі раундів стають оглушеними, осліпленими та глухими.","en":"Metal is wrenched from foes and the earth: all in the area take a heavy hit ignoring armour and are stunned, blinded and deafened for Willpower bonus rounds."},
+  "spells/ore-wrench/spellEffects[1].ability.name": {"text":"Рудне вивертання","en":"Ore Wrench"},
   "spells/ore-wrench/ingredients[=brass-pinch].name": {"text":"Дрібка латуні","en":"Brass Pinch"},
   "spells/web-of-seeming/name": {"text":"Павутина видимості","en":"Web of Seeming"},
   "spells/web-of-seeming/description": {"text":"Ви плетете ілюзію над зоною на Інтелект хвилин; лише ті, хто має другий зір, відчувають обман, а тест може змусити її рухатись раунд.","en":"You spin an illusion over the area for Intelligence minutes; only those with second sight can sense it, and a test can make it move for a round."},

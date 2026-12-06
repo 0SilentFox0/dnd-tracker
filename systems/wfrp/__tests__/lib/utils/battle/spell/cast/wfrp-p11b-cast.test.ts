@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import grimSpells from '@/data/templates/grim-d100/spells.json';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { dynamicTextRef } from '@/lib/utils/battle/kit';
@@ -224,3 +225,48 @@ describe('quick-mould style armour wear', () => {
         expect(participantStats(find(run(hurtCharacter()), 'a'))?.armourDamage).toBeUndefined();
     });
 });
+
+describe('Grim row data through the cast', () => {
+    const rowOf = (slug: string) => {
+        const row = (grimSpells as Record<string, unknown>[]).find((r) => r.slug === slug)!;
+
+        const { casting, targeting, dice, damageBonus, spellEffects } = row as Record<string, unknown>;
+
+        return spellOf(
+            spellEffects as unknown[],
+            { targeting, dice, damageBonus },
+            (casting as { magic: Record<string, unknown> }).magic
+        );
+    };
+
+    it('soul-draw banks 1 SL of channelling per 2 Wounds dealt', () => {
+        const enemy: BattleParticipant = {
+            ...at(makeParticipant({ id: 'e', side: ParticipantSide.ENEMY, hp: 40, maxHp: 40 }), 1),
+            abilities: { ...wfrpCaster().abilities },
+        };
+
+        const r = cast(rowOf('soul-draw'), at(wfrpCaster({ base: { int: 90, wp: 90 } }), 0), [enemy], { roll: 5 });
+
+        const dealt = 40 - find(r, 'e').combatStats.currentHp;
+
+        expect(dealt).toBeGreaterThan(1);
+        expect(wfrpState(find(r, 'c')).channelledSl).toBe(Math.min(10, Math.floor(dealt / 2)));
+    });
+
+    it('spellward-shout freezes the aura range (FB x 3 ft) on the caster', () => {
+        const r = cast(rowOf('spellward-shout'), at(wfrpCaster(), 0), [], { targetIds: ['c'] });
+
+        const shouter = find(r, 'c');
+
+        const effects =
+            shouter.battleData.activeEffects?.flatMap((e) => e.granted?.abilities ?? []).flatMap((a) => a.effects) ?? [];
+
+        const mod = effects.find((e) => (e as { kind: string }).kind === 'wfrpCastMod') as
+            | { rangeFt?: unknown; target?: unknown }
+            | undefined;
+
+        expect(mod?.rangeFt).toBe(9);
+        expect(mod?.target).toBeUndefined();
+    });
+});
+

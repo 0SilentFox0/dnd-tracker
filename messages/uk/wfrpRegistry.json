@@ -15,7 +15,8 @@
         "value": "Поріг (d10 ≥)",
         "vs": {
           "magical": "Лише магія",
-          "ranged": "Лише дальні"
+          "ranged": "Лише дальні",
+          "fire": "Лише вогонь"
         }
       }
     },
@@ -156,7 +157,8 @@
       "fields": {
         "direction": "Застосовується до",
         "sl": "SL",
-        "target": "Кому"
+        "target": "Кому",
+        "rangeFt": "Радіус, фути (аура)"
       },
       "options": {
         "direction": {
@@ -326,6 +328,15 @@
         "onFail": "При провалі (дані)"
       }
     },
+    "wfrpSuffocate": {
+      "label": "WFRP: Задуха"
+    },
+    "wfrpChannelGain": {
+      "label": "WFRP: Запас каналювання зі шкоди",
+      "fields": {
+        "perWounds": "Пул (Wounds на 1 SL)"
+      }
+    },
     "wfrpNoFortune": {
       "label": "WFRP: Без Fortune"
     },
@@ -429,7 +440,7 @@
   "summary": {
     "effects": {
       "wfrpArmour": "Броня {head}/{arm}/{body}/{leg}",
-      "wfrpWard": "Ward {value}+{vs, select, magical {, магія} ranged {, дальні} both {, магія й дальні} other {}}",
+      "wfrpWard": "Ward {value}+{vs, select, fire {, вогонь} magical {, магія} ranged {, дальні} both {, магія й дальні} other {}}",
       "wfrpSize": "Розмір: {size}",
       "wfrpPsychology": "{psychology} {value}",
       "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
@@ -438,7 +449,7 @@
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Регенерація",
       "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}",
-      "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}",
+      "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}{hasRange, select, yes {, у радіусі {range} фт} other {}}",
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}{zero, select, yes {, лише за 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
       "wfrpDowntimeMod": "{endeavour, select, earn {Заробіток} train {Навчання} tend {Догляд} other {Будь-яке заняття}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {монета} few {монети} many {монет} other {монети}}} other {}}{hasAlt, select, yes {, або через {alt}} other {}}",
@@ -451,6 +462,8 @@
       "wfrpArmourWear": "Зношує {soft, select, yes {м'яку броню} other {броню}} на {amount} AP на випадковій локації",
       "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани",
       "wfrpNoFortune": "Не може витрачати Fortune",
+      "wfrpSuffocate": "Задуха: −1 Wound на початку ходу, на 0 — непритомність і смерть через TB раундів",
+      "wfrpChannelGain": "Кожні {per} втрачених цілью Wounds додають 1 SL у пул каналювання кастера",
       "wfrpIgnoreConditionMods": "Ігнорує {scope, select, mental {ментальні} other {усі}} штрафи станів",
       "wfrpAdvantageDrain": "Вороги в радіусі {range} фт щоразу втрачають Advantage",
       "wfrpReroll": "{on, select, critInflicted {Кидає таблицю критів двічі, бере кращий} other {Безкоштовно перекидає наступний провалений тест}}"

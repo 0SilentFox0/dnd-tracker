@@ -86,3 +86,31 @@ export const spellList = {
     },
     defaults: { spellLists: [] },
 } as const;
+
+export const suffocate = {
+    kind: 'wfrpSuffocate',
+    row: {
+        kind: 'wfrpSuffocate',
+        static: true,
+        pickable: false,
+        fields: [],
+        describe: (): Segment[] => [seg('summary.effects.wfrpSuffocate')],
+        apply,
+    },
+    defaults: {},
+} as const;
+
+export const channelGain = {
+    kind: 'wfrpChannelGain',
+    row: {
+        kind: 'wfrpChannelGain',
+        static: false,
+        pickable: false,
+        fields: [num('perWounds')],
+        describe: (e: Of<'wfrpChannelGain'>): Segment[] => [
+            seg('summary.effects.wfrpChannelGain', { per: e.perWounds }),
+        ],
+        apply,
+    },
+    defaults: { perWounds: 2 },
+} as const;

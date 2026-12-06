@@ -16,6 +16,7 @@ import { grantedApAt } from '../traits/granted-armour';
 import { withFireWounds } from '../traits/regeneration';
 import { wardRoll } from '../traits/size';
 import { entryReaches } from './attribute-tags';
+import { channelGainUpdate } from './channel-gain';
 
 import type { SpellMagic } from '@/lib/utils/battle/kit';
 import { stepRow } from '@/lib/utils/battle/kit';
@@ -103,7 +104,7 @@ const step = (key: string, value: number): MitigateStep => ({
 
 const totalLabel = textRef('battleWfrp.damage.total');
 
-const isFireSpell = (
+export const isFireSpell = (
     spell: SpellPowerSource,
     magic: SpellMagic,
     target: BattleParticipant
@@ -149,7 +150,11 @@ export const wfrpSoakSpellDamage: NonNullable<
               )
             : 0;
 
-    const ward = wardRoll(target, c.rng, { magical: true, ranged: true });
+    const ward = wardRoll(target, c.rng, {
+        magical: true,
+        ranged: true,
+        fire: isFireSpell(c.spell, magic, target),
+    });
 
     if (ward?.saved)
         return {
@@ -220,10 +225,13 @@ export const wfrpSoakSpellDamage: NonNullable<
 
     const fire = amount > 0 && isFireSpell(c.spell, magic, target);
 
+    const attackerUpdate = channelGainUpdate(c.spell, amount);
+
     return {
         amount,
         steps,
         totalLabel,
+        ...(attackerUpdate && { attackerUpdate }),
         ...((crit || fire) && {
             afterHit: (p: BattleParticipant, round: number) => {
                 const burned = fire ? withFireWounds(p, amount) : p;

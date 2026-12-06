@@ -32,6 +32,7 @@ const durationOf = (slug: string) =>
     row(slug).spellEffects?.map((e) => e.duration);
 
 const FORMULA_ROWS = [
+    'ore-wrench',
     'quicksilver-mind',
     'bark-hide',
     'feral-surge',

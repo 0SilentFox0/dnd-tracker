@@ -2,7 +2,9 @@ import { descriptionIssues, type Row } from './common';
 import { spellPowerIssues } from './spell-damage';
 import {
     castValueIssues,
+    castModOk,
     CHAR_STAT_KEYS,
+    channelGainOk,
     choiceEffectOk,
     grantMiscOk,
     isSelfCleanse,
@@ -21,7 +23,6 @@ import { BATTLE_MAP_KINDS } from '@/lib/utils/spells/model/execution';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
-    WfrpCastModSchema,
     WfrpTestModSchema,
     WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
@@ -310,8 +311,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
                 WfrpTestModSchema.safeParse(e).success) ||
             (e.kind === 'wfrpOnCritTaken' && onCritTakenOk(e)) ||
             grantMiscOk(e) ||
-            (e.kind === 'wfrpCastMod' &&
-                WfrpCastModSchema.safeParse(e).success) ||
+            (e.kind === 'wfrpCastMod' && castModOk(e)) ||
             (e.kind === 'wfrpWeaponQuality' &&
                 WfrpWeaponQualitySchema.safeParse(e).success) ||
             (e.kind === 'flag' && e.flag === 'sense') ||
@@ -349,6 +349,8 @@ function riderKindOf(e: Record<string, unknown>): string | null {
         isPercentOfDamage(e.amount)
     )
         return 'maxHpBoost';
+
+    if (e.kind === 'wfrpChannelGain' && channelGainOk(e)) return 'channelGain';
 
     return e.kind === 'heal' && isPercentOfDamage(e.amount) ? 'heal' : null;
 }

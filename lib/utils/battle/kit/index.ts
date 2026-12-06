@@ -133,7 +133,7 @@ export type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-export { feetBetween } from '@/lib/utils/battle/reaction/offers';
+export { feetBetween, feetToCells } from '@/lib/utils/battle/reaction/offers';
 export { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 export {
     BattleAccessError,
