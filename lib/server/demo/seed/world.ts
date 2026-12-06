@@ -15,7 +15,7 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
             width: 1398,
             height: 1080,
             fogEnabled: false,
-            revealRadius: 1,
+            revealRadius: 0.07,
         },
     });
 
@@ -54,7 +54,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 y: 0.43,
                 name: 'Listening Grove',
                 icon: 'tree',
-                alwaysVisible: true,
                 sortOrder: 1,
                 dmNote: 'Three listening bowls guard the gate.',
             },
@@ -68,7 +67,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 y: 0.24,
                 name: 'Root Vault',
                 icon: 'mountain',
-                alwaysVisible: true,
                 sortOrder: 2,
                 dmNote: 'A shifting maze leads to the Warden.',
             },
@@ -92,7 +90,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 name: 'Northwood',
                 color: '#52715a',
                 sortOrder: 3,
-                alwaysVisible: true,
             },
             {
                 id: ids.markers.zoneSouth,
@@ -109,7 +106,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 name: 'Silver Creek',
                 color: '#82a69a',
                 sortOrder: 4,
-                alwaysVisible: true,
             },
             {
                 id: ids.markers.zoneRidge,
@@ -126,7 +122,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 name: 'Thornridge',
                 color: '#a8745a',
                 sortOrder: 5,
-                alwaysVisible: true,
             },
             {
                 id: ids.markers.zoneMarsh,
@@ -143,7 +138,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 name: 'Hollow Marsh',
                 color: '#7a8f5a',
                 sortOrder: 6,
-                alwaysVisible: true,
             },
             {
                 id: ids.markers.crossing,
@@ -154,7 +148,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 name: 'Old Stone Crossing',
                 icon: 'landmark',
                 layerId: ids.layers.paths,
-                alwaysVisible: true,
                 sortOrder: 7,
                 description: 'Moss-covered stones where Silver Creek bends.',
             },
@@ -167,7 +160,6 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
                 name: 'Ruined Bell Tower',
                 icon: 'castle',
                 layerId: ids.layers.paths,
-                alwaysVisible: true,
                 sortOrder: 8,
                 description: 'A cracked bell still hangs in the tower.',
             },
@@ -276,6 +268,24 @@ export async function seedWorld(tx: Tx, { campaignId, userId, ids }: SeedCtx) {
             step(3, 'travel', tower, grove, ids.markers.grove),
             step(1, 'rest', grove, grove, null, 'long'),
         ],
+    });
+
+    const path = [village, crossing, tower, grove];
+
+    await tx.worldReveal.createMany({
+        data: heroIds.flatMap((characterId) =>
+            path.slice(1).map((to, i) => ({
+                mapId: world.id,
+                characterId,
+                shape: json({
+                    t: 's',
+                    x1: path[i].x,
+                    y1: path[i].y,
+                    x2: to.x,
+                    y2: to.y,
+                }),
+            }))
+        ),
     });
     await tx.worldPosition.createMany({
         data: heroIds.map((characterId, index) => ({
