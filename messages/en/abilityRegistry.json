@@ -88,7 +88,13 @@
     "summon": {
       "label": "Summon units",
       "fields": {
-        "count": "Count"
+        "count": "Count",
+        "at": "Appears"
+      },
+      "options": {
+        "at": {
+          "target": "Next to each target"
+        }
       }
     },
     "raiseDead": {

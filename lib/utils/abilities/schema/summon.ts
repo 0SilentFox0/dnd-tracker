@@ -23,6 +23,7 @@ export const SummonSchema = z
         group: z.string().min(1).optional(),
         tier: z.number().int().min(1).max(7).optional(),
         unitId: z.string().min(1).optional(),
+        at: z.literal('target').optional(),
         count: withCast(
             z
                 .number()

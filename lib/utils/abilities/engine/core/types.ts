@@ -52,6 +52,7 @@ export interface SummonRequest {
     spellId?: string;
     inline?: InlineSummon;
     atCell?: GridPoint;
+    atTargetId?: string;
     expiresRound?: number;
     concentrationOf?: { casterId: string; castId: string };
     castId?: string;

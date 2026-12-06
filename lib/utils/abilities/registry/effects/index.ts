@@ -443,6 +443,12 @@ const BASE_EFFECT_REGISTRY: {
         static: false,
         fields: [
             { name: 'unitId', input: 'unit', optional: true },
+            {
+                name: 'at',
+                input: 'select',
+                options: [{ value: 'target' }],
+                optional: true,
+            },
             { name: 'group', input: 'text', optional: true },
             { name: 'tier', input: 'number', optional: true },
             { name: 'count', input: 'number', optional: true },

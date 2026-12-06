@@ -21,6 +21,7 @@ import { unitTraits } from './units';
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import { BATTLE_MAP_KINDS } from '@/lib/utils/spells/model/execution';
+import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import {
@@ -180,6 +181,7 @@ const SPELL_ROLL = { spellRoll: 100 };
 const SUMMON_KEYS: readonly string[] = [
     'kind',
     'unitId',
+    'at',
     'count',
     'duration',
     'startCondition',
@@ -196,6 +198,9 @@ const TRANSFORM_KEYS: readonly string[] = [
 ];
 
 function summonIssues(rec: Record<string, unknown>, issues: string[]) {
+    if (rec.at !== undefined && rec.at !== 'target')
+        issues.push('summon "at" must be "target"');
+
     if (typeof rec.unitId !== 'string' || rec.unitId === '')
         issues.push('summon needs a unitId (groups and tiers are not used)');
 
@@ -216,6 +221,11 @@ function summonIssues(rec: Record<string, unknown>, issues: string[]) {
         );
     else if (FORBIDDEN_CONDITIONS.includes(start))
         issues.push(`summon startCondition "${start}" is not allowed`);
+}
+
+function giftSpellIssues(rec: Record<string, unknown>, issues: string[]) {
+    if (!GrantSpellSchema.safeParse(rec).success)
+        issues.push('grantSpell needs maxLevel and a duration');
 }
 
 const TELEPORT_KEYS: readonly string[] = ['kind', 'feet'];
@@ -349,6 +359,7 @@ function grantIssues(rec: Record<string, unknown>, issues: string[]) {
 interface EffectKinds {
     power: string | null;
     choiceAlly: boolean;
+    summonAtTarget: boolean;
     riderChoice: boolean;
     supports: SupportEffect[];
 }
@@ -375,6 +386,7 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
     const found: EffectKinds = {
         power: null,
         choiceAlly: false,
+        summonAtTarget: false,
         riderChoice: false,
         supports: [],
     };
@@ -398,7 +410,13 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
             if (!UNTIMED_SUPPORTS.includes(support) && !isRecord(rec.duration))
                 issues.push(`${support} effect needs a duration`);
 
-            if (support === 'summon') summonIssues(rec, issues);
+            if (support === 'summon') {
+                summonIssues(rec, issues);
+
+                if (rec.at === 'target') found.summonAtTarget = true;
+            }
+
+            if (support === 'giftSpell') giftSpellIssues(rec, issues);
 
             if (support === 'teleport') teleportIssues(rec, issues);
 
@@ -516,6 +534,10 @@ function targetingIssues(
                     ? kind === 'enemy'
                     : support === 'zone'
                   ? kind === 'self'
+                  : support === 'summon' && effect.summonAtTarget
+                    ? kind === 'enemy' ||
+                      ((kind === 'area' || kind === 'template') &&
+                          side === 'enemy')
                   : support === 'teleport'
                     ? kind === 'template' && shape === 'circle' && side === 'all'
                   : support === 'body'
@@ -525,6 +547,7 @@ function targetingIssues(
                       : support === 'choice' && effect.choiceAlly
                         ? kind === 'self' || kind === 'ally'
                         : support === 'fortune' ||
+                            support === 'giftSpell' ||
                             support === 'summon' ||
                             support === 'choice'
                           ? kind === 'self'

@@ -70,11 +70,7 @@ export function applySummon(
               durationRounds(effect.duration, owner, input.ctx.rng)
             : undefined;
 
-    return {
-        participants: input.participants,
-        messages: [],
-        summons: [
-            {
+    const base = {
                 ownerId,
                 group: effect.group,
                 tier: effect.tier,
@@ -92,8 +88,20 @@ export function applySummon(
                     },
                 }),
                 ...(effect.endsWithCaster && { endsWithCaster: true as const }),
-            },
-        ],
+    };
+
+    const targetIds =
+        effect.at === 'target' && input.event.type === 'spellCast'
+            ? (input.event.targetIds ?? [])
+            : [];
+
+    return {
+        participants: input.participants,
+        messages: [],
+        summons:
+            effect.at === 'target'
+                ? targetIds.map((atTargetId) => ({ ...base, atTargetId }))
+                : [base],
     };
 }
 

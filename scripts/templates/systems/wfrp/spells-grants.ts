@@ -108,6 +108,7 @@ export type SupportEffect =
     | 'cleanse'
     | 'body'
     | 'summon'
+    | 'giftSpell'
     | 'teleport'
     | 'choice'
     | 'zone';
@@ -115,6 +116,7 @@ export type SupportEffect =
 export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
     'fortune',
     'summon',
+    'giftSpell',
     'teleport',
     'choice',
     'cleanse',
@@ -227,6 +229,8 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     if (e.kind === 'anchoredZone') return 'zone';
 
     if (e.kind === 'summon') return 'summon';
+
+    if (e.kind === 'grantSpell') return 'giftSpell';
 
     if (e.kind === 'teleportSelf') return 'teleport';
 
