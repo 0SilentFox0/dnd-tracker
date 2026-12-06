@@ -114,3 +114,20 @@ export const channelGain = {
     },
     defaults: { perWounds: 2 },
 } as const;
+
+export const denyAdvantage = {
+    kind: 'wfrpDenyAdvantage',
+    row: {
+        kind: 'wfrpDenyAdvantage',
+        static: true,
+        pickable: false,
+        fields: [{ name: 'attackerTags', input: 'strings' }],
+        describe: (e: Of<'wfrpDenyAdvantage'>): Segment[] => [
+            seg('summary.effects.wfrpDenyAdvantage', {
+                tags: e.attackerTags.join(', '),
+            }),
+        ],
+        apply,
+    },
+    defaults: { attackerTags: ['undead'] },
+} as const;

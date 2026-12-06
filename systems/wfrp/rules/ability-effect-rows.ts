@@ -15,6 +15,7 @@ import {
 import {
     channelGain,
     cleanse,
+    denyAdvantage,
     fortune,
     spellList,
     suffocate,
@@ -161,6 +162,11 @@ const passion = {
                 visibleWhen: (v: Record<string, unknown>) =>
                     GROUP_PASSIONS.includes(v.passion as PassionKind),
             },
+            {
+                ...num('slAfterKill', true),
+                visibleWhen: (v: Record<string, unknown>) =>
+                    v.passion === 'hatred',
+            },
         ],
         describe: (e: Of<'wfrpPassion'>): Segment[] => [
             seg('summary.effects.wfrpPassion', {
@@ -169,6 +175,7 @@ const passion = {
                 ),
                 group: e.group ?? '',
                 hasGroup: e.group ? 'yes' : 'no',
+                kill: e.slAfterKill ? 'yes' : 'no',
             }),
         ],
         apply,
@@ -371,6 +378,7 @@ const weaponQuality = {
             { name: 'qualities', input: 'strings', optional: true },
             { name: 'ignoreAp', input: 'toggle', optional: true },
             { name: 'magical', input: 'toggle', optional: true },
+            { name: 'onHit', input: 'text', optional: true },
         ],
         describe: (e: Of<'wfrpWeaponQuality'>): Segment[] => [
             seg('summary.effects.wfrpWeaponQuality', {
@@ -380,6 +388,8 @@ const weaponQuality = {
                     ...(e.damage !== undefined
                         ? [typeof e.damage === 'string' ? e.damage : castLabel(e.damage)]
                         : []),
+                    ...(e.onHit?.remove ?? []).map((k) => `-${k}`),
+                    ...(e.onHit?.block ?? []).map((k) => `!${k}`),
                 ].join(', '),
                 ignoreAp: e.ignoreAp ? 'yes' : 'no',
             }),
@@ -464,5 +474,6 @@ export const WFRP_EFFECT_ROWS = [
     spellList,
     suffocate,
     channelGain,
+    denyAdvantage,
     downtimeMod,
 ] as const satisfies readonly SystemEffectRowInput[];

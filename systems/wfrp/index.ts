@@ -55,6 +55,7 @@ import {
     wfrpPersistPending,
 } from './rules/state-parts';
 import { WFRP_TRAITS } from './rules/traits';
+import { wfrpHatredKill } from './rules/traits/passions/kill';
 import { WFRP_TURN } from './rules/turn';
 
 import { COINS } from '@/lib/constants/inventory';
@@ -156,7 +157,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
     combat: {
         input: { assert: assertWfrpInput },
         assertAction: assertWfrpAction,
-        afterAttack: [wfrpVentAfterAttack],
+        afterAttack: [wfrpVentAfterAttack, wfrpHatredKill],
         judge: 'server',
         dice: 100,
         attacksOf: extractWfrpAttacks,

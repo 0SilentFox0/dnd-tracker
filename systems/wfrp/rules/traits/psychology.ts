@@ -8,7 +8,7 @@ import { PSYCHOLOGY_PASS_SL } from './constants';
 import { isUndead } from './creature';
 import { isFrenzied } from './frenzy';
 import { hatesTarget, isPsychImmune } from './passions';
-import { coolTarget, isSuccess, selfTest } from './psych-test';
+import { fearTestBase, isSuccess, selfTest } from './psych-test';
 import { frightensUndead, psychologyOf } from './read';
 
 import {
@@ -129,7 +129,7 @@ function testTester(
 
     st.testerIds.push(tester.basicInfo.id);
 
-    const base = coolTarget(tester);
+    const base = fearTestBase(tester, st.participants);
 
     const run = (
         kind: PsychologyKind
@@ -345,7 +345,7 @@ function fearRound(
         tester,
         ctx.edition,
         ctx.rng,
-        undefined,
+        fearTestBase(tester, ps),
         undefined,
         undefined,
         ps
@@ -457,5 +457,12 @@ export function wfrpFearRound(
             });
     }
 
-    return { participants, messages };
+    return {
+        participants: participants.map((p) =>
+            wfrpState(p).fearTestBy
+                ? withWfrpState(p, { fearTestBy: undefined })
+                : p
+        ),
+        messages,
+    };
 }

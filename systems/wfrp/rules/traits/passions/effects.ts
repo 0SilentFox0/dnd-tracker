@@ -1,7 +1,7 @@
 import { inPlay, type Ruleset } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { isSwarm } from '@/systems/wfrp/rules/traits/creature';
+import { hasCreatureTrait, isSwarm } from '@/systems/wfrp/rules/traits/creature';
 import { isAfraid } from '@/systems/wfrp/rules/traits/fear';
 import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
 import { psychBlocked } from '@/systems/wfrp/rules/traits/passions/blocked';
@@ -23,7 +23,13 @@ export function isPsychImmune(
 
     const p = ps.find((o) => o.basicInfo.id === id);
 
-    return !!p && editionOf(rules).traitModel === 'canon' && isSwarm(p);
+    if (!p) return false;
+
+    // Belligerent: no Fear while the fighter holds Momentum (p358)
+    if (hasCreatureTrait(p, 'belligerent') && wfrpState(p).momentum === true)
+        return true;
+
+    return editionOf(rules).traitModel === 'canon' && isSwarm(p);
 }
 
 const isAnimosity = (e: { kind?: string }) => e.kind === 'animosity';

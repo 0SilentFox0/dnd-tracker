@@ -1,10 +1,10 @@
 import { descriptionIssues, type Row } from './common';
 import { spellPowerIssues } from './spell-damage';
 import {
-    castValueIssues,
     castModOk,
-    CHAR_STAT_KEYS,
+    castValueIssues,
     channelGainOk,
+    CHAR_STAT_KEYS,
     choiceEffectOk,
     grantMiscOk,
     isSelfCleanse,

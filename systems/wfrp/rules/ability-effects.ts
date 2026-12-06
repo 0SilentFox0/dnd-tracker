@@ -61,6 +61,7 @@ const WfrpPassionSchema = z
         kind: z.literal('wfrpPassion'),
         passion: z.enum(PASSION_KINDS),
         group: z.string().trim().min(1).max(PASSION_GROUP_MAX).optional(),
+        slAfterKill: z.literal(2).optional(),
     })
     .refine(
         (e) => GROUP_PASSIONS.includes(e.passion) === (e.group !== undefined),
@@ -68,7 +69,11 @@ const WfrpPassionSchema = z
             message: 'abilities.validation.traitPassionGroup',
             path: ['group'],
         }
-    );
+    )
+    .refine((e) => e.slAfterKill === undefined || e.passion === 'hatred', {
+        message: 'validation.invalid',
+        path: ['slAfterKill'],
+    });
 
 const WfrpAttackSchema = z
     .strictObject({
@@ -299,6 +304,16 @@ export const WfrpAdvantageDrainSchema = z.strictObject({
     rangeFt: withCast(z.number().int().min(5).max(600)),
 });
 
+const OnHitSchema = z.strictObject({
+    remove: z.array(z.enum(WFRP_CONDITION_KEYS)).min(1).max(4).optional(),
+    block: z.array(z.enum(WFRP_CONDITION_KEYS)).min(1).max(4).optional(),
+});
+
+export const WfrpDenyAdvantageSchema = z.strictObject({
+    kind: z.literal('wfrpDenyAdvantage'),
+    attackerTags: z.array(z.string().trim().min(1).max(30)).min(1).max(4),
+});
+
 export const WfrpWeaponQualitySchema = z
     .strictObject({
         kind: z.literal('wfrpWeaponQuality'),
@@ -308,13 +323,15 @@ export const WfrpWeaponQualitySchema = z
         damageMode: z.enum(['add', 'set']).optional(),
         ignoreAp: z.literal(true).optional(),
         magical: z.literal(true).optional(),
+        onHit: opaque(OnHitSchema).optional(),
     })
     .refine(
         (e) =>
             e.qualities !== undefined ||
             e.damage !== undefined ||
             e.ignoreAp !== undefined ||
-            e.magical !== undefined,
+            e.magical !== undefined ||
+            e.onHit !== undefined,
         { message: 'abilities.validation.weaponQualityEmpty' }
     );
 
@@ -387,6 +404,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpAdvantageDrainSchema,
     WfrpRerollSchema,
     WfrpWeaponQualitySchema,
+    WfrpDenyAdvantageSchema,
     WfrpSpellListSchema,
     WfrpDowntimeModSchema,
 ] as const;

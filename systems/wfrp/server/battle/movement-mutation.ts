@@ -5,6 +5,7 @@ import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
 import {
     chargeBand,
     sprintYards,
+    strongLegsSl,
     yardsToFeet,
 } from '../../rules/combat/movement';
 import {
@@ -24,6 +25,7 @@ import { resolvePercentileTest } from '../../rules/percentile';
 import { resolveModeSources } from '../../rules/percentile/advantage';
 import { DIFFICULTY_SL } from '../../rules/percentile/difficulty';
 import { wfrpState, withWfrpState } from '../../rules/state';
+import { hasTalent } from '../../rules/traits/talents';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -178,13 +180,17 @@ function sprintMove(
             })
         );
 
-    const yards = sprintYards(chars, test.sl, tier);
+    const sl = hasTalent(actor, 'strongLegs')
+        ? strongLegsSl(test.sl, test.roll)
+        : test.sl;
+
+    const yards = sprintYards(chars, sl, tier);
 
     return finish(
         withExtraFeet(used, yardsToFeet(yards)),
         textRef('battleWfrp.log.sprintResult', {
             name: actor.basicInfo.name,
-            sl: test.sl,
+            sl,
             yards,
         })
     );

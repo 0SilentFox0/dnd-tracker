@@ -17,6 +17,8 @@ import { conditionLevel } from '../../rules/conditions/levels';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile/resolve';
+import { withWfrpState } from '../../rules/state';
+import { hasTalent } from '../../rules/traits/talents';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
@@ -149,9 +151,13 @@ function leadership(
     const participants = ctx.participants.map((p) => {
         if (p.basicInfo.id === id) return spent;
 
-        return won && p.basicInfo.id === ally.basicInfo.id
-            ? withMomentum(p, true)
-            : p;
+        if (!won || p.basicInfo.id !== ally.basicInfo.id) return p;
+
+        const lifted = withMomentum(p, true);
+
+        return hasTalent(actor, 'warLeader')
+            ? withWfrpState(lifted, { fearTestBy: id })
+            : lifted;
     });
 
     const action = newBattleAction(

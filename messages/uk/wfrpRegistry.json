@@ -55,7 +55,8 @@
       "label": "WFRP: Пристрасть",
       "fields": {
         "passion": "Вид",
-        "group": "Цільова група"
+        "group": "Цільова група",
+        "slAfterKill": "SL після вбивства"
       },
       "options": {
         "passion": {
@@ -102,7 +103,9 @@
         "talent": {
           "ambidextrous": "Амбідекстр",
           "dualWielder": "Двозбройний",
-          "trickRider": "Майстер верхової їзди"
+          "trickRider": "Майстер верхової їзди",
+          "strongLegs": "Міцні ноги",
+          "warLeader": "Ватажок"
         }
       }
     },
@@ -123,6 +126,7 @@
           "construct": "Конструкт",
           "mutant": "Мутант",
           "unstable": "Нестабільний",
+          "belligerent": "Войовничий",
           "ethereal": "Ефірний"
         }
       }
@@ -239,7 +243,8 @@
         "damageMode": "Режим шкоди",
         "qualities": "Якості",
         "ignoreAp": "Ігнорує AP",
-        "magical": "Магічна"
+        "magical": "Магічна",
+        "onHit": "На влучання (дані)"
       },
       "options": {
         "appliesTo": {
@@ -358,6 +363,12 @@
         "rangeFt": "Радіус (фт)"
       }
     },
+    "wfrpDenyAdvantage": {
+      "label": "WFRP: Заборона Advantage",
+      "fields": {
+        "attackerTags": "Теги нападника"
+      }
+    },
     "wfrpReroll": {
       "label": "WFRP: Безкоштовне перекидання",
       "fields": {
@@ -443,7 +454,7 @@
       "wfrpWard": "Ward {value}+{vs, select, fire {, вогонь} magical {, магія} ranged {, дальні} both {, магія й дальні} other {}}",
       "wfrpSize": "Розмір: {size}",
       "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
+      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL після вбивства} other {}}",
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, магічна} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
@@ -466,6 +477,7 @@
       "wfrpChannelGain": "Кожні {per} втрачених цілью Wounds додають 1 SL у пул каналювання кастера",
       "wfrpIgnoreConditionMods": "Ігнорує {scope, select, mental {ментальні} other {усі}} штрафи станів",
       "wfrpAdvantageDrain": "Вороги в радіусі {range} фт щоразу втрачають Advantage",
+      "wfrpDenyAdvantage": "Нападники ({tags}) не отримують Advantage проти носія",
       "wfrpReroll": "{on, select, critInflicted {Кидає таблицю критів двічі, бере кращий} other {Безкоштовно перекидає наступний провалений тест}}"
     }
   }

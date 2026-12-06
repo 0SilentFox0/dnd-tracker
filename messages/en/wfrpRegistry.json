@@ -55,7 +55,8 @@
       "label": "WFRP: Passion",
       "fields": {
         "passion": "Kind",
-        "group": "Target group"
+        "group": "Target group",
+        "slAfterKill": "SL after a kill"
       },
       "options": {
         "passion": {
@@ -102,7 +103,9 @@
         "talent": {
           "ambidextrous": "Ambidextrous",
           "dualWielder": "Dual Wielder",
-          "trickRider": "Trick Rider"
+          "trickRider": "Trick Rider",
+          "strongLegs": "Strong Legs",
+          "warLeader": "War Leader"
         }
       }
     },
@@ -123,6 +126,7 @@
           "construct": "Construct",
           "mutant": "Mutant",
           "unstable": "Unstable",
+          "belligerent": "Belligerent",
           "ethereal": "Ethereal"
         }
       }
@@ -239,7 +243,8 @@
         "damageMode": "Damage mode",
         "qualities": "Qualities",
         "ignoreAp": "Ignores AP",
-        "magical": "Magical"
+        "magical": "Magical",
+        "onHit": "On hit (data)"
       },
       "options": {
         "appliesTo": {
@@ -358,6 +363,12 @@
         "rangeFt": "Range (ft)"
       }
     },
+    "wfrpDenyAdvantage": {
+      "label": "WFRP: Deny Advantage",
+      "fields": {
+        "attackerTags": "Attacker tags"
+      }
+    },
     "wfrpReroll": {
       "label": "WFRP: Free reroll",
       "fields": {
@@ -443,7 +454,7 @@
       "wfrpWard": "Ward {value}+{vs, select, fire {, fire} magical {, magical} ranged {, ranged} both {, magical, ranged} other {}}",
       "wfrpSize": "Size: {size}",
       "wfrpPsychology": "{psychology} {value}",
-      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}",
+      "wfrpPassion": "{passion}{hasGroup, select, yes { ({group})} other {}}{kill, select, yes {, +2 SL after a kill} other {}}",
       "wfrpAttack": "{attack} +{damage}{magical, select, yes {, magical} other {}}",
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
@@ -466,6 +477,7 @@
       "wfrpChannelGain": "Every {per} Wounds the target loses add 1 SL to the channelling pool of the caster",
       "wfrpIgnoreConditionMods": "Ignores {scope, select, mental {mental} other {all}} condition penalties",
       "wfrpAdvantageDrain": "Enemies within {range} ft lose Advantage each round",
+      "wfrpDenyAdvantage": "{tags} attackers gain no Advantage against the bearer",
       "wfrpReroll": "{on, select, critInflicted {Rolls the critical table twice, keeps the better} other {Rerolls the next failed test for free}}"
     }
   }

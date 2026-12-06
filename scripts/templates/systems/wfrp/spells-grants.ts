@@ -14,6 +14,7 @@ import {
     WfrpCleanseSchema,
     WfrpCorruptionSchema,
     WfrpCritSchema,
+    WfrpDenyAdvantageSchema,
     WfrpFortuneSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpNoFortuneSchema,
@@ -133,6 +134,7 @@ export function bodyEffectOk(e: Record<string, unknown>): boolean {
 const MISC_GRANT_SCHEMAS = [
     WfrpNoFortuneSchema,
     WfrpSuffocateSchema,
+    WfrpDenyAdvantageSchema,
     WfrpIgnoreConditionModsSchema,
     WfrpAdvantageDrainSchema,
     WfrpRerollSchema,

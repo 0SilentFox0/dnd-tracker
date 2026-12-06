@@ -1,5 +1,6 @@
 import { skillTarget, value } from '../characteristics/derive';
 import { participantChars } from '../combat/participant';
+import { conditionLevel } from '../conditions/levels';
 import { selfSlMod, selfTestMod } from '../conditions/test-mod';
 import type { EditionProfile } from '../edition';
 import { resolvePercentileTest } from '../percentile';
@@ -9,7 +10,11 @@ import {
     wfrpTestBonus,
     type WfrpTestRef,
 } from '../percentile/test-bonus';
+import { wfrpState } from '../state';
+import { isAfraid } from './fear';
+import { hasTalent } from './talents';
 
+import { inPlay } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -18,6 +23,27 @@ export const coolTarget = (p: BattleParticipant): number => {
 
     return skillTarget(c, 'cool')?.target ?? value(c, 'wp');
 };
+
+/** War Leader (p128): an ally lifted by the leader's Leadership tests Fear with it, while the leader is up, not Broken and not Afraid */
+export function fearTestBase(
+    p: BattleParticipant,
+    field: readonly BattleParticipant[]
+): number {
+    const leader = field.find(
+        (o) => o.basicInfo.id === wfrpState(p).fearTestBy
+    );
+
+    const leadership =
+        leader &&
+        hasTalent(leader, 'warLeader') &&
+        inPlay(leader) &&
+        conditionLevel(leader, 'broken') === 0 &&
+        !isAfraid(leader)
+            ? skillTarget(participantChars(leader), 'leadership')?.target
+            : undefined;
+
+    return leadership ?? coolTarget(p);
+}
 
 export const willTarget = (p: BattleParticipant): number =>
     value(participantChars(p), 'wp');

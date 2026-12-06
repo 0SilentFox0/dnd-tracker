@@ -161,6 +161,7 @@ describe('grim-d100 part 5 formulas', () => {
         ]);
         expect(durationOf('stag-leap')).toEqual([
             { rounds: { formula: 'fb' } },
+            { rounds: { formula: 'fb' } },
         ]);
         expect(durationOf('gloom-sight')).toEqual([
             { rounds: { formula: 'ib' } },

@@ -48,6 +48,8 @@ export const TALENT_KINDS = [
     'ambidextrous',
     'dualWielder',
     'trickRider',
+    'strongLegs',
+    'warLeader',
 ] as const;
 
 export const CREATURE_TRAITS = [
@@ -61,6 +63,7 @@ export const CREATURE_TRAITS = [
     'mutant',
     'unstable',
     'ethereal',
+    'belligerent',
 ] as const;
 
 export const WFRP_EFFECT_KINDS: readonly string[] = [
@@ -90,6 +93,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpSpellList',
     'wfrpSuffocate',
     'wfrpChannelGain',
+    'wfrpDenyAdvantage',
     'wfrpDowntimeMod',
 ];
 

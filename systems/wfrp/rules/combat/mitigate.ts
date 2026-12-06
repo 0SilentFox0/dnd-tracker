@@ -1,5 +1,8 @@
 import { value } from '../characteristics/derive';
-import { applyWfrpConditionTo } from '../conditions/apply';
+import {
+    applyWfrpConditionTo,
+    reduceWfrpCondition,
+} from '../conditions/apply';
 import { editionOf } from '../edition';
 import { hasQuality, QUALITY_REGISTRY } from '../equipment/qualities';
 import {
@@ -36,7 +39,7 @@ import {
     withArmourWear,
 } from './participant';
 import { pointBlankBetween } from './range-band';
-import { weaponDamageOf, weaponRefsOf } from './weapon-refs';
+import { weaponDamageOf, weaponOnHit, weaponRefsOf } from './weapon-refs';
 import { canonWeaponUse } from './weapon-use';
 import { isBrokenWeapon, wornWeaponDamage } from './weapon-wear';
 
@@ -50,6 +53,7 @@ import type {
     MitigateResult,
     MitigateStep,
 } from '@/lib/utils/rules/systems/types';
+import type { WfrpConditionKey } from '@/systems/wfrp/constants/conditions';
 import {
     freeRerollOf,
     withoutFreeReroll,
@@ -141,6 +145,7 @@ function mitigationAfterHit({
     location,
     wear,
     conditions,
+    remove,
     fire,
     crit,
     total,
@@ -151,6 +156,7 @@ function mitigationAfterHit({
     location: ReturnType<typeof asLocation>;
     wear: number;
     conditions: QualityInflict[];
+    remove: WfrpConditionKey[];
     fire: boolean;
     crit: CritResult | undefined;
     total: number;
@@ -165,6 +171,9 @@ function mitigationAfterHit({
                   amount: wear,
               })
             : undefined;
+
+        for (const key of remove)
+            participant = reduceWfrpCondition(participant, key, 'all').participant;
 
         for (const { key, strength } of conditions) {
             const applied = applyWfrpConditionTo(participant, {
@@ -382,7 +391,11 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
             ? [BREATH_CONDITION[breath as keyof typeof BREATH_CONDITION]]
             : [];
 
-    const conditions: QualityInflict[] = [
+    const onHit = hit
+        ? weaponOnHit(attacker, ctx.attack)
+        : { remove: [], block: [] };
+
+    const inflicted: QualityInflict[] = [
         ...breathCondition.map((key) => ({ key })),
         ...qualityInflicts(
             refs,
@@ -397,9 +410,11 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
             : []),
     ];
 
+    const conditions = inflicted.filter((c) => !onHit.block.includes(c.key));
+
     const wear = (effect.armourWear ?? 0) + (breath === 'acid' && hit ? 1 : 0);
 
-    if (!crit && !conditions.length && !wear)
+    if (!crit && !conditions.length && !wear && !onHit.remove.length)
         return { amount: base.total, steps, totalLabel };
 
     return {
@@ -417,6 +432,7 @@ export function mitigateWfrpDamage(ctx: MitigateCtx): MitigateResult {
             location,
             wear,
             conditions,
+            remove: onHit.remove,
             fire: breath === 'fire' && hit,
             crit,
             total: base.total + (crit?.bonusDamage ?? 0),

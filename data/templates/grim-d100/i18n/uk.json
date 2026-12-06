@@ -2873,6 +2873,7 @@
   "spells/wild-ally/description": {"text":"Місцева дика тварина в межах Чарівності ярдів слухається вас бонус Чарівності хвилин. Прикликання: розв'язується за столом.","en":"A local wild animal within Fellowship yards obeys you for Fellowship-bonus minutes. Summon: resolved by the table."},
   "spells/stag-leap/name": {"text":"Олений стрибок","en":"Stag Leap"},
   "spells/stag-leap/description": {"text":"Ви отримуєте +1 до Руху й талант стрибка, що автоматично долає стрибки, на бонус Чарівності раундів.","en":"You gain +1 Movement and a leaping talent that auto-passes leaps for Fellowship-bonus rounds."},
+  "spells/stag-leap/spellEffects[1].ability.name": {"text":"Олений стрибок","en":"Stag Leap"},
   "spells/huntmaster-trail/name": {"text":"Слід ловчого","en":"Huntmaster Trail"},
   "spells/huntmaster-trail/description": {"text":"Ви не можете втратити слід обраної здобичі й отримуєте +1 РУ проти неї протягом бонусу Чарівності годин.","en":"You cannot lose a chosen quarry's trail and gain +1 SL against it for Fellowship-bonus hours."},
   "spells/snare-roots/name": {"text":"Корені-пастка","en":"Snare Roots"},
