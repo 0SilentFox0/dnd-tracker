@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { prisma } from '@/lib/db';
 import { discardUnusedLocationFile } from '@/lib/server/world/location-file-discard';
 import { loadLocationCollected } from '@/lib/server/world/location-inside';
 import {
@@ -23,6 +24,7 @@ import { parseBody } from '@/lib/utils/api/parse-body';
 import { toPlayerPage } from '@/lib/utils/world/location-page-view';
 import type { RichDoc, RichNode } from '@/types/scenario';
 import type {
+    LocationPage,
     LocationPageResponse,
     LocationPageSaveResponse,
 } from '@/types/world-location';
@@ -49,6 +51,28 @@ function locationImagesOwned(
                 .flatMap(imageSrcs)
                 .every((src) => ownedLocationPath(campaignId, src))
     );
+}
+
+async function linksOwned(
+    campaignId: string,
+    patch: { battleIds?: string[]; trackIds?: string[] }
+) {
+    const { battleIds = [], trackIds = [] } = patch;
+
+    const [battles, tracks] = await Promise.all([
+        battleIds.length
+            ? prisma.battleScene.count({
+                  where: { campaignId, id: { in: battleIds } },
+              })
+            : 0,
+        trackIds.length
+            ? prisma.campaignTrack.count({
+                  where: { campaignId, id: { in: trackIds } },
+              })
+            : 0,
+    ]);
+
+    return battles === battleIds.length && tracks === trackIds.length;
 }
 
 export async function getLocationPageHandler(
@@ -114,10 +138,14 @@ export function putLocationPageHandler(
         )
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-        const previous =
-            patch.bannerUrl === undefined && patch.gallery === undefined
-                ? null
-                : await readLocationPageMeta(markerId);
+        if (!(await linksOwned(campaignId, patch)))
+            return errorResponse(API_ERRORS.WORLD_LINK_FOREIGN, 400);
+
+        const previous = Object.keys(patch).some((k) =>
+            ['bannerUrl', 'gallery', 'lore', 'facts', 'inside'].includes(k)
+        )
+            ? await readLocationPage(markerId)
+            : null;
 
         const saved = await saveLocationPage(markerId, expectedVersion, patch);
 
@@ -129,18 +157,27 @@ export function putLocationPageHandler(
             });
         }
 
+        const docSrcs = (page: LocationPage, only: typeof patch | null) =>
+            [
+                only?.lore ? page.lore : null,
+                only?.inside ? page.inside : null,
+                only?.facts ? page.facts.text : null,
+            ].flatMap((doc) => doc?.content.flatMap(imageSrcs) ?? []);
+
+        const kept = new Set([
+            saved.bannerUrl,
+            ...saved.gallery,
+            ...docSrcs(saved, patch),
+        ]);
+
         const dropped = previous
             ? [
                   ...(patch.bannerUrl !== undefined && previous.bannerUrl
                       ? [previous.bannerUrl]
                       : []),
                   ...previous.gallery,
-              ].filter(
-                  (url) =>
-                      url !== saved.bannerUrl &&
-                      !saved.gallery.includes(url) &&
-                      ownedLocationPath(campaignId, url)
-              )
+                  ...docSrcs(previous, patch),
+              ].filter((url) => !kept.has(url) && ownedLocationPath(campaignId, url))
             : [];
 
         await Promise.all(

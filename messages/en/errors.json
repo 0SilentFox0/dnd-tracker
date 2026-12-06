@@ -283,6 +283,7 @@
   "worldMapsLimit": "Too many maps",
   "worldMarkersLimit": "Too many markers on the map",
   "worldImageForeign": "The map image must be uploaded to this campaign's storage",
+  "worldLinkForeign": "The battle or track does not belong to this campaign",
   "worldPolygonInvalid": "An outline can only be set for a zone",
   "worldHeroInvalid": "The hero cannot be placed on the map",
   "worldNoteForbidden": "No access to this note",

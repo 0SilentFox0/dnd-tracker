@@ -283,6 +283,7 @@
   "worldMapsLimit": "Забагато карт",
   "worldMarkersLimit": "Забагато маркерів на карті",
   "worldImageForeign": "Картинка карти має бути завантажена у сховище цієї кампанії",
+  "worldLinkForeign": "Бій або трек не належить цій кампанії",
   "worldPolygonInvalid": "Контур можна задати лише для зони",
   "worldHeroInvalid": "Героя не можна поставити на карту",
   "worldNoteForbidden": "Немає доступу до цієї нотатки",

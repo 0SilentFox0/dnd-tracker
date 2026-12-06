@@ -188,3 +188,38 @@ describe('updateLocationPageSchema images', () => {
         expect(parse({ src: 'https://evil.example/a.webp' })).toBe(false);
     });
 });
+
+describe('location links and roll tables', () => {
+    const parse = (extra: Record<string, unknown>) =>
+        updateLocationPageSchema.safeParse({ expectedVersion: 1, ...extra })
+            .success;
+
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => `id${i}`);
+
+    it('limits battle and track ids to 20 unique', () => {
+        expect(parse({ battleIds: ids(20), trackIds: ids(20) })).toBe(true);
+        expect(parse({ battleIds: ids(21) })).toBe(false);
+        expect(parse({ trackIds: ['a', 'a'] })).toBe(false);
+    });
+
+    it('limits roll tables', () => {
+        const table = (id: string, rows: string[] = ['a'], title = 'T') => ({
+            id,
+            title,
+            rows,
+        });
+
+        expect(parse({ rollTables: [table('a'), table('b')] })).toBe(true);
+        expect(parse({ rollTables: [table('a'), table('a')] })).toBe(false);
+        expect(parse({ rollTables: ids(11).map((i) => table(i)) })).toBe(
+            false
+        );
+        expect(parse({ rollTables: [table('a', [], 'x'.repeat(81))] })).toBe(
+            false
+        );
+        expect(parse({ rollTables: [table('a', ids(51))] })).toBe(false);
+        expect(parse({ rollTables: [table('a', ['x'.repeat(301)])] })).toBe(
+            false
+        );
+    });
+});

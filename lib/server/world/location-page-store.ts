@@ -65,6 +65,9 @@ export type LocationPagePatch = {
     lore?: RichDoc;
     facts?: LocationFacts;
     inside?: RichDoc;
+    battleIds?: string[];
+    trackIds?: string[];
+    rollTables?: LocationRollTable[];
 };
 
 const jsonField = <T>(v: T | undefined) =>
@@ -76,6 +79,7 @@ const toData = (patch: LocationPagePatch) => ({
     lore: jsonField(patch.lore),
     facts: jsonField(patch.facts),
     inside: jsonField(patch.inside),
+    rollTables: jsonField(patch.rollTables),
 });
 
 /** Returns null on a version mismatch (stale write or a concurrent first save). */

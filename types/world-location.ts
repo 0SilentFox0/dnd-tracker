@@ -40,7 +40,15 @@ export type LocationPageForPlayer = Omit<
 export type LocationPageUpdate = Partial<
     Pick<
         LocationPage,
-        'bannerUrl' | 'gallery' | 'kind' | 'lore' | 'facts' | 'inside'
+        | 'bannerUrl'
+        | 'gallery'
+        | 'kind'
+        | 'lore'
+        | 'facts'
+        | 'inside'
+        | 'battleIds'
+        | 'trackIds'
+        | 'rollTables'
     >
 > & { expectedVersion: number };
 
