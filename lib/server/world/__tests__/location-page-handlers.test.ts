@@ -571,6 +571,38 @@ describe('PUT location page', () => {
         expect(m.updateManyPage).not.toHaveBeenCalled();
     });
 
+    it('ignores an already-attached deleted battle and accepts a new owned one', async () => {
+        m.findPage.mockResolvedValue(pageRow(2));
+        m.countBattles.mockResolvedValue(1);
+        m.countTracks.mockResolvedValue(0);
+        m.updateManyPage.mockResolvedValue({ count: 1 });
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 2, battleIds: ['b1', 'new'] }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(200);
+        expect(m.countBattles).toHaveBeenCalledWith({
+            where: { campaignId: 'c1', id: { in: ['new'] } },
+        });
+    });
+
+    it('rejects a foreign new id even when other ids are already attached', async () => {
+        m.findPage.mockResolvedValue(pageRow(2));
+        m.countBattles.mockResolvedValue(0);
+
+        const res = await putLocationPageHandler(
+            putReq({ expectedVersion: 2, battleIds: ['b1', 'foreign'] }),
+            'c1',
+            'k1'
+        );
+
+        expect(res.status).toBe(400);
+        expect((await json(res)).error).toBe(API_ERRORS.WORLD_LINK_FOREIGN);
+    });
+
     it('saves owned battle ids, track ids and roll tables', async () => {
         m.countBattles.mockResolvedValue(1);
         m.countTracks.mockResolvedValue(1);

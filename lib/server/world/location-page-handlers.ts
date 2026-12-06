@@ -22,9 +22,11 @@ import { errorResponse } from '@/lib/utils/api/api-response';
 import { withDM } from '@/lib/utils/api/as-dm';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
+import { fromJson } from '@/lib/utils/common/json';
 import { toPlayerPage } from '@/lib/utils/world/location-page-view';
 import type { RichDoc, RichNode } from '@/types/scenario';
 import type {
+    LocationFacts,
     LocationPage,
     LocationPageResponse,
     LocationPageSaveResponse,
@@ -54,21 +56,66 @@ function locationImagesOwned(
     );
 }
 
+type PreviousPage = {
+    bannerUrl: string | null
+    gallery: string[]
+    lore?: RichDoc
+    facts?: LocationFacts
+    inside?: RichDoc
+    battleIds: string[]
+    trackIds: string[]
+};
+
 const docSrcs = (
-    page: LocationPage,
+    page: Partial<Pick<LocationPage, 'lore' | 'inside' | 'facts'>>,
     only: Partial<Pick<LocationPagePatch, 'lore' | 'inside' | 'facts'>> | null
 ) =>
     [
         only?.lore ? page.lore : null,
         only?.inside ? page.inside : null,
-        only?.facts ? page.facts.text : null,
+        only?.facts ? page.facts?.text : null,
     ].flatMap((doc) => doc?.content.flatMap(imageSrcs) ?? []);
+
+async function readPreviousPage(
+    markerId: string,
+    patch: LocationPagePatch
+): Promise<PreviousPage> {
+    const row = await prisma.worldLocationPage.findUnique({
+        where: { markerId },
+        select: {
+            bannerUrl: true,
+            gallery: true,
+            battleIds: true,
+            trackIds: true,
+            lore: !!patch.lore,
+            facts: !!patch.facts,
+            inside: !!patch.inside,
+        },
+    });
+
+    return {
+        bannerUrl: row?.bannerUrl ?? null,
+        gallery: row ? fromJson<string[]>(row.gallery) : [],
+        battleIds: row?.battleIds ?? [],
+        trackIds: row?.trackIds ?? [],
+        lore: row?.lore ? fromJson<RichDoc>(row.lore) : undefined,
+        facts: row?.facts ? fromJson<LocationFacts>(row.facts) : undefined,
+        inside: row?.inside ? fromJson<RichDoc>(row.inside) : undefined,
+    };
+}
 
 async function linksOwned(
     campaignId: string,
-    patch: { battleIds?: string[]; trackIds?: string[] }
+    patch: { battleIds?: string[]; trackIds?: string[] },
+    previous: Pick<PreviousPage, 'battleIds' | 'trackIds'>
 ) {
-    const { battleIds = [], trackIds = [] } = patch;
+    const battleIds = (patch.battleIds ?? []).filter(
+        (id) => !previous.battleIds.includes(id)
+    );
+
+    const trackIds = (patch.trackIds ?? []).filter(
+        (id) => !previous.trackIds.includes(id)
+    );
 
     const [battles, tracks] = await Promise.all([
         battleIds.length
@@ -149,14 +196,14 @@ export function putLocationPageHandler(
         )
             return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);
 
-        if (!(await linksOwned(campaignId, patch)))
+        const previous = await readPreviousPage(markerId, patch);
+
+        if (!(await linksOwned(campaignId, patch, previous)))
             return errorResponse(API_ERRORS.WORLD_LINK_FOREIGN, 400);
 
-        const previous = Object.keys(patch).some((k) =>
-            ['bannerUrl', 'gallery', 'lore', 'facts', 'inside'].includes(k)
-        )
-            ? await readLocationPage(markerId)
-            : null;
+        const trackFiles = ['bannerUrl', 'gallery', 'lore', 'facts', 'inside'].some(
+            (k) => k in patch
+        );
 
         const saved = await saveLocationPage(markerId, expectedVersion, patch);
 
@@ -174,7 +221,7 @@ export function putLocationPageHandler(
             ...docSrcs(saved, patch),
         ]);
 
-        const dropped = previous
+        const dropped = trackFiles
             ? [
                   ...(patch.bannerUrl !== undefined && previous.bannerUrl
                       ? [previous.bannerUrl]
