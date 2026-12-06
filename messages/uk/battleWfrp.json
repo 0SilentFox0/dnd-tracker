@@ -180,6 +180,7 @@
     "slain": "{target} знищено",
     "corrosiveBlood": "{source} стікає кислотою: {target} втрачає {amount} Wounds",
     "slayNotZero": "{target} не на 0 Wounds і лишається цілим",
+    "attackGateFailed": "{name} не долає тест, щоб ударити {bearer}, і мусить обрати іншу ціль",
     "disarmedBySpell": "{target} випускає зброю",
     "ailmentNpc": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — не для персонажа гравця, у чергу не йде",
     "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",

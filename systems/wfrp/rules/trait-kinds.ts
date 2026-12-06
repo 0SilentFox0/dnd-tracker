@@ -97,6 +97,8 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpDenyAdvantage',
     'wfrpSlay',
     'wfrpMartyr',
+    'wfrpInvisible',
+    'wfrpAttackGate',
     'wfrpDowntimeMod',
 ];
 

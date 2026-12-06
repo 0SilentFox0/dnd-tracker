@@ -165,3 +165,37 @@ export const martyr = {
     },
     defaults: {},
 } as const;
+
+export const invisible = {
+    kind: 'wfrpInvisible',
+    row: {
+        kind: 'wfrpInvisible',
+        static: false,
+        pickable: false,
+        fields: [],
+        describe: (): Segment[] => [seg('summary.effects.wfrpInvisible')],
+        apply,
+    },
+    defaults: {},
+} as const;
+
+export const attackGate = {
+    kind: 'wfrpAttackGate',
+    row: {
+        kind: 'wfrpAttackGate',
+        static: false,
+        pickable: false,
+        fields: [
+            { name: 'test', input: 'text' },
+            { name: 'difficulty', input: 'text', optional: true },
+        ],
+        describe: (e: Of<'wfrpAttackGate'>): Segment[] => [
+            seg('summary.effects.wfrpAttackGate', {
+                test: e.test,
+                difficulty: e.difficulty ?? 'average',
+            }),
+        ],
+        apply,
+    },
+    defaults: { test: 'cool', difficulty: 'average' },
+} as const;

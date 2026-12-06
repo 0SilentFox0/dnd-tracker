@@ -12,7 +12,7 @@
     "lib/utils/abilities/registry/conditions.ts": 588,
     "lib/utils/abilities/registry/effects/flags.ts": 529,
     "lib/utils/abilities/registry/effects/hp.ts": 664,
-    "lib/utils/abilities/registry/effects/index.ts": 785,
+    "lib/utils/abilities/registry/effects/index.ts": 784,
     "lib/utils/abilities/schema/effects.ts": 803,
     "lib/utils/battle/attack-phase/run-attack-phase.ts": 550,
     "lib/utils/battle/attack/process/run.ts": 592,

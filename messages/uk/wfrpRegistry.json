@@ -321,6 +321,17 @@
       "label": "WFRP: Мученик",
       "fields": {}
     },
+    "wfrpInvisible": {
+      "label": "WFRP: Невидимість",
+      "fields": {}
+    },
+    "wfrpAttackGate": {
+      "label": "WFRP: Перепона для атаки",
+      "fields": {
+        "test": "Тест",
+        "difficulty": "Складність"
+      }
+    },
     "wfrpArmourWear": {
       "label": "WFRP: Знос броні",
       "fields": {
@@ -484,6 +495,8 @@
       "wfrpAilment": "{op, select, cure {Знімає} other {Накладає}} {ailment, select, festering {гнійну рану} other {хворобу}}{wounded, select, yes { (поранені цілі)} other {}}",
       "wfrpSlay": "Страчує ціль{zero, select, yes { на 0 Ран} other {}}{noRaise, select, yes { (не піднімається як нежить)} other {}}",
       "wfrpMartyr": "Шкоду, завдану носієві, отримує заклинач; до Бонусу Статури додається Бонус Чарівності",
+      "wfrpInvisible": "Невидимість: вороги не можуть обрати носія ціллю атаки чи закляття; закінчується, коли носій атакує чи кастує",
+      "wfrpAttackGate": "Вороги мають скласти тест {test} ({difficulty}), щоб атакувати чи кастувати на носія; провал не витрачає дію, і вони обирають іншу ціль",
       "wfrpArmourWear": "Зношує {soft, select, yes {м'яку броню} other {броню}} на {amount} AP на випадковій локації",
       "wfrpOnCritTaken": "Після критичної рани: тест {test} ({difficulty}), провал накладає стани",
       "wfrpNoFortune": "Не може витрачати Fortune",

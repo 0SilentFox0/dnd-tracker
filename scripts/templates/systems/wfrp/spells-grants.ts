@@ -9,6 +9,7 @@ import {
     WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,
     WfrpArmourWearSchema,
+    WfrpAttackGateSchema,
     WfrpCastModSchema,
     WfrpChannelGainSchema,
     WfrpCleanseSchema,
@@ -17,6 +18,7 @@ import {
     WfrpDenyAdvantageSchema,
     WfrpFortuneSchema,
     WfrpIgnoreConditionModsSchema,
+    WfrpInvisibleSchema,
     WfrpMartyrSchema,
     WfrpNoFortuneSchema,
     WfrpOnCritTakenSchema,
@@ -158,6 +160,7 @@ export function bodyEffectOk(e: Record<string, unknown>): boolean {
 
 const MISC_GRANT_SCHEMAS = [
     WfrpMartyrSchema,
+    WfrpInvisibleSchema,
     WfrpNoFortuneSchema,
     WfrpSuffocateSchema,
     WfrpDenyAdvantageSchema,
@@ -168,7 +171,8 @@ const MISC_GRANT_SCHEMAS = [
 
 /** Test-mod flags, the Advantage drain aura */
 export const grantMiscOk = (e: Record<string, unknown>): boolean =>
-    MISC_GRANT_SCHEMAS.some((s) => s.safeParse(e).success);
+    MISC_GRANT_SCHEMAS.some((s) => s.safeParse(e).success) ||
+    (WfrpAttackGateSchema.safeParse(e).success && testOk(e.test, e.difficulty));
 
 /** A grant's crit reaction: a wfrp test, known difficulty, wfrp conditions */
 export const onCritTakenOk = (e: Record<string, unknown>): boolean => {

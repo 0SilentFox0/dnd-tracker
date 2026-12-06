@@ -72,7 +72,11 @@ import {
     describeSummon,
 } from './summon';
 import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from './system-rows';
-import type { EffectApplyInput, EffectApplyResult } from './types';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+    EffectDefinition,
+} from './types';
 import { applyWhen } from './when';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
@@ -112,17 +116,6 @@ export type { EffectApplyInput, EffectApplyResult };
 const applyTimedStatic = (
     i: EffectApplyInput<Extract<AnyEffect, { kind: 'movementMode' | 'emitLight' }>>
 ) => applyStatic(i as never, describeEffectText);
-
-interface EffectDefinition<K extends EffectKind> {
-    kind: K;
-    static: boolean;
-    pickable?: false;
-    fields: readonly FieldMeta[];
-    describe: (e: Extract<AnyEffect, { kind: K }>) => Segment[];
-    apply: (
-        input: EffectApplyInput<Extract<AnyEffect, { kind: K }>>
-    ) => EffectApplyResult;
-}
 
 const AMOUNT: FieldMeta = { name: 'amount', input: 'amount' };
 

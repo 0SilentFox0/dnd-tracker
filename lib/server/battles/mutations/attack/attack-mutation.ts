@@ -29,6 +29,7 @@ import {
 } from '@/lib/utils/battle/attack-phase/request';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import { requireActor } from '@/lib/utils/battle/common/control';
+import { targetGate } from '@/lib/utils/battle/common/targetable';
 import { runWithCritChoice } from '@/lib/utils/battle/crit-choice/run-with-crit-choice';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
@@ -307,6 +308,26 @@ export function createAttackMutation(
 
         assertAttackInput(ctx, data);
         assertCanAct(ctx, data.attackerId);
+
+        const blocked = resume
+            ? undefined
+            : targetGate({
+                  participants: ctx.participants,
+                  actorId: data.attackerId,
+                  targetIds: requestedTargetIds(data),
+                  rules: ctx.meta.rules,
+                  map: ctx.meta.map,
+                  rng: rngOf(ctx),
+              });
+
+        if (blocked)
+            return {
+                participants: ctx.participants,
+                pending: ctx.pending,
+                events: [
+                    systemEvent(ctx.scene.round, lineText(blocked, ' | ')),
+                ],
+            };
 
         let participants = ctx.participants;
 

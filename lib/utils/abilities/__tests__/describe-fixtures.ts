@@ -287,6 +287,8 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', when: 'wounded' },
     { kind: 'wfrpSlay', ifZeroWounds: true, noRaise: true },
     { kind: 'wfrpMartyr' },
+    { kind: 'wfrpInvisible' },
+    { kind: 'wfrpAttackGate', test: 'cool', difficulty: 'average' },
     { kind: 'wfrpArmourWear', amount: 1, material: 'soft', location: 'random' },
     {
         kind: 'wfrpOnCritTaken',

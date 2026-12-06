@@ -1,3 +1,5 @@
+import type { FieldMeta } from '../fields';
+
 import type {
     AbilityRunContext,
     Downed,
@@ -6,8 +8,10 @@ import type {
 import type {
     AnyEffect,
     Effect,
+    EffectKind,
     StaticEffect,
 } from '@/lib/utils/abilities/schema';
+import type { Segment } from '@/lib/utils/abilities/segments';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -31,4 +35,15 @@ export interface EffectApplyResult {
     summons?: SummonRequest[];
     /** Follow-up events; the depth-0 run fires them after the effect (never from nested runs). */
     events?: AbilityEvent[];
+}
+
+export interface EffectDefinition<K extends EffectKind> {
+    kind: K;
+    static: boolean;
+    pickable?: false;
+    fields: readonly FieldMeta[];
+    describe: (e: Extract<AnyEffect, { kind: K }>) => Segment[];
+    apply: (
+        input: EffectApplyInput<Extract<AnyEffect, { kind: K }>>
+    ) => EffectApplyResult;
 }

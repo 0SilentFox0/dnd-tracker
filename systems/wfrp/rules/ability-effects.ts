@@ -241,6 +241,14 @@ export const WfrpSlaySchema = z.strictObject({
 
 export const WfrpMartyrSchema = z.strictObject({ kind: z.literal('wfrpMartyr') });
 
+export const WfrpInvisibleSchema = z.strictObject({ kind: z.literal('wfrpInvisible') });
+
+export const WfrpAttackGateSchema = z.strictObject({
+    kind: z.literal('wfrpAttackGate'),
+    test: text(40),
+    difficulty: text(20).optional(),
+});
+
 export const WfrpArmourWearSchema = z.strictObject({
     kind: z.literal('wfrpArmourWear'),
     amount: small(1, 3),
@@ -405,6 +413,8 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpAilmentSchema,
     WfrpSlaySchema,
     WfrpMartyrSchema,
+    WfrpInvisibleSchema,
+    WfrpAttackGateSchema,
     WfrpArmourWearSchema,
     WfrpOnCritTakenSchema,
     WfrpNoFortuneSchema,
