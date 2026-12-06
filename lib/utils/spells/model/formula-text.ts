@@ -1,2 +1,4 @@
-export const formulaText = (v: number | { formula: string }): string | number =>
-    typeof v === 'number' ? v : v.formula;
+export const formulaText = (
+    v: number | { formula: string } | { cast: string }
+): string | number =>
+    typeof v === 'number' ? v : 'formula' in v ? v.formula : v.cast;

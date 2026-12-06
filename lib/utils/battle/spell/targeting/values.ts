@@ -1,5 +1,7 @@
 import { TARGETING_BOUNDS } from '@/lib/constants/spells';
+import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
 import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
+import { isCastValue } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
 import { clamp } from '@/lib/utils/common/clamp';
 import { expandDice } from '@/lib/utils/common/dice';
@@ -9,7 +11,7 @@ import type {
 } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 
-type Stored = number | { formula: string };
+type Stored = number | { formula: string } | { cast: string };
 type Bounds = readonly [number, number];
 type Caster = BattleParticipant | null | undefined;
 
@@ -22,6 +24,8 @@ export function targetingNumber(
     if (typeof v === 'number') return v;
 
     if (!caster) return bounds[0];
+
+    if (isCastValue(v)) return castValueOr(v, caster, bounds);
 
     const raw = Math.floor(
         evaluateFormula(

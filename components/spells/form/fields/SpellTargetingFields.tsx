@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/i18n/use-translator';
+import { isCastValue } from '@/lib/utils/abilities/schema/cast-value';
 import { TARGETING_BOUNDS } from '@/lib/utils/spells/model/schema';
 import type { TemplateShape } from '@/types/battle-grid';
 import type { SpellResolution, SpellTargeting } from '@/types/spells';
@@ -241,7 +242,11 @@ export function SpellTargetingFields({
                                 min: TARGETING_BOUNDS.maxTargets[0],
                                 max: TARGETING_BOUNDS.maxTargets[1],
                             }}
-                            value={targeting.maxTargets}
+                            value={
+                                isCastValue(targeting.maxTargets)
+                                    ? undefined
+                                    : targeting.maxTargets
+                            }
                             variables={variables}
                             onChange={(v) =>
                                 v !== undefined &&

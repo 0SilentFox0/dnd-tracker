@@ -85,4 +85,6 @@ export const TARGETING_BOUNDS = {
     zoneRounds: [1, ZONE_MAX_ROUNDS],
 } as const;
 
+export const SUMMON_COUNT_BOUNDS = [1, 10] as const;
+
 export const GRAPPLED_BY_CASTER = 'grappledByCaster';

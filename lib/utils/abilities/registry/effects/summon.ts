@@ -1,8 +1,10 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
+import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
 import { textRef } from '@/lib/i18n/text-ref';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
+import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
 import {
     findParticipant,
@@ -11,6 +13,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { effectSource } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
+import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
 import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
@@ -18,6 +21,19 @@ import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import type { LogLine } from '@/types/text';
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
+
+function summonCount(
+    effect: Of<'summon'>,
+    owner: ReturnType<typeof findParticipant>
+): number {
+    const { count = 1 } = effect;
+
+    if (typeof count === 'number') return count;
+
+    return owner
+        ? castValueOr(count, owner, SUMMON_COUNT_BOUNDS)
+        : SUMMON_COUNT_BOUNDS[0];
+}
 
 export function applySummon(
     input: EffectApplyInput<Of<'summon'>>
@@ -63,7 +79,7 @@ export function applySummon(
                 group: effect.group,
                 tier: effect.tier,
                 unitId: effect.unitId,
-                count: effect.count ?? 1,
+                count: summonCount(effect, owner),
                 casterLevel,
                 spellId,
                 ...(scaling && { scaling }),
@@ -91,11 +107,11 @@ export const describeSummon = (e: Of<'summon'>): Segment[] => {
     return [
         e.unitId
             ? seg('summary.effects.summonUnit', {
-                  count: e.count ?? 1,
+                  count: castLabel(e.count ?? 1),
                   ...extra,
               })
             : seg('summary.effects.summonGroup', {
-                  count: e.count ?? 1,
+                  count: castLabel(e.count ?? 1),
                   group: e.group ?? '',
                   tier: e.tier ?? '',
                   ...extra,

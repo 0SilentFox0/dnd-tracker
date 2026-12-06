@@ -1,7 +1,10 @@
+import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
+import { castValueOr } from '@/lib/utils/abilities/engine/core/cast-values';
 import { whenBranch } from '@/lib/utils/abilities/engine/core/when';
 import { conditionReadsSave } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
+import { isCastValue } from '@/lib/utils/abilities/schema/cast-value-guard';
 import {
     fire,
     fireNested,
@@ -18,6 +21,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
+import type { BattleParticipant } from '@/types/battle';
 
 function freezeSpellRoll(effect: Effect, roll: number): Effect {
     if (
@@ -30,6 +34,20 @@ function freezeSpellRoll(effect: Effect, roll: number): Effect {
     return {
         ...effect,
         flat: Math.trunc((roll * effect.flat.spellRoll) / 100),
+    };
+}
+
+export function freezeSummonCount(
+    effect: Effect,
+    caster: BattleParticipant | undefined,
+    sl: number
+): Effect {
+    if (effect.kind !== 'summon' || !isCastValue(effect.count) || !caster)
+        return effect;
+
+    return {
+        ...effect,
+        count: castValueOr(effect.count, caster, SUMMON_COUNT_BOUNDS, sl),
     };
 }
 
@@ -69,7 +87,11 @@ function runEffect(
     const { flow } = state;
 
     const effect = scaleUpcast(
-        freezeSpellRoll(source, roll),
+        freezeSummonCount(
+            freezeSpellRoll(source, roll),
+            state.caster,
+            state.castMargin ?? 0
+        ),
         ruleSystemOf(flow.ctx.rules).magic.upcast.steps(
             state.spell.level,
             state.castLevel

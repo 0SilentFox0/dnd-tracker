@@ -218,6 +218,14 @@ function summonIssues(rec: Record<string, unknown>, issues: string[]) {
         issues.push(`summon startCondition "${start}" is not allowed`);
 }
 
+const TELEPORT_KEYS: readonly string[] = ['kind', 'feet'];
+
+function teleportIssues(rec: Record<string, unknown>, issues: string[]) {
+    for (const key of Object.keys(rec))
+        if (!TELEPORT_KEYS.includes(key))
+            issues.push(`teleportSelf field "${key}" is not used by Grim spells`);
+}
+
 function transformIssues(rec: Record<string, unknown>, issues: string[]) {
     for (const key of Object.keys(rec))
         if (!TRANSFORM_KEYS.includes(key))
@@ -392,6 +400,8 @@ function effectIssues(effects: unknown[], issues: string[]): EffectKinds {
 
             if (support === 'summon') summonIssues(rec, issues);
 
+            if (support === 'teleport') teleportIssues(rec, issues);
+
             if (support === 'choice') {
                 choiceIssues(rec, issues);
 
@@ -506,6 +516,8 @@ function targetingIssues(
                     ? kind === 'enemy'
                     : support === 'zone'
                   ? kind === 'self'
+                  : support === 'teleport'
+                    ? kind === 'template' && shape === 'circle' && side === 'all'
                   : support === 'body'
                       ? true
                       : support === 'choice' && effect.riderChoice
@@ -729,7 +741,7 @@ export function spellIssues(row: Row): string[] {
 
     const effect = effectIssues(effects, issues);
 
-    issues.push(...castValueIssues(effects));
+    issues.push(...castValueIssues(effects, row.targeting));
 
     const hasPower = effect.power !== null;
 

@@ -7,6 +7,7 @@ import {
     spellIssues,
     unitSpellIssues,
 } from '../spells';
+import { castValueIssues } from '../spells-grants';
 
 const emberDart: Row = {
     name: 'Fixture Dart',
@@ -509,6 +510,56 @@ describe('spellIssues {cast}', () => {
         expect(
             spellIssues(grantRow([grant({ cast: 'foo' })])).join('\n')
         ).toMatch(/unknown variable "foo"/);
+    });
+
+    it('allows {cast} in teleportSelf feet, summon count and targeting maxTargets only', () => {
+        const teleportRow = (effect: unknown, maxTargets: unknown = 20): Row => ({
+            ...grantRow([effect]),
+            targeting: {
+                kind: 'template',
+                shape: 'circle',
+                size: 5,
+                side: 'all',
+                maxTargets,
+                exact: true,
+                range: 60,
+            },
+        });
+
+        expect(
+            spellIssues(
+                teleportRow({ kind: 'teleportSelf', feet: { cast: '(wpb+sl)*3' } })
+            )
+        ).toEqual([]);
+
+        expect(
+            castValueIssues(
+                [{ kind: 'summon', unitId: 'u', count: { cast: 'wpb+sl' } }],
+                { kind: 'area', side: 'enemy', maxTargets: { cast: 'wpb' } }
+            )
+        ).toEqual([]);
+
+        expect(
+            castValueIssues([
+                { kind: 'summon', unitId: 'u', duration: { cast: 'wpb' } },
+            ]).join('\n')
+        ).toMatch(/\{cast\} is allowed only/);
+
+        expect(
+            castValueIssues([], { kind: 'area', range: { cast: 'wpb' } }).join(
+                '\n'
+            )
+        ).toMatch(/\{cast\} is allowed only/);
+    });
+
+    it('rejects a teleportSelf outside a circle template of side all', () => {
+        const row = grantRow([
+            { kind: 'teleportSelf', feet: { cast: 'wp*3' } },
+        ]);
+
+        expect(spellIssues(row).join('\n')).toContain(
+            'does not fit a teleport spell'
+        );
     });
 });
 

@@ -36,6 +36,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/state';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
 import { applySuppressConditions } from '@/lib/utils/battle/spell/cast/suppress-conditions';
+import { castTeleportFeet } from '@/lib/utils/battle/spell/cast/teleport-feet';
 import { transformRequests } from '@/lib/utils/battle/spell/cast/transform';
 import {
     applyWeaponOverrides,
@@ -282,14 +283,16 @@ function applyAreaAndMovement(input: ResolveEffectsInput): void {
                 ? candidate.basicInfo.id
                 : undefined;
 
+        const feet = castTeleportFeet(teleport, caster, state.castMargin ?? 0);
+
         const teleported = teleportTo(
             flow.ctx.map,
             flow.ps,
             casterId,
             params.aim,
             {
-                ...(teleport.feet !== undefined && {
-                    maxCells: feetToCells(teleport.feet, flow.ctx.rules),
+                ...(feet !== undefined && {
+                    maxCells: feetToCells(feet, flow.ctx.rules),
                 }),
                 ...(passengerId && { passengerId }),
             }

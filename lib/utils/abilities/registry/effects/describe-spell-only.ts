@@ -1,4 +1,5 @@
 import { describeTrigger } from '@/lib/utils/abilities/registry/triggers';
+import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
@@ -323,7 +324,7 @@ export function describeSpellOnly(
             return [
                 effect.feet !== undefined
                     ? seg('summary.spellOnly.teleportSelfRange', {
-                          feet: effect.feet,
+                          feet: castLabel(effect.feet),
                       })
                     : seg('summary.spellOnly.teleportSelf'),
                 ...(effect.passenger

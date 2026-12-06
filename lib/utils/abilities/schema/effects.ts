@@ -32,6 +32,7 @@ import {
     type StatKey,
 } from './kinds';
 import { MODULE_EFFECT_SCHEMAS } from './module-effects';
+import { SummonSchema } from './summon';
 import { SYSTEM_EFFECT_SCHEMAS, type SystemEffect } from './system-effects';
 import { SYSTEM_FLAG_SCHEMAS } from './system-flags';
 
@@ -53,6 +54,7 @@ export {
     type StatKey,
     TIMED_STATS,
 } from './kinds';
+export { type SummonScaling, SummonScalingSchema } from './summon';
 
 const target = { target: AbilityTargetSchema.optional() };
 
@@ -612,34 +614,6 @@ const GuardSchema = z.object({
     duration: DurationSchema,
     ...target,
 });
-
-export const SummonScalingSchema = z
-    .object({
-        hp: z.string().max(80).optional(),
-        ac: z.string().max(80).optional(),
-        attackBonus: z.string().max(80).optional(),
-        damage: z.string().max(80).optional(),
-        attacks: z.string().max(80).optional(),
-    })
-    .strict();
-
-export type SummonScaling = z.infer<typeof SummonScalingSchema>;
-
-const SummonSchema = z
-    .object({
-        kind: z.literal('summon'),
-        group: z.string().min(1).optional(),
-        tier: z.number().int().min(1).max(7).optional(),
-        unitId: z.string().min(1).optional(),
-        count: z.number().int().min(1).max(10).optional(),
-        scaling: SummonScalingSchema.optional(),
-        duration: DurationSchema.optional(),
-        startCondition: z.string().min(1).optional(),
-        endsWithCaster: z.literal(true).optional(),
-    })
-    .refine((e) => !!e.unitId || (!!e.group && e.tier !== undefined), {
-        message: 'abilities.validation.needUnitOrGroup',
-    });
 
 const RaiseDeadSchema = z.object({
     kind: z.literal('raiseDead'),

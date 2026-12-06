@@ -48,7 +48,7 @@ function castFormulaIssue(formula: string): string | null {
 
 function walk(value: unknown, allowed: boolean, issues: string[]) {
     if (isCastValue(value)) {
-        if (!allowed) issues.push('{cast} is allowed only inside a grantAbility');
+        if (!allowed) issues.push('{cast} is allowed only inside a grantAbility, an anchoredZone, a summon count, a teleport feet or a targeting maxTargets');
         else {
             const issue = castFormulaIssue(value.cast);
 
@@ -65,16 +65,35 @@ function walk(value: unknown, allowed: boolean, issues: string[]) {
         for (const v of Object.values(value)) walk(v, allowed, issues);
 }
 
-/** `{cast}` is frozen only by a spell grant, so it is valid nowhere else; formulas must evaluate with the caster variables and `sl` */
-export function castValueIssues(effects: unknown[]): string[] {
+/** Fields outside a grant or zone that the cast freezes: a summon's count, a teleport's feet, a targeting's maxTargets */
+const CAST_FIELDS: Record<string, string> = {
+    summon: 'count',
+    teleportSelf: 'feet',
+    targeting: 'maxTargets',
+};
+
+function walkFields(e: Record<string, unknown>, kind: string, issues: string[]) {
+    for (const [key, value] of Object.entries(e))
+        walk(value, key === CAST_FIELDS[kind], issues);
+}
+
+/** `{cast}` is frozen only by a spell grant, an anchored zone or a named top-level field, so it is valid nowhere else; formulas must evaluate with the caster variables and `sl` */
+export function castValueIssues(
+    effects: unknown[],
+    targeting?: unknown
+): string[] {
     const issues: string[] = [];
 
-    for (const e of effects)
-        walk(
-            e,
-            isRecord(e) && (e.kind === 'grantAbility' || e.kind === 'anchoredZone'),
-            issues
-        );
+    for (const e of effects) {
+        if (!isRecord(e)) continue;
+
+        if (typeof e.kind === 'string' && e.kind in CAST_FIELDS)
+            walkFields(e, e.kind, issues);
+        else
+            walk(e, e.kind === 'grantAbility' || e.kind === 'anchoredZone', issues);
+    }
+
+    if (isRecord(targeting)) walkFields(targeting, 'targeting', issues);
 
     return [...new Set(issues)];
 }
@@ -89,12 +108,14 @@ export type SupportEffect =
     | 'cleanse'
     | 'body'
     | 'summon'
+    | 'teleport'
     | 'choice'
     | 'zone';
 
 export const UNTIMED_SUPPORTS: readonly SupportEffect[] = [
     'fortune',
     'summon',
+    'teleport',
     'choice',
     'cleanse',
     'body',
@@ -206,6 +227,8 @@ export function supportKindOf(e: Record<string, unknown>): SupportEffect | null 
     if (e.kind === 'anchoredZone') return 'zone';
 
     if (e.kind === 'summon') return 'summon';
+
+    if (e.kind === 'teleportSelf') return 'teleport';
 
     if (e.kind === 'chooseOne') return 'choice';
 

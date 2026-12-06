@@ -11,12 +11,4 @@ export const withCast = <T extends z.ZodType>(base: T) =>
 
 export type CastValue = z.infer<typeof CastValueSchema>;
 
-export const isCastValue = (v: unknown): v is { cast: string } =>
-    typeof v === 'object' &&
-    v !== null &&
-    !Array.isArray(v) &&
-    Object.keys(v).length === 1 &&
-    typeof (v as { cast?: unknown }).cast === 'string';
-
-export const castLabel = (v: CastValue): string | number =>
-    typeof v === 'number' ? v : `{${v.cast}}`;
+export { castLabel, isCastValue } from './cast-value-guard';

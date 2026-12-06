@@ -16,6 +16,7 @@ import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-batt
 import { passengerAdjacent } from '@/lib/utils/battle/spell/cast/move-self';
 import {
     cellPushOf,
+    fixedTeleportFeet,
     inputDiceOf,
     teleportSelfOf,
 } from '@/lib/utils/battle/spell/cast/state';
@@ -96,7 +97,7 @@ function assertTeleportInRange(
     effects: Parameters<typeof teleportSelfOf>[0] | undefined,
     aim: GridPoint | undefined
 ) {
-    const feet = teleportSelfOf(effects ?? [])?.feet;
+    const feet = fixedTeleportFeet(teleportSelfOf(effects ?? []));
 
     const from = caster.battleData.position;
 

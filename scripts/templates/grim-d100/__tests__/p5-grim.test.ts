@@ -32,6 +32,9 @@ const durationOf = (slug: string) =>
     row(slug).spellEffects?.map((e) => e.duration);
 
 const FORMULA_ROWS = [
+    'short-step',
+    'dark-door',
+    'burrow-pool',
     'leaf-light-tread',
     'hush-field',
     'surface-stride',
