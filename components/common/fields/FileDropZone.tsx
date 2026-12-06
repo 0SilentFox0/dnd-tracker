@@ -22,6 +22,7 @@ export function FileDropZone({
     file,
     disabled,
     busy,
+    compact,
 }: {
     accept: string;
     onFile: (f: File) => void;
@@ -30,6 +31,7 @@ export function FileDropZone({
     file?: DropFile | null;
     disabled?: boolean;
     busy?: boolean;
+    compact?: boolean;
 }) {
     const input = useRef<HTMLInputElement>(null);
 
@@ -58,6 +60,7 @@ export function FileDropZone({
             data-over={over || undefined}
             className={cn(
                 'ds-inset border-2 border-dashed transition-colors',
+                compact && 'h-full',
                 over || !locked
                     ? 'border-hud-accent/40 hover:border-hud-accent'
                     : 'border-hud-rule opacity-60',
@@ -112,7 +115,10 @@ export function FileDropZone({
                     />
                     <HudButton
                         disabled={locked}
-                        className="flex w-full flex-col items-center gap-2 rounded-xl p-8 text-center disabled:cursor-not-allowed"
+                        className={cn(
+                            'flex w-full flex-col items-center gap-2 rounded-xl p-8 text-center disabled:cursor-not-allowed',
+                            compact && 'h-full justify-center p-2'
+                        )}
                         onClick={() => input.current?.click()}
                     >
                         {busy ? (
@@ -127,7 +133,7 @@ export function FileDropZone({
                             />
                         )}
                         <span className="text-sm text-hud-ink">{label}</span>
-                        {hint && (
+                        {hint && !compact && (
                             <span className="text-xs text-hud-muted">
                                 {hint}
                             </span>
