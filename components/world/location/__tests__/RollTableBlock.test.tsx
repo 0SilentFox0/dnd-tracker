@@ -34,6 +34,25 @@ describe('RollTableBlock', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /roll$/i }));
 
-        expect(screen.getByText('gold')).toBeTruthy();
+        expect(document.querySelector('p[aria-live]')?.textContent).toBe('gold');
+    });
+
+    it('re-seeds the textarea when rows change from outside', () => {
+        const table = { id: 't', title: 'Loot', rows: ['gold'] };
+
+        const { rerender } = render(
+            <RollTableBlock tables={[table]} onChange={vi.fn()} />
+        );
+
+        rerender(
+            <RollTableBlock
+                tables={[{ ...table, rows: ['gem', 'ring'] }]}
+                onChange={vi.fn()}
+            />
+        );
+
+        expect((screen.getByLabelText(/rows/i) as HTMLTextAreaElement).value).toBe(
+            'gem\nring'
+        );
     });
 });

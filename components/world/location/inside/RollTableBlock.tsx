@@ -18,6 +18,11 @@ import { shortId } from '@/lib/utils/common/short-id';
 import { parseRollRows, pickRollRow } from '@/lib/utils/world/roll-table';
 import type { LocationRollTable } from '@/types/world-location';
 
+const capRows = (text: string) =>
+    parseRollRows(text)
+        .slice(0, LOCATION_ROLL_ROWS_MAX)
+        .map((r) => r.slice(0, LOCATION_ROLL_ROW_MAX));
+
 function RollTableEditor({
     table,
     onChange,
@@ -30,6 +35,10 @@ function RollTableEditor({
     const t = useTranslations('worldLocation.rolls');
 
     const [text, setText] = useState(table.rows.join('\n'));
+
+    const rowsKey = table.rows.join('\n');
+
+    if (capRows(text).join('\n') !== rowsKey) setText(rowsKey);
 
     const [result, setResult] = useState<string | null>(null);
 
@@ -57,9 +66,7 @@ function RollTableEditor({
                     setText(e.target.value);
                     onChange({
                         ...table,
-                        rows: parseRollRows(e.target.value)
-                            .slice(0, LOCATION_ROLL_ROWS_MAX)
-                            .map((r) => r.slice(0, LOCATION_ROLL_ROW_MAX)),
+                        rows: capRows(e.target.value),
                     });
                 }}
             />
