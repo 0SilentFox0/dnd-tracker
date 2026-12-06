@@ -198,6 +198,10 @@
         "title": "Music in battle",
         "description": "The player for the party lives on the battle screen. Let's open the prepared battle."
       },
+      "start": {
+        "title": "Start the battle",
+        "description": "The DM sound panel appears once the battle is running. The next step starts it for you."
+      },
       "tools": {
         "title": "DM panel: Sound",
         "description": "The Sound block of the DM panel on the right holds the battle player."
