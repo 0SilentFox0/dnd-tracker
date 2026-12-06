@@ -13,7 +13,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocationRichText } from '../../LocationRichText';
 import { LocationTable } from '../location-table';
 import { TableInsertPicker } from '../TableInsertPicker';
-import { TableToolbar } from '../TableToolbar';
 import { replaceTableNode } from '../write-back';
 
 import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextEditor';
@@ -90,11 +89,20 @@ describe('TableInsertPicker', () => {
     });
 });
 
-describe('TableToolbar', () => {
-    it('is hidden outside a table and runs table commands inside it', async () => {
+describe('table toolbar', () => {
+    it('is anchored to the edited table and runs table commands', async () => {
         const e = await mountEditor();
 
-        const { container } = render(<TableToolbar editor={e} />);
+        const bar = () =>
+            document.querySelector(
+                '[data-slot="location-table-bar"]'
+            ) as HTMLElement;
+
+        // out of flow, so showing it never moves the content; hidden from AT and pointer while closed
+        expect(bar().className).toContain('absolute');
+        expect(bar().getAttribute('data-state')).toBe('closed');
+        expect(bar().getAttribute('aria-hidden')).toBe('true');
+        expect(screen.queryByRole('toolbar')).toBeNull();
 
         act(() => {
             e.commands.setTextSelection(1);
@@ -111,7 +119,8 @@ describe('TableToolbar', () => {
                 screen.getByRole('toolbar', { name: 'worldLocation.table.title' })
             ).toBeTruthy()
         );
-        expect(container).toBeTruthy();
+        expect(bar().getAttribute('data-state')).toBe('open');
+        expect(bar().querySelector('[role="toolbar"]')).toBeTruthy();
 
         fireEvent.click(
             screen.getByRole('button', { name: 'worldLocation.table.rowAfter' })

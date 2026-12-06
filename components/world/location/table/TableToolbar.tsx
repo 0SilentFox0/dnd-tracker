@@ -78,8 +78,11 @@ export function TableToolbar({
     const icon = 'size-4';
 
     return (
-        <div className="space-y-1">
-            <HudToolbar label={t('title')} className="bg-transparent">
+        <div className="w-fit">
+            <HudToolbar
+                label={t('title')}
+                className="rounded-none border-0 bg-transparent p-0"
+            >
                 <Action editor={editor} command="addRowBefore" label={t('rowBefore')}>
                     <BetweenHorizontalStart className={icon} />
                 </Action>
@@ -105,7 +108,6 @@ export function TableToolbar({
                     <Trash2 className={icon} />
                 </Action>
             </HudToolbar>
-            <p className="text-xs text-hud-muted">{t('hint')}</p>
         </div>
     );
 }

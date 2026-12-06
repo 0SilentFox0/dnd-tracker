@@ -17,10 +17,10 @@ import type { LocationDmTabs, LocationMarkerRef } from '@/types/world-location';
 const PANEL_WIDTH = 'max(22rem, min(46rem, 65vw))';
 
 const DESKTOP_CLASS =
-    'hud-form right-0 top-[var(--world-location-top,var(--app-header-h))] w-[min(46rem,65vw)] min-w-[22rem]';
+    'hud-form right-0 top-[var(--world-location-top,var(--app-header-h))] w-[min(46rem,65vw)] min-w-[22rem] duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right';
 
 const MOBILE_CLASS =
-    'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0';
+    'hud-form inset-x-0 top-auto bottom-0 h-[75dvh] rounded-t-xl border-t border-l-0 duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:animate-none data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom';
 
 export function LocationPagePanel({
     campaignId,

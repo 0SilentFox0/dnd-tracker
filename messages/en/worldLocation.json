@@ -171,7 +171,6 @@
     "deleteRow": "Delete row",
     "deleteColumn": "Delete column",
     "deleteTable": "Delete table",
-    "hint": "Click a cell to change rows and columns.",
     "expand": "Expand table",
     "title": "Table",
     "header": "Header row"

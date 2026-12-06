@@ -83,6 +83,8 @@ function TabContent({
 export function LocationTabPanel(props: Parameters<typeof TabContent>[0]) {
     return (
         <div
+            key={props.tab}
+            className="animate-[tab-panel-in_180ms_var(--ease-out)] motion-reduce:animate-none"
             role="tabpanel"
             id={locationTabPanelId(props.tab)}
             aria-labelledby={locationTabId(props.tab)}
