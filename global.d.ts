@@ -33,6 +33,7 @@ import type demoTours from './messages/uk/demoTours.json';
 import type editors from './messages/uk/editors.json';
 import type errors from './messages/uk/errors.json';
 import type feats from './messages/uk/feats.json';
+import type feedback from './messages/uk/feedback.json';
 import type gameTerms from './messages/uk/gameTerms.json';
 import type help from './messages/uk/help.json';
 import type inventory from './messages/uk/inventory.json';
@@ -40,7 +41,6 @@ import type landing from './messages/uk/landing.json';
 import type legal from './messages/uk/legal.json';
 import type maps from './messages/uk/maps.json';
 import type mapStamps from './messages/uk/mapStamps.json';
-import type worldLocation from './messages/uk/worldLocation.json';
 import type music from './messages/uk/music.json';
 import type onboarding from './messages/uk/onboarding.json';
 import type ops from './messages/uk/ops.json';
@@ -62,6 +62,7 @@ import type units from './messages/uk/units.json';
 import type validation from './messages/uk/validation.json';
 import type whatsNew from './messages/uk/whatsNew.json';
 import type world from './messages/uk/world.json';
+import type worldLocation from './messages/uk/worldLocation.json';
 
 declare module 'next-intl' {
     interface AppConfig {
@@ -77,6 +78,7 @@ declare module 'next-intl' {
             demoTours: typeof demoTours;
             whatsNew: typeof whatsNew;
             help: typeof help;
+            feedback: typeof feedback;
             quests: typeof quests;
             races: typeof races;
             skills: typeof skills;

@@ -54,7 +54,7 @@ export async function verifyFeedbackAttachments(
         if (
             error ||
             !data ||
-            data.size > FEEDBACK_MAX_IMAGE_BYTES ||
+            (data.size ?? Infinity) > FEEDBACK_MAX_IMAGE_BYTES ||
             !Object.keys(FEEDBACK_IMAGE_TYPES).includes(data.contentType ?? '')
         )
             return false;
