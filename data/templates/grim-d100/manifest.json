@@ -32,5 +32,10 @@
     "units": 82,
     "spells": 252,
     "artifacts": 300
+  },
+  "cover": {
+    "src": "/templates/grim.jpg",
+    "fit": "cover",
+    "plate": "dark"
   }
 }

@@ -1,4 +1,8 @@
 {
+  "2026-12-07-template-tiles": {
+    "title": "New template picker",
+    "body": "Campaign templates are now tiles with artwork, and the language is picked with flags. Official CritNest templates sit in their own group; community templates are coming soon."
+  },
   "2026-12-07-feedback": {
     "title": "Feedback",
     "body": "You can now send feedback or report a problem right from your profile: add a description and up to five screenshots."

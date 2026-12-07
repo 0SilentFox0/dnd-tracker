@@ -36,5 +36,10 @@
     "artifacts": 20,
     "skillTrees": 7,
     "tracks": 97
+  },
+  "cover": {
+    "src": "/templates/heroes.jpg",
+    "fit": "contain",
+    "plate": "light"
   }
 }

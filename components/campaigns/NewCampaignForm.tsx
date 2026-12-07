@@ -5,11 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { SystemPicker } from '@/components/campaigns/templates/SystemPicker';
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,6 +18,7 @@ import {
 } from '@/lib/hooks/campaigns';
 import { useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
+import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
 
 export function NewCampaignForm() {
     const t = useTranslations('campaigns');
@@ -35,11 +34,6 @@ export function NewCampaignForm() {
         description: '',
     });
 
-    const [settings, setSettings] = useState<{
-        maxLevel?: number;
-        allowPlayerEdit?: boolean;
-    }>({});
-
     const {
         selection,
         setSelection,
@@ -47,7 +41,7 @@ export function NewCampaignForm() {
         isLoading: templatesLoading,
     } = useTemplateSelection();
 
-    const [systemKey, setSystemKey] = useState<string | undefined>();
+    const defaultSystem = moduleCatalog().presets[0]?.key;
 
     const needsSystem = !selection.file && !selection.templateId;
 
@@ -85,17 +79,20 @@ export function NewCampaignForm() {
         create.mutate(
             {
                 ...formData,
-                ...settings,
                 templateId: selection.templateId ?? undefined,
                 contentLocale: selection.contentLocale,
-                ...(needsSystem && systemKey && { system: { key: systemKey } }),
+                ...(needsSystem &&
+                    defaultSystem && { system: { key: defaultSystem } }),
             },
             options
         );
     };
 
     return (
-        <HudFormPage header={{ title: t('form.title'), aside: t('form.aside') }}>
+        <HudFormPage
+            className="max-w-6xl after:hidden!"
+            header={{ title: t('form.title'), aside: t('form.aside') }}
+        >
             <HudForm
                 id="campaign-form"
                 onSubmit={handleSubmit}
@@ -117,10 +114,6 @@ export function NewCampaignForm() {
                     </>
                 }
             >
-                <TemplatePicker value={selection} onChange={setSelection} />
-                {needsSystem && (
-                    <SystemPicker value={systemKey} onChange={setSystemKey} />
-                )}
                 <HudSection title={t('form.campaign')}>
                     <div className="space-y-4">
                         <LabeledInput
@@ -158,46 +151,7 @@ export function NewCampaignForm() {
                         </div>
                     </div>
                 </HudSection>
-                {!selection.file && (
-                    <HudSection title={t('form.rules')}>
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-3 items-end gap-2 sm:grid-cols-4">
-                                <LabeledInput
-                                    id="maxLevel"
-                                    label={t('form.maxLevel')}
-                                    labelClassName="text-xs leading-tight"
-                                    type="number"
-                                    min="1"
-                                    max="30"
-                                    value={settings.maxLevel ?? 20}
-                                    onChange={(e) =>
-                                        setSettings({
-                                            ...settings,
-                                            maxLevel:
-                                                parseInt(e.target.value) ||
-                                                (settings.maxLevel ?? 20),
-                                        })
-                                    }
-                                />
-                            </div>
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id="allowPlayerEdit"
-                                    checked={settings.allowPlayerEdit ?? true}
-                                    onCheckedChange={(v) =>
-                                        setSettings({
-                                            ...settings,
-                                            allowPlayerEdit: v === true,
-                                        })
-                                    }
-                                />
-                                <Label htmlFor="allowPlayerEdit">
-                                    {t('form.allowPlayerEdit')}
-                                </Label>
-                            </div>
-                        </div>
-                    </HudSection>
-                )}
+                <TemplatePicker value={selection} onChange={setSelection} />
             </HudForm>
         </HudFormPage>
     );

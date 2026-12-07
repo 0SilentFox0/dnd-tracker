@@ -23,8 +23,6 @@ const heroes: TemplateCard = {
     counts: { races: 7, units: 152, spells: 90 },
 };
 
-vi.mock('@/components/ui/select-field', () => ({ SelectField: () => null }));
-
 vi.mock('@/lib/hooks/campaigns', () => ({
     useTemplates: () => ({ data: { official: [srd, heroes], mine: [] } }),
     useBundleFilePicker: () => ({

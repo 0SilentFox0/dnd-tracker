@@ -57,11 +57,6 @@
     "namePlaceholder": "Your campaign name",
     "description": "Description",
     "descriptionPlaceholder": "A short campaign description (optional)",
-    "rules": "Rules",
-    "system": "Rule system",
-    "systemHint": "A campaign without a template needs a rule system",
-    "maxLevel": "Maximum level",
-    "allowPlayerEdit": "Let players edit their own characters",
     "createFailed": "Failed to create the campaign",
     "warnings": "Created with warnings: {count} references were reset"
   },
@@ -135,8 +130,7 @@
     "intro": "A template is a ready-made campaign base: a set of rules and content (races, classes, units, spells, artifacts, skills, music) copied into your campaign. You can then change it however you like. “5e (empty)” is D&D 5e rules with no content; “No template” is an empty library with the default tracker rules.",
     "languageLabel": "Template language",
     "language": "Language",
-    "official": "Official",
-    "mine": "Mine",
+    "mine": "My templates",
     "recommended": "Recommended",
     "other": "Other",
     "file": "File: {name}",
@@ -149,7 +143,15 @@
       "races": "{count, plural, one {# race} other {# races}}",
       "units": "{count, plural, one {# unit} other {# units}}",
       "spells": "{count, plural, one {# spell} other {# spells}}"
-    }
+    },
+    "officialHint": "Official CritNest templates: ready-made rule and content bases.",
+    "communityHint": "Templates from other players will appear here.",
+    "soon": "Coming soon",
+    "tabs": {
+      "official": "Official",
+      "community": "Community"
+    },
+    "noneHint": "An empty library with the default tracker rules"
   },
   "sourceSync": {
     "title": {

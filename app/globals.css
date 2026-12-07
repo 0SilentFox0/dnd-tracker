@@ -377,10 +377,14 @@
   box-shadow: var(--focus);
 }
 
-input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
-textarea:focus-visible,
-[data-slot="select-trigger"]:focus-visible {
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+input:not([type="checkbox"], [type="radio"], [type="range"]):is(:focus, :focus-visible),
+textarea:is(:focus, :focus-visible),
+select:is(:focus, :focus-visible),
+[role="combobox"]:is(:focus, :focus-visible),
+[data-slot="select-trigger"]:is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+  border-color: var(--color-hud-accent) !important;
 }
 
 /* Chrome paints autofill with a UA background that only an inset shadow can cover */

@@ -13,5 +13,11 @@
   },
   "kinds": [],
   "icons": {},
-  "counts": {}
+  "counts": {},
+  "cover": {
+    "src": "/templates/grim.jpg",
+    "fit": "cover",
+    "plate": "dark",
+    "muted": true
+  }
 }

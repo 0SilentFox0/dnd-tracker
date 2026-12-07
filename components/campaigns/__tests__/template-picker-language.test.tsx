@@ -16,34 +16,6 @@ const card = (id: string, locale: string | null): TemplateCard => ({
     templateKey: 'srd',
 });
 
-vi.mock('@/components/ui/select-field', () => ({
-    SelectField: ({
-        value,
-        onValueChange,
-        groups,
-        'aria-label': label,
-    }: {
-        value: string;
-        onValueChange: (v: string) => void;
-        groups: { options: { value: string; label: string }[] }[];
-        'aria-label': string;
-    }) => (
-        <select
-            aria-label={label}
-            value={value}
-            onChange={(e) => onValueChange(e.target.value)}
-        >
-            {groups
-                .flatMap((g) => g.options)
-                .map((o) => (
-                    <option key={o.value} value={o.value}>
-                        {o.label}
-                    </option>
-                ))}
-        </select>
-    ),
-}));
-
 let official: TemplateCard[] = [];
 
 let uiLocale = 'uk';
@@ -68,6 +40,8 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     }),
 }));
 
+const flag = (name: string) => screen.getByRole('button', { name });
+
 describe('TemplatePicker: мова шаблону', () => {
     afterEach(() => {
         cleanup();
@@ -81,7 +55,7 @@ describe('TemplatePicker: мова шаблону', () => {
         availableLocales: ['en', 'uk'],
     });
 
-    it('uses one SRD id and emits the displayed default language, then preserves explicit selection across UI changes', () => {
+    it('emits the displayed default language, then preserves explicit selection across UI changes', () => {
         official = [canonical()];
 
         const onChange = vi.fn();
@@ -97,18 +71,9 @@ describe('TemplatePicker: мова шаблону', () => {
             templateId: 'canonical',
             contentLocale: 'uk',
         });
-        expect(
-            (
-                screen.getByLabelText(
-                    'campaigns.templatePicker.languageLabel'
-                ) as HTMLSelectElement
-            ).value
-        ).toBe('uk');
+        expect(flag('Українська').getAttribute('aria-pressed')).toBe('true');
 
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.languageLabel'),
-            { target: { value: 'en' } }
-        );
+        fireEvent.click(flag('English'));
         expect(onChange).toHaveBeenLastCalledWith({
             templateId: 'canonical',
             contentLocale: 'en',
@@ -127,62 +92,35 @@ describe('TemplatePicker: мова шаблону', () => {
                 onChange={onChange}
             />
         );
-        expect(
-            (
-                screen.getByLabelText(
-                    'campaigns.templatePicker.languageLabel'
-                ) as HTMLSelectElement
-            ).value
-        ).toBe('en');
+        expect(flag('English').getAttribute('aria-pressed')).toBe('true');
         expect(onChange).not.toHaveBeenCalled();
-
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.languageLabel'),
-            { target: { value: 'uk' } }
-        );
-        expect(onChange).toHaveBeenLastCalledWith({
-            templateId: 'canonical',
-            contentLocale: 'uk',
-        });
     });
 
-    it('defaults unsupported interface languages to English and clears locale when changing source', () => {
+    it('defaults unsupported interface languages to English and drops locale for non-canonical tiles', () => {
         uiLocale = 'pl';
-        official = [canonical(), card('other', 'uk')];
+        official = [
+            canonical(),
+            { ...card('other', 'uk'), templateKey: 'other-key' },
+        ];
 
         const onChange = vi.fn();
 
-        const { rerender } = render(
+        render(
             <TemplatePicker value={{ templateId: null }} onChange={onChange} />
         );
 
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.ariaLabel'),
-            { target: { value: 'canonical' } }
-        );
+        const tiles = screen.getAllByRole('button', { name: /SRD/ });
+
+        fireEvent.click(tiles[0]);
         expect(onChange).toHaveBeenLastCalledWith({
             templateId: 'canonical',
             contentLocale: 'en',
         });
-        rerender(
-            <TemplatePicker
-                value={{ templateId: 'canonical', contentLocale: 'uk' }}
-                onChange={onChange}
-            />
-        );
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.ariaLabel'),
-            { target: { value: 'other' } }
-        );
+        fireEvent.click(tiles[1]);
         expect(onChange).toHaveBeenLastCalledWith({ templateId: 'other' });
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.ariaLabel'),
-            { target: { value: '__none' } }
-        );
-        expect(onChange).toHaveBeenLastCalledWith({ templateId: null });
     });
 
-    it('одна картка на групу, перемикач мови віддає id варіанта', () => {
+    it('одна плитка на групу, прапор віддає id варіанта', () => {
         official = [card('en1', null), card('uk1', 'uk')];
 
         const onChange = vi.fn();
@@ -191,25 +129,20 @@ describe('TemplatePicker: мова шаблону', () => {
             <TemplatePicker value={{ templateId: 'uk1' }} onChange={onChange} />
         );
 
-        expect(screen.getAllByRole('option', { name: 'SRD' })).toHaveLength(1);
+        expect(screen.getAllByRole('button', { name: 'SRD' })).toHaveLength(1);
 
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.languageLabel'),
-            { target: { value: 'en1' } }
-        );
+        fireEvent.click(flag('English'));
         expect(onChange).toHaveBeenLastCalledWith({ templateId: 'en1' });
     });
 
-    it('з одним варіантом перемикача немає', () => {
+    it('з одним варіантом прапорів немає', () => {
         official = [card('en1', null)];
 
         render(
             <TemplatePicker value={{ templateId: 'en1' }} onChange={vi.fn()} />
         );
 
-        expect(
-            screen.queryByLabelText('campaigns.templatePicker.languageLabel')
-        ).toBeNull();
+        expect(screen.queryByRole('button', { name: 'English' })).toBeNull();
     });
 
     it('offers the content language for the canonical Grim', () => {
@@ -230,10 +163,7 @@ describe('TemplatePicker: мова шаблону', () => {
                 onChange={onChange}
             />
         );
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.languageLabel'),
-            { target: { value: 'uk' } }
-        );
+        fireEvent.click(flag('Українська'));
         expect(onChange).toHaveBeenLastCalledWith({
             templateId: 'grim',
             contentLocale: 'uk',

@@ -16,6 +16,13 @@ export type IconBucket = (typeof ICON_BUCKETS)[number];
 
 export const TEMPLATE_KEY_PATTERN = /^[a-z0-9][a-z0-9.-]*$/;
 
+export interface TemplateCover {
+    src: string;
+    fit: 'cover' | 'contain';
+    plate: 'dark' | 'light';
+    muted?: boolean;
+}
+
 export interface TemplateManifest {
     key: string;
     system: string;
@@ -29,6 +36,7 @@ export interface TemplateManifest {
     compendium?: boolean;
     source?: { repo: string; path: string; sha: string; license: string };
     credits?: string;
+    cover?: TemplateCover;
     include?: readonly {
         from: string;
         kinds: Partial<Record<PackKind, readonly string[] | 'all'>>;

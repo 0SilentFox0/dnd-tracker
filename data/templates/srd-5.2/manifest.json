@@ -40,5 +40,10 @@
     "backgrounds": 4,
     "units": 331,
     "artifacts": 333
+  },
+  "cover": {
+    "src": "/templates/dnd5e.png",
+    "fit": "contain",
+    "plate": "dark"
   }
 }

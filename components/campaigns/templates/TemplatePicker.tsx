@@ -2,91 +2,67 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { FileUp } from 'lucide-react';
+
+import { ActionTile } from './picker/ActionTile';
+import { TemplateSection } from './picker/TemplateSection';
+import { TemplateTile } from './picker/TemplateTile';
+import { TemplateTilesSkeleton } from './picker/TemplateTilesSkeleton';
 
 import { ImportDialog } from '@/components/common/dialogs/ImportDialog';
+import { BlankTome } from '@/components/common/illustrations';
 import { HudButton } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
-import { HudPill } from '@/components/hud/page';
-import {
-    SelectField,
-    type SelectOptionGroup,
-} from '@/components/ui/select-field';
+import { HudChipTabs, HudPill } from '@/components/hud/page';
 import { useBundleFilePicker, useTemplates } from '@/lib/hooks/campaigns';
-import { NATIVE_LANGUAGE_NAMES } from '@/lib/i18n/native-language-names';
-import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
 import {
-    groupTemplates,
-    pickVariant,
-} from '@/lib/utils/campaigns/template-variants';
+    buildOfficialTiles,
+    buildOwnTiles,
+    contentLocalesOf,
+    defaultContentLocale,
+    type TemplateTileModel,
+} from '@/lib/utils/campaigns/template-tiles';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
-import {
-    DEFAULT_TEMPLATE_KEY,
-    isCanonicalTemplate,
-    templateDisplayName,
-    templateKeyOf,
-} from '@/lib/utils/templates/registry';
-import type { TemplateCard, TemplateSelection } from '@/types/campaigns';
+import type { TemplateSelection } from '@/types/campaigns';
 
 interface TemplatePickerProps {
     value: TemplateSelection;
     onChange: (selection: TemplateSelection) => void;
 }
 
-const FILE_VALUE = '__file';
+// Import from file is hidden for now.
+const SHOW_IMPORT = false;
 
-const NONE_VALUE = '__none';
+const TABS = ['official', 'community'] as const;
 
 export function TemplatePicker({ value, onChange }: TemplatePickerProps) {
     const t = useTranslations('campaigns.templatePicker');
 
-    const tg = useTranslations('gameTerms');
-
     const uiLocale = useLocale();
 
-    const { data } = useTemplates();
+    const { data, isLoading } = useTemplates();
 
     const [importOpen, setImportOpen] = useState(false);
+
+    const [tab, setTab] = useState<(typeof TABS)[number]>('official');
 
     const picker = useBundleFilePicker((file) => {
         onChange({ file });
         setImportOpen(false);
     });
 
-    const templates = [...(data?.official ?? []), ...(data?.mine ?? [])];
+    const official = data?.official ?? [];
+
+    const mine = data?.mine ?? [];
 
     const selected = value.file
         ? undefined
-        : templates.find((tpl) => tpl.id === value.templateId);
+        : [...official, ...mine].find((tpl) => tpl.id === value.templateId);
 
-    const current = value.file ? FILE_VALUE : (value.templateId ?? NONE_VALUE);
-
-    const isRecommended = (tpl: TemplateCard) =>
-        templateKeyOf(tpl) === DEFAULT_TEMPLATE_KEY &&
-        (tpl.locale == null || tpl.locale === 'en');
-
-    const toOption = (tpl: TemplateCard) => {
-        const name = templateDisplayName(tpl, uiLocale);
-
-        return {
-            value: tpl.id,
-            label: isRecommended(tpl) ? `${name} · ${t('recommended')}` : name,
-        };
-    };
-
-    const officialGroups = groupTemplates(data?.official ?? []);
-
-    const selectedGroup = officialGroups.find((g) =>
-        Object.values(g.cards).some((c) => c.id === value.templateId)
-    );
-
-    const contentLocales =
-        selected && isCanonicalTemplate(selected)
-            ? (selected.availableLocales ?? [])
-            : [];
+    const contentLocales = selected ? contentLocalesOf(selected) : [];
 
     const contentLocale =
-        value.contentLocale ??
-        (contentLocales.includes(uiLocale) ? uiLocale : 'en');
+        value.contentLocale ?? defaultContentLocale(contentLocales, uiLocale);
 
     // Resolve an externally supplied selection too, so the visible default is also submitted.
     useEffect(() => {
@@ -107,121 +83,107 @@ export function TemplatePicker({ value, onChange }: TemplatePickerProps) {
         onChange,
     ]);
 
-    const toGroupOption = (g: (typeof officialGroups)[number]) =>
-        toOption(
-            g === selectedGroup && selected
-                ? selected
-                : pickVariant(g, uiLocale)
+    const selectedId = value.file ? null : value.templateId;
+
+    const noneSelected = !value.file && value.templateId === null;
+
+    const ctx = { selectedId, contentLocale: value.contentLocale, uiLocale };
+
+    const select = ({ card, languages }: TemplateTileModel) =>
+        onChange(
+            languages.find((l) => l.active)?.selection ?? {
+                templateId: card.id,
+            }
         );
 
-    const languageOptions =
-        contentLocales.length > 0
-            ? contentLocales.map((code) => ({
-                  value: code,
-                  label:
-                      NATIVE_LANGUAGE_NAMES[
-                          code as keyof typeof NATIVE_LANGUAGE_NAMES
-                      ] ?? code,
-              }))
-            : (selectedGroup?.locales ?? []).map((code) => ({
-                  value: selectedGroup?.cards[code].id ?? '',
-                  label:
-                      NATIVE_LANGUAGE_NAMES[
-                          code as keyof typeof NATIVE_LANGUAGE_NAMES
-                      ] ?? code,
-              }));
+    const renderTile = (tile: TemplateTileModel) => (
+        <TemplateTile
+            key={tile.key}
+            tile={tile}
+            actions={{ onSelect: () => select(tile), onLanguage: onChange }}
+        />
+    );
 
-    const countsLabel = ({ counts }: TemplateCard) =>
-        [
-            t('counts.races', { count: counts.races ?? 0 }),
-            t('counts.units', { count: counts.units ?? 0 }),
-            t('counts.spells', { count: counts.spells ?? 0 }),
-        ].join(' · ');
-
-    const groups: SelectOptionGroup[] = [
-        { label: t('official'), options: officialGroups.map(toGroupOption) },
-        { label: t('mine'), options: (data?.mine ?? []).map(toOption) },
-        {
-            label: t('other'),
-            options: [
-                {
-                    value: FILE_VALUE,
-                    label: value.file
-                        ? t('file', { name: value.file.name })
-                        : t('importFile'),
-                },
-                { value: NONE_VALUE, label: t('none') },
-            ],
-        },
-    ].filter((g) => g.options.length > 0);
-
-    const handleChange = (next: string) => {
-        if (!next) return;
-
-        if (next === FILE_VALUE) setImportOpen(true);
-        else {
-            const source = templates.find((tpl) => tpl.id === next);
-
-            onChange({
-                templateId: next === NONE_VALUE ? null : next,
-                ...(source && isCanonicalTemplate(source)
-                    ? { contentLocale: uiLocale === 'uk' ? 'uk' : 'en' }
-                    : {}),
-            });
-        }
-    };
+    const ownTiles = buildOwnTiles(mine, selectedId);
 
     return (
         <>
             <HudSection title={t('section')}>
-                <div className="space-y-2">
+                <div className="space-y-6">
                     <p className="text-sm text-hud-muted">{t('intro')}</p>
-                    <SelectField
-                        aria-label={t('ariaLabel')}
-                        value={current}
-                        onValueChange={handleChange}
-                        groups={groups}
+                    <HudChipTabs
+                        ariaLabel={t('section')}
+                        items={TABS.map((key) => ({
+                            key,
+                            label: t(`tabs.${key}`),
+                            active: tab === key,
+                            onSelect: () => setTab(key),
+                        }))}
                     />
-                    {languageOptions.length > 1 && selected && (
-                        <SelectField
-                            aria-label={t('languageLabel')}
-                            value={
-                                contentLocales.length > 0
-                                    ? contentLocale
-                                    : selected.id
-                            }
-                            onValueChange={
-                                contentLocales.length > 0
-                                    ? (locale) =>
-                                          onChange({
-                                              templateId: selected.id,
-                                              contentLocale:
-                                                  locale as TemplateContentLocale,
-                                          })
-                                    : handleChange
-                            }
-                            groups={[
-                                {
-                                    label: t('language'),
-                                    options: languageOptions,
-                                },
-                            ]}
-                        />
-                    )}
-                    {selected && isRecommended(selected) && (
-                        <HudPill tone="meta">{t('recommended')}</HudPill>
-                    )}
-                    {selected?.system && (
-                        <HudPill tone="npc">
-                            {tg(ruleSystemLabelKey(selected.system))}
-                        </HudPill>
-                    )}
-                    {selected && (
-                        <p className="text-xs text-hud-muted">
-                            {[selected.description, countsLabel(selected)]
-                                .filter(Boolean)
-                                .join(' — ')}
-                        </p>
+                    {tab === 'official' ? (
+                        <div className="space-y-2">
+                            <p className="text-sm text-hud-muted">
+                                {t('officialHint')}
+                            </p>
+                            {isLoading ? (
+                                <TemplateTilesSkeleton />
+                            ) : (
+                                <div className="grid gap-3 md:grid-cols-2">
+                                    {buildOfficialTiles(official, ctx).map(
+                                        renderTile
+                                    )}
+                                    <ActionTile
+                                        icon={
+                                            <BlankTome className="h-20 w-auto" />
+                                        }
+                                        title={t('none')}
+                                        description={t('noneHint')}
+                                        selected={noneSelected}
+                                        onSelect={() =>
+                                            onChange({ templateId: null })
+                                        }
+                                    />
+                                    {SHOW_IMPORT && (
+                                        <ActionTile
+                                            icon={
+                                                <FileUp
+                                                    className="size-10"
+                                                    aria-hidden
+                                                />
+                                            }
+                                            title={
+                                                value.file
+                                                    ? t('file', {
+                                                          name: value.file.name,
+                                                      })
+                                                    : t('importFile')
+                                            }
+                                            description={t('importDescription')}
+                                            selected={!!value.file}
+                                            onSelect={() => setImportOpen(true)}
+                                        />
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <div className="space-y-4">
+                            {isLoading ? (
+                                <TemplateTilesSkeleton count={2} />
+                            ) : (
+                                ownTiles.length > 0 && (
+                                    <TemplateSection title={t('mine')}>
+                                        <div className="grid gap-3 md:grid-cols-2">
+                                            {ownTiles.map(renderTile)}
+                                        </div>
+                                    </TemplateSection>
+                                )
+                            )}
+                            <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-hud-edge p-4 text-sm text-hud-muted">
+                                <span>{t('communityHint')}</span>
+                                <HudPill tone="meta">{t('soon')}</HudPill>
+                            </div>
+                        </div>
                     )}
                     {selected?.credits && (
                         <p className="line-clamp-2 text-xs leading-4 text-hud-muted/80">

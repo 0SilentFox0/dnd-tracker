@@ -89,12 +89,10 @@ describe('NewCampaignForm default template', () => {
             ).toBe(false)
         );
         expect(
-            (
-                screen.getByRole('combobox', {
-                    name: 'campaigns.templatePicker.ariaLabel',
-                }) as HTMLSelectElement
-            ).value
-        ).toBe('__none');
+            screen
+                .getByRole('button', { name: 'campaigns.templatePicker.none' })
+                .getAttribute('aria-pressed')
+        ).toBe('true');
         fireEvent.change(screen.getByLabelText(/campaigns.form.name/), {
             target: { value: 'Test' },
         });
@@ -141,17 +139,11 @@ describe('NewCampaignForm default template', () => {
                     ).disabled
                 ).toBe(false)
             );
-            fireEvent.change(
-                screen.getByLabelText('campaigns.templatePicker.ariaLabel'),
-                { target: { value: 'canonical' } }
-            );
+            fireEvent.click(screen.getByRole('button', { name: /SRD/ }));
 
             if (pickedLocale)
-                fireEvent.change(
-                    screen.getByLabelText(
-                        'campaigns.templatePicker.languageLabel'
-                    ),
-                    { target: { value: pickedLocale } }
+                fireEvent.click(
+                    screen.getByRole('button', { name: 'English' })
                 );
 
             fireEvent.change(screen.getByLabelText(/campaigns.form.name/), {

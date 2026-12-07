@@ -1,11 +1,5 @@
 // @vitest-environment happy-dom
-import {
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
@@ -18,35 +12,6 @@ const card = (id: string, name: string): TemplateCard => ({
     visibility: 'official',
     counts: { races: 2, units: 5, spells: 1 },
 });
-
-vi.mock('@/components/ui/select-field', () => ({
-    SelectField: ({
-        value,
-        onValueChange,
-        groups,
-    }: {
-        value: string;
-        onValueChange: (v: string) => void;
-        groups: {
-            label: string;
-            options: { value: string; label: string }[];
-        }[];
-    }) => (
-        <select
-            aria-label="campaigns.templatePicker.ariaLabel"
-            value={value}
-            onChange={(e) => onValueChange(e.target.value)}
-        >
-            {groups
-                .flatMap((g) => g.options)
-                .map((o) => (
-                    <option key={o.value} value={o.value}>
-                        {o.label}
-                    </option>
-                ))}
-        </select>
-    ),
-}));
 
 vi.mock('@/lib/hooks/campaigns', () => ({
     useTemplates: () => ({
@@ -77,48 +42,54 @@ describe('TemplatePicker', () => {
 
         expect(screen.getByText('campaigns.templatePicker.intro')).toBeTruthy();
         expect(
-            screen.getByText(
+            screen.getAllByText(
                 'campaigns.templatePicker.counts.races {"count":2} · campaigns.templatePicker.counts.units {"count":5} · campaigns.templatePicker.counts.spells {"count":1}'
             )
         ).toBeTruthy();
-        expect(screen.getByRole('option', { name: 'Мій шаблон' })).toBeTruthy();
     });
 
-    it('вибір віддає templateId, «Без шаблону» — null', () => {
+    it('вибір плитки віддає templateId, «Без шаблону» — null', () => {
         const onChange = vi.fn();
 
         render(
             <TemplatePicker value={{ templateId: 'o1' }} onChange={onChange} />
         );
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.ariaLabel'),
-            { target: { value: 'o2' } }
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'HoMM' }));
         expect(onChange).toHaveBeenLastCalledWith({ templateId: 'o2' });
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.ariaLabel'),
-            { target: { value: '__none' } }
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: 'campaigns.templatePicker.none',
+            })
         );
         expect(onChange).toHaveBeenLastCalledWith({ templateId: null });
     });
 
-    it('«Імпорт з файлу» віддає file після вибору', async () => {
-        const onChange = vi.fn();
+    it('вкладки: офіційні плитки, а «Мої» та «Скоро» у комюніті', () => {
+        render(<TemplatePicker value={{}} onChange={vi.fn()} />);
 
-        render(
-            <TemplatePicker value={{ templateId: 'o1' }} onChange={onChange} />
-        );
-        fireEvent.change(
-            screen.getByLabelText('campaigns.templatePicker.ariaLabel'),
-            { target: { value: '__file' } }
-        );
+        expect(screen.getByRole('button', { name: 'Heroes' })).toBeTruthy();
+        expect(screen.queryByText('campaigns.templatePicker.soon')).toBeNull();
+
         fireEvent.click(
-            await screen.findByRole('button', { name: 'common.import.submit' })
-        );
-        await waitFor(() =>
-            expect(onChange).toHaveBeenCalledWith({
-                file: { name: 'c.json', bundle: {}, entities: 3 },
+            screen.getByRole('button', {
+                name: 'campaigns.templatePicker.tabs.community',
             })
         );
+        expect(screen.getByText('campaigns.templatePicker.mine')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Мій шаблон' })).toBeTruthy();
+        expect(screen.getByText('campaigns.templatePicker.soon')).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Heroes' })).toBeNull();
+    });
+
+    it('обрана плитка має aria-pressed', () => {
+        render(
+            <TemplatePicker value={{ templateId: 'o1' }} onChange={vi.fn()} />
+        );
+
+        expect(
+            screen
+                .getByRole('button', { name: 'Heroes' })
+                .getAttribute('aria-pressed')
+        ).toBe('true');
     });
 });

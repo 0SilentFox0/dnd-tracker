@@ -34,6 +34,14 @@ const manifestShape = z.strictObject({
         })
         .optional(),
     credits: z.string().optional(),
+    cover: z
+        .strictObject({
+            src: z.string().startsWith('/'),
+            fit: z.enum(['cover', 'contain']),
+            plate: z.enum(['dark', 'light']),
+            muted: z.boolean().optional(),
+        })
+        .optional(),
     include: z
         .array(
             z.strictObject({

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { HudCard, HudPill } from '@/components/hud/page';
 import { SelectField } from '@/components/ui/select-field';
-import { NATIVE_LANGUAGE_NAMES } from '@/lib/i18n/native-language-names';
+import { nativeLanguageName } from '@/lib/i18n/native-language-names';
 import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
 import {
     groupTemplates,
@@ -29,9 +29,6 @@ export interface TemplateTile {
     system?: string;
 }
 
-const languageName = (code: string) =>
-    NATIVE_LANGUAGE_NAMES[code as keyof typeof NATIVE_LANGUAGE_NAMES] ?? code;
-
 function TemplateGroupTile({ group }: { group: TemplateGroup<TemplateTile> }) {
     const t = useTranslations('campaigns.templatePicker');
 
@@ -47,7 +44,7 @@ function TemplateGroupTile({ group }: { group: TemplateGroup<TemplateTile> }) {
 
     const options = group.locales.map((code) => ({
         value: group.cards[code].id,
-        label: languageName(code),
+        label: nativeLanguageName(code),
     }));
 
     return (
@@ -75,7 +72,7 @@ function TemplateGroupTile({ group }: { group: TemplateGroup<TemplateTile> }) {
             ) : (
                 (variant.locale || isCanonicalTemplate(variant)) && (
                     <p className="text-xs text-hud-muted">
-                        {languageName(variant.locale ?? 'en')}
+                        {nativeLanguageName(variant.locale ?? 'en')}
                     </p>
                 )
             )}

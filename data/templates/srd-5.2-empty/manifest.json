@@ -13,5 +13,11 @@
   },
   "kinds": [],
   "icons": {},
-  "counts": {}
+  "counts": {},
+  "cover": {
+    "src": "/templates/dnd5e.png",
+    "fit": "contain",
+    "plate": "dark",
+    "muted": true
+  }
 }
