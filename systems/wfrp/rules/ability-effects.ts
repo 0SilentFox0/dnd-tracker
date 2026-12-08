@@ -382,13 +382,15 @@ export const WfrpDowntimeModSchema = z
             .min(1)
             .max(4)
             .optional(),
+        healWounds: z.number().int().min(1).max(4).optional(),
     })
     .refine(
         (e) =>
             e.sl !== undefined ||
             e.unitsSl !== undefined ||
             e.coins !== undefined ||
-            e.altSkills !== undefined,
+            e.altSkills !== undefined ||
+            e.healWounds !== undefined,
         { message: 'abilities.validation.downtimeModEmpty' }
     )
     .refine(

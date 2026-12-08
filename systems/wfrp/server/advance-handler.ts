@@ -28,6 +28,7 @@ import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { toCareerData } from '@/systems/wfrp/server/careers/row';
 import type { AdvanceInput } from '@/systems/wfrp/server/progression-schemas';
+import { withStoredTalentStats } from '@/systems/wfrp/server/talent-stats';
 
 export type AdvanceResult = {
     characteristics: Characteristics;
@@ -129,9 +130,15 @@ export async function advanceCharacter(
             throw new ContentError(message, status);
         }
 
+        const next = await withStoredTalentStats(
+            tx,
+            character.campaignId,
+            plan.next
+        );
+
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: { characteristics: characteristicsJson(next) },
         });
 
         await writeCharacterLog(tx, [
@@ -151,9 +158,9 @@ export async function advanceCharacter(
         ]);
 
         return {
-            characteristics: plan.next,
+            characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, plan.next),
+            available: advancement.availableXp(locked.experience, next),
             entry: plan.entry,
         };
     });
@@ -176,9 +183,15 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
 
         if (!plan.ok) throw new ContentError(UNDO_ERRORS[plan.error], 409);
 
+        const next = await withStoredTalentStats(
+            tx,
+            character.campaignId,
+            plan.next
+        );
+
         await tx.character.update({
             where: { id: character.id },
-            data: { characteristics: characteristicsJson(plan.next) },
+            data: { characteristics: characteristicsJson(next) },
         });
 
         await writeCharacterLog(tx, [
@@ -199,9 +212,9 @@ export async function undoAdvance(gate: CharacterGate): Promise<AdvanceResult> {
         ]);
 
         return {
-            characteristics: plan.next,
+            characteristics: next,
             experience: locked.experience,
-            available: advancement.availableXp(locked.experience, plan.next),
+            available: advancement.availableXp(locked.experience, next),
             entry: plan.entry,
         };
     });

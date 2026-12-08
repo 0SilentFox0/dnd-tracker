@@ -308,6 +308,8 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
     { kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 2, altSkills: ['bribery'] },
     { kind: 'wfrpConditionGuard', condition: 'stunned', reduce: 1, per: 'encounter' },
+    { kind: 'wfrpDowntimeMod', endeavour: 'any', healWounds: 2 },
+    { kind: 'wfrpFearless', group: '=Beasts' },
     { kind: 'wfrpAttackModFloor', attack: 'ranged', keys: ['range.long'], floor: 0 },
     { kind: 'wfrpWeaponFlaw', flaw: 'dangerous', ignore: true, groups: ['blackpowder'] },
     { kind: 'wfrpDamageBonus', attack: 'melee', value: 1, when: 'advantage' },

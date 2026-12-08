@@ -9,6 +9,7 @@ import {
     resolveEndeavour,
     validateEndeavour,
 } from '@/systems/wfrp/rules/downtime/endeavours';
+import { healWoundsOf } from '@/systems/wfrp/rules/downtime/mods';
 import type {
     Outcome,
     PeriodHero,
@@ -154,7 +155,10 @@ export function collectOutcomes(input: PeriodInput, canon: boolean): Tallies {
             if (canon && prev) continue;
 
             tendBonus.set(tend.patientId, {
-                heal: (prev?.heal ?? 0) + tend.heal,
+                heal:
+                    (prev?.heal ?? 0) +
+                    tend.heal +
+                    healWoundsOf(byId.get(tend.patientId)?.talentAbilities),
                 days: (prev?.days ?? 0) + tend.days,
             });
         }

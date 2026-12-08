@@ -92,6 +92,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpAttackModFloor',
     'wfrpWeaponFlaw',
     'wfrpDamageBonus',
+    'wfrpFearless',
     'wfrpCastMod',
     'wfrpFortune',
     'wfrpCleanse',

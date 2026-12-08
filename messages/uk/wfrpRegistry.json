@@ -268,7 +268,8 @@
         "sl": "SL",
         "unitsSl": "Кістка одиниць як SL",
         "coins": "Додаткові монети (заробіток)",
-        "altSkills": "Альтернативні навички (заробіток)"
+        "altSkills": "Альтернативні навички (заробіток)",
+        "healWounds": "Додаткові Рани при лікуванні"
       },
       "options": {
         "endeavour": {
@@ -525,6 +526,12 @@
           "charge": "У Натиску"
         }
       }
+    },
+    "wfrpFearless": {
+      "label": "WFRP: Імунітет до страху й жаху",
+      "fields": {
+        "group": "Група ворогів"
+      }
     }
   },
   "stats": {
@@ -603,7 +610,7 @@
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}{hasRange, select, yes {, у радіусі {range} фт} other {}}",
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}{zero, select, yes {, лише за 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
-      "wfrpDowntimeMod": "{endeavour, select, earn {Заробіток} train {Навчання} tend {Догляд} other {Будь-яке заняття}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {монета} few {монети} many {монет} other {монети}}} other {}}{hasAlt, select, yes {, або через {alt}} other {}}",
+      "wfrpDowntimeMod": "{endeavour, select, earn {Заробіток} train {Навчання} tend {Догляд} other {Будь-яке заняття}}{hasSl, select, yes {, SL {sl}} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasCoins, select, yes {, +{coins} {coins, plural, one {монета} few {монети} many {монет} other {монети}}} other {}}{hasAlt, select, yes {, або через {alt}} other {}}{hasHeal, select, yes {, +{heal} Ран лікування} other {}}",
       "wfrpCleanse": "Знімає {all, select, yes {усі рівні} other {{levels, plural, one {# рівень} few {# рівні} many {# рівнів} other {# рівня}}}}{hasPerSl, select, yes { (+1 за {perSl} SL)} other {}}: {conditions}{clean, select, yes {; повністю чиста ціль отримує бонус SL} other {}}",
       "wfrpSpellList": "Відкриває списки заклинань: {lists}",
       "wfrpWeaponQuality": "{appliesTo, select, melee {ближні} ranged {дальні} unarmed {без зброї} other {усі атаки}}{detail, select, other {: {detail}}}{ignoreAp, select, yes {, ігнорує AP} other {}}",
@@ -663,7 +670,8 @@
       "wfrpConditionGuard": "{condition}: {hasReduce, select, yes {на {reduce} рів. менше} other {}}{hasTest, select, yes {{hasReduce, select, yes {, } other {}}уникається успішним тестом {skill}} other {}}{hasReduce, select, yes {{per, select, encounter { (перше накладання за бій)} other {}}} other {}}",
       "wfrpAttackModFloor": "{attack, select, melee {Ближня} other {Дальня}} атака: штрафи {keys} не гірші за {floor} SL{when, select, advantage { з Перевагою} aimed { після прицілювання} other {}}",
       "wfrpWeaponFlaw": "{flaw, select, dangerous {Ігнорує ваду «Небезпечна»} other {Вада «Перезарядка» -1}}{hasGroups, select, yes { ({groups})} other {}}",
-      "wfrpDamageBonus": "+{value} до шкоди {attack, select, melee {ближньої} other {дальньої}} атаки{when, select, advantage { з Перевагою} charge { у Натиску} other {}}{hasIgnore, select, yes {; ігнорує вади броні: {ignore}} other {}}"
+      "wfrpDamageBonus": "+{value} до шкоди {attack, select, melee {ближньої} other {дальньої}} атаки{when, select, advantage { з Перевагою} charge { у Натиску} other {}}{hasIgnore, select, yes {; ігнорує вади броні: {ignore}} other {}}",
+      "wfrpFearless": "Імунітет до страху й жаху від {group}"
     }
   }
 }

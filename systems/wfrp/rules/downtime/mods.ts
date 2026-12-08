@@ -76,6 +76,14 @@ export function downtimeModsOf(
             } else if (downtimeMod.success) {
                 const effect = downtimeMod.data;
 
+                if (
+                    effect.sl === undefined &&
+                    !effect.unitsSl &&
+                    effect.coins === undefined &&
+                    !effect.altSkills
+                )
+                    continue;
+
                 if (effect.endeavour !== 'any' && effect.endeavour !== e.kind)
                     continue;
 
@@ -105,3 +113,18 @@ export function downtimeModsOf(
 
     return out;
 }
+
+/** Wounds a healing success adds to the bearer: daily recovery and being tended (Fast Mender) */
+export const healWoundsOf = (abilities: readonly Ability[] | undefined): number =>
+    (abilities ?? []).reduce((sum, ability) => {
+        if (ability.trigger.event !== 'passive') return sum;
+
+        return (
+            sum +
+            ability.effects.reduce((acc, raw) => {
+                const m = WfrpDowntimeModSchema.safeParse(raw);
+
+                return acc + (m.success ? (m.data.healWounds ?? 0) : 0);
+            }, 0)
+        );
+    }, 0);

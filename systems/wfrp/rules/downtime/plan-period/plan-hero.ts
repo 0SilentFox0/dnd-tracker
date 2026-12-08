@@ -11,6 +11,7 @@ import {
     healWounds,
     rollDailyRecovery,
 } from '@/systems/wfrp/rules/downtime/heal';
+import { healWoundsOf } from '@/systems/wfrp/rules/downtime/mods';
 import {
     dutyOf,
     markOf,
@@ -52,6 +53,7 @@ export function dailyRecovery(
                         endurance,
                         tb: bonus(h.characteristics, 't'),
                         rested: restful,
+                        bonus: healWoundsOf(h.talentAbilities),
                         rng: input.rng,
                     }).healed
             );

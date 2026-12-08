@@ -2771,49 +2771,139 @@
     "slug": "unafraid-beasts",
     "name": "Unafraid (Beasts)",
     "type": "general",
-    "description": "Immune to fear caused by Beasts.",
+    "description": "Immune to Fear and Terror caused by Beasts.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Beasts)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Beasts"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-raiders",
     "name": "Unafraid (Raiders)",
     "type": "general",
-    "description": "Immune to fear caused by Raiders.",
+    "description": "Immune to Fear and Terror caused by Raiders.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Raiders)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Raiders"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-restless-dead",
     "name": "Unafraid (Restless Dead)",
     "type": "general",
-    "description": "Immune to fear caused by the Restless Dead.",
+    "description": "Immune to Fear and Terror caused by the Restless Dead.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Restless Dead)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Restless Dead"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-cultists",
     "name": "Unafraid (Cultists)",
     "type": "general",
-    "description": "Immune to fear caused by Cultists.",
+    "description": "Immune to Fear and Terror caused by Cultists.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Cultists)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Cultists"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-constructs",
     "name": "Unafraid (Constructs)",
     "type": "general",
-    "description": "Immune to fear caused by Constructs.",
+    "description": "Immune to Fear and Terror caused by Constructs.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Constructs)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Constructs"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unafraid-horrors",
     "name": "Unafraid (Horrors)",
     "type": "general",
-    "description": "Immune to fear caused by Horrors.",
+    "description": "Immune to Fear and Terror caused by Horrors.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Unafraid (Horrors)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpFearless",
+            "group": "=Horrors"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "false-attack",
@@ -4258,7 +4348,23 @@
     "type": "general",
     "description": "Heal 2 extra Wounds whenever a healing test succeeds.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fast Mender",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "any",
+            "healWounds": 2
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "saddle-hardened",

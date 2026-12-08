@@ -12,6 +12,7 @@ import {
     WfrpAttackModFloorSchema,
     WfrpConditionGuardSchema,
     WfrpDamageBonusSchema,
+    WfrpFearlessSchema,
     WfrpWeaponFlawSchema,
 } from '@/systems/wfrp/rules/ability-effects-talent';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
@@ -58,6 +59,7 @@ const FEAT_EFFECT_CHECKS: Record<string, Check> = {
     wfrpAttackModFloor: bySchema(WfrpAttackModFloorSchema),
     wfrpWeaponFlaw: bySchema(WfrpWeaponFlawSchema),
     wfrpDamageBonus: bySchema(WfrpDamageBonusSchema),
+    wfrpFearless: bySchema(WfrpFearlessSchema),
     wfrpReroll: bySchema(WfrpRerollSchema),
     flag: (e) => (e.flag === 'sense' ? null : 'only the sense flag is allowed'),
     modifyStat: (e) =>

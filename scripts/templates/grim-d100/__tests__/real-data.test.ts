@@ -171,6 +171,7 @@ describe('grim-d100 catalog', () => {
                             'wfrpAttackModFloor',
                             'wfrpWeaponFlaw',
                             'wfrpDamageBonus',
+                            'wfrpFearless',
                             'wfrpReroll',
                         ].includes(effect.kind)
                     )

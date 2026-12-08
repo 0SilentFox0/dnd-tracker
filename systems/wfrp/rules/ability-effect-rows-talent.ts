@@ -192,10 +192,28 @@ export const damageBonus = {
     defaults: { attack: 'melee', value: 1 },
 } as const;
 
+export const fearless = {
+    kind: 'wfrpFearless',
+    row: {
+        kind: 'wfrpFearless',
+        static: true,
+        pickable: false,
+        fields: [{ name: 'group', input: 'text' }],
+        describe: (e: Of<'wfrpFearless'>): Segment[] => [
+            seg('summary.effects.wfrpFearless', {
+                group: e.group.replace(/^=/, ''),
+            }),
+        ],
+        apply,
+    },
+    defaults: { group: '' },
+} as const;
+
 export const TALENT_ROWS = [
     testMod,
     conditionGuard,
     attackModFloor,
     weaponFlaw,
     damageBonus,
+    fearless,
 ] as const;

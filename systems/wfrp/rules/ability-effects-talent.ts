@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
+import { PASSION_GROUP_MAX } from '@/systems/wfrp/rules/trait-kinds';
 
 export const WfrpConditionGuardSchema = z
     .strictObject({
@@ -60,9 +61,15 @@ export const WfrpDamageBonusSchema = z.strictObject({
         .optional(),
 });
 
+export const WfrpFearlessSchema = z.strictObject({
+    kind: z.literal('wfrpFearless'),
+    group: z.string().trim().min(1).max(PASSION_GROUP_MAX),
+});
+
 export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpConditionGuardSchema,
     WfrpAttackModFloorSchema,
     WfrpWeaponFlawSchema,
     WfrpDamageBonusSchema,
+    WfrpFearlessSchema,
 ] as const;

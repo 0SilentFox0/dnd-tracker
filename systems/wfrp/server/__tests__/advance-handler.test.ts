@@ -34,6 +34,9 @@ vi.mock('@/systems/wfrp/rules/advancement', () => ({
     availableXp: vi.fn(),
     advancementFor: (rules: unknown) => rules,
 }));
+vi.mock('@/systems/wfrp/server/talent-stats', () => ({
+    withStoredTalentStats: async (_db: unknown, _campaignId: string, c: unknown) => c,
+}));
 vi.mock('@/systems/wfrp/server/careers/row', () => ({
     toCareerData: (row: { tiers: unknown[] }) => ({ tiers: row.tiers }),
 }));

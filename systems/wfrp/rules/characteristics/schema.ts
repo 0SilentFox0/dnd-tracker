@@ -79,6 +79,17 @@ export const CharacteristicsSchema = z.object({
     talents: z
         .record(z.string().min(1), z.number().int().min(1).max(20))
         .default({}),
+    talentStats: z
+        .object({
+            charMods: z
+                .partialRecord(
+                    z.enum(CHARACTERISTIC_KEYS),
+                    z.number().int().min(-100).max(100)
+                )
+                .optional(),
+            fortune: z.number().int().min(0).max(9).optional(),
+        })
+        .optional(),
     ledger: z.array(LedgerEntrySchema).max(LEDGER_MAX).default([]),
     spentArchived: z.number().int().min(0).max(1e9).default(0),
     career: CareerStateSchema.optional(),

@@ -8,6 +8,7 @@ import { wfrpState, withWfrpState } from '../state';
 import { PSYCHOLOGY_PASS_SL } from './constants';
 import { isUndead } from './creature';
 import { fearRollMods } from './fear-mods';
+import { fearlessOf } from './fearless';
 import { isFrenzied } from './frenzy';
 import { hatesTarget, isPsychImmune } from './passions';
 import { fearTestBase, isSuccess, selfTest } from './psych-test';
@@ -86,6 +87,7 @@ function pickThreat(
     const eligible = threats.filter(
         (t) =>
             isHostile(ctx.map, t.source, tester) &&
+            !fearlessOf(tester, t.source) &&
             !(extended && t.kind === 'fear' && hatesTarget(tester, t.source)) &&
             (isNew || !!fresh?.has(t.source.basicInfo.id))
     );
