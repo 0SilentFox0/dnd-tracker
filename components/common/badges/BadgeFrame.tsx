@@ -24,7 +24,7 @@ export function BadgeFrame({
             role={label ? 'img' : undefined}
             aria-label={label}
             className={cn(
-                'relative inline-grid shrink-0 place-items-center',
+                'pointer-events-none relative inline-grid shrink-0 place-items-center',
                 className
             )}
         >

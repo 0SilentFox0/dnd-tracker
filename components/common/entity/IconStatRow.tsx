@@ -35,7 +35,7 @@ export function IconStatRow({
                     />
                     <b
                         className={cn(
-                            'hud-num text-base leading-none text-hud-ink',
+                            'hud-num text-center text-base leading-none break-words text-hud-ink',
                             tone === 'accent' && 'text-hud-accent-fg'
                         )}
                     >

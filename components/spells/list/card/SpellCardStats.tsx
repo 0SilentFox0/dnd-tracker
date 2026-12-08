@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { BookOpen, Clock, Flame, Hourglass, Target } from 'lucide-react';
+import { BookOpen, Clock, Flame, Target } from 'lucide-react';
 
 import {
     type IconStatItem,
@@ -47,9 +47,6 @@ export function SpellCardStats({ model }: { model: SpellCardModel }) {
                   label: t('stats.damage'),
                   tone: 'accent',
               }
-            : null,
-        model.duration
-            ? { icon: Hourglass, value: model.duration, label: t('stats.duration') }
             : null,
         model.components
             ? { icon: BookOpen, value: model.components, label: t('stats.components') }

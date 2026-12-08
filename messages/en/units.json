@@ -24,7 +24,7 @@
     "edit": "Edit group “{name}”"
   },
   "card": {
-    "dragTitle": "Drag onto a race or level",
+    "dragTitle": "Drag onto a race",
     "deleteTitle": "Delete unit “{name}”?",
     "stats": {
       "hp": "HP",
@@ -50,7 +50,8 @@
       "attack": "Attack",
       "cantrips": "Cantrips",
       "level": "Level {level}"
-    }
+    },
+    "level": "Level {level}"
   },
   "form": {
     "newTitle": "New unit",

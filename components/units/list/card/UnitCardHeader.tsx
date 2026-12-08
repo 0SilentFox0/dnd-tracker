@@ -10,6 +10,8 @@ import type { UnitCardModel } from '@/lib/utils/units/card-model';
 export function UnitCardHeader({ model }: { model: UnitCardModel }) {
     const t = useTranslations('units.card.stats');
 
+    const tc = useTranslations('units.card');
+
     const tm = useTranslations('gameTerms.monster');
 
     const creatureTypeLabel = useCreatureTypeLabel();
@@ -17,6 +19,7 @@ export function UnitCardHeader({ model }: { model: UnitCardModel }) {
     const { creatureType, size } = model.typeLine;
 
     const typeLine = [
+        tc('level', { level: model.level }),
         creatureType ? creatureTypeLabel(creatureType) : null,
         size ? tm(`sizes.${size}`) : null,
     ].filter(Boolean);

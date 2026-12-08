@@ -14,6 +14,7 @@ const HIGH_SCORE = 14;
 export interface UnitCardModel {
     id: string;
     name: string;
+    level: number;
     avatar: string | null;
     typeLine: Pick<UnitStatblock, 'creatureType' | 'size'>;
     hp: number;
@@ -66,6 +67,7 @@ export function unitCardModel(unit: Unit): UnitCardModel {
     return {
         id: unit.id,
         name: unit.name,
+        level: unit.level,
         avatar: unit.avatar,
         typeLine: {
             creatureType: unit.statblock?.creatureType,

@@ -24,7 +24,7 @@
     "edit": "Редагувати групу «{name}»"
   },
   "card": {
-    "dragTitle": "Перетягніть на расу або рівень",
+    "dragTitle": "Перетягніть на расу",
     "deleteTitle": "Видалити юніт «{name}»?",
     "stats": {
       "hp": "HP",
@@ -50,7 +50,8 @@
       "attack": "Атака",
       "cantrips": "Замовляння",
       "level": "Рівень {level}"
-    }
+    },
+    "level": "Рівень {level}"
   },
   "form": {
     "newTitle": "Новий юніт",

@@ -4,18 +4,18 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { UnitMagicBlock } from '../UnitMagicBlock';
 
-import type { Spell } from '@/types/spells';
+import type { BookSpell } from '@/types/spells';
 import type { Unit } from '@/types/units';
 
 afterEach(cleanup);
 
-const SPELLS: Record<string, Partial<Spell>> = {
+const SPELLS: Record<string, Partial<BookSpell>> = {
     a: { id: 'a', name: 'Fireball', level: 3 },
     b: { id: 'b', name: 'Fire Bolt', level: 0 },
     c: { id: 'c', name: 'Shield', level: 1 },
 };
 
-const lookup = (id: string) => SPELLS[id] as Spell | undefined;
+const lookup = (id: string) => SPELLS[id] as BookSpell | undefined;
 
 const caster = (over: Partial<Unit> = {}) =>
     ({

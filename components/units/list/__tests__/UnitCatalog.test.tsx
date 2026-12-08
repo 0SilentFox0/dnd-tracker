@@ -40,6 +40,7 @@ function setup(groups: UnitRaceGroup[], open: string[] = []) {
     const list = {
         units: groups.flatMap(g => g.tiers.flatMap(t => t.units)),
         view: { groups, open, setOpen, chips: [] },
+        filter: { query: '' },
         actions: { deleteUnit: vi.fn(), drop },
     };
 
@@ -66,14 +67,21 @@ describe('UnitCatalog', () => {
         expect(screen.getAllByTestId('unit-card')).toHaveLength(2);
     });
 
-    it('renders no cards for closed groups above the collapse threshold', () => {
+    it('opens only the first group above the collapse threshold', () => {
         setup([mkGroup('r1', mkUnits(40, 'g', 'r1')), mkGroup('r2', mkUnits(21, 'u', 'r2'))]);
+        expect(screen.getAllByTestId('unit-card')).toHaveLength(40);
+    });
+
+    it('lets the user close the default-open group', () => {
+        setup([mkGroup('r1', mkUnits(40, 'g', 'r1')), mkGroup('r2', mkUnits(21, 'u', 'r2'))]);
+        fireEvent.click(screen.getAllByRole('button', { expanded: true })[0]);
         expect(screen.queryAllByTestId('unit-card')).toHaveLength(0);
     });
 
-    it('renders cards of an opened group above the threshold', () => {
-        setup([mkGroup('r1', mkUnits(40, 'g', 'r1')), mkGroup('r2', mkUnits(21, 'u', 'r2'))], ['r2']);
-        expect(screen.getAllByTestId('unit-card')).toHaveLength(21);
+    it('opens a second group through its toggle', () => {
+        setup([mkGroup('r1', mkUnits(40, 'g', 'r1')), mkGroup('r2', mkUnits(21, 'u', 'r2'))]);
+        fireEvent.click(screen.getAllByRole('button', { expanded: false })[0]);
+        expect(screen.getAllByTestId('unit-card')).toHaveLength(61);
     });
 
     it('moves a unit dropped on a rail item', () => {

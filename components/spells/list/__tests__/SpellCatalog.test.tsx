@@ -67,12 +67,12 @@ describe('SpellCatalog', () => {
         expect(screen.getAllByTestId('spell-card')).toHaveLength(1);
     });
 
-    it('collapses closed groups above the threshold', () => {
+    it('opens only the first group above the threshold', () => {
         setup([
             ['Evocation', [[1, mk(40, 'e', 1)]]],
             ['Necromancy', [[1, mk(30, 'n', 1)]]],
         ]);
-        expect(screen.queryAllByTestId('spell-card')).toHaveLength(0);
+        expect(screen.getAllByTestId('spell-card')).toHaveLength(40);
     });
 
     it('opens a collapsed group via its toggle', () => {
@@ -81,7 +81,7 @@ describe('SpellCatalog', () => {
             ['Necromancy', [[1, mk(30, 'n', 1)]]],
         ]);
         fireEvent.click(screen.getAllByRole('button', { expanded: false })[0]);
-        expect(screen.getAllByTestId('spell-card').length).toBeGreaterThan(0);
+        expect(screen.getAllByTestId('spell-card')).toHaveLength(70);
     });
 
     it('opens every group while searching', () => {

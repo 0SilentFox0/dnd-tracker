@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { UnitGroupSection } from './UnitGroupSection';
@@ -29,19 +29,36 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
 
     const labelOf = useGroupLabel();
 
-    const hasCasters = list.units.some(
-        (u) => u.spellcasting?.spells?.length || u.knownSpells?.length
+    const spellIds = useMemo(
+        () => [
+            ...new Set(
+                list.units.flatMap((u) => [
+                    ...(u.spellcasting?.spells ?? []).map((s) => s.spellId),
+                    ...(u.knownSpells ?? []),
+                ])
+            ),
+        ],
+        [list.units]
     );
 
-    const lookup = useUnitSpellIndex(campaignId, hasCasters);
+    const lookup = useUnitSpellIndex(campaignId, spellIds);
+
+    const [openLocal, setOpenLocal] = useState<string[] | null>(null);
 
     const [picked, setPicked] = useState<string | null>(null);
 
-    const { groups, open, setOpen } = list.view;
+    const { groups, open: searchOpen, setOpen: setSearchOpen } = list.view;
+
+    const searching = list.filter.query.trim() !== '';
+
+    const open = searching ? searchOpen : (openLocal ?? groups.slice(0, 1).map((g) => g.key));
+
+    const setOpen = searching ? setSearchOpen : setOpenLocal;
 
     const selected = groups.some((g) => g.key === picked) ? picked : null;
 
-    const collapsible = list.units.length > COLLAPSE_ABOVE;
+    const collapsible =
+        groups.reduce((sum, g) => sum + g.total, 0) > COLLAPSE_ABOVE;
 
     const visible = selected ? groups.filter((g) => g.key === selected) : groups;
 
@@ -100,9 +117,10 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
                             open.includes(group.key)
                         }
                         actions={{
-                            onToggle: collapsible
-                                ? () => toggle(group.key)
-                                : undefined,
+                            onToggle:
+                                collapsible && selected !== group.key
+                                    ? () => toggle(group.key)
+                                    : undefined,
                             onDeleteUnit: list.actions.deleteUnit,
                             onDrop: list.actions.drop,
                         }}

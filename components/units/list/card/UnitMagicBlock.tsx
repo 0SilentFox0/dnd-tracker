@@ -7,10 +7,10 @@ import { BookOpen } from 'lucide-react';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import type { SpellLookup } from '@/lib/hooks/units';
 import { signed } from '@/lib/utils/common/format';
-import type { Spell } from '@/types/spells';
+import type { BookSpell } from '@/types/spells';
 import type { Unit } from '@/types/units';
 
-function resolveSpells(unit: Unit, lookup: SpellLookup): Spell[] {
+function resolveSpells(unit: Unit, lookup: SpellLookup): BookSpell[] {
     const ids = new Set([
         ...(unit.spellcasting?.spells ?? []).map(s => s.spellId),
         ...(unit.knownSpells ?? []),
@@ -19,8 +19,8 @@ function resolveSpells(unit: Unit, lookup: SpellLookup): Spell[] {
     return [...ids].flatMap(id => lookup(id) ?? []);
 }
 
-function byLevel(spells: Spell[]): Array<[number, Spell[]]> {
-    const groups = new Map<number, Spell[]>();
+function byLevel(spells: BookSpell[]): Array<[number, BookSpell[]]> {
+    const groups = new Map<number, BookSpell[]>();
 
     for (const spell of spells)
         groups.set(spell.level, [...(groups.get(spell.level) ?? []), spell]);
@@ -45,6 +45,9 @@ export function UnitMagicBlock({
         () => byLevel(resolveSpells(unit, lookup)),
         [unit, lookup]
     );
+
+    if (!groups.length && spellcasting?.dc == null && spellcasting?.attackBonus == null)
+        return null;
 
     return (
         <section className="space-y-3">

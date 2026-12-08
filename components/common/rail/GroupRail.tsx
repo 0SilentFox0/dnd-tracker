@@ -33,7 +33,7 @@ function flatten(items: RailItem[], depth = 0): SelectOption[] {
     return items.flatMap(item => [
         {
             value: item.key,
-            label: `${' '.repeat(depth)}${item.label} (${item.count})`,
+            label: `${depth ? '\u2514 ' : ''}${item.label} (${item.count})`,
         },
         ...flatten(item.children ?? [], depth + 1),
     ]);
@@ -88,7 +88,10 @@ function dropFor(key: string, drop?: RailDrop) {
             e.preventDefault();
         },
         onDrop: (e: DragEvent) => {
-            if (drop.accepts(e)) drop.onDrop(key, e);
+            if (!drop.accepts(e)) return;
+
+            e.preventDefault();
+            drop.onDrop(key, e);
         },
     };
 }
@@ -101,7 +104,7 @@ function renderItems(
     drop?: RailDrop
 ): ReactNode {
     return items.map(item => (
-        <div key={item.key} role="group">
+        <div key={item.key}>
             <RailRow
                 label={item.label}
                 count={item.count}

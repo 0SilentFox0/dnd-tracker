@@ -12,7 +12,6 @@ export interface SpellCardModel {
     timeLabelKey: string | null;
     range: string | null;
     damage: string | null;
-    duration: string | null;
     components: string | null;
     concentration: boolean;
     ritual: boolean;
@@ -78,7 +77,6 @@ export function spellCardModel(spell: Spell): SpellCardModel {
         timeLabelKey: def.casting?.text ?? def.cost,
         range,
         damage: def.dice > 0 ? `${def.dice}d${def.dieSides ?? 6}${bonus}` : null,
-        duration: null,
         components: componentsOf(spell),
         concentration: def.concentration === true,
         ritual: def.ritual === true,

@@ -70,11 +70,9 @@
       "time": "Casting time",
       "range": "Range",
       "damage": "Damage",
-      "duration": "Duration",
       "components": "Components"
     },
-    "self": "Self",
-    "rangeFt": "{n} ft"
+    "self": "Self"
   },
   "selected": {
     "empty": "The spellbook is empty. Pick spells from the list above.",
@@ -355,7 +353,6 @@
   },
   "catalog": {
     "rail": "Spell groups",
-    "all": "All spells",
-    "level": "Level {level}"
+    "all": "All spells"
   }
 }

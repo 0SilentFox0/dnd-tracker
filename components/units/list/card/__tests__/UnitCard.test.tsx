@@ -52,6 +52,11 @@ describe('UnitCard', () => {
         expect(screen.getByLabelText(/stats\.ac/).textContent).toContain('13');
     });
 
+    it('shows the unit level', () => {
+        ui(unit({ level: 5 }));
+        expect(screen.getByText(/card\.level/)).toBeTruthy();
+    });
+
     it('fits four-digit HP', () => {
         ui(unit({ maxHp: 1230 }));
         expect(screen.getByLabelText(/stats\.hp/).textContent).toContain('1230');

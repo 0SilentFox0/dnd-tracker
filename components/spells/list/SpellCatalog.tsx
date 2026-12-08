@@ -17,7 +17,7 @@ interface SpellCatalogProps {
     list: ReturnType<typeof useSpellsList>;
 }
 
-const SEP = '::';
+const SEP = '\u001f';
 
 export function SpellCatalog({ campaignId, list }: SpellCatalogProps) {
     const t = useTranslations('spells.catalog');
@@ -28,9 +28,11 @@ export function SpellCatalog({ campaignId, list }: SpellCatalogProps) {
 
     const [picked, setPicked] = useState<string | null>(null);
 
-    const [open, setOpen] = useState<string[]>([]);
+    const [openLocal, setOpen] = useState<string[] | null>(null);
 
     const { groups, spellGroups } = list.view;
+
+    const open = openLocal ?? groups.slice(0, 1).map(([name]) => name);
 
     const items: RailItem[] = groups.map(([name, levels]) => ({
         key: name,
@@ -63,8 +65,8 @@ export function SpellCatalog({ campaignId, list }: SpellCatalogProps) {
     const collapsible = total > COLLAPSE_ABOVE && !list.search.isActive;
 
     const toggle = (key: string) =>
-        setOpen((current) =>
-            current.includes(key) ? current.filter((k) => k !== key) : [...current, key]
+        setOpen(
+            open.includes(key) ? open.filter((k) => k !== key) : [...open, key]
         );
 
     return (
@@ -90,7 +92,10 @@ export function SpellCatalog({ campaignId, list }: SpellCatalogProps) {
                         open={!collapsible || selectedGroup === name || open.includes(name)}
                         levelFilter={selectedGroup === name ? levelFilter : null}
                         actions={{
-                            onToggle: collapsible ? () => toggle(name) : undefined,
+                            onToggle:
+                                collapsible && selectedGroup !== name
+                                    ? () => toggle(name)
+                                    : undefined,
                             onRemoveFromGroup: list.actions.removeFromGroup,
                             onMoveToGroup: list.actions.moveToGroup,
                         }}
