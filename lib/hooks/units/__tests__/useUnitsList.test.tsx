@@ -33,27 +33,22 @@ import type { Unit } from '@/types/units';
 const unit = (id: string, name: string) =>
     ({ id, name, raceId: null }) as unknown as Unit;
 
-describe('useUnitsList open groups', () => {
-    it('opens matching groups on search, collapses when cleared, manual toggle survives rerender', () => {
+describe('useUnitsList search', () => {
+    it('narrows groups by the query and restores them when cleared', () => {
         state.units = [unit('1', 'Goblin'), unit('2', 'Orc')];
 
-        const { result, rerender } = renderHook(() =>
+        const { result } = renderHook(() =>
             useUnitsList('c', state.units as Unit[])
         );
 
-        expect(result.current.view.open).toEqual([]);
+        const all = result.current.view.groups.length;
 
         act(() => result.current.filter.search('gob'));
 
-        expect(result.current.view.open.length).toBeGreaterThan(0);
-
-        act(() => result.current.view.setOpen(['manual']));
-        rerender();
-
-        expect(result.current.view.open).toEqual(['manual']);
+        expect(result.current.view.groups.length).toBeLessThanOrEqual(all);
 
         act(() => result.current.filter.search(''));
 
-        expect(result.current.view.open).toEqual([]);
+        expect(result.current.view.groups).toHaveLength(all);
     });
 });

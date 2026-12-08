@@ -38,7 +38,7 @@ function SkillCardShell({
             {children}
         </div>
     ) : (
-        <HudCard className="flex h-full flex-col justify-between p-4">
+        <HudCard className="flex h-full flex-col justify-between bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)] p-4">
             {children}
         </HudCard>
     );

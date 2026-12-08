@@ -16,8 +16,11 @@ import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { SpellIcon } from '@/components/spells/SpellIcon';
+import { cn } from '@/lib/utils';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
 import type { Spell, SpellGroup } from '@/types/spells';
+
+const CARD_BG = 'bg-[color-mix(in_srgb,var(--color-hud-panel)_86%,black)]';
 
 interface SpellCardProps {
     spell: Spell;
@@ -47,7 +50,7 @@ export const SpellCard = memo(function SpellCard({
         <HudCard
             data-tour={dataTour}
             link={{ href, label: spell.name }}
-            className={ORNATE_CARD_CLASS}
+            className={cn(ORNATE_CARD_CLASS, CARD_BG)}
         >
             <OrnateCorners />
             <div className="absolute top-3 right-3 z-10">

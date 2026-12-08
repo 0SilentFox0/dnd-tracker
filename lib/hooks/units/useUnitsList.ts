@@ -17,7 +17,7 @@ import { groupUnitsByRace, raceChips } from '@/lib/utils/units/group-units';
 import type { Race } from '@/types/races';
 import type { Unit } from '@/types/units';
 
-// a fresh [] default each render re-fires the setOpen effect forever while races load
+// stable default: a fresh [] each render would re-run memos while races load
 const NO_RACES: Race[] = [];
 
 export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
@@ -44,8 +44,6 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
 
     const [raceFilter, setRaceFilter] = useState<string[]>([]);
 
-    const [open, setOpen] = useState<string[]>([]);
-
     const labelOf = useGroupLabel();
 
     const allGroups = useMemo(
@@ -66,27 +64,6 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
         activeRaceFilter.length > 0
             ? found.filter((g) => activeRaceFilter.includes(g.key))
             : found;
-
-    const [openInputs, setOpenInputs] = useState({
-        debouncedQuery,
-        units,
-        races,
-    });
-
-    if (
-        openInputs.debouncedQuery !== debouncedQuery ||
-        openInputs.units !== units ||
-        openInputs.races !== races
-    ) {
-        setOpenInputs({ debouncedQuery, units, races });
-        setOpen(
-            debouncedQuery.trim()
-                ? groupUnitsByRace(units, races, debouncedQuery).map(
-                      (g) => g.key
-                  )
-                : []
-        );
-    }
 
     const toggleRace = (key: string) =>
         setRaceFilter((current) =>
@@ -109,7 +86,7 @@ export function useUnitsList(campaignId: string, initialUnits: Unit[]) {
     return {
         units,
         isLoading,
-        view: { groups, chips: raceChips(allGroups, labelOf), open, setOpen },
+        view: { groups, chips: raceChips(allGroups, labelOf) },
         filter: {
             query,
             search: setQuery,

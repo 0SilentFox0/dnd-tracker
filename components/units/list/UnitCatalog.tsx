@@ -7,7 +7,7 @@ import { UnitGroupSection } from './UnitGroupSection';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
-import { COLLAPSE_ABOVE } from '@/lib/constants/list-collapse';
+import { useGroupOpen } from '@/lib/hooks/common';
 import {
     useGroupLabel,
     type useUnitsList,
@@ -43,22 +43,18 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
 
     const lookup = useUnitSpellIndex(campaignId, spellIds);
 
-    const [openLocal, setOpenLocal] = useState<string[] | null>(null);
-
     const [picked, setPicked] = useState<string | null>(null);
 
-    const { groups, open: searchOpen, setOpen: setSearchOpen } = list.view;
-
-    const searching = list.filter.query.trim() !== '';
-
-    const open = searching ? searchOpen : (openLocal ?? groups.slice(0, 1).map((g) => g.key));
-
-    const setOpen = searching ? setSearchOpen : setOpenLocal;
+    const { groups } = list.view;
 
     const selected = groups.some((g) => g.key === picked) ? picked : null;
 
-    const collapsible =
-        groups.reduce((sum, g) => sum + g.total, 0) > COLLAPSE_ABOVE;
+    const { isOpen, toggleOf } = useGroupOpen({
+        keys: groups.map((g) => g.key),
+        total: groups.reduce((sum, g) => sum + g.total, 0),
+        searching: list.filter.query.trim() !== '',
+        selected,
+    });
 
     const visible = selected ? groups.filter((g) => g.key === selected) : groups;
 
@@ -74,11 +70,6 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
             />
         ),
     }));
-
-    const toggle = (key: string) =>
-        setOpen(
-            open.includes(key) ? open.filter((k) => k !== key) : [...open, key]
-        );
 
     return (
         <div className="gap-6 space-y-4 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:space-y-0">
@@ -111,16 +102,9 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
                         group={group}
                         campaignId={campaignId}
                         spellLookup={lookup}
-                        open={
-                            !collapsible ||
-                            selected === group.key ||
-                            open.includes(group.key)
-                        }
+                        open={isOpen(group.key)}
                         actions={{
-                            onToggle:
-                                collapsible && selected !== group.key
-                                    ? () => toggle(group.key)
-                                    : undefined,
+                            onToggle: toggleOf(group.key),
                             onDeleteUnit: list.actions.deleteUnit,
                             onDrop: list.actions.drop,
                         }}

@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Edit, Trash2, X } from 'lucide-react';
+import { Edit, Trash2, X } from 'lucide-react';
 
 import { SpellCard } from './card/SpellCard';
 
@@ -10,14 +10,13 @@ import { RenameGroupDialog } from '@/components/common/dialogs/RenameGroupDialog
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { groupRenameParts } from '@/components/common/entity/group-rename';
 import { Reveal } from '@/components/common/entity/Reveal';
-import { HudButton } from '@/components/hud/HudButton';
+import { GroupHeader } from '@/components/common/rail/GroupHeader';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useConfirm } from '@/lib/hooks/common';
 import { useDeleteSpellsByLevel, useSpellGroupActions } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { cn } from '@/lib/utils';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
 import type { Spell, SpellGroup } from '@/types/spells';
@@ -158,56 +157,29 @@ export const SpellGroupSection = memo(function SpellGroupSection({
             ? group.levels
             : group.levels.filter(([level]) => level === levelFilter);
 
-    const heading = (
-        <>
-            <Icon aria-hidden className="size-6 shrink-0 text-hud-muted" />
-            <span className="min-w-0 flex-1">
-                <span className="hud-sc block truncate text-lg text-hud-ink">
-                    {displayName}
-                </span>
-                <span className="text-sm text-hud-muted">
-                    {t('list.count', { count: total })}
-                </span>
-            </span>
-        </>
-    );
-
     return (
         <section
             data-tour={tour ? 'libraries.group' : undefined}
             className="scroll-mt-24"
         >
-            <div className="ds-panel flex items-center gap-2 rounded-xl px-3 py-2">
-                {actions.onToggle ? (
-                    <HudButton
-                        aria-expanded={open}
-                        onClick={actions.onToggle}
-                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                    >
-                        {heading}
-                        <ChevronDown
-                            aria-hidden
-                            className={cn(
-                                'size-4 text-hud-muted transition-transform',
-                                open && 'rotate-180'
-                            )}
+            <GroupHeader
+                icon={<Icon aria-hidden className="size-6 shrink-0 text-hud-muted" />}
+                title={displayName}
+                subtitle={t('list.count', { count: total })}
+                open={open}
+                onToggle={actions.onToggle}
+                trailing={
+                    menu && (
+                        <ActionsMenu
+                            label={t('groupActions.menu')}
+                            actions={[
+                                { label: t('groupActions.rename'), icon: Edit, onSelect: menu.onRename },
+                                { label: t('groupActions.removeAll'), icon: X, onSelect: menu.onRemoveAll },
+                            ]}
                         />
-                    </HudButton>
-                ) : (
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                        {heading}
-                    </div>
-                )}
-                {menu && (
-                    <ActionsMenu
-                        label={t('groupActions.menu')}
-                        actions={[
-                            { label: t('groupActions.rename'), icon: Edit, onSelect: menu.onRename },
-                            { label: t('groupActions.removeAll'), icon: X, onSelect: menu.onRemoveAll },
-                        ]}
-                    />
-                )}
-            </div>
+                    )
+                }
+            />
             <RenameGroupDialog groupName={group.name} {...renameDialog} />
             <Reveal open={open}>
                 {levels.length === 0 ? (

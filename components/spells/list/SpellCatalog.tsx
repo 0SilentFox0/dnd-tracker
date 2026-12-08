@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { SpellGroupSection } from './SpellGroupSection';
 
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
-import { COLLAPSE_ABOVE } from '@/lib/constants/list-collapse';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { useGroupOpen } from '@/lib/hooks/common';
 import type { useSpellsList } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
@@ -28,11 +28,7 @@ export function SpellCatalog({ campaignId, list }: SpellCatalogProps) {
 
     const [picked, setPicked] = useState<string | null>(null);
 
-    const [openLocal, setOpen] = useState<string[] | null>(null);
-
     const { groups, spellGroups } = list.view;
-
-    const open = openLocal ?? groups.slice(0, 1).map(([name]) => name);
 
     const items: RailItem[] = groups.map(([name, levels]) => ({
         key: name,
@@ -60,14 +56,12 @@ export function SpellCatalog({ campaignId, list }: SpellCatalogProps) {
 
     const visible = selectedGroup ? groups.filter(([name]) => name === selectedGroup) : groups;
 
-    const total = items.reduce((sum, item) => sum + item.count, 0);
-
-    const collapsible = total > COLLAPSE_ABOVE && !list.search.isActive;
-
-    const toggle = (key: string) =>
-        setOpen(
-            open.includes(key) ? open.filter((k) => k !== key) : [...open, key]
-        );
+    const { isOpen, toggleOf } = useGroupOpen({
+        keys: groups.map(([name]) => name),
+        total: items.reduce((sum, item) => sum + item.count, 0),
+        searching: list.search.isActive,
+        selected: selectedGroup,
+    });
 
     return (
         <div className="gap-6 space-y-4 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:space-y-0">
@@ -89,13 +83,10 @@ export function SpellCatalog({ campaignId, list }: SpellCatalogProps) {
                         group={{ name, levels }}
                         campaignId={campaignId}
                         spellGroups={spellGroups}
-                        open={!collapsible || selectedGroup === name || open.includes(name)}
+                        open={isOpen(name)}
                         levelFilter={selectedGroup === name ? levelFilter : null}
                         actions={{
-                            onToggle:
-                                collapsible && selectedGroup !== name
-                                    ? () => toggle(name)
-                                    : undefined,
+                            onToggle: toggleOf(name),
                             onRemoveFromGroup: list.actions.removeFromGroup,
                             onMoveToGroup: list.actions.moveToGroup,
                         }}

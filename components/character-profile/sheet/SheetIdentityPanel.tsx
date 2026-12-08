@@ -176,7 +176,7 @@ export function SheetIdentityPanel({
                             ]}
                         />
                     </header>
-                    {!Ui.hideProgression && <SheetVitals card />}
+                    <SheetVitals card />
                 </div>
                 {badge && <div className="col-span-full mt-4">{badge}</div>}
                 {children && (
