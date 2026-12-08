@@ -14,7 +14,6 @@
     "delete": "Delete",
     "deleteTitle": "Delete \"{name}\"?",
     "icon": "Icon",
-    "usedIn": "Used in presets: {presets}",
     "deleteUsed": "Delete \"{name}\"? It is used in: {presets}. Those slots will be cleared."
   },
   "upload": {
@@ -102,6 +101,5 @@
   "starter": {
     "battle": "Battle",
     "ambience": "Ambience"
-  },
-  "noPresets": "No presets yet"
+  }
 }

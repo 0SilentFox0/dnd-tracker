@@ -14,7 +14,6 @@
     "delete": "Видалити",
     "deleteTitle": "Видалити «{name}»?",
     "icon": "Іконка",
-    "usedIn": "Використовується в пресетах: {presets}",
     "deleteUsed": "Видалити «{name}»? Звук є в: {presets}. Ці слоти буде очищено."
   },
   "upload": {
@@ -102,6 +101,5 @@
   "starter": {
     "battle": "Бій",
     "ambience": "Атмосфера"
-  },
-  "noPresets": "Пресетів ще немає"
+  }
 }

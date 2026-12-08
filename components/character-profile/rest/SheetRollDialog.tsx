@@ -124,11 +124,12 @@ export function SheetRollDialog({
 
     const notify = useNotify();
 
+    const hasRerollToken = !!(Ui.rerollToken && sheet.rest?.inspiration);
+
     const instant =
         !!request &&
         request.subject.kind !== 'test' &&
-        (request.subject.kind === 'damage' ||
-            !(Ui.rerollToken && sheet.rest?.inspiration));
+        (request.subject.kind === 'damage' || !hasRerollToken);
 
     const reset = () => {
         setRolling(false);
@@ -279,7 +280,7 @@ export function SheetRollDialog({
                 }
             >
                 {Ui.rerollToken &&
-                    sheet.rest?.inspiration &&
+                    hasRerollToken &&
                     !result &&
                     request?.subject.kind !== 'test' &&
                     request?.subject.kind !== 'damage' && (
