@@ -258,3 +258,4 @@ html[data-palette="parchment"] .game-shell-mobile-actions a[data-slot="header-pi
 .ds-setting-rows > [data-slot="switch-field"] { flex-direction: row-reverse; justify-content: space-between; }
 .ds-setting-rows > [data-slot="form-field"] { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 16px; }
 @media (max-width: 399px) { .ds-setting-rows > [data-slot="form-field"] { grid-template-columns: 1fr; } }
+.hud-num.hud-stat { font-family: var(--font-title), Georgia, serif; font-weight: 600; }

@@ -4,27 +4,27 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Eye, Footprints, type LucideIcon, Skull, Star, Swords, Target, Zap } from 'lucide-react';
 
-import { HeartBadge, HexBadge, ShieldBadge } from '@/components/common/badges';
+import { HeartBadge, ShieldBadge, TallHexBadge } from '@/components/common/badges';
 import { cn } from '@/lib/utils';
 import { signed } from '@/lib/utils/common/format';
 import type { UnitCardModel } from '@/lib/utils/units/card-model';
 
-const RULE = 'mt-3 border-t border-hud-faint-deco/40 pt-3';
+const RULE = 'mt-4 border-t border-hud-faint-deco/50 pt-4';
 
 function Stat({ caption, children }: { caption: string; children: ReactNode }) {
     return (
         <div className="flex min-w-0 flex-col items-center gap-1">
             {children}
-            <span className="truncate text-xs text-hud-muted">{caption}</span>
+            <span className="truncate text-sm text-hud-muted">{caption}</span>
         </div>
     );
 }
 
 function IconValue({ icon: Icon, value }: { icon: LucideIcon; value: ReactNode }) {
     return (
-        <span className="flex h-[51px] flex-col items-center justify-end gap-1">
-            <Icon aria-hidden className="size-5 text-hud-muted" />
-            <b className="hud-num text-xl leading-none text-hud-ink">{value}</b>
+        <span className="flex h-25 flex-col items-center justify-end gap-2">
+            <Icon aria-hidden className="size-7 text-hud-muted" />
+            <b className="hud-num hud-stat text-2xl leading-none text-hud-ink">{value}</b>
         </span>
     );
 }
@@ -41,15 +41,15 @@ function SideValue({
     accent?: boolean;
 }) {
     return (
-        <div className="flex min-w-0 flex-col items-center gap-1">
-            <span className="flex items-center gap-2">
-                <Icon
-                    aria-hidden
-                    className={cn('size-6 text-hud-muted', accent && 'text-hud-accent-fg')}
-                />
-                <b className="hud-num text-xl leading-none text-hud-ink">{value}</b>
-            </span>
-            <span className="truncate text-xs text-hud-muted">{caption}</span>
+        <div className="flex min-w-0 items-start gap-3">
+            <Icon
+                aria-hidden
+                className={cn('mt-0.5 size-8 shrink-0 text-hud-muted', accent && 'text-hud-accent-fg')}
+            />
+            <div className="flex min-w-0 flex-col">
+                <b className="hud-num hud-stat text-2xl leading-none text-hud-ink">{value}</b>
+                <span className="truncate text-sm text-hud-muted">{caption}</span>
+            </div>
         </div>
     );
 }
@@ -83,48 +83,47 @@ export function UnitCardStats({ model }: { model: UnitCardModel }) {
     ].filter(Boolean);
 
     return (
-        <div className="min-w-0 rounded-xl border border-hud-accent/30 bg-hud-field/40 p-3 @3xl:w-88">
-            <div className="grid grid-cols-4 items-end gap-2">
-                <Stat caption={t('hp')}>
-                    <HeartBadge value={model.hp} label={t('hp')} />
-                </Stat>
-                <Stat caption={t('ac')}>
-                    <ShieldBadge value={model.ac} label={t('ac')} />
-                </Stat>
-                <Stat caption={t('initiative')}>
-                    <IconValue icon={Zap} value={signed(stats.initiative)} />
-                </Stat>
-                <Stat caption={t('speed')}>
-                    <IconValue icon={Footprints} value={stats.speed} />
-                </Stat>
+        <div className="min-w-0 rounded-xl border border-hud-accent/25 bg-hud-field/40 p-4 @5xl:w-104">
+            <div className="flex items-end justify-between gap-3">
+                <div className="flex shrink-0 items-end gap-3">
+                    <Stat caption={t('hp')}>
+                        <HeartBadge size="lg" value={model.hp} label={t('hp')} />
+                    </Stat>
+                    <Stat caption={t('ac')}>
+                        <ShieldBadge size="lg" value={model.ac} label={t('ac')} />
+                    </Stat>
+                </div>
+                <div className="grid min-w-0 flex-1 grid-cols-2 divide-x divide-hud-faint-deco/50 self-stretch">
+                    <Stat caption={t('initiative')}>
+                        <IconValue icon={Zap} value={signed(stats.initiative)} />
+                    </Stat>
+                    <Stat caption={t('speed')}>
+                        <IconValue icon={Footprints} value={stats.speed} />
+                    </Stat>
+                </div>
             </div>
             {secondary.length > 0 && (
-                <div className={cn(RULE, 'flex flex-wrap justify-around gap-3')}>
-                    {secondary}
-                </div>
+                <div className={cn(RULE, 'flex flex-wrap justify-around gap-4')}>{secondary}</div>
             )}
-            <div className={cn(RULE, 'grid grid-cols-6 gap-1')}>
+            <div className={cn(RULE, 'grid grid-cols-6 gap-1.5')}>
                 {model.abilities.map(a => (
-                    <div key={a.key} className="flex flex-col items-center">
-                        <HexBadge
-                            value={signed(a.mod)}
-                            label={tg(`${a.key}.label`)}
-                            tone={a.high ? 'accent' : 'neutral'}
-                        />
-                        <span className="hud-num text-xs text-hud-muted">
-                            {tg(`${a.key}.short`)}
-                        </span>
-                        <span className="hud-num text-xs text-hud-muted">{a.score}</span>
-                    </div>
+                    <TallHexBadge
+                        key={a.key}
+                        value={signed(a.mod)}
+                        label={tg(`${a.key}.label`)}
+                        short={tg(`${a.key}.short`)}
+                        score={a.score}
+                        tone={a.high ? 'accent' : 'neutral'}
+                    />
                 ))}
             </div>
             {primary && (
                 <div className={cn(RULE, 'flex items-center gap-3')}>
-                    <span className="hud-num rounded-lg border border-hud-accent px-3 py-1.5 text-lg text-hud-accent-fg">
+                    <span className="hud-num hud-stat rounded-lg border border-hud-accent px-4 py-2 text-2xl leading-none text-hud-accent-fg">
                         {signed(primary.toHit)}
                     </span>
-                    <PrimaryIcon aria-hidden className="size-5 shrink-0 text-hud-muted" />
-                    <span className="hud-num min-w-0 text-lg break-words text-hud-ink">
+                    <PrimaryIcon aria-hidden className="size-6 shrink-0 text-hud-muted" />
+                    <span className="hud-num hud-stat min-w-0 text-xl break-words text-hud-ink">
                         {primary.damage} {primary.damageType}
                     </span>
                 </div>

@@ -19,4 +19,18 @@ describe('IconStatRow', () => {
         expect(screen.getByText('+2')).toBeTruthy();
         expect(screen.getByText('1/4').className).toContain('text-hud-accent-fg');
     });
+
+    it('clamps long values and exposes the full text as a title', () => {
+        render(
+            <IconStatRow
+                items={[{ icon: Zap, value: 'Concentration, up to 1 minute', label: 'Duration' }]}
+            />
+        );
+
+        const value = screen.getByText('Concentration, up to 1 minute');
+
+        expect(value.getAttribute('title')).toBe('Concentration, up to 1 minute');
+        expect(value.className).toContain('line-clamp-2');
+        expect(value.className).toContain('max-w-32');
+    });
 });

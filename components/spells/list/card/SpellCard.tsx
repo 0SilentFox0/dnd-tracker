@@ -2,6 +2,7 @@
 
 import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
+import { BookOpen } from 'lucide-react';
 
 import { SpellCardHeader } from './SpellCardHeader';
 import { SpellCardMenu } from './SpellCardMenu';
@@ -12,6 +13,7 @@ import { SpellClasses } from './SpellClasses';
 import { HexBadge } from '@/components/common/badges';
 import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
+import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
@@ -47,7 +49,8 @@ export const SpellCard = memo(function SpellCard({
             link={{ href, label: spell.name }}
             className={ORNATE_CARD_CLASS}
         >
-            <div className="absolute top-2 right-2 z-10">
+            <OrnateCorners />
+            <div className="absolute top-3 right-3 z-10">
                 <SpellCardMenu
                     spell={spell}
                     href={href}
@@ -55,7 +58,7 @@ export const SpellCard = memo(function SpellCard({
                     actions={actions}
                 />
             </div>
-            <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 p-4 @3xl:grid-cols-[10rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 p-5 pb-9 @3xl:grid-cols-[10rem_minmax(0,1fr)]">
                 <EntityPortrait
                     src={model.icon}
                     name={model.name}
@@ -71,10 +74,16 @@ export const SpellCard = memo(function SpellCard({
                     }
                 />
                 <div className="min-w-0 space-y-4">
-                    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pr-12">
                         <SpellCardHeader model={model} />
                         <SpellCardStats model={model} />
                     </div>
+                    {model.material && (
+                        <p className="flex items-start gap-2 text-sm break-words text-hud-muted">
+                            <BookOpen aria-hidden className="mt-0.5 size-4 shrink-0" />
+                            <span className="min-w-0">{model.material}</span>
+                        </p>
+                    )}
                     {model.lead && (
                         <p className="line-clamp-4 text-base text-hud-ink/90">{model.lead}</p>
                     )}

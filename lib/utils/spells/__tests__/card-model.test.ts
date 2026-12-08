@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { spellCardModel } from '../card-model';
+import { spellCardModel, splitComponents, splitDuration } from '../card-model';
 
 import type { Spell } from '@/types/spells';
 
@@ -90,9 +90,53 @@ describe('spellCardModel from the imported header', () => {
         expect(m.timeLabelKey).toBe('Action');
         expect(m.range).toBe('30 feet');
         expect(m.duration).toBe('1 hour');
-        expect(m.components).toBe('V, S, M (a pinch of dust)');
+        expect(m.components).toBe('V, S, M');
+        expect(m.material).toBe('a pinch of dust');
         expect(m.school).toBe('Level 1 Abjuration');
         expect(m.classes).toEqual(['Wizard']);
         expect(m.lead).toBe('A shimmering field.');
+    });
+});
+
+describe('splitDuration', () => {
+    it('splits English concentration', () => {
+        expect(splitDuration('Concentration, up to 1 minute')).toEqual({
+            duration: '1 minute',
+            concentration: true,
+        });
+    });
+
+    it('splits Ukrainian concentration', () => {
+        expect(splitDuration('Концентрація, до 1 хвилини')).toEqual({
+            duration: '1 хвилини',
+            concentration: true,
+        });
+    });
+
+    it('keeps plain durations', () => {
+        expect(splitDuration('1 hour')).toEqual({ duration: '1 hour', concentration: false });
+        expect(splitDuration(null)).toEqual({ duration: null, concentration: false });
+    });
+
+    it('sets the model concentration flag', () => {
+        const m = spellCardModel(
+            spell({ description: 'Level 1 Abjuration · Casting Time: Action · Range: 30 feet · Components: V, S · Duration: Concentration, up to 1 minute · Classes: Wizard\n\nText.' })
+        );
+
+        expect(m.concentration).toBe(true);
+        expect(m.duration).toBe('1 minute');
+    });
+});
+
+describe('splitComponents', () => {
+    it('extracts the material text', () => {
+        expect(splitComponents('V, S, M (a bell and silver wire)')).toEqual({
+            components: 'V, S, M',
+            material: 'a bell and silver wire',
+        });
+    });
+
+    it('keeps components without parentheses', () => {
+        expect(splitComponents('V, S')).toEqual({ components: 'V, S', material: null });
     });
 });

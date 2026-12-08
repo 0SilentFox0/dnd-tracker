@@ -18,6 +18,7 @@ export interface SpellCardModel {
     duration: string | null;
     damage: string | null;
     components: string | null;
+    material: string | null;
     concentration: boolean;
     ritual: boolean;
     classes: string[];
@@ -34,6 +35,40 @@ function leadOf(description: string | null): string | null {
     const plain = spellDescriptionBody(description).replace(MARKUP, '').trim();
 
     return plain.split(SENTENCE_END)[0]?.trim() || null;
+}
+
+const CONCENTRATION = /^(?:concentration|концентрація)\s*,?\s*(?:up\s+to|до)\s+(.+)$/i;
+
+export function splitDuration(raw: string | null): {
+    duration: string | null;
+    concentration: boolean;
+} {
+    const text = raw?.trim();
+
+    if (!text) return { duration: null, concentration: false };
+
+    const match = CONCENTRATION.exec(text);
+
+    return match
+        ? { duration: match[1].trim(), concentration: true }
+        : { duration: text, concentration: false };
+}
+
+const MATERIAL = /^([^(]*?)\s*\(([^]*)\)\s*$/;
+
+export function splitComponents(raw: string | null): {
+    components: string | null;
+    material: string | null;
+} {
+    const text = raw?.trim();
+
+    if (!text) return { components: null, material: null };
+
+    const match = MATERIAL.exec(text);
+
+    if (!match) return { components: text, material: null };
+
+    return { components: match[1].trim() || null, material: match[2].trim() || null };
 }
 
 function componentsOf(spell: Spell): string | null {
@@ -77,6 +112,10 @@ export function spellCardModel(spell: Spell): SpellCardModel {
         ? spellHeaderFacts(spell.description)
         : null;
 
+    const { duration, concentration } = splitDuration(header?.duration || null);
+
+    const { components, material } = splitComponents(header?.components || componentsOf(spell));
+
     return {
         id: spell.id,
         name: spell.name,
@@ -87,10 +126,11 @@ export function spellCardModel(spell: Spell): SpellCardModel {
         lead: leadOf(spell.description),
         timeLabelKey: header?.time || (def.casting?.text ?? def.cost),
         range: header?.range || range,
-        duration: header?.duration || null,
+        duration,
         damage: def.dice > 0 ? `${def.dice}d${def.dieSides ?? 6}${bonus}` : null,
-        components: header?.components || componentsOf(spell),
-        concentration: def.concentration === true,
+        components,
+        material,
+        concentration: def.concentration === true || concentration,
         ritual: def.ritual === true,
         meta: {
             targetKind: def.targeting.kind,

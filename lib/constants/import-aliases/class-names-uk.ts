@@ -1,0 +1,15 @@
+export const CLASS_NAMES_UK = {
+    bard: ['бард'],
+    cleric: ['жрець', 'клірик'],
+    druid: ['друїд'],
+    paladin: ['паладин'],
+    ranger: ['рейнджер'],
+    wizard: ['чарівник', 'маг'],
+    sorcerer: ['чародій'],
+    warlock: ['чорнокнижник'],
+    rogue: ['плут'],
+    fighter: ['воїн'],
+    barbarian: ['варвар'],
+    monk: ['монах'],
+    artificer: ['винахідник'],
+} as const;

@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { GraduationCap } from 'lucide-react';
 
 import { IconChip } from '@/components/common/entity/IconChip';
+import { classIcon } from '@/lib/constants/class-icons';
 
 export function SpellClasses({ classes }: { classes: string[] }) {
     const t = useTranslations('spells.card');
@@ -16,7 +16,7 @@ export function SpellClasses({ classes }: { classes: string[] }) {
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {classes.map((name) => (
                     <li key={name}>
-                        <IconChip icon={GraduationCap} label={name} />
+                        <IconChip icon={classIcon(name)} label={name} />
                     </li>
                 ))}
             </ul>

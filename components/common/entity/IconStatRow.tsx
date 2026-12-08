@@ -36,8 +36,9 @@ export function IconStatRow({
                         )}
                     />
                     <b
+                        title={typeof value === 'string' || typeof value === 'number' ? String(value) : undefined}
                         className={cn(
-                            'hud-num text-center text-lg leading-none break-words text-hud-ink',
+                            'hud-num line-clamp-2 max-w-32 text-center text-lg leading-tight break-words text-balance text-hud-ink',
                             tone === 'accent' && 'text-hud-accent-fg'
                         )}
                     >

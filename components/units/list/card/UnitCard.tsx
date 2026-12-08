@@ -15,6 +15,7 @@ import { HexBadge } from '@/components/common/badges';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
+import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { useConfirm } from '@/lib/hooks/common';
 import type { SpellLookup } from '@/lib/hooks/units';
@@ -63,16 +64,17 @@ export const UnitCard = memo(function UnitCard({
 
     return (
         <HudCard link={{ href, label: unit.name }} className={ORNATE_CARD_CLASS}>
+            <OrnateCorners />
             <div
                 data-testid="unit-card-drag"
                 draggable
                 onDragStart={handleDragStart}
                 title={t('dragTitle')}
-                className="absolute top-2 left-2 z-10 cursor-grab touch-none text-hud-ink drop-shadow hover:text-hud-accent-fg active:cursor-grabbing"
+                className="absolute top-3 left-3 z-10 cursor-grab touch-none text-hud-ink drop-shadow hover:text-hud-accent-fg active:cursor-grabbing"
             >
                 <GripVertical aria-hidden className="size-4" />
             </div>
-            <div className="absolute top-2 right-2 z-10">
+            <div className="absolute top-3 right-3 z-10">
                 <ActionsMenu
                     label={t('actions.menu')}
                     stopPropagation
@@ -90,20 +92,19 @@ export const UnitCard = memo(function UnitCard({
                     ]}
                 />
             </div>
-            <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-4 @3xl:grid-cols-[10rem_minmax(0,1fr)_auto]">
+            <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 pb-7 @3xl:grid-cols-[10rem_minmax(0,1fr)] @5xl:grid-cols-[10rem_minmax(0,1fr)_auto]">
                 <EntityPortrait
                     arched
                     src={model.avatar}
                     name={model.name}
-                    className="row-span-2 @3xl:row-span-1"
-                    badge={
+                                        badge={
                         model.stats.cr === null ? undefined : (
                             <HexBadge
                                 value={model.stats.cr}
                                 label={`${t('stats.cr')} ${model.stats.cr}`}
                                 tone="accent"
                                 caption={{ text: t('stats.cr') }}
-                                className="size-16"
+                                className="size-14"
                             />
                         )
                     }
@@ -114,11 +115,11 @@ export const UnitCard = memo(function UnitCard({
                     <UnitFacts facts={model.facts} />
                     <UnitTraitRows traits={model.traits} />
                 </div>
-                <div className="col-span-2 @3xl:col-span-1">
+                <div className="col-span-2 @5xl:col-span-1">
                     <UnitCardStats model={model} />
                 </div>
                 {model.hasMagic && spellLookup && (
-                    <div className="col-span-2 @3xl:col-span-3">
+                    <div className="col-span-2 @5xl:col-span-3">
                         <UnitMagicBlock unit={unit} lookup={spellLookup} />
                     </div>
                 )}

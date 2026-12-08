@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 interface BadgeFrameProps {
     value: number | string;
     label?: string;
-    shape: { viewBox: string; path: string };
+    shape: { viewBox: string; path: string; inner?: string };
     className: string;
     shapeClassName?: string;
     valueClassName?: string;
@@ -40,6 +40,9 @@ export function BadgeFrame({
                 strokeWidth={1.5}
             >
                 <path d={shape.path} />
+                {shape.inner && (
+                    <path d={shape.inner} className="fill-none stroke-hud-accent/40" strokeWidth={1} />
+                )}
             </svg>
             <span className="relative flex flex-col items-center gap-0.5">
                 {caption && !caption.below && (
