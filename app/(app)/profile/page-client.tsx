@@ -7,7 +7,6 @@ import { ProfileAccountActions } from '@/components/profile/ProfileAccountAction
 import { ProfileCampaigns } from '@/components/profile/ProfileCampaigns';
 import { ProfileHeroCard } from '@/components/profile/ProfileHeroCard';
 import { ProfileHeroes } from '@/components/profile/ProfileHeroes';
-import { ProfileQuickSettings } from '@/components/profile/ProfileQuickSettings';
 import { useSessionUser } from '@/lib/hooks/auth';
 import type { ProfileSummary } from '@/types/profile';
 
@@ -33,7 +32,6 @@ export function ProfileClient({ profile }: { profile: Profile }) {
                     <ProfileHeroes heroes={summary.recentCharacters} />
                 </div>
                 <div className="min-w-0 space-y-4">
-                    <ProfileQuickSettings />
                     <ProfileAccountActions />
                 </div>
             </div>
