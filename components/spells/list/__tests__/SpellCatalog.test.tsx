@@ -53,7 +53,9 @@ describe('SpellCatalog', () => {
     it('shows rail counts for groups and levels', () => {
         setup(SMALL);
         expect(screen.getByRole('treeitem', { name: /Evocation/ }).textContent).toContain('3');
-        expect(screen.getAllByRole('treeitem').length).toBeGreaterThanOrEqual(5);
+        expect(screen.getAllByRole('treeitem')).toHaveLength(3);
+        fireEvent.click(screen.getByRole('button', { name: /Evocation/ }));
+        expect(screen.getAllByRole('treeitem')).toHaveLength(5);
     });
 
     it('renders all cards for a small catalog', () => {
@@ -63,6 +65,7 @@ describe('SpellCatalog', () => {
 
     it('filters to one level when a level child is selected', () => {
         setup(SMALL);
+        fireEvent.click(screen.getByRole('button', { name: /Evocation/ }));
         fireEvent.click(screen.getByRole('treeitem', { name: /spellLevels\.3/ }));
         expect(screen.getAllByTestId('spell-card')).toHaveLength(1);
     });
@@ -80,7 +83,11 @@ describe('SpellCatalog', () => {
             ['Evocation', [[1, mk(40, 'e', 1)]]],
             ['Necromancy', [[1, mk(30, 'n', 1)]]],
         ]);
-        fireEvent.click(screen.getAllByRole('button', { expanded: false })[0]);
+        fireEvent.click(
+            screen
+                .getAllByRole('button', { expanded: false })
+                .filter((b) => !b.hasAttribute('aria-label'))[0]
+        );
         expect(screen.getAllByTestId('spell-card')).toHaveLength(70);
     });
 

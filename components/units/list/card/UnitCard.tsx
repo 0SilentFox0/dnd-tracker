@@ -7,6 +7,7 @@ import { ExternalLink, GripVertical, Trash2 } from 'lucide-react';
 import { UnitActionRows } from './UnitActionRows';
 import { UnitCardHeader } from './UnitCardHeader';
 import { UnitCardStats } from './UnitCardStats';
+import { UnitFacts } from './UnitFacts';
 import { UnitMagicBlock } from './UnitMagicBlock';
 import { UnitTraitRows } from './UnitTraitRows';
 
@@ -60,7 +61,7 @@ export const UnitCard = memo(function UnitCard({
     return (
         <HudCard
             link={{ href, label: unit.name }}
-            className="group/card relative space-y-4 p-4"
+            className="group/card relative space-y-4 p-4 pb-12"
         >
             <div
                 data-testid="unit-card-drag"
@@ -74,11 +75,12 @@ export const UnitCard = memo(function UnitCard({
             <UnitCardHeader model={model} />
             <UnitCardStats model={model} />
             <UnitActionRows actions={model.actions} />
+            <UnitFacts facts={model.facts} />
             <UnitTraitRows traits={model.traits} />
             {model.hasMagic && spellLookup && (
                 <UnitMagicBlock unit={unit} lookup={spellLookup} />
             )}
-            <div className="relative z-10 flex justify-end opacity-100 transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100">
+            <div className="absolute right-2 bottom-2 z-10 opacity-100 transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100">
                 <ActionsMenu
                     label={t('actions.menu')}
                     stopPropagation

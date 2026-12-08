@@ -21,6 +21,7 @@ export interface SpellCardModel {
     concentration: boolean;
     ritual: boolean;
     classes: string[];
+    meta: { targetKind: string; dice: number; save: string | null };
 }
 
 const SENTENCE_END = /(?<=[.!?])\s/;
@@ -91,6 +92,11 @@ export function spellCardModel(spell: Spell): SpellCardModel {
         components: header?.components || componentsOf(spell),
         concentration: def.concentration === true,
         ritual: def.ritual === true,
+        meta: {
+            targetKind: def.targeting.kind,
+            dice: def.dice,
+            save: def.resolution.kind === 'save' ? def.resolution.ability : null,
+        },
         classes: spell.lists?.length ? spell.lists : (header?.classes ?? []),
     };
 }

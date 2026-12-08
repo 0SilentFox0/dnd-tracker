@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { Copy } from 'lucide-react';
 
+import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { useContentCopyCampaigns } from '@/lib/hooks/content-copy';
 import type { ContentCopyKind } from '@/types/content-copy';
@@ -33,11 +34,12 @@ export function ContentCopyButton({
         <>
             <Button
                 variant="outline"
-                className="text-xs whitespace-nowrap sm:text-sm"
+                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                title={t('button')}
                 onClick={() => setOpen(true)}
             >
                 <Copy className="h-4 w-4" />
-                {t('button')}
+                <ActionLabel>{t('button')}</ActionLabel>
             </Button>
             {open && (
                 <ContentCopyDialog

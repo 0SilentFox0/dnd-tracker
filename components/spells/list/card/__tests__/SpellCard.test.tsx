@@ -48,6 +48,21 @@ describe('SpellCard', () => {
         expect(screen.getByText('A bright streak flashes.')).toBeTruthy();
     });
 
+    it('marks group, target, dice and save as labelled icons', () => {
+        setup(spell({ dice: 8, targeting: { kind: 'enemy' }, resolution: { kind: 'save', ability: 'dexterity', onSuccess: 'half' } }));
+        expect(screen.getByLabelText(/Evocation/)).toBeTruthy();
+        expect(screen.getByLabelText(/meta\.target\.enemy/)).toBeTruthy();
+        expect(screen.getByLabelText(/meta\.dice/).textContent).toContain('8');
+        expect(screen.getByLabelText(/meta\.save/)).toBeTruthy();
+    });
+
+    it('shows no dice or save icon for utility spells', () => {
+        setup(spell({ dice: 0, targeting: { kind: 'self' } }));
+        expect(screen.queryByLabelText(/meta\.dice/)).toBeNull();
+        expect(screen.queryByLabelText(/meta\.save/)).toBeNull();
+        expect(screen.getByLabelText(/meta\.target\.self/)).toBeTruthy();
+    });
+
     it('omits stat items that are unknown', () => {
         setup(spell({ dice: 0, componentFlags: null, components: null }));
         expect(screen.queryByText(/stats\.damage/)).toBeNull();

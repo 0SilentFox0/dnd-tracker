@@ -57,6 +57,18 @@ describe('UnitCard', () => {
         expect(screen.getByText(/card\.level/)).toBeTruthy();
     });
 
+    it('shows immunities, multiattack and legendary actions as facts', () => {
+        ui(unit({ immunities: ['poison'], multiattack: 2, legendaryActions: 3 }));
+        expect(screen.getByText(/card\.facts\.immunities/)).toBeTruthy();
+        expect(screen.getByText(/card\.facts\.multiattack/)).toBeTruthy();
+        expect(screen.getByText(/card\.facts\.legendary/)).toBeTruthy();
+    });
+
+    it('omits the facts line when there is nothing to show', () => {
+        ui(unit());
+        expect(screen.queryByText(/card\.facts/)).toBeNull();
+    });
+
     it('fits four-digit HP', () => {
         ui(unit({ maxHp: 1230 }));
         expect(screen.getByLabelText(/stats\.hp/).textContent).toContain('1230');

@@ -2,7 +2,9 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Trash2 } from 'lucide-react';
 
+import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
@@ -33,7 +35,7 @@ export function DeleteAllButton({
 
     const { description, label = t('label'), title } = texts;
 
-    const { variant = 'solid', icon } = view ?? {};
+    const { variant = 'solid', icon = <Trash2 className="size-4" /> } = view ?? {};
 
     if (count === 0) return null;
 
@@ -54,13 +56,15 @@ export function DeleteAllButton({
             variant={variant === 'solid' ? 'destructive' : 'outline'}
             className={cn(
                 'text-xs whitespace-nowrap sm:text-sm',
+                ICON_BELOW_LG,
                 variant === 'soft' && SOFT
             )}
             disabled={status?.isPending}
+            title={label}
             onClick={() => void ask()}
         >
             {icon}
-            {label}
+            <ActionLabel>{label}</ActionLabel>
         </Button>
     );
 }

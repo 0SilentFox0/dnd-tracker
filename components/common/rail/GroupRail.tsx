@@ -1,6 +1,7 @@
 'use client';
 
-import type { DragEvent, ReactNode } from 'react';
+import { type DragEvent, type ReactNode, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 
 import { HudButton } from '@/components/hud/HudButton';
 import { SelectField, type SelectOption } from '@/components/ui/select-field';
@@ -46,6 +47,7 @@ function RailRow({
     depth,
     active,
     onClick,
+    toggle,
     drop,
 }: {
     label: string;
@@ -54,27 +56,46 @@ function RailRow({
     depth: number;
     active: boolean;
     onClick: () => void;
+    toggle?: { label: string; expanded: boolean; onToggle: () => void };
     drop?: { onDragOver: (e: DragEvent) => void; onDrop: (e: DragEvent) => void };
 }) {
     return (
-        <HudButton
-            role="treeitem"
-            aria-selected={active}
-            onClick={onClick}
-            onDragOver={drop?.onDragOver}
-            onDrop={drop?.onDrop}
-            style={{ paddingInlineStart: `${0.75 + depth}rem` }}
-            className={cn(
-                'flex w-full items-center gap-2 border-l-2 py-2 pr-3 text-start text-base',
-                active
-                    ? 'border-hud-accent text-hud-accent-fg'
-                    : 'border-transparent text-hud-muted'
+        <div className="flex items-center">
+            <HudButton
+                role="treeitem"
+                aria-selected={active}
+                onClick={onClick}
+                onDragOver={drop?.onDragOver}
+                onDrop={drop?.onDrop}
+                style={{ paddingInlineStart: `${0.75 + depth}rem` }}
+                className={cn(
+                    'flex min-w-0 flex-1 items-center gap-2 border-l-2 py-2 pr-2 text-start text-base',
+                    active
+                        ? 'border-hud-accent text-hud-accent-fg'
+                        : 'border-transparent text-hud-muted'
+                )}
+            >
+                {icon}
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+                <span className="hud-num text-sm">{count}</span>
+            </HudButton>
+            {toggle && (
+                <HudButton
+                    aria-label={toggle.label}
+                    aria-expanded={toggle.expanded}
+                    onClick={toggle.onToggle}
+                    className="grid size-8 shrink-0 place-items-center text-hud-muted"
+                >
+                    <ChevronRight
+                        aria-hidden
+                        className={cn(
+                            'size-4 transition-transform',
+                            toggle.expanded && 'rotate-90'
+                        )}
+                    />
+                </HudButton>
             )}
-        >
-            {icon}
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            <span className="hud-num text-sm">{count}</span>
-        </HudButton>
+        </div>
     );
 }
 
@@ -99,25 +120,43 @@ function dropFor(key: string, drop?: RailDrop) {
 function renderItems(
     items: RailItem[],
     depth: number,
-    selected: string | null,
-    onSelect: (key: string | null) => void,
-    drop?: RailDrop
+    ctx: {
+        selected: string | null;
+        expanded: string[];
+        onSelect: (key: string | null) => void;
+        onToggle: (key: string) => void;
+        drop?: RailDrop;
+    }
 ): ReactNode {
-    return items.map(item => (
-        <div key={item.key}>
-            <RailRow
-                label={item.label}
-                count={item.count}
-                icon={item.icon}
-                depth={depth}
-                active={selected === item.key}
-                onClick={() => onSelect(item.key)}
-                drop={dropFor(item.key, drop)}
-            />
-            {item.children &&
-                renderItems(item.children, depth + 1, selected, onSelect, drop)}
-        </div>
-    ));
+    return items.map(item => {
+        const open =
+            ctx.expanded.includes(item.key) ||
+            !!item.children?.some(child => child.key === ctx.selected);
+
+        return (
+            <div key={item.key}>
+                <RailRow
+                    label={item.label}
+                    count={item.count}
+                    icon={item.icon}
+                    depth={depth}
+                    active={ctx.selected === item.key}
+                    onClick={() => ctx.onSelect(item.key)}
+                    toggle={
+                        item.children?.length
+                            ? {
+                                  label: item.label,
+                                  expanded: open,
+                                  onToggle: () => ctx.onToggle(item.key),
+                              }
+                            : undefined
+                    }
+                    drop={dropFor(item.key, ctx.drop)}
+                />
+                {open && item.children && renderItems(item.children, depth + 1, ctx)}
+            </div>
+        );
+    });
 }
 
 export function GroupRail({
@@ -127,6 +166,15 @@ export function GroupRail({
     allLabel,
     drop,
 }: GroupRailProps) {
+    const [expanded, setExpanded] = useState<string[]>([]);
+
+    const onToggle = (key: string) =>
+        setExpanded(current =>
+            current.includes(key)
+                ? current.filter(k => k !== key)
+                : [...current, key]
+        );
+
     const total = items.reduce((sum, item) => sum + item.count, 0);
 
     const options = [
@@ -144,7 +192,7 @@ export function GroupRail({
                     active={selected === null}
                     onClick={() => onSelect(null)}
                 />
-                {renderItems(items, 0, selected, onSelect, drop)}
+                {renderItems(items, 0, { selected, expanded, onSelect, onToggle, drop })}
             </div>
             <div className="lg:hidden">
                 <SelectField

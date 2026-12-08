@@ -20,11 +20,11 @@ export function IconStatRow({
     if (!present.length) return null;
 
     return (
-        <div className="flex flex-wrap gap-y-3">
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
             {present.map(({ icon: Icon, value, label, tone }) => (
                 <div
                     key={label}
-                    className="flex min-w-0 flex-1 basis-1/3 flex-col items-center gap-1 sm:basis-0"
+                    className="flex min-w-16 flex-none flex-col items-center gap-1"
                 >
                     <Icon
                         aria-hidden

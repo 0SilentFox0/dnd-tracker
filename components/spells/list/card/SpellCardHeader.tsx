@@ -35,7 +35,7 @@ export function SpellCardHeader({
                     {model.name}
                 </h3>
                 {model.lead && (
-                    <p className="mt-1 line-clamp-3 text-sm text-hud-muted">
+                    <p className="mt-1 line-clamp-4 text-sm text-hud-muted">
                         {model.lead}
                     </p>
                 )}

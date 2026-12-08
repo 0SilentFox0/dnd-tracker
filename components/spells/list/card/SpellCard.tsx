@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { SpellCardHeader } from './SpellCardHeader';
 import { SpellCardMenu } from './SpellCardMenu';
+import { SpellCardMeta } from './SpellCardMeta';
 import { SpellCardStats } from './SpellCardStats';
 
 import { HudCard } from '@/components/hud/page';
@@ -39,16 +40,17 @@ export const SpellCard = memo(function SpellCard({
         <HudCard
             data-tour={dataTour}
             link={{ href, label: spell.name }}
-            className="group/card relative space-y-4 p-4"
+            className="group/card relative space-y-4 p-4 pb-12"
         >
             <SpellCardHeader spell={spell} model={model} />
             <SpellCardStats model={model} />
+            <SpellCardMeta spell={spell} model={model} />
             {model.classes.length > 0 && (
                 <p className="text-xs text-hud-muted">
                     {t('classes', { list: model.classes.join(', ') })}
                 </p>
             )}
-            <div className="relative z-10 flex justify-end pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100">
+            <div className="absolute right-2 bottom-2 z-10 pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100">
                 <SpellCardMenu
                     spell={spell}
                     href={href}

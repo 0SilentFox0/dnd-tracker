@@ -7,6 +7,7 @@ import {
     getAttackAbilityModifier,
 } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
+import { getUnitImmunities } from '@/lib/utils/races/race-effects';
 import type { Unit, UnitStatblock } from '@/types/units';
 
 const HIGH_SCORE = 14;
@@ -40,6 +41,7 @@ export interface UnitCardModel {
         damage: string;
         damageType: string;
     }>;
+    facts: { immunities: string[]; multiattack: number | null; legendary: number | null };
     traits: AbilityFlowSummary[];
     hasMagic: boolean;
 }
@@ -94,6 +96,11 @@ export function unitCardModel(unit: Unit): UnitCardModel {
             };
         }),
         actions: actionsOf(unit),
+        facts: {
+            immunities: getUnitImmunities(unit),
+            multiattack: unit.multiattack && unit.multiattack > 1 ? unit.multiattack : null,
+            legendary: unit.legendaryActions || null,
+        },
         traits: unit.abilitySummary ?? [],
         hasMagic:
             (unit.spellcasting?.spells?.length ?? 0) > 0 ||

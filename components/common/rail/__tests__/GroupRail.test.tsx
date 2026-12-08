@@ -41,11 +41,28 @@ describe('GroupRail', () => {
         expect(onSelect).toHaveBeenCalledWith(null);
     });
 
-    it('renders selectable children', () => {
+    it('keeps children collapsed until the group is expanded', () => {
         const onSelect = setup();
 
+        expect(screen.queryByRole('treeitem', { name: /Skeletons/ })).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: /Undead/ }));
         fireEvent.click(screen.getByRole('treeitem', { name: /Skeletons/ }));
         expect(onSelect).toHaveBeenCalledWith('b1');
+    });
+
+    it('collapses an expanded group again', () => {
+        setup();
+
+        const toggle = screen.getByRole('button', { name: /Undead/ });
+
+        fireEvent.click(toggle);
+        fireEvent.click(toggle);
+        expect(screen.queryByRole('treeitem', { name: /Skeletons/ })).toBeNull();
+    });
+
+    it('expands the parent of a selected child', () => {
+        setup('b1');
+        expect(screen.getByRole('treeitem', { name: /Skeletons/ })).toBeTruthy();
     });
 
     it('marks the selected row', () => {

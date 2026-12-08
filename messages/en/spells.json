@@ -73,7 +73,23 @@
       "components": "Components",
       "duration": "Duration"
     },
-    "self": "Self"
+    "self": "Self",
+    "meta": {
+      "target": {
+        "self": "Self",
+        "ally": "One ally",
+        "enemy": "One enemy",
+        "allyDead": "Fallen ally",
+        "allAlliesDead": "All fallen allies",
+        "area": "Area",
+        "template": "Template area",
+        "allAllies": "All allies",
+        "allEnemies": "All enemies",
+        "everyone": "Everyone"
+      },
+      "dice": "{count, plural, one {# die} other {# dice}}",
+      "save": "Saving throw"
+    }
   },
   "selected": {
     "empty": "The spellbook is empty. Pick spells from the list above.",

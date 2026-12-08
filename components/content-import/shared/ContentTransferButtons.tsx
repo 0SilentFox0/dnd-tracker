@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Download, FileJson, Upload } from 'lucide-react';
 
+import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
 import { useContentTransferUrls } from '@/lib/hooks/content-import';
@@ -34,30 +35,33 @@ export function ContentTransferButtons({
         <>
             <Button
                 variant="outline"
-                className="text-xs whitespace-nowrap sm:text-sm"
+                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                title={t('import')}
                 onClick={() => setOpen(true)}
             >
                 <Upload className="h-4 w-4" />
-                {t('import')}
+                <ActionLabel>{t('import')}</ActionLabel>
             </Button>
             <Button
                 variant="outline"
-                className="text-xs whitespace-nowrap sm:text-sm"
+                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                title={t('exportCsv')}
                 asChild
             >
                 <a href={urls.export} download>
                     <Download className="h-4 w-4" />
-                    {t('exportCsv')}
+                    <ActionLabel>{t('exportCsv')}</ActionLabel>
                 </a>
             </Button>
             <Button
                 variant="outline"
-                className="text-xs whitespace-nowrap sm:text-sm"
+                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                title={t('compendium')}
                 asChild
             >
                 <Link href={`/campaigns/${campaignId}/dm/compendium`}>
                     <FileJson className="h-4 w-4" />
-                    {t('compendium')}
+                    <ActionLabel>{t('compendium')}</ActionLabel>
                 </Link>
             </Button>
             <ContentCopyButton campaignId={campaignId} kind={kind} />
