@@ -75,12 +75,6 @@
       "used": "Витрачено Удачу",
       "usedNotFail": "Витрачено Долю"
     },
-    "situations": {
-      "title": "Обставини",
-      "entry": "{source} — {situation}",
-      "used": "Обставини: {list}"
-    },
-    "unitsUsed": "Кістка одиниць як SL",
     "nat20": "Натуральна 20",
     "nat1": "Натуральна 1"
   },

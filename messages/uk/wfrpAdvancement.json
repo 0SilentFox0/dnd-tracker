@@ -11,6 +11,7 @@
     "atLimit": "Ліміт",
     "maxRank": "Макс. ранг",
     "noCost": "—",
+    "excluded": "Виключено",
     "needXp": "Недостатньо досвіду",
     "advances": "Покращень: {count}",
     "rank": "Ранг {rank}/{max}",
@@ -34,5 +35,13 @@
     "ticks": "Позначок {have}/{need}",
     "advance": "Підвищити",
     "forceBody": "Позначок {have}/{need}. Підвищити попри це?"
+  },
+  "sheetRoll": {
+    "situations": {
+      "title": "Обставини",
+      "entry": "{source} — {situation}",
+      "used": "Обставини: {list}"
+    },
+    "unitsUsed": "Кістка одиниць як SL"
   }
 }

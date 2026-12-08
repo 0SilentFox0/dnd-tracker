@@ -44,6 +44,7 @@ import { WFRP_LEGACY_INPUT } from '@/systems/wfrp/server/legacy-input';
 import { WFRP_OPERATIONS } from '@/systems/wfrp/server/operations';
 import { wfrpLearnedSpells } from '@/systems/wfrp/server/participant/learned-spells';
 import { WFRP_ROUTES } from '@/systems/wfrp/server/routes';
+import { recomputeTalentStats } from '@/systems/wfrp/server/talent-stats';
 import { WFRP_UTILITY_KINDS, wfrpUtilityCast } from '@/systems/wfrp/server/utility-cast';
 
 export const WFRP_MODULE_SERVER: SystemServer = {
@@ -111,6 +112,7 @@ export const WFRP_MODULE_SERVER: SystemServer = {
                 access
             ),
     },
+    characteristics: { beforeWrite: recomputeTalentStats },
     operations: WFRP_OPERATIONS,
     legacyInput: WFRP_LEGACY_INPUT,
     routes: WFRP_ROUTES,

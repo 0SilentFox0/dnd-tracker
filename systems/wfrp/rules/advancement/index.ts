@@ -36,8 +36,10 @@ export {
     type AdvanceMod,
     advanceModFor,
     NO_MODS,
+    purchaseExcluded,
     type PurchaseMods,
     purchaseModsOf,
+    talentFlagsOf,
 } from './talent-mods';
 export { planUndo, type UndoResult } from './undo';
 

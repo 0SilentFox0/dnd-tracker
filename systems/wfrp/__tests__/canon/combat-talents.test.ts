@@ -165,6 +165,24 @@ describe('bolt-for-it (flee)', () => {
         ).toBe(1);
     });
 
+    it('Resolute keeps the runner Momentum when the Cool test passes (rng reaches the condition)', () => {
+        const keeps = (rng: () => number) => {
+            const c = ctx([
+                withWfrpState(heroAt(talent('resolute')), { momentum: true }),
+                foeAt('a', 6, 5),
+            ]);
+
+            const out = fleeMutation({ ...c, rng }, { participantId: 'hero' });
+
+            return hasMomentum(
+                out.participants.find((p) => p.basicInfo.id === 'hero')!
+            );
+        };
+
+        expect(keeps(() => 0.01)).toBe(true);
+        expect(keeps(() => 0.99)).toBe(false);
+    });
+
     it('a disengage grants one more Move', () => {
         const plain = heroAt();
 

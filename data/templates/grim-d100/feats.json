@@ -557,7 +557,10 @@
           {
             "kind": "wfrpAdvanceMod",
             "skill": "language",
-            "flatCost": 50
+            "flatCost": 50,
+            "exceptSpec": [
+              "magick"
+            ]
           }
         ]
       }

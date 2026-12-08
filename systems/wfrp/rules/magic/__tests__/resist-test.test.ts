@@ -72,6 +72,26 @@ describe('wfrpResistTest', () => {
         );
     });
 
+    it('a resistInfluence mod applies to a Cool resist test only', () => {
+        const over = { presetRoll: 45, difficulty: 'hard', rules: canon };
+
+        const willful = withMod(me, {
+            kind: 'wfrpTestMod',
+            test: 'cool',
+            sl: 3,
+            when: 'resistInfluence',
+        });
+
+        expect(run(me, over).passed).toBe(false);
+        expect(run(willful, { ...over, participants: [willful] }).passed).toBe(
+            true
+        );
+        expect(
+            run(willful, { ...over, test: 'wp', participants: [willful] })
+                .passed
+        ).toBe(false);
+    });
+
     it('opposed compares the SL with the cast SL', () => {
         expect(
             run(me, {

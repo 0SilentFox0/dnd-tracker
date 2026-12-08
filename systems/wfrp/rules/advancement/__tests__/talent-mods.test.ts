@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_CHARACTERISTICS } from '../../characteristics/keys';
-import { type CareerCtx,careerPrice } from '../career';
+import { type CareerCtx, careerPrice } from '../career';
 import { DEFAULT_ADVANCEMENT_RULES as RULES } from '../defaults';
 import { planPurchase, type PurchaseInput } from '../plan';
 import { purchaseModsOf } from '../talent-mods';
@@ -17,7 +17,12 @@ const FEATS = new Map([
     ],
     [
         'tongues',
-        feat({ kind: 'wfrpAdvanceMod', skill: 'language', flatCost: 50 }),
+        feat({
+            kind: 'wfrpAdvanceMod',
+            skill: 'language',
+            flatCost: 50,
+            exceptSpec: ['magick'],
+        }),
     ],
     ['ward', feat({ kind: 'wfrpTalent', talent: 'magicResistance' })],
     ['mage', feat({ kind: 'wfrpSpellList', spellLists: ['Fire'] })],
@@ -83,6 +88,42 @@ describe('advance mods of talents', () => {
         });
 
         expect(later.ok && later.entry.cost).toBe(50);
+    });
+
+    it('tongue for tongues does not touch Language (Magick)', () => {
+        const price = (m?: ReturnType<typeof mods>) =>
+            careerPrice(ctx, RULES, 'skill', 'language:magick', 10, m);
+
+        expect(price(mods('tongues'))).toEqual(price());
+        expect(
+            careerPrice(
+                ctx,
+                RULES,
+                'skill',
+                'language:reikspiel',
+                10,
+                mods('tongues')
+            ).cost
+        ).toBe(50);
+    });
+
+    it('Channelling advances exclude Spell Ward, and vice versa', () => {
+        const withChannelling = purchaseModsOf({}, FEATS, {
+            'channelling:fire': 1,
+        });
+
+        expect(
+            buy({
+                request: { kind: 'talent', key: 'ward' },
+                talent: {
+                    id: 'ward',
+                    xpCost: 100,
+                    maxRank: 1,
+                    abilities: FEATS.get('ward')?.abilities,
+                },
+                mods: withChannelling,
+            })
+        ).toEqual({ ok: false, error: 'EXCLUDED' });
     });
 
     it('spell ward excludes Channelling and spell talents, and vice versa', () => {

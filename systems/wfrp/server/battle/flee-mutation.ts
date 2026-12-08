@@ -18,6 +18,7 @@ import {
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
+import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
 export const fleeSchema = z
@@ -60,6 +61,7 @@ export function fleeMutation(
               round: ctx.scene.round,
               edition,
               sourceName: actor.basicInfo.name,
+              rng: rngOf(ctx),
           });
 
     const foeIds = new Set(foes.map((f) => f.basicInfo.id));

@@ -222,6 +222,7 @@ export const advanceMod = {
             { name: 'skill', input: 'text' },
             { name: 'inCareer', input: 'toggle', optional: true },
             num('flatCost', true),
+            { name: 'exceptSpec', input: 'strings', optional: true },
         ],
         describe: (e: Of<'wfrpAdvanceMod'>): Segment[] => [
             seg('summary.effects.wfrpAdvanceMod', {

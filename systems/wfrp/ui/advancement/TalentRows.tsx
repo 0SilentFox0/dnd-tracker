@@ -4,9 +4,9 @@ import { useTranslations } from 'next-intl';
 
 import { AdvanceRow, TILE_GRID_TALENTS } from './AdvanceRow';
 
+import type { AdvancePrice } from '@/systems/wfrp/hooks';
 import {
     type AdvancementRules,
-    type CareerPrice,
     talentCost,
 } from '@/systems/wfrp/rules/advancement';
 import type { FeatData } from '@/types/choices';
@@ -17,7 +17,7 @@ interface Props {
     pricing: { rules: AdvancementRules; flat?: boolean };
     available: number;
     pending: boolean;
-    price: (featId: string, base: number) => CareerPrice;
+    price: (feat: FeatData, base: number) => AdvancePrice;
     onBuy: (featId: string) => void;
 }
 
@@ -52,7 +52,7 @@ export function TalentRows({
                     rank >= max || feat.xpCost == null
                         ? null
                         : price(
-                              feat.id,
+                              feat,
                               talentCost(
                                   feat.xpCost,
                                   rank,
@@ -71,7 +71,8 @@ export function TalentRows({
                             cost: priced?.cost ?? null,
                             outOfCareer: priced?.outOfCareer,
                             limitLabel:
-                                rank >= max ? t('maxRank') : t('noCost'),
+                                priced?.limitLabel ??
+                                (rank >= max ? t('maxRank') : t('noCost')),
                         }}
                         available={available}
                         pending={pending}

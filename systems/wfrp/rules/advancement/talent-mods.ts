@@ -1,6 +1,11 @@
 import { isRecord } from '@/lib/utils/common/is-record';
 
-export type AdvanceMod = { skill: string; inCareer?: true; flatCost?: number };
+export type AdvanceMod = {
+    skill: string;
+    inCareer?: true;
+    flatCost?: number;
+    exceptSpec?: string[];
+};
 
 export type PurchaseMods = {
     advance: AdvanceMod[];
@@ -53,6 +58,9 @@ function advanceModsOf(abilities: unknown): AdvanceMod[] {
                       ...(typeof e.flatCost === 'number'
                           ? { flatCost: e.flatCost }
                           : {}),
+                      ...(Array.isArray(e.exceptSpec)
+                          ? { exceptSpec: e.exceptSpec.map(String) }
+                          : {}),
                   },
               ]
             : []
@@ -62,12 +70,15 @@ function advanceModsOf(abilities: unknown): AdvanceMod[] {
 /** What the bought talents change in advancement: prices and the magic exclusion */
 export function purchaseModsOf(
     talents: Record<string, number>,
-    feats: FeatAbilities
+    feats: FeatAbilities,
+    skillAdvances: Record<string, number> = {}
 ): PurchaseMods {
     const out: PurchaseMods = {
         advance: [],
         magicResistance: false,
-        spellTalent: false,
+        spellTalent: Object.entries(skillAdvances).some(
+            ([key, n]) => n > 0 && key.split(':')[0] === 'channelling'
+        ),
     };
 
     for (const [id, rank] of Object.entries(talents)) {
@@ -93,10 +104,13 @@ export function advanceModFor(
 ): AdvanceMod | undefined {
     if (kind !== 'skill' || !mods) return undefined;
 
-    const group = key.split(':')[0];
+    const [group, spec] = key.split(':');
 
     const hits = mods.advance.filter(
-        (m) => m.skill === key || m.skill === group
+        (m) =>
+            m.skill === key ||
+            (m.skill === group &&
+                !(spec !== undefined && m.exceptSpec?.includes(spec)))
     );
 
     return hits.find((m) => m.flatCost !== undefined) ?? hits[0];

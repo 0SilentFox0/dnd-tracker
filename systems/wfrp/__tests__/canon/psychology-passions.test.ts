@@ -453,6 +453,42 @@ describe('canon5e Intimidate against Hatred and Animosity (p169, p183, p184)', (
     });
 });
 
+describe('unbowed-will in Intimidate', () => {
+    it('the target Cool test gets Advantage while resisting influence', () => {
+        const run = (goblinEffects: unknown[]) => {
+            const c = context({
+                participants: [
+                    make('h', ParticipantSide.ALLY, { x: 0, y: 0 }),
+                    make('g', ParticipantSide.ENEMY, { x: 1, y: 0 }, {
+                        race: 'Goblin',
+                        effects: goblinEffects,
+                    }),
+                ],
+                isDM: true,
+                rng: rollOf(90),
+            });
+
+            const out = intimidateMutation(
+                { ...c, meta: { ...c.meta, rules: RULES } },
+                { participantId: 'h', targetId: 'g', roll: 12 }
+            );
+
+            return wfrpState(find(out.participants, 'g')).fear?.h?.rating ?? 0;
+        };
+
+        const willful = [
+            {
+                kind: 'wfrpTestMod',
+                test: 'cool',
+                advantage: 'advantage',
+                when: 'resistInfluence',
+            },
+        ];
+
+        expect(run(willful)).toBeLessThan(run([]));
+    });
+});
+
 describe('Hatred and Animosity group keys', () => {
     const nightGoblin = foe('n', 0, 0, 'Night Goblin');
 

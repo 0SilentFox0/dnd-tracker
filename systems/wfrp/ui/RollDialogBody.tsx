@@ -27,7 +27,11 @@ export function RollDialogBody({
 
     const tg = useTranslations('gameTerms');
 
-    const tw = useTranslations('gameTerms.wfrpSituations');
+    const tw = useTranslations(
+        'abilityRegistry.summary.effects.wfrpSituations'
+    );
+
+    const tr = useTranslations('wfrpAdvancement.sheetRoll');
 
     const fortune = useSheetFortune({ extra, setExtra });
 
@@ -79,12 +83,12 @@ export function RollDialogBody({
                     </div>
                     {shown.unitsUsed && (
                         <div className="text-xs text-hud-muted">
-                            {t('unitsUsed')}
+                            {tr('unitsUsed')}
                         </div>
                     )}
                     {shown.situations && (
                         <div className="text-xs text-hud-muted">
-                            {t('situations.used', {
+                            {tr('situations.used', {
                                 list: shown.situations
                                     .map((s) => tw(s))
                                     .join(', '),

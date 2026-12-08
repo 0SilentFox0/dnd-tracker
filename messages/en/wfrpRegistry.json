@@ -539,7 +539,8 @@
       "fields": {
         "skill": "Skill (key or group: trade, art, language)",
         "inCareer": "Counts as in-career",
-        "flatCost": "Flat price per step (XP)"
+        "flatCost": "Flat price per step (XP)",
+        "exceptSpec": "Except specialisations"
       }
     },
     "wfrpFearless": {

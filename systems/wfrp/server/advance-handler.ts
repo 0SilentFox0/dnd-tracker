@@ -109,7 +109,8 @@ export async function advanceCharacter(
                 tx,
                 character.campaignId,
                 Object.keys(owned.talents)
-            )
+            ),
+            owned.skillAdvances
         );
 
         const state = owned.career;

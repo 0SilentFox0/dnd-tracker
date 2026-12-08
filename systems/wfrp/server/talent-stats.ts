@@ -1,6 +1,9 @@
 import type { Prisma } from '@prisma/client';
 
-import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
+import {
+    type Characteristics,
+    readCharacteristics,
+} from '@/systems/wfrp/rules/characteristics/keys';
 import { withTalentStats } from '@/systems/wfrp/rules/characteristics/talent-stats';
 
 /** One query for the feats behind the given talent ids (campaign-scoped) */
@@ -28,5 +31,17 @@ export async function withStoredTalentStats(
     return withTalentStats(
         c,
         await loadFeatsById(db, campaignId, Object.keys(c.talents))
+    );
+}
+
+/** `talentStats` is never taken from a client: DM and create writes recompute it from the talents */
+export async function recomputeTalentStats(
+    value: unknown,
+    ctx: { db: Pick<Prisma.TransactionClient, 'feat'>; campaignId: string }
+): Promise<unknown> {
+    return withStoredTalentStats(
+        ctx.db,
+        ctx.campaignId,
+        readCharacteristics({ characteristics: value })
     );
 }

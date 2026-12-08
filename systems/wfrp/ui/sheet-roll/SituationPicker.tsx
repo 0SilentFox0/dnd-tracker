@@ -8,9 +8,11 @@ import { Label } from '@/components/ui/label';
 import type { SheetSituations } from '@/systems/wfrp/hooks';
 
 export function SituationPicker({ entries, isOn, toggle }: SheetSituations) {
-    const t = useTranslations('rest.sheetRoll.situations');
+    const t = useTranslations('wfrpAdvancement.sheetRoll.situations');
 
-    const tg = useTranslations('gameTerms.wfrpSituations');
+    const tg = useTranslations(
+        'abilityRegistry.summary.effects.wfrpSituations'
+    );
 
     const uid = useId();
 

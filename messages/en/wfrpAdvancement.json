@@ -11,6 +11,7 @@
     "atLimit": "Limit",
     "maxRank": "Max rank",
     "noCost": "—",
+    "excluded": "Excluded",
     "needXp": "Not enough XP",
     "advances": "Advances: {count}",
     "rank": "Rank {rank}/{max}",
@@ -34,5 +35,13 @@
     "ticks": "Ticks {have}/{need}",
     "advance": "Advance",
     "forceBody": "Ticks {have} of {need}. Advance the career tier anyway?"
+  },
+  "sheetRoll": {
+    "situations": {
+      "title": "Circumstances",
+      "entry": "{source} — {situation}",
+      "used": "Circumstances: {list}"
+    },
+    "unitsUsed": "Unit die as SL"
   }
 }

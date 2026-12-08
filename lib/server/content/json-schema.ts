@@ -34,6 +34,7 @@ import {
     EffectSchema,
     NonRandomEffectSchema,
 } from '@/lib/utils/abilities/schema/effects';
+import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
 import { TriggerSchema } from '@/lib/utils/abilities/schema/triggers';
 import { ArmorStatsSchema } from '@/lib/utils/artifacts/armor-stats';
 import { WeaponStatsSchema } from '@/lib/utils/artifacts/weapon-stats';
@@ -122,12 +123,24 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [AttributeEntrySchema, 'SpellAttributeEntry'],
 ];
 
-export const sharedSchemas = (): ReadonlyArray<Entry> => [
-    ...CORE_SHARED_SCHEMAS,
-    ...Object.values(systemContentKinds()).flatMap(
-        (k) => k.sharedSchemas ?? []
-    ),
-];
+// kinds a system already named keep that id; the rest get `Effect.<kind>` so Effect and SpellEffect $ref them instead of inlining
+export const sharedSchemas = (): ReadonlyArray<Entry> => {
+    const named: Entry[] = [
+        ...CORE_SHARED_SCHEMAS,
+        ...Object.values(systemContentKinds()).flatMap(
+            (k) => k.sharedSchemas ?? []
+        ),
+    ];
+
+    const seen = new Set(named.map(([schema]) => schema));
+
+    return [
+        ...named,
+        ...(SYSTEM_EFFECT_SCHEMAS as readonly ZodType[])
+            .filter((s) => !seen.has(s))
+            .map((s): Entry => [s, `Effect.${effectKind(s)}`]),
+    ];
+};
 
 const stripMeta = (s: object): Record<string, unknown> => {
     const { $schema: _s, $id: _i, ...rest } = s as Record<string, unknown>;

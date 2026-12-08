@@ -1,7 +1,10 @@
 {
   "save": {
-    "labelWithErrors": "{label} (ability errors: {count})",
-    "errors": "Ability errors: {list}"
+    "title": "Initial saving throw",
+    "abilityAria": "Saving throw ability",
+    "dcAria": "Saving throw DC",
+    "none": "No saving throw",
+    "hint": "Each target other than the owner rolls once; on a success none of the effects apply to it."
   },
   "editor": {
     "title": "Abilities · {count}",
@@ -81,13 +84,6 @@
   "trigger": {
     "title": "When",
     "event": "Event"
-  },
-  "save": {
-    "title": "Initial saving throw",
-    "abilityAria": "Saving throw ability",
-    "dcAria": "Saving throw DC",
-    "none": "No saving throw",
-    "hint": "Each target other than the owner rolls once; on a success none of the effects apply to it."
   },
   "perform": {
     "title": "Performs",
@@ -200,9 +196,7 @@
     "diceFormat": "A dice formula like 1d6 or 2d8+1 is required",
     "traitRangeOnlyBreathRanged": "Range (rangeFt) is only valid for the Breath and Ranged trait attacks",
     "traitPassionGroup": "Hatred and Animosity need a target group; Frenzy takes none",
-    "wfrpConditionGuardEmpty": "Set the levels removed or an avoid test",
-    "wfrpAdvanceModEmpty": "Set in-career or a flat price",
-    "wfrpWeaponFlawEmpty": "Dangerous needs ignore; Reload needs a rating change",
+    "wfrpEffectEmpty": "Set at least one effect field",
     "downtimeModEmpty": "Set at least one of SL, unit die, coins or alternative skills",
     "downtimeModEarnOnly": "Coins and alternative skills apply to Earn only",
     "testModEmpty": "Set at least one of SL, advantage or difficulty steps",

@@ -539,7 +539,8 @@
       "fields": {
         "skill": "Навичка (ключ або група: trade, art, language)",
         "inCareer": "Вважається кар'єрною",
-        "flatCost": "Фіксована ціна кроку (XP)"
+        "flatCost": "Фіксована ціна кроку (XP)",
+        "exceptSpec": "Крім спеціалізацій"
       }
     },
     "wfrpFearless": {

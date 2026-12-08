@@ -11,6 +11,7 @@ import { resolveCharacterChoices } from '@/lib/server/characters/choices/resolve
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
+import { systemServerOf } from '@/lib/server/systems/lookup';
 import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
 import { mergeBackground } from '@/lib/utils/backgrounds/selection';
 import { choicesStateOf } from '@/lib/utils/characters/choices/picks';
@@ -82,7 +83,7 @@ async function patchWithFresh(
 
     if (choices && !choices.ok) throw choices.error;
 
-    const characteristics =
+    const reconciled =
         guardsLedger && data.characteristics
             ? ruleSystemOf(campaign.rules).characteristics.reconcile?.(
                   fresh.characteristics,
@@ -90,6 +91,14 @@ async function patchWithFresh(
                   { isDM, baseline: data.systemBaseline }
               )
             : undefined;
+
+    const beforeWrite = systemServerOf(campaign.rules).characteristics
+        ?.beforeWrite;
+
+    const characteristics =
+        reconciled !== undefined && beforeWrite
+            ? await beforeWrite(reconciled, { db: tx, campaignId })
+            : reconciled;
 
     return writeUpdate(
         tx,

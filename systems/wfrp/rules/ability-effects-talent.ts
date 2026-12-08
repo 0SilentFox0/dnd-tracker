@@ -13,7 +13,7 @@ export const WfrpConditionGuardSchema = z
         testSkill: z.string().min(1).optional(),
     })
     .refine((e) => e.reduce !== undefined || e.testSkill !== undefined, {
-        message: 'abilities.validation.wfrpConditionGuardEmpty',
+        message: 'abilities.validation.wfrpEffectEmpty',
     });
 
 /** Penalty keys a talent may soften; a public contract of `collectAttackMods` */
@@ -47,7 +47,7 @@ export const WfrpWeaponFlawSchema = z
         groups: z.array(z.string().min(1)).min(1).max(8).optional(),
     })
     .refine((e) => (e.flaw === 'dangerous' ? e.ignore : e.by !== undefined), {
-        message: 'abilities.validation.wfrpWeaponFlawEmpty',
+        message: 'abilities.validation.wfrpEffectEmpty',
     });
 
 export const WfrpDamageBonusSchema = z.strictObject({
@@ -73,9 +73,10 @@ export const WfrpAdvanceModSchema = z
         skill: z.string().regex(SKILL_ADVANCE_KEY_RE),
         inCareer: z.literal(true).optional(),
         flatCost: z.number().int().min(10).max(500).optional(),
+        exceptSpec: z.array(z.string().min(1).max(40)).min(1).max(4).optional(),
     })
     .refine((e) => e.inCareer !== undefined || e.flatCost !== undefined, {
-        message: 'abilities.validation.wfrpAdvanceModEmpty',
+        message: 'abilities.validation.wfrpEffectEmpty',
     });
 
 export const WFRP_TALENT_EFFECT_SCHEMAS = [
