@@ -463,6 +463,59 @@
           "always": "Щоразу"
         }
       }
+    },
+    "wfrpAttackModFloor": {
+      "label": "WFRP: Межа штрафу атаки",
+      "fields": {
+        "attack": "Атака",
+        "keys": "Пом'якшувані штрафи",
+        "floor": "Найнижчий штраф (SL)",
+        "when": "Умова"
+      },
+      "options": {
+        "attack": {
+          "melee": "Ближня",
+          "ranged": "Дальня"
+        },
+        "when": {
+          "advantage": "З Перевагою",
+          "aimed": "Після прицілювання"
+        }
+      }
+    },
+    "wfrpWeaponFlaw": {
+      "label": "WFRP: Вада зброї",
+      "fields": {
+        "flaw": "Вада",
+        "ignore": "Ігнорувати",
+        "by": "Зміна рейтингу",
+        "groups": "Групи зброї"
+      },
+      "options": {
+        "flaw": {
+          "dangerous": "Небезпечна",
+          "reload": "Перезарядка"
+        }
+      }
+    },
+    "wfrpDamageBonus": {
+      "label": "WFRP: Бонус шкоди",
+      "fields": {
+        "attack": "Атака",
+        "value": "Бонус",
+        "when": "Умова",
+        "ignoreFlaws": "Ігноровані вади броні"
+      },
+      "options": {
+        "attack": {
+          "melee": "Ближня",
+          "ranged": "Дальня"
+        },
+        "when": {
+          "advantage": "З Перевагою",
+          "charge": "У Натиску"
+        }
+      }
     }
   },
   "stats": {
@@ -598,7 +651,10 @@
         "resistPoison": "Опір отруті",
         "resistDisease": "Опір хворобі"
       },
-      "wfrpConditionGuard": "{condition}: {hasReduce, select, yes {на {reduce} рів. менше} other {}}{hasTest, select, yes {{hasReduce, select, yes {, } other {}}уникається успішним тестом {skill}} other {}}{hasReduce, select, yes {{per, select, encounter { (перше накладання за бій)} other {}}} other {}}"
+      "wfrpConditionGuard": "{condition}: {hasReduce, select, yes {на {reduce} рів. менше} other {}}{hasTest, select, yes {{hasReduce, select, yes {, } other {}}уникається успішним тестом {skill}} other {}}{hasReduce, select, yes {{per, select, encounter { (перше накладання за бій)} other {}}} other {}}",
+      "wfrpAttackModFloor": "{attack, select, melee {Ближня} other {Дальня}} атака: штрафи {keys} не гірші за {floor} SL{when, select, advantage { з Перевагою} aimed { після прицілювання} other {}}",
+      "wfrpWeaponFlaw": "{flaw, select, dangerous {Ігнорує ваду «Небезпечна»} other {Вада «Перезарядка» -1}}{hasGroups, select, yes { ({groups})} other {}}",
+      "wfrpDamageBonus": "+{value} до шкоди {attack, select, melee {ближньої} other {дальньої}} атаки{when, select, advantage { з Перевагою} charge { у Натиску} other {}}{hasIgnore, select, yes {; ігнорує вади броні: {ignore}} other {}}"
     }
   }
 }

@@ -168,6 +168,10 @@ describe('grim-d100 catalog', () => {
                             'wfrpSpellList',
                             'wfrpDowntimeMod',
                             'wfrpConditionGuard',
+                            'wfrpAttackModFloor',
+                            'wfrpWeaponFlaw',
+                            'wfrpDamageBonus',
+                            'wfrpReroll',
                         ].includes(effect.kind)
                     )
                         continue;

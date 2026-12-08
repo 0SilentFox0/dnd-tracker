@@ -463,6 +463,59 @@
           "always": "Every time"
         }
       }
+    },
+    "wfrpAttackModFloor": {
+      "label": "WFRP: Attack penalty floor",
+      "fields": {
+        "attack": "Attack",
+        "keys": "Penalties softened",
+        "floor": "Lowest penalty (SL)",
+        "when": "Condition"
+      },
+      "options": {
+        "attack": {
+          "melee": "Melee",
+          "ranged": "Ranged"
+        },
+        "when": {
+          "advantage": "With Advantage",
+          "aimed": "After aiming"
+        }
+      }
+    },
+    "wfrpWeaponFlaw": {
+      "label": "WFRP: Weapon flaw",
+      "fields": {
+        "flaw": "Flaw",
+        "ignore": "Ignore it",
+        "by": "Rating change",
+        "groups": "Weapon groups"
+      },
+      "options": {
+        "flaw": {
+          "dangerous": "Dangerous",
+          "reload": "Reload"
+        }
+      }
+    },
+    "wfrpDamageBonus": {
+      "label": "WFRP: Damage bonus",
+      "fields": {
+        "attack": "Attack",
+        "value": "Bonus",
+        "when": "Condition",
+        "ignoreFlaws": "Armour flaws ignored"
+      },
+      "options": {
+        "attack": {
+          "melee": "Melee",
+          "ranged": "Ranged"
+        },
+        "when": {
+          "advantage": "With Advantage",
+          "charge": "On a Charge"
+        }
+      }
     }
   },
   "stats": {
@@ -598,7 +651,10 @@
         "resistPoison": "Resisting poison",
         "resistDisease": "Resisting disease"
       },
-      "wfrpConditionGuard": "{condition}: {hasReduce, select, yes {{reduce} fewer level(s)} other {}}{hasTest, select, yes {{hasReduce, select, yes {, } other {}}avoided on a passed {skill} test} other {}}{hasReduce, select, yes {{per, select, encounter { (first time each encounter)} other {}}} other {}}"
+      "wfrpConditionGuard": "{condition}: {hasReduce, select, yes {{reduce} fewer level(s)} other {}}{hasTest, select, yes {{hasReduce, select, yes {, } other {}}avoided on a passed {skill} test} other {}}{hasReduce, select, yes {{per, select, encounter { (first time each encounter)} other {}}} other {}}",
+      "wfrpAttackModFloor": "{attack, select, melee {Melee} other {Ranged}}: {keys} penalties no worse than {floor} SL{when, select, advantage { with Advantage} aimed { after aiming} other {}}",
+      "wfrpWeaponFlaw": "{flaw, select, dangerous {Ignores the Dangerous flaw} other {Reload flaw rating -1}}{hasGroups, select, yes { ({groups})} other {}}",
+      "wfrpDamageBonus": "+{value} {attack, select, melee {melee} other {ranged}} damage{when, select, advantage { with Advantage} charge { on a Charge} other {}}{hasIgnore, select, yes {; ignores {ignore} armour} other {}}"
     }
   }
 }

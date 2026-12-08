@@ -1,5 +1,12 @@
 import { WFRP_SITUATIONS } from './percentile/test-groups';
-import { apply, castNum, num, type Of, options } from './ability-effect-row-kit';
+import {
+    apply,
+    castNum,
+    num,
+    type Of,
+    options,
+} from './ability-effect-row-kit';
+import { ATTACK_MOD_KEYS } from './ability-effects-talent';
 
 import { castLabel, seg, type Segment } from '@/lib/utils/battle/kit';
 
@@ -87,3 +94,108 @@ export const conditionGuard = {
     },
     defaults: { condition: 'stunned', reduce: 1, per: 'encounter' },
 } as const;
+
+export const attackModFloor = {
+    kind: 'wfrpAttackModFloor',
+    row: {
+        kind: 'wfrpAttackModFloor',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'attack',
+                input: 'select',
+                options: options(['melee', 'ranged']),
+            },
+            { name: 'keys', input: 'strings' },
+            num('floor'),
+            {
+                name: 'when',
+                input: 'select',
+                optional: true,
+                options: options(['advantage', 'aimed']),
+            },
+        ],
+        describe: (e: Of<'wfrpAttackModFloor'>): Segment[] => [
+            seg('summary.effects.wfrpAttackModFloor', {
+                attack: e.attack,
+                keys: e.keys.join(', '),
+                floor: e.floor,
+                when: e.when ?? 'always',
+            }),
+        ],
+        apply,
+    },
+    defaults: { attack: 'ranged', keys: [ATTACK_MOD_KEYS[1]], floor: 0 },
+} as const;
+
+export const weaponFlaw = {
+    kind: 'wfrpWeaponFlaw',
+    row: {
+        kind: 'wfrpWeaponFlaw',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'flaw',
+                input: 'select',
+                options: options(['dangerous', 'reload']),
+            },
+            { name: 'ignore', input: 'toggle', optional: true },
+            num('by', true),
+            { name: 'groups', input: 'strings', optional: true },
+        ],
+        describe: (e: Of<'wfrpWeaponFlaw'>): Segment[] => [
+            seg('summary.effects.wfrpWeaponFlaw', {
+                flaw: e.flaw,
+                hasGroups: e.groups ? 'yes' : 'no',
+                groups: e.groups?.join(', ') ?? '',
+            }),
+        ],
+        apply,
+    },
+    defaults: { flaw: 'dangerous', ignore: true },
+} as const;
+
+export const damageBonus = {
+    kind: 'wfrpDamageBonus',
+    row: {
+        kind: 'wfrpDamageBonus',
+        static: true,
+        pickable: false,
+        fields: [
+            {
+                name: 'attack',
+                input: 'select',
+                options: options(['melee', 'ranged']),
+            },
+            num('value'),
+            {
+                name: 'when',
+                input: 'select',
+                optional: true,
+                options: options(['advantage', 'charge']),
+            },
+            { name: 'ignoreFlaws', input: 'strings', optional: true },
+        ],
+        describe: (e: Of<'wfrpDamageBonus'>): Segment[] => [
+            seg('summary.effects.wfrpDamageBonus', {
+                attack: e.attack,
+                value: e.value,
+                when: e.when ?? 'always',
+                hasIgnore: e.ignoreFlaws ? 'yes' : 'no',
+                ignore: e.ignoreFlaws?.join(', ') ?? '',
+            }),
+        ],
+        apply,
+    },
+    defaults: { attack: 'melee', value: 1 },
+} as const;
+
+export const TALENT_ROWS = [
+    testMod,
+    conditionGuard,
+    attackModFloor,
+    weaponFlaw,
+    damageBonus,
+] as const;

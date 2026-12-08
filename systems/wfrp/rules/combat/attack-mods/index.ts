@@ -1,3 +1,4 @@
+import { applyAttackFloors } from './floors';
 import { helplessMods } from './helpless';
 import { meleeMods } from './melee';
 import { rangedMods } from './ranged';
@@ -23,9 +24,10 @@ export function collectAttackMods(c: Parameters<AttackModSource>[0]): {
     disadvantage: number;
     mods: AttackMod[];
 } {
-    const mods = SOURCES.flatMap((source) => source(c)).filter(
-        (m) => m.sl !== 0 || m.advantage || m.disadvantage
-    );
+    const mods = applyAttackFloors(
+        SOURCES.flatMap((source) => source(c)),
+        c
+    ).filter((m) => m.sl !== 0 || m.advantage || m.disadvantage);
 
     return {
         sl: mods.reduce((n, m) => n + m.sl, 0),

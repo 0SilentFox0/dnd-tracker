@@ -393,6 +393,7 @@
       "ward": "Ward: d10 {roll} vs {ward}, hit negated",
       "size": "Size",
       "minimum": "Minimum damage",
+      "damageBonus": "Talent bonus",
       "frenzy": "Frenzy",
       "helplessKill": "Helpless",
       "crit": "Critical wound",

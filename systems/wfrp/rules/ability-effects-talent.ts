@@ -14,4 +14,55 @@ export const WfrpConditionGuardSchema = z
         message: 'abilities.validation.wfrpConditionGuardEmpty',
     });
 
-export const WFRP_TALENT_EFFECT_SCHEMAS = [WfrpConditionGuardSchema] as const;
+/** Penalty keys a talent may soften; a public contract of `collectAttackMods` */
+export const ATTACK_MOD_KEYS = [
+    'calledShot',
+    'range.long',
+    'range.extreme',
+    'cover',
+    'prone',
+    'enclosed',
+    'moved',
+    'weather',
+    'difficult',
+    'proneSelf',
+] as const;
+
+export const WfrpAttackModFloorSchema = z.strictObject({
+    kind: z.literal('wfrpAttackModFloor'),
+    attack: z.enum(['melee', 'ranged']),
+    keys: z.array(z.enum(ATTACK_MOD_KEYS)).min(1).max(ATTACK_MOD_KEYS.length),
+    floor: z.number().int().min(-2).max(0),
+    when: z.enum(['advantage', 'aimed']).optional(),
+});
+
+export const WfrpWeaponFlawSchema = z
+    .strictObject({
+        kind: z.literal('wfrpWeaponFlaw'),
+        flaw: z.enum(['dangerous', 'reload']),
+        ignore: z.literal(true).optional(),
+        by: z.literal(-1).optional(),
+        groups: z.array(z.string().min(1)).min(1).max(8).optional(),
+    })
+    .refine((e) => (e.flaw === 'dangerous' ? e.ignore : e.by !== undefined), {
+        message: 'abilities.validation.wfrpWeaponFlawEmpty',
+    });
+
+export const WfrpDamageBonusSchema = z.strictObject({
+    kind: z.literal('wfrpDamageBonus'),
+    attack: z.enum(['melee', 'ranged']),
+    value: z.number().int().min(1).max(4),
+    when: z.enum(['advantage', 'charge']).optional(),
+    ignoreFlaws: z
+        .array(z.enum(['partial', 'weakpoints']))
+        .min(1)
+        .max(2)
+        .optional(),
+});
+
+export const WFRP_TALENT_EFFECT_SCHEMAS = [
+    WfrpConditionGuardSchema,
+    WfrpAttackModFloorSchema,
+    WfrpWeaponFlawSchema,
+    WfrpDamageBonusSchema,
+] as const;

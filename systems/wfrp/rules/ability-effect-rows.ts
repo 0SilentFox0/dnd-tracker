@@ -24,7 +24,7 @@ import {
     spellList,
     suffocate,
 } from './ability-effect-rows-spell';
-import { conditionGuard, testMod } from './ability-effect-rows-talent';
+import { TALENT_ROWS } from './ability-effect-rows-talent';
 
 import {
     castLabel,
@@ -421,8 +421,7 @@ export const WFRP_EFFECT_ROWS = [
     talent,
     creature,
     regenerate,
-    testMod,
-    conditionGuard,
+    ...TALENT_ROWS,
     castMod,
     fortune,
     cleanse,

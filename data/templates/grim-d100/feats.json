@@ -1808,7 +1808,24 @@
     "type": "general",
     "description": "Charging adds damage to the blow.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Reckless Rush",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "melee",
+            "value": 2,
+            "when": "charge"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "patron-s-boon-hearth",
@@ -2154,7 +2171,35 @@
     "type": "general",
     "description": "Smaller penalty for called shots in melee.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Measured Blow",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "melee",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": -1
+          },
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "melee",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": 0,
+            "when": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "seasoned-reveller",
@@ -2499,7 +2544,35 @@
     "type": "general",
     "description": "Smaller penalty for called shots at range.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Pinpoint Shot",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": -1
+          },
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "calledShot"
+            ],
+            "floor": 0,
+            "when": "aimed"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "relic-sense",
@@ -2650,7 +2723,26 @@
     "type": "general",
     "description": "Ignore melee penalties for cramped spaces.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Tight-Quarters Fighter",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "melee",
+            "keys": [
+              "enclosed"
+            ],
+            "floor": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "quick-draw",
@@ -2959,7 +3051,28 @@
     "type": "general",
     "description": "Ignore the Dangerous flaw on powder weapons.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Powder Hand",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpWeaponFlaw",
+            "flaw": "dangerous",
+            "ignore": true,
+            "groups": [
+              "blackpowder",
+              "engineering",
+              "explosives"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fervent-cause-faith",
@@ -3977,7 +4090,23 @@
     "type": "general",
     "description": "Reduce the Reload flaw rating by one.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Swift Reload",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpWeaponFlaw",
+            "flaw": "reload",
+            "by": -1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "charge-stopper",
@@ -4508,7 +4637,27 @@
     "type": "general",
     "description": "Ignore prone and cover penalties on ranged attacks.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Crack Marksman",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "cover",
+              "prone"
+            ],
+            "floor": 0
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "danger-sense",
@@ -4540,7 +4689,34 @@
     "type": "general",
     "description": "Reduced penalties on ranged attacks at long range.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Long Shot",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "range.long"
+            ],
+            "floor": 0
+          },
+          {
+            "kind": "wfrpAttackModFloor",
+            "attack": "ranged",
+            "keys": [
+              "range.extreme"
+            ],
+            "floor": -1
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "page-turner",
@@ -4686,7 +4862,29 @@
     "type": "general",
     "description": "Deal extra melee damage, and more when you hold Advantage.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Heavy Hitter",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "melee",
+            "value": 1
+          },
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "melee",
+            "value": 2,
+            "when": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "vital-strike",
@@ -4694,7 +4892,23 @@
     "type": "general",
     "description": "Roll crits twice and choose one; no penalty to a silent takedown.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Vital Strike",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpReroll",
+            "on": "critInflicted",
+            "mode": "keepBetter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "spring-legs",
@@ -4752,7 +4966,27 @@
     "type": "general",
     "description": "+1 ranged damage; ignore partial armour, and Impale hits weak points.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Telling Shot",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpDamageBonus",
+            "attack": "ranged",
+            "value": 1,
+            "ignoreFlaws": [
+              "partial",
+              "weakpoints"
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "stubborn-grit",
