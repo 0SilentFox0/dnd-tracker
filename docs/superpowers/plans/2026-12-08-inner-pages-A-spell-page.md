@@ -449,7 +449,7 @@ Scopes (стартова точка; остаточний склад дикту�
 '[id]/dm/spells/[spellId]': ['abilityDisplay', 'characterSheet', 'scenarioTexts'], // ScenarioRichText of the description
 '[id]/dm/spells/[spellId]/edit': ['abilityEditor', 'reference'],
 ```
-`ROUTE_SYSTEM_PAGE`: `dmSpells` переноситься з `[spellId]` на `[spellId]/edit` (системна сторінка редактора). Бюджет `route-budgets.ts`: `[spellId]/edit` = 83.28 (весь ланцюг, як раніше), `[spellId]` = виміряне значення з `scope-size.test.ts` + 0.5, але не більше 83.28; якщо перевищує — зупинитися й спитати власника.
+`ROUTE_SYSTEM_PAGE`: `dmSpells` переноситься з `[spellId]` на `[spellId]/edit` (системна сторінка редактора). Бюджети `[spellId]` і `[spellId]/edit` (весь ланцюг): ставимо виміряне значення з `scope-size.test.ts` + 0.5 КБ у `route-budgets.ts`, фіксуємо нове значення в повідомленні коміту й `STATUS.md`; власник дозволив, питати не треба (лише ці бюджети маршрутів, не інші ratchet-и).
 
 - [ ] **Step 1: тести.** `SpellCard.test.tsx`: пункт «Редагувати» має `href` `/campaigns/c1/dm/spells/s1/edit`. `page-client.test.tsx` (`isolated`, `vi.mock('next/navigation')`, `import '@/lib/test/install-systems'`): із засіяним кешем рендерить ім'я, панель і посилання «Редагувати»; `useSpell` з помилкою 404 → `QueryState` показує стан помилки, сторінка не падає.
 - [ ] **Step 2:** FAIL → реалізація → `pnpm test:related` по змінених файлах → PASS.

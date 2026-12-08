@@ -158,7 +158,7 @@ Scopes (стартова точка; остаточно — за `route-scopes.t
 '[id]/dm/units/[unitId]': ['units', 'abilityDisplay', 'characterSheet'],
 '[id]/dm/units/[unitId]/edit': ['abilityEditor'],
 ```
-Бюджет `[unitId]/edit` = 84.88 (весь ланцюг); `[unitId]` = виміряне + 0.5, не більше 84.88, інакше спитати власника.
+Бюджети `[unitId]` і `[unitId]/edit` (весь ланцюг): ставимо виміряне значення з `scope-size.test.ts` + 0.5 КБ у `route-budgets.ts`, фіксуємо нове значення в повідомленні коміту й `STATUS.md`; власник дозволив, питати не треба (лише ці бюджети маршрутів, не інші ratchet-и).
 
 - [ ] **Step 1: тести.** `useUnitEditForm` (`isolated`: `vi.mock('next/navigation')` зі шпигуном `push`; засіяний `unitKeys.detail`; `vi.mock('@/lib/api/units')` для `updateUnit`/`deleteUnit`): успішне збереження → `push('/campaigns/c1/dm/units/u1')`; видалення з підтвердженням (`ConfirmProvider`) → `push('/campaigns/c1/dm/units')`; `hrefs.view` правильний. `UnitCard.test.tsx`: у меню є пункт «Редагувати» з `href` `/campaigns/c1/dm/units/u1/edit`.
 - [ ] **Step 2:** FAIL → реалізація → `pnpm test:related lib/hooks/units/useUnitEditForm.ts lib/hooks/units/useUnitCreateForm.ts components/units/form/UnitFormPage.tsx components/units/list/card/UnitCard.tsx` → PASS.
