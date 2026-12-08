@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { HudButton } from '@/components/hud/HudButton';
 import { SelectField, type SelectOption } from '@/components/ui/select-field';
 import { cn } from '@/lib/utils';
 
@@ -48,14 +49,13 @@ function RailRow({
     onClick: () => void;
 }) {
     return (
-        <button
-            type="button"
+        <HudButton
             role="treeitem"
             aria-selected={active}
             onClick={onClick}
             style={{ paddingInlineStart: `${0.75 + depth}rem` }}
             className={cn(
-                'ds-interactive flex w-full items-center gap-2 border-l-2 py-1.5 pr-3 text-start text-sm',
+                'flex w-full items-center gap-2 border-l-2 py-1.5 pr-3 text-start text-sm',
                 active
                     ? 'border-hud-accent text-hud-accent-fg'
                     : 'border-transparent text-hud-muted'
@@ -64,7 +64,7 @@ function RailRow({
             {icon}
             <span className="min-w-0 flex-1 truncate">{label}</span>
             <span className="hud-num text-xs">{count}</span>
-        </button>
+        </HudButton>
     );
 }
 
