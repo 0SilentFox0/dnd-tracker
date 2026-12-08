@@ -55,6 +55,7 @@
     }
   },
   "card": {
+    "levelShort": "Level",
     "removeFromGroup": "Remove from group",
     "moveToGroup": "Move to group",
     "copied": "Copied",

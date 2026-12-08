@@ -9,6 +9,7 @@ interface BadgeFrameProps {
     className: string;
     shapeClassName?: string;
     valueClassName?: string;
+    caption?: { text: string; below?: boolean };
 }
 
 export function BadgeFrame({
@@ -18,6 +19,7 @@ export function BadgeFrame({
     className,
     shapeClassName,
     valueClassName,
+    caption,
 }: BadgeFrameProps) {
     return (
         <span
@@ -39,15 +41,27 @@ export function BadgeFrame({
             >
                 <path d={shape.path} />
             </svg>
-            <b
-                className={cn(
-                    'hud-num relative leading-none text-hud-ink',
-                    valueSizeClass(value),
-                    valueClassName
+            <span className="relative flex flex-col items-center gap-0.5">
+                {caption && !caption.below && (
+                    <span className="text-xs leading-none text-hud-muted">
+                        {caption.text}
+                    </span>
                 )}
-            >
-                {value}
-            </b>
+                <b
+                    className={cn(
+                        'hud-num leading-none text-hud-ink',
+                        valueSizeClass(value),
+                        valueClassName
+                    )}
+                >
+                    {value}
+                </b>
+                {caption?.below && (
+                    <span className="text-xs leading-none text-hud-muted">
+                        {caption.text}
+                    </span>
+                )}
+            </span>
         </span>
     );
 }

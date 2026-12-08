@@ -49,7 +49,8 @@ export function SpellCardMenu({
                 <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
+                    size="icon-sm"
+                    className="rounded-lg border border-hud-accent/30"
                     aria-label={t('menu')}
                 >
                     <MoreVertical className="size-4" />

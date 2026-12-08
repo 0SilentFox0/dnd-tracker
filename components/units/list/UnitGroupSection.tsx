@@ -155,7 +155,7 @@ export const UnitGroupSection = memo(function UnitGroupSection({
                 {units.length === 0 ? (
                     <p className="pt-2 text-sm text-hud-muted">{t('dropHint')}</p>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 pt-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 pt-3 2xl:grid-cols-2">
                         {units.map((unit) => (
                             <UnitCard
                                 key={unit.id}

@@ -3,22 +3,20 @@
 import { useTranslations } from 'next-intl';
 import { GraduationCap } from 'lucide-react';
 
+import { IconChip } from '@/components/common/entity/IconChip';
+
 export function SpellClasses({ classes }: { classes: string[] }) {
     const t = useTranslations('spells.card');
 
     if (!classes.length) return null;
 
     return (
-        <div className="space-y-1">
+        <div className="space-y-2 border-t border-hud-faint-deco/40 pt-3">
             <h4 className="hud-label">{t('classes')}</h4>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
                 {classes.map((name) => (
-                    <li
-                        key={name}
-                        className="inline-flex items-center gap-1.5 text-xs text-hud-muted"
-                    >
-                        <GraduationCap aria-hidden className="size-4 shrink-0" />
-                        {name}
+                    <li key={name}>
+                        <IconChip icon={GraduationCap} label={name} />
                     </li>
                 ))}
             </ul>

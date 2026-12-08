@@ -79,6 +79,14 @@ describe('UnitCard', () => {
         expect(screen.queryByText(/stats\.cr/)).toBeNull();
     });
 
+    it('labels the portrait CR badge and drops it without cr', () => {
+        ui(unit({ cr: 0.25 }));
+        expect(screen.getByLabelText(/stats\.cr 1\/4/)).toBeTruthy();
+        cleanup();
+        ui(unit({ cr: null }));
+        expect(screen.queryByLabelText(/stats\.cr/)).toBeNull();
+    });
+
     it('falls back to initials without an avatar', () => {
         ui(unit({ avatar: null }));
         expect(screen.getByText('G')).toBeTruthy();

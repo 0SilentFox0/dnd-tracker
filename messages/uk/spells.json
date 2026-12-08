@@ -55,6 +55,7 @@
     }
   },
   "card": {
+    "levelShort": "Рівень",
     "removeFromGroup": "Видалити з групи",
     "moveToGroup": "Перемістити в групу",
     "copied": "Скопійовано",

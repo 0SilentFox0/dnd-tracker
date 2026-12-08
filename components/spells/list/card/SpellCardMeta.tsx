@@ -15,6 +15,7 @@ import {
     Users,
 } from 'lucide-react';
 
+import { IconChip } from '@/components/common/entity/IconChip';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { SpellCardModel } from '@/lib/utils/spells/card-model';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
@@ -32,29 +33,6 @@ const TARGET_ICONS: Record<string, LucideIcon> = {
     allEnemies: Users,
     everyone: Globe,
 };
-
-function MetaIcon({
-    icon: Icon,
-    label,
-    children,
-}: {
-    icon: LucideIcon;
-    label: string;
-    children?: string | number;
-}) {
-    return (
-        <span
-            title={label}
-            className="inline-flex min-w-0 items-center gap-1.5 text-xs text-hud-muted"
-        >
-            <Icon aria-hidden className="size-4 shrink-0" />
-            <span className="truncate">{label}</span>
-            {children !== undefined && (
-                <b className="hud-num text-hud-ink">{children}</b>
-            )}
-        </span>
-    );
-}
 
 export function SpellCardMeta({
     spell,
@@ -74,21 +52,21 @@ export function SpellCardMeta({
     const groupName = spell.spellGroup?.name || tg('ungrouped.spellGroup');
 
     return (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            <MetaIcon icon={GroupIcon} label={groupName} />
-            <MetaIcon
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-hud-faint-deco/40 pt-3">
+            <IconChip icon={GroupIcon} label={groupName} />
+            <IconChip
                 icon={TARGET_ICONS[targetKind] ?? Crosshair}
                 label={t(`target.${targetKind}` as 'target.self')}
             />
             {dice > 0 && (
-                <MetaIcon icon={Dices} label={t('dice', { count: dice })}>
-                    {dice}
-                </MetaIcon>
+                <IconChip icon={Dices} label={t('dice', { count: dice })} value={dice} />
             )}
             {save && (
-                <MetaIcon icon={ShieldAlert} label={t('save')}>
-                    {tg(`abilities.${save}.short` as 'abilities.strength.short')}
-                </MetaIcon>
+                <IconChip
+                    icon={ShieldAlert}
+                    label={t('save')}
+                    value={tg(`abilities.${save}.short` as 'abilities.strength.short')}
+                />
             )}
         </div>
     );

@@ -8,10 +8,14 @@ export function HexBadge({
     value,
     label,
     tone = 'neutral',
+    caption,
+    className,
 }: {
     value: number | string;
     label?: string;
     tone?: 'accent' | 'neutral';
+    caption?: { text: string; below?: boolean };
+    className?: string;
 }) {
     const accent = tone === 'accent';
 
@@ -20,7 +24,8 @@ export function HexBadge({
             value={value}
             label={label}
             shape={{ viewBox: "0 0 60 60", path: HEX }}
-            className={cn('size-11', accent && 'text-hud-accent-fg')}
+            caption={caption}
+            className={cn('size-11', accent && 'text-hud-accent-fg', className)}
             shapeClassName={accent ? 'stroke-hud-accent' : undefined}
             valueClassName={cn('text-base', accent && 'text-hud-accent-fg')}
         />

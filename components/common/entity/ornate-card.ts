@@ -1,0 +1,2 @@
+export const ORNATE_CARD_CLASS =
+    'group/card @container relative rounded-xl border border-hud-accent/30 bg-hud-panel p-0 before:pointer-events-none before:absolute before:top-1.5 before:left-1.5 before:size-3 before:rounded-tl-sm before:border-t before:border-l before:border-hud-accent/60 before:content-[""] after:pointer-events-none after:absolute after:right-1.5 after:bottom-1.5 after:size-3 after:rounded-br-sm after:border-r after:border-b after:border-hud-accent/60 after:content-[""]';

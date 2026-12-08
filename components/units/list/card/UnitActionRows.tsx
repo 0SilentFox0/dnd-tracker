@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { Swords, Target } from 'lucide-react';
 
-import { HudPill } from '@/components/hud/page';
 import { signed } from '@/lib/utils/common/format';
 import type { UnitCardModel } from '@/lib/utils/units/card-model';
 
@@ -24,9 +23,9 @@ export function UnitActionRows({
                     const Icon = a.kind === 'ranged' ? Target : Swords;
 
                     return (
-                        <li key={i} className="flex items-center gap-2 text-sm">
-                            <Icon aria-hidden className="size-4 shrink-0 text-hud-muted" />
-                            <span className="min-w-0 flex-1 truncate text-hud-ink">
+                        <li key={i} className="flex items-center gap-2 text-base">
+                            <Icon aria-hidden className="size-5 shrink-0 text-hud-muted" />
+                            <span className="min-w-0 truncate text-hud-ink">
                                 {a.name}
                                 {a.range && (
                                     <span className="ml-1 text-xs text-hud-muted">
@@ -34,9 +33,12 @@ export function UnitActionRows({
                                     </span>
                                 )}
                             </span>
-                            <HudPill tone="accent">{signed(a.toHit)}</HudPill>
+                            <span
+                                aria-hidden
+                                className="min-w-4 flex-1 border-t border-hud-faint-deco/40"
+                            />
                             <span className="hud-num shrink-0 text-xs text-hud-muted">
-                                {a.damage} {a.damageType}
+                                {signed(a.toHit)} · {a.damage}
                             </span>
                         </li>
                     );

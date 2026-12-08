@@ -11,7 +11,10 @@ import { UnitFacts } from './UnitFacts';
 import { UnitMagicBlock } from './UnitMagicBlock';
 import { UnitTraitRows } from './UnitTraitRows';
 
+import { HexBadge } from '@/components/common/badges';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
+import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
+import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { HudCard } from '@/components/hud/page';
 import { useConfirm } from '@/lib/hooks/common';
 import type { SpellLookup } from '@/lib/hooks/units';
@@ -59,31 +62,22 @@ export const UnitCard = memo(function UnitCard({
     };
 
     return (
-        <HudCard
-            link={{ href, label: unit.name }}
-            className="group/card relative space-y-4 p-4 pb-12"
-        >
+        <HudCard link={{ href, label: unit.name }} className={ORNATE_CARD_CLASS}>
             <div
                 data-testid="unit-card-drag"
                 draggable
                 onDragStart={handleDragStart}
                 title={t('dragTitle')}
-                className="absolute top-1 left-0.5 z-10 cursor-grab touch-none text-hud-muted hover:text-hud-ink active:cursor-grabbing"
+                className="absolute top-2 left-2 z-10 cursor-grab touch-none text-hud-ink drop-shadow hover:text-hud-accent-fg active:cursor-grabbing"
             >
                 <GripVertical aria-hidden className="size-4" />
             </div>
-            <UnitCardHeader model={model} />
-            <UnitCardStats model={model} />
-            <UnitActionRows actions={model.actions} />
-            <UnitFacts facts={model.facts} />
-            <UnitTraitRows traits={model.traits} />
-            {model.hasMagic && spellLookup && (
-                <UnitMagicBlock unit={unit} lookup={spellLookup} />
-            )}
-            <div className="absolute right-2 bottom-2 z-10 opacity-100 transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100">
+            <div className="absolute top-2 right-2 z-10">
                 <ActionsMenu
                     label={t('actions.menu')}
                     stopPropagation
+                    triggerSize="icon-sm"
+                    triggerClassName="rounded-lg border border-hud-accent/30"
                     actions={[
                         { label: t('actions.open'), icon: ExternalLink, href },
                         {
@@ -95,6 +89,39 @@ export const UnitCard = memo(function UnitCard({
                         },
                     ]}
                 />
+            </div>
+            <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-4 @3xl:grid-cols-[10rem_minmax(0,1fr)_auto]">
+                <EntityPortrait
+                    arched
+                    src={model.avatar}
+                    name={model.name}
+                    className="row-span-2 @3xl:row-span-1"
+                    badge={
+                        model.stats.cr === null ? undefined : (
+                            <HexBadge
+                                value={model.stats.cr}
+                                label={`${t('stats.cr')} ${model.stats.cr}`}
+                                tone="accent"
+                                caption={{ text: t('stats.cr') }}
+                                className="size-16"
+                            />
+                        )
+                    }
+                />
+                <div className="min-w-0 space-y-3">
+                    <UnitCardHeader model={model} />
+                    <UnitActionRows actions={model.actions} />
+                    <UnitFacts facts={model.facts} />
+                    <UnitTraitRows traits={model.traits} />
+                </div>
+                <div className="col-span-2 @3xl:col-span-1">
+                    <UnitCardStats model={model} />
+                </div>
+                {model.hasMagic && spellLookup && (
+                    <div className="col-span-2 @3xl:col-span-3">
+                        <UnitMagicBlock unit={unit} lookup={spellLookup} />
+                    </div>
+                )}
             </div>
         </HudCard>
     );

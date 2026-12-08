@@ -22,7 +22,7 @@ export function IconStatRow({
     if (!present.length) return null;
 
     return (
-        <div className={cn('flex flex-wrap gap-x-6 gap-y-3', className)}>
+        <div className={cn('flex flex-wrap gap-x-5 gap-y-3', className)}>
             {present.map(({ icon: Icon, value, label, tone }) => (
                 <div
                     key={label}
@@ -31,19 +31,19 @@ export function IconStatRow({
                     <Icon
                         aria-hidden
                         className={cn(
-                            'size-5 text-hud-muted',
+                            'size-6 text-hud-muted',
                             tone === 'accent' && 'text-hud-accent-fg'
                         )}
                     />
                     <b
                         className={cn(
-                            'hud-num text-center text-base leading-none break-words text-hud-ink',
+                            'hud-num text-center text-lg leading-none break-words text-hud-ink',
                             tone === 'accent' && 'text-hud-accent-fg'
                         )}
                     >
                         {value}
                     </b>
-                    <span className="truncate text-xs text-hud-muted">
+                    <span className="text-center text-xs text-hud-muted">
                         {label}
                     </span>
                 </div>

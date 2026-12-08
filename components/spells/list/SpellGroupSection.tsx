@@ -98,7 +98,7 @@ function LevelBlock({
                     <Trash2 className="size-4" />
                 </Button>
             </div>
-            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-2">
                 {spells.map((spell, i) => (
                     <SpellCard
                         key={spell.id}
