@@ -174,6 +174,7 @@ export function wfrpLoreAttribute(
             const applyKey = swap && swapped ? (swap.swap as WfrpConditionKey) : key;
 
             const applied = applyWfrpConditionTo(target, {
+                rng: cast?.rng,
                 key: applyKey,
                 levels,
                 round,

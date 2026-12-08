@@ -186,7 +186,10 @@
     "ailmentNpc": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — не для персонажа гравця, у чергу не йде",
     "pendingAilment": "{target}: {op, select, cure {зняття} other {поява}} {ailment, select, festering {гнійної рани} other {хвороби}} — зарахувати після бою",
     "critReaction": "{name} не витримує болю",
-    "critReacted": "{crit} ({note})"
+    "critReacted": "{crit} ({note})",
+    "conditionReduced": "{target}: {condition} слабшає на {levels}",
+    "conditionAvoided": "{target}: уникає стану {condition} (тест {skill} пройдено)",
+    "resoluteKept": "{target}: зберігає Momentum (тест Cool пройдено)"
   },
   "passion": {
     "frenzy": "Шал",

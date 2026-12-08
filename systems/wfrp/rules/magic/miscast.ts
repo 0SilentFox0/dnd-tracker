@@ -119,6 +119,7 @@ export function wfrpMiscast(
         const target = findParticipant(participants, casterId) ?? caster;
 
         const applied = applyWfrpConditionTo(target, {
+            rng: ctx.rng,
             key: e.key,
             levels: e.levels,
             round: ctx.round,

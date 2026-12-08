@@ -42,6 +42,7 @@ export const wfrpNauseaTurnEnd: TurnHook<TurnSubjectCtx> = (ctx) => {
     if (test.passed) return { participants: ctx.participants, messages: test.lines };
 
     const stunned = applyWfrpConditionTo(p, {
+        rng: ctx.rng,
         key: 'stunned',
         levels: 1,
         round: ctx.round,

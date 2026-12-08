@@ -307,6 +307,7 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpReroll', on: 'failedTest', mode: 'reroll' },
     { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
     { kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 2, altSkills: ['bribery'] },
+    { kind: 'wfrpConditionGuard', condition: 'stunned', reduce: 1, per: 'encounter' },
     {
         kind: 'wfrpWeaponQuality',
         appliesTo: 'melee',

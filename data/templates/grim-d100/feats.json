@@ -3060,7 +3060,24 @@
     "type": "general",
     "description": "When you would gain Bleeding conditions, gain one fewer.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Slow to Bleed",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "bleeding",
+            "reduce": 1,
+            "per": "always"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "short-blade-trick",
@@ -3101,7 +3118,24 @@
     "type": "general",
     "description": "The first Stunned condition you gain each encounter is reduced by one.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hard Head",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "stunned",
+            "reduce": 1,
+            "per": "encounter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "unbowed-will",
@@ -3153,6 +3187,11 @@
             "test": "performance:acrobatics",
             "advantage": "advantage",
             "when": "acrobatics"
+          },
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "prone",
+            "testSkill": "athletics"
           }
         ]
       }
@@ -3907,7 +3946,22 @@
     "type": "general",
     "description": "Pass a Cool test to keep Momentum when you gain a condition.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Grim Resolve",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "resolute"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "untainted-soul",
@@ -4462,7 +4516,23 @@
     "type": "general",
     "description": "Test Intuition to notice traps and ambushes before they spring.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Danger Sense",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "surprised",
+            "testSkill": "intuition"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "long-shot",
@@ -4519,7 +4589,24 @@
     "type": "general",
     "description": "The first time you are Broken each encounter, reduce it by one.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Stout Heart",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "broken",
+            "reduce": 1,
+            "per": "encounter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "terrain-strider-coastal",
@@ -4673,7 +4760,24 @@
     "type": "general",
     "description": "Once per encounter, gain one fewer Fatigued condition.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Stubborn Grit",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpConditionGuard",
+            "condition": "fatigued",
+            "reduce": 1,
+            "per": "encounter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "focused-mind",

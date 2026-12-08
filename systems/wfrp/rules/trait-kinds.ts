@@ -50,6 +50,7 @@ export const TALENT_KINDS = [
     'trickRider',
     'strongLegs',
     'warLeader',
+    'resolute',
 ] as const;
 
 export const CREATURE_TRAITS = [
@@ -78,6 +79,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpCreature',
     'wfrpRegenerate',
     'wfrpTestMod',
+    'wfrpConditionGuard',
     'wfrpCastMod',
     'wfrpFortune',
     'wfrpCleanse',

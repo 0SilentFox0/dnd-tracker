@@ -178,6 +178,7 @@ function mitigationAfterHit({
 
         for (const { key, strength } of conditions) {
             const applied = applyWfrpConditionTo(participant, {
+                rng: react.rng,
                 key,
                 ...(strength !== undefined && { strength }),
                 round,

@@ -105,7 +105,8 @@
           "dualWielder": "Dual Wielder",
           "trickRider": "Trick Rider",
           "strongLegs": "Strong Legs",
-          "warLeader": "War Leader"
+          "warLeader": "War Leader",
+          "resolute": "Resolute"
         }
       }
     },
@@ -447,6 +448,21 @@
           "keepBetter": "Keep better"
         }
       }
+    },
+    "wfrpConditionGuard": {
+      "label": "WFRP: Condition guard",
+      "fields": {
+        "condition": "Condition",
+        "reduce": "Levels removed",
+        "per": "How often",
+        "testSkill": "Avoid test (skill key)"
+      },
+      "options": {
+        "per": {
+          "encounter": "Once per encounter",
+          "always": "Every time"
+        }
+      }
     }
   },
   "stats": {
@@ -581,7 +597,8 @@
         "fear": "Fear and terror",
         "resistPoison": "Resisting poison",
         "resistDisease": "Resisting disease"
-      }
+      },
+      "wfrpConditionGuard": "{condition}: {hasReduce, select, yes {{reduce} fewer level(s)} other {}}{hasTest, select, yes {{hasReduce, select, yes {, } other {}}avoided on a passed {skill} test} other {}}{hasReduce, select, yes {{per, select, encounter { (first time each encounter)} other {}}} other {}}"
     }
   }
 }

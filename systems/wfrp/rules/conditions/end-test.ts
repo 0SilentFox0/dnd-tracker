@@ -130,6 +130,7 @@ export function attemptWfrpConditionEnd(
         (key === 'poisoned' ||
             (key === 'stunned' && conditionLevel(p, 'fatigued') === 0))
             ? applyWfrpConditionTo(cured.participant, {
+                  rng: ctx.rng,
                   key: 'fatigued',
                   round: ctx.round,
                   sourceName: condition,

@@ -55,3 +55,35 @@ export const testMod = {
     },
     defaults: { test: 'cool', sl: 1 },
 } as const;
+
+export const conditionGuard = {
+    kind: 'wfrpConditionGuard',
+    row: {
+        kind: 'wfrpConditionGuard',
+        static: true,
+        pickable: false,
+        fields: [
+            { name: 'condition', input: 'text' },
+            num('reduce', true),
+            {
+                name: 'per',
+                input: 'select',
+                optional: true,
+                options: options(['encounter', 'always']),
+            },
+            { name: 'testSkill', input: 'text', optional: true },
+        ],
+        describe: (e: Of<'wfrpConditionGuard'>): Segment[] => [
+            seg('summary.effects.wfrpConditionGuard', {
+                condition: e.condition,
+                hasReduce: e.reduce ? 'yes' : 'no',
+                reduce: e.reduce ?? 0,
+                per: e.per ?? 'always',
+                hasTest: e.testSkill ? 'yes' : 'no',
+                skill: e.testSkill ?? '',
+            }),
+        ],
+        apply,
+    },
+    defaults: { condition: 'stunned', reduce: 1, per: 'encounter' },
+} as const;

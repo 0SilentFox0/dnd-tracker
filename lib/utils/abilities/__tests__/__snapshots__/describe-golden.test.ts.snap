@@ -129,7 +129,8 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-183-wfrpReroll": "Пасивно (завжди) · Безкоштовно перекидає наступний провалений тест",
   "effect-184-wfrpSpellList": "Пасивно (завжди) · Відкриває списки заклинань: School of Embers",
   "effect-185-wfrpDowntimeMod": "Пасивно (завжди) · Заробіток, +2 монети, або через Підкуп",
-  "effect-186-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
+  "effect-186-wfrpConditionGuard": "Пасивно (завжди) · stunned: на 1 рів. менше (перше накладання за бій)",
+  "effect-187-wfrpWeaponQuality": "Пасивно (завжди) · ближні: damaging, wpb, ігнорує AP",
   "effect-19-repeatSave": "Основна дія (кнопка) · повторює рятунок від станів цього наданого вміння",
   "effect-2-flag-guaranteedHit": "Пасивно (завжди) · гарантоване влучання",
   "effect-20-endEffect": "Основна дія (кнопка) · закінчує мітку «prey»",
@@ -1065,6 +1066,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   [
     "wfrpDowntimeMod",
     "Заробіток, +2 монети, або через Підкуп",
+  ],
+  [
+    "wfrpConditionGuard",
+    "stunned: на 1 рів. менше (перше накладання за бій)",
   ],
   [
     "wfrpWeaponQuality",

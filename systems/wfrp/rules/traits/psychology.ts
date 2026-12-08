@@ -184,6 +184,7 @@ function testTester(
 
     const breakBy = (levels: number) => {
         const r = applyWfrpCondition(st.participants, tester.basicInfo.id, {
+            rng: ctx.rng,
             key: 'broken',
             levels,
             round: ctx.round,

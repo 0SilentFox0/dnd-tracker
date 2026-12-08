@@ -70,6 +70,7 @@ export function applyWfrpCrit(
 
     for (const { key, levels } of crit.conditions)
         participant = applyWfrpConditionTo(participant, {
+            rng: react?.rng,
             key,
             levels,
             round,

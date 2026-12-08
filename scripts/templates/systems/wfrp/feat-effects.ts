@@ -8,6 +8,7 @@ import {
     WfrpSpellListSchema,
     WfrpTestModSchema,
 } from '@/systems/wfrp/rules/ability-effects';
+import { WfrpConditionGuardSchema } from '@/systems/wfrp/rules/ability-effects-talent';
 import { CHAR_STATS } from '@/systems/wfrp/rules/characteristics/char-stat-keys';
 import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
 
@@ -48,6 +49,7 @@ const FEAT_EFFECT_CHECKS: Record<string, Check> = {
     wfrpCastMod: bySchema(WfrpCastModSchema),
     wfrpSpellList: bySchema(WfrpSpellListSchema),
     wfrpDowntimeMod: bySchema(WfrpDowntimeModSchema),
+    wfrpConditionGuard: bySchema(WfrpConditionGuardSchema),
     wfrpReroll: bySchema(WfrpRerollSchema),
     flag: (e) => (e.flag === 'sense' ? null : 'only the sense flag is allowed'),
     modifyStat: (e) =>

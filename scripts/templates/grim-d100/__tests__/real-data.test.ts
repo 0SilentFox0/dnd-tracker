@@ -167,6 +167,7 @@ describe('grim-d100 catalog', () => {
                             'wfrpCastMod',
                             'wfrpSpellList',
                             'wfrpDowntimeMod',
+                            'wfrpConditionGuard',
                         ].includes(effect.kind)
                     )
                         continue;

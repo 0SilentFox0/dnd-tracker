@@ -54,6 +54,7 @@ function endFrenzy(
     const name = cleared.find((p) => p.basicInfo.id === id)?.basicInfo.name;
 
     const tired = applyWfrpCondition(cleared, id, {
+        rng: ctx.rng,
         key: 'fatigued',
         levels: 1,
         round: ctx.round,

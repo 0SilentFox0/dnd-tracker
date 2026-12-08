@@ -57,6 +57,7 @@ export function critTakenReaction(
         for (const { condition, levels } of onFail)
             if (isWfrpConditionKey(condition))
                 participant = applyWfrpConditionTo(participant, {
+                    rng: ctx.rng,
                     key: condition,
                     levels,
                     round: ctx.round,
