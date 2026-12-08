@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
+import { SwitchField } from '@/components/ui/switch-field';
 import {
     CHARACTERISTIC_KEYS,
     SPEC_RE,
@@ -21,6 +22,8 @@ export function EarnParams({
 }) {
     const t = useTranslations('wfrpDowntime');
 
+    const criminal = value.params.criminal ? { criminal: true as const } : {};
+
     return (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <SelectField
@@ -29,10 +32,12 @@ export function EarnParams({
                 onValueChange={(s) =>
                     onChange({
                         kind: 'earn',
-                        params:
-                            s === 'trade'
-                                ? { skill: 'trade', spec: '' }
-                                : { skill: 'charm' },
+                        params: {
+                            ...(s === 'trade'
+                                ? { skill: 'trade' as const, spec: '' }
+                                : { skill: 'charm' as const }),
+                            ...criminal,
+                        },
                     })
                 }
                 options={[
@@ -54,11 +59,32 @@ export function EarnParams({
                             params: {
                                 skill: 'trade',
                                 spec: e.target.value.toLowerCase(),
+                                ...criminal,
                             },
                         })
                     }
                 />
             )}
+            <SwitchField
+                id="earn-criminal"
+                className="sm:col-span-2"
+                label={t('params.criminal')}
+                checked={!!value.params.criminal}
+                onCheckedChange={(on) =>
+                    onChange({
+                        kind: 'earn',
+                        params: {
+                            ...(value.params.skill === 'trade'
+                                ? {
+                                      skill: 'trade' as const,
+                                      spec: value.params.spec,
+                                  }
+                                : { skill: 'charm' as const }),
+                            ...(on ? { criminal: true as const } : {}),
+                        },
+                    })
+                }
+            />
         </div>
     );
 }

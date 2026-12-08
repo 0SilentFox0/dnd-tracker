@@ -383,6 +383,7 @@ export const WfrpDowntimeModSchema = z
             .max(4)
             .optional(),
         healWounds: z.number().int().min(1).max(4).optional(),
+        coinsMult: z.literal(2).optional(),
     })
     .refine(
         (e) =>
@@ -390,13 +391,16 @@ export const WfrpDowntimeModSchema = z
             e.unitsSl !== undefined ||
             e.coins !== undefined ||
             e.altSkills !== undefined ||
-            e.healWounds !== undefined,
+            e.healWounds !== undefined ||
+            e.coinsMult !== undefined,
         { message: 'abilities.validation.downtimeModEmpty' }
     )
     .refine(
         (e) =>
             e.endeavour === 'earn' ||
-            (e.coins === undefined && e.altSkills === undefined),
+            (e.coins === undefined &&
+                e.altSkills === undefined &&
+                e.coinsMult === undefined),
         {
             message: 'abilities.validation.downtimeModEarnOnly',
             path: ['endeavour'],

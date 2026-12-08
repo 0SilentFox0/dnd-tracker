@@ -31,7 +31,7 @@ import {
     readCharacteristics,
 } from './keys';
 
-import { collectModifiers } from '@/lib/utils/battle/kit';
+import { collectModifiers, resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
 import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
 import { poolValue } from '@/lib/utils/characters/resources/pools';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -200,7 +200,10 @@ function buildBlock({
         sin: poolValue(resources, 'sin') ?? 0,
         corruption: {
             points: c.corruption?.points ?? 0,
-            threshold: corruptionThreshold(c),
+            threshold: corruptionThreshold(
+                c,
+                participant && resolvedAbilitiesOf(participant)
+            ),
             mutations: c.corruption?.mutations ?? [],
             ...(c.corruption?.soulLost && { soulLost: c.corruption.soulLost }),
         },

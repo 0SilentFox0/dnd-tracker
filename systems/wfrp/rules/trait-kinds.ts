@@ -60,6 +60,10 @@ export const TALENT_KINDS = [
     'reversal',
     'inFighter',
     'flagellant',
+    'instinctiveDiction',
+    'aethyricAttunement',
+    'holyHatred',
+    'pureSoul',
 ] as const;
 
 export const CREATURE_TRAITS = [

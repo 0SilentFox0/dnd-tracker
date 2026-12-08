@@ -391,6 +391,7 @@ const downtimeMod = {
             num('coins', true),
             { name: 'altSkills', input: 'strings', optional: true },
             num('healWounds', true),
+            num('coinsMult', true),
         ],
         describe: (e: Of<'wfrpDowntimeMod'>): Segment[] => [
             seg('summary.effects.wfrpDowntimeMod', {
@@ -400,6 +401,7 @@ const downtimeMod = {
                 unitsSl: e.unitsSl ? 'yes' : 'no',
                 hasCoins: e.coins ? 'yes' : 'no',
                 coins: e.coins ?? 0,
+                doubled: e.coinsMult ? 'yes' : 'no',
                 hasHeal: e.healWounds ? 'yes' : 'no',
                 heal: e.healWounds ?? 0,
                 hasAlt: e.altSkills ? 'yes' : 'no',

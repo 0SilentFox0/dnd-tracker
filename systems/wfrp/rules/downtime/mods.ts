@@ -16,6 +16,8 @@ export interface DowntimeMods {
     difficultyStep: number;
     unitsSl: boolean;
     coins: number;
+    /** Criminal income multiplier (Lawless Earner) */
+    coinsMult: number;
     altSkills: string[];
     sources: string[];
 }
@@ -26,6 +28,7 @@ export const NO_DOWNTIME_MODS: DowntimeMods = {
     difficultyStep: 0,
     unitsSl: false,
     coins: 0,
+    coinsMult: 1,
     altSkills: [],
     sources: [],
 };
@@ -76,11 +79,15 @@ export function downtimeModsOf(
             } else if (downtimeMod.success) {
                 const effect = downtimeMod.data;
 
+                const criminal =
+                    e.kind === 'earn' && e.params.criminal === true;
+
                 if (
                     effect.sl === undefined &&
                     !effect.unitsSl &&
                     effect.coins === undefined &&
-                    !effect.altSkills
+                    !effect.altSkills &&
+                    !(effect.coinsMult && criminal)
                 )
                     continue;
 
@@ -92,6 +99,9 @@ export function downtimeModsOf(
 
                 out.sl += effect.sl ?? 0;
                 out.coins += effect.coins ?? 0;
+
+                if (effect.coinsMult && criminal)
+                    out.coinsMult = Math.max(out.coinsMult, effect.coinsMult);
 
                 if (effect.unitsSl) out.unitsSl = true;
 

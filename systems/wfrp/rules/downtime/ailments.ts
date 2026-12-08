@@ -1,5 +1,11 @@
 import type { SlModel } from '../percentile/resolve';
-import { FESTERING_FAIL_WOUNDS, FESTERING_RENEW_DAYS } from './constants';
+import { difficultyStepSl } from '../percentile/test-bonus';
+import {
+    ENDEAVOUR_DIFFICULTY,
+    FESTERING_FAIL_WOUNDS,
+    FESTERING_RENEW_DAYS,
+} from './constants';
+import type { DowntimeMods } from './mods';
 import { rollDowntimeTest } from './roll';
 import type { Ailment, PeriodSummary } from './types';
 
@@ -13,6 +19,8 @@ export function tickAilments(
         rng: Rng;
         presetRolls?: number[];
         slModel?: SlModel;
+        /** Talent mods of the festering test (`resistDisease` group) */
+        mods?: DowntimeMods;
     }
 ): { ailments: Ailment[]; report: PeriodSummary['ailments']; wounds: number } {
     const kept: Ailment[] = [];
@@ -38,7 +46,19 @@ export function tickAilments(
                 ctx.endurance,
                 ctx.rng,
                 ctx.presetRolls?.[tests++],
-                { slModel: ctx.slModel }
+                {
+                    slModel: ctx.slModel,
+                    ...(ctx.mods && {
+                        mode: ctx.mods.mode,
+                        slBonus:
+                            ctx.mods.sl +
+                            difficultyStepSl(
+                                ENDEAVOUR_DIFFICULTY,
+                                ctx.mods.difficultyStep
+                            ),
+                        unitsSl: ctx.mods.unitsSl,
+                    }),
+                }
             );
 
             if (passed) {

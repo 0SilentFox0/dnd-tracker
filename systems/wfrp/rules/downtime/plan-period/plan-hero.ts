@@ -11,7 +11,10 @@ import {
     healWounds,
     rollDailyRecovery,
 } from '@/systems/wfrp/rules/downtime/heal';
-import { healWoundsOf } from '@/systems/wfrp/rules/downtime/mods';
+import {
+    downtimeModsOf,
+    healWoundsOf,
+} from '@/systems/wfrp/rules/downtime/mods';
 import {
     dutyOf,
     markOf,
@@ -31,6 +34,7 @@ import type {
     DowntimeState,
     PeriodSummary,
 } from '@/systems/wfrp/rules/downtime/types';
+import { WFRP_TEST_GROUPS } from '@/systems/wfrp/rules/percentile/test-groups';
 
 export function dailyRecovery(
     h: PeriodHero,
@@ -130,6 +134,21 @@ function healedOf(
     });
 }
 
+const DISEASE_REF = {
+    skill: 'endurance',
+    characteristic: 't',
+    groups: [WFRP_TEST_GROUPS.resistDisease],
+} as const;
+
+const diseaseModsOf = (h: PeriodHero) =>
+    h.talentAbilities?.length
+        ? downtimeModsOf(
+              h.talentAbilities,
+              { kind: 'rest', params: {} },
+              DISEASE_REF
+          )
+        : undefined;
+
 export function planHero(h: PeriodHero, ctx: Ctx): PlannedHero {
     const { input, edition } = ctx;
 
@@ -168,6 +187,7 @@ export function planHero(h: PeriodHero, ctx: Ctx): PlannedHero {
             rng: input.rng,
             presetRolls: presets?.ailments,
             slModel: edition.slModel,
+            mods: diseaseModsOf(h),
         }
     );
 

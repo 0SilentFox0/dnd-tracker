@@ -403,7 +403,8 @@
       "wpb": "Willpower bonus",
       "spellScale": "Spell bonus",
       "tagged": "Bonus against the tagged",
-      "overcast": "Overcast"
+      "overcast": "Overcast",
+      "holyHatred": "Holy hatred"
     },
     "total": "Total damage"
   },

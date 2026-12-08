@@ -1293,9 +1293,24 @@
     "slug": "steadied-weave",
     "name": "Steadied Weave",
     "type": "general",
-    "description": "Roll twice on the minor miscast table and keep the better result.",
+    "description": "Roll twice on the minor miscast table and keep the better result; from rank 2 the major table too.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Steadied Weave",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "aethyricAttunement"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "alley-prowler",
@@ -2497,8 +2512,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Doubles income from criminal enterprise."
+            "kind": "wfrpDowntimeMod",
+            "endeavour": "earn",
+            "coinsMult": 2
           }
         ]
       }
@@ -3154,7 +3170,22 @@
     "type": "general",
     "description": "Miracles that wound your foes deal extra damage.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Wrathful Prayer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "holyHatred"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "sacred-sight",
@@ -3511,7 +3542,22 @@
     "type": "general",
     "description": "Reduce your minor miscast roll by 20.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Clean Incantation",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "instinctiveDiction"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "rite-keeper-tide",
@@ -4213,7 +4259,24 @@
     "type": "general",
     "description": "Once per session, gain a bonus to resist poison.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hardened Against (Poison)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "resistPoison"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "hardened-against-plague",
@@ -4221,7 +4284,24 @@
     "type": "general",
     "description": "Once per session, gain a bonus to resist plague.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hardened Against (Plague)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "resistDisease"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "hardened-against-cold",
@@ -4277,7 +4357,22 @@
     "type": "general",
     "description": "Resist taint: double the Corruption you can bear before a mutation test.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Untainted Soul",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "pureSoul"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "swift-reload",
