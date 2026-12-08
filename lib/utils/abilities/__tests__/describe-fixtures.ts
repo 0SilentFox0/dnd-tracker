@@ -310,6 +310,8 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpConditionGuard', condition: 'stunned', reduce: 1, per: 'encounter' },
     { kind: 'wfrpDowntimeMod', endeavour: 'any', healWounds: 2 },
     { kind: 'wfrpFearless', group: '=Beasts' },
+    { kind: 'wfrpAdvanceMod', skill: 'language', flatCost: 50 },
+    { kind: 'wfrpTestMod', test: 'language', advantage: 'advantage', exceptSpec: ['magick'] },
     { kind: 'wfrpAttackModFloor', attack: 'ranged', keys: ['range.long'], floor: 0 },
     { kind: 'wfrpWeaponFlaw', flaw: 'dangerous', ignore: true, groups: ['blackpowder'] },
     { kind: 'wfrpDamageBonus', attack: 'melee', value: 1, when: 'advantage' },

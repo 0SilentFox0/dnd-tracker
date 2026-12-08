@@ -32,6 +32,13 @@ export {
 } from './plan';
 export type { AdvancementRules, AdvancementTrack } from './rules';
 export { availableXp, talentGroups } from './talent-groups';
+export {
+    type AdvanceMod,
+    advanceModFor,
+    NO_MODS,
+    type PurchaseMods,
+    purchaseModsOf,
+} from './talent-mods';
 export { planUndo, type UndoResult } from './undo';
 
 export const WFRP_ADVANCEMENT: RuleSystemAdvancement = {

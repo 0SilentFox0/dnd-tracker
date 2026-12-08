@@ -1,5 +1,6 @@
 export const WFRP_ERRORS = {
     ADVANCE_AT_LIMIT: 'wfrpErrors.advanceAtLimit',
+    ADVANCE_EXCLUDED: 'wfrpErrors.advanceExcluded',
     ADVANCE_INSUFFICIENT_XP: 'wfrpErrors.advanceInsufficientXp',
     ADVANCE_LEDGER_EMPTY: 'wfrpErrors.advanceLedgerEmpty',
     ADVANCE_LEDGER_STALE: 'wfrpErrors.advanceLedgerStale',

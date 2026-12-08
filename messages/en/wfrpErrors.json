@@ -5,6 +5,7 @@
   "advanceLedgerStale": "The last purchase cannot be undone — data was edited manually",
   "advanceMaxRank": "Talent is at its maximum rank",
   "advanceNotSupported": "Experience advancement is not available in this rule system",
+  "advanceExcluded": "Magic Resistance and spellcasting (Channelling, spell lists) cannot be combined",
   "advanceOutOfCareer": "Outside the career only characteristics and basic skills can be advanced",
   "advanceUnknown": "Unknown advancement target",
   "animosityCompelled": "Animosity: insult, provoke or attack {group} before ending the turn (the GM may release)",

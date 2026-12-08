@@ -119,7 +119,8 @@
           "instinctiveDiction": "Інстинктивна дикція",
           "aethyricAttunement": "Етерична налаштованість",
           "holyHatred": "Свята ненависть",
-          "pureSoul": "Чиста душа"
+          "pureSoul": "Чиста душа",
+          "magicResistance": "Опір магії"
         }
       }
     },
@@ -156,6 +157,7 @@
         "target": "Кому",
         "rangeFt": "Аура (фт)",
         "unitsSl": "Кістка одиниць як SL",
+        "exceptSpec": "Крім спеціалізацій",
         "when": "Лише коли (обставина)"
       },
       "options": {
@@ -532,6 +534,14 @@
         }
       }
     },
+    "wfrpAdvanceMod": {
+      "label": "WFRP: Модифікатор розвитку",
+      "fields": {
+        "skill": "Навичка (ключ або група: trade, art, language)",
+        "inCareer": "Вважається кар'єрною",
+        "flatCost": "Фіксована ціна кроку (XP)"
+      }
+    },
     "wfrpFearless": {
       "label": "WFRP: Імунітет до страху й жаху",
       "fields": {
@@ -611,7 +621,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Регенерація",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasWhen, select, yes {, коли {when}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasExcept, select, yes {, крім {except}} other {}}{hasWhen, select, yes {, коли {when}} other {}}",
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}{hasRange, select, yes {, у радіусі {range} фт} other {}}",
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}{zero, select, yes {, лише за 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",
@@ -676,7 +686,8 @@
       "wfrpAttackModFloor": "{attack, select, melee {Ближня} other {Дальня}} атака: штрафи {keys} не гірші за {floor} SL{when, select, advantage { з Перевагою} aimed { після прицілювання} other {}}",
       "wfrpWeaponFlaw": "{flaw, select, dangerous {Ігнорує ваду «Небезпечна»} other {Вада «Перезарядка» -1}}{hasGroups, select, yes { ({groups})} other {}}",
       "wfrpDamageBonus": "+{value} до шкоди {attack, select, melee {ближньої} other {дальньої}} атаки{when, select, advantage { з Перевагою} charge { у Натиску} other {}}{hasIgnore, select, yes {; ігнорує вади броні: {ignore}} other {}}",
-      "wfrpFearless": "Імунітет до страху й жаху від {group}"
+      "wfrpFearless": "Імунітет до страху й жаху від {group}",
+      "wfrpAdvanceMod": "Розвиток {skill}{inCareer, select, yes { як кар'єрної} other {}}{hasFlat, select, yes { за {flat} XP за крок} other {}}"
     }
   }
 }

@@ -64,6 +64,7 @@ export const TALENT_KINDS = [
     'aethyricAttunement',
     'holyHatred',
     'pureSoul',
+    'magicResistance',
 ] as const;
 
 export const CREATURE_TRAITS = [
@@ -97,6 +98,7 @@ export const WFRP_EFFECT_KINDS: readonly string[] = [
     'wfrpWeaponFlaw',
     'wfrpDamageBonus',
     'wfrpFearless',
+    'wfrpAdvanceMod',
     'wfrpCastMod',
     'wfrpFortune',
     'wfrpCleanse',

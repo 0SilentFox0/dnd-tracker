@@ -125,7 +125,8 @@ export function wfrpTestBonus(
         if (
             !effect ||
             !testKeyMatches(effect.test, ref) ||
-            !situationMatches(effect.when, ref)
+            !situationMatches(effect.when, ref) ||
+            (ref.spec !== undefined && effect.exceptSpec?.includes(ref.spec))
         )
             continue;
 

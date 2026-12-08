@@ -22,6 +22,7 @@ import {
     advancementFor,
     availableXp,
     careerPrice,
+    purchaseModsOf,
 } from '@/systems/wfrp/rules/advancement';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
@@ -63,6 +64,11 @@ export function AdvancementTab() {
 
     const ctx = career && tiers ? { state: career, tiers } : undefined;
 
+    const mods = purchaseModsOf(
+        c.talents,
+        new Map(feats.data.map((f) => [f.id, f]))
+    );
+
     const price = (
         kind: 'characteristic' | 'skill' | 'talent',
         key: string,
@@ -70,7 +76,7 @@ export function AdvancementTab() {
     ) =>
         base === null
             ? { cost: null, outOfCareer: null }
-            : careerPrice(ctx, advancement, kind, key, base);
+            : careerPrice(ctx, advancement, kind, key, base, mods);
 
     const sections = {
         c,
@@ -112,7 +118,7 @@ export function AdvancementTab() {
                         flat: edition.xpTables === 'canon5e',
                     }}
                     price={(id, base) =>
-                        careerPrice(ctx, advancement, 'talent', id, base)
+                        careerPrice(ctx, advancement, 'talent', id, base, mods)
                     }
                     available={available}
                     pending={advance.isPending}

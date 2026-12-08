@@ -535,9 +535,9 @@
     "slug": "tongue-for-tongues",
     "name": "Tongue for Tongues",
     "type": "general",
-    "description": "Picks up languages quickly. Each rank, the DM allows a new language to be learned in a short time.",
+    "description": "Picks up languages quickly: advancing a language costs 50 XP per step, and language tests (except Magick) have Advantage.",
     "xpCost": 100,
-    "maxRank": 3,
+    "maxRank": 1,
     "abilities": [
       {
         "id": "a1",
@@ -547,8 +547,17 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Picks up languages quickly. Each rank, the DM allows a new language to be learned in a short time."
+            "kind": "wfrpTestMod",
+            "test": "language",
+            "advantage": "advantage",
+            "exceptSpec": [
+              "magick"
+            ]
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "language",
+            "flatCost": 50
           }
         ]
       }
@@ -1646,7 +1655,7 @@
     "slug": "artist-s-gift-painting",
     "name": "Artist's Gift (Painting)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in painting.",
+    "description": "Art can always be advanced; Advantage when working in painting.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1660,7 +1669,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:painting",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -1670,7 +1684,7 @@
     "slug": "artist-s-gift-sculpture",
     "name": "Artist's Gift (Sculpture)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in sculpture.",
+    "description": "Art can always be advanced; Advantage when working in sculpture.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1684,7 +1698,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:sculpture",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -1694,7 +1713,7 @@
     "slug": "artist-s-gift-weaving",
     "name": "Artist's Gift (Weaving)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in weaving.",
+    "description": "Art can always be advanced; Advantage when working in weaving.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1708,7 +1727,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:weaving",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -1718,7 +1742,7 @@
     "slug": "artist-s-gift-calligraphy",
     "name": "Artist's Gift (Calligraphy)",
     "type": "general",
-    "description": "Art can always be advanced; gains a bonus when working in calligraphy.",
+    "description": "Art can always be advanced; Advantage when working in calligraphy.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -1732,7 +1756,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "art:calligraphy",
-            "sl": 1
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "art",
+            "inCareer": true
           }
         ]
       }
@@ -2371,6 +2400,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:smith",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:smith",
+            "inCareer": true
           }
         ]
       }
@@ -2395,6 +2429,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:carpenter",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:carpenter",
+            "inCareer": true
           }
         ]
       }
@@ -2419,6 +2458,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:tanner",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:tanner",
+            "inCareer": true
           }
         ]
       }
@@ -2443,6 +2487,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:cook",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:cook",
+            "inCareer": true
           }
         ]
       }
@@ -2467,6 +2516,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:mason",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:mason",
+            "inCareer": true
           }
         ]
       }
@@ -2491,6 +2545,11 @@
             "kind": "wfrpTestMod",
             "test": "trade:weaver",
             "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpAdvanceMod",
+            "skill": "trade:weaver",
+            "inCareer": true
           }
         ]
       }
@@ -3739,6 +3798,10 @@
             "kind": "wfrpCastMod",
             "direction": "incoming",
             "sl": -3
+          },
+          {
+            "kind": "wfrpTalent",
+            "talent": "magicResistance"
           }
         ]
       }

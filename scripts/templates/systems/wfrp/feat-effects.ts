@@ -9,6 +9,7 @@ import {
     WfrpTestModSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 import {
+    WfrpAdvanceModSchema,
     WfrpAttackModFloorSchema,
     WfrpConditionGuardSchema,
     WfrpDamageBonusSchema,
@@ -60,6 +61,7 @@ const FEAT_EFFECT_CHECKS: Record<string, Check> = {
     wfrpWeaponFlaw: bySchema(WfrpWeaponFlawSchema),
     wfrpDamageBonus: bySchema(WfrpDamageBonusSchema),
     wfrpFearless: bySchema(WfrpFearlessSchema),
+    wfrpAdvanceMod: bySchema(WfrpAdvanceModSchema),
     wfrpReroll: bySchema(WfrpRerollSchema),
     flag: (e) => (e.flag === 'sense' ? null : 'only the sense flag is allowed'),
     modifyStat: (e) =>

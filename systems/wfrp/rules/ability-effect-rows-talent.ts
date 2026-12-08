@@ -33,6 +33,7 @@ export const testMod = {
             },
             castNum('rangeFt', true),
             { name: 'unitsSl', input: 'toggle', optional: true },
+            { name: 'exceptSpec', input: 'strings', optional: true },
             {
                 name: 'when',
                 input: 'select',
@@ -52,6 +53,8 @@ export const testMod = {
                 hasRange: e.rangeFt ? 'yes' : 'no',
                 range: e.rangeFt === undefined ? 0 : castLabel(e.rangeFt),
                 unitsSl: e.unitsSl ? 'yes' : 'no',
+                hasExcept: e.exceptSpec ? 'yes' : 'no',
+                except: (e.exceptSpec ?? []).join(', '),
                 hasWhen: e.when ? 'yes' : 'no',
                 when: e.when
                     ? seg(`summary.effects.wfrpSituations.${e.when}`)
@@ -209,6 +212,30 @@ export const fearless = {
     defaults: { group: '' },
 } as const;
 
+export const advanceMod = {
+    kind: 'wfrpAdvanceMod',
+    row: {
+        kind: 'wfrpAdvanceMod',
+        static: true,
+        pickable: false,
+        fields: [
+            { name: 'skill', input: 'text' },
+            { name: 'inCareer', input: 'toggle', optional: true },
+            num('flatCost', true),
+        ],
+        describe: (e: Of<'wfrpAdvanceMod'>): Segment[] => [
+            seg('summary.effects.wfrpAdvanceMod', {
+                skill: e.skill,
+                inCareer: e.inCareer ? 'yes' : 'no',
+                hasFlat: e.flatCost ? 'yes' : 'no',
+                flat: e.flatCost ?? 0,
+            }),
+        ],
+        apply,
+    },
+    defaults: { skill: 'art', inCareer: true },
+} as const;
+
 export const TALENT_ROWS = [
     testMod,
     conditionGuard,
@@ -216,4 +243,5 @@ export const TALENT_ROWS = [
     weaponFlaw,
     damageBonus,
     fearless,
+    advanceMod,
 ] as const;

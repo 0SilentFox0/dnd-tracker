@@ -288,6 +288,7 @@ export const WfrpTestModSchema = z
         rangeFt: withCast(z.number().int().min(5).max(600)).optional(),
         when: z.string().refine(isSituation).optional(),
         unitsSl: z.literal(true).optional(),
+        exceptSpec: z.array(z.string().min(1).max(40)).min(1).max(4).optional(),
     })
     .refine(
         (e) =>

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
+import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/keys';
 import { PASSION_GROUP_MAX } from '@/systems/wfrp/rules/trait-kinds';
 
 export const WfrpConditionGuardSchema = z
@@ -66,10 +67,22 @@ export const WfrpFearlessSchema = z.strictObject({
     group: z.string().trim().min(1).max(PASSION_GROUP_MAX),
 });
 
+export const WfrpAdvanceModSchema = z
+    .strictObject({
+        kind: z.literal('wfrpAdvanceMod'),
+        skill: z.string().regex(SKILL_ADVANCE_KEY_RE),
+        inCareer: z.literal(true).optional(),
+        flatCost: z.number().int().min(10).max(500).optional(),
+    })
+    .refine((e) => e.inCareer !== undefined || e.flatCost !== undefined, {
+        message: 'abilities.validation.wfrpAdvanceModEmpty',
+    });
+
 export const WFRP_TALENT_EFFECT_SCHEMAS = [
     WfrpConditionGuardSchema,
     WfrpAttackModFloorSchema,
     WfrpWeaponFlawSchema,
     WfrpDamageBonusSchema,
     WfrpFearlessSchema,
+    WfrpAdvanceModSchema,
 ] as const;
