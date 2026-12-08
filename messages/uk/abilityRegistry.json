@@ -842,6 +842,12 @@
       "legendary": "легендарна дія ({n})",
       "pool": "пул «{key}»: {cost}"
     },
+    "spell": {
+      "cast": "{cost, select, action {накладання дією} bonusAction {накладання бонусною дією} long {тривале накладання} other {накладання}}",
+      "ifSave": "ціль провалює рятівний кидок ({ability})",
+      "ifAttack": "атака закляттям влучає",
+      "ifTest": "перевірка: {test}"
+    },
     "text": "{value}",
     "percent": {
       "number": "{value}%",

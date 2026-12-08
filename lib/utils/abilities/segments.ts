@@ -42,6 +42,29 @@ export const seg = (
     params?: Record<string, SegmentParam>
 ): Segment => (params ? { key, params } : { key });
 
+const DAMAGE_SEGMENT_KEYS = new Set([
+    'summary.effects.dealDamage',
+    'summary.effects.dot',
+]);
+
+export function segmentsDealDamage(segs: readonly Segment[]): boolean {
+    const inParam = (p: SegmentParam): boolean => {
+        if (typeof p === 'string' || typeof p === 'number') return false;
+
+        if (Array.isArray(p)) return segmentsDealDamage(p);
+
+        if (isSegment(p)) return segmentsDealDamage([p]);
+
+        return segmentsDealDamage(p.items);
+    };
+
+    return segs.some(
+        (s) =>
+            DAMAGE_SEGMENT_KEYS.has(s.key) ||
+            Object.values(s.params ?? {}).some(inParam)
+    );
+}
+
 export const durationSeg = (rounds: Rounds): Segment =>
     typeof rounds === 'number'
         ? seg(DURATION_SEGMENT_KEY, durationArgs(rounds))

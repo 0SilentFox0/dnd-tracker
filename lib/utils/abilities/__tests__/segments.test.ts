@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { renderSegment, renderSegments, seg } from '../segments';
+import {
+    renderSegment,
+    renderSegments,
+    seg,
+    segmentsDealDamage,
+} from '../segments';
 
 import type { Translator } from '@/lib/i18n/translator';
 
@@ -59,5 +64,25 @@ describe('renderSegment', () => {
         expect(renderSegments(t, [seg('plain'), seg('num', { n: 3 })])).toEqual(
             ['просто', '3 разів']
         );
+    });
+});
+
+describe('segmentsDealDamage', () => {
+    it('detects damage and dot, also nested in params', () => {
+        expect(segmentsDealDamage([seg('summary.effects.dealDamage')])).toBe(true);
+        expect(segmentsDealDamage([seg('summary.effects.dot')])).toBe(true);
+        expect(segmentsDealDamage([seg('summary.effects.heal')])).toBe(false);
+        expect(
+            segmentsDealDamage([
+                seg('summary.effects.heal', {
+                    inner: seg('summary.effects.dealDamage'),
+                }),
+            ])
+        ).toBe(true);
+        expect(
+            segmentsDealDamage([
+                seg('x', { list: { join: ',', items: [seg('summary.effects.dot')] } }),
+            ])
+        ).toBe(true);
     });
 });

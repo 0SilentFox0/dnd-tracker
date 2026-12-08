@@ -842,6 +842,12 @@
       "legendary": "legendary action ({n})",
       "pool": "pool \"{key}\": {cost}"
     },
+    "spell": {
+      "cast": "{cost, select, action {cast as an action} bonusAction {cast as a bonus action} long {long casting} other {cast}}",
+      "ifSave": "target fails a {ability} saving throw",
+      "ifAttack": "the spell attack hits",
+      "ifTest": "test: {test}"
+    },
     "text": "{value}",
     "percent": {
       "number": "{value}%",
