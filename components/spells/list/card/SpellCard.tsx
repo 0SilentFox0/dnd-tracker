@@ -58,7 +58,7 @@ export const SpellCard = memo(function SpellCard({
                     actions={actions}
                 />
             </div>
-            <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 p-5 pb-9 @3xl:grid-cols-[10rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-[9rem_minmax(0,1fr)] gap-4 p-5 pb-9 @3xl:grid-cols-[15rem_minmax(0,1fr)]">
                 <EntityPortrait
                     src={model.icon}
                     name={model.name}

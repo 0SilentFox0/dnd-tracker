@@ -92,7 +92,7 @@ export const UnitCard = memo(function UnitCard({
                     ]}
                 />
             </div>
-            <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 pb-7 @3xl:grid-cols-[10rem_minmax(0,1fr)] @5xl:grid-cols-[10rem_minmax(0,1fr)_auto]">
+            <div className="grid grid-cols-[10.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-5 pb-7 @3xl:grid-cols-[15rem_minmax(0,1fr)] @5xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
                 <EntityPortrait
                     arched
                     src={model.avatar}
