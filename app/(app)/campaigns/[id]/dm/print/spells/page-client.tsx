@@ -4,31 +4,23 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { PrintPageShell } from '@/components/common/shell/PrintPageShell';
-import { SpellCard } from '@/components/spells/list/SpellCard';
+import { SpellPrintCard } from '@/components/spells/list/SpellPrintCard';
 import { groupDisplayName } from '@/lib/constants/ungrouped';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import {
     convertGroupedSpellsToArray,
     groupSpellsByGroupAndLevel,
 } from '@/lib/utils/spells/spells';
-import type { Spell, SpellGroup } from '@/types/spells';
+import type { Spell } from '@/types/spells';
 
 interface PrintSpellsPageClientProps {
-    campaignId: string;
     campaignName: string;
     initialSpells: Spell[];
-    spellGroups: SpellGroup[];
 }
 
-const noopRemove = () => {};
-
-const noopMove = () => {};
-
 export function PrintSpellsPageClient({
-    campaignId,
     campaignName,
     initialSpells,
-    spellGroups,
 }: PrintSpellsPageClientProps) {
     const t = useTranslations('spells.print');
 
@@ -83,17 +75,7 @@ export function PrintSpellsPageClient({
                                             key={spell.id}
                                             className="print-card"
                                         >
-                                            <SpellCard
-                                                spell={spell}
-                                                campaignId={campaignId}
-                                                spellGroups={spellGroups}
-                                                actions={{
-                                                    onRemoveFromGroup:
-                                                        noopRemove,
-                                                    onMoveToGroup: noopMove,
-                                                }}
-                                                printMode
-                                            />
+                                            <SpellPrintCard spell={spell} />
                                         </div>
                                     ))}
                                 </div>

@@ -1,0 +1,92 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { SpellCard } from '../SpellCard';
+
+import type { Spell, SpellGroup } from '@/types/spells';
+
+afterEach(cleanup);
+
+const spell = (over: Partial<Spell> = {}): Spell =>
+    ({
+        id: 's1',
+        name: 'Fireball',
+        level: 3,
+        description: 'A bright streak flashes. Then boom.',
+        groupId: 'g1',
+        icon: null,
+        dice: 8,
+        cost: 'action',
+        targeting: { kind: 'self' },
+        resolution: { kind: 'auto' },
+        spellEffects: [],
+        raceModifiers: [],
+        spellGroup: { id: 'g1', name: 'Evocation' },
+        lists: ['Wizard'],
+        ...over,
+    }) as Spell;
+
+const GROUPS = [{ id: 'g1', name: 'Evocation' }, { id: 'g2', name: 'Necromancy' }] as SpellGroup[];
+
+function setup(s: Spell) {
+    const actions = { onRemoveFromGroup: vi.fn(), onMoveToGroup: vi.fn() };
+
+    render(<SpellCard spell={s} campaignId="c1" spellGroups={GROUPS} actions={actions} />);
+
+    return actions;
+}
+
+const openMenu = () =>
+    fireEvent.keyDown(screen.getByRole('button', { name: /card\.menu/ }), { key: 'Enter' });
+
+describe('SpellCard', () => {
+    it('renders name, level badge and the lead sentence', () => {
+        setup(spell());
+        expect(screen.getByText('Fireball')).toBeTruthy();
+        expect(screen.getByLabelText(/card\.level/).textContent).toContain('3');
+        expect(screen.getByText('A bright streak flashes.')).toBeTruthy();
+    });
+
+    it('omits stat items that are unknown', () => {
+        setup(spell({ dice: 0, componentFlags: null, components: null }));
+        expect(screen.queryByText(/stats\.damage/)).toBeNull();
+        expect(screen.queryByText(/stats\.components/)).toBeNull();
+        expect(screen.getByText(/stats\.time/)).toBeTruthy();
+    });
+
+    it('shows concentration only when set', () => {
+        setup(spell({ concentration: true }));
+        expect(screen.getByText(/card\.concentration/)).toBeTruthy();
+        expect(screen.queryByText(/card\.ritual/)).toBeNull();
+    });
+
+    it('omits the classes line without lists', () => {
+        setup(spell({ lists: [] }));
+        expect(screen.queryByText(/card\.classes/)).toBeNull();
+    });
+
+    it('removes from group through the menu', async () => {
+        const actions = setup(spell());
+
+        openMenu();
+        fireEvent.click(await screen.findByRole('menuitem', { name: /card\.removeFromGroup/ }));
+        expect(actions.onRemoveFromGroup).toHaveBeenCalledWith('s1');
+    });
+
+    it('moves to another group through the menu', async () => {
+        const actions = setup(spell());
+
+        openMenu();
+        fireEvent.keyDown(await screen.findByRole('menuitem', { name: /card\.moveToGroup/ }), { key: 'ArrowRight' });
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Necromancy' }));
+        expect(actions.onMoveToGroup).toHaveBeenCalledWith('s1', 'g2');
+    });
+
+    it('offers edit and copy id', async () => {
+        setup(spell());
+        openMenu();
+        expect(await screen.findByRole('menuitem', { name: /actions\.edit|edit/ })).toBeTruthy();
+        expect(screen.getByRole('menuitem', { name: /card\.copyId/ })).toBeTruthy();
+    });
+});

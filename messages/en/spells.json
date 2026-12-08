@@ -42,7 +42,8 @@
     "removeAll": "Remove all spells from the group",
     "removeAllTitle": "Remove all spells from the group?",
     "removeAllDescription": "Are you sure you want to remove all spells from the group \"{group}\"? The spells will not be deleted, but they will lose their link to this group.",
-    "removeAllConfirm": "Remove all from group"
+    "removeAllConfirm": "Remove all from group",
+    "menu": "Group actions"
   },
   "list": {
     "emptyGroup": "No spells in this group yet",
@@ -59,7 +60,21 @@
     "copied": "Copied",
     "copyId": "Copy ID",
     "expand": "Expand details",
-    "collapse": "Collapse details"
+    "collapse": "Collapse details",
+    "menu": "Spell actions",
+    "level": "Spell level",
+    "concentration": "Concentration",
+    "ritual": "Ritual",
+    "classes": "Classes: {list}",
+    "stats": {
+      "time": "Casting time",
+      "range": "Range",
+      "damage": "Damage",
+      "duration": "Duration",
+      "components": "Components"
+    },
+    "self": "Self",
+    "rangeFt": "{n} ft"
   },
   "selected": {
     "empty": "The spellbook is empty. Pick spells from the list above.",
@@ -337,5 +352,10 @@
       "resolution": "Check: {value}",
       "cost": "Cost: {value}"
     }
+  },
+  "catalog": {
+    "rail": "Spell groups",
+    "all": "All spells",
+    "level": "Level {level}"
   }
 }

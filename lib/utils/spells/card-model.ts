@@ -1,0 +1,87 @@
+import { spellDescriptionBody } from '@/lib/utils/spells/description-body';
+import { readSpellDefinition } from '@/lib/utils/spells/model/read';
+import type { Spell } from '@/types/spells';
+
+export interface SpellCardModel {
+    id: string;
+    name: string;
+    icon: string | null;
+    level: number;
+    schoolKey: string | null;
+    lead: string | null;
+    castingTime: string | null;
+    range: string | null;
+    damage: string | null;
+    duration: string | null;
+    components: string | null;
+    concentration: boolean;
+    ritual: boolean;
+    classes: string[];
+}
+
+const SENTENCE_END = /(?<=[.!?])\s/;
+
+const MARKUP = /[#*_`>[\]]/g;
+
+function leadOf(description: string | null): string | null {
+    if (!description) return null;
+
+    const plain = spellDescriptionBody(description).replace(MARKUP, '').trim();
+
+    return plain.split(SENTENCE_END)[0]?.trim() || null;
+}
+
+function componentsOf(spell: Spell): string | null {
+    const flags = spell.componentFlags;
+
+    if (!flags) return spell.components?.trim() || null;
+
+    const letters = (['v', 's', 'm'] as const)
+        .filter((key) => flags[key])
+        .map((key) => key.toUpperCase());
+
+    return letters.length ? letters.join(' ') : null;
+}
+
+export function spellCardModel(spell: Spell): SpellCardModel {
+    const def = readSpellDefinition({
+        id: spell.id,
+        dice: spell.dice,
+        cost: spell.cost,
+        casting: spell.casting,
+        targeting: spell.targeting,
+        resolution: spell.resolution,
+        spellEffects: spell.spellEffects,
+        raceModifiers: spell.raceModifiers,
+        dieSides: spell.dieSides,
+        damageBonus: spell.damageBonus,
+        concentration: spell.concentration,
+        ritual: spell.ritual,
+    });
+
+    const range =
+        def.targeting.kind === 'self'
+            ? 'self'
+            : 'range' in def.targeting && typeof def.targeting.range === 'number'
+              ? String(def.targeting.range)
+              : null;
+
+    const bonus = def.damageBonus ? `${def.damageBonus > 0 ? '+' : ''}${def.damageBonus}` : '';
+
+    return {
+        id: spell.id,
+        name: spell.name,
+        icon: spell.icon,
+        level: spell.level,
+        schoolKey: spell.spellGroup?.name ?? null,
+        lead: leadOf(spell.description),
+        castingTime: def.casting?.text ?? def.cost,
+        range,
+        damage: def.dice > 0 ? `${def.dice}d${def.dieSides ?? 6}${bonus}` : null,
+        duration: null,
+        components: componentsOf(spell),
+        concentration: def.concentration === true,
+        ritual: def.ritual === true,
+        classes: spell.lists ?? [],
+    };
+}
