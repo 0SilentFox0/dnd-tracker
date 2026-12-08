@@ -10,10 +10,9 @@ export function SpellCardHeader({ model }: { model: SpellCardModel }) {
 
     const tg = useTranslations('gameTerms');
 
-    const typeLine = [
-        tg(`spellLevels.${model.level}` as 'spellLevels.0'),
-        model.school,
-    ].filter(Boolean);
+    const typeLine = model.school
+        ? [model.school]
+        : [tg(`spellLevels.${model.level}` as 'spellLevels.0')];
 
     return (
         <header className="min-w-0 pr-10 @3xl:pr-0">

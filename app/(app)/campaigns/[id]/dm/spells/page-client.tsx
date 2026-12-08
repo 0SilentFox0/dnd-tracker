@@ -35,6 +35,7 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                         <ContentTransferButtons
                             campaignId={campaignId}
                             kind="spells"
+                            iconOnly
                         />
                         <CreateSpellGroupDialog campaignId={campaignId} />
                         <Button

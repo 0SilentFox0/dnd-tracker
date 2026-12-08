@@ -14,7 +14,7 @@ interface DeleteAllButtonProps {
     noun: string;
     confirm: { description: string; title?: string; label?: string };
     actions: { onConfirm: () => Promise<unknown> };
-    view?: { variant?: 'solid' | 'soft'; icon?: ReactNode };
+    view?: { variant?: 'solid' | 'soft'; icon?: ReactNode; iconOnly?: boolean };
     status?: { isPending?: boolean };
 }
 
@@ -35,7 +35,9 @@ export function DeleteAllButton({
 
     const { description, label = t('label'), title } = texts;
 
-    const { variant = 'solid', icon = <Trash2 className="size-4" /> } = view ?? {};
+    const { variant = 'solid', icon, iconOnly = false } = view ?? {};
+
+    const shownIcon = icon ?? (iconOnly ? <Trash2 className="size-4" /> : undefined);
 
     if (count === 0) return null;
 
@@ -56,15 +58,15 @@ export function DeleteAllButton({
             variant={variant === 'solid' ? 'destructive' : 'outline'}
             className={cn(
                 'text-xs whitespace-nowrap sm:text-sm',
-                ICON_ONLY,
+                iconOnly && ICON_ONLY,
                 variant === 'soft' && SOFT
             )}
             disabled={status?.isPending}
-            title={label}
+            title={iconOnly ? label : undefined}
             onClick={() => void ask()}
         >
-            {icon}
-            <ActionLabel>{label}</ActionLabel>
+            {shownIcon}
+            <ActionLabel iconOnly={iconOnly}>{label}</ActionLabel>
         </Button>
     );
 }

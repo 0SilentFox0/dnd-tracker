@@ -8,6 +8,7 @@ import { Copy } from 'lucide-react';
 import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { useContentCopyCampaigns } from '@/lib/hooks/content-copy';
+import { cn } from '@/lib/utils';
 import type { ContentCopyKind } from '@/types/content-copy';
 
 const ContentCopyDialog = dynamic(
@@ -18,9 +19,11 @@ const ContentCopyDialog = dynamic(
 export function ContentCopyButton({
     campaignId,
     kind,
+    iconOnly = false,
 }: {
     campaignId: string;
     kind: ContentCopyKind;
+    iconOnly?: boolean;
 }) {
     const t = useTranslations('contentCopy');
 
@@ -34,12 +37,12 @@ export function ContentCopyButton({
         <>
             <Button
                 variant="outline"
-                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
+                className={cn('text-xs whitespace-nowrap sm:text-sm', iconOnly && ICON_ONLY)}
                 title={t('button')}
                 onClick={() => setOpen(true)}
             >
                 <Copy className="h-4 w-4" />
-                <ActionLabel>{t('button')}</ActionLabel>
+                <ActionLabel iconOnly={iconOnly}>{t('button')}</ActionLabel>
             </Button>
             {open && (
                 <ContentCopyDialog

@@ -63,6 +63,12 @@ describe('SpellCard', () => {
         expect(screen.getByText(/meta\.target\.self/)).toBeTruthy();
     });
 
+    it('does not repeat the level when the imported header already has it', () => {
+        setup(spell({ description: 'Level 3 Evocation · Casting Time: Action · Range: 120 feet · Components: V, S · Duration: Instantaneous · Classes: Wizard\n\nBoom.' }));
+        expect(screen.getByText('Level 3 Evocation')).toBeTruthy();
+        expect(screen.queryByText(/spellLevels/)).toBeNull();
+    });
+
     it('omits stat items that are unknown', () => {
         setup(spell({ dice: 0, componentFlags: null, components: null }));
         expect(screen.queryByText(/stats\.damage/)).toBeNull();

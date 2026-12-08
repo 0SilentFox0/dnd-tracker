@@ -40,6 +40,7 @@ export function DMUnitsPageClient({
                         <ContentTransferButtons
                             campaignId={campaignId}
                             kind="units"
+                            iconOnly
                         />
                         <Button
                             variant="outline"
