@@ -76,11 +76,11 @@ export function UnitMagicBlock({
                     </h5>
                     <ul className="grid grid-cols-1 gap-2">
                         {spells.map(spell => (
-                            <li key={spell.id} className="flex items-center gap-2">
-                                <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-hud-line">
-                                    <SpellIcon spell={spell} size={40} className="size-full object-cover" />
+                            <li key={spell.id} className="flex items-center gap-3">
+                                <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-hud-line">
+                                    <SpellIcon spell={spell} size={64} className="size-full object-cover" />
                                 </span>
-                                <span data-testid="magic-spell" className="min-w-0 text-sm break-words text-hud-ink">
+                                <span data-testid="magic-spell" className="min-w-0 text-base break-words text-hud-ink">
                                     {spell.name}
                                 </span>
                             </li>

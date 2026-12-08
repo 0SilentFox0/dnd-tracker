@@ -4,7 +4,7 @@ const HEX = 'M28 2 52 15v28L28 56 4 43V15z';
 
 const HEX_INNER = 'M28 7 47 17.5v23L28 51 9 40.5v-23z';
 
-const SHIELD = 'M9 48h38v26L28 97 9 74z';
+const SHIELD = 'M9 48h38v34L28 97 9 82z';
 
 export function TallHexBadge({
     value,
@@ -42,7 +42,7 @@ export function TallHexBadge({
             >
                 {value}
             </b>
-            <span className="absolute inset-x-0 top-[62%] flex flex-col items-center gap-1 leading-none">
+            <span className="absolute inset-x-0 top-[53%] flex flex-col items-center gap-0.5 leading-none">
                 <span className="text-xs text-hud-muted">{short}</span>
                 <span className="hud-num hud-stat text-sm text-hud-ink">{score}</span>
             </span>
