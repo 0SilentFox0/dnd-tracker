@@ -59,11 +59,25 @@ export function BackgroundSection({
         openKey,
     } = background;
 
+    const lines = [
+        ...facts({ skills, tools, originFeatName: originFeat?.name }),
+        ...(picks.length > 0
+            ? [picks.map((p) => translateIssue(tr, p)).join(' · ')]
+            : []),
+    ];
+
     return (
-        <section className="mb-3 space-y-2 rounded-sm border border-hud-line bg-hud-panel px-5 py-3 text-sm shadow-sm max-sm:px-4">
-            <div className="flex flex-wrap items-baseline gap-2">
-                <EntityIcon src={icon} name={name} className="size-6 text-xs" />
-                <h3 className="hud-sc inline">{t('title', { name })}</h3>
+        <section className="ds-panel space-y-3 rounded-xl p-4 sm:p-5">
+            <div className="flex flex-wrap items-center gap-3">
+                <EntityIcon
+                    src={icon}
+                    name={name}
+                    size={40}
+                    className="size-10 rounded-lg text-base"
+                />
+                <h3 className="hud-title mr-auto text-xl text-hud-ink">
+                    {t('title', { name })}
+                </h3>
                 {open > 0 && (
                     <HudPill tone="accent">
                         {t('open', { count: open })}
@@ -91,22 +105,37 @@ export function BackgroundSection({
             </div>
             {description && (
                 <Disclosure
-                    className="text-hud-muted"
+                    className="text-base text-hud-muted"
                     summary={t('description')}
                 >
                     <p className="mt-1 whitespace-pre-line">{description}</p>
                 </Disclosure>
             )}
-            {facts({ skills, tools, originFeatName: originFeat?.name }).map(
-                (line) => (
-                    <p key={line}>{line}</p>
-                )
-            )}
-            {picks.length > 0 && (
-                <p>{picks.map((p) => translateIssue(tr, p)).join(' · ')}</p>
-            )}
+            <dl className="grid gap-x-6 gap-y-2 border-t border-hud-rule pt-3 text-base sm:grid-cols-[auto_1fr]">
+                {lines.map((line) => {
+                    const at = line.indexOf(': ');
+
+                    return at > 0 ? (
+                        <div key={line} className="contents">
+                            <dt className="text-hud-muted">
+                                {line.slice(0, at)}
+                            </dt>
+                            <dd className="text-hud-ink">
+                                {line.slice(at + 2)}
+                            </dd>
+                        </div>
+                    ) : (
+                        <dd
+                            key={line}
+                            className="text-hud-accent-fg sm:col-span-2"
+                        >
+                            {line}
+                        </dd>
+                    );
+                })}
+            </dl>
             {equipmentText && (
-                <p className="whitespace-pre-line text-hud-muted">
+                <p className="border-t border-hud-rule pt-3 text-sm whitespace-pre-line text-hud-muted">
                     {facts({ skills: [], tools: [], equipmentText })[0]}
                     <br />
                     {t('equipmentNote')}

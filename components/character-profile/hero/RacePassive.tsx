@@ -25,15 +25,16 @@ export function RacePassive() {
     if (!passive) return null;
 
     return (
-        <section className="mb-3 rounded-sm border border-hud-line bg-hud-panel px-5 py-4 shadow-sm max-sm:px-4">
-            <p className="mb-2 flex items-center gap-2 text-sm text-hud-ink uppercase">
+        <section className="ds-panel space-y-3 rounded-xl p-4 sm:p-5">
+            <h3 className="hud-title flex items-center gap-3 text-xl text-hud-ink">
                 <EntityIcon
                     src={sheet.identity.raceIcon}
                     name={sheet.identity.race}
-                    className="size-6 text-xs"
+                    size={40}
+                    className="size-10 rounded-lg text-base"
                 />
                 {t('race', { race: sheet.identity.race })}
-            </p>
+            </h3>
             <RacePassiveBlock passive={passive} />
         </section>
     );

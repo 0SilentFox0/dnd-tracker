@@ -28,6 +28,7 @@
     "set": "Set amount"
   },
   "tab": {
+    "equipment": "Equipment",
     "attunement": "Attunement {used}/{limit}",
     "pending": "The stash appears once the character is approved",
     "combatNote": "Changes made during battle take effect from the next battle.",

@@ -34,7 +34,7 @@ function StatButton({
             aria-pressed={pressed}
             onClick={onClick}
             className={cn(
-                'motion-press flex min-h-10 min-w-20 flex-col items-center justify-center rounded-sm border px-3 text-center hover:bg-hud-raised',
+                'motion-press flex h-12 min-w-20 flex-col items-center justify-center rounded-sm border px-3 text-center hover:bg-hud-raised',
                 pressed ? 'border-hud-accent' : 'border-hud-line'
             )}
         >
@@ -104,23 +104,28 @@ export function AttackRow({
                                 },
                             })
                         }
-                        className="motion-press flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-hud-line text-hud-accent-fg hover:bg-hud-raised"
+                        className="motion-press flex size-12 shrink-0 items-center justify-center rounded-sm border border-hud-line text-hud-accent-fg hover:bg-hud-raised"
                     >
-                        <Dices aria-hidden className="size-5" />
+                        <Dices aria-hidden className="size-6" />
                     </HudButton>
                 )}
                 {rollable && (
                     <HudButton
                         aria-label={td('roll', { name: a.name })}
-                        onClick={() =>
+                        title={td('critHint')}
+                        onClick={(e) =>
                             onRoll({
                                 label: td('title', { name: a.name }),
-                                subject: { kind: 'damage', attackId: a.id },
+                                subject: {
+                                    kind: 'damage',
+                                    attackId: a.id,
+                                    ...(e.shiftKey && { crit: true }),
+                                },
                             })
                         }
-                        className="motion-press flex min-h-10 min-w-10 items-center justify-center rounded-sm border border-hud-line text-hud-danger hover:bg-hud-raised"
+                        className="motion-press flex size-12 shrink-0 items-center justify-center rounded-sm border border-hud-line text-hud-danger hover:bg-hud-raised"
                     >
-                        <Flame aria-hidden className="size-5" />
+                        <Flame aria-hidden className="size-6" />
                     </HudButton>
                 )}
                 <StatButton

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { ScaleFill } from './SheetBar';
 
+import { cn } from '@/lib/utils';
 import { xpProgress } from '@/lib/utils/characters/xp';
 
 export function SheetLevelPlate({ level }: { level: number }) {
@@ -49,13 +50,20 @@ export function SheetXpBar({
           : null;
 
     return (
-        <div className="grid gap-2">
-            <div className="flex items-baseline justify-between gap-3">
+        <div className="grid min-w-0 flex-1 gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="text-base font-bold text-hud-ink tabular-nums">
                     {value}
                 </span>
                 {note && (
-                    <span className="text-sm text-hud-muted tabular-nums">
+                    <span
+                        className={cn(
+                            'text-sm tabular-nums',
+                            ready
+                                ? 'font-bold text-hud-accent-fg'
+                                : 'text-hud-muted'
+                        )}
+                    >
                         {note}
                     </span>
                 )}
@@ -67,18 +75,9 @@ export function SheetXpBar({
                 aria-valuemax={100}
                 aria-valuenow={Math.round(fill * 100)}
                 aria-valuetext={note ? `${value} · ${note}` : value}
-                className="relative h-2.5 overflow-hidden rounded-full bg-(--sheet-track)"
+                className="relative h-2.5 overflow-hidden rounded-full bg-(--sheet-track) shadow-[0_0_0_1px_var(--color-hud-line)]"
             >
                 <ScaleFill ratio={fill} className="bg-hud-accent" />
-            </div>
-            <div
-                aria-hidden
-                className="flex justify-between text-xs text-hud-muted tabular-nums"
-            >
-                <span>0</span>
-                {progress.next !== null && (
-                    <span>{`${t('levelLabel')} ${level + 1}`}</span>
-                )}
             </div>
         </div>
     );

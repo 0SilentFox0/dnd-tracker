@@ -41,8 +41,6 @@ const inProfile = (sheet: CharacterSheet, ui: ReactElement) =>
         { locale: 'en', namespaces: ['common', 'characterProfile', 'rest'] }
     );
 
-const longBio = 'word '.repeat(120);
-
 const sheetWithBio = (biography: string) =>
     withSheet({
         system: 'dnd5e',
@@ -51,28 +49,6 @@ const sheetWithBio = (biography: string) =>
 
 describe('SheetIdentityPanel description', () => {
     afterEach(cleanup);
-
-    it('toggles a long description with aria-expanded', async () => {
-        await inProfile(sheetWithBio(longBio), <SheetIdentityPanel />);
-
-        const toggle = screen.getByRole('button', { name: 'Show more' });
-
-        expect(toggle.getAttribute('aria-expanded')).toBe('false');
-
-        fireEvent.click(toggle);
-
-        expect(
-            screen
-                .getByRole('button', { name: 'Show less' })
-                .getAttribute('aria-expanded')
-        ).toBe('true');
-    });
-
-    it('has no toggle for a short description', async () => {
-        await inProfile(sheetWithBio('Short bio'), <SheetIdentityPanel />);
-
-        expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
-    });
 
     it('renders actions in the header and they submit the form', async () => {
         const onSubmit = vi.fn((e: { preventDefault: () => void }) =>

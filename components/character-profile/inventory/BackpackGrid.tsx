@@ -40,8 +40,7 @@ export function BackpackGrid({
             {...drop}
             className={cn(
                 'grid grid-cols-5 gap-1.5 rounded-lg p-1 lg:grid-cols-6',
-                receiving &&
-                    'bg-hud-panel-2 ring-1'
+                receiving && 'bg-hud-panel-2 ring-1'
             )}
         >
             {inv.backpack.cells.map((cell) => {

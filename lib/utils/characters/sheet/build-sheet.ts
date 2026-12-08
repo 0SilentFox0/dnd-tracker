@@ -84,6 +84,7 @@ export interface SheetInput {
     };
     raceIcon: string | null;
     raceColor: string | null;
+    classIcon?: string | null;
     immunities: string[];
     artifacts: SheetArtifact[];
     spells: BookSpell[];
@@ -202,6 +203,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
             ...(showSubrace && c.subrace && { subrace: c.subrace }),
             raceIcon: input.raceIcon,
             raceColor: input.raceColor,
+            classIcon: input.classIcon ?? null,
             alignment: c.alignment,
         },
         abilities: blocks.abilities,

@@ -17,6 +17,9 @@
   "hero": {
     "showMore": "Show more",
     "showLess": "Show less",
+    "raceLabel": "Race",
+    "classLabel": "Class",
+    "backgroundLabel": "Background",
     "level": "Lv {level}",
     "hpCurrent": "HP {current} / {max}",
     "hpTotal": "HP {total}",
@@ -358,6 +361,7 @@
     "title": "Damage: {name}",
     "crit": "Critical hit (double dice)",
     "detail": "Dice {dice} · bonus {flat}",
-    "critLabel": "Critical hit"
+    "critLabel": "Critical hit",
+    "critHint": "Shift+click: critical hit"
   }
 }

@@ -211,6 +211,7 @@ export async function buildSheetFor(
         character,
         raceIcon: race?.icon ?? null,
         raceColor: race?.color ?? null,
+        classIcon: classes?.[0]?.class?.icon ?? null,
         immunities: getCharacterImmunities(character),
         artifacts,
         attunement: itemsOn

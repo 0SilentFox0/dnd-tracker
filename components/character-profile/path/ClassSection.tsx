@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
 import {
     chosenSubclassId,
@@ -34,7 +35,7 @@ export function ClassSection({
         if (defaultOpen) setOpen(true);
     }
 
-    const { level } = pathSummary(progression);
+    const { level, open: openPicks } = pathSummary(progression);
 
     const chosen = chosenSubclassId(progression);
 
@@ -43,28 +44,29 @@ export function ClassSection({
     const subclass = chosenSubclass?.name;
 
     return (
-        <section className="mb-3 rounded-sm border border-hud-line bg-hud-panel px-5 py-3 shadow-sm max-sm:px-4">
+        <section className="ds-panel rounded-xl p-4 sm:p-5">
             <Disclosure
                 open={open}
                 headingLevel={3}
                 onOpenChange={setOpen}
-                className="space-y-2"
-                triggerClassName="flex-wrap items-baseline gap-2"
+                className="space-y-2 border-b-0"
+                triggerClassName="hud-title flex-wrap items-center gap-3 text-xl"
                 summary={
                     <>
                         <EntityIcon
                             src={progression.icon}
                             name={progression.className}
-                            className="size-6 text-xs"
+                            size={40}
+                            className="size-10 rounded-lg text-base"
                         />
                         <span>{progression.className}</span>
                         {level !== null ? (
-                            <span className="text-sm text-hud-muted">
+                            <span className="font-body text-base text-hud-muted">
                                 {t('sectionLevel', { level })}
                             </span>
                         ) : null}
                         {subclass ? (
-                            <span className="inline-flex items-center gap-1 text-sm text-hud-muted">
+                            <span className="font-body inline-flex items-center gap-1.5 text-base text-hud-muted">
                                 <EntityIcon
                                     src={chosenSubclass?.icon}
                                     name={subclass}
@@ -73,10 +75,15 @@ export function ClassSection({
                                 {t('sectionSubclass', { subclass })}
                             </span>
                         ) : null}
+                        {openPicks > 0 ? (
+                            <HudPill tone="accent">
+                                {t('summaryOpen', { count: openPicks })}
+                            </HudPill>
+                        ) : null}
                     </>
                 }
             >
-                <div className="mt-2 space-y-2">{children}</div>
+                <div className="mt-4 space-y-3">{children}</div>
             </Disclosure>
         </section>
     );

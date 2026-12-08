@@ -12,6 +12,7 @@ import { TransferArtifactDialog } from '../tokens/TransferArtifactDialog';
 import { AddMenu } from './AddMenu';
 import { BackpackGrid } from './BackpackGrid';
 import { EquipmentGrid } from './EquipmentGrid';
+import { InventorySkeleton } from './InventorySkeleton';
 import {
     ItemActions,
     ItemBody,
@@ -22,7 +23,6 @@ import {
 import { PurseBar } from './PurseBar';
 
 import { EmptyState, QueryState } from '@/components/common/states';
-import { HudPanel } from '@/components/hud/page';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -35,6 +35,8 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
     const { campaignId, characterId, sheet } = useProfile();
 
     const t = useTranslations('inventory.tab');
+
+    const tg = useTranslations('inventory.grid');
 
     const inv = useInventory(campaignId, characterId, sheet);
 
@@ -83,10 +85,13 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
 
     return (
         <div className="space-y-4">
-            <div className="gap-4 lg:grid lg:grid-cols-[auto_1fr]">
-                <div className="space-y-3">
+            <div className="gap-4 max-lg:space-y-4 lg:grid lg:grid-cols-2">
+                <div className="ds-panel space-y-4 rounded-xl p-4 sm:p-5">
+                    <h3 className="hud-title text-xl text-hud-ink">
+                        {t('equipment')}
+                    </h3>
                     {sheet.items.attunement && (
-                        <p className="text-xs text-hud-muted">
+                        <p className="text-center text-sm text-hud-muted">
                             {t('attunement', {
                                 used: sheet.items.attunement.used,
                                 limit: sheet.items.attunement.limit,
@@ -100,40 +105,50 @@ export function InventoryTab({ inBattle = false }: { inBattle?: boolean }) {
                             characterId={characterId}
                         />
                     )}
+                    {desktop && (
+                        <div className="border-t border-hud-rule pt-4">
+                            <ItemDetails inv={inv} on={on} />
+                        </div>
+                    )}
+                </div>
+                <div className="ds-panel space-y-4 rounded-xl p-4 sm:p-5">
                     {inv.access.pending ? (
                         <EmptyState title={t('pending')} />
                     ) : (
                         inv.backpack && (
-                            <QueryState query={inv.backpack.query}>
-                                {(view) => (
-                                    <>
-                                        <PurseBar
-                                            purse={view.purse}
-                                            access={inv.access}
-                                            onMode={setMoney}
-                                            currency={currency}
-                                        />
-                                        <BackpackGrid
-                                            inv={inv}
-                                            onAdd={onAdd}
-                                            newIds={newIds}
-                                        />
-                                        {!inBattle && (
-                                            <p className="text-xs text-hud-muted">
-                                                {t('combatNote')}
-                                            </p>
-                                        )}
-                                    </>
-                                )}
-                            </QueryState>
+                            <>
+                                <h3 className="hud-title text-xl text-hud-ink">
+                                    {tg('backpack')}
+                                </h3>
+                                <QueryState
+                                    query={inv.backpack.query}
+                                    loading={<InventorySkeleton />}
+                                >
+                                    {(view) => (
+                                        <>
+                                            <PurseBar
+                                                purse={view.purse}
+                                                access={inv.access}
+                                                onMode={setMoney}
+                                                currency={currency}
+                                            />
+                                            <BackpackGrid
+                                                inv={inv}
+                                                onAdd={onAdd}
+                                                newIds={newIds}
+                                            />
+                                            {!inBattle && (
+                                                <p className="text-sm text-hud-muted">
+                                                    {t('combatNote')}
+                                                </p>
+                                            )}
+                                        </>
+                                    )}
+                                </QueryState>
+                            </>
                         )
                     )}
                 </div>
-                {desktop && (
-                    <HudPanel className="sticky top-4 self-start">
-                        <ItemDetails inv={inv} on={on} />
-                    </HudPanel>
-                )}
             </div>
             {ui.sheet?.itemSections?.map((Section, i) => (
                 <Section key={i} sheet={sheet} variant="inventory" />
