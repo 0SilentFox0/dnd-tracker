@@ -62,6 +62,8 @@ const nextConfig: NextConfig = {
     distDir: process.env.NEXT_DIST_DIR || '.next',
     // CSS goes into the HTML instead of render-blocking requests (mobile LCP)
     experimental: { inlineCss: true },
+    // tsc runs in CI and the pre-push hook; on Vercel it cost ~8.7 of ~10 build minutes
+    typescript: { ignoreBuildErrors: Boolean(process.env.VERCEL) },
     async headers() {
         return [
             { source: '/:path*', headers: SECURITY_HEADERS },

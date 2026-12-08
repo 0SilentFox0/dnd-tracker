@@ -73,6 +73,7 @@ Full gotchas are in `.claude/rules/db-deploy.md` (loads when touching `prisma/`,
 - Migrations are **expand-only** and every `CREATE TABLE` also needs `ENABLE ROW LEVEL SECURITY`.
 - They run only in production builds from `main`; never remove the placeholder URL in `scripts/vercel-build.mjs`.
 - Vercel `DATABASE_URL` = pooler (6543); `DIRECT_URL` (5432) only for DDL/backups.
+- **Build CPU minutes cost money** (every push to `main` = a production build). `git push origin main` only when an epic is fully closed or the owner says an explicit "yes"; merging to local `main` is fine. Before pushing a feature branch (it triggers a preview build) ask whether a preview is needed. `scripts/vercel-ignore.mjs` skips docs-only commits; `next build` skips tsc on Vercel (CI + pre-push run it).
 
 ## Testing
 
