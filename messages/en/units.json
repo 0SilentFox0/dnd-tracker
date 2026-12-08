@@ -33,7 +33,25 @@
     "spells": "Spells:",
     "spellCount": "{count, plural, one {# spell} other {# spells}}",
     "deleteLabel": "Delete unit {name}",
-    "deleteTitle": "Delete unit “{name}”?"
+    "deleteTitle": "Delete unit “{name}”?",
+    "stats": {
+      "hp": "HP",
+      "ac": "AC",
+      "initiative": "Initiative",
+      "speed": "Speed",
+      "cr": "CR",
+      "xp": "XP",
+      "perception": "Perception"
+    },
+    "sections": {
+      "actions": "Actions",
+      "traits": "Traits"
+    },
+    "actions": {
+      "open": "Open",
+      "delete": "Delete",
+      "menu": "Unit actions"
+    }
   },
   "quickStats": {
     "ac": "Armor (AC)",

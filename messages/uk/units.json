@@ -33,7 +33,25 @@
     "spells": "Заклинання:",
     "spellCount": "{count, plural, one {# заклинання} few {# заклинання} many {# заклинань} other {# заклинання}}",
     "deleteLabel": "Видалити юніт {name}",
-    "deleteTitle": "Видалити юніт «{name}»?"
+    "deleteTitle": "Видалити юніт «{name}»?",
+    "stats": {
+      "hp": "HP",
+      "ac": "КЗ",
+      "initiative": "Ініціатива",
+      "speed": "Швидкість",
+      "cr": "CR",
+      "xp": "XP",
+      "perception": "Сприйняття"
+    },
+    "sections": {
+      "actions": "Дії",
+      "traits": "Риси"
+    },
+    "actions": {
+      "open": "Відкрити",
+      "delete": "Видалити",
+      "menu": "Дії юніта"
+    }
   },
   "quickStats": {
     "ac": "Броня (AC)",
