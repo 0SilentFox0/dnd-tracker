@@ -74,7 +74,7 @@ export function UnitMagicBlock({
                     <h5 className="hud-label border-b border-hud-rule pb-1">
                         {level === 0 ? t('cantrips') : t('level', { level })}
                     </h5>
-                    <ul className="grid grid-cols-2 gap-2">
+                    <ul className="grid grid-cols-1 gap-2">
                         {spells.map(spell => (
                             <li key={spell.id} className="flex items-center gap-2">
                                 <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-hud-line">

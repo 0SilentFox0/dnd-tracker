@@ -23,8 +23,8 @@ function Stat({ caption, children }: { caption: string; children: ReactNode }) {
 function IconValue({ icon: Icon, value }: { icon: LucideIcon; value: ReactNode }) {
     return (
         <span className="flex h-25 flex-col items-center justify-end gap-2">
-            <Icon aria-hidden className="size-7 text-hud-muted" />
-            <b className="hud-num hud-stat text-2xl leading-none text-hud-ink">{value}</b>
+            <Icon aria-hidden className="size-10 text-hud-muted" />
+            <b className="hud-num hud-stat text-3xl leading-none text-hud-ink">{value}</b>
         </span>
     );
 }
@@ -44,10 +44,10 @@ function SideValue({
         <div className="flex min-w-0 items-start gap-3">
             <Icon
                 aria-hidden
-                className={cn('mt-0.5 size-8 shrink-0 text-hud-muted', accent && 'text-hud-accent-fg')}
+                className={cn('mt-0.5 size-11 shrink-0 text-hud-muted', accent && 'text-hud-accent-fg')}
             />
             <div className="flex min-w-0 flex-col">
-                <b className="hud-num hud-stat text-2xl leading-none text-hud-ink">{value}</b>
+                <b className="hud-num hud-stat text-3xl leading-none text-hud-ink">{value}</b>
                 <span className="truncate text-sm text-hud-muted">{caption}</span>
             </div>
         </div>
