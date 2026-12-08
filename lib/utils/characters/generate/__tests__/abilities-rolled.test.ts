@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    createRng,
+    rollAbilityArray,
+    validateAbilityScores,
+} from '@/lib/utils/characters/generate';
+
+const all = (n: number) => ({
+    strength: n,
+    dexterity: n,
+    constitution: n,
+    intelligence: n,
+    wisdom: n,
+    charisma: n,
+});
+
+const seq = (values: number[]) => {
+    let i = 0;
+
+    return () => values[i++ % values.length];
+};
+
+describe('rollAbilityArray', () => {
+    it('maps rng to dice and drops the lowest die', () => {
+        const rolls = rollAbilityArray(seq([0, 0.2, 0.5, 0.99]));
+
+        expect(rolls[0].dice).toEqual([1, 2, 4, 6]);
+        expect(rolls[0].total).toBe(12);
+    });
+
+    it('returns six totals within 3..18', () => {
+        const rolls = rollAbilityArray(createRng(7));
+
+        expect(rolls).toHaveLength(6);
+
+        for (const r of rolls) {
+            expect(r.total).toBeGreaterThanOrEqual(3);
+            expect(r.total).toBeLessThanOrEqual(18);
+            expect(r.total).toBe(
+                r.dice.reduce((a, b) => a + b, 0) - Math.min(...r.dice)
+            );
+        }
+    });
+});
+
+describe('validateAbilityScores rolled', () => {
+    it('accepts 3 and 18', () => {
+        expect(validateAbilityScores(all(3), 'rolled')).toBe(true);
+        expect(validateAbilityScores(all(18), 'rolled')).toBe(true);
+    });
+
+    it.each([2, 19, 10.5, NaN])('rejects %s', (v) => {
+        expect(validateAbilityScores({ ...all(10), wisdom: v }, 'rolled')).toBe(
+            false
+        );
+    });
+});

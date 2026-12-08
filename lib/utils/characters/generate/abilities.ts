@@ -19,7 +19,30 @@ export const POINT_BUY_COST: Record<number, number> = {
     15: 9,
 };
 
-export type AbilityMethod = 'standard' | 'pointBuy';
+export type AbilityMethod = 'standard' | 'pointBuy' | 'rolled';
+
+export const ROLLED_MIN = 3;
+
+export const ROLLED_MAX = 18;
+
+export interface AbilityRoll {
+    dice: [number, number, number, number];
+    total: number;
+}
+
+export function rollAbilityArray(rng: () => number): AbilityRoll[] {
+    return Array.from({ length: ABILITY_KEYS.length }, () => {
+        const dice = Array.from(
+            { length: 4 },
+            () => Math.floor(rng() * 6) + 1
+        ) as AbilityRoll['dice'];
+
+        const total =
+            dice.reduce((sum, d) => sum + d, 0) - Math.min(...dice);
+
+        return { dice, total };
+    });
+}
 
 export type AbilityScores = Record<AbilityKey, number>;
 
@@ -44,6 +67,9 @@ export function validateAbilityScores(
     const values = ABILITY_KEYS.map((k) => scores[k]);
 
     if (values.some((v) => !Number.isInteger(v))) return false;
+
+    if (method === 'rolled')
+        return values.every((v) => v >= ROLLED_MIN && v <= ROLLED_MAX);
 
     if (method === 'standard')
         return [...values]

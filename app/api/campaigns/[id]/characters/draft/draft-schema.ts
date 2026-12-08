@@ -16,7 +16,7 @@ export const draftSchema = z.object({
     alignment: z.string().max(100).optional(),
     background: z.string().max(4000).optional(),
     avatar: z.string().optional(),
-    method: z.enum(['standard', 'pointBuy']),
+    method: z.enum(['standard', 'pointBuy', 'rolled']),
     strength: score,
     dexterity: score,
     constitution: score,
