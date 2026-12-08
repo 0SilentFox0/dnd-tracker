@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Users } from 'lucide-react';
 
 import { DeleteAllButton } from '@/components/common/dialogs/DeleteAllButton';
-import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
+import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { BlankTome } from '@/components/common/illustrations';
 import { EmptyState, LoadingState } from '@/components/common/states';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
@@ -43,7 +43,7 @@ export function DMUnitsPageClient({
                         />
                         <Button
                             variant="outline"
-                            className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                            className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
                             title={t('page.addRace')}
                             asChild
                         >

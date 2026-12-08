@@ -65,7 +65,7 @@
     "level": "Рівень заклинання",
     "concentration": "Концентрація",
     "ritual": "Ритуал",
-    "classes": "Класи: {list}",
+    "classes": "Класи",
     "stats": {
       "time": "Час",
       "range": "Дистанція",

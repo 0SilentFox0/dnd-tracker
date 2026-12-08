@@ -65,7 +65,7 @@
     "level": "Spell level",
     "concentration": "Concentration",
     "ritual": "Ritual",
-    "classes": "Classes: {list}",
+    "classes": "Classes",
     "stats": {
       "time": "Casting time",
       "range": "Range",

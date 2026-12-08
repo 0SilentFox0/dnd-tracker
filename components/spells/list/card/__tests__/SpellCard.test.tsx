@@ -48,19 +48,19 @@ describe('SpellCard', () => {
         expect(screen.getByText('A bright streak flashes.')).toBeTruthy();
     });
 
-    it('marks group, target, dice and save as labelled icons', () => {
+    it('labels group, target, dice and save next to their icons', () => {
         setup(spell({ dice: 8, targeting: { kind: 'enemy' }, resolution: { kind: 'save', ability: 'dexterity', onSuccess: 'half' } }));
-        expect(screen.getByLabelText(/Evocation/)).toBeTruthy();
-        expect(screen.getByLabelText(/meta\.target\.enemy/)).toBeTruthy();
-        expect(screen.getByLabelText(/meta\.dice/).textContent).toContain('8');
-        expect(screen.getByLabelText(/meta\.save/)).toBeTruthy();
+        expect(screen.getByText('Evocation')).toBeTruthy();
+        expect(screen.getByText(/meta\.target\.enemy/)).toBeTruthy();
+        expect(screen.getByText(/meta\.dice/)).toBeTruthy();
+        expect(screen.getByText(/meta\.save/)).toBeTruthy();
     });
 
-    it('shows no dice or save icon for utility spells', () => {
+    it('shows no dice or save label for utility spells', () => {
         setup(spell({ dice: 0, targeting: { kind: 'self' } }));
-        expect(screen.queryByLabelText(/meta\.dice/)).toBeNull();
-        expect(screen.queryByLabelText(/meta\.save/)).toBeNull();
-        expect(screen.getByLabelText(/meta\.target\.self/)).toBeTruthy();
+        expect(screen.queryByText(/meta\.dice/)).toBeNull();
+        expect(screen.queryByText(/meta\.save/)).toBeNull();
+        expect(screen.getByText(/meta\.target\.self/)).toBeTruthy();
     });
 
     it('omits stat items that are unknown', () => {

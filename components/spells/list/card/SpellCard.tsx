@@ -1,12 +1,12 @@
 'use client';
 
 import { memo, useMemo } from 'react';
-import { useTranslations } from 'next-intl';
 
 import { SpellCardHeader } from './SpellCardHeader';
 import { SpellCardMenu } from './SpellCardMenu';
 import { SpellCardMeta } from './SpellCardMeta';
 import { SpellCardStats } from './SpellCardStats';
+import { SpellClasses } from './SpellClasses';
 
 import { HudCard } from '@/components/hud/page';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
@@ -30,8 +30,6 @@ export const SpellCard = memo(function SpellCard({
     actions,
     'data-tour': dataTour,
 }: SpellCardProps) {
-    const t = useTranslations('spells.card');
-
     const model = useMemo(() => spellCardModel(spell), [spell]);
 
     const href = `/campaigns/${campaignId}/dm/spells/${spell.id}`;
@@ -45,11 +43,7 @@ export const SpellCard = memo(function SpellCard({
             <SpellCardHeader spell={spell} model={model} />
             <SpellCardStats model={model} />
             <SpellCardMeta spell={spell} model={model} />
-            {model.classes.length > 0 && (
-                <p className="text-xs text-hud-muted">
-                    {t('classes', { list: model.classes.join(', ') })}
-                </p>
-            )}
+            <SpellClasses classes={model.classes} />
             <div className="absolute right-2 bottom-2 z-10 pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100">
                 <SpellCardMenu
                     spell={spell}

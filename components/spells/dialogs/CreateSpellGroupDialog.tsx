@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { FolderPlus } from 'lucide-react';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
+import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -68,7 +68,7 @@ export function CreateSpellGroupDialog({
             <Button
                 onClick={() => setOpen(true)}
                 variant="outline"
-                className={`whitespace-nowrap ${ICON_BELOW_LG}`}
+                className={`whitespace-nowrap ${ICON_ONLY}`}
                 title={t('trigger')}
             >
                 <FolderPlus className="size-4" />

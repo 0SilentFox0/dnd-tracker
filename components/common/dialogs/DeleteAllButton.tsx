@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
 
-import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
+import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
@@ -56,7 +56,7 @@ export function DeleteAllButton({
             variant={variant === 'solid' ? 'destructive' : 'outline'}
             className={cn(
                 'text-xs whitespace-nowrap sm:text-sm',
-                ICON_BELOW_LG,
+                ICON_ONLY,
                 variant === 'soft' && SOFT
             )}
             disabled={status?.isPending}

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Printer } from 'lucide-react';
 
 import { DeleteAllButton } from '@/components/common/dialogs/DeleteAllButton';
-import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
+import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { BlankTome } from '@/components/common/illustrations';
 import { EmptyState, LoadingState } from '@/components/common/states';
@@ -50,7 +50,7 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                         {count > 0 && (
                             <Button
                                 variant="outline"
-                                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
                                 title={t('page.print')}
                                 asChild
                             >

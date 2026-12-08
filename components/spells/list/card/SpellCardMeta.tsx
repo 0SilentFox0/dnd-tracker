@@ -44,13 +44,14 @@ function MetaIcon({
 }) {
     return (
         <span
-            role="img"
-            aria-label={label}
             title={label}
-            className="inline-flex items-center gap-1 text-xs text-hud-muted"
+            className="inline-flex min-w-0 items-center gap-1.5 text-xs text-hud-muted"
         >
-            <Icon aria-hidden className="size-4" />
-            {children !== undefined && <b className="hud-num">{children}</b>}
+            <Icon aria-hidden className="size-4 shrink-0" />
+            <span className="truncate">{label}</span>
+            {children !== undefined && (
+                <b className="hud-num text-hud-ink">{children}</b>
+            )}
         </span>
     );
 }
@@ -73,7 +74,7 @@ export function SpellCardMeta({
     const groupName = spell.spellGroup?.name || tg('ungrouped.spellGroup');
 
     return (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <MetaIcon icon={GroupIcon} label={groupName} />
             <MetaIcon
                 icon={TARGET_ICONS[targetKind] ?? Crosshair}

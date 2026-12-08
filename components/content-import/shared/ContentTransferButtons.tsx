@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Download, FileJson, Upload } from 'lucide-react';
 
-import { ActionLabel, ICON_BELOW_LG } from '@/components/common/entity/ActionLabel';
+import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
 import { useContentTransferUrls } from '@/lib/hooks/content-import';
@@ -35,7 +35,7 @@ export function ContentTransferButtons({
         <>
             <Button
                 variant="outline"
-                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
                 title={t('import')}
                 onClick={() => setOpen(true)}
             >
@@ -44,7 +44,7 @@ export function ContentTransferButtons({
             </Button>
             <Button
                 variant="outline"
-                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
                 title={t('exportCsv')}
                 asChild
             >
@@ -55,7 +55,7 @@ export function ContentTransferButtons({
             </Button>
             <Button
                 variant="outline"
-                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_BELOW_LG}`}
+                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
                 title={t('compendium')}
                 asChild
             >
