@@ -1,4 +1,8 @@
 {
+  "2026-12-09-wfrp-talent-situations": {
+    "title": "Situational talents",
+    "body": "Pick the circumstances of a test in the roll dialog."
+  },
   "2026-12-08-units-spells-cards": {
     "title": "Units and spells as cards",
     "body": "The units and spells libraries now have a group rail and sheet-style cards: HP and AC at a glance, abilities, attacks, and a magic block for casters. Big libraries start collapsed and open per group."

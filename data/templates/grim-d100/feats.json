@@ -813,9 +813,25 @@
     "slug": "born-swimmer",
     "name": "Born Swimmer",
     "type": "general",
-    "description": "Swims as easily as walking. The DM waives penalties for swimming in calm water.",
+    "description": "Swims as easily as walking: Advantage on Swim tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Born Swimmer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "swim",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "steady-hands",
@@ -1796,7 +1812,7 @@
     "slug": "simmering-fury",
     "name": "Simmering Fury",
     "type": "general",
-    "description": "Fall into a frenzy without a test and enjoy its benefits.",
+    "description": "A successful Willpower test throws you into a frenzy, and you enjoy its benefits.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -2145,14 +2161,6 @@
         ]
       }
     ]
-  },
-  {
-    "slug": "patron-s-boon-forge-fathers",
-    "name": "Patron's Boon (Forge-Fathers)",
-    "type": "general",
-    "description": "Grants the faithful every blessing of the Rites of the Forge-Fathers.",
-    "xpCost": 100,
-    "maxRank": 1
   },
   {
     "slug": "palm-greaser",
@@ -3007,9 +3015,25 @@
     "slug": "field-bandager",
     "name": "Field Bandager",
     "type": "general",
-    "description": "Advantage on Heal; can improvise bandages.",
+    "description": "Advantage on Heal tests; improvise bandages and splints from whatever is at hand.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Field Bandager",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "heal",
+            "advantage": "advantage"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "line-and-net",
@@ -4079,7 +4103,7 @@
     "slug": "trouble-sniffer",
     "name": "Trouble Sniffer",
     "type": "general",
-    "description": "Advantage on Intuition tests to find fights and gambling.",
+    "description": "Advantage on Intuition tests; you sense where fights and gambling are.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -4283,7 +4307,7 @@
     "slug": "helm-craft",
     "name": "Helm Craft",
     "type": "general",
-    "description": "Advantage on Row and Sail tests when passing through danger.",
+    "description": "Advantage on Row and Sail tests.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -4528,7 +4552,7 @@
     "slug": "saddle-hardened",
     "name": "Saddle Hardened",
     "type": "general",
-    "description": "Ride steadily in poor conditions and direct your mount's actions.",
+    "description": "Your mount acts on your word without a Ride test; Advantage on Ride tests.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -4540,8 +4564,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Ride steadily in poor conditions and direct your mount's actions."
+            "kind": "wfrpTestMod",
+            "test": "ride",
+            "advantage": "advantage"
           }
         ]
       }
@@ -5338,7 +5363,7 @@
     "slug": "dutiful-aide",
     "name": "Dutiful Aide",
     "type": "general",
-    "description": "Ignore Status penalties when using Charm on superiors; Advantage on Charm tests to appease them.",
+    "description": "Advantage on Charm tests to appease a superior; the DM waives Status penalties when you use Charm on them.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
