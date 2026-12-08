@@ -15,8 +15,7 @@
     "traits": "Риси"
   },
   "hero": {
-    "showMore": "Показати більше",
-    "showLess": "Згорнути",
+    "alignmentLabel": "Світогляд",
     "raceLabel": "Раса",
     "classLabel": "Клас",
     "backgroundLabel": "Передісторія",
@@ -325,7 +324,6 @@
     "addClass": "+ Новий клас",
     "sectionLevel": "{level} рів.",
     "sectionSubclass": "підклас {subclass}",
-    "summary": "Рівень {level} · {cls}",
     "summaryOpen": "Чекає вибору: {count}",
     "doneWith": "Обрано: {label} — {chosen}",
     "pickSubclass": "Обрати підклас",

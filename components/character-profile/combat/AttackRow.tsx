@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId,useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Crosshair, Dices, Flame, Swords } from 'lucide-react';
 
@@ -59,6 +59,8 @@ export function AttackRow({
 
     const td = useTranslations('characterProfile.damageRoll');
 
+    const critId = useId();
+
     const { campaignId, sheet } = useProfile();
 
     const { def: system } = useCampaignSystem(campaignId, sheet.system);
@@ -113,6 +115,7 @@ export function AttackRow({
                     <HudButton
                         aria-label={td('roll', { name: a.name })}
                         title={td('critHint')}
+                        aria-describedby={critId}
                         onClick={(e) =>
                             onRoll({
                                 label: td('title', { name: a.name }),
@@ -127,6 +130,11 @@ export function AttackRow({
                     >
                         <Flame aria-hidden className="size-6" />
                     </HudButton>
+                )}
+                {rollable && (
+                    <span id={critId} className="sr-only">
+                        {td('critHint')}
+                    </span>
                 )}
                 <StatButton
                     label={t('hitShort')}

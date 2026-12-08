@@ -1,10 +1,9 @@
 'use client';
 
-import { type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HeroPortrait } from '../hero/HeroPortrait';
-import { SheetLevelPlate } from './SheetPortraitStrip';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
@@ -22,7 +21,6 @@ export interface BannerHero {
     raceColor: string | null;
     raceIcon: string | null;
     race?: string;
-    level?: number;
 }
 
 const HEX = /^#(?:[\da-f]{3}|[\da-f]{6})$/i;
@@ -55,14 +53,12 @@ export function SheetBanner({
     onPortrait,
     size = 'lg',
     className,
-    footer,
     fill = false,
 }: {
     hero: BannerHero;
     onPortrait?: () => void;
     size?: 'sm' | 'lg';
     className?: string;
-    footer?: ReactNode;
     fill?: boolean;
 }) {
     const t = useTranslations('characterProfile.portrait');
@@ -161,11 +157,7 @@ export function SheetBanner({
                         )}
                     </div>
                 </div>
-                {hero.level !== undefined && (
-                    <SheetLevelPlate level={hero.level} />
-                )}
             </div>
-            {footer && <div className="mt-8 lg:mt-10">{footer}</div>}
         </div>
     );
 }

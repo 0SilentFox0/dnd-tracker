@@ -1,9 +1,22 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Shield, User } from 'lucide-react';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 
 const HEX = '[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]';
+
+function Divider() {
+    return <span aria-hidden className="h-8 w-px bg-hud-faint-deco" />;
+}
+
+function Field({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="min-w-0">
+            <p className="text-xs text-hud-muted">{label}</p>
+            <p className="hud-title truncate text-lg text-hud-ink">{value}</p>
+        </div>
+    );
+}
 
 function Chip({
     icon,
@@ -26,26 +39,19 @@ function Chip({
                     {icon}
                 </span>
             </span>
-            <div className="min-w-0">
-                <p className="text-xs text-hud-muted">{label}</p>
-                <p className="hud-title truncate text-lg text-hud-ink">
-                    {value}
-                </p>
-            </div>
+            <Field label={label} value={value} />
         </div>
     );
 }
 
 export function SheetIdentityChips({
     race,
-    className,
-    labels,
-    extra,
+    heroClass,
+    extras,
 }: {
-    race: { name: string; icon: string | null };
-    className: { name: string; icon: string | null };
-    labels: { race: string; class: string; extra: string };
-    extra?: string | null;
+    race: { label: string; name: string; icon: string | null };
+    heroClass: { label: string; name: string; icon: string | null };
+    extras: { label: string; value: string | null | undefined }[];
 }) {
     const icon = (src: string | null, name: string, fallback: ReactNode) => (
         <EntityIcon
@@ -67,34 +73,32 @@ export function SheetIdentityChips({
                         race.name,
                         <User aria-hidden className="size-5" />
                     )}
-                    label={labels.race}
+                    label={race.label}
                     value={race.name}
                 />
             )}
-            {className.name && (
+            {heroClass.name && (
                 <>
-                    <span aria-hidden className="h-8 w-px bg-hud-faint-deco" />
+                    <Divider />
                     <Chip
                         icon={icon(
-                            className.icon,
-                            className.name,
+                            heroClass.icon,
+                            heroClass.name,
                             <Shield aria-hidden className="size-5" />
                         )}
-                        label={labels.class}
-                        value={className.name}
+                        label={heroClass.label}
+                        value={heroClass.name}
                     />
                 </>
             )}
-            {extra && (
-                <>
-                    <span aria-hidden className="h-8 w-px bg-hud-faint-deco" />
-                    <div className="min-w-0">
-                        <p className="text-xs text-hud-muted">{labels.extra}</p>
-                        <p className="hud-title truncate text-lg text-hud-ink">
-                            {extra}
-                        </p>
-                    </div>
-                </>
+            {extras.map(
+                (x) =>
+                    x.value && (
+                        <Fragment key={x.label}>
+                            <Divider />
+                            <Field label={x.label} value={x.value} />
+                        </Fragment>
+                    )
             )}
         </div>
     );

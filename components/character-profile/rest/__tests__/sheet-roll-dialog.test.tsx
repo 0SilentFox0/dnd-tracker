@@ -134,4 +134,36 @@ describe('SheetRollDialog', () => {
             skill: 'stealth',
         });
     });
+
+    it('rolls a plain check instantly without opening a dialog', async () => {
+        mockMatchMedia(false);
+
+        const onClose = vi.fn();
+
+        renderWithConfirm(
+            <ProfileProvider
+                campaignId="c"
+                characterId="ch"
+                sheet={{
+                    ...sheetFixture,
+                    rest: { ...rest, inspiration: false },
+                }}
+                canEdit={false}
+            >
+                <SheetRollDialog
+                    request={{
+                        label: 'Скритність',
+                        subject: { kind: 'check', skill: 'stealth' },
+                    }}
+                    onClose={onClose}
+                />
+            </ProfileProvider>
+        );
+
+        await waitFor(() =>
+            expect(screen.getByRole('status').textContent).toContain('26')
+        );
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
 });

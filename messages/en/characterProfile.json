@@ -15,8 +15,7 @@
     "traits": "Traits"
   },
   "hero": {
-    "showMore": "Show more",
-    "showLess": "Show less",
+    "alignmentLabel": "Alignment",
     "raceLabel": "Race",
     "classLabel": "Class",
     "backgroundLabel": "Background",
@@ -325,7 +324,6 @@
     "addClass": "+ New class",
     "sectionLevel": "lvl {level}",
     "sectionSubclass": "subclass {subclass}",
-    "summary": "Level {level} · {cls}",
     "summaryOpen": "To choose: {count}",
     "doneWith": "Chosen: {label} — {chosen}",
     "pickSubclass": "Choose a subclass",

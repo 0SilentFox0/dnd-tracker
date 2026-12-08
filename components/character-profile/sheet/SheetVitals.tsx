@@ -27,7 +27,7 @@ type Hp = { current: number; max: number; temp: number };
 const BTN =
     'motion-press inline-flex min-h-10 min-w-fit flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-hud-line bg-hud-raised px-3 text-base font-medium whitespace-nowrap text-hud-ink hover:border-hud-muted focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50';
 
-const LABEL =
+export const LABEL =
     'hud-title flex items-center gap-2 text-base text-hud-muted lg:text-lg';
 
 export function SheetVitals({ card = false }: { card?: boolean }) {
@@ -60,7 +60,7 @@ export function SheetVitals({ card = false }: { card?: boolean }) {
             className={cn(
                 'motion-rise flex flex-col gap-2.5 p-4',
                 card
-                    ? 'ds-panel rounded-sm max-lg:col-span-full'
+                    ? 'ds-panel rounded-xl max-lg:col-span-full'
                     : 'col-span-full border-b border-hud-rule lg:col-span-1 lg:border-b-0 lg:px-5'
             )}
         >

@@ -14,7 +14,6 @@ const hero: BannerHero = {
     raceColor: '#102030',
     raceIcon: null,
     race: 'Ельф',
-    level: 3,
 };
 
 describe('bannerPalette', () => {
@@ -87,13 +86,5 @@ describe('SheetBanner', () => {
                 .getByTestId('sheet-banner')
                 .style.getPropertyValue('--banner')
         ).toBe('var(--color-hud-raised)');
-    });
-
-    it('hides the level plate without a level', () => {
-        render(<SheetBanner hero={{ ...hero, level: undefined }} />);
-
-        expect(
-            screen.queryByText('characterProfile.hero.levelLabel')
-        ).toBeNull();
     });
 });

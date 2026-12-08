@@ -55,6 +55,32 @@ function rollBody(
     return { ...subject, ...(useInspiration && { useInspiration: true }) };
 }
 
+function flashOf(r: SheetRollResult, autoFail: string): Flash | null {
+    if (r.kind === 'check') {
+        const tone =
+            r.autoFail || r.roll !== 20 ? undefined : ('crit' as const);
+
+        return {
+            label: r.label,
+            total: r.autoFail ? '✕' : String(r.total),
+            detail: r.autoFail
+                ? autoFail
+                : `${r.rolls.join(' / ')} ${signed(r.mod + r.bonus)}`,
+            tone: tone ?? (!r.autoFail && r.roll === 1 ? 'fumble' : undefined),
+        };
+    }
+
+    if (r.kind === 'damage')
+        return {
+            label: r.label,
+            total: String(r.total),
+            detail: `${r.dice.map((d) => d.value).join(' + ')} ${signed(r.flat)}`,
+            tone: r.crit ? 'crit' : undefined,
+        };
+
+    return null;
+}
+
 export function SheetRollDialog({
     request,
     onClose,
@@ -90,6 +116,10 @@ export function SheetRollDialog({
 
     const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+    const latest = useRef<SheetRollRequest | null>(null);
+
+    const handled = useRef<SheetRollRequest | null>(null);
+
     const [flash, setFlash] = useState<Flash | null>(null);
 
     const notify = useNotify();
@@ -100,19 +130,26 @@ export function SheetRollDialog({
         (request.subject.kind === 'damage' ||
             !(Ui.rerollToken && sheet.rest?.inspiration));
 
-    const close = () => {
-        run.current++;
+    const reset = () => {
         setRolling(false);
         setResult(null);
         setError(null);
         setUseInspiration(false);
         setDifficulty('challenging');
         setExtra({});
+    };
+
+    const close = () => {
+        run.current++;
+        reset();
         onClose();
     };
 
-    const throwDice = async (): Promise<SheetRollResult | null> => {
-        if (!request) return null;
+    const throwDice = async (): Promise<{
+        result: SheetRollResult | null;
+        error: string | null;
+    }> => {
+        if (!request) return { result: null, error: null };
 
         setError(null);
 
@@ -148,71 +185,62 @@ export function SheetRollDialog({
                     new Promise((resolve) => setTimeout(resolve, DICE_WAIT_MS)),
                 ]);
 
-                if (mine !== run.current) return null;
+                if (mine !== run.current) return { result: null, error: null };
 
                 setRolling(false);
             }
 
             setResult(r);
 
-            return r;
+            return { result: r, error: null };
         } catch (e) {
-            setError(e instanceof Error ? e.message : t('errors.rollFailed'));
+            const message =
+                e instanceof Error ? e.message : t('errors.rollFailed');
 
-            return null;
+            setError(message);
+
+            return { result: null, error: message };
         }
     };
 
-    const rollInstantly = useEffectEvent(async () => {
-        const r = await throwDice();
+    const rollInstantly = useEffectEvent(async (req: SheetRollRequest) => {
+        const { result: r, error: message } = await throwDice();
 
-        if (r?.kind === 'check') {
+        const next = r && flashOf(r, t('sheetRoll.autoFail'));
+
+        if (next) {
             clearTimeout(flashTimer.current);
-            setFlash({
-                label: r.label,
-                total: r.autoFail ? '✕' : String(r.total),
-                detail: r.autoFail
-                    ? t('sheetRoll.autoFail')
-                    : `${r.rolls.join(' / ')} ${signed(r.mod + r.bonus)}`,
-                tone: r.autoFail
-                    ? undefined
-                    : r.roll === 20
-                      ? 'crit'
-                      : r.roll === 1
-                        ? 'fumble'
-                        : undefined,
-            });
+            setFlash(next);
             flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
-        } else if (r?.kind === 'damage') {
-            clearTimeout(flashTimer.current);
-            setFlash({
-                label: r.label,
-                total: String(r.total),
-                detail: `${r.dice.map((d) => d.value).join(' + ')} ${signed(r.flat)}`,
-                tone: r.crit ? 'crit' : undefined,
-            });
-            flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
-        } else if (!r) {
-            void notify(error ?? t('errors.rollFailed'));
+        } else if (message) {
+            void notify(message);
         }
 
-        close();
+        if (latest.current === req) {
+            reset();
+            onClose();
+        }
     });
 
-    useEffect(() => () => clearTimeout(flashTimer.current), []);
-
     useEffect(() => {
-        if (request && instant) void rollInstantly();
+        latest.current = request;
+
+        if (request && instant && handled.current !== request) {
+            handled.current = request;
+            void rollInstantly(request);
+        }
     }, [request, instant]);
+
+    useEffect(() => () => clearTimeout(flashTimer.current), []);
 
     return (
         <>
             <DiceStage ref={stage} overlay />
-            {flash && (
-                <div
-                    role="status"
-                    className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
-                >
+            <div
+                role="status"
+                className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+            >
+                {flash && (
                     <div className="ds-panel motion-rise flex items-center gap-4 rounded-xl px-5 py-3 shadow-lg">
                         <b
                             className={cn(
@@ -233,8 +261,8 @@ export function SheetRollDialog({
                             </span>
                         </div>
                     </div>
-                </div>
-            )}
+                )}
+            </div>
             <ResponsiveDialog
                 hud
                 open={!!request && !instant}

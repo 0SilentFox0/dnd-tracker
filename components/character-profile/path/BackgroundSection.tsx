@@ -111,29 +111,29 @@ export function BackgroundSection({
                     <p className="mt-1 whitespace-pre-line">{description}</p>
                 </Disclosure>
             )}
-            <dl className="grid gap-x-6 gap-y-2 border-t border-hud-rule pt-3 text-base sm:grid-cols-[auto_1fr]">
+            <ul className="space-y-2 border-t border-hud-rule pt-3 text-base">
                 {lines.map((line) => {
                     const at = line.indexOf(': ');
 
                     return at > 0 ? (
-                        <div key={line} className="contents">
-                            <dt className="text-hud-muted">
-                                {line.slice(0, at)}
-                            </dt>
-                            <dd className="text-hud-ink">
-                                {line.slice(at + 2)}
-                            </dd>
-                        </div>
-                    ) : (
-                        <dd
+                        <li
                             key={line}
-                            className="text-hud-accent-fg sm:col-span-2"
+                            className="grid gap-x-6 sm:grid-cols-[8rem_1fr]"
                         >
+                            <span className="text-hud-muted">
+                                {line.slice(0, at)}
+                            </span>
+                            <span className="text-hud-ink">
+                                {line.slice(at + 2)}
+                            </span>
+                        </li>
+                    ) : (
+                        <li key={line} className="text-hud-accent-fg">
                             {line}
-                        </dd>
+                        </li>
                     );
                 })}
-            </dl>
+            </ul>
             {equipmentText && (
                 <p className="border-t border-hud-rule pt-3 text-sm whitespace-pre-line text-hud-muted">
                     {facts({ skills: [], tools: [], equipmentText })[0]}

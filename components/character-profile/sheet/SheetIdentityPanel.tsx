@@ -67,20 +67,31 @@ export function SheetIdentityPanel({
 
     const background = sheet.choices?.background?.name;
 
+    const hasClasses = statColumnsOf(system).has('classes');
+
+    const classLabel = `${shown.className}${shown.subclass ? ` (${shown.subclass})` : ''}`;
+
+    const raceLabel = shown.race
+        ? `${shown.race}${shown.subrace ? ` (${shown.subrace})` : ''}`
+        : '';
+
+    const archetype =
+        !hasClasses && sheet.hitDice === null && !Ui.hideProgression
+            ? id.archetype
+            : '';
+
+    const classChip = hasClasses ? classLabel : archetype;
+
     const who = [
-        statColumnsOf(system).has('classes')
-            ? `${shown.className}${shown.subclass ? ` (${shown.subclass})` : ''}`
+        hasClasses
+            ? classLabel
             : sheet.hitDice === null && !Ui.hideProgression
               ? id.archetype
               : null,
-        shown.race
-            ? `${shown.race}${shown.subrace ? ` (${shown.subrace})` : ''}`
-            : null,
+        raceLabel || null,
         background,
         system.identity.alignments ? alignmentLabel(shown.alignment) : null,
     ].filter(Boolean);
-
-    const classLine = `${shown.className}${shown.subclass ? ` (${shown.subclass})` : ''}`;
 
     return (
         <>
@@ -142,21 +153,27 @@ export function SheetIdentityPanel({
                         </div>
                         <SheetIdentityChips
                             race={{
-                                name: shown.race
-                                    ? `${shown.race}${shown.subrace ? ` (${shown.subrace})` : ''}`
-                                    : '',
+                                label: tc('raceLabel'),
+                                name: raceLabel,
                                 icon: id.raceIcon,
                             }}
-                            className={{
-                                name: who[0] === shown.race ? '' : classLine,
+                            heroClass={{
+                                label: tc('classLabel'),
+                                name: classChip,
                                 icon: id.classIcon ?? null,
                             }}
-                            labels={{
-                                race: tc('raceLabel'),
-                                class: tc('classLabel'),
-                                extra: tc('backgroundLabel'),
-                            }}
-                            extra={background}
+                            extras={[
+                                {
+                                    label: tc('backgroundLabel'),
+                                    value: background,
+                                },
+                                {
+                                    label: tc('alignmentLabel'),
+                                    value: system.identity.alignments
+                                        ? alignmentLabel(shown.alignment)
+                                        : null,
+                                },
+                            ]}
                         />
                     </header>
                     {!Ui.hideProgression && <SheetVitals card />}
