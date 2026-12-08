@@ -10,25 +10,20 @@ import { HitDicePanel } from '../rest/HitDicePanel';
 import { RestBadges } from '../rest/RestBadges';
 import { PortraitDialog } from './PortraitDialog';
 import { SheetBanner } from './SheetBanner';
-import { SheetXpBar } from './SheetPortraitStrip';
+import { SheetIdentityChips } from './SheetIdentityChips';
+import { SheetVitals } from './SheetVitals';
 
-import { HudButton } from '@/components/hud';
 import { systemUiOf } from '@/components/systems';
 import { useAlignmentLabel } from '@/lib/hooks/characters';
 import { useCampaignSystem } from '@/lib/hooks/systems';
-import { cn } from '@/lib/utils';
-import { biographyLead } from '@/lib/utils/characters/biography';
 import { signed } from '@/lib/utils/common/format';
 import { stagger } from '@/lib/utils/common/motion';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-
-const LEAD_FOLD = 320;
 
 export function SheetIdentityPanel({
     badge,
     actions,
     body,
-    onHistory,
     onPortraitChange,
     children,
     ref,
@@ -36,18 +31,13 @@ export function SheetIdentityPanel({
     badge?: ReactNode;
     actions?: ReactNode;
     body?: ReactNode;
-    onHistory?: () => void;
     onPortraitChange?: (value: string) => void;
     children?: ReactNode;
     ref?: Ref<HTMLElement>;
 }) {
     const { campaignId, sheet } = useProfile();
 
-    const t = useTranslations('characterProfile');
-
     const tc = useTranslations('characterProfile.hero');
-
-    const [open, setOpen] = useState(false);
 
     const [portraitOpen, setPortraitOpen] = useState(false);
 
@@ -75,8 +65,6 @@ export function SheetIdentityPanel({
 
     const Ui = systemUiOf(current.key, current.modules);
 
-    const xp = !Ui.hideProgression ? sheet.rest?.xp : null;
-
     const background = sheet.choices?.background?.name;
 
     const who = [
@@ -92,9 +80,7 @@ export function SheetIdentityPanel({
         system.identity.alignments ? alignmentLabel(shown.alignment) : null,
     ].filter(Boolean);
 
-    const lead = biographyLead(sheet.story.biography)?.slice(0, 700);
-
-    const long = (lead?.length ?? 0) > LEAD_FOLD;
+    const classLine = `${shown.className}${shown.subclass ? ` (${shown.subclass})` : ''}`;
 
     return (
         <>
@@ -108,13 +94,13 @@ export function SheetIdentityPanel({
             )}
             <div className="motion-rise grid grid-cols-[104px_minmax(0,1fr)] px-4 pt-4 pb-4 max-lg:gap-x-4 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-x-8">
                 <SheetBanner
+                    fill
                     hero={{
                         name: shown.name,
                         avatar: shown.avatar,
                         raceColor: id.raceColor,
                         raceIcon: id.raceIcon,
                         race: shown.race,
-                        level: Ui.hideProgression ? undefined : shown.level,
                     }}
                     onPortrait={
                         onPortraitChange
@@ -122,112 +108,77 @@ export function SheetIdentityPanel({
                             : undefined
                     }
                 />
-                <div className="contents lg:col-start-2 lg:row-start-1 lg:block lg:min-w-0">
+                <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:justify-between lg:gap-4">
                     <header
                         ref={ref}
-                        className="col-start-2 grid min-w-0 content-center gap-1.5 self-center lg:mb-5 lg:pt-2"
+                        className="col-start-2 grid min-w-0 content-start gap-3 self-center lg:self-start lg:pt-1"
                         style={stagger(0)}
                     >
-                        <p className="hud-title flex flex-wrap text-sm text-hud-muted lg:text-xl">
-                            {who.map((part, i) => (
-                                <span key={i} className="whitespace-nowrap">
-                                    {i > 0 && (
-                                        <span
-                                            aria-hidden
-                                            className="px-1 text-hud-faint-deco lg:px-2"
-                                        >
-                                            ·
-                                        </span>
-                                    )}
-                                    {i === 0 ? (
-                                        <b className="text-hud-accent-fg">
-                                            {part}
-                                        </b>
-                                    ) : (
-                                        part
-                                    )}
-                                </span>
-                            ))}
-                        </p>
-                        <h1 className="hud-title text-2xl leading-none text-balance [overflow-wrap:anywhere] text-hud-ink lg:text-[56px] lg:leading-[.95]">
-                            {shown.name}
-                        </h1>
-                        {lead && (
-                            <div className="max-w-[48em] max-lg:hidden">
-                                <p
-                                    id="sheet-lead"
-                                    className={cn(
-                                        'text-base text-hud-muted italic',
-                                        !open && 'line-clamp-6'
-                                    )}
-                                >
-                                    {lead}
-                                </p>
-                                <div className="flex flex-wrap items-center gap-x-4">
-                                    {long && (
-                                        <HudButton
-                                            type="button"
-                                            aria-expanded={open}
-                                            aria-controls="sheet-lead"
-                                            onClick={() => setOpen((v) => !v)}
-                                            className="min-h-10 cursor-pointer text-base font-bold text-hud-accent-fg underline decoration-hud-line decoration-2 underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
-                                        >
-                                            {open
-                                                ? tc('showLess')
-                                                : tc('showMore')}
-                                        </HudButton>
-                                    )}
-                                    {onHistory && (
-                                        <HudButton
-                                            type="button"
-                                            onClick={onHistory}
-                                            className="min-h-10 cursor-pointer text-base font-bold text-hud-ink underline decoration-hud-line decoration-2 underline-offset-4 focus-visible:ring-2 focus-visible:outline-none"
-                                        >
-                                            {t('tabs.story')}
-                                        </HudButton>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </header>
-                    {badge && (
-                        <div className="col-span-full mt-4 lg:mt-0 lg:mb-5">
-                            {badge}
-                        </div>
-                    )}
-                    {children && (
-                        <div className="col-span-full mt-5 lg:mt-0 lg:mb-5">
-                            {children}
-                        </div>
-                    )}
-                    <div
-                        className="motion-rise col-span-full mt-4 flex flex-col gap-4 empty:hidden lg:mt-0 lg:mb-5"
-                        style={stagger(1)}
-                    >
-                        {xp && (
-                            <SheetXpBar
-                                level={shown.level}
-                                xp={xp.value}
-                                ready={xp.levelUp}
-                            />
-                        )}
-                        {sheet.classTable?.map((line) => (
-                            <p key={line} className="text-xs text-hud-muted">
-                                {line}
+                        <div className="grid gap-1.5">
+                            <h1 className="hud-title text-2xl leading-none text-balance [overflow-wrap:anywhere] text-hud-ink lg:text-[56px] lg:leading-[.95]">
+                                {shown.name}
+                            </h1>
+                            <p className="hud-title flex flex-wrap text-sm text-hud-muted lg:hidden">
+                                {who.map((part, i) => (
+                                    <span key={i} className="whitespace-nowrap">
+                                        {i > 0 && (
+                                            <span
+                                                aria-hidden
+                                                className="px-1 text-hud-faint-deco"
+                                            >
+                                                ·
+                                            </span>
+                                        )}
+                                        {i === 0 ? (
+                                            <b className="text-hud-accent-fg">
+                                                {part}
+                                            </b>
+                                        ) : (
+                                            part
+                                        )}
+                                    </span>
+                                ))}
                             </p>
-                        ))}
-                        {sheet.rest && <RestBadges />}
-                        {sheet.rest && system.rest.kinds && <HitDicePanel />}
-                        {sheet.rest && system.rest.kinds && (
-                            <ArcaneRecoveryPanel />
-                        )}
-                    </div>
-                    {body && (
-                        <div className="col-span-full -mx-4 mt-4 lg:mt-0">
-                            {body}
                         </div>
-                    )}
+                        <SheetIdentityChips
+                            race={{
+                                name: shown.race
+                                    ? `${shown.race}${shown.subrace ? ` (${shown.subrace})` : ''}`
+                                    : '',
+                                icon: id.raceIcon,
+                            }}
+                            className={{
+                                name: who[0] === shown.race ? '' : classLine,
+                                icon: id.classIcon ?? null,
+                            }}
+                            labels={{
+                                race: tc('raceLabel'),
+                                class: tc('classLabel'),
+                                extra: tc('backgroundLabel'),
+                            }}
+                            extra={background}
+                        />
+                    </header>
+                    {!Ui.hideProgression && <SheetVitals card />}
                 </div>
+                {badge && <div className="col-span-full mt-4">{badge}</div>}
+                {children && (
+                    <div className="col-span-full mt-5 lg:mt-6">{children}</div>
+                )}
+                <div
+                    className="motion-rise col-span-full flex flex-wrap items-center gap-x-6 text-sm text-hud-muted empty:hidden [&_li]:min-h-0 [&_ul]:mt-0 [&_ul]:flex [&_ul]:flex-wrap [&_ul]:space-y-0 [&_ul]:gap-x-6"
+                    style={stagger(1)}
+                >
+                    {sheet.classTable?.map((line) => (
+                        <p key={line} className="py-1.5">
+                            {line}
+                        </p>
+                    ))}
+                    {sheet.rest && <RestBadges />}
+                    {sheet.rest && system.rest.kinds && <HitDicePanel />}
+                    {sheet.rest && system.rest.kinds && <ArcaneRecoveryPanel />}
+                </div>
+                {body && <div className="col-span-full -mx-4 mt-2">{body}</div>}
             </div>
             {onPortraitChange && (
                 <PortraitDialog

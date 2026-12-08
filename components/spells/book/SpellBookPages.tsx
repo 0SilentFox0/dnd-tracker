@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { BookOpen } from 'lucide-react';
 
 import { HudPill } from '@/components/hud/page';
 import { LevelBookmarks } from '@/components/spells/book/LevelBookmarks';
@@ -141,14 +142,10 @@ export function EmptySpellBook({ text }: { text: string }) {
     const t = useTranslations('spells.book');
 
     return (
-        <div
-            className={cn(
-                PAPER,
-                'flex min-h-56 flex-col items-center justify-center gap-2 px-6 py-10 text-center'
-            )}
-        >
-            <div className="spell-book-muted text-sm italic">{t('title')}</div>
-            <p className="hud-sc text-lg leading-6">{text}</p>
+        <div className="ds-panel flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl px-6 py-10 text-center">
+            <BookOpen aria-hidden className="size-10 text-hud-accent-fg" />
+            <h3 className="hud-title text-xl text-hud-ink">{t('title')}</h3>
+            <p className="max-w-md text-base text-hud-muted">{text}</p>
         </div>
     );
 }

@@ -83,14 +83,17 @@ export function ChoiceCard({
     const { title, name, icon, summary, description, note } = content;
 
     return (
-        <div className="relative">
+        <div className="relative flex flex-col">
             <OptionButton
                 variant="form"
                 role={role}
                 checked={checked}
                 disabled={disabled}
                 onClick={onClick}
-                className={description ? 'pr-9' : undefined}
+                className={cn(
+                    'flex flex-1 flex-col items-stretch justify-start',
+                    description && 'pr-9'
+                )}
                 text={{
                     title: (
                         <span className="flex items-center gap-2">

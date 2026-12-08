@@ -23,7 +23,9 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
 }));
 
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
+import { SheetHud } from '@/components/character-profile/sheet/SheetHud';
 import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
+import { SheetLevelCell } from '@/components/character-profile/sheet/SheetLevelCell';
 import { SheetVitals } from '@/components/character-profile/sheet/SheetVitals';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
@@ -163,20 +165,31 @@ describe('SheetIdentityPanel', () => {
             }),
         });
 
-        const a = await inProfile(withXp, <SheetIdentityPanel />);
+        const a = await inProfile(
+            withXp,
+            <>
+                <SheetIdentityPanel />
+                <SheetLevelCell level={2} xp={{ value: 400, levelUp: false }} />
+            </>
+        );
 
         expect(screen.getByLabelText('XP 400 / 900')).toBeInTheDocument();
-        expect(screen.getByText('500 to next level')).toBeInTheDocument();
+        expect(
+            screen.getByRole('progressbar', { name: 'XP 400 / 900' })
+        ).toHaveAttribute('aria-valuetext', 'XP 400 / 900 · 500 to next level');
         expect(screen.getByText('Level')).toBeInTheDocument();
         expect(a.container.textContent).toContain('Inspiration');
         cleanup();
 
         const b = await inProfile(
             withSheet({ system: 'dnd5e', rest: rest({}) }),
-            <SheetIdentityPanel />
+            <>
+                <SheetIdentityPanel />
+                <SheetHud />
+            </>
         );
 
-        expect(screen.queryByRole('progressbar')).toBeNull();
+        expect(screen.queryByRole('progressbar', { name: /^XP/ })).toBeNull();
         expect(b.container.textContent).not.toContain('Inspiration');
         expect(sheetFixture.rest).toBeNull();
     });
@@ -187,27 +200,9 @@ describe('SheetIdentityPanel', () => {
                 system: 'dnd5e',
                 rest: rest({ xp: { value: 950, next: 900, levelUp: true } }),
             }),
-            <SheetIdentityPanel />
+            <SheetHud />
         );
 
         expect(screen.getByText('Ready to level up')).toBeInTheDocument();
-    });
-
-    it('lead shows a biography excerpt and the link opens the story tab', async () => {
-        const onHistory = vi.fn();
-
-        await inProfile(
-            withSheet({
-                system: 'dnd5e',
-                story: { ...sheetFixture.story, biography: '**Last** heir.' },
-            }),
-            <SheetIdentityPanel onHistory={onHistory} />
-        );
-
-        expect(screen.getByText(/Last heir\./)).toBeInTheDocument();
-
-        fireEvent.click(screen.getByRole('button', { name: 'Story' }));
-
-        expect(onHistory).toHaveBeenCalledTimes(1);
     });
 });

@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { Info } from 'lucide-react';
+import { Check, Info, Lock } from 'lucide-react';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { HudButton } from '@/components/hud';
@@ -48,7 +48,7 @@ function SubclassOptions({ progression }: { progression: ClassProgression }) {
 
     return (
         <Disclosure
-            className="mt-1 text-xs text-hud-muted"
+            className="mt-1 text-sm text-hud-muted"
             summary={t('subclassOptions')}
         >
             <ul className="mt-1 space-y-1">
@@ -113,7 +113,7 @@ function PickLine({
         <HudButton
             type="button"
             onClick={() => onPick?.(pickStepKey(progression.classId, pick))}
-            className="min-h-10 w-full rounded-lg border border-hud-line px-3 py-2 text-left text-sm text-hud-ink"
+            className="min-h-11 w-full rounded-lg border border-dashed border-hud-accent px-3 py-2 text-left text-base text-hud-accent-fg hover:bg-hud-raised"
         >
             {label}
         </HudButton>
@@ -122,7 +122,8 @@ function PickLine({
     if (pick.kind === 'subclass') {
         if (subclass)
             return (
-                <span className="text-sm">
+                <span className="flex items-center gap-2 text-base text-hud-ink">
+                    <Check aria-hidden className="size-4 text-hud-accent-fg" />
                     {t('done', { label: subclass })}
                 </span>
             );
@@ -147,7 +148,8 @@ function PickLine({
 
     if (pick.status === 'locked')
         return (
-            <span className="text-sm text-hud-muted">
+            <span className="flex items-center gap-2 text-base text-hud-muted">
+                <Lock aria-hidden className="size-4" />
                 {t('unlocksAt', { label: pick.label, level })}
             </span>
         );
@@ -164,7 +166,11 @@ function PickLine({
             .join(', ');
 
         return (
-            <span className="text-sm">
+            <span className="flex items-start gap-2 text-base text-hud-ink">
+                <Check
+                    aria-hidden
+                    className="mt-1 size-4 shrink-0 text-hud-accent-fg"
+                />
                 {chosen
                     ? t('doneWith', { label: pick.label, chosen })
                     : t('done', { label: pick.label })}
@@ -174,7 +180,7 @@ function PickLine({
 
     if (!onPick)
         return (
-            <span className="text-sm text-hud-ink">
+            <span className="text-base text-hud-ink">
                 {t('pickOpen', values)}
             </span>
         );
@@ -201,12 +207,15 @@ export function PathRowCard({
         <section
             data-state={row.state}
             className={cn(
-                'rounded-lg border border-hud-rule p-3',
-                row.state === 'current' && 'ring-1'
+                'ds-inset rounded-xl p-4',
+                row.state === 'current' &&
+                    'border border-hud-accent/70 bg-hud-accent/5',
+                (row.state === 'future' || row.state === 'template') &&
+                    'opacity-80'
             )}
         >
-            <header className="mb-2 flex items-center justify-between gap-2">
-                <h4 className="hud-sc text-sm text-hud-ink">
+            <header className="mb-3 flex items-center justify-between gap-2">
+                <h4 className="hud-title text-lg text-hud-ink">
                     {t('level', { level: row.level })}
                 </h4>
                 <span className="flex items-center gap-1">
@@ -218,27 +227,21 @@ export function PathRowCard({
                     </HudPill>
                 </span>
             </header>
-            <ul className="space-y-2">
+            <ul className="space-y-3">
                 {rowItems(row, chosen).map((item) => (
-                    <li key={item.key} className="flex items-start gap-2">
+                    <li key={item.key} className="flex items-start gap-3">
                         <EntityIcon
                             src={item.icon ?? progression.icon}
                             name={progression.className}
-                            size={32}
-                            className="size-8 bg-hud-field text-sm text-hud-muted"
+                            size={40}
+                            className="size-10 rounded-lg bg-hud-field text-base text-hud-muted"
                         />
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold break-words text-hud-ink">
-                                {item.name}{' '}
-                                <HudPill tone="meta">
-                                    {t('from', {
-                                        cls: progression.className,
-                                        level: row.level,
-                                    })}
-                                </HudPill>
+                            <p className="text-base font-semibold break-words text-hud-ink">
+                                {item.name}
                             </p>
                             {item.summary ? (
-                                <p className="text-xs break-words text-hud-muted">
+                                <p className="line-clamp-2 text-sm break-words text-hud-muted">
                                     {item.summary}
                                 </p>
                             ) : null}
@@ -248,9 +251,9 @@ export function PathRowCard({
                                 type="button"
                                 aria-label={t('details', { name: item.name })}
                                 onClick={() => onDetail(item)}
-                                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:text-hud-ink"
+                                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-hud-muted hover:bg-hud-raised hover:text-hud-ink"
                             >
-                                <Info className="size-4" />
+                                <Info aria-hidden className="size-5" />
                             </HudButton>
                         ) : null}
                     </li>

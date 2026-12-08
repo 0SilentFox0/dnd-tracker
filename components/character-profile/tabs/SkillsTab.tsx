@@ -55,7 +55,7 @@ export function SkillsTab({
         : undefined;
 
     return (
-        <>
+        <div className="space-y-4">
             <SpellPicksNudge onPick={actions && (() => openChoices())} />
             {sheet.classProgression && sheet.classProgression.length > 0 ? (
                 <BackgroundSection
@@ -114,6 +114,6 @@ export function SkillsTab({
                 ui.sheet?.pathPanels?.map((Panel, i) => (
                     <Panel key={i} manage={manage} />
                 ))}
-        </>
+        </div>
     );
 }

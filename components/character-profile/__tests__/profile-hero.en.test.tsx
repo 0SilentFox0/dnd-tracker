@@ -21,7 +21,6 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
 
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
-import { SheetVitals } from '@/components/character-profile/sheet/SheetVitals';
 import { GoalList } from '@/components/character-profile/story/GoalList';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
@@ -69,7 +68,6 @@ describe('character profile (en)', () => {
             sheet,
             <>
                 <SheetIdentityPanel />
-                <SheetVitals />
                 <HeroStats />
             </>
         );

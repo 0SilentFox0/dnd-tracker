@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import type { MoneyMode } from '../stash/MoneyDialog';
 
 import { HudButton } from '@/components/hud';
-import { type Coin,COINS } from '@/lib/constants/inventory';
+import { type Coin, COINS } from '@/lib/constants/inventory';
 import type { InventoryModel } from '@/lib/hooks/characters';
 import type { CurrencyView } from '@/lib/hooks/systems';
 import type { Purse } from '@/types/inventory';
@@ -34,8 +34,8 @@ export function PurseBar({
     const t = useTranslations('inventory');
 
     return (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-hud-rule bg-hud-field px-3 py-1.5 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
-            <span className="text-sm text-hud-ink">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-hud-rule bg-hud-field px-3 py-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
+            <span className="text-base text-hud-ink">
                 {COINS.map((c) => (
                     <span key={c} className="mr-3 whitespace-nowrap last:mr-0">
                         <span
@@ -43,7 +43,7 @@ export function PurseBar({
                             className={`mr-1 inline-block size-3 rounded-full border align-middle ${COIN_DOT[c]}`}
                         />
                         {purse[c]}{' '}
-                        <span className="text-xs text-hud-muted">
+                        <span className="text-sm text-hud-muted">
                             {currency ? currency.label(c) : t(`coins.${c}`)}
                         </span>
                     </span>
@@ -59,7 +59,7 @@ export function PurseBar({
                                 aria-label={t(`purse.${b.mode}`)}
                                 title={t(`purse.${b.mode}`)}
                                 onClick={() => onMode(b.mode)}
-                                className="inline-flex min-h-8 items-center gap-1 rounded-sm border border-hud-line px-2 text-xs text-hud-ink hover:border-hud-muted"
+                                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-hud-line px-3 text-sm text-hud-ink hover:border-hud-muted"
                             >
                                 {b.sign}
                                 <span className="max-sm:sr-only">

@@ -5,12 +5,10 @@ import { useTranslations } from 'next-intl';
 
 import { PathRowCard } from './PathRowCard';
 
-import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
     chosenSubclassId,
-    pathSummary,
     splitPathRows,
 } from '@/lib/utils/characters/classes';
 import type {
@@ -36,8 +34,6 @@ export function CharacterPath({
 
     const chosen = chosenSubclassId(progression);
 
-    const { level, open } = pathSummary(progression);
-
     const [detail, setDetail] = useState<ProgressionItem | null>(null);
 
     const card = (row: ProgressionRow) => (
@@ -55,25 +51,17 @@ export function CharacterPath({
     const group = (rows: ProgressionRow[], label: string) =>
         rows.length > 0 ? (
             <Disclosure
-                triggerClassName="text-sm text-hud-muted"
+                className="border-b-0"
+                triggerClassName="min-h-11 gap-2 rounded-lg px-1 text-base text-hud-muted hover:text-hud-ink"
+                chevronClassName="size-4"
                 summary={label}
             >
-                <div className="mt-2 space-y-2">{rows.map(card)}</div>
+                <div className="mt-2 space-y-3">{rows.map(card)}</div>
             </Disclosure>
         ) : null;
 
     return (
-        <div className="space-y-2">
-            {level !== null ? (
-                <p className="flex flex-wrap items-center gap-2 text-sm text-hud-ink">
-                    {t('summary', { level, cls: progression.className })}
-                    {open > 0 ? (
-                        <HudPill tone="accent">
-                            {t('summaryOpen', { count: open })}
-                        </HudPill>
-                    ) : null}
-                </p>
-            ) : null}
+        <div className="space-y-3">
             {focus.map(card)}
             {group(reached, t('reached', { count: reached.length }))}
             {group(future, t('upcoming', { count: future.length }))}
@@ -84,7 +72,7 @@ export function CharacterPath({
                     onOpenChange={(o) => !o && setDetail(null)}
                     title={detail.name}
                 >
-                    <p className="text-sm whitespace-pre-line text-hud-ink">
+                    <p className="text-base whitespace-pre-line text-hud-ink">
                         {detail.description}
                     </p>
                 </ResponsiveDialog>

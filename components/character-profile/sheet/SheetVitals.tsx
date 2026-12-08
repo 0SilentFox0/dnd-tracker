@@ -30,7 +30,7 @@ const BTN =
 const LABEL =
     'hud-title flex items-center gap-2 text-base text-hud-muted lg:text-lg';
 
-export function SheetVitals() {
+export function SheetVitals({ card = false }: { card?: boolean }) {
     const { campaignId, sheet } = useProfile();
 
     const t = useTranslations('characterProfile.hero');
@@ -56,7 +56,14 @@ export function SheetVitals() {
         : t(keys.total, { total: sheet.hp.total });
 
     return (
-        <div className="motion-rise col-span-full flex flex-col gap-2.5 border-b border-hud-rule p-4 lg:col-span-1 lg:border-b-0 lg:px-5">
+        <div
+            className={cn(
+                'motion-rise flex flex-col gap-2.5 p-4',
+                card
+                    ? 'ds-panel rounded-sm max-lg:col-span-full'
+                    : 'col-span-full border-b border-hud-rule lg:col-span-1 lg:border-b-0 lg:px-5'
+            )}
+        >
             <div className="flex items-center justify-between gap-2">
                 <h2 className={LABEL}>
                     <Heart aria-hidden className="size-5 text-hud-danger" />

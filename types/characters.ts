@@ -302,6 +302,7 @@ export interface CharacterSheet {
         subrace?: string | null;
         raceIcon: string | null;
         raceColor: string | null;
+        classIcon?: string | null;
         alignment: string | null;
     };
     abilities: SheetAbility[];

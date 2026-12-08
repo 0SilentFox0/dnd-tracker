@@ -29,7 +29,7 @@ export function FeatsBlock() {
 
     return (
         <HudSection panel title={t('title')}>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-3 text-base">
                 {choices.feats.map((f) => (
                     <li
                         key={f.key}
@@ -37,7 +37,7 @@ export function FeatsBlock() {
                     >
                         <span className="text-hud-ink">{f.name}</span>
                         <HudPill>{tr(`feats.types.${f.type}`)}</HudPill>
-                        <span className="text-xs text-hud-muted">
+                        <span className="text-sm text-hud-muted">
                             {[f.from, ...f.picks].map(show).join(' · ')}
                         </span>
                     </li>

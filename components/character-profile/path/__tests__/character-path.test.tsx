@@ -69,16 +69,6 @@ describe('CharacterPath', () => {
         ).toHaveTextContent('Indomitable');
     });
 
-    it('tells where each feature came from', () => {
-        render(<CharacterPath progression={progression()} />);
-
-        expect(
-            screen.getByText(
-                'characterProfile.path.from {"cls":"Fighter","level":5}'
-            )
-        ).toBeTruthy();
-    });
-
     it('open pick is a button only when actions are given', () => {
         const onPick = vi.fn();
 
@@ -145,19 +135,6 @@ describe('CharacterPath', () => {
 
 describe('CharacterPath summary', () => {
     afterEach(cleanup);
-
-    it('anchors on the current level and counts what waits for a choice', () => {
-        render(<CharacterPath progression={progression()} />);
-
-        expect(
-            screen.getByText(
-                /characterProfile\.path\.summary \{"level":4,"cls":"Fighter"\}/
-            )
-        ).toBeTruthy();
-        expect(
-            screen.getByText('characterProfile.path.summaryOpen {"count":1}')
-        ).toBeTruthy();
-    });
 
     it('keeps an open pick from an earlier level visible, not folded into the reached group', () => {
         const late = buildClassProgression(

@@ -1,12 +1,6 @@
 'use client';
 
-import {
-    type CSSProperties,
-    type ReactNode,
-    type Ref,
-    useEffect,
-    useRef,
-} from 'react';
+import { type ReactNode, type Ref, useEffect, useRef } from 'react';
 
 import {
     type ProfileTab,
@@ -14,6 +8,7 @@ import {
     ProfileTabs,
 } from '../tabs/ProfileTabs';
 import { SheetAbilities } from './SheetAbilities';
+import { SheetFrame } from './SheetFrame';
 import { SheetHud } from './SheetHud';
 import { CompactHero, SheetIdentityPanel } from './SheetIdentityPanel';
 import { SheetRollProvider } from './SheetRollProvider';
@@ -44,8 +39,6 @@ export function SheetLayout({
     const value = tabs.items.some((x) => x.id === tabs.value)
         ? tabs.value
         : 'stats';
-
-    const hasStory = tabs.items.some((x) => x.id === 'story');
 
     const root = useRef<HTMLDivElement>(null);
 
@@ -78,20 +71,13 @@ export function SheetLayout({
         <SheetRollProvider>
             <div
                 ref={root}
-                className="sheet-root mx-auto flex w-full flex-col [--sheet-actions-h:48px]"
-                style={
-                    identity.actions
-                        ? undefined
-                        : ({ '--sheet-actions-h': '0px' } as CSSProperties)
-                }
+                className="sheet-root relative mx-auto my-4 flex w-full flex-col rounded-xl border border-hud-line bg-hud-page/60 p-2.5 [--sheet-actions-h:0px]"
             >
+                <SheetFrame />
                 <SheetTopBar actions={identity.actions} />
                 <SheetIdentityPanel
                     ref={heroRef}
                     badge={identity.badge}
-                    onHistory={
-                        hasStory ? () => tabs.onChange('story') : undefined
-                    }
                     body={
                         <>
                             <div className="empty:hidden">{children}</div>

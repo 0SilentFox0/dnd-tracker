@@ -17,6 +17,9 @@
   "hero": {
     "showMore": "Показати більше",
     "showLess": "Згорнути",
+    "raceLabel": "Раса",
+    "classLabel": "Клас",
+    "backgroundLabel": "Передісторія",
     "level": "{level} рів.",
     "hpCurrent": "HP {current} / {max}",
     "hpTotal": "HP {total}",
@@ -358,6 +361,7 @@
     "title": "Шкода: {name}",
     "crit": "Критичне влучання (подвійні кубики)",
     "detail": "Кубики {dice} · бонус {flat}",
-    "critLabel": "Критичне влучання"
+    "critLabel": "Критичне влучання",
+    "critHint": "Shift+клік: критичне влучання"
   }
 }

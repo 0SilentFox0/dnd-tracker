@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
@@ -12,9 +12,11 @@ import { type SheetRollRequest, systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useSheetRoll } from '@/lib/hooks/characters';
-import { prefersReducedMotion } from '@/lib/hooks/common';
+import { prefersReducedMotion, useNotify } from '@/lib/hooks/common';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { cn } from '@/lib/utils';
 import { cryptoRandom } from '@/lib/utils/common/dice';
+import { signed } from '@/lib/utils/common/format';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { DieSides } from '@/types/battle-actions';
 import type { SheetRollBody, SheetRollResult } from '@/types/characters';
@@ -22,6 +24,15 @@ import type { SheetRollBody, SheetRollResult } from '@/types/characters';
 export type { SheetRollRequest };
 
 const DICE_WAIT_MS = 1200;
+
+const FLASH_MS = 4500;
+
+interface Flash {
+    label: string;
+    total: string;
+    detail: string;
+    tone?: 'crit' | 'fumble';
+}
 
 const DIE_SIDES: number[] = [4, 6, 8, 10, 12, 20];
 
@@ -77,6 +88,18 @@ export function SheetRollDialog({
 
     const run = useRef(0);
 
+    const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    const [flash, setFlash] = useState<Flash | null>(null);
+
+    const notify = useNotify();
+
+    const instant =
+        !!request &&
+        request.subject.kind !== 'test' &&
+        (request.subject.kind === 'damage' ||
+            !(Ui.rerollToken && sheet.rest?.inspiration));
+
     const close = () => {
         run.current++;
         setRolling(false);
@@ -88,8 +111,8 @@ export function SheetRollDialog({
         onClose();
     };
 
-    const throwDice = async () => {
-        if (!request) return;
+    const throwDice = async (): Promise<SheetRollResult | null> => {
+        if (!request) return null;
 
         setError(null);
 
@@ -125,55 +148,130 @@ export function SheetRollDialog({
                     new Promise((resolve) => setTimeout(resolve, DICE_WAIT_MS)),
                 ]);
 
-                if (mine !== run.current) return;
+                if (mine !== run.current) return null;
 
                 setRolling(false);
             }
 
             setResult(r);
+
+            return r;
         } catch (e) {
             setError(e instanceof Error ? e.message : t('errors.rollFailed'));
+
+            return null;
         }
     };
 
+    const rollInstantly = useEffectEvent(async () => {
+        const r = await throwDice();
+
+        if (r?.kind === 'check') {
+            clearTimeout(flashTimer.current);
+            setFlash({
+                label: r.label,
+                total: r.autoFail ? '✕' : String(r.total),
+                detail: r.autoFail
+                    ? t('sheetRoll.autoFail')
+                    : `${r.rolls.join(' / ')} ${signed(r.mod + r.bonus)}`,
+                tone: r.autoFail
+                    ? undefined
+                    : r.roll === 20
+                      ? 'crit'
+                      : r.roll === 1
+                        ? 'fumble'
+                        : undefined,
+            });
+            flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
+        } else if (r?.kind === 'damage') {
+            clearTimeout(flashTimer.current);
+            setFlash({
+                label: r.label,
+                total: String(r.total),
+                detail: `${r.dice.map((d) => d.value).join(' + ')} ${signed(r.flat)}`,
+                tone: r.crit ? 'crit' : undefined,
+            });
+            flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
+        } else if (!r) {
+            void notify(error ?? t('errors.rollFailed'));
+        }
+
+        close();
+    });
+
+    useEffect(() => () => clearTimeout(flashTimer.current), []);
+
+    useEffect(() => {
+        if (request && instant) void rollInstantly();
+    }, [request, instant]);
+
     return (
-        <ResponsiveDialog
-            hud
-            open={!!request}
-            onOpenChange={(o) => !o && close()}
-            title={request?.label ?? ''}
-            footer={
-                <Button
-                    type="button"
-                    disabled={roll.isPending || rolling}
-                    onClick={() => void throwDice()}
+        <>
+            <DiceStage ref={stage} overlay />
+            {flash && (
+                <div
+                    role="status"
+                    className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
                 >
-                    {t('sheetRoll.roll')}
-                </Button>
-            }
-        >
-            {Ui.rerollToken &&
-                sheet.rest?.inspiration &&
-                !result &&
-                request?.subject.kind !== 'test' &&
-                request?.subject.kind !== 'damage' && (
-                    <Ui.rerollToken.SheetOption
-                        checked={useInspiration}
-                        onChange={setUseInspiration}
+                    <div className="ds-panel motion-rise flex items-center gap-4 rounded-xl px-5 py-3 shadow-lg">
+                        <b
+                            className={cn(
+                                'hud-num text-4xl leading-none tabular-nums',
+                                flash.tone === 'crit' && 'text-hud-accent-fg',
+                                flash.tone === 'fumble' && 'text-hud-danger',
+                                !flash.tone && 'text-hud-ink'
+                            )}
+                        >
+                            {flash.total}
+                        </b>
+                        <div className="grid">
+                            <span className="text-base font-bold text-hud-ink">
+                                {flash.label}
+                            </span>
+                            <span className="text-sm text-hud-muted tabular-nums">
+                                {flash.detail}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            )}
+            <ResponsiveDialog
+                hud
+                open={!!request && !instant}
+                onOpenChange={(o) => !o && close()}
+                title={request?.label ?? ''}
+                footer={
+                    <Button
+                        type="button"
+                        disabled={roll.isPending || rolling}
+                        onClick={() => void throwDice()}
+                    >
+                        {t('sheetRoll.roll')}
+                    </Button>
+                }
+            >
+                {Ui.rerollToken &&
+                    sheet.rest?.inspiration &&
+                    !result &&
+                    request?.subject.kind !== 'test' &&
+                    request?.subject.kind !== 'damage' && (
+                        <Ui.rerollToken.SheetOption
+                            checked={useInspiration}
+                            onChange={setUseInspiration}
+                        />
+                    )}
+                {request && (
+                    <Ui.RollDialogBody
+                        request={request}
+                        result={result}
+                        difficulty={difficulty}
+                        setDifficulty={setDifficulty}
+                        extra={extra}
+                        setExtra={setExtra}
                     />
                 )}
-            {request && (
-                <Ui.RollDialogBody
-                    request={request}
-                    result={result}
-                    difficulty={difficulty}
-                    setDifficulty={setDifficulty}
-                    extra={extra}
-                    setExtra={setExtra}
-                />
-            )}
-            {error && <FormAlert>{error}</FormAlert>}
-            <DiceStage ref={stage} overlay />
-        </ResponsiveDialog>
+                {error && <FormAlert>{error}</FormAlert>}
+            </ResponsiveDialog>
+        </>
     );
 }
