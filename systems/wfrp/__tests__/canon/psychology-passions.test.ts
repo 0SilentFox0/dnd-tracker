@@ -254,7 +254,13 @@ describe('canon5e manual Frenzy entry (p184)', () => {
     });
 
     bookExample(184, 'the system action runs the test on the own turn', () => {
-        const c = context({ participants: ps(), isDM: true });
+        const c = context({
+            participants: [
+                hero({ x: 0, y: 0 }, { kind: 'wfrpTalent', talent: 'frenzy' }),
+                foe('f', 3, 0),
+            ],
+            isDM: true,
+        });
 
         const out = frenzyMutation(
             { ...c, meta: { ...c.meta, rules: RULES } },

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { editionOf } from '../../rules/edition';
+import { mayFrenzy } from '../../rules/traits/frenzy';
 import { tryEnterFrenzy } from '../../rules/traits/passions';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -50,6 +51,8 @@ export function frenzyMutation(
 
     if (currentOf(ctx)?.basicInfo.id !== actor.basicInfo.id)
         throw reject(WFRP_ERRORS.FRENZY_CANNOT_ENTER);
+
+    if (!mayFrenzy(actor)) throw reject(WFRP_ERRORS.FRENZY_NO_TALENT);
 
     if (body.roll === undefined && !body.serverRoll)
         throw reject(REJECT.rollsRequired);

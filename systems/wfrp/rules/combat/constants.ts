@@ -40,7 +40,7 @@ export const SPOTS = [
     'rightLeg',
 ] as const;
 
-export type DefenseKind = 'parry' | 'dodge' | 'shield';
+export type DefenseKind = 'parry' | 'dodge' | 'shield' | 'intuition';
 
 export const BALANCE_REF_TB = 3;
 

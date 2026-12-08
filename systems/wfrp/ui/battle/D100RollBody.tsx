@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { isHelpless } from '../../rules/combat/attack-mods/helpless';
 import { fateLeftOf } from '../../rules/combat/fate';
 import { heldBy } from '../../rules/combat/momentum';
+import { canFeint } from '../../rules/combat/talent-flags';
 import { editionOf } from '../../rules/edition';
 import { SCENE_SLOT } from '../../rules/slots';
 import { wfrpState } from '../../rules/state';
@@ -75,6 +76,9 @@ export function D100RollBody({
                     {...modsControls}
                     kind={view.attackKind}
                     helpless={!!strikeTarget && isHelpless(strikeTarget)}
+                    canFeint={
+                        !!attacker && !!strikeTarget && canFeint(attacker, strikeTarget)
+                    }
                 />
             )}
             <D100RollPicker

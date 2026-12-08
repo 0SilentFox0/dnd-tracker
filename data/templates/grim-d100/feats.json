@@ -2312,7 +2312,22 @@
     "type": "general",
     "description": "Counts as two combatants when working out outnumbering.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Battle Press",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "combatMaster"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "roadside-brewer",
@@ -2806,7 +2821,22 @@
     "type": "general",
     "description": "While you hold Momentum, force the foe to defend with Intuition.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "False Attack",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "feint"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "field-bandager",
@@ -2845,7 +2875,22 @@
     "type": "general",
     "description": "Ignore pain and critical wound penalties.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Penance Bearer",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "flagellant"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "bolt-for-it",
@@ -2853,7 +2898,22 @@
     "type": "general",
     "description": "Gain extra movement when you disengage from a fight or flee it.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Bolt for It",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "flee"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "swift-stride",
@@ -2885,7 +2945,22 @@
     "type": "general",
     "description": "Pass a Willpower test to fly into a frenzy: extra attacks, and fear no longer slows you.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Blood Fury",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "frenzy"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dread-aspect",
@@ -3043,7 +3118,22 @@
     "type": "general",
     "description": "Once per round, give up Momentum to make an extra attack.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Flurry Strike",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "furiousAssault"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "powder-hand",
@@ -3198,7 +3288,22 @@
     "type": "general",
     "description": "Use an opposed trick action to cancel the reach advantage of a longer weapon.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Short-Blade Trick",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "inFighter"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "rallying-voice",
@@ -4122,7 +4227,22 @@
     "type": "general",
     "description": "Keep Momentum when you are struck but your own test succeeded.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Turn the Tables",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "reversal"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "counterstrike",
@@ -4732,7 +4852,22 @@
     "type": "general",
     "description": "Gain Momentum when charged by a larger creature.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Giant's Bane",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "slayer"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "fast-runner",
@@ -5183,7 +5318,22 @@
     "type": "general",
     "description": "Allies may use your Leadership instead of their Cool.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Field Commander",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTalent",
+            "talent": "warLeader"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "barge-hand",

@@ -17,6 +17,7 @@ import {
     participantChars,
 } from '../../rules/combat/participant';
 import { parryTargetOf } from '../../rules/combat/resolve-attack';
+import { withBoltExtraMove } from '../../rules/combat/talent-flags';
 import {
     movementSlMod,
     selfModes,
@@ -84,10 +85,9 @@ function freeDisengage(
 ): MutationResult {
     const id = actor.basicInfo.id;
 
-    const free = upsertLabeled(
-        loseMomentum(actor),
-        disengagedEffect(id),
-        round
+    const free = withBoltExtraMove(
+        upsertLabeled(loseMomentum(actor), disengagedEffect(id), round),
+        ctx.meta.rules
     );
 
     return {
@@ -244,7 +244,10 @@ export function disengageMutation(
     const used = applyMainActionUsed(actor);
 
     const next = escaped
-        ? upsertLabeled(used, disengagedEffect(id), round)
+        ? withBoltExtraMove(
+              upsertLabeled(used, disengagedEffect(id), round),
+              ctx.meta.rules
+          )
         : used;
 
     const foeIds = new Set(foes.filter(isActive).map((f) => f.basicInfo.id));

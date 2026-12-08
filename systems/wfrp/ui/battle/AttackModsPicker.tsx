@@ -18,6 +18,7 @@ interface AttackModsPickerProps {
     set: (patch: Patch) => void;
     kind: 'melee' | 'ranged' | null;
     helpless: boolean;
+    canFeint?: boolean;
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -63,6 +64,7 @@ export function AttackModsPicker({
     set,
     kind,
     helpless,
+    canFeint = false,
 }: AttackModsPickerProps) {
     const t = useTranslations('battleWfrp.ui.attackMods');
 
@@ -131,6 +133,16 @@ export function AttackModsPicker({
                             {t(flag)}
                         </Toggle>
                     ))}
+                {kind === 'melee' && canFeint && (
+                    <Toggle
+                        on={!!mods.feint}
+                        onClick={() =>
+                            set({ feint: mods.feint ? undefined : true })
+                        }
+                    >
+                        {t('feint')}
+                    </Toggle>
+                )}
             </Row>
             {helpless && (
                 <div className="mt-1 flex items-center gap-2 text-sm text-hud-soft">

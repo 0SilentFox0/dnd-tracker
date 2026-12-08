@@ -106,7 +106,16 @@
           "trickRider": "Майстер верхової їзди",
           "strongLegs": "Міцні ноги",
           "warLeader": "Ватажок",
-          "resolute": "Незламний"
+          "resolute": "Незламний",
+          "combatMaster": "Майстер бою",
+          "frenzy": "Шал",
+          "flee": "Тікай!",
+          "feint": "Фінт",
+          "furiousAssault": "Шалений натиск",
+          "slayer": "Вбивця велетнів",
+          "reversal": "Розворот",
+          "inFighter": "Ближній боєць",
+          "flagellant": "Флагелант"
         }
       }
     },

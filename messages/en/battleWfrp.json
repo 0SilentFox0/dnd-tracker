@@ -189,7 +189,8 @@
     "critReacted": "{crit} ({note})",
     "conditionReduced": "{target}: {condition} reduced by {levels}",
     "conditionAvoided": "{target}: avoids {condition} ({skill} test passed)",
-    "resoluteKept": "{target}: keeps Momentum (Cool test passed)"
+    "resoluteKept": "{target}: keeps Momentum (Cool test passed)",
+    "flagellantFrenzy": "{name} flies into a Frenzy at the first wound"
   },
   "passion": {
     "frenzy": "Frenzy",
@@ -281,7 +282,8 @@
       "enclosed": "Cramped space",
       "badFooting": "Mud or water",
       "helplessRoll": "Helpless target: chosen roll",
-      "grapple": "Grapple"
+      "grapple": "Grapple",
+      "feint": "Feint (defender tests Intuition)"
     },
     "mounted": {
       "label": "Mount",

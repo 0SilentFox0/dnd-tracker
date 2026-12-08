@@ -48,6 +48,7 @@
   "frenzyMoveToward": "Frenzied: must move towards the nearest foe",
   "frenzyNearestFoe": "Frenzied: attack the nearest foe",
   "frenzyNoCast": "Frenzied: no spells can be cast",
+  "frenzyNoTalent": "Only a fighter with the Frenzy talent can enter a Frenzy by choice",
   "hatredCompelled": "Hatred: must attack {group}",
   "intimidateImmune": "Hatred: immune to Intimidate by the hated foe",
   "intimidateSkillMissing": "No Intimidate skill",

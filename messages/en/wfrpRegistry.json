@@ -106,7 +106,16 @@
           "trickRider": "Trick Rider",
           "strongLegs": "Strong Legs",
           "warLeader": "War Leader",
-          "resolute": "Resolute"
+          "resolute": "Resolute",
+          "combatMaster": "Combat Master",
+          "frenzy": "Frenzy",
+          "flee": "Flee!",
+          "feint": "Feint",
+          "furiousAssault": "Furious Assault",
+          "slayer": "Slayer",
+          "reversal": "Reversal",
+          "inFighter": "In-Fighter",
+          "flagellant": "Flagellant"
         }
       }
     },

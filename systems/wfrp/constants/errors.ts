@@ -48,6 +48,7 @@ export const WFRP_ERRORS = {
     FRENZY_MOVE_TOWARD: 'wfrpErrors.frenzyMoveToward',
     FRENZY_NEAREST_FOE: 'wfrpErrors.frenzyNearestFoe',
     FRENZY_NO_CAST: 'wfrpErrors.frenzyNoCast',
+    FRENZY_NO_TALENT: 'wfrpErrors.frenzyNoTalent',
     HATRED_COMPELLED: 'wfrpErrors.hatredCompelled',
     INTIMIDATE_IMMUNE: 'wfrpErrors.intimidateImmune',
     INTIMIDATE_SKILL_MISSING: 'wfrpErrors.intimidateSkillMissing',

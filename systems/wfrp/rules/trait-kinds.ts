@@ -51,6 +51,15 @@ export const TALENT_KINDS = [
     'strongLegs',
     'warLeader',
     'resolute',
+    'combatMaster',
+    'frenzy',
+    'flee',
+    'feint',
+    'furiousAssault',
+    'slayer',
+    'reversal',
+    'inFighter',
+    'flagellant',
 ] as const;
 
 export const CREATURE_TRAITS = [

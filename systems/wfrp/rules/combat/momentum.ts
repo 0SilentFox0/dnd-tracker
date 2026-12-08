@@ -74,6 +74,14 @@ export const dualWielderFree = (
 ): boolean =>
     editionOf(rules).actionsModel === 'canon' && hasTalent(p, 'dualWielder');
 
+/** Furious Assault: after a melee hit the Momentum buys an extra attack without a weapon in each hand */
+const furiousAssault = (p: BattleParticipant, rules: Ruleset): boolean =>
+    hasTalent(p, 'furiousAssault') &&
+    wfrpState(p).meleeHit === true &&
+    p.battleData.attacks.some(
+        (a) => a.type === AttackType.MELEE && !wfrpAttackBlocked(p, a, rules)
+    );
+
 export type SecondAttackBlocker =
     | 'none'
     | 'used'
@@ -97,6 +105,8 @@ export function secondAttackBlocker(
     if (lastHand === 'cast') return 'cast';
 
     if (lastHand !== 'main' && lastHand !== 'off') return 'action';
+
+    if (furiousAssault(p, rules)) return null;
 
     const otherHand = (a: BattleAttack) => {
         const hand = ATTACK_SLOT.read(a.system)?.hand;

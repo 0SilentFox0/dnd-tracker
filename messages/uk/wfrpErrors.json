@@ -48,6 +48,7 @@
   "frenzyMoveToward": "Шал: треба йти до найближчого ворога",
   "frenzyNearestFoe": "Шал: атакуйте найближчого ворога",
   "frenzyNoCast": "Шал: не можна творити закляття",
+  "frenzyNoTalent": "Свідомо впасти в Шал може лише боєць із талантом «Шал»",
   "hatredCompelled": "Ненависть: треба атакувати {group}",
   "intimidateImmune": "Ненависть: імунітет до залякування від ненависного ворога",
   "intimidateSkillMissing": "Немає навички Intimidate",

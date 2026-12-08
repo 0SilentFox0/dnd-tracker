@@ -44,6 +44,7 @@ export interface WfrpAttackMods {
     badFooting?: boolean;
     helplessRoll?: number;
     grapple?: boolean;
+    feint?: boolean;
 }
 
 export const OVERCAST_DIMENSIONS = [
@@ -96,6 +97,7 @@ function modsOf(raw: unknown): WfrpAttackMods | undefined {
             m.helplessRoll >= 1 &&
             m.helplessRoll <= 100 && { helplessRoll: m.helplessRoll }),
         ...(m.grapple === true && { grapple: true }),
+        ...(m.feint === true && { feint: true }),
     };
 
     return Object.keys(out).length > 0 ? out : undefined;

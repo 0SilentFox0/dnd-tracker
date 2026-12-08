@@ -10,7 +10,7 @@ import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { frenzyOp, intimidateOp, passionOp } from '@/systems/wfrp/api/battle';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
-import { isFrenzied } from '@/systems/wfrp/rules/traits/frenzy';
+import { isFrenzied, mayFrenzy } from '@/systems/wfrp/rules/traits/frenzy';
 import {
     animosityDue,
     groupLabel,
@@ -57,6 +57,7 @@ export function usePsychologyPanel(
     );
 
     const canFrenzy =
+        mayFrenzy(hero) &&
         !isFrenzied(hero) &&
         wfrpState(hero).frenzyTried !== battle.currentRound &&
         foes.length > 0;

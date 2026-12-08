@@ -189,7 +189,8 @@
     "critReacted": "{crit} ({note})",
     "conditionReduced": "{target}: {condition} слабшає на {levels}",
     "conditionAvoided": "{target}: уникає стану {condition} (тест {skill} пройдено)",
-    "resoluteKept": "{target}: зберігає Momentum (тест Cool пройдено)"
+    "resoluteKept": "{target}: зберігає Momentum (тест Cool пройдено)",
+    "flagellantFrenzy": "{name} впадає в Шал від першої рани"
   },
   "passion": {
     "frenzy": "Шал",
@@ -281,7 +282,8 @@
       "enclosed": "Тісний простір",
       "badFooting": "Бруд або вода",
       "helplessRoll": "Безпорадна ціль: обраний кидок",
-      "grapple": "Захват"
+      "grapple": "Захват",
+      "feint": "Фінт (захист за Інтуїцією)"
     },
     "mounted": {
       "label": "Скакун",
