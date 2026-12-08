@@ -287,12 +287,14 @@ export const WfrpTestModSchema = z
         target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
         rangeFt: withCast(z.number().int().min(5).max(600)).optional(),
         when: z.string().refine(isSituation).optional(),
+        unitsSl: z.literal(true).optional(),
     })
     .refine(
         (e) =>
             e.sl !== undefined ||
             e.advantage !== undefined ||
-            e.difficultyStep !== undefined,
+            e.difficultyStep !== undefined ||
+            e.unitsSl !== undefined,
         { message: 'abilities.validation.testModEmpty' }
     );
 

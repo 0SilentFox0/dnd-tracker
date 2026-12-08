@@ -5,6 +5,11 @@ import { woundsMax } from '../derive';
 import { DEFAULT_CHARACTERISTICS } from '../keys';
 import { wfrpSheetBlock } from '../sheet-block';
 
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
+
 const block = (input: Parameters<typeof wfrpSheetBlock>[0]) =>
     SHEET_SLOT.read(wfrpSheetBlock(input))!;
 
@@ -68,5 +73,63 @@ describe('wfrpSheetBlock corruption', () => {
             block({ characteristics: DEFAULT_CHARACTERISTICS, resources: {} })
                 .corruption
         ).toEqual({ points: 0, threshold: 6, mutations: [] });
+    });
+});
+
+describe('wfrpSheetBlock situational', () => {
+    const withTalents = (...effects: object[]) => {
+        const p = makeParticipant({ id: 'h' });
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: effects.map((e, i) =>
+                    resolved({
+                        id: `a${i}`,
+                        name: 'Alms Charm',
+                        trigger: { event: 'passive' },
+                        effects: [e],
+                    } as never)
+                ),
+            },
+        };
+    };
+
+    const input = (participant?: ReturnType<typeof withTalents>) => ({
+        characteristics: DEFAULT_CHARACTERISTICS,
+        resources: {},
+        participant,
+    });
+
+    it('lists self-targeted passive mods that carry a declarable situation', () => {
+        const alms = {
+            kind: 'wfrpTestMod',
+            test: 'charm',
+            advantage: 'advantage',
+            when: 'begging',
+        };
+
+        expect(block(input(withTalents(alms))).situational).toEqual([
+            { test: 'charm', when: 'begging', source: 'Alms Charm' },
+        ]);
+    });
+
+    it('skips unconditional, engine-only and aura mods; absent without any', () => {
+        const mods = [
+            { kind: 'wfrpTestMod', test: 'cool', advantage: 'advantage' },
+            { kind: 'wfrpTestMod', test: 'wp', sl: 1, when: 'magick' },
+            {
+                kind: 'wfrpTestMod',
+                test: 'cool',
+                sl: 1,
+                when: 'fear',
+                target: 'allAllies',
+                rangeFt: 30,
+            },
+        ];
+
+        expect(block(input(withTalents(...mods))).situational).toBeUndefined();
+        expect(block(input()).situational).toBeUndefined();
     });
 });

@@ -7,6 +7,7 @@ import type { FearEntry } from '../slots';
 import { wfrpState, withWfrpState } from '../state';
 import { PSYCHOLOGY_PASS_SL } from './constants';
 import { isUndead } from './creature';
+import { fearRollMods } from './fear-mods';
 import { isFrenzied } from './frenzy';
 import { hatesTarget, isPsychImmune } from './passions';
 import { fearTestBase, isSuccess, selfTest } from './psych-test';
@@ -143,12 +144,15 @@ function testTester(
 
         const target = base + selfTestMod(current, 'test', model);
 
+        const mods = fearRollMods(current, st.participants, extended);
+
         const t = resolvePercentileTest({
             target,
             rng: ctx.rng,
+            mode: mods.mode,
             ...(extended && {
                 slModel: model.slModel,
-                slModifier: selfSlMod(current, model),
+                slModifier: selfSlMod(current, model) + mods.slModifier,
             }),
         });
 

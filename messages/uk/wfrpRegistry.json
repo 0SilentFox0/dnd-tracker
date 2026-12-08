@@ -141,6 +141,7 @@
         "difficultyStep": "Кроки складності (+ легше)",
         "target": "Кому",
         "rangeFt": "Аура (фт)",
+        "unitsSl": "Кістка одиниць як SL",
         "when": "Лише коли (обставина)"
       },
       "options": {
@@ -520,7 +521,7 @@
       "wfrpTalent": "{talent}",
       "wfrpCreature": "{trait}{hasRating, select, yes { ({rating})} other {}}",
       "wfrpRegenerate": "Регенерація",
-      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}{hasWhen, select, yes {, коли {when}} other {}}",
+      "wfrpTestMod": "{test}{hasSl, select, yes { SL {sl}} other {}}{mode, select, advantage {, перевага} disadvantage {, недолік} other {}}{hasStep, select, yes {, складність {step}} other {}}{who, select, allAllies {, союзники} allEnemies {, вороги} other {}}{hasRange, select, yes { у межах {range} фт} other {}}{unitsSl, select, yes {, кістка одиниць як SL} other {}}{hasWhen, select, yes {, коли {when}} other {}}",
       "wfrpCastMod": "{direction, select, outgoing {каст} incoming {касти на нього} dispel {розвіювання} other {каст}} SL {sl}{hasRange, select, yes {, у радіусі {range} фт} other {}}",
       "wfrpFortune": "{pool, select, fate {Доля} other {Фортуна}} +{gain}{hasPerSl, select, yes { (+1 за кожні {perSl} SL)} other {}}{zero, select, yes {, лише за 0} other {}}",
       "wfrpSkillSpec": "{skill} ({spec})",

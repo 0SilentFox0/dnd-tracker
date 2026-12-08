@@ -112,6 +112,23 @@ describe('downtimeModsOf', () => {
     });
 });
 
+describe('downtimeModsOf unitsSl via wfrpTestMod', () => {
+    const tradesman = talent('Seasoned Tradesman', {
+        kind: 'wfrpTestMod',
+        test: 'trade:smith',
+        unitsSl: true,
+    });
+
+    it('applies to its own trade and no other', () => {
+        const ref = { skill: 'trade', spec: 'smith', characteristic: 'dex' } as const;
+
+        expect(downtimeModsOf([tradesman], smith, ref).unitsSl).toBe(true);
+        expect(
+            downtimeModsOf([tradesman], smith, { ...ref, spec: 'brewer' }).unitsSl
+        ).toBe(false);
+    });
+});
+
 describe('resolveEndeavour with talents', () => {
     const c = chars({ 'trade:smith': 5 });
 

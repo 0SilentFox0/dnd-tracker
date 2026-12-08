@@ -80,6 +80,7 @@ describe('wfrpTestBonus', () => {
             sl: 0,
             modes: { advantage: 0, disadvantage: 0 },
             difficultyStep: 0,
+            unitsSl: false,
         });
     });
 

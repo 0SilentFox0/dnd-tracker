@@ -168,3 +168,31 @@ describe('parseWfrpSheetExtra situations', () => {
         expect(parseWfrpSheetExtra({ situations: ['nope'] })).toBeUndefined();
     });
 });
+
+describe('wfrpTestMod unitsSl in sheet tests', () => {
+    const tradesman = withMods({ kind: 'wfrpTestMod', test: 'cool', unitsSl: true });
+
+    it('a success takes the unit die when it beats the SL', () => {
+        const r = roll(tradesman, { skill: 'cool' }, 37);
+
+        expect(r.sl).toBe(7);
+        expect(r.unitsUsed).toBe(true);
+    });
+
+    it('a failure keeps the SL and reports no unit die', () => {
+        const base = roll(withMods(), { skill: 'cool' }, 77);
+
+        const r = roll(tradesman, { skill: 'cool' }, 77);
+
+        expect(r.sl).toBe(base.sl);
+        expect(r.unitsUsed).toBeUndefined();
+    });
+
+    it('a mod without unitsSl behaves as before', () => {
+        const r = roll(withMods({ kind: 'wfrpTestMod', test: 'cool', sl: 1 }), {
+            skill: 'cool',
+        });
+
+        expect(r.unitsUsed).toBeUndefined();
+    });
+});

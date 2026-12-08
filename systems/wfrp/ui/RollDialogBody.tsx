@@ -6,15 +6,17 @@ import { RollResultView } from '@/components/character-profile/combat/RollResult
 import type { RollDialogBodyProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { useSheetFortune } from '@/systems/wfrp/hooks';
+import { useSheetFortune, useSheetSituations } from '@/systems/wfrp/hooks';
 import {
     DIFFICULTY_KEYS,
     type DifficultyKey,
 } from '@/systems/wfrp/rules/percentile/difficulty';
 import type { SheetPercentileRollResult } from '@/systems/wfrp/rules/sheet-test/types';
 import { FortunePicker } from '@/systems/wfrp/ui/battle/FortunePicker';
+import { SituationPicker } from '@/systems/wfrp/ui/sheet-roll/SituationPicker';
 
 export function RollDialogBody({
+    request,
     result,
     difficulty,
     setDifficulty,
@@ -25,7 +27,11 @@ export function RollDialogBody({
 
     const tg = useTranslations('gameTerms');
 
+    const tw = useTranslations('gameTerms.wfrpSituations');
+
     const fortune = useSheetFortune({ extra, setExtra });
+
+    const situations = useSheetSituations({ request, extra, setExtra });
 
     const shown =
         result?.kind === 'system'
@@ -47,6 +53,7 @@ export function RollDialogBody({
                     triggerClassName="w-full"
                 />
             </div>
+            {situations && !result && <SituationPicker {...situations} />}
             {fortune && !result && <FortunePicker {...fortune} />}
             {shown && (
                 <RollResultView
@@ -70,6 +77,20 @@ export function RollDialogBody({
                     <div className="text-xs text-hud-muted">
                         {tg(`difficulty.${shown.difficulty as DifficultyKey}`)}
                     </div>
+                    {shown.unitsUsed && (
+                        <div className="text-xs text-hud-muted">
+                            {t('unitsUsed')}
+                        </div>
+                    )}
+                    {shown.situations && (
+                        <div className="text-xs text-hud-muted">
+                            {t('situations.used', {
+                                list: shown.situations
+                                    .map((s) => tw(s))
+                                    .join(', '),
+                            })}
+                        </div>
+                    )}
                     {shown.fortune && (
                         <div className="text-xs text-hud-muted">
                             {t(

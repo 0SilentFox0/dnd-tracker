@@ -560,7 +560,30 @@
     "type": "general",
     "description": "Knows etiquette of the high halls. The DM grants an edge when mingling with nobles and officials.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Court Manners",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage",
+            "when": "nobles"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "gossip",
+            "advantage": "advantage",
+            "when": "nobles"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "silver-tongue",
@@ -699,7 +722,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "navigation",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "wilderness"
           }
         ]
       }
@@ -769,7 +793,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "navigation",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "river"
           }
         ]
       }
@@ -789,7 +814,30 @@
     "type": "general",
     "description": "Precise handiwork. Each rank, the DM grants an edge on delicate work such as surgery or repairs.",
     "xpCost": 100,
-    "maxRank": 2
+    "maxRank": 2,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Steady Hands",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "heal",
+            "advantage": "advantage",
+            "when": "delicateWork"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade",
+            "advantage": "advantage",
+            "when": "delicateWork"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "green-thumb",
@@ -820,7 +868,24 @@
     "type": "general",
     "description": "Shrugs off bad food and mild poisons. The DM grants an edge on resisting rot and spoilage.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Iron Stomach",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "spoiledFood"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "parade-ground-voice",
@@ -863,7 +928,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "cool",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "fear"
           }
         ]
       }
@@ -922,7 +988,24 @@
     "type": "general",
     "description": "Talks fast and confusingly. The DM grants an edge when talking one's way out of trouble.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Fast Talker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage",
+            "when": "talkOutOfTrouble"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "road-worn",
@@ -942,7 +1025,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "endurance",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "longJourney"
           }
         ]
       }
@@ -966,7 +1050,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "hearing"
           }
         ]
       }
@@ -1080,7 +1165,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "stealth:urban",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "crowd"
           }
         ]
       }
@@ -1276,7 +1362,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "smell"
           }
         ]
       }
@@ -1300,7 +1387,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "taste"
           }
         ]
       }
@@ -1324,7 +1412,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "perception",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "touch"
           }
         ]
       }
@@ -1640,7 +1729,24 @@
     "type": "general",
     "description": "Charm on those drawn to you gains an added effect.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Striking Looks",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "unitsSl": true,
+            "when": "attracted"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "simmering-fury",
@@ -2017,7 +2123,30 @@
     "type": "general",
     "description": "Reroll opposed Gamble tests on doubles; edge when cheating.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Stacked Deck",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "gamble",
+            "advantage": "advantage",
+            "when": "cheating"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "sleight-of-hand",
+            "advantage": "advantage",
+            "when": "cheating"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "measured-blow",
@@ -2031,9 +2160,31 @@
     "slug": "seasoned-reveller",
     "name": "Seasoned Reveller",
     "type": "general",
-    "description": "Modest drinking has no effect on you.",
+    "description": "Modest drinking has no effect on you; Advantage on Consume Alcohol tests and on Endurance tests against poison.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Seasoned Reveller",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "drink",
+            "advantage": "advantage"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "resistPoison"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "feline-landing",
@@ -2041,7 +2192,24 @@
     "type": "general",
     "description": "Falls count as controlled; advantage on Athletics when falling.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Feline Landing",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "advantage": "advantage",
+            "when": "falling"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dark-weave-pact",
@@ -2282,7 +2450,24 @@
     "type": "general",
     "description": "Squeeze through narrow gaps; advantage on Athletics to escape.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Supple Frame",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "advantage": "advantage",
+            "when": "escapeBonds"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "whip-hand",
@@ -2794,7 +2979,14 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "ownCause"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "disadvantage",
+            "when": "lieAboutCause"
           }
         ]
       }
@@ -2818,7 +3010,14 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "ownCause"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "disadvantage",
+            "when": "lieAboutCause"
           }
         ]
       }
@@ -2842,7 +3041,14 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "ownCause"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "disadvantage",
+            "when": "lieAboutCause"
           }
         ]
       }
@@ -2882,7 +3088,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "leadership",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "inCombat"
           }
         ]
       }
@@ -2914,6 +3121,12 @@
           {
             "kind": "wfrpTestMod",
             "test": "cool",
+            "advantage": "advantage",
+            "when": "resistInfluence"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "resistMagic",
             "advantage": "advantage"
           }
         ]
@@ -2937,8 +3150,9 @@
         "effects": [
           {
             "kind": "wfrpTestMod",
-            "test": "athletics",
-            "advantage": "advantage"
+            "test": "performance:acrobatics",
+            "advantage": "advantage",
+            "when": "acrobatics"
           }
         ]
       }
@@ -3188,7 +3402,7 @@
     "slug": "face-changer",
     "name": "Face Changer",
     "type": "general",
-    "description": "Alter your appearance with posture and clothing.",
+    "description": "Alter your appearance with posture and clothing; on a successful Entertain (Acting) test use the rolled SL or the unit die, whichever is better.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -3200,8 +3414,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Alter your appearance with posture and clothing."
+            "kind": "wfrpTestMod",
+            "test": "entertain:acting",
+            "unitsSl": true
           }
         ]
       }
@@ -3213,7 +3428,24 @@
     "type": "general",
     "description": "Sound convincing on any topic; bonus to speech-based tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Spellbinding Speaker",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore",
+            "advantage": "advantage",
+            "when": "arguingCase"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "seasoned-tradesman-smith",
@@ -3231,9 +3463,8 @@
         },
         "effects": [
           {
-            "kind": "wfrpDowntimeMod",
-            "endeavour": "earn",
-            "skill": "trade:smith",
+            "kind": "wfrpTestMod",
+            "test": "trade:smith",
             "unitsSl": true
           }
         ]
@@ -3256,9 +3487,8 @@
         },
         "effects": [
           {
-            "kind": "wfrpDowntimeMod",
-            "endeavour": "earn",
-            "skill": "trade:carpenter",
+            "kind": "wfrpTestMod",
+            "test": "trade:carpenter",
             "unitsSl": true
           }
         ]
@@ -3281,9 +3511,8 @@
         },
         "effects": [
           {
-            "kind": "wfrpDowntimeMod",
-            "endeavour": "earn",
-            "skill": "trade:brewer",
+            "kind": "wfrpTestMod",
+            "test": "trade:brewer",
             "unitsSl": true
           }
         ]
@@ -3432,7 +3661,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "evaluate",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "identifyCoins"
           }
         ]
       }
@@ -3456,7 +3686,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "charm",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "begging"
           }
         ]
       }
@@ -3520,7 +3751,30 @@
     "type": "general",
     "description": "At sea, use the rolled SL or the unit die on Row and Sail tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Sea Dog",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "row",
+            "unitsSl": true,
+            "when": "atSea"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "sail",
+            "unitsSl": true,
+            "when": "atSea"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "inner-compass",
@@ -3628,7 +3882,24 @@
     "type": "general",
     "description": "Once per session, gain a bonus to resist cold.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Hardened Against (Cold)",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "endurance",
+            "advantage": "advantage",
+            "when": "cold"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "grim-resolve",
@@ -4051,7 +4322,28 @@
     "type": "general",
     "description": "Gain extra yield from Gossip tests or Lore (Politics) tests.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Plot Weaver",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "gossip",
+            "unitsSl": true
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "lore:politics",
+            "unitsSl": true
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deck-steady",
@@ -4059,7 +4351,24 @@
     "type": "general",
     "description": "Never seasick, and gain Advantage on tests while at sea.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Deck Steady",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "*",
+            "advantage": "advantage",
+            "when": "atSea"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "weave-seer",
@@ -4197,7 +4506,8 @@
           {
             "kind": "wfrpTestMod",
             "test": "athletics",
-            "advantage": "advantage"
+            "advantage": "advantage",
+            "when": "runJump"
           }
         ]
       }
@@ -4305,13 +4615,30 @@
     "type": "general",
     "description": "Use rolled SL or the unit die on Athletics jumps.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Spring Legs",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "athletics",
+            "unitsSl": true,
+            "when": "runJump"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "dutiful-aide",
     "name": "Dutiful Aide",
     "type": "general",
-    "description": "Ignore Status penalties when using Charm on superiors.",
+    "description": "Ignore Status penalties when using Charm on superiors; Advantage on Charm tests to appease them.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -4323,8 +4650,10 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Ignore Status penalties when using Charm on superiors."
+            "kind": "wfrpTestMod",
+            "test": "charm",
+            "advantage": "advantage",
+            "when": "appeaseSuperior"
           }
         ]
       }
@@ -4372,6 +4701,12 @@
           {
             "kind": "note",
             "text": "Repair almost anything; Trade skills count as basic for you."
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "trade",
+            "advantage": "advantage",
+            "when": "repair"
           }
         ]
       }
@@ -4381,7 +4716,7 @@
     "slug": "memory-palace",
     "name": "Memory Palace",
     "type": "general",
-    "description": "Perfectly recall large amounts of information.",
+    "description": "Perfectly recall large amounts of information; on a successful Lore test use the rolled SL or the unit die, whichever is better.",
     "xpCost": 100,
     "maxRank": 1,
     "abilities": [
@@ -4393,8 +4728,9 @@
         },
         "effects": [
           {
-            "kind": "note",
-            "text": "Perfectly recall large amounts of information."
+            "kind": "wfrpTestMod",
+            "test": "lore",
+            "unitsSl": true
           }
         ]
       }
@@ -4517,7 +4853,30 @@
     "type": "general",
     "description": "Use rolled SL or the unit die on Row or Sail on rivers.",
     "xpCost": 100,
-    "maxRank": 1
+    "maxRank": 1,
+    "abilities": [
+      {
+        "id": "a1",
+        "name": "Barge Hand",
+        "trigger": {
+          "event": "passive"
+        },
+        "effects": [
+          {
+            "kind": "wfrpTestMod",
+            "test": "row",
+            "unitsSl": true,
+            "when": "river"
+          },
+          {
+            "kind": "wfrpTestMod",
+            "test": "sail",
+            "unitsSl": true,
+            "when": "river"
+          }
+        ]
+      }
+    ]
   },
   {
     "slug": "deep-pockets",

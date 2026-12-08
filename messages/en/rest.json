@@ -75,6 +75,12 @@
       "used": "Fortune spent",
       "usedNotFail": "Fate spent"
     },
+    "situations": {
+      "title": "Circumstances",
+      "entry": "{source} — {situation}",
+      "used": "Circumstances: {list}"
+    },
+    "unitsUsed": "Unit die as SL",
     "nat20": "Natural 20",
     "nat1": "Natural 1"
   },

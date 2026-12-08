@@ -29,6 +29,7 @@ import {
     wfrpTestBonus,
     type WfrpTestRef,
 } from '../percentile/test-bonus';
+import { unitsSlOf } from '../percentile/units-sl';
 import { skillDef } from '../skills/catalog';
 import { wfrpState } from '../state';
 import { wfrpExtraOf } from './extra';
@@ -225,6 +226,10 @@ export function rollWfrpSheetTest({
         { repeat: fateSpendsOn(rules) }
     );
 
+    const passed = r.outcome === 'success' || r.outcome === 'critical';
+
+    const sl = bonus.unitsSl ? unitsSlOf(r.sl, r.roll, passed) : r.sl;
+
     const resourcesAfter: PoolValues | undefined = fortune
         ? fortune.kind === 'notFail'
             ? { fate: fateLeft - 1 }
@@ -237,11 +242,12 @@ export function rollWfrpSheetTest({
         roll: r.roll,
         reversed: r.reversed,
         target: r.target,
-        sl: r.sl,
+        sl,
         outcome: r.outcome,
         auto: r.auto,
         difficulty,
         mode: r.mode,
+        ...(sl !== r.sl && { unitsUsed: true as const }),
         ...(extra.situations?.length && { situations: extra.situations }),
         ...(fortune && {
             fortune: {
@@ -269,6 +275,7 @@ export function rollWfrpSheetTest({
             difficulty,
             mode: data.mode,
             ...(data.situations && { situations: data.situations }),
+            ...(data.unitsUsed && { unitsUsed: true }),
         },
         ...(resourcesAfter && { resourcesAfter }),
     };

@@ -10,6 +10,7 @@ export interface SheetPercentileRollResult {
     difficulty: string;
     mode: 'normal' | 'advantage' | 'disadvantage';
     situations?: string[];
+    unitsUsed?: true;
     fortune?: { kind: string; firstRoll?: number; spent: number };
 }
 

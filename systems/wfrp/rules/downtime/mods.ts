@@ -67,6 +67,8 @@ export function downtimeModsOf(
                 out.sl += typeof effect.sl === 'number' ? effect.sl : 0;
                 out.difficultyStep += effect.difficultyStep ?? 0;
 
+                if (effect.unitsSl) out.unitsSl = true;
+
                 if (effect.advantage === 'advantage') advantage += 1;
                 else if (effect.advantage === 'disadvantage') disadvantage += 1;
 

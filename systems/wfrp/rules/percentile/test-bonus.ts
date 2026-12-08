@@ -32,6 +32,7 @@ export interface WfrpTestBonus {
     sl: number;
     modes: ModeSources;
     difficultyStep: number;
+    unitsSl: boolean;
 }
 
 export const COOL_REF: WfrpTestRef = { skill: 'cool', characteristic: 'wp' };
@@ -103,6 +104,7 @@ export function wfrpTestBonus(
         sl: 0,
         modes: { advantage: 0, disadvantage: 0 },
         difficultyStep: 0,
+        unitsSl: false,
     };
 
     let advantage = 0;
@@ -158,6 +160,8 @@ export function wfrpTestBonus(
                 ? 0
                 : castValueOr(effect.sl, bearer, [-6, 6]);
         out.difficultyStep += effect.difficultyStep ?? 0;
+
+        if (effect.unitsSl) out.unitsSl = true;
 
         if (effect.advantage === 'advantage') advantage += 1;
         else if (effect.advantage === 'disadvantage') disadvantage += 1;

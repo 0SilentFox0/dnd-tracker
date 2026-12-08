@@ -25,6 +25,7 @@ export const testMod = {
                 options: options(['self', 'allAllies', 'allEnemies']),
             },
             castNum('rangeFt', true),
+            { name: 'unitsSl', input: 'toggle', optional: true },
             {
                 name: 'when',
                 input: 'select',
@@ -43,6 +44,7 @@ export const testMod = {
                 who: e.target ?? 'self',
                 hasRange: e.rangeFt ? 'yes' : 'no',
                 range: e.rangeFt === undefined ? 0 : castLabel(e.rangeFt),
+                unitsSl: e.unitsSl ? 'yes' : 'no',
                 hasWhen: e.when ? 'yes' : 'no',
                 when: e.when
                     ? seg(`summary.effects.wfrpSituations.${e.when}`)
