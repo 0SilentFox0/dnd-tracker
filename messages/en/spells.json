@@ -70,7 +70,8 @@
       "time": "Casting time",
       "range": "Range",
       "damage": "Damage",
-      "components": "Components"
+      "components": "Components",
+      "duration": "Duration"
     },
     "self": "Self"
   },

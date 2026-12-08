@@ -9,6 +9,7 @@ import { SpellCard } from './card/SpellCard';
 import { RenameGroupDialog } from '@/components/common/dialogs/RenameGroupDialog';
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { groupRenameParts } from '@/components/common/entity/group-rename';
+import { Reveal } from '@/components/common/entity/Reveal';
 import { HudButton } from '@/components/hud/HudButton';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
@@ -174,9 +175,9 @@ export const SpellGroupSection = memo(function SpellGroupSection({
     return (
         <section
             data-tour={tour ? 'libraries.group' : undefined}
-            className="scroll-mt-24 space-y-4"
+            className="scroll-mt-24"
         >
-            <div className="flex items-center gap-2">
+            <div className="ds-panel flex items-center gap-2 rounded-xl px-3 py-2">
                 {actions.onToggle ? (
                     <HudButton
                         aria-expanded={open}
@@ -208,11 +209,12 @@ export const SpellGroupSection = memo(function SpellGroupSection({
                 )}
             </div>
             <RenameGroupDialog groupName={group.name} {...renameDialog} />
-            {open &&
-                (levels.length === 0 ? (
-                    <p className="text-sm text-hud-muted">{t('list.emptyGroup')}</p>
+            <Reveal open={open}>
+                {levels.length === 0 ? (
+                    <p className="pt-2 text-sm text-hud-muted">{t('list.emptyGroup')}</p>
                 ) : (
-                    levels.map(([level, spells], index) => (
+                    <div className="space-y-4 pt-3">
+                    {levels.map(([level, spells], index) => (
                         <LevelBlock
                             key={level}
                             level={level}
@@ -222,8 +224,10 @@ export const SpellGroupSection = memo(function SpellGroupSection({
                             actions={cardActions}
                             tour={tour && index === 0}
                         />
-                    ))
-                ))}
+                    ))}
+                    </div>
+                )}
+            </Reveal>
         </section>
     );
 });

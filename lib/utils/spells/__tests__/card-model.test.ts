@@ -79,3 +79,20 @@ describe('spellCardModel flags', () => {
         expect(m.ritual).toBe(true);
     });
 });
+
+describe('spellCardModel from the imported header', () => {
+    const head =
+        'Level 1 Abjuration · Casting Time: Action · Range: 30 feet · Components: V, S, M (a pinch of dust) · Duration: 1 hour · Classes: Wizard';
+
+    it('prefers header facts and exposes duration and school', () => {
+        const m = spellCardModel(spell({ description: `${head}\n\nA shimmering field. More.`, lists: [] }));
+
+        expect(m.timeLabelKey).toBe('Action');
+        expect(m.range).toBe('30 feet');
+        expect(m.duration).toBe('1 hour');
+        expect(m.components).toBe('V, S, M (a pinch of dust)');
+        expect(m.school).toBe('Level 1 Abjuration');
+        expect(m.classes).toEqual(['Wizard']);
+        expect(m.lead).toBe('A shimmering field.');
+    });
+});

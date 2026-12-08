@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/components/units/list/card/UnitCard', () => ({
@@ -72,10 +72,10 @@ describe('UnitCatalog', () => {
         expect(screen.getAllByTestId('unit-card')).toHaveLength(40);
     });
 
-    it('lets the user close the default-open group', () => {
+    it('lets the user close the default-open group', async () => {
         setup([mkGroup('r1', mkUnits(40, 'g', 'r1')), mkGroup('r2', mkUnits(21, 'u', 'r2'))]);
         fireEvent.click(screen.getAllByRole('button', { expanded: true })[0]);
-        expect(screen.queryAllByTestId('unit-card')).toHaveLength(0);
+        await waitFor(() => expect(screen.queryAllByTestId('unit-card')).toHaveLength(0));
     });
 
     it('opens a second group through its toggle', () => {

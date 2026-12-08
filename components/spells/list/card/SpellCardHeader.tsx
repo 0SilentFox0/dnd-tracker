@@ -28,6 +28,9 @@ export function SpellCardHeader({
                 fallback={<SpellIcon spell={spell} size={112} iconClassName="size-10" />}
             />
             <div className="min-w-0 flex-1 pt-1">
+                {model.school && (
+                    <p className="truncate text-xs text-hud-accent-fg">{model.school}</p>
+                )}
                 <h3 className="hud-sc line-clamp-2 text-lg break-words text-hud-ink">
                     {model.name}
                 </h3>

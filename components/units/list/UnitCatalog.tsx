@@ -70,7 +70,7 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
             <EntityIcon
                 src={g.icon}
                 name={labelOf(g)}
-                className="size-5 shrink-0 text-xs"
+                className="size-7 shrink-0 text-xs"
             />
         ),
     }));
@@ -81,10 +81,10 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
         );
 
     return (
-        <div className="gap-6 space-y-4 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:space-y-0">
+        <div className="gap-6 space-y-4 lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] lg:space-y-0">
             <nav
                 aria-label={t('rail')}
-                className="lg:sticky lg:top-[calc(var(--shell-header-h)+16px)] lg:self-start"
+                className="ds-panel rounded-xl p-2 lg:sticky lg:top-[calc(var(--shell-header-h)+16px)] lg:self-start"
             >
                 <GroupRail
                     items={items}
@@ -104,7 +104,7 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
                     }}
                 />
             </nav>
-            <div className="min-w-0 space-y-8">
+            <div className="min-w-0 space-y-3">
                 {visible.map((group) => (
                     <UnitGroupSection
                         key={group.key}

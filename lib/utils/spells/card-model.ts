@@ -1,4 +1,7 @@
-import { spellDescriptionBody } from '@/lib/utils/spells/description-body';
+import {
+    spellDescriptionBody,
+    spellHeaderFacts,
+} from '@/lib/utils/spells/description-body';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { Spell } from '@/types/spells';
 
@@ -8,9 +11,11 @@ export interface SpellCardModel {
     icon: string | null;
     level: number;
     schoolKey: string | null;
+    school: string | null;
     lead: string | null;
     timeLabelKey: string | null;
     range: string | null;
+    duration: string | null;
     damage: string | null;
     components: string | null;
     concentration: boolean;
@@ -67,19 +72,25 @@ export function spellCardModel(spell: Spell): SpellCardModel {
 
     const bonus = def.damageBonus ? `${def.damageBonus > 0 ? '+' : ''}${def.damageBonus}` : '';
 
+    const header = spell.description
+        ? spellHeaderFacts(spell.description)
+        : null;
+
     return {
         id: spell.id,
         name: spell.name,
         icon: spell.icon,
         level: spell.level,
         schoolKey: spell.spellGroup?.name ?? null,
+        school: header?.school || null,
         lead: leadOf(spell.description),
-        timeLabelKey: def.casting?.text ?? def.cost,
-        range,
+        timeLabelKey: header?.time || (def.casting?.text ?? def.cost),
+        range: header?.range || range,
+        duration: header?.duration || null,
         damage: def.dice > 0 ? `${def.dice}d${def.dieSides ?? 6}${bonus}` : null,
-        components: componentsOf(spell),
+        components: header?.components || componentsOf(spell),
         concentration: def.concentration === true,
         ritual: def.ritual === true,
-        classes: spell.lists ?? [],
+        classes: spell.lists?.length ? spell.lists : (header?.classes ?? []),
     };
 }

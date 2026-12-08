@@ -8,6 +8,7 @@ import { UnitCard } from './card/UnitCard';
 import { UnitGroupDialog } from './UnitGroupDialog';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { Reveal } from '@/components/common/entity/Reveal';
 import { HudButton } from '@/components/hud/HudButton';
 import { Button } from '@/components/ui/button';
 import { type SpellLookup, useGroupLabel } from '@/lib/hooks/units';
@@ -83,11 +84,11 @@ export const UnitGroupSection = memo(function UnitGroupSection({
     return (
         <section
             id={`unit-group-${group.key}`}
-            className="scroll-mt-24 space-y-3"
+            className="scroll-mt-24"
         >
             <div
                 className={cn(
-                    'flex items-center gap-2 rounded-lg',
+                    'ds-panel flex items-center gap-2 rounded-xl px-3 py-2',
                     over && 'ring-1 ring-hud-accent'
                 )}
                 onDragOver={(e) => {
@@ -150,11 +151,11 @@ export const UnitGroupSection = memo(function UnitGroupSection({
                     onClose={() => setEditing(false)}
                 />
             )}
-            {open &&
-                (units.length === 0 ? (
-                    <p className="text-sm text-hud-muted">{t('dropHint')}</p>
+            <Reveal open={open}>
+                {units.length === 0 ? (
+                    <p className="pt-2 text-sm text-hud-muted">{t('dropHint')}</p>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 pt-3 sm:grid-cols-2 xl:grid-cols-3">
                         {units.map((unit) => (
                             <UnitCard
                                 key={unit.id}
@@ -165,7 +166,8 @@ export const UnitGroupSection = memo(function UnitGroupSection({
                             />
                         ))}
                     </div>
-                ))}
+                )}
+            </Reveal>
         </section>
     );
 });
