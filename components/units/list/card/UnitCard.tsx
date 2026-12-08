@@ -7,11 +7,13 @@ import { ExternalLink, GripVertical, Trash2 } from 'lucide-react';
 import { UnitActionRows } from './UnitActionRows';
 import { UnitCardHeader } from './UnitCardHeader';
 import { UnitCardStats } from './UnitCardStats';
+import { UnitMagicBlock } from './UnitMagicBlock';
 import { UnitTraitRows } from './UnitTraitRows';
 
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HudCard } from '@/components/hud/page';
 import { useConfirm } from '@/lib/hooks/common';
+import type { SpellLookup } from '@/lib/hooks/units';
 import { unitCardModel } from '@/lib/utils/units/card-model';
 import { UNIT_DRAG_TYPE, unitDragPayload } from '@/lib/utils/units/drag';
 import type { Unit } from '@/types/units';
@@ -19,12 +21,14 @@ import type { Unit } from '@/types/units';
 interface UnitCardProps {
     unit: Unit;
     campaignId: string;
+    spellLookup?: SpellLookup;
     actions?: { onDelete?: (unitId: string) => void };
 }
 
 export const UnitCard = memo(function UnitCard({
     unit,
     campaignId,
+    spellLookup,
     actions,
 }: UnitCardProps) {
     const t = useTranslations('units.card');
@@ -71,6 +75,9 @@ export const UnitCard = memo(function UnitCard({
             <UnitCardStats model={model} />
             <UnitActionRows actions={model.actions} />
             <UnitTraitRows traits={model.traits} />
+            {model.hasMagic && spellLookup && (
+                <UnitMagicBlock unit={unit} lookup={spellLookup} />
+            )}
             <div className="relative z-10 flex justify-end opacity-100 transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100">
                 <ActionsMenu
                     label={t('actions.menu')}

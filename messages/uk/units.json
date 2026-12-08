@@ -51,6 +51,13 @@
       "open": "Відкрити",
       "delete": "Видалити",
       "menu": "Дії юніта"
+    },
+    "magic": {
+      "title": "Магія",
+      "dc": "КС",
+      "attack": "Атака",
+      "cantrips": "Замовляння",
+      "level": "Рівень {level}"
     }
   },
   "quickStats": {

@@ -51,6 +51,13 @@
       "open": "Open",
       "delete": "Delete",
       "menu": "Unit actions"
+    },
+    "magic": {
+      "title": "Magic",
+      "dc": "DC",
+      "attack": "Attack",
+      "cantrips": "Cantrips",
+      "level": "Level {level}"
     }
   },
   "quickStats": {

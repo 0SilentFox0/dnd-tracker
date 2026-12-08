@@ -9,3 +9,4 @@ export { useUnitQuickStats } from './useUnitQuickStats';
 export type { Unit } from './useUnits';
 export { useUnits, useUnitsCompact } from './useUnits';
 export { useUnitsList } from './useUnitsList';
+export { type SpellLookup, useUnitSpellIndex } from './useUnitSpellIndex';
