@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Printer } from 'lucide-react';
 
 import { DeleteAllButton } from '@/components/common/dialogs/DeleteAllButton';
+import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { BlankTome } from '@/components/common/illustrations';
 import { EmptyState, LoadingState } from '@/components/common/states';
@@ -13,8 +14,7 @@ import { ContentTransferButtons } from '@/components/content-import/shared/Conte
 import { HudChipTabs, HudPage, HudPageHeader } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { CreateSpellGroupDialog } from '@/components/spells/dialogs/CreateSpellGroupDialog';
-import { SpellGroupAccordion } from '@/components/spells/list/SpellGroupAccordion';
-import { Accordion } from '@/components/ui/accordion';
+import { SpellCatalog } from '@/components/spells/list/SpellCatalog';
 import { Button } from '@/components/ui/button';
 import { useSpellsList } from '@/lib/hooks/spells';
 
@@ -25,10 +25,8 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
 
     const count = list.spells.length;
 
-    const groupNames = list.view.groups.map(([groupName]) => groupName);
-
     return (
-        <HudPage width="list">
+        <HudPage width="wide">
             <HudPageHeader
                 title={t('page.title')}
                 subtitle={t('page.subtitle', { count })}
@@ -37,6 +35,7 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                         <ContentTransferButtons
                             campaignId={campaignId}
                             kind="spells"
+                            iconOnly
                         />
                         <CreateSpellGroupDialog campaignId={campaignId} />
                         <Button
@@ -52,7 +51,8 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                         {count > 0 && (
                             <Button
                                 variant="outline"
-                                className="text-xs whitespace-nowrap sm:text-sm"
+                                className={`text-xs whitespace-nowrap sm:text-sm ${ICON_ONLY}`}
+                                title={t('page.print')}
                                 asChild
                             >
                                 <Link
@@ -61,8 +61,8 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    <Printer className="mr-1 h-4 w-4" />
-                                    {t('page.print')}
+                                    <Printer className="h-4 w-4" />
+                                    <ActionLabel>{t('page.print')}</ActionLabel>
                                 </Link>
                             </Button>
                         )}
@@ -126,38 +126,7 @@ export function DMSpellsPageClient({ campaignId }: { campaignId: string }) {
                             onClear={() => list.search.query.set('')}
                         />
                     ) : (
-                        <Accordion
-                            key={
-                                list.search.isActive
-                                    ? groupNames.join('|')
-                                    : 'all'
-                            }
-                            type="multiple"
-                            defaultValue={groupNames}
-                            className="space-y-2"
-                        >
-                            {list.view.groups.map(
-                                ([groupName, levels], index) => {
-                                    return (
-                                        <SpellGroupAccordion
-                                            key={groupName}
-                                            groupName={groupName}
-                                            levels={levels}
-                                            campaignId={campaignId}
-                                            spellGroups={list.view.spellGroups}
-                                            spellActions={{
-                                                onRemoveFromGroup:
-                                                    list.actions
-                                                        .removeFromGroup,
-                                                onMoveToGroup:
-                                                    list.actions.moveToGroup,
-                                            }}
-                                            tour={index === 0}
-                                        />
-                                    );
-                                }
-                            )}
-                        </Accordion>
+                        <SpellCatalog campaignId={campaignId} list={list} />
                     )}
                 </>
             )}

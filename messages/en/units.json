@@ -21,26 +21,42 @@
   "group": {
     "total": "{count, plural, one {# unit} other {# units}}",
     "dropHint": "Drag a unit here to assign the race",
-    "tier": "Level {level} ({count, plural, one {# unit} other {# units}})",
     "edit": "Edit group “{name}”"
   },
   "card": {
-    "dragTitle": "Drag onto a race or level",
-    "levelHp": "Level {level} • HP {hp}",
-    "damage": " • Damage ~{average} ",
-    "abilities": "Abilities:",
-    "immunities": "Immunities:",
-    "spells": "Spells:",
-    "spellCount": "{count, plural, one {# spell} other {# spells}}",
-    "deleteLabel": "Delete unit {name}",
-    "deleteTitle": "Delete unit “{name}”?"
-  },
-  "quickStats": {
-    "ac": "Armor (AC)",
-    "dice": "Damage dice",
-    "diceNamed": "Dice ({name})",
-    "diceHint": "Enter, ✓ or blur",
-    "noAttacks": "No attacks — dice are in the full editor"
+    "dragTitle": "Drag onto a race",
+    "deleteTitle": "Delete unit “{name}”?",
+    "stats": {
+      "hp": "HP",
+      "ac": "AC",
+      "initiative": "Initiative",
+      "speed": "Speed",
+      "cr": "CR",
+      "xp": "XP",
+      "perception": "Perception"
+    },
+    "sections": {
+      "actions": "Actions",
+      "traits": "Traits"
+    },
+    "actions": {
+      "open": "Open",
+      "delete": "Delete",
+      "menu": "Unit actions"
+    },
+    "magic": {
+      "title": "Magic",
+      "dc": "DC",
+      "attack": "Attack",
+      "cantrips": "Cantrips",
+      "level": "Level {level}"
+    },
+    "level": "Level {level}",
+    "facts": {
+      "immunities": "Immunities: {list}",
+      "multiattack": "Multiattack ×{count}",
+      "legendary": "Legendary actions: {count}"
+    }
   },
   "form": {
     "newTitle": "New unit",
@@ -188,5 +204,9 @@
     "icon": "Group image",
     "iconHint": "Leave the URL empty to use the race icon or the first unit with an image.",
     "saveFailed": "Could not save the group. Try again."
+  },
+  "catalog": {
+    "rail": "Unit groups",
+    "all": "All units"
   }
 }

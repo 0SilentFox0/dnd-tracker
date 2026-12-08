@@ -49,7 +49,6 @@
     "components/ui/disclosure.tsx": 1,
     "components/units/form/UnitImmunities.tsx": 1,
     "components/units/form/UnitKnownSpells.tsx": 1,
-    "components/units/list/UnitQuickStatsEditor.tsx": 1,
     "components/world/editor/page/EditorTravelPanel.tsx": 1,
     "components/world/nav/WorldCrumbs.tsx": 1,
     "components/world/play/WorldPlayScene.tsx": 1,

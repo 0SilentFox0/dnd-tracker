@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import {
     useDeleteAllSpells,
@@ -30,6 +30,21 @@ export function useSpellsList(campaignId: string) {
     const moveToGroup = useMoveSpellToGroup(campaignId);
 
     const deleteAll = useDeleteAllSpells(campaignId);
+
+    const { mutate: removeSpellFromGroup } = removeFromGroup;
+
+    const { mutate: moveSpellToGroup } = moveToGroup;
+
+    const removeFromGroupAction = useCallback(
+        (spellId: string) => removeSpellFromGroup(spellId),
+        [removeSpellFromGroup]
+    );
+
+    const moveToGroupAction = useCallback(
+        (spellId: string, groupId: string | null) =>
+            moveSpellToGroup({ spellId, groupId }),
+        [moveSpellToGroup]
+    );
 
     const [listTag, setListTag] = useState<string | null>(null);
 
@@ -78,10 +93,8 @@ export function useSpellsList(campaignId: string) {
         view: { groups, spellGroups },
         listFilter: { tags, value: listTag, set: setListTag },
         actions: {
-            removeFromGroup: (spellId: string) =>
-                removeFromGroup.mutate(spellId),
-            moveToGroup: (spellId: string, groupId: string | null) =>
-                moveToGroup.mutate({ spellId, groupId }),
+            removeFromGroup: removeFromGroupAction,
+            moveToGroup: moveToGroupAction,
             removeAll: () => deleteAll.mutateAsync(),
         },
     };

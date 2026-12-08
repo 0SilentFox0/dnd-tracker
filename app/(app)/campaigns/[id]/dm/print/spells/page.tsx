@@ -13,16 +13,14 @@ export default async function PrintSpellsPage({
 
     const { campaign } = await requireCampaignDM(id);
 
-    const [spells, spellGroups] = await readPrintSpells(id);
+    const [spells] = await readPrintSpells(id);
 
     const spellsForClient = spells as unknown as Spell[];
 
     return (
         <PrintSpellsPageClient
-            campaignId={id}
             campaignName={campaign.name}
             initialSpells={spellsForClient}
-            spellGroups={spellGroups.map((g) => ({ id: g.id, name: g.name }))}
         />
     );
 }

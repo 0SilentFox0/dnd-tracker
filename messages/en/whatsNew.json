@@ -1,4 +1,8 @@
 {
+  "2026-12-08-units-spells-cards": {
+    "title": "Units and spells as cards",
+    "body": "The units and spells libraries now have a group rail and sheet-style cards: HP and AC at a glance, abilities, attacks, and a magic block for casters. Big libraries start collapsed and open per group."
+  },
   "2026-12-07-template-tiles": {
     "title": "New template picker",
     "body": "Campaign templates are now tiles with artwork, and the language is picked with flags. Official CritNest templates sit in their own group; community templates are coming soon."

@@ -2,7 +2,9 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Trash2 } from 'lucide-react';
 
+import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
@@ -12,7 +14,7 @@ interface DeleteAllButtonProps {
     noun: string;
     confirm: { description: string; title?: string; label?: string };
     actions: { onConfirm: () => Promise<unknown> };
-    view?: { variant?: 'solid' | 'soft'; icon?: ReactNode };
+    view?: { variant?: 'solid' | 'soft'; icon?: ReactNode; iconOnly?: boolean };
     status?: { isPending?: boolean };
 }
 
@@ -33,7 +35,9 @@ export function DeleteAllButton({
 
     const { description, label = t('label'), title } = texts;
 
-    const { variant = 'solid', icon } = view ?? {};
+    const { variant = 'solid', icon, iconOnly = false } = view ?? {};
+
+    const shownIcon = icon ?? (iconOnly ? <Trash2 className="size-4" /> : undefined);
 
     if (count === 0) return null;
 
@@ -54,13 +58,15 @@ export function DeleteAllButton({
             variant={variant === 'solid' ? 'destructive' : 'outline'}
             className={cn(
                 'text-xs whitespace-nowrap sm:text-sm',
+                iconOnly && ICON_ONLY,
                 variant === 'soft' && SOFT
             )}
             disabled={status?.isPending}
+            title={iconOnly ? label : undefined}
             onClick={() => void ask()}
         >
-            {icon}
-            {label}
+            {shownIcon}
+            <ActionLabel iconOnly={iconOnly}>{label}</ActionLabel>
         </Button>
     );
 }

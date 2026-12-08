@@ -1,0 +1,33 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
+import type { UnitCardModel } from '@/lib/utils/units/card-model';
+
+export function UnitCardHeader({ model }: { model: UnitCardModel }) {
+    const tc = useTranslations('units.card');
+
+    const tm = useTranslations('gameTerms.monster');
+
+    const creatureTypeLabel = useCreatureTypeLabel();
+
+    const { creatureType, size } = model.typeLine;
+
+    const typeLine = [
+        tc('level', { level: model.level }),
+        creatureType ? creatureTypeLabel(creatureType) : null,
+        size ? tm(`sizes.${size}`) : null,
+    ].filter(Boolean);
+
+    return (
+        <header className="min-w-0 pr-10 @3xl:pr-0">
+            <p className="truncate text-sm text-hud-accent-fg">
+                {typeLine.join(' · ')}
+            </p>
+            <h3 className="hud-sc line-clamp-2 text-2xl break-words text-hud-ink">
+                {model.name}
+            </h3>
+        </header>
+    );
+}
