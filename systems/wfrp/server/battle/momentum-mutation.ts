@@ -16,7 +16,9 @@ import {
 import { conditionLevel } from '../../rules/conditions/levels';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
+import { resolveModeSources } from '../../rules/percentile/advantage';
 import { resolvePercentileTest } from '../../rules/percentile/resolve';
+import { wfrpTestBonus } from '../../rules/percentile/test-bonus';
 import { withWfrpState } from '../../rules/state';
 import { hasTalent } from '../../rules/traits/talents';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
@@ -134,12 +136,23 @@ function leadership(
 
     if (!skill) throw reject(WFRP_ERRORS.LEADERSHIP_SKILL_MISSING);
 
+    const bonus = wfrpTestBonus(ctx.participants, id, {
+        skill: 'leadership',
+        characteristic: skill.characteristic,
+        groups: ['inCombat'],
+    });
+
+    const modeOf = resolveModeSources(bonus.modes);
+
     const result = resolvePercentileTest({
         target: skill.target + selfTestMod(actor, 'test', edition),
         slModifier:
-            selfSlMod(actor, edition) + armourPenaltyFor(actor, 'leadership'),
+            selfSlMod(actor, edition) +
+            armourPenaltyFor(actor, 'leadership') +
+            bonus.sl +
+            modeOf.slMod,
         slModel: edition.slModel,
-        mode: 'normal',
+        mode: modeOf.mode,
         rng: rngOf(ctx),
         presetRoll: body.serverRoll ? undefined : body.roll,
     });

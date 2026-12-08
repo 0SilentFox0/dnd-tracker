@@ -1,6 +1,7 @@
 import { resolveModeSources } from '../percentile/advantage';
 import type { TestMode } from '../percentile/resolve';
 import { testKeyMatches, type WfrpTestRef } from '../percentile/test-bonus';
+import { situationMatches } from '../percentile/test-groups';
 import type { Endeavour } from './types';
 
 import {
@@ -56,7 +57,11 @@ export function downtimeModsOf(
             if (testMod.success) {
                 const effect = testMod.data;
 
-                if (!testKeyMatches(effect.test, ref)) continue;
+                if (
+                    !testKeyMatches(effect.test, ref) ||
+                    !situationMatches(effect.when, ref)
+                )
+                    continue;
 
                 // No battle participant in downtime: unresolved cast-time values count as 0.
                 out.sl += typeof effect.sl === 'number' ? effect.sl : 0;

@@ -2,6 +2,7 @@ import { applyWfrpCondition } from '../conditions/apply';
 import { selfSlMod, selfTestMod } from '../conditions/test-mod';
 import { EDITION_PROFILES, editionOf, type EditionProfile } from '../edition';
 import { resolvePercentileTest } from '../percentile';
+import { FEAR_REF } from '../percentile/test-bonus';
 import type { FearEntry } from '../slots';
 import { wfrpState, withWfrpState } from '../state';
 import { PSYCHOLOGY_PASS_SL } from './constants';
@@ -347,7 +348,7 @@ function fearRound(
         ctx.rng,
         fearTestBase(tester, ps),
         undefined,
-        undefined,
+        FEAR_REF,
         ps
     );
 

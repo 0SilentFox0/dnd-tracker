@@ -9,6 +9,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SheetTestInput } from '@/lib/utils/rules/systems/types';
 import { rollWfrpSheetTest } from '@/systems/wfrp/rules/sheet-test';
+import { parseWfrpSheetExtra } from '@/systems/wfrp/rules/sheet-test/extra';
 import type { SheetPercentileRollResult } from '@/systems/wfrp/rules/sheet-test/types';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -39,12 +40,14 @@ const withMods = (...effects: object[]): BattleParticipant => {
 const roll = (
     participant: BattleParticipant,
     body: object,
-    presetRoll = 33
+    presetRoll = 33,
+    extra?: object
 ): SheetPercentileRollResult => {
     const r = rollWfrpSheetTest({
         participant,
         character: { characteristics },
         body: { kind: 'test', ...body } as never,
+        extra,
         rules: DEFAULT_RULES,
         rng: mulberry32(1),
         inspiration: false,
@@ -122,5 +125,46 @@ describe('wfrpTestMod in sheet tests', () => {
         expect(roll(withMods(), lore)).toEqual(
             roll(makeParticipant({ id: 'h' }), lore)
         );
+    });
+});
+
+describe('situational mods on the sheet', () => {
+    const fearMod = withMods({
+        kind: 'wfrpTestMod',
+        test: 'cool',
+        advantage: 'advantage',
+        when: 'fear',
+    });
+
+    it('a plain Cool test ignores a when-fear mod', () => {
+        expect(roll(fearMod, { skill: 'cool' }).mode).toBe('normal');
+    });
+
+    it('a declared situation switches it on and is reported', () => {
+        const r = roll(fearMod, { skill: 'cool' }, 33, {
+            situations: ['fear'],
+        });
+
+        expect(r.mode).toBe('advantage');
+        expect(r.situations).toEqual(['fear']);
+    });
+});
+
+describe('parseWfrpSheetExtra situations', () => {
+    it('accepts known situations, at most ten', () => {
+        expect(parseWfrpSheetExtra({ situations: ['begging', 'fear'] })).toEqual(
+            { situations: ['begging', 'fear'] }
+        );
+        expect(
+            parseWfrpSheetExtra({ situations: Array(11).fill('begging') })
+        ).toBeUndefined();
+    });
+
+    it('rejects engine-only and unknown keys', () => {
+        expect(parseWfrpSheetExtra({ situations: ['magick'] })).toBeUndefined();
+        expect(
+            parseWfrpSheetExtra({ situations: ['corruption'] })
+        ).toBeUndefined();
+        expect(parseWfrpSheetExtra({ situations: ['nope'] })).toBeUndefined();
     });
 });

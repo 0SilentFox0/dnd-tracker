@@ -3,9 +3,13 @@ import { z } from 'zod';
 import { CastObjectSchema, withCast } from '@/lib/utils/battle/kit/schema-only';
 import { EntryRoundsSchema } from '@/lib/utils/spells/model/rounds-schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
+import { WFRP_TALENT_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/ability-effects-talent';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { QualityRefSchema } from '@/systems/wfrp/rules/equipment/stats';
-import { isTestGroup } from '@/systems/wfrp/rules/percentile/test-groups';
+import {
+    isSituation,
+    isTestGroup,
+} from '@/systems/wfrp/rules/percentile/test-groups';
 import {
     BREATH_KINDS,
     CREATURE_TRAITS,
@@ -282,6 +286,7 @@ export const WfrpTestModSchema = z
         difficultyStep: z.number().int().min(-3).max(3).optional(),
         target: z.enum(['self', 'allAllies', 'allEnemies']).optional(),
         rangeFt: withCast(z.number().int().min(5).max(600)).optional(),
+        when: z.string().refine(isSituation).optional(),
     })
     .refine(
         (e) =>
@@ -427,6 +432,7 @@ export const WFRP_EFFECT_SCHEMAS = [
     WfrpDenyAdvantageSchema,
     WfrpSpellListSchema,
     WfrpDowntimeModSchema,
+    ...WFRP_TALENT_EFFECT_SCHEMAS,
 ] as const;
 
 export type WfrpReroll = z.infer<typeof WfrpRerollSchema>;

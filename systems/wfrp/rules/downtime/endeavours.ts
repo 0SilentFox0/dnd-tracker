@@ -121,6 +121,8 @@ export function endeavourRef(
               skill: skill.key,
               spec: skill.spec,
               characteristic: t.characteristic,
+              ...(e.kind === 'earn' &&
+                  skill.key === 'charm' && { situations: ['begging'] }),
           }
         : null;
 }

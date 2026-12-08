@@ -11,6 +11,7 @@ import { editionOf } from '@/systems/wfrp/rules/edition';
 import {
     COOL_REF,
     difficultyStepSl,
+    FEAR_REF,
     testKeyMatches,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/percentile/test-bonus';
@@ -246,5 +247,66 @@ describe('wfrpTestBonus auras (Distracting)', () => {
     it("'*' matches every test", () => {
         expect(testKeyMatches('*', WS)).toBe(true);
         expect(WfrpTestModSchema.safeParse(mod('*')).success).toBe(true);
+    });
+});
+
+describe('situational wfrpTestMod (when)', () => {
+    const steel = heroWith(
+        mod('cool', { advantage: 'advantage', when: 'fear' })
+    );
+
+    it('a plain Cool test gets nothing', () => {
+        expect(wfrpTestBonus([steel], 'h', COOL_REF).modes.advantage).toBe(0);
+    });
+
+    it('a fear test (group) gets the advantage', () => {
+        expect(wfrpTestBonus([steel], 'h', FEAR_REF).modes.advantage).toBe(1);
+    });
+
+    it('a declared situation counts like a group', () => {
+        expect(
+            wfrpTestBonus([steel], 'h', { ...COOL_REF, situations: ['fear'] })
+                .modes.advantage
+        ).toBe(1);
+        expect(
+            wfrpTestBonus([steel], 'h', { ...COOL_REF, situations: ['crowd'] })
+                .modes.advantage
+        ).toBe(0);
+    });
+
+    it('selfTest with the fear ref rolls with advantage, without it normal', () => {
+        const edition = editionOf(DEFAULT_RULES);
+
+        expect(selfTest(steel, edition, mulberry32(1), 40).t.mode).toBe(
+            'normal'
+        );
+        expect(
+            selfTest(steel, edition, mulberry32(1), 40, undefined, FEAR_REF).t
+                .mode
+        ).toBe('advantage');
+    });
+
+    it('an effect without when behaves as before on every ref', () => {
+        const plain = heroWith(mod('cool'), mod('magick', { sl: 2 }));
+
+        expect(wfrpTestBonus([plain], 'h', COOL_REF).sl).toBe(1);
+        expect(wfrpTestBonus([plain], 'h', FEAR_REF).sl).toBe(1);
+        expect(
+            wfrpTestBonus([plain], 'h', {
+                ...COOL_REF,
+                groups: ['magick'],
+            }).sl
+        ).toBe(3);
+    });
+
+    it('the schema accepts engine groups and rejects an unknown situation', () => {
+        expect(
+            WfrpTestModSchema.safeParse(mod('cool', { sl: 1, when: 'begging' }))
+                .success
+        ).toBe(true);
+        expect(
+            WfrpTestModSchema.safeParse(mod('cool', { sl: 1, when: 'nope' }))
+                .success
+        ).toBe(false);
     });
 });

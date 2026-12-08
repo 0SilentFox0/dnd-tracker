@@ -1,17 +1,20 @@
 import { SHEET_FORTUNE_KINDS } from '../percentile/fortune';
+import { SHEET_SITUATIONS } from '../percentile/test-groups';
 import type { WfrpSheetExtra } from './types';
 
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
-const KEYS = ['fortune', 'rerolls', 'critical'];
+const KEYS = ['fortune', 'rerolls', 'critical', 'situations'];
+
+const MAX_SITUATIONS = 10;
 
 export function parseWfrpSheetExtra(raw: unknown): SystemData | undefined {
     if (!isRecord(raw) || Object.keys(raw).some((k) => !KEYS.includes(k)))
         return undefined;
 
-    const { fortune, rerolls, critical } = raw;
+    const { fortune, rerolls, critical, situations } = raw;
 
     if (
         fortune !== undefined &&
@@ -32,6 +35,18 @@ export function parseWfrpSheetExtra(raw: unknown): SystemData | undefined {
         return undefined;
 
     if (critical !== undefined && typeof critical !== 'boolean')
+        return undefined;
+
+    if (
+        situations !== undefined &&
+        !(
+            Array.isArray(situations) &&
+            situations.length <= MAX_SITUATIONS &&
+            situations.every(
+                (v) => typeof v === 'string' && SHEET_SITUATIONS.includes(v)
+            )
+        )
+    )
         return undefined;
 
     return raw;

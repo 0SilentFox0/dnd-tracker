@@ -5,6 +5,7 @@ import {
     DIFFICULTY_SL,
     type DifficultyKey,
 } from './difficulty';
+import { situationMatches } from './test-groups';
 
 import {
     castValueOr,
@@ -24,6 +25,7 @@ export interface WfrpTestRef {
     spec?: string;
     characteristic: CharacteristicKey;
     groups?: readonly string[];
+    situations?: readonly string[];
 }
 
 export interface WfrpTestBonus {
@@ -33,6 +35,8 @@ export interface WfrpTestBonus {
 }
 
 export const COOL_REF: WfrpTestRef = { skill: 'cool', characteristic: 'wp' };
+
+export const FEAR_REF: WfrpTestRef = { ...COOL_REF, groups: ['fear'] };
 
 export const DODGE_REF: WfrpTestRef = { skill: 'dodge', characteristic: 'ag' };
 
@@ -116,7 +120,12 @@ export function wfrpTestBonus(
     for (const e of entries) {
         const effect = e.effect as TestModEffect | undefined;
 
-        if (!effect || !testKeyMatches(effect.test, ref)) continue;
+        if (
+            !effect ||
+            !testKeyMatches(effect.test, ref) ||
+            !situationMatches(effect.when, ref)
+        )
+            continue;
 
         const owner = ps.find((p) => p.basicInfo.id === e.ownerId);
 
