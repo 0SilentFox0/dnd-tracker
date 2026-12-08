@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
@@ -40,7 +41,10 @@ export function UnitMagicBlock({
 
     const { spellcasting } = unit;
 
-    const groups = byLevel(resolveSpells(unit, lookup));
+    const groups = useMemo(
+        () => byLevel(resolveSpells(unit, lookup)),
+        [unit, lookup]
+    );
 
     return (
         <section className="space-y-3">

@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { SpellCardHeader } from './SpellCardHeader';
@@ -31,7 +31,7 @@ export const SpellCard = memo(function SpellCard({
 }: SpellCardProps) {
     const t = useTranslations('spells.card');
 
-    const model = spellCardModel(spell);
+    const model = useMemo(() => spellCardModel(spell), [spell]);
 
     const href = `/campaigns/${campaignId}/dm/spells/${spell.id}`;
 

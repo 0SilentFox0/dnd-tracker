@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Edit, Trash2, X } from 'lucide-react';
 
@@ -20,6 +20,11 @@ import { cn } from '@/lib/utils';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 import { calculateTotalSpellsInGroup } from '@/lib/utils/spells/spells';
 import type { Spell, SpellGroup } from '@/types/spells';
+
+interface SpellCardActions {
+    onRemoveFromGroup: (spellId: string) => void;
+    onMoveToGroup: (spellId: string, groupId: string | null) => void;
+}
 
 interface SpellGroupSectionProps {
     group: { name: string; levels: [number, Spell[]][] };
@@ -47,7 +52,7 @@ function LevelBlock({
     spells: Spell[];
     campaignId: string;
     spellGroups: SpellGroup[];
-    actions: SpellGroupSectionProps['actions'];
+    actions: SpellCardActions;
     tour: boolean;
 }) {
     const t = useTranslations('spells.list');
@@ -140,6 +145,13 @@ export const SpellGroupSection = memo(function SpellGroupSection({
         groupKey: group.name,
     });
 
+    const { onRemoveFromGroup, onMoveToGroup } = actions;
+
+    const cardActions = useMemo(
+        () => ({ onRemoveFromGroup, onMoveToGroup }),
+        [onRemoveFromGroup, onMoveToGroup]
+    );
+
     const levels =
         levelFilter === null
             ? group.levels
@@ -207,7 +219,7 @@ export const SpellGroupSection = memo(function SpellGroupSection({
                             spells={spells}
                             campaignId={campaignId}
                             spellGroups={spellGroups}
-                            actions={actions}
+                            actions={cardActions}
                             tour={tour && index === 0}
                         />
                     ))

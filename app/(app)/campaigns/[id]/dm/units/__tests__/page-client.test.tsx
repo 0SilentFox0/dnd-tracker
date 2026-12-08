@@ -144,32 +144,34 @@ describe('DM units list', () => {
         expect(screen.getByText('units.page.emptyTitle')).toBeInTheDocument();
     });
 
-    it('раси згорнуті за замовчуванням, «Без раси» — остання', async () => {
+    it('рейка показує групи, «Без раси» — остання, малий список розгорнуто', async () => {
         mockMatchMedia(false);
         renderPage([goblin, wolf]);
 
-        await screen.findByText('Гобліни');
+        await screen.findAllByText('Гобліни');
 
         expect(
-            screen
-                .getAllByText(/^(Гобліни|gameTerms\.ungrouped\.race)$/)
-                .map((n) => n.textContent)
-        ).toEqual(['Гобліни', 'gameTerms.ungrouped.race']);
-        expect(screen.queryByText('Гоблін-лучник')).toBeNull();
-        expect(screen.queryByText('Вовк')).toBeNull();
+            screen.getAllByRole('treeitem').map((n) => n.textContent)
+        ).toEqual([
+            expect.stringContaining('units.catalog.all'),
+            expect.stringContaining('Гобліни'),
+            expect.stringContaining('gameTerms.ungrouped.race'),
+        ]);
+        expect(screen.getByText('Гоблін-лучник')).toBeInTheDocument();
+        expect(screen.getByText('Вовк')).toBeInTheDocument();
     });
 
     it('пошук розгортає групу зі збігом і ховає групи без збігів', async () => {
         mockMatchMedia(false);
         renderPage([goblin, wolf]);
-        await screen.findByText('Гобліни');
+        (await screen.findAllByText('Гобліни'))[0];
 
         fireEvent.change(screen.getByLabelText('units.toolbar.search'), {
             target: { value: 'вовк' },
         });
 
-        expect(await screen.findByText('Вовк')).toBeInTheDocument();
-        expect(screen.queryByText('Гобліни')).toBeNull();
+        await waitFor(() => expect(screen.queryByText('Гобліни')).toBeNull());
+        expect(screen.getByText('Вовк')).toBeInTheDocument();
     });
 
     it('clears a group filter when its last unit disappears', async () => {
@@ -177,7 +179,7 @@ describe('DM units list', () => {
 
         const view = renderPage([goblin, wolf]);
 
-        await screen.findByText('Гобліни');
+        (await screen.findAllByText('Гобліни'))[0];
         fireEvent.click(screen.getByRole('button', { name: /Гобліни · 1/ }));
         act(() => view.client.setQueryData(unitKeys.list('c1'), [wolf]));
 
@@ -187,14 +189,14 @@ describe('DM units list', () => {
             ).toBeNull()
         );
         expect(
-            screen.getByText('gameTerms.ungrouped.race')
+            screen.getAllByText('gameTerms.ungrouped.race')[0]
         ).toBeInTheDocument();
     });
 
     it('чіп раси лишає лише її групу', async () => {
         mockMatchMedia(false);
         renderPage([goblin, wolf]);
-        await screen.findByText('Гобліни');
+        (await screen.findAllByText('Гобліни'))[0];
 
         fireEvent.click(screen.getByRole('button', { name: /Гобліни · 1/ }));
 
@@ -222,7 +224,7 @@ describe('unit group editing', () => {
 
         const view = renderPage([beast]);
 
-        await screen.findByText('gameTerms.creatureTypes.beast');
+        (await screen.findAllByText('gameTerms.creatureTypes.beast'))[0];
         await waitFor(() => expect(screen.queryByText('Гобліни')).toBeNull());
         expect(screen.queryByText('gameTerms.ungrouped.race')).toBeNull();
         expect(view.container.querySelector('img')).toHaveAttribute(
@@ -242,7 +244,6 @@ describe('unit group editing', () => {
 
         const dialog = await screen.findByRole('dialog');
 
-        expect(screen.queryByText('Вовк')).toBeNull();
         fireEvent.change(
             within(dialog).getByLabelText(/units.groupDialog.name/),
             { target: { value: 'Лісові звірі' } }
@@ -256,7 +257,7 @@ describe('unit group editing', () => {
         );
 
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-        expect(await screen.findByText('Лісові звірі')).toBeInTheDocument();
+        expect((await screen.findAllByText('Лісові звірі'))[0]).toBeInTheDocument();
         expect(beast.statblock?.creatureType).toBe('beast');
 
         const saved = view.getRules();
@@ -265,7 +266,7 @@ describe('unit group editing', () => {
 
         const reloaded = renderPage([beast], saved);
 
-        expect(await screen.findByText('Лісові звірі')).toBeInTheDocument();
+        expect((await screen.findAllByText('Лісові звірі'))[0]).toBeInTheDocument();
         expect(reloaded.container.querySelector('img')).toHaveAttribute(
             'src',
             expect.stringContaining('forest.png')
@@ -309,7 +310,7 @@ describe('unit group editing', () => {
             },
         });
 
-        await screen.findByText('Звірі');
+        (await screen.findAllByText('Звірі'))[0];
         fireEvent.click(
             screen.getByRole('button', { name: /units.group.edit/ })
         );

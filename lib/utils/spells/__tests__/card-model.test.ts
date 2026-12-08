@@ -26,7 +26,7 @@ describe('spellCardModel', () => {
         const m = spellCardModel(spell());
 
         expect(m.level).toBe(0);
-        expect(m.castingTime).toBe('action');
+        expect(m.timeLabelKey).toBe('action');
         expect(m.range).toBe('120');
         expect(m.damage).toBe('1d6');
         expect(m.lead).toBe('You hurl a mote of fire.');
@@ -67,7 +67,7 @@ describe('spellCardModel', () => {
     });
 
     it('prefers custom casting text', () => {
-        expect(spellCardModel(spell({ casting: { text: '1 minute' } })).castingTime).toBe('1 minute');
+        expect(spellCardModel(spell({ casting: { text: '1 minute' } })).timeLabelKey).toBe('1 minute');
     });
 });
 

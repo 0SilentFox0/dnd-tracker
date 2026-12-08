@@ -18,15 +18,15 @@ export function SpellCardStats({ model }: { model: SpellCardModel }) {
 
     const unit = useTranslations('gameTerms.distanceUnit');
 
-    const { castingTime, range } = model;
+    const { timeLabelKey, range } = model;
 
     const items: Array<IconStatItem | null> = [
-        castingTime
+        timeLabelKey
             ? {
                   icon: Clock,
-                  value: COSTS.has(castingTime)
-                      ? tc(castingTime as 'action')
-                      : castingTime,
+                  value: COSTS.has(timeLabelKey)
+                      ? tc(timeLabelKey as 'action')
+                      : timeLabelKey,
                   label: t('stats.time'),
               }
             : null,
@@ -56,7 +56,5 @@ export function SpellCardStats({ model }: { model: SpellCardModel }) {
             : null,
     ];
 
-    const present = items.filter((i): i is IconStatItem => i !== null);
-
-    return present.length ? <IconStatRow items={present} /> : null;
+    return <IconStatRow items={items} />;
 }

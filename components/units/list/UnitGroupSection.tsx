@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Pencil } from 'lucide-react';
 
@@ -13,14 +13,11 @@ import { Button } from '@/components/ui/button';
 import { type SpellLookup, useGroupLabel } from '@/lib/hooks/units';
 import { cn } from '@/lib/utils';
 import {
-    readUnitDrop,
+    carriesUnit,
+    readGroupDrop,
     UNIT_DRAG_TYPE,
 } from '@/lib/utils/units/drag';
-import {
-    isTypeGroup,
-    raceIdOfGroup,
-    type UnitRaceGroup,
-} from '@/lib/utils/units/group-units';
+import { isTypeGroup, type UnitRaceGroup } from '@/lib/utils/units/group-units';
 import type { Race } from '@/types/races';
 import type { Unit } from '@/types/units';
 
@@ -35,9 +32,6 @@ interface UnitGroupSectionProps {
         onDrop?: (unitId: string, data: Partial<Unit>) => void;
     };
 }
-
-const carriesUnit = (e: React.DragEvent) =>
-    e.dataTransfer.types.includes(UNIT_DRAG_TYPE);
 
 export const UnitGroupSection = memo(function UnitGroupSection({
     group,
@@ -56,7 +50,17 @@ export const UnitGroupSection = memo(function UnitGroupSection({
 
     const raceDrop = !isTypeGroup(group.key);
 
-    const units = group.tiers.flatMap((tier) => tier.units);
+    const units = useMemo(
+        () => group.tiers.flatMap((tier) => tier.units),
+        [group.tiers]
+    );
+
+    const { onDeleteUnit } = actions;
+
+    const cardActions = useMemo(
+        () => ({ onDelete: onDeleteUnit }),
+        [onDeleteUnit]
+    );
 
     const heading = (
         <>
@@ -98,9 +102,9 @@ export const UnitGroupSection = memo(function UnitGroupSection({
 
                     if (!raceDrop) return;
 
-                    const drop = readUnitDrop(
+                    const drop = readGroupDrop(
                         e.dataTransfer.getData(UNIT_DRAG_TYPE),
-                        { raceId: raceIdOfGroup(group.key) }
+                        group.key
                     );
 
                     if (!drop) return;
@@ -157,7 +161,7 @@ export const UnitGroupSection = memo(function UnitGroupSection({
                                 unit={unit}
                                 campaignId={campaignId}
                                 spellLookup={spellLookup}
-                                actions={{ onDelete: actions.onDeleteUnit }}
+                                actions={cardActions}
                             />
                         ))}
                     </div>

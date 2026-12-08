@@ -29,9 +29,7 @@ export function UnitCardStats({ model }: { model: UnitCardModel }) {
 
     return (
         <div className="space-y-4">
-            <IconStatRow
-                items={items.filter((i): i is IconStatItem => i !== null)}
-            />
+            <IconStatRow items={items} />
             <div className="flex flex-wrap justify-between gap-y-2">
                 {model.abilities.map(a => (
                     <div key={a.key} className="flex flex-col items-center">

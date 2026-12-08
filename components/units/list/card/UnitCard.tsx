@@ -1,6 +1,6 @@
 'use client';
 
-import { type DragEvent,memo } from 'react';
+import { type DragEvent, memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ExternalLink, GripVertical, Trash2 } from 'lucide-react';
 
@@ -37,7 +37,7 @@ export const UnitCard = memo(function UnitCard({
 
     const confirm = useConfirm();
 
-    const model = unitCardModel(unit);
+    const model = useMemo(() => unitCardModel(unit), [unit]);
 
     const href = `/campaigns/${campaignId}/dm/units/${unit.id}`;
 

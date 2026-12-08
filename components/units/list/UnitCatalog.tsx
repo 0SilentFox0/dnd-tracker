@@ -14,10 +14,10 @@ import {
     useUnitSpellIndex,
 } from '@/lib/hooks/units';
 import {
-    readUnitDrop,
+    carriesUnit,
+    readGroupDrop,
     UNIT_DRAG_TYPE,
 } from '@/lib/utils/units/drag';
-import { isTypeGroup, raceIdOfGroup } from '@/lib/utils/units/group-units';
 
 interface UnitCatalogProps {
     campaignId: string;
@@ -29,7 +29,11 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
 
     const labelOf = useGroupLabel();
 
-    const lookup = useUnitSpellIndex(campaignId);
+    const hasCasters = list.units.some(
+        (u) => u.spellcasting?.spells?.length || u.knownSpells?.length
+    );
+
+    const lookup = useUnitSpellIndex(campaignId, hasCasters);
 
     const [picked, setPicked] = useState<string | null>(null);
 
@@ -71,13 +75,11 @@ export function UnitCatalog({ campaignId, list }: UnitCatalogProps) {
                     onSelect={setPicked}
                     allLabel={t('all')}
                     drop={{
-                        accepts: (e) => e.dataTransfer.types.includes(UNIT_DRAG_TYPE),
+                        accepts: carriesUnit,
                         onDrop: (key, e) => {
-                            if (isTypeGroup(key)) return;
-
-                            const drop = readUnitDrop(
+                            const drop = readGroupDrop(
                                 e.dataTransfer.getData(UNIT_DRAG_TYPE),
-                                { raceId: raceIdOfGroup(key) }
+                                key
                             );
 
                             if (drop) list.actions.drop(drop.unitId, drop.data);

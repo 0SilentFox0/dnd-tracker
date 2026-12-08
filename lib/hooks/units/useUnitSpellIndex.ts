@@ -7,8 +7,11 @@ import type { Spell } from '@/types/spells';
 
 export type SpellLookup = (id: string) => Spell | undefined;
 
-export function useUnitSpellIndex(campaignId: string): SpellLookup {
-    const { data } = useSpells(campaignId);
+export function useUnitSpellIndex(
+    campaignId: string,
+    enabled = true
+): SpellLookup {
+    const { data } = useSpells(campaignId, { enabled });
 
     return useMemo(() => {
         const byId = new Map((data ?? []).map(spell => [spell.id, spell]));

@@ -1,3 +1,4 @@
+import { isTypeGroup, raceIdOfGroup } from '@/lib/utils/units/group-units';
 import type { Unit } from '@/types/units';
 
 export const UNIT_DRAG_TYPE = 'application/x-unit-id';
@@ -56,3 +57,15 @@ export function readUnitDrop(
 
     return payload && data ? { unitId: payload.unitId, data } : null;
 }
+
+export function readGroupDrop(
+    raw: string,
+    groupKey: string
+): { unitId: string; data: Partial<Unit> } | null {
+    if (isTypeGroup(groupKey)) return null;
+
+    return readUnitDrop(raw, { raceId: raceIdOfGroup(groupKey) });
+}
+
+export const carriesUnit = (e: { dataTransfer: DataTransfer }): boolean =>
+    e.dataTransfer.types.includes(UNIT_DRAG_TYPE);

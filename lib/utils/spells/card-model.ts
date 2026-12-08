@@ -9,7 +9,7 @@ export interface SpellCardModel {
     level: number;
     schoolKey: string | null;
     lead: string | null;
-    castingTime: string | null;
+    timeLabelKey: string | null;
     range: string | null;
     damage: string | null;
     duration: string | null;
@@ -75,7 +75,7 @@ export function spellCardModel(spell: Spell): SpellCardModel {
         level: spell.level,
         schoolKey: spell.spellGroup?.name ?? null,
         lead: leadOf(spell.description),
-        castingTime: def.casting?.text ?? def.cost,
+        timeLabelKey: def.casting?.text ?? def.cost,
         range,
         damage: def.dice > 0 ? `${def.dice}d${def.dieSides ?? 6}${bonus}` : null,
         duration: null,
