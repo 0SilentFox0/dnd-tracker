@@ -1,6 +1,6 @@
 'use client';
 
-import { useId,useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Crosshair, Dices, Flame, Swords } from 'lucide-react';
 
@@ -17,6 +17,9 @@ import { stagger } from '@/lib/utils/common/motion';
 import type { SheetAttack, SheetTotal } from '@/types/characters';
 
 type Panel = 'hit' | 'damage';
+
+const ICON_BTN =
+    'motion-press flex size-12 shrink-0 items-center justify-center rounded-sm border border-hud-line hover:bg-hud-raised';
 
 function StatButton({
     label,
@@ -59,8 +62,6 @@ export function AttackRow({
 
     const td = useTranslations('characterProfile.damageRoll');
 
-    const critId = useId();
-
     const { campaignId, sheet } = useProfile();
 
     const { def: system } = useCampaignSystem(campaignId, sheet.system);
@@ -68,6 +69,16 @@ export function AttackRow({
     const { onRoll, canRoll } = useSheetRoll();
 
     const rollable = canRoll && system.sheetTest.accepts({ kind: 'attack' });
+
+    const rollDamage = (crit: boolean) =>
+        onRoll({
+            label: td('title', { name: a.name }),
+            subject: {
+                kind: 'damage',
+                attackId: a.id,
+                ...(crit && { crit: true }),
+            },
+        });
 
     const [open, setOpen] = useState<Panel | null>(null);
 
@@ -106,35 +117,32 @@ export function AttackRow({
                                 },
                             })
                         }
-                        className="motion-press flex size-12 shrink-0 items-center justify-center rounded-sm border border-hud-line text-hud-accent-fg hover:bg-hud-raised"
+                        className={cn(ICON_BTN, 'text-hud-accent-fg')}
                     >
                         <Dices aria-hidden className="size-6" />
                     </HudButton>
                 )}
                 {rollable && (
-                    <HudButton
-                        aria-label={td('roll', { name: a.name })}
-                        title={td('critHint')}
-                        aria-describedby={critId}
-                        onClick={(e) =>
-                            onRoll({
-                                label: td('title', { name: a.name }),
-                                subject: {
-                                    kind: 'damage',
-                                    attackId: a.id,
-                                    ...(e.shiftKey && { crit: true }),
-                                },
-                            })
-                        }
-                        className="motion-press flex size-12 shrink-0 items-center justify-center rounded-sm border border-hud-line text-hud-danger hover:bg-hud-raised"
-                    >
-                        <Flame aria-hidden className="size-6" />
-                    </HudButton>
-                )}
-                {rollable && (
-                    <span id={critId} className="sr-only">
-                        {td('critHint')}
-                    </span>
+                    <>
+                        <HudButton
+                            aria-label={td('roll', { name: a.name })}
+                            onClick={() => rollDamage(false)}
+                            className={cn(ICON_BTN, 'text-hud-danger')}
+                        >
+                            <Flame aria-hidden className="size-6" />
+                        </HudButton>
+                        <HudButton
+                            aria-label={td('rollCrit', { name: a.name })}
+                            title={td('crit')}
+                            onClick={() => rollDamage(true)}
+                            className={cn(
+                                ICON_BTN,
+                                'hud-num text-xl text-hud-accent-fg'
+                            )}
+                        >
+                            ×2
+                        </HudButton>
+                    </>
                 )}
                 <StatButton
                     label={t('hitShort')}

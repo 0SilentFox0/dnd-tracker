@@ -360,6 +360,6 @@
     "crit": "Critical hit (double dice)",
     "detail": "Dice {dice} · bonus {flat}",
     "critLabel": "Critical hit",
-    "critHint": "Shift+click: critical hit"
+    "rollCrit": "Roll critical damage: {name}"
   }
 }
