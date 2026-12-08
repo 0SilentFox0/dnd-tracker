@@ -7,7 +7,7 @@ import {
     getAttackAbilityModifier,
 } from '@/lib/utils/common/calculations';
 import { signed } from '@/lib/utils/common/format';
-import type { Unit } from '@/types/units';
+import type { Unit, UnitStatblock } from '@/types/units';
 
 const HIGH_SCORE = 14;
 
@@ -15,7 +15,7 @@ export interface UnitCardModel {
     id: string;
     name: string;
     avatar: string | null;
-    typeLine: { creatureType?: string; size?: string };
+    typeLine: Pick<UnitStatblock, 'creatureType' | 'size'>;
     hp: number;
     ac: number;
     stats: {

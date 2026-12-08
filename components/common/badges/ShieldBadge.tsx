@@ -13,8 +13,7 @@ export function ShieldBadge({
         <BadgeFrame
             value={value}
             label={label}
-            viewBox="0 0 60 68"
-            path={SHIELD}
+            shape={{ viewBox: "0 0 60 68", path: SHIELD }}
             className="h-[51px] w-[45px]"
             valueClassName="-mt-1"
         />

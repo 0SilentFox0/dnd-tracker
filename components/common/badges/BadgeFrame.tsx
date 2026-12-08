@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import { valueSizeClass } from './badge-size';
 
 import { cn } from '@/lib/utils';
@@ -7,19 +5,16 @@ import { cn } from '@/lib/utils';
 interface BadgeFrameProps {
     value: number | string;
     label?: string;
-    viewBox: string;
-    path: string;
+    shape: { viewBox: string; path: string };
     className: string;
     shapeClassName?: string;
     valueClassName?: string;
-    children?: ReactNode;
 }
 
 export function BadgeFrame({
     value,
     label,
-    viewBox,
-    path,
+    shape,
     className,
     shapeClassName,
     valueClassName,
@@ -34,7 +29,7 @@ export function BadgeFrame({
             )}
         >
             <svg
-                viewBox={viewBox}
+                viewBox={shape.viewBox}
                 aria-hidden
                 className={cn(
                     'absolute inset-0 size-full fill-hud-field stroke-hud-line',
@@ -42,7 +37,7 @@ export function BadgeFrame({
                 )}
                 strokeWidth={1.5}
             >
-                <path d={path} />
+                <path d={shape.path} />
             </svg>
             <b
                 className={cn(

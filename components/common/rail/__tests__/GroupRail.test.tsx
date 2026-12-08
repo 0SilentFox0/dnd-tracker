@@ -64,3 +64,37 @@ describe('GroupRail', () => {
         ).toBe(false);
     });
 });
+
+describe('GroupRail drop', () => {
+    it('forwards drops on an item with its key', () => {
+        const onDrop = vi.fn();
+
+        render(
+            <GroupRail
+                items={ITEMS}
+                selected={null}
+                onSelect={vi.fn()}
+                allLabel="All"
+                drop={{ accepts: () => true, onDrop }}
+            />
+        );
+        fireEvent.drop(screen.getByRole('treeitem', { name: /Goblins/ }));
+        expect(onDrop).toHaveBeenCalledWith('a', expect.anything());
+    });
+
+    it('ignores drops the predicate rejects', () => {
+        const onDrop = vi.fn();
+
+        render(
+            <GroupRail
+                items={ITEMS}
+                selected={null}
+                onSelect={vi.fn()}
+                allLabel="All"
+                drop={{ accepts: () => false, onDrop }}
+            />
+        );
+        fireEvent.drop(screen.getByRole('treeitem', { name: /Goblins/ }));
+        expect(onDrop).not.toHaveBeenCalled();
+    });
+});

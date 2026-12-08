@@ -19,8 +19,7 @@ export function HexBadge({
         <BadgeFrame
             value={value}
             label={label}
-            viewBox="0 0 60 60"
-            path={HEX}
+            shape={{ viewBox: "0 0 60 60", path: HEX }}
             className={cn('size-11', accent && 'text-hud-accent-fg')}
             shapeClassName={accent ? 'stroke-hud-accent' : undefined}
             valueClassName={cn('text-base', accent && 'text-hud-accent-fg')}

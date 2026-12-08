@@ -45,3 +45,14 @@ export function planUnitDrop(
 
     return payload.raceId === target.raceId ? null : { raceId: target.raceId };
 }
+
+export function readUnitDrop(
+    raw: string,
+    target: UnitDropTarget
+): { unitId: string; data: Partial<Unit> } | null {
+    const payload = parseUnitDragPayload(raw);
+
+    const data = payload && planUnitDrop(payload, target);
+
+    return payload && data ? { unitId: payload.unitId, data } : null;
+}

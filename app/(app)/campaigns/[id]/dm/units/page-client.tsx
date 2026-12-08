@@ -9,9 +9,8 @@ import { EmptyState, LoadingState } from '@/components/common/states';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
-import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { UnitGroupAccordion } from '@/components/units/list/UnitGroupAccordion';
+import { UnitCatalog } from '@/components/units/list/UnitCatalog';
 import { UnitsToolbar } from '@/components/units/list/UnitsToolbar';
 import { useUnitsList } from '@/lib/hooks/units';
 import type { Unit } from '@/types/units';
@@ -30,7 +29,7 @@ export function DMUnitsPageClient({
     const list = useUnitsList(campaignId, initialUnits);
 
     return (
-        <HudPage width="list">
+        <HudPage width="wide">
             <HudPageHeader
                 title={t('page.title')}
                 subtitle={t('page.subtitle', { count: list.units.length })}
@@ -98,22 +97,7 @@ export function DMUnitsPageClient({
                     {t('page.nothingFound')}
                 </p>
             ) : (
-                <Accordion
-                    type="multiple"
-                    value={list.view.open}
-                    onValueChange={list.view.setOpen}
-                    className="space-y-2"
-                >
-                    {list.view.groups.map((group) => (
-                        <UnitGroupAccordion
-                            key={group.key}
-                            group={group}
-                            campaignId={campaignId}
-                            onDeleteUnit={list.actions.deleteUnit}
-                            onDrop={list.actions.drop}
-                        />
-                    ))}
-                </Accordion>
+                <UnitCatalog campaignId={campaignId} list={list} />
             )}
         </HudPage>
     );

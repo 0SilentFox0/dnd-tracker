@@ -14,8 +14,7 @@ export function HeartBadge({
         <BadgeFrame
             value={value}
             label={label}
-            viewBox="0 0 60 68"
-            path={HEART}
+            shape={{ viewBox: "0 0 60 68", path: HEART }}
             className="h-[51px] w-[45px]"
             shapeClassName="stroke-hud-hp"
             valueClassName="-mt-1"
