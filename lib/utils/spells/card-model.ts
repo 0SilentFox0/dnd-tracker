@@ -3,6 +3,7 @@ import {
     spellHeaderFacts,
 } from '@/lib/utils/spells/description-body';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
+import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { Spell } from '@/types/spells';
 
 export interface SpellCardModel {
@@ -106,8 +107,6 @@ export function spellCardModel(spell: Spell): SpellCardModel {
               ? String(def.targeting.range)
               : null;
 
-    const bonus = def.damageBonus ? `${def.damageBonus > 0 ? '+' : ''}${def.damageBonus}` : '';
-
     const header = spell.description
         ? spellHeaderFacts(spell.description)
         : null;
@@ -127,7 +126,7 @@ export function spellCardModel(spell: Spell): SpellCardModel {
         timeLabelKey: header?.time || (def.casting?.text ?? def.cost),
         range: header?.range || range,
         duration,
-        damage: def.dice > 0 ? `${def.dice}d${def.dieSides ?? 6}${bonus}` : null,
+        damage: spellDiceLabel(def),
         components,
         material,
         concentration: def.concentration === true || concentration,
@@ -138,5 +137,36 @@ export function spellCardModel(spell: Spell): SpellCardModel {
             save: def.resolution.kind === 'save' ? def.resolution.ability : null,
         },
         classes: spell.lists?.length ? spell.lists : (header?.classes ?? []),
+    };
+}
+
+export function spellDiceLabel(
+    def: Pick<SpellDefinition, 'dice' | 'dieSides' | 'damageBonus'>,
+    count = def.dice
+): string | null {
+    if (count <= 0) return null;
+
+    const bonus = def.damageBonus
+        ? `${def.damageBonus > 0 ? '+' : ''}${def.damageBonus}`
+        : '';
+
+    return `${count}d${def.dieSides ?? 6}${bonus}`;
+}
+
+// localized headings of the higher-level paragraph in imported descriptions
+const HIGHER =
+    /^\**(?:Using a Higher-Level Spell Slot|At Higher Levels|Cantrip Upgrade|Використання комірки заклинань вищого рівня|На вищих рівнях|Покращення замовляння)\.\**\s*/m;
+
+export function splitHigherLevels(body: string): {
+    main: string;
+    higher: string | null;
+} {
+    const match = HIGHER.exec(body);
+
+    if (!match) return { main: body, higher: null };
+
+    return {
+        main: body.slice(0, match.index).trimEnd(),
+        higher: body.slice(match.index + match[0].length).trim() || null,
     };
 }

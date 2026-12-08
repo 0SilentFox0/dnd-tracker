@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { spellCardModel, splitComponents, splitDuration } from '../card-model';
+import {
+    spellCardModel,
+    spellDiceLabel,
+    splitComponents,
+    splitDuration,
+    splitHigherLevels,
+} from '../card-model';
 
 import type { Spell } from '@/types/spells';
 
@@ -138,5 +144,35 @@ describe('splitComponents', () => {
 
     it('keeps components without parentheses', () => {
         expect(splitComponents('V, S')).toEqual({ components: 'V, S', material: null });
+    });
+});
+
+describe('spellDiceLabel', () => {
+    it('formats dice with an optional bonus and count override', () => {
+        expect(spellDiceLabel({ dice: 8, dieSides: 6 })).toBe('8d6');
+        expect(spellDiceLabel({ dice: 2, dieSides: 8, damageBonus: 3 })).toBe('2d8+3');
+        expect(spellDiceLabel({ dice: 2 }, 5)).toBe('5d6');
+        expect(spellDiceLabel({ dice: 0 })).toBeNull();
+    });
+});
+
+describe('splitHigherLevels', () => {
+    it.each([
+        'Using a Higher-Level Spell Slot.',
+        'Cantrip Upgrade.',
+        'Використання комірки заклинань вищого рівня.',
+        '**На вищих рівнях.**',
+    ])('splits on %s', (heading) => {
+        expect(splitHigherLevels(`Main text.\n\n${heading} More dice.`)).toEqual({
+            main: 'Main text.',
+            higher: 'More dice.',
+        });
+    });
+
+    it('returns null without a heading', () => {
+        expect(splitHigherLevels('Just text.')).toEqual({
+            main: 'Just text.',
+            higher: null,
+        });
     });
 });
