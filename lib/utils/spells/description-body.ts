@@ -23,7 +23,11 @@ export interface SpellHeaderFacts {
     classes: string[];
 }
 
-const valueOf = (part = ''): string => part.slice(part.indexOf(': ') + 2).trim();
+const valueOf = (part = ''): string => {
+    const at = part.indexOf(': ');
+
+    return (at < 0 ? part : part.slice(at + 2)).trim();
+};
 
 export function spellHeaderFacts(description: string): SpellHeaderFacts | null {
     const [first = ''] = description.split('\n');

@@ -61,3 +61,12 @@ describe('spellHeaderFacts', () => {
         expect(spellHeaderFacts('')).toBeNull();
     });
 });
+
+describe('spellHeaderFacts with a part that has no label', () => {
+    it('keeps the whole value instead of dropping its first character', () => {
+        const head =
+            'Level 1 Abjuration · Casting Time: Action · Range: Self · Components: V, S · Duration: 1 hour · Wizard';
+
+        expect(spellHeaderFacts(head)?.classes).toEqual(['Wizard']);
+    });
+});
