@@ -45,29 +45,29 @@ export function UnitCardHeader({ model }: { model: UnitCardModel }) {
     ];
 
     return (
-        <div className="flex items-start gap-3">
-            <ZoomableEntityIcon
-                src={model.avatar}
-                name={model.name}
-                size={128}
-                className="size-28 text-3xl"
-            />
-            <div className="min-w-0 flex-1 space-y-2 pt-1">
-                <div>
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-3">
+            <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
+                <ZoomableEntityIcon
+                    src={model.avatar}
+                    name={model.name}
+                    size={128}
+                    className="size-28 text-3xl"
+                />
+                <div className="min-w-0 flex-1 pt-1">
                     {typeLine.length > 0 && (
                         <p className="truncate text-xs text-hud-accent-fg">
                             {typeLine.join(' · ')}
                         </p>
                     )}
-                    <h3 className="line-clamp-2 text-lg font-semibold break-words text-hud-ink">
+                    <h3 className="line-clamp-3 text-lg font-semibold break-words text-hud-ink">
                         {model.name}
                     </h3>
                 </div>
-                <div className="grid grid-cols-4 items-center justify-items-center gap-x-2 gap-y-2">
-                    <HeartBadge value={model.hp} label={t('hp')} />
-                    <ShieldBadge value={model.ac} label={t('ac')} />
-                    <IconStatRow items={items} className="contents" />
-                </div>
+            </div>
+            <div className="ml-auto grid shrink-0 grid-cols-4 items-center justify-items-center gap-x-3 gap-y-2">
+                <HeartBadge value={model.hp} label={t('hp')} />
+                <ShieldBadge value={model.ac} label={t('ac')} />
+                <IconStatRow items={items} className="contents" />
             </div>
         </div>
     );
