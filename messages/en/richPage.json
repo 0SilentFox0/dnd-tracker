@@ -19,7 +19,8 @@
     "mention": "Mention",
     "imageFailed": "Could not insert the image",
     "imageAlt": "Illustration",
-    "label": "Location lore"
+    "label": "Location lore",
+    "chooseImage": "Choose an image"
   },
   "book": {
     "secret": "Secret · visible to the DM only"

@@ -16,11 +16,13 @@ export function RichPageGallery({
     urls,
     max,
     image,
+    bare = false,
     onChange,
 }: {
     urls: string[];
     max: number;
     image?: ImageUploadPort;
+    bare?: boolean;
     onChange?: (urls: string[]) => void;
 }) {
     const t = useTranslations('richPage.gallery');
@@ -55,7 +57,7 @@ export function RichPageGallery({
 
     return (
         <section className="space-y-2">
-            <h3 className="hud-label">{t('title')}</h3>
+            {bare ? null : <h3 className="hud-label">{t('title')}</h3>}
             {urls.length || onChange ? (
                 <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {urls.map((url, i) => (

@@ -35,7 +35,7 @@ export function useLocationImageUpload(
     const upload = useCallback(
         async (file: File, kind: LocationImageKind): Promise<string> => {
             if (!file.type.startsWith('image/'))
-                throw new Error(t('world.errors.chooseImage'));
+                throw new Error(t('richPage.editor.chooseImage'));
 
             const [edge, quality] = LIMITS[kind];
 

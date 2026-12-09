@@ -20,7 +20,13 @@ function StatBox({ label, value }: { label: string; value: string | number }) {
     );
 }
 
-export function UnitPageHero({ model }: { model: UnitPageModel }) {
+export function UnitPageHero({
+    model,
+    lead,
+}: {
+    model: UnitPageModel;
+    lead?: string | null;
+}) {
     const t = useTranslations('units.view');
 
     const tc = useTranslations('units.card.stats');
@@ -70,6 +76,7 @@ export function UnitPageHero({ model }: { model: UnitPageModel }) {
                     />
                 )}
             </header>
+            {lead && <p className="text-base break-words text-hud-ink">{lead}</p>}
             <div className="grid grid-cols-3 gap-3">
                 <StatBox label={t('stats.ac')} value={card.ac} />
                 <StatBox label={t('stats.hp')} value={card.hp} />

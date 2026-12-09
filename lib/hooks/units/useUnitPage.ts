@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 
+import { useUnitProfile } from './useUnitProfile';
 import { useUnit } from './useUnits';
 import { useUnitSpellIndex } from './useUnitSpellIndex';
 
@@ -13,6 +14,8 @@ export function useUnitPage(campaignId: string, unitId: string) {
     const unit = query.data;
 
     const model = useMemo(() => (unit ? unitPageModel(unit) : null), [unit]);
+
+    const profile = useUnitProfile(campaignId, unitId);
 
     const lookup = useUnitSpellIndex(campaignId, model?.magic?.spellIds ?? []);
 
@@ -27,5 +30,5 @@ export function useUnitPage(campaignId: string, unitId: string) {
         [base, unitId]
     );
 
-    return { query, model, lookup, hrefs };
+    return { query, model, lookup, hrefs, profile };
 }

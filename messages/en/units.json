@@ -74,7 +74,8 @@
       "actions": "Actions",
       "lore": "Lore",
       "traits": "Traits"
-    }
+    },
+    "loreHint": "Lore, facts and gallery become available after the unit is saved"
   },
   "basic": {
     "name": "Unit name",
@@ -254,6 +255,16 @@
       "actions": "Actions per round: {count}",
       "resistances": "Legendary resistance: {count}/day",
       "cost": "Cost {count}"
+    },
+    "profile": {
+      "lore": "Lore",
+      "facts": "Facts",
+      "gallery": "Gallery",
+      "edit": "Edit",
+      "done": "Done",
+      "emptyLore": "No lore for this unit yet",
+      "emptyFacts": "No facts about this unit yet",
+      "tags": "Tags"
     }
   }
 }

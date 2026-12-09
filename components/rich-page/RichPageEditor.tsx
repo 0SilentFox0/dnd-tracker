@@ -7,7 +7,7 @@ import type { Editor } from '@tiptap/core';
 import { PageTable } from './table/page-table';
 import { RichPageBook } from './RichPageBook';
 import { RichPageToolbar } from './RichPageToolbar';
-import type { ImageUploadPort } from './types';
+import type { ImageUploadPort, RichPageLore } from './types';
 
 import { RichTextEditor } from '@/components/scenario/editor/rich-text/RichTextEditor';
 import { HiddenFileInput } from '@/components/ui/file-button';
@@ -27,7 +27,7 @@ export function RichPageEditor({
     doc: RichDoc;
     image: ImageUploadPort;
     label?: string;
-    lore?: boolean;
+    lore?: RichPageLore;
     onChange: (doc: RichDoc) => void;
 }) {
     const t = useTranslations('richPage.editor');
