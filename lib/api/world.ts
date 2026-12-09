@@ -125,6 +125,12 @@ export const uploadLocationImage = (
     uploadFailed: (message: string) => string
 ) => uploadWorldImage(campaignId, blob, uploadFailed, 'location');
 
+export const uploadUnitProfileImage = (
+    campaignId: string,
+    blob: Blob,
+    uploadFailed: (message: string) => string
+) => uploadWorldImage(campaignId, blob, uploadFailed, 'unitProfile');
+
 export const getLocationPage = (campaignId: string, markerId: string) =>
     campaignGet<LocationPageResponse>(
         campaignId,

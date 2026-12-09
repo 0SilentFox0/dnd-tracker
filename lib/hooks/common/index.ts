@@ -85,6 +85,11 @@ export { useTimeZoneSetting } from './useTimeZoneSetting';
 export { type Toast, useToasts } from './useToasts';
 export { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
 export {
+    type DraftState,
+    type DraftStatus,
+    useVersionedDraft,
+} from './useVersionedDraft';
+export {
     DRAG_THRESHOLD,
     useViewport,
     type ViewportOptions,

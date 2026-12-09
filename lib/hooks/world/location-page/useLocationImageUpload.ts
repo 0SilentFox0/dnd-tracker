@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { uploadLocationImage } from '@/lib/api/world';
+import { uploadLocationImage, uploadUnitProfileImage } from '@/lib/api/world';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     LOCATION_BANNER_MAX_EDGE_PX,
@@ -24,7 +24,10 @@ const LIMITS = {
     inline: [LOCATION_IMAGE_MAX_EDGE_PX, WORLD_MAP_UPLOAD_QUALITY],
 } as const;
 
-export function useLocationImageUpload(campaignId: string) {
+export function useLocationImageUpload(
+    campaignId: string,
+    target: 'location' | 'unitProfile' = 'location'
+) {
     const t = useTranslations();
 
     const [uploading, setUploading] = useState(false);
@@ -50,14 +53,19 @@ export function useLocationImageUpload(campaignId: string) {
                         : e;
                 });
 
-                return await uploadLocationImage(campaignId, blob, (message) =>
+                const send =
+                    target === 'unitProfile'
+                        ? uploadUnitProfileImage
+                        : uploadLocationImage;
+
+                return await send(campaignId, blob, (message) =>
                     t(API_ERRORS.IMAGE_UPLOAD_FAILED, { message })
                 );
             } finally {
                 setUploading(false);
             }
         },
-        [campaignId, t]
+        [campaignId, target, t]
     );
 
     return { upload, uploading };

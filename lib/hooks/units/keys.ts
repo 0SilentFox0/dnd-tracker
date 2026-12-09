@@ -7,6 +7,9 @@ export const unitKeys = {
         ['units', campaignId, 'knows', spellId] as const,
     detail: (campaignId: string, unitId: string) =>
         ['unit', campaignId, unitId] as const,
+    // own root, so unit detail invalidation does not refetch the profile
+    profile: (campaignId: string, unitId: string) =>
+        ['unit-profile', campaignId, unitId] as const,
 };
 
 /** Unit writes change enemy power in battle balance (its query includes unit stats). */

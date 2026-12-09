@@ -6,6 +6,8 @@ export { useUnitEditForm } from './useUnitEditForm';
 export { type UnitFormFieldsState } from './useUnitFormFields';
 export { useUnitPage } from './useUnitPage';
 export { useUnitPicker } from './useUnitPicker';
+export { useUnitProfile } from './useUnitProfile';
+export { useUnitProfileDraft } from './useUnitProfileDraft';
 export type { Unit } from './useUnits';
 export { useUnit, useUnits, useUnitsCompact } from './useUnits';
 export { useUnitsKnowingSpell } from './useUnitsKnowingSpell';
