@@ -122,6 +122,19 @@ const REST_ORDER: readonly AbilityKey[] = [
     'strength',
 ];
 
+export function rolledScores(
+    rolls: readonly AbilityRoll[],
+    primary: readonly AbilityKey[] = []
+): AbilityScores {
+    const order = [...new Set([...primary, ...REST_ORDER])];
+
+    const totals = rolls.map((r) => r.total).sort((a, b) => b - a);
+
+    return Object.fromEntries(
+        order.map((k, i) => [k, totals[i]])
+    ) as AbilityScores;
+}
+
 export function recommendedScores(
     primary: readonly AbilityKey[]
 ): AbilityScores {

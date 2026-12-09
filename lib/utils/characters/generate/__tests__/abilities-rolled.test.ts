@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     createRng,
     rollAbilityArray,
+    rolledScores,
     validateAbilityScores,
 } from '@/lib/utils/characters/generate';
 
@@ -54,5 +55,23 @@ describe('validateAbilityScores rolled', () => {
         expect(validateAbilityScores({ ...all(10), wisdom: v }, 'rolled')).toBe(
             false
         );
+    });
+});
+
+describe('rolledScores', () => {
+    it('assigns totals descending, primary abilities first', () => {
+        const rolls = [10, 15, 8, 12, 17, 9].map((total) => ({
+            dice: [1, 1, 1, 1] as [number, number, number, number],
+            total,
+        }));
+
+        expect(rolledScores(rolls, ['charisma'])).toEqual({
+            charisma: 17,
+            constitution: 15,
+            dexterity: 12,
+            wisdom: 10,
+            intelligence: 9,
+            strength: 8,
+        });
     });
 });

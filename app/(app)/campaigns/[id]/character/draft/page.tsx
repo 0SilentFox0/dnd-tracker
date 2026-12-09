@@ -76,7 +76,9 @@ export default async function PlayerDraftPage({
         avatar: c.avatar ?? undefined,
         method: validateAbilityScores(scores, 'standard')
             ? 'standard'
-            : 'pointBuy',
+            : validateAbilityScores(scores, 'pointBuy')
+              ? 'pointBuy'
+              : 'rolled',
         ...scores,
         ...(choices && { choices }),
         primaryAbility:

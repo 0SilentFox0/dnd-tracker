@@ -2,12 +2,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
 
 import { emptyDraft, type RollKey, scoresOf } from './draft-form-helpers';
+import { useAbilityMethod } from './useAbilityMethod';
 import { useDraftAi } from './useDraftAi';
 import { usePlayerDraftGenerate } from './usePlayerDraftGenerate';
 import { usePlayerDraftSubmit } from './usePlayerDraftSubmit';
 import { useRollReveal } from './useRollReveal';
 
-import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { useClassMode } from '@/lib/hooks/classes';
 import { useRaces } from '@/lib/hooks/races';
 import type { Locale } from '@/lib/i18n/config';
@@ -17,12 +17,8 @@ import {
 } from '@/lib/utils/characters/choices/picks';
 import { classModeOf } from '@/lib/utils/characters/classes';
 import {
-    type AbilityMethod,
-    pointBuySpent,
     recommendedPriority,
-    recommendedScores,
     rerecommendScores,
-    validateAbilityScores,
 } from '@/lib/utils/characters/generate';
 import type { DraftInput } from '@/types/characters';
 import type { ChoicesState } from '@/types/choices';
@@ -67,21 +63,6 @@ export function usePlayerDraftForm({
         []
     );
 
-    const setScore = useCallback((key: AbilityKey, value: number) => {
-        setValues((prev) => {
-            const holder =
-                prev.method === 'standard'
-                    ? ABILITY_KEYS.find((k) => k !== key && prev[k] === value)
-                    : undefined;
-
-            return {
-                ...prev,
-                [key]: value,
-                ...(holder && { [holder]: prev[key] }),
-            };
-        });
-    }, []);
-
     const priorityOf = useCallback(
         (v: DraftInput, classId = v.classId) =>
             recommendedPriority({
@@ -93,18 +74,14 @@ export function usePlayerDraftForm({
         [classBased, classMode.classes]
     );
 
-    const setMethod = useCallback(
-        (method: AbilityMethod) => {
-            setValues((prev) => ({
-                ...prev,
-                method,
-                ...(method === 'pointBuy'
-                    ? Object.fromEntries(ABILITY_KEYS.map((k) => [k, 8]))
-                    : recommendedScores(priorityOf(prev) ?? [])),
-            }));
-        },
-        [priorityOf]
-    );
+    const abilityMethod = useAbilityMethod({
+        scores: scoresOf(values),
+        setScores: (next) => setValues((prev) => ({ ...prev, ...next })),
+        method: values.method,
+        onMethodChange: (method) => set('method', method),
+        priority: priorityOf(values),
+        reveal,
+    });
 
     const setArchetype = useCallback(
         (archetype: DraftInput['archetype']) => {
@@ -183,29 +160,19 @@ export function usePlayerDraftForm({
         classBased,
     });
 
-    const scoreStatus = useMemo(() => {
-        const scoreValues = scoresOf(values);
-
-        return {
-            valid: validateAbilityScores(scoreValues, values.method),
-            spent:
-                values.method === 'pointBuy'
-                    ? pointBuySpent(scoreValues)
-                    : undefined,
-        };
-    }, [values]);
-
     return {
         form: {
             values,
             set,
-            setScore,
+            setScore: abilityMethod.setScore,
             setArchetype,
             classes: classBased
                 ? { list: classMode.classes, set: setClass }
                 : null,
             method: values.method,
-            setMethod,
+            setMethod: abilityMethod.setMethod,
+            rolls: abilityMethod.rolls,
+            roll: abilityMethod.roll,
         },
         choices: {
             data: draftChoicesState(
@@ -229,7 +196,7 @@ export function usePlayerDraftForm({
             isPending: submit.isPending,
             error: submit.error,
         },
-        scoreStatus,
+        scoreStatus: abilityMethod.status,
         reveal,
     };
 }

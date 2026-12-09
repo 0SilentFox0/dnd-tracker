@@ -202,7 +202,10 @@
       "spent": "Витрачено {spent} / {budget}",
       "uniqueArray": "Кожне значення масиву — рівно один раз",
       "lessAria": "{ability}: менше",
-      "moreAria": "{ability}: більше"
+      "moreAria": "{ability}: більше",
+      "rolled": "Кидки 4d6",
+      "roll": "Кинути 4d6",
+      "rerolled": "Перекинути"
     }
   },
   "list": {

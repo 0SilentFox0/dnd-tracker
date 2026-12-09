@@ -202,7 +202,10 @@
       "spent": "Spent {spent} / {budget}",
       "uniqueArray": "Each array value exactly once",
       "lessAria": "{ability}: decrease",
-      "moreAria": "{ability}: increase"
+      "moreAria": "{ability}: increase",
+      "rolled": "Rolled 4d6",
+      "roll": "Roll 4d6",
+      "rerolled": "Re-roll"
     }
   },
   "list": {
