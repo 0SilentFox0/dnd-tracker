@@ -49,3 +49,7 @@ export const createUnitProfileUploadTicket = (
 ) => worldMaps.createTicket(unitProfileOwner(campaignId), contentType);
 export const ownedUnitProfilePath = (campaignId: string, url: string) =>
     worldMaps.ownedPath(unitProfileOwner(campaignId), url);
+export const listUnitProfileFiles = (campaignId: string) =>
+    worldMaps.list(unitProfileOwner(campaignId));
+export const removeUnitProfileObjects = (campaignId: string, names: string[]) =>
+    worldMaps.removeNames(unitProfileOwner(campaignId), names);
