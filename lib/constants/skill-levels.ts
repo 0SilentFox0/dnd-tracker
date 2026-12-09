@@ -35,5 +35,8 @@ export const proficientSkills = (raw: unknown): DndSkill[] =>
 
 const CYCLE: readonly SkillLevel[] = [0, 0.5, 1, 2];
 
-export const nextManualLevel = (current: unknown): SkillLevel =>
-    CYCLE[(CYCLE.indexOf(skillLevelOf(current) ?? 0) + 1) % CYCLE.length];
+export const nextManualLevel = (current: unknown, shown = 0): SkillLevel => {
+    const base = Math.max(skillLevelOf(current) ?? 0, shown);
+
+    return CYCLE.find((l) => l > base) ?? 0;
+};

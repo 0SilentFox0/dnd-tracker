@@ -82,6 +82,12 @@ describe('skillLedger', () => {
         expect(r.sources).toEqual([{ kind: 'manual' }]);
     });
 
+    it('does not list a manual source that is not above the derived level', () => {
+        const r = row({ background: ['perception'], manual: { perception: 1 } });
+
+        expect(r.sources).toEqual([{ kind: 'background' }]);
+    });
+
     it('legacy boolean manual counts as proficiency', () => {
         expect(row({ manual: { perception: true } }).level).toBe(1);
     });

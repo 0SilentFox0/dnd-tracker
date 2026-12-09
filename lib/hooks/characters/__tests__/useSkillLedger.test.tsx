@@ -101,6 +101,26 @@ describe('useSkillLedger', () => {
         expect(perception(result.current.ledger.view).level).toBe(2);
     });
 
+    it('skips levels at or below the derived one so each click changes the row', () => {
+        const { result } = renderHook(() => {
+            const [manual, setManual] = useState<Record<string, SkillLevel>>({});
+
+            return {
+                manual,
+                ledger: useSkillLedger({
+                    ...base,
+                    scores,
+                    manual,
+                    setSkillLevel: (skill, level) =>
+                        setManual((m) => ({ ...m, [skill]: level })),
+                }),
+            };
+        });
+
+        act(() => result.current.ledger.cycle!('perception'));
+        expect(perception(result.current.ledger.view).level).toBe(2);
+    });
+
     it('has no cycle for a read-only form', () => {
         const { result } = renderHook(() =>
             useSkillLedger({ ...base, scores })

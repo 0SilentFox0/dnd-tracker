@@ -69,7 +69,12 @@ export function skillLedger(i: SkillLedgerInput): SkillRow[] {
         if (expert && !sources.some((s) => s.kind === 'choice'))
             sources.push({ kind: 'choice' });
 
-        if (manualLevel > 0) sources.push({ kind: 'manual' });
+        const derivedLevel = Math.max(
+            sources.length > 0 ? 1 : 0,
+            expert ? 2 : 0
+        );
+
+        if (manualLevel > derivedLevel) sources.push({ kind: 'manual' });
 
         const level = Math.max(
             sources.some((s) => s.kind !== 'manual') ? 1 : 0,

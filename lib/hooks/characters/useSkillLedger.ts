@@ -44,17 +44,6 @@ export function useSkillLedger({
 } {
     const { data: rules } = useCampaignRules(campaignId);
 
-    const cycle = useCallback(
-        (skill: string) =>
-            setSkillLevel?.(
-                skill,
-                nextManualLevel(
-                    (manual as Record<string, unknown> | undefined)?.[skill]
-                )
-            ),
-        [manual, setSkillLevel]
-    );
-
     const view = useMemo(
         () =>
             rules && enabled
@@ -69,6 +58,18 @@ export function useSkillLedger({
                   })
                 : null,
         [rules, enabled, level, scores, state, refs, classMode, manual]
+    );
+
+    const cycle = useCallback(
+        (skill: string) =>
+            setSkillLevel?.(
+                skill,
+                nextManualLevel(
+                    (manual as Record<string, unknown> | undefined)?.[skill],
+                    view?.rows.find((r) => r.skill === skill)?.level
+                )
+            ),
+        [manual, setSkillLevel, view]
     );
 
     return { view, cycle: setSkillLevel ? cycle : undefined };
