@@ -14,9 +14,7 @@ export function ShowStageSkeleton() {
             className="flex min-h-[calc(100dvh-var(--app-header-h))] flex-col"
         >
             <div className="relative min-h-[60dvh] flex-1">
-                <div data-slot="skeleton-show-stage" className="absolute inset-0">
-                    <Bone className="size-full rounded-none" />
-                </div>
+                <Bone slot="skeleton-show-stage" className="absolute inset-0 rounded-none" />
                 <div className="absolute top-3 left-3 z-20 flex gap-2">
                     <Bone className="h-8 w-28" />
                     <Bone className="h-8 w-20" />

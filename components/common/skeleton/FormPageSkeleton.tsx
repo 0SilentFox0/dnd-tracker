@@ -68,13 +68,7 @@ export function FormPageSkeleton({
     const wide = width === 'wide';
 
     const tabBones = Array.from({ length: tabs }, (_, i) => (
-        <div
-            key={i}
-            data-slot="skeleton-form-tab"
-            className="shrink-0 xl:w-full"
-        >
-            <Bone className="h-10 w-28 xl:w-full" />
-        </div>
+        <Bone key={i} slot="skeleton-form-tab" className="h-10 w-28 shrink-0 xl:w-full" />
     ));
 
     return (

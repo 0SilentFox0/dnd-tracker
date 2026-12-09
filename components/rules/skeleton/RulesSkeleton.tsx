@@ -22,13 +22,7 @@ export function RulesSkeleton() {
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_var(--split-aside)] xl:grid-cols-[var(--rail-w)_minmax(0,1fr)_var(--split-aside)]">
                 <div className="hud-scroll-x flex gap-1 overflow-x-auto p-1.5 lg:col-span-2 xl:col-span-1 xl:flex-col xl:gap-0.5 xl:p-0">
                     {Array.from({ length: 8 }, (_, i) => (
-                        <div
-                            key={i}
-                            data-slot="skeleton-rules-tab"
-                            className="shrink-0"
-                        >
-                            <Bone className="h-10 w-28 xl:w-full" />
-                        </div>
+                        <Bone key={i} slot="skeleton-rules-tab" className="h-10 w-28 shrink-0 xl:w-full" />
                     ))}
                 </div>
                 <div className="min-w-0 space-y-4">

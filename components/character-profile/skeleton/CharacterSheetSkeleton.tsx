@@ -28,9 +28,7 @@ export function CharacterSheetSkeleton() {
                     <Bone className="h-10 w-24" />
                 </div>
                 <div className="grid grid-cols-[104px_minmax(0,1fr)] px-4 pt-4 pb-4 max-lg:gap-x-4 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-x-8">
-                    <div data-slot="skeleton-sheet-portrait">
-                        <Bone className="aspect-[3/4] w-full" />
-                    </div>
+                    <Bone slot="skeleton-sheet-portrait" className="aspect-[3/4] w-full" />
                     <div className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:justify-between lg:gap-4">
                         <div className="col-start-2 grid min-w-0 content-start gap-3 self-center lg:self-start lg:pt-1">
                             <Bone className="h-7 w-48 lg:h-14 lg:w-96" />

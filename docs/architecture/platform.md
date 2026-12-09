@@ -112,3 +112,7 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 | `campaigns/[id]/dm/characters/new` | 601 | 199 |
 | `dm/units` | 254 | 254 |
 | `dm/spells` | 255 | 253 |
+
+## Скелетони завантаження (2026-12-09)
+
+Route-скелетон повторює структуру реальної сторінки (ті самі grid-класи, розміри карток, ширина `GroupRail` 19rem), щоб при приході даних не було стрибка. Спільний набір: `components/common/skeleton/` (`Bone` — єдиний носій `ds-skeleton`, `SkeletonPage` — `HudPage` + `role=status` з підписом `common.loading.*`, `CatalogSkeleton`/`GroupHeaderSkeleton`, `PageHeaderSkeleton`, `ContentListSkeleton`, `FormPageSkeleton`); сторінки зі спільним лейаутом ділять один компонент у `components/<domain>/skeleton/`. Скелетони — серверні компоненти без хуків (крім `useTranslations`). Повноекранні сцени (бій, підготовка, світ) повертають `null` з `loading.tsx`. `LoadingState` (`rows`/`cards`/`form`) — лише для даних усередині сторінки. Гард `route-loading-coverage` вимагає `loading.tsx` на кожній сторінці під `campaigns/[id]`; кожен скелетон має render-тест із лічильниками `data-slot`.

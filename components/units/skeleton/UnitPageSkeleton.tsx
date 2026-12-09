@@ -43,12 +43,12 @@ export function UnitPageSkeleton() {
                         </div>
                         <div className="grid grid-cols-3 gap-3">
                             {Array.from({ length: 3 }, (_, i) => (
-                                <div key={i} data-slot="skeleton-unit-stat"><Bone className="h-20" /></div>
+                                <Bone key={i} slot="skeleton-unit-stat" className="h-20" />
                             ))}
                         </div>
                         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                             {Array.from({ length: 6 }, (_, i) => (
-                                <div key={i} data-slot="skeleton-unit-ability"><Bone className="h-[4.5rem]" /></div>
+                                <Bone key={i} slot="skeleton-unit-ability" className="h-[4.5rem]" />
                             ))}
                         </div>
                         <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-hud-faint-deco/50 py-3 sm:grid-cols-3">
