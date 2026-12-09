@@ -2415,6 +2415,15 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_phantasmal-force': {
         ...NO_DAMAGE,
         targeting: { kind: 'enemy', range: 60 },
+        spellEffects: [
+            {
+                kind: 'dot',
+                damagePerRound: '2d8',
+                damageType: 'psychic',
+                duration: rounds(SPELL_DURATION),
+                tick: 'sourceTurnStart',
+            },
+        ],
     },
     'srd-2024_irresistible-dance': {
         resolution: {

@@ -12,13 +12,11 @@ import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
 import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
 import { skippedTurnAt } from '@/lib/utils/battle/turn/skipped-turn';
 import { processEndOfTurn } from '@/lib/utils/battle/turn/turn-end';
-import {
-    processStartOfTurn,
-    type StartOfTurnResult,
-} from '@/lib/utils/battle/turn/turn-start';
+import type { StartOfTurnResult } from '@/lib/utils/battle/turn/turn-start';
 import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -436,7 +434,7 @@ export function runAdvanceTurnLoop(
             continue;
         }
 
-        const turnResult = processStartOfTurn(
+        const turnResult = processTurnStart(
             nextParticipant,
             st.round,
             st.order,

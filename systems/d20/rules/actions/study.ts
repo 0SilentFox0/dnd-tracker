@@ -7,7 +7,7 @@ import {
     parseCellKey,
     type Ruleset,
 } from '@/lib/utils/battle/kit';
-import type { BattleParticipant } from '@/types/battle';
+import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle-grid';
 
 const STUDY_RANGE_FEET = 60;
@@ -42,3 +42,9 @@ export function studiableZones(
             )
     );
 }
+
+/** Illusions placed in the actor's own mind (e.g. a phantasm only they perceive) that a Study can dispel. */
+export const studyEffects = (actor: BattleParticipant): ActiveEffect[] =>
+    actor.battleData.activeEffects.filter(
+        (e) => e.dotDamage?.studyDc !== undefined
+    );

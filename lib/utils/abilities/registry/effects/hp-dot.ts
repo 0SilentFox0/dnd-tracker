@@ -21,6 +21,7 @@ import {
 import type { Effect, Rounds } from '@/lib/utils/abilities/schema';
 import { durationOf, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { hasImmunity } from '@/lib/utils/battle/resistance';
+import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
 import { durationRef } from '@/lib/utils/duration/format';
 import type { LogLine } from '@/types/text';
 
@@ -110,6 +111,9 @@ export function applyDot(
                         ...(fromSpell && { fromSpell: true }),
                         ...(effect.tick &&
                             effect.tick !== 'turnStart' && { tick: effect.tick }),
+                        ...(effect.tick === 'sourceTurnStart' && {
+                            studyDc: spellSaveDc(ctx.rules, owner),
+                        }),
                     },
                 },
                 ctx.round

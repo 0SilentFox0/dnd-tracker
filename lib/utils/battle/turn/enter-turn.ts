@@ -1,4 +1,4 @@
-import { processStartOfTurn } from './turn-start';
+import { processTurnStart } from './enter-source-turn';
 
 import {
     isActive,
@@ -57,7 +57,7 @@ export function enterChangedTurn({
     for (let i = toIndex; i < order.length; i++) {
         if (sitsOutTurn(order[i], round)) continue;
 
-        const turn = processStartOfTurn(
+        const turn = processTurnStart(
             order[i],
             round,
             order,

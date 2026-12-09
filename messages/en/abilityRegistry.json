@@ -539,7 +539,8 @@
     "tick": {
       "turnStart": "at the start of the turn",
       "turnEnd": "at the end of the turn",
-      "failedSave": "on a failed save"
+      "failedSave": "on a failed save",
+      "sourceTurnStart": "at the start of the source turn"
     },
     "endsOn": {
       "allyHelp": "an adjacent ally helps",
@@ -886,7 +887,7 @@
     "effects": {
       "dealDamage": "damage {amount}{hasType, select, yes { {type}} other {}}{hasFalloff, select, yes { ({falloff}%)} other {}}{fall, select, yes { (fall)} other {}}",
       "heal": "{revive, select, yes {revival} other {healing}} {amount}{pool, select, yes { (split among targets)} other {}}{upcast, plural, =0 {} other { +# per slot level}}",
-      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} other {}}",
+      "dot": "{type} {amount}/round × {rounds}{linked, select, yes {, while the condition lasts} other {}}{tick, select, turnEnd {, at the end of the bearer turn} failedSave {, when the condition save fails} sourceTurnStart {, at the start of the source turn} other {}}",
       "hot": "healing {amount}/round × {rounds}",
       "hotTemp": "temp HP {amount}/round × {rounds}",
       "maxHpReduce": "max HP −{amount}{fromDamage, select, yes { (by the damage dealt)} other {}}{hasDuration, select, yes { × {rounds}} other {}}",

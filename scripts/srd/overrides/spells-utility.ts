@@ -137,6 +137,8 @@ const aimPoint = (range: number): SpellTargeting => ({
     range,
 });
 
+const STUDY_ILLUSION = { study: 'investigation' } as const;
+
 const cubeZone = (
     size: number,
     range: number,
@@ -1876,6 +1878,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     rounds: TEN_MINUTES,
                     label: 'Major Image',
                     side: 'all',
+                    terrain: ['blocksSight'],
+                    illusion: STUDY_ILLUSION,
                     move: { feet: 120, by: 'action' },
                 }),
                 []
@@ -1885,6 +1889,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     rounds: TEN_MINUTES,
                     label: 'Silent Image',
                     side: 'all',
+                    terrain: ['blocksSight'],
+                    illusion: STUDY_ILLUSION,
                     move: { feet: 60, by: 'action' },
                 }),
                 []
@@ -1894,6 +1900,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     rounds: MINUTE,
                     label: 'Minor Illusion',
                     terrain: ['blocksSight'],
+                    illusion: STUDY_ILLUSION,
                     side: 'all',
                 }),
                 []
@@ -1945,6 +1952,8 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     rounds: ROUNDS_PER_DAY,
                     label: 'Programmed Illusion',
                     hidden: true,
+                    revealOnTrigger: true,
+                    illusion: STUDY_ILLUSION,
                     side: 'all',
                     onEnter: {
                         effects: [note('The programmed illusion springs into being.')],

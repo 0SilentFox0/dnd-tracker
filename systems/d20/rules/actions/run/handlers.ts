@@ -31,7 +31,11 @@ import {
 } from '@/systems/d20/rules/actions/grapple';
 import type { CoreActionKey } from '@/systems/d20/rules/actions/keys';
 import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';
-import { studiableZones, studyDcOf } from '@/systems/d20/rules/actions/study';
+import {
+    studiableZones,
+    studyDcOf,
+    studyEffects,
+} from '@/systems/d20/rules/actions/study';
 import {
     passivePerception,
     rollCheck,
@@ -341,6 +345,43 @@ const study: Handler<'study'> = ({
                     ? 'battleActions.core.studySeen'
                     : 'battleActions.core.studyFooled',
                 { spell: zone.spellName, total: check.total, dc }
+            ),
+            ...(check.rollModLines ?? [])
+        );
+    }
+
+    for (const effect of studyEffects(actor)) {
+        const dc = effect.dotDamage?.studyDc ?? 10;
+
+        const check = rollCheck({
+            actor,
+            subject: { skill: 'investigation' },
+            participants,
+            rules,
+            rng,
+            round,
+            needed: dc,
+            map,
+        });
+
+        const found = check.total >= dc;
+
+        if (check.uses) ps = applyRollUses(ps, check.uses, round);
+
+        const self = findParticipant(ps, actor.basicInfo.id);
+
+        if (found && self)
+            ps = replaceParticipant(
+                ps,
+                removeEffects(self, (e) => e.id === effect.id).participant
+            );
+
+        lines.push(
+            textRef(
+                found
+                    ? 'battleActions.core.studySeen'
+                    : 'battleActions.core.studyFooled',
+                { spell: effect.name, total: check.total, dc }
             ),
             ...(check.rollModLines ?? [])
         );
