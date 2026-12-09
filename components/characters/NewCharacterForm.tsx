@@ -32,11 +32,13 @@ import {
     useChoiceRefs,
     useCreateCharacter,
     useOpenSpellPicks,
+    useSkillLedger,
 } from '@/lib/hooks/characters';
 import { useClassMode } from '@/lib/hooks/classes';
 import { useNotify } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import { useCampaignSystem } from '@/lib/hooks/systems';
+import { formChoicesState } from '@/lib/utils/characters/choices/picks';
 import { pruneFormChoices } from '@/lib/utils/characters/choices/prune';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 
@@ -138,6 +140,17 @@ export function NewCharacterForm({
 
     const openSpells = useOpenSpellPicks(refs, formData, heroClassMode);
 
+    const ledger = useSkillLedger({
+        campaignId: id,
+        refs,
+        state: formChoicesState(formData),
+        classMode: heroClassMode,
+        level: basicInfo.data.level,
+        scores: formData.abilityScores,
+        manual: formData.skills.skills,
+        setSkillLevel: skills.handlers.setSkillLevel,
+    });
+
     useEffect(() => {
         refsRef.current = refs;
         openSpellsRef.current = openSpells;
@@ -200,7 +213,7 @@ export function NewCharacterForm({
             content: (
                 <>
                     {Ui && !Ui.hideProgression && (
-                        <CharacterSkillsSection skills={skills} />
+                        <CharacterSkillsSection skills={skills} ledger={ledger} />
                     )}
                     <HudSection title={t('form.sections.personalAbility')}>
                         <CharacterAbilitiesSection

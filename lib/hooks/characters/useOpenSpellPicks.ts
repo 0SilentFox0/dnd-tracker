@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 
 import type { ChoiceRefsView } from './useChoiceRefs';
 
-import { backgroundFields } from '@/lib/utils/backgrounds/selection';
 import { pendingSpellCount } from '@/lib/utils/characters/choices/pending';
+import { formChoicesState } from '@/lib/utils/characters/choices/picks';
 import { visitPicks } from '@/lib/utils/characters/choices/walk';
 import type { CharacterFormData } from '@/types/characters';
 
@@ -15,24 +15,14 @@ export function useOpenSpellPicks(
     data: CharacterFormData,
     classMode: boolean
 ): number {
-    const classes = data.basicInfo.classes;
-
     return useMemo(() => {
         if (!refs.ready || !classMode) return 0;
 
-        const entries = (classes ?? []).filter((e) => e.classId);
-
-        const visits = visitPicks(
-            {
-                ...backgroundFields(data.choices ?? {}),
-                raceChoices: data.choices?.raceChoices ?? {},
-                feats: data.choices?.feats ?? [],
-                classes: entries,
-            },
-            refs,
-            { level: data.basicInfo.level, classMode }
-        );
+        const visits = visitPicks(formChoicesState(data), refs, {
+            level: data.basicInfo.level,
+            classMode,
+        });
 
         return pendingSpellCount(visits, refs);
-    }, [refs, data.choices, data.basicInfo.level, classes, classMode]);
+    }, [refs, data, classMode]);
 }

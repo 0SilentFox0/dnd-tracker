@@ -76,6 +76,7 @@ export {
 export { useProfileEditor } from './useProfileEditor';
 export { useReviewCharacter } from './useReviewCharacter';
 export { useRollReveal } from './useRollReveal';
+export { useSkillLedger } from './useSkillLedger';
 export { useSpellBrowser } from './useSpellBrowser';
 export {
     useFreeArtifacts,

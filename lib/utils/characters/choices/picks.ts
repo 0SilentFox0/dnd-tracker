@@ -5,7 +5,7 @@ import {
     readPicks,
 } from '@/lib/utils/characters/choices/read';
 import { isRecord } from '@/lib/utils/common/is-record';
-import type { DraftInput } from '@/types/characters';
+import type { CharacterFormData, DraftInput } from '@/types/characters';
 import type {
     ChoiceRace,
     ChoicesBody,
@@ -110,6 +110,13 @@ export function lineageName(
 
     return lineage.options?.find((o) => o.id === id)?.name ?? null;
 }
+
+export const formChoicesState = (data: CharacterFormData): ChoicesState => ({
+    ...backgroundFields(data.choices ?? {}),
+    raceChoices: data.choices?.raceChoices ?? {},
+    feats: data.choices?.feats ?? [],
+    classes: (data.basicInfo.classes ?? []).filter((e) => e.classId),
+});
 
 export const draftChoicesState = (
     choices: DraftInput['choices'],

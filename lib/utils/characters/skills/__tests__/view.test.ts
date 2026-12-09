@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+
+import { skillLedgerView } from '../view';
+
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { BackgroundData } from '@/types/backgrounds';
+import type { GameClassData } from '@/types/classes';
+
+const scores = {
+    strength: 10,
+    dexterity: 10,
+    constitution: 10,
+    intelligence: 10,
+    wisdom: 14,
+    charisma: 10,
+};
+
+const bg = {
+    id: 'bg',
+    skillProficiencies: ['perception'],
+    choices: [],
+} as unknown as BackgroundData;
+
+const cls = (extra: Partial<GameClassData> = {}) =>
+    ({
+        id: 'c1',
+        skillChoices: { count: 2, from: ['arcana', 'history'] },
+        subclasses: [],
+        features: [],
+        ...extra,
+    }) as unknown as GameClassData;
+
+const view = (
+    over: {
+        classData?: GameClassData | null;
+        manual?: unknown;
+        backgroundId?: string | null;
+    } = {}
+) =>
+    skillLedgerView({
+        rules: DEFAULT_RULES,
+        level: 1,
+        scores,
+        state: {
+            backgroundId: over.backgroundId === undefined ? 'bg' : over.backgroundId,
+            raceChoices: {},
+            feats: [],
+            classes: over.classData === null ? [] : [{ classId: 'c1', level: 1 }],
+        },
+        refs: {
+            race: null,
+            classesById: { c1: over.classData ?? cls() },
+            featsById: {},
+            backgroundsById: { bg },
+        },
+        classMode: true,
+        manual: over.manual ?? {},
+    });
+
+const rowOf = (v: ReturnType<typeof view>, skill: string) =>
+    v.rows.find((r) => r.skill === skill)!;
+
+describe('skillLedgerView', () => {
+    it('shows background proficiency with the live modifier', () => {
+        const r = rowOf(view(), 'perception');
+
+        expect(r.level).toBe(1);
+        expect(r.bonus).toBe(4);
+        expect(r.sources).toEqual([{ kind: 'background' }]);
+    });
+
+    it('counts manual class-list flags as class picks', () => {
+        const v = view({ manual: { arcana: true } });
+
+        expect(rowOf(v, 'arcana').sources).toEqual([{ kind: 'class' }]);
+        expect(v.budget).toContainEqual({
+            source: 'class',
+            picked: 1,
+            allowed: 2,
+        });
+    });
+
+    it('keeps a manual expertise level as a manual source', () => {
+        expect(rowOf(view({ manual: { arcana: 2 } }), 'arcana').level).toBe(2);
+    });
+
+    it('applies the half proficiency flag of the class', () => {
+        const v = view({ classData: cls({ halfProficiency: true }) });
+
+        expect(rowOf(v, 'stealth').level).toBe(0.5);
+    });
+
+    it('survives no class and no background', () => {
+        const v = view({ classData: null, backgroundId: null });
+
+        expect(v.rows.every((r) => r.level === 0)).toBe(true);
+        expect(v.budget).toEqual([]);
+    });
+});

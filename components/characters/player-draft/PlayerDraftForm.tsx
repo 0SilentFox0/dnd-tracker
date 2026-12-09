@@ -8,6 +8,7 @@ import { DraftBasicSection } from './DraftBasicSection';
 import { DraftRegenerateBar } from './DraftRegenerateBar';
 import { DraftStorySection } from './DraftStorySection';
 
+import { SkillsLedger } from '@/components/characters/skills/SkillsLedger';
 import { ChoicesEditor } from '@/components/choices/editor/ChoicesEditor';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
@@ -16,6 +17,7 @@ import {
     useArchetypeOptions,
     useChoiceRefs,
     usePlayerDraftForm,
+    useSkillLedger,
 } from '@/lib/hooks/characters';
 import { useEscape } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
@@ -54,6 +56,15 @@ export function PlayerDraftForm({
     const { values } = form;
 
     const refs = useChoiceRefs(campaignId, values.race);
+
+    const { view: skillView } = useSkillLedger({
+        campaignId,
+        refs,
+        state: choices.data,
+        classMode: choices.enabled,
+        level: 1,
+        scores: values,
+    });
 
     const busy = reveal.rolling;
 
@@ -164,6 +175,10 @@ export function PlayerDraftForm({
                                     }}
                                 />
                             </HudSection>
+                        )}
+
+                        {choices.enabled && refs.ready && skillView && (
+                            <SkillsLedger view={skillView} />
                         )}
 
                         <DraftStorySection form={form} reveal={reveal} />

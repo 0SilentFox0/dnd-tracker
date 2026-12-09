@@ -1,18 +1,23 @@
 import { useTranslations } from 'next-intl';
 
+import { SkillsLedger } from './SkillsLedger';
+
 import { HudSection } from '@/components/hud/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { DND_SAVING_THROWS, DND_SKILLS } from '@/lib/constants/skills';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { skillLevelOf } from '@/lib/utils/characters/skills';
+import type { SkillLedgerView } from '@/lib/utils/characters/skills/view';
 
 interface CharacterSkillsSectionProps {
     skills: CharacterFormBindings['skills'];
+    ledger?: { view: SkillLedgerView | null; cycle?: (skill: string) => void };
 }
 
 export function CharacterSkillsSection({
     skills: skillsGroup,
+    ledger,
 }: CharacterSkillsSectionProps) {
     const t = useTranslations('characters.form.sections');
 
@@ -59,6 +64,9 @@ export function CharacterSkillsSection({
                 </div>
             </HudSection>
 
+            {ledger?.view ? (
+                <SkillsLedger view={ledger.view} onCycle={ledger.cycle} />
+            ) : (
             <HudSection panel title={t('skills')}>
                 <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                     {DND_SKILLS.map((skill) => (
@@ -81,6 +89,7 @@ export function CharacterSkillsSection({
                     ))}
                 </div>
             </HudSection>
+            )}
         </div>
     );
 }

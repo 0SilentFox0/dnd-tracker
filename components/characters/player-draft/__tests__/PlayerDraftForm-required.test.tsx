@@ -20,6 +20,7 @@ vi.mock('@/lib/hooks/characters', () => ({
     useAlignmentLabel: () => (value: string | null | undefined) => value ?? '',
     useArchetypeOptions: () => ({ options: [] }),
     useChoiceRefs: () => ({ ready: false }),
+    useSkillLedger: () => ({ view: null }),
     usePlayerDraftForm: () => ({
         form: {
             values: { name: 'A', race: '', class: 'x', classId: '' },

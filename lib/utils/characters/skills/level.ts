@@ -49,3 +49,8 @@ export const proficientSkills = (raw: unknown): DndSkill[] =>
     Object.entries(readSkillLevels(raw))
         .filter(([, level]) => level >= 1)
         .map(([skill]) => skill as DndSkill);
+
+const CYCLE: readonly SkillLevel[] = [0, 0.5, 1, 2];
+
+export const nextManualLevel = (current: unknown): SkillLevel =>
+    CYCLE[(CYCLE.indexOf(skillLevelOf(current) ?? 0) + 1) % CYCLE.length];

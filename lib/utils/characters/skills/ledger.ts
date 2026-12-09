@@ -36,6 +36,7 @@ export interface SkillLedgerInput {
     background: readonly DndSkill[];
     classPicked: readonly DndSkill[];
     racePicked: readonly DndSkill[];
+    choicePicked?: readonly DndSkill[];
     expertise: readonly DndSkill[];
     manual: unknown;
     halfProficiency: boolean;
@@ -57,13 +58,16 @@ export function skillLedger(i: SkillLedgerInput): SkillRow[] {
 
         if (i.racePicked.includes(skill)) sources.push({ kind: 'race' });
 
+        if (i.choicePicked?.includes(skill)) sources.push({ kind: 'choice' });
+
         const manualLevel = manual[skill] ?? 0;
 
         const proficient = sources.length > 0 || manualLevel >= 1;
 
         const expert = proficient && i.expertise.includes(skill);
 
-        if (expert) sources.push({ kind: 'choice' });
+        if (expert && !sources.some((s) => s.kind === 'choice'))
+            sources.push({ kind: 'choice' });
 
         if (manualLevel > 0) sources.push({ kind: 'manual' });
 

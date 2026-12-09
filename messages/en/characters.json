@@ -278,5 +278,26 @@
     "update": "Update answer",
     "edit": "Edit answer",
     "error": "Could not send the answer"
+  },
+  "skills": {
+    "budget": {
+      "background": "Background: {picked} of {allowed} chosen",
+      "class": "Class: {picked} of {allowed} chosen",
+      "race": "Race: {picked} of {allowed} chosen"
+    },
+    "level": {
+      "0": "none",
+      "half": "half",
+      "1": "proficient",
+      "2": "expertise"
+    },
+    "source": {
+      "background": "background",
+      "class": "class",
+      "race": "race",
+      "choice": "choice",
+      "manual": "manual",
+      "half": "half"
+    }
   }
 }
