@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { DeckEditorSkeleton } from '@/components/show/skeleton/DeckEditorSkeleton';
 
-export default createRouteLoading({ variant: 'cards', label: 'detail' });
+export default function Loading() {
+    return <DeckEditorSkeleton />;
+}

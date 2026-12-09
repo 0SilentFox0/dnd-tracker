@@ -1,0 +1,6 @@
+import { FormPageSkeleton } from '@/components/common/skeleton/FormPageSkeleton';
+
+/** Mirrors `SpellCreateForm` / `SpellEditForm`: back link, eight-tab rail, preview aside */
+export function SpellFormSkeleton() {
+    return <FormPageSkeleton tabs={8} back side />;
+}

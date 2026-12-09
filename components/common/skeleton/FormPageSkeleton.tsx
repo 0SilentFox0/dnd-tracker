@@ -1,0 +1,149 @@
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { Bone } from './Bone';
+
+import { HudFormPage } from '@/components/hud/form';
+
+function FieldsSkeleton({ fields }: { fields: number }) {
+    return (
+        <section className="space-y-4">
+            <Bone className="h-6 w-40" />
+            <div className="ds-fields">
+                {Array.from({ length: fields }, (_, i) => (
+                    <div
+                        key={i}
+                        data-slot="skeleton-form-field"
+                        className="space-y-1.5"
+                    >
+                        <Bone className="h-4 w-24" />
+                        <Bone className="h-10 w-full" />
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+function PanelSkeleton({
+    sections,
+    fields,
+}: {
+    sections: number;
+    fields: number;
+}) {
+    return (
+        <div className="hud-form-panel space-y-4 py-1">
+            {Array.from({ length: sections }, (_, i) => (
+                <FieldsSkeleton key={i} fields={fields} />
+            ))}
+        </div>
+    );
+}
+
+/** Same frame as `HudFormPage` + `HudForm`: head, tab rail or bar, field panel, optional preview aside and actions */
+export function FormPageSkeleton({
+    tabs = 5,
+    layout = 'rail',
+    width = 'wide',
+    side = false,
+    lead = false,
+    back = false,
+    actions = 1,
+    sections = 2,
+    fields = 6,
+    intro,
+}: {
+    tabs?: number;
+    layout?: 'rail' | 'tabs';
+    width?: 'wide' | 'narrow';
+    side?: boolean;
+    lead?: boolean;
+    back?: boolean;
+    actions?: number;
+    sections?: number;
+    fields?: number;
+    intro?: ReactNode;
+}) {
+    const t = useTranslations('common.loading');
+
+    const wide = width === 'wide';
+
+    const tabBones = Array.from({ length: tabs }, (_, i) => (
+        <div
+            key={i}
+            data-slot="skeleton-form-tab"
+            className="shrink-0 xl:w-full"
+        >
+            <Bone className="h-10 w-28 xl:w-full" />
+        </div>
+    ));
+
+    return (
+        <div role="status" aria-busy="true" aria-label={t('form')}>
+            <HudFormPage
+                width={width}
+                options={{ flat: true, sidePreview: false }}
+                header={{
+                    title: <Bone className="h-8 w-56" />,
+                    back: back
+                        ? { href: '#', label: <Bone className="h-4 w-24" /> }
+                        : undefined,
+                    lead: wide && lead ? (
+                        <Bone className="aspect-square w-full rounded-xl" />
+                    ) : undefined,
+                }}
+                actions={
+                    <>
+                        {Array.from({ length: actions }, (_, i) => (
+                            <Bone key={i} className="h-9 w-28" />
+                        ))}
+                    </>
+                }
+                side={
+                    wide && side ? (
+                        <div
+                            data-slot="skeleton-form-side"
+                            className="ds-panel space-y-3 rounded-xl p-3"
+                        >
+                            <Bone className="h-5 w-32" />
+                            <Bone className="aspect-[4/3] w-full" />
+                            <Bone className="h-4 w-full" />
+                            <Bone className="h-4 w-2/3" />
+                        </div>
+                    ) : undefined
+                }
+            >
+                {intro}
+                {layout === 'rail' ? (
+                    <form data-layout="rail" aria-hidden>
+                        <div data-slot="hud-tabs">
+                            <div
+                                data-slot="hud-tabs-list"
+                                data-rail-from="xl"
+                                className="hud-scroll-x flex w-full gap-1 overflow-x-auto p-1.5 xl:sticky xl:top-[calc(var(--shell-header-h)+64px)] xl:flex-col xl:gap-0.5 xl:self-start xl:overflow-visible xl:p-0"
+                            >
+                                {tabBones}
+                            </div>
+                            <div data-slot="hud-tabs-panels">
+                                <PanelSkeleton
+                                    sections={sections}
+                                    fields={fields}
+                                />
+                            </div>
+                        </div>
+                    </form>
+                ) : (
+                    <div>
+                        <div className="flex w-full gap-1 overflow-x-auto border-b border-hud-rule p-1.5">
+                            {tabBones}
+                        </div>
+                        <div className="px-4 py-3 [.hud-form-wide_&]:max-sm:px-0">
+                            <PanelSkeleton sections={sections} fields={fields} />
+                        </div>
+                    </div>
+                )}
+            </HudFormPage>
+        </div>
+    );
+}

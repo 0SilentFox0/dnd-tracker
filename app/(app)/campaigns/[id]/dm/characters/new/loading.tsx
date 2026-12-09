@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { CharacterFormSkeleton } from '@/components/characters/skeleton/CharacterFormSkeleton';
 
-export default createRouteLoading({ variant: 'form', label: 'form' });
+export default function Loading() {
+    return <CharacterFormSkeleton />;
+}

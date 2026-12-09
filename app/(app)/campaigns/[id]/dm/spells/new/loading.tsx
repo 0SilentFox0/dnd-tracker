@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { SpellFormSkeleton } from '@/components/spells/skeleton/SpellFormSkeleton';
 
-export default createRouteLoading({ variant: 'form', label: 'form' });
+export default function Loading() {
+    return <SpellFormSkeleton />;
+}

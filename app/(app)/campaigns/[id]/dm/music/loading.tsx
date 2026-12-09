@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { MusicListSkeleton } from '@/components/music/skeleton/MusicListSkeleton';
 
-export default createRouteLoading({ variant: 'list', label: 'list' });
+export default function Loading() {
+    return <MusicListSkeleton />;
+}

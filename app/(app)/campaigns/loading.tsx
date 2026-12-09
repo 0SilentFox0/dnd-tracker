@@ -1,10 +1,5 @@
-import { LoadingState } from '@/components/common/states';
-import { HudPage } from '@/components/hud/page';
+import { CampaignsListSkeleton } from '@/components/campaigns/skeleton/CampaignsListSkeleton';
 
 export default function Loading() {
-    return (
-        <HudPage>
-            <LoadingState variant="cards" count={6} />
-        </HudPage>
-    );
+    return <CampaignsListSkeleton />;
 }

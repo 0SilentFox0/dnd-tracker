@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { AiSettingsSkeleton } from '@/components/ai/skeleton/AiSettingsSkeleton';
 
-export default createRouteLoading({ variant: 'detail', label: 'detail' });
+export default function Loading() {
+    return <AiSettingsSkeleton />;
+}

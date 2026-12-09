@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { AccordionListSkeleton } from '@/components/common/skeleton/AccordionListSkeleton';
 
-export default createRouteLoading({ variant: 'grid', label: 'list' });
+export default function Loading() {
+    return <AccordionListSkeleton actions={4} panel />;
+}

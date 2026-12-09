@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { ScenarioIndexSkeleton } from '@/components/scenario/skeleton/ScenarioIndexSkeleton';
 
-export default createRouteLoading({ variant: 'list', label: 'list' });
+export default function Loading() {
+    return <ScenarioIndexSkeleton />;
+}

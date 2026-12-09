@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { CampaignDashboardSkeleton } from '@/components/campaigns/skeleton/CampaignDashboardSkeleton';
 
-export default createRouteLoading({ variant: 'cards', width: 'wide' });
+export default function Loading() {
+    return <CampaignDashboardSkeleton />;
+}

@@ -1,3 +1,7 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { ContentListSkeleton, EntityCardSkeleton } from '@/components/common/skeleton/ContentListSkeleton';
 
-export default createRouteLoading({ variant: 'grid', label: 'list' });
+export default function Loading() {
+    return (
+        <ContentListSkeleton search card={<EntityCardSkeleton blocks={2} />} />
+    );
+}

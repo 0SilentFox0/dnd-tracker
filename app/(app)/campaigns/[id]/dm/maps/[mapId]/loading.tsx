@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { MapEditorSkeleton } from '@/components/maps/skeleton/MapEditorSkeleton';
 
-export default createRouteLoading({ variant: 'profile', label: 'detail' });
+export default function Loading() {
+    return <MapEditorSkeleton />;
+}

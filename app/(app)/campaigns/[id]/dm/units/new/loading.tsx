@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { UnitFormSkeleton } from '@/components/units/skeleton/UnitFormSkeleton';
 
-export default createRouteLoading({ variant: 'form', label: 'form' });
+export default function Loading() {
+    return <UnitFormSkeleton />;
+}

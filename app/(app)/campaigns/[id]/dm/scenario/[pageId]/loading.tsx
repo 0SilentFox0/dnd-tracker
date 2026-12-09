@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { ScenarioPageSkeleton } from '@/components/scenario/skeleton/ScenarioPageSkeleton';
 
-export default createRouteLoading({ variant: 'detail', label: 'detail' });
+export default function Loading() {
+    return <ScenarioPageSkeleton />;
+}

@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { ContentListSkeleton } from '@/components/common/skeleton/ContentListSkeleton';
 
-export default createRouteLoading({ variant: 'list', label: 'list' });
+export default function Loading() {
+    return <ContentListSkeleton chips={5} />;
+}

@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { CompendiumSkeleton } from '@/components/content-import/compendium/skeleton/CompendiumSkeleton';
 
-export default createRouteLoading({ variant: 'cards', label: 'list' });
+export default function Loading() {
+    return <CompendiumSkeleton />;
+}

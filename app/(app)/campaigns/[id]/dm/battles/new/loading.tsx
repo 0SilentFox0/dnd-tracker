@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { BattleSetupSkeleton } from '@/components/battle/skeleton/BattleSetupSkeleton';
 
-export default createRouteLoading({ variant: 'form', label: 'form', width: 'narrow' });
+export default function Loading() {
+    return <BattleSetupSkeleton />;
+}

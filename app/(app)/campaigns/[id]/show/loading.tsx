@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { ShowStageSkeleton } from '@/components/show/skeleton/ShowStageSkeleton';
 
-export default createRouteLoading({ variant: 'cards', label: 'list' });
+export default function Loading() {
+    return <ShowStageSkeleton />;
+}

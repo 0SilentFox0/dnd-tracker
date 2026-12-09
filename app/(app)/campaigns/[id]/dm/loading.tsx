@@ -1,9 +1,5 @@
-import { getTranslations } from 'next-intl/server';
+import { GenericPageSkeleton } from '@/components/common/skeleton/GenericPageSkeleton';
 
-import { SectionLoading } from '@/components/common/states/SectionLoading';
-
-export default async function DmSectionLoading() {
-    const t = await getTranslations('common');
-
-    return <SectionLoading label={t('loading.generic')} />;
+export default function Loading() {
+    return <GenericPageSkeleton />;
 }

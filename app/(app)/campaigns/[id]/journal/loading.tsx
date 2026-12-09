@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { JournalSkeleton } from '@/components/quests/skeleton/JournalSkeleton';
 
-export default createRouteLoading({ variant: 'list', label: 'list' });
+export default function Loading() {
+    return <JournalSkeleton />;
+}

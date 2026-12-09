@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { ArtifactFormSkeleton } from '@/components/artifacts/skeleton/ArtifactFormSkeleton';
 
-export default createRouteLoading({ variant: 'form', label: 'form' });
+export default function Loading() {
+    return <ArtifactFormSkeleton />;
+}

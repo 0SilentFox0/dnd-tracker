@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { UnitPageSkeleton } from '@/components/units/skeleton/UnitPageSkeleton';
 
-export default createRouteLoading({ variant: 'profile', label: 'detail' });
+export default function Loading() {
+    return <UnitPageSkeleton />;
+}

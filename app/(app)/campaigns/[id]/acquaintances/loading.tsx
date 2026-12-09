@@ -1,3 +1,5 @@
-import { createRouteLoading } from '@/components/common/states/createRouteLoading';
+import { AcquaintancesSkeleton } from '@/components/acquaintances/skeleton/AcquaintancesSkeleton';
 
-export default createRouteLoading({ variant: 'grid', label: 'list' });
+export default function Loading() {
+    return <AcquaintancesSkeleton />;
+}
