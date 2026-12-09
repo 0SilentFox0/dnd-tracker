@@ -6,7 +6,7 @@ import { COOL_REF, type WfrpTestRef } from '../percentile/test-bonus';
 import { skillDef } from '../skills/catalog';
 import { wfrpState, withWfrpState } from '../state';
 import { selfTest } from '../traits/psych-test';
-import { traitEffects } from '../traits/read';
+import { traitEffectsOf } from '../traits/read';
 import { hasTalent } from '../traits/talents';
 import type { WfrpConditionKey } from './catalog';
 
@@ -39,9 +39,10 @@ export function guardCondition(
     participant: BattleParticipant;
     messages: LogLine[];
 } {
-    const guards = traitEffects(resolvedAbilitiesOf(p)).flatMap((e) =>
-        e.kind === 'wfrpConditionGuard' && e.condition === key ? [e] : []
-    );
+    const guards = traitEffectsOf(
+        resolvedAbilitiesOf(p),
+        'wfrpConditionGuard'
+    ).filter((e) => e.condition === key);
 
     const used = wfrpState(p).guardUsed ?? {};
 

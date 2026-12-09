@@ -1,5 +1,5 @@
 import { wfrpState } from '../../state';
-import { traitEffects } from '../../traits/read';
+import { traitEffectsOf } from '../../traits/read';
 import { hasMomentum } from '../momentum';
 import type { AttackMod, AttackModCtx } from './types';
 
@@ -17,12 +17,14 @@ export function applyAttackFloors(
 
     const aimed = wfrpState(attacker).aim?.targetId === target.basicInfo.id;
 
-    const floors = traitEffects(resolvedAbilitiesOf(attacker)).flatMap((e) =>
-        e.kind === 'wfrpAttackModFloor' &&
-        e.attack === kind &&
-        (e.when === undefined || (e.when === 'advantage' ? advantaged : aimed))
-            ? [e]
-            : []
+    const floors = traitEffectsOf(
+        resolvedAbilitiesOf(attacker),
+        'wfrpAttackModFloor'
+    ).filter(
+        (e) =>
+            e.attack === kind &&
+            (e.when === undefined ||
+                (e.when === 'advantage' ? advantaged : aimed))
     );
 
     if (floors.length === 0) return mods;

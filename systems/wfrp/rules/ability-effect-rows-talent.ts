@@ -39,6 +39,7 @@ export const testMod = {
                 input: 'select',
                 optional: true,
                 options: options(WFRP_SITUATIONS),
+                optionsKeyPrefix: 'summary.effects.wfrpSituations',
             },
         ],
         describe: (e: Of<'wfrpTestMod'>): Segment[] => [

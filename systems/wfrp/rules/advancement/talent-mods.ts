@@ -35,19 +35,18 @@ function effectsOf(abilities: unknown): Record<string, unknown>[] {
     );
 }
 
-export function talentFlagsOf(abilities: unknown): TalentFlags {
-    const effects = effectsOf(abilities);
+const flagsOfEffects = (effects: Record<string, unknown>[]): TalentFlags => ({
+    magicResistance: effects.some(
+        (e) => e.kind === 'wfrpTalent' && e.talent === 'magicResistance'
+    ),
+    spellTalent: effects.some((e) => SPELL_KINDS.includes(String(e.kind))),
+});
 
-    return {
-        magicResistance: effects.some(
-            (e) => e.kind === 'wfrpTalent' && e.talent === 'magicResistance'
-        ),
-        spellTalent: effects.some((e) => SPELL_KINDS.includes(String(e.kind))),
-    };
-}
+export const talentFlagsOf = (abilities: unknown): TalentFlags =>
+    flagsOfEffects(effectsOf(abilities));
 
-function advanceModsOf(abilities: unknown): AdvanceMod[] {
-    return effectsOf(abilities).flatMap((e) =>
+function advanceModsOf(effects: Record<string, unknown>[]): AdvanceMod[] {
+    return effects.flatMap((e) =>
         e.kind === 'wfrpAdvanceMod' && typeof e.skill === 'string'
             ? [
                   {
@@ -84,11 +83,11 @@ export function purchaseModsOf(
     for (const [id, rank] of Object.entries(talents)) {
         if (!rank) continue;
 
-        const abilities = feats.get(id)?.abilities;
+        const effects = effectsOf(feats.get(id)?.abilities);
 
-        const flags = talentFlagsOf(abilities);
+        const flags = flagsOfEffects(effects);
 
-        out.advance.push(...advanceModsOf(abilities));
+        out.advance.push(...advanceModsOf(effects));
         out.magicResistance ||= flags.magicResistance;
         out.spellTalent ||= flags.spellTalent;
     }
