@@ -21,6 +21,7 @@ export function RichPageEditor({
     image,
     label,
     lore = false,
+    flush = false,
     onChange,
 }: {
     campaignId: string;
@@ -28,6 +29,7 @@ export function RichPageEditor({
     image: ImageUploadPort;
     label?: string;
     lore?: RichPageLore;
+    flush?: boolean;
     onChange: (doc: RichDoc) => void;
 }) {
     const t = useTranslations('richPage.editor');
@@ -70,6 +72,7 @@ export function RichPageEditor({
         <div className="space-y-2">
             <RichPageToolbar
                 editor={editor}
+                flush={flush}
                 image={{
                     busy: image.uploading,
                     onInsert: () => input.current?.click(),

@@ -20,11 +20,11 @@ export function DraftSaveStatus({
         return (
             <div
                 role="alert"
-                className="flex items-center gap-2 text-xs text-hud-danger"
+                className="flex flex-wrap items-center gap-3 rounded-lg border border-hud-danger p-3 text-sm text-hud-danger"
             >
-                <span className="min-w-0 flex-1">{t('conflict')}</span>
+                <span className="min-w-0 flex-1 font-medium">{t('conflict')}</span>
                 <HudButton
-                    className="rounded-lg border border-hud-rule px-2 py-1"
+                    className="rounded-lg border border-hud-danger px-3 py-1.5"
                     onClick={reload}
                 >
                     {t('reload')}

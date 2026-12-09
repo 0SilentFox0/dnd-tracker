@@ -19,6 +19,7 @@ import { togglePageHeading } from './split-heading';
 
 import { HudIconButton, HudToolbar } from '@/components/hud';
 import { useCssVarHeight } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 
 function Tool({
     label,
@@ -50,9 +51,11 @@ function Tool({
 export function RichPageToolbar({
     editor,
     image,
+    flush = false,
 }: {
     editor: Editor | null;
     image: { onInsert: () => void; busy: boolean };
+    flush?: boolean;
 }) {
     const t = useTranslations('richPage.editor');
 
@@ -82,7 +85,10 @@ export function RichPageToolbar({
         <div
             ref={bar}
             data-slot="page-editor-bar"
-            className="sticky -top-4 z-10 -mx-5 border-b border-hud-line bg-hud-panel px-5 py-1"
+            className={cn(
+                'sticky -top-4 z-10 border-b border-hud-line bg-hud-panel py-1',
+                flush ? 'px-1' : '-mx-5 px-5'
+            )}
         >
             <HudToolbar
                 label={t('formatting')}

@@ -33,6 +33,7 @@ export function UnitProfileEditor({
                             <h3 className="hud-label">{t('lore')}</h3>
                             <RichPageEditor
                                 lore="bestiary"
+                                flush
                                 campaignId={campaignId}
                                 doc={values.lore}
                                 image={image}
@@ -45,6 +46,7 @@ export function UnitProfileEditor({
                             <FactsEditor
                                 campaignId={campaignId}
                                 facts={values.facts}
+                                flush
                                 image={image}
                                 onChange={(facts) => update({ facts })}
                             />

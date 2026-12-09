@@ -16,7 +16,6 @@ import { UnitPagePortrait } from '@/components/units/page/UnitPagePortrait';
 import { UnitPageTop } from '@/components/units/page/UnitPageTop';
 import { UnitTraitsPanel } from '@/components/units/page/UnitTraitsPanel';
 import { useUnitPage } from '@/lib/hooks/units';
-import { profileLead } from '@/lib/utils/units/profile-lead';
 
 export function UnitPageClient({
     campaignId,
@@ -28,8 +27,6 @@ export function UnitPageClient({
     const t = useTranslations('units.view');
 
     const { query, model, lookup, hrefs, profile } = useUnitPage(campaignId, unitId);
-
-    const lead = profile.data ? profileLead(profile.data.profile.lore) : null;
 
     return (
         <HudPage width="list">
@@ -45,10 +42,7 @@ export function UnitPageClient({
                                 <UnitPagePortrait card={model.card} />
                                 <div className="min-w-0 space-y-5">
                                     <UnitPageTop model={model} hrefs={hrefs} />
-                                    <UnitPageHero
-                                        model={model}
-                                        lead={lead}
-                                    />
+                                    <UnitPageHero model={model} />
                                     <UnitFactsPanel
                                         facts={model.facts}
                                         cr={{

@@ -17,11 +17,13 @@ export function FactsEditor({
     campaignId,
     facts,
     image,
+    flush = false,
     onChange,
 }: {
     campaignId: string;
     facts: PageFacts;
     image: ImageUploadPort;
+    flush?: boolean;
     onChange: (facts: PageFacts) => void;
 }) {
     const t = useTranslations('richPage.fields');
@@ -50,6 +52,7 @@ export function FactsEditor({
                     campaignId={campaignId}
                     doc={facts.text}
                     image={image}
+                    flush={flush}
                     label={t('editorLabel')}
                     onChange={(text) => onChange({ ...facts, text })}
                 />
