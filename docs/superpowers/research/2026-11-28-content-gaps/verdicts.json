@@ -3457,10 +3457,8 @@
         "keys": []
       },
       "steadfast-ranks": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "TT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "ward-shell": {
         "verdict": "FULL",
@@ -3673,16 +3671,12 @@
         "keys": []
       },
       "deep-sight": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SENSE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "twilight-eyes": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "SENSE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "dread-aspect": {
         "verdict": "FULL",
@@ -3721,10 +3715,8 @@
         "keys": []
       },
       "battle-weaver": {
-        "verdict": "NONE",
-        "keys": [
-          "CASTMOD"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "clean-incantation": {
         "verdict": "FULL",
@@ -3933,11 +3925,8 @@
         "keys": []
       },
       "minor-gift": {
-        "verdict": "NONE",
-        "keys": [
-          "SPELL_PICK"
-        ],
-        "reason": "talents cannot store picked spells (no choices on WFRP talents, no pick step in advancement); needs storage, purchase UI and loader read"
+        "verdict": "FULL",
+        "keys": []
       },
       "patron-s-boon-banner": {
         "verdict": "FULL",
@@ -3996,11 +3985,8 @@
         "keys": []
       },
       "wild-spark": {
-        "verdict": "NONE",
-        "keys": [
-          "SPELL_PICK"
-        ],
-        "reason": "talents cannot store picked spells (no choices on WFRP talents, no pick step in advancement); needs storage, purchase UI and loader read"
+        "verdict": "FULL",
+        "keys": []
       },
       "fast-mender": {
         "verdict": "FULL",
@@ -4121,28 +4107,23 @@
         ]
       },
       "focused-mind": {
-        "verdict": "NONE",
-        "keys": [
-          "ONCE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "hardened-against-cold": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ONCE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "hardened-against-plague": {
         "verdict": "PARTIAL",
         "keys": [
-          "ONCE"
-        ]
+          "DISEASE_TEST"
+        ],
+        "reason": "power works on the sheet; no in-app disease test to hook in battle or downtime"
       },
       "hardened-against-poison": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "ONCE"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "roadside-brewer": {
         "verdict": "NARRATIVE",
@@ -4155,10 +4136,8 @@
         "keys": []
       },
       "blade-bind": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "blood-fury": {
         "verdict": "FULL",
@@ -4169,22 +4148,19 @@
         "keys": []
       },
       "charge-stopper": {
-        "verdict": "NONE",
+        "verdict": "PARTIAL",
         "keys": [
-          "OPT"
-        ]
+          "ORDER"
+        ],
+        "reason": "free blow follows the charger attack (afterAttack hook), canon strikes before it"
       },
       "counterstrike": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "diversion": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "dogged-pursuit": {
         "verdict": "NONE",
@@ -4205,10 +4181,8 @@
         "keys": []
       },
       "formation-drill": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "giant-s-bane": {
         "verdict": "FULL",
@@ -4231,10 +4205,8 @@
         ]
       },
       "short-blade-trick": {
-        "verdict": "PARTIAL",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "turn-the-tables": {
         "verdict": "FULL",
@@ -4245,16 +4217,12 @@
         "keys": []
       },
       "weapon-wrest": {
-        "verdict": "NONE",
-        "keys": [
-          "OPT"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "fortune-s-favour": {
-        "verdict": "NONE",
-        "keys": [
-          "RES"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "spell-ward": {
         "verdict": "FULL",
@@ -4557,40 +4525,28 @@
         "keys": []
       },
       "terrain-strider-coastal": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "terrain-strider-desert": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "terrain-strider-rocky": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "terrain-strider-tundra": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "terrain-strider-wetland": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "terrain-strider-woodland": {
-        "verdict": "NONE",
-        "keys": [
-          "TERRAIN"
-        ]
+        "verdict": "FULL",
+        "keys": []
       },
       "bitter-grudge-beasts": {
         "verdict": "FULL",

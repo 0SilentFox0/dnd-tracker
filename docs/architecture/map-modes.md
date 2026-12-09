@@ -136,3 +136,8 @@ Difficult terrain, `obscured` cells, spell walls and `spellZones` are core: they
 ## Сенсори закляттів (Ч10c)
 
 `map.sensors?: Record<castId#sensorN, SpellSensor>` (`types/battle-grid.ts`: `anchor` клітинка або учасник, `radius`, `untilRound`, `casterId`, `concentrationOf?`, `eye?`, `move?`, `tokenIds?`). `liveSensorsOf` (`lib/utils/battle/fog/sensors.ts`) визначає центр і власника; `fogView` додає видиме з центру сенсора (`visibleFrom`, стіни й темрява діють) до клітинок і жетонів глядача: власник, зі `shareAllies` уся сторона кастера. `showTokens` показує зафіксовані при касті `tokenIds` у радіусі. Прихованість/невидимість не знімається. Режим мапи без туману (лабіринт) сенсор ігнорує. Малює його `MapSensorsLayer` («око», лише власнику й ДМу через `eyesVisibleTo`); `withoutDmSensors` ховає сенсори DM-кастерів від гравців на клієнті. Закінчення — [battle.md](battle.md#мап-ефекти-закляттів-ч10c-покриття-здібностей).
+
+## Біом карти (Ч11c-2)
+
+- `BattleMapConfig.biome?` (`types/battle-grid.ts`, значення `MAP_BIOMES` у `lib/constants/map-biomes.ts`) — нейтральна мітка карти; d20 без `biome` працює як раніше. Редагується `MapBiomeField` у налаштуванні бою й вкладці фону бібліотеки карт (`useBattleMapEditor.setBiome`, ключі `maps.biome`).
+- Прапор `ignoreDifficultTerrain` має необов'язкове `terrain`: шлях (`grid/edges.ts`, `path.ts`) ігнорує важку місцевість лише на карті з цим біомом (Terrain Strider ×6). Біом на рівні карти — наближення для змішаних карт.
