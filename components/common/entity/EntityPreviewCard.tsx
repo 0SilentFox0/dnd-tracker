@@ -7,10 +7,12 @@ import { cn } from '@/lib/utils';
 
 interface EntityPreviewCardProps {
     portrait: { src: string | null; fallback?: ReactNode };
-    title: ReactNode;
-    name: string;
-    eyebrow?: ReactNode;
-    badge?: ReactNode;
+    heading: {
+        title: ReactNode;
+        name: string;
+        eyebrow?: ReactNode;
+        badge?: ReactNode;
+    };
     footer?: ReactNode;
     children?: ReactNode;
     className?: string;
@@ -18,14 +20,13 @@ interface EntityPreviewCardProps {
 
 export function EntityPreviewCard({
     portrait,
-    title,
-    name,
-    eyebrow,
-    badge,
+    heading,
     footer,
     children,
     className,
 }: EntityPreviewCardProps) {
+    const { title, name, eyebrow, badge } = heading;
+
     return (
         <article className={cn(ORNATE_CARD_CLASS, 'space-y-4 p-5', className)}>
             <OrnateCorners />

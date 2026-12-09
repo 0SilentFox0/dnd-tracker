@@ -63,7 +63,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
     return (
         <HudFormPage
             width="wide"
-            flat
+            options={{ flat: true }}
             header={{
                 title: t('createTitle'),
                 back: { href: listHref, label: tc('dmSections.spells') },

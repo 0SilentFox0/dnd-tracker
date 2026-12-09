@@ -41,7 +41,7 @@ export function UnitFormPage({
     return (
         <HudFormPage
             width="wide"
-            flat
+            options={{ flat: true }}
             header={{
                 ...header,
                 back: {

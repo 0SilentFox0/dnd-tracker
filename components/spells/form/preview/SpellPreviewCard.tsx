@@ -10,7 +10,6 @@ import { SpellCardStats } from '@/components/spells/list/card/SpellCardStats';
 import { SpellIcon } from '@/components/spells/SpellIcon';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
 import { spellDescriptionBody } from '@/lib/utils/spells/description-body';
-import type { Spell } from '@/types/spells';
 
 export function SpellPreviewCard({
     data,
@@ -28,8 +27,8 @@ export function SpellPreviewCard({
             spellCardModel({
                 ...data,
                 id: '',
-                spellGroup: groupName ? { name: groupName } : null,
-            } as unknown as Spell),
+                spellGroup: groupName ? { id: data.groupId ?? '', name: groupName } : null,
+            }),
         [data, groupName]
     );
 
@@ -39,8 +38,18 @@ export function SpellPreviewCard({
 
     return (
         <EntityPreviewCard
-            name={card.name}
-            title={card.name || '…'}
+            heading={{
+                name: card.name,
+                title: card.name || '…',
+                eyebrow: card.school ?? levelLabel,
+                badge: (
+                    <HudPill tone="meta">
+                        {card.level === 0
+                            ? levelLabel
+                            : `${tc('levelShort')} ${card.level}`}
+                    </HudPill>
+                ),
+            }}
             portrait={{
                 src: card.icon,
                 fallback: (
@@ -51,14 +60,6 @@ export function SpellPreviewCard({
                     />
                 ),
             }}
-            badge={
-                <HudPill tone="meta">
-                    {card.level === 0
-                        ? levelLabel
-                        : `${tc('levelShort')} ${card.level}`}
-                </HudPill>
-            }
-            eyebrow={card.school ?? levelLabel}
             footer={[groupName, levelLabel].filter(Boolean).join(' · ')}
         >
             <SpellCardStats model={card} />

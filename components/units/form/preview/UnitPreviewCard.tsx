@@ -49,10 +49,8 @@ export function UnitPreviewCard({ data }: { data: Partial<Unit> }) {
 
     return (
         <EntityPreviewCard
-            name={card.name}
-            title={card.name || '…'}
+            heading={{ name: card.name, title: card.name || '…', eyebrow }}
             portrait={{ src: card.avatar }}
-            eyebrow={eyebrow}
         >
             <IconStatRow items={items} />
             <ul className="grid grid-cols-6 gap-1 border-t border-hud-rule pt-3 text-center">

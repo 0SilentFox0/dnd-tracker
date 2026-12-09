@@ -21,8 +21,7 @@ export function HudFormPage({
     width = 'narrow',
     actions,
     side,
-    sidePreview = true,
-    flat = false,
+    options,
     children,
     className,
 }: {
@@ -30,12 +29,13 @@ export function HudFormPage({
     width?: 'narrow' | 'wide';
     actions?: ReactNode;
     side?: ReactNode;
-    sidePreview?: boolean;
-    flat?: boolean;
+    options?: { flat?: boolean; sidePreview?: boolean };
     children: ReactNode;
     className?: string;
 }) {
     const wide = width === 'wide';
+
+    const { flat = false, sidePreview = true } = options ?? {};
 
     const { title, aside, back, menu } = header;
 
