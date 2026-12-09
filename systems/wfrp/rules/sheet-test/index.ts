@@ -27,6 +27,7 @@ import { resolvePercentileTest } from '../percentile/resolve';
 import {
     keepPositive,
     sessionPowerOffers,
+    sessionUsedRecord,
     usablePower,
 } from '../percentile/session-power';
 import {
@@ -256,12 +257,12 @@ export function rollWfrpSheetTest({
 
     const sl = bonus.unitsSl ? unitsSlOf(r.sl, r.roll, passed) : r.sl;
 
-    const spent: Record<string, number | string[]> = {
+    const spent: Record<string, number | Record<string, number>> = {
         ...(fortune &&
             (fortune.kind === 'notFail'
                 ? { fate: fateLeft - 1 }
                 : { fortune: fortuneLeft - fortune.spent })),
-        ...(power && { sessionUsed: [...used, power.key] }),
+        ...(power && { sessionUsed: sessionUsedRecord([power.key]) }),
     };
 
     const resourcesAfter = Object.keys(spent).length ? spent : undefined;

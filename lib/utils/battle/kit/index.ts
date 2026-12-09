@@ -126,6 +126,10 @@ export {
     settleStatusChange,
 } from '@/lib/utils/battle/damage/consequences';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
+export { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
+export { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
+export { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+export { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 export { movementBudget } from '@/lib/utils/battle/grid/path';
 export { lineText, logFields, uniqueLines } from '@/lib/utils/battle/log/lines';
 export { isHostile } from '@/lib/utils/battle/modes/engine';
@@ -153,6 +157,12 @@ export type {
     CharacterFromPrisma,
     ExtractedAttack,
 } from '@/lib/utils/battle/types/participant';
+export { lightAt } from '@/lib/utils/battle/vision/light';
+export {
+    hasLightData,
+    hasSenseOf,
+    sightEnvOf,
+} from '@/lib/utils/battle/vision/sight';
 export { readSpellLists } from '@/lib/utils/characters/choices/read';
 export {
     abilitiesField,

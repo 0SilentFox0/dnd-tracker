@@ -1,10 +1,16 @@
 import type { AttackModSource } from './types';
 
-import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
-import { lightAt } from '@/lib/utils/battle/vision/light';
-import { hasLightData, hasSenseOf, sightEnvOf } from '@/lib/utils/battle/vision/sight';
+import {
+    cellFeetOf,
+    cellKey,
+    cellsOf,
+    gridOf,
+    hasLightData,
+    hasSenseOf,
+    isOnMap,
+    lightAt,
+    sightEnvOf,
+} from '@/lib/utils/battle/kit';
 
 /** Fighting a target in darkness is at Disadvantage (p130) unless the attacker sees in the dark; maps without light data stay bright */
 export const lightMods: AttackModSource = ({ ctx }) => {

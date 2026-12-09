@@ -1,7 +1,7 @@
 import { fortuneMax } from './characteristics/keys';
 import { expireFortune } from './magic/fortune-spell';
 import { isPendingEmpty, mergePending, pendingOf } from './magic/spell-state';
-import { sessionUsedOf } from './percentile/session-power';
+import { sessionUsedOf, sessionUsedRecord } from './percentile/session-power';
 import { isFrenzied } from './traits/frenzy';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
@@ -89,7 +89,7 @@ export const wfrpPersistSessionUsed: PersistPart = ({ participant }, acc) => {
     return {
         resources: {
             ...acc.resources,
-            sessionUsed: used.length ? used : undefined,
+            sessionUsed: used.length ? sessionUsedRecord(used) : undefined,
         },
     };
 };

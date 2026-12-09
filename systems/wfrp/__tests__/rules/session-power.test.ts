@@ -5,10 +5,13 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mergeResourcesAfter } from '@/lib/utils/characters/resources/merge-after';
+import { readResources } from '@/lib/utils/characters/resources/schema';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SheetTestInput } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { sessionUsedOf } from '@/systems/wfrp/rules/percentile/session-power';
 import { onSession } from '@/systems/wfrp/rules/session';
 import { rollWfrpSheetTest } from '@/systems/wfrp/rules/sheet-test';
 import {
@@ -16,7 +19,7 @@ import {
     wfrpSheetSpends,
 } from '@/systems/wfrp/rules/sheet-test/extra';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
-import { wfrpPersistSessionUsed } from '@/systems/wfrp/rules/state-parts';
+import { wfrpFromStored, wfrpPersistSessionUsed } from '@/systems/wfrp/rules/state-parts';
 import type { BattleParticipant } from '@/types/battle';
 
 const characteristics = {
@@ -103,7 +106,7 @@ describe('wfrpSessionPower on the sheet', () => {
 
         const out = run(p, cool, { power: KEY });
 
-        expect(out.resourcesAfter).toEqual({ sessionUsed: [KEY] });
+        expect(out.resourcesAfter).toEqual({ sessionUsed: { [KEY]: 1 } });
         expect(() =>
             run(withWfrpState(p, { sessionUsed: [KEY] }), cool, { power: KEY })
         ).toThrow(WFRP_ERRORS.POWER_USED);
@@ -131,7 +134,7 @@ describe('wfrpSessionPower on the sheet', () => {
         expect(
             run(cold, { skill: 'endurance' }, { power: KEY, situations: ['cold'] })
                 .resourcesAfter
-        ).toEqual({ sessionUsed: [KEY] });
+        ).toEqual({ sessionUsed: { [KEY]: 1 } });
     });
 
     it('parses and counts the power as a spend', () => {
@@ -143,7 +146,7 @@ describe('wfrpSessionPower on the sheet', () => {
 
 describe('sessionUsed lifecycle', () => {
     it('onSession clears it', () => {
-        expect(onSession({ sessionUsed: [KEY], fortune: 0 }, {})).not.toHaveProperty('sessionUsed');
+        expect(onSession({ sessionUsed: { [KEY]: 1 }, fortune: 0 }, {})).not.toHaveProperty('sessionUsed');
     });
 
     it('persists the battle state on top of the stored list', () => {
@@ -153,10 +156,45 @@ describe('sessionUsed lifecycle', () => {
 
         const out = wfrpPersistSessionUsed(
             { participant: p } as never,
-            { resources: { sessionUsed: ['a'] } } as never
+            { resources: { sessionUsed: { a: 1 } } } as never
         );
 
-        expect(out.resources.sessionUsed).toEqual(['a', 'b']);
+        expect(out.resources.sessionUsed).toEqual({ a: 1, b: 1 });
         expect(wfrpState(p).sessionUsed).toEqual(['b']);
+    });
+
+    it('survives readResources and a legacy array still reads', () => {
+        const stored = { fortune: 2, sessionUsed: { [KEY]: 1 } };
+
+        expect(readResources(stored)).toEqual(stored);
+        expect(sessionUsedOf(readResources(stored))).toEqual([KEY]);
+        expect(sessionUsedOf({ sessionUsed: [KEY] })).toEqual([KEY]);
+    });
+
+    it('stored row -> participant -> second use is a 409 -> session reset frees it', () => {
+        const stored = readResources({ sessionUsed: { [KEY]: 1 } });
+
+        const p = wfrpFromStored(withEffects(power()), {
+            stored: { resources: stored, inspiration: null },
+        } as never);
+
+        expect(wfrpState(p).sessionUsed).toEqual([KEY]);
+        expect(() => run(p, cool, { power: KEY })).toThrow(WFRP_ERRORS.POWER_USED);
+
+        const fresh = readResources(onSession(stored, {}));
+
+        expect(sessionUsedOf(fresh)).toEqual([]);
+    });
+
+    it('the locked merge keeps entries a concurrent writer stored', () => {
+        const now = readResources({ fortune: 2, sessionUsed: { other: 1 } });
+
+        const out = mergeResourcesAfter(now, { sessionUsed: { [KEY]: 1 } });
+
+        expect(out.sessionUsed).toEqual({ other: 1, [KEY]: 1 });
+        expect(mergeResourcesAfter(out, { fortune: 1 })).toMatchObject({
+            fortune: 1,
+            sessionUsed: { other: 1, [KEY]: 1 },
+        });
     });
 });

@@ -21,9 +21,8 @@ import { resolvePercentileTest } from '../../rules/percentile/resolve';
 import { wfrpTestBonus } from '../../rules/percentile/test-bonus';
 import { withWfrpState } from '../../rules/state';
 import { hasTalent } from '../../rules/traits/talents';
-import { drilledTransfer } from './drilled-momentum';
+import { drilledTransfer, leaveInFighting } from './drilled-momentum';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
-import { leaveInFighting } from './talent-action-mutation';
 
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import {

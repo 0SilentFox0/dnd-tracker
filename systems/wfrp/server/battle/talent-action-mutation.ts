@@ -9,11 +9,7 @@ import {
     participantChars,
 } from '../../rules/combat/participant';
 import { parryTargetOf } from '../../rules/combat/resolve-attack';
-import {
-    isInFighting,
-    withoutTradeMarker,
-    withTradeMarker,
-} from '../../rules/combat/trade-markers';
+import { withTradeMarker } from '../../rules/combat/trade-markers';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
@@ -21,12 +17,12 @@ import { hasTalent } from '../../rules/traits/talents';
 import { applyChanges, reject, requireCanon, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     type BattleMutationContext,
     BattleRuleError,
+    feetBetween,
     inPlay,
+    isAdjacentOnMap,
     isHostile,
     movementBudget,
     type MutationResult,
@@ -52,23 +48,6 @@ export const talentActionSchema = z
     .strict();
 
 export type TalentActionBody = z.infer<typeof talentActionSchema>;
-
-const feetBetween = (
-    ctx: BattleMutationContext,
-    a: BattleParticipant,
-    b: BattleParticipant
-): number => {
-    const pa = a.battleData.position;
-
-    const pb = b.battleData.position;
-
-    if (!pa || !pb) return Infinity;
-
-    return (
-        Math.max(Math.abs(pa.x - pb.x), Math.abs(pa.y - pb.y)) *
-        cellFeetOf(ctx.meta.rules)
-    );
-};
 
 function skillOf(
     actor: BattleParticipant,
@@ -130,7 +109,9 @@ export function talentActionMutation(
         if ((actor.battleData.movementUsed ?? 0) > 0)
             throw reject(WFRP_ERRORS.TALENT_ACTION_MOVE_USED);
 
-        if (feetBetween(ctx, actor, target) > DISTRACT_RANGE_FT)
+        const feet = feetBetween(actor, target, ctx.meta.map, ctx.meta.rules);
+
+        if (feet !== null && feet > DISTRACT_RANGE_FT)
             throw reject(WFRP_ERRORS.TALENT_ACTION_RANGE);
     } else {
         if (actor.actionFlags.hasUsedAction)
@@ -212,23 +193,6 @@ export function talentActionMutation(
             target: target.basicInfo.name,
             sl: mine.sl,
             foeSl: theirs.sl,
-        })
-    );
-}
-
-/** The grappled fighter spends Momentum to break the In-Fighter's grip */
-export function leaveInFighting(
-    ctx: BattleMutationContext,
-    actor: BattleParticipant
-): MutationResult {
-    if (!isInFighting(actor)) throw reject(WFRP_ERRORS.TALENT_ACTION_NO_TALENT);
-
-    return applyChanges(
-        ctx,
-        actor,
-        [withoutTradeMarker(loseMomentum(actor), 'inFighting')],
-        textRef('battleWfrp.log.inFightingLeave', {
-            name: actor.basicInfo.name,
         })
     );
 }

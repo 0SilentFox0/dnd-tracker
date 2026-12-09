@@ -70,9 +70,20 @@ export function usablePower(
         : undefined;
 }
 
-export const sessionUsedOf = (resources: unknown): string[] =>
-    isRecord(resources) && Array.isArray(resources.sessionUsed)
-        ? resources.sessionUsed.filter((v): v is string => typeof v === 'string')
+/** Stored as `{ key: 1 }` (the resources schema drops arrays); a legacy string[] still reads */
+export const sessionUsedOf = (resources: unknown): string[] => {
+    const raw = isRecord(resources) ? resources.sessionUsed : undefined;
+
+    if (Array.isArray(raw))
+        return raw.filter((v): v is string => typeof v === 'string');
+
+    return isRecord(raw)
+        ? Object.keys(raw).filter((k) => typeof raw[k] === 'number' && raw[k] > 0)
         : [];
+};
+
+export const sessionUsedRecord = (
+    keys: readonly string[]
+): Record<string, number> => Object.fromEntries(keys.map((k) => [k, 1]));
 
 export const keepPositive = (n: number): number => Math.max(0, n);

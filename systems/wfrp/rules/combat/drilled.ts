@@ -1,8 +1,11 @@
 import { hasTalent } from '../traits/talents';
 import { engagedFoes, engagementJournal } from './engagement';
 
-import { isAdjacentOnMap } from '@/lib/utils/battle/grid/adjacency';
-import { isActive, type Ruleset } from '@/lib/utils/battle/kit';
+import {
+    isActive,
+    isAdjacentOnMap,
+    type Ruleset,
+} from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 

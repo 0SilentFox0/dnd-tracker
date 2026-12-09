@@ -145,7 +145,14 @@ describe('diversion and short-blade-trick', () => {
     const ctx = (ps: BattleParticipant[], rng: () => number) => {
         const c = context({ participants: ps, rng, isDM: true });
 
-        return { ...c, meta: { ...c.meta, rules } };
+        return {
+            ...c,
+            meta: {
+                ...c.meta,
+                rules,
+                map: { cols: 30, rows: 10, background: null, opacity: 0.3 },
+            },
+        };
     };
 
     const run = (

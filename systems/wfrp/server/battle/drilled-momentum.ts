@@ -1,5 +1,6 @@
 import { drilledNeighbours } from '../../rules/combat/drilled';
 import { loseMomentum, withMomentum } from '../../rules/combat/momentum';
+import { isInFighting, withoutTradeMarker } from '../../rules/combat/trade-markers';
 import { hasTalent } from '../../rules/traits/talents';
 import { applyChanges, reject } from './preamble';
 
@@ -37,6 +38,23 @@ export function drilledTransfer(
         textRef('battleWfrp.log.drilledTransfer', {
             name: actor.basicInfo.name,
             count: lifted.length,
+        })
+    );
+}
+
+/** The grappled fighter spends Momentum to break the In-Fighter's grip */
+export function leaveInFighting(
+    ctx: BattleMutationContext,
+    actor: BattleParticipant
+): MutationResult {
+    if (!isInFighting(actor)) throw reject(WFRP_ERRORS.TALENT_ACTION_NO_TALENT);
+
+    return applyChanges(
+        ctx,
+        actor,
+        [withoutTradeMarker(loseMomentum(actor), 'inFighting')],
+        textRef('battleWfrp.log.inFightingLeave', {
+            name: actor.basicInfo.name,
         })
     );
 }

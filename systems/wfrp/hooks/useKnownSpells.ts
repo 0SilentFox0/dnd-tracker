@@ -77,7 +77,7 @@ export function useKnownSpells(campaignId: string, characterId: string) {
             : [{ value: id, label: `${name} · ${quote.cost} XP` }];
     };
 
-    const { chosen, outside } = allocatePicks(known, picks, listsOf);
+    const { chosen, outside } = allocatePicks(known, picks, listsOf, bought);
 
     const views: PickView[] = picks.map((p, i) => ({
         source: p.source,
