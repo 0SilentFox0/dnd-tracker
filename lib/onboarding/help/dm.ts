@@ -26,7 +26,7 @@ export const DM_ARTICLES: HelpArticleDef[] = [
         slug: 'dm-units-balance',
         audience: 'dm',
         sections: [
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }] },
         ],

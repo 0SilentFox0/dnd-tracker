@@ -1,4 +1,8 @@
 {
+  "2026-12-08-unit-spell-pages": {
+    "title": "Unit and spell pages",
+    "body": "Units and spells now have their own view pages, and editing opens separately. Units gained lore, facts and a gallery: write them right on the page or in the Lore tab of the edit form."
+  },
   "2026-12-08-units-spells-cards": {
     "title": "Units and spells as cards",
     "body": "The units and spells libraries now have a group rail and sheet-style cards: HP and AC at a glance, abilities, attacks, and a magic block for casters. Big libraries start collapsed and open per group."
